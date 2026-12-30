@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { applyDialogTransform } from '@dockflow/plugin-vector/functions/illustrator/apply-dialog-transform';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import {
   createDocument,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
 import { resolveVectorTransformDefaults } from '../../../plugins/vector/functions/illustrator/resolve-vector-transform-defaults';
-import { applyDialogTransform } from '../../../plugins/vector/functions/illustrator/transform-system';
-import {
-  defaultVectorPreferences,
-  type VectorPreferences,
-} from '../../../plugins/vector/functions/illustrator/workspace';
+import type { VectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 const prefsWith = (general: Partial<VectorPreferences['general']>): VectorPreferences => {
   const prefs = defaultVectorPreferences();

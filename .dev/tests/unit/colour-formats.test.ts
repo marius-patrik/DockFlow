@@ -4,7 +4,6 @@ import { isCssColor } from '@/lib/color/is-css-color';
 import { NAMED_CSS_COLORS } from '@/lib/color/named-css-colors';
 import { parseCssColor } from '@/lib/color/parse-css-color';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
-import { validateSettings } from '@/lib/validate-settings';
 
 describe('colour format freedom (§A)', () => {
   test('hsl in every syntax and hue unit', () => {

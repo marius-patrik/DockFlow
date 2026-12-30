@@ -1,32 +1,32 @@
 import { describe, expect, test } from 'bun:test';
 import { emptyBoard, instantiateFootprint, netIdFor } from '@dockflow/plugin-pcb/functions/board';
+import { detectForeignFormat } from '@dockflow/plugin-pcb/functions/detect-foreign-format';
+import { exportBoardDxf } from '@dockflow/plugin-pcb/functions/export-board-dxf';
+import { exportNetlist } from '@dockflow/plugin-pcb/functions/export-netlist';
+import { importAltiumProject } from '@dockflow/plugin-pcb/functions/import-altium-project';
+import { importDxf } from '@dockflow/plugin-pcb/functions/import-dxf';
+import { importEasyEda } from '@dockflow/plugin-pcb/functions/import-easy-eda';
 import {
   applyNetlistToBoard,
-  detectForeignFormat,
-  importAltiumProject,
   importEagleBoard,
   importEagleLibrary,
   importEagleSchematic,
-  importEasyEda,
-  importGedaSchematic,
-  importPadsBoard,
   parseEagleRot,
   parseNetlist,
-  reportText,
 } from '@dockflow/plugin-pcb/functions/import-export';
+import { importGedaSchematic } from '@dockflow/plugin-pcb/functions/import-geda-schematic';
+import { importPadsBoard } from '@dockflow/plugin-pcb/functions/import-pads-board';
 import {
-  exportBoardDxf,
   exportBoardSvg,
   exportIdf,
   exportSchematicSvg,
   exportStep,
-  importDxf,
   importIdf,
   importImageGraphic,
   importStepOutline,
 } from '@dockflow/plugin-pcb/functions/interchange';
+import { reportText } from '@dockflow/plugin-pcb/functions/report-text';
 import { compileNets, emptySchematic } from '@dockflow/plugin-pcb/functions/schematic';
-import { exportNetlist } from '@dockflow/plugin-pcb/functions/schematic-checks';
 
 const EAGLE_SCH = `<?xml version="1.0" encoding="utf-8"?>
 <eagle version="9.6.2"><drawing><schematic>

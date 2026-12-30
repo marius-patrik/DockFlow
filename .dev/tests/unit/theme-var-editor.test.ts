@@ -17,7 +17,7 @@ import { serializeFontFeatures } from '../../../plugins/appearance/functions/ser
 import { serializeFontStack } from '../../../plugins/appearance/functions/serialize-font-stack';
 import { serializeLengthExpression } from '../../../plugins/appearance/functions/serialize-length-expression';
 import { serializeShadow } from '../../../plugins/appearance/functions/serialize-shadow';
-import { buildThemeVarUsage } from '../../scripts/theme-var-usage';
+import { buildThemeVarUsage } from '../../scripts/build-theme-var-usage';
 
 describe('classifyThemeVar', () => {
   test('every text/font/shadow var gets a structured kind', () => {

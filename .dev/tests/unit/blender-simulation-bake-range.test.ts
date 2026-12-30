@@ -1,14 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { bakedFrame } from '@dockflow/plugin-3d/functions/baked-frame';
+import { runSimulationZone } from '@dockflow/plugin-3d/functions/run-simulation-zone';
 import {
   extendSimulationBake,
   planSimulationBakeRange,
   truncateSimulationBake,
 } from '@dockflow/plugin-3d/functions/simulation-bake-range';
+<<<<<<< HEAD
 import {
   bakedFrame,
   runSimulationZone,
   type SimulationBake,
 } from '@dockflow/plugin-3d/functions/simulation-repeat-zones';
+=======
+import type { SimulationBake } from '@dockflow/plugin-3d/functions/simulation-repeat-zones';
+>>>>>>> origin/agent/fix-final-devtools
 
 const items = [
   { name: 'height', type: 'float' },

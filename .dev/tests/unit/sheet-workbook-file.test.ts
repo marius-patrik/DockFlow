@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { blankWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { checkAccessibility } from '../../../packages/client/src/lib/check-accessibility';
 import { checkCompatibility } from '../../../packages/client/src/lib/check-compatibility';
 import { inspectWorkbook } from '../../../packages/client/src/lib/inspect-workbook';
 import { removePersonalInfo } from '../../../packages/client/src/lib/remove-personal-info';
-import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import { validateCustomProperties } from '../../../packages/client/src/lib/validate-custom-properties';
 
 function fixture() {

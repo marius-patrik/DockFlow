@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { applyCellFormat } from '../../../packages/client/src/lib/apply-cell-format';
 import { formatCatalogue } from '../../../packages/client/src/lib/format-catalogue';
 import { mergeCells } from '../../../packages/client/src/lib/merge-cells';
 import { previewNumberFormat } from '../../../packages/client/src/lib/preview-number-format';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import { unmergeCells } from '../../../packages/client/src/lib/unmerge-cells';
 
 function seeded(): SheetWorkbook {

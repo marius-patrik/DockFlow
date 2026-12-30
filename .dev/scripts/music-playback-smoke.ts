@@ -1,10 +1,10 @@
+import { EQ_FREQUENCIES } from '@dockflow/plugin-music/functions/music-playback';
 import { abLoopJump } from '../../packages/client/src/lib/ab-loop-jump';
 import { advanceAbLoop } from '../../packages/client/src/lib/advance-ab-loop';
 import { clampEqGains } from '../../packages/client/src/lib/clamp-eq-gains';
 import { clampSpeed } from '../../packages/client/src/lib/clamp-speed';
 import { clampVolume } from '../../packages/client/src/lib/clamp-volume';
 import { eqPresetName } from '../../packages/client/src/lib/eq-preset-name';
-import { EQ_FREQUENCIES } from '../../packages/client/src/lib/music-playback';
 import { parsePlaybackPrefs } from '../../packages/client/src/lib/music-playback-parse-playback-prefs';
 import { playbackRecoveryPlan } from '../../packages/client/src/lib/playback-recovery-plan';
 import { resolvePlaybackGain } from '../../packages/client/src/lib/resolve-playback-gain';

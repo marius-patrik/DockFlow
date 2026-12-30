@@ -9,7 +9,7 @@ import {
   nodes,
   searchChunks,
   sheetWorkbooks,
-} from '../../../packages/client/src/db/schema';
+} from '../../../packages/server/src/db/schema';
 import { legacyNodeId } from '../../../packages/server/src/legacy-node-id';
 import { listOutboxAfter } from '../../../packages/server/src/list-outbox-after';
 import { listTrashedNodes } from '../../../packages/server/src/list-trashed-nodes';

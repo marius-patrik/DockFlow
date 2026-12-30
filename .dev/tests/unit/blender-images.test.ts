@@ -1,4 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { applyShaderNodeOperator } from '@dockflow/plugin-3d/functions/apply-shader-node-operator';
+import { applySlotOperator } from '@dockflow/plugin-3d/functions/apply-slot-operator';
+import { defaultMaterial } from '@dockflow/plugin-3d/functions/default-material';
+import { defaultShaderTree } from '@dockflow/plugin-3d/functions/default-shader-tree';
+import { evaluateShaderTree } from '@dockflow/plugin-3d/functions/evaluate-shader-tree';
 import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
 import {
   applyImageOperator,
@@ -14,18 +19,12 @@ import {
   samplePaintChannel,
   setImagePixels,
 } from '@dockflow/plugin-3d/functions/images';
-import { applySlotOperator, defaultMaterial } from '@dockflow/plugin-3d/functions/materials';
 import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
   identityTransform,
 } from '@dockflow/plugin-3d/functions/scene-types';
-import { evaluateShaderTree } from '@dockflow/plugin-3d/functions/shader-evaluate';
-import {
-  applyShaderNodeOperator,
-  defaultShaderTree,
-} from '@dockflow/plugin-3d/functions/shader-nodes';
 
 function docWithMaterial(): BlenderSceneDocument {
   const doc = defaultSceneDocument();

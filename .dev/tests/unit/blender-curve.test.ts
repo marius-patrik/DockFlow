@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyCurveOperator,
-  curveLength,
-  curveStatistics,
-  defaultCurve,
-  evaluateCurveMesh,
-  sampleSpline,
-} from '@dockflow/plugin-3d/functions/evaluate-curve';
-import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
+import { applyCurveOperator } from '@dockflow/plugin-3d/functions/apply-curve-operator';
+import { curveLength } from '@dockflow/plugin-3d/functions/curve-length';
+import { curveStatistics } from '@dockflow/plugin-3d/functions/curve-statistics';
+import { defaultCurve } from '@dockflow/plugin-3d/functions/default-curve';
+import { evaluateCurveMesh } from '@dockflow/plugin-3d/functions/evaluate-curve-mesh';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
+import { sampleSpline } from '@dockflow/plugin-3d/functions/sample-spline';
 import type { BlenderCurvePoint, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 
 const polyPoint = (co: Vec3): BlenderCurvePoint => ({

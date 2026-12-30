@@ -4,8 +4,14 @@ import { todoFileForRow } from './todo-file-for-row';
 import { todoItemKey } from './todo-item-key';
 import { todoRowIsBacklog } from './todo-row-is-backlog';
 import { todoRowNeedsMaintainerApproval } from './todo-row-needs-maintainer-approval';
+import { todoRowNotAgentClosable } from './todo-row-not-agent-closable';
 import { todoSectionForRow } from './todo-section-for-row';
-import { PLAN_SECTIONS, type PlanSection } from './todo-table';
+import {
+  PLAN_OPEN_BOX_CAP,
+  PLAN_SECTIONS,
+  PLAN_UMBRELLA_TITLE,
+  type PlanSection,
+} from './todo-table';
 
 // dropped cell must be a finding, not invisible to the gate.
 export function scanTodoTable(filePath: string, text: string): ArtefactFinding[] {
@@ -63,6 +69,7 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
   const byNumber = new Map<string, number>();
   let expectedNumber = 1;
   const byItem = new Map<string, number>();
+  let lastPriorityBand = 0;
   let section: PlanSection = filePath.includes('DECISIONS')
     ? 'DECISIONS'
     : filePath.includes('BACKLOG')
@@ -71,7 +78,10 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
   lines.forEach((raw, index) => {
     const line = index + 1;
     const heading = raw.match(/^## (TODO|BACKLOG|DECISIONS)\s*$/);
-    if (heading) section = heading[1] as PlanSection;
+    if (heading) {
+      section = heading[1] as PlanSection;
+      lastPriorityBand = 0;
+    }
     // New rows: `| 88. Name | P0 | …` (6 cells). Legacy rows from
     // older branches: `| 88 | Name | Section | …` (8 cells).
     if (!/^\|\s*\d+(?:\.\s|\s*\|)/.test(raw)) return;
@@ -227,11 +237,13 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
           findings.push({
             // Approval-marker rows awaiting the owner live in DECISIONS,
             // never TODO/BACKLOG (2026-12-28 16:58 CET).
-            rule: todoRowNeedsMaintainerApproval(normalized)
-              ? 'todo-approval-not-in-decisions'
-              : todoRowIsBacklog(normalized)
-                ? 'todo-backlog-not-in-backlog'
-                : 'todo-wrong-file',
+            rule: todoRowNotAgentClosable(normalized)
+              ? 'todo-gated-not-in-decisions'
+              : todoRowNeedsMaintainerApproval(normalized)
+                ? 'todo-approval-not-in-decisions'
+                : todoRowIsBacklog(normalized)
+                  ? 'todo-backlog-not-in-backlog'
+                  : 'todo-wrong-file',
             path: filePath,
             line,
             detail: `row ${num} (${normalized[1]}) belongs in PLAN ## ${homeSection} per the section rule`,

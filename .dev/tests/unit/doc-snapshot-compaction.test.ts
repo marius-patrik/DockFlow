@@ -4,6 +4,7 @@ import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { APPEND_ONLY_TABLES } from '../../../packages/server/src/db/append-only-sql';
+import { docSnapshots } from '../../../packages/server/src/db/doc-log-schema';
 import { docPlaintextProjection } from '../../../packages/server/src/doc-plaintext-projection';
 import { DOC_SNAPSHOT_DEFAULT_POLICY } from '../../../packages/server/src/doc-snapshot';
 import { documentSnapshotProcedures } from '../../../packages/server/src/document-snapshot-procedures';

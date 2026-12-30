@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import { vectorSelectionAnchorDisplay } from '../../../plugins/vector/functions/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 describe('vector selectionAnchor preferences', () => {
   test('stock defaults reproduce the previous hardcoded overlay', () => {

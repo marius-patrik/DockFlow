@@ -1,9 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+<<<<<<< HEAD
+=======
+import { batchPlan } from '@dockflow/plugin-cad/functions/batch-plan';
+>>>>>>> origin/agent/fix-final-devtools
 import { addEntry } from '@dockflow/plugin-vector/functions/illustrator/add-entry';
 import { autoSlices } from '@dockflow/plugin-vector/functions/illustrator/auto-slices';
 import { batchAdvance } from '@dockflow/plugin-vector/functions/illustrator/batch-advance';
 import { batchCancel } from '@dockflow/plugin-vector/functions/illustrator/batch-cancel';
+<<<<<<< HEAD
 import { batchPlan } from '@dockflow/plugin-vector/functions/illustrator/batch-plan';
+=======
+>>>>>>> origin/agent/fix-final-devtools
 import { batchProgress } from '@dockflow/plugin-vector/functions/illustrator/batch-progress';
 import { colourTable } from '@dockflow/plugin-vector/functions/illustrator/colour-table';
 import { deleteEntry } from '@dockflow/plugin-vector/functions/illustrator/delete-entry';

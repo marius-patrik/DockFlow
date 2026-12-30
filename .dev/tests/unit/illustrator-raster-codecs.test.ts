@@ -1,10 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { decodeBmp } from '@dockflow/plugin-vector/functions/illustrator/decode-bmp';
+<<<<<<< HEAD
 import { decodePsd } from '@dockflow/plugin-vector/functions/illustrator/decode-psd';
 import { decodeTga } from '@dockflow/plugin-vector/functions/illustrator/decode-tga';
 import { detectFormat } from '@dockflow/plugin-vector/functions/illustrator/detect-format';
 import { encodeBmp } from '@dockflow/plugin-vector/functions/illustrator/encode-bmp';
 import { encodePsd } from '@dockflow/plugin-vector/functions/illustrator/encode-psd';
+=======
+import { decodeTga } from '@dockflow/plugin-vector/functions/illustrator/decode-tga';
+import { detectFormat } from '@dockflow/plugin-vector/functions/illustrator/detect-format';
+import { encodeBmp } from '@dockflow/plugin-vector/functions/illustrator/encode-bmp';
+>>>>>>> origin/agent/fix-final-devtools
 import { encodeTga } from '@dockflow/plugin-vector/functions/illustrator/encode-tga';
 import { formatEntry } from '@dockflow/plugin-vector/functions/illustrator/format-entry';
 import type { RasterImage } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';

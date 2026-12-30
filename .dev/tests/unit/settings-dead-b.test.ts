@@ -19,13 +19,17 @@ import {
   pcbTouchTargetMinHeightPx,
   resolvePcbReducedMotion,
 } from '@dockflow/plugin-pcb/functions/customisation';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
+import { nudgeDistance } from '@dockflow/plugin-vector/functions/illustrator/nudge-distance';
 import {
   loadVectorPreferences,
-  nudgeDistance,
   vectorCanvasColor,
   vectorCanvasCursor,
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
+<<<<<<< HEAD
 import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
+=======
+>>>>>>> origin/agent/fix-final-devtools
 
 describe('settings dead keys group B wiring', () => {
   test('cad sketchSnapping/snapIncrementMm/angleSnapDeg', () => {

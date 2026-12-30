@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+<<<<<<< HEAD
 import type { Vec3 } from '@dockflow/plugin-cad/functions/surfaces';
 import { orientedSweepSections } from '@dockflow/plugin-cad/functions/sweep-orientation';
+=======
+import { orientedSweepSections } from '@dockflow/plugin-cad/functions/sweep-orientation';
+import type { Vec3 } from '../../../packages/client/src/lib/cad/surfaces';
+>>>>>>> origin/agent/fix-final-devtools
 
 const close = (actual: Vec3 | undefined, expected: Vec3) => {
   expect(actual).toBeDefined();

@@ -1,7 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+<<<<<<< HEAD
 import { exportDxf } from '@dockflow/plugin-vector/functions/illustrator/export-dxf';
 import { exportEps } from '@dockflow/plugin-vector/functions/illustrator/export-eps';
 import { importDxf } from '@dockflow/plugin-vector/functions/illustrator/import-dxf';
+=======
+import { importDxf } from '@dockflow/plugin-pcb/functions/import-dxf';
+import { exportDxf } from '@dockflow/plugin-vector/functions/illustrator/export-dxf';
+import { exportEps } from '@dockflow/plugin-vector/functions/illustrator/export-eps';
+>>>>>>> origin/agent/fix-final-devtools
 import { importEps } from '@dockflow/plugin-vector/functions/illustrator/import-eps';
 import {
   createDocument,

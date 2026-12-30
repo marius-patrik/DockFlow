@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import type { DataModel, DataModelData } from '../../../packages/client/src/lib/sheet-data-model';
+import type { DataModel, DataModelData } from '@dockflow/plugin-sheet/functions/sheet-data-model';
 import { evaluateCubeCall } from '../../../plugins/sheet/functions/sheet-cube';
 
 const model: DataModel = {

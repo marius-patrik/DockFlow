@@ -1,8 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
+import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { bindingFor } from '@/lib/binding-for';
 import { conflictsFor } from '@/lib/conflicts-for';
-import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
 import { handleBinding } from '@/lib/handle-binding';
 import { listCommands } from '@/lib/list-commands';
 import { parseYaml } from '@/lib/parse-yaml';

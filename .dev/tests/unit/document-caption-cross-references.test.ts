@@ -5,7 +5,7 @@ import {
   collectCaptionCrossReferenceTargets,
   refreshCaptionCrossReferences,
   resolveCaptionCrossReference,
-} from '../../../packages/client/src/lib/document/caption-cross-references';
+} from '@dockflow/plugin-document/functions/caption-cross-references';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const heading = (level: number, text: string): TiptapNode => ({

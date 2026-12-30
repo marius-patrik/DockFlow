@@ -14,9 +14,14 @@
  * lines). It never claims tests passed — that is verify's job; it
  * makes missing evidence visible before merge.
  */
-import { findTestWeakening } from './ci-classify';
+
+import { buildBundle } from './build-bundle';
+import { findTestWeakening } from './find-test-weakening';
+import { formatBundle } from './format-bundle';
+import { git } from './git';
+import { parseNumstat } from './hotspot-rank-parse-numstat';
 import { classifyRisk, TIER_GATE } from './risk-tier';
-import { scanText } from './secret-scan';
+import { scanText } from './scan-text';
 
 export interface BundleFile {
   path: string;

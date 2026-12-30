@@ -8,7 +8,6 @@ import {
   builtinLayerPresets,
   exportBoardTheme,
   magneticSnap,
-  normalizeAppearance,
   normalizeGrid,
   parseBoardTheme,
   removeStackupEntry,
@@ -17,6 +16,7 @@ import {
   updateStackupEntry,
 } from '@dockflow/plugin-pcb/functions/board-appearance';
 import { defaultBoardDesignSetup } from '@dockflow/plugin-pcb/functions/board-setup';
+import { normalizeAppearance } from '@dockflow/plugin-pcb/functions/normalize-appearance';
 
 describe('kicad board appearance (slice 33)', () => {
   test('themes catalogue + export/import round-trip, junk refused', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { emptyBoard, netIdFor } from '@dockflow/plugin-pcb/functions/board';
-import { drcReport, runDrcFull } from '@dockflow/plugin-pcb/functions/board-drc';
+
 import {
   applyStackupPreset,
   boardLayersForSetup,
@@ -21,6 +21,8 @@ import {
   stackupThicknessMm,
   validateBoardDesignSetup,
 } from '@dockflow/plugin-pcb/functions/board-setup';
+import { drcReport } from '@dockflow/plugin-pcb/functions/drc-report';
+import { runDrcFull } from '@dockflow/plugin-pcb/functions/run-drc-full';
 
 describe('layers + stackup', () => {
   test('copper layer names/ids 1-32', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import { vectorCornerRadius } from '../../../plugins/vector/functions/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 describe('vector corner-radius preference', () => {
   test('catalogue default keeps the stock new-shape radius', () => {

@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { toPosixPath } from './posix-path';
 
@@ -39,7 +40,7 @@ export function isGated(rawFile: string): boolean {
   return GATED_SCOPES.some((scope) => file === scope || file.startsWith(scope));
 }
 
-interface Token {
+export interface Token {
   value: string;
   line: number; // 1-based
   start: number;
@@ -239,7 +240,7 @@ function bracketMatches(tokens: Token[]): Map<number, number> {
   return matches;
 }
 
-const SURFACING_NAME = /^(report|log|capture|warn|error|notify|toast)/i;
+export const SURFACING_NAME = /^(report|log|capture|warn|error|notify|toast)/i;
 
 /** True when the token range surfaces the failure: throw or a log call. */
 function surfaces(tokens: Token[], from: number, to: number): boolean {
@@ -563,7 +564,7 @@ export function scanTree(paths?: string[]): SilentCatchFinding[] {
       : globSync('packages/**/*.{ts,tsx}', { cwd: root })
   )
     .map(toPosixPath)
-    .filter((f) => !EXCLUDED_SCOPES.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
+    .filter((f) => !EXCLUDED.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
   return files.flatMap((f) => scanSource(f, readFileSync(path.join(root, f), 'utf8')));
 }
 

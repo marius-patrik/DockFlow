@@ -3,7 +3,7 @@ import {
   githubSecurityLogUrl,
   githubSessionsUrl,
   normalizeGithubHostname,
-} from '../../../packages/client/src/lib/github-enterprise';
+} from '../../../packages/lib/src/github-enterprise';
 
 describe('github host input parsing (sessions handoff)', () => {
   test('empty input still means github.com', () => {

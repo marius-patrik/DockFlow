@@ -1,4 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  blankOutline,
+  blankPageSetup,
+  blankWorkbook,
+  type SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clearRange } from '../../../packages/client/src/lib/clear-range';
 import { copySheet } from '../../../packages/client/src/lib/copy-sheet';
 import { deleteCells } from '../../../packages/client/src/lib/delete-cells';
@@ -16,12 +22,6 @@ import { setHidden } from '../../../packages/client/src/lib/set-hidden';
 import { setRowHeight } from '../../../packages/client/src/lib/set-row-height';
 import { setSheetHidden } from '../../../packages/client/src/lib/set-sheet-hidden';
 import { setSheetTabColor } from '../../../packages/client/src/lib/set-sheet-tab-color';
-import {
-  blankOutline,
-  blankPageSetup,
-  blankWorkbook,
-  type SheetWorkbook,
-} from '../../../packages/client/src/lib/sheet-model';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Structure');

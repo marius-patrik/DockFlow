@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+<<<<<<< HEAD
 import { FOOTPRINT_LIBRARY, FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
 import { defaultDrawingOptions, defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { createElement } from 'react';
@@ -13,6 +14,23 @@ import {
   KNOWN_FINDINGS,
   scanSource,scanSource, 
   scanTree
+=======
+import { ToggleChips } from '@dockflow/plugin-forge/components/github/shared';
+import { BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
+import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
+import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
+import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+
+import {
+  findingsByFile,
+  isGated,
+  KNOWN_FINDINGS,
+  scanSource,
+  scanTree,
+>>>>>>> origin/agent/fix-final-devtools
 } from '../../scripts/highlight-surfaces';
 
 /** Selected surfaces paint through the one highlight token (PLAN

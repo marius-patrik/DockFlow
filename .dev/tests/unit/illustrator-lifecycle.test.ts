@@ -1,17 +1,35 @@
 import { describe, expect, test } from 'bun:test';
+<<<<<<< HEAD
 import { addVersion } from '@dockflow/plugin-vector/functions/illustrator/add-version';
 import { applyDocumentSetup } from '@dockflow/plugin-vector/functions/illustrator/apply-document-setup';
 import { autosaveDue } from '@dockflow/plugin-vector/functions/illustrator/autosave-due';
+=======
+import { compareVersions } from '@dockflow/plugin-document/functions/compare-versions';
+import { templateCategories } from '@dockflow/plugin-document/functions/template-categories';
+import { autosaveDue } from '@dockflow/plugin-pcb/functions/autosave-due';
+import { formatLength } from '@dockflow/plugin-pcb/functions/format-length';
+import { instantiateTemplate } from '@dockflow/plugin-pcb/functions/instantiate-template';
+import { recordRecent } from '@dockflow/plugin-pcb/functions/record-recent';
+import { toggleRecentPin } from '@dockflow/plugin-pcb/functions/toggle-recent-pin';
+import { addVersion } from '@dockflow/plugin-vector/functions/illustrator/add-version';
+import { applyDocumentSetup } from '@dockflow/plugin-vector/functions/illustrator/apply-document-setup';
+>>>>>>> origin/agent/fix-final-devtools
 import { builtinTemplates } from '@dockflow/plugin-vector/functions/illustrator/builtin-templates';
 import { changeColourProfile } from '@dockflow/plugin-vector/functions/illustrator/change-colour-profile';
 import { clearRecents } from '@dockflow/plugin-vector/functions/illustrator/clear-recents';
 import { closeDecision } from '@dockflow/plugin-vector/functions/illustrator/close-decision';
+<<<<<<< HEAD
 import { compareVersions } from '@dockflow/plugin-vector/functions/illustrator/compare-versions';
 import { createFromSpec } from '@dockflow/plugin-vector/functions/illustrator/create-from-spec';
 import { defaultAutosave } from '@dockflow/plugin-vector/functions/illustrator/default-autosave';
 import { documentFonts } from '@dockflow/plugin-vector/functions/illustrator/document-fonts';
 import { formatLength } from '@dockflow/plugin-vector/functions/illustrator/format-length';
 import { instantiateTemplate } from '@dockflow/plugin-vector/functions/illustrator/instantiate-template';
+=======
+import { createFromSpec } from '@dockflow/plugin-vector/functions/illustrator/create-from-spec';
+import { defaultAutosave } from '@dockflow/plugin-vector/functions/illustrator/default-autosave';
+import { documentFonts } from '@dockflow/plugin-vector/functions/illustrator/document-fonts';
+>>>>>>> origin/agent/fix-final-devtools
 import { intentPresets } from '@dockflow/plugin-vector/functions/illustrator/intent-presets';
 import type { DocumentSession } from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
 import { replaceFont } from '@dockflow/plugin-vector/functions/illustrator/lifecycle-replace-font';
@@ -26,13 +44,19 @@ import { parseLength } from '@dockflow/plugin-vector/functions/illustrator/parse
 import { planSave } from '@dockflow/plugin-vector/functions/illustrator/plan-save';
 import { pointsToUnit } from '@dockflow/plugin-vector/functions/illustrator/points-to-unit';
 import { reconcileRecents } from '@dockflow/plugin-vector/functions/illustrator/reconcile-recents';
+<<<<<<< HEAD
 import { recordRecent } from '@dockflow/plugin-vector/functions/illustrator/record-recent';
+=======
+>>>>>>> origin/agent/fix-final-devtools
 import { recoveryOffer } from '@dockflow/plugin-vector/functions/illustrator/recovery-offer';
 import { removeRecent } from '@dockflow/plugin-vector/functions/illustrator/remove-recent';
 import { saveFilename } from '@dockflow/plugin-vector/functions/illustrator/save-filename';
 import { specFromPreset } from '@dockflow/plugin-vector/functions/illustrator/spec-from-preset';
+<<<<<<< HEAD
 import { templateCategories } from '@dockflow/plugin-vector/functions/illustrator/template-categories';
 import { toggleRecentPin } from '@dockflow/plugin-vector/functions/illustrator/toggle-recent-pin';
+=======
+>>>>>>> origin/agent/fix-final-devtools
 import { unitToPoints } from '@dockflow/plugin-vector/functions/illustrator/unit-to-points';
 
 const session = (over: Partial<DocumentSession> = {}): DocumentSession => ({

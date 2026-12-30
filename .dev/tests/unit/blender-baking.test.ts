@@ -6,7 +6,7 @@ import {
   bakeObject,
   normalizeBakeSettings,
 } from '@dockflow/plugin-3d/functions/baking';
-import { defaultMaterial } from '@dockflow/plugin-3d/functions/materials';
+import { defaultMaterial } from '@dockflow/plugin-3d/functions/default-material';
 import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   type BlenderSceneDocument,

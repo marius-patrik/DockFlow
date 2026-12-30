@@ -467,17 +467,9 @@
       "types": "./src/use-app-search-input.ts",
       "default": "./src/use-app-search-input.ts"
     },
-    "./confirm/*": {
-      "types": "./src/confirm/*.ts",
-      "default": "./src/confirm/*.ts"
-    },
     "./form-recovery/*": {
       "types": "./src/form-recovery/*.ts",
       "default": "./src/form-recovery/*.ts"
-    },
-    "./panel-states/*": {
-      "types": "./src/panel-states/*.ts",
-      "default": "./src/panel-states/*.ts"
     },
     "./smart-defaults/*": {
       "types": "./src/smart-defaults/*.ts",
@@ -491,25 +483,13 @@
       "types": "./src/context-bus-core.ts",
       "default": "./src/context-bus-core.ts"
     },
-    "./components/panel-states/*": {
-      "types": "./src/components/panel-states/*.tsx",
-      "default": "./src/components/panel-states/*.tsx"
-    },
     "./multi-step-flow/*": {
       "types": "./src/multi-step-flow/*.ts",
       "default": "./src/multi-step-flow/*.ts"
     },
-    "./number-format/*": {
-      "types": "./src/number-format/*.ts",
-      "default": "./src/number-format/*.ts"
-    },
     "./panel-ux/*": {
       "types": "./src/panel-ux/*.ts",
       "default": "./src/panel-ux/*.ts"
-    },
-    "./prompt/*": {
-      "types": "./src/prompt/*.ts",
-      "default": "./src/prompt/*.ts"
     },
     "./detect-shell-kind": {
       "types": "./src/detect-shell-kind.ts",
@@ -530,10 +510,6 @@
     "./document-page-setup": {
       "types": "./src/document-page-setup.ts",
       "default": "./src/document-page-setup.ts"
-    },
-    "./progress/*": {
-      "types": "./src/progress/*.ts",
-      "default": "./src/progress/*.ts"
     },
     "./dock-preview/*": {
       "types": "./src/dock-preview/*.ts",

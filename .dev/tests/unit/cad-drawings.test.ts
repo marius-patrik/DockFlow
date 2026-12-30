@@ -4,11 +4,9 @@ import {
   type CadRecomputeResult,
   defaultCadDesign,
 } from '@dockflow/plugin-cad/functions/cad-types';
-import {
-  drawingSheetToSvg,
-  drawingToDxf,
-  drawingToPdf,
-} from '@dockflow/plugin-cad/functions/drawing-export';
+import { drawingSheetToSvg } from '@dockflow/plugin-cad/functions/drawing-sheet-to-svg';
+import { drawingToDxf } from '@dockflow/plugin-cad/functions/drawing-to-dxf';
+import { drawingToPdf } from '@dockflow/plugin-cad/functions/drawing-to-pdf';
 import {
   createDefaultDrawing,
   drawingModelHash,

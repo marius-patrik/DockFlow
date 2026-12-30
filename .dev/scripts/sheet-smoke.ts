@@ -112,7 +112,7 @@ assert(workbookStatistics(budget).formulas >= 6, 'statistics counts formulas');
 console.log('sheet slice2 smoke: all ok');
 
 // Slice 3: defined names, conditional formatting, data validation
-import { isValidDefinedName } from '../../packages/client/src/lib/sheet-model';
+import { isValidDefinedName } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { evaluateConditionalFormats } from '../../packages/server/src/evaluate-conditional-formats';
 import { evaluateDataValidations } from '../../packages/server/src/evaluate-data-validations';
 
@@ -672,7 +672,6 @@ assert(
 assert(copyPageSetup(setup16, {}).copiedTo.length === 0, 'slice16 copy with one sheet');
 console.log('sheet slice16 smoke: all ok');
 
-import { buildThemeFile, parseThemeFile } from '../../packages/server/src/sheet-theme-file';
 // Slice 17: Page Layout > Themes.
 import { applyTheme } from '../../packages/client/src/lib/apply-theme';
 import { saveCustomTheme } from '../../packages/client/src/lib/save-custom-theme';

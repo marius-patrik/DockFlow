@@ -1,53 +1,48 @@
 import { applyAnimationOperator, evaluateAnimation } from '@dockflow/plugin-3d/functions/animation';
+import { applyCurveOperator } from '@dockflow/plugin-3d/functions/apply-curve-operator';
+import { applyLatticeOperator } from '@dockflow/plugin-3d/functions/apply-lattice-operator';
+import { applyMeshOperator } from '@dockflow/plugin-3d/functions/apply-mesh-operator';
+import { applyPhysicsOperator } from '@dockflow/plugin-3d/functions/apply-physics-operator';
+import { applySculptHide } from '@dockflow/plugin-3d/functions/apply-sculpt-hide';
+import { applySculptMaskBy } from '@dockflow/plugin-3d/functions/apply-sculpt-mask-by';
+import { applySculptMultiresOperator } from '@dockflow/plugin-3d/functions/apply-sculpt-multires-operator';
+import { applySculptTrim } from '@dockflow/plugin-3d/functions/apply-sculpt-trim';
+import { applyShaderNodeOperator } from '@dockflow/plugin-3d/functions/apply-shader-node-operator';
+import { applySlotOperator } from '@dockflow/plugin-3d/functions/apply-slot-operator';
+import { applySurfaceOperator } from '@dockflow/plugin-3d/functions/apply-surface-operator';
+import { applyVolumeOperator } from '@dockflow/plugin-3d/functions/apply-volume-operator';
 import { applyArmatureOperator, evaluateArmature } from '@dockflow/plugin-3d/functions/armature';
+import { assignFacesToSlot } from '@dockflow/plugin-3d/functions/assign-faces-to-slot';
 import { BAKE_TYPES, bakeObject } from '@dockflow/plugin-3d/functions/baking';
-import {
-  builtinBrushAssets,
-  normalizeBrushAssets,
-  upsertBrushAsset,
-} from '@dockflow/plugin-3d/functions/brush-assets';
-import {
-  defaultConstraint,
-  evaluateTransform,
-} from '@dockflow/plugin-3d/functions/evaluate-constraints';
-import {
-  applyCurveOperator,
-  curveLength,
-  defaultCurve,
-  evaluateCurveMesh,
-} from '@dockflow/plugin-3d/functions/evaluate-curve';
-import {
-  applyLatticeOperator,
-  defaultLattice,
-  latticeStatistics,
-} from '@dockflow/plugin-3d/functions/evaluate-lattice';
-import {
-  defaultMetaball,
-  evaluateMetaballFamilyMesh,
-  metaballStatistics,
-} from '@dockflow/plugin-3d/functions/evaluate-metaball';
-import {
-  defaultModifier,
-  evaluateModifiers,
-} from '@dockflow/plugin-3d/functions/evaluate-modifiers';
-import {
-  defaultPointCloud,
-  evaluatePointCloudMesh,
-  pointCloudStatistics,
-} from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
-import {
-  applySurfaceOperator,
-  defaultSurface,
-  evaluateSurfaceMesh,
-  surfaceStatistics,
-} from '@dockflow/plugin-3d/functions/evaluate-surface';
-import { defaultText } from '@dockflow/plugin-3d/functions/evaluate-text';
-import {
-  applyVolumeOperator,
-  defaultVolume,
-  evaluateVolumeMesh,
-  volumeStatistics,
-} from '@dockflow/plugin-3d/functions/evaluate-volume';
+import { builtinBrushAssets } from '@dockflow/plugin-3d/functions/builtin-brush-assets';
+import { cameraFieldOfView } from '@dockflow/plugin-3d/functions/camera-field-of-view';
+import { curveLength } from '@dockflow/plugin-3d/functions/curve-length';
+import { defaultCamera } from '@dockflow/plugin-3d/functions/default-camera';
+import { defaultConstraint } from '@dockflow/plugin-3d/functions/default-constraint';
+import { defaultCurve } from '@dockflow/plugin-3d/functions/default-curve';
+import { defaultEmpty } from '@dockflow/plugin-3d/functions/default-empty';
+import { defaultLattice } from '@dockflow/plugin-3d/functions/default-lattice';
+import { defaultLight } from '@dockflow/plugin-3d/functions/default-light';
+import { defaultMaterial } from '@dockflow/plugin-3d/functions/default-material';
+import { defaultMetaball } from '@dockflow/plugin-3d/functions/default-metaball';
+import { defaultModifier } from '@dockflow/plugin-3d/functions/default-modifier';
+import { defaultPointCloud } from '@dockflow/plugin-3d/functions/default-point-cloud';
+import { defaultShaderTree } from '@dockflow/plugin-3d/functions/default-shader-tree';
+import { defaultSpeaker } from '@dockflow/plugin-3d/functions/default-speaker';
+import { defaultSurface } from '@dockflow/plugin-3d/functions/default-surface';
+import { defaultText } from '@dockflow/plugin-3d/functions/default-text';
+import { defaultVolume } from '@dockflow/plugin-3d/functions/default-volume';
+import { emptyHelperSegments } from '@dockflow/plugin-3d/functions/empty-helper-segments';
+import { evaluateTransform } from '@dockflow/plugin-3d/functions/evaluate-constraints';
+import { evaluateCurveMesh } from '@dockflow/plugin-3d/functions/evaluate-curve-mesh';
+import { evaluateMetaballFamilyMesh } from '@dockflow/plugin-3d/functions/evaluate-metaball-family-mesh';
+import { evaluateModifiers } from '@dockflow/plugin-3d/functions/evaluate-modifiers';
+import { evaluatePhysics } from '@dockflow/plugin-3d/functions/evaluate-physics';
+import { evaluatePointCloudMesh } from '@dockflow/plugin-3d/functions/evaluate-point-cloud-mesh';
+import { evaluateSequencer } from '@dockflow/plugin-3d/functions/evaluate-sequencer';
+import { evaluateShaderTree } from '@dockflow/plugin-3d/functions/evaluate-shader-tree';
+import { evaluateSurfaceMesh } from '@dockflow/plugin-3d/functions/evaluate-surface-mesh';
+import { evaluateVolumeMesh } from '@dockflow/plugin-3d/functions/evaluate-volume-mesh';
 import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
 import {
   applyGeometryNodeOperator,
@@ -63,31 +58,30 @@ import {
   paintTextureStroke,
   sampleImage,
 } from '@dockflow/plugin-3d/functions/images';
-import { importGltfObjects, parseGltfJson } from '@dockflow/plugin-3d/functions/import-gltf';
+import { importGltfObjects } from '@dockflow/plugin-3d/functions/import-gltf-objects';
 import {
   evaluateNumericExpression,
   inputReadout,
   normalizeInput,
 } from '@dockflow/plugin-3d/functions/input';
 import { applyInputOperator } from '@dockflow/plugin-3d/functions/input-operators';
-import {
-  applySlotOperator,
-  assignFacesToSlot,
-  defaultMaterial,
-  materialLibrary,
-  materialPreviewSvg,
-  materialStatistics,
-} from '@dockflow/plugin-3d/functions/materials';
-import {
-  applyMeshOperator,
-  meshEdges,
-  meshStatistics,
-} from '@dockflow/plugin-3d/functions/mesh-operators';
+import { latticeStatistics } from '@dockflow/plugin-3d/functions/lattice-statistics';
+import { lightIlluminanceAt } from '@dockflow/plugin-3d/functions/light-illuminance-at';
+import { maskCoverage } from '@dockflow/plugin-3d/functions/mask-coverage';
+import { materialLibrary } from '@dockflow/plugin-3d/functions/material-library';
+import { materialPreviewSvg } from '@dockflow/plugin-3d/functions/material-preview-svg';
+import { materialStatistics } from '@dockflow/plugin-3d/functions/material-statistics';
+import { meshEdges } from '@dockflow/plugin-3d/functions/mesh-operators';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
+import { metaballStatistics } from '@dockflow/plugin-3d/functions/metaball-statistics';
+import { multiresStatistics } from '@dockflow/plugin-3d/functions/multires-statistics';
 import {
   applyNodeGroupOperator,
   exportNodeGroup,
   nodeGroupUsers,
 } from '@dockflow/plugin-3d/functions/node-groups';
+import { normalizeBrushAssets } from '@dockflow/plugin-3d/functions/normalize-brush-assets';
+import { normalizeTracking } from '@dockflow/plugin-3d/functions/normalize-tracking';
 import {
   applyPaintOperator,
   applyPaintStroke,
@@ -96,29 +90,20 @@ import {
   paintStatistics,
   samplePaint,
 } from '@dockflow/plugin-3d/functions/paint';
+import { parseGltfJson } from '@dockflow/plugin-3d/functions/parse-gltf-json';
 import {
   applyParticleOperator,
   evaluateParticleSystem,
 } from '@dockflow/plugin-3d/functions/particles';
-import { performanceReadout } from '@dockflow/plugin-3d/functions/performance';
 import { applyPerformanceOperator } from '@dockflow/plugin-3d/functions/performance-operators';
-import { applyPhysicsOperator, evaluatePhysics } from '@dockflow/plugin-3d/functions/physics';
+import { performanceReadout } from '@dockflow/plugin-3d/functions/performance-readout';
+import { pointCloudStatistics } from '@dockflow/plugin-3d/functions/point-cloud-statistics';
 import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   applyRenderOperator,
   evaluateCompositor,
   renderPlan,
 } from '@dockflow/plugin-3d/functions/rendering';
-import {
-  cameraFieldOfView,
-  defaultCamera,
-  defaultEmpty,
-  defaultLight,
-  defaultSpeaker,
-  emptyHelperSegments,
-  lightIlluminanceAt,
-  speakerGainAt,
-} from '@dockflow/plugin-3d/functions/scene-objects';
 import { defaultSceneDocument, identityTransform } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   normalizeScripting,
@@ -137,32 +122,15 @@ import {
   sculptStatistics,
   voxelRemesh,
 } from '@dockflow/plugin-3d/functions/sculpt';
-import {
-  applySculptHide,
-  applySculptMaskBy,
-  applySculptTrim,
-} from '@dockflow/plugin-3d/functions/sculpt-advanced';
-import {
-  applySculptMultiresOperator,
-  multiresStatistics,
-} from '@dockflow/plugin-3d/functions/sculpt-multires';
-import { evaluateSequencer, sequencerPlan } from '@dockflow/plugin-3d/functions/sequencer';
 import { applySequencerOperator } from '@dockflow/plugin-3d/functions/sequencer-operators';
-import {
-  evaluateShaderTree,
-  shaderPreviewSvg,
-} from '@dockflow/plugin-3d/functions/shader-evaluate';
-import {
-  applyShaderNodeOperator,
-  defaultShaderTree,
-  SHADER_NODE_CATALOGUE,
-} from '@dockflow/plugin-3d/functions/shader-nodes';
-import {
-  maskCoverage,
-  normalizeTracking,
-  solveReadout,
-} from '@dockflow/plugin-3d/functions/tracking';
+import { sequencerPlan } from '@dockflow/plugin-3d/functions/sequencer-plan';
+import { SHADER_NODE_CATALOGUE } from '@dockflow/plugin-3d/functions/shader-nodes';
+import { shaderPreviewSvg } from '@dockflow/plugin-3d/functions/shader-preview-svg';
+import { solveReadout } from '@dockflow/plugin-3d/functions/solve-readout';
+import { speakerGainAt } from '@dockflow/plugin-3d/functions/speaker-gain-at';
+import { surfaceStatistics } from '@dockflow/plugin-3d/functions/surface-statistics';
 import { applyTrackingOperator } from '@dockflow/plugin-3d/functions/tracking-operators';
+import { upsertBrushAsset } from '@dockflow/plugin-3d/functions/upsert-brush-asset';
 import {
   applyUvEditOperator,
   applyUvMapOperator,
@@ -171,6 +139,7 @@ import {
   uvLayoutSvg,
   uvStatistics,
 } from '@dockflow/plugin-3d/functions/uv-unwrap';
+import { volumeStatistics } from '@dockflow/plugin-3d/functions/volume-statistics';
 import { normalizeWorkspaces, workspacesReadout } from '@dockflow/plugin-3d/functions/workspaces';
 import { applyWorkspacesOperator } from '@dockflow/plugin-3d/functions/workspaces-operators';
 import {

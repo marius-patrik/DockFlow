@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { exportEps } from '../../../plugins/vector/functions/illustrator/formats';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
+import { exportEps } from '@dockflow/plugin-vector/functions/illustrator/export-eps';
 import {
   createDocument,
   fillItem,
@@ -9,7 +10,6 @@ import {
   cmykForVectorExport,
   resolveVectorBlackExport,
 } from '../../../plugins/vector/functions/illustrator/resolve-vector-black-export';
-import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 const prefs = (
   appearanceOfBlack: Partial<ReturnType<typeof defaultVectorPreferences>['appearanceOfBlack']>,

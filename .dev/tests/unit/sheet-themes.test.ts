@@ -1,4 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  blankWorkbook,
+  officeTheme,
+  type SheetWorkbook,
+  sheetWorkbookSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { THEME_COLOR_SLOTS, THEME_GALLERY } from '@dockflow/plugin-sheet/functions/sheet-themes';
 import { applyTheme } from '../../../packages/client/src/lib/apply-theme';
 import { applyThemeTint } from '../../../packages/client/src/lib/apply-theme-tint';
 import { deleteCustomTheme } from '../../../packages/client/src/lib/delete-custom-theme';
@@ -7,13 +14,6 @@ import { saveCustomTheme } from '../../../packages/client/src/lib/save-custom-th
 import { setThemeColors } from '../../../packages/client/src/lib/set-theme-colors';
 import { setThemeEffects } from '../../../packages/client/src/lib/set-theme-effects';
 import { setThemeFonts } from '../../../packages/client/src/lib/set-theme-fonts';
-import {
-  blankWorkbook,
-  officeTheme,
-  type SheetWorkbook,
-  sheetWorkbookSchema,
-} from '../../../packages/client/src/lib/sheet-model';
-import { THEME_COLOR_SLOTS, THEME_GALLERY } from '../../../packages/client/src/lib/sheet-themes';
 import { themeColorSteps } from '../../../packages/client/src/lib/theme-color-steps';
 import { themeFromXml } from '../../../packages/client/src/lib/theme-from-xml';
 import { themeInfo } from '../../../packages/client/src/lib/theme-info';

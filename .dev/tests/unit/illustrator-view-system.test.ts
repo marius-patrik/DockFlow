@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+<<<<<<< HEAD
+=======
+import { panView } from '@dockflow/plugin-pcb/functions/pan-view';
+>>>>>>> origin/agent/fix-final-devtools
 import { alignNodeToPixelGrid } from '@dockflow/plugin-vector/functions/illustrator/align-node-to-pixel-grid';
 import { animatedZoomSteps } from '@dockflow/plugin-vector/functions/illustrator/animated-zoom-steps';
 import { applyPerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/apply-perspective-preset';
@@ -16,17 +20,27 @@ import { moveInPlane } from '@dockflow/plugin-vector/functions/illustrator/move-
 import { movePerspectiveHandle } from '@dockflow/plugin-vector/functions/illustrator/move-perspective-handle';
 import { navigatorCentre } from '@dockflow/plugin-vector/functions/illustrator/navigator-centre';
 import { navigatorGeometry } from '@dockflow/plugin-vector/functions/illustrator/navigator-geometry';
+<<<<<<< HEAD
 import { panView } from '@dockflow/plugin-vector/functions/illustrator/pan-view';
+=======
+>>>>>>> origin/agent/fix-final-devtools
 import { previewStatus } from '@dockflow/plugin-vector/functions/illustrator/preview-status';
 import { releaseGuides } from '@dockflow/plugin-vector/functions/illustrator/release-guides';
 import { rotateViewPoint } from '@dockflow/plugin-vector/functions/illustrator/rotate-view-point';
 import { rulerOrigin } from '@dockflow/plugin-vector/functions/illustrator/ruler-origin';
+<<<<<<< HEAD
 import { rulerTicks } from '@dockflow/plugin-vector/functions/illustrator/ruler-ticks';
+=======
+>>>>>>> origin/agent/fix-final-devtools
 import { savePerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/save-perspective-preset';
 import { scrubbyZoom } from '@dockflow/plugin-vector/functions/illustrator/scrubby-zoom';
 import { snapToPixel } from '@dockflow/plugin-vector/functions/illustrator/snap-to-pixel';
 import { zoomAtPoint } from '@dockflow/plugin-vector/functions/illustrator/zoom-at-point';
 import { zoomMarquee } from '@dockflow/plugin-vector/functions/illustrator/zoom-marquee';
+<<<<<<< HEAD
+=======
+import { rulerTicks } from '../../../packages/client/src/lib/ruler-ticks';
+>>>>>>> origin/agent/fix-final-devtools
 
 const rect = (id: string, x: number, y: number, w = 100, h = 80) => ({
   kind: 'shape' as const,

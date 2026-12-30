@@ -11,8 +11,8 @@ import {
   noteSeparatorRenderPlan,
   separatorsFromNoteOptions,
   toSpecialNoteEntries,
-} from '../../../packages/client/src/lib/document/note-separators';
-import { DEFAULT_NOTE_OPTIONS } from '../../../packages/client/src/lib/document/references';
+} from '@dockflow/plugin-document/functions/note-separators';
+import { DEFAULT_NOTE_OPTIONS } from '@dockflow/plugin-document/functions/references';
 
 describe('document note separators', () => {
   test('defaults match NoteOptions; missing fields default, empty fields stay deleted', () => {

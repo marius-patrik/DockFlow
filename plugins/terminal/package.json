@@ -62,7 +62,11 @@
       "types": "./manifest.json",
       "default": "./manifest.json"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./components/terminal-host/*": {
+      "default": "./components/terminal-host/*.ts",
+      "types": "./components/terminal-host/*.ts"
+    }
   },
   "files": [
     "components",
@@ -80,33 +84,5 @@
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-i18next": "^18.0.5"
-  },
-  "exports": {
-    "./components/*": {
-      "default": "./components/*.tsx",
-      "types": "./components/*.tsx"
-    },
-    "./components/terminal-host/*": {
-      "default": "./components/terminal-host/*.ts",
-      "types": "./components/terminal-host/*.ts"
-    },
-    "./functions/*": {
-      "default": "./functions/*.ts",
-      "types": "./functions/*.ts"
-    },
-    "./package.json": "./package.json"
-  },
-  "files": [
-    "components",
-    "functions"
-  ],
-  "license": "AGPL-3.0-only",
-  "name": "@dockflow/plugin-terminal",
-  "private": true,
-  "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit"
-  },
-  "sideEffects": false,
-  "type": "module",
-  "version": "0.1.6241"
+  }
 }

@@ -8,9 +8,15 @@
  * and the generated index itself are excluded. A unit test re-scans and fails when the index is
  * stale; regenerate with `bun .dev/scripts/theme-var-usage.ts`.
  */
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
+import { THEME_VARIABLES } from '../../packages/lib/src/theme-registry';
 import { buildThemeVarUsage } from './build-theme-var-usage';
+import { usage } from './music-library-health-smoke';
 import { renderThemeVarUsageParts } from './render-theme-var-usage-parts';
 
 export type ThemeVarUsage = Record<string, { area: string; count: number }[]>;
@@ -29,34 +35,6 @@ function areaOf(relativePath: string): string {
   if (relativePath === 'packages/client/src/index.css') return 'index.css';
   const segments = relativePath.split('/');
   return segments[1] ?? 'src';
-}
-
-export function buildThemeVarUsage(root: string): ThemeVarUsage {
-  const registered = new Set(THEME_VARIABLES.map((variable) => variable.name));
-  const counts = new Map<string, Map<string, number>>();
-  const files = globSync(
-    '{packages/{client,lib}/src,plugins/*/{components,functions}}/**/*.{ts,tsx,css}',
-    { cwd: root },
-  ).sort();
-  for (const file of files) {
-    if (EXCLUDED.some((prefix) => file.startsWith(prefix))) continue;
-    const text = readFileSync(path.join(root, file), 'utf8');
-    for (const match of text.matchAll(/var\(\s*(--[\w-]+)/g)) {
-      const name = match[1]!;
-      if (!registered.has(name)) continue;
-      const area = areaOf(file);
-      const byArea = counts.get(name) ?? new Map<string, number>();
-      byArea.set(area, (byArea.get(area) ?? 0) + 1);
-      counts.set(name, byArea);
-    }
-  }
-  const usage: ThemeVarUsage = {};
-  for (const name of [...counts.keys()].sort()) {
-    usage[name] = [...(counts.get(name) ?? new Map())]
-      .map(([area, count]) => ({ area, count }))
-      .sort((a, b) => b.count - a.count || a.area.localeCompare(b.area));
-  }
-  return usage;
 }
 
 /**
@@ -97,10 +75,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
  * theme-var-usage-data/, so no generated file is a god-file. Parts
  * chunk whole variable entries to roughly 650 lines each.
  */
-export function renderThemeVarUsageParts(usage: ThemeVarUsage): {
-  entry: string;
-  parts: { name: string; text: string }[];
-} {
+ {
   const entries = Object.entries(usage);
   const chunks: [string, { area: string; count: number }[]][][] = [];
   let current: [string, { area: string; count: number }[]][] = [];

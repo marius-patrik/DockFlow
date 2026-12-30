@@ -1,4 +1,4 @@
-import type { Token } from './silent-catch';
+import type { Token } from './merge-artefacts';
 
 /** Split a block's inner tokens into top-level statements. */
 export function statements(tokens: Token[], from: number, to: number): Array<[number, number]> {

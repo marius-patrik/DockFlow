@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { findInWorkbook } from '../../../packages/client/src/lib/find-in-workbook';
 import { goToSpecial } from '../../../packages/client/src/lib/go-to-special';
 import { replaceInWorkbook } from '../../../packages/client/src/lib/replace-in-workbook';
 import { resolveGoTo } from '../../../packages/client/src/lib/resolve-go-to';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 
 function fixture(): SheetWorkbook {
   const wb = blankWorkbook('Find');

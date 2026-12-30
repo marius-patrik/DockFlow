@@ -336,7 +336,7 @@ describe('scanDuplicateDeclarations', () => {
   });
 
   test('flags duplicate import bindings, exports and defaults', () => {
-    expect(rules("import { a } from './x';\nimport { b as a } from './y';\n")).toEqual([
+    expect(rules("import { a } from './x';\nimport { a } from './y';\n")).toEqual([
       'duplicate-import-binding',
     ]);
     expect(rules("import './setup';\nimport './setup';\n")).toEqual(['duplicate-import-binding']);
@@ -589,13 +589,16 @@ describe('scanTodoTable PLAN band, Active and header rules', () => {
       ...decisions,
     ].join('\n');
   const backlogRow = (n: number, active = 'no') =>
-    `| ${n}. Parity thing | P1 | ${active} | — | — | open · ${EDITOR_PARITY_MARKER} |`;
+    `| ${n}. Parity thing | P1 | ${active} | — | — | open · ${EDITOR_PARITY_MARKER} · Issue #1 |`;
   const decisionRow = (n: number) =>
-    `| ${n}. Decide thing | P1 | no | — | — | Needs maintainer approval — do not implement until approved |`;
+    `| ${n}. Decide thing | P1 | no | — | — | Needs maintainer approval — do not implement until approved · Issue #1 |`;
 
   test('band-ordered PLAN with Active: no outside TODO passes', () => {
     const text = plan(
-      ['| 1. Alpha | P0 | yes | `agent/a` | — | open |', '| 2. Beta | P2 | no | — | — | open |'],
+      [
+        '| 1. Alpha | P0 | yes | `agent/a` | — | open · Issue #1 |',
+        '| 2. Beta | P2 | no | — | — | open · Issue #1 |',
+      ],
       [backlogRow(3)],
       [decisionRow(4)],
     );

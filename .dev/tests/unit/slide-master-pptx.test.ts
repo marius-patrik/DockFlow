@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { ensureMasters } from '@dockflow/plugin-slide/functions/slide-masters';
+import { blankDeck, slideDeckSchema } from '@dockflow/plugin-slide/functions/slide-model';
 import JSZip from 'jszip';
-import { ensureMasters } from '../../../packages/client/src/lib/slide-masters';
-import { blankDeck, slideDeckSchema } from '../../../packages/client/src/lib/slide-model';
 import { exportDeckToPptx, importPptxToDeck } from '../../../packages/server/src/slide-pptx';
 
 /** Deck whose master levels exercise bullet, numbering and none (§12). */

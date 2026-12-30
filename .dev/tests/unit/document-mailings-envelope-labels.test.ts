@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { LABELS } from '../../../packages/client/src/lib/document/mailings';
 import {
   customLabelIssues,
   customLabelToLabelSize,
@@ -13,7 +12,8 @@ import {
   normalizeEnvelopeOptions,
   propagateLabelTemplate,
   returnAddressDefault,
-} from '../../../packages/client/src/lib/document/mailings-envelope-labels';
+} from '@dockflow/plugin-document/functions/mailings-envelope-labels';
+import { LABELS } from '../../../packages/client/src/lib/document/mailings';
 
 const l7160 = {
   id: 'avery-l7160',

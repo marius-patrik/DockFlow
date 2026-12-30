@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { emptyBoard, type FootprintInstance } from '@dockflow/plugin-pcb/functions/board';
+import { exportStepMeshes } from '@dockflow/plugin-pcb/functions/export-step-meshes';
 import { boxMesh, meshBounds } from '@dockflow/plugin-pcb/functions/model-mesh';
-import { exportStepMeshes, parseStepModel } from '@dockflow/plugin-pcb/functions/step-model';
+import { parseStepModel } from '@dockflow/plugin-pcb/functions/parse-step-model';
 import {
   buildBoardScene,
   crossProbeTarget,

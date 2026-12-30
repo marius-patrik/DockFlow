@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { bakedFrame } from '@dockflow/plugin-3d/functions/baked-frame';
 import {
   defaultValueForZoneType,
   planRepeatZone,
@@ -9,7 +10,10 @@ import {
   simulationDeltaTimeSeconds,
   type ZoneNodeDefinition,
 } from '@dockflow/plugin-3d/functions/simulation-repeat-zone-definition';
+<<<<<<< HEAD
 import { bakedFrame } from '@dockflow/plugin-3d/functions/simulation-repeat-zones';
+=======
+>>>>>>> origin/agent/fix-final-devtools
 
 const simInput: ZoneNodeDefinition = {
   nodeId: 'sim-in',

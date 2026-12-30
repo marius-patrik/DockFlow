@@ -1,8 +1,9 @@
 // biome-ignore-all lint/style/useNamingConvention: SQL column and env var names are the fixture
 import { describe, expect, test } from 'bun:test';
 import type { BlobStore } from '../../../packages/server/src/blob-store';
-import { sha256Hex } from '../../../packages/server/src/blob-store';
+
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
+import { sha256Hex } from '../../../packages/server/src/sha256-hex';
 import {
   exportArtefactMaxBytes,
   exportArtefactsFromAudit,

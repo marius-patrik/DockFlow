@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { workspaceInvites } from '../../../packages/client/src/db/workspace-schema';
 import { canInviteAtRole } from '../../../packages/server/src/can-invite-at-role';
+import { workspaceInvites } from '../../../packages/server/src/db/workspace-schema';
 import { generateWorkspaceInviteToken } from '../../../packages/server/src/generate-workspace-invite-token';
 import { hashWorkspaceInviteToken } from '../../../packages/server/src/hash-workspace-invite-token';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';

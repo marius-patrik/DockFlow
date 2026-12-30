@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import { buildVertexBatches } from '../../../plugins/vector/components/illustrator/webgpu-renderer/part-01';
 import {
   createDocument,
@@ -12,7 +13,6 @@ import {
   displayRgbaForVectorBlack,
   resolveVectorBlackDisplay,
 } from '../../../plugins/vector/functions/illustrator/resolve-vector-black-display';
-import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 const prefs = (
   appearanceOfBlack: Partial<ReturnType<typeof defaultVectorPreferences>['appearanceOfBlack']>,

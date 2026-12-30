@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { applySubtotals } from '../../../packages/client/src/lib/apply-subtotals';
 import { autoOutline } from '../../../packages/client/src/lib/auto-outline';
 import { clearOutline } from '../../../packages/client/src/lib/clear-outline';
@@ -7,7 +8,6 @@ import { outlineInfo } from '../../../packages/client/src/lib/outline-info';
 import { removeSubtotals } from '../../../packages/client/src/lib/remove-subtotals';
 import { setGroupCollapsed } from '../../../packages/client/src/lib/set-group-collapsed';
 import { setOutlineSettings } from '../../../packages/client/src/lib/set-outline-settings';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import { showOutlineLevel } from '../../../packages/client/src/lib/show-outline-level';
 import { ungroupRange } from '../../../packages/client/src/lib/ungroup-range';
 

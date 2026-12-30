@@ -128,13 +128,13 @@ export interface Violation {
   rule: string;
 }
 
-const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
+export const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   client: ['server', 'db', 'node'],
   lib: ['server', 'db', 'node'],
   core: ['node'],
   plugin: ['node'],
 };
-const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
+export const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   server: ['client'],
   db: ['client', 'server'],
   core: ['client', 'server', 'db', 'lib'],
@@ -195,38 +195,6 @@ function scan(): Violation[] {
     .sort();
   return files.flatMap((f) => checkFile(f, readFileSync(path.join(root, f), 'utf8')));
 }
-
-const root = path.resolve(import.meta.dir, '../..');
-
-const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
-
-export type Zone = 'client' | 'server' | 'db' | 'lib' | 'core' | 'other';
-
-export interface ImportRef {
-  specifier: string;
-  typeOnly: boolean;
-  line: number;
-}
-
-export interface Violation {
-  file: string;
-  line: number;
-  specifier: string;
-  rule: string;
-}
-
-export const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
-  client: ['server', 'db', 'node'],
-  lib: ['server', 'db', 'node'],
-  core: ['node'],
-  plugin: ['node'],
-};
-
-export const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
-  server: ['client'],
-  db: ['client', 'server'],
-  core: ['client', 'server', 'db', 'lib'],
-};
 
 if (import.meta.main) {
   const violations = scan();

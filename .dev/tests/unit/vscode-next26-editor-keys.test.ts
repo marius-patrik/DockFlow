@@ -2,16 +2,17 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
 import { parse as parseYaml } from 'yaml';
-import { clearContextKeys, setContextKey } from '@/lib/keybinding-when/context-keys';
+import { clearContextKeys } from '@/lib/keybinding-when/clear-context-keys';
+import { setContextKey } from '@/lib/keybinding-when/set-context-key';
 import {
   bindingFor,
   bindingFromEvent,
   handleBinding,
-  registerCommand,
   setBindingOverrides,
   setWhenClauseOverrides,
 } from '@/lib/keybindings';
 import { normalizeVscodeKey } from '@/lib/keybindings-json/normalize-vscode-key';
+import { registerCommand } from '@/lib/register-command';
 
 const YAML_PATH = '.data/resourcepacks/vscode/profiles/keybindings.yaml';
 const JSON_PATH = '.data/resourcepacks/vscode/profiles/vscode-keybindings.json';

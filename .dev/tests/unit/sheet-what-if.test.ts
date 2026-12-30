@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { consolidate } from '../../../packages/server/src/consolidate';
 import { dataTable } from '../../../packages/server/src/data-table';
 import { deleteScenario } from '../../../packages/server/src/delete-scenario';

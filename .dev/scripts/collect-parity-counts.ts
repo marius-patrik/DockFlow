@@ -4,12 +4,12 @@ import { countCheckboxes } from './count-checkboxes';
 import type { ParityCount } from './parity-count';
 
 export function collectParityCounts(root: string): ParityCount[] {
-  const parityDir = path.join(root, '.agents/notes/requirements');
+  const parityDir = path.join(root, '.agents/requirements');
   const parityFiles = existsSync(parityDir)
     ? readdirSync(parityDir)
         .filter((f) => f.endsWith('.md') && f !== 'README.md')
         .sort()
-        .map((f) => `.agents/notes/requirements/${f}`)
+        .map((f) => `.agents/requirements/${f}`)
     : [];
   const files = parityFiles;
   return files.map((file) => {

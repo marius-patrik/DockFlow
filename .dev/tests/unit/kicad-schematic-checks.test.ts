@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { annotateSchematic } from '@dockflow/plugin-pcb/functions/annotate-schematic';
+import { ercReport } from '@dockflow/plugin-pcb/functions/erc-report';
+import { exportNetlist } from '@dockflow/plugin-pcb/functions/export-netlist';
+import { runErcFull } from '@dockflow/plugin-pcb/functions/run-erc-full';
 import { emptySchematic, newUuid, type Schematic } from '@dockflow/plugin-pcb/functions/schematic';
-import {
-  annotateSchematic,
-  ercReport,
-  exportNetlist,
-  runErcFull,
-} from '@dockflow/plugin-pcb/functions/schematic-checks';
 
 function divider(): Schematic {
   const schematic = emptySchematic();

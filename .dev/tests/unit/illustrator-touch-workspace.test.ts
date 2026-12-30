@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import {
   applyTouchGesture,
   touchGestureEnabled,
   touchWorkspaceMetrics,
   twoPointerGesture,
 } from '../../../plugins/vector/functions/illustrator/touch-workspace';
-import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 const touchPrefs = () => {
   const prefs = defaultVectorPreferences();

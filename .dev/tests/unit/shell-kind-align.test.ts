@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
-import { defaultDictationLanguage } from '@dockflow/plugin-document/functions/dictation';
+import { defaultDictationLanguage } from '@dockflow/plugin-document/functions/default-dictation-language';
 import {
   defaultBinding,
   effectiveBinding,

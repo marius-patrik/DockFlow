@@ -9,8 +9,8 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { contrastPairs } from '../../packages/client/src/lib/contrast/contrast-pairs';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
+import { contrastPairs } from '../../packages/lib/src/contrast/contrast-pairs';
 
 const root = path.join(import.meta.dir, '../..');
 type Rgba = [number, number, number, number];

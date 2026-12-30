@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { githubSessionsUrl } from '../../../packages/client/src/lib/github-enterprise';
 import { resolveGithubStoredHostname } from '../../../packages/client/src/lib/resolve-github-stored-hostname';
+import { githubSessionsUrl } from '../../../packages/lib/src/github-enterprise';
 
 describe('resolveGithubStoredHostname (sessions handoff chain)', () => {
   test('blank persisted hostname is no connection, never github.com', () => {

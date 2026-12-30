@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { annotateSchematic } from '@dockflow/plugin-pcb/functions/annotate-schematic';
+import { changeSymbol } from '@dockflow/plugin-pcb/functions/change-symbol';
+import { pinTable } from '@dockflow/plugin-pcb/functions/pin-table';
+import { runErcFull } from '@dockflow/plugin-pcb/functions/run-erc-full';
 import {
   compileNets,
   emptySchematic,
@@ -7,14 +11,11 @@ import {
   runErc,
   serializeSchematic,
 } from '@dockflow/plugin-pcb/functions/schematic';
-import { annotateSchematic, runErcFull } from '@dockflow/plugin-pcb/functions/schematic-checks';
 import {
   applySymbolProperties,
-  changeSymbol,
   chooserEntries,
   displayReference,
   normalizeSymbolChooserState,
-  pinTable,
   placeSymbolUnit,
   recordRecentSymbol,
   remainingUnits,

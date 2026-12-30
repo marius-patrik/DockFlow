@@ -1,5 +1,5 @@
+import { DAY_MS } from '@dockflow/plugin-music/functions/music-stats';
 import {
-  DAY_MS,
   MAX_QUARANTINE_DAYS,
   type QuarantineEntry,
   type QuarantineVerdict,

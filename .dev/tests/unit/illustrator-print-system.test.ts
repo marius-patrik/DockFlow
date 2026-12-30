@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+<<<<<<< HEAD
+=======
+import { normalizePrintSettings } from '@dockflow/plugin-document/functions/normalize-print-settings';
+>>>>>>> origin/agent/fix-final-devtools
 import { deletePrintPreset } from '@dockflow/plugin-vector/functions/illustrator/delete-print-preset';
 import { exportPrintPresets } from '@dockflow/plugin-vector/functions/illustrator/export-print-presets';
 import { flattenerDecision } from '@dockflow/plugin-vector/functions/illustrator/flattener-decision';
@@ -12,7 +16,10 @@ import {
   type VectorDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { normalizePrintPresets } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-presets';
+<<<<<<< HEAD
 import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
+=======
+>>>>>>> origin/agent/fix-final-devtools
 import {
   defaultPrintSettings,
   linkInventory,

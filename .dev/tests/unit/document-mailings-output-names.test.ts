@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 import {
   mailingsOutputNamesCatalogue,
   outputNamePatternFields,
   planMergeOutputNames,
   sanitizeFileNameStem,
-} from '../../../packages/client/src/lib/document/mailings-output-names';
+} from '@dockflow/plugin-document/functions/mailings-output-names';
+import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 
 const table = parseRecipientText(
   'FirstName,LastName,City\nJán,Novák,Bratislava\nEva,Novák,Košice\nJán,Novák,Bratislava',

@@ -1,4 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { applySculptHide } from '@dockflow/plugin-3d/functions/apply-sculpt-hide';
+import { applySculptMaskBy } from '@dockflow/plugin-3d/functions/apply-sculpt-mask-by';
+import { collapseShortEdges } from '@dockflow/plugin-3d/functions/collapse-short-edges';
+import { lazyMousePoints } from '@dockflow/plugin-3d/functions/lazy-mouse-points';
+import { pointInLasso } from '@dockflow/plugin-3d/functions/point-in-lasso';
 import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   applySculptFaceSetOperator,
@@ -9,12 +14,6 @@ import {
   sculptStatistics,
   strokeDabs,
 } from '@dockflow/plugin-3d/functions/sculpt';
-import { applySculptHide, applySculptMaskBy } from '@dockflow/plugin-3d/functions/sculpt-advanced';
-import {
-  collapseShortEdges,
-  lazyMousePoints,
-  pointInLasso,
-} from '@dockflow/plugin-3d/functions/sculpt-stroke';
 
 const brush = (patch: Partial<SculptBrush>): SculptBrush => ({
   ...defaultSculptBrush(),

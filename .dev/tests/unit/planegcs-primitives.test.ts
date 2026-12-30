@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+<<<<<<< HEAD
 import { planegcsPrimitives, planegcsPrimitives } from '@dockflow/plugin-cad/functions/planegcs-primitives';
+=======
+import { planegcsPrimitives } from '@dockflow/plugin-cad/functions/planegcs-primitives';
+>>>>>>> origin/agent/fix-final-devtools
 import { measureDimension, solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
 import { solveSketchPlanegcs } from '../../../packages/server/src/cad/planegcs-solve';
 

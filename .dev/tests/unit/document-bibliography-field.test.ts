@@ -14,7 +14,7 @@ import {
   serializeBibliographySourcesXml,
   sourceRecordsToBibliographySourcesPart,
   sourceRecordToBibliographyXmlSource,
-} from '../../../packages/client/src/lib/document/bibliography-field';
+} from '@dockflow/plugin-document/functions/bibliography-field';
 
 const WORD_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <b:Sources SelectedStyle="\\APA.XSL" StyleName="APA" xmlns:b="${BIBLIOGRAPHY_NAMESPACE}">

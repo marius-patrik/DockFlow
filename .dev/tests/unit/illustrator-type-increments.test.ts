@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultCharacterAttrs } from '@dockflow/plugin-vector/functions/illustrator/default-character-attrs';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import { applyTypeIncrement } from '../../../plugins/vector/functions/illustrator/apply-type-increment';
 import { stepTypeValue } from '../../../plugins/vector/functions/illustrator/step-type-value';
-import { defaultCharacterAttrs } from '../../../plugins/vector/functions/illustrator/text';
-import {
-  defaultVectorPreferences,
-  type VectorPreferences,
-} from '../../../plugins/vector/functions/illustrator/workspace';
+import type { VectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 function prefsWith(type: Partial<VectorPreferences['type']>): VectorPreferences {
   const prefs = defaultVectorPreferences();

@@ -20,7 +20,7 @@ import {
   missingMarkers,
 } from '@dockflow/plugin-document/functions/verification';
 import JSZip from 'jszip';
-import { pandocConvert } from '../../packages/server/src/document-tools';
+import { pandocConvert } from '../../packages/server/src/pandoc-convert';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {

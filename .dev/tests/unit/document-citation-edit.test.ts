@@ -5,7 +5,7 @@ import {
   convertCitationToStaticText,
   normalizeCitationOptions,
   validateCitationOptions,
-} from '@/lib/document/citation-edit';
+} from '@dockflow/plugin-document/functions/citation-edit';
 import type { TiptapNode } from '@/lib/document-types';
 
 const smith = {

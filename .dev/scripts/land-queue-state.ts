@@ -53,12 +53,41 @@ export interface CiRunObservation {
   jobs: CiJobObservation[];
 }
 
-export type CiVerdict = 'red' | 'green' | 'pending';
+export type CiVerdict =
+  'red' | 'green' | 'pending' | 'inconclusive' | 'superseded' | 'query-failed';
 
 export type CiCheck =
   { kind: 'run'; run: CiRunObservation } | { kind: 'no-run' } | { kind: 'query-failed' };
 
 export const failedJobConclusions = new Set(['failure', 'timed_out', 'startup_failure']);
+
+/** Completed-run conclusions that carry no verdict on the head. */
+export const inconclusiveConclusions = new Set([
+  'cancelled',
+  'skipped',
+  'neutral',
+  'action_required',
+  'stale',
+]);
+
+/** State with the CI pause (red + inconclusive tracking) cleared. */
+export function withoutCiPause(state: QueueState, now: string): QueueState {
+  const next: QueueState = { ...state, updatedAt: now };
+  delete next.ciRedSha;
+  delete next.ciInconclusiveSha;
+  delete next.ciInconclusiveSince;
+  return next;
+}
+
+/** Land-queue daemon liveness as read from daemon.json. */
+export interface DaemonInfo {
+  pid: number;
+  alive: boolean;
+  heartbeatAt?: string;
+  intervalMs?: number;
+}
+
+export type DaemonWatchdogVerdict = 'absent' | 'dead' | 'healthy' | 'stale-heartbeat';
 
 /**
  * Conflict files named by a held reason, in the two shapes the

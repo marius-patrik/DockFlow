@@ -38,7 +38,9 @@ import {
   isDatabaseRequirementsPath,
   mergeDatabaseRequirements,
 } from './database-requirements-merge';
+import { isTodoPath } from './is-todo-path';
 import { mergeFileText } from './merge-file';
+import { mergeTodoTables } from './merge-todo-tables';
 import {
   isMigrationCollisionPath,
   MIGRATIONS_DIR,
@@ -49,13 +51,9 @@ import {
   rechainSnapshot,
   rewriteTagReferences,
 } from './migration-renumber';
-import {
-  isTodoPath,
-  mergeTodoTables,
-  parseTodoRows,
-  todoItemKey,
-  todoRowNumber,
-} from './todo-table';
+import { todoItemKey } from './todo-item-key';
+import { todoRowNumber } from './todo-row-number';
+import { parseTodoRows } from './todo-table-parse-todo-rows';
 
 /** Repo the integrator lands in (temp repos in tests override). */
 export function landingRoot(): string {

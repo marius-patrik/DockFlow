@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import type { Breakpoint } from '@dockflow/plugin-code/functions/debug-breakpoints';
 import {
   applyBreakpointReconciliation,
   planBreakpointSync,
   reconcileBreakpointSync,
   summarizeBreakpointSync,
 } from '../../../packages/client/src/lib/debug-breakpoint-sync';
-import type { Breakpoint } from '../../../packages/client/src/lib/debug-breakpoints';
 
 const bp = (overrides: Partial<Breakpoint> & { id: string }): Breakpoint => ({
   kind: 'line',

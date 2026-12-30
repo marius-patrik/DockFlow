@@ -1,4 +1,7 @@
-import { CONDITIONAL_BG_ACCENT, type HighlightFinding } from './highlight-surfaces';
+import {
+  CONDITIONAL_SELECTED_PAINT as CONDITIONAL_BG_ACCENT,
+  type HighlightFinding,
+} from './highlight-surfaces';
 
 export function scanSource(file: string, text: string): HighlightFinding[] {
   const findings: HighlightFinding[] = [];

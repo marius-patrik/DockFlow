@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { parseMidiFile } from '../../../packages/client/src/lib/parse-midi-file';
 import type { MidiEvent, MidiFile } from '../../../plugins/music/functions/music-midi';
-import { parseMidiFile } from '../../../plugins/music/functions/music-midi';
 import {
   midiControllerAutomation,
   midiControllerDefaults,

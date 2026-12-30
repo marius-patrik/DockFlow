@@ -70,20 +70,33 @@ import {
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
+import type { daemonInfo as DaemonInfo } from '../../packages/server/src/tailscale/daemon-info';
 import { acquireIntegrationLock } from './acquire-integration-lock';
+import { applyCiCheck } from './apply-ci-check';
 import { applyCiObservation } from './apply-ci-observation';
 import { claimBatch } from './claim-batch';
+import { daemonWatchdog } from './daemon-watchdog';
 import { emptyState } from './empty-state';
 import { enqueueEntries } from './enqueue-entries';
 import { firstError } from './first-error';
 import { git } from './git';
 import { isEmptyPreCreated } from './is-empty-pre-created';
 import { landBranches } from './land-branches';
-import type { CiJobObservation, HeldVerdict, QueueEntry, QueueState } from './land-queue-state';
+import {
+  type CiJobObservation,
+  type HeldVerdict,
+  type QueueEntry,
+  type QueueState,
+  requeueRuleResolvedHeld,
+} from './land-queue-state';
+import { isRuleResolvedConflictPath } from './landing-merge';
 import { landingRemote } from './landing-remote';
 import { landingRoot } from './landing-root';
+import { isMigrationCollisionPath } from './migration-renumber';
+import { migrationRenumberPlanFor } from './migration-renumber-plan-for';
 import { pruneStaleHeld } from './prune-stale-held';
 import { requeueStaleClaims } from './requeue-stale-claims';
+import { selectCiRun } from './select-ci-run';
 import { settleEntries } from './settle-entries';
 import { sortQueue } from './sort-queue';
 

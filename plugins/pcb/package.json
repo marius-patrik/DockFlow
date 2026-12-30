@@ -131,7 +131,11 @@
       "types": "./functions/view3d/*.ts"
     },
     "./manifest.json": "./manifest.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./components/pcb-host/*": {
+      "default": "./components/pcb-host/*.ts",
+      "types": "./components/pcb-host/*.ts"
+    }
   },
   "files": [
     "components",

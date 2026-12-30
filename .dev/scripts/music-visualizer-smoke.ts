@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
+import { VISUALIZER_PRESETS } from '@dockflow/plugin-music/functions/music-visualizer';
 import { artworkPalette } from '../../packages/client/src/lib/artwork-palette';
 import { bassEnergy } from '../../packages/client/src/lib/bass-energy';
 import { beatPulse } from '../../packages/client/src/lib/beat-pulse';
 import { frameLevels } from '../../packages/client/src/lib/frame-levels';
 import { lyricsOffsetKey } from '../../packages/client/src/lib/lyrics-offset-key';
-import { VISUALIZER_PRESETS } from '../../packages/client/src/lib/music-visualizer';
 import { spectrumBars } from '../../packages/client/src/lib/music-visualizer-spectrum-bars';
 import { parseLyricsOffsets } from '../../packages/client/src/lib/parse-lyrics-offsets';
 import { parseVisualizerPrefs } from '../../packages/client/src/lib/parse-visualizer-prefs';

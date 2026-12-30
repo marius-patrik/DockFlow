@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { listCommands } from '@/lib/list-commands';
-import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
-import { parseYaml } from '@/lib/parse-yaml';
-import { runCommandById } from '@/lib/run-command-by-id';
-import { parseCodeSnippets, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
+import {
+  parseCodeSnippets,
+  SNIPPETS_TEMPLATE,
+} from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
 import {
   parseWorkspaceSymbolResults,
   WORKSPACE_SYMBOL_QUERY,
@@ -12,6 +11,7 @@ import {
 import { parseWorkspaceTasks } from '@dockflow/plugin-code/functions/tasks/parse-workspace-tasks';
 import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { listCommands, runCommandById } from '@/lib/keybindings';
+
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { parseYaml } from '@/lib/parse-yaml';
 

@@ -37,7 +37,7 @@
  * portable jobs to hosted ubuntu.
  */
 
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, lstatSync } from 'node:fs';
 import path from 'node:path';
 import { poolRunner } from './ci-runner-allocator';
 
@@ -136,7 +136,6 @@ async function compareFiles(
     Number(count) >= 300 ? null : lines.flatMap((line) => line.split('\t').filter(Boolean));
   return { status, files };
 }
-
 
 export interface CompareVerdict {
   docsOnly: boolean;

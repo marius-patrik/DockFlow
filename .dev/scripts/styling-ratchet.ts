@@ -15,6 +15,7 @@
  *
  * Usage: bun .dev/scripts/styling-ratchet.ts
  */
+import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { toPosixPath } from './posix-path';
 

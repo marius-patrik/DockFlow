@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { calculateWorkbookNow } from '../../../packages/server/src/calculate-workbook-now';
 import { calculationStatus } from '../../../packages/server/src/calculation-status';
 import { dependencyOrder } from '../../../packages/server/src/dependency-order';
@@ -8,7 +8,6 @@ import { isVolatileFormula } from '../../../packages/server/src/is-volatile-form
 import { setCalculationSettings } from '../../../packages/server/src/set-calculation-settings';
 import { workbookToXlsx } from '../../../packages/server/src/sheet-xlsx/workbook-to-xlsx';
 import { xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx/xlsx-to-workbook';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Calc');

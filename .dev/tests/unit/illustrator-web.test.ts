@@ -1,4 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+<<<<<<< HEAD
+=======
+import { findShortcutConflicts } from '@dockflow/plugin-document/functions/find-shortcut-conflicts';
+>>>>>>> origin/agent/fix-final-devtools
 import { announcementText } from '@dockflow/plugin-vector/functions/illustrator/announcement-text';
 import { defaultThreeDParams } from '@dockflow/plugin-vector/functions/illustrator/default-three-d-params';
 import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
@@ -8,7 +12,10 @@ import {
 } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import { evaluateThreeD } from '@dockflow/plugin-vector/functions/illustrator/evaluate-three-d';
 import { exportShortcutSet } from '@dockflow/plugin-vector/functions/illustrator/export-shortcut-set';
+<<<<<<< HEAD
 import { findShortcutConflicts } from '@dockflow/plugin-vector/functions/illustrator/find-shortcut-conflicts';
+=======
+>>>>>>> origin/agent/fix-final-devtools
 import { importShortcutSet } from '@dockflow/plugin-vector/functions/illustrator/import-shortcut-set';
 import {
   createDocument,

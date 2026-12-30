@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import { vectorClipboardPlan } from '../../../plugins/vector/functions/illustrator/vector-clipboard-plan';
-import {
-  defaultVectorPreferences,
-  type VectorPreferences,
-} from '../../../plugins/vector/functions/illustrator/workspace';
+import type { VectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 const withFileHandling = (patch: Partial<VectorPreferences['fileHandling']>): VectorPreferences => {
   const prefs = defaultVectorPreferences();

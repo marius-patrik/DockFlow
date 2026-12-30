@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  labelDiff,
-  normalizeReactionGroups,
-  pollPercent,
-} from '@dockflow/plugin-forge/functions/github-discussion';
+import { labelDiff } from '../../../packages/client/src/lib/label-diff';
+import { pollPercent } from '../../../packages/client/src/lib/poll-percent';
+import { normalizeReactionGroups } from '../../../packages/lib/src/github-discussion';
 
 describe('github discussion helpers', () => {
   test('reactions canonical order, junk dropped, counts clamped', () => {

@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import {
   formatVectorMeasurement,
   vectorRulerUnit,
 } from '../../../plugins/vector/functions/illustrator/format-vector-measurement';
-import {
-  defaultVectorPreferences,
-  type VectorPreferences,
-} from '../../../plugins/vector/functions/illustrator/workspace';
+import type { VectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 function prefs(patch: Partial<VectorPreferences['units']>): VectorPreferences {
   const base = defaultVectorPreferences();

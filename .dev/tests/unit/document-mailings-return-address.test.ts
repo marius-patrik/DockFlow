@@ -3,7 +3,7 @@ import {
   defaultReturnAddress,
   normalizeMailingsUserInfo,
   resolveReturnAddress,
-} from '../../../packages/client/src/lib/document/mailings-return-address';
+} from '@dockflow/plugin-document/functions/mailings-return-address';
 
 const userInfo = {
   name: 'Ada Example',

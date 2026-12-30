@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/default-vector-preferences';
 import type { SmartGuide } from '../../../plugins/vector/functions/illustrator/drawing';
 import { filterVectorSmartGuides } from '../../../plugins/vector/functions/illustrator/filter-vector-smart-guides';
-import {
-  defaultVectorPreferences,
-  type VectorPreferences,
-} from '../../../plugins/vector/functions/illustrator/workspace';
+import type { VectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 const guides: SmartGuide[] = [
   { orientation: 'vertical', position: 104, kind: 'edge', label: 'Rect edge' },

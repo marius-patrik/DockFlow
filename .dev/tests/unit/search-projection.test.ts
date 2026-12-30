@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { searchChunks } from '../../../packages/client/src/db/search-schema';
 import { chunkSearchBody } from '../../../packages/server/src/chunk-search-body';
+import { SEARCH_EMBEDDING_HNSW_SQL } from '../../../packages/server/src/db/search-embedding-sql';
+import { searchChunks } from '../../../packages/server/src/db/search-schema';
 import { deleteSearchChunks } from '../../../packages/server/src/delete-search-chunks';
 import { replaceSearchChunks } from '../../../packages/server/src/replace-search-chunks';
 import {
+  reciprocalRankFusion,
   SEARCH_CHUNK_CHARS,
   SEARCH_EMBEDDING_DIMENSIONS,
   searchProjection,

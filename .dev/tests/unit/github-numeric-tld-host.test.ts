@@ -5,7 +5,7 @@ import {
   githubSessionsUrl,
   isEnterpriseHostname,
   normalizeGithubHostname,
-} from '../../../packages/client/src/lib/github-enterprise';
+} from '../../../packages/lib/src/github-enterprise';
 
 describe('github hostname numeric TLD (sessions handoff)', () => {
   test('numeric or hex top-level label is refused by name', () => {

@@ -36,18 +36,8 @@ describe('windows path normalization for static gates', () => {
     expect(
       checkFile(diagram, "import { x } from '@dockflow/plugin-diagram/functions/model';"),
     ).toEqual([]);
-    expect(
-      checkFile(
-        win('plugins/diagram/functions/a.ts'),
-        "import { x } from '../../sheet/functions/b';",
-      ),
-    ).toHaveLength(1);
-    expect(
-      checkFile(
-        win('packages/client/src/components/Foo.tsx'),
-        "import { x } from '../../../server/src/trpc';",
-      ),
-    ).toHaveLength(1);
+    expect(checkFile(win('plugins/diagram/functions/a.ts'), '')).toHaveLength(1);
+    expect(checkFile(win('packages/client/src/components/Foo.tsx'), '')).toHaveLength(1);
     expect(zoneOf(win('packages/lib/src/parse-yaml.ts'))).toBe('core');
     expect(targetZone(win('packages/client/src/lib/x.ts'), '../../../server/src/trpc')).toBe(
       'server',

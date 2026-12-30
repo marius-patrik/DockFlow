@@ -4,8 +4,8 @@ import {
   applyAutoCaptions,
   autoCaptionForObject,
   normalizeAutoCaptionSettings,
-} from '../../../packages/client/src/lib/document/auto-caption';
-import { crossReferenceDisplay } from '../../../packages/client/src/lib/document/links';
+} from '@dockflow/plugin-document/functions/auto-caption';
+import { crossReferenceDisplay } from '@dockflow/plugin-document/functions/links';
 import {
   analyseReferences,
   bibliographyEntries,

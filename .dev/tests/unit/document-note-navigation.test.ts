@@ -5,8 +5,8 @@ import {
   noteNavigationEntries,
   notesPane,
   stepNote,
-} from '../../../packages/client/src/lib/document/note-navigation';
-import { DEFAULT_NOTE_OPTIONS } from '../../../packages/client/src/lib/document/references';
+} from '@dockflow/plugin-document/functions/note-navigation';
+import { DEFAULT_NOTE_OPTIONS } from '@dockflow/plugin-document/functions/references';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const text = (t: string): TiptapNode => ({ type: 'text', text: t });

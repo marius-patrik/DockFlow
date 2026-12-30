@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  addressBlock,
-  greetingLine,
-  matchFields,
-} from '../../../packages/client/src/lib/document/mailings';
-import {
   addressBlockCatalogue,
   formatAddressBlock,
   formatGreetingLine,
   normalizeAddressBlockOptions,
   normalizeGreetingLineOptions,
-} from '../../../packages/client/src/lib/document/mailings-address-block';
+} from '@dockflow/plugin-document/functions/mailings-address-block';
+import {
+  addressBlock,
+  greetingLine,
+  matchFields,
+} from '../../../packages/client/src/lib/document/mailings';
 
 const record = {
   Title: 'Ing.',

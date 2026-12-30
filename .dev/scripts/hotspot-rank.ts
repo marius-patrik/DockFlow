@@ -16,6 +16,8 @@
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { collectHotspots } from './collect-hotspots';
+import { formatHotspots } from './format-hotspots';
 
 export interface Churn {
   commits: number;

@@ -1,15 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig, PgDialect } from 'drizzle-orm/pg-core';
+import { claimableTopics } from '../../../packages/server/src/claimable-topics';
+import { consumersForTopic } from '../../../packages/server/src/consumers-for-topic';
+import { createDrizzleOutboxStore } from '../../../packages/server/src/create-drizzle-outbox-store';
 import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
 import {
   type OutboxEvent,
   outboxDeliveries,
   outboxEvents,
-} from '../../../packages/client/src/db/audit-schema';
-import { claimableTopics } from '../../../packages/server/src/claimable-topics';
-import { consumersForTopic } from '../../../packages/server/src/consumers-for-topic';
-import { createDrizzleOutboxStore } from '../../../packages/server/src/create-drizzle-outbox-store';
-import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
+} from '../../../packages/server/src/db/audit-schema';
 import { listOutboxAfter } from '../../../packages/server/src/list-outbox-after';
 import { outboxBackoffMs } from '../../../packages/server/src/outbox-backoff-ms';
 import { settingsCacheInvalidationConsumer } from '../../../packages/server/src/outbox-consumers';

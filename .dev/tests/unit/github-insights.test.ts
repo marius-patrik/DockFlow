@@ -8,7 +8,7 @@ import {
   summariseParticipation,
   summarisePunchCard,
   summariseTraffic,
-} from '../../../plugins/forge/functions/github-insights';
+} from '../../../packages/lib/src/github-insights';
 
 describe('commit activity', () => {
   test('totals, busiest and recent windows, unsorted input', () => {
