@@ -46,7 +46,7 @@ export async function loadPluginEntry(
       error: `entry name ${String(definition.name)} does not equal plugin id ${pluginId}`,
     };
   }
-  const handle = enablePlugin(ctx, definition as DockflowPlugin);
+  const handle = enablePlugin(ctx, definition as unknown as DockflowPlugin);
   // Settle immediate activation failures into the diagnostic; a
   // plugin waiting on injected services stays pending, which is a
   // composed state with a visible reason, not a load failure.
