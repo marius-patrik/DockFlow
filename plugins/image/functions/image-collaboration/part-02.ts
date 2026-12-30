@@ -12,12 +12,13 @@ import {
   clamp01,
   effectiveRole,
   extractMentions,
+  guestAuthorId,
+  guestCommentLink,
   isEmail,
   normalizeEmail,
   normalizePresenceRect,
   presenceColor,
 } from './part-01';
-
 export function replyToComment(
   state: CollaborationState,
   commentId: string,
@@ -49,6 +50,34 @@ export function replyToComment(
         : c,
     ),
   };
+}
+
+export function replyAsGuest(
+  state: CollaborationState,
+  commentId: string,
+  reply: {
+    tokenHash: string;
+    id: string;
+    guestName: string;
+    body: string;
+    now?: Date | undefined;
+  },
+): CollaborationState {
+  const now = reply.now ?? new Date();
+  const link = guestCommentLink(state, reply.tokenHash, now);
+  if (!link) throw new Error('Guest commenting is not enabled for this link');
+  if (!state.comments.some((c) => c.id === commentId)) {
+    throw new Error('Comment not found');
+  }
+  const name = reply.guestName.trim().slice(0, 92);
+  if (!name) throw new Error('Guest name is required');
+  return replyToComment(state, commentId, {
+    id: reply.id,
+    authorId: guestAuthorId(link.id),
+    authorName: `${name} (guest)`,
+    body: reply.body,
+    now,
+  });
 }
 
 export function setCommentResolved(

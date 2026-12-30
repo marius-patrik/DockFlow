@@ -625,3 +625,59 @@ export function addComment(
   };
   return { ...state, comments: [...state.comments, comment].slice(-500), updatedAt: now };
 }
+
+/** Guest commenting (row 64): a share link only accepts unauthenticated
+ * comments when the owner explicitly enabled allowGuestComment on it.
+ * A commenter-role link without that flag still works for signed-in
+ * redeem, but never silently becomes an unauthenticated write path. */
+export const guestCommentLink = (
+  state: CollaborationState,
+  tokenHash: string,
+  now = new Date(),
+) => {
+  const link = redeemableLink(state, tokenHash, now);
+  return link?.allowGuestComment ? link : null;
+};
+
+export const guestAuthorId = (linkId: string) => `guest:${linkId}`;
+/** Per-link cap so a leaked guest link cannot flood out real comments
+ * (the global list keeps only the newest 500). */
+export const GUEST_COMMENT_LIMIT = 100;
+
+const guestDisplayName = (name: string) => {
+  const trimmed = name.trim().slice(0, 92);
+  if (!trimmed) throw new Error('Guest name is required');
+  return `${trimmed} (guest)`;
+};
+
+export function addGuestComment(
+  state: CollaborationState,
+  input: {
+    tokenHash: string;
+    id: string;
+    guestName: string;
+    x: number;
+    y: number;
+    layerId?: string | null;
+    body: string;
+    now?: Date | undefined;
+  },
+): CollaborationState {
+  const now = input.now ?? new Date();
+  const link = guestCommentLink(state, input.tokenHash, now);
+  if (!link) throw new Error('Guest commenting is not enabled for this link');
+  const authorId = guestAuthorId(link.id);
+  if (state.comments.filter((c) => c.authorId === authorId).length >= GUEST_COMMENT_LIMIT) {
+    throw new Error('Guest comment limit reached for this link');
+  }
+  return addComment(state, {
+    id: input.id,
+    authorId,
+    authorName: guestDisplayName(input.guestName),
+    x: input.x,
+    y: input.y,
+    layerId: input.layerId ?? null,
+    body: input.body,
+    now,
+  });
+}

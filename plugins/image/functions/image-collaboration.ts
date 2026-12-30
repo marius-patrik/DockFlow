@@ -15,11 +15,15 @@ export type { CollaborationState, PresenceEntry, PresenceRect } from './image-co
 /** Split into declaration parts under ./image-collaboration/ so no single file is a god-file. */
 export {
   addComment,
+  addGuestComment,
   addShareLink,
   contentChecksum,
   effectiveRole,
   emptyCollaborationState,
   extractMentions,
+  GUEST_COMMENT_LIMIT,
+  guestAuthorId,
+  guestCommentLink,
   inviteExpired,
   normalizeCollaborationState,
   normalizePresenceRect,
@@ -43,6 +47,7 @@ export {
   queueOfflineOp,
   remotePresence,
   releaseLock,
+  replyAsGuest,
   replyToComment,
   responsiveStatus,
   STOCK_ASSETS,
