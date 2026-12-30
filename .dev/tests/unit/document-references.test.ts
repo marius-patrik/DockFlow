@@ -161,7 +161,7 @@ describe('document references', () => {
     const defaults = normalizeAutoCaptionSettings(undefined);
     expect(Object.values(defaults).every((rule) => !rule.enabled)).toBe(true);
     expect(defaults.table).toMatchObject({ label: 'Table', position: 'above' });
-    expect(defaults.figure).toMatchObject({ label: 'Figure', position: 'below' });
+    expect(defaults.picture).toMatchObject({ label: 'Figure', position: 'below' });
     expect(defaults.equation.label).toBe('Equation');
     const fromRows = normalizeAutoCaptionSettings([
       { type: 'table', enabled: true, label: 'Tabulka', position: 'sideways' },
@@ -173,12 +173,12 @@ describe('document references', () => {
       label: 'Tabulka',
       position: 'above',
     });
-    expect(fromRows.figure.enabled).toBe(false);
+    expect(fromRows.picture.enabled).toBe(false);
     expect(autoCaptionForObject({ type: 'paragraph' }).reason).toBe('unknown-object');
     expect(autoCaptionForObject({ type: 'table' }).reason).toBe('disabled');
     const plan = autoCaptionForObject(
       { type: 'image', attrs: { name: 'cell-growth_chart.png' } },
-      { figure: { enabled: true, numberFormat: 'roman-upper', includeChapter: true } },
+      { picture: { enabled: true, numberFormat: 'roman-upper', includeChapter: true } },
     );
     expect(plan.caption).toMatchObject({
       label: 'Figure',
@@ -192,7 +192,7 @@ describe('document references', () => {
   test('autocaption apply: per type, idempotent, existing and inline skipped', () => {
     const settings = {
       table: { enabled: true },
-      figure: { enabled: true },
+      picture: { enabled: true },
       equation: { enabled: true },
     };
     const source: TiptapNode = {
@@ -211,7 +211,7 @@ describe('document references', () => {
     const once = applyAutoCaptions(source, settings);
     expect(once.added).toEqual([
       { objectType: 'table', label: 'Table', position: 'above', text: '' },
-      { objectType: 'figure', label: 'Figure', position: 'below', text: 'Growth curve' },
+      { objectType: 'picture', label: 'Figure', position: 'below', text: 'Growth curve' },
       { objectType: 'equation', label: 'Equation', position: 'below', text: '' },
     ]);
     expect(once.skippedExisting).toBe(1);
