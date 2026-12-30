@@ -23,12 +23,14 @@ import {
   agentMessages,
   auditEvents,
   blobs,
+  clipboardItems,
   conversations,
   diagrams,
   documentStates,
   fileVersions,
   idempotencyKeys,
   jobs,
+  mcpTokens,
   mediaDerivatives,
   musicPlaylistItems,
   musicPlaylists,
@@ -43,9 +45,11 @@ import {
 import { allocateAgentSeqs, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
+import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
 import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
+import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
 import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
@@ -1716,6 +1720,206 @@ try {
   await db.delete(jobs).where(eq(jobs.id, accountJob.id));
   await db.delete(user).where(eq(user.id, neighbourId));
   delete process.env.DOCKFLOW_USER_WORKSPACE_DIR;
+
+  // --- Storage quota + clipboard blobs + audit indexes + api tokens --
+  // (database.md §9 quota/clipboard, §10 audit indexes, §22/§23 tokens)
+  const logicalRows = await db.execute(sql`
+    select
+      coalesce((select sum(b.size_bytes) from file_versions fv
+        join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = ${workspace.id}), 0)
+      + coalesce((select sum(b.size_bytes) from media_derivatives md
+        join blobs b on b.sha256 = md.blob_sha where md.workspace_id = ${workspace.id}), 0)
+      + coalesce((select sum(b.size_bytes) from doc_versions dv
+        join blobs b on b.sha256 = dv.blob_sha where dv.workspace_id = ${workspace.id}), 0)
+      as total,
+      coalesce((select sum(b.size_bytes) from file_versions fv
+        join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = ${workspace.id}), 0)
+      as file_only`);
+  const logicalTotal = Number((logicalRows.rows[0] as { total: string }).total);
+  const fileOnlyTotal = Number((logicalRows.rows[0] as { file_only: string }).file_only);
+  await db
+    .update(workspaces)
+    .set({ storageBytes: logicalTotal + 999_999 })
+    .where(eq(workspaces.id, workspace.id));
+  const reconciled = await reconcileWorkspaceStorage(db);
+  const [storageRow] = await db
+    .select({ storageBytes: workspaces.storageBytes })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspace.id));
+  check(
+    'storage reconcile corrects drifted storage_bytes to the logical sum',
+    reconciled.corrected >= 1 && storageRow?.storageBytes === logicalTotal,
+    `${storageRow?.storageBytes} vs logical ${logicalTotal}`,
+  );
+  // Quota enforcement charges derivatives/doc versions too: a quota
+  // that only fits file-version bytes must refuse the next upload
+  // whenever non-file logical bytes exist in the workspace.
+  let quotaRefused = false;
+  try {
+    await uploadBlob(db, store, {
+      userId,
+      workspaceId: workspace.id,
+      name: 'quota.txt',
+      bytes: new TextEncoder().encode(`quota ${suffix}`),
+      quotaBytes: fileOnlyTotal + 64,
+    });
+  } catch (error) {
+    quotaRefused = String(error).includes('quota');
+  }
+  check(
+    'upload quota charges the full logical sum, not file versions alone',
+    logicalTotal > fileOnlyTotal ? quotaRefused : !quotaRefused,
+    `logical=${logicalTotal} fileOnly=${fileOnlyTotal} refused=${quotaRefused}`,
+  );
+
+  const clipBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, ...new TextEncoder().encode(suffix)]);
+  const [legacyClip] = await db
+    .insert(clipboardItems)
+    .values({
+      userId,
+      kind: 'image',
+      imageDataUrl: `data:image/png;base64,${clipBytes.toString('base64')}`,
+      preview: 'legacy image',
+      hash: `legacy-${suffix}`,
+    })
+    .returning();
+  const [brokenClip] = await db
+    .insert(clipboardItems)
+    .values({
+      userId,
+      kind: 'image',
+      imageDataUrl: 'data:image/png;base64,!!!broken!!!',
+      preview: 'broken image',
+      hash: `broken-${suffix}`,
+    })
+    .returning();
+  const clipBackfill = await backfillClipboardImages(db, store);
+  const [movedClip] = await db
+    .select()
+    .from(clipboardItems)
+    .where(eq(clipboardItems.id, legacyClip!.id));
+  const [keptClip] = await db
+    .select()
+    .from(clipboardItems)
+    .where(eq(clipboardItems.id, brokenClip!.id));
+  if (movedClip?.imageBlobSha) createdShas.push(movedClip.imageBlobSha);
+  check(
+    'clipboard backfill moves image bytes to blobs and clears the data URL',
+    clipBackfill.moved >= 1 &&
+      movedClip?.imageDataUrl === null &&
+      movedClip?.imageBlobSha === sha256Hex(clipBytes) &&
+      Buffer.from(await store.get(movedClip.imageBlobSha)).equals(clipBytes),
+  );
+  check(
+    'unparseable clipboard data URL is left in place, never destroyed',
+    clipBackfill.skipped >= 1 && keptClip?.imageDataUrl === 'data:image/png;base64,!!!broken!!!',
+  );
+  await db
+    .update(blobs)
+    .set({ createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) })
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
+  await runBlobGc(db, store, { graceMs: 7 * 24 * 60 * 60 * 1000 });
+  const clipBlobLeft = await db
+    .select()
+    .from(blobs)
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
+  check('blob GC keeps clipboard-referenced image bytes', clipBlobLeft.length === 1);
+  await db.delete(clipboardItems).where(eq(clipboardItems.userId, userId));
+
+  const auditIndexes = await db.execute(sql`
+    select indexname, indexdef from pg_indexes
+    where tablename = 'audit_events'
+      and indexname in ('audit_events_workspace_idx', 'audit_events_entity_idx')
+    order by indexname`);
+  const auditDefs = (auditIndexes.rows as Array<{ indexname: string; indexdef: string }>).map(
+    (row) => row.indexdef,
+  );
+  check(
+    'audit indexes are newest-first per workspace and per entity (§10)',
+    auditDefs.length === 2 &&
+      auditDefs.every((def) => def.includes('created_at DESC')) &&
+      auditDefs.some((def) => def.includes('entity_type') && def.includes('entity_id')),
+    auditDefs.join(' | '),
+  );
+
+  const tokenHash = sha256Hex(new TextEncoder().encode(`token-${suffix}`));
+  const [boundWorkspace] = await db
+    .insert(workspaces)
+    .values({ ownerId: userId, name: 'Bound', slug: `bound-${suffix}` })
+    .returning();
+  await db.insert(mcpTokens).values({
+    id: `tok-${suffix}`,
+    userId,
+    name: 'smoke',
+    tokenHash,
+    prefix: 'dfmcp_smoke',
+    scopes: ['read'],
+    workspaceId: boundWorkspace!.id,
+    workspaceRole: 'owner',
+  });
+  const tokenRefusals: Array<[string, () => Promise<unknown>]> = [
+    [
+      'duplicate token hash is refused',
+      () =>
+        db.insert(mcpTokens).values({
+          id: `tok-dup-${suffix}`,
+          userId,
+          name: 'dup',
+          tokenHash,
+          prefix: 'dfmcp_dup',
+        }),
+    ],
+    [
+      'non-sha256 token hash is refused',
+      () =>
+        db.insert(mcpTokens).values({
+          id: `tok-bad-${suffix}`,
+          userId,
+          name: 'bad',
+          tokenHash: 'not-a-hash',
+          prefix: 'dfmcp_bad',
+        }),
+    ],
+    [
+      'out-of-set token scope is refused',
+      () =>
+        db.insert(mcpTokens).values({
+          id: `tok-scope-${suffix}`,
+          userId,
+          name: 'scope',
+          tokenHash: sha256Hex(new TextEncoder().encode(`scope-${suffix}`)),
+          prefix: 'dfmcp_scope',
+          scopes: ['admin'],
+        }),
+    ],
+    [
+      'workspace binding without role snapshot is refused',
+      () =>
+        db.insert(mcpTokens).values({
+          id: `tok-pair-${suffix}`,
+          userId,
+          name: 'pair',
+          tokenHash: sha256Hex(new TextEncoder().encode(`pair-${suffix}`)),
+          prefix: 'dfmcp_pair',
+          workspaceId: boundWorkspace!.id,
+        }),
+    ],
+  ];
+  for (const [name, attempt] of tokenRefusals) {
+    let refusedToken = false;
+    try {
+      await attempt();
+    } catch {
+      refusedToken = true;
+    }
+    check(name, refusedToken);
+  }
+  await db.delete(workspaces).where(eq(workspaces.id, boundWorkspace!.id));
+  const boundTokensLeft = await db
+    .select()
+    .from(mcpTokens)
+    .where(eq(mcpTokens.id, `tok-${suffix}`));
+  check('deleting a workspace cascades its bound api tokens', boundTokensLeft.length === 0);
 
   // --- Observability snapshot (database.md §21) against live PG -----
   const snapshot = await collectDbObservability({

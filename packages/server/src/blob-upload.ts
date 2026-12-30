@@ -1,5 +1,6 @@
 import {
   blobs,
+  clipboardItems,
   docVersions,
   fileVersions,
   mediaDerivatives,
@@ -36,7 +37,8 @@ import type { requireDb } from './procedure';
  * never be collected underneath the upload.
  *
  * GC: catalogue rows with zero derived references (file_versions +
- * doc_versions + media_derivatives + registered music/video rows)
+ * doc_versions + media_derivatives + registered music/video rows +
+ * clipboard image copies)
  * past the grace
  * period are deleted first, then
  * their bytes — a crash leaves dangling bytes (cheap, re-collectable
@@ -138,11 +140,20 @@ export async function uploadBlob(
     }
   }
 
-  const [usage] = await db
-    .select({ used: sql<number>`coalesce(sum(${blobs.sizeBytes}), 0)` })
-    .from(fileVersions)
-    .innerJoin(blobs, eq(blobs.sha256, fileVersions.blobSha))
-    .where(eq(fileVersions.workspaceId, input.workspaceId));
+  // Quota charges the same logical sum storage reconciliation
+  // maintains (§9/D9): file versions + media derivatives + doc
+  // versions. Counting file versions alone let derivative/doc bytes
+  // grow past the quota unchecked.
+  const usageRows = await db.execute(sql`
+    select
+      coalesce((select sum(b.size_bytes) from file_versions fv
+        join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = ${input.workspaceId}), 0)
+      + coalesce((select sum(b.size_bytes) from media_derivatives md
+        join blobs b on b.sha256 = md.blob_sha where md.workspace_id = ${input.workspaceId}), 0)
+      + coalesce((select sum(b.size_bytes) from doc_versions dv
+        join blobs b on b.sha256 = dv.blob_sha where dv.workspace_id = ${input.workspaceId}), 0)
+      as used`);
+  const usage = usageRows.rows[0] as { used: string | number } | undefined;
   assertWithinQuota({
     usedBytes: Number(usage?.used ?? 0),
     addBytes: input.bytes.byteLength,
@@ -294,6 +305,11 @@ export async function runBlobGc(
       .where(sql`${table.blobSha} is not null`);
     for (const row of rows) if (row.sha256) referenced.add(row.sha256);
   }
+  const clipboardRefs = await db
+    .selectDistinct({ sha256: clipboardItems.imageBlobSha })
+    .from(clipboardItems)
+    .where(sql`${clipboardItems.imageBlobSha} is not null`);
+  for (const row of clipboardRefs) if (row.sha256) referenced.add(row.sha256);
   const candidates = blobGcCandidates({
     catalogue,
     referencedShas: referenced,
@@ -317,6 +333,7 @@ export async function runBlobGc(
             sql`not exists (select 1 from ${mediaDerivatives} where ${mediaDerivatives.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${musicTracks} where ${musicTracks.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${videoLibraryItems} where ${videoLibraryItems.blobSha} = ${sha256})`,
+            sql`not exists (select 1 from ${clipboardItems} where ${clipboardItems.imageBlobSha} = ${sha256})`,
           ),
         )
         .returning({ sha256: blobs.sha256 });

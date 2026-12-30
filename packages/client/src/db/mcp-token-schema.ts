@@ -58,9 +58,11 @@ export const mcpTokens = pgTable(
       'mcp_tokens_scopes_subset',
       sql`cardinality(${table.scopes}) > 0 and ${table.scopes} <@ array['read','write','delete']::text[]`,
     ),
+    // `is not null` is load-bearing: a bare `in (...)` on a null role
+    // evaluates to null and a CHECK passes on null (found live 2026-12-30).
     check(
       'mcp_tokens_workspace_binding_pair',
-      sql`(${table.workspaceId} is null and ${table.workspaceRole} is null) or (${table.workspaceId} is not null and ${table.workspaceRole} in ('owner','admin','member'))`,
+      sql`(${table.workspaceId} is null and ${table.workspaceRole} is null) or (${table.workspaceId} is not null and ${table.workspaceRole} is not null and ${table.workspaceRole} in ('owner','admin','member'))`,
     ),
   ],
 );

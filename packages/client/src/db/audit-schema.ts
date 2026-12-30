@@ -47,9 +47,10 @@ export const auditEvents = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('audit_events_workspace_idx').on(table.workspaceId, table.createdAt),
+    // §10 audit reads are newest-first per workspace and per entity.
+    index('audit_events_workspace_idx').on(table.workspaceId, table.createdAt.desc()),
     index('audit_events_user_created_idx').on(table.userId, table.createdAt),
-    index('audit_events_entity_idx').on(table.entityType, table.entityId),
+    index('audit_events_entity_idx').on(table.entityType, table.entityId, table.createdAt.desc()),
     check('audit_events_actor_type', sql`${table.actorType} in ('user', 'token', 'system')`),
     schemaVersionCheck('audit_events', table.schemaVersion),
     jsonbSizeCheck('audit_events', table.metadata, 'auxiliary'),

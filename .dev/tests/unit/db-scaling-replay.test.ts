@@ -64,7 +64,7 @@ describe('migration replay duplicates (row 20)', () => {
       migrationReplayDuplicates([
         {
           tag: '0000_first',
-          sql: 'CREATE TABLE "t" ("id" uuid); CREATE INDEX "t_id_idx" ON "t" ("id");',
+          sql: 'CREATE TABLE "t" ("id" uuid); CREATE INDEX "t_id_idx" ON "t" ("id"); ALTER TABLE "t" ADD CONSTRAINT "t_id_check" CHECK (true);',
         },
         {
           tag: '0001_second',
@@ -73,6 +73,8 @@ describe('migration replay duplicates (row 20)', () => {
             'CREATE INDEX IF NOT EXISTS "t_id_idx" ON "t" ("id");',
             'DROP INDEX "t_id_idx";',
             'CREATE INDEX "t_id_idx" ON "t" ("id");',
+            'ALTER TABLE "t" DROP CONSTRAINT IF EXISTS "t_id_check";',
+            'ALTER TABLE "t" ADD CONSTRAINT "t_id_check" CHECK (true);',
           ].join('\n'),
         },
       ]),

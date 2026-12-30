@@ -18,8 +18,10 @@ import { user } from './auth-schema';
  *
  * `kind` is 'text' | 'html' | 'image' | 'files'. `text` holds the plain
  * text (or the file paths, one per line, for kind 'files'); `html` the
- * rich variant when captured; `imageDataUrl` a capped data: URL for
- * images. `hash` dedupes repeat copies (re-copy bumps updatedAt instead
+ * rich variant when captured; image bytes live in blob storage
+ * (database.md §9) referenced by `imageBlobSha`, and `imageDataUrl`
+ * is the legacy column the maintenance backfill drains into blobs.
+ * `hash` dedupes repeat copies (re-copy bumps updatedAt instead
  * of inserting a duplicate). Pinned items survive pruning/clear.
  * Sensitive copies (keychain secrets, password fields) are never recorded
  * by the client, so they never reach this table.
@@ -35,6 +37,10 @@ export const clipboardItems = pgTable(
     text: text('text'),
     html: text('html'),
     imageDataUrl: text('image_data_url'),
+    // Content-addressed blob reference for image copies (§9); plain
+    // sha like file_versions/media_derivatives references, counted
+    // by blob GC so a live copy is never collected.
+    imageBlobSha: text('image_blob_sha'),
     preview: text('preview').notNull().default(''),
     source: text('source'),
     pinned: boolean('pinned').notNull().default(false),
@@ -50,6 +56,11 @@ export const clipboardItems = pgTable(
     index('clipboard_items_unpinned_prune_idx')
       .on(table.userId, table.updatedAt, table.id)
       .where(sql`${table.pinned} = false`),
+    index('clipboard_items_image_blob_idx').on(table.imageBlobSha),
     check('clipboard_items_kind', sql`${table.kind} in ('text', 'html', 'image', 'files')`),
+    check(
+      'clipboard_items_image_blob_sha_hex',
+      sql`${table.imageBlobSha} is null or ${table.imageBlobSha} ~ '^[0-9a-f]{64}$'`,
+    ),
   ],
 );
