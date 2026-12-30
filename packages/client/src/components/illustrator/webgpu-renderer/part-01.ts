@@ -10,6 +10,10 @@ import {
   type Vec,
   type VectorDocument,
 } from '@/lib/illustrator/model';
+import {
+  displayRgbaForVectorBlack,
+  type VectorBlackDisplay,
+} from '@/lib/illustrator/resolve-vector-black-display';
 import { dashRuns } from '@/lib/illustrator/stroke-system';
 
 /** Index read with fallback: loop bounds guarantee presence, so this
@@ -433,7 +437,11 @@ export interface ViewTransform {
   offsetX: number;
   offsetY: number;
 }
-export function buildVertexBatches(doc: VectorDocument, selectedId: string | null): VertexBatch[] {
+export function buildVertexBatches(
+  doc: VectorDocument,
+  selectedId: string | null,
+  blackDisplay: VectorBlackDisplay = 'rich',
+): VertexBatch[] {
   const batches: VertexBatch[] = [];
   let currentKey = '';
   const identity = new WeakMap<object, number>();
@@ -523,7 +531,10 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
           push(
             item.blendMode,
             pt,
-            paintColorAt(item.paint, pt, bounds, doc.swatches, opacity),
+            displayRgbaForVectorBlack(
+              paintColorAt(item.paint, pt, bounds, doc.swatches, opacity),
+              blackDisplay,
+            ),
             evaluated,
           );
         }
@@ -586,7 +597,10 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
               push(
                 item.blendMode,
                 pt,
-                paintColorAt(item.paint, pt, bounds, doc.swatches, opacity, context),
+                displayRgbaForVectorBlack(
+                  paintColorAt(item.paint, pt, bounds, doc.swatches, opacity, context),
+                  blackDisplay,
+                ),
                 evaluated,
               );
             }
