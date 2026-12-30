@@ -36,6 +36,7 @@ import { planExtensionTreeView } from '@dockflow/client/lib/vscode-extension-tre
 import { planInputBox } from '@dockflow/client/lib/vscode-input-box';
 import { planProgress } from '@dockflow/client/lib/vscode-extension-progress';
 import { planExtensionCommands } from '@dockflow/client/lib/vscode-extension-commands';
+import { planExtensionMenus } from '@dockflow/client/lib/vscode-extension-menus';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
@@ -265,50 +266,32 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension commands (parity §14/§18, PLAN row 49):
-   * parse contributes.commands, apply register/dispose
-   * operations, project the palette and getCommands list, and
-   * plan one executeCommand. Pure computation; no extension
-   * code runs and nothing is persisted.
+   * VS Code extension menus (parity §14, PLAN row 49): parse
+   * contributes.menus/submenus, resolve the requested locations
+   * in one context, and project commandPalette visibility.
+   * Pure computation; no menu renders and nothing is persisted.
    */
-  extensionsCommands: protectedProcedure
+  extensionsMenus: protectedProcedure
     .input(
       z.object({
         extensions: z
           .array(
             z.object({
               extensionId: z.string().max(300),
-              commands: z.array(z.unknown()).max(10000).optional(),
+              menus: z.record(z.string().max(300), z.array(z.unknown()).max(10000)).optional(),
+              submenus: z.array(z.unknown()).max(1000).optional(),
             }),
           )
           .max(1000),
-        operations: z
-          .array(
-            z.object({
-              type: z.enum(['register', 'dispose']),
-              extensionId: z.string().max(300),
-              commandId: z.string().max(300),
-              handlerKind: z.enum(['command', 'textEditor']).optional(),
-            }),
-          )
-          .max(10000)
-          .optional(),
-        execute: z
-          .object({
-            commandId: z.string().max(300),
-            args: z.array(z.unknown()).max(100).optional(),
-          })
-          .optional(),
+        resolve: z.array(z.string().max(300)).max(100).optional(),
         context: z
           .record(
             z.string().max(200),
             z.union([z.string().max(2000), z.number(), z.boolean(), z.array(z.string().max(500))]),
           )
           .optional(),
-        hasActiveEditor: z.boolean().optional(),
-        themeKind: z.enum(['light', 'dark']).optional(),
-        filterInternal: z.boolean().optional(),
+        altPressed: z.boolean().optional(),
       }),
     )
-    .mutation(({ input }) => planExtensionCommands(input)),
+    .mutation(({ input }) => planExtensionMenus(input)),
 });
