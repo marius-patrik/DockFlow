@@ -65,6 +65,12 @@ document state, mirror, and export paths that already exist:
   `collectAllCrossReferenceTargets` (merged with links.ts targets in
   document order); Links bar picker/follow and server
   `document.insert.crossReferences` consume the merged collector.
+- AutoCaption (`document/auto-caption.ts`, pure): per-object-type
+  rules (table/picture/equation/chart/shape/smartart/text-box/
+  ole-object; unchecked defaults, Word label/position per type),
+  junk-tolerant normalise, named refusals, and sibling caption
+  insert above/below the object with derived numbering and an
+  already-captioned guard. Dialog + insert-path wiring pending.
 - Source records (book/journal/website/report/conference/film/other),
   placeholder sources, citation formatting + bibliography formatting
   for APA, MLA, Chicago, Harvard, IEEE, Turabian.
