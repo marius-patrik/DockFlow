@@ -1,14 +1,18 @@
+import { advanceSaveVersion } from '@/lib/save-queue/advance-save-version';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 
 /**
  * The one queue every server settings write sequences through
  * (Settings panel persist + shell account sync), plus the last known
- * server `updatedAt` used as the optimistic-concurrency precondition
- * (`baseUpdatedAt`). See .agents/notes/plans/async-ownership.md.
+ * server `updatedAt` + record `version` used as the
+ * optimistic-concurrency preconditions (`baseUpdatedAt` /
+ * `baseVersion`, database.md §10). See
+ * .agents/notes/plans/async-ownership.md.
  */
 export const settingsSaveQueue = createRevisionedSaveQueue();
 
 let serverUpdatedAt: string | null = null;
+let serverVersion: number | undefined;
 
 /**
  * Record the server's `updatedAt`. The precondition only ever moves
@@ -38,8 +42,25 @@ export function noteSettingsServerUpdatedAt(updatedAt: string | null): void {
  */
 export function clearSettingsServerUpdatedAt(): void {
   serverUpdatedAt = null;
+  serverVersion = undefined;
 }
 
 export function settingsServerUpdatedAt(): string | null {
   return serverUpdatedAt;
+}
+
+/**
+ * Record the server's record `version` (§10). Monotonic like the
+ * timestamp precondition: an out-of-order response must not rewind
+ * it, or the next save conflicts against our own write. `null` /
+ * undefined (older server, no row yet) carries no information and
+ * leaves the known version standing; while it is unknown, saves
+ * send only the timestamp base.
+ */
+export function noteSettingsServerVersion(version: number | null | undefined): void {
+  serverVersion = advanceSaveVersion(serverVersion, version);
+}
+
+export function settingsServerVersion(): number | undefined {
+  return serverVersion;
 }

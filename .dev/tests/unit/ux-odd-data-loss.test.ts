@@ -111,6 +111,10 @@ describe('layout sync conflict choice (UX §12)', () => {
       { panels: ['same'] },
       undefined,
     );
-    expect(outcome).toEqual({ updatedAt: '2026-12-29T00:00:00Z', outcome: 'already-synced' });
+    expect(outcome).toEqual({
+      updatedAt: '2026-12-29T00:00:00Z',
+      version: null,
+      outcome: 'already-synced',
+    });
   });
 });

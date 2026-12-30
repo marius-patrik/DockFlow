@@ -12,6 +12,8 @@ import { createCacheAside } from './create-cache-aside';
 export interface CachedSettings {
   data: Record<string, unknown> | null;
   updatedAt: string | null;
+  /** Record version (§10) the client sends back as `baseVersion`. */
+  version: number | null;
 }
 
 export const settingsCache = createCacheAside<CachedSettings>({

@@ -4,6 +4,7 @@ import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { loadLayout, setLayoutSyncHandler } from '@/lib/layout';
 import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
+import { advanceSaveVersion } from '@/lib/save-queue/advance-save-version';
 import { canonicalJson } from '@/lib/save-queue/canonical-json';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import { isStrictlyNewerTimestamp } from '@/lib/save-queue/is-strictly-newer-timestamp';
@@ -27,6 +28,9 @@ export function useLayoutSync() {
   // only decides when to enqueue (.agents/notes/plans/async-ownership.md).
   const layoutQueueRef = useRef(createRevisionedSaveQueue());
   const layoutBaseRef = useRef<string | undefined>(undefined);
+  // Last known server record version (§10), sent as `baseVersion`
+  // alongside the timestamp base; unknown until a get/save returns it.
+  const layoutVersionRef = useRef<number | undefined>(undefined);
   // Canonical JSON of the blob the server is already known to hold for
   // this account. Re-saving it (echo of applying the server layout,
   // beforeunload flush, refetch loop) only bumps `updatedAt`, which
@@ -48,19 +52,23 @@ export function useLayoutSync() {
         // overwriting the server copy (§12). The local layout stays
         // in effect until the user chooses in the sync-status dialog.
         const result = await saveLayoutWithConflictChoice(
-          (baseUpdatedAt) => client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt }),
+          (baseUpdatedAt, baseVersion) =>
+            client.layouts.save.mutate({ data: { ...blob }, baseUpdatedAt, baseVersion }),
           async () => {
             const current = await client.layouts.get.query();
             return {
               data: (current.data as Record<string, unknown> | null) ?? null,
               updatedAt: current.updatedAt ?? null,
+              version: current.version ?? null,
             };
           },
           { ...blob } as Record<string, unknown>,
           layoutBaseRef.current,
+          layoutVersionRef.current,
         );
         reportSyncSuccess();
         layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, result.updatedAt);
+        layoutVersionRef.current = advanceSaveVersion(layoutVersionRef.current, result.version);
         if (isCurrentAccount(epoch)) {
           lastSavedLayoutJsonRef.current = blobJson;
           useAppStore.setState({ layoutUpdatedAt: result.updatedAt });
@@ -88,6 +96,7 @@ export function useLayoutSync() {
     layoutSyncUserRef.current = userId;
     appliedFor.current = null;
     layoutBaseRef.current = undefined;
+    layoutVersionRef.current = undefined;
     lastSavedLayoutJsonRef.current = null;
   }, [userId]);
 
@@ -122,6 +131,10 @@ export function useLayoutSync() {
     if (appliedFor.current === key) return;
     appliedFor.current = key;
     layoutBaseRef.current = advanceSaveBase(layoutBaseRef.current, serverLayout.data.updatedAt);
+    layoutVersionRef.current = advanceSaveVersion(
+      layoutVersionRef.current,
+      serverLayout.data.version,
+    );
     const localUpdatedAt = useAppStore.getState().layoutUpdatedAt;
     const serverNewer =
       !localUpdatedAt ||

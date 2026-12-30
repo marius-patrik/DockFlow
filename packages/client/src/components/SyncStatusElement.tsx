@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { loadLayout } from '@/lib/layout';
 import { applySettings, saveLocalSettings } from '@/lib/settings';
-import { noteSettingsServerUpdatedAt } from '@/lib/settings-save-queue';
+import { noteSettingsServerUpdatedAt, noteSettingsServerVersion } from '@/lib/settings-save-queue';
 import {
   clearPendingSyncConflict,
   usePendingSyncConflict,
@@ -53,16 +53,24 @@ export function SyncStatusElement() {
     setBusy(true);
     try {
       if (conflict.kind === 'layout') {
-        await client.layouts.save.mutate({
+        const result = await client.layouts.save.mutate({
           data: conflict.local,
           baseUpdatedAt: conflict.serverUpdatedAt,
+          baseVersion: conflict.serverVersion ?? undefined,
         });
+        // A newer server copy landed meanwhile: the merge-conflict
+        // payload is not a save, so keep the choice pending (the
+        // next layout save records the fresh diff) instead of
+        // reporting success over an unsaved local copy.
+        if (result.conflict) throw new Error('Layout changed again during conflict choice');
       } else {
         const result = await client.settings.save.mutate({
           data: conflict.local,
           baseUpdatedAt: conflict.serverUpdatedAt,
+          baseVersion: conflict.serverVersion ?? undefined,
         });
         noteSettingsServerUpdatedAt(result.updatedAt);
+        noteSettingsServerVersion(result.version);
       }
       clearPendingSyncConflict();
       reportSyncSuccess();
@@ -87,6 +95,7 @@ export function SyncStatusElement() {
       applySettings(conflict.server);
       saveLocalSettings(conflict.server, conflict.serverUpdatedAt);
       noteSettingsServerUpdatedAt(conflict.serverUpdatedAt);
+      noteSettingsServerVersion(conflict.serverVersion);
     }
     clearPendingSyncConflict();
     reportSyncSuccess();
