@@ -41,21 +41,13 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(37);
+    expect(ids.length).toBe(36);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco's find action id is actions.find, folding lives under
-      // editor.fold*/editor.unfold*/editor.create*/editor.remove* and
-      // cursor/word ops under bare cursor*/deleteWord*, not
-      // editor.action.*.
+      // Monaco's find action id is actions.find and selection extension
+      // lives under bare cursor*Select, not editor.action.*.
       expect(
-    id.startsWith('editor.action.') ||
-          id.startsWith('editor.fold') ||
-          id.startsWith('editor.unfold') ||
-          id.startsWith('editor.createFolding') ||
-          id.startsWith('editor.removeManual') ||
-          id.startsWith('cursor') ||
-          id.startsWith('deleteWord') ||
-          id === 'actions.find',).toBe(true);
+      id.startsWith('editor.action.') || id.startsWith('cursor') || id === 'actions.find',
+    ).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');

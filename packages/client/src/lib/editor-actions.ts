@@ -53,23 +53,21 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
-  // next30: folding-except/manual-range + cursor/word navigation long
-  // tail. Ids are Monaco's own (folding under editor.fold*/editor.*,
-  // cursor/word ops under bare cursor*/deleteWord*).
-  ['editor.foldAllExcept', 'Fold all except selected'],
-  ['editor.unfoldAllExcept', 'Unfold all except selected'],
-  ['editor.createFoldingRangeFromSelection', 'Create folding range from selection'],
-  ['editor.removeManualFoldingRanges', 'Remove manual folding ranges'],
-  ['cursorHome', 'Go to beginning of line'],
-  ['cursorEnd', 'Go to end of line'],
-  ['cursorTop', 'Go to beginning of file'],
-  ['cursorBottom', 'Go to end of file'],
-  ['cursorPageUp', 'Cursor page up'],
-  ['cursorPageDown', 'Cursor page down'],
-  ['cursorWordLeft', 'Move cursor word left'],
-  ['cursorWordEndRight', 'Move cursor word right'],
-  ['deleteWordLeft', 'Delete word left'],
-  ['deleteWordRight', 'Delete word right'],
+  // next31: cursor-selection long tail + select all. Ids are Monaco's
+  // own (selection extension lives under bare cursor*Select).
+  ['editor.action.selectAll', 'Select all'],
+  ['cursorLeftSelect', 'Select left'],
+  ['cursorRightSelect', 'Select right'],
+  ['cursorUpSelect', 'Select up'],
+  ['cursorDownSelect', 'Select down'],
+  ['cursorHomeSelect', 'Select to beginning of line'],
+  ['cursorEndSelect', 'Select to end of line'],
+  ['cursorTopSelect', 'Select to beginning of file'],
+  ['cursorBottomSelect', 'Select to end of file'],
+  ['cursorPageUpSelect', 'Select page up'],
+  ['cursorPageDownSelect', 'Select page down'],
+  ['cursorWordLeftSelect', 'Select word left'],
+  ['cursorWordEndRightSelect', 'Select word right'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();

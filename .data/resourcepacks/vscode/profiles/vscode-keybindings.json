@@ -141,7 +141,20 @@
       "cursorWordLeft": "mod+arrowleft",
       "cursorWordEndRight": "mod+arrowright",
       "deleteWordLeft": "mod+backspace",
-      "deleteWordRight": "mod+delete"
+      "deleteWordRight": "mod+delete",
+      "editor.action.selectAll": "mod+a",
+      "cursorLeftSelect": "shift+arrowleft",
+      "cursorRightSelect": "shift+arrowright",
+      "cursorUpSelect": "shift+arrowup",
+      "cursorDownSelect": "shift+arrowdown",
+      "cursorHomeSelect": "shift+home",
+      "cursorEndSelect": "shift+end",
+      "cursorTopSelect": "mod+shift+home",
+      "cursorBottomSelect": "mod+shift+end",
+      "cursorPageUpSelect": "shift+pageup",
+      "cursorPageDownSelect": "shift+pagedown",
+      "cursorWordLeftSelect": "mod+shift+arrowleft",
+      "cursorWordEndRightSelect": "mod+shift+arrowright"
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -168,7 +181,20 @@
       "cursorWordLeft": "editorTextFocus",
       "cursorWordEndRight": "editorTextFocus",
       "deleteWordLeft": "editorTextFocus",
-      "deleteWordRight": "editorTextFocus"
+      "deleteWordRight": "editorTextFocus",
+      "editor.action.selectAll": "editorTextFocus",
+      "cursorLeftSelect": "editorTextFocus",
+      "cursorRightSelect": "editorTextFocus",
+      "cursorUpSelect": "editorTextFocus",
+      "cursorDownSelect": "editorTextFocus",
+      "cursorHomeSelect": "editorTextFocus",
+      "cursorEndSelect": "editorTextFocus",
+      "cursorTopSelect": "editorTextFocus",
+      "cursorBottomSelect": "editorTextFocus",
+      "cursorPageUpSelect": "editorTextFocus",
+      "cursorPageDownSelect": "editorTextFocus",
+      "cursorWordLeftSelect": "editorTextFocus",
+      "cursorWordEndRightSelect": "editorTextFocus"
     }
   }
 }
