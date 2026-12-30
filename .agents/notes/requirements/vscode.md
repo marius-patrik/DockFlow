@@ -353,6 +353,7 @@
 - [ ] Emmet, bracket matching per language configuration (comments, brackets, auto-closing, indentation rules)
 - [ ] Markdown preview (side-by-side, sync scroll, themes, extensions), JSON schema validation, HTML/CSS language features
 - [ ] Tasks: tasks.json, task types (shell/process/npm/typescript), problem matchers, background tasks, run build/test task keybindings — partial: problem-matcher engine `packages/client/src/lib/tasks/problem-matchers.ts` (built-in $tsc/$tsc-watch/$gcc/$msCompile/$eslint-compact/$jshint/$lessCompile/$sassCompile, custom matcher named validation, multi-line loop patterns, fileLocation resolution, background begins/ends watch cycles replacing prior problems, dedupe/sort/summarize, unit-tested); task types, background task runner and keybindings remain
+- [ ] Tasks: tasks.json, task types (shell/process/npm/typescript), problem matchers, background tasks, run build/test task keybindings — partial: tasks run-plan engine `packages/client/src/lib/tasks/task-run-plan.ts` (compound dependsOn/dependsOrder sequence+parallel staging incl. nested compounds and diamonds, cycle/unknown/duplicate named issues fail-closed, default build/test resolution, presentation/runOptions defaults, hidden/background/folderOpen, picker rows; unit-tested); terminal execution, problem matchers and keybindings remain
 
 ## 22. Workspace, window & files
 
