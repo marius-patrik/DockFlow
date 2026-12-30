@@ -54,6 +54,7 @@
     "preflight": "bun run .dev/scripts/preflight.ts",
     "plan:renumber": "bun run .dev/scripts/plan-renumber.ts",
     "theme:css": "bun .dev/scripts/generate-theme-css.ts",
+    "plugins:index": "bun .dev/scripts/generate-plugin-index.ts",
     "lint:type-aware": "biome lint --config-path biome.type-aware.json --only=lint/nursery/noFloatingPromises packages .dev/scripts .dev/tests",
     "stacks": "bun run .dev/scripts/pr-stack.ts",
     "screenshots:pr": "bun run .dev/scripts/pr-screenshots.ts",

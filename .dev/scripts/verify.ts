@@ -201,6 +201,14 @@ if (inSection('tests'))
 if (inSection('docs')) await run('quality zero gates', ['bun', '.dev/scripts/ratchets.ts']);
 if (inSection('static'))
   await run('theme registry/CSS drift', ['bun', '.dev/scripts/theme-drift.ts']);
+// Generated plugin index drift (Cordis plan D4): the checked-in
+// client/server/services modules match the plugins/ folder scan.
+if (inSection('static'))
+  await run('generated plugin index drift', [
+    'bun',
+    '.dev/scripts/generate-plugin-index.ts',
+    '--check',
+  ]);
 if (inSection('static'))
   await run('WCAG contrast audit', ['bun', '.dev/scripts/contrast-audit.ts']);
 // Production-grade bar (TODO row 35): measured criteria report;
