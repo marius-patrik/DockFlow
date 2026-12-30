@@ -159,8 +159,10 @@ try {
   );
   check('access token authenticates as the granting user', session?.user.id === userId);
   const ctx = { session, headers: new Headers() } as Parameters<typeof callDockflowTool>[0];
-  const read = await callDockflowTool(ctx, 'dockflow_setup_status', {});
-  check('read tool runs under the grant', read.ok);
+  const read = await callDockflowTool(ctx, 'dockflow_workspaces_members', {
+    workspaceId: workspace.id,
+  });
+  check('read tool runs under the grant', read.ok, JSON.stringify(read).slice(0, 300));
   const write = await callDockflowTool(ctx, 'dockflow_ui_open_panel', { panelId: 'files' });
   check(
     'write tool is scope-denied (consent narrowed to read)',
@@ -194,7 +196,14 @@ try {
   );
   check('reuse revokes the whole grant (access token dead)', afterReuse === null);
 } finally {
-  if (userId) await db.delete(user).where(eq(user.id, userId));
+  // Best-effort cleanup: the append-only audit ledger retains its
+  // rows (and blocks the workspace FK nulling), so the smoke user
+  // may remain in the throwaway database by design.
+  if (userId)
+    await db
+      .delete(user)
+      .where(eq(user.id, userId))
+      .catch(() => undefined);
 }
 
 if (failures > 0) {
