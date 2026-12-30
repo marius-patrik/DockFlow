@@ -113,6 +113,7 @@ const DOMAIN_PLUGIN: Record<string, string> = {
   tailscale: 'remote',
   tasks: 'code',
   terminal: 'terminal',
+  'test-coverage': 'code',
   video: 'video',
   vscode: 'code',
   'workbench-options': 'preferences',
