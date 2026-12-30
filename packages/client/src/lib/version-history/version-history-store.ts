@@ -1,4 +1,5 @@
 import { accountMirrorKey } from '@/lib/account-epoch';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { appendVersion } from './append-version';
 import { parseVersions } from './parse-versions';
 import type { VersionEntry } from './version-history-types';
@@ -17,7 +18,12 @@ function storageKey(surface: string, id: string): string {
 export function loadVersions(surface: string, id: string): VersionEntry[] {
   try {
     return parseVersions(localStorage.getItem(storageKey(surface, id)));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load version history',
+      error,
+      'unreadable storage reads as an empty version ring',
+    );
     return [];
   }
 }

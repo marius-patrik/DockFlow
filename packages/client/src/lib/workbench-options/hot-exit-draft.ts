@@ -7,6 +7,7 @@
  * unscoped key is removed unread on sight for the same reason.
  */
 import { accountMirrorKey } from '@/lib/account-epoch';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export const HOT_EXIT_MAX_BYTES = 1_000_000;
 /** Drafts older than this are stale, not recovery. */
@@ -40,7 +41,12 @@ export function parseHotExitDraft(raw: unknown, now: number = Date.now()): strin
     return typeof parsed.content === 'string' && parsed.content.length <= HOT_EXIT_MAX_BYTES
       ? parsed.content
       : null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse hot-exit draft',
+      error,
+      'a corrupt stored draft reads as no draft to restore',
+    );
     return null;
   }
 }

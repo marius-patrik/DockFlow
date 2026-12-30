@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { RemoteServerStorage } from '../remote-server-store';
 
 /**
@@ -29,7 +30,12 @@ export interface KnownHostKey {
 function defaultStorage(): RemoteServerStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'open known host key storage',
+      error,
+      'private-mode storage refusal leaves host keys unpersisted',
+    );
     return null;
   }
 }
@@ -67,7 +73,12 @@ export function loadKnownHostKeys(
   try {
     const raw = storage.getItem(KNOWN_HOST_KEYS_KEY);
     return raw ? normalize(JSON.parse(raw)) : [];
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load known host keys',
+      error,
+      'junk or unreadable storage reads as no trusted host keys, so confirmation is asked again',
+    );
     return [];
   }
 }
@@ -77,7 +88,12 @@ function save(keys: KnownHostKey[], storage: RemoteServerStorage | null): boolea
   try {
     storage.setItem(KNOWN_HOST_KEYS_KEY, JSON.stringify(normalize(keys)));
     return true;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'save known host keys',
+      error,
+      'the caller receives false and the fingerprint is re-confirmed next connect',
+    );
     return false;
   }
 }
