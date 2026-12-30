@@ -590,9 +590,9 @@ export interface ImageProcedureTypesPart09 {
       sliceOptions?: Record<string, unknown> | undefined;
     };
     output: {
-      cropRect: import('../../functions/image-options/part-03').Rect | undefined;
-      selectionMask: number[] | undefined;
-      straightenAngle: number | undefined;
+      cropRect?: import('../../functions/image-options/part-03').Rect | undefined;
+      selectionMask?: number[] | undefined;
+      straightenAngle?: number | undefined;
       brush:
         | {
             size: number;
@@ -611,10 +611,10 @@ export interface ImageProcedureTypesPart09 {
             y: number;
           }[]
         | undefined;
-      aligned: import('../../functions/image-options/part-03').Rect[] | undefined;
-      distributed: import('../../functions/image-options/part-03').Rect[] | undefined;
-      zoomScale: number | undefined;
-      sliceRect: import('../../functions/image-options/part-03').Rect | undefined;
+      aligned?: import('../../functions/image-options/part-03').Rect[] | undefined;
+      distributed?: import('../../functions/image-options/part-03').Rect[] | undefined;
+      zoomScale?: number | undefined;
+      sliceRect?: import('../../functions/image-options/part-03').Rect | undefined;
     };
   };
   toolInventory: {

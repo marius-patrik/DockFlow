@@ -106,7 +106,7 @@ export interface ImageProcedureTypesPart04 {
     output: {
       doc: ImageDocument;
       pixels: number;
-      measurement: import('../../functions/image-analysis').MeasurementEntry | undefined;
+      measurement?: import('../../functions/image-analysis').MeasurementEntry | undefined;
     };
   };
   measureSelection: {

@@ -25,7 +25,7 @@ export interface ImageProcedureTypesPart07 {
       body: string;
     };
     output: {
-      comment: import('../../functions/image-collaboration/part-01').ImageComment | undefined;
+      comment?: import('../../functions/image-collaboration/part-01').ImageComment | undefined;
       summary: {
         total: number;
         unresolved: number;

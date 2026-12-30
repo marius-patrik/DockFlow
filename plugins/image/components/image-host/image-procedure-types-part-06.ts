@@ -219,7 +219,7 @@ export interface ImageProcedureTypesPart06 {
     output: {
       log: string[];
       warnings: string[];
-      stoppedAt: string | undefined;
+      stoppedAt?: string | undefined;
       doc: ImageDocument;
     };
   };

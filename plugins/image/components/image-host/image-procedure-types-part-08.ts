@@ -503,7 +503,7 @@ export interface ImageProcedureTypesPart08 {
       operation: string;
     };
     output: {
-      entry: import('../../functions/image-engine/part-01').JournalEntry | undefined;
+      entry?: import('../../functions/image-engine/part-01').JournalEntry | undefined;
     };
   };
   renderMip: {
