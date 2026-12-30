@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * `explorer.fileTags` setting value (JSON object path -> tag list,
  * stored as text in the general settings system): parse defensively,

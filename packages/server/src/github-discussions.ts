@@ -1,5 +1,5 @@
+import { DISCUSSION_REACTIONS, labelDiff } from '@dockflow/lib/github-discussion';
 import { z } from 'zod';
-import { DISCUSSION_REACTIONS, labelDiff } from '@/lib/github-discussion';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 

@@ -4,7 +4,7 @@
  * waveform peaks, and per-track lyrics offset. No DOM/WebAudio here so
  * the panel canvas and the server waveform procedure share one engine.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export type VisualizerMode = 'spectrum' | 'waveform' | 'oscilloscope' | 'aurora' | 'ambient';
 export const VISUALIZER_MODES: VisualizerMode[] = [

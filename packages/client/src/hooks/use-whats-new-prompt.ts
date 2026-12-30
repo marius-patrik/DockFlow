@@ -1,9 +1,9 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { unseenWhatsNew } from '@/lib/help/unseen-whats-new';
 import { WHATS_NEW } from '@/lib/help/whats-new';
 

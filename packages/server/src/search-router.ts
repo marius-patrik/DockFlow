@@ -1,6 +1,6 @@
-import { searchChunks } from '@dockflow/client/db/search-schema';
 import { count, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { searchChunks } from './db/search-schema';
 import { protectedProcedure, requireDb, t } from './procedure';
 import {
   deleteSearchChunks,

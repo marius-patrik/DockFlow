@@ -1,7 +1,7 @@
 /**
  * Static database-design audit (.agents/notes/plans/database-design.md).
- * Checks every Drizzle table in packages/client/src/db/*-schema.ts + schema.ts +
- * packages/client/src/db/tables/*.ts (one-table files, TODO 28) for:
+ * Checks every Drizzle table in packages/server/src/db/*-schema.ts + schema.ts +
+ * packages/server/src/db/tables/*.ts (one-table files, TODO 28) for:
  *  - owner scoping (user_id / workspace_id / parent FK / auth table)
  *  - an index whose first column covers each FK / owner column,
  *    including the `workspaceIdColumn()` helper FK (RLS policy
@@ -10,7 +10,7 @@
  *  - UUIDv7 PKs on new user-visible tables (issue #305): serial-family
  *    PKs are allowed only on the legacy allowlist below — a ratchet
  *    that only shrinks. New tables use `uuidv7PrimaryKey()` from
- *    `packages/client/src/db/uuidv7.ts`; bare `uuid('id')` (e.g. `.defaultRandom()`,
+ *    `packages/server/src/db/uuidv7.ts`; bare `uuid('id')` (e.g. `.defaultRandom()`,
  *    which is UUIDv4) is rejected, whatever the PK column is named,
  *    as is an integer PK (bigint identity is the internal
  *    append-only key). Existing serial tables migrate
@@ -156,7 +156,7 @@ function checkIdColumn(
       if (!legacy.has(table)) {
         errors.push(
           `${table}: new serial PK forbidden — new user-visible tables use ` +
-            `uuidv7PrimaryKey() from packages/client/src/db/uuidv7.ts (legacy serial ratchet ` +
+            `uuidv7PrimaryKey() from packages/server/src/db/uuidv7.ts (legacy serial ratchet ` +
             `${legacy.size}, only shrinks; do not add to the allowlist)`,
         );
       }
@@ -166,13 +166,13 @@ function checkIdColumn(
       // on a new table is a sequential user-visible id.
       errors.push(
         `${table}: integer PK '${column}' forbidden — new user-visible tables use ` +
-          `uuidv7PrimaryKey() from packages/client/src/db/uuidv7.ts; internal ` +
+          `uuidv7PrimaryKey() from packages/server/src/db/uuidv7.ts; internal ` +
           `append-only tables use bigint identity`,
       );
     } else if (kind === 'uuid' && !block.includes('uuidv7')) {
       errors.push(
         `${table}: uuid('${column}') PK must be UUIDv7 via uuidv7PrimaryKey() ` +
-          `from packages/client/src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
+          `from packages/server/src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
       );
     }
   }
@@ -364,7 +364,7 @@ export function auditDbSources(
 
 if (import.meta.main) {
   const root = join(import.meta.dir, '..', '..');
-  const dir = join(root, 'packages', 'client', 'src', 'db');
+  const dir = join(root, 'packages', 'server', 'src', 'db');
   const sources = [
     ...readdirSync(dir)
       .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))

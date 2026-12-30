@@ -32,7 +32,7 @@ import {
   updateFootprintsFromLibrary,
   updateGroup,
 } from '@dockflow/client/lib/kicad/placement-depth';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { setupInput, toSetup } from './kicad-setup';

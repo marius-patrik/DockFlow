@@ -1,10 +1,10 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   alignShapes,
   distributeShapes,

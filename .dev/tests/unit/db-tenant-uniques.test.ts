@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableName } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import * as authSchema from '../../../packages/client/src/db/auth-schema';
-import * as schema from '../../../packages/client/src/db/schema';
+import * as authSchema from '../../../packages/server/src/db/auth-schema';
+import * as schema from '../../../packages/server/src/db/schema';
 import {
   TENANT_FK_INVENTORY,
   TENANT_FK_PARENTS,
@@ -30,8 +30,8 @@ import {
  * children gained `workspace_id` in the row 9 expand phase and
  * `outbox_deliveries` in migration 0033 (ADR-0039) and the
  * participants/sharing tables (migration 0052) were born carrying it,
- * so no candidate is blocked: 18 composite-ready, 2 composite-ready-system-nullable,
- * 4 missing-fk.
+ * so no candidate is blocked: 24 composite-ready, 2 composite-ready-system-nullable,
+ * 2 missing-fk.
  */
 
 interface TableInfo {
@@ -119,9 +119,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 79 tables, 49 workspace-carrying', () => {
-    expect(tables.size).toBe(79);
-    expect(workspaceTables.size).toBe(49);
+  test('measured schema shape: 82 tables, 52 workspace-carrying', () => {
+    expect(tables.size).toBe(82);
+    expect(workspaceTables.size).toBe(52);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {
@@ -134,7 +134,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       }
     }
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(86);
+    expect(UNIQUE_INVENTORY).toHaveLength(89);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -170,12 +170,12 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       counts.set(entry.disposition, (counts.get(entry.disposition) ?? 0) + 1);
     }
     expect(Object.fromEntries([...counts].sort())).toEqual({
-      'composite-pk': 6,
+      'composite-pk': 7,
       'global-identity': 46,
       'owner-pk': 7,
-      'parent-scoped': 12,
+      'parent-scoped': 13,
       'promote-to-unique': 1,
-      'rekey-workspace': 4,
+      'rekey-workspace': 5,
       'tenant-defining': 2,
       'user-scoped': 8,
     });
@@ -201,7 +201,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       (entry) => `${entry.child}.${entry.column}`,
     );
     expect(classified.sort()).toEqual(derived.sort());
-    expect(TENANT_FK_INVENTORY).toHaveLength(24);
+    expect(TENANT_FK_INVENTORY).toHaveLength(28);
   });
 
   test('FK inventory matches schema reality per disposition', () => {
@@ -221,8 +221,10 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       if (entry.disposition !== 'missing-fk') expect(child?.hasWorkspace).toBe(true);
     }
     expect(TENANT_FK_PARENTS).toEqual([
+      'cad_designs',
       'conversations',
       'db_connections',
+      'git_repos',
       'music_playlists',
       'music_podcast_episodes',
       'music_podcasts',
@@ -235,6 +237,8 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'video_playlists',
     ]);
     expect(TENANT_FLIP_TABLES).toEqual([
+      'cad_designs',
+      'cad_projects',
       'chat_messages',
       'conversation_participants',
       'conversations',
@@ -245,6 +249,8 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'doc_versions',
       'document_states',
       'file_versions',
+      'git_refs',
+      'git_repos',
       'media_derivatives',
       'music_acquisitions',
       'music_history',
@@ -277,11 +283,11 @@ describe('tenant uniques dedupe audit (row 9)', () => {
       kinds.set(check.kind, (kinds.get(check.kind) ?? 0) + 1);
     }
     expect(Object.fromEntries([...kinds].sort())).toEqual({
-      'cross-tenant': 24,
-      'null-workspace': 31,
-      'orphan-reference': 4,
+      'cross-tenant': 28,
+      'null-workspace': 35,
+      'orphan-reference': 2,
       'parent-mismatch': 2,
-      'unique-collision': 5,
+      'unique-collision': 6,
     });
     const ids = TENANT_AUDIT_CHECKS.map((check) => check.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -343,8 +349,10 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
 
   test('parent UNIQUE(workspace_id, id) indexes cover every FK parent', () => {
     for (const parent of TENANT_FK_PARENTS) {
+      const key =
+        TENANT_FK_INVENTORY.find((entry) => entry.parent === parent)?.parentColumn ?? 'id';
       expect(sql).toContain(
-        `CREATE UNIQUE INDEX IF NOT EXISTS "${parent}_workspace_id_id_idx" ON "${parent}" ("workspace_id", "id")`,
+        `CREATE UNIQUE INDEX IF NOT EXISTS "${parent}_workspace_id_${key}_idx" ON "${parent}" ("workspace_id", "${key}")`,
       );
     }
   });
@@ -356,7 +364,7 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
       const validate = sql.indexOf(`VALIDATE CONSTRAINT "${name}"`);
       expect(add, name).toBeGreaterThan(0);
       expect(sql.slice(add, add + 400)).toContain(
-        `FOREIGN KEY ("workspace_id", "${entry.column}") REFERENCES "${entry.parent}" ("workspace_id", "id")`,
+        `FOREIGN KEY ("workspace_id", "${entry.column}") REFERENCES "${entry.parent}" ("workspace_id", "${entry.parentColumn ?? 'id'}")`,
       );
       expect(validate, name).toBeGreaterThan(add);
       if (entry.disposition === 'composite-ready-system-nullable') {
@@ -375,9 +383,9 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
       dispositions.set(entry.disposition, (dispositions.get(entry.disposition) ?? 0) + 1);
     }
     expect(Object.fromEntries([...dispositions].sort())).toEqual({
-      'composite-ready': 18,
+      'composite-ready': 24,
       'composite-ready-system-nullable': 2,
-      'missing-fk': 4,
+      'missing-fk': 2,
     });
     // Exact dropped set: every non-system-nullable FK with a current
     // name drops; the retained MATCH SIMPLE FK is not in the set.

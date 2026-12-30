@@ -10,7 +10,7 @@
  * the account's own play history. No new dependencies; every external
  * source is free and keyless, with attribution carried in the results.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface EnrichmentTrack {
   id: number;

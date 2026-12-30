@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { diffRows } from '@/lib/panel-ux/diff-rows';
-import { exportScheduleDue } from '@/lib/panel-ux/export-schedule-due';
-import { exportScheduleNextRun } from '@/lib/panel-ux/export-schedule-next-run';
-import type { ExportSchedule } from '@/lib/panel-ux/export-schedule-types';
-import { parseExportSchedules } from '@/lib/panel-ux/parse-export-schedules';
-import { resolveScheduledExportRun } from '@/lib/panel-ux/resolve-scheduled-export-run';
+import { diffRows } from '@dockflow/lib/panel-ux/diff-rows';
+import { exportScheduleDue } from '@dockflow/lib/panel-ux/export-schedule-due';
+import { exportScheduleNextRun } from '@dockflow/lib/panel-ux/export-schedule-next-run';
+import type { ExportSchedule } from '@dockflow/lib/panel-ux/export-schedule-types';
+import { parseExportSchedules } from '@dockflow/lib/panel-ux/parse-export-schedules';
+import { resolveScheduledExportRun } from '@dockflow/lib/panel-ux/resolve-scheduled-export-run';
 
 const schedule: ExportSchedule = {
   connectionId: null,

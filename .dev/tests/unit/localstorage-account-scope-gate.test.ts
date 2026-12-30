@@ -37,6 +37,7 @@ import { join, relative } from 'node:path';
 const CLIENT_SRC = join(import.meta.dir, '../../../packages/client/src');
 const LIB_SRC = join(import.meta.dir, '../../../packages/lib/src');
 const PLUGIN_DIAGRAM = join(import.meta.dir, '../../../plugins/diagram');
+const PLUGIN_TERMINAL = join(import.meta.dir, '../../../plugins/terminal');
 
 type Category = 'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'non-web';
 
@@ -279,15 +280,27 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'session',
   ],
   [
-    'panels/TerminalPanel.tsx :: localStorage.setItem(commandHistoryStorageKey(userIdRef.current))',
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.setItem(commandHistoryStorageKey(userIdRef.current))',
     'scoped',
   ],
-  ['panels/TerminalPanel.tsx :: localStorage.getItem(commandHistoryStorageKey(userId))', 'scoped'],
-  ['panels/TerminalPanel.tsx :: localStorage.getItem(scrollbackKey)', 'scoped'],
-  ['panels/TerminalPanel.tsx :: localStorage.setItem(scrollbackKey)', 'scoped'],
-  ["panels/TerminalPanel.tsx :: sessionStorage.getItem('dockflow-terminal-host')", 'session'],
   [
-    'panels/TerminalPanel.tsx :: localStorage.getItem(commandHistoryStorageKey(userIdRef.current))',
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.getItem(commandHistoryStorageKey(userId))',
+    'scoped',
+  ],
+  [
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.getItem(scrollbackKey)',
+    'scoped',
+  ],
+  [
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.setItem(scrollbackKey)',
+    'scoped',
+  ],
+  [
+    "plugins/terminal/components/TerminalPanel.tsx :: sessionStorage.getItem('dockflow-terminal-host')",
+    'session',
+  ],
+  [
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.getItem(commandHistoryStorageKey(userIdRef.current))',
     'scoped',
   ],
 ];
@@ -335,6 +348,7 @@ describe('localStorage account scoping gate (row 38)', () => {
     [CLIENT_SRC, ''],
     [LIB_SRC, 'packages/lib/src/'],
     [PLUGIN_DIAGRAM, 'plugins/diagram/'],
+    [PLUGIN_TERMINAL, 'plugins/terminal/'],
   ] as const) {
     for (const file of sourceFiles(root)) {
       contents.set(prefix + relative(root, file), readFileSync(file, 'utf8'));

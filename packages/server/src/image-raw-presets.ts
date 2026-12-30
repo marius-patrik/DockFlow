@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type { RawPreset, RawProfile, RawSettings, WhiteBalancePreset } from './image-raw';
 import { luma } from './image-raw';
 

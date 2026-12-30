@@ -5,11 +5,11 @@
  * runtime import cannot pull server code (secrets, fs, DB) into the
  * browser bundle or client code into the API process.
  *
- * Zones by path under packages/client/src/:
- *   client  components/ panels/ store/ hooks/ i18n/ App.tsx index.tsx
- *   server  server/
- *   db      db/
- *   lib     lib/ (shared; imported by both sides)
+ * Zones by path:
+ *   client  packages/client/src/ components/ panels/ store/ hooks/ i18n/ App.tsx index.tsx
+ *   server  packages/server/src/ (except db/)
+ *   db      packages/server/src/db/ (schema ownership: server package, row 73)
+ *   lib     packages/client/src/lib/ (shared; imported by both sides)
  *   core    packages/lib/src/ (@dockflow/lib, extracted shared core)
  *
  * Rules:
@@ -17,7 +17,7 @@
  *           type-only imports of server/ are the tRPC contract
  *           (AppRouter) and stay legal.
  *   server  no import (runtime or type) of client zones.
- *   db      no import of client zones or server/.
+ *   db      no import of client zones (server/ is its own package).
  *   core    no import (runtime or type) of client/server/db zones and
  *           no runtime node: specifiers or bun — lib never depends on the apps
  *           (multipackage plan); client/server may import core.
@@ -85,7 +85,9 @@ export const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external'
 
 export const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   server: ['client'],
-  db: ['client', 'server'],
+  // db lives inside the server package (row 73): db->server is
+  // intra-package; db->client stays forbidden.
+  db: ['client'],
   core: ['client', 'server', 'db', 'lib'],
   plugin: ['client', 'server', 'db', 'lib'],
 };

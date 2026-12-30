@@ -1,5 +1,4 @@
 import { stat } from 'node:fs/promises';
-import { musicAcquisitions, musicTracks } from '@dockflow/client/db/schema';
 import {
   acquisitionGate,
   classifyAcquisitionLink,
@@ -12,6 +11,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicAcquisitions, musicTracks } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { musicAcquisitionsKeysetPage } from '../music-acquisitions-keyset-page';
 import { trackWaveformPeaks } from '../music-waveform';

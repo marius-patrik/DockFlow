@@ -1,5 +1,5 @@
-import { getPool } from '@dockflow/client/db/index';
 import { TRPCError } from '@trpc/server';
+import { getPool } from '../db/index';
 import { hostProcedure } from '../procedure';
 import { classifyRlsEnforcement } from './classify-rls-enforcement';
 import { classifyRoleHealth } from './classify-role-health';

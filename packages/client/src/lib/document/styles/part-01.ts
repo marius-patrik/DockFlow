@@ -1,5 +1,5 @@
 /** Part 1 of 2 — split from ../styles.ts; entry re-exports all parts. */
-import type { PartialUndefined } from '../../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import {
   type CharacterFormat,
   characterFormatStyle,

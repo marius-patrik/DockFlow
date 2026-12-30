@@ -1,3 +1,4 @@
+import { fieldValueOf, type ProjectField, type ProjectItem } from '@dockflow/lib/github-projects';
 import { useMutation } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -6,7 +7,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import { fieldValueOf, type ProjectField, type ProjectItem } from '@/lib/github-projects';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,
@@ -18,7 +18,7 @@ import {
 
 /** Project item card + inline field editor (parity slice 11). */
 
-type Navigate = (route: import('@/lib/github-route').GitHubRoute) => void;
+type Navigate = (route: import('@dockflow/lib/github-route').GitHubRoute) => void;
 
 function splitFullName(fullName: string): { owner: string; repo: string } | null {
   const [owner, repo] = fullName.trim().split('/');

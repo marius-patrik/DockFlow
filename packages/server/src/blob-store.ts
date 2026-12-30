@@ -8,7 +8,7 @@ import path from 'node:path';
  * implementation (`data/blobs/aa/bb/<sha256>`, the embedded/dev
  * default generalizing `data/music/objects`); an S3-compatible
  * implementation sits behind the same interface when serving beyond
- * one host (contracts D1). Postgres rows (`packages/client/src/db/blob-schema.ts`)
+ * one host (contracts D1). Postgres rows (`packages/server/src/db/blob-schema.ts`)
  * are the catalogue; this module only moves bytes.
  *
  * Fail-closed: every key is validated as a lowercase SHA-256 hex

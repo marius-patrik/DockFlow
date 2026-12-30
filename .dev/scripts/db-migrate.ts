@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Client } from 'pg';
-import { migratorUrl } from '../../packages/client/src/db/migrator-url';
+import { migratorUrl } from '../../packages/server/src/db/migrator-url';
 import { migratorChildEnv } from './migrator-child-env';
 import { migratorLockSql } from './migrator-lock-sql';
 import { planRecordApplied } from './plan-record-applied';

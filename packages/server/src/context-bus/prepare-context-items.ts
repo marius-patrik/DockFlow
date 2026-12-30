@@ -1,11 +1,11 @@
 import { readFile, stat } from 'node:fs/promises';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   type ContextItem,
   capContextItems,
   isSensitiveContextItem,
   renderContextItems,
-} from '@dockflow/client/lib/context-bus-core';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/lib/context-bus-core';
 import { TRPCError } from '@trpc/server';
 import { activeRepoRoot } from '../active-repo';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';

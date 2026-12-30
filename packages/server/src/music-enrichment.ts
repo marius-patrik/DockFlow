@@ -1,4 +1,3 @@
-import { musicHistory, musicTracks } from '@dockflow/client/db/schema';
 import { similarArtists } from '@dockflow/client/lib/music-discovery';
 import {
   artistLibrarySummary,
@@ -22,6 +21,7 @@ import {
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicTracks } from './db/schema';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
 

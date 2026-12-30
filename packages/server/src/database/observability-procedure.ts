@@ -1,7 +1,7 @@
-import { getPool } from '@dockflow/client/db/index';
-import { poolBudget } from '@dockflow/client/db/pool-budget';
-import { resolvePoolConfig } from '@dockflow/client/db/resolve-pool-config';
 import { TRPCError } from '@trpc/server';
+import { getPool } from '../db/index';
+import { poolBudget } from '../db/pool-budget';
+import { resolvePoolConfig } from '../db/resolve-pool-config';
 import { jobsWorkerStatus } from '../jobs/start-jobs-worker';
 import { outboxRelayStatus } from '../outbox-relay';
 import { hostProcedure } from '../procedure';

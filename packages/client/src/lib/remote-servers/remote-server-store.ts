@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { normalizeRemoteServerRegistry } from './normalize-remote-server-registry';
 import type { RemoteServerRegistry } from './remote-server-types';
 import { seedCurrentOriginServer } from './seed-current-origin-server';

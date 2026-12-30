@@ -20,7 +20,9 @@ export function classifyUpdate(changedFiles: string[]): UpdateClass {
   );
   const dbPush = files.some(
     (f) =>
-      f.startsWith('packages/client/src/db/') || f.startsWith('packages/server/src/db/migrations/'),
+      f.startsWith('packages/server/src/db/migrations/') ||
+      f.startsWith('packages/server/src/db/tables/') ||
+      /^packages\/server\/src\/db\/[^/]*-?schema\.ts$/.test(f),
   );
   const devRestart = files.some(
     (f) => f === 'rsbuild.config.ts' || f === 'tsconfig.json' || f.startsWith('rsbuild.'),

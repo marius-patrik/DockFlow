@@ -7,7 +7,7 @@
  * and audio-feature neighbours from slice-11 analysis. No network, no
  * external service: everything derives from the account's own data.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface DiscoveryTrack {
   id: number;

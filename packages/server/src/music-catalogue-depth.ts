@@ -1,4 +1,3 @@
-import { musicTracks } from '@dockflow/client/db/schema';
 import {
   catalogueHitActions,
   catalogueProviderStatus,
@@ -12,6 +11,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { musicRemoteFetchJson } from './music-privacy';
 import { protectedProcedure, requireDb } from './procedure';
 

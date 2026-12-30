@@ -6,8 +6,8 @@
  * never surfaces the previous account's unsaved buffers. The legacy
  * unscoped key is removed unread on sight for the same reason.
  */
-import { accountMirrorKey } from '@/lib/account-epoch';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { accountMirrorKey } from '@dockflow/lib/account-epoch';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export const HOT_EXIT_MAX_BYTES = 1_000_000;
 /** Drafts older than this are stale, not recovery. */

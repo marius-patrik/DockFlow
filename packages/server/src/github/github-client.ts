@@ -1,4 +1,4 @@
-import { githubApiBaseUrl } from '@dockflow/client/lib/github-enterprise';
+import { githubApiBaseUrl } from '@dockflow/lib/github-enterprise';
 import { resolveGithubConnectionHostname } from '@dockflow/client/lib/resolve-github-connection-hostname';
 import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';

@@ -66,11 +66,17 @@ function assertionSql(): string[] {
 }
 
 function parentUniqueSql(): string[] {
-  return TENANT_FK_PARENTS.map(
-    (table) =>
-      `CREATE UNIQUE INDEX IF NOT EXISTS ${q(`${table}_workspace_id_id_idx`)} ` +
-      `ON ${q(table)} ("workspace_id", "id");${BP}`,
-  );
+  const keys = new Map<string, string>();
+  for (const entry of TENANT_FK_INVENTORY) {
+    keys.set(entry.parent, entry.parentColumn ?? 'id');
+  }
+  return TENANT_FK_PARENTS.map((table) => {
+    const key = keys.get(table) ?? 'id';
+    return (
+      `CREATE UNIQUE INDEX IF NOT EXISTS ${q(`${table}_workspace_id_${key}_idx`)} ` +
+      `ON ${q(table)} ("workspace_id", ${q(key)});${BP}`
+    );
+  });
 }
 
 function compositeFkName(entry: TenantFkInventoryEntry): string {
@@ -105,7 +111,7 @@ function compositeFkSql(): string[] {
         entry.child,
         compositeFkName(entry),
         `"workspace_id", ${q(entry.column)}`,
-        `${q(entry.parent)} ("workspace_id", "id")`,
+        `${q(entry.parent)} ("workspace_id", ${q(entry.parentColumn ?? 'id')})`,
         actions,
       ),
     );
@@ -117,7 +123,8 @@ function compositeFkSql(): string[] {
       );
     }
   }
-  // file_versions / media_derivatives also lack the workspace FK itself.
+  // file_versions / media_derivatives workspace FKs landed in
+  // migration 0058; the guarded add below is a replay no-op there.
   for (const child of ['file_versions', 'media_derivatives']) {
     statements.push(
       ...addFkSql(

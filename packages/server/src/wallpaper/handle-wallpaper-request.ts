@@ -1,7 +1,7 @@
-import { blobs } from '@dockflow/client/db/schema';
 import { eq } from 'drizzle-orm';
 import { getAuth } from '../auth';
 import { isSha256 } from '../blob-store';
+import { blobs } from '../db/schema';
 import { requireDb } from '../procedure';
 import { resolveBlobStore } from '../s3-blob-store';
 

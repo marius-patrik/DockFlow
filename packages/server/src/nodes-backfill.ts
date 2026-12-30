@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { syncCadProject } from './cad-project-metadata';
 import {
   blenderScenes,
   cadDesigns,
@@ -8,8 +10,7 @@ import {
   nodes,
   presentations,
   sheetWorkbooks,
-} from '@dockflow/client/db/schema';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+} from './db/schema';
 import { allocateNodeSiblingName, lockNodeSiblingScope } from './node-sibling-name';
 import type { requireDb } from './procedure';
 
@@ -268,5 +269,33 @@ export async function backfillNodes(
       result.inserted += inserted;
     }
   });
+  // CAD subtype convergence (PLAN row 17): designs that predate the
+  // cad_projects table (or arrived via import/restore) gain their
+  // subtype row here, extracted from the stored document. Hidden
+  // recovery/version/collab rows are not designs and stay out.
+  const cadRows = await db
+    .select({
+      id: cadDesigns.id,
+      ownerId: cadDesigns.userId,
+      name: cadDesigns.name,
+      document: cadDesigns.document,
+    })
+    .from(cadDesigns)
+    .where(ownerId ? eq(cadDesigns.userId, ownerId) : undefined)
+    .orderBy(asc(cadDesigns.id));
+  for (const row of cadRows) {
+    if (
+      row.name.startsWith('__recovery__:') ||
+      row.name.startsWith('__version__:') ||
+      row.name.startsWith('__collab__:')
+    ) {
+      continue;
+    }
+    await syncCadProject(db, {
+      ownerId: row.ownerId,
+      cadDesignId: row.id,
+      document: row.document,
+    });
+  }
   return result;
 }

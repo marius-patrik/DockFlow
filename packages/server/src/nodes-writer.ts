@@ -1,5 +1,5 @@
-import { nodes } from '@dockflow/client/db/schema';
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { nodes } from './db/schema';
 import {
   allocateNodeSiblingName,
   liveSiblingNamesLower,

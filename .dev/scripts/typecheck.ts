@@ -126,7 +126,7 @@ export const SHARDS: Record<string, string[]> = {
   'client-lib': ['packages/client/src/lib'],
   lib: ['packages/lib/src'],
   plugins: ['plugins'],
-  server: ['packages/server/src', 'packages/client/src/db'],
+  server: ['packages/server/src'],
   app: [
     'packages/client/src/panels',
     'packages/client/src/i18n',

@@ -1,4 +1,4 @@
-import type { HostInfo } from '@dockflow/client/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { readActiveRepoRecord } from '../active-repo';
 import { activeHost } from './active-host';
 import { remoteRepoRel } from './remote-repos';

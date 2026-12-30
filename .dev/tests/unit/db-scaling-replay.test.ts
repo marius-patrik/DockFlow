@@ -133,7 +133,7 @@ describe('shard-readiness ratchet (row 18)', () => {
   test('real schema: 49 workspace-scoped, 21 legacy, zero errors', () => {
     expect(LEGACY_NON_WORKSPACE_TABLES.length).toBe(21);
     expect(new Set(LEGACY_NON_WORKSPACE_TABLES).size).toBe(21);
-    const dir = path.join(root, 'packages/client/src/db');
+    const dir = path.join(root, 'packages/server/src/db');
     const sources = [
       ...readdirSync(dir)
         .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))

@@ -1,15 +1,3 @@
-/**
- * Whether a DOM target owns its own text undo (UX §12 mod+z scope):
- * inputs, textareas, selects, contenteditable and Monaco keep the
- * keystroke; panel-level undo handlers stand down for them.
- */
-export function isEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  return (
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement ||
-    target.isContentEditable ||
-    target.closest('.monaco-editor') !== null
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/undo/is-editable-target
+ * (preferences/appearance extraction, rows 63+64, issue #319). Import from '@dockflow/lib/undo/is-editable-target' in new code. */
+export * from '@dockflow/lib/undo/is-editable-target';

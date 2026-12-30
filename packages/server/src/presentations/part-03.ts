@@ -1,6 +1,5 @@
 /** presentations router procedures, part 3 of 4 — merged by ../presentations.ts. */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   addAnimation,
   animationPane,
@@ -146,6 +145,7 @@ import {
   viewSummary,
   zoomLinks,
 } from '@dockflow/client/lib/slide-view';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';

@@ -1,7 +1,7 @@
-import { nodes } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
+import { nodes } from './db/schema';
 import { keysetPage } from './keyset-page';
 import {
   createShareLink,

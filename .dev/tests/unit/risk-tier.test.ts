@@ -19,7 +19,7 @@ describe('risk tiers (AGENTS Autonomy & gates)', () => {
 
   test('ordinary code is tier 1, schema/deps tier 2, docs tier 0', () => {
     expect(classifyRisk(['packages/client/src/lib/foo.ts']).tier).toBe(1);
-    expect(classifyRisk(['packages/client/src/db/tables/foo.ts']).tier).toBe(2);
+    expect(classifyRisk(['packages/server/src/db/tables/foo.ts']).tier).toBe(2);
     expect(classifyRisk(['package.json']).tier).toBe(2);
     expect(classifyRisk(['.agents/notes/plans/foo.md']).tier).toBe(0);
     expect(classifyRisk(['.dev/scripts/document-smoke.ts']).tier).toBe(1);

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import type { HostInfo } from '../../../packages/client/src/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { parseSshConfig } from '../../../packages/server/src/hosts/parse-ssh-config';
 import { sshArgs } from '../../../packages/server/src/hosts/ssh-args';
 import {

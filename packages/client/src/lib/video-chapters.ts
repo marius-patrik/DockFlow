@@ -5,7 +5,7 @@
  * timelines, and ffmetadata/WebVTT export/import. No DOM: unit-tested,
  * shared by the Chapters sidebar section and `video.chapters*` auto-MCP.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface RawChapter {
   startSec: number;

@@ -1,7 +1,7 @@
 import {
   type CommentMinimizedState,
   mapMinimizedState,
-} from '@dockflow/client/lib/github-comment-minimize';
+} from '@dockflow/lib/github-comment-minimize';
 
 /**
  * Minimized-state fetch for REST comment lists (slice 47): REST issue /

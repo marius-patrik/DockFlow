@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { HostInfo } from '@dockflow/client/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { ensureUserSshDirSync, resolveIdentityFile, validateSshConfigText } from './user-ssh-dir';
 
 /**

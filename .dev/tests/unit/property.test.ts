@@ -5,8 +5,6 @@
  * decision for the owner — see autonomy plan.)
  */
 import { describe, expect, test } from 'bun:test';
-import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
-import { rgbaToHex } from '../../../packages/client/src/lib/color/rgba-to-hex';
 import {
   CONTEXT_ITEM_CAP_BYTES,
   CONTEXT_SEND_CAP_BYTES,
@@ -14,7 +12,9 @@ import {
   capContextItems,
   contextBodyBytes,
   makeContextItem,
-} from '../../../packages/client/src/lib/context-bus-core';
+} from '@dockflow/lib/context-bus-core';
+import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
+import { rgbaToHex } from '../../../packages/client/src/lib/color/rgba-to-hex';
 import { changeCase } from '../../../packages/client/src/lib/document/change-case';
 import { fingerprint } from '../../scripts/fingerprint';
 

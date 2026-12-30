@@ -1,9 +1,9 @@
+import { and, asc, eq, sql } from 'drizzle-orm';
 import {
   type ConversationParticipantRole,
   conversationParticipants,
   conversations,
-} from '@dockflow/client/db/schema';
-import { and, asc, eq, sql } from 'drizzle-orm';
+} from './db/schema';
 import type { requireDb } from './procedure';
 
 /**

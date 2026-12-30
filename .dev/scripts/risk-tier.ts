@@ -31,7 +31,7 @@ const TIER3: [RegExp, string][] = [
 ];
 
 const TIER2: [RegExp, string][] = [
-  [/^packages\/client\/src\/db\//, 'database schema'],
+  [/^packages\/server\/src\/db\//, 'database schema'],
   [/^packages\/server\/src\/db\/migrations\//, 'migration'],
   [/auth/i, 'auth surface'],
   [/keychain/i, 'keychain/crypto'],

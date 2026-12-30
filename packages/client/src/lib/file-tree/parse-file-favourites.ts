@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * `explorer.favourites` setting value (JSON array of paths, stored as
  * text so it rides the general settings system): parse defensively —

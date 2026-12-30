@@ -1,5 +1,5 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from '../github';
 import { protectedProcedure } from '../procedure';

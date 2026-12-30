@@ -8,7 +8,7 @@ import {
   parsePatch,
   splitRows,
   viewedProgress,
-} from '../../../packages/client/src/lib/github-diff';
+} from '@dockflow/lib/github-diff';
 
 const PATCH = [
   '@@ -1,4 +1,4 @@ function demo()',

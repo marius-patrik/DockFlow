@@ -1,8 +1,8 @@
-import { dbConnections } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { dbConnections } from '../db/schema';
 import { createDriver, encryptPassword, evictDriver } from '../db-drivers';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
 import { connectionDraft } from './database-inputs';

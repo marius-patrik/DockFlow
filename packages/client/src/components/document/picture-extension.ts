@@ -1,5 +1,5 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Image } from '@tiptap/extension-image';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   normalizePictureFormat,
   type PictureFormat,

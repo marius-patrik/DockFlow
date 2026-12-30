@@ -1,8 +1,8 @@
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
 import { type AutomixTrack, harmonicNext, planAutomix } from '@dockflow/client/lib/music-automix';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**

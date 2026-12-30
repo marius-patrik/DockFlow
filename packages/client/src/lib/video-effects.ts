@@ -7,7 +7,7 @@
  * relative CPU cost and builds the live adjustment CSS filter used
  * for instant preview while the server pipeline reopens exactly.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export type VideoEffectKind = 'audio' | 'video';
 export type VideoEffectLive = 'client' | 'server';

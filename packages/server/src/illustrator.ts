@@ -1,5 +1,4 @@
-import { illustratorDocuments } from '@dockflow/client/db/schema';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addUsedColorsToSwatches,
   deleteUnusedSwatches,
@@ -55,6 +54,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { illustratorDocuments } from './db/schema';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { illustratorAccessibilityProcedures } from './illustrator-accessibility';
 import { illustratorAppearanceProcedures } from './illustrator-appearance';

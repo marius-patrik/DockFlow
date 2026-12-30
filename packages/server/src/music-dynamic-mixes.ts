@@ -1,4 +1,3 @@
-import { musicHistory, musicPlaylists } from '@dockflow/client/db/schema';
 import {
   DYNAMIC_MIX_KINDS,
   dynamicMixCatalogue,
@@ -11,6 +10,7 @@ import {
 import { normalizePlaylistDetails } from '@dockflow/client/lib/music-playlist-depth';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicPlaylists } from './db/schema';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';
 import { ownedTrackIds } from './music/owned-track-ids';
 import { protectedProcedure, requireDb } from './procedure';

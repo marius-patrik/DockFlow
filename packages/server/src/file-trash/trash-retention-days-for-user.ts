@@ -1,6 +1,6 @@
-import { userSettings } from '@dockflow/client/db/schema';
 import { resolveTrashRetentionDays } from '@dockflow/client/lib/trash-retention/resolve-trash-retention-days';
 import { eq } from 'drizzle-orm';
+import { userSettings } from '../db/schema';
 import { requireDb } from '../procedure';
 
 /** The account's trash retention setting, default when unset/unreadable. */

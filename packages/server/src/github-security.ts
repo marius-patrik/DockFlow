@@ -2,7 +2,7 @@ import {
   bumpManifestDependency,
   dependabotFixBranchName,
   dependabotFixPrText,
-} from '@dockflow/client/lib/github-dependabot-fix';
+} from '@dockflow/lib/github-dependabot-fix';
 import {
   DEPENDABOT_CONFIG_PATH,
   mapBypassRequest,
@@ -11,8 +11,8 @@ import {
   SECURITY_POLICY_PATHS,
   summariseDependencyChanges,
   validateDependabotConfig,
-} from '@dockflow/client/lib/github-security';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/lib/github-security';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
@@ -529,7 +529,7 @@ export const githubSecurityProcedures = {
    * Delegated push-protection bypass requests. Octokit has no method
    * for this endpoint family yet, so it goes through octokit.request
    * with the documented route; payload mapping is defensive
-   * (packages/client/src/lib/github-security.ts) and never carries secret values.
+   * (packages/lib/src/github-security.ts) and never carries secret values.
    */
   githubBypassRequests: protectedProcedure
     .input(

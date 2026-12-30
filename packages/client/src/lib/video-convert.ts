@@ -2,7 +2,7 @@
  * Server executes; this module only decides (typed parameters only,
  * never shell strings — plan §7). */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { buildEncodingArgs, type EncodingOptions } from './video-encoding';
 import { buildOverlayFilterComplex, type LogoPosition } from './video-recording';
 

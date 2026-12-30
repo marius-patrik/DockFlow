@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { user } from '../../../packages/client/src/db/auth-schema';
+import { user } from '../../../packages/server/src/db/auth-schema';
 
 /**
  * DB parity §6 (row 130): email identity is case-insensitive.

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, ChevronDown, Earth } from '@/components/AnimatedIcon';
@@ -17,7 +18,6 @@ import { SidebarMenuButton } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
 import { ensureLanguage } from '@/i18n';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   buildTranslationReportUrl,
   translationContributionUrl,

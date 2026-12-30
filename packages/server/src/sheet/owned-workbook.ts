@@ -1,6 +1,6 @@
-import { sheetWorkbooks } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
+import { sheetWorkbooks } from '../db/schema';
 import { requireDb } from '../procedure';
 
 export async function ownedWorkbook(userId: string, id: number) {

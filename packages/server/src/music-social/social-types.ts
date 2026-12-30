@@ -1,4 +1,4 @@
-import type { musicShares, musicTracks } from '@dockflow/client/db/schema';
+import type { musicShares, musicTracks } from '../db/schema';
 import type { requireDb } from '../procedure';
 
 export type Db = ReturnType<typeof requireDb>;

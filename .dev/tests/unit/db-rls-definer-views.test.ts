@@ -54,8 +54,8 @@ describe('RLS definer functions and views (§15)', () => {
 
   test('schema views declare security_invoker', () => {
     const schemaDirs = [
-      path.join(root, 'packages/client/src/db'),
-      path.join(root, 'packages/client/src/db/tables'),
+      path.join(root, 'packages/server/src/db'),
+      path.join(root, 'packages/server/src/db/tables'),
     ];
     const views: string[] = [];
     for (const dir of schemaDirs) {

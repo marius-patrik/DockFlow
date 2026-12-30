@@ -1,7 +1,6 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import dgram from 'node:dgram';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
 import {
   AV_TRANSPORT_SERVICE,
   buildBrowseSoapResponse,
@@ -42,6 +41,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { videoLibraryItems } from './db/schema';
 import { fetchUpstream } from './fetch-upstream';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 import { assertStreamUrlAllowed, fetchGuardedText } from './video-network';

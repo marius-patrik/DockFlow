@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { hostCapabilityGrants } from '../../../packages/client/src/db/tables/host-capability-grants';
+import { hostCapabilityGrants } from '../../../packages/server/src/db/tables/host-capability-grants';
 import {
   planAccountOwnershipTransfer,
   planWorkspaceOwnershipTransfer,

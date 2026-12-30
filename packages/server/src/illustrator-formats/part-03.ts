@@ -1,6 +1,6 @@
 /** Part 3 of 3 — split from ../illustrator-formats.ts; entry re-exports all parts. */
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   exportDxf,
   exportEps,

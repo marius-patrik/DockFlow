@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText as GSAPSplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
-import { omitUndefined } from '../../lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 gsap.registerPlugin(ScrollTrigger, GSAPSplitText, useGSAP);
 

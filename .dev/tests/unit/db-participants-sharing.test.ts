@@ -3,15 +3,15 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
-  conversationParticipants,
-  nodeShares,
-  shareLinks,
-} from '../../../packages/client/src/db/schema';
-import {
   CONVERSATION_PARTICIPANT_BACKFILL_SQL,
   NODE_SHARING_RLS_POLICIES,
   NODE_SHARING_RLS_SQL,
 } from '../../../packages/server/src/db/node-sharing-rls-sql';
+import {
+  conversationParticipants,
+  nodeShares,
+  shareLinks,
+} from '../../../packages/server/src/db/schema';
 import {
   hashShareToken,
   isNodeShareRole,

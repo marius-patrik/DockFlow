@@ -3,12 +3,12 @@
   "mutate": [
     "packages/client/src/lib/keychain-crypto.ts",
     "packages/client/src/lib/keychain-crypto/*.ts",
-    "packages/client/src/lib/context-bus-core.ts",
+    "packages/lib/src/context-bus-core.ts",
     "plugins/sheet/functions/sheet-model.ts",
     "plugins/sheet/functions/sheet-model/*.ts",
     "packages/client/src/lib/cad/solve-sketch.ts",
     "packages/client/src/lib/cad/planegcs-primitives.ts",
-    "packages/client/src/lib/keybindings-json/*.ts",
+    "plugins/preferences/functions/keybindings-json/*.ts",
     "packages/client/src/lib/code-profile/*.ts",
     "packages/server/src/dwg-convert.ts",
     "packages/server/src/image-ai-provider.ts"

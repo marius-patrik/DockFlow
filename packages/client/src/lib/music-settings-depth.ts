@@ -6,7 +6,7 @@
  * and the existing `music.scanHostFolder`.
  */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { foldDiacritics } from '@/lib/music-accessibility';
 
 function safeParse(raw: string): unknown {

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
+import { issueBranchName, parseGithubRemote } from '@dockflow/lib/github-remote';
 import * as fc from 'fast-check';
-import { issueBranchName, parseGithubRemote } from '../../../packages/client/src/lib/github-remote';
 
 /** Property tests (fast-check, P0 #54): parsers never throw, round-trip. Seeded for replay. */
 fc.configureGlobal({ seed: 20261228, numRuns: 200 });

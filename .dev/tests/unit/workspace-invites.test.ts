@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { workspaceInvites } from '../../../packages/client/src/db/workspace-schema';
+import { workspaceInvites } from '../../../packages/server/src/db/workspace-schema';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 import {
   canInviteAtRole,

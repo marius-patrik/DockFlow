@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '@dockflow/client/lib/omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import {
   applyDataSet,
   captureDataSet,

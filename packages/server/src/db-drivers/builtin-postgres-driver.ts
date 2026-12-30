@@ -1,5 +1,5 @@
-import { getPool } from '@dockflow/client/db/index';
 import { TRPCError } from '@trpc/server';
+import { getPool } from '../db/index';
 import type { Driver } from './driver-types';
 import { PostgresDriver } from './postgres-driver';
 

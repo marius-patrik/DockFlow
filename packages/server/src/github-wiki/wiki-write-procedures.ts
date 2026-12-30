@@ -1,12 +1,12 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { githubWikiCloneUrl } from '@dockflow/client/lib/github-enterprise';
+import { githubWikiCloneUrl } from '@dockflow/lib/github-enterprise';
 import {
   listWikiPages,
   wikiCommitMessage,
   wikiPathFromTitle,
   wikiTitleFromPath,
-} from '@dockflow/client/lib/github-wiki';
+} from '@dockflow/lib/github-wiki';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { ownerRepoInput } from '../github';

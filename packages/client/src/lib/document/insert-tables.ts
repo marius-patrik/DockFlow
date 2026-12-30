@@ -8,7 +8,7 @@
 
 export type TableAutoFit = 'fixed' | 'contents' | 'window';
 
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 export type TableSeparator = 'paragraphs' | 'tabs' | 'commas' | 'other';
 
 export interface InsertTableSpec {

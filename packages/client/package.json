@@ -13,10 +13,6 @@
       "types": "./src/lib/*.ts",
       "default": "./src/lib/*.ts"
     },
-    "./db/*": {
-      "types": "./src/db/*.ts",
-      "default": "./src/db/*.ts"
-    },
     "./components/*": {
       "types": "./src/components/*.tsx",
       "default": "./src/components/*.tsx"
@@ -54,12 +50,15 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@dockflow/lib": "workspace:*",
+    "@dockflow/plugin-appearance": "workspace:*",
     "@dockflow/plugin-diagram": "workspace:*",
     "@dockflow/plugin-document": "workspace:*",
     "@dockflow/plugin-image": "workspace:*",
     "@dockflow/plugin-layout": "workspace:*",
+    "@dockflow/plugin-preferences": "workspace:*",
     "@dockflow/plugin-sheet": "workspace:*",
     "@dockflow/plugin-vector": "workspace:*",
+    "@dockflow/plugin-terminal": "workspace:*",
     "@gsap/react": "^2.1.2",
     "@hugeicons/core-free-icons": "^4.3.3",
     "@hugeicons/react": "^1.1.10",

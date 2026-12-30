@@ -48,7 +48,7 @@ REST calls and a Dockflow-owned credential helper:
 
 Not dependencies: secret-scan token regex, smoke-test fixtures,
 `gh repo clone` shown as copyable text in
-`packages/client/src/lib/github-code.ts`.
+`packages/lib/src/github-code.ts`.
 
 ## Replacement design
 

@@ -91,7 +91,7 @@ auth-gated and path-safe, and `.env` files stay server-side.
 bun install
 cp .env.example .env
 bun run db:embedded   # real PostgreSQL from node_modules, no Docker needed
-bun run db:push       # create tables from packages/client/src/db/schema.ts via Drizzle
+bun run db:push       # create tables from packages/server/src/db/schema.ts via Drizzle
 bun run server        # Bun API: /api/auth, tRPC at /api/trpc, terminal WS at /api/terminal
 bun run dev           # Rsbuild dev server on http://127.0.0.1:5173 with HMR
 ```

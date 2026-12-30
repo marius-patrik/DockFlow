@@ -1,6 +1,6 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { type ContextMenuConfig, fillContextTemplate } from '@/lib/context-menu-config';
 import type { ContextTarget } from '@/lib/context-target';

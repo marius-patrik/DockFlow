@@ -30,7 +30,8 @@ describe('nextSaveState (per-surface saved state, UX §12)', () => {
     expect(flow.imports).toContain('@dockflow/lib/save-state/next-save-state:SaveState');
     expect(flow.identifiers).toContain('saveState');
     expect(
-      structure('packages/client/src/panels/SettingsPanel/use-settings-panel.tsx').stringLiterals,
+      structure('plugins/preferences/components/SettingsPanel/use-settings-panel.tsx')
+        .stringLiterals,
     ).toContain('Unsaved changes');
   });
 });
@@ -55,11 +56,11 @@ describe('undo matrix (UX §12)', () => {
     const contextMenu = structure('packages/client/src/components/ContextMenuEditor.tsx');
     expect(contextMenu.calls).toContain('showUndoToast');
     expect(contextMenu.stringLiterals).toContain('context-menu-edit-undo');
-    const settings = structure('packages/client/src/panels/SettingsPanel.tsx');
-    expect(settings.imports).toContain('@/lib/undo/is-undo-shortcut:isUndoShortcut');
+    const settings = structure('plugins/preferences/components/SettingsPanel.tsx');
+    expect(settings.imports).toContain('@dockflow/lib/undo/is-undo-shortcut:isUndoShortcut');
     expect(settings.calls).toContain('isUndoShortcut');
     expect(settings.jsxUsages).toContain('SettingsHistoryView onRevert={updateValue}');
-    const history = structure('packages/client/src/components/settings/SettingsHistoryView.tsx');
+    const history = structure('plugins/preferences/components/settings/SettingsHistoryView.tsx');
     expect(history.identifiers).toContain('onRevert');
     expect(history.calls).toContain('onRevert');
   });
