@@ -11,8 +11,8 @@ import {
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { mediaContentType } from '../blob-register-media';
-import { LocalBlobStore } from '../blob-store';
 import { requireDb } from '../procedure';
+import { resolveBlobStore } from '../s3-blob-store';
 import { extractEmbeddedArtwork, storeArtworkBytes } from './artwork-store';
 import { fileMetadataSnapshot } from './metadata-snapshot';
 import { MAX_AUDIO_BYTES, OBJECTS_DIR } from './music-store-constants';
@@ -102,7 +102,7 @@ export async function importAudioFile(
   // Register the bytes in the blob catalogue (#323): hardlink into the
   // content-addressed store, catalogue row first so the track's
   // blob_sha FK resolves. location stays the read path (expand step).
-  const put = await new LocalBlobStore().putFile(objectPath);
+  const put = await resolveBlobStore().putFile(objectPath);
   await db
     .insert(blobs)
     .values({

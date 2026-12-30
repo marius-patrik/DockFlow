@@ -26,6 +26,9 @@ function fakeStore(objects: Map<string, Uint8Array>): BlobStore {
     put: async () => {
       throw new Error('not used');
     },
+    putFile: async () => {
+      throw new Error('not used');
+    },
     get: async (sha256) => {
       const bytes = objects.get(sha256);
       if (!bytes) throw new Error('missing');
@@ -101,6 +104,28 @@ describe('export object bytes', () => {
     ]);
     expect(summary.included).toBe(1);
     expect(summary.omitted).toBe(3);
+  });
+
+  test('size-omitted objects presign on object storage, missing never does', async () => {
+    const large = new TextEncoder().encode('x'.repeat(64));
+    const missing = new TextEncoder().encode('gone');
+    const rows = [manifestRow(large), manifestRow(missing)];
+    const store: BlobStore = {
+      ...fakeStore(new Map([[rows[0]?.sha256 ?? '', large]])),
+      presignGet: async (sha256) => ({
+        url: `https://bucket.example/${sha256}?X-Amz-Signature=abc`,
+        expiresAt: '2026-12-30T06:00:00.000Z',
+      }),
+    };
+    const summary = await collectExportObjects(store, rows, {
+      perObjectMaxBytes: 16,
+      totalMaxBytes: 1024,
+    });
+    expect(summary.presigned).toBe(1);
+    expect(summary.objects[0]?.presignedUrl).toContain(rows[0]?.sha256 ?? '');
+    expect(summary.objects[0]?.presignedExpiresAt).toBe('2026-12-30T06:00:00.000Z');
+    expect(summary.objects[1]?.omittedReason).toBe('missing');
+    expect(summary.objects[1]?.presignedUrl).toBeNull();
   });
 
   test('catalogue/store size disagreement throws', async () => {

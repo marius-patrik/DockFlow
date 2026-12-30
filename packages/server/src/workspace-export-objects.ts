@@ -66,6 +66,9 @@ export interface ExportObjectEntry {
   objectPrefix: string;
   dataBase64: string | null;
   omittedReason: ExportObjectOmission | null;
+  /** Direct-transfer URL for size-omitted objects on object storage. */
+  presignedUrl: string | null;
+  presignedExpiresAt: string | null;
 }
 
 export interface ExportObjectsSummary {
@@ -76,11 +79,13 @@ export interface ExportObjectsSummary {
   omitted: number;
   /** Sum of embedded byte lengths (before base64 inflation). */
   includedBytes: number;
+  /** Size-omitted objects carrying a presigned direct-transfer URL. */
+  presigned: number;
 }
 
 function manifestEntry(
   row: Record<string, unknown>,
-): Omit<ExportObjectEntry, 'dataBase64' | 'omittedReason'> {
+): Omit<ExportObjectEntry, 'dataBase64' | 'omittedReason' | 'presignedUrl' | 'presignedExpiresAt'> {
   const sha256 = String(row.sha256 ?? '');
   if (!isSha256(sha256)) throw new Error(`export manifest carries invalid sha256: ${sha256}`);
   const storageKey = String(row.storage_key ?? '');
@@ -112,22 +117,33 @@ export async function collectExportObjects(
   let includedBytes = 0;
   for (const row of manifest) {
     const entry = manifestEntry(row);
-    const omit = (omittedReason: ExportObjectOmission): ExportObjectEntry => ({
-      ...entry,
-      dataBase64: null,
-      omittedReason,
-    });
+    const omit = async (omittedReason: ExportObjectOmission): Promise<ExportObjectEntry> => {
+      // Size omissions presign when the store can: the artefact is
+      // owner-only and short-lived URLs keep past-cap bytes
+      // downloadable. `missing` never presigns — no bytes to grant.
+      const presigned =
+        omittedReason !== 'missing' && store.presignGet
+          ? await store.presignGet(entry.sha256)
+          : null;
+      return {
+        ...entry,
+        dataBase64: null,
+        omittedReason,
+        presignedUrl: presigned?.url ?? null,
+        presignedExpiresAt: presigned?.expiresAt ?? null,
+      };
+    };
     if (entry.sizeBytes > caps.perObjectMaxBytes) {
-      objects.push(omit('too-large'));
+      objects.push(await omit('too-large'));
       continue;
     }
     if (includedBytes + entry.sizeBytes > caps.totalMaxBytes) {
-      objects.push(omit('total-cap'));
+      objects.push(await omit('total-cap'));
       continue;
     }
     const head = await store.head(entry.sha256);
     if (!head) {
-      objects.push(omit('missing'));
+      objects.push(await omit('missing'));
       continue;
     }
     if (head.sizeBytes !== entry.sizeBytes) {
@@ -141,8 +157,11 @@ export async function collectExportObjects(
       ...entry,
       dataBase64: Buffer.from(bytes).toString('base64'),
       omittedReason: null,
+      presignedUrl: null,
+      presignedExpiresAt: null,
     });
   }
   const included = objects.filter((object) => object.dataBase64 !== null).length;
-  return { objects, included, omitted: objects.length - included, includedBytes };
+  const presigned = objects.filter((object) => object.presignedUrl !== null).length;
+  return { objects, included, omitted: objects.length - included, includedBytes, presigned };
 }

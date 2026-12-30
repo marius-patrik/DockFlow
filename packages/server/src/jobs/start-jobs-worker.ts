@@ -1,7 +1,7 @@
 import { hostname } from 'node:os';
 import { createDirectClient } from '@dockflow/client/db/create-direct-client';
 import { getDb } from '@dockflow/client/db/index';
-import { LocalBlobStore } from '../blob-store';
+import { resolveBlobStore } from '../s3-blob-store';
 import { createJobsStore } from './create-jobs-store';
 import type {
   JobHandler,
@@ -71,7 +71,7 @@ export function startJobsWorker(
   const db = options.db ?? getDb();
   if (!db) return null;
   const store = createJobsStore(db);
-  const context: JobHandlerContext = options.context ?? { db, blobStore: new LocalBlobStore() };
+  const context: JobHandlerContext = options.context ?? { db, blobStore: resolveBlobStore() };
   const workerId =
     options.workerId ?? `${hostname()}:${process.pid}:${crypto.randomUUID().slice(0, 8)}`;
   const totals: JobWorkerRunResult = {

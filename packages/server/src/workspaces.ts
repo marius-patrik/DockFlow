@@ -10,7 +10,7 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, isNull, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { writeAuditAndOutbox } from './audit-outbox';
-import { isSha256, LocalBlobStore } from './blob-store';
+import { isSha256 } from './blob-store';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
 import { INVITE_SIGNUP_GRANT_TTL_MS, recordInviteSignupGrant } from './invite-signup-grant';
 import { enqueueWorkspaceErasure } from './jobs/enqueue-workspace-erasure';
@@ -19,6 +19,7 @@ import { mapDbError } from './map-db-error';
 import { nodePermissionCache, resolveNodeAccess } from './node-permissions';
 import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { resolveBlobStore } from './s3-blob-store';
 import { ensureUserWorkspace } from './user-workspace-data';
 import { eraseWorkspaceData, exportWorkspaceData, workspaceErasureRefusal } from './workspace-data';
 import { exportArtefactMaxBytes, exportArtefactsFromAudit } from './workspace-export-artefacts';
@@ -711,8 +712,11 @@ export const workspacesRouter = t.router({
    * Owner-only artefact download: the sha must be tied to this
    * workspace by its `workspace.exported` audit row and the caller
    * must still be owner — knowing a sha alone never grants bytes.
-   * Capped (`DOCKFLOW_EXPORT_ARTEFACT_MAX_BYTES`); the download is
-   * audited like the export itself.
+   * Under the cap (`DOCKFLOW_EXPORT_ARTEFACT_MAX_BYTES`) bytes ride
+   * in-band base64; past it, object storage (S3/R2/MinIO) returns a
+   * short-lived presigned direct-transfer URL instead, and the
+   * local store refuses with the cap named. Either way the
+   * download is audited like the export itself.
    */
   exportArtefactDownload: protectedProcedure
     .input(
@@ -731,14 +735,50 @@ export const workspacesRouter = t.router({
       if (!artefact) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Export artefact not found' });
       }
-      if (artefact.sizeBytes > exportArtefactMaxBytes()) {
+      const store = resolveBlobStore();
+      const cap = exportArtefactMaxBytes();
+      if (artefact.sizeBytes > cap && store.presignGet) {
+        const presigned = await store.presignGet(artefact.sha256);
+        await db.transaction(async (tx) => {
+          await setRlsUserId(tx, ctx.session.user.id);
+          await writeAuditAndOutbox(tx, {
+            userId: ctx.session.user.id,
+            actorType: 'user',
+            actorId: ctx.session.user.id,
+            workspaceId: input.workspaceId,
+            action: 'workspace.export.downloaded',
+            entityType: 'workspace',
+            entityId: input.workspaceId,
+            metadata: {
+              blobSha: artefact.sha256,
+              sizeBytes: artefact.sizeBytes,
+              presigned: true,
+              presignedExpiresAt: presigned.expiresAt,
+            },
+            topic: 'workspace.member.changed',
+            payload: {
+              workspaceId: input.workspaceId,
+              change: 'export-downloaded',
+              blobSha: artefact.sha256,
+            },
+          });
+        });
+        return {
+          sha256: artefact.sha256,
+          sizeBytes: artefact.sizeBytes,
+          dataBase64: null,
+          presignedUrl: presigned.url,
+          presignedExpiresAt: presigned.expiresAt,
+        };
+      }
+      if (artefact.sizeBytes > cap) {
         throw new TRPCError({
           code: 'PAYLOAD_TOO_LARGE',
           message: 'Export artefact exceeds the download cap',
         });
       }
-      const bytes = await new LocalBlobStore().get(artefact.sha256);
-      if (bytes.byteLength > exportArtefactMaxBytes()) {
+      const bytes = await store.get(artefact.sha256);
+      if (bytes.byteLength > cap) {
         throw new TRPCError({
           code: 'PAYLOAD_TOO_LARGE',
           message: 'Export artefact exceeds the download cap',
@@ -767,6 +807,8 @@ export const workspacesRouter = t.router({
         sha256: artefact.sha256,
         sizeBytes: bytes.byteLength,
         dataBase64: Buffer.from(bytes).toString('base64'),
+        presignedUrl: null,
+        presignedExpiresAt: null,
       };
     }),
 

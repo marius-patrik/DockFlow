@@ -580,7 +580,7 @@ against concurrent uploads) are wired and integration-tested
 by hardlink into the store from maintenance before GC, GC counts
 music/video references, and the music import writer catalogues its
 bytes at import; `location`/`path` stay the read paths until the
-contract step). The S3 implementation is the remaining DB-8 step.
+contract step). The S3 implementation landed 2026-12-30 (`packages/server/src/s3-blob-store.ts`: SigV4 via node:crypto, env-selected by `resolveBlobStore`, presigned GET for export transfer past caps; requirements database.md §9).
 
 ```sql
 blobs(sha256 text PK, size bigint NOT NULL, content_type text,
@@ -596,9 +596,10 @@ media_derivatives(id uuid PK, node_id, workspace_id, kind text,
 - `BlobStore` interface (`put/get/head/delete/presign?`) with two
   implementations behind it: local filesystem (`data/blobs/aa/bb/
   <sha256>`, the embedded/dev default, generalizing today's
-  `data/music/objects`) and S3-compatible object storage (decision
-  D1 for when/which; presigned URLs only exist in that
-  implementation, browsers transfer directly, private bucket).
+  `data/music/objects`) and S3-compatible object storage
+  (`s3-blob-store.ts`, `DOCKFLOW_S3_*` env, partial config refuses;
+  presigned URLs only exist in that implementation, browsers
+  transfer directly, private bucket).
   Postgres rows never hold file bytes; the narrow exception is
   small CRDT snapshots (`bytea`, §11).
 - Upload flow: reserve (quota check) → stream to store (multipart

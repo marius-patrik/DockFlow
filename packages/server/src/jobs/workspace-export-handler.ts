@@ -89,6 +89,7 @@ export const workspaceExportHandler: JobHandler = {
           truncated,
           objectsIncluded: objectBytes.included,
           objectsOmitted: objectBytes.omitted,
+          objectsPresigned: objectBytes.presigned,
           objectBytesIncluded: objectBytes.includedBytes,
         },
         requestId: job.requestId,
@@ -102,6 +103,7 @@ export const workspaceExportHandler: JobHandler = {
           truncated,
           objectsIncluded: objectBytes.included,
           objectsOmitted: objectBytes.omitted,
+          objectsPresigned: objectBytes.presigned,
         },
       });
     });

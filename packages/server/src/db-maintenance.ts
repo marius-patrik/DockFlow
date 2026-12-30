@@ -1,10 +1,10 @@
 import { getDb } from '@dockflow/client/db/index';
 import { registerMediaBlobs } from './blob-register-media';
-import { LocalBlobStore } from './blob-store';
 import { runBlobGc } from './blob-upload';
 import { sweepExpiredIdempotencyKeys } from './idempotency';
 import { NODE_TRASH_DEFAULT_RETENTION_DAYS, purgeExpiredTrashedNodes } from './node-trash';
 import { backfillNodes } from './nodes-backfill';
+import { resolveBlobStore } from './s3-blob-store';
 
 /**
  * Periodic database maintenance (DB wiring): nodes backfill for
@@ -49,7 +49,7 @@ async function runDbMaintenance(
   try {
     // Registration before GC: newly catalogued media bytes carry their
     // reference before any collection pass can see them (#323).
-    const registered = await registerMediaBlobs(db, new LocalBlobStore());
+    const registered = await registerMediaBlobs(db, resolveBlobStore());
     result.mediaRegistered = registered.registered;
     if (registered.registered > 0) {
       log(
@@ -62,7 +62,7 @@ async function runDbMaintenance(
     console.error('[db-maintenance] media blob registration failed:', error);
   }
   try {
-    const gc = await runBlobGc(db, new LocalBlobStore());
+    const gc = await runBlobGc(db, resolveBlobStore());
     result.blobsDeleted = gc.deletedRows;
     if (gc.deletedRows > 0) {
       log(`[db-maintenance] blob GC deleted ${gc.deletedRows} rows, ${gc.deletedBytes} objects`);

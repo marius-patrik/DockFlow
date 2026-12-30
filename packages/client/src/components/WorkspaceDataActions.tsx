@@ -84,7 +84,17 @@ export function WorkspaceDataActions({ workspace }: { workspace: WorkspaceDataTa
   const artefactDownload = useMutation(
     trpc.workspaces.exportArtefactDownload.mutationOptions({
       onSuccess: (artefact) => {
-        const binary = atob(artefact.dataBase64);
+        if (artefact.presignedUrl) {
+          // Past the in-band cap on object storage: direct transfer
+          // from the bucket via the short-lived presigned URL.
+          const link = document.createElement('a');
+          link.href = artefact.presignedUrl;
+          link.download = `dockflow-workspace-${workspace.slug}-export-artefact.json`;
+          link.click();
+          toast.add({ title: t('workspaces.dataExportDone', { slug: workspace.slug }) });
+          return;
+        }
+        const binary = atob(artefact.dataBase64 ?? '');
         const bytes = new Uint8Array(binary.length);
         for (let index = 0; index < binary.length; index += 1) {
           bytes[index] = binary.charCodeAt(index);
