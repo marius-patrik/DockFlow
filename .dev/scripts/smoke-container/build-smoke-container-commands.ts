@@ -32,6 +32,9 @@ export function buildSmokeContainerCommands(options: SmokeContainerOptions): str
         "const smokes = globSync('.dev/scripts/*-smoke.ts')",
         "  .filter((s) => !s.endsWith('client-smoke.ts'))",
         '  .sort();',
+        // Fail closed: an empty glob (renamed dir, bad image) is a
+        // broken suite, never a green 0/0 run.
+        'if (smokes.length === 0) { console.error("no smoke tests found in container"); process.exit(1); }',
         'let failed = 0;',
         'for (const smoke of smokes) {',
         '  console.log(`smoke: ${smoke}`);',
