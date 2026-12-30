@@ -13,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { ctxAttrs } from '@/lib/context-target';
 import { instantiateFootprint, netName, parseBoard } from '@/lib/kicad/board';
 import { cycleSelection } from '@/lib/kicad/customisation';
+import { dragFootprintTo } from '@/lib/kicad/placement';
 import {
   placeVia,
   routePath,
@@ -291,14 +292,15 @@ export function BoardEditor(props: BoardEditorProps) {
               }));
             if (dragRef.current) {
               const { uuid, dx, dy } = dragRef.current;
-              patch((b) => ({
-                ...b,
-                footprints: b.footprints.map((fp) =>
-                  fp.uuid === uuid && !fp.locked
-                    ? { ...fp, x: point[0] - dx, y: point[1] - dy }
-                    : fp,
-                ),
-              }));
+              // Connected-track drag: coincident same-net/layer track
+              // endpoints follow the footprint; locked tracks stay and
+              // are announced instead of silently disconnecting.
+              const result = dragFootprintTo(board, uuid, point[0] - dx, point[1] - dy);
+              onChange(result.board);
+              if (result.skippedLockedTracks.length > 0)
+                setAnnouncement(
+                  `${result.skippedLockedTracks.length} locked track(s) left behind`,
+                );
             }
           }}
           onPointerDown={(event) => {
@@ -446,8 +448,10 @@ export function BoardEditor(props: BoardEditorProps) {
             }
             setSelected(hit?.uuid ?? null);
             setSelectedSet(hit ? [hit.uuid] : []);
-            if (hit && !hit.locked)
+            if (hit && !hit.locked) {
               dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }
           }}
           onPointerUp={() => {
             dragRef.current = null;
