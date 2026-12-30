@@ -58,9 +58,16 @@ document state, mirror, and export paths that already exist:
   citation node renders through the same display-text path, so stored
   options are what the editor shows. References-bar controls for
   edit/convert are the remaining §7 clause in document.md.
-- Index entry building (main/sub, cross-reference, page range,
-  mark-all-occurrences over text, concordance AutoMark), sorting
-  with diacritics folding.
+- Index entry building (main/sub, cross-reference, page range),
+  sorting with diacritics folding. Mark all occurrences
+  (`index-mark-all.ts`): inserts an `indexMark` after every
+  occurrence of a term in the document text — whole-word by default,
+  case/diacritics-insensitive unless opted in, code blocks skipped,
+  text/marks preserved, input unmutated, re-running idempotent
+  (already-marked occurrences reported as skipped); concordance
+  AutoMark applies `term`, `term<TAB>main` and `term<TAB>main:sub`
+  lines in file order with duplicates collapsed. References-bar
+  controls for mark-all are the remaining §7 clause in document.md.
 - Table of authorities building (category grouping, passim when a
   citation appears on 5+ pages — page data estimated, see below).
 - Junk-repair normalisers for every options/record shape.
