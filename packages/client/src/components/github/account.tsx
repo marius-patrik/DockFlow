@@ -13,7 +13,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { classifyGithubSessionsError } from '@/lib/classify-github-sessions-error';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   isArmoredGpgPublicKey,
@@ -25,7 +24,6 @@ import type { GitHubRoute } from '@/lib/github-route';
 import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
 import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
 import { useTRPC } from '@/lib/trpc';
-import { validateGithubSessionsLinks } from '@/lib/validate-github-sessions-links';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {
   githubErrorToast,
