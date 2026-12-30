@@ -146,9 +146,7 @@ describe('blend spine on-canvas editing', () => {
     // Every pre-insert sample still lies on the post-insert curve.
     const after = sampleSpine(spec, 80);
     for (const point of before) {
-      const nearest = Math.min(
-        ...after.map((p) => Math.hypot(p.x - point.x, p.y - point.y)),
-      );
+      const nearest = Math.min(...after.map((p) => Math.hypot(p.x - point.x, p.y - point.y)));
       expect(nearest).toBeLessThan(1.5);
     }
     // Endpoints of the split segment are preserved.

@@ -115,7 +115,12 @@ describe('envelope on-canvas editing (PLAN row 40)', () => {
     const spec = mesh({
       rows: 1,
       columns: 1,
-      meshPoints: [{ x: 0, y: 0 }, { x: 0.2, y: 0 }, { x: 0, y: 0.1 }, { x: 0.2, y: 0.1 }],
+      meshPoints: [
+        { x: 0, y: 0 },
+        { x: 0.2, y: 0 },
+        { x: 0, y: 0.1 },
+        { x: 0.2, y: 0.1 },
+      ],
     });
     const resized = resizeEnvelopeMesh(spec, 4, 3);
     expect(resized.refusal).toBeNull();

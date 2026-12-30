@@ -10,13 +10,13 @@ import {
   expandSymbolInstance,
 } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
-  applyExpand,
-  previewExpand,
-} from '@dockflow/plugin-vector/functions/illustrator/expand-dialog';
-import {
   expandArtwork,
   expandArtworkPlan,
 } from '@dockflow/plugin-vector/functions/illustrator/expand-artwork';
+import {
+  applyExpand,
+  previewExpand,
+} from '@dockflow/plugin-vector/functions/illustrator/expand-dialog';
 import {
   flattenTransparency,
   makeClippingMask,

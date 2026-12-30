@@ -5,6 +5,10 @@ import {
   snapToPixelGrid,
 } from '@dockflow/plugin-vector/functions/illustrator/align-system';
 import {
+  applyBlendOptions,
+  previewBlendOptions,
+} from '@dockflow/plugin-vector/functions/illustrator/blend-options';
+import {
   convertSpineAnchor,
   deleteSpineAnchor,
   hitTestSpine,
@@ -17,30 +21,26 @@ import {
   spineOverlay,
 } from '@dockflow/plugin-vector/functions/illustrator/blend-spine-edit';
 import {
-  applyFreeTransformBoxDrag,
-  classifyFreeTransformPoint,
-  type FreeTransformZone,
-} from '@dockflow/plugin-vector/functions/illustrator/free-transform-box';
-import {
   blendAnchorHandles,
   resolveBlendToolClick,
   setBlendCorrespondence,
 } from '@dockflow/plugin-vector/functions/illustrator/blend-tool';
-import {
-  applyBlendOptions,
-  previewBlendOptions,
-} from '@dockflow/plugin-vector/functions/illustrator/blend-options';
-import {
-  nodeBounds,
-  normalizeDocument,
-  type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   envelopeHandleDrag,
   envelopeHandles,
   resizeEnvelopeMesh,
   resolveEnvelopeEdit,
 } from '@dockflow/plugin-vector/functions/illustrator/envelope-edit';
+import {
+  applyFreeTransformBoxDrag,
+  classifyFreeTransformPoint,
+  type FreeTransformZone,
+} from '@dockflow/plugin-vector/functions/illustrator/free-transform-box';
+import {
+  nodeBounds,
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyPuppetPinEditToDocument,
   puppetPinHandles,
@@ -903,9 +903,7 @@ export const illustratorTransformProcedures = {
       const first = node.children[0];
       const last = node.children.at(-1);
       const spec =
-        first && last
-          ? materialiseSpine(node.blend, centreOf(first), centreOf(last))
-          : node.blend;
+        first && last ? materialiseSpine(node.blend, centreOf(first), centreOf(last)) : node.blend;
       if (input.mode === 'overlay') {
         return { document, overlay: spineOverlay(spec), hit: null, refusal: null };
       }

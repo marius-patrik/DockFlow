@@ -163,9 +163,7 @@ describe('scale corners/effects toggles', () => {
     expect(result.unknownIds).toEqual(['missing']);
     expect(result.cornersRestored).toBe(1);
     const child =
-      result.document.nodes[0]?.kind === 'group'
-        ? result.document.nodes[0].children[0]
-        : undefined;
+      result.document.nodes[0]?.kind === 'group' ? result.document.nodes[0].children[0] : undefined;
     expect(radiiOf(child)).toEqual([4, 8, 12, 16]);
 
     expect(
