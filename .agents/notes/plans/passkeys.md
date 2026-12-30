@@ -1,15 +1,37 @@
 # Passkey support (WebAuthn) — plan
 
-Status: implemented 2026-12-28 — the maintainer approved D1 (install
-`@better-auth/passkey@1.7.32`) + D2.1 (env RP ID/origin). PLAN BACKLOG rows 111-112 (enrol/verify on desktop, optional): RP config also derives from the deployment's single https
-trusted origin (desktop Tailscale Serve origin enables passkeys with
-zero extra env) or a localhost PUBLIC_URL, explicit env validated
-fail-closed (`packages/server/src/resolve-passkey-config.ts`); the client
-shows passkey UI only on origins the ceremony accepts. Enrol +
-verify ceremony on the desktop origin outstanding.
-2FA (TOTP + backup codes) is implemented on `agent/login-polish`
-(`.agents/notes/plans/login-2fa.md`); this plan stacks on that branch
-(`agent/passkey-plan`) and covers passkeys only.
+Status: implemented — `@better-auth/passkey@1.7.32`, RP ID/origin from
+explicit env validated fail-closed or derived from the deployment's
+single https trusted origin / localhost PUBLIC_URL
+(`packages/server/src/resolve-passkey-config.ts`); the client shows
+passkey UI only on origins the ceremony accepts and explains itself
+when the server has passkeys but the page cannot use them
+(`passkey-sign-in-diagnostic.ts`, EN/CS/SK). The ceremony is proven
+agent-side: `bun run test:passkey`
+(`.dev/scripts/passkey-ceremony-e2e.ts`, wired into verify's headless
+section) spawns the real API on a localhost origin, enrols a resident
+passkey with a Chrome virtual authenticator, signs out, signs back in
+with the passkey alone and deletes the throwaway account. Remaining:
+the maintainer's own enrolment + sign-in on the desktop origin
+(PLAN rows 62-63, optional, issue #255).
+
+## Maintainer run sheet (desktop)
+
+1. On the desktop, open `https://desktop.taildbbf82.ts.net:8443`
+   (the Tailscale Serve origin; passkeys bind to this RP ID, so the
+   ceremony runs at this address, not at `127.0.0.1`).
+2. Sign in with email/password, open the account menu, then
+   **Sign-in security → Passkeys → Add passkey**, name it, and
+   complete the Windows Hello (or authenticator) prompt. The dialog
+   confirms "Passkey added" and lists it.
+3. Sign out from the account menu.
+4. Choose **Sign in**, then **Sign in with a passkey**, and approve
+   the Windows Hello prompt. Landing back in the signed-in shell
+   verifies the row; email/password remains available throughout.
+5. If the passkey button is absent, the dialog names the address
+   passkey sign-in works at — open that exact origin. If sign-in
+   says the passkey is not registered on this server, sign in with
+   email and add it again from Sign-in security at that origin.
 
 ## Feasibility verdict
 

@@ -398,6 +398,14 @@ if (inSection('headless') && noHeadless) {
     await run('headless flow tests (e2e)', ['bun', 'run', '.dev/scripts/e2e-flow.ts'], {
       timeoutMs: 600_000,
     });
+    // Passkey enrol + sign-in ceremony with a virtual authenticator
+    // against a spawned localhost API server (PLAN row 63): proves
+    // RP ID/origin derivation and the Better Auth ceremony end to end.
+    await run(
+      'headless passkey ceremony (virtual authenticator)',
+      ['bun', 'run', '.dev/scripts/passkey-ceremony-e2e.ts'],
+      { timeoutMs: 300_000 },
+    );
     // Automated client smoke: every menu, every panel, safe-click
     // every labelled button; console/network blockers fail. The owner
     // hand-tests only what needs their judgement.

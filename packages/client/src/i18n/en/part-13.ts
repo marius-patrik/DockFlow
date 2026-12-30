@@ -561,7 +561,21 @@ export default {
       'This account has no password yet — it signs in with a provider or passkey, so there is no password to change.',
     changeFailed: 'The password was not changed. Try again.',
     passkeyFirst: 'Sign in with a passkey',
+    passkeyInstead: 'Use a passkey instead',
     passkeyFallback: 'No passkey on this device? Use email below.',
+    passkeyElsewhere:
+      'Passkey sign-in works at {{origins}}. Open Dockflow there, or use email here.',
+    passkeyUnsupported:
+      'This browser cannot use passkeys here. Try a current Chrome, Edge, Safari or Firefox, or use email below.',
+    passkeyError: {
+      alreadyRegistered: 'That passkey is already registered on this account.',
+      notRegistered:
+        'That passkey is not registered on this server. Sign in with email, then add it in Sign-in security.',
+      challengeExpired: 'That passkey attempt expired. Try again.',
+      rateLimited: 'Too many attempts. Wait a minute, then try again.',
+      enrolFailed: 'Passkey was not added. Try again, or use a different authenticator.',
+      signInFailed: 'Passkey sign-in was not accepted. Try again or use email.',
+    },
     orWithEmail: 'or with email',
   },
 };

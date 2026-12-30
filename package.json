@@ -31,6 +31,7 @@
     "db:embedded": "bun run .dev/scripts/db-embedded.ts",
     "test": "bun test ./.dev/tests/unit",
     "test:e2e": "bun run .dev/scripts/e2e-flow.ts",
+    "test:passkey": "bun run .dev/scripts/passkey-ceremony-e2e.ts",
     "test:smoke": "bun run .dev/scripts/client-smoke.ts",
     "verify": "bun run .dev/scripts/verify.ts",
     "visual:switch-tour": "bun .dev/scripts/visual-regression.ts --switch-tour",
