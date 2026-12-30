@@ -96,9 +96,9 @@ processing on the server.
 
 - PRD §5.2, §5.21: [`../../PRD.md`](../PRD.md)
 - Requirements: [`vscode.md`](vscode.md)
-- Plans: [`../plans/lsp.md`](../plans/lsp.md),
-  [`../plans/vscode-workbench-behaviour.md`](../plans/vscode-workbench-behaviour.md),
-  [`../requirements/global-toolbar.md`](../requirements/global-toolbar.md)
+- Requirements: [`lsp.md`](lsp.md) (language-server host contract),
+  [`vscode.md`](vscode.md) §31.7 (workbench behaviour settings),
+  [`global-toolbar.md`](global-toolbar.md)
 - Decisions: [`../decisions/0031-lsp-host-editor-and-agents.md`](../decisions/0031-lsp-host-editor-and-agents.md),
   [`../decisions/0007-hook-contribution-systems.md`](../decisions/0007-hook-contribution-systems.md),
   [`../decisions/0008-omnibar-contributions.md`](../decisions/0008-omnibar-contributions.md),

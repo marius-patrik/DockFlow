@@ -10,8 +10,8 @@ Status: implemented (PRD §5.21, done). Diagnostics from the shared
 language-server host render in one panel with click-to-locate,
 verified in the live client. Remaining LSP depth (trust prompt,
 user-defined servers, multi-server sessions, per-server settings
-schemas) is tracked in the LSP plan and PLAN backlog, not in this
-panel's contract.
+schemas) is listed as excluded future remainder in
+[`lsp.md`](lsp.md), not in this panel's contract.
 
 ## Purpose
 
@@ -84,6 +84,6 @@ click-to-locate landing on the diagnostic.
 - Decisions: [ADR-0031 LSP host](../decisions/0031-lsp-host-editor-and-agents.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md),
   [ADR-0008 omnibar](../decisions/0008-omnibar-contributions.md)
-- Plans: [lsp](../plans/lsp.md) (master contract),
-  [ssh-hosts](../plans/ssh-hosts.md) (remote LSP spawn)
+- Requirements: [lsp](lsp.md) (master contract)
+- Plans: [ssh-hosts](../plans/ssh-hosts.md) (remote LSP spawn)
 - Sibling contracts: [shell.md](shell.md), [terminal.md](terminal.md)
