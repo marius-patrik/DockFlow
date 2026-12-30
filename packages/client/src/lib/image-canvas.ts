@@ -538,138 +538,105 @@ export function documentTabLabel(input: {
   return `${parts[0]} (${marks.join(', ')})`;
 }
 
-export type CanvasGridStyle = 'lines' | 'dashed' | 'dots';
-
-export interface CanvasGridSettings {
-  colour: string;
-  style: CanvasGridStyle;
-  everyPx: number;
-  subdivisions: number;
-}
-
 /**
- * Grid appearance from the stored `guidesGridSlices` preferences
- * (Photoshop Guides, Grid & Slices): junk values fall back to the
- * stock light-grey line grid every 25px with 4 subdivisions.
+ * Navigator (§2): thumbnail fit, view-box drag/resize and the zoom
+ * slider. The panel view model is `zoom` as a multiplier over the
+ * fit-to-viewport scale plus a centre pan in screen px; the helpers
+ * below convert between that model, absolute zoom (1 = 100%, one
+ * document pixel per screen pixel, as Photoshop reports it) and
+ * document coordinates, so the navigator, status bar and canvas can
+ * never disagree about what is visible.
  */
-export function resolveCanvasGridSettings(
-  prefs: Record<string, Record<string, unknown>> | undefined,
-): CanvasGridSettings {
-  const raw = prefs?.guidesGridSlices ?? {};
-  const colour =
-    typeof raw.gridColour === 'string' && /^#[0-9a-f]{6}$/i.test(raw.gridColour)
-      ? raw.gridColour
-      : '#c8c8c8';
-  const style: CanvasGridStyle =
-    raw.gridStyle === 'dashed' || raw.gridStyle === 'dots' ? raw.gridStyle : 'lines';
-  const everyPx =
-    typeof raw.gridlineEveryPx === 'number' && Number.isFinite(raw.gridlineEveryPx)
-      ? Math.min(1000, Math.max(1, raw.gridlineEveryPx))
-      : 25;
-  const subdivisions =
-    typeof raw.subdivisions === 'number' && Number.isFinite(raw.subdivisions)
-      ? Math.min(100, Math.max(1, Math.floor(raw.subdivisions)))
-      : 4;
-  return { colour, style, everyPx, subdivisions };
-}
 
-/** Stroke dash for a grid style; major lines dash longer than minor. */
-export function canvasGridDash(style: CanvasGridStyle, major: boolean): number[] {
-  if (style === 'dashed') return major ? [6, 4] : [3, 3];
-  if (style === 'dots') return [1, 3];
-  return [];
-}
-
-export interface CanvasOverlaySegment {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  major: boolean;
-}
-
-const clipRectToDocument = (document: CanvasSize, visible: CanvasRect): CanvasRect | null => {
+/** Fit scale: screen px per document px when the whole document fits. */
+export function canvasFitScale(document: CanvasSize, viewport: CanvasSize): number {
   const doc = positiveSize(document);
-  const x = Math.max(0, finiteOr(visible.x, 0));
-  const y = Math.max(0, finiteOr(visible.y, 0));
-  const right = Math.min(
-    doc.width,
-    finiteOr(visible.x, 0) + Math.max(0, finiteOr(visible.width, 0)),
-  );
-  const bottom = Math.min(
-    doc.height,
-    finiteOr(visible.y, 0) + Math.max(0, finiteOr(visible.height, 0)),
-  );
-  if (right <= x || bottom <= y) return null;
-  return { x, y, width: right - x, height: bottom - y };
-};
+  const view = positiveSize(viewport);
+  return Math.min(view.width / doc.width, view.height / doc.height);
+}
 
-/**
- * Grid overlay segments in document coordinates, clipped to the
- * visible rect so a huge document only draws what is on screen.
- * Major lines sit every `everyPx`; minor lines divide each major
- * cell into `subdivisions`. Density guard: minor lines whose screen
- * spacing would fall under 4px are dropped, and the whole grid is
- * dropped when even major spacing is under 2px on screen, so a
- * fit-to-screen view of a large document never paints a solid wash.
- */
-export function canvasGridSegments(
-  document: CanvasSize,
-  settings: Pick<CanvasGridSettings, 'everyPx' | 'subdivisions'>,
-  visible: CanvasRect,
-  scale: number,
-): CanvasOverlaySegment[] {
-  const clip = clipRectToDocument(document, visible);
-  if (!clip) return [];
-  const every = Math.max(1, finiteOr(settings.everyPx, 25));
-  const subdivisions = Math.max(1, Math.floor(finiteOr(settings.subdivisions, 1)));
-  const screenScale = Math.max(0, finiteOr(scale, 0));
-  if (every * screenScale < 2) return [];
-  const showMinor = subdivisions > 1 && (every / subdivisions) * screenScale >= 4;
-  const step = showMinor ? every / subdivisions : every;
-  const segments: CanvasOverlaySegment[] = [];
-  const axis = (
-    from: number,
-    to: number,
-    emit: (position: number, major: boolean) => void,
-  ): void => {
-    const firstIndex = Math.ceil(from / step);
-    for (let index = firstIndex; index * step < to; index += 1) {
-      const position = Math.round(index * step * 1000) / 1000;
-      if (position <= 0) continue;
-      emit(position, index % (showMinor ? subdivisions : 1) === 0);
-    }
+/** Absolute zoom for a panel view zoom at a given fit scale. */
+export function canvasAbsoluteZoom(viewZoom: number, fitScale: number): number {
+  return clampCanvasZoom(finiteOr(viewZoom, 1) * Math.max(0.000001, finiteOr(fitScale, 1)));
+}
+
+/** Panel view zoom that yields `absoluteZoom` at a given fit scale. */
+export function canvasViewZoomForAbsolute(absoluteZoom: number, fitScale: number): number {
+  return clampCanvasZoom(clampCanvasZoom(absoluteZoom) / Math.max(0.000001, finiteOr(fitScale, 1)));
+}
+
+/** Navigator thumbnail size: document aspect fitted inside `max`. */
+export function navigatorThumbnailSize(document: CanvasSize, max: CanvasSize): CanvasSize {
+  const doc = positiveSize(document);
+  const box = positiveSize(max);
+  const scale = Math.min(box.width / doc.width, box.height / doc.height);
+  return {
+    width: Math.max(1, Math.round(doc.width * scale)),
+    height: Math.max(1, Math.round(doc.height * scale)),
   };
-  axis(clip.x, clip.x + clip.width, (x, major) =>
-    segments.push({ x1: x, y1: clip.y, x2: x, y2: clip.y + clip.height, major }),
-  );
-  axis(clip.y, clip.y + clip.height, (y, major) =>
-    segments.push({ x1: clip.x, y1: y, x2: clip.x + clip.width, y2: y, major }),
-  );
-  return segments;
 }
 
 /**
- * Pixel-grid segments (one line per document pixel boundary) for
- * zooms above 500%, clipped to the visible rect. Returns no lines
- * at or below 500%, and refuses by returning none when the visible
- * span exceeds 4096px on an axis (junk view state, never a partial
- * grid).
+ * Pan that centres `point` (document px, clamped into the document)
+ * in the viewport at `effectiveScale` screen px per document px.
+ * This is the navigator view-box drag: wherever the box is dragged,
+ * its centre lands under the pointer.
  */
-export function canvasPixelGridSegments(
+export function navigatorPanForPoint(
   document: CanvasSize,
-  visible: CanvasRect,
-  scale: number,
-): CanvasOverlaySegment[] {
-  if (!canvasPixelGridVisible(scale)) return [];
-  const clip = clipRectToDocument(document, visible);
-  if (!clip || clip.width > 4096 || clip.height > 4096) return [];
-  const segments: CanvasOverlaySegment[] = [];
-  for (let x = Math.ceil(clip.x); x < clip.x + clip.width; x += 1) {
-    if (x > 0) segments.push({ x1: x, y1: clip.y, x2: x, y2: clip.y + clip.height, major: false });
-  }
-  for (let y = Math.ceil(clip.y); y < clip.y + clip.height; y += 1) {
-    if (y > 0) segments.push({ x1: clip.x, y1: y, x2: clip.x + clip.width, y2: y, major: false });
-  }
-  return segments;
+  effectiveScale: number,
+  point: { x: number; y: number },
+): { panX: number; panY: number } {
+  const doc = positiveSize(document);
+  const scale = Math.max(0.000001, finiteOr(effectiveScale, 1));
+  const x = Math.min(doc.width, Math.max(0, finiteOr(point.x, doc.width / 2)));
+  const y = Math.min(doc.height, Math.max(0, finiteOr(point.y, doc.height / 2)));
+  return { panX: (doc.width / 2 - x) * scale, panY: (doc.height / 2 - y) * scale };
+}
+
+/**
+ * View zoom from resizing the navigator view box: `visibleFraction`
+ * is the share of the document width the box should cover (dragging
+ * the box corner), so the effective scale is the viewport width over
+ * that share of the document. Fractions at or above 1 mean the whole
+ * document is visible and zoom out no further than fit.
+ */
+export function navigatorViewZoomForBoxFraction(
+  document: CanvasSize,
+  viewport: CanvasSize,
+  visibleFraction: number,
+): number {
+  const doc = positiveSize(document);
+  const view = positiveSize(viewport);
+  const fraction = Math.min(1, Math.max(0.0001, finiteOr(visibleFraction, 1)));
+  const effectiveScale = view.width / (doc.width * fraction);
+  return canvasViewZoomForAbsolute(effectiveScale, canvasFitScale(doc, view));
+}
+
+/**
+ * Navigator zoom slider: logarithmic across the full 0.1%–12800%
+ * absolute range, so equal slider travel means equal zoom ratios.
+ * Position is 0..1; the pair round-trips.
+ */
+export function navigatorSliderZoom(position: number): number {
+  const clamped = Math.min(1, Math.max(0, finiteOr(position, 0)));
+  const ratio = CANVAS_ZOOM_MAX / CANVAS_ZOOM_MIN;
+  return clampCanvasZoom(CANVAS_ZOOM_MIN * ratio ** clamped);
+}
+
+export function navigatorZoomSliderPosition(absoluteZoom: number): number {
+  const ratio = CANVAS_ZOOM_MAX / CANVAS_ZOOM_MIN;
+  return Math.log(clampCanvasZoom(absoluteZoom) / CANVAS_ZOOM_MIN) / Math.log(ratio);
+}
+
+/**
+ * Navigator view-box colour from the stored guides/grid preference
+ * (one configurable colour for canvas extras); junk falls back to
+ * the Photoshop-style red so the box is always visible.
+ */
+export function resolveNavigatorBoxColour(preferences: unknown): string {
+  const guides = (preferences as { guidesGridSlices?: { guideColour?: unknown } } | null)
+    ?.guidesGridSlices;
+  const colour = guides?.guideColour;
+  return typeof colour === 'string' && /^#[0-9a-f]{6}$/i.test(colour) ? colour : '#ff0000';
 }
