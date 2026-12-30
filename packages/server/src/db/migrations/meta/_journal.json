@@ -302,6 +302,13 @@
       "when": 1798614363968,
       "tag": "0042_share_rls_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798614763964,
+      "tag": "0043_drop_prefix_redundant_indexes",
+      "breakpoints": true
     }
   ]
 }

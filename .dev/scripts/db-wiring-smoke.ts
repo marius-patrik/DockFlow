@@ -49,6 +49,7 @@ import { backfillClipboardImages } from '../../packages/server/src/backfill-clip
 import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
+import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
@@ -1023,7 +1024,94 @@ try {
            and search_vector @@ websearch_to_tsquery('simple', 'planprobe')
          order by rank desc limit 20`,
   );
+  // EXPLAIN ANALYZE on the same seeded volume (§6): the executed
+  // plan carries actual rows/time and stays an index scan.
+  const explainAnalyze = async (name: string, relation: string, query: ReturnType<typeof sql>) => {
+    const result = await db.execute<{ 'QUERY PLAN': Array<Record<string, unknown>> }>(
+      sql`explain (analyze, format json) ${query}`,
+    );
+    const entry = result.rows[0]?.['QUERY PLAN']?.[0];
+    const plan = entry?.Plan as PlanNode & { 'Actual Rows'?: number };
+    const flat = plan ? flattenPlan(plan) : [];
+    const seqScan = flat.some(
+      (node) => node['Node Type'] === 'Seq Scan' && node['Relation Name'] === relation,
+    );
+    const indexes = flat
+      .filter((node) => node['Node Type'].includes('Index Scan'))
+      .map((node) => node['Index Name'] ?? node['Node Type']);
+    check(
+      name,
+      !seqScan && indexes.length > 0 && typeof plan?.['Actual Rows'] === 'number',
+      `${indexes.join(',')} actualRows=${plan?.['Actual Rows']} ` +
+        `execMs=${Number(entry?.['Execution Time'] ?? 0).toFixed(2)}`,
+    );
+  };
+  await explainAnalyze(
+    'folder list EXPLAIN ANALYZE is an executed index scan on seeded volume',
+    'nodes',
+    sql`select id, name, updated_at from nodes
+         where owner_id = ${userId} and parent_id = ${planFolder.id}::uuid
+           and deleted_at is null
+         order by updated_at desc limit 50`,
+  );
+  await explainAnalyze(
+    'conversation sidebar EXPLAIN ANALYZE is an executed index scan on seeded volume',
+    'conversations',
+    sql`select id, title, updated_at from conversations
+         where user_id = ${userId} and deleted_at is null
+         order by updated_at desc, id desc limit 50`,
+  );
   await db.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+
+  // --- Index audit (§6): redundant/unused/extension verdicts -------
+  // Scratch table with a prefix-redundant index, a cold index and a
+  // sole-FK-support index; the audit must flag exactly the prefix,
+  // watch-or-drop the cold one by stats window, exempt the FK one,
+  // and find zero redundant indexes in the real schema.
+  await db.execute(sql`drop table if exists index_audit_probe`);
+  await db.execute(sql`
+    create table index_audit_probe (
+      id bigint generated always as identity primary key,
+      user_id text not null,
+      file_key text not null,
+      node_id uuid references nodes(id) on delete cascade,
+      created_at timestamptz not null default now()
+    )`);
+  await db.execute(sql`create index index_audit_probe_user_idx on index_audit_probe (user_id)`);
+  await db.execute(
+    sql`create unique index index_audit_probe_user_file_idx on index_audit_probe (user_id, file_key)`,
+  );
+  await db.execute(sql`create index index_audit_probe_node_idx on index_audit_probe (node_id)`);
+  await db.execute(sql`create index index_audit_probe_cold_idx on index_audit_probe (created_at)`);
+  const indexAudit = await collectIndexAudit({
+    query: async (text) => {
+      const result = await db.execute(sql.raw(text));
+      return { rows: result.rows as Array<Record<string, unknown>> };
+    },
+  });
+  check(
+    'index audit flags the scratch prefix index as the only redundant index',
+    indexAudit.redundant.length === 1 &&
+      indexAudit.redundant[0]?.name === 'index_audit_probe_user_idx' &&
+      indexAudit.redundant[0]?.coveredBy === 'index_audit_probe_user_file_idx' &&
+      indexAudit.redundant[0]?.kind === 'prefix',
+    indexAudit.redundant.map((verdict) => verdict.name).join(',') || 'none',
+  );
+  const coldVerdict = indexAudit.unused.find(
+    (verdict) => verdict.name === 'index_audit_probe_cold_idx',
+  );
+  check(
+    'index audit names the cold index with its stats-window verdict',
+    coldVerdict !== undefined && coldVerdict.reason.length > 0,
+    coldVerdict ? `${coldVerdict.status}: ${coldVerdict.reason}` : 'missing',
+  );
+  check(
+    'index audit exempts sole FK support and reports pg_trgm in use',
+    indexAudit.unused.every((verdict) => verdict.name !== 'index_audit_probe_node_idx') &&
+      indexAudit.extensions.find((entry) => entry.mechanism === 'pg_trgm')?.status === 'in-use',
+    indexAudit.extensions.map((entry) => `${entry.mechanism}=${entry.status}`).join(' '),
+  );
+  await db.execute(sql`drop table index_audit_probe`);
 
   // --- Job queue (database.md §1/§19/§23): dedupe, claim, settle ----
   const jobKind = `smoke-job-${suffix}`;
