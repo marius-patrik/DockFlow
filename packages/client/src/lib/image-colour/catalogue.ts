@@ -49,6 +49,49 @@ export const COLOUR_CASES: ColourCase[] = [
     procedure: 'image.exportWithProfile',
   },
   {
+    id: 'psd-1039',
+    group: 'Containers',
+    title: 'PSD/PSB image resource 1039 ICC embed/extract',
+    detail:
+      'Replace-or-insert resource block, other resources byte-identical, strip; honoured on open.',
+    status: 'handled',
+    procedure: 'image.exportWithProfile',
+  },
+  {
+    id: 'tiff-34675',
+    group: 'Containers',
+    title: 'TIFF tag 34675 ICC embed/extract',
+    detail: 'Classic and BigTIFF first IFD rebuilt at EOF so strip/tile offsets stay valid; strip.',
+    status: 'handled',
+    procedure: 'image.exportWithProfile',
+  },
+  {
+    id: 'webp-iccp',
+    group: 'Containers',
+    title: 'WebP ICCP chunk embed/extract',
+    detail: 'VP8X ICC flag set, VP8X synthesised for simple VP8/VP8L files, strip clears the flag.',
+    status: 'handled',
+    procedure: 'image.exportWithProfile',
+  },
+  {
+    id: 'avif-colr',
+    group: 'Containers',
+    title: 'AVIF colr/prof ICC embed/extract',
+    detail:
+      'colr property associated to the primary item via ipma; iloc extents shift past the resized meta box; strip renumbers associations.',
+    status: 'handled',
+    procedure: 'image.exportWithProfile',
+  },
+  {
+    id: 'profile-dialog',
+    group: 'Policy',
+    title: 'Missing/mismatched profile dialog on open',
+    detail:
+      'Use embedded / convert to working / assign working / discard, remembered per profile name; unrecognised profiles preserved by name, conversion from them refused by name.',
+    status: 'handled',
+    procedure: 'image.importFormat',
+  },
+  {
     id: 'assign-convert',
     group: 'Policy',
     title: 'Assign vs convert',

@@ -13,27 +13,32 @@ import {
   convertRgb,
   DEFAULT_COLOUR_POLICY,
   deltaE76,
+  embedIccInContainer,
   embedJpegIcc,
   embedPngIcc,
+  extractIccFromContainer,
   extractJpegIcc,
   extractPngIccCompressed,
   gamutStats,
   parseIccProfile,
+  planProfileOnOpen,
   pngCrc,
+  recognisedIccSpaceId,
   resolveMismatch,
   rgbToLab,
   simulateColourBlindness,
+  sniffIccContainer,
+  stripIccFromContainer,
   stripJpegIcc,
   stripPngIcc,
   WORKING_SPACES,
   workingSpace,
 } from '@dockflow/client/lib/image-colour';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import sharp from 'sharp';
-import { compositeRaw, type ImageDocument } from './image-core';
+import { exportImage, type ImageDocument, savePsd } from './image-core';
+import { convertDocForIccExport, embedProfileInExport, extractEmbeddedProfile } from './image-icc';
 
 export function colourReport(doc: ImageDocument) {
-  const space = workingSpace('srgb');
+  const space = workingSpace(doc.profile ?? 'srgb');
   const profile = parseIccProfile(buildIccProfile(space.id));
   return {
     width: doc.width,
@@ -47,69 +52,58 @@ export function colourReport(doc: ImageDocument) {
   };
 }
 
-/** Real composite export with the binary ICC profile embedded. */
+export type ProfileExportFormat = 'jpeg' | 'png' | 'psd' | 'psb' | 'tiff' | 'webp' | 'avif';
+
+/**
+ * Real export with the binary ICC profile embedded: JPEG APP2,
+ * PNG iCCP, PSD/PSB resource 1039, TIFF tag 34675, WebP ICCP and
+ * AVIF colr/prof. Pixels convert into the chosen space first, so
+ * the embedded profile describes the values it travels with.
+ */
 export async function exportWithProfile(
   doc: ImageDocument,
-  format: 'jpeg' | 'png',
+  format: ProfileExportFormat,
   spaceId: string,
 ) {
   const space = workingSpace(spaceId);
   const profile = buildIccProfile(space.id);
-  const raw = await compositeRaw(doc);
-  const pipeline = sharp(raw.data, {
-    raw: { width: raw.width, height: raw.height, channels: 4 },
-  });
+  const converted = await convertDocForIccExport(doc, format, { space: space.id });
   const encoded =
-    format === 'jpeg'
-      ? await pipeline.flatten({ background: '#ffffff' }).jpeg({ quality: 92 }).toBuffer()
-      : await pipeline.png().toBuffer();
-  const bytes = new Uint8Array(encoded);
-  const embedded =
-    format === 'jpeg'
-      ? embedJpegIcc(bytes, profile)
-      : embedPngIcc(bytes, space.name, new Uint8Array(deflateSync(profile)));
-  const extracted =
-    format === 'jpeg'
-      ? extractJpegIcc(embedded)
-      : (() => {
-          const found = extractPngIccCompressed(embedded);
-          return found ? new Uint8Array(inflateSync(found.compressed)) : null;
-        })();
+    format === 'psd' || format === 'psb'
+      ? await savePsd(converted, { psb: format === 'psb', embedProfile: false })
+      : await exportImage(converted, format, 92);
+  const embedded = embedProfileInExport(format, encoded, space.id);
+  const extracted = extractEmbeddedProfile(format, embedded);
   return {
     format,
     space: space.id,
     profileName: space.name,
     profileBytes: profile.length,
     bytes: embedded.length,
-    embeddedName: extracted ? (parseIccProfile(extracted)?.name ?? null) : null,
-    base64: Buffer.from(embedded).toString('base64'),
+    embeddedName: extracted?.name ?? null,
+    base64: embedded.toString('base64'),
   };
 }
 
-/** Sniff ICC / JPEG / PNG bytes and return the profile inside. */
+/** Sniff a container (or bare .icc) and return the profile inside. */
 export function parseProfileFile(base64: string) {
-  const bytes = new Uint8Array(Buffer.from(base64, 'base64'));
-  if (bytes[0] === 0xff && bytes[1] === 0xd8) {
-    const icc = extractJpegIcc(bytes);
-    return { container: 'jpeg' as const, profile: icc ? parseIccProfile(icc) : null };
+  const bytes = Buffer.from(base64, 'base64');
+  const container = sniffIccContainer(new Uint8Array(bytes));
+  if (!container) return { container: 'unknown' as const, profile: null, recognisedSpaceId: null };
+  if (container === 'icc') {
+    const profile = parseIccProfile(new Uint8Array(bytes));
+    return {
+      container,
+      profile,
+      recognisedSpaceId: recognisedIccSpaceId(new Uint8Array(bytes)),
+    };
   }
-  if (bytes[0] === 137 && bytes[1] === 80) {
-    const found = extractPngIccCompressed(bytes);
-    let profile = null;
-    try {
-      profile = found ? parseIccProfile(new Uint8Array(inflateSync(found.compressed))) : null;
-    } catch (error) {
-      ignoreCaughtError(
-        'parse profile file in image colour',
-        error,
-        'malformed or absent input is an expected validation outcome',
-      );
-      profile = null;
-    }
-    return { container: 'png' as const, profile };
-  }
-  const direct = parseIccProfile(bytes);
-  return { container: direct ? ('icc' as const) : ('unknown' as const), profile: direct };
+  const embedded = extractEmbeddedProfile(container, bytes);
+  return {
+    container,
+    profile: embedded ? parseIccProfile(embedded.profile) : null,
+    recognisedSpaceId: embedded?.recognisedSpaceId ?? null,
+  };
 }
 
 export function colourProbe(id: string) {
@@ -214,6 +208,121 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
     'png-iccp',
     inflated?.length === profile.length && stripPngIcc(embeddedPng).length === png.length,
     `iCCP round-trip ${inflated?.length} bytes, strip restores ${png.length}`,
+  );
+
+  // Minimal containers for the PSD/TIFF/WebP/AVIF carriers: header +
+  // empty sections / one-strip IFD / VP8L chunk / meta+mdat boxes.
+  const psd = new Uint8Array([
+    ...new TextEncoder().encode('8BPS'),
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    8,
+    0,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+  ]);
+  const tiff = new Uint8Array([
+    0x49, 0x49, 42, 0, 8, 0, 0, 0, 1, 0, 0, 1, 3, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+  ]);
+  const webpData = new Uint8Array([0x2f, 0, 0, 0, 0]);
+  const webp = new Uint8Array([
+    ...new TextEncoder().encode('RIFF'),
+    17,
+    0,
+    0,
+    0,
+    ...new TextEncoder().encode('WEBPVP8L'),
+    webpData.length,
+    0,
+    0,
+    0,
+    ...webpData,
+    0,
+  ]);
+  const box = (type: string, payload: number[]) => [
+    0,
+    0,
+    0,
+    payload.length + 8,
+    ...new TextEncoder().encode(type),
+    ...payload,
+  ];
+  const avif = new Uint8Array([
+    ...box('ftyp', [
+      ...new TextEncoder().encode('avif'),
+      0,
+      0,
+      0,
+      0,
+      ...new TextEncoder().encode('avifmif1'),
+    ]),
+    ...box('meta', [
+      0,
+      0,
+      0,
+      0,
+      ...box('pitm', [0, 0, 0, 0, 0, 1]),
+      ...box('iprp', [
+        ...box('ipco', box('ispe', [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1])),
+        ...box('ipma', [0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1]),
+      ]),
+    ]),
+    ...box('mdat', [1, 2, 3, 4]),
+  ]);
+  for (const [id, format, fixture] of [
+    ['psd-1039', 'psd', psd],
+    ['tiff-34675', 'tiff', tiff],
+    ['webp-iccp', 'webp', webp],
+    ['avif-colr', 'avif', avif],
+  ] as const) {
+    const embedded = embedIccInContainer(format, fixture, profile);
+    const extracted = extractIccFromContainer(format, embedded);
+    add(
+      id,
+      extracted?.length === profile.length &&
+        parseIccProfile(extracted)?.name === 'Adobe RGB (1998)' &&
+        extractIccFromContainer(format, stripIccFromContainer(format, embedded)) === null,
+      `${format.toUpperCase()} round-trip ${extracted?.length} bytes, strip removes it`,
+    );
+  }
+  const dialog = planProfileOnOpen({
+    embeddedName: 'Adobe RGB (1998)',
+    recognisedSpaceId: 'adobe-rgb',
+    workingSpaceId: 'srgb',
+    action: 'convert',
+  });
+  add(
+    'profile-dialog',
+    dialog.convertFromSpaceId === 'adobe-rgb' && dialog.documentSpaceId === 'srgb',
+    dialog.note,
   );
 
   const red: [number, number, number] = [255, 0, 0];

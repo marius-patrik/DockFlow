@@ -130,7 +130,7 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
     'Photoshop PSD',
     'partial',
     'partial',
-    'Layers/masks/clipping/styles via ag-psd; adjustment/fill/type/shape parameters stored in document, composite maximise-compatibility image written.',
+    'Layers/masks/clipping/styles via ag-psd; ICC profile embedded as image resource 1039 and honoured on open; adjustment/fill/type/shape parameters stored in document, composite maximise-compatibility image written.',
   ),
   F(
     'psb',
@@ -138,7 +138,7 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
     'Photoshop PSB (large document)',
     'partial',
     'partial',
-    'Layers/composite via ag-psd PSB read/write (documents over 30,000 px either side); same fidelity limits as PSD.',
+    'Layers/composite via ag-psd PSB read/write (documents over 30,000 px either side); ICC resource 1039 embedded/honoured; same fidelity limits as PSD.',
   ),
   F(
     'tiff',
@@ -146,7 +146,7 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
     'TIFF',
     'partial',
     'partial',
-    'Flattened 8-bit + alpha via sharp; layered/CMYK/Lab/16-32-bit/spot and compression choice remain.',
+    'Flattened 8/16-bit integer and 32-bit float + alpha; ICC tag 34675 embedded/honoured (classic + BigTIFF); layered/CMYK/Lab/spot and compression choice remain.',
   ),
   F(
     'png',
@@ -164,8 +164,22 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
     'full',
     'Quality + progressive via sharp; CMYK JPEG and EXIF/XMP editing remain.',
   ),
-  F('webp', ['webp'], 'WebP', 'full', 'full', 'Lossy/lossless + alpha via sharp.'),
-  F('avif', ['avif'], 'AVIF', 'full', 'full', 'Via sharp/libvips; HDR gain-map remains.'),
+  F(
+    'webp',
+    ['webp'],
+    'WebP',
+    'full',
+    'full',
+    'Lossy/lossless + alpha via sharp; ICCP profile embedded/honoured.',
+  ),
+  F(
+    'avif',
+    ['avif'],
+    'AVIF',
+    'full',
+    'full',
+    'Via sharp/libvips; colr/prof ICC embedded/honoured; HDR gain-map write remains.',
+  ),
   F(
     'heic',
     ['heic', 'heif'],

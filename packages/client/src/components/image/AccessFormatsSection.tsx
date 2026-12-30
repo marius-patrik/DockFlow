@@ -54,6 +54,33 @@ const EXPORT_FORMATS = [
   'jp2',
 ] as const;
 const LEGACY_FORMATS: readonly string[] = ['cineon', 'dpx', 'pcx', 'sgi', 'iff'];
+const ICC_FORMATS: readonly string[] = ['png', 'jpeg', 'webp', 'tiff', 'avif', 'psd', 'psb'];
+type ProfileAction = 'use-embedded' | 'convert' | 'assign' | 'discard';
+const PROFILE_ACTIONS_KEY = 'dockflow:image-profile-actions';
+function rememberedProfileAction(name: string): ProfileAction | null {
+  try {
+    const map = JSON.parse(localStorage.getItem(PROFILE_ACTIONS_KEY) ?? '{}') as Record<
+      string,
+      ProfileAction
+    >;
+    return map[name] ?? null;
+  } catch {
+    // Corrupt remembered-choice storage falls back to asking again.
+    return null;
+  }
+}
+function rememberProfileAction(name: string, action: ProfileAction) {
+  try {
+    const map = JSON.parse(localStorage.getItem(PROFILE_ACTIONS_KEY) ?? '{}') as Record<
+      string,
+      ProfileAction
+    >;
+    map[name] = action;
+    localStorage.setItem(PROFILE_ACTIONS_KEY, JSON.stringify(map));
+  } catch {
+    // Remembering is best-effort; the import itself still proceeds.
+  }
+}
 
 /** Slice 14 panel section: accessibility, i18n & formats (§25/§26) —
  * accessibility preferences (high contrast, UI/panel scale, cursor,
@@ -108,6 +135,17 @@ export function AccessFormatsSection({
   const [jp2EmbedProfile, setJp2EmbedProfile] = useState(false);
   const [jp2ResolutionDpi, setJp2ResolutionDpi] = useState(300);
   const [formatFilter, setFormatFilter] = useState('');
+  const [iccEmbed, setIccEmbed] = useState(true);
+  const [iccSpace, setIccSpace] = useState<
+    'document' | 'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3'
+  >('document');
+  const [pendingImport, setPendingImport] = useState<{
+    name: string;
+    dataBase64: string;
+    profileName: string;
+    recognised: boolean;
+  } | null>(null);
+  const [rememberProfile, setRememberProfile] = useState(false);
   const [lutGrade, setLutGrade] = useState<'identity' | 'warm' | 'cool' | 'mono' | 'contrast'>(
     'warm',
   );
@@ -571,6 +609,32 @@ export function AccessFormatsSection({
               RLE scanlines
             </label>
           )}
+          {ICC_FORMATS.includes(exportFormat) && (
+            <>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={iccEmbed}
+                  onChange={(e) => setIccEmbed(e.target.checked)}
+                />
+                Embed ICC profile
+              </label>
+              {iccEmbed && (
+                <select
+                  className={inputCls}
+                  value={iccSpace}
+                  aria-label="ICC export colour space"
+                  onChange={(e) => setIccSpace(e.target.value as typeof iccSpace)}
+                >
+                  <option value="document">Document space</option>
+                  <option value="srgb">sRGB</option>
+                  <option value="adobe-rgb">Adobe RGB (1998)</option>
+                  <option value="prophoto">ProPhoto RGB</option>
+                  <option value="display-p3">Display P3</option>
+                </select>
+              )}
+            </>
+          )}
           <Button
             size="sm"
             variant="outline"
@@ -596,10 +660,14 @@ export function AccessFormatsSection({
                 jp2EmbedProfile:
                   jp2ColourSpace === 'sycc' || jp2ColourSpace === 'cmyk' ? false : jp2EmbedProfile,
                 jp2ResolutionDpi: jp2Container === 'j2k' ? undefined : jp2ResolutionDpi,
+                iccEmbed: ICC_FORMATS.includes(exportFormat) ? iccEmbed : undefined,
+                iccSpace: ICC_FORMATS.includes(exportFormat) ? iccSpace : undefined,
               });
               if (r) {
                 download(r.name, b64Bytes(r.dataBase64), r.mimeType);
-                say(`Exported ${r.name} (${r.bytes} B)`);
+                say(
+                  `Exported ${r.name} (${r.bytes} B)${r.icc.embedded ? ` with ${r.icc.space} ICC` : ''}`,
+                );
               }
             }}
           >
@@ -614,14 +682,102 @@ export function AccessFormatsSection({
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
-                importFormat.mutate(
-                  { name: file.name, dataBase64: await toB64(file) },
-                  { onSuccess: (r) => say(`Imported ${file.name} as ${r.format ?? 'image'}`) },
-                );
+                const dataBase64 = await toB64(file);
+                const workingSpace = doc.profile ?? 'srgb';
+                const parsed = await client.image.parseProfile
+                  .query({ base64: dataBase64 })
+                  .catch(() => null);
+                const profileName = parsed?.profile?.name ?? null;
+                const runImport = (profileAction?: ProfileAction) =>
+                  importFormat.mutate(
+                    { name: file.name, dataBase64, profileAction, workingSpace },
+                    {
+                      onSuccess: (r) =>
+                        say(
+                          `Imported ${file.name} as ${r.format ?? 'image'}${r.profile ? ` — ${r.profile.note}` : ''}`,
+                        ),
+                    },
+                  );
+                if (!profileName || parsed?.recognisedSpaceId === workingSpace) {
+                  runImport();
+                  return;
+                }
+                const remembered = rememberedProfileAction(profileName);
+                if (remembered) {
+                  runImport(remembered);
+                  return;
+                }
+                setPendingImport({
+                  name: file.name,
+                  dataBase64,
+                  profileName,
+                  recognised: parsed?.recognisedSpaceId !== null,
+                });
               }}
             />
           </label>
         </div>
+
+        {pendingImport && (
+          <div className={rowCls} role="dialog" aria-label="Embedded profile mismatch">
+            <span>
+              {pendingImport.name} embeds {pendingImport.profileName}; working space is{' '}
+              {doc.profile ?? 'srgb'}.
+            </span>
+            {(
+              [
+                ['use-embedded', 'Use embedded'],
+                ['convert', 'Convert to working'],
+                ['assign', 'Assign working'],
+                ['discard', 'Discard profile'],
+              ] as [ProfileAction, string][]
+            ).map(([action, label]) => (
+              <Button
+                key={action}
+                size="sm"
+                variant="outline"
+                disabled={action === 'convert' && !pendingImport.recognised}
+                title={
+                  action === 'convert' && !pendingImport.recognised
+                    ? 'Conversion needs a recognised matrix profile'
+                    : undefined
+                }
+                onClick={() => {
+                  if (rememberProfile) rememberProfileAction(pendingImport.profileName, action);
+                  const pending = pendingImport;
+                  setPendingImport(null);
+                  importFormat.mutate(
+                    {
+                      name: pending.name,
+                      dataBase64: pending.dataBase64,
+                      profileAction: action,
+                      workingSpace: doc.profile ?? 'srgb',
+                    },
+                    {
+                      onSuccess: (r) =>
+                        say(
+                          `Imported ${pending.name} as ${r.format ?? 'image'}${r.profile ? ` — ${r.profile.note}` : ''}`,
+                        ),
+                    },
+                  );
+                }}
+              >
+                {label}
+              </Button>
+            ))}
+            <label className={rowCls}>
+              <input
+                type="checkbox"
+                checked={rememberProfile}
+                onChange={(e) => setRememberProfile(e.target.checked)}
+              />
+              Remember for this profile
+            </label>
+            <Button size="sm" variant="outline" onClick={() => setPendingImport(null)}>
+              Cancel
+            </Button>
+          </div>
+        )}
 
         {fidelity.data && (
           <div className="text-caption opacity-80">

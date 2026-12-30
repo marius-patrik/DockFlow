@@ -435,7 +435,7 @@ export const imageProceduresPart10 = {
   exportWithProfile: protectedProcedure
     .input(
       idInput.extend({
-        format: z.enum(['jpeg', 'png']),
+        format: z.enum(['jpeg', 'png', 'psd', 'psb', 'tiff', 'webp', 'avif']),
         space: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
       }),
     )

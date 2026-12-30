@@ -36,6 +36,7 @@ import {
   transformLayer,
   trimDocument,
 } from '../image-core';
+import { honourProfileOnOpen } from '../image-icc';
 import { protectedProcedure } from '../procedure';
 import {
   b64,
@@ -132,13 +133,23 @@ export const imageProceduresPart01 = {
     return { ok: true };
   }),
   openPsd: protectedProcedure
-    .input(z.object({ name: z.string().max(200), dataBase64: b64 }))
-    .mutation(async ({ ctx, input }) =>
-      store(
-        ctx.session.user.id,
-        await openPsd(input.name, Buffer.from(input.dataBase64, 'base64')),
-      ),
-    ),
+    .input(
+      z.object({
+        name: z.string().max(200),
+        dataBase64: b64,
+        profileAction: z.enum(['use-embedded', 'convert', 'assign', 'discard']).optional(),
+        workingSpace: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const buffer = Buffer.from(input.dataBase64, 'base64');
+      const opened = await openPsd(input.name, buffer);
+      const honoured = await honourProfileOnOpen(opened, 'psd', buffer, {
+        action: input.profileAction,
+        workingSpaceId: input.workingSpace,
+      });
+      return store(ctx.session.user.id, honoured.doc);
+    }),
   importImage: protectedProcedure
     .input(z.object({ name: z.string().max(200), dataBase64: b64 }))
     .mutation(async ({ ctx, input }) =>

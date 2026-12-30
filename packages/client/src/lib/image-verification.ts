@@ -374,14 +374,14 @@ export interface ExportMatrixRow {
 }
 
 const EXPORT_EXTRAS: Record<string, Partial<ExportMatrixRow>> = {
-  png: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
-  jpeg: { transparency: 'flattened', metadata: 'embed', bitDepths: [8] },
-  webp: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
-  avif: { transparency: 'alpha', metadata: 'embed', bitDepths: [8, 10] },
+  png: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  jpeg: { icc: 'embed', transparency: 'flattened', metadata: 'embed', bitDepths: [8] },
+  webp: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  avif: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8, 10] },
   gif: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
-  tiff: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
-  psd: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
-  psb: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  tiff: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  psd: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  psb: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
   pdf: { transparency: 'flattened', metadata: 'embed', bitDepths: [8] },
   svg: { transparency: 'alpha', metadata: 'strip', bitDepths: [] },
   eps: { transparency: 'status', icc: 'status', metadata: 'status', bitDepths: [] },

@@ -444,6 +444,8 @@ export const imageProceduresPart08 = {
         jp2ResolutionDpi: z.number().min(1).max(100_000).optional(),
         jp2CmykGcr: z.number().min(0).max(1).optional(),
         jp2CmykInkLimit: z.number().gt(0).max(4).optional(),
+        iccEmbed: z.boolean().optional(),
+        iccSpace: z.enum(['document', 'srgb', 'adobe-rgb', 'prophoto', 'display-p3']).optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
@@ -477,18 +479,33 @@ export const imageProceduresPart08 = {
           cmykGcr: input.jp2CmykGcr,
           cmykInkLimit: input.jp2CmykInkLimit,
         },
+        { embed: input.iccEmbed, space: input.iccSpace },
       );
     }),
   importFormat: protectedProcedure
-    .input(z.object({ name: z.string().min(1).max(255), dataBase64: z.string().max(64_000_000) }))
+    .input(
+      z.object({
+        name: z.string().min(1).max(255),
+        dataBase64: z.string().max(64_000_000),
+        profileAction: z.enum(['use-embedded', 'convert', 'assign', 'discard']).optional(),
+        workingSpace: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']).optional(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       let imported: Awaited<ReturnType<typeof importDocumentFormat>>;
       try {
-        imported = await importDocumentFormat(input.name, Buffer.from(input.dataBase64, 'base64'));
+        imported = await importDocumentFormat(input.name, Buffer.from(input.dataBase64, 'base64'), {
+          profileAction: input.profileAction,
+          workingSpaceId: input.workingSpace,
+        });
       } catch (e) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
       }
-      return { doc: await store(ctx.session.user.id, imported.doc), format: imported.format };
+      return {
+        doc: await store(ctx.session.user.id, imported.doc),
+        format: imported.format,
+        profile: imported.profile,
+      };
     }),
   fidelityReport: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
     const doc = await load(ctx.session.user.id, input.id);

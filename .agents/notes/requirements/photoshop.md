@@ -397,7 +397,7 @@
 
 ## 14. Colour Management & Proofing
 
-- [ ] ICC profile embed/extract on every format that supports it; missing/mismatched profile dialogs (use embedded, convert to working, discard, assign) with per-open remember — PLAN 27 evidence: JPEG APP2, PNG iCCP and JPEG 2000 JP2/JPX restricted-ICC `colr` embed/extract with authored matrix profiles and pixel conversion; remains: PSD/TIFF/WebP/AVIF embedding and the per-open dialog flow
+- [ ] ICC profile embed/extract on every format that supports it; missing/mismatched profile dialogs (use embedded, convert to working, discard, assign) with per-open remember — PLAN 27 evidence: JPEG APP2, PNG iCCP, JPEG 2000 JP2/JPX restricted-ICC `colr`, PSD/PSB resource 1039, TIFF tag 34675 (classic + BigTIFF), WebP ICCP (VP8X synthesised for simple files) and AVIF `colr`/`prof` (ipma-associated, iloc shifted) embed/extract/strip with authored matrix profiles, pixel conversion on export, embed configurable per export, named refusals for formats with no ICC carrier, and the per-open use-embedded/convert/assign/discard dialog with per-profile remember in the formats panel (assign/convert + intent in the colour panel); remains: HEIC/JXL ICC embedding, CMYK/gray/LUT profile conversion (unrecognised profiles preserved by name, conversion from them refused by name), and profile-policy toggles per mode
 - [ ] Working spaces: sRGB, Adobe RGB (1998), ProPhoto RGB, Display P3, custom RGB (primaries, gamma, white point), CMYK profiles (coated/uncoated/newsprint/custom ink setup: ink colours, dot gain curves, separation type GCR/UCR, black generation, total ink limit, UCA), gray gamma/dot gain, spot dot gain
 - [ ] Rendering intents: perceptual, relative colorimetric, saturation, absolute colorimetric; black point compensation; dither 8-bit
 - [ ] Colour management policies per mode (preserve embedded, convert to working, off) + profile mismatch/missing warnings toggles
@@ -548,12 +548,12 @@
 
 ## 26. File Formats & Round-Trip Fidelity
 
-- [ ] PSD read/write: layers/groups/masks/vector masks/clipping, adjustment+fill layers with parameters, layer styles (all effects + multiple instances), smart objects embedded/linked, type layers editable, shape layers, channels/alpha/spot, paths/clipping path, layer comps, guides, slices, annotations, colour samplers, ICC profile, EXIF/XMP/IPTC, thumbnail, composite maximise-compatibility image
+- [ ] PSD read/write: layers/groups/masks/vector masks/clipping, adjustment+fill layers with parameters, layer styles (all effects + multiple instances), smart objects embedded/linked, type layers editable, shape layers, channels/alpha/spot, paths/clipping path, layer comps, guides, slices, annotations, colour samplers, ICC profile (resource 1039 embed/honour, PLAN 27), EXIF/XMP/IPTC, thumbnail, composite maximise-compatibility image
 - [ ] PSB read/write incl. >30k dimensions; PSD limits surfaced with PSB guidance
-- [ ] TIFF read/write: layers, alpha, spot, CMYK/Lab, 8/16/32-bit, compression (none/LZW/ZIP/JPEG), byte order, pyramid status, ICC, XMP — PLAN 27 evidence: 16-bit integer and 32-bit float TIFF read/write at full depth (float export composites masters); remains: layered/spot/CMYK/Lab TIFF, compression+byte-order options, pyramid, ICC/XMP embedding
-- [ ] PNG read/write: 8/16-bit, interlace, transparency, ICC/gamma chunks, metadata — PLAN 27 evidence: 16-bit PNG open/place/export at full uint16 precision; remains: interlace option, ICC/gamma chunk + metadata embedding
+- [ ] TIFF read/write: layers, alpha, spot, CMYK/Lab, 8/16/32-bit, compression (none/LZW/ZIP/JPEG), byte order, pyramid status, ICC, XMP — PLAN 27 evidence: 16-bit integer and 32-bit float TIFF read/write at full depth (float export composites masters); ICC tag 34675 embed/extract/honour on classic + BigTIFF (PLAN 27); remains: layered/spot/CMYK/Lab TIFF, compression+byte-order options, pyramid, XMP embedding
+- [ ] PNG read/write: 8/16-bit, interlace, transparency, ICC/gamma chunks, metadata — PLAN 27 evidence: 16-bit PNG open/place/export at full uint16 precision; iCCP embed/extract/honour (PLAN 27); remains: interlace option, gamma chunk + metadata embedding
 - [ ] JPEG read/write: quality scale, baseline/progressive, chroma subsampling, ICC/EXIF/XMP, CMYK JPEG
-- [ ] WebP, AVIF, HEIC/HEIF, JPEG XL read/write with quality/lossless/alpha/ICC/HDR gain-map status — PLAN 27 evidence: HEIC gain-map (ISO 21496-1 hdrgm, binary tmap, Apple headroom) and JXL 16-bit read at full depth, gain-map-less HEIC depth follows libheif PNG writer; remains: HEIC/JXL write (incl. gain-map authoring), quality/lossless/alpha/ICC options
+- [ ] WebP, AVIF, HEIC/HEIF, JPEG XL read/write with quality/lossless/alpha/ICC/HDR gain-map status — PLAN 27 evidence: HEIC gain-map (ISO 21496-1 hdrgm, binary tmap, Apple headroom) and JXL 16-bit read at full depth, gain-map-less HEIC depth follows libheif PNG writer; WebP ICCP and AVIF colr/prof embed/extract/honour with configurable embed + export space (PLAN 27); remains: HEIC/JXL write (incl. gain-map authoring) and their ICC embedding, quality/lossless/alpha options
 - [ ] GIF read/write: indexed, transparency, animation frames/delays/disposal, dither
 - [ ] PDF read (rasterise, §1) + PDF write (Photoshop PDF with layers/editing preservation, PDF/X presets, security, compression/downsample, output intent)
 - [ ] SVG read (smart object) + write (shape layers, export-as SVG with styling options); EPS read/write (preview, encoding, halftone, transfer function); DCS 1.0/2.0 status
@@ -878,7 +878,7 @@
 - [ ] Gamut warning statistics against target space
 - [ ] XYZ/Lab conversion + ΔE reference checks
 - [ ] LUT (A2B/B2A) profile reporting; CMYK output profile status
-- [ ] Export JPEG/PNG with embedded ICC from the panel
+- [ ] Export JPEG/PNG/PSD/TIFF/WebP/AVIF with embedded ICC from the panel — PLAN 27 evidence: colour panel format+space export and formats-panel embed toggle/space, round-trip profile parse with sharp/libvips and ffmpeg decode cross-checks; compound box stays unchecked until every §44 clause verifies
 
 ## 45. Selection & Masking Verification
 
