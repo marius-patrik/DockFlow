@@ -190,7 +190,7 @@ const REPLAY_PATTERNS: readonly {
  * statement, so the chain cannot provision a new database.
  * `IF NOT EXISTS` forms are idempotent and exempt; `DROP INDEX` /
  * `DROP TABLE` / `DROP CONSTRAINT` clear the object so
- * drop-and-recreate (0015, 0035) passes.
+ * drop-and-recreate (0015, 0036) passes.
  * Inline columns/constraints inside CREATE TABLE are registered too.
  */
 export function migrationReplayDuplicates(
