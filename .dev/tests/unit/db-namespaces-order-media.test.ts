@@ -64,7 +64,12 @@ describe('namespaces (row 14)', () => {
   test('migration 0057 is verbatim namespaceSql with contract marker', () => {
     const migration = readMigration('0057_postgres-namespaces');
     expect(migration).toContain('-- contract:');
-    expect(migration).toContain(namespaceSql(DEFAULT_RLS_ROLE_NAMES).trim());
+    // Registry gains (node_comments/tags/node_tags in 0060) ship as a
+    // forward migration carrying the current namespaceSql verbatim;
+    // 0057 itself is applied history and never edited.
+    expect(readMigration('0060_node-comments-tags')).toContain(
+      namespaceSql(DEFAULT_RLS_ROLE_NAMES).trim(),
+    );
     expect(migration).toContain('revoke all on schema auth from public');
     expect(migration).toContain(RLS_HELPERS_SQL.trim());
     expect(migration).toContain('set search_path = app, auth, system, public, pg_temp');
@@ -149,15 +154,16 @@ describe('media assets (row 16)', () => {
     expect(migration).toContain(TENANT_RLS_SQL.trim());
   });
 
-  test('journal registers 0057–0059 in order', () => {
+  test('journal registers 0057–0060 in order', () => {
     const journal = JSON.parse(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     ) as { entries: { tag: string }[] };
     const tags = journal.entries.map((e) => e.tag);
-    expect(tags.slice(-3)).toEqual([
+    expect(tags.slice(-4)).toEqual([
       '0057_postgres-namespaces',
       '0058_playlist-fractional-order-keys',
       '0059_media-assets',
+      '0060_node-comments-tags',
     ]);
   });
 

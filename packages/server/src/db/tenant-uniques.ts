@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (80 tables incl. Better Auth, 50 carrying `workspace_id`):
+ * schema (83 tables incl. Better Auth, 53 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -232,6 +232,21 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'parent-scoped',
     reason: PARENT,
     partialWhere: 'revoked_at is null and subject_workspace_id is not null',
+  },
+  {
+    table: 'node_comments',
+    name: 'node_comments_node_id_id_idx',
+    columns: ['node_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'tags',
+    name: 'tags_live_workspace_name_idx',
+    columns: ['workspace_id', 'name'],
+    disposition: 'parent-scoped',
+    reason: 'already tenant-leading: one live canonical tag name per workspace',
+    partialWhere: 'deleted_at is null',
   },
   // --- global-identity ---
   {
@@ -727,6 +742,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'composite-pk',
     reason: PARENT,
   },
+  {
+    table: 'node_tags',
+    name: 'node_tags:pk(node_id,tag_id)',
+    columns: ['node_id', 'tag_id'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
 ];
 
 /**
@@ -994,6 +1016,43 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     disposition: 'composite-ready',
     currentFkName: 'video_library_items_media_asset_node_id_media_assets_node_id_fk',
     onDelete: 'set null',
+    reason: READY,
+  },
+  // --- composite-ready: node comments/tags, migration 0060 (4) ---
+  {
+    child: 'node_comments',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_comments_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_comments',
+    column: 'parent_comment_id',
+    parent: 'node_comments',
+    disposition: 'composite-ready',
+    currentFkName: 'node_comments_parent_comment_id_node_comments_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_tags',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_tags_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_tags',
+    column: 'tag_id',
+    parent: 'tags',
+    disposition: 'composite-ready',
+    currentFkName: 'node_tags_tag_id_tags_id_fk',
+    onDelete: 'cascade',
     reason: READY,
   },
   {
