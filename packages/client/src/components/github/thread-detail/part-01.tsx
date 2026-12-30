@@ -112,7 +112,7 @@ export function IssueDetail({
         <Button
           size="sm"
           variant="outline"
-          className="ml-auto h-7"
+          className="ms-auto h-7"
           disabled={update.isPending}
           onClick={() =>
             update.mutate({
@@ -367,7 +367,7 @@ export function InlineCommentForm({
         <Button
           size="sm"
           variant="ghost"
-          className="mr-auto h-7 px-1.5"
+          className="me-auto h-7 px-1.5"
           onClick={() =>
             setBody((current) =>
               current.includes('```suggestion')
@@ -515,7 +515,7 @@ export function ReviewComments({
   const topLevel = items.filter((item) => !item.inReplyToId);
   const repliesOf = (id: number) => items.filter((item) => item.inReplyToId === id);
   const renderComment = (item: (typeof items)[number], isReply: boolean) => (
-    <div key={item.id} className={cn('grid gap-1', isReply && 'ml-6 border-l border-border pl-3')}>
+    <div key={item.id} className={cn('grid gap-1', isReply && 'ms-6 border-s border-border ps-3')}>
       <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <UserChip user={item.author} />
         <span className="font-mono">
@@ -691,7 +691,7 @@ export function ReviewComments({
           {renderComment(item, false)}
           {repliesOf(item.id).map((replyItem) => renderComment(replyItem, true))}
           {replyTo === item.id ? (
-            <div className="ml-6 border-l border-border pl-3">
+            <div className="ms-6 border-s border-border ps-3">
               <CommentComposer
                 pending={reply.isPending}
                 placeholder={t('repository.thread.replyThreadPlaceholder')}
@@ -699,7 +699,7 @@ export function ReviewComments({
               />
             </div>
           ) : (
-            <span className="ml-6 flex flex-wrap items-center gap-1.5">
+            <span className="ms-6 flex flex-wrap items-center gap-1.5">
               <Button
                 size="sm"
                 variant="ghost"

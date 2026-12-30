@@ -309,7 +309,7 @@ export function EffectsPanel({
                 <label className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">Colour</span>
                   <input
-                    className="w-20 rounded border bg-transparent px-1 py-0.5 text-right"
+                    className="w-20 rounded border bg-transparent px-1 py-0.5 text-end"
                     defaultValue={effect.color}
                     key={effect.color}
                     onBlur={(event) => patchEffect(effect, { color: event.target.value })}
@@ -323,7 +323,7 @@ export function EffectsPanel({
                     variant="plain"
                     size="none"
                     type="button"
-                    className="ml-2 underline"
+                    className="ms-2 underline"
                     onClick={() => patchEffect(effect, { pins: [] })}
                   >
                     Clear pins
@@ -334,7 +334,7 @@ export function EffectsPanel({
                 <label className="flex items-center justify-between gap-2 text-xs">
                   <span className="text-muted-foreground">Filter</span>
                   <input
-                    className="w-32 rounded border bg-transparent px-1 py-0.5 text-right"
+                    className="w-32 rounded border bg-transparent px-1 py-0.5 text-end"
                     defaultValue={effect.name}
                     key={effect.name}
                     onBlur={(event) => patchEffect(effect, { name: event.target.value })}

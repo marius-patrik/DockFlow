@@ -127,7 +127,7 @@ export function ShortcutSheetDialog({
             {t('printShortcuts', { defaultValue: 'Print' })}
           </Button>
         </div>
-        <div className="grid max-h-[60dvh] gap-4 overflow-y-auto pr-1 sm:grid-cols-2">
+        <div className="grid max-h-[60dvh] gap-4 overflow-y-auto pe-1 sm:grid-cols-2">
           {groups.map((group) => (
             <section key={group.category} aria-label={group.category}>
               <h3 className="mb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
@@ -142,7 +142,7 @@ export function ShortcutSheetDialog({
                     <span className="min-w-0 truncate text-sm">
                       {entry.label}
                       {entry.overridden ? (
-                        <span className="ml-1.5 text-xs text-muted-foreground">
+                        <span className="ms-1.5 text-xs text-muted-foreground">
                           {t('shortcutCustomised', { defaultValue: '(customised)' })}
                         </span>
                       ) : null}

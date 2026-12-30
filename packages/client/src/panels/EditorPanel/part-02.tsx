@@ -256,7 +256,7 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
                       type="button"
                       onClick={() => openFile(entry)}
                       data-list-row="sm"
-                      className="flex w-full items-center rounded-md text-left text-sm hover:bg-muted"
+                      className="flex w-full items-center rounded-md text-start text-sm hover:bg-muted"
                     >
                       <FileText className="size-4 shrink-0 text-muted-foreground" />
                       <span className="min-w-0 flex-1 truncate">{entry}</span>

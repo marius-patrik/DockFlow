@@ -509,7 +509,7 @@ export function MusicResidencyView({
                   onClick={() => void rescanFolder(folder, folder.permission !== 'granted')}
                   className="shrink-0 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm disabled:opacity-40"
                 >
-                  <RefreshCw className="mr-1 inline size-3" />
+                  <RefreshCw className="me-1 inline size-3" />
                   {folder.permission === 'granted'
                     ? t('music.residencyRescan')
                     : t('music.residencyRegrant')}
@@ -544,7 +544,7 @@ export function MusicResidencyView({
             onClick={() => void addFolder()}
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           >
-            <FolderOpen className="mr-1 inline size-3" />
+            <FolderOpen className="me-1 inline size-3" />
             {t('music.residencyAddFolder')}
           </Button>
           {fallbackFiles.current.length > 0 ? (
@@ -555,7 +555,7 @@ export function MusicResidencyView({
               onClick={() => void uploadFallbackFiles()}
               className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             >
-              <Upload className="mr-1 inline size-3" />
+              <Upload className="me-1 inline size-3" />
               {t('music.residencyUploadInstead')}
             </Button>
           ) : null}
@@ -676,7 +676,7 @@ export function MusicResidencyView({
                 size="none"
                 type="button"
                 onClick={() => setOpenTrack(openTrack === track.id ? null : track.id)}
-                className="min-w-0 flex-1 truncate text-left text-sm"
+                className="min-w-0 flex-1 truncate text-start text-sm"
               >
                 {track.title}{' '}
                 <span className="text-muted-foreground">
@@ -690,9 +690,9 @@ export function MusicResidencyView({
                     className="rounded border px-1.5 py-0.5 text-caption text-muted-foreground"
                   >
                     {kind === 'client' ? (
-                      <MonitorSmartphone className="mr-0.5 inline size-3" />
+                      <MonitorSmartphone className="me-0.5 inline size-3" />
                     ) : kind === 'server' ? (
-                      <Server className="mr-0.5 inline size-3" />
+                      <Server className="me-0.5 inline size-3" />
                     ) : null}
                     {t(`music.residencyKind_${kind}`)}
                   </span>
@@ -705,7 +705,7 @@ export function MusicResidencyView({
               </span>
             </div>
             {openTrack === track.id ? (
-              <div className="mt-2 flex flex-col gap-1 pl-8">
+              <div className="mt-2 flex flex-col gap-1 ps-8">
                 {track.locations.map((location) => (
                   <div
                     key={location.id}

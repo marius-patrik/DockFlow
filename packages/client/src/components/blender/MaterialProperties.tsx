@@ -193,11 +193,11 @@ export function MaterialProperties({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 truncate text-left"
+                className="min-w-0 flex-1 truncate text-start"
                 onClick={() => onSlot('setActive', index)}
               >
                 <span
-                  className="mr-1 inline-block h-3 w-3 rounded-sm align-middle"
+                  className="me-1 inline-block h-3 w-3 rounded-sm align-middle"
                   style={{ background: slotMaterial?.viewportColor ?? 'transparent' }}
                 />
                 {slotMaterial?.name ?? '(empty slot)'}

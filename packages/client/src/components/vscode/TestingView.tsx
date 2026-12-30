@@ -214,7 +214,7 @@ export function TestingView() {
             size="none"
             type="button"
             className={cn(
-              'min-w-0 flex-1 truncate text-left',
+              'min-w-0 flex-1 truncate text-start',
               node.kind === 'file' && 'font-medium',
               status === 'skipped' && 'text-muted-foreground line-through',
             )}
@@ -305,7 +305,7 @@ export function TestingView() {
           type="button"
           aria-expanded={showOptions}
           onClick={() => setShowOptions((v) => !v)}
-          className="ml-auto rounded px-1.5 py-1 text-caption text-muted-foreground hover:bg-accent"
+          className="ms-auto rounded px-1.5 py-1 text-caption text-muted-foreground hover:bg-accent"
         >
           {prefs.runner}
         </Button>

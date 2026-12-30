@@ -148,7 +148,7 @@ export function CreateTableDialog({
                   size="icon"
                   aria-label="Remove column"
                   variant="ghost"
-                  className="ml-auto size-7"
+                  className="ms-auto size-7"
                   disabled={columns.length === 1}
                   onClick={() => setColumns(columns.filter((_, i) => i !== index))}
                 >

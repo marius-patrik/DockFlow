@@ -209,7 +209,7 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 text-left"
+                className="min-w-0 flex-1 text-start"
                 onClick={() =>
                   save({ ...state, usage: recordRecent(state.usage, item.libId, Date.now()) })
                 }

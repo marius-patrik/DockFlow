@@ -220,7 +220,7 @@ export function VideoNetworkSection({
                 variant="row"
                 size="sm"
                 type="button"
-                className="block w-full text-left tabular-nums hover:bg-accent"
+                className="block w-full text-start tabular-nums hover:bg-accent"
                 onClick={() => onPlayUrl(variant.uri)}
               >
                 {variant.height ? `${variant.height}p` : 'variant'}
@@ -264,7 +264,7 @@ export function VideoNetworkSection({
                     variant="ghost"
                     size="default"
                     type="button"
-                    className="flex-1 truncate text-left hover:bg-accent"
+                    className="flex-1 truncate text-start hover:bg-accent"
                     onClick={() => onPlayUrl(episode.url)}
                   >
                     {episode.title}
@@ -303,7 +303,7 @@ export function VideoNetworkSection({
           size="sm"
           key={`${station.name}-${station.url}`}
           type="button"
-          className="block w-full truncate px-1 py-0.5 text-left text-xs hover:bg-accent"
+          className="block w-full truncate px-1 py-0.5 text-start text-xs hover:bg-accent"
           onClick={() => onPlayUrl(station.url)}
         >
           {station.name}
@@ -431,7 +431,7 @@ export function VideoNetworkSection({
                       size="sm"
                       key={format.formatId + format.url}
                       type="button"
-                      className="block w-full truncate text-left hover:bg-accent"
+                      className="block w-full truncate text-start hover:bg-accent"
                       onClick={() => onPlayUrl(format.url)}
                     >
                       {format.height}p {format.ext ?? ''} {format.vcodec ?? ''}
@@ -549,7 +549,7 @@ export function VideoNetworkSection({
                       size="sm"
                       key={item.id}
                       type="button"
-                      className="block w-full truncate text-left hover:bg-accent"
+                      className="block w-full truncate text-start hover:bg-accent"
                       onClick={() =>
                         upnp.mutate({ descriptionUrl: upnpUrl.trim(), objectId: item.id })
                       }
@@ -563,7 +563,7 @@ export function VideoNetworkSection({
                       size="sm"
                       key={item.id}
                       type="button"
-                      className="block w-full truncate text-left hover:bg-accent"
+                      className="block w-full truncate text-start hover:bg-accent"
                       onClick={() => onPlayUrl(item.resourceUrl!)}
                     >
                       {item.title}
@@ -622,7 +622,7 @@ export function VideoNetworkSection({
                 size="sm"
                 key={session.url + session.name}
                 type="button"
-                className="block w-full truncate text-left hover:bg-accent"
+                className="block w-full truncate text-start hover:bg-accent"
                 onClick={() => onPlayUrl(session.url)}
               >
                 {session.name} · {session.url}

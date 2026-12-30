@@ -318,7 +318,10 @@ function planarBody(
     for (let plane = 0; plane < planeRows; plane++)
       for (let x = 0; x < width; x++) {
         const bit = maskAt && plane === planes ? maskAt(x, y) : (indexAt(x, y) >> plane) & 1;
-        if (bit) body[(y * planeRows + plane) * rowBytes + Math.floor(x / 8)] |= 0x80 >> (x % 8);
+        if (bit) {
+          const at = (y * planeRows + plane) * rowBytes + Math.floor(x / 8);
+          body[at] = (body[at] ?? 0) | (0x80 >> (x % 8));
+        }
       }
   return body;
 }
@@ -559,7 +562,7 @@ describe('Cineon read', () => {
     for (const datum of datums) for (let b = 9; b >= 0; b--) bits.push((datum >> b) & 1);
     const tight = Buffer.alloc(Math.ceil(bits.length / 8));
     bits.forEach((bit, i) => {
-      if (bit) tight[Math.floor(i / 8)] |= 0x80 >> (i % 8);
+      if (bit) tight[Math.floor(i / 8)] = (tight[Math.floor(i / 8)] ?? 0) | (0x80 >> (i % 8));
     });
     const tightImage = decodeCineon(
       cineonFile({ designators: [4, 5, 6], packing: 0, data: tight }),

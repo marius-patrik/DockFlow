@@ -217,7 +217,7 @@ export function MruSwitcher() {
                   type="button"
                   aria-current={i === index || undefined}
                   data-mru-candidate={id}
-                  className="flex min-w-0 flex-1 items-center justify-start gap-2 px-2 py-1.5 text-left text-sm"
+                  className="flex min-w-0 flex-1 items-center justify-start gap-2 px-2 py-1.5 text-start text-sm"
                   onMouseEnter={() => setIndex(i)}
                   onClick={commit}
                 >

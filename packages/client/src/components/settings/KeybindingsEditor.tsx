@@ -207,7 +207,7 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
   };
 
   return (
-    <div className="box-border w-full min-w-0 max-w-4xl space-y-6 px-6 pt-5 pb-10 text-left">
+    <div className="box-border w-full min-w-0 max-w-4xl space-y-6 px-6 pt-5 pb-10 text-start">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 flex-1 basis-64">
           <h3 className="text-sm font-medium">Keybindings</h3>
@@ -307,18 +307,18 @@ export const KeybindingsEditor = memo(function KeybindingsEditor() {
                     className="min-w-0 rounded-md border border-border px-2 py-1.5"
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="min-w-0 flex-1 basis-48 truncate text-left text-sm">
+                      <span className="min-w-0 flex-1 basis-48 truncate text-start text-sm">
                         {command.label}
-                        <span className="ml-2 font-mono text-xs text-muted-foreground">
+                        <span className="ms-2 font-mono text-xs text-muted-foreground">
                           {command.id}
                         </span>
                         {whenClauseFor(command.id) ? (
-                          <span className="ml-2 font-mono text-xs text-muted-foreground">
+                          <span className="ms-2 font-mono text-xs text-muted-foreground">
                             when: {whenClauseFor(command.id)}
                           </span>
                         ) : null}
                         {binding && duplicates.has(binding) ? (
-                          <span className="ml-2 text-xs text-destructive">
+                          <span className="ms-2 text-xs text-destructive">
                             Also bound to{' '}
                             {duplicates
                               .get(binding)

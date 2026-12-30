@@ -449,7 +449,7 @@ export function DiscussionDetail({
           <Button
             size="sm"
             variant="outline"
-            className="ml-auto h-7"
+            className="ms-auto h-7"
             onClick={() => {
               setEditSubmitted(false);
               setDraftTitle(data.title);
@@ -703,7 +703,7 @@ export function DiscussionDetail({
                 </span>
               </div>
               {item.replies.map((reply) => (
-                <div key={reply.id} className="ml-6 grid gap-1 border-l border-border pl-3">
+                <div key={reply.id} className="ms-6 grid gap-1 border-s border-border ps-3">
                   <CommentMinimize subjectId={reply.id} state={reply}>
                     <div className="grid gap-1">
                       <CommentCard
@@ -718,7 +718,7 @@ export function DiscussionDetail({
                 </div>
               ))}
               {replyTo === item.id ? (
-                <div className="ml-6 border-l border-border pl-3">
+                <div className="ms-6 border-s border-border ps-3">
                   <CommentComposer
                     pending={comment.isPending}
                     placeholder={t('repository.discussion.replyPlaceholder')}

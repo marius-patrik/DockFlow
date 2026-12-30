@@ -40,7 +40,7 @@ const expandMigration = readFileSync(
   'utf8',
 );
 const outboxMigration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0033_outbox_deliveries_workspace.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0034_outbox_deliveries_workspace.sql'),
   'utf8',
 );
 
@@ -483,10 +483,12 @@ describe('workspace_id registry classification (row 49)', () => {
     // Optional-binding tables: workspace_id is a nullable restriction
     // the owner chose (mcp_tokens null = account-wide token), never a
     // tenant stamp — backfilling it would silently bind every token.
-    // db_export_schedules stamps explicitly from the owner's personal
-    // workspace at write time (migration 0032 trigger), so it owes no
-    // backfill-registry entry either.
-    for (const table of ['mcp_tokens', 'db_export_schedules']) classified.set(table, false);
+    for (const table of ['mcp_tokens']) classified.set(table, false);
+    // Born-contract tables: created after the registry froze, with the
+    // stamp trigger + not-null CHECK in their creating migration and
+    // no pre-existing rows to backfill, so they never join the
+    // backfill registry (0032 db_export_schedules).
+    for (const table of ['db_export_schedules']) classified.set(table, false);
 
     const seen = new Map<string, boolean>();
     for (const value of Object.values(schema)) {

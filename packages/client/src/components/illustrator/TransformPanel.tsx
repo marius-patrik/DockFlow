@@ -104,7 +104,7 @@ export function TransformPanel(props: {
       <span className="text-muted-foreground">{label}</span>
       <input
         aria-label={label}
-        className="h-7 w-24 rounded border bg-transparent px-1 text-right"
+        className="h-7 w-24 rounded border bg-transparent px-1 text-end"
         value={value}
         onChange={(e) => set(e.target.value)}
       />

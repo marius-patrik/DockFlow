@@ -67,10 +67,10 @@ function UnifiedHunk({ lines }: { lines: DiffLine[] }) {
           key={`${line.kind}:${line.oldLine ?? ''}:${line.newLine ?? ''}:${line.text}`}
           className={cn('flex', lineClass(line.kind))}
         >
-          <span className="w-10 shrink-0 select-none pr-1 text-right text-muted-foreground/70">
+          <span className="w-10 shrink-0 select-none pe-1 text-end text-muted-foreground/70">
             {line.oldLine ?? ''}
           </span>
-          <span className="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground/70">
+          <span className="w-10 shrink-0 select-none pe-2 text-end text-muted-foreground/70">
             {line.newLine ?? ''}
           </span>
           <span className="whitespace-pre">
@@ -99,7 +99,7 @@ function SplitHunk({
   const rows = splitRows(hunk).filter((row) => !ignoreWhitespace || !row.whitespaceOnly);
   const cell = (line: DiffLine | null, side: 'left' | 'right') => (
     <span className={cn('flex min-w-0 flex-1', line ? lineClass(line.kind) : 'bg-muted/30')}>
-      <span className="w-10 shrink-0 select-none pr-2 text-right text-muted-foreground/70">
+      <span className="w-10 shrink-0 select-none pe-2 text-end text-muted-foreground/70">
         {side === 'left' ? (line?.oldLine ?? '') : (line?.newLine ?? '')}
       </span>
       <span className="overflow-x-auto whitespace-pre">{line ? line.text || ' ' : ' '}</span>
@@ -150,7 +150,7 @@ function TreeNode({
         aria-current={selected === node.file.filename || undefined}
         data-highlight-active={selected === node.file.filename || undefined}
         className={cn(
-          'flex w-full min-w-0 items-center gap-1 rounded px-1 py-0.5 text-left text-xs hover:bg-accent',
+          'flex w-full min-w-0 items-center gap-1 rounded px-1 py-0.5 text-start text-xs hover:bg-accent',
           selected === node.file.filename && 'font-medium',
           viewed && 'text-muted-foreground',
         )}
@@ -175,7 +175,7 @@ function TreeNode({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full min-w-0 items-center gap-1 rounded px-1 py-0.5 text-left text-xs text-muted-foreground hover:bg-accent"
+        className="flex w-full min-w-0 items-center gap-1 rounded px-1 py-0.5 text-start text-xs text-muted-foreground hover:bg-accent"
         style={{ paddingLeft: `${depth * 12 + 4}px` }}
       >
         {open ? (
@@ -297,7 +297,7 @@ export function PrFiles({
           onChange={(event) => setFilter(event.target.value)}
           placeholder={t('repository.prFiles.filterPlaceholder')}
           aria-label={t('repository.prFiles.filterAria')}
-          className="ml-auto h-7 w-44 text-xs"
+          className="ms-auto h-7 w-44 text-xs"
         />
       </div>
       <div className="grid min-w-0 gap-2 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -365,7 +365,7 @@ export function PrFiles({
                   <FileDiff className="size-3.5 shrink-0" />
                   <span className="min-w-0 truncate font-mono">{file.filename}</span>
                   <Badge variant="outline">{prFileStatusLabel(t, file.status)}</Badge>
-                  <span className="ml-auto flex shrink-0 items-center gap-2">
+                  <span className="ms-auto flex shrink-0 items-center gap-2">
                     <span>
                       <span className="text-success">+{file.additions}</span>{' '}
                       <span className="text-destructive">−{file.deletions}</span>

@@ -102,7 +102,7 @@ export function FootprintEditor({
         id="kicad-footprint"
         side="left"
         defaultWidth={224}
-        className="flex flex-col gap-2 border-r p-2"
+        className="flex flex-col gap-2 border-e p-2"
       >
         <Input
           value={query}
@@ -128,7 +128,7 @@ export function FootprintEditor({
                     setSelectedId(entry.libId);
                     setPadText(null);
                   }}
-                  className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+                  className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
                 >
                   <span className="min-w-0 truncate">{entry.name}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">

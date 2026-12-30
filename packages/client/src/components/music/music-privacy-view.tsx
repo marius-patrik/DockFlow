@@ -58,7 +58,7 @@ export function MusicPrivacyView(props: { privateMode: boolean }) {
 
       <section className="rounded-md border p-3">
         <p className="mb-2 text-sm font-medium">{t('music.privacyProtections')}</p>
-        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
+        <ul className="flex list-disc flex-col gap-1 ps-5 text-sm text-muted-foreground">
           {(catalogue.data?.protections ?? []).map((line) => (
             <li key={line}>{line}</li>
           ))}

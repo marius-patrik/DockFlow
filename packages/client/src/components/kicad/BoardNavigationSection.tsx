@@ -118,7 +118,7 @@ export function BoardNavigationSection({
                 variant="row"
                 size="sm"
                 type="button"
-                className="w-full truncate text-left hover:underline"
+                className="w-full truncate text-start hover:underline"
                 onClick={() => jumpTo(hit)}
               >
                 {hit.label}{' '}

@@ -31,7 +31,7 @@ describe('preferences layout', () => {
     expect(html).toContain('flex-col items-stretch justify-start');
     expect(html).toContain('overflow-y-auto');
     expect(html).toContain('w-full items-center justify-start');
-    expect(html).toContain('min-w-0 flex-1 truncate text-left');
+    expect(html).toContain('min-w-0 flex-1 truncate text-start');
     expect(html).toContain('General');
     expect(html).toContain('Editor');
   });
@@ -65,11 +65,11 @@ describe('preferences layout', () => {
     const html = renderToString(createElement(KeybindingsEditor));
     dispose();
     expect(html).toContain(
-      'class="box-border w-full min-w-0 max-w-4xl space-y-6 px-6 pt-5 pb-10 text-left"',
+      'class="box-border w-full min-w-0 max-w-4xl space-y-6 px-6 pt-5 pb-10 text-start"',
     );
     expect(html).toContain('flex flex-wrap items-start justify-between gap-2');
     expect(html).toContain('flex flex-wrap items-center gap-2');
-    expect(html).toContain('min-w-0 flex-1 basis-48 truncate text-left');
+    expect(html).toContain('min-w-0 flex-1 basis-48 truncate text-start');
     expect(html).toContain('min-w-24 shrink-0 font-mono');
   });
 });
