@@ -415,7 +415,7 @@ jobs:
           exit 1
 
       - name: Seed e2e test account
-        run: bun run .dev/scripts/ci-seed-e2e.ts
+        run: bun run .dev/scripts/ci-seed-e2e.ts --apply
 
       # --require-headless makes missing Chrome/server a failure, so
       # green always means the e2e flow tests actually ran.
