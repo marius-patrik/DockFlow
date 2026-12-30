@@ -81,6 +81,7 @@ const DOMAIN_PLUGIN: Record<string, string> = {
   'debug-memory': 'code',
   'debug-stepping': 'code',
   'debug-toolbar': 'code',
+  'debug-source-map': 'code',
   diagram: 'diagram',
   document: 'document',
   editor: 'code',
