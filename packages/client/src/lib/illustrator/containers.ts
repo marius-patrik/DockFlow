@@ -281,6 +281,9 @@ export function replaceBlendSpine(
   };
 }
 
+/** Hard cap on blend intermediates, whatever a persisted spec claims. */
+export const MAX_BLEND_STEPS = 1000;
+
 /** Intermediate step count for a blend between two sources. */
 export function blendStepCount(
   spec: BlendSpec,
@@ -288,7 +291,10 @@ export function blendStepCount(
   second: VectorNode,
   doc: VectorDocument,
 ): number {
-  if (spec.spacing === 'specified-steps') return Math.max(0, Math.round(spec.steps));
+  if (spec.spacing === 'specified-steps')
+    return Number.isFinite(spec.steps)
+      ? Math.min(MAX_BLEND_STEPS, Math.max(0, Math.round(spec.steps)))
+      : 0;
   const a = nodeBounds(first);
   const b = nodeBounds(second);
   const dist = Math.hypot(
@@ -296,7 +302,10 @@ export function blendStepCount(
     b.y + b.height / 2 - (a.y + a.height / 2),
   );
   if (spec.spacing === 'specified-distance')
-    return Math.max(0, Math.floor(dist / Math.max(spec.distance, 1)) - 1);
+    return Math.min(
+      MAX_BLEND_STEPS,
+      Math.max(0, Math.floor(dist / Math.max(spec.distance, 1)) - 1),
+    );
   // Smooth colour: steps from the largest colour-channel difference.
   const colourOf = (node: VectorNode): string => {
     const fill = node.appearance.items.find((item) => item.kind === 'fill' && item.visible);

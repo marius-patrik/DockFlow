@@ -27,6 +27,10 @@ import {
   setBlendCorrespondence,
 } from '@dockflow/client/lib/illustrator/blend-tool';
 import {
+  applyBlendOptions,
+  previewBlendOptions,
+} from '@dockflow/client/lib/illustrator/blend-options';
+import {
   nodeBounds,
   normalizeDocument,
   type VectorDocument,
@@ -394,6 +398,49 @@ export const illustratorTransformProcedures = {
         referencePoint: input.referencePoint as ReferencePoint | undefined,
       });
       return transformAgain(doc(input), input.nodeIds, last, input.times ?? 1);
+    }),
+  blendOptions: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeId: id,
+        mode: z.enum(['preview', 'apply']).default('preview'),
+        spacing: z.string().max(50).optional(),
+        steps: z.union([z.string().max(50), num]).optional(),
+        distance: z.union([z.string().max(200), num]).optional(),
+        orientation: z.string().max(50).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const fields = {
+        spacing: input.spacing,
+        steps: input.steps,
+        distance: input.distance,
+        orientation: input.orientation,
+      };
+      const result =
+        input.mode === 'apply'
+          ? applyBlendOptions(doc(input), input.nodeId, fields)
+          : previewBlendOptions(doc(input), input.nodeId, fields);
+      return result.ok
+        ? {
+            ok: true as const,
+            document: result.document,
+            spec: result.spec,
+            preview: result.preview,
+            warnings: result.warnings,
+            refusal: null,
+            errors: [],
+          }
+        : {
+            ok: false as const,
+            document: result.document,
+            spec: null,
+            preview: null,
+            warnings: [],
+            refusal: result.refusal,
+            errors: result.errors,
+          };
     }),
   transformDialog: protectedProcedure
     .input(
