@@ -34,6 +34,11 @@ import {
   transformFillsOnly,
   transformSnapHints,
 } from '@dockflow/plugin-vector/functions/illustrator/transform-system';
+import {
+  applyTransformToolDrag,
+  resolveTransformToolClick,
+  resolveTransformToolDrag,
+} from '@dockflow/plugin-vector/functions/illustrator/transform-tool-drag';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
@@ -344,5 +349,63 @@ export const illustratorTransformProcedures = {
         referencePoint: input.referencePoint as ReferencePoint | undefined,
       });
       return transformAgain(doc(input), input.nodeIds, last, input.times ?? 1);
+    }),
+  transformToolDrag: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: z.array(id).max(500),
+        tool: z.enum(['rotate', 'reflect', 'scale', 'shear', 'free-transform']),
+        pivot: vec,
+        start: vec,
+        current: vec,
+        modifiers: z
+          .object({
+            shift: z.boolean().optional(),
+            alt: z.boolean().optional(),
+            ctrl: z.boolean().optional(),
+          })
+          .optional(),
+        bounds: z.object({ x: num, y: num, width: num, height: num }).optional(),
+        corner: z.number().int().min(0).max(3).optional(),
+        scaleStrokes: z.boolean().optional(),
+        /** preview resolves without committing; click resolves Alt-click. */
+        mode: z.enum(['apply', 'preview', 'click']).default('apply'),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const drag = {
+        tool: input.tool,
+        pivot: input.pivot,
+        start: input.start,
+        current: input.current,
+        modifiers: input.modifiers,
+        bounds: input.bounds,
+        corner: input.corner,
+        scaleStrokes: input.scaleStrokes,
+      };
+      if (input.mode === 'click') {
+        return {
+          document: doc(input),
+          nodeIds: input.nodeIds,
+          resolution: resolveTransformToolDrag(drag),
+          click: resolveTransformToolClick(
+            input.tool,
+            input.current,
+            input.pivot,
+            input.modifiers?.alt ?? false,
+          ),
+        };
+      }
+      if (input.mode === 'preview') {
+        return {
+          document: doc(input),
+          nodeIds: input.nodeIds,
+          resolution: resolveTransformToolDrag(drag),
+          click: null,
+        };
+      }
+      const result = applyTransformToolDrag(doc(input), input.nodeIds, drag);
+      return { ...result, click: null };
     }),
 };
