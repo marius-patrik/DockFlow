@@ -12,7 +12,11 @@ mapping onto canonical address fields, address block + greeting line
 composition, merge-field template rendering (`«Field»` and
 `{{Field}}`), rules (If…Then…Else, Next Record, Skip Record If,
 Merge Record #), finish merge to per-record documents, envelope and
-label catalogues with geometry. Server `document.mailings.*`
+label catalogues with geometry. Preview navigation engine
+`mailings-preview.ts` (pure): first/previous/next/last and go-to
+over included records only, clamped at both ends, stale or excluded
+current index snaps to the nearest included record. Server
+`document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Panel: Mailings bar (wizard steps, recipients,
 fields, preview navigation, envelopes/labels). No new dependencies,
