@@ -319,10 +319,10 @@ export function CollaborationSection({
         </ul>
       )}
 
-      {(notifications.data?.length ?? 0) > 0 && (
+      {(notifications.data?.items.length ?? 0) > 0 && (
         <div className="rounded-md border p-2 text-xs">
           <div className="font-medium">{t('cadCollab.mentions')}</div>
-          {notifications.data?.slice(0, 5).map((n) => (
+          {notifications.data?.items.slice(0, 5).map((n) => (
             <div
               key={`${n.designId}-${n.commentId}-${n.createdAt}`}
               className="text-muted-foreground"

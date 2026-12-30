@@ -69,7 +69,7 @@ export function useKeychainPanel() {
   const [rotatedRecoveryKey, setRotatedRecoveryKey] = useState<string | null>(null);
   const [breachCounts, setBreachCounts] = useState<Record<string, number>>({});
   const [shares, setShares] = useState<
-    Awaited<ReturnType<typeof client.keychain.shares.list.query>>
+    Awaited<ReturnType<typeof client.keychain.shares.list.query>>['items']
   >([]);
   const [autoLockDeadline, setAutoLockDeadline] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(

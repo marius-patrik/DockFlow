@@ -1177,7 +1177,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     });
     const pending = await ana.sharedWithMe();
     assert(
-      pending.some((s) => s.documentId === doc.id && s.status === 'pending'),
+      pending.items.some((s) => s.documentId === doc.id && s.status === 'pending'),
       'pending invite listed',
     );
     const accepted = await ana.respondToInvite({ id: doc.id, accept: true });

@@ -388,8 +388,8 @@ export function CollaborationSection({
                   )}
                 </div>
               ))}
-              {shared.data
-                ?.filter((s) => s.status === 'pending')
+              {shared.data?.items
+                .filter((s) => s.status === 'pending')
                 .map((s) => (
                   <div key={s.documentId} className={rowCls}>
                     <span>
