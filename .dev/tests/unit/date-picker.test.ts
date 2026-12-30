@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { calendarGrid } from '../../../packages/client/src/lib/date-time/calendar-grid';
-import { formatIsoDate } from '../../../packages/client/src/lib/date-time/format-iso-date';
-import { localeFirstDay } from '../../../packages/client/src/lib/date-time/locale-first-day';
-import { parseIsoDate } from '../../../packages/client/src/lib/date-time/parse-iso-date';
+import { calendarGrid } from '../../../packages/lib/src/date-time/calendar-grid';
+import { formatIsoDate } from '../../../packages/lib/src/date-time/format-iso-date';
+import { localeFirstDay } from '../../../packages/lib/src/date-time/locale-first-day';
+import { parseIsoDate } from '../../../packages/lib/src/date-time/parse-iso-date';
 
 describe('date picker calendar', () => {
   test('parseIsoDate accepts real dates, rejects impossible and loose ones', () => {

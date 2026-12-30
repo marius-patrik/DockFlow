@@ -1,1 +1,4 @@
-{ "extends": "../../tsconfig.json", "include": ["functions"] }
+{
+  "extends": "../../tsconfig.json",
+  "include": ["components", "functions"]
+}

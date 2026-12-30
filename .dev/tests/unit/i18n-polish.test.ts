@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { buttonVariants } from '../../../packages/client/src/components/ui/button';
 import en from '../../../packages/client/src/i18n/en';
-import { resolveEditorSettingsOptions } from '../../../packages/client/src/lib/editor-options/resolve-editor-settings-options';
 import {
   flattenTranslations,
   type TranslationTree,
@@ -15,6 +14,7 @@ import {
   localeDirection,
   resolveLayoutDirection,
 } from '../../../packages/client/src/lib/layout-direction/resolve-layout-direction';
+import { resolveEditorSettingsOptions } from '../../../packages/lib/src/editor-options/resolve-editor-settings-options';
 
 describe('layout direction (UX §19 RTL readiness)', () => {
   test('shipped locales are ltr, RTL scripts mirror', () => {

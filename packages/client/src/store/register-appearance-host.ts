@@ -1,5 +1,6 @@
 import { registerAppearanceHost } from '@dockflow/plugin-appearance/components/appearance-host/register-appearance-host';
-import { SettingsPanel } from '@/panels/SettingsPanel';
+import { SettingsPanel } from '@dockflow/plugin-preferences/components/SettingsPanel';
+import './register-preferences-host';
 import './register-shell-host';
 
 /**

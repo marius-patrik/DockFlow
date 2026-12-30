@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { isBinaryFileName } from '../../../packages/client/src/lib/is-binary-file-name';
-import { pendingSyncConflict } from '../../../packages/client/src/lib/sync-conflict/pending-sync-conflict';
 import { saveLayoutWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-layout-with-conflict-choice';
+import { pendingSyncConflict } from '../../../packages/lib/src/sync-conflict/pending-sync-conflict';
 import { isEnvFile } from '../../../packages/server/src/workspace-path';
 
 describe('secret files are hidden/refused like env files', () => {

@@ -32,7 +32,7 @@ describe('PR screenshot surface planning', () => {
   test('theme and settings changes capture shell, Appearance and Preferences', () => {
     const plan = planScreenshots([
       'packages/client/src/index.css',
-      'packages/client/src/components/settings/ThemeSection.tsx',
+      'plugins/preferences/components/ThemeSection.tsx',
     ]);
     expect(plan.surfaces.map((s) => s.id)).toEqual(['shell', 'preferences', 'appearance']);
   });

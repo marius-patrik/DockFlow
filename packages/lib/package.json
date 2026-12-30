@@ -522,6 +522,78 @@
     "./progress/*": {
       "types": "./src/progress/*.ts",
       "default": "./src/progress/*.ts"
+    },
+    "./dock-preview/*": {
+      "types": "./src/dock-preview/*.ts",
+      "default": "./src/dock-preview/*.ts"
+    },
+    "./editor-options/*": {
+      "types": "./src/editor-options/*.ts",
+      "default": "./src/editor-options/*.ts"
+    },
+    "./font-picker/*": {
+      "types": "./src/font-picker/*.ts",
+      "default": "./src/font-picker/*.ts"
+    },
+    "./help/*": {
+      "types": "./src/help/*.ts",
+      "default": "./src/help/*.ts"
+    },
+    "./keybinding-conflict/*": {
+      "types": "./src/keybinding-conflict/*.ts",
+      "default": "./src/keybinding-conflict/*.ts"
+    },
+    "./keybindings-json/*": {
+      "types": "./src/keybindings-json/*.ts",
+      "default": "./src/keybindings-json/*.ts"
+    },
+    "./plugins/*": {
+      "types": "./src/plugins/*.ts",
+      "default": "./src/plugins/*.ts"
+    },
+    "./settings/*": {
+      "types": "./src/settings/*.ts",
+      "default": "./src/settings/*.ts"
+    },
+    "./settings-search/*": {
+      "types": "./src/settings-search/*.ts",
+      "default": "./src/settings-search/*.ts"
+    },
+    "./sync-conflict/*": {
+      "types": "./src/sync-conflict/*.ts",
+      "default": "./src/sync-conflict/*.ts"
+    },
+    "./undo/*": {
+      "types": "./src/undo/*.ts",
+      "default": "./src/undo/*.ts"
+    },
+    "./window-manager/*": {
+      "types": "./src/window-manager/*.ts",
+      "default": "./src/window-manager/*.ts"
+    },
+    "./pinned-placement": {
+      "types": "./src/pinned-placement.ts",
+      "default": "./src/pinned-placement.ts"
+    },
+    "./settings-intent-group": {
+      "types": "./src/settings-intent-group.ts",
+      "default": "./src/settings-intent-group.ts"
+    },
+    "./settings-save-queue": {
+      "types": "./src/settings-save-queue.ts",
+      "default": "./src/settings-save-queue.ts"
+    },
+    "./settings-surface": {
+      "types": "./src/settings-surface.ts",
+      "default": "./src/settings-surface.ts"
+    },
+    "./settings-validation": {
+      "types": "./src/settings-validation.ts",
+      "default": "./src/settings-validation.ts"
+    },
+    "./use-mobile": {
+      "types": "./src/use-mobile.ts",
+      "default": "./src/use-mobile.ts"
     }
   },
   "files": [
@@ -545,6 +617,7 @@
     "react-i18next": "^18.0.5",
     "react-resizable-panels": "^4.28.1",
     "yaml": "2.9.1",
-    "cmdk": "^1.1.1"
+    "cmdk": "^1.1.1",
+    "zod": "^4.6.7"
   }
 }

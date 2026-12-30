@@ -7,16 +7,16 @@ import {
   unseenWhatsNewSinceDate,
 } from '../../../packages/client/src/lib/help/unseen-whats-new';
 import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
-import { advanceChordCapture } from '../../../packages/client/src/lib/keybinding-conflict/advance-chord-capture';
 import { layoutKeyLabel } from '../../../packages/client/src/lib/locale-text/layout-key-label';
 import { formatCurrency } from '../../../packages/client/src/lib/number-format/format-currency';
 import { buildProfileImportReport } from '../../../packages/client/src/lib/profile-import/build-profile-import-report';
+import { buildPrintableShortcutSheet } from '../../../packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet';
+import { advanceChordCapture } from '../../../packages/lib/src/keybinding-conflict/advance-chord-capture';
+import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
 import {
   appendSettingsHistory,
   parseSettingsHistory,
-} from '../../../packages/client/src/lib/settings-history/settings-history';
-import { buildPrintableShortcutSheet } from '../../../packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet';
-import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
+} from '../../../packages/lib/src/settings-history/settings-history';
 import {
   emptyThemeEditHistory,
   recordThemeEdit,

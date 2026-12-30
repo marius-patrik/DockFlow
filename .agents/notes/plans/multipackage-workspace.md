@@ -224,9 +224,33 @@ functions tranche (2026-12-30) moved lib/workbench-options
 directly; the seven workbench-options shims are deleted with
 consumers on the `@dockflow/lib/workbench-options/...` originals,
 editor-status + locale-text/compare-locale-text moved into
-`packages/lib` as shared, and the settings components +
-SettingsPanel stay in client for the typed-host tranche. Client
-preferences inventory 53 → 22. Document functions tranche
+`packages/lib` as shared. Client
+preferences inventory 53 → 22. Preferences panel tranche
+(2026-12-30) moved the SettingsPanel + panel hook/nav/lazy editors
+and the 18 settings components (incl. LanguageServersSettings and
+the shell SettingsButton) into `plugins/preferences`
+(`@dockflow/plugin-preferences`) importing `@dockflow/lib/...`
+directly, with the shell closure (ui field/sheet/sidebar,
+DatePicker + date-time grid helpers, use-mobile, dock-preview,
+editor-options preview, font-picker, help app-version,
+keybinding-conflict, keybindings-json, palette settings requests,
+pinned-placement, plugins rows/order, settings-history view model,
+settings-intent-group, settings-save-queue, settings-search,
+settings-surface, settings-validation, setting context actions,
+sync-conflict settings save, undo target/shortcut, window-rules/
+types, dangerous-setting change, is-css-color) moved into
+`packages/lib` behind shims; session, the typed
+settings/admin/plugins/wallpaper/lsp tRPC API (12 procedures,
+queryOptions/mutationOptions/queryKey, names asserted at
+registration) plus the imperative settings.get client, the shell
+store slices (pinned/active panel, shell layout), panel
+opening/titles/icons, the window-rules store and the lazily loaded
+shell/appearance editors (theme, profile stack, context menu, host
+access, account erasure, workspace invites, remote servers, Monaco
+JSON values) reach the panel through a typed preferences-host
+registry the client registers before the panel, appearance surface
+or settings button loads, and shell edit mode/auth dialog come
+from the lib shell host. Client preferences inventory 22 → 0. Document functions tranche
 (2026-12-30) moved lib/document (89 files) + document-outline +
 markdown/split-markdown-blocks +
 document-collaboration-client/connect-document-collaboration

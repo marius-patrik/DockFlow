@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { applyKeybindingsEntries } from '../../../packages/client/src/lib/keybindings-json/apply-keybindings-entries';
-import { denormalizeVscodeKey } from '../../../packages/client/src/lib/keybindings-json/denormalize-vscode-key';
-import { keybindingsJsonSchema } from '../../../packages/client/src/lib/keybindings-json/keybindings-json-schema';
-import { normalizeVscodeKey } from '../../../packages/client/src/lib/keybindings-json/normalize-vscode-key';
-import { parseKeybindingsJson } from '../../../packages/client/src/lib/keybindings-json/parse-keybindings-json';
-import { serializeKeybindingsJson } from '../../../packages/client/src/lib/keybindings-json/serialize-keybindings-json';
-import { stripJsonc } from '../../../packages/client/src/lib/keybindings-json/strip-jsonc';
+import { applyKeybindingsEntries } from '../../../packages/lib/src/keybindings-json/apply-keybindings-entries';
+import { denormalizeVscodeKey } from '../../../packages/lib/src/keybindings-json/denormalize-vscode-key';
+import { keybindingsJsonSchema } from '../../../packages/lib/src/keybindings-json/keybindings-json-schema';
+import { normalizeVscodeKey } from '../../../packages/lib/src/keybindings-json/normalize-vscode-key';
+import { parseKeybindingsJson } from '../../../packages/lib/src/keybindings-json/parse-keybindings-json';
+import { serializeKeybindingsJson } from '../../../packages/lib/src/keybindings-json/serialize-keybindings-json';
+import { stripJsonc } from '../../../packages/lib/src/keybindings-json/strip-jsonc';
 
 const known = new Set(['palette.open', 'sidebar.toggle', 'agent.send']);
 

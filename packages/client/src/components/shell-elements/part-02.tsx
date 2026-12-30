@@ -1,3 +1,4 @@
+import { ShellSettingsButton } from '@dockflow/plugin-preferences/components/SettingsButton';
 import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react';
 import { type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
 import {
@@ -17,7 +18,7 @@ import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
-import { ShellSettingsButton } from '@/components/SettingsButton';
+import '@/store/register-preferences-host';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
 import {

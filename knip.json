@@ -228,8 +228,8 @@
       "project": ["functions/**/*.ts"]
     },
     "plugins/preferences": {
-      "entry": ["functions/*.ts"],
-      "project": ["functions/**/*.ts"]
+      "entry": ["components/SettingsPanel.tsx", "components/SettingsButton.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

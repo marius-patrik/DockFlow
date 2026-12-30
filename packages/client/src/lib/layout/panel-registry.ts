@@ -246,7 +246,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'settings',
     titleKey: 'settings',
     loader: () =>
-      import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
+      import('@/store/register-preferences-host')
+        .then(() => import('@dockflow/plugin-preferences/components/SettingsPanel'))
+        .then((module) => ({ default: module.SettingsPanel })),
     loadingLabel: 'Loading preferences…',
   },
   appearance: {
@@ -454,7 +456,10 @@ export type { PrefetchStrategy };
 
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
-  settings: () => import('@/panels/SettingsPanel'),
+  settings: () =>
+    import('@/store/register-preferences-host').then(
+      () => import('@dockflow/plugin-preferences/components/SettingsPanel'),
+    ),
   appearance: () =>
     import('@/store/register-appearance-host').then(
       () => import('@dockflow/plugin-appearance/components/AppearancePanel'),

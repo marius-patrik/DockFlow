@@ -35,7 +35,7 @@ const CONVERTED_SURFACES = [
   'packages/lib/src/components/ui/button.tsx',
   'packages/client/src/components/ui/command.tsx',
   'packages/lib/src/components/ui/dropdown-menu.tsx',
-  'packages/client/src/components/ui/field.tsx',
+  'packages/lib/src/components/ui/field.tsx',
   'packages/client/src/components/ui/input-group.tsx',
   'packages/client/src/components/ui/menubar.tsx',
   'packages/lib/src/components/ui/popover.tsx',

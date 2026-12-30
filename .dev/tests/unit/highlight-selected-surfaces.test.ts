@@ -19,6 +19,7 @@ import {
 } from '../../scripts/highlight-surfaces';
 import { ToggleChips } from '../../../plugins/forge/components/github/shared';
 import { BoardSidebarLists } from '../../../plugins/pcb/components/kicad/BoardSidebarLists';
+import { SettingsNav } from '../../../plugins/preferences/components/SettingsNav';
 import { DrawingPanel } from '../../../plugins/vector/components/illustrator/DrawingPanel';
 import { isGated, scanSource } from '../../scripts/highlight-surfaces';
 

@@ -85,7 +85,7 @@ export function mutationConfig() {
       'plugins/sheet/functions/sheet-model/*.ts',
       'packages/client/src/lib/cad/solve-sketch.ts',
       'packages/client/src/lib/cad/planegcs-primitives.ts',
-      'packages/client/src/lib/keybindings-json/*.ts',
+      'packages/lib/src/keybindings-json/*.ts',
       'packages/client/src/lib/code-profile/*.ts',
       'packages/server/src/dwg-convert.ts',
       'packages/server/src/image-ai-provider.ts',
