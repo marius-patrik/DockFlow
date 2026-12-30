@@ -336,7 +336,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
 - **Tests prove what the app does:** a test asserts a positive
   behaviour/outcome through the real API — the value returned, state
   reached, output produced, error raised for bad input. It never asserts
-  mere absence (`not.toContain` on source/labels, count-0 for a removed
+  mere absence (`not.toContain`/`not.toHaveProperty`, count-0 for a removed
   thing, banned-string/regex pins). Removing a feature deletes its code and
   its tests; the rule + diff review carry "it stays gone". Where absence is
   the behaviour (filtering, redaction, escaping, rejection), assert the
@@ -441,7 +441,15 @@ human only for irreversible risk.
   surfaced via `reportCaughtError`/`fireAndForget` or carries a reason
   comment at the site, and each triage tranche adds its scope to the
   gate. A nonzero count is a TODO item to fix, never a baseline
-  to pin. Arbitrary-number gates (file-size, coverage %, bundle/latency
+  to pin. Sole exception: the source-snippet pin burn-down
+  (`.dev/tests/unit/source-pin-budget.test.ts`, PLAN row 31) pins the
+  measured pin/file counts of a pre-existing defect class being
+  purged class by class — the budget only ever goes down in the
+  same change that removes pins, a new pin fails it, and the gate
+  is deleted when the count reaches zero; absence assertions
+  (`not.toContain`/`not.toMatch`/`not.toHaveProperty`) are already
+  gated at zero by `.dev/tests/unit/source-pin-audit.test.ts`.
+  Arbitrary-number gates (file-size, coverage %, bundle/latency
   budgets) do not exist — measure and report, do the best. Size/complexity
   limits warn only; one function per file is the convention, measured
   and reported in verify static (`.dev/scripts/one-function-report.ts`,

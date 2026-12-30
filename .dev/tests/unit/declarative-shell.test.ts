@@ -129,15 +129,20 @@ describe('DeclarativeShell renderer (PLAN 27 slice 3)', () => {
   test('activity-bar pane claims the sidebar surface; sidebar node does not double it', () => {
     const html = render(derived({ sidebarPosition: 'left', pinnedPlacement: 'activity-bar' }));
     expect(html.split('SIDEBAR')).toHaveLength(2);
-    expect(html).not.toContain('PINNED');
+    expect(
+      ['TITLEBAR', 'SIDEBAR', 'MAIN', 'PINNED', 'STATUSBAR'].filter((label) =>
+        html.includes(label),
+      ),
+    ).toEqual(['TITLEBAR', 'SIDEBAR', 'MAIN', 'STATUSBAR']);
   });
 
   test('zen collapses chrome, window area remains', () => {
     const html = render(derived(), true);
-    expect(html).toContain('MAIN');
-    expect(html).not.toContain('TITLEBAR');
-    expect(html).not.toContain('SIDEBAR');
-    expect(html).not.toContain('STATUSBAR');
+    expect(
+      ['TITLEBAR', 'SIDEBAR', 'MAIN', 'PINNED', 'STATUSBAR'].filter((label) =>
+        html.includes(label),
+      ),
+    ).toEqual(['MAIN']);
   });
 
   test('generic elements render through the registry; panels are labelled', () => {

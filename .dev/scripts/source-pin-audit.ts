@@ -1,4 +1,4 @@
-/** Source-snippet test pin audit (PLAN row 34).
+/** Source-snippet test pin audit (PLAN row 31).
  *
  * Two classes hide in source-reading unit tests and only one is the
  * problem:
@@ -23,8 +23,9 @@
  * raw calls misses most pins, and one that counts every toContain in
  * a file that reads anything counts behavioural assertions as pins).
  *
- * Absence assertions are the sibling class: `.not.toContain(...)` /
- * `.not.toMatch(...)` assert mere absence, where the rule is the exact
+ * Absence assertions are the sibling class: `.not.toContain(...)`,
+ * `.not.toMatch(...)` and `.not.toHaveProperty(...)` assert mere
+ * absence, where the rule is the exact
  * positive result (the set kept, the redacted output, the argv). Their
  * count is gated at zero: the scanner below strips string literals and
  * comments first, so classifier fixtures quoting the pattern as data
@@ -136,10 +137,10 @@ function stripStringsAndComments(text: string): string {
   return cursor.out;
 }
 
-/** Real `.not.toContain` / `.not.toMatch` assertions in one test file. */
+/** Real absence assertions in one test file (fixtures stripped). */
 export function countAbsenceAssertions(text: string): number {
   const code = stripStringsAndComments(text);
-  return [...code.matchAll(/\.not\.(?:toContain|toMatch)\s*\(/g)].length;
+  return [...code.matchAll(/\.not\.(?:toContain|toMatch|toHaveProperty)\s*\(/g)].length;
 }
 
 const IDENT = '[A-Za-z_$][\\w$]*';
@@ -268,7 +269,7 @@ if (import.meta.main) {
   // instead (AGENTS.md, Tests prove what the app does).
   if (process.argv.includes('--gate') && audit.totals.absenceAssertions > 0) {
     console.error(
-      `absence-assertion gate: ${audit.totals.absenceAssertions} .not.toContain/.not.toMatch assertion(s); assert the exact positive result`,
+      `absence-assertion gate: ${audit.totals.absenceAssertions} absence assertion(s); assert the exact positive result`,
     );
     process.exit(1);
   }

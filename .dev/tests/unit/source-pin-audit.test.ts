@@ -83,6 +83,7 @@ describe('source-snippet pin audit (PLAN row 34)', () => {
   test('absence assertions count as code; quoted fixtures and comments are data', () => {
     expect(countAbsenceAssertions("expect(args).not.toContain('-i');")).toBe(1);
     expect(countAbsenceAssertions('expect(out).not.toMatch(/secret/);')).toBe(1);
+    expect(countAbsenceAssertions("expect(pub).not.toHaveProperty('secret');")).toBe(1);
     expect(countAbsenceAssertions('const fixture = "expect(css).not.toContain(x)";')).toBe(0);
     expect(countAbsenceAssertions('// expect(css).not.toContain(x)')).toBe(0);
     expect(countAbsenceAssertions('const s = `a $' + '{expect(x).not.toContain(y)} b`;')).toBe(1);
