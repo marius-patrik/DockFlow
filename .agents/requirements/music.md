@@ -3,8 +3,9 @@
 ## Implemented requirements
 
 Status: partial (PRD §5.19). Panel id `music`, component
-`packages/client/src/panels/MusicPanel.tsx`. Parity 364/492 in
-[`music.md`](music.md); full MIDI
+`packages/client/src/panels/MusicPanel.tsx`. Parity 362/488 in
+[`music.md`](music.md) (measured by
+`bun .dev/scripts/parity-count.ts`); full MIDI
 parity is later direction. Parity work is deferred behind the
 client-working freeze.
 
@@ -90,12 +91,29 @@ discovery and listening history, for anyone.
 
 - PRD §5.19: [`../../PRD.md`](../PRD.md)
 - Requirements: [`music.md`](music.md)
-- Plan: [`../plans/music-app.md`](../plans/music-app.md)
-  (slice plans alongside it: `music-playback-engine.md`,
-  `music-residency.md`, `music-acquisition.md`,
-  `music-catalogue-depth.md`, `music-library-health.md`,
-  `music-privacy.md`, `music-settings-depth.md` and the other
-  `music-*.md` plans)
+- Module contracts: [music-app](music-app.md) (umbrella),
+  [music-accessibility](music-accessibility.md),
+  [music-acquisition](music-acquisition.md),
+  [music-browsing-depth](music-browsing-depth.md),
+  [music-catalogue-depth](music-catalogue-depth.md),
+  [music-dynamic-mixes](music-dynamic-mixes.md),
+  [music-formats](music-formats.md),
+  [music-library-health](music-library-health.md),
+  [music-library-sources](music-library-sources.md),
+  [music-lyrics-depth](music-lyrics-depth.md),
+  [music-mcp-automation](music-mcp-automation.md),
+  [music-metadata-depth](music-metadata-depth.md),
+  [music-performance](music-performance.md),
+  [music-playback-engine](music-playback-engine.md),
+  [music-playlist-depth](music-playlist-depth.md),
+  [music-podcast-depth](music-podcast-depth.md),
+  [music-privacy](music-privacy.md),
+  [music-remote-sources](music-remote-sources.md),
+  [music-residency](music-residency.md),
+  [music-residency-depth](music-residency-depth.md),
+  [music-settings-depth](music-settings-depth.md)
+- Plan (future remainder): [`../plans/music-app.md`](../plans/music-app.md)
+  and the other `music-*.md` slice plans alongside it
 - Decisions: [`../decisions/0022-parity-checklists.md`](../decisions/0022-parity-checklists.md),
   [`../decisions/0015-keychain-client-crypto-virtual-authenticator.md`](../decisions/0015-keychain-client-crypto-virtual-authenticator.md),
   [`../decisions/0028-entire-app-api-as-mcp.md`](../decisions/0028-entire-app-api-as-mcp.md)
