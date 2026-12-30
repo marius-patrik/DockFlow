@@ -43,8 +43,10 @@ const EXPECTED: Record<string, string> = {
 
 /** Diff/accessible keys only claim their key inside the editor. */
 const WHEN_CLAUSES: Record<string, string> = {
-  'editor.action.diffReview.next': 'editorTextFocus',
-  'editor.action.diffReview.prev': 'editorTextFocus',
+  // VS Code parity: diffReview owns f7 only inside a diff editor;
+  // wordHighlight (next34) owns it in a plain editor.
+  'editor.action.diffReview.next': 'editorTextFocus && isInDiffEditor',
+  'editor.action.diffReview.prev': 'editorTextFocus && isInDiffEditor',
   'editor.action.accessibleView': 'editorTextFocus',
 };
 
@@ -140,8 +142,10 @@ describe('vscode next28 editor keys (§16/§30)', () => {
       setWhenClauseOverrides(settings['keybindings.whenClauses'] ?? {});
 
       setContextKey('editorTextFocus', true);
+      setContextKey('isInDiffEditor', true);
       expect(handleBinding('f7')).toBe(true);
       setContextKey('editorTextFocus', false);
+      setContextKey('isInDiffEditor', false);
       expect(handleBinding('f7')).toBe(true);
       expect(ran).toEqual(['diff-next', 'shell']);
     } finally {

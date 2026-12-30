@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { parse as parseYaml } from 'yaml';
 import { editorInTabOrder } from '@/lib/editor-tab-cycle';
+import { whenClausesAreDisjoint } from '@/lib/keybinding-when/when-clauses-are-disjoint';
 import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
 function overrides(path: string): Record<string, string> {
@@ -65,7 +66,9 @@ describe('vscode next24 editor cycling (§16/§18)', () => {
     for (const claimants of claims.values()) {
       if (claimants.length === 1) continue;
       expect(claimants).toHaveLength(2);
-      expect(claimants.map((id) => whenClauses[id] ?? '').sort()).toEqual(['', 'editorTextFocus']);
+      const clauses = claimants.map((id) => whenClauses[id] ?? '');
+      const scopedVsUngated = [...clauses].sort().join('|') === '|editorTextFocus';
+      expect(scopedVsUngated || whenClausesAreDisjoint(clauses[0], clauses[1])).toBe(true);
     }
   });
 });

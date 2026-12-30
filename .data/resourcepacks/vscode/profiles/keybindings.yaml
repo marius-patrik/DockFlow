@@ -300,8 +300,8 @@ settings:
     cursorColumnSelectRight: editorTextFocus
     editor.action.inPlaceReplace.up: editorTextFocus
     editor.action.inPlaceReplace.down: editorTextFocus
-    editor.action.wordHighlight.next: editorTextFocus
-    editor.action.wordHighlight.prev: editorTextFocus
+    editor.action.wordHighlight.next: editorTextFocus && !isInDiffEditor
+    editor.action.wordHighlight.prev: editorTextFocus && !isInDiffEditor
     editor.action.clipboardCopyAction: editorTextFocus
     editor.action.clipboardCutAction: editorTextFocus
     editor.action.clipboardPasteAction: editorTextFocus
@@ -339,6 +339,6 @@ settings:
     editor.action.transposeLetters: editorTextFocus
     editor.action.gotoLine: editorTextFocus
     editor.action.quickOutline: editorTextFocus
-    editor.action.diffReview.next: editorTextFocus
-    editor.action.diffReview.prev: editorTextFocus
+    editor.action.diffReview.next: editorTextFocus && isInDiffEditor
+    editor.action.diffReview.prev: editorTextFocus && isInDiffEditor
     editor.action.accessibleView: editorTextFocus

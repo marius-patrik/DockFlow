@@ -28,6 +28,10 @@ export function publishShellContextKeys(
   setContextKey('activePanelId', state.activePanelId ?? undefined);
   setContextKey('openPanelIds', [...state.panelIds]);
   setContextKey('editorTextFocus', Boolean(target?.closest('.monaco-editor')));
+  // VS Code parity: f7/shift+f7 step through changes inside a diff
+  // editor (diffReview) and through symbol highlights outside one
+  // (wordHighlight); isInDiffEditor is what separates the two claims.
+  setContextKey('isInDiffEditor', Boolean(target?.closest('.monaco-diff-editor')));
   setContextKey(
     'inputFocus',
     Boolean(target?.closest('input, textarea, [contenteditable="true"]')),
