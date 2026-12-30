@@ -37,9 +37,9 @@ async function sendAssistantMessage(
     ts: new Date().toISOString(),
     user: { id: sender.id, email: sender.email, name: sender.name },
     text,
-    // Context bus items, additive (.agents/plans/context-bus.md §4).
+    // Context bus items, additive (.agents/requirements/context-bus.md §4).
     ...(context && context.length > 0 ? { context } : {}),
-    // Entire app API as MCP (.agents/plans/mcp-app-api.md): Assistant can call
+    // Entire app API as MCP (.agents/requirements/mcp-app-api.md): Assistant can call
     // Dockflow directly with the bearer token from Dockflow's .env
     // (DOCKFLOW_MCP_TOKEN); the token itself never enters the payload.
     mcp: {

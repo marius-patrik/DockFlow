@@ -7,7 +7,7 @@ exportStep, exportAssemblyStep, exportBodies, importStep, exportIges,
 importIges. Units are mm. STEP export is XCAF (assembly structure,
 names, colours) with AP203/AP214/AP242 schema selection (parity §1).
 
-The design document is a feature program (.agents/plans/fusion360-editor.md):
+The design document is a feature program (.agents/requirements/fusion360-editor.md):
 sketch, extrude, revolve, primitive, fillet, chamfer, shell, draft, hole,
 mirror, pattern, scale, move, sweep, loft, coil, pipe, split,
 construction plane/axis/point, surface extrude/revolve/loft, patch,

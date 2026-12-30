@@ -7,7 +7,7 @@ import type { GlyphPoint } from '@dockflow/plugin-code/functions/vscode-format/s
  * tables stored uncompressed (valid WOFF; icon fonts are tiny).
  * Deterministic: same glyphs in, same bytes out. Glyph 0 is the
  * empty .notdef; caller glyphs map from their codepoints.
- * Contract: .agents/plans/vscode-format-extended.md §2
+ * Contract: .agents/requirements/vscode-format-extended.md §2
  */
 export interface WoffGlyph {
   codepoint: number;

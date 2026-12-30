@@ -2,7 +2,7 @@ import type { IconPackIcon, IconPackMapping } from '@dockflow/lib/icon-pack/icon
 
 /**
  * VS Code icon themes as canonical documents (contract
- * `.agents/plans/vscode-format-extended.md` §1–§2): a Dockflow
+ * `.agents/requirements/vscode-format-extended.md` §1–§2): a Dockflow
  * file/product icon theme IS the VS Code JSON plus a `dockflow`
  * extension object. Anything Dockflow cannot consume yet — unknown
  * keys, font-glyph definitions, `fonts`, `light`/`highContrast`

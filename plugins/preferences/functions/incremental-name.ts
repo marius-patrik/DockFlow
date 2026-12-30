@@ -2,7 +2,7 @@ import { uniqueName } from '@dockflow/lib/smart-defaults/unique-name';
 
 /**
  * Simple incremental naming prefill for the Explorer create dialog
- * (.agents/plans/vscode-workbench-chrome.md): `untitled` for files,
+ * (.agents/requirements/vscode-workbench-chrome.md): `untitled` for files,
  * `new-folder` for folders, uniquified against sibling names with no
  * extension inference. Junk sibling entries are ignored.
  */

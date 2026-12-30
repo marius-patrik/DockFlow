@@ -1,5 +1,5 @@
 /**
- * Layer diff (styling §W, .agents/plans/styling-layer-diff.md): what a
+ * Layer diff (styling §W, .agents/requirements/styling-layer-diff.md): what a
  * stack of theme layers changes versus the defaults. Layers arrive in
  * stack order; later layers override earlier per key, and merged keys
  * (theme vars, icon mappings, context menu) diff per subkey exactly as

@@ -13,7 +13,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub issue relationships + development (parity slice 16,
- * .agents/requirements/github.md §5; contract .agents/plans/github-client.md):
+ * .agents/requirements/github.md §5; contract .agents/requirements/github-client.md):
  * sub-issues + parent (REST), issue types (GraphQL
  * updateIssueIssueType; types are organisation-defined, so a user
  * repository answers an empty type list), transfer issue (GraphQL

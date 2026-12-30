@@ -5,7 +5,7 @@ the current serving path: the configured serving host serves the
 live client this way, auto-updating to `origin/dev`, exposed
 tailnet-only via Tailscale Serve (the Serve mapping is host
 configuration, outside this scaffold). The in-app update feature
-(`.agents/plans/update-and-version-switching.md`) is the
+(`.agents/requirements/update-and-version-switching.md`) is the
 planned successor.
 
 Windows (PowerShell):
@@ -94,4 +94,4 @@ Verify before trusting one, from a checkout:
 The public key defaults to the shipped updater pubkey in
 `apps/native/tauri.conf.json`; `--pubkey` /
 `DOCKFLOW_UPDATE_PUBKEY` override it for self-hosters with their
-own signing key. Plan: `.agents/plans/update-and-version-switching.md`.
+own signing key. Plan: `.agents/requirements/update-and-version-switching.md`.

@@ -5,7 +5,7 @@
  * apply with. Client-safe (no server imports); the engines live in
  * packages/server/src/image-filters.ts (45 classic) and
  * packages/server/src/image-filter-gallery.ts (68 gallery). Contract:
- * .agents/plans/image-filter-verification.md.
+ * .agents/requirements/image-filter-verification.md.
  */
 
 export interface FilterDefaults {

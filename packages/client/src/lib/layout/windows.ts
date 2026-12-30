@@ -9,7 +9,7 @@ import { applyTilingLayout } from './apply-tiling-layout';
 import { windowsMeta } from './set-windows-meta';
 
 // --- desktop window manager -------------------------------------------------
-// Tiled and floating windows are peers (.agents/plans/desktop-tiling.md):
+// Tiled and floating windows are peers (.agents/requirements/desktop-tiling.md):
 // a window is a Dockview group; mode is grid (tiled), floating, edge
 // area, or minimized. Pure geometry lives in packages/client/src/lib/window-manager/.
 

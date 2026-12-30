@@ -34,7 +34,7 @@ import type { cadDesigns } from '../db/schema';
 import { hasAssembly } from '../has-assembly';
 
 /**
- * CAD editor (Fusion parity, .agents/plans/fusion360-editor.md): design
+ * CAD editor (Fusion parity, .agents/requirements/fusion360-editor.md): design
  * documents persist per account; all geometry runs in the OCCT kernel
  * worker. Every procedure is auto-exposed as an MCP tool
  * (dockflow_cad_*), so agents get exactly the human's control.

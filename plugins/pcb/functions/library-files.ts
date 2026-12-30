@@ -1,7 +1,7 @@
 import { num } from './library-files-num';
 import { point } from './library-files-point';
 /**
- * KiCad library/rule/worksheet file formats (slice 8, .agents/plans/kicad-editor.md
+ * KiCad library/rule/worksheet file formats (slice 8, .agents/requirements/kicad-editor.md
  * §1/§2.3): `.kicad_sym` symbol libraries, `.pretty/` footprint libraries of
  * `.kicad_mod` files, `.kicad_dru` custom design rules, `.kicad_wks` drawing
  * sheets, and paper/title-block settings. Unknown s-expression nodes are

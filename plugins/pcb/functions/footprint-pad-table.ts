@@ -1,5 +1,5 @@
 /**
- * Pad table TSV bulk edit (slice 13, .agents/plans/kicad-editor.md §4).
+ * Pad table TSV bulk edit (slice 13, .agents/requirements/kicad-editor.md §4).
  * Re-exported from footprint-editor.
  */
 import {

@@ -10,7 +10,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub global search + notification thread management (parity slice 9,
- * .agents/requirements/github.md §11-12; contract .agents/plans/github-client.md).
+ * .agents/requirements/github.md §11-12; contract .agents/requirements/github-client.md).
  * One search procedure across code/repos/issues/PRs/users/orgs/commits/
  * discussions with a unified item shape; notification done/save-adjacent
  * thread actions, thread + repository subscriptions, unread count for

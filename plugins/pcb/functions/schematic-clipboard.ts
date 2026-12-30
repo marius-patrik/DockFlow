@@ -1,6 +1,6 @@
 /**
  * Schematic clipboard + drag-keep-connections engine (slice 43,
- * .agents/plans/kicad-schematic-clipboard.md): versioned JSON
+ * .agents/requirements/kicad-schematic-clipboard.md): versioned JSON
  * clipboard payload (the cross-sheet/cross-project transport is the
  * system clipboard text form), paste special keep/re-annotate, cut,
  * and selection dragging that stretches attached wires with elbows so

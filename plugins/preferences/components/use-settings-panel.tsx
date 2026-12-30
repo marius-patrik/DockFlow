@@ -112,7 +112,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   }, [surface]);
   const [searchOpen, setSearchOpen] = useState(false);
   // A change entering a field's dangerous value, held until the user
-  // confirms the consequence (.agents/plans/ux-phase9.md).
+  // confirms the consequence (.agents/requirements/ux-phase9.md).
   const [pendingDanger, setPendingDanger] = useState<PendingDangerousSetting | null>(null);
   const serverAppliedFor = useRef<string | null>(null);
   const formAccountRef = useRef<string | null | undefined>(undefined);
@@ -305,7 +305,7 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
   }, []);
 
   // Entering a dangerous value asks first with the consequence copy;
-  // every other change applies immediately (.agents/plans/ux-phase9.md).
+  // every other change applies immediately (.agents/requirements/ux-phase9.md).
   const updateValue = useCallback(
     (key: string, value: unknown) => {
       const field = ALL_FIELDS.find((candidate) => candidate.key === key);

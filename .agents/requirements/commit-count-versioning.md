@@ -23,7 +23,7 @@ never resetting.
     `packages/client/src/lib/help/app-version.ts` (`APP_VERSION`, `APP_COMMIT_COUNT`)
     is the single source for Settings header, Dockflow title bar /
     VS Code status bar element, About and diagnostics
-    (`.agents/plans/app-version-display.md`).
+    (`.agents/requirements/app-version-display.md`).
   - Server: `packages/server/src/app-version.ts` derives the same count live
     for ACP/LSP/MCP client identities.
   - Merges/promotions restart dev + API, which recomputes the count —

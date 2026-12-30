@@ -1,6 +1,6 @@
 # ADR-0028: Entire app API exposed as MCP
 
-Status: Accepted 2026-12-27. Contract: `.agents/plans/mcp-app-api.md`.
+Status: Accepted 2026-12-27. Contract: `.agents/requirements/mcp-app-api.md`.
 
 ## Decision
 

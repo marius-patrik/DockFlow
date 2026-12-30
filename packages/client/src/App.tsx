@@ -319,7 +319,7 @@ function DockflowShell() {
 
   // Preferred colour themes: while Theme is System,
   // the profile named for the resolved OS scheme is activated through
-  // the same path as the profile picker (.agents/plans/
+  // the same path as the profile picker (.agents/requirements/
   // vscode-panel-preferred-themes.md). Guarded so a manual profile
   // pick is only overridden when the target actually changes.
   const preferredSwitchRef = useRef<string | null>(null);

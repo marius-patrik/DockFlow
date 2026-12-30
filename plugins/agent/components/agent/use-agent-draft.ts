@@ -5,7 +5,7 @@ const WRITE_DEBOUNCE_MS = 300;
 
 /**
  * Composer draft with recovery (UX phase 27,
- * .agents/plans/ux-phase27.md). The saved draft loads synchronously so
+ * .agents/requirements/ux-phase27.md). The saved draft loads synchronously so
  * the composer never flashes empty; typing writes debounced with a
  * flush on unmount (switching conversation mid-sentence keeps the
  * text); clearing — send, cancel edit — writes through immediately

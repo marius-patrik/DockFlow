@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "description": "Autonomy plan (.agents/plans/autonomy.md): the bot must not both choose and approve a version. Cooldown first, tiered automerge, majors/prod deps human-reviewed. Activates when the repo reaches GitHub.",
+  "description": "Autonomy plan (.agents/requirements/autonomy.md): the bot must not both choose and approve a version. Cooldown first, tiered automerge, majors/prod deps human-reviewed. Activates when the repo reaches GitHub.",
   "extends": ["config:recommended"],
   "lockFileMaintenance": { "enabled": true, "schedule": ["before 5am on monday"] },
   "minimumReleaseAge": "7 days",

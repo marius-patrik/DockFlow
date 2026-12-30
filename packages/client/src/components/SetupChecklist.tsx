@@ -3,14 +3,14 @@ import { useTRPC } from '@/lib/trpc';
 
 /**
  * First-run setup checklist (UX P0 §1, contract
- * .agents/plans/ux-p0-phase1.md). Lives on the empty workspace; each step
+ * .agents/requirements/ux-p0-phase1.md). Lives on the empty workspace; each step
  * deep-links to its surface and marks itself visited. Progress and
  * dismissal persist in localStorage across reload and sign-in; the
  * account step completes automatically with a session. Account,
  * GitHub and AI steps complete from the server `setup.status` query
  * (.agents/requirements/setup-state.md) — visited state only covers the steps
  * the server cannot observe (profile, first open). Painted surface is
- * the --setup-* theme vars (.agents/plans/setup-panel-redesign.md):
+ * the --setup-* theme vars (.agents/requirements/setup-panel-redesign.md):
  * profiles restyle it with data only. Flat list: no outer card surface
  * by default (transparent --setup-background/border/shadow); the
  * --setup-checklist-* geometry vars remain as fallbacks. Embedded in a

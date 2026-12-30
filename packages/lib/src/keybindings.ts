@@ -41,7 +41,7 @@ export interface KeyCommand {
    * a gated-off command never consumes the key.
    */
   /**
-   * Default when-clause expression (.agents/plans/vscode-when-clauses.md):
+   * Default when-clause expression (.agents/requirements/vscode-when-clauses.md):
    * the binding only fires while it holds in the context keys.
    * `keybindings.whenClauses` settings override it per command.
    */

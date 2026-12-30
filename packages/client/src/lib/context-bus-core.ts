@@ -1,5 +1,5 @@
 /**
- * Context bus contract (.agents/plans/context-bus.md §1): the unit that
+ * Context bus contract (.agents/requirements/context-bus.md §1): the unit that
  * travels from any panel to an agent, canonical rendering, caps and
  * sensitive-source exclusion. Pure module — shared by client and server.
  */

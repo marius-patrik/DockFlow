@@ -1,5 +1,5 @@
 /**
- * Commit-count version (.agents/plans/commit-count-versioning.md):
+ * Commit-count version (.agents/requirements/commit-count-versioning.md):
  * semver parts sum to the total git commit count, never resetting
  * (commit 6347 can be `3.6340.4`). Major increments on `main`
  * promotion; dev merges increment minor or patch by PR tag; the base

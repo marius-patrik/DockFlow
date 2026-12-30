@@ -1,5 +1,5 @@
 /**
- * Drawing tools engine (.agents/plans/illustrator-editor.md slice 14,
+ * Drawing tools engine (.agents/requirements/illustrator-editor.md slice 14,
  * parity §3): Pen, Add/Delete Anchor Point, Anchor Point, Curvature,
  * Pencil, Smooth, Path Eraser, Join, Knife, Blob Brush, Eraser,
  * drawing modes, snap/smart-guide/constrain helpers and stylus nib

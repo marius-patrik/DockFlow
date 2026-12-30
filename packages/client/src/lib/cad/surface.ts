@@ -1,6 +1,6 @@
 /**
  * Surface modelling depth engine (Fusion parity §5, slice 32;
- * contract .agents/plans/cad-surface-depth.md). Pure catalogue,
+ * contract .agents/requirements/cad-surface-depth.md). Pure catalogue,
  * feature resolution and analysis shared by the panel, the
  * cad.surface.* procedures (auto-MCP) and tests; the OCCT kernel
  * re-derives geometry from the same fields. Units mm/degrees.

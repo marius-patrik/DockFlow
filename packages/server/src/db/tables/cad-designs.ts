@@ -7,7 +7,7 @@ import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** CAD designs, per user. `document` is the feature program
- * (.agents/plans/fusion360-editor.md) as jsonb; geometry is derived by
+ * (.agents/requirements/fusion360-editor.md) as jsonb; geometry is derived by
  * the OCCT kernel on recompute, never stored. */
 export const cadDesigns = appSchema.table(
   'cad_designs',

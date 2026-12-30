@@ -8,7 +8,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub code browsing + repository home (parity slice 8,
- * .agents/requirements/github.md §3; contract .agents/plans/github-client.md).
+ * .agents/requirements/github.md §3; contract .agents/requirements/github-client.md).
  * Languages/contributors/latest-commit/community sidebar data, blame
  * (GraphQL), code search, in-app file create/edit/delete/rename/upload,
  * and ZIP/tarball archive download. Octokit server-side with the

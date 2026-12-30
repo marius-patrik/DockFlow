@@ -1,5 +1,5 @@
 /**
- * VS Code settings batch 4 (.agents/plans/vscode-settings-batch4.md):
+ * VS Code settings batch 4 (.agents/requirements/vscode-settings-batch4.md):
  * watcher exclude, welcome walkthroughs, telemetry level, update
  * channel, extensions auto-update / ignore recommendations. Pure
  * resolvers; junk resolves to the stock Dockflow default, never throws.

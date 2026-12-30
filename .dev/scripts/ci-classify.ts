@@ -1,5 +1,5 @@
 /**
- * Self-healing CI primitives (.agents/plans/autonomy.md): fingerprint +
+ * Self-healing CI primitives (.agents/requirements/autonomy.md): fingerprint +
  * classify a failure log, and detect test-weakening in a diff. The
  * healer may draft a fix only for classified, confident failures and
  * must never skip/retry/weaken assertions to get green.

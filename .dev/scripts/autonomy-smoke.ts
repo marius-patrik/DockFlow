@@ -1,5 +1,5 @@
 /**
- * Smoke: autonomy gates (.agents/plans/autonomy.md) — risk tiers, CI
+ * Smoke: autonomy gates (.agents/requirements/autonomy.md) — risk tiers, CI
  * classification/fingerprint/no-weaken, heavy-gate serialisation,
  * slot claim/release. Auto-wired into verify via the smoke glob.
  */
@@ -44,7 +44,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 // Risk tiers
-check('docs-only is tier 0', classifyRisk(['.agents/plans/x.md']).tier === 0);
+check('docs-only is tier 0', classifyRisk(['.agents/requirements/x.md']).tier === 0);
 check(
   'ordinary code is tier 1',
   classifyRisk(['packages/client/src/panels/FilesPanel.tsx']).tier === 1,

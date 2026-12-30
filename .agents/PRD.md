@@ -7,8 +7,8 @@ does now, and its intended direction. Rules and conventions live in
 `.agents/AGENTS.md`; the work list and orchestration live in
 `.agents/PLAN.md`; architecture decisions live in `.agents/decisions/`;
 implemented-surface requirements and feature-by-feature parity detail
-live in `.agents/requirements/`; detailed future slice plans live in
-`.agents/plans/`. Every change that adds or removes a panel or feature,
+live in `.agents/requirements/`; live plans live in owning GitHub
+issues. Every change that adds or removes a panel or feature,
 or changes a requirement or product status, updates this file in the
 same change. Statuses are honest: `done` = implemented and verified in
 the live client, `partial` = implemented with named gaps, `planned` =
@@ -177,7 +177,7 @@ Tailwind, Pyright, Ruff, rust-analyzer, gopls, clangd, YAML, Taplo,
 Bash, Marksman) resolved workspace-local, then managed pinned install,
 then bundled, then PATH. Preferences → Language Servers browses the
 registry with state/source/version, diagnostics totals, logs, explicit
-install, restart, and stop. Contract `.agents/plans/lsp.md`, ADR-0031.
+install, restart, and stop. Contract `.agents/requirements/lsp.md`, ADR-0031.
 
 ### 5.3 Source Control --- done
 
@@ -200,7 +200,7 @@ Codespaces and Copilot settings, and EN/CS/SK throughout. Links open
 in-app; "Open in browser tab" is an explicit context action targeting
 Dockflow's Browser tab. Parity 171/176
 (`.agents/requirements/github.md`); contract
-`.agents/plans/github-client.md`. GitHub connection (OAuth only)
+`.agents/requirements/github-client.md`. GitHub connection (OAuth only)
 is in §7.
 
 ### 5.5 Terminal --- done
@@ -265,7 +265,7 @@ Assistant conversation in one surface with a conversation sidebar.
   rendering, caps, and sensitive-content exclusion. Source Control adds
   a branch card (PR state/checks/review), a create-PR dialog,
   branch-from-issue, send-failing-checks, and per-hunk accept/reject.
-  Contract `.agents/plans/context-bus.md`, ADR-0030.
+  Contract `.agents/requirements/context-bus.md`, ADR-0030.
 
 ### 5.9 Browser --- partial
 
@@ -325,7 +325,7 @@ bound tables with structured references, outline groups and subtotals,
 hyperlinks and symbols), xlsx/CSV/TSV round-trip, templates, and
 Postgres persistence. Excel parity 240/865
 (`.agents/requirements/sheet.md`); contract
-`.agents/plans/sheet-app.md`.
+`.agents/requirements/sheet-app.md`.
 
 ### 5.13 Slide --- partial
 
@@ -338,7 +338,7 @@ click-stepped animations and auto-advance. The server exports PPTX
 charts, notes, transitions, animations); persistence is Postgres plus
 localStorage. PowerPoint parity 267/596
 (`.agents/requirements/slide.md`); contract
-`.agents/plans/slide-app.md`.
+`.agents/requirements/slide-app.md`.
 
 ### 5.14 Image --- partial
 
@@ -354,7 +354,7 @@ prepress, metadata and ICC colour management, and broad format support
 including PSD. Photoshop parity checklist
 `.agents/requirements/photoshop.md` (748 compound boxes, flipping as
 each clause verifies); plan and contract
-`.agents/plans/photoshop-editor.md`.
+`.agents/requirements/photoshop-editor.md`.
 
 ### 5.15 Vector --- partial
 
@@ -369,7 +369,7 @@ trace/perspective/data/automation, 3D and web export, formats and
 print/prepress depth, a view system (rulers/grid/guides/zoom/
 navigator), and a full preferences catalogue. Illustrator parity 491/718
 (`.agents/requirements/illustrator.md`); contract
-`.agents/plans/illustrator-editor.md`.
+`.agents/requirements/illustrator-editor.md`.
 
 ### 5.16 PCB --- partial
 
@@ -385,7 +385,7 @@ Python scripting and a headless CLI, project lifecycle with
 autosave/backups/recovery, and file-format round-trip fidelity for
 `.kicad_sch`/`.kicad_pcb`/`.kicad_pro`/`.kicad_sym`/`.kicad_mod`. KiCad
 parity 456/531 (`.agents/requirements/kicad.md`); contract
-`.agents/plans/kicad-editor.md`.
+`.agents/requirements/kicad-editor.md`.
 
 ### 5.17 CAD --- partial
 
@@ -402,7 +402,7 @@ documents/projects with versioning and branching, collaboration with
 share links and presence, and broad import/export (STEP, IGES, STL, 3MF,
 OBJ, glTF, DXF, and more) through a server-side OpenCascade kernel.
 Fusion 360 parity 627/749 (`.agents/requirements/fusion360.md`);
-contract `.agents/plans/fusion360-editor.md`, ADR-0029.
+contract `.agents/requirements/fusion360-editor.md`, ADR-0029.
 
 ### 5.18 3D Model --- partial
 
@@ -418,7 +418,7 @@ with pass catalogues, motion tracking and masking, a video sequencer,
 and scripting/add-ons with a sandboxed Python-subset interpreter.
 Blender parity checklist `.agents/requirements/blender.md` (731 compound
 boxes, flipping as each clause verifies); contract
-`.agents/plans/blender-editor.md`.
+`.agents/requirements/blender-editor.md`.
 
 ### 5.19 Music --- partial
 
@@ -435,7 +435,7 @@ controls, multi-device remote control, offline downloads with quality
 tiers, free and legal remote sources with licence badges, library health
 tools, and accessibility including voice commands and podcast
 transcripts. Parity 364/492 (`.agents/requirements/music.md`); contract
-`.agents/plans/music-app.md`. Full MIDI parity is later direction (§10).
+`.agents/requirements/music-app.md`. Full MIDI parity is later direction (§10).
 
 ### 5.20 Video --- partial
 
@@ -451,7 +451,7 @@ hotkeys, privacy and safety controls, effects and filters, an encoding
 matrix, and stated hard limits (DRM/EME, proprietary audio formats, disc
 protection) with live client probe verdicts and workarounds. Parity
 382/474 (`.agents/requirements/video.md`); contract
-`.agents/plans/video-player.md`.
+`.agents/requirements/video-player.md`.
 
 ### 5.21 Problems --- done
 
@@ -468,7 +468,7 @@ account switching, Tailnet Lock status, route-approval readout,
 SSH-server toggle, daemon health warnings, certificate domains, and
 per-peer connection detail (direct/DERP/traffic/last-seen). Anyone
 running Dockflow can open it on any of their tailnet devices. Contract
-`.agents/plans/remote-tailscale.md`, ADR-0032. A host-update mechanism
+`.agents/requirements/remote-tailscale.md`, ADR-0032. A host-update mechanism
 is under review (§10).
 
 ### 5.23 Appearance, Preferences, and Layout editor --- done
@@ -502,7 +502,7 @@ session cookie or a host-configured bearer token; destructive and secret
 tools are two-step confirmation-gated. Model conversations consume the
 tools through search/call meta-tools, coding agents through
 `mcpServers`, and the Assistant bridge through its payload. Contract
-`.agents/plans/mcp-app-api.md`, ADR-0028.
+`.agents/requirements/mcp-app-api.md`, ADR-0028.
 
 Per-user API keys (AI providers, media services) belong in the Keychain,
 encrypted per user; `.env` holds server secrets only. That wiring is
@@ -587,7 +587,7 @@ direction that list implements.
 - **TODO sequence:** the human-run first-success check, auth/secrets
   foundations, database-foundations wiring (workspace tenancy, identity,
   search projection, and the contracts in
-  `.agents/plans/database-contracts.md`) and the remaining
+  `.agents/requirements/database-contracts.md`) and the remaining
   non-editor-parity programmes in PLAN order. Editor parity checklists
   in `.agents/requirements/` remain the record for the BACKLOG parity
   rows.

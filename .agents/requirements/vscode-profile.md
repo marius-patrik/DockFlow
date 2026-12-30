@@ -406,7 +406,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   pick), 9 remainder (when-clauses/long-tail keys), 10 remainder
   (debug/testing/extensions), 11.
 - 2026-12-27: slice 9 continued (when-clause keybindings, contract
-  `.agents/plans/vscode-when-clauses.md`) — general when-clause engine
+  `.agents/requirements/vscode-when-clauses.md`) — general when-clause engine
   (`packages/client/src/lib/keybinding-when/`: !/&&/||/parens/==/!=/=~/in, malformed
   never matches), context-key registry with shell keys published on
   keydown (sideBarVisible/panelVisible/auxiliaryBarVisible/
@@ -422,7 +422,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   Remaining slices: 3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
 - 2026-12-27: slice 9 continued (keybindings.json schema/editor,
-  contract `.agents/plans/vscode-keybindings-json.md`) — general
+  contract `.agents/requirements/vscode-keybindings-json.md`) — general
   `packages/client/src/lib/keybindings-json/` engine (JSONC parse, JSON Schema,
   VS Code key normalisation both ways incl. chords/oem/numpad,
   `-command` removal, when validation, unknown/args/duplicate
@@ -448,14 +448,14 @@ Nothing installed by this plan; picks needed before slices 3/11.
   Remaining slices: 3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
 - 2026-12-27: slice 9 continued (terminal profiles + shell
-  integration, contract `.agents/plans/vscode-terminal-profiles.md`) —
+  integration, contract `.agents/requirements/vscode-terminal-profiles.md`) —
   `terminal.profiles` text form with panel-menu launcher,
   `terminal.defaultProfile` precedence over `terminal.shell`,
   `terminal.shellIntegration` OSC 633 injection (bash/zsh/fish) +
   cwd/exit readout; VS Code profile ships shell integration on.
   Parity 155 -> 158 checked / 493 open.
 - 2026-12-27: slice 9 long tail 5 (workbench chrome + tree,
-  contract `.agents/plans/vscode-workbench-chrome.md`) —
+  contract `.agents/requirements/vscode-workbench-chrome.md`) —
   `window.menuBarVisibility` classic/compact/toggle/hidden,
   `window.commandCenter`, `workbench.statusBarVisible`,
   `workbench.treeExpandMode`, `workbench.listHorizontalScrolling`,
@@ -463,7 +463,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   all general theme-managed settings, stock defaults reproduce
   Dockflow. Parity 158 -> 164 checked / 487 open.
 - 2026-12-27: slice 9 long tail 6 (workbench behaviour, contract
-  `.agents/plans/vscode-workbench-behaviour.md`) —
+  `.agents/requirements/vscode-workbench-behaviour.md`) —
   `workbench.activityBarCompact`, `workbench.listKeyboardNavigation`
   (Explorer type-ahead simple/highlight/filter),
   `workbench.secondarySideBarDefaultVisibility`,
@@ -496,7 +496,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   slices: 3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
 - 2026-12-27: slice 9 long tail 7 (workbench chrome 2, contract
-  `.agents/plans/vscode-workbench-chrome-2.md`) —
+  `.agents/requirements/vscode-workbench-chrome-2.md`) —
   `window.titleBarStyle` custom/native,
   `workbench.editorShowTabs` multiple/single/none,
   `workbench.editorActionsLocation` default/titleBar/hidden,
@@ -505,7 +505,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
   settings, stock defaults reproduce Dockflow.
   Parity 170 -> 175 checked / 476 open.
 - 2026-12-27: slice 9 long tail 8 (panel alignment + preferred
-  colour themes, contract `.agents/plans/vscode-panel-preferred-themes.md`)
+  colour themes, contract `.agents/requirements/vscode-panel-preferred-themes.md`)
   — `workbench.panelAlignment` justify/center/left/right (theme-managed;
   bottom/top secondary panel insets to 75% aligned),
   `workbench.preferredDarkColorTheme` /

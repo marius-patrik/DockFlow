@@ -7,7 +7,7 @@
  * `folder`, `folder-open` and `folder:<name>` keys included), and
  * customIcons ([{id,name,svg}] uploaded SVGs, per account). Standalone
  * packs import/export via `packages/client/src/lib/icon-pack/` (native JSON + VS Code
- * file/product icon themes), contract .agents/plans/styling-icon-pack.md.
+ * file/product icon themes), contract .agents/requirements/styling-icon-pack.md.
  */
 
 import { ensureIconThemeFonts } from '@dockflow/plugin-code/functions/vscode-format/ensure-icon-theme-fonts';

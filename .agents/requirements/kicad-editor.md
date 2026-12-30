@@ -213,7 +213,7 @@ intersect with kind filter, find/replace, block operations,
 align/distribute, inspector, net highlight, zoom presets, named
 history; `plugins/pcb/functions/schematic-editor.ts`,
 `kicad.schematicEditor.*` MCP tools (322 kicad tools), Schematic
-edit sidebar section; contract `.agents/plans/kicad-schematic-editor.md`)
+edit sidebar section; contract `.agents/requirements/kicad-schematic-editor.md`)
 implemented
 2026-12-27; tracked in
 `.agents/requirements/kicad.md`. Positive statements only;

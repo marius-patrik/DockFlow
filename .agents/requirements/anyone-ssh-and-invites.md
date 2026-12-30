@@ -2,7 +2,7 @@
 
 Status: implementing (PLAN rows 25 + 61, issue #275). Requirements:
 `.agents/requirements/anyone.md`. Host transport contract:
-`.agents/plans/ssh-hosts.md`. Signed share links stay deferred
+`.agents/requirements/ssh-hosts.md`. Signed share links stay deferred
 (DECISIONS); host login is the gate, invite links work as well.
 
 ## Measured starting point (dev 1af0fe307)

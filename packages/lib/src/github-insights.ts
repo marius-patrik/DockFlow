@@ -1,7 +1,7 @@
 /**
  * Pure GitHub insights + packages logic (parity slice 13,
  * .agents/requirements/github.md §3 Insights / §8 Packages; contract
- * .agents/plans/github-client.md). Statistics endpoints return weekly
+ * .agents/requirements/github-client.md). Statistics endpoints return weekly
  * series; these helpers summarise them for the panel and are
  * unit-tested without credentials. Server fetching lives in
  * packages/server/src/github-insights.ts.

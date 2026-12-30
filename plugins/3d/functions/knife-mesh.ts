@@ -2,7 +2,7 @@ import { faceNormal } from './face-normal';
 import { meshEdges } from './mesh-edges';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
-/** Knife tool (.agents/plans/blender-editor.md slice 6, parity §4).
+/** Knife tool (.agents/requirements/blender-editor.md slice 6, parity §4).
  *
  * Blender's knife is defined in view space: the clicked polyline is
  * extruded along the view direction into a cutting ribbon, and every

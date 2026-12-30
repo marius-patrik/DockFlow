@@ -3,7 +3,7 @@ import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints'
 
 /**
  * The one active remote server every client endpoint derives from
- * (.agents/plans/remote-server-login.md, slice 2A endpoint plumbing).
+ * (.agents/requirements/remote-server-login.md, slice 2A endpoint plumbing).
  *
  * `null` is the same-origin deployment the client was served from:
  * relative `/api/...` paths and `window.location` WebSockets, exactly

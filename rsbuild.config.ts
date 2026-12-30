@@ -5,7 +5,7 @@ import { pluginReact } from '@rsbuild/plugin-react';
 import { deriveAppVersion } from './packages/server/src/derive-app-version';
 
 /**
- * Commit-count version (.agents/plans/commit-count-versioning.md):
+ * Commit-count version (.agents/requirements/commit-count-versioning.md):
  * semver parts sum to the total git commit count, never resetting.
  * Injected at dev/build start so the displayed version equals the
  * commit built from; merges restart the dev server, which recomputes it. No .git (packaged

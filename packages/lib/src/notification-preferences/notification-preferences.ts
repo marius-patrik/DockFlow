@@ -1,6 +1,6 @@
 /**
  * Notification preference types and stock defaults (UX phase 23,
- * .agents/plans/ux-phase23.md). Categories are the toast types every
+ * .agents/requirements/ux-phase23.md). Categories are the toast types every
  * call site already speaks; defaults reproduce stock behaviour
  * (everything shows, no quiet hours).
  */

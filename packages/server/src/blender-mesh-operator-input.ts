@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-/** Zod boundary for blender.meshOperator (.agents/plans/blender-editor.md):
+/** Zod boundary for blender.meshOperator (.agents/requirements/blender-editor.md):
  * every mesh operator variant, validated before the server executes it.
  * Split out of blender.ts so the router file stays under the size
  * ratchet; the MCP projection reads the same schema. */

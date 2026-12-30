@@ -5,7 +5,7 @@ import { getMusicNowPlaying } from '@dockflow/plugin-music/functions/get-music-n
 import { runMusicShellCommand } from '@dockflow/plugin-music/functions/run-music-shell-command';
 import { subscribeMusicNowPlaying } from '@dockflow/plugin-music/functions/subscribe-music-now-playing';
 /**
- * music-status shell element (.agents/plans/music-app.md slice 21):
+ * music-status shell element (.agents/requirements/music-app.md slice 21):
  * now-playing readout + transport in any shell region. Renders nothing
  * until the Music panel publishes a snapshot; click opens Music.
  */

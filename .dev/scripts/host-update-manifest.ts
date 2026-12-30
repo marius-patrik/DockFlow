@@ -1,7 +1,7 @@
 /**
  * Host update manifest (`host-manifest.json`) — the server/host half
  * of the update contract in
- * `.agents/plans/update-and-version-switching.md`.
+ * `.agents/requirements/update-and-version-switching.md`.
  *
  * The release job runs this over the collected assets: every server
  * archive and the web client tarball becomes one asset entry with

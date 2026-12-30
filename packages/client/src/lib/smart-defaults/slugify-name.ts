@@ -1,6 +1,6 @@
 /**
  * Diacritics-folded lowercase slug for suggested names
- * (.agents/plans/ux-phase33.md). Junk in, empty string out — callers
+ * (.agents/requirements/ux-phase33.md). Junk in, empty string out — callers
  * fall back to their generic base name.
  */
 export function slugifyName(text: string, separator: '-' | '_' = '-'): string {

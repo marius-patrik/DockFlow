@@ -1,5 +1,5 @@
 /**
- * Merge-artefact gate (.agents/plans/autonomy.md item 17, TODO row 108):
+ * Merge-artefact gate (.agents/requirements/autonomy.md item 17, TODO row 108):
  * deterministic, no-dependency check for the failure mode parallel
  * slices keep producing — a merge that "succeeded" but left fused
  * content behind. Recurring examples: conflict markers committed in a

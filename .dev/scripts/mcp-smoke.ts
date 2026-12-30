@@ -83,7 +83,7 @@ const ctx = {
   headers: new Headers(),
 } as unknown as Context;
 const gated = await callDockflowTool(ctx, 'dockflow_clipboard_clear', { keepPinned: true });
-// Fake smoke user has no host access (.agents/plans/host-access.md), so
+// Fake smoke user has no host access (.agents/requirements/host-access.md), so
 // either the confirmation challenge or the host-access refusal proves
 // the gate executed nothing.
 check(

@@ -4,7 +4,7 @@
 
 > **Parity = every box checked + verified.** Checked only when working <!-- req:game-0003 -->
 > end-to-end and verified, not UI-only. Plan:
-> `.agents/plans/game-dev.md`. Reference union: Godot (scene/node,
+> `.agents/requirements/game-dev.md`. Reference union: Godot (scene/node,
 > 2D+3D, export), Unity (prefabs, animation, asset pipeline), Unreal
 > (level tools, profiling), Bevy (ECS), Tiled/LDtk (tilemaps).
 > Dockflow-native: server-side processing, whole API as MCP,

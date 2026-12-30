@@ -1,6 +1,6 @@
 /**
  * Customisation, keyboard, accessibility and i18n engine for the PCB
- * designer (.agents/plans/kicad-editor.md, parity §13). Pure data +
+ * designer (.agents/requirements/kicad-editor.md, parity §13). Pure data +
  * functions: the command catalogue with Dockflow and KiCad-default
  * keymaps, per-editor conflict detection, schematic/board colour
  * themes (including high-contrast and colour-blind-safe palettes with

@@ -1,5 +1,5 @@
 /**
- * Preferred colour theme target (.agents/plans/vscode-panel-preferred-
+ * Preferred colour theme target (.agents/requirements/vscode-panel-preferred-
  * themes.md): while Theme is System, the profile id
  * named by `workbench.preferredDarkColorTheme` /
  * `workbench.preferredLightColorTheme` for the resolved OS scheme is

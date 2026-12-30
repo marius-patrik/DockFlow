@@ -75,7 +75,7 @@ tailnet, port configurable; `off` resets), `tailscaleFunnel`
 `tailscaleSetExitNode`, `tailscalePrefs` (accept routes/DNS, shields
 up, SSH server toggle where supported), `peerToSshHost` (create/switch
 SSH host from a peer). SSH host management stays `hosts.*`
-(.agents/plans/ssh-hosts.md) and is presented in the same Remote panel.
+(.agents/requirements/ssh-hosts.md) and is presented in the same Remote panel.
 
 Persistence: per-account node state + config under
 `data/tailscale/<userId>/` (state file is the node's identity — treat

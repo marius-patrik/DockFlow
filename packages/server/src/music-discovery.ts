@@ -16,7 +16,7 @@ import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 
 /**
- * Music slice 15: global search + discovery (.agents/plans/music-app.md).
+ * Music slice 15: global search + discovery (.agents/requirements/music-app.md).
  * Typo-tolerant ranked search across the owned library (tracks, albums,
  * artists, playlists) with genre/year/lossless/source filters, browse
  * home sections, a local recommendation engine with explanations,

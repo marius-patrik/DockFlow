@@ -5,7 +5,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub branches / tags / commits procedures (parity slice 5,
- * .agents/requirements/github.md §4; contract .agents/plans/github-client.md).
+ * .agents/requirements/github.md §4; contract .agents/requirements/github-client.md).
  * Octokit server-side, zod inputs, capped payloads, in-app rendering.
  */
 

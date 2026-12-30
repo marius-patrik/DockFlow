@@ -31,7 +31,7 @@
       or marked not verified live
 - [ ] Owning GitHub issue updated in this change (plan/acceptance/progress)
 - [ ] Docs updated in this change (`README.md` / `.agents/AGENTS.md` /
-      `.agents/requirements/`, `.agents/plans/`, `.agents/requirements/`) where behaviour, architecture, or conventions changed
+      `.agents/requirements/`, owning GitHub issue) where behaviour, architecture, or conventions changed
 - [ ] No secrets, tokens, or `.env` values in the diff
 - [ ] Licence: my contribution is licensed under AGPL-3.0-only, the
       same licence as Dockflow itself (see `LICENSE`; inbound =

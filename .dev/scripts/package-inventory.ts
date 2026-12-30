@@ -1,6 +1,6 @@
 /**
  * Phase-0 package inventory for the strangler extraction
- * (.agents/plans/multipackage-workspace.md step 0, PLAN row 36):
+ * (.agents/requirements/multipackage-workspace.md step 0, PLAN row 36):
  * every file under packages/client/src/ maps to exactly one target —
  * packages/client, packages/lib, packages/server, one of the 24
  * plugins/<name>, or resourcepacks/dockflow. Unmapped is a gate
