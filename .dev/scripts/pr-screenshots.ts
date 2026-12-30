@@ -97,6 +97,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell'] },
   { prefix: 'packages/client/src/panels/AppearancePanel', surfaces: ['appearance'] },
   { prefix: 'packages/client/src/panels/SettingsPanel', surfaces: ['preferences'] },
+  { prefix: 'plugins/preferences/', surfaces: ['preferences'] },
   { prefix: 'packages/client/src/panels/FileExplorerPanel', surfaces: ['explorer'] },
   { prefix: 'packages/client/src/panels/GitHubPanel', surfaces: ['repository'] },
   { prefix: 'packages/client/src/panels/GitPanel', surfaces: ['source-control'] },

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { editorPreviewModel } from '@/lib/editor-options/editor-preview-model';
+import { editorPreviewModel } from '@dockflow/plugin-preferences/functions/editor-preview-model';
 
 describe('editorPreviewModel', () => {
   test('defaults render sample with two-space indent, wrap on, minimap off', () => {

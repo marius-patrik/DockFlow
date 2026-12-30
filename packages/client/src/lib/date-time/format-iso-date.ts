@@ -1,7 +1,3 @@
-/** Format a Date as its local `YYYY-MM-DD` calendar date. */
-export function formatIsoDate(date: Date): string {
-  const year = String(date.getFullYear()).padStart(4, '0');
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/date-time/format-iso-date
+ * (preferences/appearance extraction, rows 63+64, issue #319). Import from '@dockflow/lib/date-time/format-iso-date' in new code. */
+export * from '@dockflow/lib/date-time/format-iso-date';

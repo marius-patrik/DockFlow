@@ -9,7 +9,7 @@ import {
   settingsServerUpdatedAt,
   settingsServerVersion,
 } from '@/lib/settings-save-queue';
-import { isCalendarDate, validateSettings } from '@/lib/settings-validation';
+import { isCalendarDate, validateSettings } from '@dockflow/plugin-preferences/functions/settings-validation';
 import schemaYaml from '../../../settings.yaml';
 
 const schemaJson = parseYaml(schemaYaml);

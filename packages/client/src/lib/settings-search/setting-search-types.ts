@@ -1,13 +1,3 @@
-/** Structural shapes so the matcher stays testable without the schema. */
-export interface SearchableSettingField {
-  key: string;
-  label: string;
-  description?: string | undefined;
-  options?: { value: string; label: string }[] | undefined;
-}
-
-export interface SearchableSettingSection {
-  id: string;
-  title: string;
-  description?: string | undefined;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib/settings-search/setting-search-types
+ * (preferences/appearance extraction, rows 63+64, issue #319). Import from '@dockflow/lib/settings-search/setting-search-types' in new code. */
+export * from '@dockflow/lib/settings-search/setting-search-types';

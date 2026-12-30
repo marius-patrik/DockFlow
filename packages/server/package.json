@@ -59,6 +59,7 @@
     "@dockflow/lib": "workspace:*",
     "@dockflow/plugin-diagram": "workspace:*",
     "@dockflow/plugin-image": "workspace:*",
+    "@dockflow/plugin-preferences": "workspace:*",
     "@dockflow/plugin-sheet": "workspace:*",
     "@dockflow/plugin-vector": "workspace:*",
     "@mercuryworkshop/wisp-js": "^0.5.4",

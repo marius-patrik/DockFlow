@@ -1,0 +1,70 @@
+{
+  "name": "@dockflow/plugin-preferences",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/SettingsPanel/*": {
+      "types": "./components/SettingsPanel/*.tsx",
+      "default": "./components/SettingsPanel/*.tsx"
+    },
+    "./components/SettingsPanel/settings-nav-items": {
+      "types": "./components/SettingsPanel/settings-nav-items.ts",
+      "default": "./components/SettingsPanel/settings-nav-items.ts"
+    },
+    "./components/preferences-host/*": {
+      "types": "./components/preferences-host/*.ts",
+      "default": "./components/preferences-host/*.ts"
+    },
+    "./components/settings/*": {
+      "types": "./components/settings/*.tsx",
+      "default": "./components/settings/*.tsx"
+    },
+    "./components/plugin-entry": {
+      "types": "./components/plugin-entry.ts",
+      "default": "./components/plugin-entry.ts"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./functions/keybindings-json/*": {
+      "types": "./functions/keybindings-json/*.ts",
+      "default": "./functions/keybindings-json/*.ts"
+    },
+    "./functions/keybinding-conflict/*": {
+      "types": "./functions/keybinding-conflict/*.ts",
+      "default": "./functions/keybinding-conflict/*.ts"
+    },
+    "./functions/dock-preview/*": {
+      "types": "./functions/dock-preview/*.ts",
+      "default": "./functions/dock-preview/*.ts"
+    },
+    "./functions/font-picker/*": {
+      "types": "./functions/font-picker/*.ts",
+      "default": "./functions/font-picker/*.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5",
+    "zod": "^4.6.7"
+  }
+}

@@ -13,11 +13,19 @@
         "rsbuild.config.ts",
         "drizzle.config.ts"
       ],
-      "project": [".dev/scripts/*.ts", ".dev/tests/**/*.ts"]
+      "project": [
+        ".dev/scripts/*.ts",
+        ".dev/tests/**/*.ts"
+      ]
     },
     "packages/client": {
-      "entry": ["src/index.tsx", "src/panels/*.tsx"],
-      "project": ["src/**/*.{ts,tsx}"]
+      "entry": [
+        "src/index.tsx",
+        "src/panels/*.tsx"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
     },
     "packages/lib": {
       "entry": [
@@ -127,23 +135,48 @@
         "src/profile-sync/*.ts",
         "src/perf/*.ts"
       ],
-      "project": ["src/**/*.{ts,tsx}"]
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
     },
     "plugins/diagram": {
-      "entry": ["components/FlowPanel.tsx", "functions/diagram-model.ts"],
-      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+      "entry": [
+        "components/FlowPanel.tsx",
+        "functions/diagram-model.ts"
+      ],
+      "project": [
+        "components/**/*.{ts,tsx}",
+        "functions/**/*.ts"
+      ]
     },
     "packages/server": {
-      "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
-      "project": ["src/**/*.{ts,tsx}"]
+      "entry": [
+        "src/index.ts",
+        "src/acp/mock-agent.ts",
+        "src/db/migrate.ts"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx}"
+      ]
     },
     "plugins/layout": {
-      "entry": ["components/LayoutEditorPanel.tsx"],
-      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+      "entry": [
+        "components/LayoutEditorPanel.tsx"
+      ],
+      "project": [
+        "components/**/*.{ts,tsx}",
+        "functions/**/*.ts"
+      ]
     },
     "plugins/document": {
-      "entry": ["components/PdfPanel.tsx", "components/PdfTools.tsx"],
-      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+      "entry": [
+        "components/PdfPanel.tsx",
+        "components/PdfTools.tsx"
+      ],
+      "project": [
+        "components/**/*.{ts,tsx}",
+        "functions/**/*.ts"
+      ]
     },
     "plugins/sheet": {
       "entry": [
@@ -159,6 +192,10 @@
     },
     "plugins/vector": {
       "entry": ["components/IllustratorPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/preferences": {
+      "entry": ["components/SettingsPanel.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
@@ -204,5 +241,7 @@
     "clipper2-wasm"
   ],
   "ignoreExportsUsedInFile": true,
-  "ignoreBinaries": ["useradd"]
+  "ignoreBinaries": [
+    "useradd"
+  ]
 }

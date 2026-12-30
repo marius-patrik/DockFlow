@@ -64,6 +64,7 @@
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
+        "@dockflow/plugin-preferences": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
         "@gsap/react": "^2.1.2",
@@ -185,6 +186,7 @@
         "@dockflow/lib": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
+        "@dockflow/plugin-preferences": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
         "@mercuryworkshop/wisp-js": "^0.5.4",
@@ -268,6 +270,18 @@
         "@dockflow/lib": "workspace:*",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
+      },
+    },
+    "plugins/preferences": {
+      "name": "@dockflow/plugin-preferences",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "cn": "^0.5.2",
+        "lucide-react": "^1.96.0",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
+        "zod": "^4.6.7",
       },
     },
     "plugins/sheet": {
@@ -474,6 +488,8 @@
     "@dockflow/plugin-image": ["@dockflow/plugin-image@workspace:plugins/image"],
 
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],
+
+    "@dockflow/plugin-preferences": ["@dockflow/plugin-preferences@workspace:plugins/preferences"],
 
     "@dockflow/plugin-sheet": ["@dockflow/plugin-sheet@workspace:plugins/sheet"],
 
