@@ -8,8 +8,9 @@ updated: 2026-12-29
 
 Status: partial (PRD §5.14). The Photoshop-parity raster editor is
 live through slice 24 of its plan; the checklist in
-[requirements/photoshop.md](photoshop.md) holds 748
-compound boxes that flip only as every clause verifies, so slice
+[requirements/photoshop.md](photoshop.md) holds 746 open compound
+boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
+only as every clause verifies, so slice
 landing and box counts stay distinct. Open gaps include ICC
 embedding, HEIC/JXL/EXR/HDR/PSB/EPS export depth, Adobe-binary preset
 formats, live co-editing (presence + lock today), and hosted/ONNX AI

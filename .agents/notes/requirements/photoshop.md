@@ -92,7 +92,7 @@
 - [ ] New: artboards toggle + count at creation; advanced colour profile + pixel aspect ratio
 - [ ] New from clipboard size detection; recent/custom preset save, delete, search
 - [ ] Open: PSD, PSB (large document >30,000 px / >2 GB semantics)
-- [ ] Open: PNG, JPEG, WebP, TIFF, GIF, BMP, TGA, ICO, PCX, PBM/PGM/PPM, SGI, IFF, Cineon, OpenEXR, Radiance HDR, JPEG 2000, JPEG XL, AVIF, HEIC/HEIF
+- [ ] Open: PNG, JPEG, WebP, TIFF, GIF, BMP, TGA, ICO, PCX, PBM/PGM/PPM, SGI, IFF, Cineon, OpenEXR, Radiance HDR, JPEG 2000, JPEG XL, AVIF, HEIC/HEIF — PLAN 27 evidence: EXR (32-bit float, chromaticities to linear sRGB), JXL (16-bit), HEIC/HEIF (gain-map compose) open at full depth fail-closed; remains: PCX, SGI, IFF, Cineon, Radiance HDR, JPEG 2000 open
 - [ ] Open: camera RAW (DNG, CR2/CR3, NEF, ARW, ORF, RW2, RAF, PEF, SRW, etc.) via Camera Raw (§16)
 - [ ] Open: PDF (page select, crop box, resolution, mode, anti-alias, suppress warnings)
 - [ ] Open: SVG / EPS / AI as rasterised smart object with size dialog
@@ -336,7 +336,7 @@
 - [ ] Adjustment layers + destructive Image > Adjustments equivalents for every item below, with clipping to layer below, mask, blend mode, opacity
 - [ ] Brightness/Contrast (legacy toggle); Levels: input/output sliders, channel select, eyedroppers black/grey/white, auto options (enhance monochrome/contrast/per-channel, clip %, target colours, snap neutral midtones), histogram clipping preview (Alt-drag)
 - [ ] Curves: point curve + draw curve, channel select, input/output fields, auto, eyedroppers, curve display options (light/pigment, grid size, channel overlays, histogram, baseline, intersection line), preset curves, smooth, pencil-to-points conversion
-- [ ] Exposure: exposure, offset, gamma correction (32-bit HDR workflow)
+- [x] Exposure: exposure, offset, gamma correction (32-bit HDR workflow) — verified 2026-12-30 (PLAN 27): `exposureValue` unclamped linear-float EV/offset/gamma (catalogue status handled, adjustments probe + unit test), exposure adjustment layer doubles an HDR highlight past white unclamped in the float compositor/export (`image-depth.test.ts`)
 - [ ] Vibrance: vibrance + saturation; Hue/Saturation: master + per-range (reds…magentas) hue/sat/lightness, colourize, overlap sliders on spectrum bars
 - [ ] Colour Balance: shadows/midtones/highlights cyan-red/magenta-green/yellow-blue, preserve luminosity
 - [ ] Black & White: per-colour sliders, tint + tint colour, auto, preset filters (red/yellow/green/blue/infrared)
@@ -346,7 +346,7 @@
 - [ ] Invert; Posterize levels; Threshold level + histogram; Gradient Map (gradient, dither, reverse)
 - [ ] Selective Colour: colours (reds…neutrals/blacks), CMYK sliders, relative/absolute
 - [ ] Shadows/Highlights: shadows/highlights amount, tone, radius, colour correction, midtone contrast, black/white clip, save defaults
-- [ ] HDR Toning: method (exposure & gamma, highlight compression, equalize histogram, local adaptation with radius/strength/detail/shadow/highlight/vibrance/saturation, curve)
+- [ ] HDR Toning: method (exposure & gamma, highlight compression, equalize histogram, local adaptation with radius/strength/detail/shadow/highlight/vibrance/saturation, curve) — PLAN 27: float master/compositor now carries HDR into toning unclamped; remains: local-adaptation fidelity (radius/strength/detail/shadow/highlight/vibrance/saturation) and curve method at Photoshop parity
 - [ ] Desaturate; Match Colour (source image/layer, luminance/colour intensity/fade, neutralize, target stats); Replace Colour (fuzziness, selection preview, hue/sat/lightness transform); Equalize; Variations dialog (fine/coarse, shadows/midtones/highlights/saturation, clip)
 - [ ] Apply Image: source document/layer/channel, invert, blending mode, opacity, preserve transparency, mask channel
 - [ ] Calculations: two sources, blending, opacity, mask, result (new channel/selection/document)
@@ -355,7 +355,7 @@
 - [ ] Properties panel editing for adjustment layers with before/after toggle, clip toggle, visibility
 - [ ] Colour modes: Bitmap (resolution, method: threshold/pattern dither/diffusion dither/halftone screen/custom pattern, angle/frequency/shape), Grayscale, Duotone (monotone–quadtone inks, curves per ink, overprint colours), Indexed Colour (palette: exact/system/web/adaptive/perceptual/selective/custom/local, colours, forced, transparency, matte, dither diffusion/pattern/noise + amount, preserve exact colours), RGB, CMYK, Lab, Multichannel
 - [ ] Mode conversion warnings (flatten, discard adjustment layers, profile handling), convert with/without flatten
-- [ ] Bit depth 8/16/32 bits per channel conversion, 32-bit float operations throughout, HDR merge + toning (§16/§18)
+- [ ] Bit depth 8/16/32 bits per channel conversion, 32-bit float operations throughout, HDR merge + toning (§16/§18) — PLAN 27 evidence: 8/16/32 conversion clamps/drops/gains masters; float pixel tools, destructive+gallery filters, retouch, smart filters and full compositor stack (blend/mask/clipping/styles/fill/adjustment) run exact-float unclamped, HSL blend modes clamp to display cube; remains: HDR merge + toning parity (§16) and any operation outside that stack
 - [ ] Assign Profile, Convert to Profile (engine, intent, black point compensation, dither, flatten option), proof setup (§14)
 - [ ] Gamut warning, proof colours, out-of-gamut colour correction workflow
 - [ ] Colour Settings dialog (§14): working spaces RGB/CMYK/gray/spot, policies, conversion options, advanced controls (desaturate monitor colours, blend RGB colours using gamma, blend text colours using gamma)
@@ -405,7 +405,7 @@
 - [ ] Soft proofing accuracy vs print output; monitor profile handling in Tauri/browser (display P3/sRGB detection)
 - [ ] Convert to profile batch + assign in actions; profile conversion in Export As / Save for Web (convert to sRGB toggle)
 - [ ] Colour picker gamut warnings per working CMYK; Info panel second readout CMYK/Lab proof values
-- [ ] HDR display output (32-bit, PQ/HLG preview status), wide-gamut canvas rendering pipeline
+- [ ] HDR display output (32-bit, PQ/HLG preview status), wide-gamut canvas rendering pipeline — PLAN 27: 32-bit float document/export live, preview is the clamped 8-bit cache; remains: PQ/HLG HDR display output and wide-gamut canvas pipeline
 
 ## 15. Filters — Gallery & Classic
 
@@ -435,7 +435,7 @@
 - [ ] Camera Raw workspace (open RAW + filter on layers): histogram, clipping indicators, white balance (as shot/auto/daylight/cloudy/shade/tungsten/fluorescent/flash/custom, temperature/tint eyedropper), exposure, contrast, highlights, shadows, whites, blacks, texture, clarity, dehaze, vibrance, saturation
 - [ ] Tone curve panel (parametric regions + point curve per channel), colour mixer HSL per colour range, colour grading wheels (shadows/midtones/highlights/global, blending, balance), detail (sharpening amount/radius/detail/masking, noise reduction luminance/colour + detail/contrast/smoothness, AI denoise), optics (chromatic aberration, lens profile corrections, defringe), geometry (upright auto/level/vertical/full/guided, distortion, vertical/horizontal/rotate/scale/aspect, guided upright lines), effects (grain, vignetting), calibration (process version, shadow tint, red/green/blue primary hue/saturation), presets + snapshots, copy/paste settings, sync settings across images, filmstrip multi-image, save options (format, space, depth, resize, sharpening), open as smart object, done/cancel, default settings per camera/ISO/serial
 - [ ] Local adjustments in Camera Raw: masking (subject, sky, background, people, objects, brush, linear/radial gradient, colour range, luminance range, depth range, intersect/add/subtract masks), per-mask exposure/colour/detail sliders, heal/clone in RAW, red-eye, crop/straighten, presets (adaptive subject/sky/portrait)
-- [ ] Merge to HDR Pro: bracket alignment, remove ghosts, toning (edge glow, gamma, detail, exposure, shadow/highlight, vibrance/saturation, curve), 32-bit output, complete toning in ACR option
+- [ ] Merge to HDR Pro: bracket alignment, remove ghosts, toning (edge glow, gamma, detail, exposure, shadow/highlight, vibrance/saturation, curve), 32-bit output, complete toning in ACR option — PLAN 27: 32-bit float output document/export live; remains: bracket alignment/ghost removal and toning parity, complete-in-ACR option
 - [ ] Photomerge panorama: layouts (auto/perspective/cylindrical/spherical/collage/reposition), blend images, vignette removal, geometric distortion correction, content-aware fill transparent areas
 - [ ] Focus stacking (auto-blend layers: stack images, seamless tones/colours, content-aware fill)
 - [ ] Auto-blend layers panorama/stack modes; image stack statistics (§18)
@@ -550,14 +550,14 @@
 
 - [ ] PSD read/write: layers/groups/masks/vector masks/clipping, adjustment+fill layers with parameters, layer styles (all effects + multiple instances), smart objects embedded/linked, type layers editable, shape layers, channels/alpha/spot, paths/clipping path, layer comps, guides, slices, annotations, colour samplers, ICC profile, EXIF/XMP/IPTC, thumbnail, composite maximise-compatibility image
 - [ ] PSB read/write incl. >30k dimensions; PSD limits surfaced with PSB guidance
-- [ ] TIFF read/write: layers, alpha, spot, CMYK/Lab, 8/16/32-bit, compression (none/LZW/ZIP/JPEG), byte order, pyramid status, ICC, XMP
-- [ ] PNG read/write: 8/16-bit, interlace, transparency, ICC/gamma chunks, metadata
+- [ ] TIFF read/write: layers, alpha, spot, CMYK/Lab, 8/16/32-bit, compression (none/LZW/ZIP/JPEG), byte order, pyramid status, ICC, XMP — PLAN 27 evidence: 16-bit integer and 32-bit float TIFF read/write at full depth (float export composites masters); remains: layered/spot/CMYK/Lab TIFF, compression+byte-order options, pyramid, ICC/XMP embedding
+- [ ] PNG read/write: 8/16-bit, interlace, transparency, ICC/gamma chunks, metadata — PLAN 27 evidence: 16-bit PNG open/place/export at full uint16 precision; remains: interlace option, ICC/gamma chunk + metadata embedding
 - [ ] JPEG read/write: quality scale, baseline/progressive, chroma subsampling, ICC/EXIF/XMP, CMYK JPEG
-- [ ] WebP, AVIF, HEIC/HEIF, JPEG XL read/write with quality/lossless/alpha/ICC/HDR gain-map status
+- [ ] WebP, AVIF, HEIC/HEIF, JPEG XL read/write with quality/lossless/alpha/ICC/HDR gain-map status — PLAN 27 evidence: HEIC gain-map (ISO 21496-1 hdrgm, binary tmap, Apple headroom) and JXL 16-bit read at full depth, gain-map-less HEIC depth follows libheif PNG writer; remains: HEIC/JXL write (incl. gain-map authoring), quality/lossless/alpha/ICC options
 - [ ] GIF read/write: indexed, transparency, animation frames/delays/disposal, dither
 - [ ] PDF read (rasterise, §1) + PDF write (Photoshop PDF with layers/editing preservation, PDF/X presets, security, compression/downsample, output intent)
 - [ ] SVG read (smart object) + write (shape layers, export-as SVG with styling options); EPS read/write (preview, encoding, halftone, transfer function); DCS 1.0/2.0 status
-- [ ] OpenEXR read/write: half/float, channels, compression, alpha; Radiance HDR; Cineon/DPX; JPEG 2000
+- [ ] OpenEXR read/write: half/float, channels, compression, alpha; Radiance HDR; Cineon/DPX; JPEG 2000 — PLAN 27 evidence: EXR float read preserving values outside 0..1, chromaticities converted to linear sRGB; remains: EXR write (half/float, channels, compression), Radiance HDR, Cineon/DPX, JPEG 2000
 - [ ] RAW read via Camera Raw (§16) incl. DNG write/convert, XMP sidecars
 - [ ] BMP, TGA (alpha, RLE), ICO, PCX, PBM/PGM/PPM/PAM, SGI, IFF, WBMP read/write status per format
 - [ ] DICOM, FITS read/write status; video formats import/export (§20); 3D formats (§20)
@@ -572,7 +572,7 @@
 
 - [ ] Tile-based document model with mip pyramid; arbitrary canvas size to PSB limits; layer bounds beyond canvas
 - [ ] Compositing: all blend modes, opacity/fill, masks, clipping, groups pass-through/isolated, adjustment layers, layer styles, smart filters — order-of-operations matches Photoshop
-- [ ] Colour pipeline: working-space blending, gamma-correct blending option, 8/16/32-bit precision paths, dithering on depth reduction
+- [ ] Colour pipeline: working-space blending, gamma-correct blending option, 8/16/32-bit precision paths, dithering on depth reduction — PLAN 27 evidence: 16/32-bit precision paths end-to-end (decode, master, tools, filters, compositor, export), alpha compositing in linear light; remains: working-space/gamma-correct blending options and dithering on depth reduction
 - [ ] Non-destructive editing default: adjustment/fill/smart/filter/mask stack re-editable at any time
 - [ ] Undo/history over every operation incl. layer structure changes (§19)
 - [ ] Background save + background export with progress; operations queue with cancel
@@ -796,7 +796,7 @@
 - [ ] Colour Table dialog for indexed images (edit palette, load/save .act, sort by hue/luminance/popularity)
 - [ ] Duotone curves + ink overprint colours; monotone/tritone/quadtone presets (.ado)
 - [ ] Custom CMYK ink setup + separation setup save/load; gray/spot dot gain curves
-- [ ] 32-bit exposure preview slider + HDR histogram; negative/infinite float handling in filters
+- [ ] 32-bit exposure preview slider + HDR histogram; negative/infinite float handling in filters — PLAN 27 evidence: negative float values survive filters/compositor (invert below black, unclamped kernels); remains: exposure preview slider + HDR histogram UI, infinite/NaN float handling
 - [ ] Proof presets: working CMYK, legacy Macintosh/Windows RGB, monitor RGB, internet standard sRGB, colour blindness simulations
 - [ ] Assign vs convert on open for RGB/CMYK/gray independently; profile policy exceptions remembered
 
@@ -960,13 +960,13 @@
 - [ ] Brightness/Contrast modern + legacy formulas (legacy constants partial)
 - [ ] Levels input/output/gamma per channel, auto clip %, eyedropper solve, histogram
 - [ ] Curves monotone point curve + presets, draw smoothing, pencil-to-points
-- [ ] Exposure/offset/gamma HDR float headroom (32-bit)
+- [x] Exposure/offset/gamma HDR float headroom (32-bit) — verified 2026-12-30 (PLAN 27): headroom preserved in engine (`exposureValue(200,+1EV)=400`), float adjustment-layer composite and float TIFF export; `image-adjustments` + `image-depth` tests
 - [ ] Hue/Saturation master + per-range overlap, colourize; vibrance vs saturation
 - [ ] Colour Balance shadows/midtones/highlights, preserve luminosity
 - [ ] Black & White per-colour mix/tint/preset filters; Photo Filter density (mix model partial)
 - [ ] Channel Mixer matrix/constant/monochrome; Selective Colour relative/absolute; Colour Lookup trilinear (LUT parsing partial)
 - [ ] Invert; Posterize; Threshold; Gradient Map stops/reverse
-- [ ] Shadows/Highlights amount/tone/colour/midtone/clip (radius blur partial); HDR Toning methods (local adaptation partial)
+- [ ] Shadows/Highlights amount/tone/colour/midtone/clip (radius blur partial); HDR Toning methods (local adaptation partial) — PLAN 27: both now run on the float master unclamped; remains: radius-blur and local-adaptation fidelity
 - [ ] Match Colour stats/intensity/fade/neutralize, Replace Colour fuzziness, Equalize CDF, Auto Tone/Contrast/Colour, Variations, Desaturate
 - [ ] Apply Image/Calculations channel/invert/blend/opacity/mask/preserve transparency; adjustment-layer clip/mask/blend/opacity mix; split test-chart preview
 
