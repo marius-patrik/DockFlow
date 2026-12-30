@@ -62,6 +62,11 @@ options engine `mailings-address-block.ts` (pure): name formats
 never/always/if-different-from-home, postal-city vs city-state-postal
 city line, greeting formats with invalid-name fallback; defaults
 match the base composition. Server `document.mailings.*`
+label catalogues with geometry. Preview navigation engine
+`mailings-preview.ts` (pure): first/previous/next/last and go-to
+over included records only, clamped at both ends, stale or excluded
+current index snaps to the nearest included record. Server
+`document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Return-address default engine
 `packages/client/src/lib/document/mailings-return-address.ts` (pure,
