@@ -3,14 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import {
-  autoDimension,
-  constraintGlyphs,
-  dimensionFromExpression,
-  inferConstraints,
-  measureDimensions,
-  toggleRadiusDiameter,
-} from '@/lib/cad/sketch-dimensions';
+import { autoDimension } from '@/lib/cad/auto-dimension';
+import { constraintGlyphs } from '@/lib/cad/constraint-glyphs';
+import { dimensionFromExpression } from '@/lib/cad/dimension-from-expression';
+import { explodeSketchText } from '@/lib/cad/explode-sketch-text';
+import { importCurvesIntoSketch } from '@/lib/cad/import-curves-into-sketch';
+import { inferConstraints } from '@/lib/cad/infer-constraints';
+import { measureDimensions } from '@/lib/cad/measure-dimensions';
+import { projectToSketch } from '@/lib/cad/project-to-sketch';
+import { resolveSketchFrame } from '@/lib/cad/resolve-sketch-frame';
+import { setEntityRole } from '@/lib/cad/set-entity-role';
 import {
   buildCircle,
   buildEllipse,
@@ -25,14 +27,8 @@ import {
   scaleEntities,
   sketchHealth,
 } from '@/lib/cad/sketch-geometry';
-import {
-  explodeSketchText,
-  importCurvesIntoSketch,
-  projectToSketch,
-  resolveSketchFrame,
-  setEntityRole,
-  sketchLifecycle,
-} from '@/lib/cad/sketch-planes';
+import { sketchLifecycle } from '@/lib/cad/sketch-lifecycle';
+import { toggleRadiusDiameter } from '@/lib/cad/toggle-radius-diameter';
 import type {
   CadConstraint,
   CadDesign,

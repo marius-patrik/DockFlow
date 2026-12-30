@@ -5,29 +5,23 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  applyNamedViewOp,
-  applySelectionSetOp,
-  applyVisibilityOp,
-  CAD_DISPLAY_STYLES,
-  CAD_SELECTION_FILTERS,
-  CAD_STANDARD_VIEWS,
-  fitPose,
-  inspectMesh,
-  meshBounds,
-  normalizeCadViewport,
-  sectionAnalysis,
-  standardViewPose,
-  viewCubePose,
-} from '@/lib/cad/viewport';
-import {
-  applyBrowserOp,
-  browserTree,
-  closeDesignDecision,
-  explodedOffsets,
-  searchCadCommands,
-  undercutAnalysis,
-} from '@/lib/cad/viewport-interaction';
+import { applyBrowserOp } from '@/lib/cad/apply-browser-op';
+import { applyNamedViewOp } from '@/lib/cad/apply-named-view-op';
+import { applySelectionSetOp } from '@/lib/cad/apply-selection-set-op';
+import { applyVisibilityOp } from '@/lib/cad/apply-visibility-op';
+import { browserTree } from '@/lib/cad/browser-tree';
+import { closeDesignDecision } from '@/lib/cad/close-design-decision';
+import { explodedOffsets } from '@/lib/cad/exploded-offsets';
+import { fitPose } from '@/lib/cad/fit-pose';
+import { inspectMesh } from '@/lib/cad/inspect-mesh';
+import { meshBounds } from '@/lib/cad/mesh-bounds';
+import { normalizeCadViewport } from '@/lib/cad/normalize-cad-viewport';
+import { searchCadCommands } from '@/lib/cad/search-cad-commands';
+import { sectionAnalysis } from '@/lib/cad/section-analysis';
+import { standardViewPose } from '@/lib/cad/standard-view-pose';
+import { undercutAnalysis } from '@/lib/cad/undercut-analysis';
+import { viewCubePose } from '@/lib/cad/view-cube-pose';
+import { CAD_DISPLAY_STYLES, CAD_SELECTION_FILTERS, CAD_STANDARD_VIEWS } from '@/lib/cad/viewport';
 import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 

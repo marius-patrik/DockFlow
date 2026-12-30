@@ -1,7 +1,9 @@
 /** Part 5 of 5 — split from ../drawings.ts; entry re-exports all parts. */
 import type { CadDesign, CadDrawing, CadRecomputeResult } from '../../cad-types';
-import { drawingBendRows, drawingBomRows, drawingHoleRows } from '../drawing-tables';
-import { findMaterial } from '../materials';
+import { drawingBendRows } from '../drawing-bend-rows';
+import { drawingBomRows } from '../drawing-bom-rows';
+import { drawingHoleRows } from '../drawing-hole-rows';
+import { findMaterial } from '../find-material';
 import type { GeneratedDrawing } from './part-01';
 import { drawingModelHash, drawingSheetSize, meshTriangles, validateDrawing } from './part-01';
 import type { ViewContext, ViewTransform } from './part-02';

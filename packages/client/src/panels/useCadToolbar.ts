@@ -1,7 +1,8 @@
 import { Box, Circle, Download, Plus, Square, Upload } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { CAD_COMMANDS, formatCadLength, normalizeCustomisation } from '@/lib/cad/customisation';
-import { tangentPlaneFeature, tangentPlaneFromPrimitive } from '@/lib/cad/solid-tangent-plane';
+import { CAD_COMMANDS } from '@/lib/cad/customisation';
+import { formatCadLength } from '@/lib/cad/customisation-format-cad-length';
+import { normalizeCustomisation } from '@/lib/cad/normalize-customisation';
 import type { CadPointRef } from '@/lib/cad-types/part-01';
 import { registerCommand } from '@/lib/keybindings';
 import { useToolbarContributions } from '@/lib/toolbar';

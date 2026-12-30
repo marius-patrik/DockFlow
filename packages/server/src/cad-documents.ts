@@ -1,19 +1,20 @@
 import { cadDesigns } from '@dockflow/client/db/schema';
-import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
+import { cadDesignFromTemplate } from '@dockflow/client/lib/cad/cad-design-from-template';
+import { cadDesignThumbnailSvg } from '@dockflow/client/lib/cad/cad-design-thumbnail-svg';
+import { cadProjectTree } from '@dockflow/client/lib/cad/cad-project-tree';
+import { cadRecentDesigns } from '@dockflow/client/lib/cad/cad-recent-designs';
+import { cadRecoveryOffer } from '@dockflow/client/lib/cad/cad-recovery-offer';
 import {
   CAD_RECOVERY_PREFIX,
   CAD_TEMPLATES,
   type CadLibraryEntry,
-  cadDesignFromTemplate,
-  cadDesignThumbnailSvg,
-  cadProjectTree,
-  cadRecentDesigns,
-  cadRecoveryOffer,
-  normalizeCadDocumentMeta,
-  searchCadLibrary,
-  validateCustomProperties,
 } from '@dockflow/client/lib/cad/documents';
-import { CAD_VERSION_PREFIX, isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
+import { isCadCollabRowName } from '@dockflow/client/lib/cad/is-cad-collab-row-name';
+import { isCadVersionRowName } from '@dockflow/client/lib/cad/is-cad-version-row-name';
+import { normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/normalize-cad-document-meta';
+import { searchCadLibrary } from '@dockflow/client/lib/cad/search-cad-library';
+import { validateCustomProperties } from '@dockflow/client/lib/cad/validate-custom-properties';
+import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
 import type { CadDesign, CadDocumentMeta } from '@dockflow/client/lib/cad-types';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';

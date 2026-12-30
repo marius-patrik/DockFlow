@@ -2,13 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import {
-  CHAMFER_MODES,
-  FACE_SETS,
-  FILLET_MODES,
-  resolveChamfer,
-  resolveFillet,
-} from '@/lib/cad/dress-up';
+import { CHAMFER_MODES, FACE_SETS, FILLET_MODES } from '@/lib/cad/dress-up';
+import { resolveChamfer } from '@/lib/cad/resolve-chamfer';
+import { resolveFillet } from '@/lib/cad/resolve-fillet';
 import type {
   CadChamferMode,
   CadDesign,

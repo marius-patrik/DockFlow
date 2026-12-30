@@ -1,12 +1,9 @@
-import {
-  colourMapLegend,
-  dimensionLabel,
-  formatCadCount,
-  formatCadDate,
-  formatCadNumber,
-  normalizeCadLocale,
-  viewportContrastCheck,
-} from '@dockflow/client/lib/cad/accessibility';
+import { colourMapLegend } from '@dockflow/client/lib/cad/colour-map-legend';
+import { dimensionLabel } from '@dockflow/client/lib/cad/dimension-label';
+import { formatCadCount } from '@dockflow/client/lib/cad/format-cad-count';
+import { formatCadDate } from '@dockflow/client/lib/cad/format-cad-date';
+import { formatCadNumber } from '@dockflow/client/lib/cad/format-cad-number';
+import { normalizeCadLocale } from '@dockflow/client/lib/cad/normalize-cad-locale';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -19,6 +16,7 @@ import {
   verificationCatalogue,
   verificationReport,
 } from '@dockflow/client/lib/cad/verification';
+import { viewportContrastCheck } from '@dockflow/client/lib/cad/viewport-contrast-check';
 import type {
   CadDesign,
   CadMassProperties,

@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { cadThreadStandard, normalizeCustomisation } from '@/lib/cad/customisation';
+import { cadThreadStandard } from '@/lib/cad/cad-thread-standard';
 import {
   type CadHoleDepthType,
   type CadHoleFit,
-  resolveHolePlan,
   THREAD_CATALOGUE,
   THREAD_CLASSES,
-  threadCallout,
 } from '@/lib/cad/hole-thread';
+import { normalizeCustomisation } from '@/lib/cad/normalize-customisation';
+import { resolveHolePlan } from '@/lib/cad/resolve-hole-plan';
+import { threadCallout } from '@/lib/cad/thread-callout';
 import type { CadDesign, CadThreadSpec } from '@/lib/cad-types';
 
 /**

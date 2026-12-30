@@ -4,27 +4,25 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  activateComponent,
-  activeComponentId,
-  addBody,
-  assignBodyMaterial,
-  componentFromBody,
-  componentToBody,
-  createRigidGroup,
-  deleteRigidGroup,
-  groundComponent,
-  moveRigidGroup,
-  normalizeBodies,
-  normalizeRigidGroups,
-  ROOT_COMPONENT_ID,
-  reconcileBodies,
-  renameBody,
-  setBodyVisible,
-  setComponentOrigin,
-  validateBodies,
-} from '@/lib/cad/bodies';
-import { allMaterials } from '@/lib/cad/materials';
+import { activateComponent } from '@/lib/cad/activate-component';
+import { activeComponentId } from '@/lib/cad/active-component-id';
+import { addBody } from '@/lib/cad/add-body';
+import { allMaterials } from '@/lib/cad/all-materials';
+import { assignBodyMaterial } from '@/lib/cad/assign-body-material';
+import { ROOT_COMPONENT_ID } from '@/lib/cad/bodies';
+import { componentFromBody } from '@/lib/cad/component-from-body';
+import { componentToBody } from '@/lib/cad/component-to-body';
+import { createRigidGroup } from '@/lib/cad/create-rigid-group';
+import { deleteRigidGroup } from '@/lib/cad/delete-rigid-group';
+import { groundComponent } from '@/lib/cad/ground-component';
+import { moveRigidGroup } from '@/lib/cad/move-rigid-group';
+import { normalizeBodies } from '@/lib/cad/normalize-bodies';
+import { normalizeRigidGroups } from '@/lib/cad/normalize-rigid-groups';
+import { reconcileBodies } from '@/lib/cad/reconcile-bodies';
+import { renameBody } from '@/lib/cad/rename-body';
+import { setBodyVisible } from '@/lib/cad/set-body-visible';
+import { setComponentOrigin } from '@/lib/cad/set-component-origin';
+import { validateBodies } from '@/lib/cad/validate-bodies';
 import type { CadBodyResult, CadDesign } from '@/lib/cad-types';
 
 /**

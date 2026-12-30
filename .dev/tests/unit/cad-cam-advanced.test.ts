@@ -10,8 +10,8 @@ import {
   nestParts,
   stockVerification,
 } from '../../../packages/client/src/lib/cad/cam-additive';
-import { postProcessCam } from '../../../packages/client/src/lib/cad/cam-post';
-import { probeWorkOffsetUpdate } from '../../../packages/client/src/lib/cad/cam-turning';
+import { postProcessCam } from '../../../packages/client/src/lib/cad/post-process-cam';
+import { probeWorkOffsetUpdate } from '../../../packages/client/src/lib/cad/probe-work-offset-update';
 import type {
   CadCamOperation,
   CadCamSetup,

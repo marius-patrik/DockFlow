@@ -1,24 +1,20 @@
 import { Download, Plus, Star, Trash2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  deleteFeatureWithHealing,
-  modelParameters,
-  parametersToCsv,
-  sortParameters,
-} from '@/lib/cad/history';
-import {
-  applyFeatureEdit,
-  capturePosition,
-  convertDirectToParametric,
-  deletePreview,
-  featureEditFields,
-  reorderFeature,
-  repairReference,
-  setHistoryCapture,
-  syncLinkedParameters,
-  timelineEntries,
-} from '@/lib/cad/history-depth';
+import { applyFeatureEdit } from '@/lib/cad/apply-feature-edit';
+import { capturePosition } from '@/lib/cad/capture-position';
+import { convertDirectToParametric } from '@/lib/cad/convert-direct-to-parametric';
+import { deleteFeatureWithHealing } from '@/lib/cad/delete-feature-with-healing';
+import { deletePreview } from '@/lib/cad/delete-preview';
+import { featureEditFields } from '@/lib/cad/feature-edit-fields';
+import { modelParameters } from '@/lib/cad/model-parameters';
+import { parametersToCsv } from '@/lib/cad/parameters-to-csv';
+import { reorderFeature } from '@/lib/cad/reorder-feature';
+import { repairReference } from '@/lib/cad/repair-reference';
+import { setHistoryCapture } from '@/lib/cad/set-history-capture';
+import { sortParameters } from '@/lib/cad/sort-parameters';
+import { syncLinkedParameters } from '@/lib/cad/sync-linked-parameters';
+import { timelineEntries } from '@/lib/cad/timeline-entries';
 import type { CadDesign, CadParameterUnit } from '@/lib/cad-types';
 import { HistoryFeatureSection } from './HistorySection/feature-section';
 import { downloadCsv, uid, useHistorySection } from './HistorySection/use-history-section';

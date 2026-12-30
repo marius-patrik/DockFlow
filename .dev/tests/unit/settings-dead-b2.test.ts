@@ -31,15 +31,13 @@ import {
   blenderToneExposure,
   blenderZoomToMouse,
 } from '../../../packages/client/src/lib/blender/workspaces';
-import {
-  cadNewDesignDefaults,
-  cadPixelRatio,
-  cadThreadStandard,
-  cadViewportBackground,
-  cadViewportEdgeColour,
-  DEFAULT_CAD_PREFERENCES,
-  formatCadLength,
-} from '../../../packages/client/src/lib/cad/customisation';
+import { cadNewDesignDefaults } from '../../../packages/client/src/lib/cad/cad-new-design-defaults';
+import { cadPixelRatio } from '../../../packages/client/src/lib/cad/cad-pixel-ratio';
+import { cadThreadStandard } from '../../../packages/client/src/lib/cad/cad-thread-standard';
+import { cadViewportBackground } from '../../../packages/client/src/lib/cad/cad-viewport-background';
+import { cadViewportEdgeColour } from '../../../packages/client/src/lib/cad/cad-viewport-edge-colour';
+import { DEFAULT_CAD_PREFERENCES } from '../../../packages/client/src/lib/cad/customisation';
+import { formatCadLength } from '../../../packages/client/src/lib/cad/customisation-format-cad-length';
 import {
   DEFAULT_PCB_PREFERENCES,
   pcbGridPositions,

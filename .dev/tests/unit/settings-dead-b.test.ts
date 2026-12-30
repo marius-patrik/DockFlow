@@ -15,11 +15,9 @@ import {
   blenderResolutionScale,
   blenderShowGizmos,
 } from '../../../packages/client/src/lib/blender/workspaces';
-import {
-  cadRecoveryIntervalMs,
-  DEFAULT_CAD_PREFERENCES,
-  snapSketchPoint,
-} from '../../../packages/client/src/lib/cad/customisation';
+import { cadRecoveryIntervalMs } from '../../../packages/client/src/lib/cad/cad-recovery-interval-ms';
+import { DEFAULT_CAD_PREFERENCES } from '../../../packages/client/src/lib/cad/customisation';
+import { snapSketchPoint } from '../../../packages/client/src/lib/cad/snap-sketch-point';
 import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,

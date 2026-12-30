@@ -1,20 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { cadAutosaveDue } from '../../../packages/client/src/lib/cad/cad-autosave-due';
+import { cadDesignFromTemplate } from '../../../packages/client/src/lib/cad/cad-design-from-template';
+import { cadDesignThumbnailSvg } from '../../../packages/client/src/lib/cad/cad-design-thumbnail-svg';
+import { cadProjectTree } from '../../../packages/client/src/lib/cad/cad-project-tree';
+import { cadRecentDesigns } from '../../../packages/client/src/lib/cad/cad-recent-designs';
+import { cadRecoveryOffer } from '../../../packages/client/src/lib/cad/cad-recovery-offer';
+import { defaultCadDocumentMeta } from '../../../packages/client/src/lib/cad/default-cad-document-meta';
 import {
   CAD_TEMPLATES,
   type CadLibraryEntry,
-  cadAutosaveDue,
-  cadDesignFromTemplate,
-  cadDesignThumbnailSvg,
-  cadProjectTree,
-  cadRecentDesigns,
-  cadRecoveryOffer,
-  defaultCadDocumentMeta,
-  formatCadLength,
-  normalizeCadDocumentMeta,
-  parseCadLength,
-  searchCadLibrary,
-  validateCustomProperties,
 } from '../../../packages/client/src/lib/cad/documents';
+import { formatCadLength } from '../../../packages/client/src/lib/cad/documents-format-cad-length';
+import { normalizeCadDocumentMeta } from '../../../packages/client/src/lib/cad/normalize-cad-document-meta';
+import { parseCadLength } from '../../../packages/client/src/lib/cad/parse-cad-length';
+import { searchCadLibrary } from '../../../packages/client/src/lib/cad/search-cad-library';
+import { validateCustomProperties } from '../../../packages/client/src/lib/cad/validate-custom-properties';
 
 function entry(partial: Partial<CadLibraryEntry>): CadLibraryEntry {
   return {

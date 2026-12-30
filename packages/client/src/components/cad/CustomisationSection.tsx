@@ -11,8 +11,8 @@ import {
   CAD_SCRIPT_HELP,
   CAD_WORKSPACES,
   MOUSE_PRESETS,
-  normalizeCustomisation,
 } from '@/lib/cad/customisation';
+import { normalizeCustomisation } from '@/lib/cad/normalize-customisation';
 import type { CadCustomisation, CadDesign, CadMousePreset, CadWorkspaceId } from '@/lib/cad-types';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';

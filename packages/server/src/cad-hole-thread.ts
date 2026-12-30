@@ -1,9 +1,7 @@
-import {
-  holeThreadCatalogue,
-  resolveHolePlan,
-  resolveThread,
-  threadCallout,
-} from '@dockflow/client/lib/cad/hole-thread';
+import { holeThreadCatalogue } from '@dockflow/client/lib/cad/hole-thread-catalogue';
+import { resolveHolePlan } from '@dockflow/client/lib/cad/resolve-hole-plan';
+import { resolveThread } from '@dockflow/client/lib/cad/resolve-thread';
+import { threadCallout } from '@dockflow/client/lib/cad/thread-callout';
 import { z } from 'zod';
 import { num, threadSpecInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';

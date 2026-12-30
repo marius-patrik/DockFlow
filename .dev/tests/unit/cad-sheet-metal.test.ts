@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  bendAllowance,
-  bendAllowanceTable,
-  bendDeduction,
-  DEFAULT_SHEET_METAL_RULE,
-  nestFlatPattern,
-  sheetMetalFlatPattern,
-} from '../../../packages/client/src/lib/cad/sheet-metal';
+import { bendAllowance } from '../../../packages/client/src/lib/cad/bend-allowance';
+import { bendAllowanceTable } from '../../../packages/client/src/lib/cad/bend-allowance-table';
+import { bendDeduction } from '../../../packages/client/src/lib/cad/bend-deduction';
+import { nestFlatPattern } from '../../../packages/client/src/lib/cad/nest-flat-pattern';
+import { DEFAULT_SHEET_METAL_RULE } from '../../../packages/client/src/lib/cad/sheet-metal';
+import { sheetMetalFlatPattern } from '../../../packages/client/src/lib/cad/sheet-metal-flat-pattern';
 import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
 
 const tray: CadDesign = {

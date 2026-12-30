@@ -1,16 +1,18 @@
 /** Shared helpers/inputs for the cad router parts (split from ../cad.ts). */
 
 import type { cadDesigns } from '@dockflow/client/db/schema';
-import { normalizeStoryboard } from '@dockflow/client/lib/cad/animation';
+import { applyCadHistory } from '@dockflow/client/lib/cad/apply-cad-history';
 import { generateCamToolpaths } from '@dockflow/client/lib/cad/cam';
-import { camSetupSheet, simulateCamToolpaths } from '@dockflow/client/lib/cad/cam-post';
-import { drawingToPdf } from '@dockflow/client/lib/cad/drawing-export';
+import { camSetupSheet } from '@dockflow/client/lib/cad/cam-setup-sheet';
+import { defaultRenderScene } from '@dockflow/client/lib/cad/default-render-scene';
+import { drawingToPdf } from '@dockflow/client/lib/cad/drawing-to-pdf';
 import { generateDrawing } from '@dockflow/client/lib/cad/drawings';
-import { normalizeGenerativeStudy } from '@dockflow/client/lib/cad/generative';
-import { applyCadHistory } from '@dockflow/client/lib/cad/history';
-import { resolveHolePlan, resolveThread } from '@dockflow/client/lib/cad/hole-thread';
-import { defaultRenderScene } from '@dockflow/client/lib/cad/render';
+import { normalizeGenerativeStudy } from '@dockflow/client/lib/cad/normalize-generative-study';
+import { normalizeStoryboard } from '@dockflow/client/lib/cad/normalize-storyboard';
 import { resolveDesignParameters } from '@dockflow/client/lib/cad/resolve-design-parameters';
+import { resolveHolePlan } from '@dockflow/client/lib/cad/resolve-hole-plan';
+import { resolveThread } from '@dockflow/client/lib/cad/resolve-thread';
+import { simulateCamToolpaths } from '@dockflow/client/lib/cad/simulate-cam-toolpaths';
 import { solveSimulation, studyMaterial } from '@dockflow/client/lib/cad/simulation';
 import { solveSketch } from '@dockflow/client/lib/cad/solve-sketch';
 import type {

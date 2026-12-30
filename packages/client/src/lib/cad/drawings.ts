@@ -1,10 +1,5 @@
 /** Split into declaration parts under ./drawings/ so no single file is a god-file. */
 
-export {
-  fitDeviations,
-  generalToleranceMm,
-  renumberBalloons,
-} from './drawing-tables';
 export type {
   DrawingBendRow,
   DrawingBomRow,
@@ -24,3 +19,6 @@ export {
 } from './drawings/part-01';
 export { scaleLabel } from './drawings/part-03';
 export { generateDrawing } from './drawings/part-05';
+export { fitDeviations } from './fit-deviations';
+export { generalToleranceMm } from './general-tolerance-mm';
+export { renumberBalloons } from './renumber-balloons';

@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  drawingSheetToSvg,
-  drawingToDxf,
-  drawingToPdf,
-} from '../../../packages/client/src/lib/cad/drawing-export';
+import { drawingSheetToSvg } from '../../../packages/client/src/lib/cad/drawing-sheet-to-svg';
+import { drawingToDxf } from '../../../packages/client/src/lib/cad/drawing-to-dxf';
+import { drawingToPdf } from '../../../packages/client/src/lib/cad/drawing-to-pdf';
 import {
   createDefaultDrawing,
   drawingModelHash,

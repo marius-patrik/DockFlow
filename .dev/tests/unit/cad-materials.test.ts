@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
+import { calibrateCanvas } from '../../../packages/client/src/lib/cad/calibrate-canvas';
+import { copyAppearanceToCustom } from '../../../packages/client/src/lib/cad/copy-appearance-to-custom';
+import { copyMaterialToCustom } from '../../../packages/client/src/lib/cad/copy-material-to-custom';
+import { findMaterial } from '../../../packages/client/src/lib/cad/find-material';
+import { massAnalysis } from '../../../packages/client/src/lib/cad/mass-analysis';
+import { massGrams } from '../../../packages/client/src/lib/cad/mass-grams';
 import {
   APPEARANCE_LIBRARY,
-  calibrateCanvas,
-  copyAppearanceToCustom,
-  copyMaterialToCustom,
-  findMaterial,
-  massAnalysis,
-  massGrams,
-  normalizeAppearance,
   PHYSICAL_MATERIAL_LIBRARY,
-  resolveAppearance,
-  textureTransform,
 } from '../../../packages/client/src/lib/cad/materials';
+import { normalizeAppearance } from '../../../packages/client/src/lib/cad/normalize-appearance';
+import { resolveAppearance } from '../../../packages/client/src/lib/cad/resolve-appearance';
+import { textureTransform } from '../../../packages/client/src/lib/cad/texture-transform';
 import { type CadDesign, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
 
 describe('cad materials library (§10)', () => {

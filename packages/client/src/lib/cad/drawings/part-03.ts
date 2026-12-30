@@ -1,8 +1,10 @@
 /** Part 3 of 5 — split from ../drawings.ts; entry re-exports all parts. */
 import type { CadDesign, CadDrawingDimension, CadDrawingView } from '../../cad-types';
-import { sampleStoryboard } from '../animation';
-import { holeCallout, holeFeatures, toleranceText } from '../drawing-tables';
-import { sheetMetalFlatPattern } from '../sheet-metal';
+import { holeCallout } from '../hole-callout';
+import { holeFeatures } from '../hole-features';
+import { sampleStoryboard } from '../sample-storyboard';
+import { sheetMetalFlatPattern } from '../sheet-metal-flat-pattern';
+import { toleranceText } from '../tolerance-text';
 import type { DrawingPrimitive, Segment, Triangle, Vec2, Vec3 } from './part-01';
 import {
   add,

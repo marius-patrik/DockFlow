@@ -7,12 +7,16 @@ import type {
   CadSimulationStudy,
 } from '../../cad-types';
 import { defaultCadDesign } from '../../cad-types';
-import { clampJointValues, evaluateAssembly } from '../assembly';
+import { bendAllowance } from '../bend-allowance';
+import { bendDeduction } from '../bend-deduction';
 import { generateCamToolpaths } from '../cam';
-import { simulateCamToolpaths } from '../cam-post';
+import { clampJointValues } from '../clamp-joint-values';
 import { createDefaultDrawing, generateDrawing } from '../drawings';
-import { findMaterial, PHYSICAL_MATERIAL_LIBRARY } from '../materials';
-import { bendAllowance, bendDeduction, sheetMetalFlatPattern } from '../sheet-metal';
+import { evaluateAssembly } from '../evaluate-assembly';
+import { findMaterial } from '../find-material';
+import { PHYSICAL_MATERIAL_LIBRARY } from '../materials';
+import { sheetMetalFlatPattern } from '../sheet-metal-flat-pattern';
+import { simulateCamToolpaths } from '../simulate-cam-toolpaths';
 import { solveSimulation } from '../simulation';
 import { solveSketch } from '../solve-sketch';
 import type {

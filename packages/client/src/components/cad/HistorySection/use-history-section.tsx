@@ -1,8 +1,9 @@
 /** Extracted from ../HistorySection.tsx (ratchet split): CAD history parameters and feature actions hook. Behavior preserved verbatim. */
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { configurationsFromCsv, parametersFromCsv } from '@/lib/cad/history';
-import { lostReferences } from '@/lib/cad/history-depth';
+import { configurationsFromCsv } from '@/lib/cad/configurations-from-csv';
+import { lostReferences } from '@/lib/cad/lost-references';
+import { parametersFromCsv } from '@/lib/cad/parameters-from-csv';
 import type { CadDesign } from '@/lib/cad-types';
 
 /**

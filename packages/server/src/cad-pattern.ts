@@ -1,8 +1,6 @@
-import {
-  flangePatternCatalogue,
-  resolveFlangePattern,
-} from '@dockflow/client/lib/cad/flange-pattern';
-import { patternCatalogue, resolveMirror, resolvePattern } from '@dockflow/client/lib/cad/patterns';
+import { patternCatalogue } from '@dockflow/client/lib/cad/pattern-catalogue';
+import { resolveMirror } from '@dockflow/client/lib/cad/resolve-mirror';
+import { resolvePattern } from '@dockflow/client/lib/cad/resolve-pattern';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

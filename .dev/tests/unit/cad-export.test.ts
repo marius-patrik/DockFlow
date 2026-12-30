@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateAssembly } from '../../../packages/client/src/lib/cad/assembly';
+import { evaluateAssembly } from '../../../packages/client/src/lib/cad/evaluate-assembly';
 import {
   arcCentre,
   bodiesTo3mfModel,

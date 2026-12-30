@@ -13,19 +13,15 @@ import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStat
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
-import {
-  cadAnnouncement,
-  normalizeCadAccessibility,
-  normalizeCadLocale,
-} from '@/lib/cad/accessibility';
-import {
-  cadNewDesignDefaults,
-  cadRecoveryIntervalMs,
-  formatCadLength,
-  normalizeCustomisation,
-} from '@/lib/cad/customisation';
-import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
-import { deleteFeatureWithHealing } from '@/lib/cad/history';
+import { cadAnnouncement } from '@/lib/cad/cad-announcement';
+import { cadNewDesignDefaults } from '@/lib/cad/cad-new-design-defaults';
+import { cadRecoveryIntervalMs } from '@/lib/cad/cad-recovery-interval-ms';
+import { formatCadLength } from '@/lib/cad/customisation-format-cad-length';
+import { deleteFeatureWithHealing } from '@/lib/cad/delete-feature-with-healing';
+import { normalizeCadAccessibility } from '@/lib/cad/normalize-cad-accessibility';
+import { normalizeCadDocumentMeta } from '@/lib/cad/normalize-cad-document-meta';
+import { normalizeCadLocale } from '@/lib/cad/normalize-cad-locale';
+import { normalizeCustomisation } from '@/lib/cad/normalize-customisation';
 import {
   type CadConstraint,
   type CadDesign,

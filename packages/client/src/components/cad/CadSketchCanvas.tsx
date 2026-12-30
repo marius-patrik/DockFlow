@@ -2,8 +2,8 @@ import { Circle, Square, Trash2 } from 'lucide-react';
 import { type Dispatch, type MutableRefObject, type SetStateAction, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { CAD_SKETCH_ENTITY_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';
-import { snapSketchPoint } from '@/lib/cad/customisation';
 import { occurrenceKeys } from '@/lib/cad/occurrence-keys';
+import { snapSketchPoint } from '@/lib/cad/snap-sketch-point';
 import {
   type CadConstraint,
   type CadFeature,

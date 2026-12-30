@@ -2,16 +2,11 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import {
-  ALIGN_FACES,
-  COMBINE_OPERATIONS,
-  PULL_AXES,
-  resolveAlign,
-  resolveCombine,
-  resolveDraft,
-  resolveMove,
-  TOOL_SHAPES,
-} from '@/lib/cad/modify';
+import { ALIGN_FACES, COMBINE_OPERATIONS, PULL_AXES, TOOL_SHAPES } from '@/lib/cad/modify';
+import { resolveAlign } from '@/lib/cad/resolve-align';
+import { resolveCombine } from '@/lib/cad/resolve-combine';
+import { resolveDraft } from '@/lib/cad/resolve-draft';
+import { resolveMove } from '@/lib/cad/resolve-move';
 import type {
   CadAlignFace,
   CadAxis,

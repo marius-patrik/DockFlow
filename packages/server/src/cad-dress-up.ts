@@ -1,8 +1,6 @@
-import {
-  deleteFaceHealCatalogue,
-  resolveDeleteFaceHeal,
-} from '@dockflow/client/lib/cad/delete-face-heal';
-import { dressUpCatalogue, resolveChamfer, resolveFillet } from '@dockflow/client/lib/cad/dress-up';
+import { dressUpCatalogue } from '@dockflow/client/lib/cad/dress-up-catalogue';
+import { resolveChamfer } from '@dockflow/client/lib/cad/resolve-chamfer';
+import { resolveFillet } from '@dockflow/client/lib/cad/resolve-fillet';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

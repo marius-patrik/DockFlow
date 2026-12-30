@@ -1,31 +1,12 @@
-/**
- * CAD slice 17 pure logic: accessibility (§18) + internationalisation
- * foundations (§19) — contract .agents/notes/plans/cad-accessibility-i18n.md.
- * Prefs/alt-text normalisation, colour-independent state descriptors,
- * colour-vision-safe sequential colour maps, viewport contrast checks,
- * screen-reader announcements, the accessible browser/timeline tree
- * model, locale number/date/plural/dimension formatting, EN/CS/SK
- * terminology, keyboard help and localised diagnostics. No DOM here so
- * the panel, the server procedures and the tests share one engine.
- * Contrast maths and the roving-list keyboard model are reused from
- * music-accessibility (one implementation app-wide).
- */
-
-import type { CadAccessibilityState, CadDesign } from '../cad-types';
-import { contrastRatio, hexToRgb, reducedMotionDecision } from '../music-accessibility';
+import type { CadAccessibilityState } from '../cad-types';
+import { formatCadCount } from './format-cad-count';
+import { stateDescriptor } from './state-descriptor';
 
 export { nextListIndex, typeaheadIndex } from '../music-accessibility';
 
 export type CadLocale = 'en' | 'cs' | 'sk';
 
-export function normalizeCadLocale(raw: string | null | undefined): CadLocale {
-  const base = (raw ?? 'en').toLowerCase().split('-')[0];
-  return base === 'cs' || base === 'sk' ? base : 'en';
-}
-
-const INTL_LOCALE: Record<CadLocale, string> = { en: 'en-GB', cs: 'cs-CZ', sk: 'sk-SK' };
-
-// --- Prefs + alt text ----------------------------------------------------
+export const INTL_LOCALE: Record<CadLocale, string> = { en: 'en-GB', cs: 'cs-CZ', sk: 'sk-SK' };
 
 export const DEFAULT_CAD_ACCESSIBILITY: CadAccessibilityState = {
   prefs: {
@@ -40,59 +21,6 @@ export const DEFAULT_CAD_ACCESSIBILITY: CadAccessibilityState = {
   componentAltText: {},
   renderAltText: {},
 };
-
-function cleanAltRecord(raw: unknown): Record<string, string> {
-  if (!raw || typeof raw !== 'object') return {};
-  const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof value === 'string' && value.trim())
-      out[key.slice(0, 100)] = value.trim().slice(0, 500);
-    if (Object.keys(out).length >= 500) break;
-  }
-  return out;
-}
-
-export function normalizeCadAccessibility(
-  raw: Partial<CadAccessibilityState> | null | undefined,
-): CadAccessibilityState {
-  const prefs = (raw?.prefs ?? {}) as Partial<CadAccessibilityState['prefs']>;
-  const scale = Number(prefs.textScale);
-  return {
-    prefs: {
-      announce: prefs.announce !== false,
-      highContrastViewport: prefs.highContrastViewport === true,
-      colourMap:
-        prefs.colourMap === 'cividis' || prefs.colourMap === 'monochrome'
-          ? prefs.colourMap
-          : 'viridis',
-      motion: prefs.motion === 'reduced' || prefs.motion === 'full' ? prefs.motion : 'system',
-      largeTargets: prefs.largeTargets === true,
-      textScale: Number.isFinite(scale) ? Math.min(1.5, Math.max(1, scale)) : 1,
-    },
-    designAltText:
-      typeof raw?.designAltText === 'string' ? raw.designAltText.trim().slice(0, 1000) : '',
-    componentAltText: cleanAltRecord(raw?.componentAltText),
-    renderAltText: cleanAltRecord(raw?.renderAltText),
-  };
-}
-
-/** Alt text for a component/render, falling back to its name. */
-export function altTextFor(
-  state: CadAccessibilityState,
-  kind: 'design' | 'component' | 'render',
-  id: string,
-  fallbackName: string,
-): string {
-  const stored =
-    kind === 'design'
-      ? state.designAltText
-      : kind === 'component'
-        ? state.componentAltText[id]
-        : state.renderAltText[id];
-  return stored?.trim() ? stored : fallbackName;
-}
-
-// --- Colour-independent state ---------------------------------------------
 
 export type CadStateId =
   | 'fully-constrained'
@@ -178,15 +106,6 @@ export const CAD_STATE_DESCRIPTORS: CadStateDescriptor[] = [
   },
 ];
 
-export function stateDescriptor(id: CadStateId): CadStateDescriptor {
-  return (
-    CAD_STATE_DESCRIPTORS.find((entry) => entry.id === id) ??
-    (CAD_STATE_DESCRIPTORS[9] as CadStateDescriptor)
-  );
-}
-
-// --- Colour-vision-safe sequential colour maps ----------------------------
-
 /**
  * Sequential maps for simulation/draft/thickness colouring. Viridis and
  * cividis are perceptually uniform and stay ordered under deuteranopia,
@@ -222,66 +141,9 @@ export const CAD_COLOUR_MAPS: Record<
   },
 };
 
-function toHex(value: number): string {
-  return Math.round(Math.min(255, Math.max(0, value)))
-    .toString(16)
-    .padStart(2, '0')
-    .toUpperCase();
-}
-
-/** Sample a colour map at fraction 0..1 (linear interpolation, clamped). */
-export function colourMapAt(
-  map: CadAccessibilityState['prefs']['colourMap'],
-  fraction: number,
-): string {
-  const stops = CAD_COLOUR_MAPS[map].stops;
-  const clamped = Math.min(1, Math.max(0, Number.isFinite(fraction) ? fraction : 0));
-  const position = clamped * (stops.length - 1);
-  const lower = Math.min(stops.length - 2, Math.floor(position));
-  const mix = position - lower;
-  const a = hexToRgb(stops[lower] as string) ?? { r: 0, g: 0, b: 0 };
-  const b = hexToRgb(stops[lower + 1] as string) ?? a;
-  return `#${toHex(a.r + (b.r - a.r) * mix)}${toHex(a.g + (b.g - a.g) * mix)}${toHex(a.b + (b.b - a.b) * mix)}`;
-}
-
-// --- Locale formatting (§19) ----------------------------------------------
-
-export function formatCadNumber(
-  value: number,
-  locale: CadLocale,
-  options: { precision?: number; unit?: string } = {},
-): string {
-  const precision = Math.min(6, Math.max(0, options.precision ?? 2));
-  const formatted = new Intl.NumberFormat(INTL_LOCALE[locale], {
-    minimumFractionDigits: precision,
-    maximumFractionDigits: precision,
-  }).format(Number.isFinite(value) ? value : 0);
-  return options.unit ? `${formatted} ${options.unit}` : formatted;
-}
-
-/** Dimension field label with unit, for assistive tech. */
-export function dimensionLabel(
-  name: string,
-  value: number,
-  unit: string,
-  locale: CadLocale,
-  precision = 2,
-): string {
-  return `${name}: ${formatCadNumber(value, locale, { precision, unit })}`;
-}
-
-export function formatCadDate(iso: string, locale: CadLocale): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso;
-  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date);
-}
-
 export type CadCountNoun = 'body' | 'feature' | 'version' | 'component';
 
-const COUNT_FORMS: Record<CadCountNoun, Record<CadLocale, Record<string, string>>> = {
+export const COUNT_FORMS: Record<CadCountNoun, Record<CadLocale, Record<string, string>>> = {
   body: {
     en: { one: 'body', other: 'bodies' },
     cs: { one: 'těleso', few: 'tělesa', other: 'těles' },
@@ -304,36 +166,6 @@ const COUNT_FORMS: Record<CadCountNoun, Record<CadLocale, Record<string, string>
   },
 };
 
-/** Localised count with correct CS/SK plural category. */
-export function formatCadCount(count: number, noun: CadCountNoun, locale: CadLocale): string {
-  const category = new Intl.PluralRules(INTL_LOCALE[locale]).select(count);
-  const forms = COUNT_FORMS[noun][locale];
-  const word = forms[category] ?? forms.other ?? noun;
-  return `${formatCadNumber(count, locale, { precision: 0 })} ${word}`;
-}
-
-/** Legend stops with localised value labels (never colour-only). */
-export function colourMapLegend(
-  map: CadAccessibilityState['prefs']['colourMap'],
-  min: number,
-  max: number,
-  unit: string,
-  locale: CadLocale,
-  count = 5,
-): Array<{ fraction: number; colour: string; label: string }> {
-  const steps = Math.min(11, Math.max(2, Math.floor(count) || 5));
-  return Array.from({ length: steps }, (_, index) => {
-    const fraction = index / (steps - 1);
-    return {
-      fraction,
-      colour: colourMapAt(map, fraction),
-      label: formatCadNumber(min + (max - min) * fraction, locale, { unit }),
-    };
-  });
-}
-
-// --- Viewport contrast ------------------------------------------------------
-
 export const HIGH_CONTRAST_VIEWPORT = {
   background: '#000000',
   edge: '#FFFFFF',
@@ -350,25 +182,6 @@ export interface ViewportContrastEntry {
   passes: boolean;
 }
 
-export function viewportContrastCheck(colours: {
-  background: string;
-  edge: string;
-  face: string;
-  highlight: string;
-  text?: string | undefined;
-}): { background: string; entries: ViewportContrastEntry[]; allPass: boolean } {
-  const entries = (['edge', 'face', 'highlight', 'text'] as const)
-    .filter((role) => role !== 'text' || colours.text)
-    .map((role) => {
-      const colour = colours[role] as string;
-      const ratio = contrastRatio(colour, colours.background);
-      return { role, colour, ratio, passes: ratio >= (role === 'text' ? 4.5 : 3) };
-    });
-  return { background: colours.background, entries, allPass: entries.every((e) => e.passes) };
-}
-
-// --- Announcements ------------------------------------------------------------
-
 export type CadAnnouncementEvent =
   | { kind: 'feature-created'; name: string }
   | { kind: 'feature-deleted'; name: string }
@@ -378,7 +191,7 @@ export type CadAnnouncementEvent =
   | { kind: 'solver-state'; status: CadStateId; dof: number }
   | { kind: 'selection'; name: string };
 
-const ANNOUNCE_TEXT: Record<
+export const ANNOUNCE_TEXT: Record<
   CadAnnouncementEvent['kind'],
   Record<CadLocale, (event: never) => string>
 > = {
@@ -428,19 +241,6 @@ const ANNOUNCE_TEXT: Record<
   },
 };
 
-export function cadAnnouncement(
-  event: CadAnnouncementEvent,
-  locale: CadLocale,
-): { politeness: 'polite' | 'assertive'; text: string } {
-  const render = ANNOUNCE_TEXT[event.kind][locale] as (e: CadAnnouncementEvent) => string;
-  return {
-    politeness: event.kind === 'recompute-error' ? 'assertive' : 'polite',
-    text: render(event),
-  };
-}
-
-// --- Accessible browser tree + timeline --------------------------------------
-
 export interface CadTreeItem {
   id: string;
   label: string;
@@ -453,85 +253,11 @@ export interface CadTreeItem {
   altText?: string;
 }
 
-const GROUP_LABELS = {
+export const GROUP_LABELS = {
   features: { en: 'Timeline', cs: 'Časová osa', sk: 'Časová os' },
   components: { en: 'Components', cs: 'Komponenty', sk: 'Komponenty' },
   renders: { en: 'Renders', cs: 'Rendery', sk: 'Rendery' },
 } as const;
-
-/**
- * Browser tree + timeline as flat treeitems: groups at level 1, entries
- * at level 2 with position-in-set and colour-independent state text, so
- * `role="tree"` rendering and keyboard operation share one model.
- */
-export function accessibleCadTree(design: CadDesign, locale: CadLocale): CadTreeItem[] {
-  const state = normalizeCadAccessibility(design.accessibility);
-  const items: CadTreeItem[] = [];
-  const pushGroup = (
-    id: string,
-    label: string,
-    children: Array<Omit<CadTreeItem, 'level' | 'posInSet' | 'setSize'>>,
-  ) => {
-    items.push({ id, label, kind: 'group', level: 1, posInSet: 1, setSize: 1 });
-    children.forEach((child, index) => {
-      items.push({ ...child, level: 2, posInSet: index + 1, setSize: children.length });
-    });
-  };
-  pushGroup(
-    'group:features',
-    `${GROUP_LABELS.features[locale]} (${formatCadCount(design.features.length, 'feature', locale)})`,
-    design.features.map((feature) => {
-      const suppressed = 'suppressed' in feature && feature.suppressed === true;
-      const hidden = 'visible' in feature && feature.visible === false;
-      const stateId: CadStateId | undefined = suppressed
-        ? 'suppressed'
-        : hidden
-          ? 'hidden'
-          : undefined;
-      return {
-        id: `feature:${feature.id}`,
-        label: feature.name,
-        kind: 'feature' as const,
-        ...(stateId ? { state: stateId, stateLabel: stateDescriptor(stateId).label[locale] } : {}),
-      };
-    }),
-  );
-  const components = design.components ?? [];
-  if (components.length) {
-    pushGroup(
-      'group:components',
-      `${GROUP_LABELS.components[locale]} (${formatCadCount(components.length, 'component', locale)})`,
-      components.map((component) => ({
-        id: `component:${component.id}`,
-        label: component.name,
-        kind: 'component' as const,
-        altText: altTextFor(state, 'component', component.id, component.name),
-        ...(component.suppressed
-          ? {
-              state: 'suppressed' as CadStateId,
-              stateLabel: stateDescriptor('suppressed').label[locale],
-            }
-          : {}),
-      })),
-    );
-  }
-  const renders = design.renderGallery ?? [];
-  if (renders.length) {
-    pushGroup(
-      'group:renders',
-      GROUP_LABELS.renders[locale],
-      renders.map((entry) => ({
-        id: `render:${entry.id}`,
-        label: entry.name,
-        kind: 'render' as const,
-        altText: altTextFor(state, 'render', entry.id, entry.name),
-      })),
-    );
-  }
-  return items;
-}
-
-// --- Terminology, keyboard help, diagnostics (§19) ----------------------------
 
 export const CAD_TERMINOLOGY: Array<{ id: string; label: Record<CadLocale, string> }> = [
   { id: 'sketch', label: { en: 'Sketch', cs: 'Skica', sk: 'Skica' } },
@@ -553,26 +279,6 @@ export const CAD_TERMINOLOGY: Array<{ id: string; label: Record<CadLocale, strin
   { id: 'parameter', label: { en: 'Parameter', cs: 'Parametr', sk: 'Parameter' } },
   { id: 'suppressed', label: { en: 'Suppressed', cs: 'Potlačeno', sk: 'Potlačené' } },
 ];
-
-export function cadTerm(id: string, locale: CadLocale): string {
-  return CAD_TERMINOLOGY.find((term) => term.id === id)?.label[locale] ?? id;
-}
-
-/** Layout-independent key label: physical key names, Mod for Cmd/Ctrl. */
-export function keyLabel(binding: string): string {
-  return binding
-    .split('+')
-    .map((part) => {
-      const key = part.trim().toLowerCase();
-      if (key === 'mod' || key === 'cmd' || key === 'ctrl' || key === 'control') return 'Mod';
-      if (key === 'alt' || key === 'option') return 'Alt';
-      if (key === 'shift') return 'Shift';
-      if (key === 'esc' || key === 'escape') return 'Esc';
-      if (key === 'enter' || key === 'return') return 'Enter';
-      return key.length === 1 ? key.toUpperCase() : key[0]?.toUpperCase() + key.slice(1);
-    })
-    .join('+');
-}
 
 export const CAD_KEYBOARD_HELP: Array<{
   keys: string;
@@ -632,7 +338,7 @@ export type CadDiagnosticCode =
   | 'invalid-dimension'
   | 'kernel-unavailable';
 
-const DIAGNOSTICS: Record<
+export const DIAGNOSTICS: Record<
   CadDiagnosticCode,
   Record<CadLocale, (params: Record<string, string | number>) => string>
 > = {
@@ -662,33 +368,3 @@ const DIAGNOSTICS: Record<
     sk: () => 'CAD jadro nedostupné; geometria bez zmeny',
   },
 };
-
-/** Localised diagnostic with parameter values intact. */
-export function cadDiagnostic(
-  code: CadDiagnosticCode,
-  params: Record<string, string | number>,
-  locale: CadLocale,
-): string {
-  return DIAGNOSTICS[code][locale](params).trim();
-}
-
-// --- Motion / targets / text ---------------------------------------------------
-
-/**
- * Reduced-motion decision for turntable/animation: CAD pref wins,
- * otherwise the shell/system setting (passed in) decides.
- */
-export function cadMotionDecision(
-  prefs: CadAccessibilityState['prefs'],
-  systemReduced: boolean,
-): { reduced: boolean; fpsCap: number } {
-  return reducedMotionDecision(prefs.motion, systemReduced);
-}
-
-/** Minimum touch target px: large-targets pref or shell touch mode → 44. */
-export function cadTargetSizePx(
-  prefs: CadAccessibilityState['prefs'],
-  shellTouchMode: boolean,
-): number {
-  return prefs.largeTargets || shellTouchMode ? 44 : 28;
-}

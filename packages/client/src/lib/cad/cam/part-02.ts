@@ -13,11 +13,9 @@ import {
   generateSurfaceOperation,
   SURFACE_OPERATION_KINDS,
 } from '../cam-surface';
-import {
-  generateProbeOperation,
-  generateTurningOperation,
-  TURNING_OPERATION_KINDS,
-} from '../cam-turning';
+import { TURNING_OPERATION_KINDS } from '../cam-turning';
+import { generateProbeOperation } from '../generate-probe-operation';
+import { generateTurningOperation } from '../generate-turning-operation';
 import type { GenContext, Pt } from './part-01';
 import {
   CAM_MACHINES,

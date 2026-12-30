@@ -1,17 +1,12 @@
 import { spawn } from 'node:child_process';
-import {
-  explodeOffsets,
-  sampleStoryboard,
-  storyboardFrameTimes,
-  trailSegments,
-} from '@dockflow/client/lib/cad/animation';
-import {
-  type CadRenderEnvironment,
-  type CadRenderTexture,
-  normalizeRenderScene,
-  renderCadScene,
-  turntableAzimuths,
-} from '@dockflow/client/lib/cad/render';
+import { explodeOffsets } from '@dockflow/client/lib/cad/explode-offsets';
+import { normalizeRenderScene } from '@dockflow/client/lib/cad/normalize-render-scene';
+import type { CadRenderEnvironment, CadRenderTexture } from '@dockflow/client/lib/cad/render';
+import { renderCadScene } from '@dockflow/client/lib/cad/render-cad-scene';
+import { sampleStoryboard } from '@dockflow/client/lib/cad/sample-storyboard';
+import { storyboardFrameTimes } from '@dockflow/client/lib/cad/storyboard-frame-times';
+import { trailSegments } from '@dockflow/client/lib/cad/trail-segments';
+import { turntableAzimuths } from '@dockflow/client/lib/cad/turntable-azimuths';
 import type {
   CadDesign,
   CadRecomputeResult,

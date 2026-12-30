@@ -1,21 +1,17 @@
 import { cadDesigns } from '@dockflow/client/db/schema';
-import {
-  cadDesignThumbnailSvg,
-  normalizeCadDocumentMeta,
-} from '@dockflow/client/lib/cad/documents';
-import {
-  cadBranchNameError,
-  cadDesignContentHash,
-  cadReferenceStatus,
-  cadVersionRowName,
-  cadWhereUsed,
-  diffCadDesigns,
-  isCadVersionRowName,
-  mergeCadDesigns,
-  normalizeCadVersionInfo,
-  normalizeCadVersioning,
-  parseCadVersionRowName,
-} from '@dockflow/client/lib/cad/versioning';
+import { cadBranchNameError } from '@dockflow/client/lib/cad/cad-branch-name-error';
+import { cadDesignContentHash } from '@dockflow/client/lib/cad/cad-design-content-hash';
+import { cadDesignThumbnailSvg } from '@dockflow/client/lib/cad/cad-design-thumbnail-svg';
+import { cadReferenceStatus } from '@dockflow/client/lib/cad/cad-reference-status';
+import { cadVersionRowName } from '@dockflow/client/lib/cad/cad-version-row-name';
+import { cadWhereUsed } from '@dockflow/client/lib/cad/cad-where-used';
+import { diffCadDesigns } from '@dockflow/client/lib/cad/diff-cad-designs';
+import { isCadVersionRowName } from '@dockflow/client/lib/cad/is-cad-version-row-name';
+import { mergeCadDesigns } from '@dockflow/client/lib/cad/merge-cad-designs';
+import { normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/normalize-cad-document-meta';
+import { normalizeCadVersionInfo } from '@dockflow/client/lib/cad/normalize-cad-version-info';
+import { normalizeCadVersioning } from '@dockflow/client/lib/cad/normalize-cad-versioning';
+import { parseCadVersionRowName } from '@dockflow/client/lib/cad/parse-cad-version-row-name';
 import type { CadDesign, CadVersionInfo } from '@dockflow/client/lib/cad-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';

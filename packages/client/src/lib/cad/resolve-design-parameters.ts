@@ -1,5 +1,6 @@
 import type { CadDesign, CadParameterUnit } from '../cad-types';
-import { cadExpressionDependencies, evaluateCadExpression } from './evaluate-cad-expression';
+import { cadExpressionDependencies } from './cad-expression-dependencies';
+import { evaluateCadExpression } from './evaluate-cad-expression';
 
 /** Canonical conversion: length units to mm, deg/unitless identity. */
 export const CAD_UNIT_TO_CANONICAL: Record<CadParameterUnit, number> = {

@@ -1,21 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  actionProgress,
-  captureJointAction,
-  defaultStoryboard,
-  easingValue,
-  explodeOffsets,
-  sampleStoryboard,
-  storyboardFrameTimes,
-  trailSegments,
-} from '../../../packages/client/src/lib/cad/animation';
-import {
-  defaultRenderScene,
-  focalLengthToFovDeg,
-  normalizeRenderScene,
-  renderCadScene,
-  turntableAzimuths,
-} from '../../../packages/client/src/lib/cad/render';
+import { actionProgress } from '../../../packages/client/src/lib/cad/action-progress';
+import { captureJointAction } from '../../../packages/client/src/lib/cad/capture-joint-action';
+import { defaultRenderScene } from '../../../packages/client/src/lib/cad/default-render-scene';
+import { defaultStoryboard } from '../../../packages/client/src/lib/cad/default-storyboard';
+import { easingValue } from '../../../packages/client/src/lib/cad/easing-value';
+import { explodeOffsets } from '../../../packages/client/src/lib/cad/explode-offsets';
+import { focalLengthToFovDeg } from '../../../packages/client/src/lib/cad/focal-length-to-fov-deg';
+import { normalizeRenderScene } from '../../../packages/client/src/lib/cad/normalize-render-scene';
+import { renderCadScene } from '../../../packages/client/src/lib/cad/render-cad-scene';
+import { sampleStoryboard } from '../../../packages/client/src/lib/cad/sample-storyboard';
+import { storyboardFrameTimes } from '../../../packages/client/src/lib/cad/storyboard-frame-times';
+import { trailSegments } from '../../../packages/client/src/lib/cad/trail-segments';
+import { turntableAzimuths } from '../../../packages/client/src/lib/cad/turntable-azimuths';
 import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
 import { defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
 

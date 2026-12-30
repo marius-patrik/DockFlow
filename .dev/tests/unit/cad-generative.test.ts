@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  filterOutcomes,
-  manufacturingFilter,
-  normalizeGenerativeStudy,
-  outcomeScatter,
-  outcomeToFeatures,
-  solveGenerative,
-} from '../../../packages/client/src/lib/cad/generative';
+import { filterOutcomes } from '../../../packages/client/src/lib/cad/filter-outcomes';
+import { manufacturingFilter } from '../../../packages/client/src/lib/cad/manufacturing-filter';
+import { normalizeGenerativeStudy } from '../../../packages/client/src/lib/cad/normalize-generative-study';
+import { outcomeScatter } from '../../../packages/client/src/lib/cad/outcome-scatter';
+import { outcomeToFeatures } from '../../../packages/client/src/lib/cad/outcome-to-features';
+import { solveGenerative } from '../../../packages/client/src/lib/cad/solve-generative';
 import {
   type CadGenerativeStudy,
   defaultCadDesign,

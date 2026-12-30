@@ -4,13 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { HonestProgress } from '@/components/ui/progress';
-import { cadMotionDecision, normalizeCadAccessibility } from '@/lib/cad/accessibility';
-import { sampleStoryboard } from '@/lib/cad/animation';
-import {
-  defaultRenderScene,
-  RENDER_ENVIRONMENTS,
-  RENDER_RESOLUTION_PRESETS,
-} from '@/lib/cad/render';
+import { cadMotionDecision } from '@/lib/cad/cad-motion-decision';
+import { defaultRenderScene } from '@/lib/cad/default-render-scene';
+import { normalizeCadAccessibility } from '@/lib/cad/normalize-cad-accessibility';
+import { RENDER_ENVIRONMENTS, RENDER_RESOLUTION_PRESETS } from '@/lib/cad/render';
+import { sampleStoryboard } from '@/lib/cad/sample-storyboard';
 import type { CadAnimationAction, CadDesign, CadRenderScene, CadStoryboard } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
 

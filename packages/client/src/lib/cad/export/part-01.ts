@@ -1,6 +1,8 @@
 /** Part 1 of 2 — split from ../export.ts; entry re-exports all parts. */
 import type { CadDesign, CadMassProperties } from '../../cad-types';
-import { componentMaterial, findAppearance, resolveAppearance } from '../materials';
+import { componentMaterial } from '../component-material';
+import { findAppearance } from '../find-appearance';
+import { resolveAppearance } from '../resolve-appearance';
 
 export type CadExportKind = 'solid' | 'mesh' | 'sketch' | 'data' | 'report' | 'status';
 export type CadExportUnit = 'mm' | 'cm' | 'm' | 'in';

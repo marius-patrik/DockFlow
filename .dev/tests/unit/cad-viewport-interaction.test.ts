@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyBrowserOp,
-  applyCloseChoice,
-  browserTree,
-  closeDesignDecision,
-  curvatureComb,
-  explodedOffsets,
-  hoverTooltip,
-  lassoSelect,
-  markingMenu,
-  paintSelect,
-  searchCadCommands,
-  shortcutBarCommands,
-  spaceMouseStatus,
-  undercutAnalysis,
-  vertexCurvature,
-  zebraBands,
-} from '../../../packages/client/src/lib/cad/viewport-interaction';
+import { applyBrowserOp } from '../../../packages/client/src/lib/cad/apply-browser-op';
+import { applyCloseChoice } from '../../../packages/client/src/lib/cad/apply-close-choice';
+import { browserTree } from '../../../packages/client/src/lib/cad/browser-tree';
+import { closeDesignDecision } from '../../../packages/client/src/lib/cad/close-design-decision';
+import { curvatureComb } from '../../../packages/client/src/lib/cad/curvature-comb';
+import { explodedOffsets } from '../../../packages/client/src/lib/cad/exploded-offsets';
+import { hoverTooltip } from '../../../packages/client/src/lib/cad/hover-tooltip';
+import { lassoSelect } from '../../../packages/client/src/lib/cad/lasso-select';
+import { markingMenu } from '../../../packages/client/src/lib/cad/marking-menu';
+import { paintSelect } from '../../../packages/client/src/lib/cad/paint-select';
+import { searchCadCommands } from '../../../packages/client/src/lib/cad/search-cad-commands';
+import { shortcutBarCommands } from '../../../packages/client/src/lib/cad/shortcut-bar-commands';
+import { spaceMouseStatus } from '../../../packages/client/src/lib/cad/space-mouse-status';
+import { undercutAnalysis } from '../../../packages/client/src/lib/cad/undercut-analysis';
+import { vertexCurvature } from '../../../packages/client/src/lib/cad/vertex-curvature';
+import { zebraBands } from '../../../packages/client/src/lib/cad/zebra-bands';
 import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
 
 const design = (): CadDesign =>

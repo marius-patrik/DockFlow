@@ -7,11 +7,11 @@ import {
   MIRROR_FACES,
   ORIENTATIONS,
   PATTERN_TYPES,
-  resolveMirror,
-  resolvePattern,
   SPACING_TYPES,
   TARGET_TYPES,
 } from '@/lib/cad/patterns';
+import { resolveMirror } from '@/lib/cad/resolve-mirror';
+import { resolvePattern } from '@/lib/cad/resolve-pattern';
 import type {
   CadDesign,
   CadMirrorFace,

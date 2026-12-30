@@ -1,5 +1,7 @@
-import { evaluateAssembly } from '@dockflow/client/lib/cad/assembly';
+import { bodyMaterial } from '@dockflow/client/lib/cad/body-material';
 import { camToolsForDesign } from '@dockflow/client/lib/cad/cam';
+import { componentMaterial } from '@dockflow/client/lib/cad/component-material';
+import { evaluateAssembly } from '@dockflow/client/lib/cad/evaluate-assembly';
 import {
   bodiesTo3mfModel,
   bodiesToGltf,
@@ -21,8 +23,7 @@ import {
   sketchesToDxf,
   subdivideMeshToMaxEdge,
 } from '@dockflow/client/lib/cad/export';
-import { bodyMaterial, componentMaterial } from '@dockflow/client/lib/cad/materials';
-import { sheetMetalFlatPattern } from '@dockflow/client/lib/cad/sheet-metal';
+import { sheetMetalFlatPattern } from '@dockflow/client/lib/cad/sheet-metal-flat-pattern';
 import type { CadDesign, CadMassProperties } from '@dockflow/client/lib/cad-types';
 import { TRPCError } from '@trpc/server';
 import ExcelJS from 'exceljs';

@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cadBranchNameError,
-  cadDesignContentHash,
-  cadReferenceStatus,
-  cadVersionRowName,
-  cadWhereUsed,
-  diffCadDesigns,
-  mergeCadDesigns,
-  normalizeCadVersionInfo,
-  normalizeCadVersioning,
-  parseCadVersionRowName,
-} from '../../../packages/client/src/lib/cad/versioning';
+import { cadBranchNameError } from '../../../packages/client/src/lib/cad/cad-branch-name-error';
+import { cadDesignContentHash } from '../../../packages/client/src/lib/cad/cad-design-content-hash';
+import { cadReferenceStatus } from '../../../packages/client/src/lib/cad/cad-reference-status';
+import { cadVersionRowName } from '../../../packages/client/src/lib/cad/cad-version-row-name';
+import { cadWhereUsed } from '../../../packages/client/src/lib/cad/cad-where-used';
+import { diffCadDesigns } from '../../../packages/client/src/lib/cad/diff-cad-designs';
+import { mergeCadDesigns } from '../../../packages/client/src/lib/cad/merge-cad-designs';
+import { normalizeCadVersionInfo } from '../../../packages/client/src/lib/cad/normalize-cad-version-info';
+import { normalizeCadVersioning } from '../../../packages/client/src/lib/cad/normalize-cad-versioning';
+import { parseCadVersionRowName } from '../../../packages/client/src/lib/cad/parse-cad-version-row-name';
 import type { CadDesign, CadFeature } from '../../../packages/client/src/lib/cad-types';
 
 const box = (id: string, width: number): CadFeature =>

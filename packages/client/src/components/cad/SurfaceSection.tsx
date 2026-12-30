@@ -2,31 +2,31 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { continuityReport } from '@/lib/cad/continuity-report';
+import { resolveExtend } from '@/lib/cad/resolve-extend';
+import { resolvePatch } from '@/lib/cad/resolve-patch';
+import { resolveRuled } from '@/lib/cad/resolve-ruled';
+import { resolveSurface } from '@/lib/cad/resolve-surface';
+import { resolveSweepSurface } from '@/lib/cad/resolve-sweep-surface';
+import { resolveTrim } from '@/lib/cad/resolve-trim';
 import {
-  continuityReport,
   PATCH_EDGE_CONDITIONS,
   RULED_DIRECTION_TYPES,
-  resolveSurface,
   SURFACE_EXTENSION_TYPES,
   SURFACE_KEEPS,
   SURFACE_PLANES,
-  surfaceBrowser,
-  zebraPlan,
 } from '@/lib/cad/surface';
+import { surfaceBrowser } from '@/lib/cad/surface-browser';
 import {
   EDGE_CONDITIONS,
   EXTEND_EDGES,
   EXTEND_TYPES,
-  resolveExtend,
-  resolvePatch,
-  resolveRuled,
-  resolveSweepSurface,
-  resolveTrim,
   SURFACE_KINDS,
   RULED_DIRECTION_TYPES as SURFACES_RULED_DIRECTION_TYPES,
   SWEEP_ORIENTATIONS,
   TRIM_KEEP_SIDES,
 } from '@/lib/cad/surfaces';
+import { zebraPlan } from '@/lib/cad/zebra-plan';
 import type {
   CadDesign,
   CadExtendEdge,

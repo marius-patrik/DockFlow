@@ -19,21 +19,20 @@ import {
   nestParts,
   stockVerification,
 } from '@dockflow/client/lib/cad/cam-additive';
-import { postProcessCam, simulateCamToolpaths } from '@dockflow/client/lib/cad/cam-post';
-import { probeWorkOffsetUpdate } from '@dockflow/client/lib/cad/cam-turning';
-import { drawingSheetToSvg } from '@dockflow/client/lib/cad/drawing-export';
+import { drawingSheetToSvg } from '@dockflow/client/lib/cad/drawing-sheet-to-svg';
 import {
   DRAWING_GDT_SYMBOLS,
   DRAWING_SHEET_PRESETS,
   generateDrawing,
 } from '@dockflow/client/lib/cad/drawings';
-import {
-  filterOutcomes,
-  normalizeGenerativeStudy,
-  outcomeScatter,
-  outcomeToFeatures,
-  solveGenerative,
-} from '@dockflow/client/lib/cad/generative';
+import { filterOutcomes } from '@dockflow/client/lib/cad/filter-outcomes';
+import { normalizeGenerativeStudy } from '@dockflow/client/lib/cad/normalize-generative-study';
+import { outcomeScatter } from '@dockflow/client/lib/cad/outcome-scatter';
+import { outcomeToFeatures } from '@dockflow/client/lib/cad/outcome-to-features';
+import { postProcessCam } from '@dockflow/client/lib/cad/post-process-cam';
+import { probeWorkOffsetUpdate } from '@dockflow/client/lib/cad/probe-work-offset-update';
+import { simulateCamToolpaths } from '@dockflow/client/lib/cad/simulate-cam-toolpaths';
+import { solveGenerative } from '@dockflow/client/lib/cad/solve-generative';
 import type {
   CadCamSetup,
   CadDesign,

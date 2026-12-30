@@ -5,7 +5,8 @@ import type {
   CadSimulationResult,
   CadSimulationStudy,
 } from '../../cad-types';
-import { bodyMaterial, findMaterial } from '../materials';
+import { bodyMaterial } from '../body-material';
+import { findMaterial } from '../find-material';
 import type { Grid, LinearSystem, SimulationInput } from './part-01';
 import {
   applyLoads,

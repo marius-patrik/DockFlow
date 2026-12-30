@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyMatrix,
-  evaluateAssembly,
-  explodeAssembly,
-  jointMotionMatrix,
-} from '../../../packages/client/src/lib/cad/assembly';
+import { applyMatrix } from '../../../packages/client/src/lib/cad/apply-matrix';
+import { evaluateAssembly } from '../../../packages/client/src/lib/cad/evaluate-assembly';
+import { explodeAssembly } from '../../../packages/client/src/lib/cad/explode-assembly';
+import { jointMotionMatrix } from '../../../packages/client/src/lib/cad/joint-motion-matrix';
 import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
 
 const box = (id: string) => ({

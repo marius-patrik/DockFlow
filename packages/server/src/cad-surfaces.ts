@@ -1,12 +1,9 @@
-import {
-  resolveExtend,
-  resolvePatch,
-  resolveRuled,
-  resolveSweepSurface,
-  resolveTrim,
-  surfaceCatalogue,
-} from '@dockflow/client/lib/cad/surfaces';
-import { orientedSweepSections } from '@dockflow/client/lib/cad/sweep-orientation';
+import { resolveExtend } from '@dockflow/client/lib/cad/resolve-extend';
+import { resolvePatch } from '@dockflow/client/lib/cad/resolve-patch';
+import { resolveRuled } from '@dockflow/client/lib/cad/resolve-ruled';
+import { resolveSweepSurface } from '@dockflow/client/lib/cad/resolve-sweep-surface';
+import { resolveTrim } from '@dockflow/client/lib/cad/resolve-trim';
+import { surfaceCatalogue } from '@dockflow/client/lib/cad/surfaces-surface-catalogue';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure } from './procedure';

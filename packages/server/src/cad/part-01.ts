@@ -1,39 +1,33 @@
 /** cad router procedures, part 1 of 4 — merged by ../cad.ts. */
 
 import { cadDesigns } from '@dockflow/client/db/schema';
-import { explodeAssembly } from '@dockflow/client/lib/cad/assembly';
-import { enrichBodyResults } from '@dockflow/client/lib/cad/bodies';
-import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
-import { splitDecalAcrossChain } from '@dockflow/client/lib/cad/decal-chain';
-import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/documents';
+import { calibrateCanvas } from '@dockflow/client/lib/cad/calibrate-canvas';
+import { configurationsFromCsv } from '@dockflow/client/lib/cad/configurations-from-csv';
+import { configurationsToCsv } from '@dockflow/client/lib/cad/configurations-to-csv';
+import { copyAppearanceToCustom } from '@dockflow/client/lib/cad/copy-appearance-to-custom';
+import { copyMaterialToCustom } from '@dockflow/client/lib/cad/copy-material-to-custom';
+import { deleteFeatureWithHealing } from '@dockflow/client/lib/cad/delete-feature-with-healing';
+import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
+import { enrichBodyResults } from '@dockflow/client/lib/cad/enrich-body-results';
+import { explodeAssembly } from '@dockflow/client/lib/cad/explode-assembly';
+import { findAppearance } from '@dockflow/client/lib/cad/find-appearance';
+import { findMaterial } from '@dockflow/client/lib/cad/find-material';
 import { GENERATIVE_METHODS } from '@dockflow/client/lib/cad/generative';
-import {
-  configurationsFromCsv,
-  configurationsToCsv,
-  deleteFeatureWithHealing,
-  modelParameters,
-  parametersFromCsv,
-  parametersToCsv,
-  snapshotConfiguration,
-} from '@dockflow/client/lib/cad/history';
-import { snapJointOrigin } from '@dockflow/client/lib/cad/joint-origin-snap';
-import {
-  APPEARANCE_LIBRARY,
-  calibrateCanvas,
-  copyAppearanceToCustom,
-  copyMaterialToCustom,
-  findAppearance,
-  findMaterial,
-  massAnalysis,
-  PHYSICAL_MATERIAL_LIBRARY,
-  resolveAppearance,
-} from '@dockflow/client/lib/cad/materials';
+import { isCadCollabRowName } from '@dockflow/client/lib/cad/is-cad-collab-row-name';
+import { isCadVersionRowName } from '@dockflow/client/lib/cad/is-cad-version-row-name';
+import { massAnalysis } from '@dockflow/client/lib/cad/mass-analysis';
+import { APPEARANCE_LIBRARY, PHYSICAL_MATERIAL_LIBRARY } from '@dockflow/client/lib/cad/materials';
+import { modelParameters } from '@dockflow/client/lib/cad/model-parameters';
+import { normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/normalize-cad-document-meta';
+import { parametersFromCsv } from '@dockflow/client/lib/cad/parameters-from-csv';
+import { parametersToCsv } from '@dockflow/client/lib/cad/parameters-to-csv';
+import { resolveAppearance } from '@dockflow/client/lib/cad/resolve-appearance';
 import {
   compareResults,
   probeResult,
   SIMULATION_STUDY_TYPES,
 } from '@dockflow/client/lib/cad/simulation';
-import { isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
+import { snapshotConfiguration } from '@dockflow/client/lib/cad/snapshot-configuration';
 import type {
   CadConstraint,
   CadDesign,

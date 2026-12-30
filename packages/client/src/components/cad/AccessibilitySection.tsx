@@ -4,20 +4,20 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import {
-  accessibleCadTree,
   CAD_COLOUR_MAPS,
   CAD_KEYBOARD_HELP,
-  cadTargetSizePx,
-  colourMapLegend,
   HIGH_CONTRAST_VIEWPORT,
-  keyLabel,
   nextListIndex,
-  normalizeCadAccessibility,
-  normalizeCadLocale,
   typeaheadIndex,
-  viewportContrastCheck,
 } from '@/lib/cad/accessibility';
-import { normalizeCustomisation } from '@/lib/cad/customisation';
+import { accessibleCadTree } from '@/lib/cad/accessible-cad-tree';
+import { cadTargetSizePx } from '@/lib/cad/cad-target-size-px';
+import { colourMapLegend } from '@/lib/cad/colour-map-legend';
+import { keyLabel } from '@/lib/cad/key-label';
+import { normalizeCadAccessibility } from '@/lib/cad/normalize-cad-accessibility';
+import { normalizeCadLocale } from '@/lib/cad/normalize-cad-locale';
+import { normalizeCustomisation } from '@/lib/cad/normalize-customisation';
+import { viewportContrastCheck } from '@/lib/cad/viewport-contrast-check';
 import type { CadAccessibilityState, CadDesign } from '@/lib/cad-types';
 
 /**

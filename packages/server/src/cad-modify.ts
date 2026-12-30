@@ -1,11 +1,8 @@
-import {
-  modifyCatalogue,
-  resolveAlign,
-  resolveCombine,
-  resolveDraft,
-  resolveMove,
-} from '@dockflow/client/lib/cad/modify';
-import { pressPullCatalogue, resolvePressPull } from '@dockflow/client/lib/cad/press-pull';
+import { modifyCatalogue } from '@dockflow/client/lib/cad/modify-catalogue';
+import { resolveAlign } from '@dockflow/client/lib/cad/resolve-align';
+import { resolveCombine } from '@dockflow/client/lib/cad/resolve-combine';
+import { resolveDraft } from '@dockflow/client/lib/cad/resolve-draft';
+import { resolveMove } from '@dockflow/client/lib/cad/resolve-move';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

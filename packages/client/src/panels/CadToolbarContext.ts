@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import type { normalizeCustomisation } from '@/lib/cad/customisation';
+import type { normalizeCustomisation } from '@/lib/cad/normalize-customisation';
 import type {
   CadConstraint,
   CadDesign,

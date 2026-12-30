@@ -3,19 +3,17 @@ import { useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import {
-  allAppearances,
-  allMaterials,
-  bodyMaterial,
-  calibrateCanvas,
-  copyAppearanceToCustom,
-  copyMaterialToCustom,
-  findAppearance,
-  massGrams,
-  normalizeAppearance,
-  normalizeMaterial,
-  resolveAppearance,
-} from '@/lib/cad/materials';
+import { allAppearances } from '@/lib/cad/all-appearances';
+import { allMaterials } from '@/lib/cad/all-materials';
+import { bodyMaterial } from '@/lib/cad/body-material';
+import { calibrateCanvas } from '@/lib/cad/calibrate-canvas';
+import { copyAppearanceToCustom } from '@/lib/cad/copy-appearance-to-custom';
+import { copyMaterialToCustom } from '@/lib/cad/copy-material-to-custom';
+import { findAppearance } from '@/lib/cad/find-appearance';
+import { massGrams } from '@/lib/cad/mass-grams';
+import { normalizeAppearance } from '@/lib/cad/normalize-appearance';
+import { normalizeMaterial } from '@/lib/cad/normalize-material';
+import { resolveAppearance } from '@/lib/cad/resolve-appearance';
 import type { CadAppearance, CadDesign, CadPhysicalMaterial } from '@/lib/cad-types';
 
 /**

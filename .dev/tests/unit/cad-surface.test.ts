@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  continuityReport,
-  projectCurve,
-  resolveSurface,
-  silhouetteSplitLine,
-  surfaceBrowser,
-  surfaceCatalogue,
-  wrapCurve,
-  zebraPlan,
-} from '../../../packages/client/src/lib/cad/surface';
+import { continuityReport } from '../../../packages/client/src/lib/cad/continuity-report';
+import { projectCurve } from '../../../packages/client/src/lib/cad/project-curve';
+import { resolveSurface } from '../../../packages/client/src/lib/cad/resolve-surface';
+import { silhouetteSplitLine } from '../../../packages/client/src/lib/cad/silhouette-split-line';
+import { surfaceBrowser } from '../../../packages/client/src/lib/cad/surface-browser';
+import { surfaceCatalogue } from '../../../packages/client/src/lib/cad/surface-surface-catalogue';
+import { wrapCurve } from '../../../packages/client/src/lib/cad/wrap-curve';
+import { zebraPlan } from '../../../packages/client/src/lib/cad/zebra-plan';
 
 describe('cad surface depth (slice 32)', () => {
   test('catalogue lists operations and option sets', () => {

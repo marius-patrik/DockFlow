@@ -1,8 +1,9 @@
 /** Part 2 of 2 — split from ../export.ts; entry re-exports all parts. */
 import type { CadCamTool, CadDesign, CadSketchFeature } from '../../cad-types';
 import type { CadAssemblyEvaluation } from '../assembly';
-import { modelParameters } from '../history';
-import { findMaterial, massGrams } from '../materials';
+import { findMaterial } from '../find-material';
+import { massGrams } from '../mass-grams';
+import { modelParameters } from '../model-parameters';
 import type { CadExportBody, CadExportUnit } from './part-01';
 import {
   dxfInsunits,
