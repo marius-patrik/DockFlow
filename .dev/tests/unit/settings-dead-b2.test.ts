@@ -44,10 +44,7 @@ import {
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
-<<<<<<< HEAD
 import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
-=======
->>>>>>> origin/agent/fix-final-devtools
 
 describe('settings dead keys group B batch 2', () => {
   test('cad units/precision/graphicsQuality/colours/defaults/thread', () => {

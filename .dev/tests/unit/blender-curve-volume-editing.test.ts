@@ -14,11 +14,7 @@ import {
   type SplineValue,
   setSplineCyclic,
 } from '@dockflow/plugin-3d/functions/curve-volume-editing';
-<<<<<<< HEAD
-import type { Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
-=======
 import type { Vec3 } from '../../../packages/client/src/lib/cad/surface';
->>>>>>> origin/agent/fix-final-devtools
 
 const spline = (points: Vec3[], cyclic = false): SplineValue => ({
   points,

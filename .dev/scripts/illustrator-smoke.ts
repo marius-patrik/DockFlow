@@ -472,17 +472,10 @@ check('svg round-trip keeps swatches', fancyBack.swatches.length === fancy.swatc
 // Slice 31: i18n depth (§25).
 const i18n31 = {
   ...(await import('@dockflow/plugin-vector/functions/illustrator/collate')),
-<<<<<<< HEAD
-  ...(await import('@dockflow/plugin-vector/functions/illustrator/format-number')),
-  ...(await import('@dockflow/plugin-vector/functions/illustrator/lookup-term')),
-  ...(await import('@dockflow/plugin-vector/functions/illustrator/missing-translations')),
-  ...(await import('@dockflow/plugin-vector/functions/illustrator/parse-measurement')),
-=======
   ...(await import('@dockflow/plugin-pcb/functions/format-number')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/lookup-term')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/missing-translations')),
   ...(await import('@dockflow/plugin-pcb/functions/customisation/parse-measurement')),
->>>>>>> origin/agent/fix-final-devtools
   ...(await import('@dockflow/plugin-vector/functions/illustrator/smart-quotes')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/spell-check')),
 };
@@ -507,25 +500,6 @@ check(
 if (failures) process.exit(1);
 console.log('illustrator slice 2 smoke: all ok');
 
-<<<<<<< HEAD
-import { addAnchorPoints } from '@dockflow/plugin-vector/functions/illustrator/add-anchor-points';
-import { alignNodes } from '@dockflow/plugin-vector/functions/illustrator/align-nodes';
-import { distributeNodes } from '@dockflow/plugin-vector/functions/illustrator/distribute-nodes';
-import { joinNodes } from '@dockflow/plugin-vector/functions/illustrator/join-nodes';
-import { makeCompoundPath } from '@dockflow/plugin-vector/functions/illustrator/make-compound-path';
-import { recogniseShape } from '@dockflow/plugin-vector/functions/illustrator/recognise-shape';
-import { reflectMatrix } from '@dockflow/plugin-vector/functions/illustrator/reflect-matrix';
-import { releaseCompoundPath } from '@dockflow/plugin-vector/functions/illustrator/release-compound-path';
-import { reverseSubpaths } from '@dockflow/plugin-vector/functions/illustrator/reverse-subpaths';
-import { rotateMatrix } from '@dockflow/plugin-vector/functions/illustrator/rotate-matrix';
-import { scissorsCut } from '@dockflow/plugin-vector/functions/illustrator/scissors-cut';
-import { selectionCentre } from '@dockflow/plugin-vector/functions/illustrator/selection-centre';
-import { simplifySubpaths } from '@dockflow/plugin-vector/functions/illustrator/simplify-subpaths';
-import { transformEach } from '@dockflow/plugin-vector/functions/illustrator/transform-each';
-import { transformNode } from '@dockflow/plugin-vector/functions/illustrator/transform-node';
-// --- Slice 3: path operations + transforms -------------------------------
-import { triangulateRings } from '../../packages/client/src/components/illustrator/webgpu-renderer';
-=======
 import { selectionCentre } from '@dockflow/plugin-pcb/functions/schematic-editor/selection-centre';
 // --- Slice 3: path operations + transforms -------------------------------
 import { triangulateRings } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer';
@@ -543,7 +517,6 @@ import { scissorsCut } from '@dockflow/plugin-vector/functions/illustrator/sciss
 import { simplifySubpaths } from '@dockflow/plugin-vector/functions/illustrator/simplify-subpaths';
 import { transformEach } from '@dockflow/plugin-vector/functions/illustrator/transform-each';
 import { transformNode } from '@dockflow/plugin-vector/functions/illustrator/transform-node';
->>>>>>> origin/agent/fix-final-devtools
 
 const rectNode = (id: string, x: number, y: number, w = 40, h = 40) => ({
   kind: 'shape' as const,
@@ -709,11 +682,8 @@ if (failures) process.exit(1);
 console.log('illustrator slice 3 smoke: all ok');
 
 import { pathfinder } from '@dockflow/lib/clipper-boolean';
-<<<<<<< HEAD
 // Pathfinder full set through the server implementation + Clipper2.
 import { pathfinder } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
-=======
->>>>>>> origin/agent/fix-final-devtools
 
 // Pathfinder full set through the server implementation + Clipper2.
 
@@ -774,11 +744,7 @@ check(
 );
 check('pathfinder outline faces', pathfinder(c as never, 'outline', operands).length === 3);
 // --- Slice 4: Type ---------------------------------------------------------
-<<<<<<< HEAD
-const { changeCase } = await import('@dockflow/plugin-vector/functions/illustrator/change-case');
-=======
 const { changeCase } = await import('../../packages/client/src/lib/change-case');
->>>>>>> origin/agent/fix-final-devtools
 const { smartPunctuation } = await import(
   '@dockflow/plugin-vector/functions/illustrator/smart-punctuation'
 );
@@ -1109,12 +1075,9 @@ const { normalizePrintSettings } = await import(
 const { printSummary } = await import(
   '@dockflow/plugin-vector/functions/illustrator/print-summary'
 );
-<<<<<<< HEAD
-=======
 const { printSummary } = await import(
   '@dockflow/plugin-vector/functions/illustrator/print-summary'
 );
->>>>>>> origin/agent/fix-final-devtools
 const { screeningTable } = await import(
   '@dockflow/plugin-vector/functions/illustrator/screening-table'
 );
@@ -1136,12 +1099,9 @@ const { readAttributes } = await import(
 const { setAttributes } = await import(
   '@dockflow/plugin-vector/functions/illustrator/set-attributes'
 );
-<<<<<<< HEAD
-=======
 const { setAttributes } = await import(
   '@dockflow/plugin-vector/functions/illustrator/set-attributes'
 );
->>>>>>> origin/agent/fix-final-devtools
 const { illustratorPrintProcedures } = await import('../../packages/server/src/illustrator-print');
 check(
   'slice-35 procedures present for MCP projection',
@@ -1368,11 +1328,7 @@ const selection11 = {
   ...(await import('@dockflow/plugin-vector/functions/illustrator/apply-saved-selection')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/copy-nodes')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/magic-wand')),
-<<<<<<< HEAD
-  ...(await import('@dockflow/plugin-vector/functions/illustrator/paste-clipboard')),
-=======
   ...(await import('@dockflow/plugin-pcb/functions/paste-clipboard')),
->>>>>>> origin/agent/fix-final-devtools
   ...(await import('@dockflow/plugin-vector/functions/illustrator/save-selection')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/select-all')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/select-inverse')),
@@ -1439,15 +1395,9 @@ const lifecycle12 = {
   ...(await import('@dockflow/plugin-vector/functions/illustrator/add-version')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/builtin-templates')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/create-from-spec')),
-<<<<<<< HEAD
-  ...(await import('@dockflow/plugin-vector/functions/illustrator/instantiate-template')),
-  ...(await import('@dockflow/plugin-vector/functions/illustrator/plan-save')),
-  ...(await import('@dockflow/plugin-vector/functions/illustrator/record-recent')),
-=======
   ...(await import('@dockflow/plugin-pcb/functions/instantiate-template')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/plan-save')),
   ...(await import('@dockflow/plugin-pcb/functions/record-recent')),
->>>>>>> origin/agent/fix-final-devtools
 };
 const { illustratorLifecycleProcedures } = await import(
   '../../packages/server/src/illustrator-lifecycle'
@@ -2293,11 +2243,7 @@ const view28 = {
   ...(await import('@dockflow/plugin-vector/functions/illustrator/define-perspective-grid')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/grid-lines')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/preview-status')),
-<<<<<<< HEAD
-  ...(await import('@dockflow/plugin-vector/functions/illustrator/ruler-ticks')),
-=======
   ...(await import('../../packages/client/src/lib/ruler-ticks')),
->>>>>>> origin/agent/fix-final-devtools
   ...(await import('@dockflow/plugin-vector/functions/illustrator/zoom-at-point')),
 };
 const { illustratorViewProcedures: viewProcs28 } = await import(

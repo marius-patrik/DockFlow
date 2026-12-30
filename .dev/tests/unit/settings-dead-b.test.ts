@@ -26,10 +26,7 @@ import {
   vectorCanvasColor,
   vectorCanvasCursor,
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
-<<<<<<< HEAD
 import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
-=======
->>>>>>> origin/agent/fix-final-devtools
 
 describe('settings dead keys group B wiring', () => {
   test('cad sketchSnapping/snapIncrementMm/angleSnapDeg', () => {

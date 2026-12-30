@@ -1,10 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-<<<<<<< HEAD
-import { applyMatrix } from '@dockflow/plugin-vector/functions/illustrator/apply-matrix';
-=======
 import { applyMatrix } from '@dockflow/plugin-cad/functions/apply-matrix';
 import { segmentIntersection } from '@dockflow/plugin-vector/functions/illustrator/drawing/segment-intersection';
->>>>>>> origin/agent/fix-final-devtools
 import { freeTransformHandles } from '@dockflow/plugin-vector/functions/illustrator/free-transform-handles';
 import { freeTransformMatrix } from '@dockflow/plugin-vector/functions/illustrator/free-transform-matrix';
 import { freeTransformNodes } from '@dockflow/plugin-vector/functions/illustrator/free-transform-nodes';
@@ -17,10 +13,7 @@ import {
 } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { pathIntersections } from '@dockflow/plugin-vector/functions/illustrator/path-intersections';
 import { pencilWidthPoints } from '@dockflow/plugin-vector/functions/illustrator/pencil-width-points';
-<<<<<<< HEAD
 import { segmentIntersection } from '@dockflow/plugin-vector/functions/illustrator/segment-intersection';
-=======
->>>>>>> origin/agent/fix-final-devtools
 import { smartGuidesComplete } from '@dockflow/plugin-vector/functions/illustrator/smart-guides-complete';
 import { snapDrawingPointComplete } from '@dockflow/plugin-vector/functions/illustrator/snap-drawing-point-complete';
 import { strokePreview } from '@dockflow/plugin-vector/functions/illustrator/stroke-preview';

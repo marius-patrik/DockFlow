@@ -1,8 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-<<<<<<< HEAD
-=======
 import { lassoSelect } from '@dockflow/plugin-cad/functions/lasso-select';
->>>>>>> origin/agent/fix-final-devtools
 import { applySavedSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-saved-selection';
 import { applyTransformSpec } from '@dockflow/plugin-vector/functions/illustrator/apply-transform-spec';
 import { boundingBoxHandles } from '@dockflow/plugin-vector/functions/illustrator/bounding-box-handles';
@@ -21,10 +18,7 @@ import { historyPush } from '@dockflow/plugin-vector/functions/illustrator/histo
 import { historyRedo } from '@dockflow/plugin-vector/functions/illustrator/history-redo';
 import { historyUndo } from '@dockflow/plugin-vector/functions/illustrator/history-undo';
 import { identityTransform } from '@dockflow/plugin-vector/functions/illustrator/identity-transform';
-<<<<<<< HEAD
 import { lassoSelect } from '@dockflow/plugin-vector/functions/illustrator/lasso-select';
-=======
->>>>>>> origin/agent/fix-final-devtools
 import { lockSelected } from '@dockflow/plugin-vector/functions/illustrator/lock-selected';
 import { magicWand } from '@dockflow/plugin-vector/functions/illustrator/magic-wand';
 import { marqueeSelect } from '@dockflow/plugin-vector/functions/illustrator/marquee-select';
@@ -54,11 +48,7 @@ import { setSelectionTransform } from '@dockflow/plugin-vector/functions/illustr
 import { showAll } from '@dockflow/plugin-vector/functions/illustrator/show-all';
 import { smartSnap } from '@dockflow/plugin-vector/functions/illustrator/smart-snap';
 import { unlockAll } from '@dockflow/plugin-vector/functions/illustrator/unlock-all';
-<<<<<<< HEAD
-import { zoomToSelection } from '@dockflow/plugin-vector/functions/illustrator/zoom-to-selection';
-=======
 import { zoomToSelection } from '../../../packages/server/src/zoom-to-selection';
->>>>>>> origin/agent/fix-final-devtools
 
 const rect = (id: string, x: number, y: number, fill = '#e03131'): VectorNode => ({
   kind: 'shape',

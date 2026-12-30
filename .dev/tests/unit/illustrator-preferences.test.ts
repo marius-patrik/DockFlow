@@ -14,10 +14,7 @@ import {
   isGreekedAtScale,
   PREFERENCE_CATALOGUE,
   vectorRulerUnit,
-<<<<<<< HEAD
   vectorTypePreferences,
-=======
->>>>>>> origin/agent/fix-final-devtools
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
 import { resetPreferences } from '@dockflow/plugin-vector/functions/illustrator/reset-preferences';
 import { richBlack } from '@dockflow/plugin-vector/functions/illustrator/rich-black';

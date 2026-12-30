@@ -8,14 +8,9 @@ import {
   setCurveNormal,
   volumeToMesh,
 } from '@dockflow/plugin-3d/functions/curve-volume-conversions';
-<<<<<<< HEAD
-import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
-import type { BlenderMesh, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
-=======
 import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
 import type { BlenderMesh } from '@dockflow/plugin-3d/functions/scene-types/object-types';
 import type { Vec3 } from '../../../packages/client/src/lib/cad/surface';
->>>>>>> origin/agent/fix-final-devtools
 
 const curve = (
   points: Vec3[],
