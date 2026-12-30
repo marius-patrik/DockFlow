@@ -63,7 +63,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             x: v.x * view.scale + view.offsetX,
             y: v.y * view.scale + view.offsetY,
           });
-          const anchorDisplay = vectorAnchorDisplay(vectorPrefs);
+          const _anchorDisplay = vectorAnchorDisplay(vectorPrefs);
           const hover =
             tool === 'direct' && hoverPoint && anchorDisplay.highlightOnHover
               ? hoverAnchor(doc, hoverPoint, anchorDisplay.hoverTolerancePx / view.scale)

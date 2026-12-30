@@ -17,7 +17,6 @@ import {
   strokePreview,
 } from '../functions/illustrator/drawing-finish';
 import { filterVectorSmartGuides } from '../functions/illustrator/filter-vector-smart-guides';
-import { vectorRulerUnit } from '../functions/illustrator/format-vector-measurement';
 import { nodeBounds } from '../functions/illustrator/model';
 import {
   ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH,
@@ -37,6 +36,7 @@ import {
   vectorGridSpacing,
   vectorGridSubdivisions,
   vectorPerformance,
+  vectorRulerUnit,
   vectorSelectionAnnouncement,
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,

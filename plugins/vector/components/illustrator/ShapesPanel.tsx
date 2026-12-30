@@ -35,7 +35,6 @@ import {
   panelSection,
   Sel,
 } from './panel-controls';
-import { useVectorPreferences } from './use-vector-preferences';
 const KINDS: [PrimitiveKind, string][] = [
   ['rectangle', 'Rectangle (M)'],
   ['rounded-rectangle', 'Rounded Rectangle'],
