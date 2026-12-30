@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { classifyGithubSessionsError } from '@/lib/classify-github-sessions-error';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
   isArmoredGpgPublicKey,
@@ -694,57 +695,64 @@ function SocialAccountsSection() {
 function SessionsSection({ focused }: { focused: boolean }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
-  const sessions = useQuery(trpc.integrations.githubSessions.queryOptions());
-  // Server-supplied hrefs are re-derived from the validated host
-  // before rendering; a malformed/off-host payload fails closed
-  // with a retry instead of linking to an unverified origin.
-  const links = sessions.data ? validateGithubSessionsLinks(sessions.data) : null;
+  const sessions = useQuery({
+    ...trpc.integrations.githubSessions.queryOptions(),
+    // Not-connected / unauthorized cannot succeed on retry; only
+    // transient failures keep the global single retry.
+    retry: (failureCount, error) =>
+      classifyGithubSessionsError(error).retryable && failureCount < 1,
+  });
+  const sessionsError = sessions.isError ? classifyGithubSessionsError(sessions.error) : null;
   return (
-  <div ref={anchorRef} data-github-account-section="sessions">
-    <SettingsSection
-      title={t('repository.accountPage.sessionsTitle')}
-      description={t('repository.accountPage.sessionsDescription')}
-    >
-      {sessions.isPending ? (
-        <Skeleton className="h-12" />
-      ) : sessions.isError ? (
-        <PanelError error={sessions.error} onRetry={() => void sessions.refetch()} />
-      ) : !links?.ok ? (
-        <PanelError
-          error={
-            new Error(
-              `Sessions handoff refused: server returned an unverified link (${links?.reason ?? 'missing'}).`,
-            )
-          }
-          onRetry={() => void sessions.refetch()}
-        />
-      ) : (
-        <>
-          <p className="text-sm text-muted-foreground">
-            {t('repository.accountPage.sessionsNote', { hostname: links.hostname })}
-          </p>
-          <div className="flex flex-wrap gap-3 text-sm">
-            <a
-              className="underline"
-              href={links.sessionsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t('repository.accountPage.sessionsOpen')}
-            </a>
-            <a
-              className="underline"
-              href={links.securityLogUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {t('repository.accountPage.securityLogOpen')}
-            </a>
-          </div>
-        </>
-      )}
-    </SettingsSection>
-  </div>
+<div ref={anchorRef} data-github-account-section="sessions">
+  <SettingsSection
+    title={t('repository.accountPage.sessionsTitle')}
+    description={t('repository.accountPage.sessionsDescription')}
+  >
+    {sessions.isPending ? (
+      <Skeleton className="h-12" />
+    ) : sessionsError?.kind === 'not-connected' ? (
+      // A normal state, not a panel failure: no sessions page to
+      // hand off to until GitHub is connected.
+      <p className="text-sm text-muted-foreground">{t('repository.notConnectedCompact')}</p>
+    ) : sessions.isError ? (
+      <PanelError error={sessions.error} onRetry={() => void sessions.refetch()} />
+    ) : !links?.ok ? (
+      <PanelError
+        error={
+          new Error(
+            `Sessions handoff refused: server returned an unverified link (${links?.reason ?? 'missing'}).`,
+          )
+        }
+        onRetry={() => void sessions.refetch()}
+      />
+    ) : (
+      <>
+        <p className="text-sm text-muted-foreground">
+          {t('repository.accountPage.sessionsNote', { hostname: links.hostname })}
+        </p>
+        <div className="flex flex-wrap gap-3 text-sm">
+          <a
+            className="underline"
+            href={links.sessionsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('repository.accountPage.sessionsOpen')}
+          </a>
+          <a
+            className="underline"
+            href={links.securityLogUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('repository.accountPage.securityLogOpen')}
+          </a>
+        </div>
+      </>
+    )}
+  </SettingsSection>
+</div>
 );
 }
 
