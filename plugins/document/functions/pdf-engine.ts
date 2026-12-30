@@ -1,12 +1,12 @@
 import { GlobalWorkerOptions, getDocument, type PDFDocumentProxy, TextLayer } from 'pdfjs-dist';
-import type { PdfRect } from '@/lib/pdf';
+import type { PdfRect } from './pdf';
 
 /**
  * pdf.js engine setup + document helpers for the PDF panel.
  * Imported only by the lazy PdfPanel chunk.
  *
  * Worker: same `new Worker(new URL(..., import.meta.url), {type:'module'})`
- * pattern as Monaco (packages/client/src/lib/monaco.ts) — Rsbuild/Rspack bundles the worker
+ * pattern as Monaco (the client Monaco setup) — Rsbuild/Rspack bundles the worker
  * entry and rewrites the URL. `workerPort` (a live Worker) is used instead
  * of `workerSrc` so no separate asset-URL plumbing is needed.
  */

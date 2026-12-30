@@ -109,7 +109,13 @@
         "src/vscode-color-map.ts",
         "src/wallpaper/*.ts",
         "src/with-content-keys.ts",
-        "src/workbench-options/*.ts"
+        "src/workbench-options/*.ts",
+        "src/document-types.ts",
+        "src/download.ts",
+        "src/drag/*.ts",
+        "src/panel-sidebar/*.ts",
+        "src/parse-theme-var-number.ts",
+        "src/zoom-steps.ts"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -123,6 +129,10 @@
     },
     "plugins/layout": {
       "entry": ["components/LayoutEditorPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/document": {
+      "entry": ["components/PdfPanel.tsx", "components/PdfTools.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

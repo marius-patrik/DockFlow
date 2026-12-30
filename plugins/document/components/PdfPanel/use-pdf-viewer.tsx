@@ -1,4 +1,12 @@
 /** Extracted from ../PdfPanel.tsx (ratchet split): PDF search, forms and toolbar actions hook (part 2). Behavior preserved verbatim. */
+
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { writeClipboardText } from '@dockflow/lib/clipboard';
+import { isUnauthorized, PanelError, SignInRequired } from '@dockflow/lib/components/PanelStates';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useKeyCommand } from '@dockflow/lib/keybindings';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -17,15 +25,6 @@ import {
 } from 'lucide-animated';
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
-import { ZOOM_STEPS } from '@/components/browser/zoom-steps';
-import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
-import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
-import type { PageSearchHighlight } from '@/components/pdf/PdfPage';
-import { toast } from '@/components/ui/toast';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { writeClipboardText } from '@/lib/clipboard';
-import { runDocumentCommand } from '@/lib/document';
-import { useKeyCommand } from '@/lib/keybindings';
 import {
   bytesToBase64,
   OPEN_PDF_EVENT,
@@ -34,8 +33,10 @@ import {
   type PdfCommandAction,
   registerPdfCommandHandler,
   runPdfCommand,
-} from '@/lib/pdf';
-import { useToolbarContributions } from '@/lib/toolbar';
+} from '../../functions/pdf';
+import { getDocumentHost } from '../document-host/get-document-host';
+import { toolbarAnimatedIcon } from '../pdf/animated-icon';
+import type { PageSearchHighlight } from '../pdf/PdfPage';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
 
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
@@ -92,7 +93,7 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
       // path (annotations keyed by path); object-URL-style in-memory
       // fallback when the router is not wired / upload fails.
       try {
-        const result = await pdfClient.pdf.upload.mutate({
+        const result = await pdfClient.upload({
           name: file.name,
           dataBase64: bytesToBase64(bytes),
         });
@@ -175,7 +176,7 @@ export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
     category: 'PDF',
     defaultBinding: 'mod+f',
     handler: () => {
-      if (!runPdfCommand('search')) runDocumentCommand('find');
+      if (!runPdfCommand('search')) getDocumentHost().runDocumentCommand('find');
     },
   });
   useKeyCommand({

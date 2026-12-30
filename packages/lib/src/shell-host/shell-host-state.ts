@@ -25,6 +25,7 @@ export const shellHostState: {
     setSelectedShellInstance: () => {},
     subscribeSelectedShellInstance: () => () => {},
     setShellEditMode: () => {},
+    openAuthDialog: () => {},
     language: () => undefined,
     ensureLanguage: () => {},
   },

@@ -5,7 +5,7 @@ import {
 import { parseContentControlTypstMarker } from '@dockflow/client/lib/document/content-controls';
 import { normalizeStyleId } from '@dockflow/client/lib/document/styles';
 import { normalizeEquation } from '@dockflow/client/lib/document/symbols';
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
 import { textNode } from './text-node';
 import { unescapeTypst } from './unescape-typst';

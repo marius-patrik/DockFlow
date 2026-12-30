@@ -21,11 +21,7 @@ import {
   normalizeCustomStyles,
   styleCatalogue,
 } from '@dockflow/client/lib/document/styles';
-import {
-  DEFAULT_PAGE_SETUP,
-  type PageSetup,
-  type TiptapNode,
-} from '@dockflow/client/lib/document-types';
+import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '@dockflow/lib/document-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonValueWithinBytes } from '../../bounded-json';

@@ -1,4 +1,19 @@
 import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import type { PdfFormField, RedactRect } from '@dockflow/lib/document-types';
+import { downloadBytes } from '@dockflow/lib/download';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import {
   ChevronDownIcon,
   ChevronUpIcon,
   DownloadIcon,
@@ -10,21 +25,10 @@ import {
 import { Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { toast } from '@/components/ui/toast';
-import { downloadBytes } from '@/lib/document';
-import type { PdfFormField, RedactRect } from '@/lib/document-types';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { base64ToBytes, bytesToBase64 } from '@/lib/pdf';
-import type { PDFDocumentProxy } from '@/lib/pdf-engine';
-import { useTRPCClient } from '@/lib/trpc';
-import { withContentKeys } from '@/lib/with-content-keys';
+import { base64ToBytes, bytesToBase64 } from '../functions/pdf';
+import type { PDFDocumentProxy } from '../functions/pdf-engine';
+import { getDocumentHost } from './document-host/get-document-host';
+import { HoverAnimatedIcon } from './pdf/animated-icon';
 
 /**
  * PDF tools drawer for the Document panel: page management
@@ -129,9 +133,7 @@ export function PdfTools({
   onUndo,
 }: Props) {
   const { t } = useTranslation();
-  const trpcClient = useTRPCClient();
-  const client = trpcClient;
-  const pdf = client.document.pdf;
+  const pdf = getDocumentHost().usePdfApi();
   const [pageCount, setPageCount] = useState(0);
   const [splitRange, setSplitRange] = useState('');
   const [splitSubmitted, setSplitSubmitted] = useState(false);
@@ -158,7 +160,7 @@ export function PdfTools({
     }
     void (async () => {
       try {
-        const { pageCount: count, fields: formFields } = await pdf.inspect.mutate({
+        const { pageCount: count, fields: formFields } = await pdf.toolsInspect({
           dataBase64: bytesToBase64(bytes),
         });
         if (cancelled) return;
@@ -202,7 +204,7 @@ export function PdfTools({
     order[page - 1] = nextItem;
     order[target] = currentItem;
     void run(t('document.reordered', 'Pages reordered'), () =>
-      pdf.reorder.mutate({ dataBase64: bytesToBase64(bytes), order }),
+      pdf.toolsReorder({ dataBase64: bytesToBase64(bytes), order }),
     );
   };
 
@@ -212,7 +214,7 @@ export function PdfTools({
       (entry) => entry !== page,
     );
     void run(t('document.pageDeleted', 'Page deleted'), () =>
-      pdf.reorder.mutate({ dataBase64: bytesToBase64(bytes), order }),
+      pdf.toolsReorder({ dataBase64: bytesToBase64(bytes), order }),
     );
   };
 
@@ -220,7 +222,7 @@ export function PdfTools({
     if (!bytes || redactRects.length === 0) return;
     if (!rasterize) {
       await run(t('document.redactedCover', 'Cover boxes applied (text still in file)'), () =>
-        pdf.redactCover.mutate({ dataBase64: bytesToBase64(bytes), rects: redactRects }),
+        pdf.toolsRedactCover({ dataBase64: bytesToBase64(bytes), rects: redactRects }),
       );
       onRedactRects([]);
       onRedactMode(false);
@@ -264,7 +266,7 @@ export function PdfTools({
           height: base.height,
         });
       }
-      const result = await pdf.redactRasterized.mutate({
+      const result = await pdf.toolsRedactRasterized({
         dataBase64: bytesToBase64(bytes),
         replacements,
       });
@@ -360,7 +362,7 @@ export function PdfTools({
               onClick={() =>
                 bytes &&
                 void run(t('document.rotated', 'Page rotated'), () =>
-                  pdf.rotate.mutate({
+                  pdf.toolsRotate({
                     dataBase64: bytesToBase64(bytes),
                     page,
                     deltaDegrees: 90,
@@ -416,7 +418,7 @@ export function PdfTools({
                 bytes &&
                 void (async () => {
                   try {
-                    const part = await pdf.split.mutate({
+                    const part = await pdf.toolsSplit({
                       dataBase64: bytesToBase64(bytes),
                       range: splitRange.trim(),
                     });
@@ -470,7 +472,7 @@ export function PdfTools({
             for (const file of files) {
               partsBase64.push(bytesToBase64(new Uint8Array(await file.arrayBuffer())));
             }
-            return pdf.merge.mutate({ partsBase64 });
+            return pdf.toolsMerge({ partsBase64 });
           });
         }}
       />
@@ -540,7 +542,7 @@ export function PdfTools({
               onClick={() =>
                 bytes &&
                 void run(t('document.formFilled', 'Form filled'), () =>
-                  pdf.fillForm.mutate({ dataBase64: bytesToBase64(bytes), values, flatten: false }),
+                  pdf.toolsFillForm({ dataBase64: bytesToBase64(bytes), values, flatten: false }),
                 )
               }
             >
@@ -554,7 +556,7 @@ export function PdfTools({
               onClick={() =>
                 bytes &&
                 void run(t('document.formFlattened', 'Form filled & flattened'), () =>
-                  pdf.fillForm.mutate({ dataBase64: bytesToBase64(bytes), values, flatten: true }),
+                  pdf.toolsFillForm({ dataBase64: bytesToBase64(bytes), values, flatten: true }),
                 )
               }
             >

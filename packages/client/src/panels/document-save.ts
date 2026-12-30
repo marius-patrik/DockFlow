@@ -3,6 +3,8 @@
  * ratchet split, TODO row 28); behaviour unchanged. Mirror + account
  * state + workspace file write-back, debounced autosave trigger.
  */
+
+import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
 import { useCallback, useEffect, useRef } from 'react';
 import { toast } from '@/components/ui/toast';
 import {
@@ -20,7 +22,6 @@ import type { DocumentStyle } from '@/lib/document/styles';
 import { saveDocumentMirror } from '@/lib/document-mirror';
 import { nodePlainText } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
-import { bytesToBase64 } from '@/lib/pdf';
 import type { useTRPCClient } from '@/lib/trpc';
 import { recordVersion } from '@/lib/version-history/version-history-store';
 import type { SaveStatus, SourceMode } from './DocumentPanel';

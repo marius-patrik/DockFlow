@@ -1,4 +1,4 @@
-import type { PdfFormField, RedactRect } from '@dockflow/client/lib/document-types';
+import type { PdfFormField, RedactRect } from '@dockflow/lib/document-types';
 import {
   degrees,
   PDFCheckBox,

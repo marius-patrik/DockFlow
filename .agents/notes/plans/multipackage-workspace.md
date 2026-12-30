@@ -36,7 +36,19 @@ shell-layout-actions, settings-schema, theme-registry, panel-ids,
 layout-history, declarative shell resolution) moved into
 `packages/lib` the same way; the shell host gained shell-layout
 config/selection/edit-mode members so the plugin never imports the
-app store). Issue #319.
+app store); document pdf tranche (2026-12-30) moved the PDF
+viewer/tools (PdfPanel + PdfPage/PdfSidebar + PdfTools +
+pdf/pdf-engine functions) into `plugins/document`
+(`@dockflow/plugin-document`) importing `@dockflow/lib/...`
+directly, with its shell closure (PanelSidebar, PanelStates minus
+the Hairline-scene PanelEmpty, ui/empty, drag, panel-sidebar
+widths, parse-theme-var-number, zoom-steps, document-types
+contract, download helpers, microcopy compose-error-copy) moved
+into `packages/lib` the same way; session, the server PDF API and
+document command dispatch reach the viewer through a
+document-host registry the client registers before the Document
+panel loads, and the shell host gained openAuthDialog). Issue
+#319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

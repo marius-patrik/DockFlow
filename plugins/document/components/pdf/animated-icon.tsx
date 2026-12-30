@@ -1,9 +1,9 @@
+import { animatedIcon, type IconProps } from '@dockflow/lib/components/AnimatedIcon';
 import type { ComponentType } from 'react';
-import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
 
 /**
  * PDF-panel adapter over the shared AnimatedIcon wrapper
- * (packages/client/src/components/AnimatedIcon.tsx): parent-button hover triggering,
+ * (@dockflow/lib/components/AnimatedIcon): parent-button hover triggering,
  * class-based sizing, `appearance.animateIcons` + reduced-motion
  * handling all live there. This module only maps raw lucide-animated
  * components to wrapped ones (cached, so component identity is stable)

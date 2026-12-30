@@ -136,7 +136,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   document: {
     id: 'document',
     titleKey: 'document.title',
-    loader: () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
+    loader: () =>
+      import('@/store/register-document-host')
+        .then(() => import('@/panels/DocumentPanel'))
+        .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
   image: {
@@ -248,11 +251,17 @@ const DYNAMIC_PANEL_SOURCES = {
     loadingLabel: 'Loading browser…',
   },
   documentFile: {
-    loader: () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentFilePanel })),
+    loader: () =>
+      import('@/store/register-document-host')
+        .then(() => import('@/panels/DocumentPanel'))
+        .then((m) => ({ default: m.DocumentFilePanel })),
     loadingLabel: 'Loading document…',
   },
   legacyDocument: {
-    loader: () => import('@/panels/DocumentPanel').then((m) => ({ default: m.DocumentPanel })),
+    loader: () =>
+      import('@/store/register-document-host')
+        .then(() => import('@/panels/DocumentPanel'))
+        .then((m) => ({ default: m.DocumentPanel })),
     loadingLabel: 'Loading document…',
   },
   searchEditor: {

@@ -271,7 +271,7 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(read('packages/client/src/components/FileTree.tsx')).toContain(
       'outline-(length:--border-width)',
     );
-    expect(read('packages/client/src/components/pdf/PdfPage.tsx')).toContain(
+    expect(read('plugins/document/components/pdf/PdfPage.tsx')).toContain(
       'ring-(length:--border-width)',
     );
     expect(read('packages/client/src/components/DatePicker.tsx')).toContain(

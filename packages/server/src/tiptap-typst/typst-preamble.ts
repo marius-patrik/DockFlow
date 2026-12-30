@@ -4,7 +4,7 @@ import {
   normalizeHeaderFooter,
 } from '@dockflow/client/lib/document/header-footer';
 import { gutterMarginAdjust, layoutTypst } from '@dockflow/client/lib/document/layout';
-import { DEFAULT_PAGE_SETUP, type PageSetup } from '@dockflow/client/lib/document-types';
+import { DEFAULT_PAGE_SETUP, type PageSetup } from '@dockflow/lib/document-types';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
 

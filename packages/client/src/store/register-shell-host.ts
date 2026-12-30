@@ -34,4 +34,5 @@ registerShellHost({
   subscribeSelectedShellInstance: (listener) =>
     useAppStore.subscribe((state) => listener(state.selectedShellInstance)),
   setShellEditMode: (edit) => useAppStore.getState().setShellEditMode(edit),
+  openAuthDialog: () => useAppStore.getState().setAuthDialogOpen(true),
 });

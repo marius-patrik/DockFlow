@@ -25,7 +25,7 @@ describe('roving tabindex resolution (UX §8)', () => {
     for (const file of [
       'plugins/layout/components/ShellEditPanel.tsx',
       'packages/client/src/components/document/DocumentSidebar.tsx',
-      'packages/client/src/components/pdf/PdfSidebar.tsx',
+      'plugins/document/components/pdf/PdfSidebar.tsx',
       'packages/client/src/components/document/DocumentShapesBar.tsx',
       'packages/client/src/components/document/DocumentTextBar.tsx',
       'packages/client/src/components/PinnedApps/part-01.tsx',
@@ -106,7 +106,7 @@ describe('live regions + canvas alternatives (UX §8)', () => {
     const diagram = read('plugins/diagram/components/DiagramVisualEditor.tsx');
     expect(diagram).toContain('aria-describedby="diagram-canvas-summary"');
     expect(diagram).toContain("t('a11y.diagramSummary'");
-    const pdf = read('packages/client/src/components/pdf/PdfPage.tsx');
+    const pdf = read('plugins/document/components/pdf/PdfPage.tsx');
     expect(pdf).toContain('aria-hidden="true"');
     expect(pdf).toContain("t('a11y.pdfPage'");
     expect(read('packages/client/src/panels/ImagePanelCanvasSection.tsx')).toContain(

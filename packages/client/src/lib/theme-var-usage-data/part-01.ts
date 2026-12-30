@@ -324,7 +324,7 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--background': [
     {
       area: 'client',
-      count: 18,
+      count: 16,
     },
     {
       area: 'index.css',
@@ -368,11 +368,15 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--border': [
     {
       area: 'client',
-      count: 13,
+      count: 9,
     },
     {
       area: 'index.css',
       count: 6,
+    },
+    {
+      area: 'lib',
+      count: 1,
     },
   ],
   '--border-style': [
@@ -486,12 +490,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--button-font-weight': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--button-gap': [
     {
       area: 'index.css',
       count: 1,

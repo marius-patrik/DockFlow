@@ -61,6 +61,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@dockflow/lib": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
+        "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
         "@gsap/react": "^2.1.2",
         "@hugeicons/core-free-icons": "^4.3.3",
@@ -164,6 +165,7 @@
         "class-variance-authority": "^0.7.1",
         "cn": "^0.5.2",
         "cordis": "4.0.0-rc.16",
+        "i18next": "^27.2.17",
         "lucide-animated": "^1.0.5",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
@@ -230,6 +232,19 @@
         "monaco-editor": "^0.58.0",
         "react": "^19.3.1",
         "react-i18next": "^18.0.5",
+      },
+    },
+    "plugins/document": {
+      "name": "@dockflow/plugin-document",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "lucide-animated": "^1.0.5",
+        "lucide-react": "^1.96.0",
+        "pdfjs-dist": "^6.5.438",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
+        "zod": "^4.6.7",
       },
     },
     "plugins/layout": {
@@ -414,6 +429,8 @@
     "@dockflow/lib": ["@dockflow/lib@workspace:packages/lib"],
 
     "@dockflow/plugin-diagram": ["@dockflow/plugin-diagram@workspace:plugins/diagram"],
+
+    "@dockflow/plugin-document": ["@dockflow/plugin-document@workspace:plugins/document"],
 
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],
 

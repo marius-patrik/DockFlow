@@ -1,13 +1,14 @@
 /** Extracted from ../PdfPanel.tsx (ratchet split): PDF document, page rendering and annotation state hook (part 1). Behavior preserved verbatim. */
+
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { focusOmnibar, useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { useSetting } from '@dockflow/lib/settings';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import { FileTextIcon } from 'lucide-animated';
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { wrappedAnimatedIcon } from '@/components/pdf/animated-icon';
-import type { PdfSidebarTab } from '@/components/pdf/PdfSidebar';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
-import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
 import {
   base64ToBytes,
   loadAnnotationMirror,
@@ -17,7 +18,7 @@ import {
   pdfFileKey,
   pdfSourceTitle,
   saveAnnotationMirror,
-} from '@/lib/pdf';
+} from '../../functions/pdf';
 import {
   loadOutline,
   loadPdfDocument,
@@ -26,11 +27,11 @@ import {
   type PdfSearchMatch,
   pageSize,
   searchPdf,
-} from '@/lib/pdf-engine';
-import { endpointUrl } from '@/lib/remote-servers/active-endpoint';
-import { useSetting } from '@/lib/settings';
-import { type AppClient, useTRPCClient } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
+} from '../../functions/pdf-engine';
+import type { PdfApi } from '../document-host/document-host-types';
+import { getDocumentHost } from '../document-host/get-document-host';
+import { wrappedAnimatedIcon } from '../pdf/animated-icon';
+import type { PdfSidebarTab } from '../pdf/PdfSidebar';
 
 /**
  * PDF panel.
@@ -54,7 +55,7 @@ export function clampScale(scale: number): number {
   return Math.min(8, Math.max(0.1, scale));
 }
 
-async function fetchBytes(source: PdfSource, client: AppClient): Promise<Uint8Array> {
+async function fetchBytes(source: PdfSource, client: PdfApi): Promise<Uint8Array> {
   if (source.kind === 'file') return new Uint8Array(source.data);
   if (source.kind === 'path') {
     try {
@@ -75,7 +76,7 @@ async function fetchBytes(source: PdfSource, client: AppClient): Promise<Uint8Ar
       if (error instanceof Error && !/fetch|network/i.test(error.message)) throw error;
       // Route not wired / offline: fall through to the tRPC fallback.
     }
-    const result = await client.pdf.readFile.query({ path: source.path });
+    const result = await client.readFile({ path: source.path });
     return base64ToBytes(result.dataBase64);
   }
   // URL: server proxy first (no CORS), direct fetch as fallback.
@@ -136,13 +137,13 @@ export function usePdfViewerCore({
   pageOverlay?: ((page: number) => ReactNode) | undefined;
 }) {
   const { t } = useTranslation();
-  const { data: session } = useSession();
-  const trpcClient = useTRPCClient();
-  const pdfClient = trpcClient;
+  const host = getDocumentHost();
+  const { data: session } = host.useSession();
+  const pdfClient = host.usePdfApi();
 
   const defaultZoomSetting = useSetting<unknown>('document.pdfDefaultZoom');
   const invertSetting = useSetting<unknown>('document.pdfInvertInDarkMode');
-  const resolvedTheme = useAppStore((state) => state.resolvedTheme);
+  const resolvedTheme = useResolvedTheme();
 
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [numPages, setNumPages] = useState(0);
@@ -242,7 +243,7 @@ export function usePdfViewerCore({
         });
         // Annotations: Postgres is source of truth, mirror is the fallback.
         try {
-          const rows = await pdfClient.pdf.annotations.list.query({ fileKey: key });
+          const rows = await pdfClient.annotationsList({ fileKey: key });
           if (!cancelled) {
             setAnnotations(rows);
             saveAnnotationMirror(key, rows);
@@ -391,7 +392,7 @@ export function usePdfViewerCore({
       };
       persistAnnotations([...annotations, optimistic]);
       try {
-        const saved = await pdfClient.pdf.annotations.create.mutate({
+        const saved = await pdfClient.annotationsCreate({
           fileKey,
           page: input.page,
           type: input.type,
@@ -424,7 +425,7 @@ export function usePdfViewerCore({
       persistAnnotations(annotations.filter((entry) => entry.id !== annotation.id));
       if (annotation.id > 0) {
         try {
-          await pdfClient.pdf.annotations.delete.mutate({ id: annotation.id });
+          await pdfClient.annotationsDelete({ id: annotation.id });
         } catch {
           // Already removed locally; server copy will resurface on reload.
         }
@@ -486,7 +487,7 @@ export function usePdfViewerCore({
       persistAnnotations(annotations.map((entry) => (entry.id === updated.id ? updated : entry)));
       if (updated.id > 0) {
         try {
-          await pdfClient.pdf.annotations.update.mutate({ id: updated.id, text: draft.text });
+          await pdfClient.annotationsUpdate({ id: updated.id, text: draft.text });
         } catch {
           // local mirror stands
         }

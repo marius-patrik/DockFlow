@@ -1,3 +1,5 @@
+import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
+import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
 import { useState } from 'react';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
@@ -37,8 +39,6 @@ import type { DocumentStyle } from '@/lib/document/styles';
 import type { tiptapStatistics } from '@/lib/document/templates';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { bytesToBase64 } from '@/lib/pdf';
-import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SourceMode } from './DocumentPanel';
 

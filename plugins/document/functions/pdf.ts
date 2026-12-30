@@ -1,15 +1,14 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { z } from 'zod';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useAppStore } from '@/store/app-store';
-import type { RouterOutputs } from './trpc';
 
 /**
  * Lightweight PDF-panel shared types + handoff helpers.
  *
  * Deliberately free of pdfjs-dist imports so other panels (browser, files)
  * can open PDFs without pulling the PDF engine into their bundle.
- * The engine lives in `@/lib/pdf-engine`, loaded by the lazy PdfPanel.
+ * The engine lives in `./pdf-engine`, loaded by the lazy PdfPanel.
  */
 
 export type PdfSource =
@@ -46,11 +45,29 @@ export async function pdfFileKey(source: PdfSource): Promise<string> {
 }
 
 // ---------------------------------------------------------------------------
-// Annotations (derived from the inferred pdf router)
+// Annotations (server pdf router shape, mirrored structurally)
 // ---------------------------------------------------------------------------
 
-export type PdfAnnotation = RouterOutputs['pdf']['annotations']['list'][number];
-export type PdfRect = PdfAnnotation['rects'][number];
+export interface PdfRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** A PDF annotation row as the server returns it (pdf router shape). */
+export interface PdfAnnotation {
+  id: number;
+  fileKey: string;
+  page: number;
+  type: 'highlight' | 'note';
+  rects: PdfRect[];
+  rotation: number;
+  color: string;
+  text: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export const PDF_HIGHLIGHT_COLORS: Record<string, string> = {
   yellow: 'rgba(250, 204, 21, 0.45)',
@@ -179,7 +196,7 @@ export function registerPdfCommandHandler(
 }
 
 export function runPdfCommand(action: PdfCommandAction): boolean {
-  const active = useAppStore.getState().activePanelId;
+  const active = getShellHost().activePanelId();
   if (!active) return false;
   const handler = commandHandlers.get(active);
   if (!handler) return false;

@@ -17,7 +17,9 @@
       "@dockflow/plugin-diagram/functions/*": ["./plugins/diagram/functions/*"],
       "@dockflow/plugin-diagram/components/*": ["./plugins/diagram/components/*"],
       "@dockflow/plugin-layout/functions/*": ["./plugins/layout/functions/*"],
-      "@dockflow/plugin-layout/components/*": ["./plugins/layout/components/*"]
+      "@dockflow/plugin-layout/components/*": ["./plugins/layout/components/*"],
+      "@dockflow/plugin-document/functions/*": ["./plugins/document/functions/*"],
+      "@dockflow/plugin-document/components/*": ["./plugins/document/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,

@@ -22,6 +22,7 @@
 @source "../../lib/src/components";
 @source "../../../plugins/diagram/components";
 @source "../../../plugins/layout/components";
+@source "../../../plugins/document/components";
 
 @custom-variant dark (&:is(.dark *));
 /* shadcn Base UI components style orientation via data-horizontal:/data-vertical:

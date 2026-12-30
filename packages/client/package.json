@@ -55,6 +55,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@dockflow/lib": "workspace:*",
     "@dockflow/plugin-diagram": "workspace:*",
+    "@dockflow/plugin-document": "workspace:*",
     "@dockflow/plugin-layout": "workspace:*",
     "@gsap/react": "^2.1.2",
     "@hugeicons/core-free-icons": "^4.3.3",

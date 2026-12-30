@@ -1,4 +1,4 @@
-import type { ExtractedPdfPage } from '@dockflow/client/lib/document-types';
+import type { ExtractedPdfPage } from '@dockflow/lib/document-types';
 import { getDocument, type PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 
 export type { ExtractedPdfPage };

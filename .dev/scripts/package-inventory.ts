@@ -228,6 +228,7 @@ const LIB_SEGMENTS = new Set([
   'dock-preview',
   'dock-rail',
   'dock-recents',
+  'document-types.ts',
   'drag',
   'feature-reachability',
   'feature-tips',

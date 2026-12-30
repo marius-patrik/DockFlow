@@ -362,6 +362,30 @@
       "types": "./src/theme-registry/*.ts",
       "default": "./src/theme-registry/*.ts"
     },
+    "./document-types": {
+      "types": "./src/document-types.ts",
+      "default": "./src/document-types.ts"
+    },
+    "./download": {
+      "types": "./src/download.ts",
+      "default": "./src/download.ts"
+    },
+    "./zoom-steps": {
+      "types": "./src/zoom-steps.ts",
+      "default": "./src/zoom-steps.ts"
+    },
+    "./parse-theme-var-number": {
+      "types": "./src/parse-theme-var-number.ts",
+      "default": "./src/parse-theme-var-number.ts"
+    },
+    "./drag/*": {
+      "types": "./src/drag/*.ts",
+      "default": "./src/drag/*.ts"
+    },
+    "./panel-sidebar/*": {
+      "types": "./src/panel-sidebar/*.ts",
+      "default": "./src/panel-sidebar/*.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -376,6 +400,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "cordis": "4.0.0-rc.16",
+    "i18next": "^27.2.17",
     "lucide-animated": "^1.0.5",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
