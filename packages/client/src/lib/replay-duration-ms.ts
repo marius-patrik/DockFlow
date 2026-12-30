@@ -1,5 +1,5 @@
 import { isInk } from './is-ink';
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Ink Replay timeline: total duration and the points visible at a time. */
 export function replayDurationMs(shapes: SlideShape[]): number {

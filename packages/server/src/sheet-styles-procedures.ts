@@ -1,6 +1,6 @@
 import { applyTableStyle } from '@dockflow/client/lib/apply-table-style';
 import { deleteTableStyle } from '@dockflow/client/lib/delete-table-style';
-import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { applyCellStyle } from '@dockflow/client/lib/sheet-styles-apply-cell-style';
 import { cellStyleCatalogue } from '@dockflow/client/lib/sheet-styles-cell-style-catalogue';
 import { deleteCellStyle } from '@dockflow/client/lib/sheet-styles-delete-cell-style';

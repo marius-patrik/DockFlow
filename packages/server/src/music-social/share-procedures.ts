@@ -16,7 +16,7 @@ import {
   musicShareLikes,
   musicShares,
   musicTracks,
-} from '@dockflow/client/db/schema';
+} from '../db/schema';
 import { clampStartSec } from '@dockflow/client/lib/clamp-start-sec';
 import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
 import type { SharedTrackSnapshot } from '@dockflow/client/lib/music-social';

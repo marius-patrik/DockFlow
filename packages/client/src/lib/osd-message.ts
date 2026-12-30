@@ -1,5 +1,5 @@
 import { normalizeOsdStyle } from './normalize-osd-style';
-import type { PartialUndefined } from './omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type { OsdStyle } from './video-playback-depth';
 
 export function osdMessage(kind: string, value: string, style: PartialUndefined<OsdStyle> | null) {

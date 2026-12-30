@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseSheetRef } from './parse-sheet-ref';
 import { withComputedValues } from './sheet-calc';
 import type { GoalSeekResult } from './sheet-what-if';

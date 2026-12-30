@@ -1,5 +1,5 @@
-import { omitUndefined, type PartialUndefined } from './omit-undefined';
-import type { SheetPageSetup, SheetWorkbook } from './sheet-model';
+import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
+import type { SheetPageSetup, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clone } from './sheet-page-setup-clone';
 import { pickSheet } from './sheet-page-setup-pick-sheet';
 

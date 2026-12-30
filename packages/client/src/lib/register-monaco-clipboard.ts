@@ -1,4 +1,4 @@
-import './monaco';
+import '@dockflow/plugin-code/functions/monaco';
 import * as monaco from 'monaco-editor';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 

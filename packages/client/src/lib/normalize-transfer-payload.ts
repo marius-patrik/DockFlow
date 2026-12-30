@@ -1,4 +1,4 @@
-import type { MusicTransferPayload } from './music-devices';
+import type { MusicTransferPayload } from '@dockflow/plugin-music/functions/music-devices';
 import { clamp } from './music-devices-clamp';
 import { text } from './music-devices-text';
 

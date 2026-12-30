@@ -1,4 +1,4 @@
-import { IDLE_TIMEOUT_MAX, IDLE_TIMEOUT_MIN } from './github-codespaces-copilot';
+import { IDLE_TIMEOUT_MAX, IDLE_TIMEOUT_MIN } from '@dockflow/lib/github-codespaces-copilot';
 
 export function validateIdleTimeout(minutes: number | undefined): string | null {
   if (minutes === undefined) return null;

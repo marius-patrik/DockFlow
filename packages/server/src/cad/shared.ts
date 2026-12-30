@@ -1,6 +1,6 @@
 /** Shared helpers/inputs for the cad router parts (split from ../cad.ts). */
 
-import type { cadDesigns } from '@dockflow/client/db/schema';
+import type { cadDesigns } from '../db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { normalizeStoryboard } from '@dockflow/plugin-cad/functions/animation';
 import type {
@@ -29,7 +29,8 @@ import { resolveDesignParameters } from '@dockflow/plugin-cad/functions/resolve-
 import { solveSimulation, studyMaterial } from '@dockflow/plugin-cad/functions/simulation';
 import { solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
 import { TRPCError } from '@trpc/server';
-import { assemblyRequest, hasAssembly } from '../cad-assembly';
+import { assemblyRequest } from '../assembly-request';
+import { hasAssembly } from '../has-assembly';
 import { cadKernelInstalled, callCadKernel, kernelUnavailableResult } from '../cad-kernel';
 import type { cadDesigns } from '../db/schema';
 

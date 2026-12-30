@@ -1,4 +1,4 @@
-import type { ProjectField } from './github-projects';
+import type { ProjectField } from '@dockflow/lib/github-projects';
 
 /** The field a roadmap buckets by: first iteration, else first date field. */
 export function roadmapField(fields: ProjectField[]): ProjectField | null {

@@ -1,4 +1,4 @@
-import { searchChunks } from '@dockflow/client/db/search-schema';
+import { searchChunks } from './db/search-schema';
 import { chunkSearchBody } from './chunk-search-body';
 import { deleteSearchChunks } from './delete-search-chunks';
 import type { SearchProjectionInput, SearchTx } from './search-projection';

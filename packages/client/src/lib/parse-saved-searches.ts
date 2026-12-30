@@ -4,7 +4,7 @@ import {
   type GitHubSearchType,
   MAX_SAVED_SEARCHES,
   type SavedGitHubSearch,
-} from './github-search';
+} from '@dockflow/lib/github-search';
 
 /** Validate untrusted saved-search JSON (localStorage). */
 export function parseSavedSearches(raw: string | null): SavedGitHubSearch[] {

@@ -1,5 +1,5 @@
-import type { SheetWorkbook } from './sheet-model';
-import { BUILTIN_TABLE_STYLES, type TableStyleEntry } from './sheet-styles';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { BUILTIN_TABLE_STYLES, type TableStyleEntry } from '@dockflow/plugin-sheet/functions/sheet-styles';
 
 export function tableStyleCatalogue(workbook?: SheetWorkbook): { styles: TableStyleEntry[] } {
   const custom: TableStyleEntry[] = (workbook?.tableStyles ?? []).map((entry) => ({

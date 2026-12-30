@@ -5,7 +5,7 @@ import { removeHyperlinks } from '@dockflow/client/lib/remove-hyperlinks';
 import { resolveHyperlink } from '@dockflow/client/lib/resolve-hyperlink';
 import { searchSymbols } from '@dockflow/client/lib/search-symbols';
 import { setHyperlink } from '@dockflow/client/lib/set-hyperlink';
-import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

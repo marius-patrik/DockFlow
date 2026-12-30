@@ -1,4 +1,4 @@
-import type { ThreadFilters } from './github-thread-discovery';
+import type { ThreadFilters } from '@dockflow/lib/github-thread-discovery';
 
 function qualifier(name: string, value: string | undefined): string | null {
   const trimmed = value?.trim();

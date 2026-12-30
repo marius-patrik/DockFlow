@@ -1,10 +1,10 @@
-import type { SheetRange } from './sheet-a1-range';
+import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
 import {
   HORIZONTAL_CODE,
   type SheetFormatPatch,
   UNDERLINE_CODE,
   VERTICAL_CODE,
-} from './sheet-format';
+} from '@dockflow/plugin-sheet/functions/sheet-format';
 import { adjustDecimals } from './sheet-format-adjust-decimals';
 import { applyBorder } from './sheet-format-apply-border';
 import { normalizeColor } from './sheet-format-normalize-color';

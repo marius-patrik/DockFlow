@@ -4,7 +4,7 @@ import type {
   LaunchIssue,
   LaunchVariables,
   ResolvedLaunch,
-} from './debug-launch';
+} from '@dockflow/plugin-code/functions/debug-launch';
 import { substituteLaunchVariables } from './substitute-launch-variables';
 
 /**

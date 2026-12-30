@@ -1,4 +1,4 @@
-import type { ReviewThreadNode, ReviewThreadState } from './github-review-threads';
+import type { ReviewThreadNode, ReviewThreadState } from '@dockflow/lib/github-review-threads';
 
 /** Map REST review-comment id -> its thread's resolution state. */
 export function reviewThreadStateByCommentId(

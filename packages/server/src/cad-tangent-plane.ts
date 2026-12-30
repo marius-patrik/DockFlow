@@ -1,7 +1,7 @@
 import {
   resolveTangentPlane,
   solidTangentPlaneCatalogue,
-} from '@dockflow/client/lib/cad/solid-tangent-plane';
+} from '@dockflow/plugin-cad/functions/solid-tangent-plane';
 import { z } from 'zod';
 import { num, vec3 } from './cad-input';
 import { protectedProcedure, t } from './procedure';

@@ -1,5 +1,5 @@
 import { clampEqGains } from './clamp-eq-gains';
-import { EQ_PRESETS } from './music-playback';
+import { EQ_PRESETS } from './video-audio';
 
 export function eqPresetName(gains: readonly number[]): string {
   const clamped = clampEqGains(gains);

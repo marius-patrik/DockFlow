@@ -1,4 +1,4 @@
-import { type OutboxEvent, outboxEvents } from '@dockflow/client/db/audit-schema';
+import { type OutboxEvent, outboxEvents } from './db/audit-schema';
 import { and, asc, eq, gt } from 'drizzle-orm';
 import type { Db } from './outbox-relay';
 

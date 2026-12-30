@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Delete slides by index; a deck always keeps at least one slide. */
 export function deleteSlides(deck: SlideDeck, indexes: number[]): SlideDeck {

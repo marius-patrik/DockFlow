@@ -1,5 +1,5 @@
 import { originFor } from './github-code-origin-for';
-import { GITHUB_DOTCOM } from './github-enterprise';
+import { GITHUB_DOTCOM } from '@dockflow/lib/github-enterprise';
 import { normalizeGithubHostname } from './normalize-github-hostname';
 
 /** Raw-content URL for a file at a ref (GHES serves it under /raw). */

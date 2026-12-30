@@ -4,8 +4,8 @@ import { materialise } from './sheet-cell-styles-materialise';
 import { reapplyToAssigned } from './sheet-cell-styles-reapply-to-assigned';
 import { storeStyle } from './sheet-cell-styles-store-style';
 import { styleFormat } from './sheet-cell-styles-style-format';
-import type { SheetFormatPatch } from './sheet-format';
-import type { SheetCellStyle, SheetWorkbook } from './sheet-model';
+import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function upsertCellStyle(
   workbook: SheetWorkbook,

@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Merge scenarios from another workbook; name collisions renamed. */
 export function mergeScenarios(

@@ -1,4 +1,4 @@
-import { GITHUB_DOTCOM, LABEL } from './github-enterprise';
+import { GITHUB_DOTCOM, LABEL } from '@dockflow/plugin-forge/functions/github-enterprise';
 
 /** Private/loopback literal IPs are never a GHES host (SSRF guard). */
 function isPrivateIpLiteral(host: string): boolean {

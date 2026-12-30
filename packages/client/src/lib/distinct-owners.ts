@@ -1,4 +1,4 @@
-import type { FileOwners } from './github-pr-readiness';
+import type { FileOwners } from '@dockflow/lib/github-pr-readiness';
 
 /** Distinct owners across a file set, in first-appearance order. */
 export function distinctOwners(fileOwners: FileOwners[]): string[] {

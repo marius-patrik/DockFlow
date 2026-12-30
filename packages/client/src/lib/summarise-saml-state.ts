@@ -1,4 +1,4 @@
-import type { SamlState } from './github-org-settings';
+import type { SamlState } from '@dockflow/lib/github-org-settings';
 
 /**
  * Summarise the GraphQL samlIdentityProvider + externalIdentities

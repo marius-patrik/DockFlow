@@ -1,6 +1,6 @@
 import { hostname } from 'node:os';
-import { createDirectClient } from '@dockflow/client/db/create-direct-client';
-import { getDb } from '@dockflow/client/db/index';
+import { createDirectClient } from './db/create-direct-client';
+import { getDb } from './db';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { createDrizzleOutboxStore } from './create-drizzle-outbox-store';

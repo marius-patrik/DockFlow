@@ -1,5 +1,5 @@
-import { SLIDE_FONT_SIZE } from './slide-font';
-import { makeSlideShape, type SlideShape } from './slide-model';
+import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
+import { makeSlideShape, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Draw Table: outer rect (inches) + divider fractions (0..1) inside it. */
 export function drawnTableShape(

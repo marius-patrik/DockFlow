@@ -1,4 +1,4 @@
-import { makeSlideShape, type SlideShape } from './slide-model';
+import { makeSlideShape, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makeChartShape(): SlideShape {
   return makeSlideShape({

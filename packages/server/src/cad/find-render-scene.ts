@@ -1,5 +1,5 @@
-import { defaultRenderScene } from '@dockflow/client/lib/cad/default-render-scene';
-import type { CadDesign, CadRenderScene } from '@dockflow/client/lib/cad-types';
+import { defaultRenderScene } from '@dockflow/plugin-cad/functions/default-render-scene';
+import type { CadDesign, CadRenderScene } from '@dockflow/plugin-cad/functions/cad-types';
 
 export function findRenderScene(
   document: CadDesign,

@@ -1,5 +1,5 @@
 import { escapeXml } from './slide-clipboard-escape-xml';
-import { makeSlideShape, type SlideShape } from './slide-model';
+import { makeSlideShape, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Render a shape as a standalone SVG picture shape (Copy as Picture /
  * Paste Special → Picture). Geometry is inches at 96dpi. */

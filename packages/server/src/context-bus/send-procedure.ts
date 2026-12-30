@@ -1,4 +1,4 @@
-import { conversations } from '@dockflow/client/db/schema';
+import { conversations } from '../db/schema';
 import type { ContextItem } from '@dockflow/lib/context-bus-core';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

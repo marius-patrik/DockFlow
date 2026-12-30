@@ -4,7 +4,7 @@ import {
   VISUALIZER_MODES,
   type VisualizerMode,
   type VisualizerPrefs,
-} from './music-visualizer';
+} from '@dockflow/plugin-music/functions/music-visualizer';
 
 export function parseVisualizerPrefs(raw: string | null | undefined): VisualizerPrefs {
   if (!raw) return { ...DEFAULT_VISUALIZER_PREFS };

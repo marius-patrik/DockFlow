@@ -1,5 +1,5 @@
 import { checkAccessibility } from '@dockflow/client/lib/check-accessibility';
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Accessibility pane data: checker findings + chart alt text + reading order. */
 export function reviewAccessibility(workbook: SheetWorkbook) {

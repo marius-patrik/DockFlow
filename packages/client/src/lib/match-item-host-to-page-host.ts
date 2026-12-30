@@ -1,5 +1,5 @@
 import { isRegistrableHost } from './is-registrable-host';
-import type { HostMatch } from './keychain-bridge-validation';
+import type { HostMatch } from '@dockflow/plugin-keychain/functions/keychain-bridge-validation';
 import { normalizeHost } from './normalize-host';
 
 /**

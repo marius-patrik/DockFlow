@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
+import { musicTracks } from '../db/schema';
 import { groupMusicFacet } from '@dockflow/client/lib/group-music-facet';
-import { MUSIC_METADATA_FIELDS } from '@dockflow/client/lib/music-metadata';
+import { MUSIC_METADATA_FIELDS } from '@dockflow/plugin-music/functions/music-metadata';
 import {
   ARTIST_IMAGE_STEMS,
   FOLDER_ARTWORK_STEMS,
@@ -11,7 +11,7 @@ import {
   normalizeGenre,
   pickArtworkFilename,
   splitArtists,
-} from '@dockflow/client/lib/music-metadata-depth/index';
+} from '@dockflow/plugin-music/functions/music-metadata-depth';
 import { normalizeMusicMetadata } from '@dockflow/client/lib/normalize-music-metadata';
 import { normalizeMusicMetadataPatch } from '@dockflow/client/lib/normalize-music-metadata-patch';
 import { validateClientRelPath } from '@dockflow/client/lib/validate-client-rel-path';

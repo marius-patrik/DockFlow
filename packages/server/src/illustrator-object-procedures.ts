@@ -1,33 +1,33 @@
-import { applySymbolismTool } from '@dockflow/client/lib/illustrator/apply-symbolism-tool';
-import { breakSymbolLink } from '@dockflow/client/lib/illustrator/break-symbol-link';
+import { applySymbolismTool } from '@dockflow/plugin-vector/functions/illustrator/apply-symbolism-tool';
+import { breakSymbolLink } from '@dockflow/plugin-vector/functions/illustrator/break-symbol-link';
 import {
   applyBrush,
   createBrush,
   deleteUnusedBrushes,
   expandBrushStrokes,
-} from '@dockflow/client/lib/illustrator/brushes';
-import { createSymbolFromSelection } from '@dockflow/client/lib/illustrator/create-symbol-from-selection';
-import { deleteUnusedSymbols } from '@dockflow/client/lib/illustrator/delete-unused-symbols';
-import { duplicateSymbol } from '@dockflow/client/lib/illustrator/duplicate-symbol';
-import { expandAppearance, expandSymbolInstance } from '@dockflow/client/lib/illustrator/evaluate';
-import { expandSymbolSet } from '@dockflow/client/lib/illustrator/expand-symbol-set';
-import { flattenTransparency } from '@dockflow/client/lib/illustrator/flatten-transparency';
-import { makeClippingMask } from '@dockflow/client/lib/illustrator/make-clipping-mask';
-import { makeOpacityMask } from '@dockflow/client/lib/illustrator/make-opacity-mask';
+} from '@dockflow/plugin-vector/functions/illustrator/brushes';
+import { createSymbolFromSelection } from '@dockflow/plugin-vector/functions/illustrator/create-symbol-from-selection';
+import { deleteUnusedSymbols } from '@dockflow/plugin-vector/functions/illustrator/delete-unused-symbols';
+import { duplicateSymbol } from '@dockflow/plugin-vector/functions/illustrator/duplicate-symbol';
+import { expandAppearance, expandSymbolInstance } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { expandSymbolSet } from '@dockflow/plugin-vector/functions/illustrator/expand-symbol-set';
+import { flattenTransparency } from '@dockflow/plugin-vector/functions/illustrator/flatten-transparency';
+import { makeClippingMask } from '@dockflow/plugin-vector/functions/illustrator/make-clipping-mask';
+import { makeOpacityMask } from '@dockflow/plugin-vector/functions/illustrator/make-opacity-mask';
 import {
   BLEND_MODES,
   type BrushDef,
   normalizeDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { placeSymbolInstance } from '@dockflow/client/lib/illustrator/place-symbol-instance';
-import { redefineSymbol } from '@dockflow/client/lib/illustrator/redefine-symbol';
-import { releaseClippingMask } from '@dockflow/client/lib/illustrator/release-clipping-mask';
-import { releaseOpacityMask } from '@dockflow/client/lib/illustrator/release-opacity-mask';
-import { replaceSymbolInstances } from '@dockflow/client/lib/illustrator/replace-symbol-instances';
-import { setOpacityMaskOptions } from '@dockflow/client/lib/illustrator/set-opacity-mask-options';
-import { setTransparency } from '@dockflow/client/lib/illustrator/set-transparency';
-import { symbolInstanceCount } from '@dockflow/client/lib/illustrator/symbol-instance-count';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { placeSymbolInstance } from '@dockflow/plugin-vector/functions/illustrator/place-symbol-instance';
+import { redefineSymbol } from '@dockflow/plugin-vector/functions/illustrator/redefine-symbol';
+import { releaseClippingMask } from '@dockflow/plugin-vector/functions/illustrator/release-clipping-mask';
+import { releaseOpacityMask } from '@dockflow/plugin-vector/functions/illustrator/release-opacity-mask';
+import { replaceSymbolInstances } from '@dockflow/plugin-vector/functions/illustrator/replace-symbol-instances';
+import { setOpacityMaskOptions } from '@dockflow/plugin-vector/functions/illustrator/set-opacity-mask-options';
+import { setTransparency } from '@dockflow/plugin-vector/functions/illustrator/set-transparency';
+import { symbolInstanceCount } from '@dockflow/plugin-vector/functions/illustrator/symbol-instance-count';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { documentInput, nameInput } from './illustrator-inputs';
 import { protectedProcedure } from './procedure';

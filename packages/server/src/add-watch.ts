@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseAuditRef } from './parse-audit-ref';
 import { refOf } from './sheet-audit-ref-of';
 import { watchRows } from './watch-rows';

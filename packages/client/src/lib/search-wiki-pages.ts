@@ -1,4 +1,4 @@
-import type { WikiSearchHit } from './github-wiki';
+import type { WikiSearchHit } from '@dockflow/lib/github-wiki';
 import { fold } from './github-wiki-fold';
 
 /** Diacritics-insensitive title + content search over page bodies. */

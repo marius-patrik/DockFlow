@@ -1,4 +1,4 @@
-import type { ShowNavAction } from './slide-show';
+import type { ShowNavAction } from '@dockflow/plugin-slide/functions/slide-show';
 
 /** Slideshow keyboard map (§8). Kiosk: only Esc ends, nav still works
  * via timings/clicks; keys other than Esc are ignored by caller. */

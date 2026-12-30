@@ -3,7 +3,7 @@ import {
   blankPageSetup,
   type SheetWorkbook,
   sheetChartSchema,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { type CellValue, withComputedValues } from './sheet-calc';
 import type { ForecastPreview, ForecastSheetInput } from './sheet-forecast';
 import { buildPreview } from './sheet-forecast-build-preview';

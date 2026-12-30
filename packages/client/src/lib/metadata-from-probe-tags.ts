@@ -1,4 +1,4 @@
-import type { MusicMetadata } from './music-metadata';
+import type { MusicMetadata } from '@dockflow/plugin-music/functions/music-metadata';
 import { boundedInteger } from './music-metadata-bounded-integer';
 import { normalizeMusicMetadata } from './normalize-music-metadata';
 import { parseMusicPosition } from './parse-music-position';

@@ -1,5 +1,5 @@
-import { DATE_FORMATS } from './slide-comments-text';
-import type { SlideShape } from './slide-model';
+import { DATE_FORMATS } from '@dockflow/plugin-slide/functions/slide-comments-text';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function formatFieldDate(
   date: Date,

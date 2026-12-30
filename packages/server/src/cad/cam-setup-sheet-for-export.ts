@@ -1,6 +1,6 @@
-import { camSetupSheet } from '@dockflow/client/lib/cad/cam-setup-sheet';
-import { simulateCamToolpaths } from '@dockflow/client/lib/cad/simulate-cam-toolpaths';
-import type { CadCamSetup, CadDesign } from '@dockflow/client/lib/cad-types';
+import { camSetupSheet } from '@dockflow/plugin-cad/functions/cam-setup-sheet';
+import { simulateCamToolpaths } from '@dockflow/plugin-cad/functions/simulate-cam-toolpaths';
+import type { CadCamSetup, CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { runCamGenerate } from './run-cam-generate';
 
 /** CAM setup sheet (§1/§13), shared by the procedure + export. */

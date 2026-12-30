@@ -1,4 +1,4 @@
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Replace Picture: new image, same geometry, crop and format. */
 export function replacePicture(shape: SlideShape, dataUrl: string, name?: string): SlideShape {

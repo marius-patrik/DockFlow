@@ -2,7 +2,7 @@ import type { DockviewReadyEvent } from 'dockview-react';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { rafCoalesce } from '@/lib/drag/raf-coalesce';
 import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-registry';
-import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
+import { DOCUMENT_APP_MODE_KEY } from '@dockflow/plugin-document/functions/document';
 import { loadLocalSettings } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 import { registerEditorOpener } from '@/store/register-editor-opener';

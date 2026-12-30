@@ -1,4 +1,4 @@
-import { resolveEmboss, solidEmbossCatalogue } from '@dockflow/client/lib/cad/solid-emboss';
+import { resolveEmboss, solidEmbossCatalogue } from '@dockflow/plugin-cad/functions/solid-emboss';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

@@ -2,7 +2,7 @@ import {
   cornerSeamCatalogue,
   planCornerSeams,
   resolveCornerSeam,
-} from '@dockflow/client/lib/cad/corner-seam';
+} from '@dockflow/plugin-cad/functions/corner-seam';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

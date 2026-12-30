@@ -1,4 +1,4 @@
-import { nodes } from '@dockflow/client/db/schema';
+import { nodes } from './db/schema';
 import { inArray } from 'drizzle-orm';
 import type { Db } from './node-trash';
 

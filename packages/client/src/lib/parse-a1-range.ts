@@ -1,5 +1,5 @@
-import { columnIndex } from '@/lib/sheet-model';
-import type { SheetRange } from './sheet-a1-range';
+import { columnIndex } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
 
 function normalize(range: SheetRange): SheetRange | null {
   if (range.startRow < 0 || range.startColumn < 0) return null;

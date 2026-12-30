@@ -1,4 +1,4 @@
-import { cadDesigns } from '@dockflow/client/db/schema';
+import { cadDesigns } from './db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { CadDesign, CadVersionInfo } from '@dockflow/plugin-cad/functions/cad-types';
 import {

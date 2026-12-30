@@ -1,5 +1,5 @@
-import type { SheetWorksheet } from './sheet-model';
-import type { OutlineAxis, OutlineGroup } from './sheet-outline';
+import type { SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { OutlineAxis, OutlineGroup } from '@dockflow/plugin-sheet/functions/sheet-outline';
 import { levelAt } from './sheet-outline-level-at';
 import { levelsOf } from './sheet-outline-levels-of';
 

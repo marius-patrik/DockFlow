@@ -1,4 +1,4 @@
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** CSS filter / shadow / transform extras for shape effects. */
 export function shapeEffectCss(shape: SlideShape): Record<string, string> {

@@ -1,34 +1,34 @@
-import { allGraphicStyles } from '@dockflow/client/lib/illustrator/all-graphic-styles';
-import { appearanceRows } from '@dockflow/client/lib/illustrator/appearance-rows';
-import { GRAPHIC_STYLE_LIBRARIES } from '@dockflow/client/lib/illustrator/appearance-stack';
-import { appearanceTarget } from '@dockflow/client/lib/illustrator/appearance-target';
-import { applyGraphicStyleToNodes } from '@dockflow/client/lib/illustrator/apply-graphic-style-to-nodes';
-import { breakGraphicStyleLink } from '@dockflow/client/lib/illustrator/break-graphic-style-link';
-import { copyAppearanceRowToNode } from '@dockflow/client/lib/illustrator/copy-appearance-row-to-node';
-import { copyAppearanceToNode } from '@dockflow/client/lib/illustrator/copy-appearance-to-node';
-import { createGraphicStyle } from '@dockflow/client/lib/illustrator/create-graphic-style';
-import { deleteGraphicStyle } from '@dockflow/client/lib/illustrator/delete-graphic-style';
-import { documentDefaultAppearance } from '@dockflow/client/lib/illustrator/document-default-appearance';
-import { duplicateAppearanceRow } from '@dockflow/client/lib/illustrator/duplicate-appearance-row';
-import { duplicateGraphicStyle } from '@dockflow/client/lib/illustrator/duplicate-graphic-style';
-import { exportGraphicStyleLibrary } from '@dockflow/client/lib/illustrator/export-graphic-style-library';
-import { filterGraphicStyles } from '@dockflow/client/lib/illustrator/filter-graphic-styles';
-import { importGraphicStyleLibrary } from '@dockflow/client/lib/illustrator/import-graphic-style-library';
+import { allGraphicStyles } from '@dockflow/plugin-vector/functions/illustrator/all-graphic-styles';
+import { appearanceRows } from '@dockflow/plugin-vector/functions/illustrator/appearance-rows';
+import { GRAPHIC_STYLE_LIBRARIES } from '@dockflow/plugin-vector/functions/illustrator/appearance-stack';
+import { appearanceTarget } from '@dockflow/plugin-vector/functions/illustrator/appearance-target';
+import { applyGraphicStyleToNodes } from '@dockflow/plugin-vector/functions/illustrator/apply-graphic-style-to-nodes';
+import { breakGraphicStyleLink } from '@dockflow/plugin-vector/functions/illustrator/break-graphic-style-link';
+import { copyAppearanceRowToNode } from '@dockflow/plugin-vector/functions/illustrator/copy-appearance-row-to-node';
+import { copyAppearanceToNode } from '@dockflow/plugin-vector/functions/illustrator/copy-appearance-to-node';
+import { createGraphicStyle } from '@dockflow/plugin-vector/functions/illustrator/create-graphic-style';
+import { deleteGraphicStyle } from '@dockflow/plugin-vector/functions/illustrator/delete-graphic-style';
+import { documentDefaultAppearance } from '@dockflow/plugin-vector/functions/illustrator/document-default-appearance';
+import { duplicateAppearanceRow } from '@dockflow/plugin-vector/functions/illustrator/duplicate-appearance-row';
+import { duplicateGraphicStyle } from '@dockflow/plugin-vector/functions/illustrator/duplicate-graphic-style';
+import { exportGraphicStyleLibrary } from '@dockflow/plugin-vector/functions/illustrator/export-graphic-style-library';
+import { filterGraphicStyles } from '@dockflow/plugin-vector/functions/illustrator/filter-graphic-styles';
+import { importGraphicStyleLibrary } from '@dockflow/plugin-vector/functions/illustrator/import-graphic-style-library';
 import {
   type Appearance,
   normalizeAppearance,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { moveAppearanceRow } from '@dockflow/client/lib/illustrator/move-appearance-row';
-import { openGraphicStyleLibrary } from '@dockflow/client/lib/illustrator/open-graphic-style-library';
-import { redefineGraphicStyle } from '@dockflow/client/lib/illustrator/redefine-graphic-style';
-import { removeAppearanceRow } from '@dockflow/client/lib/illustrator/remove-appearance-row';
-import { reorderAppearanceRow } from '@dockflow/client/lib/illustrator/reorder-appearance-row';
-import { setAppearanceTarget } from '@dockflow/client/lib/illustrator/set-appearance-target';
-import { setDefaultAppearance } from '@dockflow/client/lib/illustrator/set-default-appearance';
-import { setGraphicStyleOptions } from '@dockflow/client/lib/illustrator/set-graphic-style-options';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveAppearanceRow } from '@dockflow/plugin-vector/functions/illustrator/move-appearance-row';
+import { openGraphicStyleLibrary } from '@dockflow/plugin-vector/functions/illustrator/open-graphic-style-library';
+import { redefineGraphicStyle } from '@dockflow/plugin-vector/functions/illustrator/redefine-graphic-style';
+import { removeAppearanceRow } from '@dockflow/plugin-vector/functions/illustrator/remove-appearance-row';
+import { reorderAppearanceRow } from '@dockflow/plugin-vector/functions/illustrator/reorder-appearance-row';
+import { setAppearanceTarget } from '@dockflow/plugin-vector/functions/illustrator/set-appearance-target';
+import { setDefaultAppearance } from '@dockflow/plugin-vector/functions/illustrator/set-default-appearance';
+import { setGraphicStyleOptions } from '@dockflow/plugin-vector/functions/illustrator/set-graphic-style-options';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';

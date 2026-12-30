@@ -1,4 +1,4 @@
-import type { DataModel } from './sheet-data-model';
+import type { DataModel } from '@dockflow/plugin-sheet/functions/sheet-data-model';
 
 function arr(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];

@@ -1,4 +1,4 @@
-import type { CopilotSeatSummary } from './github-codespaces-copilot';
+import type { CopilotSeatSummary } from '@dockflow/lib/github-codespaces-copilot';
 
 export function summarizeCopilotSeats(
   seats: Array<{ lastActivityAt: string | null; pendingCancellationDate: string | null }>,

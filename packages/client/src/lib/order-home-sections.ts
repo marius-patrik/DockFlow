@@ -1,4 +1,4 @@
-import type { SectionCustomisation } from './music-settings';
+import type { SectionCustomisation } from '@dockflow/plugin-music/functions/music-settings';
 
 /**
  * music.homeSections -> Discover home section ids, in the user's

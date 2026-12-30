@@ -19,13 +19,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { currentOriginServer } from '@/lib/remote-servers/current-origin-server';
-import { disconnectRemoteServer } from '@/lib/remote-servers/disconnect-remote-server';
-import { loadRemoteServerRegistry } from '@/lib/remote-servers/load-remote-server-registry';
-import { restorePersistedRemoteServer } from '@/lib/remote-servers/restore-persisted-remote-server';
-import { selectRemoteServer } from '@/lib/remote-servers/select-remote-server';
-import { useActiveRemoteServer } from '@/lib/remote-servers/use-active-remote-server';
-import { useRemoteSessionState } from '@/lib/remote-servers/use-remote-session-state';
+import { currentOriginServer } from '@dockflow/plugin-remote/functions/remote-servers/current-origin-server';
+import { disconnectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/disconnect-remote-server';
+import { loadRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/load-remote-server-registry';
+import { restorePersistedRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/restore-persisted-remote-server';
+import { selectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/select-remote-server';
+import { useActiveRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
+import { useRemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/use-remote-session-state';
 import { ManageRemoteServers } from './RemoteServerSwitcher-manage-remote-servers';
 import { useChooseRemoteServer } from './RemoteServerSwitcher-use-choose-remote-server';
 import { useRemoteServerRegistry } from './RemoteServerSwitcher-use-remote-server-registry';

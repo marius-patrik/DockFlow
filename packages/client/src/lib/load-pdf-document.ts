@@ -1,5 +1,5 @@
 import { GlobalWorkerOptions, getDocument } from 'pdfjs-dist';
-import type { LoadedPdf } from './pdf-engine';
+import type { LoadedPdf } from '@dockflow/plugin-document/functions/pdf-engine';
 
 /**
  * pdf.js engine setup + document helpers for the PDF panel.

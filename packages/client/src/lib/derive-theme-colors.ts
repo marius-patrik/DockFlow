@@ -1,6 +1,6 @@
 import { mixColors } from './mix-colors';
 import { rotateHue } from './rotate-hue';
-import type { SlideTheme } from './slide-model';
+import type { SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** 12 theme colours derived from a theme's text/background/accent. */
 export function deriveThemeColors(theme: SlideTheme): string[] {

@@ -1,5 +1,5 @@
-import { SLIDE_FONT_SIZE } from './slide-font';
-import type { PhotoAlbumImage, PhotoAlbumOptions } from './slide-insert';
+import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
+import type { PhotoAlbumImage, PhotoAlbumOptions } from '@dockflow/plugin-slide/functions/slide-insert';
 import {
   blankDeck,
   makeSlide,
@@ -9,7 +9,7 @@ import {
   type Slide,
   type SlideDeck,
   type SlideShape,
-} from './slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Photo album: a new deck, images laid out per slide with captions. */
 export function buildPhotoAlbumDeck(

@@ -1,4 +1,4 @@
-import { SHEET_SYMBOL_SUBSETS, SHEET_SYMBOLS, type SheetSymbol } from './sheet-symbols';
+import { SHEET_SYMBOL_SUBSETS, SHEET_SYMBOLS, type SheetSymbol } from '@dockflow/plugin-sheet/functions/sheet-symbols';
 
 /** Search by name, subset, character or code point (e.g. U+00A9). */
 export function searchSymbols(

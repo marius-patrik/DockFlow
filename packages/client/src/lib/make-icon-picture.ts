@@ -1,5 +1,5 @@
-import { ICON_PICTURES } from './slide-insert';
-import { makeSlideShape, type SlideDeck, type SlideShape } from './slide-model';
+import { ICON_PICTURES } from '@dockflow/plugin-slide/functions/slide-insert';
+import { makeSlideShape, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makeIconPicture(
   id: string,

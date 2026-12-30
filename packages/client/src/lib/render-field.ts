@@ -1,5 +1,5 @@
 import { formatFieldDate } from './format-field-date';
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Live text for a field shape; fixed date fields keep their stored text. */
 export function renderField(

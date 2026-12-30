@@ -1,4 +1,4 @@
-import { type SlideDeck, slideRecordingSchema } from './slide-model';
+import { type SlideDeck, slideRecordingSchema } from '@dockflow/plugin-slide/functions/slide-model';
 import { mapSlide } from './slide-record-map-slide';
 
 /** Retake replaces narration; duration becomes the slide timing. */

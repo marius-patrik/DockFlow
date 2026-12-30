@@ -1,4 +1,4 @@
-import { musicSocialProfiles } from '@dockflow/client/db/schema';
+import { musicSocialProfiles } from '../db/schema';
 import { parseSocialPrivacy } from '@dockflow/client/lib/parse-social-privacy';
 import { eq } from 'drizzle-orm';
 import { musicSocialProfiles } from '../db/schema';

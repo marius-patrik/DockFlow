@@ -1,12 +1,12 @@
-import { budgetVerdict } from '@dockflow/client/lib/illustrator/budget-verdict';
-import { corpusCoverage } from '@dockflow/client/lib/illustrator/corpus-coverage';
-import { performanceFixture } from '@dockflow/client/lib/illustrator/performance-fixture';
-import { plateDiff } from '@dockflow/client/lib/illustrator/plate-diff';
-import { roundTripHarness } from '@dockflow/client/lib/illustrator/round-trip-harness';
-import { typeDiff } from '@dockflow/client/lib/illustrator/type-diff';
-import { validateLedger } from '@dockflow/client/lib/illustrator/validate-ledger';
-import { FIXTURE_CORPUS, REGRESSION_SUITE } from '@dockflow/client/lib/illustrator/verification';
-import { visualDiff } from '@dockflow/client/lib/illustrator/visual-diff';
+import { budgetVerdict } from '@dockflow/plugin-vector/functions/illustrator/budget-verdict';
+import { corpusCoverage } from '@dockflow/plugin-vector/functions/illustrator/corpus-coverage';
+import { performanceFixture } from '@dockflow/plugin-vector/functions/illustrator/performance-fixture';
+import { plateDiff } from '@dockflow/plugin-vector/functions/illustrator/plate-diff';
+import { roundTripHarness } from '@dockflow/plugin-vector/functions/illustrator/round-trip-harness';
+import { typeDiff } from '@dockflow/plugin-vector/functions/illustrator/type-diff';
+import { validateLedger } from '@dockflow/plugin-vector/functions/illustrator/validate-ledger';
+import { FIXTURE_CORPUS, REGRESSION_SUITE } from '@dockflow/plugin-vector/functions/illustrator/verification';
+import { visualDiff } from '@dockflow/plugin-vector/functions/illustrator/visual-diff';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

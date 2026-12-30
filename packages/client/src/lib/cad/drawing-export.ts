@@ -1,4 +1,4 @@
-import type { DrawingPrimitive, GeneratedDrawing, RenderedDrawingSheet } from './drawings';
+import type { DrawingPrimitive, GeneratedDrawing, RenderedDrawingSheet } from '@dockflow/plugin-cad/functions/drawings';
 
 /**
  * Drawing export (Fusion parity §14): vector SVG per sheet, layered

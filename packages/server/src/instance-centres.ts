@@ -1,4 +1,4 @@
-import type { CadRecomputeResult } from '@dockflow/client/lib/cad-types';
+import type { CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
 
 /** Instance centres from a recompute assembly result. */
 export function instanceCentres(result: CadRecomputeResult) {

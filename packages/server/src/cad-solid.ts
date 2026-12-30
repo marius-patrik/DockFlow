@@ -1,4 +1,4 @@
-import { resolveSweep, solidSweepCatalogue } from '@dockflow/client/lib/cad/solid-sweep';
+import { resolveSweep, solidSweepCatalogue } from '@dockflow/plugin-cad/functions/solid-sweep';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

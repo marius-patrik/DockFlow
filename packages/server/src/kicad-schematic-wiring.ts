@@ -6,7 +6,7 @@
  * `kicad.schematicWiring.*`, auto-MCP.
  */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addBusEntry,
   addWire,

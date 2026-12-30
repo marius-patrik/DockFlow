@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { confidenceHalfWidth } from './confidence-half-width';
 import { etsStat } from './ets-stat';
 import { forecastHorizon } from './forecast-horizon';

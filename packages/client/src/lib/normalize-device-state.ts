@@ -1,4 +1,4 @@
-import type { MusicDeviceState } from './music-devices';
+import type { MusicDeviceState } from '@dockflow/plugin-music/functions/music-devices';
 import { clamp } from './music-devices-clamp';
 import { text } from './music-devices-text';
 

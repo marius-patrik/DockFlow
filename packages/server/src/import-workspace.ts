@@ -1,4 +1,4 @@
-import type { SheetWorkbook, SheetWorkspace } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook, SheetWorkspace } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clampZoom } from './clamp-zoom';
 import { clone } from './sheet-view-clone';
 import { sheetOrThrow } from './sheet-view-sheet-or-throw';

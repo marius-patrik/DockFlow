@@ -1,4 +1,4 @@
-import { normalizeSearchText } from './normalize-search-text';
+import { normalizeSearchText } from '@dockflow/lib/palette/normalize-search-text';
 
 /**
  * Matched-character ranges for quick-pick / quick-open row highlights

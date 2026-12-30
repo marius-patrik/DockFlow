@@ -1,4 +1,4 @@
-import type { Breakpoint, BreakpointIssue } from './debug-breakpoints';
+import type { Breakpoint, BreakpointIssue } from '@dockflow/plugin-code/functions/debug-breakpoints';
 import { parseHitCondition } from './parse-hit-condition';
 
 /** Validate a breakpoint set; every problem is a named issue. */

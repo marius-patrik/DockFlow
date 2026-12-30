@@ -1,8 +1,8 @@
-import { resolveScrobbleConfig } from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
+import { resolveScrobbleConfig } from '@dockflow/lib/service-keys/resolve-scrobble-config';
 import {
   SCROBBLE_SERVICE_INFO,
   type ScrobbleService,
-} from '@dockflow/client/lib/service-keys/scrobble-service';
+} from '@dockflow/lib/service-keys/scrobble-service';
 import { TRPCError } from '@trpc/server';
 import { getServiceKey } from '../keychain/get-service-key';
 import { signedCall } from './audioscrobbler-auth-signed-call';

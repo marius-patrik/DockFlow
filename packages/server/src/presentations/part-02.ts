@@ -1,6 +1,6 @@
 /** presentations router procedures, part 2 of 4 — merged by ../presentations.ts. */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   addComment,

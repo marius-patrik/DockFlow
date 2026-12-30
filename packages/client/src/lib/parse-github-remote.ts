@@ -1,4 +1,4 @@
-import type { GithubRepoRef } from './github-remote';
+import type { GithubRepoRef } from '@dockflow/lib/github-remote';
 
 /** Parse https/ssh/scp-style GitHub remote URLs; null for non-GitHub. */
 export function parseGithubRemote(url: string): GithubRepoRef | null {

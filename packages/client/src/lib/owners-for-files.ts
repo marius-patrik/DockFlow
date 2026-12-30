@@ -1,5 +1,5 @@
 import { codeownersPatternMatches } from './codeowners-pattern-matches';
-import type { CodeownersRule, FileOwners } from './github-pr-readiness';
+import type { CodeownersRule, FileOwners } from '@dockflow/lib/github-pr-readiness';
 
 /** Owners for each changed file: the last matching CODEOWNERS rule wins. */
 export function ownersForFiles(rules: CodeownersRule[], paths: string[]): FileOwners[] {

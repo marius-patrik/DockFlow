@@ -1,6 +1,6 @@
 import { adjustSpan } from './adjust-span';
-import type { SheetRange } from './sheet-a1-range';
-import type { AxisEdit } from './sheet-reference-rewrite';
+import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
+import type { AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
 
 /** Adjust a cell range under an edit; null when deleted entirely. */
 export function adjustRange(range: SheetRange, edit: AxisEdit): SheetRange | null {

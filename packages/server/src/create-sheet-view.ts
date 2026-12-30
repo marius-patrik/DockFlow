@@ -1,4 +1,4 @@
-import type { SheetSheetView, SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetSheetView, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { activeSheetId } from './sheet-view-active-sheet-id';
 import { clone } from './sheet-view-clone';
 import { sheetOrThrow } from './sheet-view-sheet-or-throw';

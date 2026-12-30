@@ -7,7 +7,7 @@ import {
   nodes,
   presentations,
   sheetWorkbooks,
-} from '@dockflow/client/db/schema';
+} from './db/schema';
 import { asc } from 'drizzle-orm';
 import { BATCH, type Db, type NodeBackfillResult, type NodeBackfillSource } from './nodes-backfill';
 import { planNodeBackfill } from './plan-node-backfill';

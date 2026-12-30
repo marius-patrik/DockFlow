@@ -1,4 +1,4 @@
-import type { OfflineQuality } from './music-offline';
+import type { OfflineQuality } from '@dockflow/plugin-music/functions/music-offline';
 
 export function offlineStreamUrl(trackId: number, quality: OfflineQuality): string {
   return quality === 'original'

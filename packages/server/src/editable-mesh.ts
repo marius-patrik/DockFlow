@@ -1,4 +1,4 @@
-import { primitiveMesh } from '@dockflow/client/lib/blender/primitive-mesh';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import type { BlenderMesh, BlenderObject } from '@dockflow/client/lib/blender/scene-types';
 import { TRPCError } from '@trpc/server';
 

@@ -1,5 +1,5 @@
 import { normalizeTransition } from './normalize-transition';
-import type { SlideTransition, TransitionKind } from './slide-model';
+import type { SlideTransition, TransitionKind } from '@dockflow/plugin-slide/functions/slide-model';
 import { DIR_VECTOR, type TransitionPlan } from './slide-transitions';
 import { transitionInfo } from './transition-info';
 

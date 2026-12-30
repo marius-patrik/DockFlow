@@ -1,8 +1,8 @@
 import { foldLibraryText } from './fold-library-text';
 import type { ArtistGroup, LibraryTrackLike } from './music-library';
-import { deriveSortName } from './music-metadata-depth/derive-sort-name';
-import { normalizeExtendedMetadata } from './music-metadata-depth/normalize-extended-metadata';
-import { splitArtists } from './music-metadata-depth/split-artists';
+import { deriveSortName } from '@dockflow/plugin-music/functions/music-metadata-depth/derive-sort-name';
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
+import { splitArtists } from '@dockflow/plugin-music/functions/music-metadata-depth/split-artists';
 
 export function groupArtists<T extends LibraryTrackLike>(tracks: T[]): ArtistGroup<T>[] {
   const groups = new Map<string, ArtistGroup<T>>();

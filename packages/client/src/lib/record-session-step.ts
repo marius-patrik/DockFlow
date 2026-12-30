@@ -1,4 +1,4 @@
-import type { RecordSession } from './slide-record';
+import type { RecordSession } from '@dockflow/plugin-slide/functions/slide-record';
 
 /** Pure session transitions; the panel drives MediaRecorder from these. */
 export function recordSessionStep(

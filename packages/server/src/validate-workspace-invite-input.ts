@@ -1,7 +1,7 @@
 import {
   WORKSPACE_INVITE_ROLES,
   type WorkspaceInviteRole,
-} from '@dockflow/client/db/workspace-schema';
+} from './db/workspace-schema';
 import {
   WORKSPACE_INVITE_DEFAULT_DAYS,
   WORKSPACE_INVITE_MAX_DAYS,

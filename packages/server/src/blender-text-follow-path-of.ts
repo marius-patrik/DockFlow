@@ -1,4 +1,4 @@
-import { sampleSpline } from '@dockflow/client/lib/blender/sample-spline';
+import { sampleSpline } from '@dockflow/plugin-3d/functions/sample-spline';
 import type {
   BlenderSceneDocument,
   BlenderText,

@@ -1,4 +1,4 @@
-import type { CharacterAttrs, Subpath } from '@dockflow/client/lib/illustrator/model';
+import type { CharacterAttrs, Subpath } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { shapeRun } from './shape-run';
 
 const translateEm = (sp: Subpath, dx: number, dy: number): Subpath => ({

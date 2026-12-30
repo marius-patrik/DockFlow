@@ -1,4 +1,4 @@
-import { workspaceInvites, workspaceMembers } from '@dockflow/client/db/workspace-schema';
+import { workspaceInvites, workspaceMembers } from './db/workspace-schema';
 import { and, eq, isNull } from 'drizzle-orm';
 import { consumeInviteSignupGrant } from './consume-invite-signup-grant';
 import type { requireDb } from './require-db';

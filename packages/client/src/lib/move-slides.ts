@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Move a block of slides (thumbnail multi-select drag) preserving order. */
 export function moveSlides(deck: SlideDeck, indexes: number[], target: number): SlideDeck {

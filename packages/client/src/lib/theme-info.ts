@@ -1,5 +1,5 @@
-import { officeTheme, type SheetWorkbook } from './sheet-model';
-import { THEME_GALLERY } from './sheet-themes';
+import { officeTheme, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { THEME_GALLERY } from '@dockflow/plugin-sheet/functions/sheet-themes';
 import { themeColorSteps } from './theme-color-steps';
 
 export function themeInfo(workbook: SheetWorkbook) {

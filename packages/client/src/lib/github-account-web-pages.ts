@@ -1,4 +1,4 @@
-import { githubWebOrigin } from './github-enterprise';
+import { githubWebOrigin } from './github-web-origin';
 
 /**
  * Web-only GitHub account access pages (PLAN 55 sessions/account

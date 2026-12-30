@@ -1,4 +1,4 @@
-import type { SheetViewMode, SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetViewMode, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Sync the active window only when it shows the sheet being changed. */
 export function syncActiveWindow(

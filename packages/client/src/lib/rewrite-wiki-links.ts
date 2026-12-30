@@ -1,4 +1,4 @@
-import type { WikiPageRef } from './github-wiki';
+import type { WikiPageRef } from '@dockflow/lib/github-wiki';
 import { fold } from './github-wiki-fold';
 
 function safeDecode(value: string): string {

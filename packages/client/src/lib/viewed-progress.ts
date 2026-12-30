@@ -1,4 +1,4 @@
-import type { ViewedProgress, ViewedState } from './github-diff';
+import type { ViewedProgress, ViewedState } from '@dockflow/lib/github-diff';
 
 /** Viewed progress over the file list; DISMISSED counts as viewed. */
 export function viewedProgress(

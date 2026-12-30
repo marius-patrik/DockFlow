@@ -2,7 +2,7 @@ import {
   REVIEW_COMMENT_REACTIONS,
   REVIEW_REACTION_EMOJI,
   type ReviewReactionSummary,
-} from './github-review-threads';
+} from '@dockflow/lib/github-review-threads';
 
 /** All eight reactions in canonical order, counts clamped, junk dropped. */
 export function normalizeReviewCommentReactions(summary: ReviewReactionSummary | null | undefined) {

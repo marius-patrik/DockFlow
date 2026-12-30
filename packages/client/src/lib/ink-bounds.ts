@@ -1,4 +1,4 @@
-import type { InkPoint } from './slide-ink';
+import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
 
 export function inkBounds(points: InkPoint[]): { x: number; y: number; w: number; h: number } {
   if (!points.length) return { x: 0, y: 0, w: 0.1, h: 0.1 };

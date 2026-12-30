@@ -8,7 +8,7 @@ import { setPageBreak } from '@dockflow/client/lib/set-page-break';
 import { setPageSetup } from '@dockflow/client/lib/set-page-setup';
 import { setPrintArea } from '@dockflow/client/lib/set-print-area';
 import { setPrintTitles } from '@dockflow/client/lib/set-print-titles';
-import { sheetPaperSizeSchema, sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetPaperSizeSchema, sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

@@ -1,4 +1,4 @@
-import { cadDesigns } from '@dockflow/client/db/schema';
+import { cadDesigns } from './db/schema';
 import type { CadDesign, CadDocumentMeta } from '@dockflow/plugin-cad/functions/cad-types';
 import { isCadCollabRowName } from '@dockflow/plugin-cad/functions/collaboration';
 import {

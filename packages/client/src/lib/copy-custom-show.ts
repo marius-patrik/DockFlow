@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function copyCustomShow(deck: SlideDeck, name: string): SlideDeck {
   const show = deck.customShows.find((c) => c.name === name);

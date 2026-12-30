@@ -1,4 +1,4 @@
-import { OFFLINE_QUALITY_KBPS, type OfflineQuality, type OfflineTrackLike } from './music-offline';
+import { OFFLINE_QUALITY_KBPS, type OfflineQuality, type OfflineTrackLike } from '@dockflow/plugin-music/functions/music-offline';
 
 /** Estimated download size: stored bytes for original, bitrate ×
  *  duration for transcodes (falls back to stored bytes, then 0). */

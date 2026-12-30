@@ -1,4 +1,4 @@
-import { normalizeSearchText } from '../palette/normalize-search-text';
+import { normalizeSearchText } from '@dockflow/lib/palette/normalize-search-text';
 import { EXTRA_FOLDS } from './query-tokens';
 
 /** Shared normalisation for queries and haystacks; keep both sides equal. */

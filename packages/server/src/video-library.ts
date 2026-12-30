@@ -5,7 +5,7 @@ import {
   videoLibraryItems,
   videoPlaylistItems,
   videoPlaylists,
-} from '@dockflow/client/db/schema';
+} from './db/schema';
 import { matchesSmartRules } from '@dockflow/client/lib/matches-smart-rules';
 import { parseM3u } from '@dockflow/client/lib/parse-m3u';
 import { parseVideoFilename } from '@dockflow/client/lib/parse-video-filename';

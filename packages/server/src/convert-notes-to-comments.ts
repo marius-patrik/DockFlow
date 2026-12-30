@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { addComment } from './add-comment';
 import { sheetOrThrow } from './sheet-review-sheet-or-throw';
 

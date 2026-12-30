@@ -10,16 +10,16 @@ import {
   OPEN_PDF_EVENT,
   type OpenDocumentDetail,
   takePendingDocumentSource,
-} from '@/lib/document';
+} from '@dockflow/plugin-document/functions/document';
 import {
   DOCUMENT_APP_MODE_KEY,
   type DocumentAppMode,
   resolveDocumentAppMode,
-} from '@/lib/resolve-document-app-mode';
+} from '@dockflow/plugin-document/functions/document';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
-import { DocumentEmptyState } from './DocumentEmptyState';
-import { UntitledCodeEditor } from './DocumentPanel';
+import { DocumentEmptyState } from '@dockflow/plugin-document/components/DocumentEmptyState';
+import { UntitledCodeEditor } from './EditorPanel';
 import { DocumentWorkspace } from './DocumentPanel-document-workspace';
 
 /**

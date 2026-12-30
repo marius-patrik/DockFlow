@@ -36,7 +36,7 @@ import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import type { AppClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
-import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
+import { registerVscodeCommandAliases } from '@dockflow/plugin-code/functions/vscode-command-aliases';
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =

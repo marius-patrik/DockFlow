@@ -4,7 +4,7 @@
  * router as `kicad.placement.*`, auto-projected as MCP tools.
  */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { resolveNetClass } from '@dockflow/plugin-pcb/functions/board-setup';
 import {
   alignFootprints,

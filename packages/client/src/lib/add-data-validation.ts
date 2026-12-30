@@ -1,5 +1,5 @@
-import type { SheetWorkbook } from '@/lib/sheet-model';
-import type { DataValidation } from './sheet-rule-edits';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { DataValidation } from '@dockflow/plugin-sheet/functions/sheet-rule-edits';
 import { withSheet } from './sheet-rule-edits-with-sheet';
 
 export function addDataValidation(

@@ -1,4 +1,4 @@
-import type { MidiEvent, MidiIssue, Reader } from './music-midi';
+import type { MidiEvent, MidiIssue, Reader } from '@dockflow/plugin-music/functions/music-midi';
 
 /** Channel event body; ok=false stops the track. Unmodelled kinds consume bytes only. */
 export function channelEvent(

@@ -1,6 +1,6 @@
-import { normalizeRenderScene } from '@dockflow/client/lib/cad/normalize-render-scene';
-import { turntableAzimuths } from '@dockflow/client/lib/cad/turntable-azimuths';
-import type { CadDesign, CadRecomputeResult, CadRenderScene } from '@dockflow/client/lib/cad-types';
+import { normalizeRenderScene } from '@dockflow/plugin-cad/functions/normalize-render-scene';
+import { turntableAzimuths } from '@dockflow/plugin-cad/functions/turntable-azimuths';
+import type { CadDesign, CadRecomputeResult, CadRenderScene } from '@dockflow/plugin-cad/functions/cad-types';
 import JSZip from 'jszip';
 import { encodeVideo } from './cad-render-encode-video';
 import { renderDesignPng } from './render-design-png';

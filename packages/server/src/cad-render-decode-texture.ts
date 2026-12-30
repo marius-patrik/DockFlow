@@ -1,4 +1,4 @@
-import type { CadRenderTexture } from '@dockflow/client/lib/cad/render';
+import type { CadRenderTexture } from '@dockflow/plugin-cad/functions/render';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 

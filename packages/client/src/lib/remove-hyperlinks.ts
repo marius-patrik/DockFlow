@@ -2,7 +2,7 @@ import { clone } from './sheet-links-clone';
 import { intersects } from './sheet-links-intersects';
 import { pickSheet } from './sheet-links-pick-sheet';
 import { requireRange } from './sheet-links-require-range';
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Remove hyperlinks intersecting a range (all on the sheet if omitted). */
 export function removeHyperlinks(

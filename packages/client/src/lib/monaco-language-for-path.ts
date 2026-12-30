@@ -1,4 +1,4 @@
-import { LANGUAGE_BY_EXTENSION, LANGUAGE_BY_FILENAME } from './github-code';
+import { LANGUAGE_BY_EXTENSION, LANGUAGE_BY_FILENAME } from '@dockflow/lib/github-code';
 
 /** Monaco language id for a repository path ('plaintext' fallback). */
 export function monacoLanguageForPath(path: string): string {

@@ -7,7 +7,7 @@ import {
   type MusicQuality,
   type MusicSettings,
   VISUALIZER_DEFAULTS,
-} from './music-settings';
+} from '@dockflow/plugin-music/functions/music-settings';
 import { normaliseSections } from './normalise-sections';
 import { normaliseSourcePriority } from './normalise-source-priority';
 

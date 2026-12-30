@@ -1,4 +1,4 @@
-import type { InkPoint } from './slide-ink';
+import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
 
 /** Ruler: snap a drawn line to 15° increments; report angle + length. */
 export function rulerSnap(

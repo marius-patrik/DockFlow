@@ -2,7 +2,7 @@ import {
   COMMAND_TYPES,
   type MusicDeviceCommand,
   type MusicDeviceCommandType,
-} from './music-devices';
+} from '@dockflow/plugin-music/functions/music-devices';
 import { clamp } from './music-devices-clamp';
 import { normalizeTransferPayload } from './normalize-transfer-payload';
 

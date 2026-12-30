@@ -1,4 +1,4 @@
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Move a shape one step in z-order from the selection pane. */
 export function moveShapeInZOrder(

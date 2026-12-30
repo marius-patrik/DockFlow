@@ -15,7 +15,7 @@ import { setHidden } from '@dockflow/client/lib/set-hidden';
 import { setRowHeight } from '@dockflow/client/lib/set-row-height';
 import { setSheetHidden } from '@dockflow/client/lib/set-sheet-hidden';
 import { setSheetTabColor } from '@dockflow/client/lib/set-sheet-tab-color';
-import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

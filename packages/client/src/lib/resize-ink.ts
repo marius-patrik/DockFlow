@@ -1,5 +1,5 @@
 import { inkBounds } from './ink-bounds';
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function resizeInk(shape: SlideShape, w: number, h: number): SlideShape {
   const b = inkBounds(shape.inkPoints);

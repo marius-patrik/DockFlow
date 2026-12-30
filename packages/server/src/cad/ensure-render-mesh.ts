@@ -1,4 +1,4 @@
-import type { CadRecomputeResult } from '@dockflow/client/lib/cad-types';
+import type { CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
 
 /** Bbox box mesh so renders still show the model envelope when the
  * kernel recompute is unavailable (warning carried to the caller). */

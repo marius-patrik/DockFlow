@@ -1,4 +1,4 @@
-import { GITHUB_DOTCOM } from './github-enterprise';
+import { GITHUB_DOTCOM } from '@dockflow/lib/github-enterprise';
 import { normalizeGithubHostname } from './normalize-github-hostname';
 
 /** GraphQL endpoint (Octokit derives it from baseUrl; kept for docs/tests). */

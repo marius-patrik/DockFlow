@@ -1,4 +1,4 @@
-import type { SheetCellStyle, SheetWorkbook } from './sheet-model';
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { cellStyleCatalogue } from './sheet-styles-cell-style-catalogue';
 import { findStyle } from './sheet-styles-find-style';
 import { sameName } from './sheet-styles-same-name';

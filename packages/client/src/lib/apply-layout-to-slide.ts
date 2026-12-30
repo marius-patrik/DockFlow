@@ -1,5 +1,5 @@
 import { createSlideFromLayout } from './create-slide-from-layout';
-import type { Slide, SlideDeck, SlideLayout } from './slide-model';
+import type { Slide, SlideDeck, SlideLayout } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Re-layout an existing slide, carrying title/body text into the new
  * placeholders and keeping every non-placeholder shape. */

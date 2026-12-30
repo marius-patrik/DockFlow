@@ -1,4 +1,4 @@
-import { type DiffHunk, HUNK_RE } from './github-diff';
+import { type DiffHunk, HUNK_RE } from '@dockflow/plugin-forge/functions/github-diff';
 
 /** Parse a GitHub `patch` string (hunks only, no file headers) into hunks. */
 export function parsePatch(patch: string): DiffHunk[] {

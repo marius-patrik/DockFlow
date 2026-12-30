@@ -1,4 +1,4 @@
-import { TRENDING_WINDOWS, type TrendingWindow } from './github-discovery';
+import { TRENDING_WINDOWS, type TrendingWindow } from '@dockflow/lib/github-discovery';
 
 /**
  * Search query approximating github.com/trending. GitHub exposes no

@@ -1,4 +1,4 @@
-import type { InkPoint } from './slide-ink';
+import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
 
 export function strokeLengthIn(points: InkPoint[]): number {
   let total = 0;

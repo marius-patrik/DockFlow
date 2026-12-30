@@ -9,7 +9,7 @@ import {
   musicHistory,
   musicShares,
   musicSocialProfiles,
-} from '@dockflow/client/db/schema';
+} from '../db/schema';
 import { parseSocialPrivacy } from '@dockflow/client/lib/parse-social-privacy';
 import { topArtists } from '@dockflow/client/lib/top-artists';
 import { TRPCError } from '@trpc/server';

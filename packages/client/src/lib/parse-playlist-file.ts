@@ -4,7 +4,7 @@ import {
   MAX_ENTRIES,
   type ParsedPlaylistFile,
   type PlaylistEntry,
-} from './music-playlist-io';
+} from '@dockflow/plugin-music/functions/music-playlist-io';
 import { entry } from './music-playlist-io-entry';
 import { itunesPlaylists } from './music-playlist-io-itunes-playlists';
 import { itunesTracks } from './music-playlist-io-itunes-tracks';

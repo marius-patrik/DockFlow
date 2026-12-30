@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { musicTracks } from '@dockflow/client/db/schema';
+import { musicTracks } from './db/schema';
 import { diffClientManifest } from '@dockflow/client/lib/diff-client-manifest';
 import { locationsForTrack } from '@dockflow/client/lib/locations-for-track';
 import { matchesResidencyFilter } from '@dockflow/client/lib/matches-residency-filter';

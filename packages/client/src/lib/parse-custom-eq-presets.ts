@@ -1,6 +1,6 @@
 import { clampEqGains } from '@/lib/clamp-eq-gains';
-import { EQ_PRESETS } from '@/lib/music-playback';
-import type { CustomEqPreset } from './music-settings';
+import { EQ_PRESETS } from '@dockflow/plugin-music/functions/music-playback';
+import type { CustomEqPreset } from '@dockflow/plugin-music/functions/music-settings';
 import { safeParse } from './music-settings-safe-parse';
 
 export function parseCustomEqPresets(value: unknown): CustomEqPreset[] {

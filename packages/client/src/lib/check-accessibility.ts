@@ -1,5 +1,5 @@
-import { columnLetters, type SheetWorkbook } from './sheet-model';
-import type { SheetFileFinding } from './sheet-workbook-file';
+import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { SheetFileFinding } from '@dockflow/plugin-sheet/functions/sheet-workbook-file';
 import { eachSheet } from './sheet-workbook-file-each-sheet';
 
 export function checkAccessibility(workbook: SheetWorkbook): SheetFileFinding[] {

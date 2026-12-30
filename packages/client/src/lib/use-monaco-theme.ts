@@ -1,7 +1,7 @@
-import './monaco';
+import '@dockflow/plugin-code/functions/monaco';
 import * as monaco from 'monaco-editor';
 import { useEffect } from 'react';
-import { buildMonacoTheme } from '@/lib/build-monaco-theme';
+import { buildMonacoTheme } from '@dockflow/plugin-code/functions/build-monaco-theme';
 import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 

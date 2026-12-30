@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sshHosts } from '@dockflow/client/db/schema';
+import { sshHosts } from './db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { isTailscaleVersionOutput } from '@dockflow/plugin-remote/functions/tailscale/is-tailscale-version-output';
 import { keyExpiryState } from '@dockflow/plugin-remote/functions/tailscale/key-expiry-state';

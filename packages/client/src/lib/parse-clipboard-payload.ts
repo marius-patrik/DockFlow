@@ -1,5 +1,5 @@
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { MARKER, type SlideClipboardPayload, slideClipboardPayloadSchema } from './slide-clipboard';
+import { MARKER, type SlideClipboardPayload, slideClipboardPayloadSchema } from '@dockflow/plugin-slide/functions/slide-clipboard';
 
 export function parseClipboardPayload(text: string): SlideClipboardPayload | null {
   if (!text.startsWith(MARKER)) return null;

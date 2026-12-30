@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { parseIconMappings } from '@/lib/icon-pack/parse-icon-mappings';
 import { useSetting } from '@/lib/use-setting';
-import { ensureIconThemeFonts } from '@/lib/vscode-format/ensure-icon-theme-fonts';
+import { ensureIconThemeFonts } from '@dockflow/lib/vscode-format/ensure-icon-theme-fonts';
 import type { IconTheme } from './icon-theme';
 import { parseCustomIcons } from './parse-custom-icons';
 

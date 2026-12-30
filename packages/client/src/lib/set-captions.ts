@@ -1,4 +1,4 @@
-import type { SlideCaptionCue, SlideDeck } from './slide-model';
+import type { SlideCaptionCue, SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { mapSlide } from './slide-record-map-slide';
 
 export function setCaptions(

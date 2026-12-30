@@ -1,4 +1,4 @@
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function textAlignCss(shape: SlideShape): Record<string, string | undefined> {
   return {

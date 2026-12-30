@@ -1,4 +1,4 @@
-import type { LaunchFile } from './debug-launch';
+import type { LaunchFile } from '@dockflow/plugin-code/functions/debug-launch';
 
 /** Picker order: presentation group/order, hidden entries excluded. */
 export function launchPickerEntries(

@@ -1,4 +1,4 @@
-import type { OfflineQuality, OfflineTrackLike } from './music-offline';
+import type { OfflineQuality, OfflineTrackLike } from '@dockflow/plugin-music/functions/music-offline';
 import { extensionFor } from './music-offline-extension-for';
 import { offlineStreamUrl } from './offline-stream-url';
 import { sanitizePathSegment } from './sanitize-path-segment';

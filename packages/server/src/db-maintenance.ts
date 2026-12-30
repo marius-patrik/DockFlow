@@ -1,5 +1,5 @@
-import { user } from '@dockflow/client/db/auth-schema';
-import { getDb } from '@dockflow/client/db/index';
+import { user } from './db/auth-schema';
+import { getDb } from './db';
 import { backfillNodes } from './backfill-nodes';
 import { LocalBlobStore } from './blob-store';
 import { NODE_TRASH_DEFAULT_RETENTION_DAYS } from './node-trash';

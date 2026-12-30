@@ -2,7 +2,7 @@ import {
   columnIndex,
   type SheetComment,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 
 const refOrder = (ref: string) => {
   const match = /^([A-Z]+)(\d+)$/.exec(ref.toUpperCase());

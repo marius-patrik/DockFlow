@@ -1,4 +1,4 @@
-import { documentPanelId } from '@/lib/document';
+import { documentPanelId } from '@dockflow/plugin-document/functions/document';
 import { DocumentWorkspace } from './DocumentPanel-document-workspace';
 
 /** Per-file Document panel (`document:<path>`, legacy `pdf:<path>`). */

@@ -1,4 +1,4 @@
-import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { musicHistory, musicPlaylists, musicTracks } from './db/schema';
 import { artistTopTracks } from '@dockflow/client/lib/artist-top-tracks';
 import { audioFeatureNeighbours } from '@dockflow/client/lib/audio-feature-neighbours';
 import { buildHomeSections } from '@dockflow/client/lib/build-home-sections';

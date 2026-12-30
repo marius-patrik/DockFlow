@@ -6,13 +6,13 @@
  * multi-select remove/move, add-selection expansion, sort undo,
  * trash state, version diffs and collaborator access.
  */
-import { normalizeForMatch } from './music-playlist-io';
+import { normalizeForMatch } from './normalize-for-match';
 import {
   type ExportableTrack,
   type PlaylistSortField,
   playlistStats,
   sortPlaylistTracks,
-} from './music-playlist-tools';
+} from '@dockflow/plugin-music/functions/music-playlist-tools';
 
 export type PlaylistVisibility = 'private' | 'public';
 export type CollaboratorRole = 'editor' | 'viewer';

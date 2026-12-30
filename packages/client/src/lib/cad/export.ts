@@ -11,7 +11,7 @@
 export type {
   CadExportBody,
   CadExportUnit,
-} from './export/part-01';
+} from '@dockflow/plugin-cad/functions/export/part-01';
 /** Split into declaration parts under ./export/ so no single file is a god-file. */
 export {
   bodiesTo3mfModel,
@@ -25,7 +25,7 @@ export {
   hexToRgb01,
   safeExportFilename,
   subdivideMeshToMaxEdge,
-} from './export/part-01';
+} from '@dockflow/plugin-cad/functions/export/part-01';
 
 export {
   arcCentre,
@@ -37,4 +37,4 @@ export {
   camToolListCsv,
   parametersTableCsv,
   sketchesToDxf,
-} from './export/part-02';
+} from '@dockflow/plugin-cad/functions/export/part-02';

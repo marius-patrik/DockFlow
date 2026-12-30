@@ -2,10 +2,10 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { applyScriptMutations } from '@dockflow/client/lib/kicad/apply-script-mutations';
+import { applyScriptMutations } from '@dockflow/plugin-pcb/functions/apply-script-mutations';
 import { type Board, runDrc } from '@dockflow/client/lib/kicad/board';
-import { runErcFull } from '@dockflow/client/lib/kicad/run-erc-full';
-import type { Schematic } from '@dockflow/client/lib/kicad/schematic';
+import { runErcFull } from '@dockflow/plugin-pcb/functions/run-erc-full';
+import type { Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { HARNESS, PYTHON, RESULT_MARKER, type ScriptRunResult } from './kicad-script-runner';
 

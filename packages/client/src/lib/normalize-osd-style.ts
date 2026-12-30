@@ -1,4 +1,4 @@
-import type { PartialUndefined } from './omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { clamp, type OsdPosition, type OsdStyle } from './video-playback-depth';
 
 export function normalizeOsdStyle(input: PartialUndefined<OsdStyle> | null | undefined): OsdStyle {

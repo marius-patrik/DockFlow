@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MANAGE_HOSTS_EVENT } from './HostSwitcher';
+import { MANAGE_HOSTS_EVENT } from '@dockflow/plugin-remote/components/HostSwitcher';
 import { ManageHostsDialog } from './HostSwitcher-manage-hosts-dialog';
 import { useHosts } from './HostSwitcher-use-hosts';
 

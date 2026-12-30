@@ -1,4 +1,4 @@
-import type { HostCapabilityAccess } from '@dockflow/client/db/tables/host-capability-grants';
+import type { HostCapabilityAccess } from './db/tables/host-capability-grants';
 import { capabilityAllows } from './capability-allows';
 import { hasHostAccess } from './has-host-access';
 import { listCapabilityGrants } from './list-capability-grants';

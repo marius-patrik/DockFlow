@@ -1,5 +1,5 @@
 import { adjustSpan } from './adjust-span';
-import type { AxisEdit } from './sheet-reference-rewrite';
+import type { AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
 
 export function shiftDimensionData<T extends { hd?: number | undefined }>(
   data: Record<string, T>,

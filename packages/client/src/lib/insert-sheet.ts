@@ -3,7 +3,7 @@ import {
   blankPageSetup,
   type SheetWorkbook,
   type SheetWorksheet,
-} from './sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { sheetNameError } from './sheet-name-error';
 import { clone } from './sheet-structure-clone';
 import { newSheetId } from './sheet-structure-new-sheet-id';

@@ -1,4 +1,4 @@
-import type { InkPoint } from './slide-ink';
+import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
 
 export function pointInPolygon(x: number, y: number, polygon: InkPoint[]): boolean {
   let inside = false;

@@ -1,5 +1,5 @@
 import { hostOf } from './host-of';
-import type { HostMatch } from './keychain-bridge-validation';
+import type { HostMatch } from '@dockflow/plugin-keychain/functions/keychain-bridge-validation';
 import { matchItemHostToPageHost } from './match-item-host-to-page-host';
 
 /** How well an item URL matches the page host (best URL wins). */

@@ -2,7 +2,7 @@ import type {
   CadDesign,
   CadRecomputeResult,
   CadSimulationStudy,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 import { assemblyRequest } from '../assembly-request';
 import { hasAssembly } from '../has-assembly';
 import { kernel } from './kernel';

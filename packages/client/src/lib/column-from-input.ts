@@ -1,4 +1,4 @@
-import { columnIndex } from './sheet-model';
+import { columnIndex } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Column letter (A) or 1-based number to zero-based index, for panel input. */
 export function columnFromInput(input: string): number {

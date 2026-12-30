@@ -1,4 +1,4 @@
-import type { LanguageShare } from './github-code';
+import type { LanguageShare } from '@dockflow/lib/github-code';
 
 /** Language byte counts → sorted shares; tiny tails fold into "Other". */
 export function languageShares(languages: Record<string, number>, maxEntries = 8): LanguageShare[] {

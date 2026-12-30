@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { NOT_MINIMIZED } from '@dockflow/plugin-forge/functions/github-comment-minimize';
 import { z } from 'zod';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';

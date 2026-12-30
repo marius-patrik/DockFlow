@@ -4,7 +4,7 @@ import type {
   Engine,
   NewColumn,
 } from '@dockflow/plugin-database/functions/database-types';
-import { RequiredMark } from '@/components/FormErrorSummary';
+import { RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';

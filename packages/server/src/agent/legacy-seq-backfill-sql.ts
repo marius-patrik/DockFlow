@@ -1,4 +1,4 @@
-import { agentMessages } from '@dockflow/client/db/schema';
+import { agentMessages } from '../db/schema';
 import { sql } from 'drizzle-orm';
 
 /**

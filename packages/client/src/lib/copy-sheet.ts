@@ -1,5 +1,5 @@
 import { renameSheetReferences } from './rename-sheet-references';
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { sheetNameError } from './sheet-name-error';
 import { clone } from './sheet-structure-clone';
 import { newSheetId } from './sheet-structure-new-sheet-id';

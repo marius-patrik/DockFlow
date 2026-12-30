@@ -1,20 +1,20 @@
-import { applyPatternToSelection } from '@dockflow/client/lib/illustrator/apply-pattern-to-selection';
-import { builtinPatternLibraries } from '@dockflow/client/lib/illustrator/builtin-pattern-libraries';
-import { defaultPatternPaint } from '@dockflow/client/lib/illustrator/default-pattern-paint';
-import { expandPattern } from '@dockflow/client/lib/illustrator/expand-pattern';
-import { exportPatternLibrary } from '@dockflow/client/lib/illustrator/export-pattern-library';
-import { importPatternLibrary } from '@dockflow/client/lib/illustrator/import-pattern-library';
+import { applyPatternToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-pattern-to-selection';
+import { builtinPatternLibraries } from '@dockflow/plugin-vector/functions/illustrator/builtin-pattern-libraries';
+import { defaultPatternPaint } from '@dockflow/plugin-vector/functions/illustrator/default-pattern-paint';
+import { expandPattern } from '@dockflow/plugin-vector/functions/illustrator/expand-pattern';
+import { exportPatternLibrary } from '@dockflow/plugin-vector/functions/illustrator/export-pattern-library';
+import { importPatternLibrary } from '@dockflow/plugin-vector/functions/illustrator/import-pattern-library';
 import {
   normalizeDocument,
   normalizePaint,
   type PatternPaint,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { patternFromSelection } from '@dockflow/client/lib/illustrator/pattern-from-selection';
-import { patternPlacements } from '@dockflow/client/lib/illustrator/pattern-placements';
-import { transformPatternOnly } from '@dockflow/client/lib/illustrator/transform-pattern-only';
-import { updatePatternSwatch } from '@dockflow/client/lib/illustrator/update-pattern-swatch';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { patternFromSelection } from '@dockflow/plugin-vector/functions/illustrator/pattern-from-selection';
+import { patternPlacements } from '@dockflow/plugin-vector/functions/illustrator/pattern-placements';
+import { transformPatternOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-pattern-only';
+import { updatePatternSwatch } from '@dockflow/plugin-vector/functions/illustrator/update-pattern-swatch';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';

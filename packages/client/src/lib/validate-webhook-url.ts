@@ -1,5 +1,5 @@
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { METADATA_HOSTS } from './music-automation';
+import { METADATA_HOSTS } from '@dockflow/plugin-music/functions/music-automation';
 
 /**
  * Webhook target validation. LAN addresses are allowed (subscription

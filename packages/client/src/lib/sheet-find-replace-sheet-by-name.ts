@@ -1,4 +1,4 @@
-import type { SheetWorkbook, SheetWorksheet } from './sheet-model';
+import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function sheetByName(workbook: SheetWorkbook, name: string): SheetWorksheet | undefined {
   return workbook.sheetOrder

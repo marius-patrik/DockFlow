@@ -1,4 +1,4 @@
-import { nodes } from '@dockflow/client/db/schema';
+import { nodes } from './db/schema';
 import { and, eq, isNotNull } from 'drizzle-orm';
 import { type Db, EMPTY_CASCADE, type NodePurgeCascade } from './node-trash';
 import { purgeNodeIds } from './node-trash-purge-node-ids';

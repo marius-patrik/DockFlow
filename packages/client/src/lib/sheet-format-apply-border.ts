@@ -1,5 +1,5 @@
-import type { SheetRange } from './sheet-a1-range';
-import { BORDER_STYLE_CODE, type BorderEdge, type SheetFormatPatch } from './sheet-format';
+import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
+import { BORDER_STYLE_CODE, type BorderEdge, type SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
 import { normalizeColor } from './sheet-format-normalize-color';
 
 export function applyBorder(

@@ -1,5 +1,5 @@
-import { officeTheme, type SheetTheme, type SheetWorkbook } from './sheet-model';
-import { THEME_GALLERY } from './sheet-themes';
+import { officeTheme, type SheetTheme, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { THEME_GALLERY } from '@dockflow/plugin-sheet/functions/sheet-themes';
 
 export function saveCustomTheme(workbook: SheetWorkbook, input: { name: string }) {
   const name = input.name.trim();

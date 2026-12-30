@@ -1,4 +1,4 @@
-import type { PinnedItemRef, PinnedItemsChangePlan } from './github-discovery';
+import type { PinnedItemRef, PinnedItemsChangePlan } from '@dockflow/lib/github-discovery';
 import { pinnedItemsProfileUrl } from './pinned-items-profile-url';
 import { validatePinnedSelection } from './validate-pinned-selection';
 

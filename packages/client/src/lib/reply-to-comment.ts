@@ -1,4 +1,4 @@
-import { newSlideId, type Slide } from './slide-model';
+import { newSlideId, type Slide } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function replyToComment(
   slide: Slide,

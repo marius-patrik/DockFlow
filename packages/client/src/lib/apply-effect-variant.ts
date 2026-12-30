@@ -1,5 +1,5 @@
-import { EFFECT_VARIANTS } from './slide-design';
-import type { SlideTheme } from './slide-model';
+import { EFFECT_VARIANTS } from '@dockflow/plugin-slide/functions/slide-design';
+import type { SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function applyEffectVariant(theme: SlideTheme, variantId: string): SlideTheme {
   const variant = EFFECT_VARIANTS.find((v) => v.id === variantId);

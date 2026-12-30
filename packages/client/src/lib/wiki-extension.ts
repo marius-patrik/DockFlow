@@ -1,4 +1,4 @@
-import { WIKI_EXTENSIONS } from './github-wiki';
+import { WIKI_EXTENSIONS } from '@dockflow/lib/github-wiki';
 
 export function wikiExtension(path: string): string | null {
   const lower = path.toLowerCase();

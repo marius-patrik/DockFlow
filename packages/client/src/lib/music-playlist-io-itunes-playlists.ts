@@ -3,7 +3,7 @@ import {
   MAX_PLAYLISTS,
   type ParsedPlaylist,
   type PlaylistEntry,
-} from './music-playlist-io';
+} from '@dockflow/plugin-music/functions/music-playlist-io';
 import { decodeXml } from './music-playlist-io-decode-xml';
 
 export function itunesPlaylists(

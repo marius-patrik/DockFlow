@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function notesPageModel(deck: SlideDeck, slideIndex: number) {
   const slide = deck.slides[Math.min(Math.max(0, slideIndex), deck.slides.length - 1)]!;

@@ -1,7 +1,7 @@
 import { mixColors } from './mix-colors';
-import { ALIGN_POSITION } from './slide-design';
+import { ALIGN_POSITION } from '@dockflow/plugin-slide/functions/slide-design';
 import { hexRgb } from './slide-design-hex-rgb';
-import type { SlideBackgroundFill } from './slide-model';
+import type { SlideBackgroundFill } from '@dockflow/plugin-slide/functions/slide-model';
 
 function withTransparency(hex: string, transparency: number): string {
   if (transparency <= 0) return hex;

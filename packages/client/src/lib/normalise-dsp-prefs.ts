@@ -1,6 +1,6 @@
 import type { PlaybackDspPrefs } from './music-playback-engine';
 import { clamp } from './music-playback-engine-clamp';
-import type { PartialUndefined } from './omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 
 export function normaliseDspPrefs(
   raw: PartialUndefined<PlaybackDspPrefs> | null | undefined,

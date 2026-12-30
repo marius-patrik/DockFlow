@@ -1,4 +1,4 @@
-import type { LinkedPullRequest } from './github-issue-relations';
+import type { LinkedPullRequest } from '@dockflow/lib/github-issue-relations';
 
 /**
  * Normalise raw timeline cross-reference / connected nodes into a

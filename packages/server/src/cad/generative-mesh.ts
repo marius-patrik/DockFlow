@@ -1,4 +1,4 @@
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { simulationMesh } from './simulation-mesh';
 
 export async function generativeMesh(userId: string, document: CadDesign) {

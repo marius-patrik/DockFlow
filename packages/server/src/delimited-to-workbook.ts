@@ -1,4 +1,4 @@
-import { blankWorkbook, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseDelimited } from './parse-delimited';
 import { withComputedValues } from './sheet-calc';
 

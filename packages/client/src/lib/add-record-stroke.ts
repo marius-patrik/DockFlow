@@ -1,4 +1,4 @@
-import type { SlideDeck, SlideRecordStroke } from './slide-model';
+import type { SlideDeck, SlideRecordStroke } from '@dockflow/plugin-slide/functions/slide-model';
 import { mapSlide } from './slide-record-map-slide';
 
 export function addRecordStroke(

@@ -1,4 +1,4 @@
-import type { BrowserPageEvent } from './browser-bridge';
+import type { BrowserPageEvent } from '@dockflow/plugin-browser/functions/browser-bridge';
 
 /**
  * Subscribe to bridge events from one iframe (matched by source window).

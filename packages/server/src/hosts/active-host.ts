@@ -1,5 +1,5 @@
-import { getDb } from '@dockflow/client/db/index';
-import { sshHosts, userActiveHost } from '@dockflow/client/db/schema';
+import { getDb } from '../db';
+import { sshHosts, userActiveHost } from '../db/schema';
 import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
 import { eq } from 'drizzle-orm';
 import { hostInfo } from './host-info';

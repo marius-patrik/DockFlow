@@ -1,5 +1,5 @@
-import { REF_RE, type SheetGoToTarget } from './sheet-find-replace';
-import { columnIndex } from './sheet-model';
+import { REF_RE, type SheetGoToTarget } from '@dockflow/plugin-sheet/functions/sheet-find-replace';
+import { columnIndex } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function parseRef(text: string): SheetGoToTarget['range'] | null {
   const m = REF_RE.exec(text.trim());

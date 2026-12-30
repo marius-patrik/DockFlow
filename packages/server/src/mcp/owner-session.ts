@@ -1,4 +1,4 @@
-import type { user } from '@dockflow/client/db/auth-schema';
+import type { user } from '../db/auth-schema';
 
 export type UserRow = typeof user.$inferSelect;
 

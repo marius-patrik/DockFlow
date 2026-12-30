@@ -1,5 +1,5 @@
 import { useSetting } from '@/lib/use-setting';
-import type { SettingsButtonLocation } from './SettingsButton';
+import type { SettingsButtonLocation } from '@dockflow/plugin-preferences/components/SettingsButton';
 
 export function useSettingsButtonLocation(): SettingsButtonLocation {
   const location = useSetting<string>('general.settingsButtonLocation');

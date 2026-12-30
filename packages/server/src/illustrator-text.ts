@@ -1,4 +1,4 @@
-import type { Subpath } from '@dockflow/client/lib/illustrator/model';
+import type { Subpath } from '@dockflow/plugin-vector/functions/illustrator/model';
 
 export interface FontFamily {
   family: string;

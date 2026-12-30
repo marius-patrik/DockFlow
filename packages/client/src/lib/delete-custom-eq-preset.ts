@@ -1,4 +1,4 @@
-import type { CustomEqPreset } from './music-settings';
+import type { CustomEqPreset } from '@dockflow/plugin-music/functions/music-settings';
 
 export function deleteCustomEqPreset(
   presets: readonly CustomEqPreset[],

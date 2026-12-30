@@ -1,14 +1,14 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { musicPlaylists, musicQueue, musicTracks } from '@dockflow/client/db/schema';
+import { musicPlaylists, musicQueue, musicTracks } from './db/schema';
 import { buildAutomationEvent } from '@dockflow/client/lib/build-automation-event';
 import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
 import {
   MUSIC_AUTOMATION_EVENTS,
   type MusicAutomationEvent,
   type MusicAutomationEventType,
-} from '@dockflow/client/lib/music-automation';
+} from '@dockflow/plugin-music/functions/music-automation';
 import { parseSmartPlaylistRequest } from '@dockflow/client/lib/parse-smart-playlist-request';
 import { summariseNowPlaying } from '@dockflow/client/lib/summarise-now-playing';
 import { validateWebhookUrl } from '@dockflow/client/lib/validate-webhook-url';

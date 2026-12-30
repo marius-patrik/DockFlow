@@ -1,4 +1,4 @@
-import { PUNCH_CARD_DAYS } from './github-insights';
+import { PUNCH_CARD_DAYS } from '@dockflow/lib/github-insights';
 
 /** Punch-card rows are [day 0-6, hour 0-23, commits]. */
 export function summarisePunchCard(rows: Array<[number, number, number]>) {

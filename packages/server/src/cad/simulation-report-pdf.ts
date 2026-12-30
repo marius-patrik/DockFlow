@@ -1,4 +1,4 @@
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { findStudy } from './find-study';
 import { runStudy } from './run-study';
 

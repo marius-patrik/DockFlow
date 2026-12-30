@@ -1,11 +1,11 @@
-import { normalizeRenderScene } from '@dockflow/client/lib/cad/normalize-render-scene';
-import { storyboardFrameTimes } from '@dockflow/client/lib/cad/storyboard-frame-times';
+import { normalizeRenderScene } from '@dockflow/plugin-cad/functions/normalize-render-scene';
+import { storyboardFrameTimes } from '@dockflow/plugin-cad/functions/storyboard-frame-times';
 import type {
   CadDesign,
   CadRecomputeResult,
   CadRenderScene,
   CadStoryboard,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 import { encodeVideo } from './cad-render-encode-video';
 import { renderDesignPng } from './render-design-png';
 import { storyboardRenderOptions } from './storyboard-render-options';

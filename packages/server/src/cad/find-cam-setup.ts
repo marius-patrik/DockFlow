@@ -1,4 +1,4 @@
-import type { CadCamSetup, CadDesign } from '@dockflow/client/lib/cad-types';
+import type { CadCamSetup, CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { TRPCError } from '@trpc/server';
 
 export function findCamSetup(document: CadDesign, setupId: string): CadCamSetup {

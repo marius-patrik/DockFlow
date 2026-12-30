@@ -1,4 +1,4 @@
-import type { OrgPrivilegeValue } from './github-org-settings';
+import type { OrgPrivilegeValue } from '@dockflow/lib/github-org-settings';
 import { readOrgPrivileges } from './read-org-privileges';
 
 /** Validate a privilege patch; returns only known, well-typed fields. */

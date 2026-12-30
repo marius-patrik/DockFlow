@@ -1,4 +1,4 @@
-import { DEVICE_FORGET_MS } from '@dockflow/client/lib/music-devices';
+import { DEVICE_FORGET_MS } from '@dockflow/plugin-music/functions/music-devices';
 import { type DeviceEntry, registry } from './music-devices';
 
 export function accountDevices(userId: string): Map<string, DeviceEntry> {

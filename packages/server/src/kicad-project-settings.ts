@@ -11,7 +11,7 @@ import {
   resolveSearchPaths,
   validateProjectSettings,
   writeProjectSettings,
-} from '@dockflow/client/lib/kicad/project-settings';
+} from '@dockflow/plugin-pcb/functions/project-settings';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   defaultProject,

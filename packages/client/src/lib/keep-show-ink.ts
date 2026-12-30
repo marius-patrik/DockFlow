@@ -1,5 +1,5 @@
-import { makeSlideShape, type SlideDeck } from './slide-model';
-import type { ShowInkStroke } from './slide-show';
+import { makeSlideShape, type SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import type { ShowInkStroke } from '@dockflow/plugin-slide/functions/slide-show';
 
 /** Keep ink: strokes become freeform-ish line shapes recorded on the
  * slide as ink shapes via name marker; discard returns deck unchanged. */

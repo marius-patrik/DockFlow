@@ -13,7 +13,7 @@
  * unchanged, never silently coerced.
  */
 
-import { VSCODE_BUNDLED_THEMES } from './vscode-theme-catalogue';
+import { VSCODE_BUNDLED_THEMES } from '@dockflow/plugin-code/functions/vscode-theme-catalogue';
 
 export type ThemePickerKind = 'color' | 'fileIcon' | 'productIcon';
 

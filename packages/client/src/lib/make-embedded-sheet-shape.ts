@@ -1,5 +1,5 @@
 import { makeInsertTable } from './make-insert-table';
-import type { SlideDeck, SlideShape } from './slide-model';
+import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makeEmbeddedSheetShape(deck: Pick<SlideDeck, 'widthIn' | 'heightIn'>): SlideShape {
   const shape = makeInsertTable(5, 4, deck);

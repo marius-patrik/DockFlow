@@ -1,4 +1,4 @@
-import { blobs, musicTracks, videoLibraryItems } from '@dockflow/client/db/schema';
+import { blobs, musicTracks, videoLibraryItems } from './db/schema';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Db, MediaRegistrationResult } from './blob-register-media';
 import type { LocalBlobStore } from './blob-store';

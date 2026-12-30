@@ -1,6 +1,6 @@
 import { useActiveToolbarContributions } from '@/lib/use-active-toolbar-contributions';
 import { useSetting } from '@/lib/use-setting';
-import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-editor-actions-location';
+import { resolveEditorActionsLocation } from '@dockflow/plugin-preferences/functions/resolve-editor-actions-location';
 import { useAppStore } from '@/store/app-store';
 import { ToolbarRow } from './GlobalToolbar-toolbar-row';
 

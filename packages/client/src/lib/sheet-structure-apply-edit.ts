@@ -1,7 +1,7 @@
 import { rewriteWorkbookReferences } from './rewrite-workbook-references';
-import type { SheetWorkbook, SheetWorksheet } from './sheet-model';
-import type { AxisEdit } from './sheet-reference-rewrite';
-import { MAX_COLUMNS, MAX_ROWS } from './sheet-structure';
+import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
+import { MAX_COLUMNS, MAX_ROWS } from '@dockflow/plugin-sheet/functions/sheet-structure';
 import { clone } from './sheet-structure-clone';
 import { moveCellsForEdit } from './sheet-structure-move-cells-for-edit';
 import { pickSheet } from './sheet-structure-pick-sheet';

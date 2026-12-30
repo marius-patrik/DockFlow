@@ -1,5 +1,5 @@
-import { DESIGN_THEMES, type DesignIdea } from './slide-design';
-import type { SlideDeck } from './slide-model';
+import { DESIGN_THEMES, type DesignIdea } from '@dockflow/plugin-slide/functions/slide-design';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Deterministic content-aware Design Ideas (rule-based, no fake AI). */
 export function designIdeas(deck: SlideDeck, slideIndex: number, seed = 0): DesignIdea[] {

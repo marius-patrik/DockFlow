@@ -1,6 +1,6 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sheetWorkbooks } from '@dockflow/client/db/schema';
+import { sheetWorkbooks } from './db/schema';
 import { advancedFilter } from '@dockflow/client/lib/advanced-filter';
 import { applyFilter } from '@dockflow/client/lib/apply-filter';
 import { autoSum } from '@dockflow/client/lib/auto-sum';
@@ -29,7 +29,7 @@ import {
   blankWorkbook,
   sheetCellSchema,
   sheetWorkbookSchema,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { sortRange } from '@dockflow/client/lib/sort-range';
 import { textToColumns } from '@dockflow/client/lib/text-to-columns';
 import { validateCustomProperties } from '@dockflow/client/lib/validate-custom-properties';

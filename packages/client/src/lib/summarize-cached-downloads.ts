@@ -1,4 +1,4 @@
-import type { CachedDownload, OfflineQuality, OfflineStorageSummary } from './music-offline';
+import type { CachedDownload, OfflineQuality, OfflineStorageSummary } from '@dockflow/plugin-music/functions/music-offline';
 
 export function summarizeCachedDownloads(downloads: CachedDownload[]): OfflineStorageSummary {
   const byCollection = new Map<string, { bytes: number; trackCount: number }>();

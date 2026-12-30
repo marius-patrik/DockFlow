@@ -1,5 +1,5 @@
-import { TEXTURE_PATTERNS } from './slide-drawing';
-import type { SlideShape } from './slide-model';
+import { TEXTURE_PATTERNS } from '@dockflow/plugin-slide/functions/slide-drawing';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** CSS background for a shape fill (solid / gradient / picture / texture). */
 export function fillCss(shape: SlideShape): { background: string; backgroundSize?: string } {

@@ -3,7 +3,7 @@ import {
   RUNNER_MULTIPLIERS,
   type RunnerOs,
   type UsageJob,
-} from './github-actions';
+} from '@dockflow/lib/github-actions';
 import { runnerOsFromLabels } from './runner-os-from-labels';
 
 /**

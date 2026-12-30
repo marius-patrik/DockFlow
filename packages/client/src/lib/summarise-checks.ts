@@ -1,4 +1,4 @@
-import type { ChecksSummary } from './github-remote';
+import type { ChecksSummary } from '@dockflow/lib/github-remote';
 
 /** Summarise check runs (status/conclusion pairs) for the branch card. */
 export function summariseChecks(

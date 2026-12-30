@@ -1,4 +1,4 @@
-import { OPTION_COLORS, type ProjectOptionColor } from './github-projects';
+import { OPTION_COLORS, type ProjectOptionColor } from '@dockflow/plugin-forge/functions/github-projects';
 
 export function parseSingleSelectOptions(
   text: string,

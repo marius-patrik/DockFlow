@@ -4,7 +4,7 @@ import {
   SHEET_NUMBER_FORMATS,
   type SheetBorderPreset,
   type SheetBorderStyle,
-} from './sheet-format';
+} from '@dockflow/plugin-sheet/functions/sheet-format';
 
 export function formatCatalogue() {
   return {

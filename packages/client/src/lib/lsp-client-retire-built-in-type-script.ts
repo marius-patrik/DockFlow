@@ -1,4 +1,4 @@
-import { monaco } from '@/lib/monaco';
+import { monaco } from '@dockflow/plugin-code/functions/monaco';
 
 /**
  * Monaco's built-in TS/JS worker retires where the real server is

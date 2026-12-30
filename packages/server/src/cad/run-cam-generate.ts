@@ -1,10 +1,10 @@
-import { generateCamToolpaths } from '@dockflow/client/lib/cad/cam';
+import { generateCamToolpaths } from '@dockflow/plugin-cad/functions/cam';
 import type {
   CadCamBounds,
   CadCamResult,
   CadCamSetup,
   CadDesign,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 import { camModelBounds } from './cam-model-bounds';
 
 export async function runCamGenerate(

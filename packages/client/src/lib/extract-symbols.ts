@@ -1,4 +1,4 @@
-import { type FileSymbol, SYMBOL_PATTERNS } from './github-repo-home';
+import { type FileSymbol, SYMBOL_PATTERNS } from '@dockflow/lib/github-repo-home';
 
 /** Top-level-ish declarations in a file, for symbol navigation. */
 export function extractSymbols(text: string, maxSymbols = 300): FileSymbol[] {

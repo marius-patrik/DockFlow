@@ -1,5 +1,5 @@
-import { solveSimulation, studyMaterial } from '@dockflow/client/lib/cad/simulation';
-import type { CadDesign, CadSimulationStudy } from '@dockflow/client/lib/cad-types';
+import { solveSimulation, studyMaterial } from '@dockflow/plugin-cad/functions/simulation';
+import type { CadDesign, CadSimulationStudy } from '@dockflow/plugin-cad/functions/cad-types';
 import { TRPCError } from '@trpc/server';
 import { simulationMesh } from './simulation-mesh';
 

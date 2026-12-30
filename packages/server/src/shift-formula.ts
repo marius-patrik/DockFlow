@@ -1,4 +1,4 @@
-import { columnLetters } from '@dockflow/client/lib/sheet-model';
+import { columnLetters } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Shift relative refs in a formula by row/col offsets (CF expression rules). */
 export function shiftFormula(formula: string, dRow: number, dCol: number): string {

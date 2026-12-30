@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { videoBookmarks, videoLibraryItems, videoPlaylists } from '@dockflow/client/db/schema';
+import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
 import { dedupePlaylistRows } from '@dockflow/client/lib/dedupe-playlist-rows';
 import { filterPlaylistRows } from '@dockflow/client/lib/filter-playlist-rows';
 import { matchesSmartRules } from '@dockflow/client/lib/matches-smart-rules';

@@ -39,7 +39,7 @@ import {
   musicSocialProfiles,
   musicStations,
   musicTracks,
-} from '@dockflow/client/db/schema';
+} from './db/schema';
 import { buildMusicDataExport } from '@dockflow/client/lib/build-music-data-export';
 import {
   MUSIC_UPLOAD_FORMATS,

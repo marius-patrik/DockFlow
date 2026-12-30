@@ -12,7 +12,7 @@
 export type {
   DocumentSmartArt,
   SmartArtCategory,
-} from './smartart/part-01';
+} from '@dockflow/plugin-document/functions/smartart/part-01';
 /** Split into declaration parts under ./smartart/ so no single file is a god-file. */
 export {
   addSmartArtItem,
@@ -29,10 +29,10 @@ export {
   setSmartArtItemLevel,
   setSmartArtItemText,
   smartArtToText,
-} from './smartart/part-01';
+} from '@dockflow/plugin-document/functions/smartart/part-01';
 export {
   smartArtBoxStyle,
   smartArtGeometry,
   smartArtSvg,
   smartArtToShapes,
-} from './smartart/part-02';
+} from '@dockflow/plugin-document/functions/smartart/part-02';

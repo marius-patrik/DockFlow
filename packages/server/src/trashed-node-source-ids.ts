@@ -1,4 +1,4 @@
-import { nodes } from '@dockflow/client/db/schema';
+import { nodes } from './db/schema';
 import { and, eq, inArray, isNotNull } from 'drizzle-orm';
 import { legacyNodeId } from './legacy-node-id';
 import type { NodeBackfillKind } from './nodes-backfill';

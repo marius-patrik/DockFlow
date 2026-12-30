@@ -1,4 +1,4 @@
-import type { GitHubTemplate } from './github-thread-discovery';
+import type { GitHubTemplate } from '@dockflow/lib/github-thread-discovery';
 import { splitList } from './github-thread-discovery-split-list';
 import { unquote } from './github-thread-discovery-unquote';
 

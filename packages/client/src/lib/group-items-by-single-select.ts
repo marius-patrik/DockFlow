@@ -1,5 +1,5 @@
 import { fieldValueOf } from './field-value-of';
-import type { ProjectColumn, ProjectField, ProjectItem } from './github-projects';
+import type { ProjectColumn, ProjectField, ProjectItem } from '@dockflow/lib/github-projects';
 
 /**
  * Board columns for a single-select field (Status by default): one

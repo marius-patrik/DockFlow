@@ -48,12 +48,12 @@ const ContextMenuEditor = lazy(() =>
   })),
 );
 const LanguageServersSettings = lazy(() =>
-  import('@/components/LanguageServersSettings').then((module) => ({
+  import('@dockflow/plugin-preferences/components/LanguageServersSettings').then((module) => ({
     default: module.LanguageServersSettings,
   })),
 );
 const HostAccessAdmin = lazy(() =>
-  import('@/components/HostAccessAdmin').then((module) => ({
+  import('@dockflow/plugin-remote/components/HostAccessAdmin').then((module) => ({
     default: module.HostAccessAdmin,
   })),
 );
@@ -68,14 +68,14 @@ const WorkspaceInvites = lazy(() =>
   })),
 );
 const RemoteServerSettings = lazy(() =>
-  import('@/components/RemoteServerSwitcher').then((module) => ({
+  import('@dockflow/plugin-remote/components/RemoteServerSwitcher').then((module) => ({
     default: module.RemoteServerSettings,
   })),
 );
 const JsonValuesView = lazy(async () => {
   const [{ default: Editor }, { useMonacoOptions, useMonacoTheme }] = await Promise.all([
     import('@monaco-editor/react'),
-    import('@/lib/monaco'),
+    import('@dockflow/plugin-code/functions/monaco'),
   ]);
   return {
     default: function JsonValuesView({ values }: { values: Record<string, unknown> }) {
@@ -183,10 +183,10 @@ registerPreferencesHost({
     themeEditor: () => void import('@dockflow/plugin-appearance/components/ThemeEditor'),
     profileEditor: () => void import('@/components/ProfileStackEditor'),
     contextMenuEditor: () => void import('@/components/ContextMenuEditor'),
-    languageServers: () => void import('@/components/LanguageServersSettings'),
+    languageServers: () => void import('@dockflow/plugin-preferences/components/LanguageServersSettings'),
     jsonView: () => {
       fireAndForget('preload monaco editor module', import('@monaco-editor/react'));
-      fireAndForget('preload monaco module', import('@/lib/monaco'));
+      fireAndForget('preload monaco module', import('@dockflow/plugin-code/functions/monaco'));
     },
   },
 });

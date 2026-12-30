@@ -1,6 +1,6 @@
 import { applyThemeToWorkbook } from './apply-theme-to-workbook';
-import { omitUndefined, type PartialUndefined } from './omit-undefined';
-import { officeTheme, type SheetTheme, type SheetWorkbook } from './sheet-model';
+import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
+import { officeTheme, type SheetTheme, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function customised(workbook: SheetWorkbook, patch: PartialUndefined<SheetTheme>) {
   const current = workbook.theme ?? officeTheme();

@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function replaceSlideText(deck: SlideDeck, query: string, replacement: string): SlideDeck {
   if (!query) return deck;

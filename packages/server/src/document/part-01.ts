@@ -25,7 +25,7 @@ import {
   moveZOrder,
   normalizeObjectArrange,
 } from '@dockflow/client/lib/document/arrange';
-import { dictationLanguages, parseDictation } from '@dockflow/client/lib/document/dictation';
+import { dictationLanguages, parseDictation } from '@dockflow/plugin-document/functions/dictation';
 import {
   BUILTIN_PENS,
   DRAWING_WRAPS,
@@ -37,7 +37,7 @@ import {
   PEN_KINDS,
   parseInkMl,
 } from '@dockflow/client/lib/document/draw';
-import { recognizeMath, recognizeText } from '@dockflow/client/lib/document/draw-recognition';
+import { recognizeMath, recognizeText } from '@dockflow/plugin-document/functions/draw-recognition';
 import {
   applyMathAutoCorrect,
   convertEquationFormat,
@@ -79,7 +79,7 @@ import {
   runMerge,
   validateRecipients,
 } from '@dockflow/client/lib/document/mailings';
-import { checkMerge, findInPreview } from '@dockflow/client/lib/document/mailings-check';
+import { checkMerge, findInPreview } from '@dockflow/plugin-document/functions/mailings-check';
 import {
   type CreateMergeLinkInput,
   createMergeDataSourceLink,
@@ -88,7 +88,7 @@ import {
   relinkMergeDataSource,
   removeMergeData,
   reopenMergeDocument,
-} from '@dockflow/client/lib/document/mailings-data-source';
+} from '@dockflow/plugin-document/functions/mailings-data-source';
 import {
   docxFieldMarkersToTemplate,
   extractMailMergeFieldsFromDocumentXml,
@@ -96,32 +96,32 @@ import {
   mailMergeFieldToTemplate,
   templateToDocxFieldMarkers,
   templateToMailMergeFields,
-} from '@dockflow/client/lib/document/mailings-docx-fields';
-import { EDIT_FILTER_OPERATORS, editRecipients } from '@dockflow/client/lib/document/mailings-edit';
+} from '@dockflow/plugin-document/functions/mailings-docx-fields';
+import { EDIT_FILTER_OPERATORS, editRecipients } from '@dockflow/plugin-document/functions/mailings-edit';
 import {
   addEnvelopeSection,
   envelopePlan,
   envelopesLabelsCatalogue,
   labelsDocumentPlan,
-} from '@dockflow/client/lib/document/mailings-envelopes-labels';
+} from '@dockflow/plugin-document/functions/mailings-envelopes-labels';
 import {
   EMAIL_MERGE_FORMATS,
   finishMergeCatalogue,
   planFinishMergeEmail,
   planFinishMergePrint,
   type RecordRangeSelection,
-} from '@dockflow/client/lib/document/mailings-finish';
-import { renderLabelSheet } from '@dockflow/client/lib/document/mailings-labels';
-import { listMailingRules, runMailingRules } from '@dockflow/client/lib/document/mailings-rules';
-import { updateLabels } from '@dockflow/client/lib/document/mailings-update-labels';
-import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
+} from '@dockflow/plugin-document/functions/mailings-finish';
+import { renderLabelSheet } from '@dockflow/plugin-document/functions/mailings-labels';
+import { listMailingRules, runMailingRules } from '@dockflow/plugin-document/functions/mailings-rules';
+import { updateLabels } from '@dockflow/plugin-document/functions/mailings-update-labels';
+import { analyzeProofing } from '@dockflow/plugin-document/functions/proofing';
 import {
   canEditRestricted,
   editableRangesFor,
   normalizeRestrictEditing,
   restrictEditingSummary,
   validateRestrictEditing,
-} from '@dockflow/client/lib/document/restrict-editing';
+} from '@dockflow/plugin-document/functions/restrict-editing';
 import {
   applyCommentOp,
   canEdit,

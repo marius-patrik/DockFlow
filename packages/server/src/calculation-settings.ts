@@ -2,7 +2,7 @@ import {
   defaultCalculation,
   type SheetCalculation,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function calculationSettings(wb: SheetWorkbook): SheetCalculation {
   return { ...defaultCalculation(), ...(wb.calculation ?? {}) };

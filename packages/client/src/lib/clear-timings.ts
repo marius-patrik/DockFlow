@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function clearTimings(deck: SlideDeck, slideIndex?: number): SlideDeck {
   return {

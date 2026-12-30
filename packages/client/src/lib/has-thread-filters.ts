@@ -1,4 +1,4 @@
-import type { ThreadFilters } from './github-thread-discovery';
+import type { ThreadFilters } from '@dockflow/lib/github-thread-discovery';
 
 /** True when any filter beyond state is set (search API vs list API). */
 export function hasThreadFilters(

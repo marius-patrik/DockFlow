@@ -1,4 +1,4 @@
-import type { ParsedSbom, RawSbomPackage } from './github-security';
+import type { ParsedSbom, RawSbomPackage } from '@dockflow/plugin-forge/functions/github-security';
 
 /** Parse an SPDX JSON SBOM (GitHub dependency-graph export shape). */
 export function parseSbom(raw: unknown): ParsedSbom {

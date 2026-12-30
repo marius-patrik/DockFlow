@@ -1,4 +1,4 @@
-import { GRAYSCALE_SETTINGS, VIEW_MODES, ZOOM_PRESETS } from './slide-view';
+import { GRAYSCALE_SETTINGS, VIEW_MODES, ZOOM_PRESETS } from '@dockflow/plugin-slide/functions/slide-view';
 
 export function viewCatalogue() {
   return {

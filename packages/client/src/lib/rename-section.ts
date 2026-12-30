@@ -1,6 +1,6 @@
 import { normalizeViewSettings } from './normalize-view-settings';
 import { setViewSettings } from './set-view-settings';
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function renameSection(deck: SlideDeck, from: string, to: string): SlideDeck {
   const clean = to.trim().slice(0, 100);

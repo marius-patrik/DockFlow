@@ -1,4 +1,4 @@
-import { getDb } from '@dockflow/client/db/index';
+import { getDb } from './db';
 import { TRPCError } from '@trpc/server';
 
 export function requireDb() {

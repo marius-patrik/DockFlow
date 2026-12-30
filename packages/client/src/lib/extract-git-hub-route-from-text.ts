@@ -1,5 +1,5 @@
-import { GITHUB_DOTCOM } from './github-enterprise';
-import type { GitHubRoute } from './github-route';
+import { GITHUB_DOTCOM } from '@dockflow/lib/github-enterprise';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { normalizeGithubHostname } from './normalize-github-hostname';
 import { parseGitHubUrl } from './parse-git-hub-url';
 

@@ -1,4 +1,4 @@
-import { columnLetters } from './sheet-model';
+import { columnLetters } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /**
  * Shift relative A1 references in a formula by a row/column delta.

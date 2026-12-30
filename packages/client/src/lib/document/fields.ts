@@ -9,7 +9,7 @@ export type {
   FieldCategory,
   FieldContext,
   FieldStatus,
-} from './fields/part-01';
+} from '@dockflow/plugin-document/functions/fields/part-01';
 /** Split into declaration parts under ./fields/ so no single file is a god-file. */
 export {
   applyGeneralFormat,
@@ -18,8 +18,8 @@ export {
   formatNumericPicture,
   normalizeField,
   parseFieldInstruction,
-} from './fields/part-01';
-export { evaluateFormula } from './fields/part-02';
+} from '@dockflow/plugin-document/functions/fields/part-01';
+export { evaluateFormula } from '@dockflow/plugin-document/functions/fields/part-02';
 
 export {
   collectFields,
@@ -29,5 +29,5 @@ export {
   fieldNavigation,
   fieldTypst,
   updateAllFields,
-} from './fields/part-03';
-export { FIELD_CATALOGUE } from './fields-catalogue';
+} from '@dockflow/plugin-document/functions/fields/part-03';
+export { FIELD_CATALOGUE } from '@dockflow/plugin-document/functions/fields-catalogue';

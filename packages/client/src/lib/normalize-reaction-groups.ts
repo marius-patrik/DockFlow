@@ -1,4 +1,4 @@
-import { DISCUSSION_REACTIONS, REACTION_EMOJI, type ReactionGroup } from './github-discussion';
+import { DISCUSSION_REACTIONS, REACTION_EMOJI, type ReactionGroup } from '@dockflow/lib/github-discussion';
 
 /** All eight reactions in canonical order, junk groups dropped, counts clamped. */
 export function normalizeReactionGroups(groups: ReactionGroup[] | null | undefined) {

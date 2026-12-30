@@ -5,7 +5,7 @@ import {
   mediaDerivatives,
   musicTracks,
   videoLibraryItems,
-} from '@dockflow/client/db/schema';
+} from './db/schema';
 import { and, eq, sql } from 'drizzle-orm';
 import { blobGcCandidates } from './blob-gc-candidates';
 import { BLOB_GC_GRACE_MS, type BlobStore } from './blob-store';

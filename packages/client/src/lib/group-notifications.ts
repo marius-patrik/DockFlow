@@ -2,7 +2,7 @@ import {
   DATE_BUCKET_ORDER,
   type NotificationGroupBy,
   type NotificationLike,
-} from './github-search';
+} from '@dockflow/lib/github-search';
 
 function dateBucket(iso: string, now: Date): string {
   const date = new Date(iso);

@@ -4,7 +4,7 @@ import {
   type MixHistoryLike,
   type MixTrackLike,
   type TasteProfile,
-} from './music-dynamic-mixes';
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { timeMs } from './music-dynamic-mixes-time-ms';
 
 /** Artist/genre affinity weights from history (shareable for blend). */

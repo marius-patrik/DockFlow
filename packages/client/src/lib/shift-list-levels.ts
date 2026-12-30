@@ -1,4 +1,4 @@
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { lineLevel } from './line-level';
 
 /** Promote (delta -1) or demote (delta +1) the given lines, clamped 0-8. */

@@ -1,4 +1,4 @@
-import type { SheetCell, SheetWorkbook } from './sheet-model';
+import type { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function styleOf(workbook: SheetWorkbook, cell: SheetCell | undefined) {
   if (!cell?.s) return undefined;

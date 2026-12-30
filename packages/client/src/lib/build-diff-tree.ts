@@ -1,4 +1,4 @@
-import type { DiffFileRef, DiffTreeNode } from './github-diff';
+import type { DiffFileRef, DiffTreeNode } from '@dockflow/lib/github-diff';
 
 /** Build a directory tree over changed files, folders first, name-sorted. */
 export function buildDiffTree(files: DiffFileRef[]): DiffTreeNode[] {

@@ -1,4 +1,4 @@
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { estimateTextHeightIn } from './estimate-text-height-in';
 
 /** Font scale factor for AutoFit shrink (1 when it already fits). */

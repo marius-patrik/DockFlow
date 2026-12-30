@@ -3,7 +3,7 @@ import {
   type AutoCorrectOptions,
   DAYS,
   DEFAULT_AUTOCORRECT,
-} from './slide-editing';
+} from '@dockflow/plugin-slide/functions/slide-editing';
 
 function preserveCase(source: string, replacement: string): string {
   if (source.length > 1 && source === source.toUpperCase()) return replacement.toUpperCase();

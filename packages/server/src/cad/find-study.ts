@@ -1,4 +1,4 @@
-import type { CadDesign, CadSimulationStudy } from '@dockflow/client/lib/cad-types';
+import type { CadDesign, CadSimulationStudy } from '@dockflow/plugin-cad/functions/cad-types';
 import { TRPCError } from '@trpc/server';
 
 export function findStudy(document: CadDesign, studyId: string): CadSimulationStudy {

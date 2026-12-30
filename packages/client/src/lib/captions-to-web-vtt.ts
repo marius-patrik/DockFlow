@@ -1,4 +1,4 @@
-import type { SlideCaptionCue } from './slide-model';
+import type { SlideCaptionCue } from '@dockflow/plugin-slide/functions/slide-model';
 
 function vttTime(ms: number): string {
   const total = Math.max(0, Math.round(ms));

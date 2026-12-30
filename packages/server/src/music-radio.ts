@@ -1,4 +1,4 @@
-import { musicHistory, musicStations } from '@dockflow/client/db/schema';
+import { musicHistory, musicStations } from './db/schema';
 import { dedupeRadioStations } from '@dockflow/client/lib/dedupe-radio-stations';
 import { isHlsStream } from '@dockflow/client/lib/is-hls-stream';
 import { isPlaylistUrl } from '@dockflow/client/lib/is-playlist-url';

@@ -1,4 +1,4 @@
-import { makeSlideShape, type SlideDeck, type SlideShape } from './slide-model';
+import { makeSlideShape, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makePicturePlaceholder(deck: Pick<SlideDeck, 'widthIn' | 'heightIn'>): SlideShape {
   return makeSlideShape({

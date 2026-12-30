@@ -1,4 +1,4 @@
-import { DEVICE_ONLINE_MS, type MusicDeviceRecord } from './music-devices';
+import { DEVICE_ONLINE_MS, type MusicDeviceRecord } from '@dockflow/plugin-music/functions/music-devices';
 
 export function deviceOnline(
   record: Pick<MusicDeviceRecord, 'lastSeenMs'>,

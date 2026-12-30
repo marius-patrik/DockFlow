@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { sheetOrThrow } from './sheet-review-sheet-or-throw';
 
 export function setChartAltText(

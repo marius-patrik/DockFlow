@@ -1,4 +1,4 @@
-import type { SheetTheme, SheetWorkbook } from './sheet-model';
+import type { SheetTheme, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { customised } from './sheet-themes-customised';
 
 export function setThemeEffects(

@@ -1,4 +1,4 @@
-import type { ReadonlyToggleResult } from './readonly-editor';
+import type { ReadonlyToggleResult } from '@dockflow/plugin-code/functions/readonly-editor';
 
 export function toggleReadonlyPath(
   paths: readonly string[],

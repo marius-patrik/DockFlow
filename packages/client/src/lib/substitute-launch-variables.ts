@@ -1,4 +1,4 @@
-import { type LaunchVariables, VARIABLE } from './debug-launch';
+import { type LaunchVariables, VARIABLE } from '@dockflow/plugin-code/functions/debug-launch';
 
 /**
  * Substitute VS Code variables in one string. Unknown/unanswered

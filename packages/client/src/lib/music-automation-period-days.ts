@@ -1,4 +1,4 @@
-import { DAY_UNITS } from './music-automation';
+import { DAY_UNITS } from '@dockflow/plugin-music/functions/music-automation';
 
 export function periodDays(folded: string, match: RegExpMatchArray): number | null {
   const amount = Number(match[1]);

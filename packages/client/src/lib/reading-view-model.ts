@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function readingViewModel(deck: SlideDeck, slideIndex: number) {
   const visible = deck.slides.map((s, i) => ({ s, i })).filter(({ s }) => !s.hidden);

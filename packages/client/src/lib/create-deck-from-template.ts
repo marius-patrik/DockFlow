@@ -1,7 +1,7 @@
 import { createSlideFromLayout } from './create-slide-from-layout';
-import { SLIDE_THEMES } from './slide-layouts';
-import { type SlideDeck, slideDeckSchema } from './slide-model';
-import { SLIDE_TEMPLATES } from './slide-templates';
+import { SLIDE_THEMES } from '@dockflow/plugin-slide/functions/slide-layouts';
+import { type SlideDeck, slideDeckSchema } from '@dockflow/plugin-slide/functions/slide-model';
+import { SLIDE_TEMPLATES } from '@dockflow/plugin-slide/functions/slide-templates';
 
 export function createDeckFromTemplate(templateId: string): SlideDeck {
   const template = SLIDE_TEMPLATES.find((t) => t.id === templateId);

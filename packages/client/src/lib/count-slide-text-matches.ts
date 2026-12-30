@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function countSlideTextMatches(deck: SlideDeck, query: string): number {
   if (!query) return 0;

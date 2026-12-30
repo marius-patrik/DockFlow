@@ -1,4 +1,4 @@
-import { GITHUB_DOTCOM } from './github-enterprise';
+import { GITHUB_DOTCOM } from '@dockflow/lib/github-enterprise';
 import { githubWebOrigin } from './github-web-origin';
 
 export function originFor(hostname?: string | null): string {

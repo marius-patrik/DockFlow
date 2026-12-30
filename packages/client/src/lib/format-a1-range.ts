@@ -1,5 +1,5 @@
-import { columnLetters } from '@/lib/sheet-model';
-import type { SheetRange } from './sheet-a1-range';
+import { columnLetters } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
 
 export function formatA1Range(range: SheetRange): string {
   const start = `${columnLetters(range.startColumn)}${range.startRow + 1}`;

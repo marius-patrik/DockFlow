@@ -1,4 +1,4 @@
-import { GITHUB_DOTCOM } from './github-enterprise';
+import { GITHUB_DOTCOM } from '@dockflow/lib/github-enterprise';
 import { normalizeGithubHostname } from './normalize-github-hostname';
 
 /** Human label for UI: "github.com" or "GitHub Enterprise (host)". */

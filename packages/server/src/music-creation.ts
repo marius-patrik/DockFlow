@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { clipFilterChain } from '@dockflow/client/lib/clip-filter-chain';
 import { encoderArgs } from '@dockflow/client/lib/encoder-args';
 import { exportFilenameStem } from '@dockflow/client/lib/export-filename-stem';

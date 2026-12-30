@@ -1,4 +1,4 @@
-import { EQ_FREQUENCIES, EQ_GAIN_LIMIT_DB } from './music-playback';
+import { EQ_FREQUENCIES, EQ_GAIN_LIMIT_DB } from '@dockflow/plugin-music/functions/music-playback';
 
 export function clampEqGains(gains: readonly number[]): number[] {
   return EQ_FREQUENCIES.map((_, i) => {

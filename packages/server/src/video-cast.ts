@@ -1,7 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import dgram from 'node:dgram';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
+import { videoLibraryItems } from './db/schema';
 import { buildBrowseSoapResponse } from '@dockflow/client/lib/build-browse-soap-response';
 import { buildContentDirectoryDidl } from '@dockflow/client/lib/build-content-directory-didl';
 import { buildDeviceDescription } from '@dockflow/client/lib/build-device-description';

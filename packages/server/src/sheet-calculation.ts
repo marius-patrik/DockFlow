@@ -1,4 +1,4 @@
-import type { SheetCalculation } from '@dockflow/client/lib/sheet-model';
+import type { SheetCalculation } from '@dockflow/plugin-sheet/functions/sheet-model';
 import type { CellValue } from './sheet-calc';
 
 /**

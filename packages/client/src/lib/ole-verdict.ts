@@ -1,4 +1,4 @@
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function oleVerdict(shape: SlideShape): { ok: boolean; note: string } {
   if (!shape.oleProgram && !shape.oleSource) return { ok: false, note: 'No OLE object recorded.' };

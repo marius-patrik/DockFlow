@@ -1,4 +1,4 @@
-import type { CadRecomputeResult } from '@dockflow/client/lib/cad-types';
+import type { CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
 
 /** Empty result when the OCCT kernel is absent (e.g. Windows desktop
  * without cad-venv): the panel opens and edits sketches, geometry

@@ -1,4 +1,4 @@
-import type { AutoFormatLine } from './slide-editing';
+import type { AutoFormatLine } from '@dockflow/plugin-slide/functions/slide-editing';
 
 /** `- ` / `* ` / `• ` bullets and `1. ` / `1) ` numbering at line start. */
 export function autoFormatLine(line: string): AutoFormatLine {

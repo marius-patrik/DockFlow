@@ -1,5 +1,5 @@
 import { fieldValueOf } from './field-value-of';
-import type { ProjectField, ProjectItem } from './github-projects';
+import type { ProjectField, ProjectItem } from '@dockflow/lib/github-projects';
 
 /**
  * Completion progress: an item counts done when its Status option reads

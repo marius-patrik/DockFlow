@@ -1,5 +1,5 @@
 import { parseA1Range } from './parse-a1-range';
-import type { SheetPageSetup, SheetWorkbook } from './sheet-model';
+import type { SheetPageSetup, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clone } from './sheet-page-setup-clone';
 import { pickSheet } from './sheet-page-setup-pick-sheet';
 

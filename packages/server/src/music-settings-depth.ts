@@ -6,7 +6,7 @@
  * Every procedure auto-projects as an MCP tool.
  */
 import { stat } from 'node:fs/promises';
-import { musicTracks } from '@dockflow/client/db/schema';
+import { musicTracks } from './db/schema';
 import { filterExplicit } from '@dockflow/client/lib/filter-explicit';
 import { rankSimilarTracks } from '@dockflow/client/lib/rank-similar-tracks';
 import { validateLibraryRootPath } from '@dockflow/client/lib/validate-library-root-path';

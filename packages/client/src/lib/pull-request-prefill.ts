@@ -1,4 +1,4 @@
-import type { PullRequestPrefill } from './github-remote';
+import type { PullRequestPrefill } from '@dockflow/lib/github-remote';
 import { pullRequestTitleFromBranch } from './pull-request-title-from-branch';
 
 /**

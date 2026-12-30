@@ -8,7 +8,7 @@ import {
   FONT_VARIANTS,
   SLIDE_SIZE_PRESETS,
   THEME_COLOR_SLOTS,
-} from './slide-design';
+} from '@dockflow/plugin-slide/functions/slide-design';
 
 export function designCatalogue() {
   return {

@@ -1,4 +1,4 @@
-import type { GitHubTemplate } from './github-thread-discovery';
+import type { GitHubTemplate } from '@dockflow/lib/github-thread-discovery';
 
 /**
  * Render filled issue-form values into the markdown body GitHub

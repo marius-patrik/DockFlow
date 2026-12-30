@@ -15,8 +15,8 @@ import {
   presentations,
   sheetWorkbooks,
   userSettings,
-} from '@dockflow/client/db/schema';
-import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
+} from './db/schema';
+import { CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';

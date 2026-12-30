@@ -1,4 +1,4 @@
-import type { DataModel } from './sheet-data-model';
+import type { DataModel } from '@dockflow/plugin-sheet/functions/sheet-data-model';
 
 /** Filter-propagation path between two tables over active
  * relationships, or null when no active path joins them. Single

@@ -1,4 +1,4 @@
-import { makeSlideShape, type SlideDeck, type SlideShape } from './slide-model';
+import { makeSlideShape, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Convert basic SVG elements to slide shapes (rect/circle/ellipse/line/text). */
 export function svgToShapes(svg: string, deck: SlideDeck): SlideShape[] {

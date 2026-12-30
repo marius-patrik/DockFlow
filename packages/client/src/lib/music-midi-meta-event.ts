@@ -1,4 +1,4 @@
-import type { MidiEvent, MidiIssue, Reader } from './music-midi';
+import type { MidiEvent, MidiIssue, Reader } from '@dockflow/plugin-music/functions/music-midi';
 
 /** Meta event body (status 0xff already consumed); ok=false stops the track. */
 export function metaEvent(

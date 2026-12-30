@@ -1,6 +1,6 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { buildLibraryBackup } from '@dockflow/client/lib/build-library-backup';
 import { classifyTrackHealth } from '@dockflow/client/lib/classify-track-health';
 import { duplicateGroups } from '@dockflow/client/lib/duplicate-groups';

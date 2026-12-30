@@ -4,7 +4,7 @@ import { clone } from './sheet-clipboard-clone';
 import { pickSheet } from './sheet-clipboard-pick-sheet';
 import { requireRange } from './sheet-clipboard-require-range';
 import { setCell } from './sheet-clipboard-set-cell';
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function cutCells(
   workbook: SheetWorkbook,

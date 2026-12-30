@@ -1,4 +1,4 @@
-import type { MusicDeviceRecord } from './music-devices';
+import type { MusicDeviceRecord } from '@dockflow/plugin-music/functions/music-devices';
 
 /**
  * Position a device should be at now, extrapolated from its last

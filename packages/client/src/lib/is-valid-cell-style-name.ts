@@ -1,4 +1,4 @@
-import { isControlCharacter } from './is-control-character';
+import { isControlCharacter } from '@dockflow/lib/is-control-character';
 
 /** Excel cell-style name rules: trimmed, no `[]:*?/\` or controls. */
 export function isValidCellStyleName(name: string): boolean {

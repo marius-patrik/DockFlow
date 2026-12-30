@@ -1,4 +1,4 @@
-import type { CodeownersRule } from './github-pr-readiness';
+import type { CodeownersRule } from '@dockflow/lib/github-pr-readiness';
 
 /** Parse a CODEOWNERS file: comments and blank lines dropped, inline
  *  comments after owners stripped, owner tokens kept verbatim

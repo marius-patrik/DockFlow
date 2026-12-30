@@ -1,4 +1,4 @@
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** All shape ids in the same group as `id` (just itself when ungrouped). */
 export function groupMemberIds(shapes: SlideShape[], id: string): string[] {

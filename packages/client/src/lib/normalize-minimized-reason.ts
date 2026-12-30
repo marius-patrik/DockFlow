@@ -1,7 +1,7 @@
 import {
   COMMENT_MINIMIZE_CLASSIFIERS,
   type CommentMinimizeClassifier,
-} from './github-comment-minimize';
+} from '@dockflow/lib/github-comment-minimize';
 
 /** Normalise a GraphQL minimizedReason ("off-topic", "Off Topic", …). */
 export function normalizeMinimizedReason(value: unknown): CommentMinimizeClassifier | null {

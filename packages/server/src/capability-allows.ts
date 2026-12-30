@@ -1,5 +1,5 @@
 import path from 'node:path';
-import type { HostCapabilityAccess } from '@dockflow/client/db/tables/host-capability-grants';
+import type { HostCapabilityAccess } from './db/tables/host-capability-grants';
 import type { CapabilityGrant } from './user-workspace-data';
 
 function isWithin(prefix: string, candidate: string): boolean {

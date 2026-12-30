@@ -1,7 +1,7 @@
 import { UniverSheetsCorePreset } from '@univerjs/preset-sheets-core';
 import UniverPresetSheetsCoreEnUS from '@univerjs/preset-sheets-core/locales/en-US';
 import { createUniver, LocaleType, mergeLocales } from '@univerjs/presets';
-import { type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
+import { type SheetWorkbook, sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import type { UniverHandle } from './use-sheet-panel';
 
 export function mountUniver(container: HTMLElement, workbook: SheetWorkbook): UniverHandle {

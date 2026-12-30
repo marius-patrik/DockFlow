@@ -1,4 +1,4 @@
-import { getActiveRemoteServerId } from '@/lib/remote-servers/get-active-remote-server-id';
+import { getActiveRemoteServerId } from '@dockflow/plugin-remote/functions/remote-servers/get-active-remote-server-id';
 import { accountEpochState } from './account-epoch';
 
 let accountServerId: string | null = null;

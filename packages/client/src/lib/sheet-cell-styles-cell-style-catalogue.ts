@@ -2,7 +2,7 @@ import { builtinCellStyles } from './builtin-cell-styles';
 import { isDeletedBuiltIn } from './sheet-cell-styles-is-deleted-built-in';
 import { mirrorPatch } from './sheet-cell-styles-mirror-patch';
 import { sameName } from './sheet-cell-styles-same-name';
-import type { SheetCellStyle, SheetWorkbook } from './sheet-model';
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 function assignedCount(workbook: SheetWorkbook, name: string): number {
   let count = 0;

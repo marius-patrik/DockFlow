@@ -1,4 +1,4 @@
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { substituteFont } from './substitute-font';
 
 /** CSS projection of the character format (canvas + dialog preview). */

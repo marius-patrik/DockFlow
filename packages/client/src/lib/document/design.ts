@@ -26,8 +26,8 @@ export {
   SPACING_SETS,
   STYLE_SETS,
   WATERMARK_GALLERY,
-} from './design/part-01';
-export type { SavedTheme } from './design/part-02';
+} from '@dockflow/plugin-document/functions/design/part-01';
+export type { SavedTheme } from '@dockflow/plugin-document/functions/design/part-02';
 export {
   borderArtGlyph,
   DEFAULT_DESIGN_STORAGE_KEY,
@@ -41,4 +41,4 @@ export {
   SAVED_THEMES_STORAGE_KEY,
   saveThemeToLibrary,
   themeToThmxXml,
-} from './design/part-02';
+} from '@dockflow/plugin-document/functions/design/part-02';

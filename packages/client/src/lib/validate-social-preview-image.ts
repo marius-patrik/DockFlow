@@ -2,7 +2,7 @@ import {
   SOCIAL_PREVIEW_LIMITS,
   type SocialPreviewCandidate,
   type SocialPreviewValidation,
-} from './github-discovery';
+} from '@dockflow/lib/github-discovery';
 
 /** Validate a candidate image against GitHub's documented limits. */
 export function validateSocialPreviewImage(

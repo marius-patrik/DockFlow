@@ -1,4 +1,4 @@
-import type { AxisEdit } from './sheet-reference-rewrite';
+import type { AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
 
 /**
  * Adjust one axis span [start, end] under an edit. Returns the new span,

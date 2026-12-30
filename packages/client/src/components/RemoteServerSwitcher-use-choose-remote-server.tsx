@@ -1,11 +1,11 @@
 import { useCallback } from 'react';
-import { connectRemoteServer } from '@/lib/remote-servers/connect-remote-server';
-import { loadRemoteServerRegistry } from '@/lib/remote-servers/load-remote-server-registry';
+import { connectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/connect-remote-server';
+import { loadRemoteServerRegistry } from '@dockflow/plugin-remote/functions/remote-servers/load-remote-server-registry';
 import type {
   RemoteServerEntry,
   RemoteServerRegistry,
-} from '@/lib/remote-servers/remote-server-types';
-import { selectRemoteServer } from '@/lib/remote-servers/select-remote-server';
+} from '@dockflow/lib/remote-servers/remote-server-types';
+import { selectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/select-remote-server';
 import { useConnectToast } from './RemoteServerSwitcher-use-connect-toast';
 
 /** Shared choose flow: connect first, persist only on a real switch. */

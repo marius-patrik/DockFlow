@@ -1,4 +1,4 @@
-import type { GitHubRoute } from './github-route';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 
 /** Short human label for a route (toolbar status, history tooltips). */
 export function routeLabel(route: GitHubRoute): string {

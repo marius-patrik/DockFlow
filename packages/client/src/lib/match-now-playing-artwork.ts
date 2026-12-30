@@ -1,4 +1,4 @@
-import type { RadioCandidate } from './music-radio-depth';
+import type { RadioCandidate } from '@dockflow/plugin-music/functions/music-radio-depth';
 import { fold } from './music-radio-depth-fold';
 
 /** Match an ICY "Artist - Title" against library tracks for artwork. */

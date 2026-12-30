@@ -1,5 +1,5 @@
-import { omitUndefined } from '@/lib/omit-undefined';
-import type { RulerTick } from './slide-paragraph';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import type { RulerTick } from '@dockflow/plugin-slide/functions/slide-paragraph';
 
 /** Ruler ticks every 1/8 inch, labelled each inch. */
 export function rulerTicks(widthIn: number): RulerTick[] {

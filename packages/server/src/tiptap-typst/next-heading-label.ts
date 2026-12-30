@@ -1,4 +1,4 @@
-import { headingSlug } from '@dockflow/client/lib/document/heading-slug';
+import { headingSlug } from '@dockflow/plugin-document/functions/heading-slug';
 import { seenState } from './active-heading-labels';
 
 export function nextHeadingLabel(text: string): string {

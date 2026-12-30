@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { withComputedValues } from './sheet-calc';
 
 function escapeField(value: string, delimiter: string): string {

@@ -3,7 +3,7 @@ import {
   type RadioCandidate,
   type RadioMood,
   type RadioSeedKind,
-} from './music-radio-depth';
+} from '@dockflow/plugin-music/functions/music-radio-depth';
 import { fold } from './music-radio-depth-fold';
 
 function hash(s: string): number {

@@ -1,4 +1,4 @@
-import type { PackageSummaryLike } from './github-insights';
+import type { PackageSummaryLike } from '@dockflow/lib/github-insights';
 
 export function summarisePackages(packages: PackageSummaryLike[]) {
   const byType: Record<string, number> = {};

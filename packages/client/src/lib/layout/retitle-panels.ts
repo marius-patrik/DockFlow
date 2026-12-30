@@ -1,4 +1,4 @@
-import { documentPathFromPanelId } from '@/lib/document';
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import {
   BROWSER_PAGE_PREFIX,
   SEARCH_EDITOR_PREFIX,

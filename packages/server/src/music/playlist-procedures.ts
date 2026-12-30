@@ -1,4 +1,4 @@
-import { musicPlaylistItems, musicPlaylists } from '@dockflow/client/db/schema';
+import { musicPlaylistItems, musicPlaylists } from '../db/schema';
 import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
 import {
   SMART_PLAYLIST_TEMPLATES,

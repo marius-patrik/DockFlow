@@ -1,4 +1,4 @@
-import type { SheetCellStyle } from './sheet-model';
+import type { SheetCellStyle } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Keep `format` and the slice-12 `patch` record in sync (mutates). */
 export function mirrorPatch(style: SheetCellStyle): SheetCellStyle {

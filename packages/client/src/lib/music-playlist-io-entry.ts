@@ -1,4 +1,4 @@
-import type { PlaylistEntry } from './music-playlist-io';
+import type { PlaylistEntry } from './video-open';
 
 export function entry(partial: Partial<PlaylistEntry>): PlaylistEntry {
   return {

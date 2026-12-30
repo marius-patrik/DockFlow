@@ -6,7 +6,7 @@
  * `kicad.schematicDirectives.*`, auto-MCP.
  */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   autoPlaceRemainingUnits,
   classifySchematicText,

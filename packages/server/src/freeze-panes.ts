@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseViewRange } from './parse-view-range';
 import { activeSheetId } from './sheet-view-active-sheet-id';
 import { sheetOrThrow } from './sheet-view-sheet-or-throw';

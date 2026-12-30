@@ -1,4 +1,4 @@
-import { loftSections } from '@dockflow/client/lib/cad/loft-sections';
+import { loftSections } from '@dockflow/plugin-cad/functions/loft-sections';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

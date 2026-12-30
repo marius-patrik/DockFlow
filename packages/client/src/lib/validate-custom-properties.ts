@@ -1,4 +1,4 @@
-import type { SheetCustomProperty } from './sheet-model';
+import type { SheetCustomProperty } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Validate + normalise custom properties (unique names, typed values). */
 export function validateCustomProperties(

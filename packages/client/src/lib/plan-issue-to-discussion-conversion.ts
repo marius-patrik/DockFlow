@@ -1,4 +1,4 @@
-import type { IssueToDiscussionPlan } from './github-issue-relations';
+import type { IssueToDiscussionPlan } from '@dockflow/lib/github-issue-relations';
 
 /**
  * Fail-closed preflight for converting an issue to a discussion

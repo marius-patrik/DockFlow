@@ -6,7 +6,7 @@ import {
   browserDownloads,
   browserHistory,
   browserSessions,
-} from '@dockflow/client/db/browser-schema';
+} from '../db/browser-schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

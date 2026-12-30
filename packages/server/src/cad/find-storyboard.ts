@@ -1,5 +1,5 @@
-import { normalizeStoryboard } from '@dockflow/client/lib/cad/normalize-storyboard';
-import type { CadDesign, CadStoryboard } from '@dockflow/client/lib/cad-types';
+import { normalizeStoryboard } from '@dockflow/plugin-cad/functions/normalize-storyboard';
+import type { CadDesign, CadStoryboard } from '@dockflow/plugin-cad/functions/cad-types';
 import { TRPCError } from '@trpc/server';
 
 export function findStoryboard(

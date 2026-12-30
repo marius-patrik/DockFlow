@@ -1,4 +1,4 @@
-import { DEFAULT_MICROSECONDS_PER_QUARTER, type MidiFile } from './music-midi';
+import { DEFAULT_MICROSECONDS_PER_QUARTER, type MidiFile } from '@dockflow/plugin-music/functions/music-midi';
 
 /** Seconds at a tick through the file's tempo map (PPQ) or SMPTE rate. */
 export function tickToSeconds(

@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
+import { musicTracks } from '../db/schema';
 import { parseAcoustIdResponse } from '@dockflow/plugin-keychain/functions/service-keys/parse-acoustid-response';
 import { parseFpcalcOutput } from '@dockflow/plugin-keychain/functions/service-keys/parse-fpcalc-output';
 import { TRPCError } from '@trpc/server';

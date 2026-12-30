@@ -1,6 +1,6 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
+import { videoLibraryItems } from './db/schema';
 import { continueWatchingRow } from '@dockflow/client/lib/continue-watching-row';
 import { storagePolicyPlan } from '@dockflow/client/lib/storage-policy-plan';
 import type { PolicyEntry } from '@dockflow/client/lib/video-home';

@@ -1,4 +1,4 @@
-import { ROMAN } from './slide-paragraph';
+import { ROMAN } from '@dockflow/plugin-slide/functions/slide-paragraph';
 
 export function toRoman(n: number): string {
   if (n <= 0) return String(n);

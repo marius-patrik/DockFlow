@@ -1,4 +1,4 @@
-import { user } from '@dockflow/client/db/auth-schema';
+import { user } from './db/auth-schema';
 import { asc } from 'drizzle-orm';
 import { requireDb } from './require-db';
 

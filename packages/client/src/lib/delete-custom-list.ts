@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clone } from './sheet-sort-filter-clone';
 
 export function deleteCustomList(

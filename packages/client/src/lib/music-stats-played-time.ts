@@ -1,4 +1,4 @@
-import type { MusicHistoryEntryLike } from './music-stats';
+import type { MusicHistoryEntryLike } from '@dockflow/plugin-music/functions/music-stats';
 
 export function playedTime(entry: MusicHistoryEntryLike): number {
   const time =

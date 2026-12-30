@@ -5,9 +5,9 @@
  * parsing and playlist export. Shared by the panel, the server
  * statistics procedure and .dev/scripts/music-library-smoke.ts.
  */
-import { deriveSortName } from './music-metadata-depth/derive-sort-name';
-import { normalizeExtendedMetadata } from './music-metadata-depth/normalize-extended-metadata';
-import { splitArtists } from './music-metadata-depth/split-artists';
+import { deriveSortName } from '@dockflow/plugin-music/functions/music-metadata-depth/derive-sort-name';
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
+import { splitArtists } from '@dockflow/plugin-music/functions/music-metadata-depth/split-artists';
 
 export interface LibraryTrackLike {
   id: number;

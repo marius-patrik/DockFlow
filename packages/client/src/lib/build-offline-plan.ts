@@ -4,7 +4,7 @@ import type {
   OfflinePlanItem,
   OfflineQuality,
   OfflineTrackLike,
-} from './music-offline';
+} from '@dockflow/plugin-music/functions/music-offline';
 import { offlineStreamUrl } from './offline-stream-url';
 
 export function buildOfflinePlan(tracks: OfflineTrackLike[], quality: OfflineQuality): OfflinePlan {

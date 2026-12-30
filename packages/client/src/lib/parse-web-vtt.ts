@@ -1,4 +1,4 @@
-import type { CaptionCue } from './slide-media';
+import type { CaptionCue } from './music-accessibility';
 
 function parseVttTime(raw: string): number {
   const parts = raw.trim().replace(',', '.').split(':').map(Number);

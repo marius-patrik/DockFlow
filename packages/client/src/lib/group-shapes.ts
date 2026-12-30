@@ -1,4 +1,4 @@
-import { newSlideId, type SlideShape } from './slide-model';
+import { newSlideId, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Group shapes under one group id; returns the new shapes + group id. */
 export function groupShapes(

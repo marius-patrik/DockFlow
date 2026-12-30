@@ -1,6 +1,6 @@
 import { defaultValues } from '@/lib/default-values';
 import type { SettingsValues } from '@/lib/settings-values';
-import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import { formatWindowTitle } from '@dockflow/lib/workbench-options/format-window-title';
 import { activeFilePathFromPanelId } from '@/store/active-file-path-from-panel-id';
 import { useAppStore } from '@/store/app-store';
 

@@ -2,7 +2,7 @@ import {
   MUSIC_TRACK_COLUMNS,
   type MusicTrackColumn,
   type TrackColumn,
-} from './music-settings-depth';
+} from '@dockflow/plugin-music/functions/music-settings-depth';
 import { safeParse } from './music-settings-depth-safe-parse';
 
 /** Ordered columns; unknown dropped, unseen appended visible (stock line). */

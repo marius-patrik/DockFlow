@@ -1,4 +1,4 @@
-import { MARKETPLACE_CATEGORIES } from './github-discovery';
+import { MARKETPLACE_CATEGORIES } from '@dockflow/lib/github-discovery';
 
 export function marketplaceQuery(category: string, search: string | undefined): string {
   const base =

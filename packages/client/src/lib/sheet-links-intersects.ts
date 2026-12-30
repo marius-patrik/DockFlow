@@ -1,4 +1,4 @@
-import type { SheetRange } from './sheet-a1-range';
+import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
 
 export function intersects(a: SheetRange, b: SheetRange): boolean {
   return (

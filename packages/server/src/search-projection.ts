@@ -1,4 +1,4 @@
-import { type NewSearchChunk, searchChunks } from '@dockflow/client/db/search-schema';
+import { type NewSearchChunk, searchChunks } from './db/search-schema';
 import { and, eq, type SQL, sql } from 'drizzle-orm';
 import { SEARCH_EMBEDDING_DIMENSIONS } from './db/search-embedding-sql';
 

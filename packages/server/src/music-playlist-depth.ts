@@ -1,9 +1,9 @@
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { enhanceSuggestions } from '@dockflow/client/lib/enhance-suggestions';
 import { expandAddSelection } from '@dockflow/client/lib/expand-add-selection';
 import { movePositions } from '@dockflow/client/lib/move-positions';
 import type { PlaylistDetails } from '@dockflow/client/lib/music-playlist-depth';
-import { PLAYLIST_SORT_FIELDS } from '@dockflow/client/lib/music-playlist-tools';
+import { PLAYLIST_SORT_FIELDS } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { normalizeCoverUrl } from '@dockflow/client/lib/normalize-cover-url';
 import { normalizeFolderPath } from '@dockflow/client/lib/normalize-folder-path';
 import { normalizePlaylistDetails } from '@dockflow/client/lib/normalize-playlist-details';

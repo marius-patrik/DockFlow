@@ -1,4 +1,4 @@
-import { type FilePreviewKind, IMAGE_EXTENSIONS } from './github-code';
+import { type FilePreviewKind, IMAGE_EXTENSIONS } from '@dockflow/lib/github-code';
 
 /** How the file view renders a path before looking at its bytes. */
 export function filePreviewKind(path: string): FilePreviewKind {

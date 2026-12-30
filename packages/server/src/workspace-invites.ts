@@ -1,4 +1,4 @@
-import type { WorkspaceInviteRole } from '@dockflow/client/db/workspace-schema';
+import type { WorkspaceInviteRole } from './db/workspace-schema';
 
 export const WORKSPACE_INVITE_TOKEN_PREFIX = 'dfinv_';
 

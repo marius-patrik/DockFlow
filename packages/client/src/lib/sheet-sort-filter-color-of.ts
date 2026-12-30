@@ -1,4 +1,4 @@
-import type { SheetCell, SheetWorkbook } from './sheet-model';
+import type { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { styleOf } from './sheet-sort-filter-style-of';
 
 export function colorOf(

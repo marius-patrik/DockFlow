@@ -1,4 +1,4 @@
-import { newSlideId, type SlideShape } from './slide-model';
+import { newSlideId, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export const freshShape = (shape: SlideShape, offset: number): SlideShape => ({
   ...shape,

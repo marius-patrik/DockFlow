@@ -1,6 +1,6 @@
 import { extrapolatedPositionSec } from './extrapolated-position-sec';
 import { latencyCompensationSec } from './latency-compensation-sec';
-import type { MusicDeviceRecord, MusicTransferPayload } from './music-devices';
+import type { MusicDeviceRecord, MusicTransferPayload } from '@dockflow/plugin-music/functions/music-devices';
 import { normalizeTransferPayload } from './normalize-transfer-payload';
 
 /**

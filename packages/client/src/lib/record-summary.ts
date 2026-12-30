@@ -1,5 +1,5 @@
 import { exportVideoPlan } from './export-video-plan';
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function recordSummary(deck: SlideDeck): string {
   const narrated = deck.slides.filter((s) => s.recording.narrationDataUrl).length;

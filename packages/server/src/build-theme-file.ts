@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { themeInfo } from '@dockflow/client/lib/theme-info';
 import { themeToXml } from '@dockflow/client/lib/theme-to-xml';
 import JSZip from 'jszip';

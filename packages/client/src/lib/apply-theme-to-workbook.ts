@@ -1,7 +1,7 @@
 import { normalizeThemeHex } from './normalize-theme-hex';
 import { resolveThemeColor } from './resolve-theme-color';
-import { officeTheme, type SheetTheme, type SheetWorkbook, sheetThemeSchema } from './sheet-model';
-import { COLOR_KEYS, FONT_KEYS, THEME_COLOR_SLOTS, THEME_TINT_STEPS } from './sheet-themes';
+import { officeTheme, type SheetTheme, type SheetWorkbook, sheetThemeSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { COLOR_KEYS, FONT_KEYS, THEME_COLOR_SLOTS, THEME_TINT_STEPS } from '@dockflow/plugin-sheet/functions/sheet-themes';
 
 /** Old slot colour (+ tint steps) → new slot colour at the same step. */
 function buildColorRemap(from: SheetTheme, to: SheetTheme): Map<string, string> {

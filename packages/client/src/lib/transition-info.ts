@@ -1,4 +1,4 @@
-import type { TransitionKind } from './slide-model';
+import type { TransitionKind } from '@dockflow/plugin-slide/functions/slide-model';
 import { TRANSITION_CATALOGUE, type TransitionInfo } from './slide-transitions';
 
 export const transitionInfo = (kind: TransitionKind): TransitionInfo =>

@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Morph pairing: a Morph slide pairs with the previous slide;
  * the first slide (or first after a section break with no partner

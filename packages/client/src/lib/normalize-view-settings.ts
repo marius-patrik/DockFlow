@@ -1,4 +1,4 @@
-import { type SlideViewSettings, slideViewSettingsSchema } from './slide-model';
+import { type SlideViewSettings, slideViewSettingsSchema } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function normalizeViewSettings(input: unknown): SlideViewSettings {
   const parsed = slideViewSettingsSchema.safeParse(input ?? {});

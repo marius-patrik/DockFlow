@@ -1,5 +1,5 @@
-import { COLOR_VARIANTS } from './slide-design';
-import type { SlideTheme } from './slide-model';
+import { COLOR_VARIANTS } from '@dockflow/plugin-slide/functions/slide-design';
+import type { SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 import { themeColors } from './theme-colors';
 import { withThemeColors } from './with-theme-colors';
 

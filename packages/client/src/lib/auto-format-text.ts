@@ -1,4 +1,4 @@
-import { FRACTIONS, SUPERSCRIPT } from './slide-editing';
+import { FRACTIONS, SUPERSCRIPT } from '@dockflow/plugin-slide/functions/slide-editing';
 
 /** Fractions and ordinal suffixes as you type. */
 export function autoFormatText(text: string): string {

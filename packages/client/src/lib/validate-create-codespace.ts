@@ -1,4 +1,4 @@
-import type { CreateCodespaceInput } from './github-codespaces-copilot';
+import type { CreateCodespaceInput } from '@dockflow/lib/github-codespaces-copilot';
 import { validateCodespaceDisplayName } from './validate-codespace-display-name';
 import { validateIdleTimeout } from './validate-idle-timeout';
 import { validateRetention } from './validate-retention';

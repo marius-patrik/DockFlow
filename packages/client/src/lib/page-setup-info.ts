@@ -1,6 +1,6 @@
 import { formatA1Range } from './format-a1-range';
-import type { SheetWorkbook } from './sheet-model';
-import { PAPER_SIZES, type PageSetupInfo } from './sheet-page-setup';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { PAPER_SIZES, type PageSetupInfo } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
 import { pickSheet } from './sheet-page-setup-pick-sheet';
 
 export function pageSetupInfo(

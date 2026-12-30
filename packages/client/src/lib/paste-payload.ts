@@ -1,10 +1,10 @@
 import { remapShapeToTheme } from './remap-shape-to-theme';
 import { shapeToSvgPicture } from './shape-to-svg-picture';
-import type { PasteMode, PasteResult, SlideClipboardPayload } from './slide-clipboard';
+import type { PasteMode, PasteResult, SlideClipboardPayload } from '@dockflow/plugin-slide/functions/slide-clipboard';
 import { freshShape } from './slide-clipboard-fresh-shape';
 import { sameColour } from './slide-clipboard-same-colour';
-import { SLIDE_FONT_SIZE } from './slide-font';
-import { makeSlideShape, newSlideId, type SlideDeck, type SlideShape } from './slide-model';
+import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
+import { makeSlideShape, newSlideId, type SlideDeck, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { slideToSvgPicture } from './slide-to-svg-picture';
 
 /** Apply a clipboard payload to a deck (Paste / Paste Special). Slides

@@ -1,7 +1,7 @@
 import {
   type MetadataFieldMap,
   normalizeExtendedMetadata,
-} from '@dockflow/client/lib/music-metadata-depth/index';
+} from '@dockflow/plugin-music/functions/music-metadata-depth';
 
 /** Flat core+extended map of what the database currently holds. */
 export function databaseMetadataMap(track: {

@@ -1,11 +1,11 @@
 /** cad router procedures, part 1 of 4 — merged by ../cad.ts. */
 
-import { explodeAssembly } from '@dockflow/client/lib/cad/assembly';
-import { enrichBodyResults } from '@dockflow/client/lib/cad/bodies';
-import { CAD_COLLAB_PREFIX } from '@dockflow/client/lib/cad/collaboration';
-import { splitDecalAcrossChain } from '@dockflow/client/lib/cad/decal-chain';
-import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
-import { GENERATIVE_METHODS } from '@dockflow/client/lib/cad/generative';
+import { explodeAssembly } from '@dockflow/plugin-cad/functions/assembly';
+import { enrichBodyResults } from '@dockflow/plugin-cad/functions/bodies';
+import { CAD_COLLAB_PREFIX } from '@dockflow/plugin-cad/functions/collaboration';
+import { splitDecalAcrossChain } from '@dockflow/plugin-cad/functions/decal-chain';
+import { CAD_RECOVERY_PREFIX } from '@dockflow/plugin-cad/functions/documents';
+import { GENERATIVE_METHODS } from '@dockflow/plugin-cad/functions/generative';
 import {
   configurationsFromCsv,
   configurationsToCsv,
@@ -14,8 +14,8 @@ import {
   parametersFromCsv,
   parametersToCsv,
   snapshotConfiguration,
-} from '@dockflow/client/lib/cad/history';
-import { snapJointOrigin } from '@dockflow/client/lib/cad/joint-origin-snap';
+} from '@dockflow/plugin-cad/functions/history';
+import { snapJointOrigin } from '@dockflow/plugin-cad/functions/joint-origin-snap';
 import {
   APPEARANCE_LIBRARY,
   calibrateCanvas,
@@ -26,27 +26,28 @@ import {
   massAnalysis,
   PHYSICAL_MATERIAL_LIBRARY,
   resolveAppearance,
-} from '@dockflow/client/lib/cad/materials';
+} from '@dockflow/plugin-cad/functions/materials';
 import {
   compareResults,
   probeResult,
   SIMULATION_STUDY_TYPES,
-} from '@dockflow/client/lib/cad/simulation';
-import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
+} from '@dockflow/plugin-cad/functions/simulation';
+import { CAD_VERSION_PREFIX } from '@dockflow/plugin-cad/functions/versioning';
 import type {
   CadConstraint,
   CadDesign,
   CadMassProperties,
   CadRecomputeResult,
   CadSimulationStudy,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
-import { assemblyRequest, hasAssembly } from '../cad-assembly';
+import { assemblyRequest } from '../assembly-request';
+import { hasAssembly } from '../has-assembly';
 import {
   assertCadCanSave,
   recordCadSaveActivity,

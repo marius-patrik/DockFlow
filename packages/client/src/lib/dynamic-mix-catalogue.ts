@@ -1,4 +1,4 @@
-import { DYNAMIC_MIX_KINDS } from './music-dynamic-mixes';
+import { DYNAMIC_MIX_KINDS } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 
 export function dynamicMixCatalogue() {
   return DYNAMIC_MIX_KINDS.map((kind) => ({

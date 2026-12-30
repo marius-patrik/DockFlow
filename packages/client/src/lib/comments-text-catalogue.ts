@@ -7,7 +7,7 @@ import {
   SYMBOL_FONTS,
   SYMBOL_SUBSETS,
   WORDART_STYLES,
-} from './slide-comments-text';
+} from '@dockflow/plugin-slide/functions/slide-comments-text';
 
 export function commentsTextCatalogue() {
   return {

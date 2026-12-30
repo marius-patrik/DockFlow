@@ -1,4 +1,4 @@
-import { ALL_BLOCKED } from './browser-blocklist';
+import { ALL_BLOCKED } from '@dockflow/plugin-browser/functions/browser-blocklist';
 
 /** True when `hostname` is a blocked domain or a subdomain of one. */
 export function isBlockedHostname(hostname: string, extra: readonly string[] = []): boolean {

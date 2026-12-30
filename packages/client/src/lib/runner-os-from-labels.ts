@@ -1,4 +1,4 @@
-import type { RunnerOs } from './github-actions';
+import type { RunnerOs } from '@dockflow/lib/github-actions';
 
 export function runnerOsFromLabels(labels: string[]): RunnerOs {
   const joined = labels.join(' ').toLowerCase();

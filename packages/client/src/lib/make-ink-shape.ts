@@ -1,7 +1,7 @@
 import { inkBounds } from './ink-bounds';
 import { simplifyInk } from './simplify-ink';
-import type { InkPoint, InkTool } from './slide-ink';
-import { makeSlideShape, type SlideShape } from './slide-model';
+import type { InkPoint, InkTool } from '@dockflow/plugin-slide/functions/slide-ink';
+import { makeSlideShape, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makeInkShape(
   points: InkPoint[],

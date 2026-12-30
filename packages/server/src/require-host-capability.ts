@@ -1,4 +1,4 @@
-import type { HostCapabilityAccess } from '@dockflow/client/db/tables/host-capability-grants';
+import type { HostCapabilityAccess } from './db/tables/host-capability-grants';
 import { TRPCError } from '@trpc/server';
 import { hasHostCapability } from './has-host-capability';
 

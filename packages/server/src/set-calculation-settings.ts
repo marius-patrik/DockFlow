@@ -1,5 +1,5 @@
-import { omitUndefined, type PartialUndefined } from '@dockflow/client/lib/omit-undefined';
-import type { SheetCalculation, SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
+import type { SheetCalculation, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { calculationSettings } from './calculation-settings';
 import { FormulaError } from './sheet-formula-parser';
 

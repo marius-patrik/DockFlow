@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { patchBodyLevel } from './slide-view-patch-body-level';
 
 export function outlineDemote(

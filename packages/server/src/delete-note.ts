@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function deleteNote(workbook: SheetWorkbook, input: { id: string }) {
   if (!workbook.notes.some((n) => n.id === input.id)) throw new Error(`Unknown note ${input.id}`);

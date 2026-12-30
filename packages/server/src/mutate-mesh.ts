@@ -1,9 +1,9 @@
-import { meshStatistics } from '@dockflow/client/lib/blender/mesh-statistics';
-import { multiresStatistics } from '@dockflow/client/lib/blender/multires-statistics';
-import { paintStatistics } from '@dockflow/client/lib/blender/paint';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-statistics';
+import { multiresStatistics } from '@dockflow/plugin-3d/functions/multires-statistics';
+import { paintStatistics } from '@dockflow/plugin-3d/functions/paint';
 import type { BlenderMesh } from '@dockflow/client/lib/blender/scene-types';
-import { sculptStatistics } from '@dockflow/client/lib/blender/sculpt';
-import { uvStatistics } from '@dockflow/client/lib/blender/uv-unwrap';
+import { sculptStatistics } from '@dockflow/plugin-3d/functions/sculpt';
+import { uvStatistics } from '@dockflow/plugin-3d/functions/uv-unwrap';
 import { TRPCError } from '@trpc/server';
 import { editableMesh } from './editable-mesh';
 import { loadObject } from './load-object';

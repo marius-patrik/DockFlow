@@ -1,5 +1,5 @@
-import type { SheetWorkbook } from './sheet-model';
-import type { SheetCustomList } from './sheet-sort-filter';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { SheetCustomList } from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
 
 export function listCustomLists(workbook: SheetWorkbook): SheetCustomList[] {
   return workbook.customLists

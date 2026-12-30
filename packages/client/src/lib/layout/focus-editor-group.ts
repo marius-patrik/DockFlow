@@ -1,4 +1,4 @@
-import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@/lib/editor-group-focus';
+import { type EditorGroupFocusTarget, editorGroupFocusIndex } from '@dockflow/plugin-code/functions/editor-group-focus';
 import { areaOfGroup } from './area-of-group';
 import { api } from './set-api';
 import { syncStore } from './sync-store';

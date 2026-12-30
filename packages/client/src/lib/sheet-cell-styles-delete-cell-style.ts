@@ -3,7 +3,7 @@ import { normalizeCellStyleName } from './normalize-cell-style-name';
 import { builtInStyle } from './sheet-cell-styles-built-in-style';
 import { isDeletedBuiltIn } from './sheet-cell-styles-is-deleted-built-in';
 import { sameName } from './sheet-cell-styles-same-name';
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function deleteCellStyle(
   workbook: SheetWorkbook,

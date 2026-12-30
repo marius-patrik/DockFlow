@@ -1,4 +1,4 @@
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Inverse: SmartArt nodes back to paragraphs. Grouped sub-level lines
  * (indented two spaces per level) expand to their own paragraphs, so a

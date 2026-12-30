@@ -7,16 +7,16 @@ export {
   GEOMETRY_NODE_CATALOGUE,
   geometryNodeDefinition,
   hash01,
-} from './geometry-nodes/part-01';
+} from '@dockflow/plugin-3d/functions/geometry-nodes/part-01';
 
 export type {
   GeometryNodeOperator,
   GeometryNodeOperatorOptions,
-} from './geometry-nodes/part-04';
+} from '@dockflow/plugin-3d/functions/geometry-nodes/part-04';
 export {
   applyGeometryNodeOperator,
   defaultGeometryNodeGroup,
   evaluateGeometryGroup,
   geometryNodeGroupUsers,
   normalizeGeometryNodeGroups,
-} from './geometry-nodes/part-04';
+} from '@dockflow/plugin-3d/functions/geometry-nodes/part-04';

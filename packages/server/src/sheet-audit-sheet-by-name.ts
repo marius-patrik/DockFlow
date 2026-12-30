@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { FormulaError } from './sheet-formula-parser';
 
 export function sheetByName(wb: SheetWorkbook, name?: string): string {

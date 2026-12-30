@@ -7,7 +7,7 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { PANEL_IDS, type PanelId, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
-import { omitUndefined } from '@/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { getSettingsValues } from '@/lib/settings';
 import {
   duplicateWorkspaceSlot,

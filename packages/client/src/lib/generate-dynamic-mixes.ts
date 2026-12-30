@@ -5,7 +5,7 @@ import {
   type MixHistoryLike,
   type MixOptions,
   type MixTrackLike,
-} from './music-dynamic-mixes';
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 
 export function generateDynamicMixes(
   tracks: readonly MixTrackLike[],

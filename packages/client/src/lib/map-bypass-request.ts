@@ -1,4 +1,4 @@
-import type { BypassRequest } from './github-security';
+import type { BypassRequest } from '@dockflow/lib/github-security';
 import { asRecord } from './github-security-as-record';
 
 function actorName(value: unknown): string {

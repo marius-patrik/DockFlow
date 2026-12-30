@@ -1,4 +1,4 @@
-import { musicHistory, musicPlaylists } from '@dockflow/client/db/schema';
+import { musicHistory, musicPlaylists } from './db/schema';
 import { dynamicMixCatalogue } from '@dockflow/client/lib/dynamic-mix-catalogue';
 import { generateDynamicMix } from '@dockflow/client/lib/generate-dynamic-mix';
 import { generateDynamicMixes } from '@dockflow/client/lib/generate-dynamic-mixes';
@@ -6,7 +6,7 @@ import {
   DYNAMIC_MIX_KINDS,
   MIX_MOODS,
   type MixOptions,
-} from '@dockflow/client/lib/music-dynamic-mixes';
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { normalizePlaylistDetails } from '@dockflow/client/lib/normalize-playlist-details';
 import { tasteProfile } from '@dockflow/client/lib/taste-profile';
 import { desc, eq } from 'drizzle-orm';

@@ -21,7 +21,7 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { FileTypeIcon } from '@/lib/file-type-icon';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
-import { formatCount } from '@/lib/number-format/format-count';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { setOmnibarPanelContext } from '@/lib/set-omnibar-panel-context';
 import { setOmnibarWorkspaceContext } from '@/lib/set-omnibar-workspace-context';
 import { useTRPC } from '@/lib/trpc';

@@ -1,12 +1,12 @@
-import { userSettings } from '@dockflow/client/db/schema';
+import { userSettings } from './db/schema';
 import {
   assertReadableSchemaVersion,
   CURRENT_PAYLOAD_SCHEMA_VERSION,
-} from '@dockflow/client/db/schema-version';
+} from './db/schema-version';
 import { launchPickerEntries } from '@dockflow/client/lib/launch-picker-entries';
 import { parseLaunchFile } from '@dockflow/client/lib/parse-launch-file';
 import { resolveLaunch } from '@dockflow/client/lib/resolve-launch';
-import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
+import { auditLightModernSurfaces } from '@dockflow/plugin-code/functions/vscode-light-modern-suite';
 import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
 import {
   launchPickerEntries,

@@ -1,5 +1,5 @@
-import type { SheetFormatPatch } from './sheet-format';
-import { ACCENTS, SHEET_STYLE_FONT_SIZE } from './sheet-styles';
+import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
+import { ACCENTS, SHEET_STYLE_FONT_SIZE } from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { tint } from './tint';
 
 export function builtinStyles(): { name: string; category: string; patch: SheetFormatPatch }[] {

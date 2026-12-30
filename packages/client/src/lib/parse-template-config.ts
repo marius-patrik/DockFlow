@@ -1,4 +1,4 @@
-import type { TemplateConfig } from './github-thread-discovery';
+import type { TemplateConfig } from '@dockflow/lib/github-thread-discovery';
 import { unquote } from './github-thread-discovery-unquote';
 
 /** Parse `.github/ISSUE_TEMPLATE/config.yml` (blank issues + contact links). */

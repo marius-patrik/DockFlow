@@ -7,7 +7,7 @@
  * Contract: .agents/requirements/document-symbols.md.
  */
 
-export type { EquationPreset } from './symbols/part-01';
+export type { EquationPreset } from '@dockflow/plugin-document/functions/symbols/part-01';
 /** Split into declaration parts under ./symbols/ so no single file is a god-file. */
 export {
   assignSymbolAutoCorrect,
@@ -21,11 +21,11 @@ export {
   searchEmoji,
   searchSymbols,
   symbolCatalogue,
-} from './symbols/part-01';
-export type { InkStroke } from './symbols/part-02';
+} from '@dockflow/plugin-document/functions/symbols/part-01';
+export type { InkStroke } from './draw';
 export {
   EQUATION_GALLERY,
   equationPreview,
   equationTypst,
   recognizeInkEquation,
-} from './symbols/part-02';
+} from '@dockflow/plugin-document/functions/symbols/part-02';

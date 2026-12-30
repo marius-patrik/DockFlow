@@ -1,4 +1,4 @@
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Container CSS for paragraph format (direction, columns, margins, RTL). */
 export function paragraphCss(shape: SlideShape): Record<string, string | number | undefined> {

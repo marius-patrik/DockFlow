@@ -1,5 +1,5 @@
-import type { SlideDeck } from './slide-model';
-import type { ZoomLink } from './slide-view';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import type { ZoomLink } from '@dockflow/plugin-slide/functions/slide-view';
 
 export function zoomLinks(deck: SlideDeck): ZoomLink[] {
   const links: ZoomLink[] = [];

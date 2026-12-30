@@ -1,4 +1,4 @@
-import { musicHistory, musicTracks } from '@dockflow/client/db/schema';
+import { musicHistory, musicTracks } from './db/schema';
 import { artistLibrarySummary } from '@dockflow/client/lib/artist-library-summary';
 import { commonsImageUrl } from '@dockflow/client/lib/commons-image-url';
 import { discographyCompleteness } from '@dockflow/client/lib/discography-completeness';

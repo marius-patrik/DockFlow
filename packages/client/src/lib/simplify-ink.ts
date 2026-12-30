@@ -1,5 +1,5 @@
 import { pointSegmentDistance } from './point-segment-distance';
-import type { InkPoint } from './slide-ink';
+import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
 
 /** Ramer–Douglas–Peucker simplification; keeps pressure/time of kept points. */
 export function simplifyInk(points: InkPoint[], epsilonIn = 0.01): InkPoint[] {

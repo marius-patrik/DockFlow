@@ -1,4 +1,4 @@
-import type { HitCountCondition } from './debug-breakpoints';
+import type { HitCountCondition } from '@dockflow/plugin-code/functions/debug-breakpoints';
 
 /** Whether the nth hit (1-based) satisfies a hit-count condition. */
 export function hitConditionMet(condition: HitCountCondition, hits: number): boolean {

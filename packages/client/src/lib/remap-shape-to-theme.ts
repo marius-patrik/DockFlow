@@ -1,5 +1,5 @@
 import { sameColour } from './slide-clipboard-same-colour';
-import type { SlideShape, SlideTheme } from './slide-model';
+import type { SlideShape, SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Remap exact source-theme colours/fonts onto the destination theme
  * (Paste Special → Use Destination Theme). */

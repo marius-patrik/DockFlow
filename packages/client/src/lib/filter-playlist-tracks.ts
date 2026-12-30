@@ -1,4 +1,4 @@
-import type { ExportableTrack } from './music-playlist-tools';
+import type { ExportableTrack } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { normalizeForMatch } from './normalize-for-match';
 
 /** Diacritics-insensitive filter within one playlist. */

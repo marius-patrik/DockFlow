@@ -38,18 +38,18 @@ import type { SymbolismTool } from '@dockflow/plugin-vector/functions/illustrato
 import type { WarpBrushTool } from '@dockflow/plugin-vector/functions/illustrator/warp-brush';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { defaultPaintOptions } from '@/components/illustrator/default-paint-options';
-import type { WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
-import type { PaintOptions } from '@/components/illustrator/PaintPanel';
-import type { IsolationState } from '@/components/illustrator/use-vector-slice5';
-import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
+import { defaultPaintOptions } from '@dockflow/plugin-vector/components/illustrator/default-paint-options';
+import type { WarpBrushOptions } from '@dockflow/plugin-vector/components/illustrator/EffectsPanel';
+import type { PaintOptions } from '@dockflow/plugin-vector/components/illustrator/PaintPanel';
+import type { IsolationState } from '@dockflow/plugin-vector/components/illustrator/use-vector-slice5';
+import { IllustratorRenderer, type ViewTransform } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer';
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { STORAGE_KEY, type Tool } from './illustrator-state';
+import { STORAGE_KEY, type Tool } from '@dockflow/plugin-vector/components/illustrator-state';
 
 function loadLocal(): VectorDocument {
   try {

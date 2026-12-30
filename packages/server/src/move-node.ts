@@ -1,4 +1,4 @@
-import { nodes } from '@dockflow/client/db/schema';
+import { nodes } from './db/schema';
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { listNodeAncestors } from './list-node-ancestors';
 import type { Db, MoveNodeResult } from './nodes-tree';

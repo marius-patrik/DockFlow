@@ -1,4 +1,4 @@
-import { fold, STOCK_VIDEO_CATEGORIES } from './slide-media';
+import { fold, STOCK_VIDEO_CATEGORIES } from '@dockflow/plugin-slide/functions/slide-media';
 
 export function searchStockVideos(query: string): { category: string; status: string }[] {
   const q = fold(query.trim());

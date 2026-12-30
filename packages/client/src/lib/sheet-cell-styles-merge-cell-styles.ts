@@ -5,14 +5,14 @@ import {
   type MergeCellStylesConflict,
   type MergeCellStylesOutcome,
   type MergeReport,
-} from './sheet-cell-styles';
+} from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
 import { builtInStyle } from './sheet-cell-styles-built-in-style';
 import { reapplyToAssigned } from './sheet-cell-styles-reapply-to-assigned';
 import { sameName } from './sheet-cell-styles-same-name';
 import { storeStyle } from './sheet-cell-styles-store-style';
 import { styleFormat } from './sheet-cell-styles-style-format';
 import { uniquifiedName } from './sheet-cell-styles-uniquified-name';
-import type { SheetCellStyle, SheetWorkbook } from './sheet-model';
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Source definitions plus built-ins its assignments reference. */
 function incomingStyles(source: SheetWorkbook): SheetCellStyle[] {

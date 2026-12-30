@@ -1,4 +1,4 @@
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Extra transform for 3-D rotation, appended to rotate/flip. */
 export function shapeTransform3d(shape: SlideShape): string {

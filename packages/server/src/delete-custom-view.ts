@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function deleteCustomView(workbook: SheetWorkbook, input: { id: string }) {
   if (!workbook.customViews.some((v) => v.id === input.id))

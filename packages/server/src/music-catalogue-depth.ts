@@ -1,4 +1,4 @@
-import { musicTracks } from '@dockflow/client/db/schema';
+import { musicTracks } from './db/schema';
 import { catalogueHitActions } from '@dockflow/client/lib/catalogue-hit-actions';
 import { catalogueProviderStatus } from '@dockflow/client/lib/catalogue-provider-status';
 import { groupDiscography } from '@dockflow/client/lib/group-discography';

@@ -5,7 +5,7 @@ import {
   type OrgBasePermission,
   type OrgCreationType,
   type OrgPrivilegeValue,
-} from './github-org-settings';
+} from '@dockflow/lib/github-org-settings';
 
 /**
  * Read the privilege values out of a GET /orgs/{org} payload. Fields

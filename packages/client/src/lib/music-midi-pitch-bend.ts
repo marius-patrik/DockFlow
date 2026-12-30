@@ -21,7 +21,7 @@
  * surfacing it in the editor UI remain separate wiring.
  */
 
-import type { MidiFile, MidiNote } from './music-midi';
+import type { MidiFile, MidiNote } from '@dockflow/plugin-music/functions/music-midi';
 
 export const MIDI_PITCH_BEND_CENTER = 8192;
 export const MIDI_PITCH_BEND_MAX = 16_383;

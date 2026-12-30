@@ -1,5 +1,5 @@
-import type { NewComment } from './slide-comments-text';
-import { newSlideId, type Slide, type SlideComment } from './slide-model';
+import type { NewComment } from '@dockflow/plugin-slide/functions/slide-comments-text';
+import { newSlideId, type Slide, type SlideComment } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function addComment(slide: Slide, input: NewComment): Slide {
   const body = input.body.trim();

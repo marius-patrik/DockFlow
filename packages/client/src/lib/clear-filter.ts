@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clone } from './sheet-sort-filter-clone';
 import { pickSheet } from './sheet-sort-filter-pick-sheet';
 import { reapplyFilter } from './sheet-sort-filter-reapply-filter';

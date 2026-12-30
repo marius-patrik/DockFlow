@@ -1,9 +1,9 @@
-import { DANGEROUS_SCHEME, EMAIL_RE, type NormalizedTarget } from './sheet-links';
+import { DANGEROUS_SCHEME, EMAIL_RE, type NormalizedTarget } from '@dockflow/plugin-sheet/functions/sheet-links';
 import { definedNameOf } from './sheet-links-defined-name-of';
 import { inferKind } from './sheet-links-infer-kind';
 import { parsePlace } from './sheet-links-parse-place';
 import { quoteSheetName } from './sheet-links-quote-sheet-name';
-import type { SheetHyperlinkKind, SheetWorkbook, SheetWorksheet } from './sheet-model';
+import type { SheetHyperlinkKind, SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function normalizeTarget(
   workbook: SheetWorkbook,

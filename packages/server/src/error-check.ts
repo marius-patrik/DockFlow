@@ -1,4 +1,4 @@
-import { columnIndex, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { columnIndex, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { directPrecedents } from './direct-precedents';
 import type { AuditFinding } from './sheet-audit';
 import { key } from './sheet-audit-key';

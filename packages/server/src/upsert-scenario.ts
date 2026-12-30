@@ -1,4 +1,4 @@
-import type { SheetScenario, SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetScenario, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseSheetRef } from './parse-sheet-ref';
 
 /** Add or edit (upsert by id) a scenario; names are unique per sheet. */

@@ -1,14 +1,14 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   AUTO_CAPTION_OBJECT_TYPES,
   applyAutoCaptions,
   DEFAULT_AUTO_CAPTION_SETTINGS,
-} from '@dockflow/client/lib/document/auto-caption';
+} from '@dockflow/plugin-document/functions/auto-caption';
 import {
   applyCitationEdit,
   collectCitationInstances,
   convertCitationToStaticText,
-} from '@dockflow/client/lib/document/citation-edit';
+} from '@dockflow/plugin-document/functions/citation-edit';
 import {
   BACKGROUND_PATTERNS,
   BACKGROUND_TEXTURES,

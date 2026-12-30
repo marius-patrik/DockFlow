@@ -1,4 +1,4 @@
-import type { MidiIssue, Reader } from './music-midi';
+import type { MidiIssue, Reader } from '@dockflow/plugin-music/functions/music-midi';
 
 /** Status byte for the next event, applying running status. */
 export function nextStatus(

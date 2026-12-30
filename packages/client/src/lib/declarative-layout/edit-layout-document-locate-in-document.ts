@@ -1,4 +1,4 @@
-import type { Located } from './edit-layout-document';
+import type { Located } from '@dockflow/plugin-layout/functions/declarative-layout/edit-layout-document';
 import { locate } from './edit-layout-document-locate';
 import type { LayoutDocument } from './types';
 

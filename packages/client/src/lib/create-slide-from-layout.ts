@@ -7,7 +7,7 @@ import {
   type SlideShape,
   type SlideTheme,
   slideSchema,
-} from './slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 
 function placeholder(
   role: SlideShape['role'],

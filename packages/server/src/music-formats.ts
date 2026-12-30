@@ -9,7 +9,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
+import { musicTracks } from './db/schema';
 import { adaptiveProfile } from '@dockflow/client/lib/adaptive-profile';
 import { channelLayout } from '@dockflow/client/lib/channel-layout';
 import { classifyAudioFormat } from '@dockflow/client/lib/classify-audio-format';

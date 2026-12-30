@@ -1,4 +1,4 @@
-import type { CommitOpKind, CommitOpTarget } from './github-commit-ops';
+import type { CommitOpKind, CommitOpTarget } from '@dockflow/lib/github-commit-ops';
 import { shortSha } from './short-sha';
 
 /** Plain-language conflict report for the dialog / MCP caller. */

@@ -1,4 +1,4 @@
-import { ALL_BLOCKED } from './browser-blocklist';
+import { ALL_BLOCKED } from '@dockflow/plugin-browser/functions/browser-blocklist';
 
 /** Regexes for wisp-js `options.hostname_blacklist`. */
 export function blocklistRegexes(extra: readonly string[] = []): RegExp[] {

@@ -1,4 +1,4 @@
-import type { MusicAutomationEvent, MusicAutomationEventType } from './music-automation';
+import type { MusicAutomationEvent, MusicAutomationEventType } from '@dockflow/plugin-music/functions/music-automation';
 
 export function buildAutomationEvent(
   type: MusicAutomationEventType,

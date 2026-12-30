@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Exit the active sheet view; temporary views drop unless kept. */
 export function exitSheetView(workbook: SheetWorkbook, input: { keep?: boolean | undefined } = {}) {

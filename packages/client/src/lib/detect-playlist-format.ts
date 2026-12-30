@@ -1,4 +1,4 @@
-import type { PlaylistFileFormat } from './music-playlist-io';
+import type { PlaylistFileFormat } from '@dockflow/plugin-music/functions/music-playlist-io';
 
 export function detectPlaylistFormat(
   content: string,

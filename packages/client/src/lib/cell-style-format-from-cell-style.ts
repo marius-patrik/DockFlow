@@ -7,9 +7,9 @@ import {
   UNDERLINE_BY_CODE,
   VERTICAL_BY_CODE,
   VERTICAL_VALUES,
-} from './sheet-cell-styles';
-import type { SheetBorderStyle } from './sheet-format';
-import type { SheetCellStyleFormat } from './sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
+import type { SheetBorderStyle } from '@dockflow/plugin-sheet/functions/sheet-format';
+import type { SheetCellStyleFormat } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 function borderFormatFromStyleObject(
   style: Record<string, unknown>,

@@ -1,4 +1,4 @@
-import type { NetworkState } from './music-settings';
+import type { NetworkState } from '@dockflow/plugin-music/functions/music-settings';
 
 /** Metered = save-data, cellular, or a slow effective connection type. */
 export function isMeteredConnection(network: NetworkState | null | undefined): boolean {

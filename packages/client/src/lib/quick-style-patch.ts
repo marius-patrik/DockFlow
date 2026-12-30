@@ -1,4 +1,4 @@
-import type { SlideShape, SlideTheme } from './slide-model';
+import type { SlideShape, SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 function shade(hex: string, factor: number): string {
   const match = hex.match(/^#([0-9a-f]{6})$/i);

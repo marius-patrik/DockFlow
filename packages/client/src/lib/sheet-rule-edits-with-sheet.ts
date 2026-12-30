@@ -1,4 +1,4 @@
-import type { SheetWorkbook, SheetWorksheet } from '@/lib/sheet-model';
+import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function withSheet(
   workbook: SheetWorkbook,

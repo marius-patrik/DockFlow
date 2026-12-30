@@ -1,4 +1,4 @@
-import type { ScrobbleService } from '@dockflow/client/lib/service-keys/scrobble-service';
+import type { ScrobbleService } from '@dockflow/lib/service-keys/scrobble-service';
 import { TRPCError } from '@trpc/server';
 import { signedCall } from './audioscrobbler-auth-signed-call';
 

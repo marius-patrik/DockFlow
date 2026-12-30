@@ -1,6 +1,6 @@
 import { mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoBookmarks, videoLibraryItems, videoPlaylists } from '@dockflow/client/db/schema';
+import { videoBookmarks, videoLibraryItems, videoPlaylists } from './db/schema';
 import { browseLibrary } from '@dockflow/client/lib/browse-library';
 import { describeStream } from '@dockflow/client/lib/describe-stream';
 import { formatBitrate } from '@dockflow/client/lib/format-bitrate';

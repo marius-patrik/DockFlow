@@ -1,4 +1,4 @@
-import type { WorkflowSummary } from './github-actions';
+import type { WorkflowSummary } from '@dockflow/lib/github-actions';
 
 const unquote = (value: string): string => {
   const trimmed = value.trim();

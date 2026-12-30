@@ -1,4 +1,4 @@
-import type { InkPoint } from './slide-ink';
+import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
 
 export function pointSegmentDistance(p: InkPoint, a: InkPoint, b: InkPoint): number {
   const dx = b.x - a.x;

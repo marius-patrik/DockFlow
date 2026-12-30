@@ -1,16 +1,16 @@
-import { applyDataSet } from '@dockflow/client/lib/illustrator/apply-data-set';
-import { attachToPlane } from '@dockflow/client/lib/illustrator/attach-to-plane';
-import { findNode } from '@dockflow/client/lib/illustrator/automation-find-node';
-import { captureDataSet } from '@dockflow/client/lib/illustrator/capture-data-set';
-import { createGraph } from '@dockflow/client/lib/illustrator/create-graph';
-import { defaultTraceOptions } from '@dockflow/client/lib/illustrator/default-trace-options';
-import { dimensionArtwork } from '@dockflow/client/lib/illustrator/dimension-artwork';
-import { effectivePpi } from '@dockflow/client/lib/illustrator/effective-ppi';
-import { exportActionSet } from '@dockflow/client/lib/illustrator/export-action-set';
-import { exportVariablesXml } from '@dockflow/client/lib/illustrator/export-variables-xml';
-import { importActionSet } from '@dockflow/client/lib/illustrator/import-action-set';
-import { importVariablesXml } from '@dockflow/client/lib/illustrator/import-variables-xml';
-import { measurePoints } from '@dockflow/client/lib/illustrator/measure-points';
+import { applyDataSet } from '@dockflow/plugin-vector/functions/illustrator/apply-data-set';
+import { attachToPlane } from '@dockflow/plugin-vector/functions/illustrator/attach-to-plane';
+import { findNode } from '@dockflow/plugin-vector/functions/illustrator/automation-find-node';
+import { captureDataSet } from '@dockflow/plugin-vector/functions/illustrator/capture-data-set';
+import { createGraph } from '@dockflow/plugin-vector/functions/illustrator/create-graph';
+import { defaultTraceOptions } from '@dockflow/plugin-vector/functions/illustrator/default-trace-options';
+import { dimensionArtwork } from '@dockflow/plugin-vector/functions/illustrator/dimension-artwork';
+import { effectivePpi } from '@dockflow/plugin-vector/functions/illustrator/effective-ppi';
+import { exportActionSet } from '@dockflow/plugin-vector/functions/illustrator/export-action-set';
+import { exportVariablesXml } from '@dockflow/plugin-vector/functions/illustrator/export-variables-xml';
+import { importActionSet } from '@dockflow/plugin-vector/functions/illustrator/import-action-set';
+import { importVariablesXml } from '@dockflow/plugin-vector/functions/illustrator/import-variables-xml';
+import { measurePoints } from '@dockflow/plugin-vector/functions/illustrator/measure-points';
 import {
   type ActionDef,
   type DimensionSpec,
@@ -20,17 +20,17 @@ import {
   normalizeDocument,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
-import { parseGraphData } from '@dockflow/client/lib/illustrator/parse-graph-data';
-import { PERSPECTIVE_PRESETS } from '@dockflow/client/lib/illustrator/perspective';
-import { playAction } from '@dockflow/client/lib/illustrator/play-action';
-import { regenerateGraph } from '@dockflow/client/lib/illustrator/regenerate-graph';
-import { runScript } from '@dockflow/client/lib/illustrator/run-script';
-import { exportSvg } from '@dockflow/client/lib/illustrator/svg';
-import { TRACE_PRESETS, type TraceOptions } from '@dockflow/client/lib/illustrator/trace';
-import { tracePixels } from '@dockflow/client/lib/illustrator/trace-pixels';
-import { transposeGraphData } from '@dockflow/client/lib/illustrator/transpose-graph-data';
-import type { PartialUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { parseGraphData } from '@dockflow/plugin-vector/functions/illustrator/parse-graph-data';
+import { PERSPECTIVE_PRESETS } from '@dockflow/plugin-vector/functions/illustrator/perspective';
+import { playAction } from '@dockflow/plugin-vector/functions/illustrator/play-action';
+import { regenerateGraph } from '@dockflow/plugin-vector/functions/illustrator/regenerate-graph';
+import { runScript } from '@dockflow/plugin-vector/functions/illustrator/run-script';
+import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { TRACE_PRESETS, type TraceOptions } from '@dockflow/plugin-vector/functions/illustrator/trace';
+import { tracePixels } from '@dockflow/plugin-vector/functions/illustrator/trace-pixels';
+import { transposeGraphData } from '@dockflow/plugin-vector/functions/illustrator/transpose-graph-data';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';

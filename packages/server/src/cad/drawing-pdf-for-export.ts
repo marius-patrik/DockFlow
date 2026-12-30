@@ -1,6 +1,6 @@
-import { drawingToPdf } from '@dockflow/client/lib/cad/drawing-to-pdf';
-import { generateDrawing } from '@dockflow/client/lib/cad/drawings';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+import { drawingToPdf } from '@dockflow/plugin-cad/functions/drawing-to-pdf';
+import { generateDrawing } from '@dockflow/plugin-cad/functions/drawings';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { findDrawing } from './find-drawing';
 import { recomputeForDrawing } from './recompute-for-drawing';
 

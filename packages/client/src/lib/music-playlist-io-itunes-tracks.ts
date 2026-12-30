@@ -1,4 +1,4 @@
-import type { PlaylistEntry } from './music-playlist-io';
+import type { PlaylistEntry } from './video-open';
 import { entry } from './music-playlist-io-entry';
 import { itunesLocation } from './music-playlist-io-itunes-location';
 import { plistDictValues } from './music-playlist-io-plist-dict-values';

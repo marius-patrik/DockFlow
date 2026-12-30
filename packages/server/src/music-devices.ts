@@ -8,7 +8,7 @@ import {
   type MusicDeviceCommand,
   type MusicDeviceKind,
   type MusicDeviceRecord,
-} from '@dockflow/client/lib/music-devices';
+} from '@dockflow/plugin-music/functions/music-devices';
 import { normalizeDeviceCommand } from '@dockflow/client/lib/normalize-device-command';
 import { normalizeDeviceName } from '@dockflow/client/lib/normalize-device-name';
 import { normalizeDeviceState } from '@dockflow/client/lib/normalize-device-state';

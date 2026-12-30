@@ -1,12 +1,12 @@
 import { FileTextIcon } from 'lucide-animated';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { DocumentSidebarTab } from '@/components/document/DocumentSidebar';
-import type { SourceApi } from '@/components/document/SourceEditor';
-import type { WysiwygApi } from '@/components/document/WysiwygEditor';
+import type { DocumentSidebarTab } from '@dockflow/plugin-document/components/document/DocumentSidebar';
+import type { SourceApi } from '@dockflow/plugin-document/components/document/SourceEditor';
+import type { WysiwygApi } from '@dockflow/plugin-document/components/document/WysiwygEditor';
 import { isUnauthorized } from '@/components/is-unauthorized';
 import { PanelError } from '@/components/panel-error';
-import { wrappedAnimatedIcon } from '@/components/pdf/wrapped-animated-icon';
+import { wrappedAnimatedIcon } from '@dockflow/plugin-document/components/pdf/wrapped-animated-icon';
 import { SignInRequired } from '@/components/sign-in-required';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
@@ -25,29 +25,29 @@ import {
   isDocumentPath,
   modeForPath,
   withPageMargins,
-} from '@/lib/document';
-import { normalizePageSetup } from '@/lib/document/normalize-page-setup';
-import { sourceStatistics } from '@/lib/document/source-statistics';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import type { CapturedFormatting, DocumentStyle } from '@/lib/document/styles';
-import { tiptapStatistics } from '@/lib/document/tiptap-statistics';
-import { outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
-import type { PdfSource } from '@/lib/pdf';
-import type { PDFDocumentProxy } from '@/lib/pdf-engine';
+} from '@dockflow/plugin-document/functions/document';
+import { normalizePageSetup } from '@dockflow/plugin-document/functions/normalize-page-setup';
+import { sourceStatistics } from '@dockflow/plugin-document/functions/source-statistics';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import type { CapturedFormatting, DocumentStyle } from '@dockflow/plugin-document/functions/styles';
+import { tiptapStatistics } from '@dockflow/plugin-document/functions/tiptap-statistics';
+import { outlineFromDoc, outlineFromSource } from '@dockflow/plugin-document/functions/document-outline';
+import type { PdfSource } from '@dockflow/plugin-document/functions/pdf';
+import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import { useTRPCClient } from '@/lib/trpc';
 import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useSetting } from '@/lib/use-setting';
-import type { SaveStatus, SourceMode } from './DocumentPanel';
+import type { SaveStatus, SourceMode } from '@dockflow/plugin-document/components/DocumentPanel';
 import { emptyDoc } from './DocumentPanel-empty-doc';
-import { DocumentWorkspaceDialogs } from './DocumentWorkspaceDialogs';
-import { DocumentWorkspaceMain } from './DocumentWorkspaceMain';
-import { useDocumentCommands } from './document-commands';
-import { useDocumentConversion } from './document-conversion';
-import { useDocumentExport } from './document-export';
-import { useDocumentLoading } from './document-loading';
-import { useDocumentPanelToolbar } from './document-panel-toolbar';
-import { useDocumentSave } from './document-save';
+import { DocumentWorkspaceDialogs } from '@dockflow/plugin-document/components/DocumentWorkspaceDialogs';
+import { DocumentWorkspaceMain } from '@dockflow/plugin-document/components/DocumentWorkspaceMain';
+import { useDocumentCommands } from '@dockflow/plugin-document/components/document-commands';
+import { useDocumentConversion } from '@dockflow/plugin-document/components/document-conversion';
+import { useDocumentExport } from '@dockflow/plugin-document/components/document-export';
+import { useDocumentLoading } from '@dockflow/plugin-document/components/document-loading';
+import { useDocumentPanelToolbar } from '@dockflow/plugin-document/components/document-panel-toolbar';
+import { useDocumentSave } from '@dockflow/plugin-document/components/document-save';
 
 export function DocumentWorkspace({
   panelId,

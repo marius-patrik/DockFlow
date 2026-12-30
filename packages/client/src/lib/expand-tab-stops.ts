@@ -1,5 +1,5 @@
-import type { SlideShape } from '@/lib/slide-model';
-import { LEADER_CHARS } from './slide-paragraph';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { LEADER_CHARS } from '@dockflow/plugin-slide/functions/slide-paragraph';
 
 /** Expand tab characters to the next tab stop (default every 0.5in),
  * honouring stop alignment and leaders. charWidthIn is the average

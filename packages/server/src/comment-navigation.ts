@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { sortedComments } from './sorted-comments';
 
 /** Previous/next comment navigation, wrapping (Excel Review > Previous/Next). */

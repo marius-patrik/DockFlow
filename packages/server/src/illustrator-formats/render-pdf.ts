@@ -1,16 +1,16 @@
-import { evaluateDocument } from '@dockflow/client/lib/illustrator/evaluate';
-import { flattenerDecision } from '@dockflow/client/lib/illustrator/flattener-decision';
-import { hexToCmyk } from '@dockflow/client/lib/illustrator/hex-to-cmyk';
-import { nodeSubpaths, type VectorDocument } from '@dockflow/client/lib/illustrator/model';
-import { normalizePrintSettings } from '@dockflow/client/lib/illustrator/normalize-print-settings';
-import { paintBaseColor } from '@dockflow/client/lib/illustrator/paint-base-color';
-import { addPdfLinkAnnotations } from '@dockflow/client/lib/illustrator/pdf-links';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { flattenerDecision } from '@dockflow/plugin-vector/functions/illustrator/flattener-decision';
+import { hexToCmyk } from '@dockflow/plugin-vector/functions/illustrator/hex-to-cmyk';
+import { nodeSubpaths, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
+import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/paint-base-color';
+import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
 import {
   buildXmp,
   type defaultPrintSettings,
   planPrintPages,
   printerMarks,
-} from '@dockflow/client/lib/illustrator/prepress';
+} from '@dockflow/plugin-vector/functions/illustrator/prepress';
 import {
   appendBezierCurve,
   closePath,

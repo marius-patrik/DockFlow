@@ -2,7 +2,7 @@ import {
   blankWorkbook,
   type SheetCell,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { withComputedValues } from './sheet-calc';
 import { SHEET_TEMPLATES } from './sheet-templates';
 

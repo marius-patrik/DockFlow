@@ -1,7 +1,7 @@
 import {
   type SlideMasterTextStyle,
   slideMasterTextStyleSchema,
-} from '@dockflow/client/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { decodeXml } from './decode-xml';
 import { EMU_PER_INCH } from './emu-per-inch';
 import { MASTER_NUMBER_TYPE } from './master-text-styles-xml';

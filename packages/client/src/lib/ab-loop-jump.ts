@@ -1,4 +1,4 @@
-import type { AbLoop } from './music-playback';
+import type { AbLoop } from './video-playback';
 
 /** Seconds to jump back to, or null when playback should continue. */
 export function abLoopJump(loop: AbLoop, atSec: number): number | null {

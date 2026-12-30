@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from '@dockflow/client/db/workspace-schema';
+import type { WorkspaceRole } from './db/workspace-schema';
 import type { sql } from 'drizzle-orm';
 
 export const NODE_ANCESTOR_DEPTH_CAP = 64;

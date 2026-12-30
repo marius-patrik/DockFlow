@@ -1,4 +1,4 @@
-import type { OnlinePicture } from './slide-insert';
+import type { OnlinePicture } from '@dockflow/plugin-slide/functions/slide-insert';
 
 /** Parse an Openverse image search response (Creative Commons). */
 export function parseOnlinePictureResults(json: unknown): OnlinePicture[] {

@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { MAX_RANGE_CELLS } from './sheet-audit';
 import { key } from './sheet-audit-key';
 import { parseFormula } from './sheet-audit-parse-formula';

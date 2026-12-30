@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import type { AuditCell } from './sheet-audit';
 import { refOf } from './sheet-audit-ref-of';
 import type { CellValue, SheetCalculator } from './sheet-calc';

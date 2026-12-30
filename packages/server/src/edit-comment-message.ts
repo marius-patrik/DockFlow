@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseMentions } from './parse-mentions';
 import { commentOrThrow } from './sheet-review-comment-or-throw';
 

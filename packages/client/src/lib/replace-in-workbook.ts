@@ -1,8 +1,8 @@
 import { resolveGoTo } from './resolve-go-to';
-import type { SheetFindOptions, SheetReplaceResult } from './sheet-find-replace';
+import type { SheetFindOptions, SheetReplaceResult } from '@dockflow/plugin-sheet/functions/sheet-find-replace';
 import { cellText } from './sheet-find-replace-cell-text';
 import { locatedCells } from './sheet-find-replace-located-cells';
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { wildcardSource } from './wildcard-source';
 
 /**

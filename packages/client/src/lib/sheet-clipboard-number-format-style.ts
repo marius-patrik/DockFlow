@@ -1,5 +1,5 @@
 import { resolveStyle } from './sheet-clipboard-resolve-style';
-import type { SheetCell, SheetWorkbook } from './sheet-model';
+import type { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function numberFormatStyle(
   workbook: SheetWorkbook,

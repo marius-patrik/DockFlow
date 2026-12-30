@@ -1,4 +1,4 @@
-import type { SubIssueProgress } from './github-issue-relations';
+import type { SubIssueProgress } from '@dockflow/lib/github-issue-relations';
 
 export function subIssueProgress(items: Array<{ state: string }>): SubIssueProgress {
   const total = items.length;

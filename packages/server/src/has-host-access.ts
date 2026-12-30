@@ -1,5 +1,5 @@
-import { user } from '@dockflow/client/db/auth-schema';
-import { getDb } from '@dockflow/client/db/index';
+import { user } from './db/auth-schema';
+import { getDb } from './db';
 import { eq } from 'drizzle-orm';
 import { user } from './db/auth-schema';
 import { getDb } from './db/index';

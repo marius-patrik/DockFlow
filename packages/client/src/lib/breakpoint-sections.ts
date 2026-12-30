@@ -1,4 +1,4 @@
-import type { Breakpoint, BreakpointKind } from './debug-breakpoints';
+import type { Breakpoint, BreakpointKind } from '@dockflow/plugin-code/functions/debug-breakpoints';
 
 /** Enabled breakpoints grouped for the Run and Debug view sections. */
 export function breakpointSections(

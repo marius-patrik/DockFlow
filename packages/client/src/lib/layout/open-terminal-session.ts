@@ -1,6 +1,6 @@
 import { EDITOR_FILE_TAB, TERMINAL_SESSION_COMPONENT } from '@/lib/layout/panel-registry';
 import { panelTitle } from '@/lib/layout/panel-title';
-import { nextTerminalSessionId } from '@/lib/terminal-sessions/next-terminal-session-id';
+import { nextTerminalSessionId } from '@dockflow/lib/terminal-sessions/next-terminal-session-id';
 import { withinGroup } from './panels-within-group';
 import { api } from './set-api';
 import { syncStore } from './sync-store';

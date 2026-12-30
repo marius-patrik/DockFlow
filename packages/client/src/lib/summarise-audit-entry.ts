@@ -1,4 +1,4 @@
-import type { AuditEntrySummary } from './github-org-settings';
+import type { AuditEntrySummary } from '@dockflow/lib/github-org-settings';
 
 /** Flatten one audit-log entry (shape varies by action) for display. */
 export function summariseAuditEntry(entry: Record<string, unknown>): AuditEntrySummary {

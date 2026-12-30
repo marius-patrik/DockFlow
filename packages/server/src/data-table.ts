@@ -1,4 +1,4 @@
-import { columnLetters, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseSheetRef } from './parse-sheet-ref';
 import type { DataTableInput, ParsedRef } from './sheet-what-if';
 import { evaluateWith } from './sheet-what-if-evaluate-with';

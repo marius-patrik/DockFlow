@@ -1,5 +1,5 @@
-import type { SaveLoginCandidate } from './keychain-autofill';
-import type { DecryptedItem, LoginPayload } from './keychain-types';
+import type { SaveLoginCandidate } from '@dockflow/plugin-keychain/functions/keychain-autofill';
+import type { DecryptedItem, LoginPayload } from '@dockflow/plugin-keychain/functions/keychain-types';
 import { matchLoginsForHost } from './match-logins-for-host';
 
 /**

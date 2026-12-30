@@ -3,11 +3,11 @@ import {
   classifyBoundaryFillPoint,
   resolveBoundaryFill,
   resolveBoundaryFillCells,
-} from '@dockflow/client/lib/cad/boundary-fill';
+} from '@dockflow/plugin-cad/functions/boundary-fill';
 import {
   projectToSurface,
   projectToSurfaceCatalogue,
-} from '@dockflow/client/lib/cad/project-to-surface';
+} from '@dockflow/plugin-cad/functions/project-to-surface';
 import {
   continuityReport,
   projectCurve,

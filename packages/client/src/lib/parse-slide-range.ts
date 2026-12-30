@@ -1,4 +1,4 @@
-import type { ParsedSlideRange } from './slide-print';
+import type { ParsedSlideRange } from '@dockflow/plugin-slide/functions/slide-print';
 
 /** Parse a PowerPoint custom print range: comma/semicolon separated
  * slide numbers and "from-to" spans. Order is preserved, duplicates

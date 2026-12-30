@@ -1,4 +1,4 @@
-import { MAX_PINNED_ITEMS } from './github-discovery';
+import { MAX_PINNED_ITEMS } from '@dockflow/lib/github-discovery';
 
 export function validatePinnedSelection(ids: string[]): { ok: boolean; reason: string | null } {
   const unique = [...new Set(ids)];

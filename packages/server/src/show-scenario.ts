@@ -1,4 +1,4 @@
-import type { SheetScenario, SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetScenario, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { parseSheetRef } from './parse-sheet-ref';
 import { withComputedValues } from './sheet-calc';
 import { writeCell } from './sheet-what-if-write-cell';

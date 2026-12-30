@@ -1,4 +1,4 @@
-import type { ProjectSummary } from '@dockflow/client/lib/github-projects';
+import type { ProjectSummary } from '@dockflow/lib/github-projects';
 import type { RawSummary } from './github-projects-graphql';
 
 export function mapSummary(raw: RawSummary): ProjectSummary {

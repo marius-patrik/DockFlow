@@ -1,4 +1,4 @@
-import type { CodespaceMachine } from './github-codespaces-copilot';
+import type { CodespaceMachine } from '@dockflow/lib/github-codespaces-copilot';
 
 export function machineLabel(machine: CodespaceMachine): string {
   const base = machine.displayName || machine.name;

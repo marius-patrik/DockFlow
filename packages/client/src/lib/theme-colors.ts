@@ -1,6 +1,6 @@
 import { deriveThemeColors } from './derive-theme-colors';
-import { THEME_COLOR_SLOTS } from './slide-design';
-import type { SlideTheme } from './slide-model';
+import { THEME_COLOR_SLOTS } from '@dockflow/plugin-slide/functions/slide-design';
+import type { SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function themeColors(theme: SlideTheme): string[] {
   const derived = deriveThemeColors(theme);

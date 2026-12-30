@@ -1,4 +1,4 @@
-import type { DocumentStyle } from '@dockflow/client/lib/document/styles';
+import type { DocumentStyle } from '@dockflow/plugin-document/functions/styles';
 import { catalogueState } from './active-catalogue';
 
 export function setActiveCatalogue(next: DocumentStyle[]): void {

@@ -1,4 +1,4 @@
-import { idempotencyKeys } from '@dockflow/client/db/idempotency-schema';
+import { idempotencyKeys } from './db/idempotency-schema';
 import { sql } from 'drizzle-orm';
 import type { Db, IdempotencySweepResult } from './idempotency';
 

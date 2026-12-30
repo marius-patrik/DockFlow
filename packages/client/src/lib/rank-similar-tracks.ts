@@ -1,4 +1,4 @@
-import type { SimilarTrack } from './music-settings-depth';
+import type { SimilarTrack } from '@dockflow/plugin-music/functions/music-settings-depth';
 import { similarTrackScore } from './similar-track-score';
 
 /**

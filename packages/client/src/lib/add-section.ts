@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Add a section starting before the given slide: that slide and the
  * following slides of its old section join the new section. */

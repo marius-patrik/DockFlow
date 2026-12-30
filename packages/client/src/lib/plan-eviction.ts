@@ -1,4 +1,4 @@
-import type { CachedDownload } from './music-offline';
+import type { CachedDownload } from '@dockflow/plugin-music/functions/music-offline';
 
 /** Oldest-first eviction plan to fit a byte cap (0/negative = no cap). */
 export function planEviction(downloads: CachedDownload[], capBytes: number): CachedDownload[] {

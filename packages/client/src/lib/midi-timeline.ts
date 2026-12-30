@@ -1,4 +1,4 @@
-import type { MidiFile, MidiIssue, MidiNote, MidiTimeline } from './music-midi';
+import type { MidiFile, MidiIssue, MidiNote, MidiTimeline } from '@dockflow/plugin-music/functions/music-midi';
 import { tickToSeconds } from './music-midi-tick-to-seconds';
 
 /**

@@ -1,4 +1,4 @@
-import type { MergeGuidance } from './github-pr-readiness';
+import type { MergeGuidance } from '@dockflow/lib/github-pr-readiness';
 
 /** Human guidance for GitHub's mergeable_state plus behind-by count. */
 export function mergeGuidance(input: {

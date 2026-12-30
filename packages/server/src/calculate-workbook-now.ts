@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { calculationSettings } from './calculation-settings';
 import { dependencyOrder } from './dependency-order';
 import { type CellValue, SheetCalculator } from './sheet-calc';

@@ -25,7 +25,7 @@ import {
   verificationReport,
 } from '@dockflow/plugin-cad/functions/verification';
 import { z } from 'zod';
-import { assemblyRequest } from '../cad-assembly';
+import { assemblyRequest } from '../assembly-request';
 import { cadBodiesRouter } from '../cad-bodies';
 import { cadCollaborationRouter } from '../cad-collaboration';
 import { cadContactSetsRouter } from '../cad-contact-sets';

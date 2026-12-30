@@ -1,5 +1,5 @@
-import type { SheetWorkbook } from './sheet-model';
-import { BUILTIN_CELL_STYLES } from './sheet-styles';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { BUILTIN_CELL_STYLES } from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { clone } from './sheet-styles-clone';
 import { sameName } from './sheet-styles-same-name';
 

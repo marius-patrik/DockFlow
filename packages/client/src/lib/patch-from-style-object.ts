@@ -1,5 +1,5 @@
-import type { SheetFormatPatch } from './sheet-format';
-import { BORDER_STYLE_BY_CODE } from './sheet-styles';
+import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
+import { BORDER_STYLE_BY_CODE } from '@dockflow/plugin-sheet/functions/sheet-styles';
 
 /** Decode a resolved Univer style object into a format patch. */
 export function patchFromStyleObject(style: Record<string, unknown>): SheetFormatPatch {

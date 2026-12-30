@@ -1,5 +1,5 @@
 import { clampZoom } from './clamp-zoom';
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function fitZoomPercent(
   deck: SlideDeck,

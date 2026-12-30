@@ -1,5 +1,5 @@
-import type { GitHubRoute } from './github-route';
-import { GITHUB_HISTORY_CAP, type GitHubRouteHistory } from './github-shell';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
+import { GITHUB_HISTORY_CAP, type GitHubRouteHistory } from '@dockflow/lib/github-shell';
 
 function sameRoute(a: GitHubRoute, b: GitHubRoute): boolean {
   return JSON.stringify(a) === JSON.stringify(b);

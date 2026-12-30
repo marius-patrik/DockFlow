@@ -1,4 +1,4 @@
-import type { SheetWorkbook, SheetWorksheet } from './sheet-model';
+import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function requireSheet(workbook: SheetWorkbook, sheetName: string): SheetWorksheet {
   const sheet = Object.values(workbook.sheets).find(

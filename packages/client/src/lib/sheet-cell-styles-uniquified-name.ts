@@ -1,5 +1,5 @@
 import { listCellStyles } from './list-cell-styles';
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function uniquifiedName(workbook: SheetWorkbook, base: string): string {
   const taken = new Set(listCellStyles(workbook).map((s) => s.name.toLowerCase()));

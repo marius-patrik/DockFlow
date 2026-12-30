@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function resolveStyle(
   workbook: SheetWorkbook,

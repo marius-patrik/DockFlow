@@ -1,27 +1,27 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrowserBookmarksBar } from '@/components/browser/BrowserBookmarksBar';
-import { BrowserClearDataDialog } from '@/components/browser/BrowserClearDataDialog';
-import { BrowserClearHistoryDialog } from '@/components/browser/BrowserClearHistoryDialog';
+import { BrowserBookmarksBar } from '@dockflow/plugin-browser/components/browser/BrowserBookmarksBar';
+import { BrowserClearDataDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearDataDialog';
+import { BrowserClearHistoryDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearHistoryDialog';
 import {
   BrowserDownloadShelf,
   type ShelfDownload,
-} from '@/components/browser/BrowserDownloadShelf';
-import { BrowserFindBar } from '@/components/browser/BrowserFindBar';
-import { BrowserFrameContent } from '@/components/browser/BrowserFrameContent';
-import { BrowserSidebar, type BrowserSidebarTab } from '@/components/browser/BrowserSidebar';
-import { BrowserSitePermissionsDialog } from '@/components/browser/BrowserSitePermissionsDialog';
-import { BrowserTabGroupsBar } from '@/components/browser/BrowserTabGroupsBar';
-import type { BrowserPanelProps } from '@/components/browser/browser-panel-props';
-import { buildBrowserToolbarContributions } from '@/components/browser/build-browser-toolbar-contributions';
-import { BrowserIcons } from '@/components/browser/icons';
-import { settingBool } from '@/components/browser/setting-bool';
-import { settingString } from '@/components/browser/setting-string';
-import { useBrowserAddress } from '@/components/browser/use-browser-address';
-import { useBrowserKeybindings } from '@/components/browser/use-browser-keybindings';
-import { useBrowserPageEvents } from '@/components/browser/use-browser-page-events';
-import { ZOOM_STEPS } from '@/components/browser/zoom-steps';
+} from '@dockflow/plugin-browser/components/browser/BrowserDownloadShelf';
+import { BrowserFindBar } from '@dockflow/plugin-browser/components/browser/BrowserFindBar';
+import { BrowserFrameContent } from '@dockflow/plugin-browser/components/browser/BrowserFrameContent';
+import { BrowserSidebar, type BrowserSidebarTab } from '@dockflow/plugin-browser/components/browser/BrowserSidebar';
+import { BrowserSitePermissionsDialog } from '@dockflow/plugin-browser/components/browser/BrowserSitePermissionsDialog';
+import { BrowserTabGroupsBar } from '@dockflow/plugin-browser/components/browser/BrowserTabGroupsBar';
+import type { BrowserPanelProps } from '@dockflow/plugin-browser/components/browser/browser-panel-props';
+import { buildBrowserToolbarContributions } from '@dockflow/plugin-browser/components/browser/build-browser-toolbar-contributions';
+import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
+import { settingBool } from '@dockflow/plugin-browser/components/browser/setting-bool';
+import { settingString } from '@dockflow/plugin-browser/components/browser/setting-string';
+import { useBrowserAddress } from '@dockflow/plugin-browser/components/browser/use-browser-address';
+import { useBrowserKeybindings } from '@dockflow/plugin-browser/components/browser/use-browser-keybindings';
+import { useBrowserPageEvents } from '@dockflow/plugin-browser/components/browser/use-browser-page-events';
+import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
 import { isUnauthorized } from '@/components/is-unauthorized';
 import { PanelLoading } from '@/components/panel-loading';
 import { SignInRequired } from '@/components/sign-in-required';
@@ -40,50 +40,50 @@ import {
   loadLocalBrowserSession,
   openBrowserTab,
   recordLocalBrowserTab,
-} from '@/lib/browser-engine';
-import { iframeAllow } from '@/lib/browser-permissions/iframe-allow';
-import { parseSitePermissions } from '@/lib/browser-permissions/parse-site-permissions';
-import { recordSitePermission } from '@/lib/browser-permissions/record-site-permission';
-import { resolveSitePermissions } from '@/lib/browser-permissions/resolve-site-permissions';
+} from '@dockflow/plugin-browser/functions/browser-engine';
+import { iframeAllow } from '@dockflow/plugin-browser/functions/browser-permissions/iframe-allow';
+import { parseSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/parse-site-permissions';
+import { recordSitePermission } from '@dockflow/plugin-browser/functions/browser-permissions/record-site-permission';
+import { resolveSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/resolve-site-permissions';
 import type {
   SitePermissionKey,
   SitePermissions,
-} from '@/lib/browser-permissions/site-permission-keys';
-import { addReadingListEntry } from '@/lib/browser-reading-list/add-reading-list-entry';
-import { parseReadingList } from '@/lib/browser-reading-list/parse-reading-list';
-import type { ReadingListEntry } from '@/lib/browser-reading-list/reading-list-entry';
-import { updateReadingListEntry } from '@/lib/browser-reading-list/update-reading-list-entry';
-import { assignBrowserTabGroup } from '@/lib/browser-tab-groups/assign-browser-tab-group';
+} from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
+import { addReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/add-reading-list-entry';
+import { parseReadingList } from '@dockflow/plugin-browser/functions/browser-reading-list/parse-reading-list';
+import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
+import { updateReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/update-reading-list-entry';
+import { assignBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/assign-browser-tab-group';
 import type {
   BrowserTabGroup,
   BrowserTabGroupsState,
-} from '@/lib/browser-tab-groups/browser-tab-group';
-import { groupBrowserTabs } from '@/lib/browser-tab-groups/group-browser-tabs';
-import { parseBrowserTabGroups } from '@/lib/browser-tab-groups/parse-browser-tab-groups';
-import { removeBrowserTabGroup } from '@/lib/browser-tab-groups/remove-browser-tab-group';
-import { upsertBrowserTabGroup } from '@/lib/browser-tab-groups/upsert-browser-tab-group';
+} from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
+import { groupBrowserTabs } from '@dockflow/plugin-browser/functions/browser-tab-groups/group-browser-tabs';
+import { parseBrowserTabGroups } from '@dockflow/plugin-browser/functions/browser-tab-groups/parse-browser-tab-groups';
+import { removeBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/remove-browser-tab-group';
+import { upsertBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/upsert-browser-tab-group';
 import {
   displayUrl,
   faviconUrlFor,
   isPdfUrl,
   normalizeOmniboxInput,
   unproxiedUrl,
-} from '@/lib/browser-url';
-import { parseSiteZoom } from '@/lib/browser-zoom/parse-site-zoom';
-import { recordSiteZoom } from '@/lib/browser-zoom/record-site-zoom';
-import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
+} from '@dockflow/plugin-browser/functions/browser-url';
+import { parseSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/parse-site-zoom';
+import { recordSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/record-site-zoom';
+import { resolveSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/resolve-site-zoom';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { detectDockflowExtension } from '@/lib/detect-dockflow-extension';
 import { dispatchOpenPdf } from '@/lib/dispatch-open-pdf';
-import { isDocumentPath } from '@/lib/document';
+import { isDocumentPath } from '@dockflow/plugin-document/functions/document';
 import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
 import { listActiveBindings } from '@/lib/list-active-bindings';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { registerBrowserFrame } from '@/lib/register-browser-frame';
-import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
-import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
+import { endpointCredentials } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-credentials';
+import { endpointUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-url';
 import { sendBrowserCommand } from '@/lib/send-browser-command';
 import { syncBrowserKeybindings } from '@/lib/sync-browser-keybindings';
 import { useTRPCClient } from '@/lib/trpc';

@@ -1,4 +1,4 @@
-import { INTERNAL_ROOTS } from './music-settings-depth';
+import { INTERNAL_ROOTS } from '@dockflow/plugin-music/functions/music-settings-depth';
 
 /**
  * A library root is a workspace-relative folder on the server host.

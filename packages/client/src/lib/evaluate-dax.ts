@@ -7,7 +7,7 @@ import {
   type DaxNode,
   type DaxResult,
   type DaxValue,
-} from './sheet-data-model';
+} from '@dockflow/plugin-sheet/functions/sheet-data-model';
 
 function tokenizeDax(expression: string): string[] {
   const tokens: string[] = [];

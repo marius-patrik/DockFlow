@@ -1,4 +1,4 @@
-import { nodes } from '@dockflow/client/db/schema';
+import { nodes } from './db/schema';
 import { and, asc, isNotNull, lt } from 'drizzle-orm';
 import {
   type Db,

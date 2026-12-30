@@ -3,7 +3,7 @@ import {
   SAVED_REPLIES_LIMIT,
   SAVED_REPLY_BODY_LIMIT,
   type SavedReply,
-} from './github-issue-relations';
+} from '@dockflow/lib/github-issue-relations';
 
 /** Parse persisted saved replies, dropping malformed entries. */
 export function parseSavedReplies(raw: string | null): SavedReply[] {

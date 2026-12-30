@@ -1,4 +1,4 @@
-import type { SlideDeck } from '@/lib/slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function deckFonts(deck: SlideDeck): string[] {
   const fonts = new Set<string>([deck.theme.headingFont, deck.theme.bodyFont]);

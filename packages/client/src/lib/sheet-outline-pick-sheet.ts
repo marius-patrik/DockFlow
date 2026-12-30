@@ -1,4 +1,4 @@
-import { blankOutline, type SheetWorkbook, type SheetWorksheet } from './sheet-model';
+import { blankOutline, type SheetWorkbook, type SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function pickSheet(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet {
   const sheet =

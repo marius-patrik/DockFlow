@@ -1,4 +1,4 @@
-import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
+import { GITHUB_DOTCOM, normalizeGithubHostname } from '@dockflow/lib/github-enterprise';
 
 /**
  * Hostname of the GitHub connection actually in use (PLAN row 58

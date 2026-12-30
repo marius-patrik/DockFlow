@@ -1,15 +1,15 @@
-import { leadingOf } from '@dockflow/client/lib/illustrator/leading-of';
-import { listPrefix } from '@dockflow/client/lib/illustrator/list-prefix';
+import { leadingOf } from '@dockflow/plugin-vector/functions/illustrator/leading-of';
+import { listPrefix } from '@dockflow/plugin-vector/functions/illustrator/list-prefix';
 import type {
   CharacterAttrs,
   Subpath,
   TextNode,
   VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { placeGlyphsOnPath } from '@dockflow/client/lib/illustrator/place-glyphs-on-path';
-import { resolveTextAttrs } from '@dockflow/client/lib/illustrator/resolve-text-attrs';
-import { wrapText } from '@dockflow/client/lib/illustrator/wrap-text';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { placeGlyphsOnPath } from '@dockflow/plugin-vector/functions/illustrator/place-glyphs-on-path';
+import { resolveTextAttrs } from '@dockflow/plugin-vector/functions/illustrator/resolve-text-attrs';
+import { wrapText } from '@dockflow/plugin-vector/functions/illustrator/wrap-text';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type { TextLayout } from './illustrator-text';
 import { shapeRun } from './shape-run';
 

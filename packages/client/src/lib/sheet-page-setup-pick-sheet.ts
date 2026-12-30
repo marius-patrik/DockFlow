@@ -3,7 +3,7 @@ import {
   blankPageSetup,
   type SheetWorkbook,
   type SheetWorksheet,
-} from './sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function pickSheet(workbook: SheetWorkbook, sheetName?: string | undefined): SheetWorksheet {
   const sheet =

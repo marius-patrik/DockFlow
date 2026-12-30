@@ -1,4 +1,4 @@
-import type { SheetWorkbook, SheetWorksheet } from './sheet-model';
+import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function pickSheet(workbook: SheetWorkbook, sheetName?: string | undefined): SheetWorksheet {
   const sheet =

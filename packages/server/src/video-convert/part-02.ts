@@ -6,7 +6,7 @@ import { applySoutUrlOptions } from '@dockflow/client/lib/apply-sout-url-options
 import { buildExtractArgs } from '@dockflow/client/lib/build-extract-args';
 import { buildTeeOutput } from '@dockflow/client/lib/build-tee-output';
 import { concatListContent } from '@dockflow/client/lib/concat-list-content';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { outputNameFor } from '@dockflow/client/lib/output-name-for';
 import { parseSoutDestination } from '@dockflow/client/lib/parse-sout-destination';
 import { validateSoutUrl } from '@dockflow/client/lib/validate-sout-url';

@@ -20,7 +20,7 @@ import {
   musicShares,
   musicSocialProfiles,
   musicTracks,
-} from '@dockflow/client/db/schema';
+} from '../db/schema';
 import { buildActivityFeed } from '@dockflow/client/lib/build-activity-feed';
 import type { ShareKind } from '@dockflow/client/lib/music-social';
 import { normalizeComment } from '@dockflow/client/lib/normalize-comment';

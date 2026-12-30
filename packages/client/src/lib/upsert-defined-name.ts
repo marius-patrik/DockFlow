@@ -1,5 +1,5 @@
-import { isValidDefinedName, type SheetWorkbook } from '@/lib/sheet-model';
-import type { DefinedName } from './sheet-rule-edits';
+import { isValidDefinedName, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import type { DefinedName } from '@dockflow/plugin-sheet/functions/sheet-rule-edits';
 
 /** Add or replace a defined name (same name + scope replaces, Excel-style). */
 export function upsertDefinedName(

@@ -5,7 +5,7 @@
  * MCP tools so agents configure boards exactly like the panel.
  */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   defaultDesignRuleSettings,
   designRuleSettingsReport,
@@ -18,7 +18,7 @@ import {
   resolveViaProtection,
   VIA_PROTECTION_FIELDS,
   validateDesignRuleSettings,
-} from '@dockflow/client/lib/kicad/design-rule-settings';
+} from '@dockflow/plugin-pcb/functions/design-rule-settings';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addStackupCopperLayer,

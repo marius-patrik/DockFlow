@@ -1,4 +1,4 @@
-import type { WikiHistoryEntry } from './github-wiki';
+import type { WikiHistoryEntry } from '@dockflow/lib/github-wiki';
 
 /**
  * Parse `git log --format=%H%x1f%an%x1f%ae%x1f%aI%x1f%s%x1e`

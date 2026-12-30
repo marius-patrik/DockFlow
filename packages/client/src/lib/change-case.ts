@@ -1,4 +1,4 @@
-import type { ChangeCaseMode } from './slide-font';
+import type { ChangeCaseMode } from '@dockflow/plugin-slide/functions/slide-font';
 
 export function changeCase(text: string, mode: ChangeCaseMode): string {
   switch (mode) {

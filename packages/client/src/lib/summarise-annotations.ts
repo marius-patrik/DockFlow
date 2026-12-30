@@ -1,4 +1,4 @@
-import type { CheckAnnotationSummary } from './github-pr-readiness';
+import type { CheckAnnotationSummary } from '@dockflow/lib/github-pr-readiness';
 
 export function summariseAnnotations(
   annotations: Array<{ annotationLevel: string | null }>,

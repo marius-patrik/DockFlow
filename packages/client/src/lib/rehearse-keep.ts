@@ -1,6 +1,6 @@
 import { normalizeShowSettings } from './normalize-show-settings';
-import type { SlideDeck } from './slide-model';
-import type { RehearseSession } from './slide-show';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import type { RehearseSession } from '@dockflow/plugin-slide/functions/slide-show';
 
 export function rehearseKeep(deck: SlideDeck, session: RehearseSession): SlideDeck {
   return {

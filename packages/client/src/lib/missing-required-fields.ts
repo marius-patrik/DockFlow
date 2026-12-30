@@ -1,4 +1,4 @@
-import type { GitHubTemplate } from './github-thread-discovery';
+import type { GitHubTemplate } from '@dockflow/lib/github-thread-discovery';
 
 /** Required form fields still empty — the create dialog blocks on these. */
 export function missingRequiredFields(

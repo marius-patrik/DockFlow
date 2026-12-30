@@ -1,4 +1,4 @@
-import type { HeaderFooterContext } from './sheet-page-setup';
+import type { HeaderFooterContext } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
 
 /**
  * Index after a font code at `i` (&"name,style", &Kcolour, &<size>,

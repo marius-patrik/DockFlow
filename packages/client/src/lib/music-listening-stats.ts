@@ -6,7 +6,7 @@ import {
   type MusicRankedName,
   type MusicStatsPeriod,
   type MusicStatsTrackLike,
-} from './music-stats';
+} from '@dockflow/plugin-music/functions/music-stats';
 import { dayKey } from './music-stats-day-key';
 import { fold } from './music-stats-fold';
 import { playedTime } from './music-stats-played-time';

@@ -1,6 +1,6 @@
 import { passkey } from '@better-auth/passkey';
-import * as authSchema from '@dockflow/client/db/auth-schema';
-import { getDb } from '@dockflow/client/db/index';
+import * as authSchema from './db/auth-schema';
+import { getDb } from './db';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { APIError } from 'better-auth/api';

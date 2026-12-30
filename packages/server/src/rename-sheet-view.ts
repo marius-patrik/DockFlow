@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { sheetViewOrThrow } from './sheet-view-sheet-view-or-throw';
 
 export function renameSheetView(workbook: SheetWorkbook, input: { id: string; name: string }) {

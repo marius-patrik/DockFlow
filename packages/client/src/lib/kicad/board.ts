@@ -20,7 +20,7 @@ export type {
   Via,
   Zone,
   ZoneKeepout,
-} from './board/part-01';
+} from '@dockflow/plugin-pcb/functions/board/part-01';
 /** Split into declaration parts under ./board/ so no single file is a god-file. */
 export {
   boardFromSchematic,
@@ -36,10 +36,10 @@ export {
   pointSegmentDistance,
   ratsnest,
   updateBoardFromSchematic,
-} from './board/part-01';
+} from '@dockflow/plugin-pcb/functions/board/part-01';
 export {
   parseBoard,
   routePoints,
   runDrc,
-} from './board/part-02';
-export { serializeBoard } from './board/part-03';
+} from '@dockflow/plugin-pcb/functions/board/part-02';
+export { serializeBoard } from '@dockflow/plugin-pcb/functions/board/part-03';

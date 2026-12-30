@@ -1,11 +1,11 @@
 import { formatA1Range } from './format-a1-range';
 import { setHyperlink } from './set-hyperlink';
-import { EMAIL_RE } from './sheet-links';
+import { EMAIL_RE } from '@dockflow/plugin-sheet/functions/sheet-links';
 import { clone } from './sheet-links-clone';
 import { intersects } from './sheet-links-intersects';
 import { pickSheet } from './sheet-links-pick-sheet';
 import { requireRange } from './sheet-links-require-range';
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /**
  * Auto-hyperlink detection: text cells whose whole value is a URL or

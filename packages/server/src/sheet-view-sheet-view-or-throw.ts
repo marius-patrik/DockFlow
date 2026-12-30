@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export const sheetViewOrThrow = (workbook: SheetWorkbook, id: string) => {
   const view = workbook.sheetViews.find((v) => v.id === id);

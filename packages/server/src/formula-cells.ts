@@ -1,4 +1,4 @@
-import { columnLetters, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { isDataTableFormula } from './is-data-table-formula';
 import { isVolatileFormula } from './is-volatile-formula';
 import type { FormulaCellRef } from './sheet-calculation';

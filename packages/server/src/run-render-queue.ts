@@ -1,4 +1,4 @@
-import type { CadDesign, CadRecomputeResult, CadRenderScene } from '@dockflow/client/lib/cad-types';
+import type { CadDesign, CadRecomputeResult, CadRenderScene } from '@dockflow/plugin-cad/functions/cad-types';
 import type { CadRenderJob } from './cad-render';
 import { renderDesignPng } from './render-design-png';
 

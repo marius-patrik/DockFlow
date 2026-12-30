@@ -1,4 +1,4 @@
-import { FONT_SIZES } from './slide-font';
+import { FONT_SIZES } from '@dockflow/plugin-slide/functions/slide-font';
 
 export function stepFontSize(size: number, direction: 1 | -1): number {
   if (direction === 1) {

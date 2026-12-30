@@ -2,7 +2,7 @@ import {
   MUSIC_METADATA_FIELDS,
   type MusicMetadataField,
   type MusicMetadataPatch,
-} from './music-metadata';
+} from '@dockflow/plugin-music/functions/music-metadata';
 
 /** Common values across a selection; differing fields are omitted. */
 export function commonMusicMetadata(

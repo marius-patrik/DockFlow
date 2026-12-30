@@ -1,4 +1,4 @@
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function commentCounts(deck: SlideDeck): { open: number; resolved: number; total: number } {
   let open = 0;

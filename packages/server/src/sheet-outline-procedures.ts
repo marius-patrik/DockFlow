@@ -6,7 +6,7 @@ import { outlineInfo } from '@dockflow/client/lib/outline-info';
 import { removeSubtotals } from '@dockflow/client/lib/remove-subtotals';
 import { setGroupCollapsed } from '@dockflow/client/lib/set-group-collapsed';
 import { setOutlineSettings } from '@dockflow/client/lib/set-outline-settings';
-import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { showOutlineLevel } from '@dockflow/client/lib/show-outline-level';
 import { ungroupRange } from '@dockflow/client/lib/ungroup-range';
 import { z } from 'zod';

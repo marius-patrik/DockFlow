@@ -1,5 +1,5 @@
-import { GITHUB_DOTCOM } from './github-enterprise';
-import type { GitHubRoute } from './github-route';
+import { GITHUB_DOTCOM } from '@dockflow/lib/github-enterprise';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { connectedHost } from './github-route-connected-host';
 import { githubWebOrigin } from './github-web-origin';
 

@@ -1,4 +1,4 @@
-import { DAY_MS, type MixHistoryLike } from './music-dynamic-mixes';
+import { DAY_MS, type MixHistoryLike } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { timeMs } from './music-dynamic-mixes-time-ms';
 
 export function playsInWindow(

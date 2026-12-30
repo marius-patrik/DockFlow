@@ -2,7 +2,7 @@ import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   explodedTweakCatalogue,
   resolveExplodedTweaks,
-} from '@dockflow/client/lib/cad/exploded-tweak';
+} from '@dockflow/plugin-cad/functions/exploded-tweak';
 import {
   applyNamedViewOp,
   applySelectionSetOp,

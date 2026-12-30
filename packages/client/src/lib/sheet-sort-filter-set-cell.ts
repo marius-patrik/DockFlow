@@ -1,4 +1,4 @@
-import type { SheetCell, SheetWorksheet } from './sheet-model';
+import type { SheetCell, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function setCell(
   sheet: SheetWorksheet,

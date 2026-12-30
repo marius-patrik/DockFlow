@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
+import { videoLibraryItems } from './db/schema';
 import { ratingLocked } from '@dockflow/client/lib/rating-locked';
 import { redactStreamUrl } from '@dockflow/client/lib/redact-stream-url';
 import { streamUrlHasCredentials } from '@dockflow/client/lib/stream-url-has-credentials';

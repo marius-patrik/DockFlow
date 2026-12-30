@@ -1,9 +1,9 @@
 import { adjustRange } from './adjust-range';
 import { adjustSpan } from './adjust-span';
 import { quoteSheetName } from './quote-sheet-name';
-import type { SheetRange } from './sheet-a1-range';
-import { columnIndex, columnLetters } from './sheet-model';
-import { type AxisEdit, MAX_COLUMNS, MAX_ROWS, REF_PATTERN } from './sheet-reference-rewrite';
+import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
+import { columnIndex, columnLetters } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { type AxisEdit, MAX_COLUMNS, MAX_ROWS, REF_PATTERN } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
 
 function renderAdjusted(match: RegExpExecArray, edit: AxisEdit): string {
   const prefix =

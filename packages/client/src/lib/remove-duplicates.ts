@@ -1,5 +1,5 @@
 import { parseA1Range } from './parse-a1-range';
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { cellAt } from './sheet-sort-filter-cell-at';
 import { clone } from './sheet-sort-filter-clone';
 import { pickSheet } from './sheet-sort-filter-pick-sheet';

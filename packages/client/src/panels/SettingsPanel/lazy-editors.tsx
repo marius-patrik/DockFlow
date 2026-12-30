@@ -8,7 +8,7 @@ import { lazy } from 'react';
  * Nav hover/focus prefetches them so the click still feels instant.
  */
 export const ThemeEditor = lazy(() =>
-  import('@/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
+  import('@dockflow/plugin-appearance/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
 );
 
 export const ProfileStackEditor = lazy(() =>
@@ -24,19 +24,19 @@ export const ContextMenuEditor = lazy(() =>
 );
 
 export const LanguageServersSettings = lazy(() =>
-  import('@/components/LanguageServersSettings').then((module) => ({
+  import('@dockflow/plugin-preferences/components/LanguageServersSettings').then((module) => ({
     default: module.LanguageServersSettings,
   })),
 );
 
 export const PluginsSettings = lazy(() =>
-  import('@/components/settings/PluginsSettings').then((module) => ({
+  import('@dockflow/plugin-preferences/components/settings/PluginsSettings').then((module) => ({
     default: module.PluginsSettings,
   })),
 );
-export const prefetchPlugins = () => void import('@/components/settings/PluginsSettings');
-export const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
-export const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
+export const prefetchPlugins = () => void import('@dockflow/plugin-preferences/components/settings/PluginsSettings');
+export const prefetchLanguageServers = () => void import('@dockflow/plugin-preferences/components/LanguageServersSettings');
+export const prefetchThemeEditor = () => void import('@dockflow/plugin-appearance/components/ThemeEditor');
 export const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
 export const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
 export const prefetchJsonView = () => {

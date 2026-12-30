@@ -3,8 +3,8 @@ import { applyColorVariant } from './apply-color-variant';
 import { applyLayoutToSlide } from './apply-layout-to-slide';
 import { applyThemeScope } from './apply-theme-scope';
 import { backgroundStyleFill } from './background-style-fill';
-import { DESIGN_THEMES, type DesignIdea } from './slide-design';
-import type { SlideDeck, SlideLayout } from './slide-model';
+import { DESIGN_THEMES, type DesignIdea } from '@dockflow/plugin-slide/functions/slide-design';
+import type { SlideDeck, SlideLayout } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function applyDesignIdea(deck: SlideDeck, slideIndex: number, idea: DesignIdea): SlideDeck {
   const slide = deck.slides[slideIndex];

@@ -28,10 +28,10 @@ import {
   setPersistentLibrary,
   setSwatchOptions,
   sortSwatches,
-} from '@dockflow/client/lib/illustrator/colour-system';
-import { harmonyColors } from '@dockflow/client/lib/illustrator/harmony-colors';
-import { normalizeDocument, type VectorDocument } from '@dockflow/client/lib/illustrator/model';
-import { usedColors } from '@dockflow/client/lib/illustrator/used-colors';
+} from '@dockflow/plugin-vector/functions/illustrator/colour-system';
+import { harmonyColors } from '@dockflow/plugin-vector/functions/illustrator/harmony-colors';
+import { normalizeDocument, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { usedColors } from '@dockflow/plugin-vector/functions/illustrator/used-colors';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';

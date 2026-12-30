@@ -5,7 +5,7 @@
  * Spread into the kicad router as `kicad.projectHome.*`, auto-MCP.
  */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   applyTitleBlockEdit,
   normalizeRecentProjects,

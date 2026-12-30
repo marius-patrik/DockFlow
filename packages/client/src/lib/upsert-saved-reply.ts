@@ -2,7 +2,7 @@ import {
   SAVED_REPLIES_LIMIT,
   SAVED_REPLY_BODY_LIMIT,
   type SavedReply,
-} from './github-issue-relations';
+} from '@dockflow/lib/github-issue-relations';
 
 /** Insert or replace (by id, else by case-insensitive name) a reply. */
 export function upsertSavedReply(replies: SavedReply[], reply: SavedReply): SavedReply[] {

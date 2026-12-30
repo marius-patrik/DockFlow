@@ -1,4 +1,4 @@
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** CSS line-height for the spacing mode; exact/atLeast need fontScale. */
 export function lineSpacingCss(shape: SlideShape, fontScale: number): string | number {

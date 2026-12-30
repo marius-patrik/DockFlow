@@ -6,7 +6,7 @@ import {
   resolveTrim,
   surfaceCatalogue,
 } from '@dockflow/client/lib/cad/surfaces';
-import { orientedSweepSections } from '@dockflow/client/lib/cad/sweep-orientation';
+import { orientedSweepSections } from '@dockflow/plugin-cad/functions/sweep-orientation';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure } from './procedure';

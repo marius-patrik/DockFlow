@@ -1,4 +1,4 @@
-import type { CodeFrequencyWeek } from './github-insights';
+import type { CodeFrequencyWeek } from '@dockflow/lib/github-insights';
 
 export function summariseCodeFrequency(weeks: CodeFrequencyWeek[]) {
   const sorted = [...weeks]

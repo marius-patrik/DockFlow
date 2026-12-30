@@ -1,4 +1,4 @@
-import type { SheetFormatPatch } from './sheet-format';
+import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
 import { patchStyle } from './sheet-format-patch-style';
 
 /** Apply a format patch to one resolved style object (single-cell range). */

@@ -1,4 +1,4 @@
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function ungroupShapes(shapes: SlideShape[], ids: string[]): SlideShape[] {
   const groups = new Set(

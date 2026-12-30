@@ -1,4 +1,4 @@
-import { blobs, fileVersions, nodes, workspaceMembers } from '@dockflow/client/db/schema';
+import { blobs, fileVersions, nodes, workspaceMembers } from './db/schema';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { assertWithinQuota } from './assert-within-quota';
 import type { BlobStore } from './blob-store';

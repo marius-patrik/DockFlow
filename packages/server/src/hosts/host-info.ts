@@ -1,4 +1,4 @@
-import type { SshHost } from '@dockflow/client/db/schema';
+import type { SshHost } from '../db/schema';
 import type { HostAuthMethod, HostInfo } from '@dockflow/client/lib/host-types';
 
 export function hostInfo(row: SshHost): HostInfo {

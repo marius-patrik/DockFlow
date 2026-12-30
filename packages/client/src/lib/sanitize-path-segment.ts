@@ -1,4 +1,4 @@
-import { UNSAFE_PATH_CHARS } from './music-offline';
+import { UNSAFE_PATH_CHARS } from '@dockflow/plugin-music/functions/music-offline';
 
 export function sanitizePathSegment(value: string, fallback: string): string {
   const cleaned = [...value]

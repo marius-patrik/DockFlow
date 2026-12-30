@@ -1,4 +1,4 @@
-import { conversations } from '@dockflow/client/db/schema';
+import { conversations } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import type { AgentCursors, AgentTx } from './agent-seq';
 import { unreadCount } from './unread-count';

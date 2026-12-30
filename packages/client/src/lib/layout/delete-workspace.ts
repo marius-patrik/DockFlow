@@ -1,4 +1,4 @@
-import { omitUndefined } from '@/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { canDeleteWorkspace } from '@/lib/window-manager/can-delete-workspace';
 import { saveLayout } from './save-layout';
 import { setWindowsMeta, windowsMeta } from './set-windows-meta';

@@ -1,4 +1,4 @@
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { sourceParagraphs } from './slide-paragraph-source-paragraphs';
 
 /** Layout suggestion from the paragraph structure alone: nested text

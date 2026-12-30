@@ -1,4 +1,4 @@
-import type { SheetCell } from './sheet-model';
+import type { SheetCell } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Excel ordering rank: numbers < text < logicals < errors. */
 function rank(cell: SheetCell | undefined): number {

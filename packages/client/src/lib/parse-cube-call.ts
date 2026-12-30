@@ -1,4 +1,4 @@
-import { CUBE_FUNCTIONS, type CubeCall } from './sheet-data-model';
+import { CUBE_FUNCTIONS, type CubeCall } from '@dockflow/plugin-sheet/functions/sheet-data-model';
 
 /** Parse a CUBE* formula call (PLAN 86) into connection + member
  * arguments so the sheet engine can route it at the data model.

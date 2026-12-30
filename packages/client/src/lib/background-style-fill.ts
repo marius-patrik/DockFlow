@@ -2,7 +2,7 @@ import {
   type SlideBackgroundFill,
   type SlideTheme,
   slideBackgroundFillSchema,
-} from './slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { themeColors } from './theme-colors';
 
 export function backgroundStyleFill(theme: SlideTheme, styleId: string): SlideBackgroundFill {

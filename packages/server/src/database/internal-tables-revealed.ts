@@ -1,4 +1,4 @@
-import { userSettings } from '@dockflow/client/db/schema';
+import { userSettings } from '../db/schema';
 import { eq } from 'drizzle-orm';
 import { isMachineOwner } from '../machine-owner';
 import { requireDb } from '../require-db';

@@ -1,4 +1,4 @@
-import { auditEvents, outboxEvents } from '@dockflow/client/db/audit-schema';
+import { auditEvents, outboxEvents } from './db/audit-schema';
 import { sql } from 'drizzle-orm';
 import { ACTOR_TYPES, type AuditOutboxInput, type AuditOutboxTx } from './audit-outbox';
 import { notifyPayload } from './notify-payload';

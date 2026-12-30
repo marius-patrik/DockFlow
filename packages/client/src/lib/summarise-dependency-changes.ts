@@ -1,4 +1,4 @@
-import type { DependencyChangeSummary } from './github-security';
+import type { DependencyChangeSummary } from '@dockflow/lib/github-security';
 
 /** Summarise a dependency-review diff (dependencyGraph.diffRange). */
 export function summariseDependencyChanges(

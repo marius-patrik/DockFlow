@@ -1,4 +1,4 @@
-import type { TrackColumn, TrackColumnSource } from './music-settings-depth';
+import type { TrackColumn, TrackColumnSource } from '@dockflow/plugin-music/functions/music-settings-depth';
 
 /** The row secondary line: visible columns in order, empty fields skipped. */
 export function trackColumnLine(

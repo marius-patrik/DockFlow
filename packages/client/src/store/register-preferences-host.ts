@@ -167,7 +167,7 @@ registerPreferencesHost({
   loadJsonValuesView: async () => {
     const [{ default: Editor }, { useMonacoOptions, useMonacoTheme }] = await Promise.all([
       import('@monaco-editor/react'),
-      import('@/lib/monaco'),
+      import('@dockflow/plugin-code/functions/monaco'),
     ]);
     return {
       default: function JsonValuesView({ values }: { values: Record<string, unknown> }) {
@@ -184,6 +184,6 @@ registerPreferencesHost({
   },
   prefetchJsonView: () => {
     fireAndForget('preload monaco editor module', import('@monaco-editor/react'));
-    fireAndForget('preload monaco module', import('@/lib/monaco'));
+    fireAndForget('preload monaco module', import('@dockflow/plugin-code/functions/monaco'));
   },
 });

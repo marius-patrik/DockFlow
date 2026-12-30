@@ -1,26 +1,26 @@
-import { applyShapeWidgetDrag } from '@dockflow/client/lib/illustrator/apply-shape-widget-drag';
-import { arrowAdjustShape } from '@dockflow/client/lib/illustrator/arrow-adjust-shape';
-import { constrainAngle } from '@dockflow/client/lib/illustrator/constrain-angle';
-import { createShapeNode } from '@dockflow/client/lib/illustrator/create-shape-node';
-import { cycleShapeCornerType } from '@dockflow/client/lib/illustrator/cycle-shape-corner-type';
-import { documentDefaultAppearance } from '@dockflow/client/lib/illustrator/document-default-appearance';
-import { dragShapeBounds } from '@dockflow/client/lib/illustrator/drag-shape-bounds';
-import { expandShape } from '@dockflow/client/lib/illustrator/expand-shape';
+import { applyShapeWidgetDrag } from '@dockflow/plugin-vector/functions/illustrator/apply-shape-widget-drag';
+import { arrowAdjustShape } from '@dockflow/plugin-vector/functions/illustrator/arrow-adjust-shape';
+import { constrainAngle } from '@dockflow/plugin-vector/functions/illustrator/constrain-angle';
+import { createShapeNode } from '@dockflow/plugin-vector/functions/illustrator/create-shape-node';
+import { cycleShapeCornerType } from '@dockflow/plugin-vector/functions/illustrator/cycle-shape-corner-type';
+import { documentDefaultAppearance } from '@dockflow/plugin-vector/functions/illustrator/document-default-appearance';
+import { dragShapeBounds } from '@dockflow/plugin-vector/functions/illustrator/drag-shape-bounds';
+import { expandShape } from '@dockflow/plugin-vector/functions/illustrator/expand-shape';
 import {
   newId,
   normalizeDocument,
   translateNode,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
-import { shapeBounds } from '@dockflow/client/lib/illustrator/shape-bounds';
-import { shapeProperties } from '@dockflow/client/lib/illustrator/shape-properties';
-import { shapeSvgElement } from '@dockflow/client/lib/illustrator/shape-svg-element';
-import { shapeWidgets } from '@dockflow/client/lib/illustrator/shape-widgets';
-import type { ShapeNode, ShapeSpec } from '@dockflow/client/lib/illustrator/shapes';
-import { tildeDuplicateOffsets } from '@dockflow/client/lib/illustrator/tilde-duplicate-offsets';
-import { transformLiveShape } from '@dockflow/client/lib/illustrator/transform-live-shape';
-import { updateLiveShape } from '@dockflow/client/lib/illustrator/update-live-shape';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { shapeBounds } from '@dockflow/plugin-vector/functions/illustrator/shape-bounds';
+import { shapeProperties } from '@dockflow/plugin-vector/functions/illustrator/shape-properties';
+import { shapeSvgElement } from '@dockflow/plugin-vector/functions/illustrator/shape-svg-element';
+import { shapeWidgets } from '@dockflow/plugin-vector/functions/illustrator/shape-widgets';
+import type { ShapeNode, ShapeSpec } from '@dockflow/plugin-vector/functions/illustrator/shapes';
+import { tildeDuplicateOffsets } from '@dockflow/plugin-vector/functions/illustrator/tilde-duplicate-offsets';
+import { transformLiveShape } from '@dockflow/plugin-vector/functions/illustrator/transform-live-shape';
+import { updateLiveShape } from '@dockflow/plugin-vector/functions/illustrator/update-live-shape';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';

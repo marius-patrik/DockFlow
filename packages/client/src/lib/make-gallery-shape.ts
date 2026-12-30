@@ -1,6 +1,6 @@
 import { galleryShape } from './gallery-shape';
-import { SLIDE_FONT_SIZE } from './slide-font';
-import { makeSlideShape, type SlideShape, type SlideTheme } from './slide-model';
+import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
+import { makeSlideShape, type SlideShape, type SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function makeGalleryShape(preset: string, theme: SlideTheme): SlideShape {
   const entry = galleryShape(preset);

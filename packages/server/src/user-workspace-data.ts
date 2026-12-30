@@ -1,4 +1,4 @@
-import type { HostCapabilityAccess } from '@dockflow/client/db/tables/host-capability-grants';
+import type { HostCapabilityAccess } from './db/tables/host-capability-grants';
 
 export const USER_WORKSPACE_SUBDIRS = ['files', 'data', 'cache'] as const;
 

@@ -1,4 +1,4 @@
-import type { RadioCandidate, RadioPick, RadioSeedKind } from './music-radio-depth';
+import type { RadioCandidate, RadioPick, RadioSeedKind } from '@dockflow/plugin-music/functions/music-radio-depth';
 import { fold } from './music-radio-depth-fold';
 import { scoreRadioCandidate } from './score-radio-candidate';
 

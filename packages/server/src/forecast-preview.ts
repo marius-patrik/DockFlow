@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import type { ForecastPreview, ForecastSheetInput } from './sheet-forecast';
 import { buildPreview } from './sheet-forecast-build-preview';
 

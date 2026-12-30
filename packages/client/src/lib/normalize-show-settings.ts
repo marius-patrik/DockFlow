@@ -1,4 +1,4 @@
-import { type SlideShowSettings, slideShowSettingsSchema } from './slide-model';
+import { type SlideShowSettings, slideShowSettingsSchema } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Slide Show engine (slice 18, §8): setup, custom shows, sequence,
  * navigation, rehearse timings, presenter model, pointer ink. */

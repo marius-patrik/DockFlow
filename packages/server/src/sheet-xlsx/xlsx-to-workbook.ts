@@ -10,7 +10,7 @@ import {
   type SheetPageSetup,
   type SheetWorkbook,
   type SheetWorksheet,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { themeFromXml } from '@dockflow/client/lib/theme-from-xml';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';

@@ -1,4 +1,4 @@
-import type { MetadataFieldMap } from '@dockflow/client/lib/music-metadata-depth/index';
+import type { MetadataFieldMap } from '@dockflow/plugin-music/functions/music-metadata-depth';
 import type { ProbeResult } from './metadata-snapshot';
 
 /** Flat core+extended map of what the file tags say. */

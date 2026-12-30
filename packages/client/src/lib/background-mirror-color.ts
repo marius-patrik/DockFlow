@@ -1,4 +1,4 @@
-import type { SlideBackgroundFill } from './slide-model';
+import type { SlideBackgroundFill } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Solid mirror colour kept on `slide.background` for thumbnails/PPTX. */
 export function backgroundMirrorColor(fill: SlideBackgroundFill): string {

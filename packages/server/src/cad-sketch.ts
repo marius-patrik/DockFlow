@@ -1,6 +1,6 @@
-import { resolveRevolveExtent } from '@dockflow/client/lib/cad/resolve-revolve-extent';
-import { sketchContinuity } from '@dockflow/client/lib/cad/sketch-continuity';
-import { curvatureJoinReport } from '@dockflow/client/lib/cad/sketch-curvature';
+import { resolveRevolveExtent } from '@dockflow/plugin-cad/functions/resolve-revolve-extent';
+import { sketchContinuity } from '@dockflow/plugin-cad/functions/sketch-continuity';
+import { curvatureJoinReport } from '@dockflow/plugin-cad/functions/sketch-curvature';
 import {
   autoDimension,
   constraintGlyphs,
@@ -10,7 +10,7 @@ import {
   measureDimensions,
   ordinateDimensions,
   toggleRadiusDiameter,
-} from '@dockflow/client/lib/cad/sketch-dimensions';
+} from '@dockflow/plugin-cad/functions/sketch-dimensions';
 import {
   breakEntity,
   buildArc,
@@ -42,8 +42,8 @@ import {
   type SketchHistoryAction,
   type SketchHistoryState,
   sketchEditHistory,
-} from '@dockflow/client/lib/cad/sketch-history';
-import { inferenceGuides } from '@dockflow/client/lib/cad/sketch-inference';
+} from '@dockflow/plugin-cad/functions/sketch-history';
+import { inferenceGuides } from '@dockflow/plugin-cad/functions/sketch-inference';
 import {
   centrelineAxes,
   explodeSketchText,
@@ -54,7 +54,7 @@ import {
   setEntityRole,
   sketchesByComponent,
   sketchLifecycle,
-} from '@dockflow/client/lib/cad/sketch-planes';
+} from '@dockflow/plugin-cad/functions/sketch-planes';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { constraintInput, designInput, entityInput, num, sketchHostInput } from './cad-input';

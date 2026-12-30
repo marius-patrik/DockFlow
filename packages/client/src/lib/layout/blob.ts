@@ -42,7 +42,7 @@ import {
   setLastOpenTarget,
   setWindowsMeta,
 } from './core';
-import { ensureAreaGroup } from './edge-actions';
+import { ensureAreaGroup } from './ensure-area-group';
 import { areaGroup, type EdgeArea, groupPosition, panelArea, sidebarArea } from './edge-areas';
 import { openDocumentFile, openFileInEditor, openPanel } from './panels';
 import { saveLayout, schedulePersist, syncStore } from './sync';

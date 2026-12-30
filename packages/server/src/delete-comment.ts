@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { commentOrThrow } from './sheet-review-comment-or-throw';
 
 export function deleteComment(workbook: SheetWorkbook, input: { id: string }) {

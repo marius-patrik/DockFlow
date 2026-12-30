@@ -1,4 +1,4 @@
-import type { LaunchCompound, LaunchConfiguration, LaunchFile, LaunchIssue } from './debug-launch';
+import type { LaunchCompound, LaunchConfiguration, LaunchFile, LaunchIssue } from '@dockflow/plugin-code/functions/debug-launch';
 import { isRecord } from './debug-launch-is-record';
 import { str } from './debug-launch-str';
 

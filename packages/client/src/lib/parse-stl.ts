@@ -1,4 +1,4 @@
-import type { StlPreview, Vec3 } from './github-repo-home';
+import type { StlPreview, Vec3 } from '@dockflow/lib/github-repo-home';
 
 function stlTriangles(bytes: Uint8Array): { triangles: Vec3[][]; format: 'binary' | 'ascii' } {
   if (bytes.length >= 84) {

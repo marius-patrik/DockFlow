@@ -1,4 +1,4 @@
-import type { ExportableTrack, PlaylistSortField } from './music-playlist-tools';
+import type { ExportableTrack, PlaylistSortField } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { normalizeForMatch } from './normalize-for-match';
 
 /** Permanent playlist reorder by a field; stable for equal keys. */

@@ -1,4 +1,4 @@
-import type { WorkspaceInviteRole, WorkspaceRole } from '@dockflow/client/db/workspace-schema';
+import type { WorkspaceInviteRole, WorkspaceRole } from './db/workspace-schema';
 import { workspaceRoleAtLeast } from './workspace-rls';
 
 /**

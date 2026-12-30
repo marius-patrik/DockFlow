@@ -1,4 +1,4 @@
-import { type CommentMinimizedState, NOT_MINIMIZED } from './github-comment-minimize';
+import { type CommentMinimizedState, NOT_MINIMIZED } from '@dockflow/lib/github-comment-minimize';
 import { normalizeMinimizedReason } from './normalize-minimized-reason';
 
 /** Map a Minimizable GraphQL node (or junk) to the shared state shape. */

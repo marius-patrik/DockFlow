@@ -1,5 +1,5 @@
 import { outlineGroups } from './outline-groups';
-import type { SheetWorksheet } from './sheet-model';
+import type { SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { levelAt } from './sheet-outline-level-at';
 
 /** Re-derive hidden flags for grouped rows/columns from collapse state. */

@@ -1,4 +1,4 @@
-import type { SlideClipboardPayload } from './slide-clipboard';
+import type { SlideClipboardPayload } from '@dockflow/plugin-slide/functions/slide-clipboard';
 
 export function clipboardPreview(payload: SlideClipboardPayload): string {
   if (payload.kind === 'text') return payload.text.slice(0, 80) || 'Text';

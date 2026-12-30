@@ -1,4 +1,4 @@
-import type { Slide } from './slide-model';
+import type { Slide } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Select Objects: every object (non-placeholder) on the slide. */
 export function selectObjectIds(slide: Slide): string[] {

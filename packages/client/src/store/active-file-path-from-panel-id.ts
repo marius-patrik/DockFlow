@@ -1,4 +1,4 @@
-import { documentPathFromPanelId } from '@/lib/document';
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 
 /**
  * File path of the ACTIVE panel, derived from its Dockview id

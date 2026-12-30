@@ -3,7 +3,7 @@ import {
   musicPodcastBookmarks,
   musicPodcastEpisodes,
   musicPodcasts,
-} from '@dockflow/client/db/schema';
+} from './db/schema';
 import { buildOpml } from '@dockflow/client/lib/build-opml';
 import { episodeProgressState } from '@dockflow/client/lib/episode-progress-state';
 import type { PodcastFeed } from '@dockflow/client/lib/music-podcast';

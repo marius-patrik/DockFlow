@@ -1,4 +1,4 @@
-import { GREEK, SUB, SUPER } from './slide-comments-text';
+import { GREEK, SUB, SUPER } from '@dockflow/plugin-slide/functions/slide-comments-text';
 
 /** Linear format → professional (Unicode math) rendering. Handles
  * ^/_ scripts (single char or parenthesised), Greek names, and

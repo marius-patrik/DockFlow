@@ -1,5 +1,5 @@
-import { THEME_COLOR_SLOTS } from './slide-design';
-import type { SlideTheme } from './slide-model';
+import { THEME_COLOR_SLOTS } from '@dockflow/plugin-slide/functions/slide-design';
+import type { SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 import { themeColors } from './theme-colors';
 
 function xmlEscape(value: string): string {

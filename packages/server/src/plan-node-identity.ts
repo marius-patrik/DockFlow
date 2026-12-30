@@ -1,4 +1,4 @@
-import type { nodes } from '@dockflow/client/db/schema';
+import type { nodes } from './db/schema';
 import { legacyNodeId } from './legacy-node-id';
 import type { NodeIdentityInput } from './nodes-writer';
 

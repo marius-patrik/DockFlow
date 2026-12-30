@@ -5,7 +5,7 @@ import {
   mediaDerivatives,
   nodes,
   searchChunks,
-} from '@dockflow/client/db/schema';
+} from './db/schema';
 import { inArray, sql } from 'drizzle-orm';
 import {
   type Db,

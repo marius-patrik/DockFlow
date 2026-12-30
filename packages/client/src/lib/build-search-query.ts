@@ -1,4 +1,4 @@
-import type { GitHubSearchType } from './github-search';
+import type { GitHubSearchType } from '@dockflow/lib/github-search';
 
 /**
  * Append the type qualifier GitHub search needs to split a shared

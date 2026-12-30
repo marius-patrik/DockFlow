@@ -1,4 +1,4 @@
-import type { SocialPreviewFormat } from './github-discovery';
+import type { SocialPreviewFormat } from '@dockflow/lib/github-discovery';
 
 /** Detect PNG/JPEG/GIF from magic bytes; null for anything else. */
 export function sniffSocialPreviewFormat(bytes: Uint8Array): SocialPreviewFormat | null {

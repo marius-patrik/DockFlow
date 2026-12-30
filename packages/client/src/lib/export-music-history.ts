@@ -1,4 +1,4 @@
-import type { MusicHistoryEntryLike } from './music-stats';
+import type { MusicHistoryEntryLike } from '@dockflow/plugin-music/functions/music-stats';
 import { playedTime } from './music-stats-played-time';
 
 function csvCell(value: string): string {

@@ -1,4 +1,4 @@
-import { WORD_CHAR } from './slide-editing';
+import { WORD_CHAR } from '@dockflow/plugin-slide/functions/slide-editing';
 
 // --- Word / paragraph selection --------------------------------------------
 

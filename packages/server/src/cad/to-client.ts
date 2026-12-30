@@ -1,5 +1,5 @@
-import type { cadDesigns } from '@dockflow/client/db/schema';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+import type { cadDesigns } from '../db/schema';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 
 export function toClient(row: typeof cadDesigns.$inferSelect) {
   return {

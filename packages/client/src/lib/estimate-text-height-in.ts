@@ -1,4 +1,4 @@
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { paragraphLines } from './paragraph-lines';
 
 /** Rough text-height estimate (inches) for AutoFit shrink/resize. */

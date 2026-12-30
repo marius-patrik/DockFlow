@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { buildOfflinePlan } from '@dockflow/client/lib/build-offline-plan';
 import { buildPortablePlaylist } from '@dockflow/client/lib/build-portable-playlist';
 import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
@@ -11,7 +11,7 @@ import {
   OFFLINE_QUALITY_KBPS,
   type OfflineQuality,
   type OfflineScopeKind,
-} from '@dockflow/client/lib/music-offline';
+} from '@dockflow/plugin-music/functions/music-offline';
 import { offlineCollections } from '@dockflow/client/lib/offline-collections';
 import { parseSmartPlaylistRules } from '@dockflow/client/lib/parse-smart-playlist-rules';
 import { playlistCollection } from '@dockflow/client/lib/playlist-collection';

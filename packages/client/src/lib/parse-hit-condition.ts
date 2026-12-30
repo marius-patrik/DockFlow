@@ -1,4 +1,4 @@
-import type { HitCountCondition } from './debug-breakpoints';
+import type { HitCountCondition } from '@dockflow/plugin-code/functions/debug-breakpoints';
 
 /** Parse a VS Code hit-count condition; null when unparseable. */
 export function parseHitCondition(text: string): HitCountCondition | null {

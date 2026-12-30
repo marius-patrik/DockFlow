@@ -1,9 +1,9 @@
-import { applyCadHistory } from '@dockflow/client/lib/cad/apply-cad-history';
-import { resolveDesignParameters } from '@dockflow/client/lib/cad/resolve-design-parameters';
-import { resolveHolePlan } from '@dockflow/client/lib/cad/resolve-hole-plan';
-import { resolveThread } from '@dockflow/client/lib/cad/resolve-thread';
-import { solveSketch } from '@dockflow/client/lib/cad/solve-sketch';
-import type { CadConstraint, CadDesign } from '@dockflow/client/lib/cad-types';
+import { applyCadHistory } from '@dockflow/plugin-cad/functions/apply-cad-history';
+import { resolveDesignParameters } from '@dockflow/plugin-cad/functions/resolve-design-parameters';
+import { resolveHolePlan } from '@dockflow/plugin-cad/functions/resolve-hole-plan';
+import { resolveThread } from '@dockflow/plugin-cad/functions/resolve-thread';
+import { solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
+import type { CadConstraint, CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { TRPCError } from '@trpc/server';
 import type { PreparedDesign } from './shared';
 

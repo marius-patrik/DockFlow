@@ -1,4 +1,4 @@
-import type { DiffHunk, DiffLine, SplitRow } from './github-diff';
+import type { DiffHunk, DiffLine, SplitRow } from '@dockflow/lib/github-diff';
 import { isWhitespaceOnlyChange } from './is-whitespace-only-change';
 
 /**

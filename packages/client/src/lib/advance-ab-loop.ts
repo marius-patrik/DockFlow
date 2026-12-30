@@ -1,4 +1,4 @@
-import type { AbLoop } from './music-playback';
+import type { AbLoop } from './video-playback';
 
 /** Next A-B loop state when the user taps the loop button at `atSec`. */
 export function advanceAbLoop(loop: AbLoop, atSec: number): AbLoop {

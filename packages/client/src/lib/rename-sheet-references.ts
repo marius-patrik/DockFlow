@@ -1,5 +1,5 @@
 import { quoteSheetName } from './quote-sheet-name';
-import { REF_PATTERN } from './sheet-reference-rewrite';
+import { REF_PATTERN } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
 
 /**
  * Rewrite `oldName!` prefixes to `newName!` in a formula (sheet rename /

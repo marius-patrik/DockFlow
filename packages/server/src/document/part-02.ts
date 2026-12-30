@@ -11,7 +11,7 @@ import {
   normalizeChart,
   parseChartDataText,
 } from '@dockflow/client/lib/document/chart';
-import { chartSvg } from '@dockflow/client/lib/document/chart-svg';
+import { chartSvg } from '@dockflow/plugin-document/functions/chart-svg';
 import {
   applyXmlMapping,
   canEditContentControl,
@@ -28,7 +28,7 @@ import {
   normalizeHeaderFooter,
   PAGE_NUMBER_GALLERY,
   resolveHeaderFooter,
-} from '@dockflow/client/lib/document/header-footer';
+} from '@dockflow/plugin-document/functions/header-footer';
 import {
   buildCoverPage,
   COVER_TEMPLATES,
@@ -42,7 +42,7 @@ import {
   QUICK_TABLES,
   tableBlockToText,
   textToTableRows,
-} from '@dockflow/client/lib/document/insert-tables';
+} from '@dockflow/plugin-document/functions/insert-tables';
 import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
@@ -73,12 +73,12 @@ import {
   sortBookmarks,
   suggestBookmarkName,
   validateBookmarkName,
-} from '@dockflow/client/lib/document/links';
+} from '@dockflow/plugin-document/functions/links';
 import {
   normalizePictureFormat,
   PICTURE_FORMATS,
 } from '@dockflow/client/lib/document/picture-format';
-import { collectAllCrossReferenceTargets } from '@dockflow/client/lib/document/references';
+import { collectAllCrossReferenceTargets } from '@dockflow/plugin-document/functions/references';
 import { normalizeProtect } from '@dockflow/client/lib/document/review';
 import {
   ICON_CATALOGUE,
@@ -88,7 +88,7 @@ import {
   SHAPE_STYLES,
   searchIcons,
   shapeSvg,
-} from '@dockflow/client/lib/document/shapes';
+} from '@dockflow/plugin-document/functions/shapes';
 import {
   normalizeSmartArt,
   SMARTART_CATEGORIES,
@@ -130,7 +130,7 @@ import {
   splitCell,
   splitTableAtRow,
   TABLE_STYLES,
-} from '@dockflow/client/lib/document/tables';
+} from '@dockflow/plugin-document/functions/tables';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

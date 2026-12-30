@@ -1,4 +1,4 @@
-import { musicTracks } from '@dockflow/client/db/schema';
+import { musicTracks } from './db/schema';
 import { clientSourceCapability } from '@dockflow/client/lib/client-source-capability';
 import { clientStateRef } from '@dockflow/client/lib/client-state-ref';
 import { copyMovePlan } from '@dockflow/client/lib/copy-move-plan';

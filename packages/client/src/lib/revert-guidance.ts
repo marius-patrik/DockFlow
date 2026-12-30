@@ -1,5 +1,5 @@
 import { branchNameForCommitOp } from './branch-name-for-commit-op';
-import type { CommitOpTarget } from './github-commit-ops';
+import type { CommitOpTarget } from '@dockflow/lib/github-commit-ops';
 import { isMergeCommit } from './is-merge-commit';
 
 /** Manual revert guidance, mirroring the server-side flow. */

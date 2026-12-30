@@ -22,7 +22,7 @@ import {
   auditThemeColors,
   VSCODE_BUNDLED_THEMES,
   type VscodeThemeType,
-} from './vscode-theme-catalogue';
+} from '@dockflow/plugin-code/functions/vscode-theme-catalogue';
 
 export interface BundledThemeProfile {
   /** VS Code theme id, as in `workbench.colorTheme`. */

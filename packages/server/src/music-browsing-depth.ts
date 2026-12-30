@@ -1,4 +1,4 @@
-import { musicHistory, musicTracks } from '@dockflow/client/db/schema';
+import { musicHistory, musicTracks } from './db/schema';
 import { albumPage } from '@dockflow/client/lib/album-page';
 import { artistPage } from '@dockflow/client/lib/artist-page';
 import { browsingArtistGroups } from '@dockflow/client/lib/browsing-artist-groups';

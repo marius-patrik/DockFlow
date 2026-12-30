@@ -1,4 +1,4 @@
-import type { GitHubRepoContextInput } from './github-shell';
+import type { GitHubRepoContextInput } from '@dockflow/lib/github-shell';
 
 /** Canonical context-bus body for a repository sent to Agent/Assistant/ACP. */
 export function renderGitHubRepoContext(input: GitHubRepoContextInput): string {

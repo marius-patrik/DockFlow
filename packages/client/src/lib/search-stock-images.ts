@@ -1,4 +1,4 @@
-import { STOCK_IMAGES, type StockImage } from './slide-insert';
+import { STOCK_IMAGES, type StockImage } from '@dockflow/plugin-slide/functions/slide-insert';
 import { fold } from './slide-insert-fold';
 
 export function searchStockImages(query: string, category = 'All'): StockImage[] {

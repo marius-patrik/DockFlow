@@ -1,4 +1,4 @@
-import type { CadDesign, CadRecomputeResult } from '@dockflow/client/lib/cad-types';
+import type { CadDesign, CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
 import { assemblyRequest } from '../assembly-request';
 import { cadKernelInstalled } from '../cad-kernel-installed';
 import { hasAssembly } from '../has-assembly';

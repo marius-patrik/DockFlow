@@ -12,10 +12,10 @@ import {
 } from '@dockflow/plugin-document/functions/document';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { runDocumentCommand } from '@/lib/document';
+import { runDocumentCommand } from '@dockflow/plugin-document/functions/document';
 import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { useTRPCClient } from '@/lib/trpc';
-import { monaco, registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { monaco, registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
 import { type RouterInputs, type RouterOutputs, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from './app-store';
 import './register-shell-host';

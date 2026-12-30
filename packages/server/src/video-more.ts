@@ -1,6 +1,6 @@
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
+import { videoLibraryItems } from './db/schema';
 import { buildClipArgs } from '@dockflow/client/lib/build-clip-args';
 import { detectSkipSegments } from '@dockflow/client/lib/detect-skip-segments';
 import { dialogueEnhanceFilter } from '@dockflow/client/lib/dialogue-enhance-filter';

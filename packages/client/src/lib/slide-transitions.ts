@@ -3,7 +3,7 @@ import {
   type SlideTransition,
   slideTransitionSchema,
   type TransitionKind,
-} from './slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 
 /**
  * Slide §6 Transitions engine (slice 16). Pure: catalogue, option

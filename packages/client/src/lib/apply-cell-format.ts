@@ -1,11 +1,11 @@
 import { parseA1Range } from './parse-a1-range';
-import type { SheetRange } from './sheet-a1-range';
-import type { SheetFormatPatch } from './sheet-format';
+import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
+import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
 import { cloneWorkbook } from './sheet-format-clone-workbook';
 import { findSheet } from './sheet-format-find-sheet';
 import { patchStyle } from './sheet-format-patch-style';
 import { resolveStyle } from './sheet-format-resolve-style';
-import type { SheetWorkbook, SheetWorksheet } from './sheet-model';
+import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /**
  * Clamp whole-row/column ranges to the used extent (min 1 cell).

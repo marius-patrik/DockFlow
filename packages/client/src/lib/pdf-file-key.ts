@@ -1,4 +1,4 @@
-import type { PdfSource } from './pdf';
+import type { PdfSource } from '@dockflow/plugin-document/functions/pdf';
 
 /**
  * Annotation identity for a document: workspace path verbatim, URL hashed

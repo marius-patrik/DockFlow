@@ -1,5 +1,5 @@
 import { makeTheme } from './slide-design-make-theme';
-import type { SlideDeck } from './slide-model';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function saveCustomTheme(deck: SlideDeck, name: string): SlideDeck {
   const theme = makeTheme({ ...deck.theme, name: name.trim() || deck.theme.name });

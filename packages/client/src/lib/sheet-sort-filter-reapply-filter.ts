@@ -1,4 +1,4 @@
-import type { SheetCell, SheetWorkbook, SheetWorksheet } from './sheet-model';
+import type { SheetCell, SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { cellAt } from './sheet-sort-filter-cell-at';
 import { criteriaMatches } from './sheet-sort-filter-criteria-matches';
 

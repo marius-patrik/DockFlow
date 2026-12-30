@@ -5,7 +5,7 @@ import {
   columnLetters,
   defaultCalculation,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { themeToXml } from '@dockflow/client/lib/theme-to-xml';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';

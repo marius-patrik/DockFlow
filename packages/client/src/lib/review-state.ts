@@ -1,4 +1,4 @@
-import type { ReviewState, ReviewStateInput } from './github-pr-readiness';
+import type { ReviewState, ReviewStateInput } from '@dockflow/lib/github-pr-readiness';
 
 /** Required-review state from the review list + branch protection. */
 export function reviewState(input: ReviewStateInput): ReviewState {

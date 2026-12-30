@@ -1,4 +1,4 @@
-import { nodes } from '@dockflow/client/db/schema';
+import { nodes } from './db/schema';
 import { eq, sql } from 'drizzle-orm';
 import type { Db, NodeIdentityInput } from './nodes-writer';
 import { planNodeIdentity } from './plan-node-identity';

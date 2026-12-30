@@ -1,4 +1,4 @@
-import type { SlideCaptionCue } from './slide-model';
+import type { SlideCaptionCue } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Sentence cues timed across the narration (or ~150 wpm estimate). */
 export function captionsFromTranscript(transcript: string, durationMs = 0): SlideCaptionCue[] {

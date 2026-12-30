@@ -95,7 +95,7 @@ import {
   MAX_IMPORT_BYTES,
   modifierInput,
   transformInput,
-} from './part-01';
+} from './scene-input';
 
 export const blenderRouter = t.router({
   // Keyset page (§22): (updated_at, id) desc, trashed

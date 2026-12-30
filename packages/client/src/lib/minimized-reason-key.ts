@@ -1,4 +1,4 @@
-import type { CommentMinimizeClassifier } from './github-comment-minimize';
+import type { CommentMinimizeClassifier } from '@dockflow/lib/github-comment-minimize';
 
 /** i18n key suffix for a classifier: OFF_TOPIC → repository.minimize.offTopic. */
 export function minimizedReasonKey(classifier: CommentMinimizeClassifier): string {

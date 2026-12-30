@@ -1,4 +1,4 @@
-import type { EditorSymbol } from './outline';
+import type { EditorSymbol } from '@dockflow/plugin-code/functions/outline';
 
 export function scanSymbols(content: string): EditorSymbol[] {
   const symbols: EditorSymbol[] = [];

@@ -1,10 +1,10 @@
-import { alignCatalogue } from '@dockflow/client/lib/illustrator/align-catalogue';
-import { alignObjects } from '@dockflow/client/lib/illustrator/align-objects';
-import { applyDialogTransform } from '@dockflow/client/lib/illustrator/apply-dialog-transform';
-import { applyTransformEach } from '@dockflow/client/lib/illustrator/apply-transform-each';
-import { distributeObjects } from '@dockflow/client/lib/illustrator/distribute-objects';
-import { editBlendSpine } from '@dockflow/client/lib/illustrator/edit-blend-spine';
-import { freeDistort } from '@dockflow/client/lib/illustrator/free-distort';
+import { alignCatalogue } from '@dockflow/plugin-vector/functions/illustrator/align-catalogue';
+import { alignObjects } from '@dockflow/plugin-vector/functions/illustrator/align-objects';
+import { applyDialogTransform } from '@dockflow/plugin-vector/functions/illustrator/apply-dialog-transform';
+import { applyTransformEach } from '@dockflow/plugin-vector/functions/illustrator/apply-transform-each';
+import { distributeObjects } from '@dockflow/plugin-vector/functions/illustrator/distribute-objects';
+import { editBlendSpine } from '@dockflow/plugin-vector/functions/illustrator/edit-blend-spine';
+import { freeDistort } from '@dockflow/plugin-vector/functions/illustrator/free-distort';
 import {
   applyBlendOptions,
   previewBlendOptions,
@@ -41,21 +41,21 @@ import {
   nodeBounds,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { parseUnitExpression } from '@dockflow/client/lib/illustrator/parse-unit-expression';
-import { puppetPinOrder } from '@dockflow/client/lib/illustrator/puppet-pin-order';
-import { recordTransform } from '@dockflow/client/lib/illustrator/record-transform';
-import { repeatHandleDrag } from '@dockflow/client/lib/illustrator/repeat-handle-drag';
-import { repeatHandles } from '@dockflow/client/lib/illustrator/repeat-handles';
-import { snapToPixelGrid } from '@dockflow/client/lib/illustrator/snap-to-pixel-grid';
-import { transformAgain } from '@dockflow/client/lib/illustrator/transform-again';
-import { transformEachPreview } from '@dockflow/client/lib/illustrator/transform-each-preview';
-import { transformFillsOnly } from '@dockflow/client/lib/illustrator/transform-fills-only';
-import { transformSnapHints } from '@dockflow/client/lib/illustrator/transform-snap-hints';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { parseUnitExpression } from '@dockflow/plugin-vector/functions/illustrator/parse-unit-expression';
+import { puppetPinOrder } from '@dockflow/plugin-vector/functions/illustrator/puppet-pin-order';
+import { recordTransform } from '@dockflow/plugin-vector/functions/illustrator/record-transform';
+import { repeatHandleDrag } from '@dockflow/plugin-vector/functions/illustrator/repeat-handle-drag';
+import { repeatHandles } from '@dockflow/plugin-vector/functions/illustrator/repeat-handles';
+import { snapToPixelGrid } from '@dockflow/plugin-vector/functions/illustrator/snap-to-pixel-grid';
+import { transformAgain } from '@dockflow/plugin-vector/functions/illustrator/transform-again';
+import { transformEachPreview } from '@dockflow/plugin-vector/functions/illustrator/transform-each-preview';
+import { transformFillsOnly } from '@dockflow/plugin-vector/functions/illustrator/transform-fills-only';
+import { transformSnapHints } from '@dockflow/plugin-vector/functions/illustrator/transform-snap-hints';
 import type {
   DialogTransform,
   ReferencePoint,
-} from '@dockflow/client/lib/illustrator/transform-system';
+} from '@dockflow/plugin-vector/functions/illustrator/transform-system';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';

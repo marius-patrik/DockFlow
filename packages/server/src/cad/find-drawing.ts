@@ -1,4 +1,4 @@
-import type { CadDesign, CadDrawing } from '@dockflow/client/lib/cad-types';
+import type { CadDesign, CadDrawing } from '@dockflow/plugin-cad/functions/cad-types';
 import { TRPCError } from '@trpc/server';
 
 export function findDrawing(

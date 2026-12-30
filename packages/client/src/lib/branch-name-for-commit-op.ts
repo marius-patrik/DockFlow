@@ -1,4 +1,4 @@
-import type { CommitOpKind } from './github-commit-ops';
+import type { CommitOpKind } from '@dockflow/lib/github-commit-ops';
 import { shortSha } from './short-sha';
 import { slugifySubject } from './slugify-subject';
 

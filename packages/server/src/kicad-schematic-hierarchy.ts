@@ -6,7 +6,7 @@
  * `kicad.schematicHierarchy.*`, auto-MCP.
  */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { parseSchematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
   addSheet,

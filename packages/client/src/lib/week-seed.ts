@@ -1,4 +1,4 @@
-import { DAY_MS } from './music-dynamic-mixes';
+import { DAY_MS } from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 
 export function weekSeed(now: number): string {
   const date = new Date(now);

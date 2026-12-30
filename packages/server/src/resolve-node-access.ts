@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from '@dockflow/client/db/workspace-schema';
+import type { WorkspaceRole } from './db/workspace-schema';
 import { sql } from 'drizzle-orm';
 import { evaluateNodeAncestry } from './evaluate-node-ancestry';
 import {

@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { languageShares } from '@dockflow/plugin-forge/functions/github-code';
 import { parseTopics } from '@dockflow/plugin-forge/functions/github-repo-home';
 import { TRPCError } from '@trpc/server';

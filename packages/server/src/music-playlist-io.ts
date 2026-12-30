@@ -1,4 +1,4 @@
-import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { musicHistory, musicPlaylists, musicTracks } from './db/schema';
 import { dedupeTrackIds } from '@dockflow/client/lib/dedupe-track-ids';
 import { evaluateSmartPlaylist } from '@dockflow/client/lib/evaluate-smart-playlist';
 import { exportPlaylistPls } from '@dockflow/client/lib/export-playlist-pls';
@@ -6,8 +6,8 @@ import { exportPlaylistXspf } from '@dockflow/client/lib/export-playlist-xspf';
 import { exportTrackList } from '@dockflow/client/lib/export-track-list';
 import { matchPlaylistEntries } from '@dockflow/client/lib/match-playlist-entries';
 import { mergeTrackIds } from '@dockflow/client/lib/merge-track-ids';
-import type { ParsedPlaylistFile } from '@dockflow/client/lib/music-playlist-io';
-import { PLAYLIST_SORT_FIELDS } from '@dockflow/client/lib/music-playlist-tools';
+import type { ParsedPlaylistFile } from '@dockflow/plugin-music/functions/music-playlist-io';
+import { PLAYLIST_SORT_FIELDS } from '@dockflow/plugin-music/functions/music-playlist-tools';
 import { parsePlaylistFile } from '@dockflow/client/lib/parse-playlist-file';
 import { parseSmartPlaylistRules } from '@dockflow/client/lib/parse-smart-playlist-rules';
 import { playlistStats } from '@dockflow/client/lib/playlist-stats';

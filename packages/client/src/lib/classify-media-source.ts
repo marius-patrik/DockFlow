@@ -1,5 +1,5 @@
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { AUDIO_FORMATS, type MediaClassification, VIDEO_FORMATS } from './slide-media';
+import { AUDIO_FORMATS, type MediaClassification, VIDEO_FORMATS } from '@dockflow/plugin-slide/functions/slide-media';
 
 export function classifyMediaSource(raw: string): MediaClassification {
   const src = raw.trim();

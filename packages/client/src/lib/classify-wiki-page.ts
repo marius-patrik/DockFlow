@@ -1,4 +1,4 @@
-import { SPECIAL_PAGES, type WikiPageRef } from './github-wiki';
+import { SPECIAL_PAGES, type WikiPageRef } from '@dockflow/plugin-forge/functions/github-wiki';
 import { isWikiPagePath } from './is-wiki-page-path';
 import { wikiExtension } from './wiki-extension';
 import { wikiTitleFromPath } from './wiki-title-from-path';

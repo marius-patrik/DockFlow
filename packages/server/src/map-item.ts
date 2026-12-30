@@ -1,4 +1,4 @@
-import type { ProjectItem } from '@dockflow/client/lib/github-projects';
+import type { ProjectItem } from '@dockflow/lib/github-projects';
 import type { RawFieldValue, RawItem } from './github-projects-graphql';
 import { mapFieldValue } from './map-field-value';
 

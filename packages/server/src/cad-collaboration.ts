@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { user } from '@dockflow/client/db/auth-schema';
-import { cadDesigns } from '@dockflow/client/db/schema';
+import { user } from './db/auth-schema';
+import { cadDesigns } from './db/schema';
 import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   appendCadActivity,

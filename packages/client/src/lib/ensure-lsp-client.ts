@@ -1,9 +1,9 @@
 import { openFileInEditor } from '@/lib/layout';
-import { monaco } from '@/lib/monaco';
-import { endpointWsUrl } from '@/lib/remote-servers/endpoint-ws-url';
-import { getActiveRemoteServerId } from '@/lib/remote-servers/get-active-remote-server-id';
+import { monaco } from '@dockflow/plugin-code/functions/monaco';
+import { endpointWsUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-ws-url';
+import { getActiveRemoteServerId } from '@dockflow/plugin-remote/functions/remote-servers/get-active-remote-server-id';
 import { requestLineReveal } from '@/lib/request-line-reveal';
-import { clients, connectedServers, sockets } from './lsp-client';
+import { clients, connectedServers, sockets } from '@dockflow/plugin-code/functions/lsp-client';
 import { retireBuiltInTypeScript } from './lsp-client-retire-built-in-type-script';
 
 let openerRoot: string | null = null;

@@ -1,4 +1,4 @@
-import { type BrowserCommandPayload, pendingCommands } from './browser-bridge';
+import { type BrowserCommandPayload, pendingCommands } from '@dockflow/plugin-browser/functions/browser-bridge';
 
 let listenerInstalled = false;
 

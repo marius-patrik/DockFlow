@@ -1,4 +1,4 @@
-import type { ExportableTrack } from './music-playlist-tools';
+import type { ExportableTrack } from '@dockflow/plugin-music/functions/music-playlist-tools';
 
 export function exportPlaylistPls(tracks: ExportableTrack[], name: string): string {
   const lines = ['[playlist]', `PlaylistName=${name}`];

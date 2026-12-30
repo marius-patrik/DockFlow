@@ -1,4 +1,4 @@
-import type { TrafficPoint } from './github-insights';
+import type { TrafficPoint } from '@dockflow/lib/github-insights';
 
 export function summariseTraffic(points: TrafficPoint[]) {
   const sorted = [...points].sort((a, b) => a.timestamp.localeCompare(b.timestamp));

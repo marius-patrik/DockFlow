@@ -6,7 +6,7 @@ import {
   parseNgspiceRaw,
   type SimulationResult,
   validateSpiceText,
-} from '@dockflow/client/lib/kicad/spice';
+} from '@dockflow/plugin-pcb/functions/spice';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { MAX_LOG_CHARS, MAX_RAW_BYTES, type NgspiceRun, RUN_TIMEOUT_MS } from './kicad-spice';
 import { ngspiceBinary } from './ngspice-binary';

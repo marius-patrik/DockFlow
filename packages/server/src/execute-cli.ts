@@ -1,28 +1,28 @@
 import { type Board, parseBoard, serializeBoard } from '@dockflow/client/lib/kicad/board';
-import { bomFile } from '@dockflow/client/lib/kicad/bom-file';
-import { cliHelp } from '@dockflow/client/lib/kicad/cli-help';
-import { drcReport } from '@dockflow/client/lib/kicad/drc-report';
-import { ercReport } from '@dockflow/client/lib/kicad/erc-report';
-import { exportBoardSvg } from '@dockflow/client/lib/kicad/export-board-svg';
-import { exportNetlist } from '@dockflow/client/lib/kicad/export-netlist';
-import { exportSchematicSvg } from '@dockflow/client/lib/kicad/export-schematic-svg';
-import { exportStep } from '@dockflow/client/lib/kicad/export-step';
-import { fabricationDrawing } from '@dockflow/client/lib/kicad/fabrication-drawing';
-import { gerberJobFile } from '@dockflow/client/lib/kicad/gerber-job-file';
-import type { OutputFile } from '@dockflow/client/lib/kicad/manufacturing';
-import { BUILTIN_JOBS } from '@dockflow/client/lib/kicad/manufacturing-outputs';
-import { parseCliCommand } from '@dockflow/client/lib/kicad/parse-cli-command';
-import { plotDrill } from '@dockflow/client/lib/kicad/plot-drill';
-import { plotGerbers } from '@dockflow/client/lib/kicad/plot-gerbers';
-import { positionFile } from '@dockflow/client/lib/kicad/position-file';
-import { runDrcFull } from '@dockflow/client/lib/kicad/run-drc-full';
-import { runErcFull } from '@dockflow/client/lib/kicad/run-erc-full';
-import { runOutputJob } from '@dockflow/client/lib/kicad/run-output-job';
+import { bomFile } from '@dockflow/plugin-pcb/functions/bom-file';
+import { cliHelp } from '@dockflow/plugin-pcb/functions/cli-help';
+import { drcReport } from '@dockflow/plugin-pcb/functions/drc-report';
+import { ercReport } from '@dockflow/plugin-pcb/functions/erc-report';
+import { exportBoardSvg } from '@dockflow/plugin-pcb/functions/export-board-svg';
+import { exportNetlist } from '@dockflow/plugin-pcb/functions/export-netlist';
+import { exportSchematicSvg } from '@dockflow/plugin-pcb/functions/export-schematic-svg';
+import { exportStep } from '@dockflow/plugin-pcb/functions/export-step';
+import { fabricationDrawing } from '@dockflow/plugin-pcb/functions/fabrication-drawing';
+import { gerberJobFile } from '@dockflow/plugin-pcb/functions/gerber-job-file';
+import type { OutputFile } from '@dockflow/plugin-pcb/functions/manufacturing';
+import { BUILTIN_JOBS } from '@dockflow/plugin-pcb/functions/manufacturing-outputs';
+import { parseCliCommand } from '@dockflow/plugin-pcb/functions/parse-cli-command';
+import { plotDrill } from '@dockflow/plugin-pcb/functions/plot-drill';
+import { plotGerbers } from '@dockflow/plugin-pcb/functions/plot-gerbers';
+import { positionFile } from '@dockflow/plugin-pcb/functions/position-file';
+import { runDrcFull } from '@dockflow/plugin-pcb/functions/run-drc-full';
+import { runErcFull } from '@dockflow/plugin-pcb/functions/run-erc-full';
+import { runOutputJob } from '@dockflow/plugin-pcb/functions/run-output-job';
 import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '@dockflow/client/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
 import type { CliResult } from './kicad-script-runner';
 
 export function executeCli(input: {

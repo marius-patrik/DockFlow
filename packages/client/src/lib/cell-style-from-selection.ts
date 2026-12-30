@@ -3,10 +3,10 @@ import { findCellStyle } from './find-cell-style';
 import { normalizeCellStyleName } from './normalize-cell-style-name';
 import { parseA1Range } from './parse-a1-range';
 import { resolveCellStyle } from './resolve-cell-style';
-import { MAX_STYLE_CELLS } from './sheet-cell-styles';
+import { MAX_STYLE_CELLS } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
 import { findSheet } from './sheet-cell-styles-find-sheet';
 import { materialise } from './sheet-cell-styles-materialise';
-import type { SheetCellStyle, SheetWorkbook } from './sheet-model';
+import type { SheetCellStyle, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function cellStyleFromSelection(
   workbook: SheetWorkbook,

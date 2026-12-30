@@ -1,4 +1,4 @@
-import { RETENTION_MAX_MINUTES } from './github-codespaces-copilot';
+import { RETENTION_MAX_MINUTES } from '@dockflow/lib/github-codespaces-copilot';
 
 export function validateRetention(minutes: number | undefined): string | null {
   if (minutes === undefined) return null;

@@ -1,4 +1,4 @@
-import { musicTracks } from '@dockflow/client/db/schema';
+import { musicTracks } from './db/schema';
 import { classifyIngestFiles } from '@dockflow/client/lib/classify-ingest-files';
 import { coalesceWatchEvents } from '@dockflow/client/lib/coalesce-watch-events';
 import { libraryShareAccess } from '@dockflow/client/lib/library-share-access';

@@ -1,4 +1,4 @@
-import type { ArtworkPalette } from './music-visualizer';
+import type { ArtworkPalette } from '@dockflow/plugin-music/functions/music-visualizer';
 
 function rgbToHex(r: number, g: number, b: number): string {
   const part = (value: number) =>

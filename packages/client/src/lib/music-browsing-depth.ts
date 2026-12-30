@@ -11,8 +11,8 @@ import {
   type LibraryTrackLike,
   sortLibraryTracks,
 } from './music-library';
-import { normalizeExtendedMetadata } from './music-metadata-depth/normalize-extended-metadata';
-import { splitArtists } from './music-metadata-depth/split-artists';
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
+import { splitArtists } from '@dockflow/plugin-music/functions/music-metadata-depth/split-artists';
 
 export interface BrowsingTrack extends LibraryTrackLike {
   playCount?: number;

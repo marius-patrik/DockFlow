@@ -1,8 +1,8 @@
 import i18n from '@/i18n';
-import { documentPathFromPanelId } from '@/lib/document';
+import { documentPathFromPanelId } from '@dockflow/plugin-document/functions/document';
 import type { PanelId } from '@/lib/layout/panel-ids';
-import { isTerminalPanelId } from '@/lib/terminal-sessions/is-terminal-panel-id';
-import { terminalSessionNumber } from '@/lib/terminal-sessions/terminal-session-number';
+import { isTerminalPanelId } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
+import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
 import { BROWSER_PAGE_PREFIX, PANEL_REGISTRY, SEARCH_EDITOR_PREFIX } from './panel-registry';
 import { pathFromPanelId } from './path-from-panel-id';
 

@@ -1,4 +1,4 @@
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Distribute shapes with equal gaps; the outermost shapes stay put. */
 export function distributeShapes(

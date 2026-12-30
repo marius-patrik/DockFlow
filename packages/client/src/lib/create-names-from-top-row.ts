@@ -1,5 +1,5 @@
 import { formatA1Range } from '@/lib/format-a1-range';
-import { isValidDefinedName, type SheetWorkbook } from '@/lib/sheet-model';
+import { isValidDefinedName, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { upsertDefinedName } from './upsert-defined-name';
 
 /**

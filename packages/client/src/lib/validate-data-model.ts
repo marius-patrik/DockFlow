@@ -1,5 +1,5 @@
 import { daxReferences } from './dax-references';
-import type { DataModel, DataModelTable, DataModelValidation } from './sheet-data-model';
+import type { DataModel, DataModelTable, DataModelValidation } from '@dockflow/plugin-sheet/functions/sheet-data-model';
 
 function balanced(expression: string): boolean {
   const stack: string[] = [];

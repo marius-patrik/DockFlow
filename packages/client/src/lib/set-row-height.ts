@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from './sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clone } from './sheet-structure-clone';
 import { displayText } from './sheet-structure-display-text';
 import { pickSheet } from './sheet-structure-pick-sheet';

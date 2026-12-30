@@ -1,4 +1,4 @@
-import { docSnapshots } from '@dockflow/client/db/doc-log-schema';
+import { docSnapshots } from './db/doc-log-schema';
 import { eq, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
 import { latestDocSnapshot } from './doc-snapshot-latest-doc-snapshot';

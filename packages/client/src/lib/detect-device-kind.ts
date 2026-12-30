@@ -1,4 +1,4 @@
-import type { MusicDeviceKind } from './music-devices';
+import type { MusicDeviceKind } from '@dockflow/plugin-music/functions/music-devices';
 
 /** Classify a client from its user agent + platform hints. */
 export function detectDeviceKind(userAgent: string, platform = ''): MusicDeviceKind {

@@ -1,5 +1,5 @@
-import { normalizeGenerativeStudy } from '@dockflow/client/lib/cad/normalize-generative-study';
-import type { CadGenerativeStudy } from '@dockflow/client/lib/cad-types';
+import { normalizeGenerativeStudy } from '@dockflow/plugin-cad/functions/normalize-generative-study';
+import type { CadGenerativeStudy } from '@dockflow/plugin-cad/functions/cad-types';
 
 export function generativeCombos(study: CadGenerativeStudy) {
   const normalized = normalizeGenerativeStudy(study);

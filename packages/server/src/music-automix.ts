@@ -1,4 +1,4 @@
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { harmonicNext } from '@dockflow/client/lib/harmonic-next';
 import type { AutomixTrack } from '@dockflow/client/lib/music-automix';
 import { planAutomix } from '@dockflow/client/lib/plan-automix';

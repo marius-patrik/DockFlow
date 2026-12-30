@@ -1,5 +1,5 @@
 import { compareCells } from './compare-cells';
-import type { SheetCell, SheetWorkbook } from './sheet-model';
+import type { SheetCell, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { cellAt } from './sheet-sort-filter-cell-at';
 import { isBlank } from './sheet-sort-filter-is-blank';
 import { pickSheet } from './sheet-sort-filter-pick-sheet';

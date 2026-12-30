@@ -1,4 +1,4 @@
-import type { SlideShape } from './slide-model';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { validateTrim } from './validate-trim';
 
 export function playbackPlan(shape: SlideShape) {

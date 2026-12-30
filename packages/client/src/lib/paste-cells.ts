@@ -1,5 +1,5 @@
 import { parseA1Range } from './parse-a1-range';
-import type { SheetClipboardPayload, SheetPasteMode, SheetPasteOperation } from './sheet-clipboard';
+import type { SheetClipboardPayload, SheetPasteMode, SheetPasteOperation } from '@dockflow/plugin-sheet/functions/sheet-clipboard';
 import { cellAt } from './sheet-clipboard-cell-at';
 import { clone } from './sheet-clipboard-clone';
 import { isBlank } from './sheet-clipboard-is-blank';
@@ -8,7 +8,7 @@ import { pickSheet } from './sheet-clipboard-pick-sheet';
 import { requireRange } from './sheet-clipboard-require-range';
 import { resolveStyle } from './sheet-clipboard-resolve-style';
 import { setCell } from './sheet-clipboard-set-cell';
-import { columnLetters, type SheetCell, type SheetWorkbook } from './sheet-model';
+import { columnLetters, type SheetCell, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { shiftFormula } from './shift-formula';
 
 function styleExceptBorders(

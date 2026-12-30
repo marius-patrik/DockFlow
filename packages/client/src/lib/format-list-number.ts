@@ -1,4 +1,4 @@
-import type { NumberStyle } from './slide-paragraph';
+import type { NumberStyle } from '@dockflow/plugin-slide/functions/slide-paragraph';
 import { toAlpha } from './to-alpha';
 import { toRoman } from './to-roman';
 

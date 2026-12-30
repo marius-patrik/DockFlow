@@ -1,6 +1,6 @@
-import { THEME_COLOR_SLOTS } from './slide-design';
+import { THEME_COLOR_SLOTS } from '@dockflow/plugin-slide/functions/slide-design';
 import { makeTheme } from './slide-design-make-theme';
-import type { SlideTheme } from './slide-model';
+import type { SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 import { themeColors } from './theme-colors';
 import { withThemeColors } from './with-theme-colors';
 

@@ -1,4 +1,4 @@
-import type { MidiIssue, Reader } from './music-midi';
+import type { MidiIssue, Reader } from '@dockflow/plugin-music/functions/music-midi';
 
 /** SysEx body (status 0xf0/0xf7 already consumed); false stops the track. */
 export function skipSysEx(reader: Reader, issues: MidiIssue[]): boolean {

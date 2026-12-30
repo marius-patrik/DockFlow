@@ -1,4 +1,4 @@
-import { SLIDE_TEMPLATES, type SlideTemplate } from './slide-templates';
+import { SLIDE_TEMPLATES, type SlideTemplate } from '@dockflow/plugin-slide/functions/slide-templates';
 
 export function searchSlideTemplates(query = ''): SlideTemplate[] {
   const needle = query.trim().toLowerCase();

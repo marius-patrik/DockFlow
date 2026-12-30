@@ -1,4 +1,4 @@
-import type { CommitActivityWeek } from './github-insights';
+import type { CommitActivityWeek } from '@dockflow/lib/github-insights';
 
 export function summariseCommitActivity(weeks: CommitActivityWeek[]) {
   const sorted = [...weeks].sort((a, b) => a.weekStart - b.weekStart);

@@ -1,4 +1,4 @@
-import { columnLetters, type SheetPageSetup } from './sheet-model';
+import { columnLetters, type SheetPageSetup } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 export function printTitlesRefs(setup: SheetPageSetup): {
   rows?: string | undefined;

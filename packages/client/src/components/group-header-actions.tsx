@@ -27,8 +27,8 @@ import {
   floatGroup,
   pathFromPanelId,
 } from '@/lib/layout';
-import { filterTabsByQuery } from '@/lib/panel-ux/filter-tabs-by-query';
-import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
+import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
+import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
 import { useAppStore } from '@/store/app-store';
 import { NewTabMenu } from './GroupHeaderActions-new-tab-menu';
 import { useTabPlusAlignment } from './GroupHeaderActions-use-tab-plus-alignment';

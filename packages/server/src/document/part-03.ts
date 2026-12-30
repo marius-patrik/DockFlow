@@ -1,8 +1,8 @@
 /** document router procedures, part 3 of 3 — merged by ../document.ts. */
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { documentStates } from '@dockflow/client/db/document-schema';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { documentStates } from '../db/document-schema';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   abstractNumXml,
   applyNumberingValue,

@@ -1,4 +1,4 @@
-import { normalizeDocument, type VectorDocument } from '@dockflow/client/lib/illustrator/model';
+import { normalizeDocument, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { decodePDFRawStream, type PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 

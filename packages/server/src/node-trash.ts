@@ -1,5 +1,5 @@
-import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
-import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
+import { CAD_RECOVERY_PREFIX } from '@dockflow/plugin-cad/functions/documents';
+import { CAD_VERSION_PREFIX } from '@dockflow/plugin-cad/functions/versioning';
 import {
   and,
   asc,

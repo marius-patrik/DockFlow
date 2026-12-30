@@ -1,4 +1,4 @@
-import type { PdfSource } from './pdf';
+import type { PdfSource } from '@dockflow/plugin-document/functions/pdf';
 
 export function pdfSourceTitle(source: PdfSource): string {
   if (source.kind === 'path') return source.path.split('/').pop() ?? source.path;

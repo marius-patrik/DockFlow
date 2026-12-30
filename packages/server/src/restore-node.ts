@@ -1,4 +1,4 @@
-import { nodes } from '@dockflow/client/db/schema';
+import { nodes } from './db/schema';
 import { and, eq, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { nodePermissionCache } from './node-permissions';
 import type { Db, RestoreNodeResult } from './node-trash';

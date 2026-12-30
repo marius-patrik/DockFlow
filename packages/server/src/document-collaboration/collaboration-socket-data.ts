@@ -1,4 +1,4 @@
-import { makeAuthor } from '@dockflow/client/lib/document/make-author';
+import { makeAuthor } from '@dockflow/plugin-document/functions/make-author';
 import type { CollaborationSocketData } from './room-hub';
 
 export function collaborationSocketData(

@@ -1,5 +1,5 @@
-import { getDb } from '@dockflow/client/db/index';
-import { hostCapabilityGrants } from '@dockflow/client/db/tables/host-capability-grants';
+import { getDb } from './db';
+import { hostCapabilityGrants } from './db/tables/host-capability-grants';
 import { and, eq } from 'drizzle-orm';
 import { validateCapabilityGrant } from './validate-capability-grant';
 import { writeAuditAndOutbox } from './write-audit-and-outbox';

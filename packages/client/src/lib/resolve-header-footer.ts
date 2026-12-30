@@ -1,6 +1,6 @@
 import { formatFieldDate } from './format-field-date';
-import type { ResolvedHeaderFooter } from './slide-comments-text';
-import type { SlideDeck } from './slide-model';
+import type { ResolvedHeaderFooter } from '@dockflow/plugin-slide/functions/slide-comments-text';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** What shows on a slide; empty strings render nothing. Title slide is
  * index 0 when don't-show-on-title is set. */

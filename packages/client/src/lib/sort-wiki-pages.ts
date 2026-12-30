@@ -1,4 +1,4 @@
-import type { WikiPageKind, WikiPageRef } from './github-wiki';
+import type { WikiPageKind, WikiPageRef } from '@dockflow/lib/github-wiki';
 
 /** Home first, then alphabetical; special pages last in fixed order. */
 export function sortWikiPages(pages: WikiPageRef[]): WikiPageRef[] {

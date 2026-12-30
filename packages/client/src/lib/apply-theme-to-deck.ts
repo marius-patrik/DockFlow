@@ -1,4 +1,4 @@
-import type { SlideDeck, SlideTheme } from './slide-model';
+import type { SlideDeck, SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Apply a theme deck-wide: backgrounds, placeholder text colour/fonts,
  * and the accent fill of section bands. Free shapes keep their colours. */

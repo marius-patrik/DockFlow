@@ -1,4 +1,4 @@
-import type { PdfRect } from './pdf';
+import type { PdfRect } from '@dockflow/plugin-document/functions/pdf';
 
 /**
  * Re-project a page-fraction rect captured at one view rotation to another.

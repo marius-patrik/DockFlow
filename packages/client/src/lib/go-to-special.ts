@@ -5,12 +5,12 @@ import {
   type SheetGoToSpecialKind,
   type SheetGoToSpecialResult,
   type SheetGoToTarget,
-} from './sheet-find-replace';
+} from '@dockflow/plugin-sheet/functions/sheet-find-replace';
 import { locatedCells } from './sheet-find-replace-located-cells';
 import { parseRef } from './sheet-find-replace-parse-ref';
 import { rangeRef } from './sheet-find-replace-range-ref';
 import { sheetByName } from './sheet-find-replace-sheet-by-name';
-import type { SheetCell, SheetWorkbook, SheetWorksheet } from './sheet-model';
+import type { SheetCell, SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 function cellType(cell: SheetCell): SheetCellTypeFilter | null {
   if (cell.v === undefined || cell.v === null || cell.v === '') return null;

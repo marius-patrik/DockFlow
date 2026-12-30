@@ -1,5 +1,5 @@
-import type { SlideDeck } from './slide-model';
-import type { SlideStatistics } from './slide-operations';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import type { SlideStatistics } from '@dockflow/plugin-slide/functions/slide-operations';
 
 export function slideStatistics(deck: SlideDeck): SlideStatistics {
   const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;

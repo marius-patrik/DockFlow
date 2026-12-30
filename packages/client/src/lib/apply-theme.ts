@@ -1,6 +1,6 @@
 import { applyThemeToWorkbook } from './apply-theme-to-workbook';
-import type { SheetTheme, SheetWorkbook } from './sheet-model';
-import { THEME_GALLERY } from './sheet-themes';
+import type { SheetTheme, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { THEME_GALLERY } from '@dockflow/plugin-sheet/functions/sheet-themes';
 
 export function applyTheme(
   workbook: SheetWorkbook,

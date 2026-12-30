@@ -11,12 +11,12 @@ import {
   HIGH_CONTRAST_VIEWPORT,
   normalizeCadAccessibility,
   normalizeCadLocale,
-} from '@dockflow/client/lib/cad/accessibility';
+} from '@dockflow/plugin-cad/functions/accessibility';
 import {
   captureJointAction,
   explodeOffsets,
   sampleStoryboard,
-} from '@dockflow/client/lib/cad/animation';
+} from '@dockflow/plugin-cad/functions/animation';
 import {
   batchPlan,
   CAD_COMMANDS,
@@ -29,8 +29,8 @@ import {
   normalizeCustomisation,
   parseAddInManifest,
   runCadScript,
-} from '@dockflow/client/lib/cad/customisation';
-import { cutAcrossBend } from '@dockflow/client/lib/cad/cut-across-bend';
+} from '@dockflow/plugin-cad/functions/customisation';
+import { cutAcrossBend } from '@dockflow/plugin-cad/functions/cut-across-bend';
 import {
   drawingSheetToSvg,
   drawingToDxf,
@@ -40,7 +40,7 @@ import {
   generateDrawing,
   renumberBalloons,
   verifyPrintScale,
-} from '@dockflow/client/lib/cad/drawings';
+} from '@dockflow/plugin-cad/functions/drawings';
 import {
   coolingStudy,
   ELECTRONICS_SCOPE,
@@ -52,24 +52,24 @@ import {
   outlineFromBodyFace,
   outlineFromSketch,
   pullOutlineToBoard,
-} from '@dockflow/client/lib/cad/electronics';
+} from '@dockflow/plugin-cad/functions/electronics';
 import {
   defaultRenderScene,
   focalLengthToFovDeg,
   RENDER_ENVIRONMENTS,
   RENDER_RESOLUTION_PRESETS,
-} from '@dockflow/client/lib/cad/render';
+} from '@dockflow/plugin-cad/functions/render';
 import {
   nestFlatPattern,
   SHEET_METAL_RULE_LIBRARY,
   sheetMetalFlatPattern,
-} from '@dockflow/client/lib/cad/sheet-metal';
+} from '@dockflow/plugin-cad/functions/sheet-metal';
 import type {
   CadDesign,
   CadDrawing,
   CadRenderScene,
   CadStoryboard,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { parseBoard } from '@dockflow/plugin-pcb/functions/board';
 import { TRPCError } from '@trpc/server';

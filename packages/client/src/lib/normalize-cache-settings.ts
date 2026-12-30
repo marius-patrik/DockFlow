@@ -1,4 +1,4 @@
-import type { PartialUndefined } from './omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { type CacheSettings, DEFAULT_CACHE } from './video-streaming';
 import { clamp } from './video-streaming-clamp';
 

@@ -1,4 +1,4 @@
-import type { FindOptions } from './slide-editing';
+import type { FindOptions } from '@dockflow/plugin-slide/functions/slide-editing';
 import { matchOffsets } from './slide-editing-match-offsets';
 
 /** Split text into plain/highlighted segments for canvas find marks. */

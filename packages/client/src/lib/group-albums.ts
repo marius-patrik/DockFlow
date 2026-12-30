@@ -1,7 +1,7 @@
 import { foldLibraryText } from './fold-library-text';
 import type { AlbumGroup, LibraryTrackLike } from './music-library';
 import { albumSortKey } from './music-library-album-sort-key';
-import { normalizeExtendedMetadata } from './music-metadata-depth/normalize-extended-metadata';
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
 
 export function groupAlbums<T extends LibraryTrackLike>(tracks: T[]): AlbumGroup<T>[] {
   const groups = new Map<string, AlbumGroup<T>>();

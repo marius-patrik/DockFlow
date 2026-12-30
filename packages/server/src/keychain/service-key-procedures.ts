@@ -1,4 +1,4 @@
-import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
+import { serviceKeys } from '../db/tables/service-keys';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { aiProviderConfigRecord } from '@dockflow/plugin-keychain/functions/service-keys/ai-provider-config-record';
 import { decodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/decode-opensubtitles-credential';

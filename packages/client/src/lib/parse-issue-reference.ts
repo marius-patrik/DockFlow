@@ -1,4 +1,4 @@
-import type { IssueReference } from './github-issue-relations';
+import type { IssueReference } from '@dockflow/lib/github-issue-relations';
 
 /**
  * Parse an issue reference typed by the user: `12`, `#12`,

@@ -1,4 +1,4 @@
-import type { MusicDeviceState } from './music-devices';
+import type { MusicDeviceState } from '@dockflow/plugin-music/functions/music-devices';
 
 export function emptyDeviceState(): MusicDeviceState {
   return {

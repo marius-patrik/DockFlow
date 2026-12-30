@@ -1,4 +1,4 @@
-import { type LaunchVariables, substituteLaunchVariables } from './debug-launch';
+import { type LaunchVariables, substituteLaunchVariables } from '@dockflow/plugin-code/functions/debug-launch';
 
 /**
  * preLaunchTask / postDebugTask planning (VS Code parity §12 + §21):

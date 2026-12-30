@@ -1,4 +1,4 @@
-import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
+import { serviceKeys } from '../db/tables/service-keys';
 import type { ProviderCredentials } from '@dockflow/client/lib/video-subtitles';
 import { encodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/encode-opensubtitles-credential';
 import { openSubtitlesConfigRecord } from '@dockflow/plugin-keychain/functions/service-keys/opensubtitles-config-record';

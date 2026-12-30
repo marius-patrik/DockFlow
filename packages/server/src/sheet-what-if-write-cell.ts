@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import type { CellValue } from './sheet-calc';
 import type { ParsedRef } from './sheet-what-if';
 

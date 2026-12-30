@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from '@dockflow/client/db/workspace-schema';
+import type { WorkspaceRole } from './db/workspace-schema';
 import type { WorkspaceTransferPlan } from './ownership-transfer';
 
 export function planWorkspaceOwnershipTransfer(input: {

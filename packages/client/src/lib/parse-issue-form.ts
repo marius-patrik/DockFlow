@@ -1,4 +1,4 @@
-import { FIELD_TYPES, type GitHubTemplate, type TemplateField } from './github-thread-discovery';
+import { FIELD_TYPES, type GitHubTemplate, type TemplateField } from '@dockflow/plugin-forge/functions/github-thread-discovery';
 import { splitList } from './github-thread-discovery-split-list';
 import { unquote } from './github-thread-discovery-unquote';
 

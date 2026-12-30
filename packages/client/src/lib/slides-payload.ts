@@ -1,5 +1,5 @@
-import type { SlideClipboardPayload } from './slide-clipboard';
-import type { Slide, SlideTheme } from './slide-model';
+import type { SlideClipboardPayload } from '@dockflow/plugin-slide/functions/slide-clipboard';
+import type { Slide, SlideTheme } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function slidesPayload(slides: Slide[], theme: SlideTheme): SlideClipboardPayload {
   return {

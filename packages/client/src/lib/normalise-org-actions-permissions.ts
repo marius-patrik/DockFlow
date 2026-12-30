@@ -1,4 +1,4 @@
-import type { OrgActionsPermissions } from './github-org-settings';
+import type { OrgActionsPermissions } from '@dockflow/lib/github-org-settings';
 
 export function normaliseOrgActionsPermissions(raw: {
   enabled_repositories?: string;

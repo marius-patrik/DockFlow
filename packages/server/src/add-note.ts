@@ -1,4 +1,4 @@
-import type { SheetNote, SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetNote, SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { sheetOrThrow } from './sheet-review-sheet-or-throw';
 import { uid } from './sheet-review-uid';
 

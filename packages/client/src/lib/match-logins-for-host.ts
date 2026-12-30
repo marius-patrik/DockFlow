@@ -1,5 +1,5 @@
-import { MATCH_RANK } from './keychain-autofill';
-import type { DecryptedItem } from './keychain-types';
+import { MATCH_RANK } from '@dockflow/plugin-keychain/functions/keychain-autofill';
+import type { DecryptedItem } from '@dockflow/plugin-keychain/functions/keychain-types';
 import { matchHost } from './match-host';
 
 /** Login items that match a host, best match first, favourites first. */

@@ -1,6 +1,6 @@
 /** Part 1 of 2 — split from ../shared.ts; entry re-exports all parts. */
 import path from 'node:path';
-import type { documentStates } from '@dockflow/client/db/document-schema';
+import type { documentStates } from '../../db/document-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '@dockflow/lib/document-types';
 import { BORDER_ART } from '@dockflow/plugin-document/functions/design';

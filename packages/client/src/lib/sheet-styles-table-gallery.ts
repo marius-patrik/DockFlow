@@ -1,4 +1,4 @@
-import { TABLE_ACCENTS, type TableStyleEntry } from './sheet-styles';
+import { TABLE_ACCENTS, type TableStyleEntry } from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { tint } from './tint';
 
 export function tableGallery(): TableStyleEntry[] {

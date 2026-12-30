@@ -1,7 +1,7 @@
 import { inkBounds } from './ink-bounds';
 import { isClosedStroke } from './is-closed-stroke';
 import { recogniseInk } from './recognise-ink';
-import { makeSlideShape, type SlideShape } from './slide-model';
+import { makeSlideShape, type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Replace an ink stroke with the recognised geometric shape (or a
  * closed/open freeform when unrecognised and `freeform` is set). */

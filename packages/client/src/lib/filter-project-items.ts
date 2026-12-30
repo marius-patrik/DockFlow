@@ -1,4 +1,4 @@
-import type { ProjectItem } from './github-projects';
+import type { ProjectItem } from '@dockflow/lib/github-projects';
 
 /** Diacritics-insensitive multi-word filter over title/repo/state/values. */
 export function filterProjectItems(items: ProjectItem[], query: string): ProjectItem[] {

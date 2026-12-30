@@ -1,4 +1,4 @@
-import { PUBLIC_SUFFIXES } from './keychain-bridge-validation';
+import { PUBLIC_SUFFIXES } from '@dockflow/plugin-keychain/functions/keychain-bridge-validation';
 import { normalizeHost } from './normalize-host';
 
 /** True when the host is a registrable domain or a subdomain of one. */

@@ -1,7 +1,7 @@
 import {
   type CadJointSnapCandidate,
   snapJointOrigin,
-} from '@dockflow/client/lib/cad/joint-origin-snap';
+} from '@dockflow/plugin-cad/functions/joint-origin-snap';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

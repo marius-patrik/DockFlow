@@ -1,5 +1,5 @@
 import { backgroundMirrorColor } from './background-mirror-color';
-import { type SlideBackgroundFill, type SlideDeck, slideBackgroundFillSchema } from './slide-model';
+import { type SlideBackgroundFill, type SlideDeck, slideBackgroundFillSchema } from '@dockflow/plugin-slide/functions/slide-model';
 
 export function applyBackgroundFill(
   deck: SlideDeck,

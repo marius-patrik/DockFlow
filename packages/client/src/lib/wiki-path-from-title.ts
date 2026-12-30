@@ -1,4 +1,4 @@
-import { WIKI_EXTENSIONS } from './github-wiki';
+import { WIKI_EXTENSIONS } from '@dockflow/lib/github-wiki';
 
 /**
  * Title -> filename the way github.com does it: spaces become

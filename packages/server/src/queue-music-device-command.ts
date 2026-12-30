@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { deviceOnline } from '@dockflow/client/lib/device-online';
-import { MAX_QUEUED_COMMANDS } from '@dockflow/client/lib/music-devices';
+import { MAX_QUEUED_COMMANDS } from '@dockflow/plugin-music/functions/music-devices';
 import { normalizeDeviceCommand } from '@dockflow/client/lib/normalize-device-command';
 import { accountDevices } from './music-devices-account-devices';
 

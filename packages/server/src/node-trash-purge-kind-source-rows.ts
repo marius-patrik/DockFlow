@@ -1,6 +1,6 @@
-import { cadDesigns } from '@dockflow/client/db/schema';
-import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
-import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
+import { cadDesigns } from './db/schema';
+import { CAD_RECOVERY_PREFIX } from '@dockflow/plugin-cad/functions/documents';
+import { CAD_VERSION_PREFIX } from '@dockflow/plugin-cad/functions/versioning';
 import { and, eq, inArray, like } from 'drizzle-orm';
 import { legacyNodeId } from './legacy-node-id';
 import { SOURCE_TABLES, type SourceGroup, type Tx } from './node-trash';

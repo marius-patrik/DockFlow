@@ -10,7 +10,7 @@ import {
   type MixTrackLike,
   MOOD_TARGETS,
   type Scored,
-} from './music-dynamic-mixes';
+} from '@dockflow/plugin-music/functions/music-dynamic-mixes';
 import { affinityScores } from './music-dynamic-mixes-affinity-scores';
 import { finish } from './music-dynamic-mixes-finish';
 import { inRange } from './music-dynamic-mixes-in-range';

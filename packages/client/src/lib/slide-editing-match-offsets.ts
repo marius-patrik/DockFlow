@@ -1,4 +1,4 @@
-import { type FindOptions, WORD_CHAR } from './slide-editing';
+import { type FindOptions, WORD_CHAR } from '@dockflow/plugin-slide/functions/slide-editing';
 
 export function matchOffsets(text: string, query: string, options: FindOptions): number[] {
   if (!query) return [];

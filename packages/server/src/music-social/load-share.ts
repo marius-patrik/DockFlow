@@ -1,4 +1,4 @@
-import { musicShares } from '@dockflow/client/db/schema';
+import { musicShares } from '../db/schema';
 import { isShareToken } from '@dockflow/client/lib/is-share-token';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';

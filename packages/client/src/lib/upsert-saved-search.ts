@@ -1,4 +1,4 @@
-import { MAX_SAVED_SEARCHES, type SavedGitHubSearch } from './github-search';
+import { MAX_SAVED_SEARCHES, type SavedGitHubSearch } from '@dockflow/lib/github-search';
 
 export function upsertSavedSearch(
   saved: SavedGitHubSearch[],

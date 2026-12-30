@@ -1,6 +1,6 @@
 import Editor from '@monaco-editor/react';
 import { Skeleton } from '@/components/ui/skeleton';
-import { registerMermaidLanguage } from '@/lib/mermaid-lang';
+import { registerMermaidLanguage } from '@dockflow/plugin-diagram/functions/mermaid-lang';
 import { registerMonacoClipboard } from '@/lib/register-monaco-clipboard';
 import { useMonacoOptions } from '@/lib/use-monaco-options';
 import { useMonacoTheme } from '@/lib/use-monaco-theme';

@@ -1,4 +1,4 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { SheetCalculator } from './sheet-calc';
 import { cellsIn } from './sheet-rules-cells-in';

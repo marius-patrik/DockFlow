@@ -1,4 +1,4 @@
-import { PUBLIC_SUFFIXES } from './keychain-bridge-validation';
+import { PUBLIC_SUFFIXES } from '@dockflow/plugin-keychain/functions/keychain-bridge-validation';
 import { normalizeHost } from './normalize-host';
 
 export function isPublicSuffix(host: string): boolean {

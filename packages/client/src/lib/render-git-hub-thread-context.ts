@@ -1,4 +1,4 @@
-import type { GitHubThreadContextInput } from './github-shell';
+import type { GitHubThreadContextInput } from '@dockflow/lib/github-shell';
 
 /** Canonical context-bus body for an issue/PR sent to Agent/Assistant/ACP. */
 export function renderGitHubThreadContext(input: GitHubThreadContextInput): string {

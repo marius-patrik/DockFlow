@@ -1,4 +1,4 @@
-import { columnIndex } from '@dockflow/client/lib/sheet-model';
+import { columnIndex } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { MAX_SHEET_COLUMN, MAX_SHEET_ROW } from './sheet-view';
 
 /** Parse A1 or A1:B2 into a 0-based range. */

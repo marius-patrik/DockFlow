@@ -1,4 +1,4 @@
-import { type MidiEvent, type MidiIssue, type MidiTrack, Reader } from './music-midi';
+import { type MidiEvent, type MidiIssue, type MidiTrack, Reader } from '@dockflow/plugin-music/functions/music-midi';
 import { channelEvent } from './music-midi-channel-event';
 import { metaEvent } from './music-midi-meta-event';
 import { nextStatus } from './music-midi-next-status';

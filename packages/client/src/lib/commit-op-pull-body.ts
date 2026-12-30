@@ -1,4 +1,4 @@
-import type { CommitOpKind, CommitOpTarget } from './github-commit-ops';
+import type { CommitOpKind, CommitOpTarget } from '@dockflow/lib/github-commit-ops';
 import { isMergeCommit } from './is-merge-commit';
 
 export function commitOpPullBody(kind: CommitOpKind, target: CommitOpTarget): string {

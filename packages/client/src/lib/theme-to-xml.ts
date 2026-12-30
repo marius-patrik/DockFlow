@@ -1,6 +1,6 @@
-import type { SheetTheme, SheetThemeColorSlot } from './sheet-model';
-import { EFFECT_STYLES } from './sheet-theme-xml';
-import { THEME_COLOR_SLOTS } from './sheet-themes';
+import type { SheetTheme, SheetThemeColorSlot } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { EFFECT_STYLES } from '@dockflow/plugin-sheet/functions/sheet-theme-xml';
+import { THEME_COLOR_SLOTS } from '@dockflow/plugin-sheet/functions/sheet-themes';
 
 const escapeXml = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

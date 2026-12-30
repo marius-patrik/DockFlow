@@ -1,4 +1,4 @@
-import type { OfflineCollection, OfflineTrackLike } from './music-offline';
+import type { OfflineCollection, OfflineTrackLike } from '@dockflow/plugin-music/functions/music-offline';
 import { makeCollection } from './music-offline-make-collection';
 
 export function playlistCollection(

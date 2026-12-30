@@ -4,7 +4,7 @@ import type { AlbumPage, BrowsingTrack } from './music-browsing-depth';
 import { albumArtistOf } from './music-browsing-depth-album-artist-of';
 import { totalDuration } from './music-browsing-depth-total-duration';
 import { unique } from './music-browsing-depth-unique';
-import { normalizeExtendedMetadata } from './music-metadata-depth/normalize-extended-metadata';
+import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/normalize-extended-metadata';
 
 export function albumPage(tracks: BrowsingTrack[], album: string, artist = ''): AlbumPage | null {
   const foldedAlbum = foldLibraryText(album);
