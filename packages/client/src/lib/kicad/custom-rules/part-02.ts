@@ -72,6 +72,32 @@ export function compileCondition(text: string): {
     pos++;
     return token;
   };
+  // KiCad property-to-property comparison, e.g. `A.Net != B.Net`.
+  const parsePropertyCompare = (
+    side: 'A' | 'B',
+    member: string,
+    op: string,
+  ): ConditionNode | null | undefined => {
+    if ((tokens[pos] === 'A' || tokens[pos] === 'B') && tokens[pos + 1] === '.') {
+      const otherSide = take() as 'A' | 'B';
+      take('.');
+      const otherProperty = take();
+      if (!otherProperty) {
+        errors.push(`Expected property after ${otherSide}. in condition`);
+        return null;
+      }
+      if (!(CONDITION_PROPERTIES as readonly string[]).includes(otherProperty))
+        errors.push(
+          `Unknown condition property ${otherSide}.${otherProperty} (known: ${CONDITION_PROPERTIES.join(', ')})`,
+        );
+      else if (NUMERIC_PROPERTIES.has(member) !== NUMERIC_PROPERTIES.has(otherProperty))
+        errors.push(
+          `Type mismatch in condition: ${side}.${member} and ${otherSide}.${otherProperty} must both be numeric or both be strings`,
+        );
+      return { kind: 'compareProperty', side, property: member, op, otherSide, otherProperty };
+    }
+    return undefined;
+  };
   const parsePrimary = (): ConditionNode | null => {
     if (take('(')) {
       const inner = parseOr();
@@ -118,6 +144,8 @@ export function compileCondition(text: string): {
       errors.push(`Expected comparison after ${side}.${member} (got "${op ?? 'end'}")`);
       return null;
     }
+    const propertyCompare = parsePropertyCompare(side, member, op);
+    if (propertyCompare !== undefined) return propertyCompare;
     const literalToken = take();
     if (literalToken === undefined) {
       errors.push(`Missing value after ${side}.${member} ${op}`);
@@ -166,6 +194,7 @@ export function compileCondition(text: string): {
 export function propertyValue(item: RuleItem, property: string): string | number {
   switch (property) {
     case 'Net':
+    case 'NetName':
       return item.net;
     case 'NetClass':
       return item.netClass;
@@ -188,6 +217,101 @@ export function propertyValue(item: RuleItem, property: string): string | number
   }
 }
 
+/** KiCad string wildcards: `*` any run, `?` one character, case-insensitive. */
+export function wildcardMatch(pattern: string, value: string): boolean {
+  const source = pattern
+    .split('')
+    .map((ch) => (ch === '*' ? '.*' : ch === '?' ? '.' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    .join('');
+  return new RegExp(`^${source}$`, 'i').test(value);
+}
+
+export function compareValues(
+  value: string | number,
+  op: string,
+  other: string | number,
+  wildcard = false,
+): boolean {
+  if (typeof value === 'number' && typeof other === 'number') {
+    switch (op) {
+      case '==':
+        return Math.abs(value - other) < 1e-9;
+      case '!=':
+        return Math.abs(value - other) >= 1e-9;
+      case '<':
+        return value < other;
+      case '<=':
+        return value <= other;
+      case '>':
+        return value > other;
+      default:
+        return value >= other;
+    }
+  }
+  const left = String(value).toLowerCase();
+  const right = String(other).toLowerCase();
+  if (op === '==' || op === '!=') {
+    const equal = wildcard ? wildcardMatch(right, left) : left === right;
+    return op === '!=' ? !equal : equal;
+  }
+  switch (op) {
+    case '<':
+      return left < right;
+    case '<=':
+      return left <= right;
+    case '>':
+      return left > right;
+    default:
+      return left >= right;
+  }
+}
+
+export function evaluateCall(
+  node: Extract<ConditionNode, { kind: 'call' }>,
+  a: RuleItem,
+  b: RuleItem | undefined,
+  board: Board | undefined,
+): boolean {
+  const item = node.side === 'A' ? a : b;
+  if (!item) return false;
+  switch (node.fn) {
+    case 'inNetClass':
+    case 'hasNetclass':
+      return item.netClass.toLowerCase() === node.arg.toLowerCase();
+    case 'existsOnLayer':
+      return item.layer === node.arg || item.type === 'via' || item.type === 'pad';
+    case 'memberOf':
+      return item.reference.toLowerCase().startsWith(node.arg.toLowerCase());
+    case 'memberOfFootprint':
+      return wildcardMatch(node.arg, item.reference);
+    case 'intersectsCourtyard':
+    case 'insideCourtyard': {
+      if (!board) return item.reference === node.arg;
+      const target = board.footprints.find((fp) => fp.reference === node.arg);
+      if (!target) return false;
+      return (
+        Math.abs(item.x - target.x) <= target.courtyardWidth / 2 &&
+        Math.abs(item.y - target.y) <= target.courtyardHeight / 2
+      );
+    }
+    case 'intersectsArea':
+    case 'insideArea': {
+      if (!board) return false;
+      return board.zones.some(
+        (zone) =>
+          (zone.name ?? '').toLowerCase() === node.arg.toLowerCase() &&
+          zone.polygon.length > 0 &&
+          item.x >= Math.min(...zone.polygon.map((point) => point[0])) &&
+          item.x <= Math.max(...zone.polygon.map((point) => point[0])) &&
+          item.y >= Math.min(...zone.polygon.map((point) => point[1])) &&
+          item.y <= Math.max(...zone.polygon.map((point) => point[1])),
+      );
+    }
+    default:
+      return false;
+  }
+}
+
 export function evaluateNode(
   node: ConditionNode,
   a: RuleItem,
@@ -204,61 +328,20 @@ export function evaluateNode(
     case 'compare': {
       const item = node.side === 'A' ? a : b;
       if (!item) return false;
-      const value = propertyValue(item, node.property);
-      if (typeof value === 'number' && typeof node.literal === 'number') {
-        switch (node.op) {
-          case '==':
-            return Math.abs(value - node.literal) < 1e-9;
-          case '!=':
-            return Math.abs(value - node.literal) >= 1e-9;
-          case '<':
-            return value < node.literal;
-          case '<=':
-            return value <= node.literal;
-          case '>':
-            return value > node.literal;
-          default:
-            return value >= node.literal;
-        }
-      }
-      const equal = String(value).toLowerCase() === String(node.literal).toLowerCase();
-      return node.op === '!=' ? !equal : equal;
+      return compareValues(propertyValue(item, node.property), node.op, node.literal, true);
     }
-    case 'call': {
+    case 'compareProperty': {
       const item = node.side === 'A' ? a : b;
-      if (!item) return false;
-      switch (node.fn) {
-        case 'inNetClass':
-          return item.netClass.toLowerCase() === node.arg.toLowerCase();
-        case 'existsOnLayer':
-          return item.layer === node.arg || item.type === 'via' || item.type === 'pad';
-        case 'memberOf':
-          return item.reference.toLowerCase().startsWith(node.arg.toLowerCase());
-        case 'intersectsCourtyard': {
-          if (!board) return item.reference === node.arg;
-          const target = board.footprints.find((fp) => fp.reference === node.arg);
-          if (!target) return false;
-          return (
-            Math.abs(item.x - target.x) <= target.courtyardWidth / 2 &&
-            Math.abs(item.y - target.y) <= target.courtyardHeight / 2
-          );
-        }
-        case 'intersectsArea': {
-          if (!board) return false;
-          return board.zones.some(
-            (zone) =>
-              (zone.name ?? '').toLowerCase() === node.arg.toLowerCase() &&
-              zone.polygon.length > 0 &&
-              item.x >= Math.min(...zone.polygon.map((point) => point[0])) &&
-              item.x <= Math.max(...zone.polygon.map((point) => point[0])) &&
-              item.y >= Math.min(...zone.polygon.map((point) => point[1])) &&
-              item.y <= Math.max(...zone.polygon.map((point) => point[1])),
-          );
-        }
-        default:
-          return false;
-      }
+      const other = node.otherSide === 'A' ? a : b;
+      if (!item || !other) return false;
+      return compareValues(
+        propertyValue(item, node.property),
+        node.op,
+        propertyValue(other, node.otherProperty),
+      );
     }
+    case 'call':
+      return evaluateCall(node, a, b, board);
   }
 }
 

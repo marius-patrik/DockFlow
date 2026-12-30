@@ -38,14 +38,20 @@ store.
   Each declares its value shape: length min/opt/max (mm, unit
   suffixes mm/mil/in parsed), count min/max, or enum
   (`zone_connection`: solid/thermal/none/thru-hole-thermal).
-- Condition language: `A.`/`B.` item properties — `Net`, `NetClass`,
-  `Layer`, `Type` (track/via/pad/zone/footprint/graphic/text/hole),
+- Condition language: `A.`/`B.` item properties — `Net`/`NetName`,
+  `NetClass`, `Layer`, `Type` (track/via/pad/zone/footprint/graphic/text/hole),
   `Reference`, `Value`, `Width`, `Hole_Size`, `Diameter` — string
-  and numeric literals, `== != < <= > >=`, `&& || !`, parentheses,
-  and functions `A.inNetClass('HV')`, `A.existsOnLayer('F.Cu')`,
+  and numeric literals, property-to-property comparisons
+  (`A.Net != B.Net`, `A.Width > B.Width`; numeric/string type
+  mismatch is a parse error), wildcard string equality (`*`/`?`,
+  case-insensitive, e.g. `A.NetName == 'USB*'`), `== != < <= > >=`,
+  `&& || !`, parentheses, and functions `A.inNetClass('HV')`
+  (alias `hasNetclass`), `A.existsOnLayer('F.Cu')`,
   `A.memberOf('group')` (footprint reference prefix group),
+  `A.memberOfFootprint('U1*')` (reference wildcard),
   `A.intersectsCourtyard('U1')` / `A.intersectsArea('name')`
-  (resolved against board geometry when a board is supplied).
+  (aliases `insideCourtyard`/`insideArea`; resolved against board
+  geometry when a board is supplied).
   Unknown properties/functions are parse errors, not silent false.
 - Item descriptors (`RuleItem`): `{ type, net, netClass, layer,
   reference, value, widthMm, holeMm, diameterMm, x, y }` — built

@@ -307,3 +307,72 @@ describe('kicad custom rules depth: layer, severity, extended constraints', () =
     ]);
   });
 });
+
+describe('kicad custom rules condition parity: A/B compare, wildcards, aliases', () => {
+  test('property-to-property comparisons (A.Net != B.Net and friends)', () => {
+    const a = emptyRuleItem({ net: 'USB_DP', netClass: 'USB', widthMm: 0.3, reference: 'U1' });
+    const b = emptyRuleItem({ net: 'USB_DM', netClass: 'USB', widthMm: 0.2, reference: 'U2' });
+    expect(conditionMatches('A.Net != B.Net', a, b)).toBe(true);
+    expect(conditionMatches('A.Net == B.Net', a, b)).toBe(false);
+    expect(conditionMatches('A.NetClass == B.NetClass && A.Width > B.Width', a, b)).toBe(true);
+    expect(conditionMatches('B.Width >= A.Width', a, b)).toBe(false);
+    expect(conditionMatches('A.Net != B.Net', a)).toBe(false);
+    expect(compileCondition('A.Net != B.Bogus').errors.join(' ')).toContain(
+      'Unknown condition property B.Bogus',
+    );
+    expect(compileCondition('A.Width == B.Net').errors.join(' ')).toContain('Type mismatch');
+    const parsed = parseCustomRules(
+      `(version 1)\n(rule "via spacing" (condition "A.Type == 'Via' && B.Type == 'Via' && A.Net != B.Net") (constraint hole_to_hole (min 0.254mm)))`,
+    );
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.rules).toHaveLength(1);
+  });
+
+  test('wildcard string equality and KiCad aliases', () => {
+    const a = emptyRuleItem({ net: 'USB_DP', netClass: 'HV', reference: 'U12', layer: 'F.Cu' });
+    expect(conditionMatches("A.NetName == 'usb*'", a)).toBe(true);
+    expect(conditionMatches("A.NetName == 'USB_?P'", a)).toBe(true);
+    expect(conditionMatches("A.NetName != 'USB*'", a)).toBe(false);
+    expect(conditionMatches("A.Type == '*'", a)).toBe(true);
+    // Regex metacharacters in the pattern stay literal (layer dot).
+    expect(conditionMatches("A.Layer == 'F.Cu'", a)).toBe(true);
+    expect(conditionMatches("A.Layer == 'F0Cu'", a)).toBe(false);
+    expect(conditionMatches("A.hasNetclass('hv')", a)).toBe(true);
+    expect(conditionMatches("A.memberOfFootprint('U1*')", a)).toBe(true);
+    expect(conditionMatches("A.memberOfFootprint('U2')", a)).toBe(false);
+    expect(compileCondition("A.insideArea('keepout')").errors).toEqual([]);
+    expect(compileCondition("A.insideCourtyard('U1')").errors).toEqual([]);
+  });
+
+  test('DRC enforces a rule gated on A.Net != B.Net and a wildcard net name', () => {
+    const board = emptyBoard();
+    const dp = netIdFor(board, 'USB_DP');
+    const dm = netIdFor(board, 'USB_DM');
+    board.tracks.push(
+      { uuid: 'd1', start: [10, 10], end: [30, 10], width: 0.25, layer: 'F.Cu', netId: dp },
+      { uuid: 'd2', start: [10, 10.6], end: [30, 10.6], width: 0.25, layer: 'F.Cu', netId: dm },
+    );
+    const setup = defaultBoardDesignSetup();
+    setup.customRules = `(version 1)
+(rule "diff net gap" (condition "A.Net != B.Net") (constraint clearance (min 1mm)))
+(rule "usb width" (condition "A.NetName == 'USB*'") (constraint track_width (min 0.5mm)))
+`;
+    const messages = runDrcFull(board, setup)
+      .map((marker) => marker.message)
+      .join('\n');
+    expect(messages).toContain('diff net gap');
+    expect(messages).toContain('usb width');
+    // Same-net pair: the A.Net != B.Net clearance rule must not fire.
+    const same = emptyBoard();
+    const gnd = netIdFor(same, 'GND');
+    same.tracks.push(
+      { uuid: 's1', start: [10, 10], end: [30, 10], width: 0.25, layer: 'F.Cu', netId: gnd },
+      { uuid: 's2', start: [10, 10.6], end: [30, 10.6], width: 0.25, layer: 'F.Cu', netId: gnd },
+    );
+    const sameMessages = runDrcFull(same, setup)
+      .map((marker) => marker.message)
+      .join('\n');
+    expect(sameMessages).not.toContain('diff net gap');
+    expect(sameMessages).not.toContain('usb width');
+  });
+});

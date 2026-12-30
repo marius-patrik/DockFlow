@@ -133,6 +133,7 @@ export const CUSTOM_RULE_CONSTRAINTS: ConstraintSpec[] = [
 
 export const CONDITION_PROPERTIES = [
   'Net',
+  'NetName',
   'NetClass',
   'Layer',
   'Type',
@@ -145,10 +146,14 @@ export const CONDITION_PROPERTIES = [
 
 export const CONDITION_FUNCTIONS = [
   'inNetClass',
+  'hasNetclass',
   'existsOnLayer',
   'memberOf',
+  'memberOfFootprint',
   'intersectsCourtyard',
+  'insideCourtyard',
   'intersectsArea',
+  'insideArea',
 ] as const;
 
 export const CUSTOM_RULES_EXAMPLE = `(version 1)
@@ -577,6 +582,14 @@ export type ConditionNode =
       property: string;
       op: string;
       literal: string | number;
+    }
+  | {
+      kind: 'compareProperty';
+      side: 'A' | 'B';
+      property: string;
+      op: string;
+      otherSide: 'A' | 'B';
+      otherProperty: string;
     }
   | { kind: 'call'; side: 'A' | 'B'; fn: string; arg: string };
 
