@@ -13,7 +13,7 @@ import {
   toggleTrackColumn,
   trackColumnLine,
   validateLibraryRootPath,
-} from '@/lib/music-settings-depth';
+} from '@dockflow/plugin-music/functions/music-settings-depth';
 
 describe('library roots', () => {
   test('validates workspace-relative paths only', () => {

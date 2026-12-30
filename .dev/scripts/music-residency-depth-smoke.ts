@@ -2,7 +2,7 @@ import {
   clientSourceCapability,
   copyMovePlan,
   planClientManifestSync,
-} from '../../packages/client/src/lib/music-residency-depth';
+} from '@dockflow/plugin-music/functions/music-residency-depth';
 import { musicResidencyDepthProcedures } from '../../packages/server/src/music-residency-depth';
 
 if (

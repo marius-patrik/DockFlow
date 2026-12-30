@@ -32,13 +32,13 @@ export const UPDATED_AT_TABLES = [
   'keychain_items',
   'keychain_vaults',
   'layouts',
+  'media_assets',
   'music_acquisitions',
   'music_playlists',
   'music_queue',
   'music_social_profiles',
   'node_comments',
   'node_shares',
-  'node_tags',
   'nodes',
   'pdf_annotations',
   'plugin_scope_state',
@@ -52,18 +52,20 @@ export const UPDATED_AT_TABLES = [
   'sheets',
   'sheet_workbooks',
   'ssh_hosts',
+  'tags',
   'user',
   'user_active_host',
   'user_settings',
   'verification',
   'video_library_items',
   'video_playlists',
+  'workspace_settings',
   'workspaces',
 ] as const;
 
 export function updatedAtTriggerSql(): string {
   const statements = [
-    `CREATE OR REPLACE FUNCTION dockflow_set_updated_at() RETURNS trigger AS $$
+    `CREATE OR REPLACE FUNCTION public.dockflow_set_updated_at() RETURNS trigger AS $$
 BEGIN
   IF NEW.updated_at IS NOT DISTINCT FROM OLD.updated_at THEN
     NEW.updated_at = now();
@@ -75,7 +77,7 @@ $$ LANGUAGE plpgsql`,
       (table) =>
         `DROP TRIGGER IF EXISTS ${table}_set_updated_at ON "${table}";\n` +
         `CREATE TRIGGER ${table}_set_updated_at BEFORE UPDATE ON "${table}" ` +
-        `FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at()`,
+        `FOR EACH ROW EXECUTE FUNCTION public.dockflow_set_updated_at()`,
     ),
   ];
   return `${statements.join(';\n--> statement-breakpoint\n')};`;

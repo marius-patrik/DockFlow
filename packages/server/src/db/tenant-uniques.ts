@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (86 tables incl. Better Auth, 57 carrying `workspace_id`):
+ * schema (88 tables incl. Better Auth, 59 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -26,8 +26,8 @@
  *   tenant unit for that data (browser, clipboard, keychain, social).
  * - `tenant-defining`: `workspaces` itself; slug is unique per owner.
  * - `owner-pk` / `composite-pk`: primary keys that are owner-scoped or
- *   composite; `layouts`/`music_queue` stay one row per account until
- *   named layouts land (§1), the rest are account state or join rows.
+ *   composite; account state or join rows. Named layouts (§1) carry a
+ *   surrogate id plus the per-account name unique below.
  */
 
 export type UniqueDisposition =
@@ -183,6 +183,34 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: PARENT,
   },
   {
+    table: 'music_playlist_items',
+    name: 'music_playlist_items_playlist_order_key_idx',
+    columns: ['playlist_id', 'order_key'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'video_playlist_items',
+    name: 'video_playlist_items_playlist_order_key_idx',
+    columns: ['playlist_id', 'order_key'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'music_tracks',
+    name: 'music_tracks_media_asset_idx',
+    columns: ['media_asset_node_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'video_library_items',
+    name: 'video_library_items_media_asset_idx',
+    columns: ['media_asset_node_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
     table: 'video_playlist_items',
     name: 'video_playlist_items_playlist_item_idx',
     columns: ['playlist_id', 'item_id'],
@@ -204,6 +232,35 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'parent-scoped',
     reason: PARENT,
     partialWhere: 'revoked_at is null and subject_workspace_id is not null',
+  },
+  {
+    table: 'nodes',
+    name: 'nodes_workspace_id_id_idx',
+    columns: ['workspace_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: 'composite parent key for child composite FKs (§19, migration 0070 concurrent)',
+  },
+  {
+    table: 'oauth_grants',
+    name: 'oauth_grants_workspace_id_idx',
+    columns: ['workspace_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: 'composite parent key for refresh-token composite FK (§19, migration 0069)',
+  },
+  {
+    table: 'node_comments',
+    name: 'node_comments_node_id_id_idx',
+    columns: ['node_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'tags',
+    name: 'tags_live_workspace_name_idx',
+    columns: ['workspace_id', 'name'],
+    disposition: 'parent-scoped',
+    reason: 'already tenant-leading: one live canonical tag name per workspace',
+    partialWhere: 'deleted_at is null',
   },
   // --- global-identity ---
   {
@@ -623,10 +680,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'layouts',
-    name: 'layouts:pk(user_id)',
-    columns: ['user_id'],
-    disposition: 'owner-pk',
-    reason: 'one layout blob per account until named layouts (§1) give it an id',
+    name: 'layouts_user_name_lower_idx',
+    columns: ['user_id', 'lower(name)'],
+    disposition: 'rekey-workspace',
+    reason:
+      'named layout unique per account (§1); flip leads with workspace_id, keeping per-account names inside the workspace',
+    newName: 'layouts_workspace_user_name_lower_idx',
+    newColumns: ['workspace_id', 'user_id', 'lower(name)'],
   },
   {
     table: 'music_queue',
@@ -649,13 +709,6 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'owner-pk',
     reason: OWNER_PK,
   },
-  {
-    table: 'user_settings',
-    name: 'user_settings:pk(user_id)',
-    columns: ['user_id'],
-    disposition: 'owner-pk',
-    reason: OWNER_PK,
-  },
   // --- composite-pk ---
   {
     table: 'idempotency_keys',
@@ -666,15 +719,15 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'music_playlist_items',
-    name: 'music_playlist_items:pk(playlist_id,position)',
-    columns: ['playlist_id', 'position'],
+    name: 'music_playlist_items:pk(playlist_id,track_id)',
+    columns: ['playlist_id', 'track_id'],
     disposition: 'composite-pk',
     reason: PARENT,
   },
   {
     table: 'video_playlist_items',
-    name: 'video_playlist_items:pk(playlist_id,position)',
-    columns: ['playlist_id', 'position'],
+    name: 'video_playlist_items:pk(playlist_id,item_id)',
+    columns: ['playlist_id', 'item_id'],
     disposition: 'composite-pk',
     reason: PARENT,
   },
@@ -699,7 +752,7 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'composite-pk',
     reason: PARENT,
   },
-  // --- node subtypes/satellites, rows 12-13 (migration 0057) ---
+  // --- node subtypes/satellites, rows 12-13 (migration 0071) ---
   {
     table: 'documents',
     name: 'documents_document_state_idx',
@@ -734,14 +787,7 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     columns: ['node_id', 'source', 'source_key'],
     disposition: 'parent-scoped',
     reason: PARENT,
-    partialWhere: 'source_key is not null',
-  },
-  {
-    table: 'node_tags',
-    name: 'node_tags_workspace_lower_name_idx',
-    columns: ['workspace_id', 'lower(name)'],
-    disposition: 'parent-scoped',
-    reason: 'already tenant-leading: workspace-scoped tag name',
+    partialWhere: 'source_key is not null and deleted_at is null',
   },
   {
     table: 'document_states',
@@ -765,8 +811,22 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: PARENT,
   },
   {
-    table: 'node_tag_assignments',
-    name: 'node_tag_assignments:pk(node_id,tag_id)',
+    table: 'user_settings',
+    name: 'user_settings:pk(user_id,key)',
+    columns: ['user_id', 'key'],
+    disposition: 'composite-pk',
+    reason: 'per-key settings rows (§1); the account is the tenant unit for own settings',
+  },
+  {
+    table: 'workspace_settings',
+    name: 'workspace_settings:pk(workspace_id,key)',
+    columns: ['workspace_id', 'key'],
+    disposition: 'composite-pk',
+    reason: 'already tenant-leading: per-key workspace defaults (§1)',
+  },
+  {
+    table: 'node_tags',
+    name: 'node_tags:pk(node_id,tag_id)',
     columns: ['node_id', 'tag_id'],
     disposition: 'composite-pk',
     reason: PARENT,
@@ -880,15 +940,6 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     parent: 'nodes',
     disposition: 'composite-ready',
     currentFkName: 'file_versions_node_id_nodes_id_fk',
-    onDelete: 'cascade',
-    reason: READY,
-  },
-  {
-    child: 'media_derivatives',
-    column: 'node_id',
-    parent: 'nodes',
-    disposition: 'composite-ready',
-    currentFkName: 'media_derivatives_node_id_nodes_id_fk',
     onDelete: 'cascade',
     reason: READY,
   },
@@ -1014,7 +1065,81 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason: READY,
   },
-  // --- composite-ready: node subtypes/satellites, rows 12-13 (15) ---
+  // --- composite-ready: media assets, migration 0066 (4) ---
+  {
+    child: 'media_assets',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'media_assets_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'media_derivatives',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'media_derivatives_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'music_tracks',
+    column: 'media_asset_node_id',
+    parent: 'media_assets',
+    disposition: 'composite-ready',
+    currentFkName: 'music_tracks_media_asset_node_id_media_assets_node_id_fk',
+    onDelete: 'set null',
+    reason: READY,
+  },
+  {
+    child: 'video_library_items',
+    column: 'media_asset_node_id',
+    parent: 'media_assets',
+    disposition: 'composite-ready',
+    currentFkName: 'video_library_items_media_asset_node_id_media_assets_node_id_fk',
+    onDelete: 'set null',
+    reason: READY,
+  },
+  // --- composite-ready: node comments/tags, migration 0067 (4) ---
+  {
+    child: 'node_comments',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_comments_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_comments',
+    column: 'parent_comment_id',
+    parent: 'node_comments',
+    disposition: 'composite-ready',
+    currentFkName: 'node_comments_parent_comment_id_node_comments_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_tags',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_tags_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_tags',
+    column: 'tag_id',
+    parent: 'tags',
+    disposition: 'composite-ready',
+    currentFkName: 'node_tags_tag_id_tags_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  // --- composite-ready: node subtypes, rows 12-13 (10) ---
   {
     child: 'documents',
     column: 'node_id',
@@ -1087,33 +1212,6 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     parentColumn: 'node_id',
     disposition: 'composite-ready',
     currentFkName: 'sheet_cells_sheet_node_id_sheets_node_id_fk',
-    onDelete: 'cascade',
-    reason: READY,
-  },
-  {
-    child: 'node_comments',
-    column: 'node_id',
-    parent: 'nodes',
-    disposition: 'composite-ready',
-    currentFkName: 'node_comments_node_id_nodes_id_fk',
-    onDelete: 'cascade',
-    reason: READY,
-  },
-  {
-    child: 'node_tag_assignments',
-    column: 'node_id',
-    parent: 'nodes',
-    disposition: 'composite-ready',
-    currentFkName: 'node_tag_assignments_node_id_nodes_id_fk',
-    onDelete: 'cascade',
-    reason: READY,
-  },
-  {
-    child: 'node_tag_assignments',
-    column: 'tag_id',
-    parent: 'node_tags',
-    disposition: 'composite-ready',
-    currentFkName: 'node_tag_assignments_tag_id_node_tags_id_fk',
     onDelete: 'cascade',
     reason: READY,
   },

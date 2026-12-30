@@ -1,5 +1,6 @@
-import { index, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
@@ -8,7 +9,7 @@ import { workspaceIdColumn } from '../workspace-id-column';
  * (migration 0023 backfills it from `created_at`; new rows mint it
  * app-side). Contract — NOT NULL, PK swap, serial drop — lands only
  * after dual-write is verified in production. */
-export const diagrams = pgTable(
+export const diagrams = appSchema.table(
   'diagrams',
   {
     id: serial('id').primaryKey(),
@@ -25,7 +26,8 @@ export const diagrams = pgTable(
   (table) => [
     uniqueIndex('diagrams_uuid_id_idx').on(table.uuidId),
     index('diagrams_workspace_idx').on(table.workspaceId, table.userId),
-    index('diagrams_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('diagrams_user_updated_idx').on(table.userId, table.updatedAt.desc(), table.id.desc()),
   ],
 );
 

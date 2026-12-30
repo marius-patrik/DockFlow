@@ -37,6 +37,8 @@ import { join, relative } from 'node:path';
 const CLIENT_SRC = join(import.meta.dir, '../../../packages/client/src');
 const LIB_SRC = join(import.meta.dir, '../../../packages/lib/src');
 const PLUGIN_DIAGRAM = join(import.meta.dir, '../../../plugins/diagram');
+const PLUGIN_CODE = join(import.meta.dir, '../../../plugins/code');
+const PLUGIN_BROWSER = join(import.meta.dir, '../../../plugins/browser');
 
 type Category = 'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'non-web';
 
@@ -59,10 +61,13 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'mechanism',
   ],
   [
-    'lib/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(accountMirrorKey(baseKey))',
+    'packages/lib/src/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(accountMirrorKey(baseKey))',
     'mechanism',
   ],
-  ['lib/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(baseKey)', 'mechanism'],
+  [
+    'packages/lib/src/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(baseKey)',
+    'mechanism',
+  ],
   [
     'packages/lib/src/account-mirror/write-scoped-mirror.ts :: localStorage.setItem(accountMirrorKey(baseKey))',
     'mechanism',
@@ -260,19 +265,46 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'packages/lib/src/version-history/version-history-store.ts :: localStorage.setItem(storageKey(surface, id))',
     'scoped',
   ],
-  ['panels/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))', 'scoped'],
   [
-    'panels/EditorPanel/part-01.tsx :: localStorage.removeItem(legacyHotExitStorageKey(path))',
+    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))',
+    'scoped',
+  ],
+  [
+    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.removeItem(legacyHotExitStorageKey(path))',
     'legacy',
   ],
-  ['panels/EditorPanel/part-01.tsx :: localStorage.getItem(hotExitStorageKey(path))', 'scoped'],
-  ['panels/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))', 'scoped'],
-  ['panels/EditorPanel/part-01.tsx :: localStorage.setItem(hotExitStorageKey(path))', 'scoped'],
-  ['panels/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))', 'scoped'],
-  ['panels/EditorPanel/part-02.tsx :: localStorage.removeItem(UNTITLED_KEY)', 'legacy'],
-  ['panels/EditorPanel/part-02.tsx :: localStorage.getItem(untitledStorageKey())', 'scoped'],
-  ['panels/EditorPanel/part-02.tsx :: localStorage.removeItem(untitledStorageKey())', 'scoped'],
-  ['panels/EditorPanel/part-02.tsx :: localStorage.setItem(untitledStorageKey())', 'scoped'],
+  [
+    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.getItem(hotExitStorageKey(path))',
+    'scoped',
+  ],
+  [
+    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))',
+    'scoped',
+  ],
+  [
+    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.setItem(hotExitStorageKey(path))',
+    'scoped',
+  ],
+  [
+    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))',
+    'scoped',
+  ],
+  [
+    'plugins/code/components/EditorPanel/part-02.tsx :: localStorage.removeItem(UNTITLED_KEY)',
+    'legacy',
+  ],
+  [
+    'plugins/code/components/EditorPanel/part-02.tsx :: localStorage.getItem(untitledStorageKey())',
+    'scoped',
+  ],
+  [
+    'plugins/code/components/EditorPanel/part-02.tsx :: localStorage.removeItem(untitledStorageKey())',
+    'scoped',
+  ],
+  [
+    'plugins/code/components/EditorPanel/part-02.tsx :: localStorage.setItem(untitledStorageKey())',
+    'scoped',
+  ],
   ['panels/KeychainPanel/use-keychain-panel.tsx :: store.removeItem(record.id)', 'non-web'],
   [
     "panels/RemotePanel/use-remote-panel.tsx :: sessionStorage.setItem('dockflow-terminal-host')",
@@ -290,6 +322,9 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'panels/TerminalPanel.tsx :: localStorage.getItem(commandHistoryStorageKey(userIdRef.current))',
     'scoped',
   ],
+  ['lib/deep-links/pending-deep-links.ts :: storage.getItem(PENDING_DEEP_LINKS_KEY)', 'session'],
+  ['lib/deep-links/pending-deep-links.ts :: storage.setItem(PENDING_DEEP_LINKS_KEY)', 'session'],
+  ['lib/deep-links/pending-deep-links.ts :: storage.removeItem(PENDING_DEEP_LINKS_KEY)', 'session'],
 ];
 
 function sourceFiles(dir: string): string[] {
@@ -328,13 +363,15 @@ function rawStorageCalls(contents: Map<string, string>): string[] {
 
 describe('localStorage account scoping gate (row 38)', () => {
   // The gate follows the strangler extraction: shell code in
-  // packages/lib and the diagram plugin are audited under their real
+  // packages/lib and the diagram/code/browser plugins are audited under their real
   // paths, client files keep their client-relative keys.
   const contents = new Map<string, string>();
   for (const [root, prefix] of [
     [CLIENT_SRC, ''],
     [LIB_SRC, 'packages/lib/src/'],
     [PLUGIN_DIAGRAM, 'plugins/diagram/'],
+    [PLUGIN_CODE, 'plugins/code/'],
+    [PLUGIN_BROWSER, 'plugins/browser/'],
   ] as const) {
     for (const file of sourceFiles(root)) {
       contents.set(prefix + relative(root, file), readFileSync(file, 'utf8'));

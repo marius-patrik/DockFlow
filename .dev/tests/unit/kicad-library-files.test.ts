@@ -15,8 +15,8 @@ import {
   serializeTitleBlock,
   serializeWorksheet,
   validateDesignRules,
-} from '../../../packages/client/src/lib/kicad/library-files';
-import { BUILTIN_SYMBOLS } from '../../../packages/client/src/lib/kicad/symbol-library';
+} from '@dockflow/plugin-pcb/functions/library-files';
+import { BUILTIN_SYMBOLS } from '@dockflow/plugin-pcb/functions/symbol-library';
 
 describe('kicad library files', () => {
   test('.kicad_sym round-trips builtin symbols', () => {

@@ -7,7 +7,7 @@ import {
   planLyricsSave,
   romaniseLyrics,
   shareLyricSnippet,
-} from '@dockflow/client/lib/music-lyrics-depth';
+} from '@dockflow/plugin-music/functions/music-lyrics-depth';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

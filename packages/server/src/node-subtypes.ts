@@ -1,10 +1,5 @@
-import {
-  documents,
-  nodeComments,
-  sheetCells,
-  sheets,
-  sheetTabs,
-} from '@dockflow/client/db/node-subtypes-schema';
+import { nodeComments } from '@dockflow/client/db/node-comments-tags-schema';
+import { documents, sheetCells, sheets, sheetTabs } from '@dockflow/client/db/node-subtypes-schema';
 import { uuidv7 } from '@dockflow/client/db/uuidv7';
 import { and, eq } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';

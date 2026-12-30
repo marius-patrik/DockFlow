@@ -3,10 +3,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import {
-  documents,
   nodeComments,
-  nodeTagAssignments,
   nodeTags,
+  tags,
+} from '../../../packages/client/src/db/node-comments-tags-schema';
+import {
+  documents,
   sheetCells,
   sheets,
   sheetTabs,
@@ -23,7 +25,7 @@ import { fileNodeId, legacyNodeId } from '../../../packages/server/src/nodes-bac
 
 const root = path.resolve(import.meta.dir, '../../..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0057_node-subtypes-polymorphic.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0071_node-subtypes-polymorphic.sql'),
   'utf8',
 );
 
@@ -81,14 +83,17 @@ describe('node subtype schema (rows 12-13)', () => {
     expect(getTableConfig(nodeComments).foreignKeys.map((fk) => fk.getName())).toContain(
       'node_comments_node_id_nodes_id_fk',
     );
-    expect(getTableConfig(nodeTagAssignments).foreignKeys.map((fk) => fk.getName())).toEqual(
-      expect.arrayContaining([
-        'node_tag_assignments_node_id_nodes_id_fk',
-        'node_tag_assignments_tag_id_node_tags_id_fk',
-      ]),
+    expect(getTableConfig(nodeTags).foreignKeys.map((fk) => fk.getName())).toEqual(
+      expect.arrayContaining(['node_tags_node_id_nodes_id_fk', 'node_tags_tag_id_tags_id_fk']),
     );
-    expect(getTableConfig(nodeTags).indexes.map((index) => index.config.name)).toContain(
-      'node_tags_workspace_lower_name_idx',
+    expect(getTableConfig(tags).indexes.map((index) => index.config.name)).toContain(
+      'tags_live_workspace_name_idx',
+    );
+    expect(getTableConfig(nodeComments).columns.map((column) => column.name)).toEqual(
+      expect.arrayContaining(['author_name', 'quote', 'source', 'source_key', 'parent_comment_id']),
+    );
+    expect(getTableConfig(nodeComments).indexes.map((index) => index.config.name)).toContain(
+      'node_comments_source_key_idx',
     );
     const searchColumns = getTableConfig(searchChunks).columns.map((column) => column.name);
     expect(searchColumns).not.toContain('entity_type');
@@ -148,7 +153,7 @@ describe('subtype planners', () => {
   });
 });
 
-describe('migration 0057', () => {
+describe('migration 0071', () => {
   test('carries contract + data-migration markers and RLS verbatim', () => {
     expect(migration).toContain('-- contract:');
     expect(migration).toContain('-- data-migration:');

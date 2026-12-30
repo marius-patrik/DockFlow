@@ -14,7 +14,7 @@ import {
   planAutomix,
   scoreTransition,
   smartShuffle,
-} from '../../packages/client/src/lib/music-automix';
+} from '@dockflow/plugin-music/functions/music-automix';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

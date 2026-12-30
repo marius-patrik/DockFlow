@@ -8,6 +8,10 @@ import {
   imageZoomFactor,
 } from '@dockflow/plugin-image/functions/image-workspace';
 import {
+  DEFAULT_PCB_PREFERENCES,
+  pcbGridPositions,
+} from '@dockflow/plugin-pcb/functions/customisation';
+import {
   vectorBrightnessFilter,
   vectorConstrainAngle,
   vectorGridInFront,
@@ -40,11 +44,6 @@ import {
   DEFAULT_CAD_PREFERENCES,
   formatCadLength,
 } from '../../../packages/client/src/lib/cad/customisation';
-import {
-  DEFAULT_PCB_PREFERENCES,
-  pcbGridPositions,
-} from '../../../packages/client/src/lib/kicad/customisation';
-
 describe('settings dead keys group B batch 2', () => {
   test('cad units/precision/graphicsQuality/colours/defaults/thread', () => {
     const prefs = { ...DEFAULT_CAD_PREFERENCES };

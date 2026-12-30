@@ -89,7 +89,12 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
  * Entries need the same justification; this is
  * not a way to skip scoping on tenant data.
  */
-export const GLOBAL_TABLES: readonly string[] = ['blobs', 'oauth_clients'];
+export const GLOBAL_TABLES: readonly string[] = [
+  'blobs',
+  // Dynamically registered OAuth public clients: no owner, no
+  // workspace; grants/codes carry the tenant binding (§22).
+  'oauth_clients',
+];
 
 /** Tables global by design or the shard root: no workspace_id. */
 export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];
@@ -171,10 +176,12 @@ function checkIdColumn(
     } else if (
       kind === 'uuid' &&
       !block.includes('uuidv7') &&
-      !definition.includes('.references(')
+      // A uuid PK that is also an FK (subtype node_id -> nodes.id,
+      // documents/sheets/media_assets) inherits the parent UUIDv7
+      // identity; nothing is minted here.
+      !definition.includes('.references(') &&
+      !/\.primaryKey\(\)\s*\.references\(\(\) => nodes\.id/.test(block)
     ) {
-      // A uuid PK that is also an FK (subtype node_id -> nodes.id)
-      // inherits the parent identity; nothing is minted here.
       errors.push(
         `${table}: uuid('${column}') PK must be UUIDv7 via uuidv7PrimaryKey() ` +
           `from packages/client/src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
@@ -319,9 +326,13 @@ export function auditDbSources(
       );
     }
     // Split into pgTable blocks by export const.
-    const blocks = src.split(/(?=export const \w+ = pgTable\()/);
+    const blocks = src.split(
+      /(?=export const \w+ = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\()/,
+    );
     for (const block of blocks) {
-      const head = block.match(/export const (\w+) = pgTable\(\s*'([^']+)'/);
+      const head = block.match(
+        /export const (\w+) = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\(\s*'([^']+)'/,
+      );
       const table = head?.[2];
       if (!table) continue;
       tableCount++;

@@ -6,7 +6,7 @@ import {
   planChunkedUpload,
   transitionUploadSession,
   uploadProgress,
-} from '../../../packages/client/src/lib/music-upload';
+} from '@dockflow/plugin-music/functions/music-upload';
 
 describe('music chunked upload (PLAN 68)', () => {
   test('plan: chunks cover the file exactly, last chunk short', () => {

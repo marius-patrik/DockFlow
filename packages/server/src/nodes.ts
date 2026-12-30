@@ -3,18 +3,25 @@ import { TRPCError } from '@trpc/server';
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { keysetPage } from './keyset-page';
+import { nodeCapabilityAllows, requireNodeCapability, resolveNodeCapability } from './node-access';
 import {
   accessibleNode,
-  addNodeComment,
   assignNodeTag,
+  createNodeComment,
   deleteNodeComment,
+  deleteTag,
+  editNodeComment,
+  ensureTag,
   getNodeComment,
   listNodeComments,
   listNodeTags,
+  listWorkspaceTags,
   type NodeAccessRole,
   roleAtLeast,
   setNodeCommentResolved,
+  tagNode,
   unassignNodeTag,
+  untagNode,
 } from './node-comments-tags';
 import {
   createShareLink,
@@ -52,7 +59,19 @@ import { requireKeysetCursor } from './require-keyset-cursor';
  * presented link token resolves publicly to its node + role, the
  * CAD `openLink` shape. Effective share role inherits down the
  * subtree (`node-sharing.ts`).
+ *
+ * Comments/tags (database.md §1, migration 0067): `node_comments`,
+ * `tags` and `node_tags` FK to `nodes.id`; every procedure below
+ * resolves the single permission check (`node-access.ts` — owner,
+ * workspace membership and share role, strongest wins) before
+ * touching a row, so a viewer reads, a commenter comments and an
+ * editor tags, whoever granted the capability.
  */
+
+function sessionUserId(ctx: { session: { user: { id: string } } | null }): string {
+  if (!ctx.session) throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in required' });
+  return ctx.session.user.id;
+}
 
 async function ownedNode(userId: string, nodeId: string) {
   const db = requireDb();
@@ -77,27 +96,29 @@ async function requireNodeRole(
   return node;
 }
 
-function serializeNodeComment(row: {
-  id: string;
-  nodeId: string;
-  authorId: string | null;
-  authorName: string;
-  body: string;
-  quote: string;
-  source: string;
-  resolvedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-}) {
+async function capableNode(
+  userId: string,
+  nodeId: string,
+  action: 'read' | 'comment' | 'tag' | 'edit' | 'share',
+) {
+  const db = requireDb();
+  const resolved = await requireNodeCapability(db, { nodeId, userId, action });
+  if (!resolved) throw new TRPCError({ code: 'NOT_FOUND', message: 'Node not found' });
+  return resolved;
+}
+
+function serializeComment(row: Awaited<ReturnType<typeof listNodeComments>>[number]) {
   return {
     id: row.id,
     nodeId: row.nodeId,
     authorId: row.authorId,
     authorName: row.authorName,
+    parentCommentId: row.parentCommentId,
     body: row.body,
     quote: row.quote,
     source: row.source,
     resolvedAt: row.resolvedAt?.toISOString() ?? null,
+    resolvedBy: row.resolvedBy,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -145,30 +166,30 @@ export const nodesRouter = t.router({
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
       return {
-        trashed: await trashNode(db, { ownerId: ctx.session.user.id, nodeId: input.nodeId }),
+        trashed: await trashNode(db, { ownerId: sessionUserId(ctx), nodeId: input.nodeId }),
       };
     }),
   restore: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      return restoreNode(db, { ownerId: ctx.session.user.id, nodeId: input.nodeId });
+      return restoreNode(db, { ownerId: sessionUserId(ctx), nodeId: input.nodeId });
     }),
   purge: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      return purgeTrashedNode(db, { ownerId: ctx.session.user.id, nodeId: input.nodeId });
+      return purgeTrashedNode(db, { ownerId: sessionUserId(ctx), nodeId: input.nodeId });
     }),
   purgeAll: protectedProcedure.mutation(async ({ ctx }) => {
     const db = requireDb();
-    return purgeAllTrashedNodes(db, { ownerId: ctx.session.user.id });
+    return purgeAllTrashedNodes(db, { ownerId: sessionUserId(ctx) });
   }),
 
   shares: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
-      await ownedNode(ctx.session.user.id, input.nodeId);
+      await ownedNode(sessionUserId(ctx), input.nodeId);
       const db = requireDb();
       const rows = await listNodeShares(db, input.nodeId);
       return rows.map((row) => ({
@@ -192,7 +213,7 @@ export const nodesRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const node = await ownedNode(ctx.session.user.id, input.nodeId);
+      const node = await ownedNode(sessionUserId(ctx), input.nodeId);
       if (Boolean(input.subjectUserId) === Boolean(input.subjectWorkspaceId)) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
@@ -206,7 +227,7 @@ export const nodesRouter = t.router({
         subjectUserId: input.subjectUserId,
         subjectWorkspaceId: input.subjectWorkspaceId,
         role: input.role,
-        grantedBy: ctx.session.user.id,
+        grantedBy: sessionUserId(ctx),
         expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
       });
       if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
@@ -215,7 +236,7 @@ export const nodesRouter = t.router({
   revokeShare: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid(), shareId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
-      const node = await ownedNode(ctx.session.user.id, input.nodeId);
+      const node = await ownedNode(sessionUserId(ctx), input.nodeId);
       const db = requireDb();
       return {
         revoked: await revokeNodeShare(db, {
@@ -231,14 +252,14 @@ export const nodesRouter = t.router({
       return {
         role: await effectiveNodeShareRole(db, {
           nodeId: input.nodeId,
-          userId: ctx.session.user.id,
+          userId: sessionUserId(ctx),
         }),
       };
     }),
   shareLinks: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
-      await ownedNode(ctx.session.user.id, input.nodeId);
+      await ownedNode(sessionUserId(ctx), input.nodeId);
       const db = requireDb();
       const rows = await listShareLinks(db, input.nodeId);
       return rows.map((row) => ({
@@ -259,14 +280,14 @@ export const nodesRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const node = await ownedNode(ctx.session.user.id, input.nodeId);
+      const node = await ownedNode(sessionUserId(ctx), input.nodeId);
       const db = requireDb();
       try {
         const { link, token } = await createShareLink(db, {
           nodeId: node.id,
           workspaceId: node.workspaceId,
           role: input.role,
-          createdBy: ctx.session.user.id,
+          createdBy: sessionUserId(ctx),
           expiresAt: new Date(input.expiresAt),
         });
         // Plaintext token returned exactly once; only its hash is stored.
@@ -281,7 +302,7 @@ export const nodesRouter = t.router({
   revokeShareLink: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid(), linkId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
-      const node = await ownedNode(ctx.session.user.id, input.nodeId);
+      const node = await ownedNode(sessionUserId(ctx), input.nodeId);
       const db = requireDb();
       return {
         revoked: await revokeShareLink(db, {
@@ -290,15 +311,31 @@ export const nodesRouter = t.router({
         }),
       };
     }),
-  // Comments + tags (row 13): FK to nodes.id, one permission check
-  // (owner, else effective share role) for every node kind.
-  comments: protectedProcedure
+
+  /** The single permission check, exposed: effective capability. */
+  access: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
       const db = requireDb();
-      await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'viewer');
+      const resolved = await resolveNodeCapability(db, {
+        nodeId: input.nodeId,
+        userId: sessionUserId(ctx),
+      });
+      if (!resolved?.capability) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Node not found' });
+      }
+      return { nodeId: resolved.nodeId, capability: resolved.capability };
+    }),
+  // Comments + tags (row 13): FK to nodes.id, one permission check
+  // (owner, workspace membership, else effective share role) for
+  // every node kind.
+  comments: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await capableNode(sessionUserId(ctx), input.nodeId, 'read');
+      const db = requireDb();
       const rows = await listNodeComments(db, input.nodeId);
-      return rows.map(serializeNodeComment);
+      return rows.map(serializeComment);
     }),
   addComment: protectedProcedure
     .input(
@@ -306,19 +343,63 @@ export const nodesRouter = t.router({
         nodeId: z.string().uuid(),
         body: z.string().trim().min(1).max(10_000),
         quote: z.string().max(2000).optional(),
+        parentCommentId: z.string().uuid().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      const node = await capableNode(sessionUserId(ctx), input.nodeId, 'comment');
       const db = requireDb();
-      const node = await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'commenter');
-      const row = await addNodeComment(db, {
-        node,
-        authorId: ctx.session.user.id,
-        authorName: ctx.session.user.name ?? '',
+      try {
+        const row = await createNodeComment(db, {
+          nodeId: node.nodeId,
+          workspaceId: node.workspaceId,
+          authorId: sessionUserId(ctx),
+          authorName: ctx.session.user.name ?? '',
+          body: input.body,
+          quote: input.quote ?? '',
+          parentCommentId: input.parentCommentId ?? null,
+        });
+        return serializeComment(row);
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'comment refused',
+        });
+      }
+    }),
+  editComment: protectedProcedure
+    .input(
+      z.object({
+        nodeId: z.string().uuid(),
+        commentId: z.string().uuid(),
+        body: z.string().min(1).max(10_000),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      await capableNode(sessionUserId(ctx), input.nodeId, 'comment');
+      const db = requireDb();
+      const row = await editNodeComment(db, {
+        commentId: input.commentId,
+        nodeId: input.nodeId,
+        authorId: sessionUserId(ctx),
         body: input.body,
-        ...(input.quote ? { quote: input.quote } : {}),
       });
-      return serializeNodeComment(row!);
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+      return serializeComment(row);
+    }),
+  deleteComment: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid(), commentId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const node = await capableNode(sessionUserId(ctx), input.nodeId, 'comment');
+      const db = requireDb();
+      return {
+        deleted: await deleteNodeComment(db, {
+          commentId: input.commentId,
+          nodeId: input.nodeId,
+          userId: sessionUserId(ctx),
+          moderate: nodeCapabilityAllows(node.capability, 'edit'),
+        }),
+      };
     }),
   resolveComment: protectedProcedure
     .input(
@@ -329,49 +410,120 @@ export const nodesRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      const node = await capableNode(sessionUserId(ctx), input.nodeId, 'comment');
       const db = requireDb();
-      const node = await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'viewer');
       const comment = await getNodeComment(db, input.commentId);
       if (!comment || comment.nodeId !== input.nodeId)
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
-      if (comment.authorId !== ctx.session.user.id && !roleAtLeast(node.role, 'editor'))
+      if (comment.authorId !== sessionUserId(ctx) && !nodeCapabilityAllows(node.capability, 'edit'))
         throw new TRPCError({ code: 'FORBIDDEN', message: 'Comment resolve refused' });
-      const row = await setNodeCommentResolved(db, input);
-      return serializeNodeComment(row!);
-    }),
-  deleteComment: protectedProcedure
-    .input(z.object({ nodeId: z.string().uuid(), commentId: z.string().uuid() }))
-    .mutation(async ({ ctx, input }) => {
-      const db = requireDb();
-      const node = await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'viewer');
-      const comment = await getNodeComment(db, input.commentId);
-      if (!comment || comment.nodeId !== input.nodeId)
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
-      if (comment.authorId !== ctx.session.user.id && !roleAtLeast(node.role, 'editor'))
-        throw new TRPCError({ code: 'FORBIDDEN', message: 'Comment delete refused' });
-      return { deleted: await deleteNodeComment(db, input) };
+      const row = await setNodeCommentResolved(db, {
+        commentId: input.commentId,
+        nodeId: input.nodeId,
+        userId: sessionUserId(ctx),
+        resolved: input.resolved,
+      });
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
+      return serializeComment(row);
     }),
   tags: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
+      await capableNode(sessionUserId(ctx), input.nodeId, 'read');
       const db = requireDb();
-      await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'viewer');
-      return listNodeTags(db, input.nodeId);
+      const rows = await listNodeTags(db, input.nodeId);
+      return rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        color: row.color,
+        addedBy: row.addedBy,
+        createdAt: row.createdAt.toISOString(),
+      }));
+    }),
+  workspaceTags: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const node = await capableNode(sessionUserId(ctx), input.nodeId, 'read');
+      const db = requireDb();
+      return listWorkspaceTags(db, node.workspaceId);
     }),
   assignTag: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid(), name: z.string().trim().min(1).max(100) }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
       const node = await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'editor');
-      const tag = await assignNodeTag(db, { node, name: input.name });
+      const tag = await assignNodeTag(db, {
+        node,
+        name: input.name,
+        addedBy: ctx.session.user.id,
+      });
       return { id: tag.id, name: tag.name, workspaceId: tag.workspaceId };
     }),
   unassignTag: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid(), tagId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'editor');
-      return { removed: await unassignNodeTag(db, input) };
+      const node = await requireNodeRole(db, ctx.session.user.id, input.nodeId, 'editor');
+      return {
+        removed: await unassignNodeTag(db, { ...input, workspaceId: node.workspaceId }),
+      };
+    }),
+  tagNode: protectedProcedure
+    .input(
+      z.object({
+        nodeId: z.string().uuid(),
+        name: z.string().min(1).max(80),
+        color: z
+          .string()
+          .regex(/^#[0-9a-fA-F]{6}$/)
+          .optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const node = await capableNode(sessionUserId(ctx), input.nodeId, 'tag');
+      const db = requireDb();
+      try {
+        const tag = await ensureTag(db, {
+          workspaceId: node.workspaceId,
+          name: input.name,
+          color: input.color ?? null,
+          createdBy: sessionUserId(ctx),
+        });
+        await tagNode(db, {
+          nodeId: node.nodeId,
+          workspaceId: node.workspaceId,
+          tagId: tag.id,
+          addedBy: sessionUserId(ctx),
+        });
+        return { id: tag.id, name: tag.name, color: tag.color };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'tag refused',
+        });
+      }
+    }),
+  untagNode: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid(), tagId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const node = await capableNode(sessionUserId(ctx), input.nodeId, 'tag');
+      const db = requireDb();
+      return {
+        untagged: await untagNode(db, {
+          nodeId: node.nodeId,
+          workspaceId: node.workspaceId,
+          tagId: input.tagId,
+        }),
+      };
+    }),
+  deleteTag: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid(), tagId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const node = await capableNode(sessionUserId(ctx), input.nodeId, 'tag');
+      const db = requireDb();
+      return {
+        deleted: await deleteTag(db, { tagId: input.tagId, workspaceId: node.workspaceId }),
+      };
     }),
   /** Guest link resolution: token in, node + role out; nothing else. */
   resolveShareLink: publicProcedure

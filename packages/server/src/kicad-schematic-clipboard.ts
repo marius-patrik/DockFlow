@@ -14,7 +14,7 @@ import {
   dragSelection,
   parseClipboardText,
   pasteClipboard,
-} from '@dockflow/client/lib/kicad/schematic-clipboard';
+} from '@dockflow/plugin-pcb/functions/schematic-clipboard';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

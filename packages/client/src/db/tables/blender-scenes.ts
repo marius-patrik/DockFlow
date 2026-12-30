@@ -1,13 +1,14 @@
-import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, jsonb, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Blender editor scenes, per user. `document` is the authoritative
  * scene document (.agents/notes/plans/blender-editor.md §2) as jsonb. */
-export const blenderScenes = pgTable(
+export const blenderScenes = appSchema.table(
   'blender_scenes',
   {
     id: serial('id').primaryKey(),
@@ -25,7 +26,12 @@ export const blenderScenes = pgTable(
   (table) => [
     uniqueIndex('blender_scenes_uuid_id_idx').on(table.uuidId),
     index('blender_scenes_workspace_idx').on(table.workspaceId, table.userId),
-    index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('blender_scenes_user_updated_idx').on(
+      table.userId,
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     schemaVersionCheck('blender_scenes', table.schemaVersion),
     jsonbSizeCheck('blender_scenes', table.document, 'document'),
   ],

@@ -1,3 +1,8 @@
+import {
+  registerMonacoClipboard,
+  useMonacoOptions,
+  useMonacoTheme,
+} from '@dockflow/plugin-code/functions/monaco';
 import Editor from '@monaco-editor/react';
 import { useMutation } from '@tanstack/react-query';
 import { flexRender } from '@tanstack/react-table';
@@ -24,7 +29,6 @@ import {
 import i18n from '@/i18n';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { classifyDestructiveSql } from '@/lib/database/classify-destructive-sql';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
 import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
 import { explainPlanSql } from '@/lib/panel-ux/explain-plan-sql';

@@ -130,7 +130,7 @@ describe('shard-readiness ratchet (row 18)', () => {
     expect(result.workspaceScopedCount).toBe(1);
   });
 
-  test('real schema: 57 workspace-scoped, 20 legacy, zero errors', () => {
+  test('real schema: 59 workspace-scoped, 20 legacy, zero errors', () => {
     expect(LEGACY_NON_WORKSPACE_TABLES.length).toBe(20);
     expect(new Set(LEGACY_NON_WORKSPACE_TABLES).size).toBe(20);
     const dir = path.join(root, 'packages/client/src/db');
@@ -147,6 +147,6 @@ describe('shard-readiness ratchet (row 18)', () => {
     ];
     const result = auditDbSources(sources);
     expect(result.errors).toEqual([]);
-    expect(result.workspaceScopedCount).toBe(57);
+    expect(result.workspaceScopedCount).toBe(59);
   });
 });

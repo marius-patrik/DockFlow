@@ -21,6 +21,6 @@ export function resolveDirectClientConfig(
   return {
     connectionString,
     application_name: `dockflow-${purpose}`,
-    options: '-c TimeZone=UTC',
+    options: '-c TimeZone=UTC -c search_path=app,auth,system,public,pg_temp',
   };
 }

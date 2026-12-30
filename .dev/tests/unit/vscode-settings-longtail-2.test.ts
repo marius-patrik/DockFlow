@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { associatedLanguage } from '../../../packages/client/src/lib/workbench-options/associated-language';
+import { associatedLanguage } from '@dockflow/lib/workbench-options/associated-language';
+import { parseFileAssociations } from '@dockflow/lib/workbench-options/parse-file-associations';
 import { nestFileEntries } from '../../../packages/client/src/lib/workbench-options/nest-file-entries';
-import { parseFileAssociations } from '../../../packages/client/src/lib/workbench-options/parse-file-associations';
 import {
   DEFAULT_FILE_NESTING_PATTERNS,
   parseFileNestingPatterns,

@@ -49,7 +49,7 @@ import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
-import { fetchAllDbConnectionPages } from '@/lib/fetch-all-db-connection-pages';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatCount } from '@/lib/number-format/format-count';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -120,14 +120,11 @@ export function DatabasePanel() {
       return !open;
     });
 
+  // Keyset list (§22): walk every page, same query key.
   const connections = useQuery({
     queryKey: trpc.db.connections.list.queryKey(),
-    // Page through every saved connection (keyset cursor,
-    // database.md §22) so the panel is never capped at page one.
     queryFn: () =>
-      fetchAllDbConnectionPages((cursor) =>
-        client.db.connections.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
-      ),
+      fetchAllKeysetItems((cursor) => client.db.connections.list.query({ limit: 500, cursor })),
     enabled: Boolean(session),
   });
   const savedConnections = (connections.data ?? []) as SavedConnection[];

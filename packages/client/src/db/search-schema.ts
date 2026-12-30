@@ -5,7 +5,6 @@ import {
   customType,
   index,
   integer,
-  pgTable,
   real,
   text,
   timestamp,
@@ -13,6 +12,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { systemSchema } from './namespaces';
 import { nodes } from './nodes-schema';
 import { workspaceIdColumn } from './workspace-id-column';
 
@@ -46,7 +46,7 @@ const tsvector = customType<{ data: string }>({
   },
 });
 
-export const searchChunks = pgTable(
+export const searchChunks = systemSchema.table(
   'search_chunks',
   {
     id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity().primaryKey(),

@@ -10,7 +10,7 @@ import {
   scanWithProblemMatchers,
   sortProblems,
   summarizeProblems,
-} from '../../../packages/client/src/lib/tasks/problem-matchers';
+} from '../../../plugins/code/functions/tasks/problem-matchers';
 
 function must<T>(value: T | undefined): T {
   if (value === undefined) throw new Error('expected a value');

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { fetchAllKeysetPages } from '../../../packages/client/src/lib/fetch-all-keyset-pages';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { conversationsKeysetPage } from '../../../packages/server/src/agent/conversations-keyset-page';
 import { decodeKeysetCursor } from '../../../packages/server/src/decode-keyset-cursor';
 

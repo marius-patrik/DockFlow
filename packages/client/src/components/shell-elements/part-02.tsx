@@ -1,5 +1,5 @@
 import { PanelBottom, PanelLeft, PanelRight, PanelTop } from 'lucide-react';
-import { type ComponentType, useEffect, useState } from 'react';
+import { type ComponentType, lazy, Suspense, useEffect, useState } from 'react';
 import {
   ChevronDown,
   ChevronLeft,
@@ -14,7 +14,6 @@ import { HostSwitcher } from '@/components/HostSwitcher';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
-import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
 import { RepoSelector } from '@/components/RepoSelector';
@@ -54,6 +53,12 @@ import {
   ToolbarActionsElement,
   WindowTitleElement,
 } from './part-01';
+
+const MusicStatusElement = lazy(() =>
+  import('@/store/register-music-host')
+    .then(() => import('@dockflow/plugin-music/components/MusicStatusElement'))
+    .then((m) => ({ default: m.MusicStatusElement })),
+);
 
 /** Standalone entry point into shell layout edit mode, placeable anywhere. */
 export function EditLayoutButtonElement({ region }: ShellElementProps) {
@@ -368,7 +373,11 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'db-health': DbHealthElement,
   'panel-status': PanelStatusElement,
   'notifications-status': NotificationsStatusElement,
-  'music-status': () => <MusicStatusElement />,
+  'music-status': () => (
+    <Suspense fallback={null}>
+      <MusicStatusElement />
+    </Suspense>
+  ),
   'active-panel': ActivePanelElement,
   'app-version': AppVersionElement,
   clock: ClockElement,

@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  emptyBoard,
-  parseBoard,
-  serializeBoard,
-} from '../../../packages/client/src/lib/kicad/board';
+import { emptyBoard, parseBoard, serializeBoard } from '@dockflow/plugin-pcb/functions/board';
 import {
   applyTitleBlockToBoard,
   applyTitleBlockToSchematic,
@@ -16,13 +12,13 @@ import {
   templateGallery,
   templatePreview,
   titleBlockDiff,
-} from '../../../packages/client/src/lib/kicad/project-home';
-import { saveAsTemplate } from '../../../packages/client/src/lib/kicad/project-templates';
+} from '@dockflow/plugin-pcb/functions/project-home';
+import { saveAsTemplate } from '@dockflow/plugin-pcb/functions/project-templates';
 import {
   emptySchematic,
   parseSchematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
 
 describe('kicad project home (slice 41)', () => {
   test('recent: junk-tolerant, dedupe, pinned first, missing recomputed', () => {

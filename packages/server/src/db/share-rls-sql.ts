@@ -90,19 +90,19 @@ const INSERT_EXPR =
 export const SHARE_RLS_SQL = `
 do $$
 begin
-  if exists (select from pg_tables where schemaname = 'public' and tablename = 'cad_designs') then
-    execute 'alter table public.cad_designs enable row level security';
-    execute 'drop policy if exists cad_designs_share_select on public.cad_designs';
+  if exists (select from pg_tables where schemaname = 'app' and tablename = 'cad_designs') then
+    execute 'alter table app.cad_designs enable row level security';
+    execute 'drop policy if exists cad_designs_share_select on app.cad_designs';
     execute format(
-      'create policy cad_designs_share_select on public.cad_designs as permissive for select to public using (%s)',
+      'create policy cad_designs_share_select on app.cad_designs as permissive for select to public using (%s)',
       $expr$${SELECT_EXPR}$expr$);
-    execute 'drop policy if exists cad_designs_share_update on public.cad_designs';
+    execute 'drop policy if exists cad_designs_share_update on app.cad_designs';
     execute format(
-      'create policy cad_designs_share_update on public.cad_designs as permissive for update to public using (%s) with check (%s)',
+      'create policy cad_designs_share_update on app.cad_designs as permissive for update to public using (%s) with check (%s)',
       $expr$${UPDATE_EXPR}$expr$, $expr$${UPDATE_CHECK}$expr$);
-    execute 'drop policy if exists cad_designs_share_insert on public.cad_designs';
+    execute 'drop policy if exists cad_designs_share_insert on app.cad_designs';
     execute format(
-      'create policy cad_designs_share_insert on public.cad_designs as permissive for insert to public with check (%s)',
+      'create policy cad_designs_share_insert on app.cad_designs as permissive for insert to public with check (%s)',
       $expr$${INSERT_EXPR}$expr$);
   end if;
 end $$;

@@ -18,7 +18,7 @@ import {
   parseReleaseGroups,
   toggleFollowedArtist,
   trackPopularity,
-} from '../../packages/client/src/lib/music-enrichment';
+} from '@dockflow/plugin-music/functions/music-enrichment';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

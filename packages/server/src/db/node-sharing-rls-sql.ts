@@ -51,10 +51,10 @@ function policySql(
     ? `$expr$${using}$expr$, $expr$${withCheck}$expr$`
     : `$expr$${using}$expr$`;
   return (
-    `if exists (select from pg_tables where schemaname = 'public' and tablename = '${table}') then\n` +
-    `  execute 'alter table public.${table} enable row level security';\n` +
-    `  execute 'drop policy if exists ${name} on public.${table}';\n` +
-    `  execute format('create policy ${name} on public.${table} as permissive ` +
+    `if exists (select from pg_tables where schemaname = 'app' and tablename = '${table}') then\n` +
+    `  execute 'alter table app.${table} enable row level security';\n` +
+    `  execute 'drop policy if exists ${name} on app.${table}';\n` +
+    `  execute format('create policy ${name} on app.${table} as permissive ` +
     `for ${command} to public using (%s)${checkClause}', ${args});\n` +
     `end if;`
   );

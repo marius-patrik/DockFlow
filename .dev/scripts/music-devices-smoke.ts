@@ -15,7 +15,7 @@ import {
   type MusicDeviceRecord,
   normalizeDeviceCommand,
   normalizeDeviceState,
-} from '../../packages/client/src/lib/music-devices';
+} from '@dockflow/plugin-music/functions/music-devices';
 import { musicDeviceProcedures } from '../../packages/server/src/music-devices';
 
 let failures = 0;

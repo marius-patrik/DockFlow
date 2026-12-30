@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { externalChangeState } from '../../../packages/client/src/lib/editor/external-change-state';
+import { externalChangeState } from '@dockflow/plugin-code/functions/editor/external-change-state';
 
 describe('externalChangeState (TODO row 57)', () => {
   test('untouched buffer on unchanged disk is clean', () => {

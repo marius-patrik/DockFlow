@@ -14,7 +14,7 @@ import {
   type TrackLocation,
   unifyLibraryRows,
   withStoredLocations,
-} from '../../../packages/client/src/lib/music-residency';
+} from '@dockflow/plugin-music/functions/music-residency';
 
 const serverTrack = {
   id: 1,

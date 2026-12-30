@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { fallbackDocumentSymbols } from '@/lib/editor-symbols/fallback-document-symbols';
-import { scanSymbols } from '@/lib/outline';
+import { fallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/fallback-document-symbols';
+import { scanSymbols } from '@dockflow/plugin-code/functions/outline';
 
 describe('fallback document symbols (Go to Symbol without LSP)', () => {
   test('python defs and classes resolve with name columns', () => {

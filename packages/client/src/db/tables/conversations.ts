@@ -1,15 +1,7 @@
 import { sql } from 'drizzle-orm';
-import {
-  bigint,
-  check,
-  index,
-  pgTable,
-  serial,
-  text,
-  timestamp,
-  uniqueIndex,
-} from 'drizzle-orm/pg-core';
+import { bigint, check, index, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
@@ -20,7 +12,7 @@ import { workspaceIdColumn } from '../workspace-id-column';
  * kind 'chat'. Title starts empty and is auto-filled from the first user
  * message when the client does not set one.
  */
-export const conversations = pgTable(
+export const conversations = appSchema.table(
   'conversations',
   {
     id: serial('id').primaryKey(),

@@ -1,9 +1,11 @@
 /**
- * RLS for the §1 node subtype + satellite tables (PLAN rows 12–13):
- * `documents`, `sheets`, `sheet_tabs`, `sheet_cells`,
- * `node_comments`, `node_tags`, `node_tag_assignments`, and
+ * RLS for the §1 node subtype tables (PLAN rows 12–13):
+ * `documents`, `sheets`, `sheet_tabs`, `sheet_cells`, and
  * `pdf_annotations` (which gains `workspace_id NOT NULL` with its
- * node FK in the same migration). Each carries `workspace_id NOT
+ * node FK in the same migration). The `node_comments` / `tags` /
+ * `node_tags` satellites carry their own policies from migration
+ * 0067 (`node-comments-tags-rls-sql.ts`). Each table here carries
+ * `workspace_id NOT
  * NULL`, so the tenant shape applies directly: workspace members
  * administer the rows, with the `app.workspace_id` shard pin.
  *
@@ -19,9 +21,6 @@ export const NODE_SUBTYPE_TABLES = [
   'sheets',
   'sheet_tabs',
   'sheet_cells',
-  'node_comments',
-  'node_tags',
-  'node_tag_assignments',
   'pdf_annotations',
 ] as const;
 
@@ -38,10 +37,10 @@ const MEMBER = `dockflow_private.has_workspace_role(workspace_id, ${PRINCIPAL}, 
 function policySql(table: string): string {
   const name = `${table}_tenant_member_all`;
   return (
-    `if exists (select from pg_tables where schemaname = 'public' and tablename = '${table}') then\n` +
-    `  execute 'alter table public.${table} enable row level security';\n` +
-    `  execute 'drop policy if exists ${name} on public.${table}';\n` +
-    `  execute format('create policy ${name} on public.${table} as permissive ` +
+    `if exists (select from pg_tables where schemaname = 'app' and tablename = '${table}') then\n` +
+    `  execute 'alter table app.${table} enable row level security';\n` +
+    `  execute 'drop policy if exists ${name} on app.${table}';\n` +
+    `  execute format('create policy ${name} on app.${table} as permissive ` +
     `for all to public using (%s) with check (%s)', $expr$${MEMBER}$expr$, $expr$${MEMBER}$expr$);\n` +
     `end if;`
   );

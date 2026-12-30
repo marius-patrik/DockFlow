@@ -16,7 +16,7 @@ import {
   relinkSuggestions,
   restorePlan,
   sourceUsage,
-} from '../../packages/client/src/lib/music-library-health';
+} from '@dockflow/plugin-music/functions/music-library-health';
 import { probeAudio } from '../../packages/server/src/music/probe-audio';
 
 let failures = 0;

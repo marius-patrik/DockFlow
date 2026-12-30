@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { fetchAllKeysetPages } from '../../../packages/client/src/lib/fetch-all-keyset-pages';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { decodeKeysetCursor } from '../../../packages/server/src/decode-keyset-cursor';
 import { imageKeysetPage } from '../../../packages/server/src/image-keyset-page';
 

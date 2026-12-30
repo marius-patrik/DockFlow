@@ -1,4 +1,4 @@
-import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
+import { VSCODE_COLOR_MAP } from '@dockflow/lib/vscode-color-map';
 
 /**
  * VS Code `workbench.colorCustomizations` → merged

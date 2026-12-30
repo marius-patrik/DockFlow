@@ -1,7 +1,7 @@
 import { registerDiagramHost } from '@dockflow/plugin-diagram/components/diagram-host/register-diagram-host';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { fetchAllDiagramPages } from '@/lib/fetch-all-diagram-pages';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from './app-store';
 import './register-shell-host';
@@ -26,12 +26,9 @@ registerDiagramHost({
     return useMemo(
       () => ({
         listQueryKey: trpc.diagrams.list.queryKey(),
-        // Page through every diagram (keyset cursor, database.md §22)
-        // so the merge is never capped at the first page.
+        // Keyset list (§22): walk every page for the panel's full set.
         list: () =>
-          fetchAllDiagramPages((cursor) =>
-            client.diagrams.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
-          ),
+          fetchAllKeysetItems((cursor) => client.diagrams.list.query({ limit: 500, cursor })),
         create: (input: { name: string; code: string }) => client.diagrams.create.mutate(input),
         update: (input: {
           id: number;
@@ -47,7 +44,7 @@ registerDiagramHost({
   },
   useDiagramRequest: () => useAppStore((state) => state.diagramRequest),
   loadMonaco: () =>
-    import('@/lib/monaco').then((module) => ({
+    import('@dockflow/plugin-code/functions/monaco').then((module) => ({
       useMonacoTheme: module.useMonacoTheme,
       useMonacoOptions: module.useMonacoOptions,
       registerMonacoClipboard: module.registerMonacoClipboard,

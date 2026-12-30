@@ -125,7 +125,25 @@
         "src/prompt/*.ts",
         "src/confirm/*.ts",
         "src/profile-sync/*.ts",
-        "src/perf/*.ts"
+        "src/perf/*.ts",
+        "src/editor-status.ts",
+        "src/sanitize-svg.ts",
+        "src/use-app-search-input.ts",
+        "src/app-search-input-visible.ts",
+        "src/resolve-app-search-inputs.ts",
+        "src/keybindings-json/*.ts",
+        "src/workspace-search/*.ts",
+        "src/git-blame/*.ts",
+        "src/icon-pack/*.ts",
+        "src/scroll/*.ts",
+        "src/components/AppSearchInput.tsx",
+        "src/components/ui/alert-dialog.tsx",
+        "src/components/ui/progress.tsx",
+        "src/components/ui/switch.tsx",
+        "src/clipper-boolean.ts",
+        "src/resume-audio-context.ts",
+        "src/service-keys/scrobble-service.ts",
+        "src/components/ui/scroll-area.tsx"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -159,6 +177,32 @@
     },
     "plugins/vector": {
       "entry": ["components/IllustratorPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/code": {
+      "entry": ["components/EditorPanel.tsx", "components/ProblemsPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/browser": {
+      "entry": ["components/BrowserPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/pcb": {
+      "entry": [
+        "components/KicadPanel.tsx",
+        "components/client-entry.ts",
+        "functions/server-entry.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/music": {
+      "entry": [
+        "components/MusicPanel.tsx",
+        "components/MusicStatusElement.tsx",
+        "components/music/music-sidebar-section.tsx",
+        "components/client-entry.ts",
+        "functions/server-entry.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

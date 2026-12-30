@@ -12,7 +12,7 @@ import {
   type RemoteTrack,
   remoteSource,
   unifyRemoteResults,
-} from '@dockflow/client/lib/music-remote-sources';
+} from '@dockflow/plugin-music/functions/music-remote-sources';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchUpstream } from './fetch-upstream';

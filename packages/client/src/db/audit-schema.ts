@@ -5,13 +5,13 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
   primaryKey,
   text,
   timestamp,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { systemSchema } from './namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { workspaceIdColumn } from './workspace-id-column';
 
@@ -30,7 +30,7 @@ import { workspaceIdColumn } from './workspace-id-column';
  * dedupe ledger that makes consumer effects idempotent.
  */
 
-export const auditEvents = pgTable(
+export const auditEvents = systemSchema.table(
   'audit_events',
   {
     id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity().primaryKey(),
@@ -63,7 +63,7 @@ export const auditEvents = pgTable(
 export type AuditEvent = typeof auditEvents.$inferSelect;
 export type NewAuditEvent = typeof auditEvents.$inferInsert;
 
-export const outboxEvents = pgTable(
+export const outboxEvents = systemSchema.table(
   'outbox_events',
   {
     id: bigint('id', { mode: 'number' }).generatedAlwaysAsIdentity().primaryKey(),
@@ -136,7 +136,7 @@ export type OutboxStatus = 'pending' | 'claimed' | 'delivered' | 'dead_letter';
  * tenant FK at the flip is MATCH SIMPLE plus the retained
  * single-column event FK.
  */
-export const outboxDeliveries = pgTable(
+export const outboxDeliveries = systemSchema.table(
   'outbox_deliveries',
   {
     eventId: bigint('event_id', { mode: 'number' })

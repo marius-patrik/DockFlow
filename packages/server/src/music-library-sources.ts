@@ -9,7 +9,7 @@ import {
   planIncrementalScan,
   scanProgress,
   validateRemoteSource,
-} from '@dockflow/client/lib/music-library-sources';
+} from '@dockflow/plugin-music/functions/music-library-sources';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb } from './procedure';

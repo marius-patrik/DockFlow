@@ -9,6 +9,9 @@
  * panel — `ELECTRONICS_SCOPE` states that in-product.
  */
 
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import { exportIdf, exportStep } from '@dockflow/plugin-pcb/functions/interchange';
+import { boardOutline, componentHeight } from '@dockflow/plugin-pcb/functions/view3d';
 import type {
   CadDesign,
   CadElectronicsComponent,
@@ -17,9 +20,6 @@ import type {
   CadSimulationStudy,
   CadSketchEntity,
 } from '../cad-types';
-import type { Board } from '../kicad/board';
-import { exportIdf, exportStep } from '../kicad/interchange';
-import { boardOutline, componentHeight } from '../kicad/view3d';
 
 export const ELECTRONICS_SCOPE =
   'Schematic capture and PCB layout live in the PCB panel (the linked tool). ' +

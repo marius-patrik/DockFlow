@@ -6,16 +6,15 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
   primaryKey,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import { user } from './auth-schema';
 import { documentStates } from './document-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { appSchema } from './namespaces';
 import { nodes } from './nodes-schema';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { sheetWorkbooks } from './tables/sheet-workbooks';
@@ -34,18 +33,19 @@ import { workspaces } from './workspace-schema';
  * maintenance reconciler backfills rows written before the subtypes
  * existed, so the projection is never a stale second truth.
  *
- * `node_comments` / `node_tags` / `node_tag_assignments` are the
- * cross-kind satellites: comments and tags attach to any node with
- * a real FK instead of living only inside per-kind JSONB blobs
- * (document comments reconcile into `node_comments` on save) or a
- * polymorphic (entity_type, entity_id) pair. Every table carries
+ * The cross-kind satellites `node_comments` / `tags` / `node_tags`
+ * live in `node-comments-tags-schema.ts` (migration 0067): comments
+ * and tags attach to any node with a real FK instead of living only
+ * inside per-kind JSONB blobs (document comments reconcile into
+ * `node_comments` on save via its `source`/`source_key` columns) or
+ * a polymorphic (entity_type, entity_id) pair. Every table carries
  * the node's `workspace_id` NOT NULL from birth, so tenant RLS
  * applies directly (`packages/server/src/db/node-subtypes-rls-sql.ts`).
  */
 
 export const DOCUMENT_MODES = ['wysiwyg', 'typst', 'latex', 'markdown', 'pdf'] as const;
 
-export const documents = pgTable(
+export const documents = appSchema.table(
   'documents',
   {
     nodeId: uuid('node_id')
@@ -75,7 +75,7 @@ export const documents = pgTable(
 
 export type DocumentSubtype = typeof documents.$inferSelect;
 
-export const sheets = pgTable(
+export const sheets = appSchema.table(
   'sheets',
   {
     nodeId: uuid('node_id')
@@ -103,7 +103,7 @@ export const sheets = pgTable(
 
 export type SheetSubtype = typeof sheets.$inferSelect;
 
-export const sheetTabs = pgTable(
+export const sheetTabs = appSchema.table(
   'sheet_tabs',
   {
     id: uuidv7PrimaryKey(),
@@ -142,7 +142,7 @@ export type SheetTab = typeof sheetTabs.$inferSelect;
  * formula when the cell carries one, else the literal as entered;
  * the computed/literal value lands in exactly one typed column.
  */
-export const sheetCells = pgTable(
+export const sheetCells = appSchema.table(
   'sheet_cells',
   {
     tabId: uuid('tab_id')
@@ -182,86 +182,3 @@ export const sheetCells = pgTable(
 );
 
 export type SheetCellRow = typeof sheetCells.$inferSelect;
-
-export const NODE_COMMENT_SOURCES = ['node', 'document', 'sheet'] as const;
-
-export const nodeComments = pgTable(
-  'node_comments',
-  {
-    id: uuidv7PrimaryKey(),
-    nodeId: uuid('node_id')
-      .notNull()
-      .references(() => nodes.id, { onDelete: 'cascade' }),
-    workspaceId: uuid('workspace_id')
-      .notNull()
-      .references(() => workspaces.id, { onDelete: 'cascade' }),
-    authorId: text('author_id').references(() => user.id, { onDelete: 'set null' }),
-    authorName: text('author_name').notNull().default(''),
-    body: text('body').notNull(),
-    /** Anchored selection text for document comments. */
-    quote: text('quote').notNull().default(''),
-    source: text('source').notNull().default('node'),
-    /** Source-local comment id; reconcile key for projected comments. */
-    sourceKey: text('source_key'),
-    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [
-    index('node_comments_node_idx').on(table.nodeId, table.createdAt),
-    index('node_comments_workspace_idx').on(table.workspaceId, table.nodeId),
-    index('node_comments_author_idx').on(table.authorId),
-    uniqueIndex('node_comments_source_key_idx')
-      .on(table.nodeId, table.source, table.sourceKey)
-      .where(sql`${table.sourceKey} is not null`),
-    check('node_comments_body_nonempty', sql`length(trim(${table.body})) > 0`),
-    check('node_comments_source', sql`${table.source} in ('node', 'document', 'sheet')`),
-  ],
-);
-
-export type NodeComment = typeof nodeComments.$inferSelect;
-
-export const nodeTags = pgTable(
-  'node_tags',
-  {
-    id: uuidv7PrimaryKey(),
-    workspaceId: uuid('workspace_id')
-      .notNull()
-      .references(() => workspaces.id, { onDelete: 'cascade' }),
-    name: text('name').notNull(),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [
-    uniqueIndex('node_tags_workspace_lower_name_idx').on(
-      table.workspaceId,
-      sql`lower(${table.name})`,
-    ),
-    check('node_tags_name_nonempty', sql`length(trim(${table.name})) > 0`),
-  ],
-);
-
-export type NodeTag = typeof nodeTags.$inferSelect;
-
-export const nodeTagAssignments = pgTable(
-  'node_tag_assignments',
-  {
-    nodeId: uuid('node_id')
-      .notNull()
-      .references(() => nodes.id, { onDelete: 'cascade' }),
-    tagId: uuid('tag_id')
-      .notNull()
-      .references(() => nodeTags.id, { onDelete: 'cascade' }),
-    workspaceId: uuid('workspace_id')
-      .notNull()
-      .references(() => workspaces.id, { onDelete: 'cascade' }),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.nodeId, table.tagId] }),
-    index('node_tag_assignments_tag_idx').on(table.tagId, table.nodeId),
-    index('node_tag_assignments_workspace_idx').on(table.workspaceId, table.nodeId),
-  ],
-);
-
-export type NodeTagAssignment = typeof nodeTagAssignments.$inferSelect;

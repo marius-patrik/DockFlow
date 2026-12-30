@@ -47,8 +47,11 @@ describe('migrator session (database.md §13/§21)', () => {
       }),
     );
     expect(url.username).toBe('migrator');
+    // Same session contract as the packaged migrator (§5).
     expect(url.searchParams.get('options')).toBe(
-      '-c TimeZone=UTC -c application_name=dockflow-migrator',
+      '-c TimeZone=UTC -c application_name=dockflow-migrator ' +
+        '-c lock_timeout=5000 -c row_security=off ' +
+        '-c search_path=app,auth,system,public,pg_temp',
     );
   });
 
@@ -114,6 +117,9 @@ describe('updated_at trigger (database.md §13)', () => {
     // Every registry table gets exactly one trigger across the
     // checked-in migrations: 0011 for the tables that existed then,
     // the creating migration for each table added since.
+    // user_settings is the one rebuild (0068 per-key rows drops and
+    // recreates the table), so its trigger is created twice; 0067
+    // likewise re-created the 0052 sharing triggers.
     const allMigrations = readdirSync(migrationsDir)
       .filter((file) => file.endsWith('.sql'))
       .map((file) => readFileSync(path.join(migrationsDir, file), 'utf8'))
@@ -122,7 +128,13 @@ describe('updated_at trigger (database.md §13)', () => {
       const creations = allMigrations.match(
         new RegExp(`CREATE TRIGGER ${table}_set_updated_at`, 'g'),
       );
-      expect(creations?.length, table).toBe(1);
+      const recreated = [
+        'user_settings',
+        'conversation_participants',
+        'node_shares',
+        'share_links',
+      ];
+      expect(creations?.length, table).toBe(recreated.includes(table) ? 2 : 1);
     }
   });
 });

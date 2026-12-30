@@ -3,7 +3,7 @@ import {
   emptySchematic,
   parseSchematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+} from '@dockflow/plugin-pcb/functions/schematic';
 import {
   applyGraphicOp,
   drawingSheetFrame,
@@ -11,7 +11,7 @@ import {
   pageDimensions,
   plotSchematic,
   type SchematicGraphic,
-} from '../../../packages/client/src/lib/kicad/schematic-graphics';
+} from '@dockflow/plugin-pcb/functions/schematic-graphics';
 
 const graphics: SchematicGraphic[] = [
   {

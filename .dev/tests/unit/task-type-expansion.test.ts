@@ -5,7 +5,7 @@ import {
   expandedCommandLine,
   expandTaskTypes,
   normaliseTaskPath,
-} from '../../../packages/client/src/lib/tasks/task-type-expansion';
+} from '../../../plugins/code/functions/tasks/task-type-expansion';
 
 describe('npm task expansion', () => {
   test('script expands to npm run with VS Code label, detail and build group', () => {

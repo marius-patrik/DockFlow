@@ -22,8 +22,8 @@ import {
   serializeTitleBlock,
   serializeWorksheet,
   validateDesignRules,
-} from '@dockflow/client/lib/kicad/library-files';
-import { BUILTIN_SYMBOLS } from '@dockflow/client/lib/kicad/symbol-library';
+} from '@dockflow/plugin-pcb/functions/library-files';
+import { BUILTIN_SYMBOLS } from '@dockflow/plugin-pcb/functions/symbol-library';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

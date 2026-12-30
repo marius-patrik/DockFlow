@@ -10,7 +10,7 @@ import {
   retentionPlan,
   searchTranscript,
   speechPlaybackPlan,
-} from '../../../packages/client/src/lib/music-podcast-depth';
+} from '@dockflow/plugin-music/functions/music-podcast-depth';
 
 const ep = (over: Partial<RetentionEpisode>): RetentionEpisode => ({
   id: '1',

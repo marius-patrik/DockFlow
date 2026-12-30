@@ -3,7 +3,7 @@ import {
   distributePanels,
   EDITOR_GROUP_LAYOUTS,
   editorGroupLayoutPreset,
-} from '../../../packages/client/src/lib/editor-group-layout';
+} from '@dockflow/plugin-code/functions/editor-group-layout';
 
 describe('editor group layout presets', () => {
   test('every preset slot splits from an earlier slot', () => {

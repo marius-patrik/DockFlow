@@ -431,6 +431,7 @@ export default {
     newTab: 'New tab',
     noBookmarks: 'No bookmarks yet — bookmark a page and it will appear here.',
     noDownloads: 'No downloads yet — downloaded files will appear here.',
+    loadMore: 'Load more',
     noHistory: 'No history yet — pages you visit will appear here.',
     privateDescription:
       'Pages in a private tab use a separate cookie jar and are not saved to history or session restore.',

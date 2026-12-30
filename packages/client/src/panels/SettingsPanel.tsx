@@ -31,7 +31,7 @@ import {
 const JsonValuesView = lazy(async () => {
   const [{ default: Editor }, { useMonacoOptions, useMonacoTheme }] = await Promise.all([
     import('@monaco-editor/react'),
-    import('@/lib/monaco'),
+    import('@dockflow/plugin-code/functions/monaco'),
   ]);
   return {
     default: function JsonValuesView({ values }: { values: SettingsValues }) {

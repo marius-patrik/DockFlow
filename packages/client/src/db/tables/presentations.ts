@@ -1,12 +1,13 @@
-import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { index, jsonb, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Slide presentations, per user. `deck` is the SlideDeck model jsonb. */
-export const presentations = pgTable(
+export const presentations = appSchema.table(
   'presentations',
   {
     id: serial('id').primaryKey(),
@@ -24,7 +25,13 @@ export const presentations = pgTable(
   (table) => [
     uniqueIndex('presentations_uuid_id_idx').on(table.uuidId),
     index('presentations_workspace_idx').on(table.workspaceId, table.userId),
-    index('presentations_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22);
+    // pinned-first sorts on the deck JSON ahead of it.
+    index('presentations_user_updated_idx').on(
+      table.userId,
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     schemaVersionCheck('presentations', table.schemaVersion),
     jsonbSizeCheck('presentations', table.deck, 'document'),
   ],

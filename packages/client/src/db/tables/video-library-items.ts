@@ -6,22 +6,24 @@ import {
   index,
   integer,
   jsonb,
-  pgTable,
   serial,
   text,
   timestamp,
   uniqueIndex,
+  uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { blobs } from '../blob-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { mediaAssets } from '../media-schema';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Video library (slice 3): scanned items + watch state per account. */
-export const videoLibraryItems = pgTable(
+export const videoLibraryItems = appSchema.table(
   'video_library_items',
   {
     id: serial('id').primaryKey(),
@@ -34,6 +36,11 @@ export const videoLibraryItems = pgTable(
     /** Registered blob for the file bytes (DB-8, #323): expand step —
      *  `path` stays the read path until the contract step drops it. */
     blobSha: text('blob_sha').references(() => blobs.sha256, { onDelete: 'restrict' }),
+    /** Unified media asset (database.md §1): trigger-maintained
+     *  `media_assets` row this item points at. */
+    mediaAssetNodeId: uuid('media_asset_node_id').references(() => mediaAssets.nodeId, {
+      onDelete: 'set null',
+    }),
     title: text('title').notNull(),
     kind: text('kind').notNull().default('other'),
     year: integer('year'),
@@ -62,6 +69,7 @@ export const videoLibraryItems = pgTable(
     index('video_library_items_workspace_idx').on(table.workspaceId, table.userId),
     index('video_library_items_user_updated_idx').on(table.userId, table.updatedAt),
     index('video_library_items_blob_idx').on(table.blobSha),
+    uniqueIndex('video_library_items_media_asset_idx').on(table.mediaAssetNodeId),
     index('video_library_items_user_kind_updated_idx').on(
       table.userId,
       table.kind,

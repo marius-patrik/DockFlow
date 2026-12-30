@@ -12,7 +12,7 @@ import {
   parseRemoteSourcePrefs,
   REMOTE_SOURCES,
   unifyRemoteResults,
-} from '../../../packages/client/src/lib/music-remote-sources';
+} from '@dockflow/plugin-music/functions/music-remote-sources';
 
 describe('music remote sources (slice 33)', () => {
   test('registry: catalogue + link-out sources, Jamendo key-gated', () => {
