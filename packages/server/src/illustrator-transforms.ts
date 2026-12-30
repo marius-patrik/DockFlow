@@ -59,6 +59,11 @@ import {
   transformAgainMenuState,
 } from '@dockflow/client/lib/illustrator/transform-again-session';
 import {
+  formatTransformDialogFields,
+  previewTransformDialog,
+  resolveTransformDialogFields,
+} from '@dockflow/client/lib/illustrator/transform-dialog-fields';
+import {
   applyDialogTransform,
   applyTransformEach,
   type DialogTransform,
@@ -389,6 +394,98 @@ export const illustratorTransformProcedures = {
         referencePoint: input.referencePoint as ReferencePoint | undefined,
       });
       return transformAgain(doc(input), input.nodeIds, last, input.times ?? 1);
+    }),
+  transformDialog: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: z.array(id).max(500),
+        kind: z.enum(['move', 'rotate', 'reflect', 'scale', 'shear']),
+        mode: z.enum(['resolve', 'preview', 'apply', 'format']).default('preview'),
+        fields: z
+          .object({
+            horizontal: z.string().max(200).optional(),
+            vertical: z.string().max(200).optional(),
+            distance: z.string().max(200).optional(),
+            angle: z.string().max(200).optional(),
+            axis: z.string().max(50).optional(),
+            scaleX: z.string().max(200).optional(),
+            scaleY: z.string().max(200).optional(),
+            uniform: z.boolean().optional(),
+            uniformScale: z.string().max(200).optional(),
+            copy: z.boolean().optional(),
+            scaleStrokes: z.boolean().optional(),
+            transformFills: z.boolean().optional(),
+          })
+          .default({}),
+        spec: dialogSpec.optional(),
+        pivot: vec.optional(),
+        referencePoint: z.number().int().min(0).max(8).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = doc(input);
+      const placement = {
+        pivot: input.pivot,
+        referencePoint: input.referencePoint as ReferencePoint | undefined,
+      };
+      if (input.mode === 'format') {
+        return {
+          ok: input.spec !== undefined,
+          refusal: input.spec ? null : 'spec-required',
+          errors: [],
+          spec: input.spec ?? null,
+          derived: {},
+          fields: input.spec ? formatTransformDialogFields(input.spec as DialogTransform) : {},
+          bounds: [],
+          union: null,
+          document,
+          nodeIds: input.nodeIds,
+        };
+      }
+      if (input.mode === 'preview') {
+        const preview = previewTransformDialog(
+          document,
+          input.nodeIds,
+          input.kind,
+          input.fields,
+          placement,
+        );
+        return { ...preview, fields: input.fields, document, nodeIds: input.nodeIds };
+      }
+      const resolution = resolveTransformDialogFields(input.kind, input.fields, placement);
+      if (!resolution.ok || input.mode === 'resolve') {
+        return {
+          ok: resolution.ok,
+          refusal: resolution.ok ? null : 'invalid-fields',
+          errors: resolution.errors,
+          spec: resolution.spec,
+          derived: resolution.derived,
+          fields: input.fields,
+          bounds: [],
+          union: null,
+          document,
+          nodeIds: input.nodeIds,
+        };
+      }
+      const applied = applyDialogTransform(
+        document,
+        input.nodeIds,
+        resolution.spec,
+        resolution.options,
+      );
+      return {
+        ok: applied.nodeIds.length > 0,
+        refusal: applied.nodeIds.length > 0 ? null : 'selection-not-found',
+        errors: [],
+        spec: resolution.spec,
+        derived: resolution.derived,
+        fields: input.fields,
+        bounds: [],
+        union: null,
+        document: applied.document,
+        nodeIds: applied.nodeIds,
+      };
     }),
   blendTool: protectedProcedure
     .input(
