@@ -92,7 +92,7 @@ describe('silent-catch scanner', () => {
     expect(isGated('packages/client/src/components/agent/agent-view.tsx')).toBe(true);
     expect(isGated('plugins/forge/components/github/explore.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/slide/use-slide-clipboard.ts')).toBe(true);
-    expect(isGated('packages/client/src/components/cad/VersionsSection.tsx')).toBe(true);
+    expect(isGated('plugins/cad/components/cad/VersionsSection.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/sheet/sheet-view-section.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/video/use-video-window.ts')).toBe(true);
     expect(isGated('plugins/document/components/PdfTools.tsx')).toBe(true);
@@ -100,7 +100,7 @@ describe('silent-catch scanner', () => {
     expect(isGated('packages/client/src/components/Omnibar.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/ui/button.tsx')).toBe(true);
     expect(isGated('packages/client/src/lib/music-radio.ts')).toBe(true);
-    expect(isGated('packages/client/src/panels/CadPanel.tsx')).toBe(true);
+    expect(isGated('plugins/cad/components/CadPanel.tsx')).toBe(true);
     expect(isGated('packages/client/src/panels/MusicPanel/music-panel-content.tsx')).toBe(true);
     expect(isGated('packages/client/src/panels/VideoPanel/use-video-panel-open.tsx')).toBe(true);
     expect(isGated('packages/server/src/index.ts')).toBe(true);

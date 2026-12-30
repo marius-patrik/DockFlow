@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import '../../../packages/server/src/register-cad-host';
 import { defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   accessibleCadTree,
@@ -20,7 +21,7 @@ import {
   normalizeCadLocale,
   stateDescriptor,
   viewportContrastCheck,
-} from '../../../packages/client/src/lib/cad/accessibility';
+} from '../../../plugins/cad/functions/accessibility';
 
 describe('cad accessibility prefs + alt text', () => {
   test('junk repair: palette/motion/scale/records', () => {

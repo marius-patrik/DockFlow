@@ -6,7 +6,7 @@ import {
   formatCadNumber,
   normalizeCadLocale,
   viewportContrastCheck,
-} from '@dockflow/client/lib/cad/accessibility';
+} from '@dockflow/plugin-cad/functions/accessibility';
 import type {
   CadDesign,
   CadMassProperties,

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import '../../../packages/server/src/register-cad-host';
 import { defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   batchPlan,
@@ -23,7 +24,7 @@ import {
   outlineFromSketch,
   polygonArea,
   pullOutlineToBoard,
-} from '../../../packages/client/src/lib/cad/electronics';
+} from '../../../plugins/cad/functions/electronics';
 
 function sampleBoard() {
   const board = emptyBoard();

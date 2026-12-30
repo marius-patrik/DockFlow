@@ -323,6 +323,23 @@ plugin-pcb board/interchange/view3d, so both move with the
 components/panel tranche behind the typed cad host (pcb board
 functions injected, never a plugin→plugin edge), and server
 imports the cad functions. Client cad inventory 125 → 43.
+Cad components/panel tranche (2026-12-30) moved the CAD panel +
+sections (components/cad 36, the five Cad panel files) and
+lib/cad accessibility + electronics into `plugins/cad` importing
+`@dockflow/lib/...` directly (shell ColorPicker/NumericInput/
+FormErrorSummary/PanelSidebar/PanelStates/ui button+input+
+progress, account-mirror, caught-error, account-locale,
+form-errors, keybindings, omit-undefined, toolbar and
+content-keys already live in `packages/lib`), with
+ConflictChooser + resolve-conflict-choice moved into
+`packages/lib` behind shims; session, the typed cad tRPC API
+(20 queries, 92 mutations, queryOptions/mutationOptions/
+queryKey, names asserted at registration) and the injected
+plugin-pcb board functions + music-accessibility helpers reach
+the panel and the functions engine through a typed cad-host
+registry the client registers before the panel loads (loader
+and prefetch) and the server cad router registers for the
+helpers. Client cad inventory 43 → 0.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

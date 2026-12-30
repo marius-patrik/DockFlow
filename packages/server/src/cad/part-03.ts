@@ -1,5 +1,6 @@
 /** cad router procedures, part 3 of 4 — merged by ../cad.ts. */
 
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import {
   accessibleCadTree,
   CAD_COLOUR_MAPS,
@@ -11,20 +12,7 @@ import {
   HIGH_CONTRAST_VIEWPORT,
   normalizeCadAccessibility,
   normalizeCadLocale,
-} from '@dockflow/client/lib/cad/accessibility';
-import {
-  coolingStudy,
-  ELECTRONICS_SCOPE,
-  ecadExchange,
-  enclosureFit,
-  findElectronicsLink,
-  linkFromBoard,
-  normalizeElectronicsLink,
-  outlineFromBodyFace,
-  outlineFromSketch,
-  pullOutlineToBoard,
-} from '@dockflow/client/lib/cad/electronics';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+} from '@dockflow/plugin-cad/functions/accessibility';
 import {
   captureJointAction,
   explodeOffsets,
@@ -61,6 +49,18 @@ import {
   renumberBalloons,
   verifyPrintScale,
 } from '@dockflow/plugin-cad/functions/drawings';
+import {
+  coolingStudy,
+  ELECTRONICS_SCOPE,
+  ecadExchange,
+  enclosureFit,
+  findElectronicsLink,
+  linkFromBoard,
+  normalizeElectronicsLink,
+  outlineFromBodyFace,
+  outlineFromSketch,
+  pullOutlineToBoard,
+} from '@dockflow/plugin-cad/functions/electronics';
 import {
   defaultRenderScene,
   focalLengthToFovDeg,

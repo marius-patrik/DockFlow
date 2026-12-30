@@ -164,6 +164,14 @@ import {
   standardViewPose,
 } from '@dockflow/plugin-cad/functions/viewport';
 import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
+import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
+import {
+  publishStoryboard,
+  renderDesignPng,
+  renderTurntable,
+} from '../../packages/server/src/cad-render';
+import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
+import { appRouter } from '../../packages/server/src/trpc';
 import {
   accessibleCadTree,
   cadAnnouncement,
@@ -173,7 +181,7 @@ import {
   HIGH_CONTRAST_VIEWPORT,
   normalizeCadAccessibility,
   viewportContrastCheck,
-} from '../../packages/client/src/lib/cad/accessibility';
+} from '../../plugins/cad/functions/accessibility';
 import {
   coolingStudy,
   ecadExchange,
@@ -181,15 +189,7 @@ import {
   linkFromBoard,
   outlineFromSketch,
   pullOutlineToBoard,
-} from '../../packages/client/src/lib/cad/electronics';
-import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
-import {
-  publishStoryboard,
-  renderDesignPng,
-  renderTurntable,
-} from '../../packages/server/src/cad-render';
-import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
-import { appRouter } from '../../packages/server/src/trpc';
+} from '../../plugins/cad/functions/electronics';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {

@@ -230,7 +230,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   cad: {
     id: 'cad',
     titleKey: 'cad',
-    loader: () => import('@/panels/CadPanel').then((m) => ({ default: m.CadPanel })),
+    loader: () =>
+      import('@/store/register-cad-host')
+        .then(() => import('@dockflow/plugin-cad/components/CadPanel'))
+        .then((m) => ({ default: m.CadPanel })),
     loadingLabel: 'Loading CAD…',
   },
   music: {
@@ -514,6 +517,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     import('@/store/register-pcb-host').then(
       () => import('@dockflow/plugin-pcb/components/KicadPanel'),
   cad: () => import('@/panels/CadPanel'),
+    ),
+  cad: () =>
+    import('@/store/register-cad-host').then(
+      () => import('@dockflow/plugin-cad/components/CadPanel'),
   blender: () =>
     import('@/store/register-3d-host').then(
       () => import('@dockflow/plugin-3d/components/BlenderPanel'),

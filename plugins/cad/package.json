@@ -6,6 +6,26 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/cad/*": {
+      "types": "./components/cad/*.tsx",
+      "default": "./components/cad/*.tsx"
+    },
+    "./components/cad/CamSection/*": {
+      "types": "./components/cad/CamSection/*.tsx",
+      "default": "./components/cad/CamSection/*.tsx"
+    },
+    "./components/cad/HistorySection/*": {
+      "types": "./components/cad/HistorySection/*.tsx",
+      "default": "./components/cad/HistorySection/*.tsx"
+    },
+    "./components/cad-host/*": {
+      "types": "./components/cad-host/*.ts",
+      "default": "./components/cad-host/*.ts"
+    },
     "./functions/*": {
       "types": "./functions/*.ts",
       "default": "./functions/*.ts"
@@ -61,12 +81,23 @@
     }
   },
   "files": [
+    "components",
     "functions"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@dockflow/lib": "workspace:*"
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "cn": "^0.5.2",
+    "i18next": "^27.2.17",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0"
   }
 }
