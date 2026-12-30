@@ -9,6 +9,7 @@ import {
   githubDeviceUrl,
   normalizeGithubHostname,
 } from '@dockflow/client/lib/github-enterprise';
+import { assessGithubPatScopes } from '@dockflow/client/lib/github-pat/assess-github-pat-scopes';
 import { normalizeGithubPat } from '@dockflow/client/lib/github-pat/normalize-github-pat';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -1059,8 +1060,10 @@ export const githubAuthRouter = t.router({
   /**
    * Connect with a personal access token instead of the device flow:
    * shape-checked, confirmed against GET /user on the chosen host,
-   * then stored encrypted exactly like a device-flow token. The
-   * token itself is never returned or logged.
+   * scope-checked (classic tokens must carry every scope Dockflow
+   * needs; fine-grained permissions are not reported by GitHub and
+   * stay GitHub-enforced), then stored encrypted exactly like a
+   * device-flow token. The token itself is never returned or logged.
    */
   connectPat: protectedProcedure
     .input(
@@ -1093,6 +1096,14 @@ export const githubAuthRouter = t.router({
           error: /\b401\b|\b403\b/.test(message)
             ? `${hostname} rejected that token — check it has not expired and carries the scopes Dockflow needs.`
             : message,
+        });
+      }
+      const scopeCheck = assessGithubPatScopes(token, identity.scopes);
+      if (!scopeCheck.ok) {
+        return statusShape({
+          state: 'error',
+          hostname,
+          error: `That token is missing scopes Dockflow needs: ${scopeCheck.missing.join(', ')}. Create a token with those scopes, or use a fine-grained token, then connect again — nothing was stored.`,
         });
       }
       cancelFlow(userId);

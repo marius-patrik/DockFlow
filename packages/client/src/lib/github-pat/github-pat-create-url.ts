@@ -1,4 +1,4 @@
-import { normalizeGithubHostname } from '../github-enterprise';
+import { DOCKFLOW_PAT_SCOPES } from './dockflow-pat-scopes';
 
 /**
  * Token-creation page on the connected host, pre-scoped to what
@@ -10,6 +10,6 @@ import { normalizeGithubHostname } from '../github-enterprise';
  */
 export function githubPatCreateUrl(hostname: string): string {
   const host = normalizeGithubHostname(hostname);
-  const scopes = 'repo,read:org,gist,workflow,read:user,user:email,project';
+  const scopes = DOCKFLOW_PAT_SCOPES.join(',');
   return `https://${host}/settings/tokens/new?scopes=${encodeURIComponent(scopes)}&description=Dockflow`;
 }
