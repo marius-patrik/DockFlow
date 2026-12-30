@@ -37,7 +37,10 @@ describe('assessGithubPatExpiration (PLAN row 57)', () => {
   test('expiring inside the window is named, boundary inclusive', () => {
     const boundary = new Date(NOW.getTime() + GITHUB_PAT_EXPIRING_SOON_DAYS * 86_400_000);
     const atBoundary = assessGithubPatExpiration(
-      boundary.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC'),
+      boundary
+        .toISOString()
+        .replace('T', ' ')
+        .replace(/\.\d{3}Z$/, ' UTC'),
       NOW,
     );
     expect(atBoundary.expiringSoon).toBe(true);
