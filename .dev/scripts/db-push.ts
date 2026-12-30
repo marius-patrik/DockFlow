@@ -122,11 +122,16 @@ if (import.meta.main) {
       const { AUDIT_OUTBOX_RLS_SQL } = await import(
         '../../packages/server/src/db/audit-outbox-rls-sql'
       );
+      // Share-path policies (migration 0031: CAD collaboration
+      // guest/member) converge the same way; idempotent. The
+      // SECURITY DEFINER share helpers ride RLS_HELPERS_SQL above.
+      const { SHARE_RLS_SQL } = await import('../../packages/server/src/db/share-rls-sql');
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
       await pool.query(TENANT_RLS_SQL);
       await pool.query(AUDIT_OUTBOX_RLS_SQL);
+      await pool.query(SHARE_RLS_SQL);
       await pool.query(
         rlsEnforcementSql(
           configuredRoleNames(process.env),

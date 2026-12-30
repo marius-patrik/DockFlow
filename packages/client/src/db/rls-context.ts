@@ -24,6 +24,8 @@ export interface RlsContext {
   userId?: string | null;
   workspaceId?: string | null;
   systemActor?: boolean;
+  /** SHA-256 hex of a presented share-link token (guest path). */
+  shareTokenHash?: string | null;
 }
 
 /** Validated, trimmed context: exactly what the pool stamps. */
@@ -31,6 +33,7 @@ export interface NormalizedRlsContext {
   userId: string | null;
   workspaceId: string | null;
   systemActor: boolean;
+  shareTokenHash: string | null;
 }
 
 export const rlsContextStorage = new AsyncLocalStorage<NormalizedRlsContext>();

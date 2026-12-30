@@ -1,7 +1,12 @@
 import type { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { currentRlsContext } from './current-rls-context';
 import type { NormalizedRlsContext } from './rls-context';
-import { APP_SYSTEM_ACTOR_GUC, APP_USER_ID_GUC, APP_WORKSPACE_ID_GUC } from './workspace-schema';
+import {
+  APP_SHARE_TOKEN_HASH_GUC,
+  APP_SYSTEM_ACTOR_GUC,
+  APP_USER_ID_GUC,
+  APP_WORKSPACE_ID_GUC,
+} from './workspace-schema';
 
 /**
  * Stamp the ambient RLS context (`rls-context.ts`) onto every
@@ -61,6 +66,11 @@ function setConfigSql(context: NormalizedRlsContext): string {
   }
   if (context.systemActor) {
     parts.push(`set_config(${literal(APP_SYSTEM_ACTOR_GUC)}, 'on', true)`);
+  }
+  if (context.shareTokenHash) {
+    parts.push(
+      `set_config(${literal(APP_SHARE_TOKEN_HASH_GUC)}, ${literal(context.shareTokenHash)}, true)`,
+    );
   }
   return `select ${parts.join(', ')}`;
 }

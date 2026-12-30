@@ -16,8 +16,15 @@ export function validateRlsContext(context: RlsContext): NormalizedRlsContext {
   if (context.workspaceId != null && (!workspaceId || !UUID_RE.test(workspaceId))) {
     throw new Error('RLS workspace id must be a uuid');
   }
-  if (!userId && !context.systemActor) {
-    throw new Error('RLS context needs a user id or the system path');
+  const shareTokenHash = context.shareTokenHash?.trim() ? context.shareTokenHash.trim() : null;
+  if (
+    context.shareTokenHash != null &&
+    (!shareTokenHash || !/^[0-9a-f]{64}$/.test(shareTokenHash))
+  ) {
+    throw new Error('RLS share token hash must be sha256 hex');
   }
-  return { userId, workspaceId, systemActor: context.systemActor === true };
+  if (!userId && !context.systemActor && !shareTokenHash) {
+    throw new Error('RLS context needs a user id, the system path, or a share token');
+  }
+  return { userId, workspaceId, systemActor: context.systemActor === true, shareTokenHash };
 }

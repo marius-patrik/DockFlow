@@ -172,8 +172,18 @@ describe('ambient RLS context', () => {
       const inner = runWithRlsContext({ systemActor: true }, () => currentRlsContext());
       return { outer, inner, after: currentRlsContext() };
     });
-    expect(seen.outer).toEqual({ userId: 'u1', workspaceId: null, systemActor: false });
-    expect(seen.inner).toEqual({ userId: null, workspaceId: null, systemActor: true });
+    expect(seen.outer).toEqual({
+      userId: 'u1',
+      workspaceId: null,
+      systemActor: false,
+      shareTokenHash: null,
+    });
+    expect(seen.inner).toEqual({
+      userId: null,
+      workspaceId: null,
+      systemActor: true,
+      shareTokenHash: null,
+    });
     expect(seen.after).toEqual(seen.outer);
   });
 });

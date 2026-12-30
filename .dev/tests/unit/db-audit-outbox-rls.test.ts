@@ -65,7 +65,7 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
-    expect(journal.at(-1)?.tag).toBe('0030_audit_outbox_rls_system_path');
+    expect(journal.map((entry) => entry.tag)).toContain('0030_audit_outbox_rls_system_path');
   });
 
   test('db:push converges the same policies after the tenant policies', () => {

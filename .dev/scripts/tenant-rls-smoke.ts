@@ -23,6 +23,13 @@
  * only under `app.system_actor = 'on'`, the delivery ledger scopes
  * through its parent event, unset principal fail-closed.
  *
+ * Share path (migration 0031) rides it too: a CAD design in B's
+ * workspace shared edit/comment/view to non-members, plus live/
+ * revoked/expired guest links — sharees read and write exactly
+ * their role, guests read design+collab only, ownership transfer
+ * refuses, unshared principals and wrong tokens see nothing, and
+ * the workspace pin binds the share path too.
+ *
  * GUC wiring rides it too: the real pool wrapper
  * (`apply-rls-context-to-pool.ts`) + ambient context
  * (`runWithRlsContext`, what `protectedProcedure` establishes)
@@ -43,6 +50,7 @@ import {
   AUDIT_OUTBOX_RLS_TABLES,
 } from '../../packages/server/src/db/audit-outbox-rls-sql';
 import { RLS_HELPERS_SQL } from '../../packages/server/src/db/rls-helpers';
+import { SHARE_RLS_SQL } from '../../packages/server/src/db/share-rls-sql';
 import { TENANT_RLS_SQL, TENANT_RLS_TABLES } from '../../packages/server/src/db/tenant-rls-sql';
 import { WORKSPACE_CONTRACT_TABLES } from '../../packages/server/src/db/workspace-backfill-sql';
 
@@ -94,7 +102,7 @@ try {
   const db = pool;
 
   await pool.query(`
-    create table "user" (id text primary key);
+    create table "user" (id text primary key, email text not null default '');
     create table workspaces (
       id uuid primary key, owner_id text not null, name text not null,
       slug text not null, kind text not null default 'shared',
@@ -102,9 +110,10 @@ try {
     create table workspace_members (
       workspace_id uuid not null, user_id text not null, role text not null,
       primary key (workspace_id, user_id));
-    ${WORKSPACE_CONTRACT_TABLES.map(
-      ({ table, ownerColumn }) =>
-        `create table ${table} (id serial primary key, ${ownerColumn} text not null, workspace_id uuid not null);`,
+    ${WORKSPACE_CONTRACT_TABLES.map(({ table, ownerColumn }) =>
+      table === 'cad_designs'
+        ? `create table cad_designs (id serial primary key, user_id text not null, workspace_id uuid not null, name text not null, document jsonb not null default '{}');`
+        : `create table ${table} (id serial primary key, ${ownerColumn} text not null, workspace_id uuid not null);`,
     ).join('\n')}
     create table audit_events (
       id bigint generated always as identity primary key,
@@ -120,9 +129,11 @@ try {
   await pool.query(RLS_HELPERS_SQL);
   await pool.query(TENANT_RLS_SQL);
   await pool.query(AUDIT_OUTBOX_RLS_SQL);
+  await pool.query(SHARE_RLS_SQL);
   // Replay-safe: the same DDL converges a second time (db:push path).
   await pool.query(TENANT_RLS_SQL);
   await pool.query(AUDIT_OUTBOX_RLS_SQL);
+  await pool.query(SHARE_RLS_SQL);
 
   const catalog = await pool.query<{
     relname: string;
@@ -137,9 +148,11 @@ try {
     [TENANT_RLS_TABLES],
   );
   check(
-    'all 24 contract tables ENABLE RLS with one policy, FORCE off (expand)',
+    'all 24 contract tables ENABLE RLS, FORCE off; cad_designs carries tenant + 3 share policies',
     catalog.rows.length === 24 &&
-      catalog.rows.every((r) => r.rls && !r.forced && r.policies === '1'),
+      catalog.rows.every(
+        (r) => r.rls && !r.forced && r.policies === (r.relname === 'cad_designs' ? '4' : '1'),
+      ),
     `${catalog.rows.length} tables`,
   );
 
@@ -172,6 +185,7 @@ try {
     workspace: string | null,
     run: (client: PoolClient) => Promise<T>,
     systemActor = false,
+    shareTokenHash: string | null = null,
   ): Promise<T> {
     const client = await db.connect();
     try {
@@ -181,6 +195,8 @@ try {
       if (workspace)
         await client.query("select set_config('app.workspace_id', $1, true)", [workspace]);
       if (systemActor) await client.query("select set_config('app.system_actor', 'on', true)");
+      if (shareTokenHash)
+        await client.query("select set_config('app.share_token_hash', $1, true)", [shareTokenHash]);
       const result = await run(client);
       await client.query('commit');
       return result;
@@ -370,6 +386,181 @@ try {
   });
   check('user principal cannot claim another tenant outbox row', crossClaim === 0);
 
+  // --- share path: CAD collaboration guest/member (migration 0031) ---
+  const userComment = `tenant-rls-comment-${suffix}`;
+  const userView = `tenant-rls-view-${suffix}`;
+  const userOut = `tenant-rls-out-${suffix}`;
+  const liveHash = 'a'.repeat(64);
+  const revokedHash = 'b'.repeat(64);
+  const expiredHash = 'c'.repeat(64);
+  await pool.query(`insert into "user" (id, email) values ($1, $2), ($3, $4), ($5, $6)`, [
+    userComment,
+    `${userComment}@example.com`,
+    userView,
+    `${userView}@example.com`,
+    userOut,
+    `${userOut}@example.com`,
+  ]);
+  const design = await pool.query<{ id: number }>(
+    `insert into cad_designs (user_id, workspace_id, name, document)
+     values ($1, $2, 'Shared design', '{"features":[]}') returning id`,
+    [userB, wsB],
+  );
+  const designId = design.rows[0]?.id ?? 0;
+  if (!designId) throw new Error('share design seed failed');
+  const collabDoc = {
+    designId,
+    ownerId: userB,
+    shares: [
+      { email: 'a@example.com', userId: userA, role: 'edit' },
+      { email: `${userComment}@example.com`, userId: null, role: 'comment' },
+      { email: `${userView}@example.com`, userId: null, role: 'view' },
+    ],
+    links: [
+      { id: 'l1', tokenHash: liveHash, role: 'view', revokedAt: null, expiresAt: null },
+      {
+        id: 'l2',
+        tokenHash: revokedHash,
+        role: 'view',
+        revokedAt: '2026-01-01T00:00:00Z',
+        expiresAt: null,
+      },
+      {
+        id: 'l3',
+        tokenHash: expiredHash,
+        role: 'view',
+        revokedAt: null,
+        expiresAt: '2020-01-01T00:00:00Z',
+      },
+    ],
+    comments: [],
+    activity: [],
+    lock: null,
+  };
+  await pool.query(
+    `insert into cad_designs (user_id, workspace_id, name, document) values ($1, $2, $3, $4)`,
+    [userB, wsB, `__collab__:${designId}`, JSON.stringify(collabDoc)],
+  );
+  const cadNames = async (client: PoolClient) => {
+    const rows = await client.query<{ name: string }>(
+      'select name from cad_designs where workspace_id = $1 order by name',
+      [wsB],
+    );
+    return rows.rows.map((r) => r.name);
+  };
+  const editView = await asPrincipal(userA, null, async (client) => {
+    const names = await cadNames(client);
+    const updated = await client.query(
+      "update cad_designs set name = 'Shared design v2' where id = $1",
+      [designId],
+    );
+    const version = await client.query(
+      `insert into cad_designs (user_id, workspace_id, name, document)
+       values ($1, $2, $3, '{}') returning id`,
+      [userB, wsB, `__version__:${designId}:1`],
+    );
+    const deleted = await client.query('delete from cad_designs where id = $1', [designId]);
+    return [names, updated.rowCount, version.rowCount, deleted.rowCount];
+  });
+  check(
+    'edit sharee (non-member) reads design+collab, saves, snapshots version, cannot delete',
+    JSON.stringify(editView[0]) === JSON.stringify(['Shared design', `__collab__:${designId}`]) &&
+      editView[1] === 1 &&
+      editView[2] === 1 &&
+      editView[3] === 0,
+    JSON.stringify(editView),
+  );
+  let stealRefused = false;
+  try {
+    await asPrincipal(userA, null, async (client) => {
+      await client.query('update cad_designs set user_id = $1 where id = $2', [userA, designId]);
+    });
+  } catch (error) {
+    stealRefused = error instanceof Error && error.message.includes('row-level security');
+  }
+  check('edit sharee cannot transfer ownership to themselves', stealRefused);
+  const commentView = await asPrincipal(userComment, null, async (client) => {
+    const names = await cadNames(client);
+    const collab = await client.query(
+      'update cad_designs set document = document where name = $1',
+      [`__collab__:${designId}`],
+    );
+    const designWrite = await client.query('update cad_designs set name = $1 where id = $2', [
+      'hijack',
+      designId,
+    ]);
+    return [names.length, collab.rowCount, designWrite.rowCount];
+  });
+  check(
+    'comment sharee (email-matched) reads all rows incl. version, writes collab only',
+    JSON.stringify(commentView) === JSON.stringify([3, 1, 0]),
+    JSON.stringify(commentView),
+  );
+  const viewOnly = await asPrincipal(userView, null, async (client) => {
+    const names = await cadNames(client);
+    const collab = await client.query(
+      'update cad_designs set document = document where name = $1',
+      [`__collab__:${designId}`],
+    );
+    return [names.length, collab.rowCount];
+  });
+  check(
+    'view sharee reads, writes nothing',
+    JSON.stringify(viewOnly) === JSON.stringify([3, 0]),
+    JSON.stringify(viewOnly),
+  );
+  const outsider = await asPrincipal(userOut, null, cadNames);
+  check('unshared non-member sees zero CAD rows', outsider.length === 0);
+  const pinnedShare = await asPrincipal(userA, wsA, cadNames);
+  check('workspace pin binds the share path too', pinnedShare.length === 0);
+  const guest = await asPrincipal(
+    null,
+    null,
+    async (client) => {
+      const names = await cadNames(client);
+      const updated = await client.query('update cad_designs set name = $1 where id = $2', [
+        'guest hijack',
+        designId,
+      ]);
+      return [names, updated.rowCount];
+    },
+    false,
+    liveHash,
+  );
+  check(
+    'guest live link reads design+collab (never version), writes nothing',
+    JSON.stringify(guest[0]) === JSON.stringify(['Shared design v2', `__collab__:${designId}`]) &&
+      guest[1] === 0,
+    JSON.stringify(guest),
+  );
+  for (const [label, hash] of [
+    ['revoked', revokedHash],
+    ['expired', expiredHash],
+    ['wrong', 'd'.repeat(64)],
+  ] as const) {
+    const rows = await asPrincipal(null, null, cadNames, false, hash);
+    check(`guest ${label} link sees zero CAD rows`, rows.length === 0);
+  }
+  let guestInsertRefused = false;
+  try {
+    await asPrincipal(
+      null,
+      null,
+      async (client) => {
+        await client.query(
+          `insert into cad_designs (user_id, workspace_id, name, document)
+           values ($1, $2, $3, '{}')`,
+          [userB, wsB, `__version__:${designId}:2`],
+        );
+      },
+      false,
+      liveHash,
+    );
+  } catch (error) {
+    guestInsertRefused = error instanceof Error && error.message.includes('row-level security');
+  }
+  check('guest link cannot insert version rows', guestInsertRefused);
+
   const ownerRows = await pool.query('select id from diagrams where workspace_id = $1', [wsB]);
   check('owner connection bypasses in expand phase (no FORCE yet)', ownerRows.rowCount === 1);
 
@@ -449,6 +640,14 @@ try {
     check(
       'wired system path writes system audit rows',
       systemWrite.rows[0]?.action === 'sys.wired',
+    );
+    const guestWired = await runWithRlsContext({ shareTokenHash: liveHash }, () =>
+      appPool.query('select name from cad_designs where workspace_id = $1 order by name', [wsB]),
+    );
+    check(
+      'wired guest context reads exactly the shared design + collab rows',
+      guestWired.rowCount === 2,
+      `${guestWired.rowCount}`,
     );
   } finally {
     await appPool.end().catch(() => undefined);

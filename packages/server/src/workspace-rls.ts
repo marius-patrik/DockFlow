@@ -2,6 +2,7 @@ import type { RlsContext } from '@dockflow/client/db/rls-context';
 import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import { validateRlsContext } from '@dockflow/client/db/validate-rls-context';
 import {
+  APP_SHARE_TOKEN_HASH_GUC,
   APP_SYSTEM_ACTOR_GUC,
   APP_USER_ID_GUC,
   APP_WORKSPACE_ID_GUC,
@@ -51,6 +52,17 @@ export function validateWorkspaceRole(role: string): WorkspaceRole {
   throw new Error(
     `Workspace role must be one of ${WORKSPACE_ROLES.join('/')}, got: ${JSON.stringify(role)}`,
   );
+}
+
+/**
+ * Set the transaction-local share-link token hash for the guest
+ * path: the `cad_designs_share_select` policy exposes exactly the
+ * design whose live link matches the presented token's hash.
+ */
+export async function setRlsShareTokenHash(tx: TxExecutor, tokenHash: string): Promise<void> {
+  const hash = tokenHash.trim();
+  if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error('RLS share token hash must be sha256 hex');
+  await tx.execute(sql`select set_config(${APP_SHARE_TOKEN_HASH_GUC}, ${hash}, true)`);
 }
 
 /** Role hierarchy check: owner > admin > member. */
@@ -132,11 +144,12 @@ export async function setRlsSystemActor(tx: TxExecutor): Promise<void> {
  * must say who it is.
  */
 export async function setRlsContext(tx: TxExecutor, context: RlsContext): Promise<void> {
-  const { userId, workspaceId, systemActor } = validateRlsContext(context);
+  const { userId, workspaceId, systemActor, shareTokenHash } = validateRlsContext(context);
   const parts = [
     userId ? sql`set_config(${APP_USER_ID_GUC}, ${userId}, true)` : null,
     workspaceId ? sql`set_config(${APP_WORKSPACE_ID_GUC}, ${workspaceId}, true)` : null,
     systemActor ? sql`set_config(${APP_SYSTEM_ACTOR_GUC}, 'on', true)` : null,
+    shareTokenHash ? sql`set_config(${APP_SHARE_TOKEN_HASH_GUC}, ${shareTokenHash}, true)` : null,
   ].filter((part) => part !== null);
   await tx.execute(sql`select ${sql.join(parts, sql`, `)}`);
 }

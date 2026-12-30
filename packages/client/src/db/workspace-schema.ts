@@ -54,6 +54,15 @@ export const APP_WORKSPACE_ID_GUC = 'app.workspace_id';
  */
 export const APP_SYSTEM_ACTOR_GUC = 'app.system_actor';
 
+/**
+ * Transaction-local GUC carrying the SHA-256 hash of a presented
+ * share-link token (CAD guest link, `db/share-rls-sql.ts`): the
+ * share-path SELECT policy admits exactly the design whose live
+ * link matches the hash, nothing else. Only the hash ever reaches
+ * Postgres, mirroring `app.invite_token_hash` for workspace invites.
+ */
+export const APP_SHARE_TOKEN_HASH_GUC = 'app.share_token_hash';
+
 /** SQL fragment: the RLS principal, empty string when unset. */
 export const rlsUserId = sql`nullif(current_setting('app.user_id', true), '')`;
 
