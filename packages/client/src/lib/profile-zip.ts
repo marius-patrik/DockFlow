@@ -1,7 +1,10 @@
 /**
  * Minimal ZIP codec for profile folder import/export — no dependency.
- * Writer: store-only (profile JSONs are tiny). Reader: store + deflate
- * (via DecompressionStream), so zips made by Finder/Explorer import too.
+ * Writer: store-only (profile JSONs are tiny); font files carried as
+ * `data:font/…;base64,…` URIs (the reader's representation) are
+ * decoded back to bytes, so generated WOFF icon fonts export as
+ * real font files. Reader: store + deflate (via
+ * DecompressionStream), so zips made by Finder/Explorer import too.
  */
 
 const CRC_TABLE = (() => {
@@ -27,7 +30,12 @@ export function zipFiles(files: Record<string, string>): Blob {
   let offset = 0;
   for (const [name, text] of Object.entries(files)) {
     const nameBytes = encoder.encode(name);
-    const data = encoder.encode(text);
+    const fontDataUri = /\.(woff2?|ttf|otf)$/i.test(name)
+      ? text.match(/^data:font\/[\w-]+;base64,([A-Za-z0-9+/=]+)$/)
+      : null;
+    const data = fontDataUri
+      ? Uint8Array.from(atob(fontDataUri[1] ?? ''), (char) => char.charCodeAt(0))
+      : encoder.encode(text);
     const crc = crc32(data);
     const local = new DataView(new ArrayBuffer(30));
     local.setUint32(0, 0x04034b50, true);
@@ -69,7 +77,27 @@ async function inflateRaw(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** Read a zip (store/deflate) into filename -> text. Throws on bad input. */
+const FONT_MIME = /\.(woff2?|ttf|otf)$/i;
+
+function fontSubtype(name: string): string {
+  const ext = name.split('.').pop()?.toLowerCase();
+  return ext === 'ttf' || ext === 'otf' ? 'sfnt' : (ext ?? 'woff');
+}
+
+function base64(data: Uint8Array): string {
+  let binary = '';
+  for (let i = 0; i < data.length; i += 0x8000) {
+    binary += String.fromCharCode(...data.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+/**
+ * Read a zip (store/deflate) into filename -> text. Font files
+ * (woff/woff2/ttf/otf, e.g. VS Code icon-theme fonts) come back as
+ * `data:font/…;base64,…` URIs so their bytes survive the text map.
+ * Throws on bad input.
+ */
 export async function unzipFiles(blob: Blob): Promise<Record<string, string>> {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -86,7 +114,9 @@ export async function unzipFiles(blob: Blob): Promise<Record<string, string>> {
     const compressed = bytes.subarray(dataStart, dataStart + compressedSize);
     if (!name.endsWith('/')) {
       const data = method === 8 ? await inflateRaw(compressed) : compressed;
-      files[name] = decoder.decode(data);
+      files[name] = FONT_MIME.test(name)
+        ? `data:font/${fontSubtype(name)};base64,${base64(data)}`
+        : decoder.decode(data);
     }
     pos = dataStart + compressedSize;
   }

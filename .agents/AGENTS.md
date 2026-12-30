@@ -443,7 +443,10 @@ human only for irreversible risk.
   gate. A nonzero count is a TODO item to fix, never a baseline
   to pin. Arbitrary-number gates (file-size, coverage %, bundle/latency
   budgets) do not exist — measure and report, do the best. Size/complexity
-  limits warn only; one function per file is the convention (gate is a PLAN TODO row). Docs update in the
+  limits warn only; one function per file is the convention, measured
+  and reported in verify static (`.dev/scripts/one-function-report.ts`,
+  multi-function + part-NN counts, no baseline to pin — new files
+  follow it by review, the burn-down is ordinary TODO work). Docs update in the
   same change as behaviour (no docs-freshness count gate).
 - Strict-plus TS (`.dev/scripts/strict-plus.ts`): flags beyond `strict` are
   adopted in `tsconfig.json` or their error count is zero, then they get

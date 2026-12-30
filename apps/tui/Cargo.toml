@@ -1,6 +1,6 @@
 [package]
 name = "dockflow-tui"
-version = "0.1.6115"
+version = "0.1.6241"
 description = "Dockflow terminal user interface"
 authors = ["Dockflow contributors"]
 edition = "2021"

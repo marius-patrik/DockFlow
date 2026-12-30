@@ -13,6 +13,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun run .dev/scripts/db-migrate.ts",
     "db:check-migrations": "bun run .dev/scripts/db-migration-safety.ts",
+    "db:replay": "bun run .dev/scripts/db-replay-smoke.ts",
     "db:push": "bun run .dev/scripts/db-push.ts",
     "db:roles": "bun run .dev/scripts/db-roles.ts",
     "db:backfill-workspaces": "bun run .dev/scripts/db-workspace-backfill.ts",
@@ -65,7 +66,7 @@
     "efficiency": "bun run .dev/scripts/efficiency.ts"
   },
   "type": "module",
-  "version": "0.1.6115",
+  "version": "0.1.6241",
   "devDependencies": {
     "@better-auth/cli": "^1.4.22",
     "@biomejs/biome": "^2.6.12",

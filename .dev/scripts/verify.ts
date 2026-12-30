@@ -21,7 +21,6 @@ import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { checklistDuplicateTitles } from './checklist-duplicate-titles';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { sectionsForShard, type VerifySection } from './verify-shards';
@@ -147,34 +146,6 @@ if (inSection('docs')) {
   );
 }
 
-// --- Checklist duplicate titles (PLAN row 46): measured across
-// every requirements checklist, warn until zero — duplicates hide
-// real remaining work, but the parity files carry known repeats
-// that need editorial dedupe, not a red gate today. ux.md stays
-// hard-gated at zero by its unit test. -----------------------------
-if (inSection('docs')) {
-  const reqDir = path.join(root, '.agents/notes/requirements');
-  const files = existsSync(reqDir)
-    ? globSync('*.md', { cwd: reqDir }).filter((f) => f !== 'README.md')
-    : [];
-  let dupKeys = 0;
-  const dupFiles: string[] = [];
-  for (const file of files) {
-    const dupes = checklistDuplicateTitles(readFileSync(path.join(reqDir, file), 'utf8'));
-    if (dupes.length > 0) {
-      dupKeys += dupes.length;
-      dupFiles.push(`${file}:${dupes.length}`);
-    }
-  }
-  record(
-    'checklist duplicate titles',
-    dupKeys === 0 ? 'pass' : 'warn',
-    dupKeys === 0
-      ? `0 duplicate items across ${files.length} checklists`
-      : `${dupKeys} duplicate item keys in ${dupFiles.join(', ')} (flip to fail at zero)`,
-  );
-}
-
 // --- Code checks ----------------------------------------------------------
 const biome = path.join(root, 'node_modules/.bin/biome');
 if (inSection('code')) {
@@ -236,13 +207,6 @@ if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-
 // Styling zero gate: hardcoded typography/spacing/icon values that
 // bypass the shared tokens must be zero; no baseline.
 if (inSection('static')) await run('styling zero gate', ['bun', '.dev/scripts/styling-ratchet.ts']);
-// Panel density audit (PLAN row 46): report mode every verify so
-// the fixed-height bypass count is measured, not folklore;
-// --strict is the flip condition for the per-panel density box.
-if (inSection('static'))
-  await run('density audit (report)', ['bun', '.dev/scripts/density-audit.ts'], {
-    echo: /^density audit:/,
-  });
 // Strict-plus flags (PLAN row 46): all adopted in tsconfig.json, so
 // this is instant and fails if a flag is dropped while its error
 // count is nonzero (then it measures via tsc, heavy-gate locally).
@@ -268,7 +232,17 @@ if (inSection('docs'))
 // Panel density: fixed-height bypasses density CSS cannot reach must
 // be zero (--strict is the zero condition, not a threshold).
 if (inSection('static'))
-  await run('density audit', ['bun', '.dev/scripts/density-audit.ts', '--strict']);
+  await run('density audit', ['bun', '.dev/scripts/density-audit.ts', '--strict'], {
+    echo: /^density audit:/,
+  });
+// One-function-per-file convention (PLAN row 41): measured and
+// reported every verify, never gated on a baseline — ratchets and
+// budgets do not exist; the burn-down is ordinary TODO work and
+// new files follow the convention by review.
+if (inSection('static'))
+  await run('one-function report', ['bun', '.dev/scripts/one-function-report.ts'], {
+    echo: /^one-function:/,
+  });
 
 // --- Dead code (knip, zero required) -------------------------------
 // Logic lives in .dev/scripts/dead-code.ts so the CI "Dead code" job and this
@@ -430,21 +404,7 @@ if (inSection('headless') && noHeadless) {
       timeoutMs: 300_000,
       echo: /^(ok\s|FAIL|load shell|latency-check:)/,
     });
-    // Visual regression vs reviewed baselines (PLAN row 46):
-    // measured every headless verify, warn on drift until the
-    // baselines are re-reviewed current, then flip to failing.
-    // Captures go to a temp dir so verify never dirties the tree.
-    await run(
-      'visual regression (report)',
-      [
-        'bun',
-        '.dev/scripts/visual-regression.ts',
-        '--out-dir',
-        path.join(tmpdir(), 'dockflow-visual'),
-      ],
-      { timeoutMs: 600_000, allowFail: true, echo: /^visual-regression:/ },
-    );
-    // Geometry assertions (STYLING-ENGINE §Y) per built-in profile plus
+    // Geometry assertions (STYLING-ENGINE \u00a7Y) per built-in profile plus
     // the signed-in shell: junction spacing, region insets, dock
     // offset = setting, rail pitch = button + surface gap, min target.
     await run(
@@ -457,11 +417,18 @@ if (inSection('headless') && noHeadless) {
     // Visual regression measurement (report only, no pixel budget:
     // drift numbers per profile surface echo into the log; missing
     // baselines, blank frames and capture failures still fail).
-    // Baselines change only via --update --reviewed.
-    await run('headless visual regression', ['bun', 'run', '.dev/scripts/visual-regression.ts'], {
-      timeoutMs: 600_000,
-      echo: /^visual-regression:/,
-    });
+    // Baselines change only via --update --reviewed. Captures go to
+    // a temp dir so verify never dirties the tree.
+    await run(
+      'headless visual regression',
+      [
+        'bun',
+        '.dev/scripts/visual-regression.ts',
+        '--out-dir',
+        path.join(tmpdir(), 'dockflow-visual'),
+      ],
+      { timeoutMs: 600_000, echo: /^visual-regression:/ },
+    );
   }
 }
 

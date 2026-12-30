@@ -9,9 +9,12 @@
  * packs import/export via `packages/client/src/lib/icon-pack/` (native JSON + VS Code
  * file/product icon themes), contract .agents/notes/plans/styling-icon-pack.md.
  */
+
+import { useEffect } from 'react';
 import { parseIconMappings } from '@/lib/icon-pack/parse-icon-mappings';
 import { sanitizeSvg } from '@/lib/sanitize-svg';
 import { useSetting } from '@/lib/settings';
+import { ensureIconThemeFonts } from '@/lib/vscode-format/ensure-icon-theme-fonts';
 
 export { sanitizeSvg };
 
@@ -71,6 +74,12 @@ export function useIconTheme(): IconTheme {
   const fileMappings = useSetting<unknown>('appearance.fileIconMappings');
   const customIcons = useSetting<unknown>('appearance.customIcons');
   const colourMode = useSetting<string>('appearance.theme');
+  const iconThemeDocuments = useSetting<unknown>('appearance.vscodeIconThemeDocuments');
+  // Imported VS Code icon-theme fonts register once per family so
+  // font-glyph custom icons render (PLAN 29).
+  useEffect(() => {
+    ensureIconThemeFonts(iconThemeDocuments);
+  }, [iconThemeDocuments]);
   return {
     uiPack: uiPack === 'static' || uiPack === 'codicons' ? uiPack : 'animated',
     filePack: filePack === 'generic' || filePack === 'seti' ? filePack : 'brand',

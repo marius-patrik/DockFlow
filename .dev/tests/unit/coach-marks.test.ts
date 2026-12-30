@@ -1,9 +1,16 @@
-import { describe, expect, test } from 'bun:test';
-import { COACH_MARKS } from '../../../packages/client/src/lib/coach-marks/coach-mark-registry';
+import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
+import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
+import {
+  COACH_MARK_IDS,
+  COACH_MARK_STORAGE_KEY,
+  COACH_MARKS,
+} from '../../../packages/client/src/lib/coach-marks/coach-mark-registry';
 import { markCoachMarkSeen } from '../../../packages/client/src/lib/coach-marks/mark-coach-mark-seen';
 import { nextCoachMark } from '../../../packages/client/src/lib/coach-marks/next-coach-mark';
 import { parseSeenCoachMarks } from '../../../packages/client/src/lib/coach-marks/parse-seen-coach-marks';
 import { placeCoachMark } from '../../../packages/client/src/lib/coach-marks/place-coach-mark';
+import { coachMarkSeedEntries } from '../../scripts/coach-mark-seed';
 
 describe('coach marks', () => {
   test('registry covers omnibar, toolbar, pinned, context menus in order', () => {
@@ -83,5 +90,67 @@ describe('coach marks', () => {
     });
     expect(tiny.left).toBe(12);
     expect(tiny.top).toBeGreaterThanOrEqual(12);
+  });
+});
+
+/**
+ * Seen-state across sign-in: CoachMarks remounts per account
+ * (App.tsx key) and re-reads through readScopedMirror, so state
+ * seeded/dismissed anonymously or under the pre-scoping bare key
+ * is adopted by the first signed-in account and the tour stays
+ * dismissed on later sessions instead of re-showing every load.
+ */
+describe('coach mark seen-state adoption', () => {
+  const store = new Map<string, string>();
+  const globalRef = globalThis as Record<string, unknown>;
+  let previous: unknown;
+  const allAnchors = new Set(['omnibar', 'toolbar-actions', 'pinned-list']);
+  // The exact read CoachMarks' useState initializer performs.
+  const readSeen = () => parseSeenCoachMarks(readScopedMirror(COACH_MARK_STORAGE_KEY));
+
+  beforeEach(() => {
+    store.clear();
+    previous = globalRef.localStorage;
+    globalRef.localStorage = {
+      getItem: (key: string) => store.get(key) ?? null,
+      setItem: (key: string, value: string) => store.set(key, value),
+      removeItem: (key: string) => store.delete(key),
+    };
+    setCurrentAccount(null);
+  });
+
+  afterEach(() => {
+    globalRef.localStorage = previous;
+    setCurrentAccount(null);
+  });
+
+  test('headless seed reads as fully seen signed-out and after sign-in', () => {
+    for (const [key, value] of coachMarkSeedEntries()) store.set(key, value);
+    expect(readSeen()).toEqual(COACH_MARK_IDS);
+    expect(nextCoachMark(readSeen(), allAnchors)).toBeNull();
+    setCurrentAccount('alice');
+    expect(readSeen()).toEqual(COACH_MARK_IDS);
+    expect(nextCoachMark(readSeen(), allAnchors)).toBeNull();
+    // Adopted into the account key, so the next session reads it back.
+    expect(store.get(`${COACH_MARK_STORAGE_KEY}:alice`)).toBe(JSON.stringify(COACH_MARK_IDS));
+    setCurrentAccount(null);
+    setCurrentAccount('alice');
+    expect(readSeen()).toEqual(COACH_MARK_IDS);
+  });
+
+  test('pre-scoping bare-key dismissal is adopted on first sign-in', () => {
+    store.set(COACH_MARK_STORAGE_KEY, JSON.stringify(COACH_MARK_IDS));
+    setCurrentAccount('alice');
+    expect(readSeen()).toEqual(COACH_MARK_IDS);
+    expect(nextCoachMark(readSeen(), allAnchors)).toBeNull();
+    expect(store.get(`${COACH_MARK_STORAGE_KEY}:alice`)).toBe(JSON.stringify(COACH_MARK_IDS));
+  });
+
+  test('partial anonymous dismissal carries across sign-in', () => {
+    store.set(`${COACH_MARK_STORAGE_KEY}:anonymous`, JSON.stringify(['omnibar']));
+    expect(readSeen()).toEqual(['omnibar']);
+    setCurrentAccount('alice');
+    expect(readSeen()).toEqual(['omnibar']);
+    expect(nextCoachMark(readSeen(), allAnchors)?.id).toBe('global-toolbar');
   });
 });
