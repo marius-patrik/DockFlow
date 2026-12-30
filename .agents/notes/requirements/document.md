@@ -203,8 +203,8 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Paste options floating button: keep source / merge / text only — keep/merge/text-only engine unit-tested on branch agent/annie-even-74-76-r2340; floating button remains
 - [ ] Default paste behaviour settings (within doc, between docs, from other programs) — per-context defaults normalize unit-tested on branch agent/annie-even-74-76-r2340; settings UI remains
 - [ ] Cut (Ctrl+X), Copy (Ctrl+C)
-- [ ] Format Painter: single use
-- [ ] Format Painter: double-click lock for repeated use
+- [ ] Format Painter: single use — engine `format-painter.ts` (capture/normalise, character replaced wholesale, paragraph only with paragraph mark, disarm after one paint, named refusal when unarmed) unit-tested; toolbar button/paint cursor/drag selection wiring remains
+- [ ] Format Painter: double-click lock for repeated use — locked mode in `format-painter.ts` (repeated paints, immutable snapshot, press-again/cancel turns off) unit-tested; editor wiring remains
 - [ ] Clipboard history / Office Clipboard pane (collect, paste all, clear all) — collect/dedupe/cap/paste-all/clear engine unit-tested on branch agent/annie-even-74-76-r2340; pane remains
 - [ ] Drag-and-drop move text; Ctrl+drag copy
 - [ ] Smart cut-and-paste spacing adjustment — spacing engine unit-tested on branch agent/annie-even-74-76-r2340; editor wiring remains
