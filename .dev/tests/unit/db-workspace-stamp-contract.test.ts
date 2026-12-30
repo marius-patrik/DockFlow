@@ -38,6 +38,10 @@ const expandMigration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0029_tenant_fk_children_workspace.sql'),
   'utf8',
 );
+const outboxMigration = readFileSync(
+  path.join(root, 'packages/server/src/db/migrations/0030_outbox_deliveries_workspace.sql'),
+  'utf8',
+);
 
 function checkNamesByTable(): Map<string, string[]> {
   const byTable = new Map<string, string[]>();
@@ -143,7 +147,7 @@ describe('workspace_id contract CHECKs (row 21)', () => {
 });
 
 describe('parent-derived workspace_id expand (row 9)', () => {
-  test('registry names the five blocked children and their defining parents', () => {
+  test('registry names the parent-derived children and their defining parents', () => {
     expect(WORKSPACE_PARENT_BACKFILL_TABLES).toEqual([
       { table: 'chat_messages', parentColumn: 'conversation_id', parentTable: 'conversations' },
       {
@@ -166,6 +170,12 @@ describe('parent-derived workspace_id expand (row 9)', () => {
         parentColumn: 'host_id',
         parentTable: 'ssh_hosts',
         fallbackOwnerColumn: 'user_id',
+      },
+      {
+        table: 'outbox_deliveries',
+        parentColumn: 'event_id',
+        parentTable: 'outbox_events',
+        systemNullable: true,
       },
     ]);
   });
@@ -192,6 +202,15 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     // The nullable-parent fallback fills Local rows from the owner.
     expect(WORKSPACE_BACKFILL_SQL).toContain('where w.owner_id = user_active_host.user_id');
     expect(WORKSPACE_PARENT_STAMP_SQL).toContain('security definer');
+    // ADR-0039: system-nullable parent transitions propagate into
+    // existing deliveries.
+    expect(WORKSPACE_PARENT_STAMP_SQL).toContain(
+      'create trigger outbox_events_propagate_workspace_id_to_outbox_deliveries ' +
+        'after update of workspace_id on outbox_events ' +
+        'for each row execute function ' +
+        'dockflow_private.propagate_workspace_id_to_children(' +
+        "'outbox_deliveries', 'event_id')",
+    );
   });
 
   test('schema carries the column and a workspace-leading index per child', () => {
@@ -213,22 +232,39 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     }
   });
 
-  test('migration 0029 adds the columns, then stamps and backfills verbatim', () => {
+  test('migration 0029 adds the five child columns, then stamps and backfills', () => {
     expect(expandMigration).toContain('-- expand:');
-    expect(expandMigration).toContain(WORKSPACE_STAMP_SQL.trim());
-    expect(expandMigration).toContain(WORKSPACE_BACKFILL_SQL.trim());
     const firstColumnAt = expandMigration.indexOf('ADD COLUMN IF NOT EXISTS "workspace_id"');
     const stampAt = expandMigration.indexOf('stamp_workspace_id_from_parent()');
     const backfillAt = expandMigration.indexOf('update chat_messages set workspace_id');
     expect(firstColumnAt).toBeGreaterThan(-1);
     expect(stampAt).toBeGreaterThan(firstColumnAt);
     expect(backfillAt).toBeGreaterThan(stampAt);
-    for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+    for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES.filter(
+      ({ systemNullable }) => !systemNullable,
+    )) {
       expect(expandMigration).toContain(
         `ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "workspace_id" uuid`,
       );
       expect(expandMigration).toContain(`CREATE INDEX IF NOT EXISTS "${table}_workspace_idx"`);
     }
+  });
+
+  test('migration 0030 adds outbox_deliveries workspace, stamps and backfills verbatim', () => {
+    expect(outboxMigration).toContain('-- expand:');
+    expect(outboxMigration).toContain(WORKSPACE_STAMP_SQL.trim());
+    expect(outboxMigration).toContain(WORKSPACE_BACKFILL_SQL.trim());
+    const columnAt = outboxMigration.indexOf(
+      'ALTER TABLE "outbox_deliveries" ADD COLUMN IF NOT EXISTS "workspace_id" uuid',
+    );
+    const stampAt = outboxMigration.indexOf('stamp_workspace_id_from_parent()');
+    const backfillAt = outboxMigration.indexOf('update outbox_deliveries set workspace_id');
+    expect(columnAt).toBeGreaterThan(-1);
+    expect(stampAt).toBeGreaterThan(columnAt);
+    expect(backfillAt).toBeGreaterThan(stampAt);
+    expect(outboxMigration).toContain(
+      'CREATE INDEX IF NOT EXISTS "outbox_deliveries_workspace_idx"',
+    );
   });
 });
 
@@ -306,6 +342,42 @@ describe('workspace backfill job (row 21)', () => {
     expect(report.tables).toHaveLength(
       WORKSPACE_BACKFILL_TABLES.length + WORKSPACE_PARENT_BACKFILL_TABLES.length,
     );
+  });
+
+  test('system-nullable deliveries gate on exempt-only nulls (ADR-0039)', async () => {
+    // 5 null deliveries: 2 belong to tenant events (fillable), 3 to
+    // system events (exempt, stay null). Readiness passes once the
+    // tenant ones fill; a check-only run before filling refuses.
+    const state = { nulls: 5, exempt: 3 };
+    const query = async (text: string, params?: unknown[]) => {
+      if (text.startsWith('select count(*)')) {
+        const table = /from (\w+) where/.exec(text)?.[1] ?? '';
+        return {
+          rows: [
+            table === 'outbox_deliveries'
+              ? { nulls: state.nulls, exempt: state.exempt }
+              : { nulls: 0, exempt: 0 },
+          ],
+        };
+      }
+      if (text.startsWith('update outbox_deliveries')) {
+        const changed = Math.min(Number(params?.[0] ?? 0), state.nulls - state.exempt);
+        state.nulls -= changed;
+        return { rows: [], rowCount: changed };
+      }
+      return { rows: [] };
+    };
+    const before = await runWorkspaceBackfill(query, { checkOnly: true });
+    expect(before.ready).toBe(false);
+    const report = await runWorkspaceBackfill(query, { batchSize: 10 });
+    expect(report.ready).toBe(true);
+    expect(report.tables.find(({ table }) => table === 'outbox_deliveries')).toMatchObject({
+      contract: true,
+      nullsBefore: 5,
+      nullsAfter: 3,
+      exemptNulls: 3,
+      updated: 2,
+    });
   });
 
   test('check-only counts without writing and reports not-ready', async () => {
