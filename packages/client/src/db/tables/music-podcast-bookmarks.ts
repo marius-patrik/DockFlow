@@ -1,5 +1,6 @@
-import { index, integer, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, integer, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { parentWorkspaceIdColumn } from '../workspace-id-column';
 import { musicPodcastEpisodes } from './music-podcast-episodes';
 
@@ -8,6 +9,7 @@ export const musicPodcastBookmarks = pgTable(
   'music_podcast_bookmarks',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -22,6 +24,7 @@ export const musicPodcastBookmarks = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('music_podcast_bookmarks_uuid_id_idx').on(table.uuidId),
     index('music_podcast_bookmarks_workspace_idx').on(table.workspaceId, table.userId),
     index('music_podcast_bookmarks_episode_idx').on(table.episodeId),
     index('music_podcast_bookmarks_user_idx').on(table.userId),

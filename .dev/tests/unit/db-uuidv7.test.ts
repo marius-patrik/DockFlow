@@ -12,7 +12,11 @@ import {
   uuidv7PrimaryKey,
   uuidv7TimestampMs,
 } from '../../../packages/client/src/db/uuidv7';
-import { uuidv7ExpandSql } from '../../../packages/client/src/db/uuidv7-expand-sql';
+import {
+  UUIDV7_EXPAND_TABLES,
+  uuidv7ExpandConvergenceStatements,
+  uuidv7ExpandSql,
+} from '../../../packages/client/src/db/uuidv7-expand-sql';
 import { auditDbSources, LEGACY_SERIAL_TABLES } from '../../scripts/db-audit';
 
 /**
@@ -416,5 +420,60 @@ export const widgets = pgTable(
 );
 `;
     expect(auditDbSources([{ file: 'schema.ts', src }], []).errors).toEqual([]);
+  });
+});
+
+describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
+  test('expand registry is exactly the 33-table legacy ratchet', () => {
+    expect(UUIDV7_EXPAND_TABLES.map(({ table }) => table).sort()).toEqual(
+      [...LEGACY_SERIAL_TABLES].sort(),
+    );
+    // music_history backfills from played_at (no created_at); every
+    // other table from created_at.
+    expect(
+      UUIDV7_EXPAND_TABLES.filter(({ timestampColumn }) => timestampColumn !== 'created_at'),
+    ).toEqual([{ table: 'music_history', timestampColumn: 'played_at' }]);
+  });
+
+  test('every legacy table schema carries the expand column + unique index', () => {
+    const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
+    const sources = [
+      ...readdirSync(dir)
+        .filter((f) => f.endsWith('-schema.ts'))
+        .map((file) => readFileSync(path.join(dir, file), 'utf8')),
+      ...readdirSync(path.join(dir, 'tables'))
+        .filter((f) => f.endsWith('.ts'))
+        .map((file) => readFileSync(path.join(dir, 'tables', file), 'utf8')),
+    ].join('\n');
+    for (const { table } of UUIDV7_EXPAND_TABLES) {
+      const block = sources.slice(sources.indexOf(`pgTable(\n  '${table}'`));
+      const tableBlock = block.slice(0, block.indexOf('\nexport const', 1));
+      expect(tableBlock, table).toContain('uuidId: uuidv7ExpandColumn()');
+      expect(tableBlock, table).toContain(`uniqueIndex('${table}_uuid_id_idx').on(table.uuidId)`);
+    }
+  });
+
+  test('migration 0043 is exactly the generated convergence, trigger per table', () => {
+    const migration = readFileSync(
+      path.resolve(
+        import.meta.dir,
+        '../../../packages/server/src/db/migrations/0047_serial_pk_uuidv7_expand.sql',
+      ),
+      'utf8',
+    );
+    const strip = (statements: string[]) =>
+      statements.map((statement) => statement.replace(/;$/, ''));
+    expect(strip(sqlStatements(migration))).toEqual(
+      strip(sqlStatements(uuidv7ExpandConvergenceStatements().join(';\n'))),
+    );
+    const triggers = uuidv7ExpandConvergenceStatements().filter((statement) =>
+      statement.startsWith('CREATE TRIGGER'),
+    );
+    expect(triggers).toHaveLength(33);
+    for (const { table } of UUIDV7_EXPAND_TABLES) {
+      expect(triggers.some((statement) => statement.includes(`"${table}_mint_uuid_id"`))).toBe(
+        true,
+      );
+    }
   });
 });

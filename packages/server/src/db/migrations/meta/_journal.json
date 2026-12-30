@@ -330,6 +330,13 @@
       "when": 1798614763967,
       "tag": "0046_outbox_deliveries_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798614763968,
+      "tag": "0047_serial_pk_uuidv7_expand",
+      "breakpoints": true
     }
   ]
 }
