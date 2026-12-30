@@ -119,13 +119,30 @@ export const musicAcquisitionProcedures = {
           .default(null),
         target: z.enum(['server', 'client-folder']).default('server'),
         clientDeviceOnline: z.boolean().default(false),
+        // Free-provider tracks: the licence the provider states for
+        // this track (and its own downloadable flag). Only a licence
+        // that clearly permits download waives attestation.
+        licence: z.string().max(500).nullable().default(null),
+        sourceDownloadable: z.boolean().default(false),
       }),
     )
     .query(({ input }) => {
       const classified = classifyAcquisitionLink(input.link);
       return {
         classified,
-        gate: acquisitionGate(classified, { attested: input.attested, basis: input.basis }),
+        gate: acquisitionGate(
+          classified,
+          { attested: input.attested, basis: input.basis },
+          { licence: input.licence, sourceDownloadable: input.sourceDownloadable },
+        ),
+        licence:
+          classified.kind === 'free-provider' && classified.provider
+            ? freeProviderLicence({
+                provider: classified.provider,
+                licence: input.licence,
+                sourceDownloadable: input.sourceDownloadable,
+              })
+            : null,
         importTarget: resolveImportTarget({
           requested: input.target,
           clientDeviceOnline: input.clientDeviceOnline,
@@ -162,7 +179,8 @@ export const musicAcquisitionProcedures = {
     .input(
       z.object({
         provider: z.enum(['jamendo', 'internet-archive', 'audius']),
-        licence: z.string().nullable(),
+        licence: z.string().max(500).nullable(),
+        sourceDownloadable: z.boolean().default(false),
       }),
     )
     .query(({ input }) => freeProviderLicence(input)),

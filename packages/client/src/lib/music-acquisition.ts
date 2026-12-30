@@ -4,11 +4,16 @@
  * (size/quota, archive traversal + zip-bomb, no-exec probe), dedupe
  * decision, import-target choice, job state machine with
  * retry/cancel/resume, album-set per-track matching, YouTube
- * auto-match scoring and free-provider licence display. Pure and
+ * auto-match scoring and free-provider licence eligibility. Pure and
  * junk-tolerant; downloading itself stays user-initiated server work
  * behind the attestation gate — nothing here fetches or executes.
+ * Free-provider download eligibility is fail-closed and matches the
+ * remote-sources rule: a CC/public-domain licence or the source's own
+ * downloadable flag permits it, anything else (unstated, all rights
+ * reserved, stream-only) needs the user's rights attestation.
  */
 import { foldCatalogueText } from './music-catalogue-depth';
+import { ccLicenceBadge } from './music-privacy';
 
 // ------------------------------------------------------------ classify
 
@@ -98,16 +103,28 @@ export interface RightsAttestation {
 export function acquisitionGate(
   link: ClassifiedLink,
   attestation: RightsAttestation,
+  freeLicence?: { licence: string | null; sourceDownloadable?: boolean } | null,
 ): { allowed: boolean; reason: string } {
   if (link.kind === 'unknown') return { allowed: false, reason: link.reason ?? 'unknown link' };
-  if (link.kind === 'free-provider') {
-    return { allowed: true, reason: 'free provider licence applies; display it with the track' };
+  let licenceReason: string | null = null;
+  if (link.kind === 'free-provider' && link.provider) {
+    // A free-provider host alone proves nothing about this track's
+    // rights: only a licence that clearly permits download (or the
+    // source's own downloadable flag) waives attestation.
+    const decision = freeProviderLicence({
+      provider: link.provider,
+      licence: freeLicence?.licence ?? null,
+      sourceDownloadable: freeLicence?.sourceDownloadable ?? false,
+    });
+    if (decision.downloadable) return { allowed: true, reason: decision.reason };
+    licenceReason = decision.reason;
   }
   if (!attestation.attested || !attestation.basis) {
     return {
       allowed: false,
-      reason:
-        'rights attestation required: confirm own work, free licence, purchase or public domain',
+      reason: licenceReason
+        ? `${licenceReason}; rights attestation required: confirm own work, free licence, purchase or public domain`
+        : 'rights attestation required: confirm own work, free licence, purchase or public domain',
     };
   }
   return { allowed: true, reason: `attested: ${attestation.basis}` };
@@ -410,15 +427,121 @@ export function youtubeEmbedLocation(videoId: string): { kind: 'youtube-embed'; 
 
 // --------------------------------------------------- free-provider licence
 
+export interface FreeProviderLicence {
+  provider: string;
+  licence: string;
+  display: string;
+  downloadable: boolean;
+  /** Short badge for the track row ('CC BY-NC-SA 4.0', 'Public domain'), when recognised. */
+  badge: string | null;
+  /** Licence deed (or the licence URL itself), when known. */
+  licenceUrl: string | null;
+  /** Why download is or is not permitted, named for the UI/history. */
+  reason: string;
+  /** Conditions that travel with the copy (attribution, share-alike, …). */
+  obligations: string[];
+}
+
+const LICENCE_RESTRICTION =
+  /\ball rights reserved\b|\bstream(?:ing)?[-\s]only\b|\bno downloads?\b|\bdownloads? (?:is )?not (?:allowed|permitted)\b|\bnot downloadable\b|\bdo not download\b/i;
+
+/** Long-form Creative Commons names the short CC parser does not cover. */
+function longFormCcBadge(licence: string): { badge: string; url: string } | null {
+  if (/\bcc0\b|creative commons (?:zero|cc0)|public domain dedication/i.test(licence)) {
+    return { badge: 'CC0 1.0', url: 'https://creativecommons.org/publicdomain/zero/1.0/' };
+  }
+  const match = licence.match(
+    /creative commons attribution(?:[-\s](noncommercial))?(?:[-\s](noderivatives|sharealike))?(?:\s+(\d(?:\.\d)?))?/i,
+  );
+  if (!match) return null;
+  const kind = `by${match[1] ? '-nc' : ''}${match[2] ? (match[2].toLowerCase() === 'sharealike' ? '-sa' : '-nd') : ''}`;
+  const version = match[3] ?? '4.0';
+  return {
+    badge: `CC ${kind.toUpperCase()} ${version}`,
+    url: `https://creativecommons.org/licenses/${kind}/${version}/`,
+  };
+}
+
+function licenceObligations(badge: string | null): string[] {
+  if (!badge?.startsWith('CC BY')) return [];
+  const obligations = ['attribution'];
+  if (badge.includes('-NC')) obligations.push('noncommercial use only');
+  if (badge.includes('-ND')) obligations.push('no derivatives');
+  if (badge.includes('-SA')) obligations.push('share-alike');
+  return obligations;
+}
+
+function licenceUrlOf(licence: string): string | null {
+  try {
+    const url = new URL(licence);
+    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) {
+      return null;
+    }
+    return url.href;
+  } catch {
+    // Not a URL: the licence is plain text, so there is no deed link.
+    return null;
+  }
+}
+
+/**
+ * Download eligibility for a free-provider track, fail-closed and in
+ * step with `downloadEligibility` in music-remote-sources: a CC or
+ * public-domain licence, or the source's own downloadable flag,
+ * permits download; an unstated or restrictive licence never does,
+ * however the track was found. An explicit restriction in the licence
+ * text wins over both a CC mention and the source flag.
+ */
 export function freeProviderLicence(input: {
   provider: 'jamendo' | 'internet-archive' | 'audius';
   licence: string | null;
-}): { provider: string; licence: string; display: string; downloadable: boolean } {
-  const licence = input.licence?.trim() || 'licence not stated by provider';
+  sourceDownloadable?: boolean;
+}): FreeProviderLicence {
+  const stated = input.licence?.trim() ?? '';
+  const licence = stated || 'licence not stated by provider';
+  const base = { provider: input.provider, licence, display: `${input.provider} · ${licence}` };
+  if (stated && LICENCE_RESTRICTION.test(stated)) {
+    return {
+      ...base,
+      downloadable: false,
+      badge: null,
+      licenceUrl: licenceUrlOf(stated),
+      reason: 'licence restricts download (all rights reserved / stream-only)',
+      obligations: [],
+    };
+  }
+  const cc = longFormCcBadge(stated) ?? ccLicenceBadge(stated);
+  const publicDomain =
+    !cc && /publicdomain|public domain|no known copyright/i.test(stated)
+      ? { badge: 'Public domain', url: 'https://creativecommons.org/publicdomain/mark/1.0/' }
+      : null;
+  const recognised = cc ?? publicDomain;
+  if (recognised) {
+    return {
+      ...base,
+      downloadable: true,
+      badge: recognised.badge,
+      licenceUrl: recognised.url,
+      reason: `licensed ${recognised.badge}; display the licence with the track`,
+      obligations: licenceObligations(recognised.badge),
+    };
+  }
+  if (input.sourceDownloadable) {
+    return {
+      ...base,
+      downloadable: true,
+      badge: null,
+      licenceUrl: licenceUrlOf(stated),
+      reason: 'source marks this track downloadable',
+      obligations: [],
+    };
+  }
   return {
-    provider: input.provider,
-    licence,
-    display: `${input.provider} · ${licence}`,
-    downloadable: Boolean(input.licence?.trim()),
+    ...base,
+    downloadable: false,
+    badge: null,
+    licenceUrl: licenceUrlOf(stated),
+    reason: stated ? 'licence does not clearly permit download' : 'licence not stated by provider',
+    obligations: [],
   };
 }
