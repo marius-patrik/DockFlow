@@ -2022,14 +2022,18 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   so they sync with it (`diagram.showResolvedComments`); EN/CS/SK;
   unit tests `.dev/tests/unit/diagram-gallery-comments.test.ts`; specimen
   screenshot `~/workspace/screenshots/todo-batch3-diagram-keychain/diagram-gallery-comments.png`.)
-- [x] **P2** Real-time cursors. (BroadcastChannel presence between
-  windows on the same origin: coloured pointer + name chip per peer in
-  flow space, same-document only, stale pruning; configurable
-  `diagram.realtimeCursors`/`shareCursor`/`cursorLabel`/
+- [x] **P2** Real-time cursors. (Presence between windows on the same
+  origin over BroadcastChannel and across devices over the server
+  relay (`/api/diagram/cursors/ws`, session-authenticated, one
+  ephemeral room per document, session name stamped server-side,
+  peer-bound sockets, rate-capped frames), one message shape merged
+  through a single upsert/prune path: coloured pointer + name chip
+  per peer in flow space, same-document only, stale pruning;
+  configurable `diagram.realtimeCursors`/`shareCursor`/`cursorLabel`/
   `cursorStaleSeconds`; unit tests
+  `.dev/tests/unit/diagram-cursors.test.ts` and
   `.dev/tests/unit/zerg-l-rows-75-77-79-81.test.ts`; specimen
-  `~/workspace/screenshots/zerg-l/zerg-l-specimen.png`. Cross-device
-  relay rides the same message shape when server collaboration lands.)
+  `~/workspace/screenshots/zerg-l/zerg-l-specimen.png`.)
 
 ### Agent
 - [x] **P0** Streaming state, stop/regenerate/edit, model + cost/token

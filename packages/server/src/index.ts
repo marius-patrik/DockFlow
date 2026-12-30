@@ -13,6 +13,11 @@ import { corsGate, withCorsHeaders } from './cors';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startDbMaintenance } from './db-maintenance';
 import {
+  type DiagramCursorSocketData,
+  diagramCursorHandlers,
+  diagramCursorSocketData,
+} from './diagram-cursors/relay-hub';
+import {
   type CollaborationSocketData,
   collaborationSocketData,
   documentCollaborationHandlers,
@@ -89,7 +94,8 @@ type SocketData =
     }
   | BrowserSocketData
   | LspSocketData
-  | CollaborationSocketData;
+  | CollaborationSocketData
+  | DiagramCursorSocketData;
 
 type Socket = Bun.ServerWebSocket<SocketData>;
 
@@ -213,6 +219,21 @@ const server = Bun.serve<SocketData>({
           documentId,
           session.user.id,
           session.user.name ?? session.user.email ?? 'Collaborator',
+        ),
+      });
+      return upgraded ? undefined : cors(new Response('WebSocket upgrade failed', { status: 400 }));
+    }
+
+    if (url.pathname === '/api/diagram/cursors/ws') {
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      if (!session) return cors(new Response('Sign in required', { status: 401 }));
+      const documentKey = url.searchParams.get('documentKey')?.trim();
+      if (!documentKey) return cors(new Response('documentKey required', { status: 400 }));
+      const upgraded = bunServer.upgrade(request, {
+        data: diagramCursorSocketData(
+          documentKey,
+          session.user.id,
+          session.user.name ?? session.user.email ?? 'Editor',
         ),
       });
       return upgraded ? undefined : cors(new Response('WebSocket upgrade failed', { status: 400 }));
@@ -456,6 +477,10 @@ const server = Bun.serve<SocketData>({
         documentCollaborationHandlers.open(ws as never);
         return;
       }
+      if (ws.data.kind === 'diagram-cursors') {
+        diagramCursorHandlers.open(ws as never);
+        return;
+      }
       if (ws.data.kind === 'lsp') {
         lspWebSocketHandlers.open(ws as never);
         return;
@@ -568,6 +593,10 @@ const server = Bun.serve<SocketData>({
         documentCollaborationHandlers.message(ws as never, message as string);
         return;
       }
+      if (ws.data.kind === 'diagram-cursors') {
+        diagramCursorHandlers.message(ws as never, message as string);
+        return;
+      }
       if (ws.data.kind === 'lsp') {
         void lspWebSocketHandlers.message(ws as never, message as string);
         return;
@@ -600,6 +629,10 @@ const server = Bun.serve<SocketData>({
     close(ws) {
       if (ws.data.kind === 'document-collaboration') {
         documentCollaborationHandlers.close(ws as never);
+        return;
+      }
+      if (ws.data.kind === 'diagram-cursors') {
+        diagramCursorHandlers.close(ws as never);
         return;
       }
       if (ws.data.kind === 'lsp') {

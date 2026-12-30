@@ -1,6 +1,10 @@
 import { useReactFlow, ViewportPortal } from '@xyflow/react';
 import { useEffect, useRef, useState } from 'react';
 import {
+  connectDiagramCursorRelay,
+  type DiagramCursorRelay,
+} from '@/lib/diagram-cursors/connect-diagram-cursor-relay';
+import {
   DIAGRAM_CURSOR_CHANNEL,
   type DiagramCursor,
   diagramCursorColor,
@@ -19,8 +23,10 @@ interface DiagramCursorLayerProps {
 }
 
 /**
- * Real-time cursors (PLAN row 79): broadcasts this window's flow-space
- * pointer over BroadcastChannel and renders peers editing the same
+ * Real-time cursors (PLAN row 56): broadcasts this window's flow-space
+ * pointer over BroadcastChannel (same-origin windows) and the server
+ * relay (`/api/diagram/cursors/ws`, cross-device) with one message
+ * shape, and renders peers editing the same
  * diagram as coloured pointer + name chips in the viewport, so they
  * track pan/zoom. Settings: `diagram.realtimeCursors` (show),
  * `diagram.shareCursor` (send), `diagram.cursorLabel`,
@@ -36,16 +42,12 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
   const [cursors, setCursors] = useState<DiagramCursor[]>([]);
   const peerIdRef = useRef(`peer-${Math.random().toString(36).slice(2, 10)}`);
   const channelRef = useRef<BroadcastChannel | null>(null);
+  const relayRef = useRef<DiagramCursorRelay | null>(null);
   const frameRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!show || typeof BroadcastChannel === 'undefined') return;
-    const channel = new BroadcastChannel(DIAGRAM_CURSOR_CHANNEL);
-    channelRef.current = channel;
-    channel.onmessage = (event: MessageEvent) => {
-      const cursor = parseDiagramCursorMessage(event.data);
-      if (!cursor) return;
-      const kind = (event.data as { kind?: string }).kind;
+    if (!show) return;
+    const applyCursor = (kind: 'cursor' | 'leave', cursor: DiagramCursor) => {
       setCursors((previous) =>
         kind === 'leave'
           ? previous.filter((entry) => entry.peerId !== cursor.peerId)
@@ -57,23 +59,41 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
             }),
       );
     };
+    let channel: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(DIAGRAM_CURSOR_CHANNEL);
+      channelRef.current = channel;
+      channel.onmessage = (event: MessageEvent) => {
+        const cursor = parseDiagramCursorMessage(event.data);
+        if (!cursor) return;
+        applyCursor(
+          (event.data as { kind?: string }).kind === 'leave' ? 'leave' : 'cursor',
+          cursor,
+        );
+      };
+    }
+    const relay = connectDiagramCursorRelay({ documentKey, onCursor: applyCursor });
+    relayRef.current = relay;
     const prune = window.setInterval(
       () => setCursors((previous) => pruneDiagramCursors(previous, Date.now(), staleMs)),
       1000,
     );
     return () => {
       window.clearInterval(prune);
-      channel.postMessage({
-        kind: 'leave',
+      const leave: DiagramCursor = {
         peerId: peerIdRef.current,
         name: peerName,
         documentKey,
         x: 0,
         y: 0,
         updatedAt: Date.now(),
-      });
-      channel.close();
+      };
+      channel?.postMessage({ kind: 'leave', ...leave });
+      relay.send('leave', leave);
+      channel?.close();
       channelRef.current = null;
+      relay.close();
+      relayRef.current = null;
     };
   }, [documentKey, peerName, show, staleMs]);
 
@@ -86,15 +106,16 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
       frameRef.current = requestAnimationFrame(() => {
         frameRef.current = null;
         const point = reactFlow.screenToFlowPosition({ x: event.clientX, y: event.clientY });
-        channelRef.current?.postMessage({
-          kind: 'cursor',
+        const cursor: DiagramCursor = {
           peerId: peerIdRef.current,
           name: peerName,
           documentKey,
           x: point.x,
           y: point.y,
           updatedAt: Date.now(),
-        });
+        };
+        channelRef.current?.postMessage({ kind: 'cursor', ...cursor });
+        relayRef.current?.send('cursor', cursor);
       });
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
