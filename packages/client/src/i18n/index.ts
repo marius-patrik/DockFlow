@@ -5,6 +5,8 @@ import { packResourceBundle } from '@/lib/language-pack/format-pack-message';
 import { loadLanguagePacks } from '@/lib/language-pack/language-pack-registry';
 import { resolvePackDirection } from '@/lib/language-pack/resolve-pack-direction';
 import { resolveLayoutDirection } from '@/lib/layout-direction/resolve-layout-direction';
+import { createLocaleBundleLoader } from './locale-bundle-loader';
+import { createMissingKeyReloader } from './missing-key-reloader';
 
 /**
  * Every locale, English included, loads as an async chunk (perf budget:
@@ -12,26 +14,30 @@ import { resolveLayoutDirection } from '@/lib/layout-direction/resolve-layout-di
  * `i18nReady` before first render, so strings are present exactly as
  * before; language switches go through `ensureLanguage` so the bundle is
  * registered before i18next changes language.
+ *
+ * Registration is not one-shot forever: the client updates under a
+ * long-lived session (HMR) and surfaces like the sign-in dialog are
+ * lazy chunks, so component code can be newer than the bundle
+ * registered at session start and a new key would render raw. Locale
+ * hot updates re-register the bundle, and a missing key reloads the
+ * loaded bundles once as recovery; `bindI18nStore: 'added'` repaints
+ * mounted components when the refreshed strings land.
  */
-const lazyLocales: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
-  en: () => import('./en'),
-  cs: () => import('./cs'),
-  sk: () => import('./sk'),
-};
-const loadedLocales = new Set<string>();
+const localeBundles = createLocaleBundleLoader(
+  {
+    en: () => import('./en'),
+    cs: () => import('./cs'),
+    sk: () => import('./sk'),
+  },
+  (code, bundle) => {
+    i18n.addResourceBundle(code, 'translation', bundle, true, true);
+    // Installed packs layer per key over the built-in locale, so a
+    // re-registered bundle must not clobber pack overrides.
+    applyLanguagePacks();
+  },
+);
 
-async function loadLocale(code: string): Promise<void> {
-  const load = lazyLocales[code];
-  if (load && !loadedLocales.has(code)) {
-    const bundle = await load();
-    i18n.addResourceBundle(code, 'translation', bundle.default, true, true);
-    loadedLocales.add(code);
-  }
-}
-
-export async function ensureLanguage(code: string): Promise<void> {
-  // English is the fallback locale: always registered alongside.
-  await Promise.all([loadLocale('en'), loadLocale(code)]);
+function applyLanguagePacks(): void {
   // Installed language packs layer per key over the built-in locales
   // (plan §4.3); ICU packs render through formatPackMessage instead.
   for (const pack of loadLanguagePacks()) {
@@ -43,6 +49,12 @@ export async function ensureLanguage(code: string): Promise<void> {
       }
     }
   }
+}
+
+export async function ensureLanguage(code: string): Promise<void> {
+  // English is the fallback locale: always registered alongside.
+  await Promise.all([localeBundles.load('en'), localeBundles.load(code)]);
+  applyLanguagePacks();
   if (i18n.language !== code) await i18n.changeLanguage(code);
   // A pack installed for the already-active language changes no
   // language event, but its declared direction still applies.
@@ -62,6 +74,17 @@ fireAndForget(
     resources: {},
     lng: detectedLanguage ?? 'en',
     fallbackLng: 'en',
+    // A raw key means the registered bundle predates the calling code;
+    // reload the bundles once per key instead of leaving it raw.
+    saveMissing: true,
+    missingKeyHandler: createMissingKeyReloader(() => {
+      void Promise.all([localeBundles.load('en'), localeBundles.reloadLoaded()]);
+    }),
+    react: {
+      // Repaint when refreshed bundles register (hot update, missing-key
+      // recovery, pack install) without a language change.
+      bindI18nStore: 'added',
+    },
     interpolation: {
       escapeValue: false,
       // `{{count, number}}` uses i18next's built-in Intl formatter:
@@ -73,6 +96,13 @@ fireAndForget(
 
 /** Resolves once the detected locale + English fallback are registered. */
 export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en');
+
+// Dev HMR: a locale part edit hot-swaps the chunk module, but i18next
+// keeps the bundle registered at session start until it is
+// re-registered here.
+import.meta.webpackHot?.accept(['./en', './cs', './sk'], () => {
+  void localeBundles.reloadLoaded();
+});
 
 // html lang always follows the active locale (UX P0 §8); dir follows
 // the serving pack's declared direction, else the locale script,
