@@ -23,7 +23,7 @@ concurrency:
 jobs:
   up-to-date:
     name: Up to date with base
-    if: !github.event.pull_request.draft
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
