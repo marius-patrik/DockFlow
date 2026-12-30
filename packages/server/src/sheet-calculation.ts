@@ -1,11 +1,11 @@
 import { omitUndefined, type PartialUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   columnLetters,
   defaultCalculation,
   type SheetCalculation,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { directPrecedents } from './sheet-audit';
 import { type CellValue, SheetCalculator } from './sheet-calc';
 import { FormulaError } from './sheet-formula-parser';

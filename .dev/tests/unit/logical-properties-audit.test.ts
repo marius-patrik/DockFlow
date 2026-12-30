@@ -19,34 +19,34 @@ import path from 'node:path';
 const CONVERTED_SURFACES = [
   'packages/client/src/components/AppSearchInput.tsx',
   'packages/client/src/components/EditorBreadcrumbs.tsx',
-  'packages/client/src/components/FormErrorSummary.tsx',
+  'packages/lib/src/components/FormErrorSummary.tsx',
   'packages/client/src/components/GitHubBrowser.tsx',
-  'packages/client/src/components/NumericInput.tsx',
-  'packages/client/src/components/PanelSidebar.tsx',
-  'packages/client/src/components/ShellEditPanel.tsx',
+  'packages/lib/src/components/NumericInput.tsx',
+  'packages/lib/src/components/PanelSidebar.tsx',
+  'plugins/layout/components/ShellEditPanel.tsx',
   'packages/client/src/components/ThemeEditor.tsx',
   'packages/client/src/components/WindowOverview.tsx',
   'packages/client/src/components/WorkspaceInvites.tsx',
-  'packages/client/src/components/shell-edit-generated-forms.tsx',
+  'plugins/layout/components/shell-edit-generated-forms.tsx',
   'packages/client/src/components/LanguageMenu.tsx',
-  'packages/client/src/components/diagram/Palette.tsx',
-  'packages/client/src/components/ui/alert.tsx',
-  'packages/client/src/components/ui/badge.tsx',
-  'packages/client/src/components/ui/button.tsx',
+  'plugins/diagram/components/diagram/Palette.tsx',
+  'packages/lib/src/components/ui/alert.tsx',
+  'packages/lib/src/components/ui/badge.tsx',
+  'packages/lib/src/components/ui/button.tsx',
   'packages/client/src/components/ui/command.tsx',
   'packages/client/src/components/ui/dropdown-menu.tsx',
   'packages/client/src/components/ui/field.tsx',
   'packages/client/src/components/ui/input-group.tsx',
   'packages/client/src/components/ui/menubar.tsx',
-  'packages/client/src/components/ui/popover.tsx',
+  'packages/lib/src/components/ui/popover.tsx',
   'packages/client/src/components/ui/preview-card.tsx',
   'packages/client/src/components/ui/progress.tsx',
   'packages/client/src/components/ui/scroll-area.tsx',
-  'packages/client/src/components/ui/select.tsx',
+  'packages/lib/src/components/ui/select.tsx',
   'packages/client/src/components/ui/switch.tsx',
   'packages/client/src/components/ui/table.tsx',
   'packages/client/src/components/ui/tabs.tsx',
-  'packages/client/src/components/ui/toast.tsx',
+  'packages/lib/src/components/ui/toast.tsx',
 ];
 
 const PHYSICAL =
@@ -516,24 +516,23 @@ const SURFACE_CLUSTER_DIRS = [
   'packages/client/src/components/database',
   'packages/client/src/components/browser',
   'packages/client/src/components/image',
-  'packages/client/src/components/sheet',
+  'plugins/sheet/components',
+  'plugins/diagram/components',
 ];
 const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/database/rows-tab.tsx': 6,
-  'packages/client/src/components/sheet/sheet-audit-section.tsx': 1,
-  'packages/client/src/components/sheet/sheet-data-section.tsx': 1,
-  'packages/client/src/components/sheet/sheet-functions-section.tsx': 1,
-  'packages/client/src/components/sheet/sheet-styles-section/part-02.tsx': 1,
-  'packages/client/src/components/sheet/sheet-themes-section.tsx': 2,
+  'plugins/sheet/components/sheet/sheet-audit-section.tsx': 1,
+  'plugins/sheet/components/sheet/sheet-data-section.tsx': 1,
+  'plugins/sheet/components/sheet/sheet-functions-section.tsx': 1,
+  'plugins/sheet/components/sheet/sheet-styles-section/part-02.tsx': 1,
+  'plugins/sheet/components/sheet/sheet-themes-section.tsx': 2,
   'packages/client/src/components/ui/alert-dialog.tsx': 1,
-  'packages/client/src/components/ui/dialog.tsx': 1,
-  'packages/client/src/components/ui/resizable.tsx': 1,
   'packages/client/src/components/ui/sheet.tsx': 4,
   'packages/client/src/components/ui/sidebar.tsx': 9,
-  'packages/client/src/components/ui/tooltip.tsx': 2,
   'packages/client/src/panels/BlenderPanel.tsx': 2,
   'packages/client/src/panels/CadPanel.tsx': 3,
-  'packages/client/src/panels/DiagramVisualEditor.tsx': 2,
+  'plugins/diagram/components/DiagramVisualEditor.tsx': 2,
+  'plugins/diagram/components/diagram/DiagramCursorLayer.tsx': 1,
   'packages/client/src/panels/DocumentEmptyState.tsx': 4,
   'packages/client/src/panels/DocumentWorkspaceDialogs.tsx': 6,
   'packages/client/src/panels/ImagePanelLayersSection.tsx': 2,
@@ -542,7 +541,7 @@ const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/panels/MusicPanel/music-panel-views.tsx': 2,
   'packages/client/src/panels/ProblemsPanel.tsx': 2,
   'packages/client/src/panels/SettingsPanel.tsx': 1,
-  'packages/client/src/panels/SheetPanel.tsx': 3,
+  'plugins/sheet/components/SheetPanel.tsx': 3,
   'packages/client/src/panels/TerminalPanel.tsx': 4,
   'packages/client/src/panels/illustrator-canvas.tsx': 3,
   'packages/client/src/panels/illustrator-view.tsx': 2,
@@ -583,12 +582,12 @@ const FINAL_CLUSTER_DIRS = [
   'packages/client/src/components/ProfileStackEditor',
   'packages/client/src/components/context-menu',
   'packages/client/src/components/declarative-layout',
-  'packages/client/src/components/diagram',
-  'packages/client/src/components/flow',
   'packages/client/src/components/keychain',
   'packages/client/src/components/node-trash',
   'packages/client/src/components/panel-states',
-  'packages/client/src/components/pdf',
+  'plugins/document/components',
+  'plugins/layout/components',
+  'packages/lib/src/components',
   'packages/client/src/components/shell-elements',
   'packages/client/src/components/vscode',
   'packages/client/src/lib',
@@ -596,7 +595,9 @@ const FINAL_CLUSTER_DIRS = [
 const FINAL_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/PinnedApps/part-01.tsx': 1,
   'packages/client/src/components/PinnedApps/part-02.tsx': 3,
-  'packages/client/src/components/diagram/DiagramCursorLayer.tsx': 1,
+  'packages/lib/src/components/ui/dialog.tsx': 1,
+  'packages/lib/src/components/ui/resizable.tsx': 1,
+  'packages/lib/src/components/ui/tooltip.tsx': 2,
 };
 
 function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
@@ -850,13 +851,13 @@ describe('logical properties audit (PLAN 54)', () => {
     expect(tokens('packages/client/src/components/ui/switch.tsx')).toContain(
       'rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]',
     );
-    const toast = tokens('packages/client/src/components/ui/toast.tsx');
+    const toast = tokens('packages/lib/src/components/ui/toast.tsx');
     expect(toast).toContain('sm:end-(--toast-offset)');
     expect(toast).toContain('sm:start-auto');
     expect(tokens('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
       'rtl:data-[side=inline-end]:slide-in-from-right-2',
     );
-    expect(tokens('packages/client/src/components/ui/tooltip.tsx')).toContain(
+    expect(tokens('packages/lib/src/components/ui/tooltip.tsx')).toContain(
       'data-[side=inline-end]:-start-1',
     );
   });
@@ -868,16 +869,16 @@ describe('logical properties audit (PLAN 54)', () => {
     const search = tokens('packages/client/src/components/AppSearchInput.tsx');
     expect(search).toContain('start-2');
     expect(search).toContain('ps-7');
-    const numeric = tokens('packages/client/src/components/NumericInput.tsx');
+    const numeric = tokens('packages/lib/src/components/NumericInput.tsx');
     expect(numeric).toContain('end-2.5');
     expect(numeric).toContain('pe-10');
     const github = tokens('packages/client/src/components/GitHubBrowser.tsx');
     expect(github).toContain('border-e');
     expect(github).toContain('ms-auto');
-    const sidebar = tokens('packages/client/src/components/PanelSidebar.tsx');
+    const sidebar = tokens('packages/lib/src/components/PanelSidebar.tsx');
     expect(sidebar).toContain('end-0');
     expect(sidebar).toContain('start-0');
-    expect(tokens('packages/client/src/components/shell-edit-generated-forms.tsx')).toContain(
+    expect(tokens('plugins/layout/components/shell-edit-generated-forms.tsx')).toContain(
       'text-end',
     );
   });

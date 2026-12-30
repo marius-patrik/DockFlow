@@ -149,7 +149,20 @@ export const workspacesRouter = t.router({
       await ensureUserWorkspace(ctx.session.user.id);
       return db.transaction(async (tx) => {
         await setRlsUserId(tx, ctx.session.user.id);
-        const [workspace] = await tx.insert(workspaces).values(validated).returning();
+        let workspace: typeof workspaces.$inferSelect | undefined;
+        try {
+          [workspace] = await tx.insert(workspaces).values(validated).returning();
+        } catch (error) {
+          // Live-only slug unique (§11): a trashed workspace's slug is
+          // reusable, a live one's surfaces as a readable conflict.
+          if (isUniqueViolation(error)) {
+            throw new TRPCError({
+              code: 'CONFLICT',
+              message: 'You already own a live workspace with this slug',
+            });
+          }
+          throw error;
+        }
         if (!workspace) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
         await tx.insert(workspaceMembers).values({
           workspaceId: workspace.id,
