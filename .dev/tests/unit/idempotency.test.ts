@@ -18,8 +18,9 @@ import {
   sweepExpiredIdempotencyKeys,
   validateIdempotencyClaim,
 } from '../../../packages/server/src/idempotency';
+import { idempotencyBatchRefusal } from '../../../packages/server/src/idempotency-batch-refusal';
 import { buildToolRegistry } from '../../../packages/server/src/mcp/build-tool-registry';
-import { t } from '../../../packages/server/src/procedure';
+import { protectedProcedure, publicProcedure, t } from '../../../packages/server/src/procedure';
 
 const hash = hashIdempotentRequest('{"a":1}');
 const claim = { actorId: 'user-1', key: 'req-1', requestHash: hash };
@@ -259,6 +260,23 @@ describe('idempotent execution (API/MCP wiring)', () => {
     expect(idempotencyRefusalReason('notes.create')).toBeNull();
   });
 
+  test('request hash refuses circular input and invalid Dates by name', () => {
+    const cyclic: Record<string, unknown> = { title: 'x' };
+    cyclic.self = cyclic;
+    expect(() => hashIdempotentProcedureRequest('a.b', cyclic)).toThrow('circular');
+    const cyclicArray: unknown[] = ['x'];
+    cyclicArray.push(cyclicArray);
+    expect(() => hashIdempotentProcedureRequest('a.b', { items: cyclicArray })).toThrow('circular');
+    expect(() => hashIdempotentProcedureRequest('a.b', { at: new Date(Number.NaN) })).toThrow(
+      'invalid Date',
+    );
+    // A shared (non-cyclic) reference hashes exactly like its expansion.
+    const shared = { x: 1 };
+    expect(hashIdempotentProcedureRequest('a.b', { first: shared, second: shared })).toBe(
+      hashIdempotentProcedureRequest('a.b', { first: { x: 1 }, second: { x: 1 } }),
+    );
+  });
+
   test('replay window is configurable and invalid values fail closed', () => {
     expect(resolveIdempotencyTtlMs({})).toBe(24 * 60 * 60 * 1000);
     expect(resolveIdempotencyTtlMs({ DOCKFLOW_IDEMPOTENCY_TTL_HOURS: '48' })).toBe(
@@ -287,5 +305,57 @@ describe('idempotent execution (API/MCP wiring)', () => {
     expect(Object.keys(uiOpen?.inputSchema.shape ?? {})).toContain('_idempotencyKey');
     expect(list?.type).toBe('query');
     expect(create?.description).toContain('_idempotencyKey');
+  });
+});
+
+describe('idempotency key refusals at the API surface', () => {
+  const router = t.router({
+    notes: t.router({
+      create: protectedProcedure.mutation(async () => 'created'),
+      list: protectedProcedure.query(async () => ['note']),
+    }),
+    guest: t.router({
+      redeem: publicProcedure.mutation(async () => 'redeemed'),
+      status: publicProcedure.query(async () => 'open'),
+    }),
+  });
+  const caller = (idempotencyKey?: string | null) =>
+    router.createCaller({
+      session: { user: { id: 'user-1' } },
+      headers: new Headers(),
+      idempotencyKey,
+    } as Parameters<typeof router.createCaller>[0]);
+
+  test('a present-but-blank header refuses instead of executing unclaimed', async () => {
+    await expect(caller('   ').notes.create()).rejects.toThrow('Idempotency-Key must not be empty');
+    await expect(caller('').notes.create()).rejects.toThrow('Idempotency-Key must not be empty');
+  });
+
+  test('a key on a protected query refuses; no key executes normally', async () => {
+    await expect(caller('req-1').notes.list()).rejects.toThrow(
+      'Idempotency-Key is only accepted on mutations',
+    );
+    expect(await caller(null).notes.list()).toEqual(['note']);
+    expect(await caller(undefined).notes.create()).toBe('created');
+  });
+
+  test('a key on a public procedure refuses; no key executes normally', async () => {
+    await expect(caller('req-1').guest.redeem()).rejects.toThrow(
+      'Idempotency-Key is not accepted on guest.redeem',
+    );
+    await expect(caller('req-1').guest.status()).rejects.toThrow(
+      'Idempotency-Key is not accepted on guest.status',
+    );
+    expect(await caller(null).guest.redeem()).toBe('redeemed');
+    expect(await caller(null).guest.status()).toBe('open');
+  });
+
+  test('one header cannot claim a batched request', () => {
+    expect(idempotencyBatchRefusal('/api/trpc/notes.create,notes.list', 'req-1')).toContain(
+      'batched request of 2 operations',
+    );
+    expect(idempotencyBatchRefusal('/api/trpc/notes.create', 'req-1')).toBeNull();
+    expect(idempotencyBatchRefusal('/api/trpc/notes.create,notes.list', null)).toBeNull();
+    expect(idempotencyBatchRefusal('/api/mcp', 'req-1')).toBeNull();
   });
 });

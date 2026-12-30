@@ -70,6 +70,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.secondarySidebarWidth': 280,
   'general.secondarySidebarToggleLocation': 'statusbar',
   'general.pinnedPlacement': 'sidebar',
+  'general.declarativeShellRenderer': 'auto',
   'general.activityBarSide': 'left',
   'general.activityBarAlign': 'start',
   'general.activityBarStartButton': false,

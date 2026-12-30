@@ -75,12 +75,12 @@ describe('workspace_id expand (row 27)', () => {
     expect(migration).toContain('CREATE TABLE "doc_versions"');
     expect(migration).toContain(WORKSPACE_BACKFILL_SQL.trim());
     // 0016 carries the guards for the tables that existed then; the
-    // doc_snapshots guard arrived with its table in 0026.
+    // doc_snapshots guard arrived with its table in 0028.
     for (const { table } of APPEND_ONLY_TABLES.filter((t) => t.table !== 'doc_snapshots')) {
       expect(migration).toContain(`create trigger ${table}_append_only`);
     }
     const snapshots = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0026_doc_snapshots.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0028_doc_snapshots.sql'),
       'utf8',
     );
     expect(snapshots).toContain('create trigger doc_snapshots_append_only');

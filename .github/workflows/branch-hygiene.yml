@@ -1,8 +1,9 @@
-# Automatic branch cleanup / landing / sync. Remote half of
+# Automatic branch cleanup / sync. Remote half of
 # .dev/scripts/branch-hygiene.ts; the VM timer runs the local half.
 # Every 30 min + on dev/main push + PR close: delete merged /
-# ancestor / duplicate branches, draft-PR orphan tips, arm
-# auto-merge (capped: batch PRs + oldest ready PR). See script header.
+# ancestor / duplicate branches and report unmerged tips awaiting
+# the land-queue daemon. Hygiene never creates, arms or closes PRs;
+# landing is serial direct-push to dev. See script header.
 name: Branch hygiene
 
 "on":
@@ -20,9 +21,11 @@ name: Branch hygiene
         default: true
 
 permissions:
+  # contents: write deletes merged/duplicate remote branches;
+  # pull-requests: read lists open PRs so their head/base branches
+  # are protected from deletion. Nothing here writes PRs or issues.
   contents: write
-  pull-requests: write
-  issues: write
+  pull-requests: read
 
 concurrency:
   # Superseded runs cancel: every operation is idempotent and the
@@ -47,7 +50,7 @@ jobs:
         with:
           bun-version: 1.4.4
 
-      - name: Clean up, draft-PR orphans, arm capped auto-merge
+      - name: Clean up merged and duplicate branches
         env:
           GH_TOKEN: ${{ github.token }}
           APPLY: ${{ github.event_name != 'workflow_dispatch' || inputs.apply }}

@@ -39,11 +39,14 @@ export async function histogram(doc: ImageDocument) {
   for (let i = 0; i < raw.data.length; i += 4) {
     if (!raw.data[i + 3]) continue;
     n++;
-    bins.r[raw.data[i]!]!++;
-    bins.g[raw.data[i + 1]!]!++;
-    bins.b[raw.data[i + 2]!]!++;
-    const lum = clamp255(luminance(raw.data[i]!, raw.data[i + 1]!, raw.data[i + 2]!));
-    bins.luminance[lum]!++;
+    const r = raw.data[i] ?? 0;
+    const g = raw.data[i + 1] ?? 0;
+    const b = raw.data[i + 2] ?? 0;
+    bins.r[r] = (bins.r[r] ?? 0) + 1;
+    bins.g[g] = (bins.g[g] ?? 0) + 1;
+    bins.b[b] = (bins.b[b] ?? 0) + 1;
+    const lum = clamp255(luminance(r, g, b));
+    bins.luminance[lum] = (bins.luminance[lum] ?? 0) + 1;
     sum += lum;
     sumSq += lum * lum;
     if (lum === 0) clippedShadow++;
@@ -53,7 +56,7 @@ export async function histogram(doc: ImageDocument) {
   let median = 0;
   let acc = 0;
   for (let v = 0; v < 256; v++) {
-    acc += bins.luminance[v]!;
+    acc += bins.luminance[v] ?? 0;
     if (acc >= n / 2) {
       median = v;
       break;
@@ -80,7 +83,7 @@ export async function separations(doc: ImageDocument, inkLimitPct = 300) {
   let n = 0;
   let maxInk = 0;
   for (let p = 0, i = 0; i < raw.data.length; i += 4, p++) {
-    const cmyk = rgbToCmyk(raw.data[i]!, raw.data[i + 1]!, raw.data[i + 2]!, 1, 4);
+    const cmyk = rgbToCmyk(raw.data[i] ?? 0, raw.data[i + 1] ?? 0, raw.data[i + 2] ?? 0, 1, 4);
     const total = (cmyk[0] + cmyk[1] + cmyk[2] + cmyk[3]) * 100;
     if (raw.data[i + 3]) {
       n++;
@@ -88,21 +91,26 @@ export async function separations(doc: ImageDocument, inkLimitPct = 300) {
       if (total > inkLimitPct) overLimit++;
     }
     cmyk.forEach((v, ch) => {
-      coverage[ch]! += v;
+      coverage[ch] = (coverage[ch] ?? 0) + v;
+      const plate = plates[ch];
+      if (!plate) return;
       const gray = clamp255(255 * (1 - v));
-      plates[ch]![p * 4] = gray;
-      plates[ch]![p * 4 + 1] = gray;
-      plates[ch]![p * 4 + 2] = gray;
-      plates[ch]![p * 4 + 3] = 255;
+      plate[p * 4] = gray;
+      plate[p * 4 + 1] = gray;
+      plate[p * 4 + 2] = gray;
+      plate[p * 4 + 3] = 255;
     });
   }
   const result = [];
-  for (let ch = 0; ch < 4; ch++)
+  for (let ch = 0; ch < 4; ch++) {
+    const plate = plates[ch];
+    if (!plate) continue;
     result.push({
       channel: names[ch],
-      coveragePct: n ? (coverage[ch]! / n) * 100 : 0,
-      pngBase64: await pngBase64Of({ data: plates[ch]!, width: raw.width, height: raw.height }),
+      coveragePct: n ? ((coverage[ch] ?? 0) / n) * 100 : 0,
+      pngBase64: await pngBase64Of({ data: plate, width: raw.width, height: raw.height }),
     });
+  }
   return {
     plates: result,
     maxInkPct: maxInk,

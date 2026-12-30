@@ -14,7 +14,18 @@ export interface PasskeyCeremonyError {
   status?: number | undefined;
 }
 
-export type PasskeyCeremonyOutcome = { kind: 'cancelled' } | { kind: 'failed'; message: string };
+/** i18n key suffix under `accountSecurity.passkeyError.` for the failure. */
+export type PasskeyCeremonyMessageKey =
+  | 'alreadyRegistered'
+  | 'notRegistered'
+  | 'challengeExpired'
+  | 'rateLimited'
+  | 'enrolFailed'
+  | 'signInFailed';
+
+export type PasskeyCeremonyOutcome =
+  | { kind: 'cancelled' }
+  | { kind: 'failed'; message: string; messageKey: PasskeyCeremonyMessageKey };
 
 const CANCELLED_MARKERS = [
   'notallowederror',
@@ -26,6 +37,7 @@ const CANCELLED_MARKERS = [
   'timeout',
   'user cancelled',
   'operation was aborted',
+  'ceremony_aborted',
 ];
 
 export function passkeyCeremonyOutcome(
@@ -42,14 +54,42 @@ export function passkeyCeremonyOutcome(
   ) {
     return { kind: 'cancelled' };
   }
-  if (code.includes('already') || message.includes('already registered')) {
+  if (
+    code.includes('already') ||
+    code.includes('previously_registered') ||
+    message.includes('already registered') ||
+    message.includes('previously registered')
+  ) {
     return {
       kind: 'failed',
       message: 'That passkey is already registered on this account.',
+      messageKey: 'alreadyRegistered',
+    };
+  }
+  // The credential exists on the device but this server has no record
+  // of it (enrolled against another origin/account, or deleted): the
+  // fix is email sign-in, then enrol from Sign-in security here.
+  if (code.includes('passkey_not_found') || message.includes('passkey not found')) {
+    return {
+      kind: 'failed',
+      message:
+        'That passkey is not registered on this server. Sign in with email, then add it in Sign-in security.',
+      messageKey: 'notRegistered',
+    };
+  }
+  if (code.includes('challenge_not_found') || message.includes('challenge not found')) {
+    return {
+      kind: 'failed',
+      message: 'That passkey attempt expired. Try again.',
+      messageKey: 'challengeExpired',
     };
   }
   if (error?.status === 429 || code.includes('rate') || message.includes('too many')) {
-    return { kind: 'failed', message: 'Too many attempts. Wait a minute, then try again.' };
+    return {
+      kind: 'failed',
+      message: 'Too many attempts. Wait a minute, then try again.',
+      messageKey: 'rateLimited',
+    };
   }
   return {
     kind: 'failed',
@@ -57,5 +97,6 @@ export function passkeyCeremonyOutcome(
       action === 'enrol'
         ? 'Passkey was not added. Try again, or use a different authenticator.'
         : 'Passkey sign-in was not accepted. Try again or use email.',
+    messageKey: action === 'enrol' ? 'enrolFailed' : 'signInFailed',
   };
 }

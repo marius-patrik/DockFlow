@@ -442,6 +442,9 @@ with simulation and output generation on the server.
 - [x] Rule constraints: clearance, creepage, track width, via count/size — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
 - [x] Rule constraints: length/skew, diff pair gap, zone connection — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
 - [x] Rule constraints: hole size, courtyard, silk, edge clearance — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule layer scope `(layer "F.Cu" …)` and `(severity error|warning|ignore)` with DRC severity applied — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite
+- [x] Rule constraints: annular width, hole-to-hole, physical clearance and physical hole clearance (same-net included) — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite
+- [x] Rule constraints: text height/thickness, thermal relief gap, thermal spoke width, min resolved spokes, disallow item kinds — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite
 - [x] Rule editor with syntax highlighting and error reporting — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
 - [x] Rule tester: which rules apply to a selected item pair — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
 - [x] Predefined sizes: track widths, via sizes, diff pair dimensions — slice 42: Routing sidebar pickers (net-class first) drive canvas route/via tools + diff-pair width apply, `kicad.routing.predefinedSizes`, verified .dev/tests/unit/kicad-routing.test.ts slice-42 + .dev/scripts/kicad-smoke.ts PCB slice-42 checks
@@ -453,7 +456,7 @@ with simulation and output generation on the server.
 
 - [x] Import footprints from schematic update (§2 sync) — slice 2, verified .dev/scripts/kicad-smoke.ts
 - [x] Place footprint manually from library browser — slice 2, verified .dev/scripts/kicad-smoke.ts
-- [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 10: drag, any-angle position editor and flip done; connected-track drag pending
+- [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 10: drag, any-angle position editor and flip done; connected-track drag engine + `kicad.placement.dragConnected` API landed on `agent/annie-even-64-66` (coincident same-net/layer endpoints follow, locked tracks reported; unit-tested in `.dev/tests/unit/kicad-placement.test.ts`), canvas drag wiring remains
 - [x] Position dialog: X/Y, orientation, side, locked flag — slice 10 Placement sidebar (exact X/Y/any-angle/side/lock), verified .dev/tests/unit/kicad-placement.test.ts
 - [x] Align/distribute footprints, arrange in grid/circle — slice 10 (courtyard-edge align, equal-centre distribute, grid by reference, circle radial/tangent), verified .dev/tests/unit/kicad-placement.test.ts
 - [x] Footprint properties: reference, value, fields, DNP, exclude flags — slice 37, verified .dev/tests/unit/kicad-placement-depth.test.ts + .dev/scripts/kicad-smoke.ts slice-37 checks
@@ -549,7 +552,7 @@ with simulation and output generation on the server.
 - [x] Selection: click cycling through overlapping items, drag box — slice 44 canvas wiring: click cycles smallest-first via `cycleAtPoint`, drag empty/Shift-drag box-selects (left→right contain, right→left intersect, live overlay, kind filter shared with Navigate & inspect, Shift adds)
 - [x] Selection filter by item type and layer — slice 40: junk-tolerant filter, kind toggles with counts in Navigate & inspect, layer filter in engine/procedures
 - [x] Find footprint/net/text; jump and highlight — slice 40: diacritics-folded ranked find (exact>prefix>substring), click selects footprint / highlights net and jumps view
-- [ ] Undo/redo with named history steps
+- [ ] Undo/redo with named history steps (PCB canvas)
 - [ ] Copy/paste items, paste special (keep nets / new nets)
 - [ ] Properties panel for selection with multi-edit
 - [x] Layer switch hotkeys, layer pair switching for routing — slice 44 PageUp/PageDown cycle copper layers, Shift+PageUp swaps routing layer pair (status shows active/secondary), verified .dev/tests/unit/kicad-board-canvas.test.ts

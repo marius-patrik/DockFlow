@@ -1,7 +1,7 @@
 import type { TailscaleStatus } from '../tailscale-types';
 
 /**
- * Remote live login/serve verification (PLAN row 28).
+ * Remote live login/serve verification (PLAN row 26).
  *
  * Pure verdict over the live Tailscale status the server already
  * reports: it never claims a login happened, it only says whether
@@ -9,7 +9,9 @@ import type { TailscaleStatus } from '../tailscale-types';
  * pass in that status — strict backend `Running` (the status parser
  * also counts `Starting` as logged in, which is not yet a usable
  * login), a serve mapping for `/` targeting the Dockflow client,
- * a share URL whose host is this node, no funnel exposure, and no
+ * a share URL whose host and port are this node's serve mapping
+ * (a mapping or URL for another host/port proves nothing about this
+ * node), no funnel exposure, and no
  * health warnings or expired node key. Anything the maintainer
  * still has to do (sign in, turn serve on) is `pending`; a status
  * that contradicts a working tailnet-only serve (wrong target,
@@ -39,27 +41,63 @@ const CLIENT_TARGET = new RegExp(
   `^https?://(127\\.0\\.0\\.1|localhost):${REMOTE_SERVE_TARGET_PORT}/?$`,
 );
 
+function normalizeHost(host: string): string {
+  return host.trim().toLowerCase().replace(/\.$/, '');
+}
+
+/** Host part of a serve mapping's `host:port` key, normalized. */
+function mappingHost(hostPort: string): string {
+  const bracketed = /^\[(.+)\]:\d+$/.exec(hostPort);
+  if (bracketed) return normalizeHost(bracketed[1] ?? '');
+  const cut = hostPort.lastIndexOf(':');
+  const host = cut > 0 && /^\d+$/.test(hostPort.slice(cut + 1)) ? hostPort.slice(0, cut) : hostPort;
+  return normalizeHost(host);
+}
+
+function parseShareUrl(status: TailscaleStatus): URL | null {
+  if (!status.shareUrl) return null;
+  try {
+    return new URL(status.shareUrl);
+  } catch {
+    return null;
+  }
+}
+
 function shareUrlState(status: TailscaleStatus): RemoteVerificationState {
   if (!status.shareUrl) return 'pending';
-  try {
-    const url = new URL(status.shareUrl);
-    if (url.protocol !== 'https:') return 'fail';
-    if (status.self?.dnsName && url.hostname !== status.self.dnsName) return 'fail';
-    return 'pass';
-  } catch {
-    return 'fail';
-  }
+  const url = parseShareUrl(status);
+  if (!url) return 'fail';
+  if (url.protocol !== 'https:') return 'fail';
+  if (url.username || url.password || url.search || url.hash) return 'fail';
+  if (url.pathname !== '/') return 'fail';
+  const selfDns = status.self?.dnsName ? normalizeHost(status.self.dnsName) : '';
+  if (!selfDns || normalizeHost(url.hostname) !== selfDns) return 'fail';
+  return 'pass';
 }
 
 export function remoteLoginServeVerification(
   status: TailscaleStatus,
 ): RemoteLoginServeVerification {
-  const clientMapping = status.serveMappings.find(
+  const selfDns = status.self?.dnsName ? normalizeHost(status.self.dnsName) : '';
+  const shareUrl = parseShareUrl(status);
+  const sharePort = shareUrl ? Number(shareUrl.port || 443) : null;
+  const clientCandidates = status.serveMappings.filter(
     (mapping) => mapping.path === '/' && CLIENT_TARGET.test(mapping.target),
+  );
+  // Only a mapping on this node, on the port the share URL points at,
+  // proves this node's serve; a client mapping for another host/port
+  // is a contradiction, not a pass.
+  const clientMapping = clientCandidates.find(
+    (mapping) =>
+      selfDns !== '' &&
+      mappingHost(mapping.hostPort) === selfDns &&
+      mapping.httpsPort !== null &&
+      (sharePort === null || mapping.httpsPort === sharePort),
   );
   const funnelExposed =
     status.funnelEnabled || status.serveMappings.some((mapping) => mapping.funnel);
-  const loggedIn = status.loggedIn && !status.needsLogin && status.backendState === 'Running';
+  const loggedIn =
+    status.loggedIn && !status.needsLogin && status.backendState === 'Running' && selfDns !== '';
 
   const steps: RemoteVerificationStep[] = [
     { id: 'installed', state: status.available ? 'pass' : 'pending' },
@@ -68,7 +106,11 @@ export function remoteLoginServeVerification(
     {
       id: 'serve',
       state:
-        clientMapping && !clientMapping.funnel ? 'pass' : status.serveEnabled ? 'fail' : 'pending',
+        clientMapping && !clientMapping.funnel && status.serveEnabled
+          ? 'pass'
+          : status.serveEnabled || clientCandidates.length > 0
+            ? 'fail'
+            : 'pending',
     },
     { id: 'shareUrl', state: shareUrlState(status) },
     {

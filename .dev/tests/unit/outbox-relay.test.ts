@@ -12,6 +12,7 @@ import {
   consumersForTopic,
   createDrizzleOutboxStore,
   DEFAULT_OUTBOX_RELAY_CONFIG,
+  listOutboxAfter,
   type OutboxConsumer,
   type OutboxRelayConfig,
   type OutboxStore,
@@ -19,6 +20,7 @@ import {
   resolveOutboxRelayConfig,
   runOutboxRelayOnce,
   startOutboxRelay,
+  validateOutboxConsumers,
 } from '../../../packages/server/src/outbox-relay';
 import { settingsCache, settingsCacheKey } from '../../../packages/server/src/settings-cache';
 
@@ -191,6 +193,48 @@ describe('outbox relay config and backoff', () => {
     expect(consumersForTopic([a, star], 'other').map((c) => c.name)).toEqual(['star']);
     expect(claimableTopics([a])).toEqual(['x.y']);
     expect(claimableTopics([a, star])).toBeNull();
+  });
+});
+
+describe('outbox relay identity and paging guards', () => {
+  test('backoff stays finite and deterministic for junk attempt or event id', () => {
+    expect(outboxBackoffMs(Number.NaN, Number.NaN, CONFIG)).toBe(outboxBackoffMs(1, 0, CONFIG));
+    expect(Number.isFinite(outboxBackoffMs(Number.POSITIVE_INFINITY, 7, CONFIG))).toBe(true);
+  });
+
+  test('consumer names and topics are exact ledger identities', () => {
+    const exact = [recordingConsumer('roles', ['account.role.changed'], [])];
+    expect(validateOutboxConsumers(exact)).toBe(exact);
+    expect(() => validateOutboxConsumers([recordingConsumer(' roles', ['x.y'], [])])).toThrow(
+      'surrounding space',
+    );
+    expect(() => validateOutboxConsumers([recordingConsumer('roles', [' x.y'], [])])).toThrow(
+      'surrounding space',
+    );
+    expect(() => validateOutboxConsumers([recordingConsumer('roles', ['x.y', 'x.y'], [])])).toThrow(
+      'twice',
+    );
+  });
+
+  test('a padded or empty workerId is refused before anything is claimed', async () => {
+    const rows = [event()];
+    const { store } = memoryStore(rows);
+    for (const workerId of ['', ' w1', 'w1 ']) {
+      await expect(
+        runOutboxRelayOnce(store, [recordingConsumer('roles', ['account.role.changed'], [])], {
+          workerId,
+          config: CONFIG,
+          now: T0,
+        }),
+      ).rejects.toThrow('workerId');
+    }
+    expect(rows[0]).toMatchObject({ status: 'pending', attempts: 0 });
+  });
+
+  test('catch-up paging refuses a non-finite limit before touching the database', async () => {
+    for (const limit of [Number.NaN, Number.POSITIVE_INFINITY]) {
+      await expect(listOutboxAfter({} as never, { afterId: 0, limit })).rejects.toThrow('limit');
+    }
   });
 });
 

@@ -6,6 +6,7 @@ import {
   ContentControlNode,
   contentControlProtectionPlugin,
 } from '../../../packages/client/src/components/document/content-control-extension';
+import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import {
   addRepeatingItem,
   applyGroupLocks,
@@ -392,6 +393,7 @@ describe('protection plugin (ProseMirror level)', () => {
     globalRef.localStorage = {
       getItem: (key: string) => store.get(key) ?? null,
       setItem: (key: string, value: string) => store.set(key, value),
+      removeItem: (key: string) => store.delete(key),
     };
     try {
       const schema = getSchema([StarterKit, ContentControlNode]);
@@ -413,7 +415,10 @@ describe('protection plugin (ProseMirror level)', () => {
         doc,
         plugins: [contentControlProtectionPlugin()],
       });
-      store.set('dockflow-document-protect', JSON.stringify({ mode: 'form-filling' }));
+      // The Review bar persists protect settings through the
+      // account-scoped mirror; write through the same API so the
+      // plugin reads the key it actually looks up.
+      writeScopedMirror('dockflow-document-protect', JSON.stringify({ mode: 'form-filling' }));
       const textEdit = state.apply(state.tr.insertText('X', 1));
       expect(textEdit.doc.textContent).toBe('Hello ');
       const pos = 7;

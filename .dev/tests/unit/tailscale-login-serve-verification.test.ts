@@ -58,7 +58,7 @@ function stepState(status: TailscaleStatus, id: string): string | undefined {
   return remoteLoginServeVerification(status).steps.find((step) => step.id === id)?.state;
 }
 
-describe('remoteLoginServeVerification (PLAN row 28)', () => {
+describe('remoteLoginServeVerification (PLAN row 26)', () => {
   test('all steps pass only for a Running login serving the client tailnet-only', () => {
     const verdict = remoteLoginServeVerification(verifiedStatus());
     expect(verdict.overall).toBe('verified');
@@ -132,5 +132,55 @@ describe('remoteLoginServeVerification (PLAN row 28)', () => {
     expect(stepState(verifiedStatus({ health: ['dns broken'] }), 'health')).toBe('fail');
     expect(stepState(verifiedStatus({ keyExpiryState: 'expired' }), 'health')).toBe('fail');
     expect(remoteLoginServeVerification(EMPTY_TAILSCALE_STATUS).overall).toBe('pending');
+  });
+
+  test('a client mapping for another host or port proves nothing about this node', () => {
+    const otherHost = verifiedStatus({
+      serveMappings: [
+        {
+          hostPort: 'other.example.ts.net:443',
+          httpsPort: 443,
+          path: '/',
+          target: 'http://127.0.0.1:5173',
+          funnel: false,
+        },
+      ],
+    });
+    expect(stepState(otherHost, 'serve')).toBe('fail');
+    expect(remoteLoginServeVerification(otherHost).overall).toBe('blocked');
+    const otherPort = verifiedStatus({
+      serveMappings: [
+        {
+          hostPort: 'dockflow.example.ts.net:8443',
+          httpsPort: 8443,
+          path: '/',
+          target: 'http://127.0.0.1:5173',
+          funnel: false,
+        },
+      ],
+    });
+    expect(stepState(otherPort, 'serve')).toBe('fail');
+    // The same mapping verifies when the share URL points at its port,
+    // and host matching ignores case and a trailing dot.
+    const matchingPort = verifiedStatus({
+      self: { ...self, dnsName: 'Dockflow.Example.TS.Net.' },
+      shareUrl: 'https://dockflow.example.ts.net:8443',
+      serveMappings: otherPort.serveMappings,
+    });
+    expect(remoteLoginServeVerification(matchingPort).overall).toBe('verified');
+  });
+
+  test('share URL without a self node, with credentials or a path is blocked', () => {
+    expect(stepState(verifiedStatus({ self: null }), 'shareUrl')).toBe('fail');
+    expect(stepState(verifiedStatus({ self: null }), 'loggedIn')).toBe('pending');
+    expect(
+      stepState(verifiedStatus({ shareUrl: 'https://user@dockflow.example.ts.net' }), 'shareUrl'),
+    ).toBe('fail');
+    expect(
+      stepState(verifiedStatus({ shareUrl: 'https://dockflow.example.ts.net/app' }), 'shareUrl'),
+    ).toBe('fail');
+    expect(
+      stepState(verifiedStatus({ shareUrl: 'https://dockflow.example.ts.net/?x=1' }), 'shareUrl'),
+    ).toBe('fail');
   });
 });

@@ -40,9 +40,9 @@ describe('doc snapshot schema + migration', () => {
     );
   });
 
-  test('migration 0026 creates the table with the append-only guard', () => {
+  test('migration 0028 creates the table with the append-only guard', () => {
     const sql = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0026_doc_snapshots.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0028_doc_snapshots.sql'),
       'utf8',
     );
     expect(sql).toContain('CREATE TABLE "doc_snapshots"');
