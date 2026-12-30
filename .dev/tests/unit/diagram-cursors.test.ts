@@ -4,14 +4,14 @@ import {
   diagramCursorColor,
   diagramCursorInitials,
 } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
-import { diagramCursorHeartbeatMs } from '../../../plugins/diagram/functions/diagram-cursors/diagram-cursor-heartbeat-ms';
-import { createDiagramCursorPresence } from '../../../plugins/diagram/functions/diagram-cursors/diagram-cursor-presence';
 import { leaveDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/leave-diagram-cursor-message';
 import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
 import {
   pruneDiagramCursors,
   upsertDiagramCursor,
 } from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
+import { diagramCursorHeartbeatMs } from '../../../plugins/diagram/functions/diagram-cursors/diagram-cursor-heartbeat-ms';
+import { createDiagramCursorPresence } from '../../../plugins/diagram/functions/diagram-cursors/diagram-cursor-presence';
 
 function cursor(overrides: Partial<DiagramCursor> = {}): DiagramCursor {
   return {
@@ -270,8 +270,8 @@ describe('diagram cursor server relay (PLAN 56)', () => {
       parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ documentKey: 'd'.repeat(513) }) }),
     ).toBeNull();
     expect(
-      parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ peerId: 'p'.repeat(128) }) })
-        ?.peerId.length,
+      parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ peerId: 'p'.repeat(128) }) })?.peerId
+        .length,
     ).toBe(128);
   });
 
