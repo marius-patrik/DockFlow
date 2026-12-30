@@ -8,6 +8,8 @@ import {
   contrastPresets,
   keyboardNavStops,
 } from '@/lib/illustrator/accessibility';
+import { applyIllustratorProfileLayers } from '@/lib/illustrator/apply-illustrator-profile-layers';
+import { exportIllustratorProfile } from '@/lib/illustrator/export-illustrator-profile';
 import {
   collate,
   formatMeasurement,
@@ -25,7 +27,11 @@ import {
   TERM_CATALOGUE,
   type VectorLocale,
 } from '@/lib/illustrator/i18n';
+import { illustratorProfileLayerFromSettings } from '@/lib/illustrator/illustrator-profile-layer-from-settings';
+import { mergeIllustratorProfileLayers } from '@/lib/illustrator/merge-illustrator-profile-layers';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import { moveIllustratorProfileLayer } from '@/lib/illustrator/move-illustrator-profile-layer';
+import { parseIllustratorProfile } from '@/lib/illustrator/parse-illustrator-profile';
 import {
   exportPreferences,
   importPreferences,
@@ -54,6 +60,8 @@ import {
 } from '@/lib/illustrator/workspace';
 import {
   defaultIllustratorWorkspaceSettings,
+  type IllustratorProfileLayer,
+  type IllustratorProfileLayerScope,
   type IllustratorWorkspaceSettings,
   parseIllustratorWorkspaceSettings,
 } from '@/lib/illustrator/workspace-settings';
@@ -83,7 +91,10 @@ function loadState(): StoredState {
  * preferences, contextual Properties/Control contents, and the
  * screen-reader announcement readout. State syncs per account
  * (Postgres settings record + local mirror) and applies live to
- * the sidebar tab order via onPreset.
+ * the sidebar tab order via onPreset. Named profile layers stack
+ * in the same synced record (save by scope, enable/reorder/apply
+ * in merge order) and the whole record exports/imports as a
+ * versioned JSON profile file.
  */
 export function WorkspacePanel({
   doc,
@@ -96,9 +107,12 @@ export function WorkspacePanel({
   onStatus: (status: string) => void;
   onPreset: (preset: WorkspacePreset) => void;
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [state, setState] = useState<StoredState>(loadState);
   const [customName, setCustomName] = useState('My workspace');
+  const [layerName, setLayerName] = useState('');
+  const [layerScope, setLayerScope] = useState<IllustratorProfileLayerScope>('all');
+  const [importMode, setImportMode] = useState<'merge' | 'replace'>('merge');
   const [shortcutCommand, setShortcutCommand] = useState('tool.selection');
   const [shortcutKey, setShortcutKey] = useState('v');
   const [prefQuery, setPrefQuery] = useState('');
@@ -121,6 +135,80 @@ export function WorkspacePanel({
     }));
     onPreset(preset);
     onStatus(`Workspace: ${preset.label}`);
+  };
+
+  /** Adopt merged settings live, including the sidebar tab order. */
+  const adoptSettings = (next: StoredState) => {
+    setState(next);
+    const preset =
+      next.custom.find((workspace) => workspace.id === next.presetId) ??
+      WORKSPACE_PRESETS.find((workspace) => workspace.id === next.presetId);
+    if (preset) onPreset(preset);
+  };
+
+  const saveLayer = () => {
+    const name =
+      layerName.trim() ||
+      `${t('vectorProfile.defaultLayerName')} ${state.profileLayers.length + 1}`;
+    const layer = illustratorProfileLayerFromSettings(state, name, layerScope, state.profileLayers);
+    setState((s) => ({ ...s, profileLayers: [...s.profileLayers, layer] }));
+    setLayerName('');
+    onStatus(t('vectorProfile.saved', { name: layer.name }));
+  };
+
+  const applyStack = () => {
+    adoptSettings(applyIllustratorProfileLayers(state));
+    onStatus(
+      t('vectorProfile.appliedStack', {
+        count: state.profileLayers.filter((layer) => layer.enabled).length,
+      }),
+    );
+  };
+
+  const applyLayer = (layer: IllustratorProfileLayer) => {
+    adoptSettings(applyIllustratorProfileLayers(state, [{ ...layer, enabled: true }]));
+    onStatus(t('vectorProfile.appliedLayer', { name: layer.name }));
+  };
+
+  const exportProfile = () => {
+    const blob = new Blob([exportIllustratorProfile(state, t('vectorProfile.title'))], {
+      type: 'application/json',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'dockflow-illustrator-profile.json';
+    link.click();
+    URL.revokeObjectURL(url);
+    onStatus(t('vectorProfile.exported'));
+  };
+
+  const importProfile = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const imported = parseIllustratorProfile(await file.text());
+      if (!imported) {
+        onStatus(t('vectorProfile.importFailed'));
+        return;
+      }
+      if (importMode === 'replace') {
+        adoptSettings(imported.settings);
+      } else {
+        setState((s) => ({
+          ...s,
+          profileLayers: mergeIllustratorProfileLayers(
+            s.profileLayers,
+            imported.settings.profileLayers,
+          ),
+        }));
+      }
+      onStatus(t('vectorProfile.imported', { name: imported.name }));
+    };
+    input.click();
   };
 
   const prefs = state.preferences;
@@ -213,6 +301,139 @@ export function WorkspacePanel({
           ]}
           onCommit={(v) => setState((s) => ({ ...s, toolsMode: v }))}
         />
+      </section>
+
+      <section className={panelSection}>
+        <h3 className={panelHeading}>{t('vectorProfile.title')}</h3>
+        <p className="text-xs text-muted-foreground">{t('vectorProfile.hint')}</p>
+        <label className="flex items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground">{t('vectorProfile.name')}</span>
+          <input
+            className="w-32 rounded border bg-transparent px-1 py-0.5"
+            value={layerName}
+            placeholder={t('vectorProfile.namePlaceholder')}
+            onChange={(e) => setLayerName(e.target.value)}
+          />
+        </label>
+        <Sel
+          label={t('vectorProfile.scope')}
+          value={layerScope}
+          options={[
+            ['all', t('vectorProfile.scopeAll')],
+            ['preferences', t('vectorProfile.scopePreferences')],
+            ['shortcuts', t('vectorProfile.scopeShortcuts')],
+            ['workspace', t('vectorProfile.scopeWorkspace')],
+          ]}
+          onCommit={(v) => setLayerScope(v)}
+        />
+        <div className="flex flex-wrap gap-1">
+          <Button size="sm" onClick={saveLayer}>
+            {t('vectorProfile.saveLayer')}
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!state.profileLayers.some((layer) => layer.enabled)}
+            onClick={applyStack}
+          >
+            {t('vectorProfile.applyStack')}
+          </Button>
+          <Button size="sm" variant="outline" onClick={exportProfile}>
+            {t('vectorProfile.exportProfile')}
+          </Button>
+          <Button size="sm" variant="outline" onClick={importProfile}>
+            {t('vectorProfile.importProfile')}
+          </Button>
+        </div>
+        <Sel
+          label={t('vectorProfile.importMode')}
+          value={importMode}
+          options={[
+            ['merge', t('vectorProfile.importMerge')],
+            ['replace', t('vectorProfile.importReplace')],
+          ]}
+          onCommit={(v) => setImportMode(v)}
+        />
+        {state.profileLayers.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{t('vectorProfile.empty')}</p>
+        ) : (
+          state.profileLayers.map((layer, index) => (
+            <div key={layer.id} className="flex min-w-0 items-center gap-1 text-xs">
+              <input
+                type="checkbox"
+                checked={layer.enabled}
+                aria-label={t('vectorProfile.enabledLabel', { name: layer.name })}
+                onChange={(e) =>
+                  setState((s) => ({
+                    ...s,
+                    profileLayers: s.profileLayers.map((entry) =>
+                      entry.id === layer.id ? { ...entry, enabled: e.target.checked } : entry,
+                    ),
+                  }))
+                }
+              />
+              <span className="min-w-0 flex-1 truncate">
+                {index + 1}. {layer.name}
+                <span className="text-muted-foreground">
+                  {' · '}
+                  {Object.keys(layer.settings)
+                    .map((field) => t(`vectorProfile.field.${field}`))
+                    .join(', ')}
+                </span>
+              </span>
+              <Button
+                variant="plain"
+                size="none"
+                type="button"
+                aria-label={t('vectorProfile.moveUp', { name: layer.name })}
+                className="text-xs"
+                disabled={index === 0}
+                onClick={() =>
+                  setState((s) => ({
+                    ...s,
+                    profileLayers: moveIllustratorProfileLayer(s.profileLayers, layer.id, -1),
+                  }))
+                }
+              >
+                ↑
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
+                type="button"
+                aria-label={t('vectorProfile.moveDown', { name: layer.name })}
+                className="text-xs"
+                disabled={index === state.profileLayers.length - 1}
+                onClick={() =>
+                  setState((s) => ({
+                    ...s,
+                    profileLayers: moveIllustratorProfileLayer(s.profileLayers, layer.id, 1),
+                  }))
+                }
+              >
+                ↓
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => applyLayer(layer)}>
+                {t('vectorProfile.applyLayer')}
+              </Button>
+              <Button
+                variant="plain"
+                size="none"
+                type="button"
+                aria-label={t('vectorProfile.deleteLayer', { name: layer.name })}
+                className="text-xs"
+                onClick={() =>
+                  setState((s) => ({
+                    ...s,
+                    profileLayers: s.profileLayers.filter((entry) => entry.id !== layer.id),
+                  }))
+                }
+              >
+                ✕
+              </Button>
+            </div>
+          ))
+        )}
       </section>
 
       <section className={panelSection}>

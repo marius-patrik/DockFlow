@@ -1,24 +1,15 @@
+import { parseIllustratorCustomWorkspaces } from './parse-illustrator-custom-workspaces';
+import { parseIllustratorProfileLayers } from './parse-illustrator-profile-layers';
+import { parseIllustratorShortcuts } from './parse-illustrator-shortcuts';
 import { normalizePreferencesStrict } from './preferences';
-import {
-  type CustomWorkspace,
-  DEFAULT_SHORTCUTS,
-  defaultVectorPreferences,
-  type VectorPreferences,
-} from './workspace';
+import { DEFAULT_SHORTCUTS, defaultVectorPreferences } from './workspace';
+import type { IllustratorWorkspaceSettings } from './workspace-settings-types';
 
-/**
- * Illustrator workspace settings synced per account: workspace
- * preset + custom workspaces, keyboard shortcuts, the full
- * preferences catalogue values, toolbar columns and tools mode.
- */
-export interface IllustratorWorkspaceSettings {
-  presetId: string;
-  custom: CustomWorkspace[];
-  shortcuts: Record<string, string>;
-  preferences: VectorPreferences;
-  toolbarColumns: 1 | 2;
-  toolsMode: 'basic' | 'advanced';
-}
+export type {
+  IllustratorProfileLayer,
+  IllustratorProfileLayerScope,
+  IllustratorWorkspaceSettings,
+} from './workspace-settings-types';
 
 export function defaultIllustratorWorkspaceSettings(): IllustratorWorkspaceSettings {
   return {
@@ -28,33 +19,29 @@ export function defaultIllustratorWorkspaceSettings(): IllustratorWorkspaceSetti
     preferences: defaultVectorPreferences(),
     toolbarColumns: 1,
     toolsMode: 'basic',
+    profileLayers: [],
   };
 }
 
-/** Validate/normalise an unknown synced/mirrored value; null when unusable. */
+/**
+ * Validate/normalise an unknown synced/mirrored value; null when
+ * unusable. Records synced before profile layers existed parse
+ * with an empty stack.
+ */
 export function parseIllustratorWorkspaceSettings(
   value: unknown,
 ): IllustratorWorkspaceSettings | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
   const record = value as Record<string, unknown>;
   const defaults = defaultIllustratorWorkspaceSettings();
-  const shortcuts: Record<string, string> = { ...defaults.shortcuts };
-  if (
-    record.shortcuts &&
-    typeof record.shortcuts === 'object' &&
-    !Array.isArray(record.shortcuts)
-  ) {
-    for (const [command, key] of Object.entries(record.shortcuts)) {
-      if (typeof key === 'string') shortcuts[command] = key;
-    }
-  }
   return {
     presetId:
       typeof record.presetId === 'string' && record.presetId ? record.presetId : defaults.presetId,
-    custom: Array.isArray(record.custom) ? (record.custom as CustomWorkspace[]) : [],
-    shortcuts,
+    custom: parseIllustratorCustomWorkspaces(record.custom),
+    shortcuts: { ...defaults.shortcuts, ...parseIllustratorShortcuts(record.shortcuts) },
     preferences: normalizePreferencesStrict(record.preferences),
     toolbarColumns: record.toolbarColumns === 2 ? 2 : 1,
     toolsMode: record.toolsMode === 'advanced' ? 'advanced' : 'basic',
+    profileLayers: parseIllustratorProfileLayers(record.profileLayers),
   };
 }
