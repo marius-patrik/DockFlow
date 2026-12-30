@@ -1,4 +1,5 @@
 import type { ImageLayer } from '../image-core';
+import { floatTiff } from '../image-hdr';
 import { clamp, clamp255, decodeLayer, encodePng, finishPipeline, luma, s100 } from '../image-raw';
 import { alignShift } from './align-shift';
 import type { HdrOptions } from './hdr-options';
@@ -7,7 +8,13 @@ import type { HdrOptions } from './hdr-options';
 export async function mergeHdrLayers(
   layers: ImageLayer[],
   opts: HdrOptions = {},
-): Promise<{ pngBase64: string; shifts: { dx: number; dy: number }[]; dynamicRangeEv: number }> {
+): Promise<{
+  pngBase64: string;
+  /** Linear radiance master (32-bit float TIFF); png is its tonemapped preview. */
+  floatTiffBase64: string;
+  shifts: { dx: number; dy: number }[];
+  dynamicRangeEv: number;
+}> {
   if (layers.length < 2) throw new Error('HDR merge needs at least two layers');
   const decoded = await Promise.all(layers.map(decodeLayer));
   const { width: w, height: h } = decoded[0]!;
@@ -85,8 +92,15 @@ export async function mergeHdrLayers(
   });
   const out = Buffer.alloc(w * h * 4);
   for (let i = 0; i < out.length; i++) out[i] = clamp255(finished[i]!);
+  const master = new Float32Array(w * h * 4);
+  for (let p = 0; p < w * h; p++) {
+    const inv = weights[p] ? 1 / weights[p]! : 0;
+    for (let c = 0; c < 3; c++) master[p * 4 + c] = radiance[p * 3 + c]! * inv;
+    master[p * 4 + 3] = 1;
+  }
   return {
     pngBase64: await encodePng(out, w, h),
+    floatTiffBase64: floatTiff(w, h, master).toString('base64'),
     shifts,
     dynamicRangeEv:
       Math.max(...evs) -
