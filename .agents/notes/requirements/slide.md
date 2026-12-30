@@ -737,10 +737,10 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 - [ ] Print layout: full-page slides
 - [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order — partial 2026-12-29: handout layout engine in `packages/client/src/lib/slide-print.ts` (grids 1/2/3/4/6/9, note lines on 3, horizontal/vertical fill, collated/uncollated copy order, unit-tested); rendering and preview remain
 - [ ] Print notes pages, outline view printing
-- [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups
+- [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups — partial 2026-12-30: frame + scale-to-fit placement engine in `packages/client/src/lib/slide-print.ts` (`fitSlideToPage`: centred in printable area, aspect-preserving, overflow named, frame rect hugs placed slide, unit-tested); high-quality/comments rendering remain
 - [ ] Colour / grayscale / pure black-and-white printing
 - [ ] Header/footer on handouts/notes (date, page number, header, footer)
-- [ ] Page setup: paper size, orientation, margins for handouts/notes
+- [ ] Page setup: paper size, orientation, margins for handouts/notes — partial 2026-12-30: page-setup engine in `packages/client/src/lib/slide-print.ts` (`printPageSetup`: letter/legal/tabloid/A3/A4/A5, portrait/landscape, margins with named errors, printable area, unit-tested); handout/notes surfaces consuming it remain
 - [ ] Handout Master / Notes Master affect print layout (see §12)
 - [ ] Print preview with page navigation, zoom
 - [ ] Export handouts to Word (notes next to / below slides, blank lines, outline only, paste vs link)
