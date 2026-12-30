@@ -2597,6 +2597,7 @@ try {
     'participants/sharing RLS policies installed (7)',
     policyRows.rows[0]?.count === 7,
     `${policyRows.rows[0]?.count} policies`,
+  );
   // --- CRDT compaction + version history (§22/§10) against live PG --
   const vhNodeId = crypto.randomUUID();
   await db.insert(nodes).values({

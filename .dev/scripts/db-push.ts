@@ -189,6 +189,7 @@ if (import.meta.main) {
           '../../packages/server/src/db/node-sibling-dedupe-sql'
         );
         await pool.query(NODE_SIBLING_DEDUPE_SQL);
+      }
       // Chat sender/UUIDv7 contract convergence (database.md §12,
       // migration 0039): a database still carrying the expand shape
       // (serial id + uuid_id, no sender_id) runs the contract
