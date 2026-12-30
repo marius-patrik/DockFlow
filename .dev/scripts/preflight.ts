@@ -27,9 +27,15 @@ import { findTestWeakening } from './ci-classify';
 const root = path.resolve(import.meta.dir, '../..');
 const argv = process.argv.slice(2);
 const baseIdx = argv.indexOf('--base');
-const base = baseIdx >= 0 && argv[baseIdx + 1] ? argv[baseIdx + 1] : 'origin/dev';
+const base: string = (baseIdx >= 0 ? argv[baseIdx + 1] : undefined) ?? 'origin/dev';
 const fix = argv.includes('--fix');
 const stagedOnly = argv.includes('--staged');
+const pushGate = argv.includes('--push');
+
+/** Slices claim outside PLAN; only the integrator batch updates it. */
+export function planEditAllowed(changed: string[], integrator: boolean): boolean {
+  return integrator || !changed.some((f) => f === '.agents/PLAN.md' || f === 'PLAN.md');
+}
 
 /** Files Biome can check (pure, unit-tested). */
 export function checkableFiles(files: string[]): string[] {
@@ -133,6 +139,22 @@ async function main() {
     allowSkip: changed.includes('flaky-quarantine.yaml'),
   });
   for (const finding of weakening) failures.push(`test weakening: ${finding}`);
+  if (!planEditAllowed(changed, process.env.DOCKFLOW_INTEGRATOR === '1'))
+    failures.push(
+      'PLAN edit in slice: claim via bun run efficiency claim; integrator updates PLAN once per batch (DOCKFLOW_INTEGRATOR=1 for integrator)',
+    );
+  if (pushGate && !stagedOnly) {
+    const forecast = await run(['git', 'merge-tree', '--write-tree', base, 'HEAD']);
+    if (forecast.code !== 0)
+      failures.push(
+        `conflict forecast vs ${base}: rebase/fix before push\n${forecast.out.slice(-1500)}`,
+      );
+    const targeted = changed.filter((f) => /^\.dev\/tests\/unit\/.+\.test\.ts$/.test(f));
+    if (targeted.length > 0) {
+      const tests = await run(['bun', 'test', ...targeted.map((f) => `./${f}`)]);
+      if (tests.code !== 0) failures.push(`targeted tests:\n${tests.out.slice(-3000)}`);
+    }
+  }
   const checkable = checkableFiles(changed);
   if (checkable.length > 0) {
     const common = await run(['git', 'rev-parse', '--git-common-dir']);

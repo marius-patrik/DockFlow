@@ -1,7 +1,9 @@
-import { FilePlus2 } from 'lucide-react';
+import { FilePlus2, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText, FolderPlus, FolderTree, RefreshCw } from '@/components/AnimatedIcon';
 import { FileTree, getFileTreeActions } from '@/components/FileTree';
+import { NodeTrashDialog } from '@/components/node-trash/NodeTrashDialog';
 import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
@@ -13,6 +15,7 @@ export function FileExplorerPanel() {
   const client = useTRPCClient();
   const openFile = useAppStore((state) => state.openFile);
   const recentFiles = useAppStore((state) => state.recentFiles);
+  const [trashOpen, setTrashOpen] = useState(false);
 
   useOmnibarContribution('files', {
     placeholder: t('omnibar.filesPlaceholder', { defaultValue: 'Search files…' }),
@@ -61,6 +64,12 @@ export function FileExplorerPanel() {
           icon: RefreshCw,
           onSelect: () => getFileTreeActions()?.refresh(),
         },
+        {
+          id: 'files.node-trash',
+          label: t('nodeTrash.title'),
+          icon: Trash2,
+          onSelect: () => setTrashOpen(true),
+        },
       ],
     },
     context: [
@@ -102,9 +111,21 @@ export function FileExplorerPanel() {
         icon: RefreshCw,
         onSelect: () => getFileTreeActions()?.refresh(),
       },
+      {
+        id: 'files.node-trash',
+        label: t('nodeTrash.title'),
+        icon: Trash2,
+        onSelect: () => setTrashOpen(true),
+      },
     ],
   });
   // Unified file tree, comfortable density; sidebar Files view is the
-  // same component compact (see SidebarSection).
-  return <FileTree density="comfortable" />;
+  // same component compact (see SidebarSection). The node trash bin
+  // (every file-like kind) opens from the toolbar/View menu above.
+  return (
+    <>
+      <FileTree density="comfortable" />
+      <NodeTrashDialog open={trashOpen} onOpenChange={setTrashOpen} />
+    </>
+  );
 }

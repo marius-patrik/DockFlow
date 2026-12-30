@@ -2,7 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { checkTool, PROVISION_TOOLS, selectTools, sha256Hex } from '../../scripts/provision-tools';
+import {
+  checkTool,
+  installTool,
+  PROVISION_TOOLS,
+  selectTools,
+  sha256Hex,
+  sourceBuildCompiler,
+} from '../../scripts/provision-tools';
 
 describe('provision-tools manifest', () => {
   test('covers the four decoder tools with managed dirs the server resolves', () => {
@@ -26,6 +33,28 @@ describe('provision-tools manifest', () => {
     // closure is the whole set, not just the libheif package.
     expect(libheif?.artifacts.length).toBeGreaterThan(20);
     expect(libheif?.artifacts.some((a) => a.url.includes('libde265'))).toBe(true);
+  });
+
+  test('libredwg Linux/macOS install is a pinned source build of dwg2dxf + dxf2dwg', async () => {
+    const dwg = PROVISION_TOOLS.find((tool) => tool.id === 'libredwg');
+    if (!dwg?.sourceBuild) throw new Error('libredwg source build missing');
+    expect(dwg.sourceBuild.artifact.url).toStartWith('https://github.com/LibreDWG/libredwg/');
+    expect(dwg.sourceBuild.artifact.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(dwg.sourceBuild.programs).toEqual(['dwg2dxf', 'dxf2dwg']);
+    expect(dwg.sourceBuild.configureArgs).toContain('--disable-shared');
+    // Tools without a source build still refuse a managed Linux
+    // download and name the system package instead.
+    const libheif = PROVISION_TOOLS.find((tool) => tool.id === 'libheif');
+    if (!libheif) throw new Error('libheif tool missing');
+    await expect(installTool(libheif, '/nonexistent-tools', 'linux')).rejects.toThrow(
+      /no managed download for linux/,
+    );
+  });
+
+  test('source builds prefer clang, honour $CC, fall back to default cc', () => {
+    expect(sourceBuildCompiler({}, () => true)).toBe('clang');
+    expect(sourceBuildCompiler({}, () => false)).toBeUndefined();
+    expect(sourceBuildCompiler({ CC: 'gcc-13' }, () => true)).toBe('gcc-13');
   });
 
   test('selectTools rejects unknown ids', () => {

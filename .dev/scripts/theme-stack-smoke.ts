@@ -123,6 +123,23 @@ check(
     smuggled.layers.layout?.settings['appearance.density'] === 'compact',
 );
 
+// The shipped builtin set is exactly the resourcepacks under
+// .data/resourcepacks/*/profiles — adding or dropping a pack updates
+// this list in the same change.
+check(
+  'builtin profiles are the 8 shipped resourcepacks',
+  JSON.stringify(BUILTIN_PROFILES.map((p) => p.manifest.id)) ===
+    JSON.stringify([
+      'dockflow',
+      'vscode',
+      'claude',
+      'chatgpt',
+      'macos',
+      'windows',
+      'windows-xp',
+      'zed',
+    ]),
+);
+
 if (failures > 0) throw new Error(`${failures} theme-stack smoke failures`);
 console.log('theme-stack smoke: all ok');
-check('7 builtin profiles', BUILTIN_PROFILES.length === 7);

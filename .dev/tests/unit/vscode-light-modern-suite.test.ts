@@ -121,7 +121,7 @@ describe('screenshot diff (PLAN 82)', () => {
 
   test('changed region is measured, bounded and tiled', () => {
     const actual = frame(8, 8, 255);
-    const data = [...actual.data];
+    const data = Array.from(actual.data);
     // One black pixel at (7,7): bottom-right tile of a 4x4 grid.
     const offset = (7 * 8 + 7) * 4;
     data[offset] = 0;

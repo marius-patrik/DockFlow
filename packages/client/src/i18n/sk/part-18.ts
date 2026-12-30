@@ -123,6 +123,23 @@ export default {
     transferAction: 'Previesť vlastníctvo',
     transferCancel: 'Ponechať vlastníctvo',
   },
+  accountErasure: {
+    title: 'Zmazať tento účet',
+    description:
+      'Trvalo zmaže tento účet, jeho osobný pracovný priestor, relácie, API tokeny a tajomstvá Keychainu. Zdieľané pracovné priestory, ktoré vlastníte, sa prevedú na zvoleného člena — nikdy sa nezmažú ostatným. Túto akciu nemožno vrátiť.',
+    loading: 'Načítavanie účtu…',
+    loadError: 'Účet sa nepodarilo načítať',
+    transferLabel: 'Previesť pracovný priestor {{slug}} na',
+    transferPlaceholder: 'Vyberte člena',
+    transferRequired: 'Najprv zvoľte, kto prevezme každý zdieľaný pracovný priestor.',
+    installOwnerBlocked:
+      'Vlastníte túto inštaláciu. Pred zmazaním svojho účtu preveďte vlastníctvo na iný účet.',
+    emailLabel: 'Na potvrdenie napíšte {{email}}',
+    emailRequired: 'Na povolenie zmazania napíšte presne {{email}}.',
+    action: 'Zmazať môj účet',
+    erasing: 'Mazanie…',
+    done: 'Účet zmazaný',
+  },
   remote: {
     verifyTitle: 'Overenie prihlásenia a serve',
     verifyVerified: 'overené zo stavu Tailscale',
@@ -137,5 +154,53 @@ export default {
     verifyShareUrl: 'Zdieľaná URL zodpovedá tomuto uzlu',
     verifyTailnetOnly: 'Iba tailnet (bez funnelu)',
     verifyHealth: 'Žiadne zdravotné varovania ani expirovaný kľúč',
+  },
+  nodeTrash: {
+    title: 'Kôš',
+    description:
+      'Položky v koši sa uchovávajú {{days}} dní a potom sa navždy zmažú vrátane histórie a vyhľadávacieho indexu.',
+    loading: 'Načítavam kôš…',
+    empty: 'Kôš je prázdny.',
+    retry: 'Skúsiť znova',
+    close: 'Zavrieť',
+    untitled: 'Bez názvu',
+    trashedOn: 'Presunuté do koša {{date}}',
+    restore: 'Obnoviť',
+    restored: 'Obnovené „{{name}}“',
+    restoreConflictTitle: 'Nedá sa obnoviť',
+    restoreConflict:
+      'Živá položka s názvom „{{name}}“ už na rovnakom mieste existuje. Najprv ju premenujte alebo odstráňte — položka zostáva v koši.',
+    notTrashed: 'Táto položka už v koši nie je.',
+    purgeAction: 'Zmazať navždy',
+    purgeTitle: 'Zmazať „{{name}}“ navždy?',
+    purgeDescription:
+      'Položka, jej podriadené položky, história verzií a vyhľadávací index sa trvalo zmažú. Túto akciu nemožno vrátiť.',
+    purged: 'Zmazané navždy',
+    emptyAction: 'Vysypať kôš',
+    emptyTitle: 'Vysypať kôš?',
+    emptyDescription_one:
+      '{{count}} položka z koša a všetko pod ňou sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptyDescription_few:
+      '{{count}} položky z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptyDescription_many:
+      '{{count}} položiek z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptyDescription_other:
+      '{{count}} položiek z koša a všetko pod nimi sa trvalo zmaže. Túto akciu nemožno vrátiť.',
+    emptied_one: 'Kôš vysypaný ({{count}} položka)',
+    emptied_few: 'Kôš vysypaný ({{count}} položky)',
+    emptied_many: 'Kôš vysypaný ({{count}} položiek)',
+    emptied_other: 'Kôš vysypaný ({{count}} položiek)',
+    failed: 'Operácia s košom zlyhala',
+    kind: {
+      document: 'Dokument',
+      diagram: 'Diagram',
+      slide: 'Prezentácia',
+      sheet: 'Tabuľka',
+      vector: 'Vektor',
+      cad: 'CAD',
+      blender: '3D scéna',
+      file: 'Súbor',
+      folder: 'Priečinok',
+    },
   },
 };

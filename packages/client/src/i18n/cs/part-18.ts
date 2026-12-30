@@ -123,6 +123,23 @@ export default {
     transferAction: 'Převést vlastnictví',
     transferCancel: 'Ponechat vlastnictví',
   },
+  accountErasure: {
+    title: 'Smazat tento účet',
+    description:
+      'Trvale smaže tento účet, jeho osobní pracovní prostor, relace, API tokeny a tajemství Keychainu. Sdílené pracovní prostory, které vlastníte, se převedou na zvoleného člena — nikdy se nesmažou ostatním. Tuto akci nelze vrátit.',
+    loading: 'Načítání účtu…',
+    loadError: 'Účet se nepodařilo načíst',
+    transferLabel: 'Převést pracovní prostor {{slug}} na',
+    transferPlaceholder: 'Vyberte člena',
+    transferRequired: 'Nejprve zvolte, kdo převezme každý sdílený pracovní prostor.',
+    installOwnerBlocked:
+      'Vlastníte tuto instalaci. Před smazáním svého účtu převeďte vlastnictví na jiný účet.',
+    emailLabel: 'Pro potvrzení napište {{email}}',
+    emailRequired: 'Pro povolení smazání napište přesně {{email}}.',
+    action: 'Smazat můj účet',
+    erasing: 'Mazání…',
+    done: 'Účet smazán',
+  },
   remote: {
     verifyTitle: 'Ověření přihlášení a serve',
     verifyVerified: 'ověřeno ze stavu Tailscale',
@@ -137,5 +154,53 @@ export default {
     verifyShareUrl: 'Sdílená URL odpovídá tomuto uzlu',
     verifyTailnetOnly: 'Pouze tailnet (bez funnelu)',
     verifyHealth: 'Žádná zdravotní varování ani expirovaný klíč',
+  },
+  nodeTrash: {
+    title: 'Koš',
+    description:
+      'Položky v koši se uchovávají {{days}} dní a poté se navždy smažou včetně historie a vyhledávacího indexu.',
+    loading: 'Načítám koš…',
+    empty: 'Koš je prázdný.',
+    retry: 'Zkusit znovu',
+    close: 'Zavřít',
+    untitled: 'Bez názvu',
+    trashedOn: 'Přesunuto do koše {{date}}',
+    restore: 'Obnovit',
+    restored: 'Obnoveno „{{name}}“',
+    restoreConflictTitle: 'Nelze obnovit',
+    restoreConflict:
+      'Živá položka s názvem „{{name}}“ už na stejném místě existuje. Nejprve ji přejmenujte nebo odstraňte — položka zůstává v koši.',
+    notTrashed: 'Tato položka už v koši není.',
+    purgeAction: 'Smazat navždy',
+    purgeTitle: 'Smazat „{{name}}“ navždy?',
+    purgeDescription:
+      'Položka, její podřízené položky, historie verzí a vyhledávací index se trvale smažou. Tuto akci nelze vrátit.',
+    purged: 'Smazáno navždy',
+    emptyAction: 'Vysypat koš',
+    emptyTitle: 'Vysypat koš?',
+    emptyDescription_one:
+      '{{count}} položka z koše a vše pod ní se trvale smaže. Tuto akci nelze vrátit.',
+    emptyDescription_few:
+      '{{count}} položky z koše a vše pod nimi se trvale smaže. Tuto akci nelze vrátit.',
+    emptyDescription_many:
+      '{{count}} položek z koše a vše pod nimi se trvale smaže. Tuto akci nelze vrátit.',
+    emptyDescription_other:
+      '{{count}} položek z koše a vše pod nimi se trvale smaže. Tuto akci nelze vrátit.',
+    emptied_one: 'Koš vysypán ({{count}} položka)',
+    emptied_few: 'Koš vysypán ({{count}} položky)',
+    emptied_many: 'Koš vysypán ({{count}} položek)',
+    emptied_other: 'Koš vysypán ({{count}} položek)',
+    failed: 'Operace s košem selhala',
+    kind: {
+      document: 'Dokument',
+      diagram: 'Diagram',
+      slide: 'Prezentace',
+      sheet: 'Tabulka',
+      vector: 'Vektor',
+      cad: 'CAD',
+      blender: '3D scéna',
+      file: 'Soubor',
+      folder: 'Složka',
+    },
   },
 };

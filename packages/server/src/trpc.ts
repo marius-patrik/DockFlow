@@ -60,6 +60,7 @@ import { kicadRouter } from './kicad';
 import { lspRouter } from './lsp/router';
 import { mcpRouter } from './mcp/router';
 import { musicRouter } from './music';
+import { nodesRouter } from './nodes';
 import { pdfRouter } from './pdf';
 import { pluginsRouter } from './plugin-scope';
 import { presentationsRouter } from './presentations';
@@ -75,6 +76,7 @@ import { profilesRouter } from './profiles';
 import { remoteRouter } from './remote';
 import { reposRouter } from './repos';
 import { resolveHealth } from './resolve-health';
+import { searchRouter } from './search-router';
 import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
 import { sheetRouter } from './sheet';
@@ -105,6 +107,7 @@ export const appRouter = t.router({
   blobs: blobsRouter,
   db: databaseRouter,
   settings: settingsRouter,
+  search: searchRouter,
   plugins: pluginsRouter,
   wallpaper: wallpaperRouter,
   setup: setupRouter,
@@ -138,6 +141,7 @@ export const appRouter = t.router({
   pdf: pdfRouter,
   video: videoRouter,
   music: musicRouter,
+  nodes: nodesRouter,
   layouts: t.router({
     get: protectedProcedure.query(async ({ ctx }) => {
       const db = requireDb();

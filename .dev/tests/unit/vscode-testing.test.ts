@@ -149,6 +149,7 @@ describe('vscode testing models', () => {
     expect(inlineResultText(testNode, false)).toBe('passed');
     const lines = buildTestOutputLines(tree, 'bun test ./.dev/tests/unit/b.spec.tsx');
     expect(lines[0]).toEqual({
+      id: 'command',
       level: 'command',
       text: '$ bun test ./.dev/tests/unit/b.spec.tsx',
     });

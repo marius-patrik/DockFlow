@@ -312,10 +312,7 @@ export interface TestGutterMarker {
  * status wins when a suite and a test share a line. Editor decorations
  * and the Testing tree consume the same model.
  */
-export function gutterMarkersForFile(
-  nodes: readonly TestNode[],
-  path: string,
-): TestGutterMarker[] {
+export function gutterMarkersForFile(nodes: readonly TestNode[], path: string): TestGutterMarker[] {
   const byLine = new Map<number, TestGutterMarker>();
   const walk = (node: TestNode) => {
     if (node.path === path && node.line !== null && node.kind !== 'file') {
@@ -341,6 +338,7 @@ export function gutterMarkersForFile(
 }
 
 export interface TestOutputLine {
+  id: string;
   level: 'command' | 'passed' | 'failed' | 'skipped' | 'info';
   text: string;
 }
@@ -351,7 +349,7 @@ export function buildTestOutputLines(
   command?: string,
 ): TestOutputLine[] {
   const lines: TestOutputLine[] = [];
-  if (command) lines.push({ level: 'command', text: `$ ${command}` });
+  if (command) lines.push({ id: 'command', level: 'command', text: `$ ${command}` });
   const glyph: Record<TestStatus, string> = {
     passed: '\u2713',
     failed: '\u2717',
@@ -369,6 +367,7 @@ export function buildTestOutputLines(
       const where = node.line !== null ? `${node.path}:${node.line}` : node.path;
       const inline = inlineResultText(node);
       lines.push({
+        id: node.id,
         level,
         text: `${glyph[node.status]} ${node.label} (${where})${inline ? ` \u2014 ${inline}` : ''}`,
       });
@@ -378,6 +377,7 @@ export function buildTestOutputLines(
   nodes.forEach(walk);
   const counts = countByStatus(nodes);
   lines.push({
+    id: 'summary',
     level: counts.failed > 0 ? 'failed' : 'info',
     text: `passed ${counts.passed} \u00b7 failed ${counts.failed} \u00b7 skipped ${counts.skipped} \u00b7 unknown ${counts.unknown}`,
   });

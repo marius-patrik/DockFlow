@@ -167,6 +167,30 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
+      # Real-DWG verification (dwg-convert.test.ts) runs against the
+      # committed fixture with a provisioned LibreDWG dwg2dxf: the
+      # pinned source build is cached by provisioner hash, and the
+      # check step proves the binary runs before the shard starts.
+      - name: Cache LibreDWG dwg2dxf
+        id: libredwg
+        uses: actions/cache@v4
+        with:
+          path: tools/libredwg
+          key: ${{ runner.os }}-${{ runner.arch }}-libredwg-0.15.9676-${{ hashFiles('.dev/scripts/provision-tools.ts') }}
+
+      - name: Provision LibreDWG dwg2dxf
+        if: steps.libredwg.outputs.cache-hit != 'true'
+        run: bun .dev/scripts/provision-tools.ts --install libredwg
+        env:
+          DOCKFLOW_PROVISION_JOBS: '2'
+
+      - name: Verify LibreDWG and point DWG harness at committed fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun .dev/scripts/provision-tools.ts --check libredwg
+          echo "DOCKFLOW_DWG_FIXTURE=$GITHUB_WORKSPACE/.dev/tests/fixtures/dwg/libredwg-line-2013.dwg" >> "$GITHUB_ENV"
+
       - name: Verify static+tests shard (unit + acceptance + coverage)
         run: bun .dev/scripts/verify.ts --shard=static-tests
 
@@ -415,7 +439,7 @@ jobs:
           exit 1
 
       - name: Seed e2e test account
-        run: bun run .dev/scripts/ci-seed-e2e.ts
+        run: bun run .dev/scripts/ci-seed-e2e.ts --apply
 
       # --require-headless makes missing Chrome/server a failure, so
       # green always means the e2e flow tests actually ran.

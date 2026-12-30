@@ -19,6 +19,10 @@ export interface QueueEntry {
   heartbeatAt?: string;
   reason?: string;
   landedDevSha?: string;
+  attempts?: number;
+  heldCount?: number;
+  settledAt?: string;
+  firstSeenAt?: string;
 }
 
 export interface QueueState {
@@ -32,7 +36,7 @@ export const emptyState = (): QueueState => ({ entries: [], updatedAt: new Date(
 
 /** Fix-forward work lands first when dev is red or a fix is waiting. */
 export function queuePriority(branch: string): number {
-  return /(^|\/)(ci|fix)|ci-fix|fix-/.test(branch) ? 0 : 1;
+  return /(^|\/)(ci|fix|efficiency|land-queue)|ci-fix|fix-/.test(branch) ? 0 : 1;
 }
 
 export function sortQueue(entries: QueueEntry[]): QueueEntry[] {
@@ -54,17 +58,25 @@ export function enqueueEntries(
   for (const item of incoming) {
     const existing = entries.find((e) => e.branch === item.branch);
     if (!existing) {
-      entries.push({ ...item, status: 'queued', enqueuedAt: now });
+      entries.push({
+        ...item,
+        status: 'queued',
+        enqueuedAt: now,
+        firstSeenAt: now,
+        attempts: 0,
+        heldCount: 0,
+      });
     } else if (existing.sha !== item.sha && existing.status !== 'claimed') {
       Object.assign(existing, {
         sha: item.sha,
         status: 'queued' as QueueStatus,
         enqueuedAt: now,
         explicit: existing.explicit || item.explicit,
-        reason: undefined,
-        claimId: undefined,
-        claimPid: undefined,
       });
+      delete existing.reason;
+      delete existing.claimId;
+      delete existing.claimPid;
+      delete existing.settledAt;
     } else if (item.explicit) {
       existing.explicit = true;
     }
@@ -95,6 +107,7 @@ export function claimBatch(
           claimPid: pid,
           claimedAt: now,
           heartbeatAt: now,
+          attempts: (e.attempts ?? 0) + 1,
         }
       : e,
   );
@@ -102,6 +115,57 @@ export function claimBatch(
     state: { ...state, entries, updatedAt: now },
     claimed: picked.flatMap((p) => entries.filter((e) => e.branch === p.branch)),
   };
+}
+
+/** One CI job as reported for a workflow run on the dev head. */
+export interface CiJobObservation {
+  name: string;
+  status: string;
+  conclusion: string | null;
+}
+
+/** The CI workflow run observed on a dev head SHA, jobs included. */
+export interface CiRunObservation {
+  status: string;
+  conclusion: string | null;
+  jobs: CiJobObservation[];
+}
+
+export type CiVerdict = 'red' | 'green' | 'pending';
+
+const failedJobConclusions = new Set(['failure', 'timed_out', 'startup_failure']);
+
+/**
+ * Fold a CI observation for the dev head into the pause state.
+ * Dev is red the moment any job concludes in failure — the run
+ * need not have completed, so non-fix landing pauses while the
+ * remaining jobs still run instead of landing onto a known-red
+ * head. The pause lifts only on a fully successful CI run for
+ * the dev head: a pending run (queued, in progress, or finished
+ * without success) leaves an existing pause exactly as it is,
+ * and fix branches keep claiming throughout (claimBatch).
+ */
+export function applyCiObservation(
+  state: QueueState,
+  sha: string,
+  run: CiRunObservation,
+  now = new Date().toISOString(),
+): { state: QueueState; verdict: CiVerdict; failedJobs: string[] } {
+  const failedJobs = run.jobs
+    .filter((job) => job.conclusion !== null && failedJobConclusions.has(job.conclusion))
+    .map((job) => job.name);
+  if (run.status === 'completed' && run.conclusion === 'success') {
+    if (!state.ciRedSha) return { state, verdict: 'green', failedJobs };
+    const next: QueueState = { ...state, updatedAt: now };
+    delete next.ciRedSha;
+    return { state: next, verdict: 'green', failedJobs };
+  }
+  const runFailed = run.status === 'completed' && run.conclusion === 'failure';
+  if (runFailed || failedJobs.length > 0) {
+    if (state.ciRedSha === sha) return { state, verdict: 'red', failedJobs };
+    return { state: { ...state, ciRedSha: sha, updatedAt: now }, verdict: 'red', failedJobs };
+  }
+  return { state, verdict: 'pending', failedJobs };
 }
 
 /** Requeue claims whose daemon died or stopped heartbeating. */
@@ -118,13 +182,10 @@ export function requeueStaleClaims(
     const stale = !e.claimPid || !isAlive(e.claimPid) || nowMs - heartbeat > staleMs;
     if (!stale) return e;
     changed = true;
-    return {
-      ...e,
-      status: 'queued' as QueueStatus,
-      claimId: undefined,
-      claimPid: undefined,
-      reason: 'stale claim requeued',
-    };
+    const next: QueueEntry = { ...e, status: 'queued', reason: 'stale claim requeued' };
+    delete next.claimId;
+    delete next.claimPid;
+    return next;
   });
   return changed ? { ...state, entries, updatedAt: new Date(nowMs).toISOString() } : state;
 }
@@ -138,29 +199,34 @@ export function settleEntries(
 ): QueueState {
   const landedSet = new Set(landed);
   const heldMap = new Map(held.map((h) => [h.branch, h.reason]));
-  const entries = state.entries.map((e) => {
+  const entries: QueueEntry[] = state.entries.map((e) => {
     if (landedSet.has(e.branch)) {
-      return {
-        ...e,
-        status: 'landed' as QueueStatus,
-        landedDevSha: devSha,
-        claimId: undefined,
-        claimPid: undefined,
-        reason: undefined,
-      };
+      const next: QueueEntry = { ...e, status: 'landed', settledAt: now };
+      if (devSha) next.landedDevSha = devSha;
+      else delete next.landedDevSha;
+      delete next.claimId;
+      delete next.claimPid;
+      delete next.reason;
+      return next;
     }
-    if (heldMap.has(e.branch)) {
-      return {
+    const reason = heldMap.get(e.branch);
+    if (reason !== undefined) {
+      const next: QueueEntry = {
         ...e,
-        status: 'held' as QueueStatus,
-        reason: heldMap.get(e.branch),
-        claimId: undefined,
-        claimPid: undefined,
+        status: 'held',
+        reason,
+        heldCount: (e.heldCount ?? 0) + 1,
+        settledAt: now,
       };
+      delete next.claimId;
+      delete next.claimPid;
+      return next;
     }
     return e;
   });
-  return { ...state, entries, lastDevSha: devSha ?? state.lastDevSha, updatedAt: now };
+  const next: QueueState = { ...state, entries, updatedAt: now };
+  if (devSha) next.lastDevSha = devSha;
+  return next;
 }
 
 /** Why a held entry is stale: its work is provably in dev already. */

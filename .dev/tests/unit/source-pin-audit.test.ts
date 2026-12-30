@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { auditSourcePinFiles, auditSourcePins } from '../../scripts/source-pin-audit';
 
-describe('source-snippet pin audit (PLAN row 32)', () => {
+describe('source-snippet pin audit (PLAN row 34)', () => {
   test('exact snippet pins on source text count; behavioural assertions do not', () => {
     const pinned = [
       "const text = readSourceWithParts('packages/client/src/Foo.tsx');",
@@ -13,6 +13,26 @@ describe('source-snippet pin audit (PLAN row 32)', () => {
     expect(auditSourcePins('pinned.test.ts', pinned)).toEqual({
       path: 'pinned.test.ts',
       snippetPins: 2,
+      scannerGate: false,
+    });
+  });
+
+  test('pins through a local read() helper count; behavioural output does not', () => {
+    const pinned = [
+      "const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');",
+      "const css = read('index.css');",
+      "expect(css).toContain('--radius-sm:');",
+      "expect(read('panels/Foo.tsx')).toContain('<Input');",
+      "expect(css).not.toContain('legacy-var');",
+      // Behavioural assertions on real output in a file that also
+      // reads source: these are not pins and must not count.
+      "const errors = auditDbSources(sources).errors.join('\\n');",
+      "expect(errors).toContain('must be UUIDv7');",
+      "expect(uuidv7ExpandSql('widgets')).toContain('ADD COLUMN');",
+    ].join('\n');
+    expect(auditSourcePins('helper.test.ts', pinned)).toEqual({
+      path: 'helper.test.ts',
+      snippetPins: 3,
       scannerGate: false,
     });
   });

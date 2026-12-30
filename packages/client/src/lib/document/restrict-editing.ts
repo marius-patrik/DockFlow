@@ -145,6 +145,7 @@ export function validateRestrictEditing(settings: RestrictEditingSettings): Rest
     for (let j = i + 1; j < settings.editableRanges.length; j++) {
       const a = settings.editableRanges[i];
       const b = settings.editableRanges[j];
+      if (!a || !b) continue;
       const shared = a.principals.filter((p) => b.principals.includes(p));
       if (shared.length > 0 && a.from <= b.to && b.from <= a.to)
         issues.push({

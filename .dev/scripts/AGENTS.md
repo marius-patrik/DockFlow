@@ -28,7 +28,10 @@ machine, never from the packaged archive: `db-embedded.ts`,
 (host scaffold update classification), `provision-tools.ts`
 (host scaffold decoder-binary provisioning into `tools/`), `health-check.ts`
 (host scaffold supervisor health probe: 2xx + `ok:true` +
-`database:'connected'`, rollback-compatible), and the admin
+`database:'connected'`, rollback-compatible), `serving-host.ts`
+(tailnet proxy derivation + probe CLI for reaching the serving
+host from the agent VM, and the e2e seed guard), `ci-seed-e2e.ts`
+(explicit operator/CI seeding, `--apply`-guarded), and the admin
 `delete-test-accounts.ts`. The packaged server takes
 `DATABASE_URL` from its environment; schema push and backup are
 checkout/host operations.

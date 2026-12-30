@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  applyCiObservation,
   claimBatch,
   enqueueEntries,
   isEmptyPreCreated,
@@ -85,6 +86,90 @@ describe('land queue claims', () => {
       reason: 'preflight',
     });
     expect(settled.lastDevSha).toBe('devsha');
+  });
+});
+
+describe('land queue early-red CI pause', () => {
+  const queued = () =>
+    enqueueEntries(state(), [
+      { branch: 'agent/feature', sha: 'f', explicit: false },
+      { branch: 'agent/fix-ci', sha: 'c', explicit: false },
+    ]);
+
+  test('a failed job pauses non-fix landing while CI is still in progress', () => {
+    const result = applyCiObservation(queued(), 'devhead', {
+      status: 'in_progress',
+      conclusion: null,
+      jobs: [
+        { name: 'Typecheck', status: 'completed', conclusion: 'failure' },
+        { name: 'Lint', status: 'completed', conclusion: 'success' },
+        { name: 'Verify (headless)', status: 'in_progress', conclusion: null },
+      ],
+    });
+    expect(result.verdict).toBe('red');
+    expect(result.failedJobs).toEqual(['Typecheck']);
+    expect(result.state.ciRedSha).toBe('devhead');
+    // The pause bites at claim time: only the fix branch claims.
+    expect(claimBatch(result.state, 'c1', 1, 12).claimed.map((e) => e.branch)).toEqual([
+      'agent/fix-ci',
+    ]);
+  });
+
+  test('a timed-out job also pauses, and a newer red head replaces the paused SHA', () => {
+    const red = { ...queued(), ciRedSha: 'oldhead' };
+    const result = applyCiObservation(red, 'newhead', {
+      status: 'in_progress',
+      conclusion: null,
+      jobs: [{ name: 'Verify (build)', status: 'completed', conclusion: 'timed_out' }],
+    });
+    expect(result.verdict).toBe('red');
+    expect(result.failedJobs).toEqual(['Verify (build)']);
+    expect(result.state.ciRedSha).toBe('newhead');
+  });
+
+  test('a pending run with no failed jobs keeps an existing pause in force', () => {
+    const red = { ...queued(), ciRedSha: 'oldhead' };
+    const result = applyCiObservation(red, 'fixhead', {
+      status: 'in_progress',
+      conclusion: null,
+      jobs: [
+        { name: 'Typecheck', status: 'completed', conclusion: 'success' },
+        { name: 'Verify (headless)', status: 'in_progress', conclusion: null },
+      ],
+    });
+    expect(result.verdict).toBe('pending');
+    expect(result.state).toBe(red);
+    expect(claimBatch(result.state, 'c1', 1, 12).claimed.map((e) => e.branch)).toEqual([
+      'agent/fix-ci',
+    ]);
+  });
+
+  test('only a fully successful CI run unpauses non-fix landing', () => {
+    const red = { ...queued(), ciRedSha: 'oldhead' };
+    const result = applyCiObservation(red, 'fixhead', {
+      status: 'completed',
+      conclusion: 'success',
+      jobs: [{ name: 'Verify', status: 'completed', conclusion: 'success' }],
+    });
+    expect(result.verdict).toBe('green');
+    expect(result.state.ciRedSha).toBeUndefined();
+    expect(claimBatch(result.state, 'c1', 1, 12).claimed.map((e) => e.branch)).toEqual([
+      'agent/fix-ci',
+      'agent/feature',
+    ]);
+  });
+
+  test('a completed failed run pauses even when its job list is empty', () => {
+    const result = applyCiObservation(queued(), 'devhead', {
+      status: 'completed',
+      conclusion: 'failure',
+      jobs: [],
+    });
+    expect(result.verdict).toBe('red');
+    expect(result.state.ciRedSha).toBe('devhead');
+    expect(claimBatch(result.state, 'c1', 1, 12).claimed.map((e) => e.branch)).toEqual([
+      'agent/fix-ci',
+    ]);
   });
 });
 

@@ -13,6 +13,8 @@ import {
   locationsForTrack,
   normalizeManifest,
   type ResidencyTrackLike,
+  SOURCE_CAPABILITIES,
+  type SourceCapabilities,
 } from './music-residency';
 
 export const CLIENT_AUDIO_EXTENSIONS: readonly string[] = [
@@ -359,4 +361,195 @@ export function deleteCopyPlan(input: {
     reasons,
     requiresConfirmation: onlyCopy,
   };
+}
+
+export type QuotaState = 'unlimited' | 'ok' | 'warning' | 'over';
+
+const byteCount = (name: string, value: number): number => {
+  if (!Number.isFinite(value) || value < 0) throw new RangeError(`${name} must be >= 0`);
+  return value;
+};
+
+const warningThreshold = (value: number | undefined): number => {
+  const threshold = value ?? 90;
+  if (!Number.isFinite(threshold) || threshold <= 0 || threshold > 100)
+    throw new RangeError('warningPercent must be in (0, 100]');
+  return threshold;
+};
+
+/**
+ * Effective server quota: the smallest configured cap wins, so a per-account
+ * setting can tighten but never loosen an account or host cap. Absent/null
+ * means that layer sets no cap; a present cap must be positive (unlimited
+ * is expressed as null, never 0).
+ */
+export function resolveServerQuotaBytes(input: {
+  settingBytes?: number | null | undefined;
+  accountQuotaBytes?: number | null | undefined;
+  hostCapBytes?: number | null | undefined;
+}): { quotaBytes: number | null; limiting: 'setting' | 'account' | 'host' | null } {
+  const layers = [
+    ['setting', input.settingBytes],
+    ['account', input.accountQuotaBytes],
+    ['host', input.hostCapBytes],
+  ] as const;
+  let quotaBytes: number | null = null;
+  let limiting: 'setting' | 'account' | 'host' | null = null;
+  for (const [name, value] of layers) {
+    if (value === null || value === undefined) continue;
+    if (!Number.isFinite(value) || value <= 0)
+      throw new RangeError(`${name} quota must be > 0 bytes, or null for no cap`);
+    if (quotaBytes === null || value < quotaBytes) {
+      quotaBytes = value;
+      limiting = name;
+    }
+  }
+  return { quotaBytes, limiting };
+}
+
+export interface ServerQuotaPlan {
+  quotaBytes: number | null;
+  usedBytes: number;
+  incomingBytes: number;
+  projectedBytes: number;
+  headroomBytes: number | null;
+  percentUsed: number | null;
+  state: QuotaState;
+  fits: boolean;
+  reasons: string[];
+}
+
+/** Quota check before a copy/upload lands; over-quota refuses by name. */
+export function serverQuotaPlan(input: {
+  usedBytes: number;
+  incomingBytes?: number | undefined;
+  quotaBytes: number | null;
+  warningPercent?: number | undefined;
+}): ServerQuotaPlan {
+  const usedBytes = byteCount('usedBytes', input.usedBytes);
+  const incomingBytes = byteCount('incomingBytes', input.incomingBytes ?? 0);
+  const projectedBytes = usedBytes + incomingBytes;
+  if (input.quotaBytes === null)
+    return {
+      quotaBytes: null,
+      usedBytes,
+      incomingBytes,
+      projectedBytes,
+      headroomBytes: null,
+      percentUsed: null,
+      state: 'unlimited',
+      fits: true,
+      reasons: [],
+    };
+  const quotaBytes = input.quotaBytes;
+  if (!Number.isFinite(quotaBytes) || quotaBytes <= 0)
+    throw new RangeError('quotaBytes must be > 0, or null for unlimited');
+  const percentUsed = Math.round((projectedBytes / quotaBytes) * 1000) / 10;
+  const state: QuotaState =
+    projectedBytes > quotaBytes
+      ? 'over'
+      : percentUsed >= warningThreshold(input.warningPercent)
+        ? 'warning'
+        : 'ok';
+  return {
+    quotaBytes,
+    usedBytes,
+    incomingBytes,
+    projectedBytes,
+    headroomBytes: quotaBytes - projectedBytes,
+    percentUsed,
+    state,
+    fits: state !== 'over',
+    reasons:
+      state === 'over'
+        ? [`Server quota exceeded by ${projectedBytes - quotaBytes} bytes`]
+        : state === 'warning'
+          ? [`Server quota ${percentUsed}% used after this copy`]
+          : [],
+  };
+}
+
+export interface ClientStorageEstimate {
+  usageBytes: number | null;
+  quotaBytes: number | null;
+  freeBytes: number | null;
+  percentUsed: number | null;
+  state: 'ok' | 'warning' | 'full' | 'unknown';
+  persistent: boolean | null;
+}
+
+/**
+ * Normalise a `navigator.storage.estimate()` result for display. Missing or
+ * unusable figures read as `unknown`, never as zero/free space.
+ */
+export function clientStorageEstimate(
+  input:
+    | {
+        usage?: number | null | undefined;
+        quota?: number | null | undefined;
+        persisted?: boolean | null | undefined;
+      }
+    | null
+    | undefined,
+  warningPercent?: number | undefined,
+): ClientStorageEstimate {
+  const persistent = input?.persisted ?? null;
+  const usage = input?.usage;
+  const quota = input?.quota;
+  if (
+    usage === null ||
+    usage === undefined ||
+    quota === null ||
+    quota === undefined ||
+    !Number.isFinite(usage) ||
+    !Number.isFinite(quota) ||
+    usage < 0 ||
+    quota <= 0
+  )
+    return {
+      usageBytes: null,
+      quotaBytes: null,
+      freeBytes: null,
+      percentUsed: null,
+      state: 'unknown',
+      persistent,
+    };
+  const percentUsed = Math.round((usage / quota) * 1000) / 10;
+  return {
+    usageBytes: usage,
+    quotaBytes: quota,
+    freeBytes: Math.max(0, quota - usage),
+    percentUsed,
+    state:
+      usage >= quota ? 'full' : percentUsed >= warningThreshold(warningPercent) ? 'warning' : 'ok',
+    persistent,
+  };
+}
+
+/**
+ * Executable adapter steps per source kind, derived from the one capability
+ * surface so panel, server and tests cannot disagree about what a source
+ * can do. Kinds without byte access name their blocker instead of faking it.
+ */
+export function sourceAdapterPlan(kind: LocationKind): {
+  kind: LocationKind;
+  capabilities: SourceCapabilities;
+  executable: boolean;
+  steps: string[];
+  blockers: string[];
+} {
+  const capabilities = SOURCE_CAPABILITIES.find((entry) => entry.kind === kind);
+  if (!capabilities) throw new RangeError(`Unknown source kind ${kind}`);
+  const steps: string[] = [];
+  if (capabilities.scan) steps.push('scan-catalogue');
+  if (capabilities.watch) steps.push('watch-changes');
+  if (capabilities.openRange) steps.push('open-range');
+  if (capabilities.writeTags) steps.push('write-tags');
+  if (capabilities.deleteCopy) steps.push('delete-copy');
+  if (capabilities.relay) steps.push('relay-with-consent-and-caps');
+  const blockers: string[] = [];
+  if (kind === 'youtube') blockers.push('Official embed player only; no byte access');
+  if (kind === 'remote') blockers.push('Stream resolved at play time; licence shown per track');
+  if (kind === 'relay') blockers.push('Owning device must be online and consent to relay');
+  return { kind, capabilities, executable: steps.length > 0, steps, blockers };
 }

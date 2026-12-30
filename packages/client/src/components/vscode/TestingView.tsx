@@ -438,9 +438,9 @@ export function TestingView() {
             {t('testingView.output')}
           </p>
           <pre className="font-mono text-caption whitespace-pre-wrap">
-            {outputLines.map((line, index) => (
+            {outputLines.map((line) => (
               <span
-                key={`${index}-${line.text}`}
+                key={line.id}
                 className={cn(
                   'block',
                   line.level === 'passed' && 'text-success',
