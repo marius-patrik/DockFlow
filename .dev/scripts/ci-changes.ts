@@ -26,23 +26,23 @@
  * and full CI runs. This script never fails the run.
  *
  * Env in: EVENT_NAME, BASE_SHA, HEAD_SHA, GITHUB_REPOSITORY,
- * GH_TOKEN, DESKTOP_RUNNER_VAR, HEAD_REPO. Out:
- * docs_only/behind=true|false and desktop_runner/typecheck_runner (JSON label
- * array) appended to $GITHUB_OUTPUT.
+ * GH_TOKEN, CI_POOL_VAR, HEAD_REPO. Out: docs_only/behind,
+ * pool_online, headless_matrix, and runner_<job> (JSON label
+ * array per portable job) appended to $GITHUB_OUTPUT.
  *
- * Typecheck routing (2026-12-28 incident: desktop runner went
- * offline while DOCKFLOW_DESKTOP_RUNNER=true, 12 Typecheck jobs
- * queued on self-hosted labels for hours; flipping the variable
- * to false did not reroute already-created runs, because runs-on
- * is evaluated at run creation). The Changes job runs on ubuntu
- * first and probes the runner live: Typecheck routes to the
- * desktop only when the variable is true AND the runner reports
- * online AND the head is non-fork. Variable false, runner
- * offline, fork head, or probe failure all fall back to ubuntu,
- * so an offline desktop can never queue Typecheck again.
+ * Dynamic runner allocation (ci-runner-allocator.ts): no job is
+ * fixed to a pool. The Changes job probes how many self-hosted
+ * runners carrying the shared dockflow-ci label are online right
+ * now and allocates that many portable jobs to the pool, the
+ * rest to elastic hosted ubuntu, so every job starts immediately
+ * and the total runner count scales with enrollment. Variable
+ * false, pool offline, fork head, or probe failure => all
+ * hosted, so an offline pool can never queue CI (2026-12-28
+ * incident: 12 jobs queued for hours on an offline runner).
  */
 import { appendFileSync, lstatSync } from 'node:fs';
 import path from 'node:path';
+import { allocateRunners, PORTABLE_JOBS } from './ci-runner-allocator';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -110,46 +110,23 @@ export function classifyCompare(input: {
   };
 }
 
-export const UBUNTU_RUNNER = ['ubuntu-24.04'];
-export const DESKTOP_RUNNER = ['self-hosted', 'Windows', 'X64', 'dockflow-desktop'];
-
-/**
- * Pure desktop-pool route (Typecheck/Lint/Format/Dead code): desktop only when opted in, runner online,
- * and head non-fork; ubuntu otherwise (fail-safe fallback).
- */
-export function desktopRunner(input: {
-  variable: string | undefined;
-  eventName: string | undefined;
-  headRepo: string | undefined;
-  repository: string | undefined;
-  runnerOnline: boolean;
-}): { labels: string[]; reason: string } {
-  if (input.variable !== 'true')
-    return { labels: UBUNTU_RUNNER, reason: 'DOCKFLOW_DESKTOP_RUNNER is not true' };
-  if (input.eventName === 'pull_request' && input.headRepo !== input.repository)
-    return { labels: UBUNTU_RUNNER, reason: 'fork head never runs on the desktop' };
-  if (!input.runnerOnline)
-    return { labels: UBUNTU_RUNNER, reason: 'desktop runner offline/unreachable: ubuntu fallback' };
-  return { labels: DESKTOP_RUNNER, reason: 'desktop runner online and opted in' };
-}
-
-/** Pure count: online instances in the desktop runner pool. */
+/** Pure count: online instances in the shared dockflow-ci pool. */
 export function countOnlineRunners(statuses: string[]): number {
   return statuses.filter((status) => status === 'online').length;
 }
 
-async function desktopRunnersOnline(repo: string): Promise<number> {
+async function poolRunnersOnline(repo: string): Promise<number> {
   // Count every pool instance, not just the first: one instance
   // restarting must not route named jobs back to the saturated
   // ubuntu queue while its siblings sit idle (measured 2026-12-28:
-  // Changes reported "desktop offline" with 3 runners online).
+  // probe must count the whole pool).
   const proc = Bun.spawn(
     [
       'gh',
       'api',
       `repos/${repo}/actions/runners`,
       '--jq',
-      '[.runners[] | select(.labels | map(.name) | index("dockflow-desktop")) | .status] | @tsv',
+      '[.runners[] | select(.labels | map(.name) | index("dockflow-ci")) | .status] | @tsv',
     ],
     { stdout: 'pipe', stderr: 'pipe' },
   );
@@ -194,7 +171,7 @@ if (import.meta.main) {
     HEAD_SHA,
     GITHUB_REPOSITORY,
     GITHUB_OUTPUT,
-    DESKTOP_RUNNER_VAR,
+    CI_POOL_VAR,
     HEAD_REPO,
   } = process.env;
   let verdict: CompareVerdict = { docsOnly: false, behind: false, reason: 'full CI' };
@@ -217,27 +194,38 @@ if (import.meta.main) {
   }
   // Probe only when opted in: variable false needs no API call.
   const runnersOnline =
-    DESKTOP_RUNNER_VAR === 'true' && GITHUB_REPOSITORY
-      ? await desktopRunnersOnline(GITHUB_REPOSITORY).catch(() => 0)
+    CI_POOL_VAR === 'true' && GITHUB_REPOSITORY
+      ? await poolRunnersOnline(GITHUB_REPOSITORY).catch(() => 0)
       : 0;
-  const runnerOnline = runnersOnline > 0;
-  const route = desktopRunner({
-    variable: DESKTOP_RUNNER_VAR,
+  const allocation = allocateRunners({
+    variable: CI_POOL_VAR,
     eventName: EVENT_NAME,
     headRepo: HEAD_REPO || GITHUB_REPOSITORY,
     repository: GITHUB_REPOSITORY,
-    runnerOnline,
+    poolOnline: runnersOnline,
+    docsOnly: verdict.docsOnly,
   });
+  // Headless matrix is generated, not hand-listed: client-smoke
+  // panels shard across elastic hosted runners, so shard count is
+  // a computed value (6 smoke shards + flow/geometry/shell).
+  const smokeShards = 6;
+  const headlessMatrix = [
+    ...Array.from({ length: smokeShards }, (_, i) => ({
+      part: 'smoke',
+      smoke_shard: `${i}/${smokeShards}`,
+    })),
+    { part: 'flow', smoke_shard: '' },
+    { part: 'geometry', smoke_shard: '' },
+    { part: 'shell', smoke_shard: '' },
+  ];
   console.log(`docs_only=${verdict.docsOnly} behind=${verdict.behind} — ${verdict.reason}`);
   console.log(
-    `desktop_runner=${JSON.stringify(route.labels)} — ${route.reason} (${runnersOnline} online)`,
+    `pool_online=${runnersOnline} allocation=${PORTABLE_JOBS.map((j) => `${j}:${allocation[j].includes('dockflow-ci') ? 'pool' : 'hosted'}`).join(' ')}`,
   );
   if (GITHUB_OUTPUT)
     appendFileSync(
       GITHUB_OUTPUT,
-      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\ntypecheck_runner=${JSON.stringify(route.labels)}\ndesktop_runner=${JSON.stringify(route.labels)}\n`,
+      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\npool_online=${runnersOnline}\nheadless_matrix=${JSON.stringify(headlessMatrix)}\n` +
+        PORTABLE_JOBS.map((j) => `runner_${j}=${JSON.stringify(allocation[j])}\n`).join(''),
     );
 }
-
-/** Back-compat alias: routing now covers all named jobs. */
-export const typecheckRunner = desktopRunner;

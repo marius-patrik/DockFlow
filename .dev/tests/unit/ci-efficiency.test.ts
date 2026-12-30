@@ -6,13 +6,15 @@ import { parseYaml } from '@/lib/parse-yaml';
 import {
   classifyCompare,
   countOnlineRunners,
-  DESKTOP_RUNNER,
-  desktopRunner,
   hasSymlink,
   isDocsOnly,
-  typecheckRunner,
-  UBUNTU_RUNNER,
 } from '../../scripts/ci-changes';
+import {
+  allocateRunners,
+  HOSTED_RUNNER,
+  POOL_RUNNER,
+  PORTABLE_JOBS,
+} from '../../scripts/ci-runner-allocator';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,
@@ -91,35 +93,46 @@ describe('behind-base classification', () => {
   });
 });
 
-describe('desktop runner pool routing (named jobs)', () => {
+describe('dynamic runner allocation', () => {
   const base = {
     variable: 'true',
     eventName: 'pull_request',
     headRepo: 'example-org/example-repo',
     repository: 'example-org/example-repo',
-    runnerOnline: true,
+    poolOnline: 5,
+    docsOnly: false,
   };
-  test('opted in, online, non-fork routes to the desktop', () => {
-    expect(typecheckRunner(base).labels).toEqual(DESKTOP_RUNNER);
-    expect(typecheckRunner({ ...base, eventName: 'push' }).labels).toEqual(DESKTOP_RUNNER);
+  test('pool slots fill longest-first, rest hosted, nothing queues', () => {
+    const a = allocateRunners(base);
+    const pooled = PORTABLE_JOBS.filter((j) => a[j] === POOL_RUNNER);
+    expect(pooled).toEqual(PORTABLE_JOBS.slice(0, 5));
+    expect(PORTABLE_JOBS.filter((j) => a[j] === HOSTED_RUNNER)).toEqual(PORTABLE_JOBS.slice(5));
   });
-  test('variable false routes to ubuntu even when runner online', () => {
-    expect(typecheckRunner({ ...base, variable: 'false' }).labels).toEqual(UBUNTU_RUNNER);
-    expect(typecheckRunner({ ...base, variable: undefined }).labels).toEqual(UBUNTU_RUNNER);
+  test('allocation scales with enrolled runners, no fixed amount', () => {
+    expect(
+      PORTABLE_JOBS.filter((j) => allocateRunners({ ...base, poolOnline: 2 })[j] === POOL_RUNNER),
+    ).toHaveLength(2);
+    expect(
+      PORTABLE_JOBS.filter((j) => allocateRunners({ ...base, poolOnline: 99 })[j] === POOL_RUNNER),
+    ).toHaveLength(PORTABLE_JOBS.length);
+    expect(
+      PORTABLE_JOBS.every((j) => allocateRunners({ ...base, poolOnline: 0 })[j] === HOSTED_RUNNER),
+    ).toBe(true);
   });
-  test('runner offline falls back to ubuntu', () => {
-    expect(typecheckRunner({ ...base, runnerOnline: false }).labels).toEqual(UBUNTU_RUNNER);
+  test('variable off or fork head allocates everything hosted', () => {
+    expect(
+      PORTABLE_JOBS.every(
+        (j) => allocateRunners({ ...base, variable: 'false' })[j] === HOSTED_RUNNER,
+      ),
+    ).toBe(true);
+    expect(
+      PORTABLE_JOBS.every(
+        (j) => allocateRunners({ ...base, headRepo: 'someone/example-repo' })[j] === HOSTED_RUNNER,
+      ),
+    ).toBe(true);
   });
-  test('fork head routes to ubuntu', () => {
-    expect(typecheckRunner({ ...base, headRepo: 'someone/example-repo' }).labels).toEqual(
-      UBUNTU_RUNNER,
-    );
-  });
-});
-
-describe('desktopRunner alias', () => {
-  test('typecheckRunner is the same route function', () => {
-    expect(typecheckRunner).toBe(desktopRunner);
+  test('docs-only run gives the one running job a pool slot', () => {
+    expect(allocateRunners({ ...base, docsOnly: true }).docs).toEqual(POOL_RUNNER);
   });
 });
 
@@ -141,7 +154,7 @@ describe('stack-child queue guard', () => {
   });
 });
 
-describe('desktop pool probe', () => {
+describe('pool probe', () => {
   test('counts every online instance, one restarting does not hide the pool', () => {
     expect(countOnlineRunners(['online', 'online', 'online'])).toBe(3);
     expect(countOnlineRunners(['offline', 'online', 'online'])).toBe(2);
