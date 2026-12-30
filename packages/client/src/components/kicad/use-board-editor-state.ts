@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useContextActions } from '@/lib/context-target';
 import type { Board, FootprintInstance } from '@/lib/kicad/board';
 import { LAYER_COLOURS, ratsnest, serializeBoard } from '@/lib/kicad/board';
@@ -271,13 +272,13 @@ export function useBoardEditorState({
           fileRef.current?.click();
           break;
         case 'kicad.pcb.export':
-          void exportFile();
+          fireAndForget('kicad board export', exportFile());
           break;
         case 'kicad.pcb.drc':
           downloadFiles([{ filename: 'drc-report.html', content: drcReport(drc, 'html') }]);
           break;
         case 'kicad.pcb.fabrication':
-          void exportFabrication();
+          fireAndForget('kicad fabrication export', exportFabrication());
           break;
         default:
           break;

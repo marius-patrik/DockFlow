@@ -146,7 +146,7 @@ describe('expand-contract migration safety (#337)', () => {
 
   test('0036 backfills legacy seqs before SET NOT NULL via a validated check', () => {
     const sql = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0036_chat-seq-not-null.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0037_chat-seq-not-null.sql'),
       'utf8',
     );
     const backfillAt = sql.indexOf('WHERE m.seq IS NULL');

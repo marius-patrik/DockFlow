@@ -285,7 +285,10 @@ export default {
     spiceCommand: 'Externý príkaz simulácie',
     simulationSetupsInProjectFile: 'Ukladať nastavenia simulácie do súboru projektu .kicad_pro',
     simulationSetups: 'Nastavenia simulácie v súbore projektu: {{names}}',
-    importedSetups: 'Prevzatých {{count}} nastavení simulácie zo súboru projektu',
+    importedSetups_one: 'Prevzaté {{count}} nastavenie simulácie zo súboru projektu',
+    importedSetups_few: 'Prevzaté {{count}} nastavenia simulácie zo súboru projektu',
+    importedSetups_many: 'Prevzatých {{count}} nastavení simulácie zo súboru projektu',
+    importedSetups_other: 'Prevzatých {{count}} nastavení simulácie zo súboru projektu',
   },
   kicadDesignBlocks: {
     title: 'Návrhové bloky a upratovanie',
