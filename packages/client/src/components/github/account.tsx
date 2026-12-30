@@ -22,6 +22,7 @@ import {
 } from '@/lib/github-account';
 import type { GitHubAccountSection, GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { validateGithubSessionsLinks } from '@/lib/validate-github-sessions-links';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {
   githubErrorToast,
@@ -694,51 +695,57 @@ function SessionsSection({ focused }: { focused: boolean }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
   const sessions = useQuery(trpc.integrations.githubSessions.queryOptions());
-  const anchorRef = useRef<HTMLDivElement>(null);
-  // Deep links to /settings/sessions or /settings/security-log land
-  // here: bring the web-only handoff into view instead of leaving
-  // the user at the top of account settings.
-  useEffect(() => {
-    if (focused) anchorRef.current?.scrollIntoView({ block: 'start' });
-  }, [focused]);
+  // Server-supplied hrefs are re-derived from the validated host
+  // before rendering; a malformed/off-host payload fails closed
+  // with a retry instead of linking to an unverified origin.
+  const links = sessions.data ? validateGithubSessionsLinks(sessions.data) : null;
   return (
-    <div ref={anchorRef} data-github-account-section="sessions">
-      <SettingsSection
-        title={t('repository.accountPage.sessionsTitle')}
-        description={t('repository.accountPage.sessionsDescription')}
-      >
-        {sessions.isPending ? (
-          <Skeleton className="h-12" />
-        ) : sessions.isError ? (
-          <PanelError error={sessions.error} />
-        ) : (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {t('repository.accountPage.sessionsNote', { hostname: sessions.data.hostname })}
-            </p>
-            <div className="flex flex-wrap gap-3 text-sm">
-              <a
-                className="underline"
-                href={sessions.data.sessionsUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t('repository.accountPage.sessionsOpen')}
-              </a>
-              <a
-                className="underline"
-                href={sessions.data.securityLogUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {t('repository.accountPage.securityLogOpen')}
-              </a>
-            </div>
-          </>
-        )}
-      </SettingsSection>
-    </div>
-  );
+  <div ref={anchorRef} data-github-account-section="sessions">
+    <SettingsSection
+      title={t('repository.accountPage.sessionsTitle')}
+      description={t('repository.accountPage.sessionsDescription')}
+    >
+      {sessions.isPending ? (
+        <Skeleton className="h-12" />
+      ) : sessions.isError ? (
+        <PanelError error={sessions.error} onRetry={() => void sessions.refetch()} />
+      ) : !links?.ok ? (
+        <PanelError
+          error={
+            new Error(
+              `Sessions handoff refused: server returned an unverified link (${links?.reason ?? 'missing'}).`,
+            )
+          }
+          onRetry={() => void sessions.refetch()}
+        />
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">
+            {t('repository.accountPage.sessionsNote', { hostname: links.hostname })}
+          </p>
+          <div className="flex flex-wrap gap-3 text-sm">
+            <a
+              className="underline"
+              href={links.sessionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('repository.accountPage.sessionsOpen')}
+            </a>
+            <a
+              className="underline"
+              href={links.securityLogUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('repository.accountPage.securityLogOpen')}
+            </a>
+          </div>
+        </>
+      )}
+    </SettingsSection>
+  </div>
+);
 }
 
 export function AccountSettings({
