@@ -1,69 +1,56 @@
-import { describe, expect, test } from 'bun:test';
-import { vectorAnchorDisplay } from '../../../packages/client/src/lib/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
-
-describe('vector Selection & Anchor Display preferences', () => {
-  test('catalogue defaults reproduce the stock overlay exactly', () => {
-    expect(vectorAnchorDisplay(defaultVectorPreferences())).toEqual({
-      anchorHalf: 3.5,
-      handleHalf: 3.5,
-      anchorStyle: 'square',
-      handleStyle: 'round',
-      anchorColor: 'var(--ring)',
+import {
+  describe,
+  expect,
+  test,
+} from 'bun:test';
+import { vectorSelectionAnchorDisplay } from '../../../plugins/vector/functions/illustrator/preferences';
+import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
+describe('vector selectionAnchor preferences', () => {
+  test('stock defaults reproduce the previous hardcoded overlay', () => {
+    expect(vectorSelectionAnchorDisplay(defaultVectorPreferences())).toEqual({
+      anchorPx: 7,
+      handleRadius: 3.5,
       showHandles: true,
       highlightOnHover: true,
-      hoverTolerancePx: 8,
+      anchorRound: false,
+      handleRound: true,
+      anchorColor: undefined,
     });
   });
 
-  test('non-default size/style/colour/tolerance win', () => {
+  test('sizes, styles, colour and toggles follow the preference', () => {
     const prefs = defaultVectorPreferences();
-    prefs.selectionAnchor.anchorSize = 6;
-    prefs.selectionAnchor.handleSize = 2;
-    prefs.selectionAnchor.anchorStyle = 'round';
-    prefs.selectionAnchor.handleStyle = 'square';
-    prefs.selectionAnchor.anchorColor = '#e03131';
-    prefs.selectionAnchor.tolerance = 12;
-    expect(vectorAnchorDisplay(prefs)).toEqual({
-      anchorHalf: 6.5,
-      handleHalf: 2.5,
+    prefs.selectionAnchor = {
+      ...prefs.selectionAnchor,
+      anchorSize: 8,
+      handleSize: 1,
       anchorStyle: 'round',
       handleStyle: 'square',
-      anchorColor: '#e03131',
-      showHandles: true,
-      highlightOnHover: true,
-      hoverTolerancePx: 12,
+      anchorColor: '#ff0000',
+      showHandles: false,
+      highlightOnHover: false,
+    };
+    expect(vectorSelectionAnchorDisplay(prefs)).toEqual({
+      anchorPx: 12,
+      handleRadius: 2.5,
+      showHandles: false,
+      highlightOnHover: false,
+      anchorRound: true,
+      handleRound: false,
+      anchorColor: '#ff0000',
     });
   });
 
-  test('handles and hover highlight can be switched off', () => {
-    const prefs = defaultVectorPreferences();
-    prefs.selectionAnchor.showHandles = false;
-    prefs.selectionAnchor.highlightOnHover = false;
-    const display = vectorAnchorDisplay(prefs);
-    expect(display.showHandles).toBe(false);
-    expect(display.highlightOnHover).toBe(false);
-  });
-
-  test('out-of-range and junk values clamp to the catalogue ranges', () => {
+  test('sizes clamp to the catalogue range and junk colour keeps the theme ring', () => {
     const prefs = defaultVectorPreferences();
     prefs.selectionAnchor.anchorSize = 99;
     prefs.selectionAnchor.handleSize = 0;
-    prefs.selectionAnchor.tolerance = 99;
-    prefs.selectionAnchor.anchorColor = 'not-a-colour';
-    const display = vectorAnchorDisplay(prefs);
-    expect(display.anchorHalf).toBe(12.5);
-    expect(display.handleHalf).toBe(1.5);
-    expect(display.hoverTolerancePx).toBe(20);
-    expect(display.anchorColor).toBe('var(--ring)');
-  });
-
-  test('explicit default colour and tolerance keep stock rendering', () => {
-    const prefs = defaultVectorPreferences();
-    prefs.selectionAnchor.anchorColor = '#1971C2';
-    prefs.selectionAnchor.tolerance = 3;
-    const display = vectorAnchorDisplay(prefs);
-    expect(display.anchorColor).toBe('var(--ring)');
-    expect(display.hoverTolerancePx).toBe(8);
+    prefs.selectionAnchor.anchorColor = 'red';
+    const display = vectorSelectionAnchorDisplay(prefs);
+    expect(display.anchorPx).toBe(16);
+    expect(display.handleRadius).toBe(2.5);
+    expect(display.anchorColor).toBeUndefined();
+    prefs.selectionAnchor.anchorSize = Number.NaN;
+    expect(vectorSelectionAnchorDisplay(prefs).anchorPx).toBe(7);
   });
 });
