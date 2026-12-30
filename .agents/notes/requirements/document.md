@@ -554,7 +554,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Convert citation to static text — engine `convertCitationsToStaticText` (selected/all, IEEE first-citation numbering, converted sources leave bibliography) unit-tested; References-bar control remains
 - [x] Bibliography gallery insert (Bibliography / Works Cited / References) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Update citations and bibliography — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Bibliography field round-trip (sources stored in document XML)
+- [ ] Bibliography field round-trip (sources stored in document XML) — engine `packages/client/src/lib/document/bibliography-field.ts` (BIBLIOGRAPHY `\l`/`\f`/`\m` parse/serialize + filter semantics, `b:Sources` custom-XML part parse/serialize preserving flat fields/contributor roles/corporate authors, SourceRecord conversion with named losses, fail-closed named refusals) unit-tested incl. seeded property; docx package wiring + live-client verify remain
 
 ### Captions
 
