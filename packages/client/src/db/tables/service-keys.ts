@@ -30,7 +30,6 @@ export const serviceKeys = pgTable(
   },
   (table) => [
     unique('service_keys_user_service_unique').on(table.userId, table.service),
-    index('service_keys_user_idx').on(table.userId),
     schemaVersionCheck('service_keys', table.schemaVersion),
     jsonbSizeCheck('service_keys', table.config, 'auxiliary'),
   ],
