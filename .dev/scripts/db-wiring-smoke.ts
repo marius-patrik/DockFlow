@@ -52,7 +52,6 @@ import {
   workspaces,
 } from '../../packages/client/src/db/schema';
 import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
-import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
@@ -1062,7 +1061,10 @@ try {
     .returning({ version: layouts.version });
   let zeroVersionRefused = false;
   try {
-    await db.update(layouts).set({ version: 0 }).where(eq(layouts.id, layoutV1?.id ?? ''));
+    await db
+      .update(layouts)
+      .set({ version: 0 })
+      .where(eq(layouts.id, layoutV1?.id ?? ''));
   } catch {
     zeroVersionRefused = true;
   }
