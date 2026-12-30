@@ -106,7 +106,7 @@ export function SpendFlow({
                   if (e.currentTarget.matches(':focus-visible')) setHover({ side, label });
                 }}
                 onBlur={() => setHover(null)}
-                className={`${outline} absolute top-0 h-11 w-[calc(100%_-_7px)] -translate-y-1/2 rounded-[10px] px-1 @[26rem]:px-2 text-xs @[26rem]:text-[13px] transition-colors hover:bg-muted aria-pressed:bg-muted ${start ? 'left-0 text-left' : 'right-0 text-right'}`}
+                className={`${outline} absolute top-0 h-11 w-[calc(100%_-_7px)] -translate-y-1/2 rounded-[10px] px-1 @[26rem]:px-2 text-xs @[26rem]:text-[13px] transition-colors hover:bg-muted aria-pressed:bg-muted ${start ? 'left-0 text-start' : 'right-0 text-end'}`}
               >
                 <span className="block truncate font-medium">{label}</span>
                 <span className="block truncate text-[11px] @[26rem]:text-xs tabular-nums text-muted-foreground">
@@ -260,7 +260,7 @@ export function SpendFlow({
                 </div>
               </div>
               <NumberRoll
-                className="ml-auto shrink-0 tabular-nums text-[13px]"
+                className="ms-auto shrink-0 tabular-nums text-[13px]"
                 value={largest.row.amount}
                 locales={locale}
                 format={format}

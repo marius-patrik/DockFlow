@@ -1,5 +1,6 @@
 import { rm } from 'node:fs/promises';
 import { user } from '@dockflow/client/db/auth-schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, ne } from 'drizzle-orm';
 import { z } from 'zod';
@@ -439,7 +440,12 @@ export const adminRouter = t.router({
     let filesRemoved = true;
     try {
       await rm(userWorkspaceRoot(userId).root, { recursive: true, force: true });
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'erase my account in admin',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
       filesRemoved = false;
     }
     return { ...erased, filesRemoved };

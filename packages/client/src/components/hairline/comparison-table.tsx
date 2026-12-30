@@ -341,7 +341,7 @@ export function ComparisonTable({
               >
                 <div
                   role="columnheader"
-                  className="flex items-end pb-5 pr-4 text-[12px] text-muted-foreground @max-[36rem]:hidden"
+                  className="flex items-end pb-5 pe-4 text-[12px] text-muted-foreground @max-[36rem]:hidden"
                 >
                   <span className="sr-only">Feature</span>
                 </div>
@@ -420,7 +420,7 @@ export function ComparisonTable({
                         aria-expanded={isOpen}
                         aria-controls={groupId}
                         onClick={() => setOpen((o) => o.map((v, i) => (i === g ? !v : v)))}
-                        className={`cursor-pointer flex w-full items-center gap-2 rounded-md py-3.5 text-left text-[12.5px] font-medium text-foreground ${FOCUS}`}
+                        className={`cursor-pointer flex w-full items-center gap-2 rounded-md py-3.5 text-start text-[12.5px] font-medium text-foreground ${FOCUS}`}
                       >
                         <svg
                           aria-hidden="true"
@@ -464,7 +464,7 @@ export function ComparisonTable({
                           className="grid border-t border-border/70 @max-[36rem]:!grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]"
                           style={{ gridTemplateColumns: template }}
                         >
-                          <div role="rowheader" className="py-3 pr-4">
+                          <div role="rowheader" className="py-3 pe-4">
                             <span className="text-[13px] text-foreground/85">{row.label}</span>
                             {row.hint && (
                               <span className="mt-0.5 block text-[11.5px] leading-4 text-muted-foreground">

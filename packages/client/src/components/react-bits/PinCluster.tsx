@@ -200,10 +200,10 @@ export default function PinCluster({
                   exit={{ opacity: 0 }}
                   transition={{ duration: reduced ? 0 : 0.14 }}
                 >
-                  <span className="flex pl-[9px]">
+                  <span className="flex ps-[9px]">
                     {stack.slice(0, 3).map(p => (
                       <span
-                        className="grid size-[30px] -ml-[9px] place-items-center rounded-full text-[#171719]"
+                        className="grid size-[30px] -ms-[9px] place-items-center rounded-full text-[#171719]"
                         key={p.id}
                         style={{ background: paint(p), boxShadow: `0 0 0 2px ${surfaceColor}` }}
                       >
@@ -211,7 +211,7 @@ export default function PinCluster({
                       </span>
                     ))}
                   </span>
-                  <span className="pr-[4px] text-[15px] font-semibold [font-family:inherit]">{pins.length}</span>
+                  <span className="pe-[4px] text-[15px] font-semibold [font-family:inherit]">{pins.length}</span>
                 </motion.span>
               )}
             </AnimatePresence>
@@ -275,7 +275,7 @@ export default function PinCluster({
                     {symbol(pin)}
                     {isChosen && (
                       <span
-                        className="absolute right-[-3px] bottom-[-3px] grid size-[17px] place-items-center rounded-full shadow-[0_2px_4px_#0003]"
+                        className="absolute end-[-3px] bottom-[-3px] grid size-[17px] place-items-center rounded-full shadow-[0_2px_4px_#0003]"
                         style={{ background: surfaceColor, color: inkColor }}
                       >
                         <HugeiconsIcon icon={Tick02Icon} size={12} strokeWidth={2.5} />
@@ -291,7 +291,7 @@ export default function PinCluster({
       {active && pages > 1 && (
         <button
           type="button"
-          className="absolute top-[12px] left-[12px] rounded-[10px] border-0 text-inherit cursor-pointer px-[10px] py-[7px] text-[11px]"
+          className="absolute top-[12px] start-[12px] rounded-[10px] border-0 text-inherit cursor-pointer px-[10px] py-[7px] text-[11px]"
           style={{ background: surfaceColor }}
           disabled={disabled}
           onClick={() => {
@@ -322,7 +322,7 @@ export default function PinCluster({
             </span>
             <motion.div
               key={preview.id}
-              className="flex min-w-0 flex-col gap-[3px] text-left leading-[1.2] tracking-[-0.012em]"
+              className="flex min-w-0 flex-col gap-[3px] text-start leading-[1.2] tracking-[-0.012em]"
               initial={{ opacity: reduced ? 1 : 0.45, x: reduced ? 0 : 4 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: reduced ? 0 : 0.14 }}

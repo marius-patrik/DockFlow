@@ -1,4 +1,5 @@
 import { accountMirrorKey } from '@/lib/account-epoch';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /**
  * Milestone once (UX §3): celebratory moments fire once per account,
@@ -23,13 +24,23 @@ export function claimMilestone(id: string, storage?: MilestoneStorage): boolean 
   try {
     const parsed: unknown = JSON.parse(store.getItem(milestoneKey()) ?? '[]');
     if (Array.isArray(parsed)) seen = parsed.filter((v): v is string => typeof v === 'string');
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse seen milestones',
+      error,
+      'junk storage reads as no milestones seen yet',
+    );
     seen = [];
   }
   if (seen.includes(id)) return false;
   try {
     store.setItem(milestoneKey(), JSON.stringify([...seen, id].slice(-50)));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'record seen milestone',
+      error,
+      'private-mode storage refusal means the milestone simply does not fire',
+    );
     return false;
   }
   return true;

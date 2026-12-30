@@ -212,7 +212,7 @@ export function Leaderboard({
         aria-current={mine ? 'true' : undefined}
       >
         <span
-          className={`w-6 shrink-0 text-right text-[13px] tabular-nums ${r <= 3 ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}
+          className={`w-6 shrink-0 text-end text-[13px] tabular-nums ${r <= 3 ? 'font-semibold text-foreground' : 'text-muted-foreground'}`}
         >
           <NumberRoll value={r} duration={700} />
         </span>
@@ -252,7 +252,7 @@ export function Leaderboard({
         </span>
         <span className="shrink-0 text-[13.5px] font-medium tabular-nums text-foreground">
           <NumberRoll value={e.score} locales={loc} duration={700} />
-          <span className="ml-1 hidden text-[11.5px] font-normal text-muted-foreground @[20rem]:inline">
+          <span className="ms-1 hidden text-[11.5px] font-normal text-muted-foreground @[20rem]:inline">
             {unit}
           </span>
         </span>

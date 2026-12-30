@@ -30,6 +30,9 @@ import {
   idempotencyKeys,
   jobs,
   mediaDerivatives,
+  musicPlaylistItems,
+  musicPlaylists,
+  musicTracks,
   nodes,
   outboxEvents,
   searchChunks,
@@ -56,10 +59,12 @@ import { enqueueWorkspaceErasure } from '../../packages/server/src/jobs/enqueue-
 import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-workspace-export';
 import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
+import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
+import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
 import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
 
 let failures = 0;
@@ -407,19 +412,26 @@ try {
     JSON.stringify(orderedText),
   );
 
-  // --- JSONB-inside query (database.md §20) ----------------------------
-  await db.insert(sheetWorkbooks).values({
-    userId,
-    name: 'JSONB probe',
-    workbook: { sheets: [], marker: suffix },
-  });
+  // --- JSONB-inside query (database.md §3/§20) ------------------------
+  // Double-encode check against live Postgres: the payload is written
+  // through Drizzle/node-postgres as an object and must be queryable
+  // inside the JSONB with an object containment parameter (not a
+  // pre-stringified one) and read back as an object, never a string.
+  const [probe] = await db
+    .insert(sheetWorkbooks)
+    .values({
+      userId,
+      name: 'JSONB probe',
+      workbook: { sheets: [], marker: suffix, nested: { title: `inside-${suffix}` } },
+    })
+    .returning();
   const contained = await db
     .select({ id: sheetWorkbooks.id })
     .from(sheetWorkbooks)
     .where(
       and(
         eq(sheetWorkbooks.userId, userId),
-        sql`${sheetWorkbooks.workbook} @> ${JSON.stringify({ marker: suffix })}::jsonb`,
+        sql`${sheetWorkbooks.workbook} @> ${{ marker: suffix }}::jsonb`,
       ),
     );
   const extracted = await db
@@ -429,18 +441,82 @@ try {
       and(
         eq(sheetWorkbooks.userId, userId),
         sql`${sheetWorkbooks.workbook} ->> 'marker' = ${suffix}`,
+        sql`${sheetWorkbooks.workbook} #>> '{nested,title}' = ${`inside-${suffix}`}`,
       ),
     );
   check(
-    'jsonb containment (@>) finds exactly the marked workbook',
-    contained.length === 1,
+    'jsonb containment (@>) with object param finds exactly the marked workbook',
+    contained.length === 1 && contained[0]?.id === probe?.id,
     `${contained.length}`,
   );
   check(
-    'jsonb extraction (->>) finds exactly the marked workbook',
-    extracted.length === 1 && extracted[0]?.id === contained[0]?.id,
+    'jsonb extraction (->> and #>>) finds exactly the marked workbook',
+    extracted.length === 1 && extracted[0]?.id === probe?.id,
     `${extracted.length}`,
   );
+  check(
+    'jsonb payload reads back single-encoded (object, not JSON string)',
+    typeof probe?.workbook === 'object' &&
+      (probe.workbook as { marker?: string }).marker === suffix,
+  );
+
+  // --- Promoted fields (database.md §3) -------------------------------
+  // Playlist membership join rows + search projection, live.
+  const [track] = await db
+    .insert(musicTracks)
+    .values({ userId, title: `Probe track ${suffix}` })
+    .returning();
+  const [playlist] = await db
+    .insert(musicPlaylists)
+    .values({ userId, name: 'Probe playlist', trackIds: [track!.id, track!.id] })
+    .returning();
+  const synced = await syncMusicPlaylistItems(db as never, playlist!.id, playlist!.trackIds);
+  const memberRows = await db
+    .select()
+    .from(musicPlaylistItems)
+    .where(eq(musicPlaylistItems.playlistId, playlist!.id));
+  check(
+    'playlist membership promotes to one deduped join row at position 0',
+    synced === 1 &&
+      memberRows.length === 1 &&
+      memberRows[0]?.trackId === track!.id &&
+      memberRows[0]?.position === 0,
+    `${synced}/${memberRows.length}`,
+  );
+  const arrayContained = await db
+    .select({ id: musicPlaylists.id })
+    .from(musicPlaylists)
+    .where(
+      and(
+        eq(musicPlaylists.userId, userId),
+        sql`${musicPlaylists.trackIds} @> ${JSON.stringify([track!.id])}::jsonb`,
+      ),
+    );
+  check(
+    'jsonb array containment (@>) finds the playlist by member id',
+    arrayContained.length === 1 && arrayContained[0]?.id === playlist!.id,
+    `${arrayContained.length}`,
+  );
+  await replaceSearchChunks(db as never, {
+    userId,
+    entityType: 'document',
+    entityId: `untitled:${suffix}`,
+    title: 'Probe doc',
+    body: `searchable plaintext ${suffix}`,
+  });
+  const hits = await searchProjection(db as never, userId, suffix);
+  check(
+    'search projection finds promoted document plaintext',
+    hits.length === 1 && hits[0]?.entityType === 'document',
+    `${hits.length}`,
+  );
+  await replaceSearchChunks(db as never, {
+    userId,
+    entityType: 'document',
+    entityId: `untitled:${suffix}`,
+    title: '',
+    body: '',
+  });
 
   // --- Outbox atomicity (database.md §20): rollback leaves no event ---
   const rollbackTopic = `db-wiring.rollback-${suffix}`;

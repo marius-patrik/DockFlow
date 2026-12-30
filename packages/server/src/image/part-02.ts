@@ -14,6 +14,7 @@ import {
   separations,
 } from '../image-color';
 import { convertToSmartObject, mergeLayers, rasterizeLayer, selectionMask } from '../image-core';
+import { convertLayerBitDepth } from '../image-depth';
 import {
   applyFilterToLayer,
   applyRetouchStroke,
@@ -304,7 +305,18 @@ export const imageProceduresPart02 = {
   setBitDepth: protectedProcedure
     .input(idInput.extend({ bitDepth: z.union([z.literal(8), z.literal(16), z.literal(32)]) }))
     .mutation(({ ctx, input }) =>
-      mutate(ctx.session.user.id, input.id, (doc) => ({ ...doc, bitDepth: input.bitDepth })),
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        // Real conversion: masters clamp/drop/gain per layer, the
+        // document depth follows (8-bit drops masters, 16 clamps HDR
+        // into range, 32 keeps it).
+        doc.layers = await Promise.all(
+          doc.layers.map((layer) =>
+            convertLayerBitDepth(layer, input.bitDepth, doc.width, doc.height),
+          ),
+        );
+        doc.bitDepth = input.bitDepth;
+        return doc;
+      }),
     ),
   assignProfile: protectedProcedure
     .input(idInput.extend({ profile: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']) }))

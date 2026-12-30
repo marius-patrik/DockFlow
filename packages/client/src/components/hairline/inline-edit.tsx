@@ -550,7 +550,7 @@ export function InlineEdit({
         ) : counting ? (
           <span className="inline-flex items-baseline tabular-nums">
             <NumberRoll value={Math.max(0, left)} duration={600} />
-            <TextMorph className="ml-1">
+            <TextMorph className="ms-1">
               {left === 1 ? 'character left' : 'characters left'}
             </TextMorph>
           </span>

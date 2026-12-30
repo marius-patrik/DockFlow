@@ -1,6 +1,7 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { conversations } from '@dockflow/client/db/schema';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -52,7 +53,12 @@ export async function handleAgentRequest(request: Request, ctx: Context): Promis
         .where(and(eq(conversations.id, body.conversationId), eq(conversations.userId, userId)))
         .limit(1);
       model = row?.model ?? undefined;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'handle agent request',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
       model = undefined;
     }
   }

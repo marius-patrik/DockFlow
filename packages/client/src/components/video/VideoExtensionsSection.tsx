@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
@@ -122,7 +123,13 @@ export function VideoExtensionsSection({
             setLastRemote(entry.command.kind);
           }
         })
-        .catch(() => undefined);
+        .catch((error) => {
+          ignoreCaughtError(
+            'poll video remote commands',
+            error,
+            'a failed poll is retried on the next interval tick',
+          );
+        });
     }, 1500);
     return () => clearInterval(timer);
   }, [paired]);

@@ -1,4 +1,5 @@
 import type { ProviderCredentials } from '@dockflow/client/lib/video-subtitles';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface OpenSubtitlesTestResult {
   ok: boolean;
@@ -95,7 +96,12 @@ export async function testOpenSubtitlesConnection(
             ? `OpenSubtitles rejected the API key check (${search.status}): check the saved API key.`
             : `OpenSubtitles API key check failed with a provider error (${search.status}): the saved key is not proven yet — try again shortly.`,
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'test open subtitles connection in test opensubtitles connection',
+      error,
+      'connection failure is returned as the test result',
+    );
     return {
       ok: false,
       searchReady: false,

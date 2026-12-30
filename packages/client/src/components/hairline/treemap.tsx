@@ -172,7 +172,7 @@ export function Treemap({
                   format={COMPACT_FMT}
                 />
                 {suffix ? (
-                  <span className="ml-1 text-xs font-normal text-muted-foreground">{suffix}</span>
+                  <span className="ms-1 text-xs font-normal text-muted-foreground">{suffix}</span>
                 ) : null}
               </div>
               {isDrilled ? (
@@ -259,7 +259,7 @@ export function Treemap({
                     style={{
                       backgroundColor: `color-mix(in oklab, ${tile.color} ${tintStrength}%, var(--card))`,
                     }}
-                    className={`@container/tile group relative flex size-full flex-col justify-between overflow-hidden rounded-[9px] p-2 text-left transition-colors @[110px]/tile:p-2.5 ${
+                    className={`@container/tile group relative flex size-full flex-col justify-between overflow-hidden rounded-[9px] p-2 text-start transition-colors @[110px]/tile:p-2.5 ${
                       tile.hasChildren ? 'cursor-pointer' : 'cursor-default'
                     } ${INTERACTION_FOCUS}`}
                   >

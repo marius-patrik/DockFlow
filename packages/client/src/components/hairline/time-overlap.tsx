@@ -503,7 +503,7 @@ const Row = React.memo(function Row({
       </div>
       <Strip slots={slots} color={color} row={row} />
       <p
-        className={`h-9 min-w-[40px] whitespace-nowrap text-right text-[11.5px] leading-9 tabular-nums @md:min-w-[52px] @md:text-[12px] transition-colors duration-300 ${out ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'}`}
+        className={`h-9 min-w-[40px] whitespace-nowrap text-end text-[11.5px] leading-9 tabular-nums @md:min-w-[52px] @md:text-[12px] transition-colors duration-300 ${out ? 'text-amber-600 dark:text-amber-400' : 'text-foreground'}`}
         style={{ gridRow: row, gridColumn: 3 }}
         suppressHydrationWarning
       >

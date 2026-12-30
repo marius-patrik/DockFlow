@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 
@@ -73,9 +74,18 @@ export function MusicAnalysisView() {
       query.state.data?.state === 'running' || query.state.data?.state === 'paused' ? 1500 : false,
   });
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.music.analysisOverview.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.analysisQueue.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
+    fireAndForget(
+      'invalidate music analysis overview queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.analysisOverview.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music analysis queue queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.analysisQueue.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music library queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
+    );
   };
   const analyzeLibrary = useMutation(
     trpc.music.analyzeLibrary.mutationOptions({

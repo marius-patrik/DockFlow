@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -78,7 +79,10 @@ export function WorkspaceInvites() {
   const [createdLink, setCreatedLink] = useState<string | null>(null);
 
   const invalidate = () => {
-    void queryClient.invalidateQueries(trpc.workspaces.pathFilter());
+    fireAndForget(
+      'invalidate workspaces queries',
+      queryClient.invalidateQueries(trpc.workspaces.pathFilter()),
+    );
   };
   const onError = (error: { message: string }) => toast.add({ title: error.message });
 

@@ -4,6 +4,7 @@
  * (PLS/M3U) stream extraction, and ICY now-playing metadata parsing.
  * No I/O here — the server fetches, the panel renders.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface RadioStationInput {
   name: string;
@@ -35,7 +36,12 @@ export function normalizeRadioUrl(raw: string): string | null {
     if (url.username || url.password) return null;
     if (!url.hostname) return null;
     return url.href;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'normalize radio url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return null;
   }
 }
@@ -43,7 +49,8 @@ export function normalizeRadioUrl(raw: string): string | null {
 export function isHlsStream(streamUrl: string): boolean {
   try {
     return new URL(streamUrl).pathname.toLowerCase().endsWith('.m3u8');
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('check hls stream', error, 'an unparseable URL is the invalid-input outcome');
     return false;
   }
 }
@@ -52,7 +59,12 @@ export function isPlaylistUrl(streamUrl: string): boolean {
   try {
     const path = new URL(streamUrl).pathname.toLowerCase();
     return path.endsWith('.pls') || (path.endsWith('.m3u') && !path.endsWith('.m3u8'));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'check playlist url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return false;
   }
 }

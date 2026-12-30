@@ -10,6 +10,7 @@
  * sidebar/home section order + visibility, source priorities,
  * configs) as validated JSON-string settings.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { explicitBadge } from '@/lib/music-enrichment';
 import { isOfflineQuality, type OfflineQuality } from '@/lib/music-offline';
 import { clampEqGains, EQ_PRESETS } from '@/lib/music-playback';
@@ -171,7 +172,12 @@ export function normaliseSections(
 function safeParse(raw: string): unknown {
   try {
     return JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse music settings json',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return null;
   }
 }

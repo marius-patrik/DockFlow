@@ -167,7 +167,7 @@ export function Citation({
           id={id}
           role="tooltip"
           aria-hidden={!open || undefined}
-          className={`absolute z-50 block rounded-xl border border-border bg-background p-3 text-left ${place.above ? 'bottom-full mb-1.5' : 'top-full mt-1.5'} ${
+          className={`absolute z-50 block rounded-xl border border-border bg-background p-3 text-start ${place.above ? 'bottom-full mb-1.5' : 'top-full mt-1.5'} ${
             open ? '' : 'pointer-events-none'
           }`}
           // Shifted with left, not transform, so the entrance animation can't undo it.

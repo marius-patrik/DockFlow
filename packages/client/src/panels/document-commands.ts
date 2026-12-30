@@ -2,9 +2,11 @@
  * Document commands/keybindings, extracted from DocumentPanel
  * (god-file ratchet split, TODO row 28); behaviour unchanged.
  */
+
 import { useCallback, useEffect } from 'react';
 import type { DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import type { SourceApi } from '@/components/document/SourceEditor';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   type DocumentMode,
   registerDocumentCommandHandler,
@@ -44,15 +46,18 @@ export function useDocumentCommands({
           else if (!focusOmnibar()) sourceRef.current?.focus();
           break;
         case 'save':
-          void saveRef.current(true);
+          fireAndForget('save document', saveRef.current(true));
           break;
         case 'export-pdf':
-          void exportAs('pdf');
+          fireAndForget('export document', exportAs('pdf'));
           break;
         case 'cycle-mode': {
           const order: DocumentMode[] = ['wysiwyg', 'typst', 'latex', 'markdown', 'pdf'];
           const index = order.indexOf(stateRef.current.mode);
-          void switchMode(order[(index + 1) % order.length] ?? stateRef.current.mode);
+          fireAndForget(
+            'switch document mode',
+            switchMode(order[(index + 1) % order.length] ?? stateRef.current.mode),
+          );
           break;
         }
         case 'toggle-outline':

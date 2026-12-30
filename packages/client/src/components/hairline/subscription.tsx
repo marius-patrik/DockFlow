@@ -485,7 +485,7 @@ export function Subscription({
                       error: 'Try again',
                     }}
                     onClick={() => void run('card', onUpdateCard, 'Opened the payment page.')}
-                    className="-mr-1 shrink-0 text-foreground"
+                    className="-me-1 shrink-0 text-foreground"
                   />
                 )}
               </div>
@@ -508,7 +508,7 @@ export function Subscription({
                       >
                         {inv.status === 'paid' ? 'Paid' : inv.status === 'open' ? 'Open' : 'Failed'}
                       </span>
-                      <span className="w-[72px] text-right tabular-nums text-foreground">
+                      <span className="w-[72px] text-end tabular-nums text-foreground">
                         {money(inv.amount)}
                       </span>
                       {inv.url ? (
@@ -517,7 +517,7 @@ export function Subscription({
                           target="_blank"
                           rel="noreferrer"
                           aria-label={`Download the invoice of ${date(inv.date)}`}
-                          className={`-mr-1 flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${INTERACTION_FOCUS}`}
+                          className={`-me-1 flex size-7 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${INTERACTION_FOCUS}`}
                         >
                           <ArrowDownToLine aria-hidden="true" className="size-3.5" />
                         </a>
@@ -637,7 +637,7 @@ export function Subscription({
                 type="button"
                 onClick={() => go(0)}
                 disabled={busy}
-                className={`${ghost} -ml-2 h-9 px-3 text-muted-foreground hover:bg-accent hover:text-foreground`}
+                className={`${ghost} -ms-2 h-9 px-3 text-muted-foreground hover:bg-accent hover:text-foreground`}
               >
                 Keep my plan
               </button>
@@ -646,7 +646,7 @@ export function Subscription({
                   type="button"
                   onClick={() => go(2)}
                   disabled={busy}
-                  className={`${ghost} -mr-2 h-9 px-3 text-muted-foreground hover:bg-accent hover:text-foreground`}
+                  className={`${ghost} -me-2 h-9 px-3 text-muted-foreground hover:bg-accent hover:text-foreground`}
                 >
                   No, cancel it
                 </button>
@@ -664,7 +664,7 @@ export function Subscription({
             aria-labelledby={`${baseId}-cancel`}
             className="px-3 pb-1.5 pt-3 outline-none"
           >
-            <div className="-ml-1.5 flex items-center gap-1">
+            <div className="-ms-1.5 flex items-center gap-1">
               <button
                 type="button"
                 aria-label="Back"

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
 import {
   convertColorMode,
@@ -51,7 +52,12 @@ export function PrepressPanel({
   const [printPresets, setPrintPresets] = useState<PrintPreset[]>(() => {
     try {
       return normalizePrintPresets(JSON.parse(readScopedMirror(PRINT_PRESETS_KEY) ?? '[]'));
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read illustrator print presets',
+        error,
+        'an unreadable print-preset list reads as empty',
+      );
       return [];
     }
   });

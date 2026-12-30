@@ -7,6 +7,7 @@
  * and audio-feature neighbours from slice-11 analysis. No network, no
  * external service: everything derives from the account's own data.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface DiscoveryTrack {
   id: number;
@@ -628,7 +629,12 @@ export function parseRecentSearches(raw: string | null): string[] {
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
     return parsed.filter((entry): entry is string => typeof entry === 'string').slice(0, 12);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse recent searches',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return [];
   }
 }

@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { WORKSPACE_ROOT } from './workspace-path';
 
 /**
@@ -80,7 +81,12 @@ export async function resolveRepoRoot(id: string): Promise<string | null> {
     if (!realCandidate.startsWith(parentPrefix)) return null;
     const info = await stat(realCandidate);
     return info.isDirectory() ? realCandidate : null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'resolve repo root in active repo',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return null;
   }
 }
@@ -94,7 +100,12 @@ export async function githubFullNameOf(root: string): Promise<string | null> {
         config,
       );
     return match?.[1] ?? null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'github full name of in active repo',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return null;
   }
 }
@@ -118,19 +129,40 @@ async function describeRepo(
 /** Workspace folders (Dockflow + siblings) and Dockflow clones. */
 export async function listLocalRepos(): Promise<LocalRepo[]> {
   const repos: LocalRepo[] = [];
-  const siblings = await readdir(PROJECTS_DIR, { withFileTypes: true }).catch(() => []);
+  const siblings = await readdir(PROJECTS_DIR, { withFileTypes: true }).catch((error: unknown) => {
+    ignoreCaughtError(
+      'list local repos in active repo',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return [];
+  });
   for (const entry of siblings) {
     if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
     const root = await resolveRepoRoot(`local:${entry.name}`);
     if (!root) continue;
     repos.push(await describeRepo(`local:${entry.name}`, entry.name, root, 'workspace'));
   }
-  const owners = await readdir(CLONES_DIR, { withFileTypes: true }).catch(() => []);
+  const owners = await readdir(CLONES_DIR, { withFileTypes: true }).catch((error: unknown) => {
+    ignoreCaughtError(
+      'siblings in active repo',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return [];
+  });
   for (const owner of owners) {
     if (!owner.isDirectory()) continue;
     const clones = await readdir(path.join(CLONES_DIR, owner.name), {
       withFileTypes: true,
-    }).catch(() => []);
+    }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'owners in active repo',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return [];
+    });
     for (const clone of clones) {
       if (!clone.isDirectory()) continue;
       const fullName = `${owner.name}/${clone.name}`;

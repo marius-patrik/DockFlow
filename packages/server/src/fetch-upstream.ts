@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { PayloadTooLargeError, readBodyWithCap } from './read-body-with-cap';
 import { assertUpstreamUrlAllowed, type UpstreamPolicy } from './upstream-url';
 
@@ -120,7 +121,13 @@ async function readFinalResponse(
 ): Promise<UpstreamFetchResult> {
   const declared = Number(response.headers.get('content-length') ?? 0);
   if (declared > maxBytes) {
-    await response.body?.cancel().catch(() => undefined);
+    await response.body?.cancel().catch((error: unknown) => {
+      ignoreCaughtError(
+        'read final response in fetch upstream',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
     throw new PayloadTooLargeError(maxBytes);
   }
   return {
@@ -179,7 +186,13 @@ export async function fetchUpstream(
     } as RequestInit);
     const location = response.headers.get('location');
     if ([301, 302, 303, 307, 308].includes(response.status) && location) {
-      await response.body?.cancel().catch(() => undefined);
+      await response.body?.cancel().catch((error: unknown) => {
+        ignoreCaughtError(
+          'fetch upstream',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      });
       const next = new URL(location, url);
       if (isCredentialDowngrade(url, next)) {
         stripCredentialHeaders(headers);

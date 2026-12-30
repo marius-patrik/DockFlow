@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { type HyperlinkAction, listHyperlinks } from '@/lib/sheet-links';
 import type { SheetHyperlinkKind, SheetWorkbook } from '@/lib/sheet-model';
 import { searchSymbols } from '@/lib/sheet-symbols';
@@ -79,15 +80,18 @@ export function SheetLinksSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Promise<unknown>, done?: string) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        await action(wb);
-        setRefresh((n) => n + 1);
-        if (done) toast.add({ type: 'success', title: done });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet links action',
+      (async () => {
+        try {
+          await action(wb);
+          setRefresh((n) => n + 1);
+          if (done) toast.add({ type: 'success', title: done });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
 
   return (

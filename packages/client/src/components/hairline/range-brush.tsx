@@ -701,7 +701,7 @@ export function RangeBrush({
                 aria-valuenow={which === 'start' ? range[0] : range[1]}
                 aria-valuetext={which === 'start' ? firstLabel : lastLabel}
                 onKeyDown={keyMove(which)}
-                className={`absolute left-0 top-1/2 -ml-[3px] -mt-[12px] h-6 w-1.5 cursor-ew-resize rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_45%,var(--border))] ${FOCUS}`}
+                className={`absolute left-0 top-1/2 -ms-[3px] -mt-[12px] h-6 w-1.5 cursor-ew-resize rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_45%,var(--border))] ${FOCUS}`}
               />
             ))}
           </div>

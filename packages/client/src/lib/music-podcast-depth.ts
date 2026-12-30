@@ -6,6 +6,7 @@
  * parameters, audiobook progress. Transport/deletion run through
  * the existing offline/download paths.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface PodcastChapter {
   startSec: number;
@@ -30,7 +31,12 @@ function cleanUrl(value: unknown): string {
   try {
     const url = new URL(value.trim());
     return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : '';
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'clean podcast url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return '';
   }
 }
@@ -41,7 +47,12 @@ export function parsePodcastChapters(input: unknown): PodcastChapter[] {
   if (typeof input === 'string') {
     try {
       data = JSON.parse(input);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse podcast chapters',
+        error,
+        'unparseable JSON is the invalid-input outcome',
+      );
       return [];
     }
   }
@@ -160,7 +171,12 @@ function parseTranscriptJson(text: string): TranscriptCue[] | null {
       });
     }
     return cues;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse transcript json',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return null;
   }
 }

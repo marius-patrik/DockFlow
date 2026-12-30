@@ -1,7 +1,8 @@
 import type { ImageLayer } from '../image-core';
+import { syncPreviewEdit } from '../image-depth';
 import { clamp, clamp01, gaussianKernel, sampleBilinear, separable } from './part-01';
 import type { RetouchStroke } from './part-02';
-import { filterRaw, localMean, pngOf, rawOf } from './part-02';
+import { filterRaw, localMean, rawOf } from './part-02';
 
 /**
  * Retouch stroke engine. Dabs are interpolated along the stroke like the
@@ -179,7 +180,7 @@ export async function applyRetouchStroke(
       );
     prev = point;
   }
-  return { ...layer, pngBase64: await pngOf({ data, width: w, height: h }) };
+  return { ...layer, ...(await syncPreviewEdit(layer, snapshot, data, w, h)) };
 }
 
 /**
@@ -194,6 +195,7 @@ export async function contentAwareFillLayer(
 ): Promise<ImageLayer> {
   const raw = await rawOf(layer.pngBase64);
   const { width: w, height: h } = raw;
+  const before = Buffer.from(raw.data);
   const data = raw.data;
   const unknown = new Uint8Array(w * h);
   let unknownCount = 0;
@@ -261,7 +263,7 @@ export async function contentAwareFillLayer(
       }
     }
   }
-  return { ...layer, pngBase64: await pngOf({ data, width: w, height: h }) };
+  return { ...layer, ...(await syncPreviewEdit(layer, before, data, w, h)) };
 }
 
 /**
@@ -307,5 +309,5 @@ export async function patchLayer(
         data[i + c] = clamp(data[i + c]! * (1 - a) + (px[c]! + shift[c]!) * a);
       data[i + 3] = clamp(data[i + 3]! * (1 - a) + px[3]! * a);
     }
-  return { ...layer, pngBase64: await pngOf({ data, width: w, height: h }) };
+  return { ...layer, ...(await syncPreviewEdit(layer, snapshot, data, w, h)) };
 }

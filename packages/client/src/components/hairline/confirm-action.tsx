@@ -172,7 +172,7 @@ export function ConfirmAction({
         }}
       >
         <span className="min-w-0 [clip-path:inset(-2px_0_-2px_0)]">
-          <span className="flex w-max items-center pl-0.5">
+          <span className="flex w-max items-center ps-0.5">
             <StatusButton
               data-confirm=""
               size="sm"

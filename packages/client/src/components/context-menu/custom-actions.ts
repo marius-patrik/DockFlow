@@ -1,5 +1,6 @@
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { type ContextMenuConfig, fillContextTemplate } from '@/lib/context-menu-config';
 import type { ContextTarget } from '@/lib/context-target';
@@ -42,7 +43,12 @@ export function buildCustomActions(
         let url: URL | null = null;
         try {
           url = new URL(filled);
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'parse custom context action URL',
+            error,
+            'an unparseable action URL is blocked with a toast',
+          );
           url = null;
         }
         if (url && ['http:', 'https:', 'mailto:'].includes(url.protocol)) {

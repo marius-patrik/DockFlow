@@ -473,7 +473,7 @@ export function InpaintBrush({
           className="pointer-events-none absolute top-0 left-0 rounded-full opacity-0 ring-1 ring-background shadow-[0_0_0_2px_color-mix(in_oklab,var(--foreground)_45%,transparent)] transition-opacity duration-150"
         />
         {busy && (
-          <span className="pointer-events-none absolute bottom-3 left-3 inline-flex h-6 items-center gap-1.5 rounded-full bg-background/90 px-2.5 text-[11.5px] font-medium text-foreground ring-1 ring-border">
+          <span className="pointer-events-none absolute bottom-3 start-3 inline-flex h-6 items-center gap-1.5 rounded-full bg-background/90 px-2.5 text-[11.5px] font-medium text-foreground ring-1 ring-border">
             <LoaderCircle className="size-3 animate-spin" aria-hidden="true" />
             {labels?.filling ?? 'Filling'}
           </span>

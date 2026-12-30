@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import '@xterm/xterm/css/xterm.css';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
@@ -278,7 +279,12 @@ export function TerminalPanel(props?: TerminalPanelProps) {
       });
       terminal.loadAddon(addon);
       webglAddonRef.current = addon;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'load terminal webgl renderer',
+        error,
+        'WebGL unavailable falls back to the canvas renderer',
+      );
       webglAddonRef.current = null;
     }
   }, []);

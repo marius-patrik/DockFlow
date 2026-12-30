@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Core engine & document model (parity §27, slice 33): scene-graph
  * audit, evaluation order, spatial index, hit testing, undo
@@ -197,7 +198,12 @@ const boundsOf = (node: VectorNode): Rect => {
       width: Math.abs(num(b.width)),
       height: Math.abs(num(b.height)),
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'compute node bounds',
+      error,
+      'a node without readable bounds contributes zero-size bounds',
+    );
     return { x: 0, y: 0, width: 0, height: 0 };
   }
 };

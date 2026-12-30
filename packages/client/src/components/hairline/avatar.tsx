@@ -99,7 +99,7 @@ export function Avatar({
       {status && (
         <span
           aria-hidden="true"
-          className={`absolute bottom-0 right-0 rounded-full shadow-[0_0_0_2px_var(--background)] transition-colors duration-300 ${STATUS[status]}`}
+          className={`absolute bottom-0 end-0 rounded-full shadow-[0_0_0_2px_var(--background)] transition-colors duration-300 ${STATUS[status]}`}
           style={{
             width: Math.max(6, Math.round(px * 0.26)),
             height: Math.max(6, Math.round(px * 0.26)),

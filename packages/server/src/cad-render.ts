@@ -18,6 +18,7 @@ import type {
   CadRenderScene,
   CadStoryboard,
 } from '@dockflow/client/lib/cad-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 
@@ -38,7 +39,12 @@ async function decodeTexture(dataUrl: string): Promise<CadRenderTexture | null> 
       .raw()
       .toBuffer({ resolveWithObject: true });
     return { width: info.width, height: info.height, rgba: new Uint8Array(data) };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'decode texture in cad render',
+      error,
+      'unreadable media is an expected probe outcome',
+    );
     return null;
   }
 }

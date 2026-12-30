@@ -1,4 +1,5 @@
 import { createDirectClient } from '@dockflow/client/db/create-direct-client';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { settingsCache } from './settings-cache';
 
 /**
@@ -24,6 +25,12 @@ export async function startCacheInvalidationListener(): Promise<() => Promise<vo
   await client.connect();
   await client.query('listen dockflow_cache_invalidate');
   return async () => {
-    await client.end().catch(() => {});
+    await client.end().catch((error: unknown) => {
+      ignoreCaughtError(
+        'start cache invalidation listener',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   };
 }

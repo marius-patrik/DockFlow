@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Workspace tasks (VS Code `workbench.action.tasks.runTask`): pure
  * parser over the active workspace's `package.json` scripts and
@@ -37,7 +38,12 @@ function parseJsonObject(text: string | null): Record<string, unknown> | null {
     return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
       ? (parsed as Record<string, unknown>)
       : null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse workspace task file',
+      error,
+      'hand-edited or junk JSON yields fewer tasks, never a throw',
+    );
     return null;
   }
 }

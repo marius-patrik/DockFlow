@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { parseHealthDatabase } from './parse-health-database';
 import type { RemoteServerEntry } from './remote-server-types';
 import { resolveRemoteServerEndpoints } from './resolve-remote-server-endpoints';
@@ -39,7 +40,14 @@ export async function probeRemoteServer(
       credentials: 'omit',
       cache: 'no-store',
     });
-    const body = (await response.json?.().catch(() => null)) as Record<string, unknown> | null;
+    const body = (await response.json?.().catch((error) => {
+      ignoreCaughtError(
+        'parse remote probe body',
+        error,
+        'a non-JSON health body reads as no version or database state',
+      );
+      return null;
+    })) as Record<string, unknown> | null;
     const version = typeof body?.version === 'string' ? body.version : null;
     const database = parseHealthDatabase(body?.database);
     if (response.status < 200 || response.status >= 300) {

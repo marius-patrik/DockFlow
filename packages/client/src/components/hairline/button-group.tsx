@@ -218,7 +218,7 @@ export function ButtonGroup({
               >
                 <span className="min-w-0 overflow-hidden [clip-path:inset(-4px_0)]">
                   <span
-                    className={`block w-max whitespace-nowrap ${sm ? 'pl-1.5 pr-1' : 'pl-2 pr-1'}`}
+                    className={`block w-max whitespace-nowrap ${sm ? 'ps-1.5 pe-1' : 'ps-2 pe-1'}`}
                     style={{
                       opacity: iconOnly ? 0 : 1,
                       filter: iconOnly ? 'blur(4px)' : 'blur(0px)',
@@ -232,7 +232,7 @@ export function ButtonGroup({
                 </span>
               </span>
             ) : (
-              <span className={`whitespace-nowrap ${item.icon ? 'pl-2' : ''}`}>{item.label}</span>
+              <span className={`whitespace-nowrap ${item.icon ? 'ps-2' : ''}`}>{item.label}</span>
             )}
           </span>
         );

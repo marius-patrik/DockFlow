@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { findTailscaleBinary, tailscaleUserDir } from './paths';
 
 export interface CliResult {
@@ -76,7 +78,10 @@ export async function ensureTailscaleDaemon(userId: string): Promise<string | nu
     const restarts = daemonState.get(userId)?.restarts ?? 0;
     if (restarts >= 10) return;
     await Bun.sleep(Math.min(30_000, 1000 * 2 ** restarts));
-    if (!daemons.has(userId)) void ensureTailscaleDaemon(userId).catch(() => {});
+    if (!daemons.has(userId))
+      void ensureTailscaleDaemon(userId).catch((error: unknown) => {
+        reportCaughtError('ensure tailscale daemon in run cli', error);
+      });
   });
   for (let attempt = 0; attempt < 50 && !existsSync(socket); attempt++) {
     await Bun.sleep(100);
@@ -98,7 +103,17 @@ export async function stopManagedTailscaleDaemons(): Promise<number> {
   const procs = [...daemons.values()];
   daemons.clear();
   for (const proc of procs) proc.kill();
-  await Promise.all(procs.map((proc) => proc.exited.catch(() => {})));
+  await Promise.all(
+    procs.map((proc) =>
+      proc.exited.catch((error: unknown) => {
+        ignoreCaughtError(
+          'stop managed tailscale daemons in run cli',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      }),
+    ),
+  );
   return procs.length;
 }
 

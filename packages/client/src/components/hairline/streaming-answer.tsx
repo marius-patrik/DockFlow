@@ -134,7 +134,7 @@ function CitationChip({ citation }: { citation: AnswerCitation }) {
 const Caret = () => (
   <span
     aria-hidden="true"
-    className="ml-0.5 inline-block h-[1.05em] w-[2px] translate-y-[0.18em] bg-foreground animate-[ui-blink_1s_steps(2,start)_infinite] motion-reduce:animate-none"
+    className="ms-0.5 inline-block h-[1.05em] w-[2px] translate-y-[0.18em] bg-foreground animate-[ui-blink_1s_steps(2,start)_infinite] motion-reduce:animate-none"
   />
 );
 
@@ -514,7 +514,7 @@ export function FollowUps({
                 <button
                   type="button"
                   onClick={() => onSelect?.(item)}
-                  className={`cursor-pointer -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-[12.5px] text-foreground transition-colors duration-150 hover:bg-accent ${FOCUS}`}
+                  className={`cursor-pointer -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-1.5 rounded-md px-1.5 py-1 text-start text-[12.5px] text-foreground transition-colors duration-150 hover:bg-accent ${FOCUS}`}
                 >
                   <span aria-hidden="true" className="text-muted-foreground">
                     ↳

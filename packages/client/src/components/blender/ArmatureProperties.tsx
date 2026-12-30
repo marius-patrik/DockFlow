@@ -150,9 +150,9 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
                   size="sm"
                   key={entry.id}
                   type="button"
-                  className={`block w-full truncate rounded px-1 py-0.5 text-left text-xs ${
-                    entry.id === bone.id ? 'bg-accent text-accent-foreground' : ''
-                  }`}
+                  aria-pressed={entry.id === bone.id}
+                  data-highlight-active={entry.id === bone.id || undefined}
+                  className="block w-full truncate rounded px-1 py-0.5 text-left text-xs"
                   style={{ paddingLeft: `${4 + depth * 12}px` }}
                   onClick={() => setBoneId(entry.id)}
                 >

@@ -2,6 +2,7 @@
  * Server executes; this module only decides (typed parameters only,
  * never shell strings — plan §7). */
 
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { buildEncodingArgs, type EncodingOptions } from './video-encoding';
 import { buildOverlayFilterComplex, type LogoPosition } from './video-recording';
 
@@ -403,7 +404,12 @@ export function validateSoutUrl(url: string): { ok: boolean; reason?: string } {
   let parsed: URL;
   try {
     parsed = new URL(url);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'validate sout url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return { ok: false, reason: 'Not a valid URL' };
   }
   const scheme = parsed.protocol.replace(':', '');

@@ -77,7 +77,7 @@ function Bodies({ d, reduced }: { d: WebhookDelivery; reduced: boolean }) {
   }, [tab]);
   const body = pretty(tab === 'request' ? d.request : d.response);
   return (
-    <div className="mt-1 mb-2 ml-2 rounded-[12px] shadow-[inset_0_0_0_1px_var(--border)] @md:ml-[3.35rem]">
+    <div className="mt-1 mb-2 ms-2 rounded-[12px] shadow-[inset_0_0_0_1px_var(--border)] @md:ms-[3.35rem]">
       <div role="tablist" aria-label="Delivery body" className="relative flex gap-1 px-1.5 pt-1.5">
         <span
           aria-hidden="true"
@@ -168,12 +168,12 @@ const Row = React.memo(function Row({
 }) {
   return (
     <li data-row-id={d.id} className="border-t border-border first:border-t-0">
-      <div className="flex items-center gap-2 py-1.5 pr-1">
+      <div className="flex items-center gap-2 py-1.5 pe-1">
         <button
           type="button"
           aria-expanded={open}
           onClick={() => toggle.current(d.id)}
-          className={`flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[8px] px-2 py-1 text-left transition-colors hover:bg-accent/70 ${FOCUS}`}
+          className={`flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-[8px] px-2 py-1 text-start transition-colors hover:bg-accent/70 ${FOCUS}`}
         >
           <StatusChip status={d.status} />
           <span className="min-w-0 flex-1">

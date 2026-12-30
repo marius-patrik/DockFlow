@@ -14,7 +14,7 @@ export function DropZoneStatusMark({
 }) {
   const reduced = useInteractionReducedMotion();
   return (
-    <span aria-hidden="true" className="relative ml-1 size-4 shrink-0">
+    <span aria-hidden="true" className="relative ms-1 size-4 shrink-0">
       <svg
         viewBox="0 0 16 16"
         className="absolute inset-0 size-4 -rotate-90"

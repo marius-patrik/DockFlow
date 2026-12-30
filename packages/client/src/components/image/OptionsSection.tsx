@@ -3,6 +3,7 @@ import { useEffect, useId, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { ToolOptionField, ToolOptionsState, ToolOptionValues } from '@/lib/image-options';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -75,7 +76,7 @@ export function OptionsSection({ doc }: { doc: Doc }) {
     trpc.image.presetManager.mutationOptions({
       onSuccess: () => {
         setNote('Preset library updated');
-        void presets.refetch();
+        fireAndForget('refresh image tool presets', presets.refetch());
       },
       onError: (e) => setNote(e.message),
     }),

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * User snippets (VS Code `workbench.action.configureSnippets`): pure
  * parser for the VS Code `.code-snippets` format —
@@ -30,7 +31,8 @@ export function parseCodeSnippets(text: string | null): CodeSnippet[] {
   try {
     const stripped = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
     parsed = JSON.parse(stripped);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse code snippets', error, 'a non-JSON snippet file reads as no snippets');
     return [];
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return [];

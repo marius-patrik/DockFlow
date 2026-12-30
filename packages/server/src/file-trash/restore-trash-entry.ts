@@ -1,5 +1,6 @@
 import { lstat, mkdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { assertMutablePath } from '../files/assert-mutable-path';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
@@ -25,7 +26,16 @@ export async function restoreTrashEntry(
     throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown trash entry' });
   }
   const entryDir = path.join(trashRootForUser(userId), id);
-  const raw = await readFile(path.join(entryDir, 'metadata.json'), 'utf8').catch(() => null);
+  const raw = await readFile(path.join(entryDir, 'metadata.json'), 'utf8').catch(
+    (error: unknown) => {
+      ignoreCaughtError(
+        'restore trash entry',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    },
+  );
   const meta = raw === null ? null : parseTrashMetadata(raw);
   if (!meta || meta.id !== id) {
     throw new TRPCError({ code: 'NOT_FOUND', message: 'Trash entry not found' });
@@ -39,7 +49,14 @@ export async function restoreTrashEntry(
   });
   const exists = await lstat(abs).then(
     () => true,
-    () => false,
+    (error: unknown) => {
+      ignoreCaughtError(
+        'raw in restore trash entry',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return false;
+    },
   );
   if (exists && !options.overwrite) {
     throw new TRPCError({ code: 'CONFLICT', message: `Already exists: ${rel}` });

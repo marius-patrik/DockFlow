@@ -3,6 +3,7 @@ import { Disc3, Folder, Pin, Play, Radio, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import type { PlaylistFolderNode } from '@/lib/music-playlist-depth';
 import { filterPlaylistTracks, PLAYLIST_SORT_FIELDS } from '@/lib/music-playlist-tools';
@@ -92,19 +93,37 @@ export function MusicPlaylistPagesView() {
   const directory = useQuery(trpc.music.socialDirectory.queryOptions());
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.music.playlistFolders.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.trashedPlaylists.queryKey() });
+    fireAndForget(
+      'invalidate music playlist folders queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.playlistFolders.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music playlists queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music trashed playlists queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.trashedPlaylists.queryKey() }),
+    );
     if (openId != null) {
-      void queryClient.invalidateQueries({
-        queryKey: trpc.music.playlistPage.queryKey({ id: openId }),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: trpc.music.enhancePlaylist.queryKey({ id: openId, limit: 20 }),
-      });
-      void queryClient.invalidateQueries({
-        queryKey: trpc.music.playlistHistory.queryKey({ id: openId }),
-      });
+      fireAndForget(
+        'invalidate music playlist page queries',
+        queryClient.invalidateQueries({
+          queryKey: trpc.music.playlistPage.queryKey({ id: openId }),
+        }),
+      );
+      fireAndForget(
+        'invalidate music enhance playlist queries',
+        queryClient.invalidateQueries({
+          queryKey: trpc.music.enhancePlaylist.queryKey({ id: openId, limit: 20 }),
+        }),
+      );
+      fireAndForget(
+        'invalidate music playlist history queries',
+        queryClient.invalidateQueries({
+          queryKey: trpc.music.playlistHistory.queryKey({ id: openId }),
+        }),
+      );
     }
   };
   const updateDetails = useMutation(

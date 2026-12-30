@@ -1,5 +1,6 @@
 /** Part 3 of 3 — split from ../image-ai.ts; entry re-exports all parts. */
 import { createHash } from 'node:crypto';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { ImageDocument } from '../image-core';
 
 export function provenanceManifest(doc: ImageDocument) {
@@ -67,7 +68,12 @@ export function extractCredentials(png: Buffer): unknown | null {
         p = data.indexOf(0, p) + 1;
         try {
           return JSON.parse(data.subarray(p).toString('utf8'));
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'extract credentials in image ai',
+            error,
+            'malformed or absent input is an expected validation outcome',
+          );
           return null;
         }
       }

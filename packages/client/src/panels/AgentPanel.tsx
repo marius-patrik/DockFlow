@@ -21,6 +21,7 @@ import { showUndoToast } from '@/components/undo-toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { downloadText } from '@/lib/document';
 import {
   conversationExportFilename,
@@ -108,8 +109,14 @@ export function AgentPanel() {
   }, [conversationsQuery.data]);
 
   const invalidateConversations = useCallback(() => {
-    void queryClient.invalidateQueries(trpc.agent.conversations.list.queryFilter());
-    void queryClient.invalidateQueries(trpc.agent.conversations.trash.queryFilter());
+    fireAndForget(
+      'invalidate agent conversations list queries',
+      queryClient.invalidateQueries(trpc.agent.conversations.list.queryFilter()),
+    );
+    fireAndForget(
+      'invalidate agent conversations trash queries',
+      queryClient.invalidateQueries(trpc.agent.conversations.trash.queryFilter()),
+    );
   }, [queryClient, trpc]);
 
   const select = useCallback((conversation: Conversation | null) => {
@@ -194,15 +201,18 @@ export function AgentPanel() {
     if (!assistantAvailable || !conversationsQuery.data || assistantConversation) return;
     if (assistantCreateAttempted.current) return;
     assistantCreateAttempted.current = true;
-    void (async () => {
-      try {
-        await client.agent.conversations.create.mutate({ kind: 'assistant', title: 'Assistant' });
-        invalidateConversations();
-      } catch {
-        // Sidebar keeps showing the unavailable note; next open retries.
-        assistantCreateAttempted.current = false;
-      }
-    })();
+    fireAndForget(
+      'create assistant conversation',
+      (async () => {
+        try {
+          await client.agent.conversations.create.mutate({ kind: 'assistant', title: 'Assistant' });
+          invalidateConversations();
+        } catch {
+          // Sidebar keeps showing the unavailable note; next open retries.
+          assistantCreateAttempted.current = false;
+        }
+      })(),
+    );
   }, [
     assistantAvailable,
     conversationsQuery.data,
@@ -258,9 +268,12 @@ export function AgentPanel() {
       }
       invalidateConversations();
       showUndoToast(t('dataLoss.conversationTrashed'), () => {
-        void client.agent.conversations.restore
-          .mutate({ id: conversation.id })
-          .then(() => invalidateConversations());
+        fireAndForget(
+          'restore agent conversation',
+          client.agent.conversations.restore
+            .mutate({ id: conversation.id })
+            .then(() => invalidateConversations()),
+        );
       });
     } catch (error) {
       toast.add({
@@ -340,10 +353,10 @@ export function AgentPanel() {
   };
 
   const refreshAll = () => {
-    void conversationsQuery.refetch();
-    void modelsQuery.refetch();
-    void agentsQuery.refetch();
-    void assistantQuery.refetch();
+    fireAndForget('refetch conversations', conversationsQuery.refetch());
+    fireAndForget('refetch models', modelsQuery.refetch());
+    fireAndForget('refetch agents', agentsQuery.refetch());
+    fireAndForget('refetch assistant', assistantQuery.refetch());
   };
 
   const requestRename = (conversation: Conversation) => {

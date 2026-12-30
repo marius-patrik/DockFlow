@@ -1,5 +1,6 @@
 import { user } from '@dockflow/client/db/auth-schema';
 import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Session } from '../auth';
 import { requireDb } from '../procedure';
@@ -61,7 +62,12 @@ export async function ownerSessionForBearer(request: Request): Promise<Session |
   try {
     const perUser = await userSessionForToken(request);
     if (perUser) return perUser;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'owner session for bearer in owner session',
+      error,
+      'unresolvable session fails closed as unauthenticated',
+    );
     return null;
   }
   const token = process.env.DOCKFLOW_MCP_TOKEN;
@@ -90,7 +96,12 @@ export async function ownerSessionForBearer(request: Request): Promise<Session |
         : await db.select().from(user).orderBy(asc(user.createdAt), asc(user.email)).limit(1);
     if (!row) return null;
     return bearerSession(row, 'mcp-bearer');
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'owner session for bearer in owner session',
+      error,
+      'optional status query; the fallback reports unknown',
+    );
     return null;
   }
 }

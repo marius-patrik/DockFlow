@@ -5,6 +5,7 @@ import {
   type SheetCalculation,
   type SheetWorkbook,
 } from '@dockflow/client/lib/sheet-model';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { directPrecedents } from './sheet-audit';
 import { type CellValue, SheetCalculator } from './sheet-calc';
 import { FormulaError } from './sheet-formula-parser';
@@ -173,7 +174,12 @@ export function calculationStatus(wb: SheetWorkbook): CalculationStatus {
     let computed: CellValue = null;
     try {
       computed = calc.cellValue(cell.sheetId, cell.row, cell.col);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'calculation status in sheet calculation',
+        error,
+        'formula error reads as an empty cell value',
+      );
       computed = null;
     }
     if (cell.volatile || computed !== cell.stored)

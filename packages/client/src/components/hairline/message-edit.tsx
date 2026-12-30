@@ -403,7 +403,7 @@ export function MessageEdit({
             }}
           >
             <span className="flex min-w-0 items-center overflow-hidden">
-              <span className="mr-1 flex shrink-0 items-center">
+              <span className="me-1 flex shrink-0 items-center">
                 <button
                   type="button"
                   aria-label="Previous version"

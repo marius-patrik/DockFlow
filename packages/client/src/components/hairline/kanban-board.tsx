@@ -630,7 +630,7 @@ export function KanbanBoard<T extends KanbanCard>({
                   {/* Head: title, count (of the limit), total; it gives a shake when it refuses a card. */}
                   <header
                     data-column-head
-                    className={`flex h-11 items-center gap-2 pl-3 pr-1.5 ${isCollapsed ? 'flex-col justify-start !h-auto gap-3 px-0 py-3' : ''}`}
+                    className={`flex h-11 items-center gap-2 ps-3 pe-1.5 ${isCollapsed ? 'flex-col justify-start !h-auto gap-3 px-0 py-3' : ''}`}
                   >
                     {isCollapsed ? (
                       <>
@@ -670,7 +670,7 @@ export function KanbanBoard<T extends KanbanCard>({
                           {column.limit !== undefined && <span>/{column.limit}</span>}
                         </span>
                         {value && (
-                          <span className="ml-auto truncate text-[12px] tabular-nums text-muted-foreground">
+                          <span className="ms-auto truncate text-[12px] tabular-nums text-muted-foreground">
                             <NumberRoll
                               value={total(column.id)}
                               format={valueFormat}
@@ -684,7 +684,7 @@ export function KanbanBoard<T extends KanbanCard>({
                           aria-label={`Collapse ${column.title}`}
                           aria-expanded
                           onClick={() => setCollapsed((s) => new Set([...s, column.id]))}
-                          className={`flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${value ? '' : 'ml-auto'} ${FOCUS}`}
+                          className={`flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${value ? '' : 'ms-auto'} ${FOCUS}`}
                         >
                           <FoldHorizontal className="size-3.5" strokeWidth={1.75} />
                         </button>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { Schematic } from '@/lib/kicad/schematic';
 import {
@@ -218,13 +219,16 @@ export function DesignBlocksSection(props: Props) {
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (!file) return;
-              void file.text().then((text) => {
-                let next = library;
-                for (const block of parseDesignBlockLibrary(text))
-                  next = upsertDesignBlock(next, block);
-                persist(next);
-                setNotice(t('kicadDesignBlocks.imported', { count: next.length }));
-              });
+              fireAndForget(
+                'import KiCad design block library',
+                file.text().then((text) => {
+                  let next = library;
+                  for (const block of parseDesignBlockLibrary(text))
+                    next = upsertDesignBlock(next, block);
+                  persist(next);
+                  setNotice(t('kicadDesignBlocks.imported', { count: next.length }));
+                }),
+              );
             }}
           />
         </label>

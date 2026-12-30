@@ -305,7 +305,7 @@ export function ToolCall({
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={toggle}
-        className={`cursor-pointer flex w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-accent/60 ${FOCUS}`}
+        className={`cursor-pointer flex w-full items-center gap-2.5 px-3 py-2.5 text-start transition-colors hover:bg-accent/60 ${FOCUS}`}
       >
         <span
           aria-hidden="true"

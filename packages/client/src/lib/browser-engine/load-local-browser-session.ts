@@ -1,4 +1,5 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { BrowserTabState } from './browser-tab-state';
 import { SESSION_STORAGE_KEY } from './storage-keys';
 
@@ -14,7 +15,12 @@ export function loadLocalBrowserSession(): BrowserTabState[] {
         typeof (tab as BrowserTabState).url === 'string' &&
         !(tab as BrowserTabState).private,
     );
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse local browser session',
+      error,
+      'junk or private-mode storage reads as no restorable tabs',
+    );
     return [];
   }
 }

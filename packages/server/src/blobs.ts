@@ -1,19 +1,22 @@
-import { blobs, fileVersions, workspaceMembers } from '@dockflow/client/db/schema';
+import { blobs, fileVersions } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { isSha256, LocalBlobStore } from './blob-store';
 import { BlobUploadError, uploadBlob } from './blob-upload';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { requireNodeReadAccess } from './node-read-access';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
  * Blob upload/download procedures (DB-8, issue #323): workspace
  * members upload bytes (base64, capped before decode like file
  * uploads) into the content-addressed store; every upload versions a
- * node and audits. Downloads resolve through `file_versions`, so
- * membership of the version's workspace is the read gate — knowing a
- * sha256 alone never grants bytes.
+ * node and audits. Reads resolve through `file_versions` behind the
+ * inherited node-access gate (`node-read-access.ts`): workspace
+ * membership inherited through folder ancestry grants the read, a
+ * cross-tenant, foreign-parented or trashed node fails closed, and
+ * knowing a sha256 alone never grants bytes.
  */
 
 const MAX_BLOB_BYTES = 10 * 1024 * 1024;
@@ -29,18 +32,6 @@ function workspaceQuotaBytes(): number | null {
   if (!raw) return null;
   const parsed = Number.parseInt(raw, 10);
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
-}
-
-async function requireMembership(workspaceId: string, userId: string): Promise<void> {
-  const db = requireDb();
-  const [membership] = await db
-    .select({ role: workspaceMembers.role })
-    .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.userId, userId)))
-    .limit(1);
-  if (!membership) {
-    throw new TRPCError({ code: 'FORBIDDEN', message: 'Workspace membership required' });
-  }
 }
 
 export const blobsRouter = t.router({
@@ -88,8 +79,12 @@ export const blobsRouter = t.router({
   versions: protectedProcedure
     .input(z.object({ workspaceId: z.string().uuid(), nodeId: z.string().uuid() }))
     .query(async ({ ctx, input }) => {
-      await requireMembership(input.workspaceId, ctx.session.user.id);
       const db = requireDb();
+      await requireNodeReadAccess(db, {
+        workspaceId: input.workspaceId,
+        nodeId: input.nodeId,
+        userId: ctx.session.user.id,
+      });
       return db
         .select({
           versionNo: fileVersions.versionNo,
@@ -119,8 +114,12 @@ export const blobsRouter = t.router({
       }),
     )
     .query(async ({ ctx, input }) => {
-      await requireMembership(input.workspaceId, ctx.session.user.id);
       const db = requireDb();
+      await requireNodeReadAccess(db, {
+        workspaceId: input.workspaceId,
+        nodeId: input.nodeId,
+        userId: ctx.session.user.id,
+      });
       const conditions = [
         eq(fileVersions.workspaceId, input.workspaceId),
         eq(fileVersions.nodeId, input.nodeId),

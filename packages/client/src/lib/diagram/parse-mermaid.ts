@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { defaultNodeSize } from './default-node-size';
 import { detectDiagramType } from './detect-diagram-type';
 import { emptyModel } from './empty-model';
@@ -166,7 +167,12 @@ export function parseMermaid(code: string): ParseResult {
     if (trimmed.startsWith(METADATA_PREFIX.trim())) {
       try {
         metadata = JSON.parse(trimmed.slice(METADATA_PREFIX.trim().length)) as VisualMetadata;
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'parse diagram metadata',
+          error,
+          'malformed metadata reads as no visual metadata; the diagram lines still parse',
+        );
         metadata = null;
       }
       continue;

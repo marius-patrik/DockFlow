@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { ReadingListEntry } from './reading-list-entry';
 
 /** Junk-tolerant parse of the persisted reading list (newest first). */
@@ -22,7 +23,12 @@ export function parseReadingList(raw: string | null): ReadingListEntry[] {
       });
     }
     return out.sort((a, b) => b.addedAt - a.addedAt);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse reading list',
+      error,
+      'junk persisted entries read as an empty reading list',
+    );
     return [];
   }
 }

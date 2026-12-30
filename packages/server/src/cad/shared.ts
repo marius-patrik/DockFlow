@@ -27,6 +27,7 @@ import type {
   CadSimulationStudy,
   CadStoryboard,
 } from '@dockflow/client/lib/cad-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { assemblyRequest, hasAssembly } from '../cad-assembly';
 import { cadKernelInstalled, callCadKernel, kernelUnavailableResult } from '../cad-kernel';
@@ -297,7 +298,12 @@ export async function camModelBounds(
       design: prepared.document,
     });
     return result.mass.bbox;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'cam model bounds in shared',
+      error,
+      'bounds are optional metadata for the caller',
+    );
     return null;
   }
 }

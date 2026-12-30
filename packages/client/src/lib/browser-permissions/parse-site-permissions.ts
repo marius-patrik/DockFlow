@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   DEFAULT_SITE_PERMISSIONS,
   SITE_PERMISSION_KEYS,
@@ -24,7 +25,12 @@ export function parseSitePermissions(raw: string | null): Record<string, Partial
       if (Object.keys(entry).length > 0) out[origin] = entry;
     }
     return out;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse site permissions',
+      error,
+      'junk persisted overrides read as the defaults',
+    );
     return {};
   }
 }

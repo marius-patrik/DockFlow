@@ -388,13 +388,13 @@ export function BuyBox({
             )}
           </div>
           {saving > 0 && (
-            <span className="absolute left-3 top-3 rounded-full bg-foreground px-2 py-1 text-[11.5px] font-medium tabular-nums text-background">
+            <span className="absolute start-3 top-3 rounded-full bg-foreground px-2 py-1 text-[11.5px] font-medium tabular-nums text-background">
               −<NumberRoll value={saving} duration={600} />%
             </span>
           )}
           <span
             ref={bagRef}
-            className="absolute right-3 top-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-card px-3 text-[12.5px] font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)]"
+            className="absolute end-3 top-3 inline-flex h-8 items-center gap-1.5 rounded-full bg-card px-3 text-[12.5px] font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)]"
             aria-label={`${bag} in your bag`}
           >
             <ShoppingBag aria-hidden="true" className="size-3.5" />
@@ -413,7 +413,7 @@ export function BuyBox({
                 {name}
               </h2>
             </div>
-            <div className="shrink-0 text-right">
+            <div className="shrink-0 text-end">
               <p className="text-[22px] font-medium leading-none tracking-[-0.03em] tabular-nums">
                 <NumberRoll value={price} locales={locale} format={fmt(price)} duration={800} />
               </p>
