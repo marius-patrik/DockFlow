@@ -2297,6 +2297,7 @@ const a11y30 = {
   ...(await import('@dockflow/plugin-vector/functions/illustrator/contrast-presets')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/accessibility-contrast-ratio')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/keyboard-nav-stops')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/announce')),
 };
 const { illustratorAccessibilityProcedures: a11yProcs30 } = await import(
   '../../packages/server/src/illustrator-accessibility'
