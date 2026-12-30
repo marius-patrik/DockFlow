@@ -713,7 +713,7 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.view.explorer`
 - [x] Command `workbench.view.search`
 - [x] Command `workbench.view.scm`
-- [ ] Command `workbench.view.debug`
+- [ ] Command `workbench.view.debug` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
 - [x] Command `workbench.view.extensions` — 2026-12-28 commands batch 4 (.agents/notes/plans/vscode-commands-batch4.md): Settings → Language servers (install/manage language tooling, Dockflow's extension surface); no VS Code extension host
 - [x] Command `workbench.action.files.newUntitledFile` (opens Code panel untitled buffer)
 - [x] Command `workbench.action.files.openFile`
@@ -752,12 +752,12 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.terminal.toggleTerminal`
 - [x] Command `workbench.action.terminal.new` (opens terminal panel in editor area; one terminal panel)
 - [x] Command `workbench.action.tasks.runTask` — 2026-12-28 commands batch 4: package.json scripts + .vscode/tasks.json as dynamic palette commands, run in the terminal panel; mod+shift+b in VS Code profile (VS Code's build-task binding; runTask is unbound there)
-- [ ] Command `workbench.action.debug.start`
-- [ ] Command `workbench.action.debug.stop`
-- [ ] Command `workbench.action.debug.continue`
-- [ ] Command `workbench.action.debug.stepOver`
-- [ ] Command `workbench.action.debug.stepInto`
-- [ ] Command `workbench.action.debug.stepOut`
+- [ ] Command `workbench.action.debug.start` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.stop` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.continue` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.stepOver` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.stepInto` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.stepOut` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
 - [x] Command `workbench.action.openSettings`
 - [x] Command `workbench.action.openSettingsJson`
 - [x] Command `workbench.action.openKeybindings`
