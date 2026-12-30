@@ -117,6 +117,7 @@ export function CollaborationSection({
   const reply = useMutation(trpc.image.replyComment.mutationOptions(refresh));
   const resolve = useMutation(trpc.image.resolveComment.mutationOptions(refresh));
   const deleteComment = useMutation(trpc.image.deleteComment.mutationOptions(refresh));
+  const markMentionsRead = useMutation(trpc.image.markMentionsRead.mutationOptions(refresh));
   const heartbeat = useMutation(trpc.image.presenceHeartbeat.mutationOptions());
   const acquireLock = useMutation(trpc.image.acquireEditLock.mutationOptions(refresh));
   const releaseLock = useMutation(trpc.image.releaseEditLock.mutationOptions(refresh));
@@ -510,7 +511,43 @@ export function CollaborationSection({
             <div>
               <div className={labelCls}>
                 Comments ({data.comments.unresolved} unresolved / {data.comments.total})
+                {data.mentions.unread > 0
+                  ? ` · ${data.mentions.unread} unread @mention${data.mentions.unread === 1 ? '' : 's'}`
+                  : ''}
               </div>
+              {data.mentions.notifications.length > 0 && (
+                <div className="mb-1">
+                  {data.mentions.notifications.slice(0, 5).map((n) => (
+                    <div key={n.id} className={rowCls}>
+                      <span className={n.readAt ? 'opacity-60' : ''}>
+                        {n.readAt ? '○' : '●'} {n.authorName} mentioned you: {n.excerpt}
+                      </span>
+                      {!n.readAt && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={markMentionsRead.isPending}
+                          onClick={() =>
+                            markMentionsRead.mutate({ id: doc.id, notificationIds: [n.id] })
+                          }
+                        >
+                          Mark read
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                  {data.mentions.unread > 1 && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={markMentionsRead.isPending}
+                      onClick={() => markMentionsRead.mutate({ id: doc.id })}
+                    >
+                      Mark all mentions read
+                    </Button>
+                  )}
+                </div>
+              )}
               <CollabRequiredField
                 id="image-collab-comment-body"
                 label="Pin comment"

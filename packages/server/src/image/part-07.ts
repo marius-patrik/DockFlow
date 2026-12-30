@@ -10,10 +10,13 @@ import {
   addVersionEntry,
   commentSummary,
   contentChecksum,
+  deliverMentionNotifications,
   effectiveRole,
   flushOfflineQueue,
   inviteExpired,
   lockStatus,
+  markMentionNotificationsRead,
+  mentionInbox,
   queueOfflineOp,
   redeemableLink,
   releaseLock,
@@ -234,6 +237,10 @@ export const imageProceduresPart07 = {
       role: access.role,
       permissions: rolePermissions(access.role),
       comments: commentSummary(state),
+      mentions: mentionInbox(state, {
+        id: ctx.session.user.id,
+        email: ctx.session.user.email,
+      }),
       presence: activePresence(state),
       lock: lockStatus(state),
       sync: syncStatus({
@@ -496,8 +503,9 @@ export const imageProceduresPart07 = {
       if (!rolePermissions(access.role).comment) {
         throw new TRPCError({ code: 'FORBIDDEN', message: 'Your role does not allow commenting' });
       }
-      const next = addComment(state, {
-        id: crypto.randomUUID(),
+      const commentId = crypto.randomUUID();
+      const withComment = addComment(state, {
+        id: commentId,
         authorId: ctx.session.user.id,
         authorName: ctx.session.user.name,
         x: input.x,
@@ -505,8 +513,18 @@ export const imageProceduresPart07 = {
         layerId: input.layerId ?? null,
         body: input.body,
       });
+      const { state: next, delivered } = deliverMentionNotifications(withComment, {
+        commentId,
+        authorId: ctx.session.user.id,
+        authorName: ctx.session.user.name,
+        body: input.body,
+      });
       const saved = await saveCollaborationState(next);
-      return { comment: saved.comments[saved.comments.length - 1], summary: commentSummary(saved) };
+      return {
+        comment: saved.comments[saved.comments.length - 1],
+        summary: commentSummary(saved),
+        mentionsDelivered: delivered.length,
+      };
     }),
   replyComment: protectedProcedure
     .input(z.object({ id: z.string(), commentId: z.string(), body: z.string().min(1).max(4000) }))
@@ -518,15 +536,22 @@ export const imageProceduresPart07 = {
       if (!state.comments.some((c) => c.id === input.commentId)) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Comment not found' });
       }
-      const saved = await saveCollaborationState(
-        replyToComment(state, input.commentId, {
-          id: crypto.randomUUID(),
-          authorId: ctx.session.user.id,
-          authorName: ctx.session.user.name,
-          body: input.body,
-        }),
-      );
-      return { summary: commentSummary(saved) };
+      const replyId = crypto.randomUUID();
+      const withReply = replyToComment(state, input.commentId, {
+        id: replyId,
+        authorId: ctx.session.user.id,
+        authorName: ctx.session.user.name,
+        body: input.body,
+      });
+      const { state: next, delivered } = deliverMentionNotifications(withReply, {
+        commentId: input.commentId,
+        replyId,
+        authorId: ctx.session.user.id,
+        authorName: ctx.session.user.name,
+        body: input.body,
+      });
+      const saved = await saveCollaborationState(next);
+      return { summary: commentSummary(saved), mentionsDelivered: delivered.length };
     }),
   resolveComment: protectedProcedure
     .input(z.object({ id: z.string(), commentId: z.string(), resolved: z.boolean() }))
@@ -566,8 +591,27 @@ export const imageProceduresPart07 = {
       const saved = await saveCollaborationState({
         ...state,
         comments: state.comments.filter((c) => c.id !== input.commentId),
+        notifications: state.notifications.filter((n) => n.commentId !== input.commentId),
       });
       return { summary: commentSummary(saved) };
+    }),
+  markMentionsRead: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        notificationIds: z.array(z.string().max(160)).max(500).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { state } = await collabFor(ctx.session.user, input.id);
+      const user = { id: ctx.session.user.id, email: ctx.session.user.email };
+      const { state: next, marked } = markMentionNotificationsRead(
+        state,
+        user,
+        input.notificationIds,
+      );
+      const saved = marked > 0 ? await saveCollaborationState(next) : state;
+      return { marked, mentions: mentionInbox(saved, user) };
     }),
   presenceHeartbeat: protectedProcedure
     .input(

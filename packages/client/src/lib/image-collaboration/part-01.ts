@@ -54,12 +54,20 @@ export interface ImageComment {
   replies: CommentReply[];
 }
 
-export interface PresenceRect {
-  /** Normalised to canvas size (0..1), resize-proof like comment pins. */
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+/** One delivered @mention: created when a comment/reply names a
+ * participant, read only by its recipient (never broadcast in the
+ * public collaboration state). */
+export interface MentionNotification {
+  id: string;
+  recipientId: string;
+  recipientEmail: string | null;
+  commentId: string;
+  replyId: string | null;
+  authorId: string;
+  authorName: string;
+  excerpt: string;
+  createdAt: string;
+  readAt: string | null;
 }
 
 export interface PresenceEntry {
@@ -135,6 +143,7 @@ export interface CollaborationState {
   invites: ImageInvite[];
   links: ShareLink[];
   comments: ImageComment[];
+  notifications: MentionNotification[];
   presence: PresenceEntry[];
   lock: EditLock | null;
   versions: VersionEntry[];
@@ -253,6 +262,7 @@ export function emptyCollaborationState(
     invites: [],
     links: [],
     comments: [],
+    notifications: [],
     presence: [],
     lock: null,
     versions: [],
@@ -346,6 +356,31 @@ export function normalizeCollaborationState(
             mentions: extractMentions(str(reply.body, 4000)),
             createdAt: iso(reply.createdAt, now),
           })),
+      })),
+    notifications: arr<Record<string, unknown>>(r.notifications)
+      .filter(
+        (n) =>
+          n !== null &&
+          typeof n === 'object' &&
+          str(n.id, 160) &&
+          str(n.recipientId, 80) &&
+          str(n.commentId, 80),
+      )
+      .slice(-500)
+      .map((n) => ({
+        id: str(n.id, 160),
+        recipientId: str(n.recipientId, 80),
+        recipientEmail:
+          typeof n.recipientEmail === 'string' && isEmail(n.recipientEmail)
+            ? normalizeEmail(n.recipientEmail)
+            : null,
+        commentId: str(n.commentId, 80),
+        replyId: typeof n.replyId === 'string' ? n.replyId.slice(0, 80) : null,
+        authorId: str(n.authorId, 80),
+        authorName: str(n.authorName, 100) || 'Guest',
+        excerpt: str(n.excerpt, 200),
+        createdAt: iso(n.createdAt, now),
+        readAt: typeof n.readAt === 'string' ? iso(n.readAt, now) : null,
       })),
     presence: arr<Record<string, unknown>>(r.presence)
       .filter((p) => str(p.userId, 80))
