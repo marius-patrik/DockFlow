@@ -17,14 +17,14 @@ import {
   richBlack,
   scratchQuotaCheck,
   searchPreferences,
-  vectorAnchorDisplay,
   trimVectorHistory,
-  vectorPerformance,
-  vectorZoomFrame,
   vectorAccessibility,
+  vectorAnchorDisplay,
+  vectorPerformance,
+  vectorRulerUnit,
   vectorSelectionAnnouncement,
   vectorTypePreferences,
-  vectorRulerUnit,
+  vectorZoomFrame,
 } from '../../../packages/client/src/lib/illustrator/preferences';
 import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
 

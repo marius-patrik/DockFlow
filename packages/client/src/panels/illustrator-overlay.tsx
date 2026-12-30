@@ -12,8 +12,8 @@ import {
   ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
 } from '@/lib/illustrator/overlay-stroke-widths';
 import {
-  vectorAnchorDisplay,
   vectorAccessibility,
+  vectorAnchorDisplay,
   vectorGridInFront,
   vectorGridSpacing,
   vectorGridSubdivisions,

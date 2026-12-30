@@ -11,9 +11,8 @@ import {
   type SaveOptions,
 } from '@/lib/illustrator/lifecycle';
 import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
-import { loadVectorPreferences } from '@/lib/illustrator/preferences';
+import { loadVectorPreferences, pushVectorHistory } from '@/lib/illustrator/preferences';
 import { resolveVectorBlackExport } from '@/lib/illustrator/resolve-vector-black-export';
-import { pushVectorHistory } from '@/lib/illustrator/preferences';
 import { promptText } from '@/lib/prompt/prompt-text';
 import type { useIllustratorPointerUp } from './illustrator-pointer-up';
 
