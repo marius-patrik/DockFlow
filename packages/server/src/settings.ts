@@ -8,17 +8,12 @@ import {
   parseLaunchFile,
   resolveLaunch,
 } from '@dockflow/client/lib/debug-launch';
-import {
-  filterExtensions,
-  parseExtensionsFile,
-  parseExtensionsQuery,
-  resolveRecommendations,
-} from '@dockflow/client/lib/vscode-extensions';
-import {
-  clearIgnoredExtensionUpdate,
-  ignoreExtensionUpdate,
-  planExtensionUpdates,
-} from '@dockflow/client/lib/vscode-extension-updates';
+import { planBuiltinExtensionsSurface } from '@dockflow/client/lib/vscode-builtin-extensions';
+import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
+import { planExtensionCommands } from '@dockflow/client/lib/vscode-extension-commands';
+import { buildExtensionDetailPage } from '@dockflow/client/lib/vscode-extension-detail';
+import { planExtensionDiagnostics } from '@dockflow/client/lib/vscode-extension-diagnostics';
+import { planExtensionActivation } from '@dockflow/client/lib/vscode-extension-host';
 import {
   applyExtensionAction,
   extensionEnablementCounts,
@@ -26,20 +21,25 @@ import {
   planExtensionUninstall,
   resolveExtensionEnablement,
 } from '@dockflow/client/lib/vscode-extension-lifecycle';
-import { buildExtensionDetailPage } from '@dockflow/client/lib/vscode-extension-detail';
-import { planExtensionActivation } from '@dockflow/client/lib/vscode-extension-host';
-import { planWebviewPanel } from '@dockflow/client/lib/vscode-extension-webview';
+import { planExtensionMenus } from '@dockflow/client/lib/vscode-extension-menus';
+import { planProgress } from '@dockflow/client/lib/vscode-extension-progress';
 import { planExtensionSettingsSurface } from '@dockflow/client/lib/vscode-extension-settings';
-import { planBuiltinExtensionsSurface } from '@dockflow/client/lib/vscode-builtin-extensions';
+import { planExtensionSnippets } from '@dockflow/client/lib/vscode-extension-snippets';
 import { planExtensionStatusBarSurface } from '@dockflow/client/lib/vscode-extension-statusbar';
 import { planExtensionTreeView } from '@dockflow/client/lib/vscode-extension-tree-view';
+import {
+  clearIgnoredExtensionUpdate,
+  ignoreExtensionUpdate,
+  planExtensionUpdates,
+} from '@dockflow/client/lib/vscode-extension-updates';
+import { planWebviewPanel } from '@dockflow/client/lib/vscode-extension-webview';
+import {
+  filterExtensions,
+  parseExtensionsFile,
+  parseExtensionsQuery,
+  resolveRecommendations,
+} from '@dockflow/client/lib/vscode-extensions';
 import { planInputBox } from '@dockflow/client/lib/vscode-input-box';
-import { planProgress } from '@dockflow/client/lib/vscode-extension-progress';
-import { planExtensionCommands } from '@dockflow/client/lib/vscode-extension-commands';
-import { planExtensionMenus } from '@dockflow/client/lib/vscode-extension-menus';
-import { planExtensionSnippets } from '@dockflow/client/lib/vscode-extension-snippets';
-import { planExtensionDiagnostics } from '@dockflow/client/lib/vscode-extension-diagnostics';
-import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';

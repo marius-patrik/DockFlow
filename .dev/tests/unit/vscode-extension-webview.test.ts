@@ -159,7 +159,10 @@ describe('VS Code extension webview framework (PLAN row 49)', () => {
       validateWebviewMessage({ type: 'command', command: 'acme.open' }).map((i) => i.code),
     ).toEqual(['command-not-allowed']);
     expect(
-      validateWebviewMessage({ type: 'command', command: 'acme.open' }, { enableCommandUris: true }),
+      validateWebviewMessage(
+        { type: 'command', command: 'acme.open' },
+        { enableCommandUris: true },
+      ),
     ).toEqual([]);
     expect(
       validateWebviewMessage({ type: 'blob', data: 'x'.repeat(300_000) }).map((i) => i.code),
