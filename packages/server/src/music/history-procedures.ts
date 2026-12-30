@@ -8,10 +8,11 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { emitMusicAutomationEvent } from '../music-automation';
+import { musicHistoryKeysetPage } from '../music-history-keyset-page';
+import { musicHistoryWhere } from '../music-history-where';
 import { protectedProcedure, requireDb } from '../procedure';
-import { requireTupleCursor } from '../require-keyset-cursor';
+import { requireMusicHistoryCursor } from '../require-music-history-cursor';
 import { submitScrobbles } from '../scrobble/submit-scrobbles';
-import { sortedKeysetPage } from '../sorted-keyset-page';
 
 /** Play recording, history listing/export/deletion procedures. */
 export const musicHistoryProcedures = {
@@ -74,23 +75,27 @@ export const musicHistoryProcedures = {
         .optional(),
     )
     .query(async ({ ctx, input }) => {
+      // True SQL keyset on (played_at, id) desc (database.md §22):
+      // owner/period/search/cursor all narrow in SQL before the
+      // limit+1 probe, so history past any fetch cap stays
+      // reachable and concurrent plays cannot shift a page.
       const db = requireDb();
+      const limit = input?.limit ?? 50;
       const rows = await db
         .select()
         .from(musicHistory)
-        .where(eq(musicHistory.userId, ctx.session.user.id))
+        .where(
+          musicHistoryWhere({
+            userId: ctx.session.user.id,
+            query: input?.query ?? '',
+            period: input?.period ?? 'all',
+            now: Date.now(),
+            cursor: requireMusicHistoryCursor(input?.cursor),
+          }),
+        )
         .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
-        .limit(5000);
-      const filtered = filterMusicHistory(rows, {
-        period: input?.period ?? 'all',
-        query: input?.query ?? '',
-      });
-      return sortedKeysetPage(filtered, {
-        cursor: requireTupleCursor(input?.cursor),
-        limit: input?.limit ?? 50,
-        direction: 'desc',
-        keyOf: (row) => ({ key: row.playedAt.toISOString(), id: String(row.id).padStart(20, '0') }),
-      });
+        .limit(limit + 1);
+      return musicHistoryKeysetPage(rows, limit);
     }),
   exportHistory: protectedProcedure
     .input(

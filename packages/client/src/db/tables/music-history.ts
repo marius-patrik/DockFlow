@@ -25,6 +25,6 @@ export const musicHistory = pgTable(
   (table) => [
     uniqueIndex('music_history_uuid_id_idx').on(table.uuidId),
     index('music_history_workspace_idx').on(table.workspaceId, table.userId),
-    index('music_history_user_played_idx').on(table.userId, table.playedAt),
+    index('music_history_user_played_idx').on(table.userId, table.playedAt.desc(), table.id.desc()),
   ],
 );
