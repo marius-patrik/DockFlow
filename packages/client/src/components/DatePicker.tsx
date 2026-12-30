@@ -155,7 +155,7 @@ export function DatePicker({
             aria-label={t('datePicker.previousMonth')}
             onClick={() => moveView(-1)}
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 rtl:-scale-x-100" />
           </Button>
           <span className="text-sm font-medium capitalize">{monthLabel}</span>
           <Button
@@ -166,7 +166,7 @@ export function DatePicker({
             aria-label={t('datePicker.nextMonth')}
             onClick={() => moveView(1)}
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4 rtl:-scale-x-100" />
           </Button>
         </div>
         <div className="grid grid-cols-7 gap-0.5" aria-hidden>
