@@ -610,7 +610,7 @@ export function TraceStrip({
                 aria-expanded={open}
                 aria-controls={`${id}-waterfall`}
                 onClick={toggleOpen}
-                className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full pl-2.5 pr-2 text-[11.5px] font-medium text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[color,scale] duration-200 hover:text-foreground active:scale-[0.97] @sm:pl-3 @md:text-[12.5px] ${FOCUS}`}
+                className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full ps-2.5 pe-2 text-[11.5px] font-medium text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[color,scale] duration-200 hover:text-foreground active:scale-[0.97] @sm:ps-3 @md:text-[12.5px] ${FOCUS}`}
                 style={{ transitionTimingFunction: EASE }}
               >
                 <TextMorph>{open ? 'Collapse' : 'Waterfall'}</TextMorph>
@@ -696,7 +696,7 @@ export function TraceStrip({
                 <div
                   ref={wallMarkerRef}
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-0 top-0 z-[3] w-px border-l border-dashed border-emerald-600/70 dark:border-emerald-400/70"
+                  className="pointer-events-none absolute left-0 top-0 z-[3] w-px border-s border-dashed border-emerald-600/70 dark:border-emerald-400/70"
                   style={{ opacity: 0 }}
                 >
                   <span className="absolute -top-6 -translate-x-1/2 whitespace-nowrap rounded-full bg-background px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums text-emerald-600 shadow-[0_0_0_1px_var(--border)] transition-opacity duration-150 dark:text-emerald-400">
@@ -825,7 +825,7 @@ export function TraceStrip({
                           ? fmtShare(sp.duration, data.serialTotal)
                           : `+${fmtInt(sp.start)}`}
                       </span>
-                      <span className="w-[4.5em] text-right font-medium text-foreground">
+                      <span className="w-[4.5em] text-end font-medium text-foreground">
                         {fmtInt(sp.duration)} {unit}
                       </span>
                     </span>

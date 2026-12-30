@@ -367,7 +367,7 @@ export function CandlestickChart({
                     style={{ opacity: activeIdx !== null ? 1 : 0 }}
                     className="pointer-events-none absolute inset-0 transition-opacity duration-150 will-change-transform"
                   >
-                    <div className="absolute inset-y-0 left-0 w-px border-l border-dashed border-foreground/50" />
+                    <div className="absolute inset-y-0 left-0 w-px border-s border-dashed border-foreground/50" />
                   </div>
 
                   {/* Tactile active close anchor dot in Line view */}

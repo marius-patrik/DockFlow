@@ -137,7 +137,7 @@ const Row = React.memo(function Row({ item, reduced, canArchive, act }: RowProps
       <Body
         {...(item.href ? { href: item.href } : { type: 'button' as const })}
         onClick={() => act.current.open(item)}
-        className={`flex w-full cursor-pointer items-start gap-3 rounded-[12px] px-3 py-2.5 pr-16 text-left transition-colors hover:bg-accent/60 ${FOCUS}`}
+        className={`flex w-full cursor-pointer items-start gap-3 rounded-[12px] px-3 py-2.5 pe-16 text-start transition-colors hover:bg-accent/60 ${FOCUS}`}
       >
         <span className="relative mt-0.5">
           <Avatar item={item} />
@@ -160,7 +160,7 @@ const Row = React.memo(function Row({ item, reduced, canArchive, act }: RowProps
         </span>
       </Body>
       {/* The unread dot doubles as the read / unread toggle; archive sits beside it. */}
-      <span className="absolute top-2.5 right-2 flex items-center gap-0.5">
+      <span className="absolute top-2.5 end-2 flex items-center gap-0.5">
         {canArchive && (
           <button
             type="button"
@@ -474,7 +474,7 @@ export function NotificationInbox({
         </span>
         <span
           aria-hidden="true"
-          className="absolute -top-1 -right-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground tabular-nums shadow-[0_0_0_2px_var(--background)]"
+          className="absolute -top-1 -end-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-medium text-primary-foreground tabular-nums shadow-[0_0_0_2px_var(--background)]"
           // Hidden while the inbox is open: the count is in the Unread tab then.
           style={{
             transform: unreadCount && !mounted ? 'scale(1)' : 'scale(0)',
@@ -511,7 +511,7 @@ export function NotificationInbox({
           {/* The bell, fading as its circle grows into the inbox. */}
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute top-0 grid size-9 place-items-center ${align === 'end' ? 'right-0' : 'left-0'}`}
+            className={`pointer-events-none absolute top-0 grid size-9 place-items-center ${align === 'end' ? 'end-0' : 'start-0'}`}
             style={{
               opacity: expanded ? 0 : 1,
               transition: reduced
@@ -576,7 +576,7 @@ export function NotificationInbox({
                   </button>
                 ))}
               </div>
-              <span className="ml-auto" />
+              <span className="ms-auto" />
               {onRead && (
                 <StatusButton
                   size="sm"

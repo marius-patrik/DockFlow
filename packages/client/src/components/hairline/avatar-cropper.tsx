@@ -710,7 +710,7 @@ export function AvatarCropper({
             <Line text={line.text} reduced={reduced} />
           </p>
           <div
-            className="-ml-2.5 mt-1.5 flex items-center gap-0.5 transition-[opacity,filter] duration-300"
+            className="-ms-2.5 mt-1.5 flex items-center gap-0.5 transition-[opacity,filter] duration-300"
             style={{ opacity: editing ? 0 : 1, filter: editing ? 'blur(3px)' : 'none' }}
             inert={editing}
           >
@@ -881,7 +881,7 @@ export function AvatarCropper({
                   <Plus strokeWidth={1.75} />
                 </IconButton>
                 <span
-                  className="w-11 shrink-0 text-right text-[12px] tabular-nums text-muted-foreground"
+                  className="w-11 shrink-0 text-end text-[12px] tabular-nums text-muted-foreground"
                   aria-hidden="true"
                 >
                   <NumberRoll value={Math.round(committed.z * 100)} suffix="%" duration={700} />

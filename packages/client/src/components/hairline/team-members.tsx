@@ -247,7 +247,7 @@ function Resend({
     >
       <TextMorph>{label}</TextMorph>
       <Reveal open={counting && status === 'idle'} reduced={reduced}>
-        <span className="inline-flex items-baseline pl-[0.25em]">
+        <span className="inline-flex items-baseline ps-[0.25em]">
           <NumberRoll value={Math.floor(s / 60)} direction="down" />:
           <NumberRoll value={s % 60} format={two} direction="down" />
         </span>
@@ -384,7 +384,7 @@ const MemberRow = React.memo(function MemberRow({
           <span className="shrink-0 px-2.5 text-[12px] text-muted-foreground">{role}</span>
         )}
         {canRemove && (
-          <div className="-mr-1 flex min-w-7 shrink-0 justify-end">
+          <div className="-me-1 flex min-w-7 shrink-0 justify-end">
             {removable && (
               <ConfirmAction
                 icon={invited ? <MailX strokeWidth={1.75} /> : <Trash2 strokeWidth={1.75} />}

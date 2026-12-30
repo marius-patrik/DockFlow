@@ -49,9 +49,9 @@ export interface CopyButtonProps
 }
 
 const SIZES = {
-  xs: { square: 'size-6', pill: 'h-6 pl-2 pr-2.5 text-[12px]', icon: 12, gap: 5 },
-  sm: { square: 'size-7', pill: 'h-7 pl-2.5 pr-3 text-[12px]', icon: 13, gap: 6 },
-  md: { square: 'size-9', pill: 'h-9 pl-3.5 pr-4 text-[13px]', icon: 15, gap: 7 },
+  xs: { square: 'size-6', pill: 'h-6 ps-2 pe-2.5 text-[12px]', icon: 12, gap: 5 },
+  sm: { square: 'size-7', pill: 'h-7 ps-2.5 pe-3 text-[12px]', icon: 13, gap: 6 },
+  md: { square: 'size-9', pill: 'h-9 ps-3.5 pe-4 text-[13px]', icon: 15, gap: 7 },
 };
 
 const TONES = {

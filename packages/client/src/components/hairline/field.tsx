@@ -120,7 +120,7 @@ function Line({
       <div className="min-h-0 overflow-hidden">
         <p
           id={id}
-          className={`pt-1.5 pl-3 text-[12.5px] leading-snug ${tone}`}
+          className={`pt-1.5 ps-3 text-[12.5px] leading-snug ${tone}`}
           style={{
             opacity: show ? 1 : 0,
             filter: show ? 'blur(0px)' : 'blur(4px)',
@@ -159,7 +159,7 @@ export function Field({
             <label htmlFor={id} className="text-[13px] font-medium text-foreground">
               {label}
               {required && (
-                <span aria-hidden="true" className="ml-0.5 text-muted-foreground">
+                <span aria-hidden="true" className="ms-0.5 text-muted-foreground">
                   *
                 </span>
               )}

@@ -466,7 +466,7 @@ export function RetrievalResults({
                         type="button"
                         aria-expanded={isExpanded}
                         onClick={() => setExpandedId((prev) => (prev === p.id ? null : p.id))}
-                        className={`flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 text-left rounded-[6px] ${INTERACTION_FOCUS}`}
+                        className={`flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 text-start rounded-[6px] ${INTERACTION_FOCUS}`}
                       >
                         {/* Rank + rerank movement indicator */}
                         <div className="mt-0.5 flex w-9 shrink-0 items-center gap-1 tabular-nums">
@@ -549,7 +549,7 @@ export function RetrievalResults({
                             style={{ width: `${Math.max(8, Math.round(sc * 100))}%` }}
                           />
                         </div>
-                        <span className="w-8 text-right font-mono text-xs tabular-nums text-foreground/90">
+                        <span className="w-8 text-end font-mono text-xs tabular-nums text-foreground/90">
                           {sc.toFixed(2)}
                         </span>
                         <ChevronDown
@@ -572,7 +572,7 @@ export function RetrievalResults({
                       <div
                         className={`min-h-0 min-w-0 overflow-clip ${isExpanded ? '' : 'pointer-events-none'}`}
                       >
-                        <div className="mt-2.5 @[24rem]:pl-[46px]">
+                        <div className="mt-2.5 @[24rem]:ps-[46px]">
                           <div className="rounded-[11px] bg-muted/50 px-3 py-2.5 text-xs">
                             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                               <span className="flex min-w-0 items-center gap-1.5 font-mono text-[11px] text-foreground/85">

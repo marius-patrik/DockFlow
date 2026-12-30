@@ -226,7 +226,7 @@ export function SinceLastVisit({
                   }`}
                 >
                   {!isCaughtUp ? (
-                    <span aria-hidden="true" className="mr-0.5 text-[22px] font-normal">
+                    <span aria-hidden="true" className="me-0.5 text-[22px] font-normal">
                       {isNegative ? '−' : '+'}
                     </span>
                   ) : null}
@@ -235,7 +235,7 @@ export function SinceLastVisit({
                   ) : null}
                   <NumberRoll value={Math.abs(rawDelta)} duration={320} format={numFmt} />
                   {suffix ? (
-                    <span className="ml-1 text-sm font-normal text-muted-foreground">{suffix}</span>
+                    <span className="ms-1 text-sm font-normal text-muted-foreground">{suffix}</span>
                   ) : null}
                 </div>
 
@@ -439,7 +439,7 @@ export function SinceLastVisit({
                           </div>
 
                           <span
-                            className={`w-20 text-right font-mono text-xs tabular-nums ${
+                            className={`w-20 text-end font-mono text-xs tabular-nums ${
                               neg ? 'font-medium text-destructive' : 'text-foreground'
                             }`}
                           >

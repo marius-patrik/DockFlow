@@ -683,7 +683,7 @@ export function BackupCodes({
                   setPeekedMap((prev) => ({ ...prev, [item.code]: true }));
                   if (sound) playSound('unfold', 0.25);
                 }}
-                className={`group flex h-10 w-full cursor-pointer items-center gap-2 rounded-[10px] border border-border/85 bg-background px-2.5 text-left transition-colors hover:border-foreground/25 ${INTERACTION_FOCUS}`}
+                className={`group flex h-10 w-full cursor-pointer items-center gap-2 rounded-[10px] border border-border/85 bg-background px-2.5 text-start transition-colors hover:border-foreground/25 ${INTERACTION_FOCUS}`}
               >
                 <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground/65">
                   {String(idx + 1).padStart(2, '0')}
@@ -727,7 +727,7 @@ export function BackupCodes({
                   isCopied ? `Copied recovery code ${idx + 1}` : `Copy recovery code ${idx + 1}`
                 }
                 onClick={() => void handleCopySingle(item.code)}
-                className={`relative z-10 flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left disabled:cursor-default ${INTERACTION_FOCUS}`}
+                className={`relative z-10 flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-start disabled:cursor-default ${INTERACTION_FOCUS}`}
               >
                 <span className="shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground/65">
                   {String(idx + 1).padStart(2, '0')}

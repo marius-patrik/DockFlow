@@ -140,7 +140,7 @@ export function DotMeter({
                   duration={1100}
                 />
                 {totalUnit && (
-                  <span className="ml-1 text-[12px] font-normal tracking-normal text-muted-foreground @md:text-[13px]">
+                  <span className="ms-1 text-[12px] font-normal tracking-normal text-muted-foreground @md:text-[13px]">
                     {totalUnit}
                   </span>
                 )}
@@ -373,7 +373,7 @@ const Field = React.memo(function Field({
           duration={1000}
         />
         {item.unit && (
-          <span className="ml-0.5 text-[12px] font-normal tracking-normal text-muted-foreground @md:text-[13px]">
+          <span className="ms-0.5 text-[12px] font-normal tracking-normal text-muted-foreground @md:text-[13px]">
             {item.unit}
           </span>
         )}

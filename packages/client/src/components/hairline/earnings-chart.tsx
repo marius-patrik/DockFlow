@@ -414,7 +414,7 @@ export function EarningsChart({
                   : `grid-template-columns 420ms ${EASE}, opacity 240ms ${EASE}`,
               }}
             >
-              <span className="min-w-0 pr-2 [clip-path:inset(-4px_-2px)]">
+              <span className="min-w-0 pe-2 [clip-path:inset(-4px_-2px)]">
                 <span
                   className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-px font-medium tabular-nums transition-colors duration-300 ${
                     up

@@ -289,7 +289,7 @@ export function ActivityRings({
                       / {fmt(g.goal, g)}
                     </span>
                     <span
-                      className={`ml-auto text-[11px] tabular-nums @md:text-[11.5px] ${s >= 1 ? 'font-medium text-foreground' : 'text-muted-foreground'}`}
+                      className={`ms-auto text-[11px] tabular-nums @md:text-[11.5px] ${s >= 1 ? 'font-medium text-foreground' : 'text-muted-foreground'}`}
                     >
                       <NumberRoll
                         value={visible ? s : 0}

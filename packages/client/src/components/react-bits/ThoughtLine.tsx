@@ -217,7 +217,7 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
       {glyph !== 'none' ? (
         <span
           ref={glyphRef}
-          className="mr-[0.2em] inline-flex h-[1.1em] w-[1.1em] flex-none [color:var(--tl-glyph)] [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
+          className="me-[0.2em] inline-flex h-[1.1em] w-[1.1em] flex-none [color:var(--tl-glyph)] [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
           aria-hidden="true"
         >
           {glyph === 'sparkle' ? (
@@ -263,7 +263,7 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
       ) : null}
       {collapsible ? (
         <span
-          className="ml-[0.1em] inline-flex opacity-0 [transition:opacity_200ms_ease,translate_var(--tl-settle)_cubic-bezier(0.77,0,0.175,1),rotate_200ms_cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity data-[on]:opacity-55 group-data-[open]:rotate-180"
+          className="ms-[0.1em] inline-flex opacity-0 [transition:opacity_200ms_ease,translate_var(--tl-settle)_cubic-bezier(0.77,0,0.175,1),rotate_200ms_cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity data-[on]:opacity-55 group-data-[open]:rotate-180"
           ref={chevronRef}
           data-on={hasTrace ? '' : undefined}
           aria-hidden="true"
@@ -298,7 +298,7 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
       {collapsible ? (
         <button
           type="button"
-          className="relative m-0 inline-flex cursor-default items-center gap-[0.3em] border-0 bg-transparent p-0 text-left whitespace-nowrap text-inherit rounded-md outline-none focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--tl-color)_40%,transparent)] focus-visible:[outline-offset:3px] [font:inherit] data-[toggle]:cursor-pointer data-[toggle]:[-webkit-tap-highlight-color:transparent]"
+          className="relative m-0 inline-flex cursor-default items-center gap-[0.3em] border-0 bg-transparent p-0 text-start whitespace-nowrap text-inherit rounded-md outline-none focus-visible:[outline:1px_solid_color-mix(in_srgb,var(--tl-color)_40%,transparent)] focus-visible:[outline-offset:3px] [font:inherit] data-[toggle]:cursor-pointer data-[toggle]:[-webkit-tap-highlight-color:transparent]"
           data-toggle={toggle ? '' : undefined}
           aria-expanded={toggle ? open : undefined}
           tabIndex={toggle ? 0 : -1}
@@ -309,7 +309,7 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
           {head}
         </button>
       ) : (
-        <div className="relative m-0 inline-flex cursor-default items-center gap-[0.3em] border-0 bg-transparent p-0 text-left whitespace-nowrap text-inherit outline-none [font:inherit] data-[toggle]:cursor-pointer data-[toggle]:[-webkit-tap-highlight-color:transparent]">
+        <div className="relative m-0 inline-flex cursor-default items-center gap-[0.3em] border-0 bg-transparent p-0 text-start whitespace-nowrap text-inherit outline-none [font:inherit] data-[toggle]:cursor-pointer data-[toggle]:[-webkit-tap-highlight-color:transparent]">
           {head}
         </div>
       )}
@@ -320,7 +320,7 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
           aria-hidden={!open}
         >
           <div className="min-h-0 overflow-x-visible overflow-y-clip">
-            <div className="flex w-max flex-col gap-[0.65em] pt-[0.75em] pb-[0.2em] pl-[0.15em] text-[0.85em] font-normal whitespace-nowrap">
+            <div className="flex w-max flex-col gap-[0.65em] pt-[0.75em] pb-[0.2em] ps-[0.15em] text-[0.85em] font-normal whitespace-nowrap">
               {steps.map((text, i) => {
                 const done = !isWorking || i < steps.length - 1;
                 return (

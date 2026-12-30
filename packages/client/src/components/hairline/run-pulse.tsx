@@ -367,10 +367,10 @@ export function RunPulse({
               {/* Usual-gap tolerance band anchored to Now (right edge) */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1.5 right-1.5 bottom-1.5 rounded-[7px]"
+                className="pointer-events-none absolute top-1.5 end-1.5 bottom-1.5 rounded-[7px]"
                 style={{ width: `${bandWidthPct}%`, ...HATCH_BAND }}
               >
-                <span className="absolute top-1 left-1.5 font-mono text-[9.5px] text-muted-foreground/85">
+                <span className="absolute top-1 start-1.5 font-mono text-[9.5px] text-muted-foreground/85">
                   {usualGapSec}s
                 </span>
               </div>
@@ -379,7 +379,7 @@ export function RunPulse({
               {gapBarWidthPct > 1 ? (
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute right-0 bottom-0 h-[2.5px] transition-[width,background-color] duration-350 ${
+                  className={`pointer-events-none absolute end-0 bottom-0 h-[2.5px] transition-[width,background-color] duration-350 ${
                     isStalled
                       ? 'bg-amber-500 dark:bg-amber-400'
                       : isStopped

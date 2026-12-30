@@ -128,7 +128,7 @@ function Words({ n, unit }: { n: number | null; unit: string }) {
         style={{ gridTemplateColumns: n === null ? '0fr' : '1fr' }}
       >
         <span className="min-w-0 [clip-path:inset(-4px_0)]">
-          <span className="inline-flex items-baseline pr-[0.25em]">
+          <span className="inline-flex items-baseline pe-[0.25em]">
             <NumberRoll value={n ?? 1} direction="up" />
           </span>
         </span>

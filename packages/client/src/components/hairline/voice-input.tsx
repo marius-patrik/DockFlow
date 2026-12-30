@@ -404,7 +404,7 @@ export function VoiceInput({
             </span>
             <span
               aria-hidden="true"
-              className={`absolute inset-y-0 flex items-center text-[13px] font-medium ${end ? 'right-1' : 'left-1'} ${transcribing ? SHEEN : ''}`}
+              className={`absolute inset-y-0 flex items-center text-[13px] font-medium ${end ? 'end-1' : 'start-1'} ${transcribing ? SHEEN : ''}`}
               style={appear(transcribing, reduced)}
             >
               <TextMorph>{transcribing ? 'Transcribing' : 'Listening'}</TextMorph>
@@ -427,7 +427,7 @@ export function VoiceInput({
               aria-label="Cancel"
               inert={!listening}
               onClick={onCancel}
-              className={`cursor-pointer ${end ? 'mr-1' : 'ml-1'} flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
+              className={`cursor-pointer ${end ? 'me-1' : 'ms-1'} flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
               style={appear(listening, reduced)}
             >
               <X className="size-3.5" />
@@ -449,7 +449,7 @@ export function VoiceInput({
           }}
         >
           <div
-            className={`flex min-h-0 min-w-0 items-center gap-3 overflow-hidden ${end ? 'pr-3' : 'pl-3'}`}
+            className={`flex min-h-0 min-w-0 items-center gap-3 overflow-hidden ${end ? 'pe-3' : 'ps-3'}`}
           >
             <span className="min-w-0 flex-1 text-[12.5px] leading-5">
               <span className="block font-medium text-foreground">
