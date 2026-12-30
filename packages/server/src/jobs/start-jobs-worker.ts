@@ -1,6 +1,8 @@
 import { hostname } from 'node:os';
 import { createDirectClient } from '@dockflow/client/db/create-direct-client';
 import { getDb } from '@dockflow/client/db/index';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { resolveBlobStore } from '../s3-blob-store';
 import { createJobsStore } from './create-jobs-store';
 import type {
@@ -128,7 +130,7 @@ export function startJobsWorker(
     if (!client) return;
     listener = client;
     client.on('notification', (message) => {
-      if (message.channel === 'dockflow_jobs') void drain();
+      if (message.channel === 'dockflow_jobs') fireAndForget('jobs drain on notify', drain());
     });
     const scheduleReconnect = (error?: Error) => {
       if (listener !== client) return;
@@ -148,21 +150,23 @@ export function startJobsWorker(
         await client.query('listen dockflow_jobs');
         listenerConnected = true;
         // Catch up on anything committed while we were not listening.
-        void drain();
+        fireAndForget('jobs drain after listen', drain());
       } catch (error) {
         scheduleReconnect(error instanceof Error ? error : new Error(String(error)));
-        await client.end().catch(() => {});
+        await client.end().catch((error: unknown) => {
+          reportCaughtError('jobs listener close after connect failure', error);
+        });
       }
     })();
   }
 
-  const pollTimer = setInterval(() => void drain(), config.pollMs);
+  const pollTimer = setInterval(() => fireAndForget('jobs drain on poll', drain()), config.pollMs);
   pollTimer.unref?.();
   connectListener();
-  void drain();
+  fireAndForget('jobs initial drain', drain());
 
   const handle: JobsWorkerHandle = {
-    wake: () => void drain(),
+    wake: () => fireAndForget('jobs drain on wake', drain()),
     status: () => ({
       running: !stopped,
       workerId,
@@ -180,7 +184,9 @@ export function startJobsWorker(
       listener = null;
       listenerConnected = false;
       if (activeWorker === handle) activeWorker = null;
-      await client?.end().catch(() => {});
+      await client?.end().catch((error: unknown) => {
+        reportCaughtError('jobs listener close on stop', error);
+      });
     },
   };
   activeWorker = handle;
