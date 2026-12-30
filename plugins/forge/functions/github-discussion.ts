@@ -23,3 +23,5 @@ export const REACTION_EMOJI: Record<DiscussionReaction, string> = {
 };
 
 export type ReactionGroup = { content: string; count: number; viewerHasReacted: boolean };
+export { normalizeReactionGroups } from '../../../packages/lib/src/github-discussion';
+export { pollPercent } from '../../../packages/lib/src/github-discussion';

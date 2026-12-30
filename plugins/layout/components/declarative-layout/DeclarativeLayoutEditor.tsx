@@ -1,3 +1,4 @@
+import { useShellLayoutConfig } from '../../../../packages/lib/src/shell-host/use-shell-layout-config';
 import { LayoutNodeView } from './LayoutNodeView';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {

@@ -1,3 +1,5 @@
+import { fetchAllKeysetPages } from '../../../../packages/lib/src/fetch-all-keyset-pages';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { getMusicHost } from '../music-host/get-music-host';
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';

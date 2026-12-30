@@ -1,3 +1,4 @@
+import { useResolvedTheme } from '../../../packages/lib/src/shell-host/use-resolved-theme';
 /**
  * Generated forms for shell layout edit mode: every settings-schema
  * field and every registered theme variable, rendered from the schema

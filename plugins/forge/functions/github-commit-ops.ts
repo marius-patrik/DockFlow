@@ -9,3 +9,6 @@ export interface CommitOpTarget {
   baseBranch: string;
   parentCount: number;
 }
+export { cherryPickGuidance } from '../../../packages/lib/src/github-commit-ops';
+export { commitSubject } from '../../../packages/lib/src/github-commit-ops';
+export { revertGuidance } from '../../../packages/lib/src/github-commit-ops';
