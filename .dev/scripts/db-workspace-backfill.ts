@@ -5,7 +5,7 @@
  * `workspace_id` in bounded batches, and prints per-table null counts
  * plus the NOT NULL readiness verdict. `--check` counts only and
  * writes nothing. Exits non-zero when contract tables still hold
- * nulls, so a host update can gate the `SET NOT NULL` flip on it.
+ * nulls, so a host update can gate on workspace convergence.
  * Runs as the migrator role when configured, like `db:push`.
  */
 if (import.meta.main) {

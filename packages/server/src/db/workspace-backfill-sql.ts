@@ -13,9 +13,9 @@
  *    version (null) converge on the next run; the stamp trigger
  *    (`workspace-stamp-sql.ts`) fills new writes at insert, so no
  *    writer can produce a fresh null. Contract tables below carry a
- *    validated `workspace_id is not null` CHECK; the literal
- *    `SET NOT NULL` flip is the final mechanical step once a deploy
- *    cycle proves zero nulls via `bun run db:backfill-workspaces`.
+ *    literal `SET NOT NULL` (migration 0026, after the serving host
+ *    reported zero nulls across all 26 workspace tables); this
+ *    backfill stays as the idempotent convergence path.
  * 3. `workspaces.storage_bytes` reconciles from the logical bytes of
  *    `file_versions` + `media_derivatives` + `doc_versions` (contracts §10 D9).
  *
@@ -59,7 +59,7 @@ export const WORKSPACE_BACKFILL_TABLES: ReadonlyArray<{
 /**
  * Contract tables: owner column is NOT NULL, so every row belongs to
  * exactly one personal workspace and `workspace_id` must end non-null
- * (validated CHECK today, `SET NOT NULL` as the final flip).
+ * (literal `SET NOT NULL` since migration 0026).
  * `audit_events`/`outbox_events` stay nullable by design: system/token
  * actors have no user, and workspace erasure set-nulls the trail.
  */

@@ -16,8 +16,9 @@ import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-s
  * DB slice 5 contract phase (PLAN row 21, issue #322): the stamp
  * trigger fills a null `workspace_id` from the row owner's personal
  * workspace on every workspace-owned table, contract tables carry a
- * validated `workspace_id is not null` CHECK, and the backfill job
- * reports NOT NULL readiness. Cross-tenant behaviour (each row stamps
+ * literal `SET NOT NULL` + `DEFAULT NULL` (migration 0026, gated on
+ * the serving host reporting zero nulls across all 26 workspace
+ * tables), and the backfill job reports convergence. Cross-tenant behaviour (each row stamps
  * its own owner's workspace, explicit shared workspaces preserved,
  * system audit rows stay null) is exercised against real Postgres in
  * the slice verification; these gates pin the wiring.
@@ -66,7 +67,7 @@ describe('workspace_id stamp trigger (row 21)', () => {
   });
 });
 
-describe('workspace_id contract CHECKs (row 21)', () => {
+describe('workspace_id NOT NULL contract (row 21)', () => {
   test('contract tables are the registry minus audit/outbox', () => {
     expect(WORKSPACE_CONTRACT_TABLES).toHaveLength(24);
     const names = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table);
@@ -77,18 +78,35 @@ describe('workspace_id contract CHECKs (row 21)', () => {
     );
   });
 
-  test('schema models the not-null check on contract tables only', () => {
-    const byTable = checkNamesByTable();
-    for (const { table } of WORKSPACE_CONTRACT_TABLES) {
-      expect(byTable.get(table)).toContain(`${table}_workspace_id_not_null`);
+  test('schema is NOT NULL + DEFAULT NULL on contract tables only', () => {
+    const checks = checkNamesByTable();
+    const columns = new Map<string, { notNull: boolean; hasDefault: boolean }>();
+    for (const value of Object.values(schema)) {
+      try {
+        const workspaceId = Object.values(getTableColumns(value as never)).find(
+          (column) => (column as { name: string }).name === 'workspace_id',
+        ) as { notNull: boolean; hasDefault: boolean } | undefined;
+        if (workspaceId) columns.set(getTableName(value as never), workspaceId);
+      } catch {
+        // Non-table exports (validators, constants) are not tables.
+      }
     }
-    // Audit/outbox keep exactly their pre-contract checks: nullable by design.
-    expect(byTable.get('audit_events')).toEqual([
+    for (const { table } of WORKSPACE_CONTRACT_TABLES) {
+      // NOT NULL with DEFAULT NULL: insert-optional in Drizzle, the
+      // stamp trigger resolves the default before NOT NULL checks.
+      expect(columns.get(table), table).toMatchObject({ notNull: true, hasDefault: true });
+      expect(checks.get(table) ?? []).not.toContain(`${table}_workspace_id_not_null`);
+    }
+    // Audit/outbox stay nullable, default-free, with exactly their
+    // pre-contract checks: system actors have no workspace.
+    expect(columns.get('audit_events')).toMatchObject({ notNull: false, hasDefault: false });
+    expect(columns.get('outbox_events')).toMatchObject({ notNull: false, hasDefault: false });
+    expect(checks.get('audit_events')).toEqual([
       'audit_events_actor_type',
       'audit_events_schema_version_positive',
       'audit_events_metadata_size_cap',
     ]);
-    expect(byTable.get('outbox_events')).toEqual([
+    expect(checks.get('outbox_events')).toEqual([
       'outbox_events_attempts_nonnegative',
       'outbox_events_status',
       'outbox_events_delivered_consistent',
@@ -118,6 +136,58 @@ describe('workspace_id contract CHECKs (row 21)', () => {
         `ALTER TABLE "${table}" VALIDATE CONSTRAINT "${table}_workspace_id_not_null"`,
       );
     }
+  });
+
+  test('migration 0026 backfills, asserts zero nulls, then flips', () => {
+    const flip = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0026_workspace_id_not_null.sql'),
+      'utf8',
+    );
+    expect(flip).toContain('-- contract:');
+    expect(flip).toContain(WORKSPACE_BACKFILL_SQL.trim());
+    const contractNames = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table).sort();
+    const asserted = [
+      ...flip.matchAll(/RAISE EXCEPTION 'workspace_id NOT NULL flip refused: null rows in (\w+)'/g),
+    ]
+      .map((match) => match[1]!)
+      .sort();
+    expect(asserted).toEqual(contractNames);
+    for (const verb of ['SET DEFAULT null', 'SET NOT NULL']) {
+      const altered = [
+        ...flip.matchAll(
+          new RegExp(`ALTER TABLE "(\\w+)" ALTER COLUMN "workspace_id" ${verb};`, 'g'),
+        ),
+      ]
+        .map((match) => match[1]!)
+        .sort();
+      expect(altered, verb).toEqual(contractNames);
+    }
+    const dropped = [
+      ...flip.matchAll(
+        /conname = '(\w+)_workspace_id_not_null' AND conrelid = '"\1"'::regclass AND contype = 'c'\) THEN ALTER TABLE "\1" DROP CONSTRAINT "\1_workspace_id_not_null";/g,
+      ),
+    ]
+      .map((match) => match[1]!)
+      .sort();
+    expect(dropped).toEqual(contractNames);
+    // Backfill first, every assertion before the first ALTER, and each
+    // interim CHECK drops only after its table's SET NOT NULL: no
+    // invariant gap, and a replay converges (idempotent backfill,
+    // asserts pass, SET NOT NULL idempotent, CHECK drop guarded on
+    // contype='c' so it can never remove the NOT NULL constraint
+    // PostgreSQL 17+ records under the same name).
+    expect(flip.indexOf('insert into workspaces')).toBeLessThan(flip.indexOf('RAISE EXCEPTION'));
+    expect(flip.lastIndexOf('RAISE EXCEPTION')).toBeLessThan(flip.indexOf('ALTER TABLE'));
+    for (const table of contractNames) {
+      const setAt = flip.indexOf(
+        `ALTER TABLE "${table}" ALTER COLUMN "workspace_id" SET NOT NULL;`,
+      );
+      const dropAt = flip.indexOf(`conname = '${table}_workspace_id_not_null'`);
+      expect(dropAt, table).toBeGreaterThan(setAt);
+    }
+    // Audit/outbox are never altered: nullable by design.
+    expect(flip).not.toContain('ALTER TABLE "audit_events"');
+    expect(flip).not.toContain('ALTER TABLE "outbox_events"');
   });
 
   test('db:push converges stamp+backfill before and after the push', () => {
@@ -175,12 +245,11 @@ describe('workspace backfill job (row 21)', () => {
 
 describe('workspace_id registry classification (row 49)', () => {
   test('every schema table with workspace_id is classified exactly once', () => {
-    // Registry tables (contract + audit/outbox) get backfill + stamp;
-    // the rest already carry a literal NOT NULL workspace_id (doc/file
-    // history, membership, invites), so no backfill can ever be owed.
-    // A new workspace_id table must join one side in the same change —
-    // otherwise it silently produces nulls the NOT NULL flip would
-    // later choke on.
+    // Contract registry tables and the doc/file-history, membership
+    // and invite tables carry a literal NOT NULL workspace_id;
+    // audit/outbox stay nullable by design. A new workspace_id table
+    // must join one side in the same change — otherwise it silently
+    // produces nulls outside the stamp/backfill registry.
     const alreadyNotNull = [
       'doc_updates',
       'doc_versions',
@@ -190,7 +259,9 @@ describe('workspace_id registry classification (row 49)', () => {
       'workspace_members',
     ];
     const classified = new Map<string, boolean>();
-    for (const { table } of WORKSPACE_BACKFILL_TABLES) classified.set(table, false);
+    for (const { table } of WORKSPACE_CONTRACT_TABLES) classified.set(table, true);
+    classified.set('audit_events', false);
+    classified.set('outbox_events', false);
     for (const table of alreadyNotNull) classified.set(table, true);
 
     const seen = new Map<string, boolean>();

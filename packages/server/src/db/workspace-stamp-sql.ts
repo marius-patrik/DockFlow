@@ -26,10 +26,10 @@ import { WORKSPACE_BACKFILL_TABLES } from './workspace-backfill-sql';
  *
  * Applied by the checked-in migration and by `bun run db:push`
  * (before and after the push), idempotent like the backfill SQL.
- * With the trigger live, contract tables carry a validated
- * `workspace_id is not null` CHECK (modelled in the Drizzle schema);
- * the literal `SET NOT NULL` flip follows once
- * `bun run db:backfill-workspaces` reports zero nulls on the host.
+ * With the trigger live, contract tables carry a literal
+ * `SET NOT NULL` + `DEFAULT NULL` (migration 0026): an omitted
+ * `workspace_id` defaults to null, this trigger stamps it, and only
+ * then does NOT NULL check the row.
  */
 export const WORKSPACE_STAMP_SQL = `
 create schema if not exists dockflow_private;

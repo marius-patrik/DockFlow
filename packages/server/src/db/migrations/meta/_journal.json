@@ -183,6 +183,13 @@
       "when": 1798584058448,
       "tag": "0025_search_projection_trgm",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798590810739,
+      "tag": "0026_workspace_id_not_null",
+      "breakpoints": true
     }
   ]
 }

@@ -26,7 +26,6 @@ describe('nodes writer planning (#298)', () => {
       kind: 'sheet',
       name: 'Budget',
       version: 1,
-      workspaceId: null,
       deletedAt: null,
     });
   });

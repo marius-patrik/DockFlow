@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { check, type PgColumn, uuid } from 'drizzle-orm/pg-core';
+import { uuid } from 'drizzle-orm/pg-core';
 import { workspaces } from './workspace-schema';
 
 /**
@@ -11,19 +11,43 @@ import { workspaces } from './workspace-schema';
  * (`packages/server/src/db/workspace-stamp-sql.ts` trigger fills a
  * null from the row owner's personal workspace, explicit values are
  * preserved), so no writer — current, previous version, backup
- * restore, panel SQL — can produce a null. The column stays nullable
- * in the schema until the final `SET NOT NULL` flip, gated on
- * `bun run db:backfill-workspaces` reporting zero nulls on the host;
- * until then contract tables carry `workspaceIdNotNullCheck`, the
- * validated CHECK that enforces the same invariant for writes.
- * Audit/outbox pass `'set null'` and carry no check: system actors
- * have no workspace and erasure never deletes the trail.
+ * restore, panel SQL — can produce a null. The serving host reported
+ * zero nulls across all 26 workspace tables, so contract tables now
+ * carry the literal `SET NOT NULL` (migration
+ * `0026_workspace_id_not_null`); the validated CHECKs that guarded
+ * the interim are dropped in the same migration, after NOT NULL is
+ * in force, so the invariant never has a gap.
+ *
+ * Contract columns keep `DEFAULT NULL`: Drizzle keeps `workspaceId`
+ * optional on insert for a column with a default, Postgres applies
+ * the default, and the stamp trigger replaces the null with the row
+ * owner's personal workspace before the NOT NULL check runs. Writers
+ * that omit `workspaceId` resolve through the trigger exactly as
+ * before, writers that pass an explicit workspace keep it, and an
+ * insert that somehow bypasses the trigger fails closed on NOT NULL
+ * instead of storing a null. The overloads keep each variant's
+ * builder type precise (a union return would widen the contract
+ * select type back to `string | null`).
+ *
+ * Audit/outbox pass `'set null'` and stay nullable with no default:
+ * system actors have no workspace and erasure never deletes the
+ * trail.
  */
-export function workspaceIdColumn(onDelete: 'cascade' | 'set null' = 'cascade') {
-  return uuid('workspace_id').references(() => workspaces.id, { onDelete });
+function contractWorkspaceIdColumn() {
+  return uuid('workspace_id')
+    .notNull()
+    .default(sql`null`)
+    .references(() => workspaces.id, { onDelete: 'cascade' });
 }
 
-/** Contract-phase invariant: every row on this table has a workspace. */
-export function workspaceIdNotNullCheck(tableName: string, column: PgColumn) {
-  return check(`${tableName}_workspace_id_not_null`, sql`${column} is not null`);
+function nullableWorkspaceIdColumn() {
+  return uuid('workspace_id').references(() => workspaces.id, { onDelete: 'set null' });
+}
+
+export function workspaceIdColumn(): ReturnType<typeof contractWorkspaceIdColumn>;
+export function workspaceIdColumn(
+  onDelete: 'set null',
+): ReturnType<typeof nullableWorkspaceIdColumn>;
+export function workspaceIdColumn(onDelete: 'cascade' | 'set null' = 'cascade') {
+  return onDelete === 'cascade' ? contractWorkspaceIdColumn() : nullableWorkspaceIdColumn();
 }
