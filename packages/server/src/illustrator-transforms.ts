@@ -32,6 +32,12 @@ import {
   puppetPinHandles,
   resolvePuppetPinClick,
 } from '@dockflow/client/lib/illustrator/puppet-pin-edit';
+import {
+  dragRepeatHandle,
+  hitTestRepeatHandle,
+  nudgeRepeatHandle,
+  repeatOverlay,
+} from '@dockflow/client/lib/illustrator/repeat-canvas-edit';
 import { recordTransform, transformAgain } from '@dockflow/client/lib/illustrator/transform-again';
 import {
   applyDialogTransform,
@@ -586,5 +592,69 @@ export const illustratorTransformProcedures = {
         ),
       };
       return { document: next, overlay: spineOverlay(result.spec), hit: null, refusal: null };
+    }),
+  repeatCanvasEdit: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeId: id,
+        mode: z.enum(['overlay', 'hit', 'drag', 'nudge']),
+        handleId: z.string().min(1).max(50).optional(),
+        point: vec.optional(),
+        tolerance: num.min(0).max(100).optional(),
+        steps: z.number().int().min(-1000).max(1000).optional(),
+        shift: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = doc(input);
+      const node = document.nodes.find((n) => n.id === input.nodeId);
+      if (node?.kind !== 'group' || !node.repeat) {
+        return {
+          document,
+          overlay: null,
+          hit: null,
+          refusal: 'node is not a repeat container' as string | null,
+        };
+      }
+      const bounds = nodeBounds(node);
+      const spec = node.repeat;
+      if (input.mode === 'overlay') {
+        return { document, overlay: repeatOverlay(spec, bounds), hit: null, refusal: null };
+      }
+      if (input.mode === 'hit') {
+        return {
+          document,
+          overlay: repeatOverlay(spec, bounds),
+          hit: input.point ? hitTestRepeatHandle(spec, bounds, input.point, input.tolerance) : null,
+          refusal: null,
+        };
+      }
+      const result =
+        input.mode === 'drag' && input.point && input.handleId
+          ? dragRepeatHandle(spec, bounds, input.handleId, input.point, { shift: input.shift })
+          : input.mode === 'nudge' && input.handleId
+            ? nudgeRepeatHandle(spec, input.handleId, input.steps ?? 1, { shift: input.shift })
+            : { ok: false as const, refusal: 'missing-handle-or-point' };
+      if (!result.ok) {
+        return {
+          document,
+          overlay: repeatOverlay(spec, bounds),
+          hit: null,
+          refusal: result.refusal as string | null,
+        };
+      }
+      const next = {
+        ...document,
+        nodes: document.nodes.map((n) =>
+          n.id === node.id && n.kind === 'group' ? { ...n, repeat: result.spec } : n,
+        ),
+      };
+      return {
+        document: next,
+        overlay: repeatOverlay(result.spec, bounds),
+        hit: null,
+        refusal: null,
+      };
     }),
 };
