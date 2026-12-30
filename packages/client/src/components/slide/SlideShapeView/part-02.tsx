@@ -1,20 +1,26 @@
 /** Part 2 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
-import type { CSSProperties } from 'react';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { fillCss, galleryShape, shapeEffectCss, shapeTransform3d } from '@/lib/slide-drawing';
+
+import {
+  fillCss,
+  galleryShape,
+  shapeEffectCss,
+  shapeTransform3d,
+} from '@dockflow/plugin-slide/functions/slide-drawing';
 import {
   paragraphRangeAt,
   smartCutSpacing,
   smartPasteSpacing,
   wordRangeAt,
-} from '@/lib/slide-editing';
-import { characterCss, SLIDE_FONT_SIZE } from '@/lib/slide-font';
+} from '@dockflow/plugin-slide/functions/slide-editing';
+import { characterCss, SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
 import {
   autoFitHeightIn,
   lineSpacingCss,
   shiftListLevels,
   textAlignCss,
-} from '@/lib/slide-paragraph';
+} from '@dockflow/plugin-slide/functions/slide-paragraph';
+import type { CSSProperties } from 'react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { withContentKeys } from '@/lib/with-content-keys';
 import type { SlideShapeViewProps } from './part-01';
 import { ChartView, CLIP_PATHS, IconView, ParagraphText, SmartArtView, TableView } from './part-01';

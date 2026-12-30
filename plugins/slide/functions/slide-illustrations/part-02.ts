@@ -1,6 +1,6 @@
 /** Part 2 of 2 — split from ../slide-illustrations.ts; entry re-exports all parts. */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { SLIDE_FONT_SIZE } from '../slide-font';
 import { makeSlideShape, type SlideDeck, type SlideShape } from '../slide-model';
 import type { ChartTypeId, ChartTypeInfo } from './part-01';

@@ -9,7 +9,7 @@ import {
   printJobOrder,
   printPageSetup,
   resolvePrintSlides,
-} from '../../../packages/client/src/lib/slide-print';
+} from '../../../plugins/slide/functions/slide-print';
 
 describe('slide print range', () => {
   test('custom range parses spans, singles, order and duplicates', () => {

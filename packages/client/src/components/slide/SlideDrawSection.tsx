@@ -1,7 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
 import {
   type DrawTool,
   INK_WIDTHS_PT,
@@ -11,8 +7,12 @@ import {
   type PenPreset,
   recogniseInk,
   replayDurationMs,
-} from '@/lib/slide-ink';
-import type { Slide, SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-ink';
+import type { Slide, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
 
 export interface DrawState {
   tool: DrawTool | null;

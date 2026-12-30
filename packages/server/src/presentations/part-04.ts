@@ -24,8 +24,8 @@ import {
   setPlaceholderPrompt,
   updateHandoutMaster,
   updateNotesMaster,
-} from '@dockflow/client/lib/slide-masters';
-import { slideDeckSchema, slideThemeSchema } from '@dockflow/client/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-masters';
+import { slideDeckSchema, slideThemeSchema } from '@dockflow/plugin-slide/functions/slide-model';
 import { z } from 'zod';
 import { protectedProcedure } from '../procedure';
 import { exportDeckToPdf } from '../slide-pdf';

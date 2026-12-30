@@ -4,7 +4,7 @@ import {
   blankSlide,
   makeSlideShape,
   slideDeckSchema,
-} from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-model';
 import {
   addGuide,
   addSection,
@@ -36,7 +36,7 @@ import {
   viewSummary,
   zoomLinks,
   zoomToSelectionPercent,
-} from '../../../packages/client/src/lib/slide-view';
+} from '../../../plugins/slide/functions/slide-view';
 
 function deck() {
   const d = blankDeck();

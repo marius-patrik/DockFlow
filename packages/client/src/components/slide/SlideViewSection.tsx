@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import type { Slide, SlideDeck, SlideShape, SlideViewSettings } from '@/lib/slide-model';
+import type {
+  Slide,
+  SlideDeck,
+  SlideShape,
+  SlideViewSettings,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import {
   addGuide,
   addSection,
@@ -39,7 +39,12 @@ import {
   ZOOM_PRESETS,
   zoomLinks,
   zoomToSelectionPercent,
-} from '@/lib/slide-view';
+} from '@dockflow/plugin-slide/functions/slide-view';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

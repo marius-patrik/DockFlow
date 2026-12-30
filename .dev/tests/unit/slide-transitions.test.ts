@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankDeck } from '../../../packages/client/src/lib/slide-model';
+import { blankDeck } from '../../../plugins/slide/functions/slide-model';
 import {
   applyTransition,
   applyTransitionToSection,
@@ -11,7 +11,7 @@ import {
   transitionPlan,
   transitionSummary,
   transitionsCatalogue,
-} from '../../../packages/client/src/lib/slide-transitions';
+} from '../../../plugins/slide/functions/slide-transitions';
 
 describe('slide transitions', () => {
   test('catalogue covers subtle + exciting PowerPoint kinds', () => {

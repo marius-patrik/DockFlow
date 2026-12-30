@@ -247,6 +247,10 @@
     "plugins/browser": {
       "entry": ["components/BrowserPanel.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/slide": {
+      "entry": ["functions/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

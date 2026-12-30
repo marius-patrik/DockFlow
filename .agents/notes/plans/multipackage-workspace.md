@@ -369,6 +369,14 @@ prefetch), and the router-derived entry types now live in the
 browser host types. The Scramjet assets stay at
 `packages/client/assets/scramjet`, served from `/scramjet/sw.js`
 unchanged. Client browser inventory 20 → 0.
+Slide functions tranche (2026-12-30) moved the lib/slide-*
+cluster (36 files) into `plugins/slide`
+(`@dockflow/plugin-slide`) importing `@dockflow/lib/...`
+directly (caught-error and omit-undefined already live in
+`packages/lib`); slide components (30) and the SlidePanel
+files (3) stay in client importing the plugin functions, and
+server imports the slide functions. Client slide inventory
+69 → 33.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

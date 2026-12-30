@@ -1,13 +1,6 @@
 import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
-import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { List, Workflow } from '@/components/AnimatedIcon';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { SMARTART_LAYOUTS } from '@/lib/slide-illustrations';
-import type { SlideShape } from '@/lib/slide-model';
+import { SMARTART_LAYOUTS } from '@dockflow/plugin-slide/functions/slide-illustrations';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import {
   BULLET_GALLERY,
   canConvertToSmartArt,
@@ -22,7 +15,14 @@ import {
   smartArtConversionPreview,
   suggestSmartArtLayout,
   toggleListType,
-} from '@/lib/slide-paragraph';
+} from '@dockflow/plugin-slide/functions/slide-paragraph';
+import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { List, Workflow } from '@/components/AnimatedIcon';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const btnClass =

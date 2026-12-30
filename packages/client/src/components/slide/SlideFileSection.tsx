@@ -1,3 +1,5 @@
+import { inspectSlideDeck, slideDeckInfo } from '@dockflow/plugin-slide/functions/slide-file';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +9,7 @@ import { fetchAllPresentationPages } from '@/lib/fetch-all-presentation-pages';
 import { inspectSlideDeck, slideDeckInfo, sortRecentPresentations } from '@/lib/slide-file';
 import type { SlideDeck } from '@/lib/slide-model';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useTRPC } from '@/lib/trpc';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

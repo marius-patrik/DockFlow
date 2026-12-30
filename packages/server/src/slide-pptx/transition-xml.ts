@@ -1,5 +1,8 @@
-import type { SlideTransition } from '@dockflow/client/lib/slide-model';
-import { normalizeTransition, transitionInfo } from '@dockflow/client/lib/slide-transitions';
+import type { SlideTransition } from '@dockflow/plugin-slide/functions/slide-model';
+import {
+  normalizeTransition,
+  transitionInfo,
+} from '@dockflow/plugin-slide/functions/slide-transitions';
 
 const DIR8: Record<SlideTransition['direction'], string> = {
   left: 'l',

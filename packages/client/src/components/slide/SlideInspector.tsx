@@ -1,3 +1,13 @@
+import type { SlideTextMatch } from '@dockflow/plugin-slide/functions/slide-editing';
+import { CHART_TYPES } from '@dockflow/plugin-slide/functions/slide-illustrations';
+import { SLIDE_LAYOUTS } from '@dockflow/plugin-slide/functions/slide-layouts';
+import type {
+  Slide,
+  SlideDeck,
+  SlideLayout,
+  SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import type { AlignMode, ArrangeMode } from '@dockflow/plugin-slide/functions/slide-operations';
 import { cloneElement, isValidElement, type ReactElement, useId } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -22,11 +32,6 @@ import { SlideReviewSection } from '@/components/slide/SlideReviewSection';
 import { SlideShowSection } from '@/components/slide/SlideShowSection';
 import { SlideTransitionsSection } from '@/components/slide/SlideTransitionsSection';
 import { SlideViewSection } from '@/components/slide/SlideViewSection';
-import type { SlideTextMatch } from '@/lib/slide-editing';
-import { CHART_TYPES } from '@/lib/slide-illustrations';
-import { SLIDE_LAYOUTS } from '@/lib/slide-layouts';
-import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
-import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 

@@ -1,7 +1,3 @@
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   ANIMATION_CATALOGUE,
   ANIMATION_SOUNDS,
@@ -20,8 +16,17 @@ import {
   reorderAnimation,
   shapePlayback,
   validateTrigger,
-} from '@/lib/slide-animations';
-import type { Slide, SlideAnimationEntry, SlideDeck, SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-animations';
+import type {
+  Slide,
+  SlideAnimationEntry,
+  SlideDeck,
+  SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

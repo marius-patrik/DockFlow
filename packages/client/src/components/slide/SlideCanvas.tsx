@@ -1,9 +1,9 @@
+import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
+import { eraseNearestDivider } from '@dockflow/plugin-slide/functions/slide-insert';
+import type { Slide, SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { type PointerEvent as ReactPointerEvent, type RefObject, useRef } from 'react';
 import type { DrawTableState } from '@/components/slide/SlideInsertSection';
 import { SlideShapeView } from '@/components/slide/SlideShapeView';
-import { SLIDE_FONT_SIZE } from '@/lib/slide-font';
-import { eraseNearestDivider } from '@/lib/slide-insert';
-import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
 
 const TRANSITION_CSS: Record<string, string> = {
   fade: 'slide-fade',

@@ -1,13 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   makeSlideShape,
   type Slide,
   type SlideDeck,
   type SlideRecordSettings,
-} from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 import {
   addRecordStroke,
   captionsFromTranscript,
@@ -24,7 +20,11 @@ import {
   setCaptions,
   setNarration,
   teleprompterLines,
-} from '@/lib/slide-record';
+} from '@dockflow/plugin-slide/functions/slide-record';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';

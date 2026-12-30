@@ -1,7 +1,7 @@
 /** Part 1 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
-import { type CSSProperties, createElement, type ReactElement } from 'react';
-import { highlightSegments } from '@/lib/slide-editing';
-import { characterCss } from '@/lib/slide-font';
+
+import { highlightSegments } from '@dockflow/plugin-slide/functions/slide-editing';
+import { characterCss } from '@dockflow/plugin-slide/functions/slide-font';
 import {
   histogramBins,
   quartiles,
@@ -9,9 +9,9 @@ import {
   slideIcon,
   smartArtNodes,
   waterfallSteps,
-} from '@/lib/slide-illustrations';
-import { evaluateSheetCells } from '@/lib/slide-insert';
-import type { SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-illustrations';
+import { evaluateSheetCells } from '@dockflow/plugin-slide/functions/slide-insert';
+import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import {
   autoFitScale,
   expandTabStops,
@@ -19,7 +19,8 @@ import {
   paragraphCss,
   paragraphLines,
   textAlignCss,
-} from '@/lib/slide-paragraph';
+} from '@dockflow/plugin-slide/functions/slide-paragraph';
+import { type CSSProperties, createElement, type ReactElement } from 'react';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 export const CLIP_PATHS: Record<string, string> = {

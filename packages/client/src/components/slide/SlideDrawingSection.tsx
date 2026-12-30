@@ -1,10 +1,3 @@
-import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   alignShapes,
   distributeShapes,
@@ -21,9 +14,16 @@ import {
   searchShapeGallery,
   selectionPaneRows,
   ungroupShapes,
-} from '@/lib/slide-drawing';
-import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
-import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
+} from '@dockflow/plugin-slide/functions/slide-drawing';
+import type { Slide, SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import type { AlignMode, ArrangeMode } from '@dockflow/plugin-slide/functions/slide-operations';
+import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const btnClass =

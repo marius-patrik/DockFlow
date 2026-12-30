@@ -1,4 +1,28 @@
 import {
+  captureFormat,
+  PASTE_MODES,
+  type PasteMode,
+  type SlideClipboardPayload,
+  type SlideFormatPaint,
+  shapesPayload,
+  shapeToSvgPicture,
+} from '@dockflow/plugin-slide/functions/slide-clipboard';
+import { selectAllShapeIds, selectObjectIds } from '@dockflow/plugin-slide/functions/slide-editing';
+import { resetSlideToLayout, SLIDE_LAYOUTS } from '@dockflow/plugin-slide/functions/slide-layouts';
+import type {
+  Slide,
+  SlideDeck,
+  SlideLayout,
+  SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import {
+  deleteSlides,
+  duplicateShape,
+  makeChartShape,
+  makeTableShape,
+} from '@dockflow/plugin-slide/functions/slide-operations';
+import { SLIDE_TEMPLATES } from '@dockflow/plugin-slide/functions/slide-templates';
+import {
   BarChart3,
   Bold,
   Circle,
@@ -31,25 +55,6 @@ import { useTranslation } from 'react-i18next';
 import { pasteModeLabel } from '@/components/slide/SlideClipboardPane';
 import { toast } from '@/components/ui/toast';
 import { useOmnibarContribution } from '@/lib/omnibar';
-import {
-  captureFormat,
-  PASTE_MODES,
-  type PasteMode,
-  type SlideClipboardPayload,
-  type SlideFormatPaint,
-  shapesPayload,
-  shapeToSvgPicture,
-} from '@/lib/slide-clipboard';
-import { selectAllShapeIds, selectObjectIds } from '@/lib/slide-editing';
-import { resetSlideToLayout, SLIDE_LAYOUTS } from '@/lib/slide-layouts';
-import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
-import {
-  deleteSlides,
-  duplicateShape,
-  makeChartShape,
-  makeTableShape,
-} from '@/lib/slide-operations';
-import { SLIDE_TEMPLATES } from '@/lib/slide-templates';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 

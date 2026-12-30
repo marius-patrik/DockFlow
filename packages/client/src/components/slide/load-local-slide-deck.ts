@@ -1,5 +1,9 @@
+import {
+  blankDeck,
+  type SlideDeck,
+  slideDeckSchema,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { blankDeck, type SlideDeck, slideDeckSchema } from '@/lib/slide-model';
 
 export const SLIDE_LOCAL_KEY = 'dockflow-slide-deck';
 

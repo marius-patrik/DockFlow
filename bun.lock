@@ -76,6 +76,8 @@
         "@dockflow/plugin-pcb": "workspace:*",
         "@dockflow/plugin-preferences": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
+        "@dockflow/plugin-slide": "workspace:*",
+        "@dockflow/plugin-terminal": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
         "@dockflow/plugin-terminal": "workspace:*",
         "@gsap/react": "^2.1.2",
@@ -208,6 +210,7 @@
         "@dockflow/plugin-keychain": "workspace:*",
         "@dockflow/plugin-pcb": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
+        "@dockflow/plugin-slide": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
         "@mercuryworkshop/wisp-js": "^0.5.4",
         "@modelcontextprotocol/server": "2.6.0",
@@ -469,6 +472,22 @@
         "zod": "^4.6.7",
       },
     },
+    "plugins/slide": {
+      "name": "@dockflow/plugin-slide",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "zod": "^4.6.7",
+      },
+    },
+    "plugins/terminal": {
+      "name": "@dockflow/plugin-terminal",
+        "@xterm/addon-fit": "^0.11.0",
+        "@xterm/addon-webgl": "^0.19.0",
+        "@xterm/xterm": "^6.0.0",
+        "lucide-react": "^1.96.0",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
     "plugins/vector": {
       "name": "@dockflow/plugin-vector",
       "version": "0.1.6241",
@@ -689,6 +708,9 @@
 
     "@dockflow/plugin-sheet": ["@dockflow/plugin-sheet@workspace:plugins/sheet"],
 
+    "@dockflow/plugin-slide": ["@dockflow/plugin-slide@workspace:plugins/slide"],
+
+    "@dockflow/plugin-terminal": ["@dockflow/plugin-terminal@workspace:plugins/terminal"],
     "@dockflow/plugin-vector": ["@dockflow/plugin-vector@workspace:plugins/vector"],
     "@dockflow/plugin-terminal": ["@dockflow/plugin-terminal@workspace:plugins/terminal"],
 

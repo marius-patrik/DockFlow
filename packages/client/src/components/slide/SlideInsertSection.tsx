@@ -1,11 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   buildPhotoAlbumDeck,
   clipRect,
@@ -22,8 +14,16 @@ import {
   searchStockImages,
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
-} from '@/lib/slide-insert';
-import type { SlideDeck, SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-insert';
+import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { useQuery } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useTRPC } from '@/lib/trpc';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';

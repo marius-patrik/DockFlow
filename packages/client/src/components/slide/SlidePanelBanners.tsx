@@ -1,7 +1,11 @@
+import {
+  PASTE_MODES,
+  type PasteMode,
+  type SlideClipboardPayload,
+} from '@dockflow/plugin-slide/functions/slide-clipboard';
+import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { pasteModeLabel } from '@/components/slide/SlideClipboardPane';
 import { Button } from '@/components/ui/button';
-import { PASTE_MODES, type PasteMode, type SlideClipboardPayload } from '@/lib/slide-clipboard';
-import type { SlideDeck } from '@/lib/slide-model';
 
 export interface SlidePanelBannersProps {
   recovery: SlideDeck | null;

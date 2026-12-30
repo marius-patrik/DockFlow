@@ -1,8 +1,9 @@
-import { useRef } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import type { Slide, SlideDeck, SlideTransition, TransitionKind } from '@/lib/slide-model';
+import type {
+  Slide,
+  SlideDeck,
+  SlideTransition,
+  TransitionKind,
+} from '@dockflow/plugin-slide/functions/slide-model';
 import {
   applyTransitionToAll,
   applyTransitionToSection,
@@ -13,7 +14,11 @@ import {
   TRANSITION_SOUNDS,
   transitionInfo,
   transitionSummary,
-} from '@/lib/slide-transitions';
+} from '@dockflow/plugin-slide/functions/slide-transitions';
+import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

@@ -1,5 +1,24 @@
 /** Extracted from ../SlidePanel.tsx (ratchet split): slide deck state, persistence and show-mode hook (part 1). Behavior preserved verbatim. */
 
+import { clickStepCount } from '@dockflow/plugin-slide/functions/slide-animations';
+import { actionVerdict, resolveLink } from '@dockflow/plugin-slide/functions/slide-illustrations';
+import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
+import { createSlideFromLayout } from '@dockflow/plugin-slide/functions/slide-layouts';
+import type {
+  Slide,
+  SlideDeck,
+  SlideLayout,
+  SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import {
+  captionText,
+  keepShowInk,
+  normalizeShowSettings,
+  rehearseKeep,
+  type ShowInkStroke,
+  showSequence,
+} from '@dockflow/plugin-slide/functions/slide-show';
+import { transitionSound } from '@dockflow/plugin-slide/functions/slide-transitions';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +50,7 @@ import {
 } from '@/lib/slide-show';
 import { transitionSound } from '@/lib/slide-transitions';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useTRPC } from '@/lib/trpc';
 
 export const RECOVERY_KEY = 'dockflow-slide-recovery';
 

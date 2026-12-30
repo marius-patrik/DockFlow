@@ -6,7 +6,7 @@ import {
   slideDeckSchema,
   slideMasterSchema,
   slideSchema,
-} from '@dockflow/client/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 import JSZip from 'jszip';
 import { decodeXml } from './decode-xml';
 import { EMU_PER_INCH } from './emu-per-inch';

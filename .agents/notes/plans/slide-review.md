@@ -4,7 +4,7 @@ Off `origin/dev` (slice 19 §9 Record landed). No new dependencies, no
 profile special cases. Old decks parse unchanged (all fields defaulted).
 Form follows function.
 
-## Model (`packages/client/src/lib/slide-model.ts`)
+## Model (`plugins/slide/functions/slide-model.ts`)
 
 - Deck `reviewSettings` (prefault): proofing language, auto-detect
   language, check spelling / grammar / contextual spelling / repeated
@@ -16,7 +16,7 @@ Form follows function.
   (kind insertion/deletion/formatting/slide, slide/shape ids, before /
   after text, author, accepted/rejected/pending).
 
-## Engine (`packages/client/src/lib/slide-review.ts`, pure)
+## Engine (`plugins/slide/functions/slide-review.ts`, pure)
 
 - `reviewCatalogue`, `normalizeReviewSettings`, `reviewSummary`.
 - Text harvest: every shape text + speaker notes, with slide/shape ids.

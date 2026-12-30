@@ -1,6 +1,6 @@
-import { omitUndefined } from '@/lib/omit-undefined';
-import { smartArtLayout } from '@/lib/slide-illustrations';
-import type { SlideShape } from '@/lib/slide-model';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { smartArtLayout } from './slide-illustrations';
+import type { SlideShape } from './slide-model';
 
 /** Slide §2.4 Paragraph engine (slice 7): pure paragraph/list formatting
  * shared by the panel, server procedures (auto-MCP) and PPTX conversion.

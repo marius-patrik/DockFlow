@@ -1,10 +1,3 @@
-import { useMutation } from '@tanstack/react-query';
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
 import {
   applyBackgroundFill,
   applyColorVariant,
@@ -31,8 +24,20 @@ import {
   themeColors,
   themeToXml,
   withThemeColors,
-} from '@/lib/slide-design';
-import type { Slide, SlideBackgroundFill, SlideDeck, SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-design';
+import type {
+  Slide,
+  SlideBackgroundFill,
+  SlideDeck,
+  SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { useMutation } from '@tanstack/react-query';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
 import { useTRPC } from '@/lib/trpc';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';

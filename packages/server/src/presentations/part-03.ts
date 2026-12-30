@@ -15,7 +15,7 @@ import {
   removeAnimation,
   reorderAnimation,
   shapePlayback,
-} from '@dockflow/client/lib/slide-animations';
+} from '@dockflow/plugin-slide/functions/slide-animations';
 import {
   applyBackgroundFill,
   applyColorVariant,
@@ -30,8 +30,8 @@ import {
   resizeDeck,
   saveCustomTheme,
   themeToXml,
-} from '@dockflow/client/lib/slide-design';
-import { masterCatalogue } from '@dockflow/client/lib/slide-masters';
+} from '@dockflow/plugin-slide/functions/slide-design';
+import { masterCatalogue } from '@dockflow/plugin-slide/functions/slide-masters';
 import {
   breakMediaLink,
   captionAt,
@@ -40,7 +40,7 @@ import {
   parseWebVtt,
   playbackPlan,
   svgToShapes,
-} from '@dockflow/client/lib/slide-media';
+} from '@dockflow/plugin-slide/functions/slide-media';
 import {
   slideAnimationEntrySchema,
   slideBackgroundFillSchema,
@@ -54,7 +54,7 @@ import {
   slideThemeSchema,
   slideTransitionSchema,
   slideViewSettingsSchema,
-} from '@dockflow/client/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 import {
   addRecordStroke,
   captionsFromTranscript,
@@ -68,7 +68,7 @@ import {
   recordSummary,
   setCaptions,
   setNarration,
-} from '@dockflow/client/lib/slide-record';
+} from '@dockflow/plugin-slide/functions/slide-record';
 import {
   accessibilityCheck,
   addAutoCorrect,
@@ -96,7 +96,7 @@ import {
   thesaurusLookup,
   translateDeck,
   translateText,
-} from '@dockflow/client/lib/slide-review';
+} from '@dockflow/plugin-slide/functions/slide-review';
 import {
   clearTimings,
   copyCustomShow,
@@ -109,7 +109,7 @@ import {
   showCatalogue,
   showSequence,
   showSummary,
-} from '@dockflow/client/lib/slide-show';
+} from '@dockflow/plugin-slide/functions/slide-show';
 import {
   applyTransition,
   applyTransitionToAll,
@@ -121,7 +121,7 @@ import {
   transitionPlan,
   transitionSummary,
   transitionsCatalogue,
-} from '@dockflow/client/lib/slide-transitions';
+} from '@dockflow/plugin-slide/functions/slide-transitions';
 import {
   addGuide,
   addSection,
@@ -145,7 +145,7 @@ import {
   viewCatalogue,
   viewSummary,
   zoomLinks,
-} from '@dockflow/client/lib/slide-view';
+} from '@dockflow/plugin-slide/functions/slide-view';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';

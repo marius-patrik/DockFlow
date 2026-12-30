@@ -1,12 +1,3 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   CHAR_SPACING_PRESETS,
   type ChangeCaseMode,
@@ -22,8 +13,17 @@ import {
   stepFontSize,
   substituteFont,
   themeColours,
-} from '@/lib/slide-font';
-import type { SlideDeck, SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-font';
+import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const btnClass =

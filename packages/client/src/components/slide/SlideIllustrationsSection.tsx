@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import { makeGalleryShape, searchShapeGallery } from '@/lib/slide-drawing';
+import {
+  makeGalleryShape,
+  searchShapeGallery,
+} from '@dockflow/plugin-slide/functions/slide-drawing';
 import {
   actionVerdict,
   CHART_TYPES,
@@ -21,8 +20,12 @@ import {
   normaliseLink,
   SMARTART_LAYOUTS,
   searchIcons,
-} from '@/lib/slide-illustrations';
-import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-illustrations';
+import type { Slide, SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

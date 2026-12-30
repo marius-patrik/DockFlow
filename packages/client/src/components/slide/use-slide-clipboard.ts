@@ -1,8 +1,3 @@
-import { type MutableRefObject, useCallback, useEffect, useState } from 'react';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {
   PASTE_MODES,
   type PasteMode,
@@ -14,10 +9,19 @@ import {
   serializeClipboardPayload,
   shapesPayload,
   slidesPayload,
-} from '@/lib/slide-clipboard';
-import { smartPasteSpacing } from '@/lib/slide-editing';
-import { makeSlideShape, type SlideDeck, type SlideShape } from '@/lib/slide-model';
-import { deleteSlides } from '@/lib/slide-operations';
+} from '@dockflow/plugin-slide/functions/slide-clipboard';
+import { smartPasteSpacing } from '@dockflow/plugin-slide/functions/slide-editing';
+import {
+  makeSlideShape,
+  type SlideDeck,
+  type SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { deleteSlides } from '@dockflow/plugin-slide/functions/slide-operations';
+import { type MutableRefObject, useCallback, useEffect, useState } from 'react';
+import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 
 export const SLIDE_PASTE_MODE_KEY = 'dockflow-slide-default-paste-mode';
 

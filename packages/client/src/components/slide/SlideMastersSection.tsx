@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { DESIGN_THEMES, resizeDeck, SLIDE_SIZE_PRESETS } from '@/lib/slide-design';
+import {
+  DESIGN_THEMES,
+  resizeDeck,
+  SLIDE_SIZE_PRESETS,
+} from '@dockflow/plugin-slide/functions/slide-design';
 import {
   applyLayoutDefToSlide,
   applyMaster,
@@ -33,8 +33,17 @@ import {
   setPlaceholderPrompt,
   updateHandoutMaster,
   updateNotesMaster,
-} from '@/lib/slide-masters';
-import type { Slide, SlideDeck, SlidePlaceholderType, SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-masters';
+import type {
+  Slide,
+  SlideDeck,
+  SlidePlaceholderType,
+  SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

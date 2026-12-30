@@ -1,7 +1,7 @@
+import type { Slide, SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { EyeOff, Star } from 'lucide-react';
 import type { MutableRefObject } from 'react';
 import { Button } from '@/components/ui/button';
-import type { Slide, SlideDeck } from '@/lib/slide-model';
 
 export interface SlideThumbnailProps {
   deck: SlideDeck;

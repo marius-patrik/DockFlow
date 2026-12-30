@@ -1,13 +1,13 @@
-import { ClipboardPaste, Paintbrush, Scissors, Trash2, X } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import {
   clipboardPreview,
   PASTE_MODES,
   type PasteMode,
   type SlideClipboardPayload,
   serializeClipboardPayload,
-} from '@/lib/slide-clipboard';
+} from '@dockflow/plugin-slide/functions/slide-clipboard';
+import { ClipboardPaste, Paintbrush, Scissors, Trash2, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 
 const MODE_LABELS: Record<PasteMode, string> = {
   'keep-source': 'Keep source formatting',

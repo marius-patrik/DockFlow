@@ -1,7 +1,3 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { omitUndefined } from '@/lib/omit-undefined';
 import {
   addComment,
   applyWordArt,
@@ -30,8 +26,12 @@ import {
   setCommentResolved,
   symbolFromCode,
   WORDART_STYLES,
-} from '@/lib/slide-comments-text';
-import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-comments-text';
+import type { Slide, SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { omitUndefined } from '@/lib/omit-undefined';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

@@ -1,7 +1,3 @@
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   breakMediaLink,
   classifyMediaSource,
@@ -11,8 +7,12 @@ import {
   playbackPlan,
   searchStockVideos,
   svgToShapes,
-} from '@/lib/slide-media';
-import type { SlideDeck, SlideShape } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-media';
+import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

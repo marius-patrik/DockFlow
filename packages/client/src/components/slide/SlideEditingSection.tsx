@@ -1,11 +1,3 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import {
   type AutoCorrectOptions,
   DEFAULT_AUTOCORRECT,
@@ -14,8 +6,16 @@ import {
   type SlideTextMatch,
   selectAllShapeIds,
   selectObjectIds,
-} from '@/lib/slide-editing';
-import type { Slide, SlideDeck } from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-editing';
+import type { Slide, SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 export interface SlideEditingPrefs extends AutoCorrectOptions {

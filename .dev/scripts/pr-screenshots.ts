@@ -160,6 +160,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'plugins/image/', surfaces: ['image'] },
   { prefix: 'plugins/cad/', surfaces: ['cad'] },
   { prefix: 'plugins/browser/', surfaces: ['browser'] },
+  { prefix: 'plugins/slide/functions/', surfaces: ['slide'] },
   { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'layout'] },
   { prefix: '.data/resourcepacks/', surfaces: ['shell', 'appearance'] },
   { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'appearance'] },

@@ -3,7 +3,7 @@
 Stacked on slice 18 (`agent/slide-parity-slice18`). No new dependencies,
 no profile special cases. Old decks parse unchanged (all fields defaulted).
 
-## Model (`packages/client/src/lib/slide-model.ts`)
+## Model (`plugins/slide/functions/slide-model.ts`)
 
 - Per slide `recording` (prefault): narration data URL + mime + duration +
   recorded-at, ink/laser strokes with per-point `tMs`, caption cues
@@ -13,7 +13,7 @@ no profile special cases. Old decks parse unchanged (all fields defaulted).
   slide, camera/mic toggles, teleprompter speed + font size, publish
   target name (recorded only).
 
-## Engine (`packages/client/src/lib/slide-record.ts`, pure)
+## Engine (`plugins/slide/functions/slide-record.ts`, pure)
 
 - `recordCatalogue`, `normalizeRecordSettings`, `recordSummary`.
 - Narration: `setNarration` (retake replaces; writes slide timing from

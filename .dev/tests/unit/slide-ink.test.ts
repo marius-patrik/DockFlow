@@ -15,8 +15,8 @@ import {
   simplifyInk,
   strokeEraseIds,
   strokeLengthIn,
-} from '../../../packages/client/src/lib/slide-ink';
-import { makeSlideShape } from '../../../packages/client/src/lib/slide-model';
+} from '../../../plugins/slide/functions/slide-ink';
+import { makeSlideShape } from '../../../plugins/slide/functions/slide-model';
 
 const pt = (x: number, y: number, t = 0): InkPoint => ({
   x,

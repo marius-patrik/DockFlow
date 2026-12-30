@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { makeSlideShape, type SlideDeck, type SlideShape } from './slide-model';
 
 /** Slide §3.6 Media engine (slice 14): pure classification, trim/fade,

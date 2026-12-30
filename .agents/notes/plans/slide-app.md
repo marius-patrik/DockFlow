@@ -5,7 +5,7 @@ the maintainer chose custom Slide editor + PptxGenJS export + pptx parser import
 
 ## Contract
 
-Deck model (`packages/client/src/lib/slide-model.ts`, shared client/server, zod-validated):
+Deck model (`plugins/slide/functions/slide-model.ts`, shared client/server, zod-validated):
 `SlideDeck { title, widthIn, heightIn, theme, footerText, showSlideNumber,
 showFooter, showDate, slides[] }`,
 `Slide { id, background, notes, layout, hidden, transition, shapes[] }`,
@@ -18,7 +18,7 @@ star, table, chart. Coordinates are inches, origin top-left — the PPTX unit.
 Every field added after slice 1 carries a zod default/prefault, so decks
 saved by older builds parse unchanged (smoke-tested).
 
-Layouts/themes/sizes (`packages/client/src/lib/slide-layouts.ts`): 8 layouts (title,
+Layouts/themes/sizes (`plugins/slide/functions/slide-layouts.ts`): 8 layouts (title,
 title-content, two-content, section, title-only, blank, comparison,
 picture-caption), 6 built-in themes, 6 slide-size presets.
 `createSlideFromLayout` themes + scales placeholders;
@@ -26,7 +26,7 @@ picture-caption), 6 built-in themes, 6 slide-size presets.
 free shapes; `applyThemeToDeck` restyles backgrounds, placeholders and
 section bands deck-wide. Pure deck operations (duplicate, arrange, align,
 find/replace, table/chart factories, visible-slide list) live in
-`packages/client/src/lib/slide-operations.ts`.
+`plugins/slide/functions/slide-operations.ts`.
 
 Server (`packages/server/src/presentations.ts`, tRPC `presentations.*`, therefore
 MCP tools `dockflow_presentations_*` automatically):
@@ -78,7 +78,7 @@ round-trip verified by `.dev/scripts/slide-smoke.ts`. Everything else stays
 unchecked in the parity list.
 
 Slice 3 parity scope: built-in template gallery (6 templates, Business/
-Education/Creative categories, search; `packages/client/src/lib/slide-templates.ts`,
+Education/Creative categories, search; `plugins/slide/functions/slide-templates.ts`,
 server `presentations.templates`/`createFromTemplate`, File menu submenu),
 Save a Copy (`presentations.duplicate` by id or current deck), delete
 slide(s) and reset slide to layout defaults (placeholder text preserved),
@@ -102,7 +102,7 @@ off-slide content, hyperlinks, alt-text gaps, embedded images, properties
 present — with a remove-all for notes/hidden/off-slide findings);
 AutoRecover (client snapshot to localStorage every 30s while dirty,
 recovery offer on open when snapshot is newer than the saved row,
-restore/discard; pure decision logic in packages/client/src/lib/slide-file.ts).
+restore/discard; pure decision logic in plugins/slide/functions/slide-file.ts).
 All new procedures auto-MCP. No new dependencies, no DB schema change
 (properties/final/pin live in deck JSON). Panel surface:
 packages/client/src/components/slide/SlideFileSection.tsx in the inspector sidebar.
@@ -110,7 +110,7 @@ packages/client/src/components/slide/SlideFileSection.tsx in the inspector sideb
 Slice 11 parity scope (§4 Draw): ink shapes on the deck model
 (kind 'ink', points in inches with pressure/tilt/time, tool
 pen/highlighter/pencil, width, colour, opacity, dash); pure engine
-packages/client/src/lib/slide-ink.ts (RDP simplify, bounds, hit-test, stroke/point
+plugins/slide/functions/slide-ink.ts (RDP simplify, bounds, hit-test, stroke/point
 erase with splitting, lasso select, move/resize, Ink to Shape
 recognition line/rect/ellipse/triangle, convert to freeform shape,
 replay timeline, pen presets/custom sets, ruler angle snap + readout);

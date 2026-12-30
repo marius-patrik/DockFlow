@@ -1,4 +1,4 @@
-import type { SlideDeck, SlideShape, SlideTheme } from '@/lib/slide-model';
+import type { SlideDeck, SlideShape, SlideTheme } from './slide-model';
 
 /** Slide §2.3 Font engine (slice 6): pure character formatting shared by
  * the panel, the server procedures (auto-MCP) and PPTX conversion. */

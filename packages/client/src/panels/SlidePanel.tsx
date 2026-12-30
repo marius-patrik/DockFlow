@@ -1,3 +1,26 @@
+import { captureFormat, moveSlides } from '@dockflow/plugin-slide/functions/slide-clipboard';
+import {
+  autoCorrectText,
+  autoFormatLine,
+  autoFormatText,
+  detectHyperlink,
+  type SlideTextMatch,
+} from '@dockflow/plugin-slide/functions/slide-editing';
+import { drawnTableShape } from '@dockflow/plugin-slide/functions/slide-insert';
+import { applyLayoutToSlide } from '@dockflow/plugin-slide/functions/slide-layouts';
+import {
+  makeSlideShape,
+  type Slide,
+  type SlideShape,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import {
+  type AlignMode,
+  type ArrangeMode,
+  alignShapeToSlide,
+  arrangeShape,
+  duplicateSlide,
+} from '@dockflow/plugin-slide/functions/slide-operations';
+import { formatShowClock, type ShowInkStroke } from '@dockflow/plugin-slide/functions/slide-show';
 import { ImagePlus } from 'lucide-react';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { SlideCanvas } from '@/components/slide/SlideCanvas';
@@ -12,25 +35,6 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
-import {
-  autoCorrectText,
-  autoFormatLine,
-  autoFormatText,
-  detectHyperlink,
-  type SlideTextMatch,
-} from '@/lib/slide-editing';
-import { drawnTableShape } from '@/lib/slide-insert';
-import { applyLayoutToSlide } from '@/lib/slide-layouts';
-import { makeSlideShape, type Slide, type SlideShape } from '@/lib/slide-model';
-import {
-  type AlignMode,
-  type ArrangeMode,
-  alignShapeToSlide,
-  arrangeShape,
-  duplicateSlide,
-} from '@/lib/slide-operations';
-import { formatShowClock, type ShowInkStroke } from '@/lib/slide-show';
 import { useSlidePanel } from './SlidePanel/use-slide-panel';
 import { RECOVERY_KEY, useSlidePanelCore } from './SlidePanel/use-slide-panel-core';
 export function SlidePanel() {

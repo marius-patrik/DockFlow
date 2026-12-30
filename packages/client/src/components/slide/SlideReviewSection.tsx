@@ -1,16 +1,10 @@
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { SLIDE_FONT_SIZE } from '@/lib/slide-font';
+import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
 import {
   makeSlideShape,
   type Slide,
   type SlideDeck,
   type SlideReviewSettings,
-} from '@/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
 import {
   accessibilityCheck,
   addAutoCorrect,
@@ -42,7 +36,13 @@ import {
   thesaurusLookup,
   translateDeck,
   translateText,
-} from '@/lib/slide-review';
+} from '@dockflow/plugin-slide/functions/slide-review';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =
