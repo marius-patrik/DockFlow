@@ -1,6 +1,6 @@
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { Db, MediaRegistrationResult } from './blob-register-media';
-import type { LocalBlobStore } from './blob-store';
+import type { BlobStore } from './blob-store';
 import { blobs, musicTracks, videoLibraryItems } from './db/schema';
 import { mediaContentType } from './media-content-type';
 
@@ -10,8 +10,8 @@ function isMissingFile(error: unknown): boolean {
 
 export async function registerMediaBlobs(
   db: Db,
-  store: LocalBlobStore,
-  options: { limit?: number } = {},
+  store: BlobStore,
+  options: { limit?: number; ownerId?: string } = {},
 ): Promise<MediaRegistrationResult> {
   const limit = options.limit ?? 50;
   if (!Number.isSafeInteger(limit) || limit < 1) {
@@ -34,7 +34,7 @@ export async function registerMediaBlobs(
   ): Promise<void> => {
     result.scanned += 1;
     result.byKind[kind].scanned += 1;
-    let put: Awaited<ReturnType<LocalBlobStore['putFile']>>;
+    let put: Awaited<ReturnType<BlobStore['putFile']>>;
     try {
       put = await store.putFile(sourcePath);
     } catch (error) {
@@ -66,6 +66,7 @@ export async function registerMediaBlobs(
     .where(
       and(
         eq(musicTracks.residency, 'server'),
+        options.ownerId ? eq(musicTracks.userId, options.ownerId) : undefined,
         sql`${musicTracks.location} is not null`,
         isNull(musicTracks.blobSha),
       ),
@@ -94,7 +95,13 @@ export async function registerMediaBlobs(
   const video = await db
     .select({ id: videoLibraryItems.id, path: videoLibraryItems.path })
     .from(videoLibraryItems)
-    .where(and(eq(videoLibraryItems.missing, false), isNull(videoLibraryItems.blobSha)))
+    .where(
+      and(
+        eq(videoLibraryItems.missing, false),
+        isNull(videoLibraryItems.blobSha),
+        options.ownerId ? eq(videoLibraryItems.userId, options.ownerId) : undefined,
+      ),
+    )
     .orderBy(asc(videoLibraryItems.id))
     .limit(limit);
   for (const row of video) {

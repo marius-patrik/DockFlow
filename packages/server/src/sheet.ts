@@ -200,14 +200,15 @@ export const sheetRouter = t.router({
           .insert(sheetWorkbooks)
           .values({ userId: ctx.session.user.id, workspaceId, name: input.name, workbook })
           .returning();
+        if (!inserted) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
         await syncSheetSave(tx, {
           userId: ctx.session.user.id,
           workspaceId,
-          workbookId: inserted?.id,
-          name: inserted?.name,
+          workbookId: inserted.id,
+          name: inserted.name,
           workbook,
         });
-        return inserted!;
+        return inserted;
       });
       return toClient(row);
     }),
@@ -248,14 +249,15 @@ export const sheetRouter = t.router({
           })
           .where(eq(sheetWorkbooks.id, input.id))
           .returning();
+        if (!updated) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
         await syncSheetSave(tx, {
           userId: ctx.session.user.id,
           workspaceId,
-          workbookId: updated?.id,
-          name: updated?.name,
-          workbook: sheetWorkbookSchema.parse(updated?.workbook),
+          workbookId: updated.id,
+          name: updated.name,
+          workbook: sheetWorkbookSchema.parse(updated.workbook),
         });
-        return updated!;
+        return updated;
       });
       return toClient(row);
     }),
@@ -302,14 +304,15 @@ export const sheetRouter = t.router({
           .insert(sheetWorkbooks)
           .values({ userId: ctx.session.user.id, workspaceId, name: input.name, workbook })
           .returning();
+        if (!inserted) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
         await syncSheetSave(tx, {
           userId: ctx.session.user.id,
           workspaceId,
-          workbookId: inserted?.id,
-          name: inserted?.name,
+          workbookId: inserted.id,
+          name: inserted.name,
           workbook,
         });
-        return inserted!;
+        return inserted;
       });
       return toClient(row);
     }),
