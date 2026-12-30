@@ -25,7 +25,7 @@ import { checklistDuplicateTitles } from './checklist-duplicate-titles';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { sectionsForShard, type VerifySection } from './verify-shards';
-import { manifestVersions } from './version-manifests';
+import { checkVersionManifests } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 const quick = process.argv.includes('--quick');
@@ -135,16 +135,15 @@ if (inSection('docs')) {
 // --- Version manifest drift: one scheme, every manifest in
 // version-manifests.ts carries the root version. ------------------
 if (inSection('docs')) {
-  const versions = manifestVersions(root);
-  const entries = Object.entries(versions);
-  const rootVersion = versions['package.json'];
-  const drift = entries.filter(([, version]) => version !== rootVersion);
+  // Version gate: equality + the semver-sum scheme + bun.lock agreement,
+  // so a uniformly legacy-stamped (0.0.<count>) tree also fails.
+  const check = checkVersionManifests(root);
   record(
     'version manifests unified',
-    drift.length === 0 ? 'pass' : 'fail',
-    drift.length === 0
-      ? `${entries.length} manifests at ${rootVersion}`
-      : drift.map(([manifest, version]) => `${manifest}=${version}`).join(', '),
+    check.problems.length === 0 ? 'pass' : 'fail',
+    check.problems.length === 0
+      ? `${Object.keys(check.versions).length} manifests at ${check.version}`
+      : check.problems.join('; '),
   );
 }
 
@@ -202,6 +201,14 @@ if (inSection('tests'))
 if (inSection('docs')) await run('quality zero gates', ['bun', '.dev/scripts/ratchets.ts']);
 if (inSection('static'))
   await run('theme registry/CSS drift', ['bun', '.dev/scripts/theme-drift.ts']);
+// Generated plugin index drift (Cordis plan D4): the checked-in
+// client/server/services modules match the plugins/ folder scan.
+if (inSection('static'))
+  await run('generated plugin index drift', [
+    'bun',
+    '.dev/scripts/generate-plugin-index.ts',
+    '--check',
+  ]);
 if (inSection('static'))
   await run('WCAG contrast audit', ['bun', '.dev/scripts/contrast-audit.ts']);
 // Production-grade bar (TODO row 35): measured criteria report;
@@ -405,6 +412,14 @@ if (inSection('headless') && noHeadless) {
     await run('headless flow tests (e2e)', ['bun', 'run', '.dev/scripts/e2e-flow.ts'], {
       timeoutMs: 600_000,
     });
+    // Passkey enrol + sign-in ceremony with a virtual authenticator
+    // against a spawned localhost API server (PLAN row 63): proves
+    // RP ID/origin derivation and the Better Auth ceremony end to end.
+    await run(
+      'headless passkey ceremony (virtual authenticator)',
+      ['bun', 'run', '.dev/scripts/passkey-ceremony-e2e.ts'],
+      { timeoutMs: 300_000 },
+    );
     // Automated client smoke: every menu, every panel, safe-click
     // every labelled button; console/network blockers fail. The owner
     // hand-tests only what needs their judgement.

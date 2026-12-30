@@ -49,6 +49,7 @@ import {
 import { resolveAccountMenuPlacement } from '@/lib/account-menu/resolve-account-menu-placement';
 import { linkSocial, signOut, useSession } from '@/lib/auth-client';
 import { estimatePasswordStrength } from '@/lib/auth-form/estimate-password-strength';
+import { passkeySignInDiagnostic } from '@/lib/auth-form/passkey-sign-in-diagnostic';
 import { passkeySupport } from '@/lib/auth-form/passkey-support';
 import { passwordStrengthLabel } from '@/lib/auth-form/password-strength-label';
 import { AUTH_PASSWORD_MIN_LENGTH } from '@/lib/auth-form/validate-auth-password';
@@ -114,9 +115,11 @@ export function usePasskeyEnabled() {
       live = false;
     };
   }, []);
+  const isSecureContext = typeof window !== 'undefined' && window.isSecureContext;
+  const hasPublicKeyCredential = typeof PublicKeyCredential !== 'undefined';
   const support = passkeySupport({
-    isSecureContext: typeof window !== 'undefined' && window.isSecureContext,
-    hasPublicKeyCredential: typeof PublicKeyCredential !== 'undefined',
+    isSecureContext,
+    hasPublicKeyCredential,
     conditionalMediationAvailable: conditionalUi,
   });
   const originMatches =
@@ -125,6 +128,17 @@ export function usePasskeyEnabled() {
   return {
     enabled: Boolean(configured?.passkey) && originMatches && support.supported,
     conditionalUi: support.conditionalUi,
+    // Why the button is absent when the server has passkeys but this
+    // page cannot run the ceremony (PLAN row 63); null when enabled
+    // or when the server has no passkeys at all.
+    diagnostic: passkeySignInDiagnostic({
+      configLoaded: configured !== undefined,
+      serverConfigured: Boolean(configured?.passkey),
+      ceremonyOrigins: configured?.passkeyOrigins ?? [],
+      currentOrigin: typeof window !== 'undefined' ? window.location.origin : '',
+      isSecureContext,
+      hasPublicKeyCredential,
+    }),
   };
 }
 

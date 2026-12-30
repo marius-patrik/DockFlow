@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { RenderProperties } from '../../../packages/client/src/components/blender/RenderProperties';
 import {
   applyRenderOperator,
   applyViewTransform,
@@ -256,5 +259,21 @@ describe('blender rendering & compositor', () => {
     const svg = freestyleSvg(normalizeRender(document), [[0, 0, 10, 10]]);
     expect(svg).toContain('stroke-width="2"');
     expect(svg).toContain('M 0 0 L 10 10');
+  });
+
+  test('Advance job is disabled until a job is queued or running', () => {
+    // advanceJob throws when no queued/running job exists, so the
+    // button must not offer the action in that state (client-smoke
+    // clicked it after the queued job completed: 400 blocker).
+    const advanceButton = (document: ReturnType<typeof defaultSceneDocument>) => {
+      const html = renderToString(
+        createElement(RenderProperties, { document, onOperator: () => undefined }),
+      );
+      return html.match(/<button[^>]*>Advance job<\/button>/)?.[0] ?? '';
+    };
+    const document = defaultSceneDocument();
+    expect(advanceButton(document)).toContain('disabled=""');
+    applyRenderOperator(document, 'queueJob');
+    expect(advanceButton(document)).not.toContain('disabled=""');
   });
 });

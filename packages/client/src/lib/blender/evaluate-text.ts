@@ -402,10 +402,15 @@ function triangulateContour(contour: Contour, idOf: (ring: number, i: number) =>
           return false;
         }
         const p = candidate.point;
+        // On the ear boundary counts as blocking: glyph stems carry
+        // collinear vertices (e.g. DejaVu "k" inner stem), and an ear
+        // whose diagonal passes through one clips into a self-touching
+        // remainder that stalls ear clipping, leaving cap holes and
+        // non-manifold edges.
         return (
-          cross2(prev.point, current.point, p) > 1e-12 &&
-          cross2(current.point, next.point, p) > 1e-12 &&
-          cross2(next.point, prev.point, p) > 1e-12
+          cross2(prev.point, current.point, p) > -1e-12 &&
+          cross2(current.point, next.point, p) > -1e-12 &&
+          cross2(next.point, prev.point, p) > -1e-12
         );
       });
       if (blocked) continue;

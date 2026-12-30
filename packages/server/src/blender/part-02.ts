@@ -82,7 +82,7 @@ import { volumeProcedures } from '../blender-volume';
 import { pointCloudPresetInput, volumePresetInput } from '../blender-volume-input';
 import { workspacesProcedures } from '../blender-workspaces';
 import { worldProcedures } from '../blender-worlds';
-import { removeNodeIdentity, syncNodeIdentity } from '../nodes-writer';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import {
   baseMeshOf,
@@ -101,12 +101,19 @@ export const blenderRouter = t.router({
       .from(blenderScenes)
       .where(eq(blenderScenes.userId, ctx.session.user.id))
       .orderBy(desc(blenderScenes.updatedAt));
-    return rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      objectCount: (row.document as BlenderSceneDocument).objects.length,
-      updatedAt: row.updatedAt.toISOString(),
-    }));
+    const trashed = await trashedNodeSourceIds(db, {
+      ownerId: ctx.session.user.id,
+      kind: 'blender',
+      sourceIds: rows.map((row) => row.id),
+    });
+    return rows
+      .filter((row) => !trashed.has(row.id))
+      .map((row) => ({
+        id: row.id,
+        name: row.name,
+        objectCount: (row.document as BlenderSceneDocument).objects.length,
+        updatedAt: row.updatedAt.toISOString(),
+      }));
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -166,18 +173,20 @@ export const blenderRouter = t.router({
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const deleted = await db
-        .delete(blenderScenes)
+      const [row] = await db
+        .select({ id: blenderScenes.id, name: blenderScenes.name })
+        .from(blenderScenes)
         .where(and(eq(blenderScenes.id, input.id), eq(blenderScenes.userId, ctx.session.user.id)))
-        .returning({ id: blenderScenes.id });
-      if (deleted.length === 0)
-        throw new TRPCError({ code: 'NOT_FOUND', message: 'Scene not found' });
-      await removeNodeIdentity(db, {
+        .limit(1);
+      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Scene not found' });
+      // Delete = trash (database.md §11); purge hard-deletes.
+      await trashNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'blender',
-        sourceId: input.id,
+        sourceId: row.id,
+        name: row.name,
       });
-      return { deleted: true };
+      return { deleted: true, trashed: true };
     }),
   addObject: protectedProcedure
     .input(
