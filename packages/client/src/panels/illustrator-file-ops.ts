@@ -13,6 +13,7 @@ import {
 import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
 import { loadVectorPreferences } from '@/lib/illustrator/preferences';
 import { resolveVectorBlackExport } from '@/lib/illustrator/resolve-vector-black-export';
+import { pushVectorHistory } from '@/lib/illustrator/preferences';
 import { promptText } from '@/lib/prompt/prompt-text';
 import type { useIllustratorPointerUp } from './illustrator-pointer-up';
 
@@ -34,6 +35,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
     setLastSavedAt,
     undoRef,
     redoRef,
+    vectorPrefs,
     listQuery,
     createMutation,
     updateMutation,
@@ -250,7 +252,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
   const undo = () => {
     const prev = undoRef.current.pop();
     if (prev) {
-      redoRef.current.push({ label: prev.label, document: doc });
+      pushVectorHistory(redoRef.current, { label: prev.label, document: doc }, vectorPrefs);
       setDoc(prev.document);
       setStatus(`Undo: ${prev.label}`);
     } else setStatus('Nothing to undo');
@@ -258,7 +260,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
   const redo = () => {
     const next = redoRef.current.pop();
     if (next) {
-      undoRef.current.push({ label: next.label, document: doc });
+      pushVectorHistory(undoRef.current, { label: next.label, document: doc }, vectorPrefs);
       setDoc(next.document);
       setStatus(`Redo: ${next.label}`);
     } else setStatus('Nothing to redo');

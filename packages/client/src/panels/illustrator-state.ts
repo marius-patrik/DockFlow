@@ -40,6 +40,7 @@ import {
 import {
   loadVectorPreferences,
   trimVectorHistory,
+  pushVectorHistory,
   VECTOR_PREFERENCES_EVENT,
   VECTOR_WORKSPACE_STORAGE_KEY,
   vectorPerformance,
@@ -293,7 +294,7 @@ export function useIllustratorState() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   // Preferences (WorkspacePanel catalogue) applied live to the canvas:
   // keyboardIncrement nudge, canvasColor surround, preciseCursors,
-  // antiAliasedArtwork rendering.
+  // antiAliasedArtwork rendering, performance.historyStates undo depth.
   const [vectorPrefs, setVectorPrefs] = useState(() => {
     // Synced workspace settings refresh the mirror first, so canvas
     // preferences follow the account even before Workspace opens.
@@ -353,10 +354,7 @@ export function useIllustratorState() {
   const undoRef = useRef<{ label: string; document: VectorDocument }[]>([]);
   const redoRef = useRef<{ label: string; document: VectorDocument }[]>([]);
   const pushHistory = (label: string, document: VectorDocument) => {
-    undoRef.current = trimVectorHistory(
-      [...undoRef.current, { label, document }],
-      vectorPerformance(vectorPrefsRef.current).historyCap,
-    );
+    pushVectorHistory(undoRef.current, { label, document }, vectorPrefsRef.current);
     redoRef.current = [];
   };
 
@@ -378,10 +376,7 @@ export function useIllustratorState() {
     }
     setSessionFlags((flags) => ({ ...flags, dirty: true }));
     setDoc((prev) => {
-      undoRef.current = trimVectorHistory(
-        [...undoRef.current, { label, document: prev }],
-        vectorPerformance(vectorPrefsRef.current).historyCap,
-      );
+      pushVectorHistory(undoRef.current, { label, document: prev }, vectorPrefsRef.current);
       redoRef.current = [];
       return next;
     });

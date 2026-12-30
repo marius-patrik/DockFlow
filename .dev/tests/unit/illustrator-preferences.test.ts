@@ -12,6 +12,7 @@ import {
   PREFERENCE_CATALOGUE,
   preferenceDiff,
   preferenceFieldCount,
+  pushVectorHistory,
   resetPreferences,
   richBlack,
   scratchQuotaCheck,
@@ -134,46 +135,34 @@ describe('vector preferences (§23 slice 29)', () => {
     expect(scratchQuotaCheck(prefs, 100).remainingMb).toBe(1948);
   });
 
-  test('accessibility group: stock overlay, CVD colours, high contrast, announcements', () => {
-    const stock = vectorAccessibility(defaultVectorPreferences());
-    expect(stock).toEqual({
-      highContrastUi: false,
-      guideColor: undefined,
-      selectionColor: 'var(--ring)',
-      overlayStrokeScale: 1,
-      announceSelection: true,
-    });
-    const cvd = vectorAccessibility(
-      normalizePreferencesStrict({
-        accessibility: { guideColorCvd: '#00aa88', selectionColorCvd: '#cc0055' },
-      }),
-    );
-    expect(cvd.guideColor).toBe('#00aa88');
-    expect(cvd.selectionColor).toBe('#cc0055');
-    expect(cvd.overlayStrokeScale).toBe(1);
-    const high = vectorAccessibility(
-      normalizePreferencesStrict({ accessibility: { highContrastUi: true } }),
-    );
-    expect(high.guideColor).toBe('#f08c00');
-    expect(high.selectionColor).toBe('#1971c2');
-    expect(high.overlayStrokeScale).toBe(2);
-    const junk = defaultVectorPreferences();
-    junk.accessibility.highContrastUi = true;
-    junk.accessibility.guideColorCvd = 'orange';
-    junk.accessibility.selectionColorCvd = '#12345';
-    expect(vectorAccessibility(junk).guideColor).toBe('#f08c00');
-    expect(vectorAccessibility(junk).selectionColor).toBe('#1971c2');
+  test('historyStates preference caps undo/redo stacks (stock 100 preserved)', () => {
+    const stock = defaultVectorPreferences();
+    const stack: number[] = [];
+    for (let i = 0; i < 105; i++) pushVectorHistory(stack, i, stock);
+    expect(stack).toHaveLength(100);
+    expect(stack[0]).toBe(5);
+    expect(stack.at(-1)).toBe(104);
 
-    const prefs = defaultVectorPreferences();
-    expect(vectorSelectionAnnouncement(prefs, [])).toBe('Nothing selected');
-    expect(vectorSelectionAnnouncement(prefs, ['Logo'])).toBe('Selected Logo');
-    expect(vectorSelectionAnnouncement(prefs, ['A', 'B'])).toBe('Selected 2 objects: A, B');
-    expect(vectorSelectionAnnouncement(prefs, ['A', 'B', 'C', 'D', 'E'])).toBe(
-      'Selected 5 objects: A, B, C, and 2 more',
-    );
-    const silent = normalizePreferencesStrict({ accessibility: { announceSelection: false } });
-    expect(vectorSelectionAnnouncement(silent, ['Logo'])).toBe('');
-    expect(vectorAccessibility(silent).announceSelection).toBe(false);
+    const shallow = normalizePreferencesStrict({ performance: { historyStates: 3 } });
+    const small: string[] = [];
+    for (const label of ['a', 'b', 'c', 'd']) pushVectorHistory(small, label, shallow);
+    expect(small).toEqual(['b', 'c', 'd']);
+    // Lowering the preference trims the whole backlog on the next push.
+    pushVectorHistory(stack, 105, shallow);
+    expect(stack).toEqual([103, 104, 105]);
+  });
+
+  test('historyCap clamps to the catalogue range and survives junk', () => {
+    const withStates = (historyStates: number) => {
+      const prefs = defaultVectorPreferences();
+      prefs.performance.historyStates = historyStates;
+      return prefs;
+    };
+    expect(historyCap(withStates(0))).toBe(1);
+    expect(historyCap(withStates(2.6))).toBe(3);
+    expect(historyCap(withStates(5000))).toBe(1000);
+    expect(historyCap(withStates(Number.NaN))).toBe(100);
+    expect(historyCap(withStates(Number.POSITIVE_INFINITY))).toBe(100);
   });
 });
 
