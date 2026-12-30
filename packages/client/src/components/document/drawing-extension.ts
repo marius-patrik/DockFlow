@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type DocumentDrawing,
   drawingBoxStyle,
@@ -30,7 +31,12 @@ export const DocumentDrawingNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeDocumentDrawing(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document drawing attribute',
+              error,
+              'a malformed drawing attribute reads as no drawing',
+            );
             return null;
           }
         },
