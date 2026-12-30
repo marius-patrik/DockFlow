@@ -12,6 +12,7 @@ import {
 import { assessGithubPatScopes } from '@dockflow/client/lib/github-pat/assess-github-pat-scopes';
 import { assessGithubPatExpiration } from '@dockflow/client/lib/github-pat/github-pat-expiration';
 import { normalizeGithubPat } from '@dockflow/client/lib/github-pat/normalize-github-pat';
+import { resolveGithubStoredHostname } from '@dockflow/client/lib/resolve-github-stored-hostname';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
@@ -370,9 +371,14 @@ export async function getStoredGitHubConnection(
   const row = await getConnectionRow(userId);
   if (!row) return null;
   try {
+    // Blank persisted hostname is corruption, not github.com: refuse
+    // the stored connection rather than send its token (and the
+    // sessions handoff) to the wrong host.
+    const hostname = resolveGithubStoredHostname(row.hostname);
+    if (!hostname) return null;
     return {
       token: decryptPassword(row.tokenEncrypted),
-      hostname: normalizeGithubHostname(row.hostname),
+      hostname,
     };
   } catch (error) {
     ignoreCaughtError(
@@ -561,15 +567,30 @@ async function currentStatus(userId: string): Promise<GithubAuthStatus> {
 
   const row = await getConnectionRow(userId);
   if (row) {
-    return statusShape({
-      state: 'connected',
-      login: row.login,
-      avatarUrl: row.avatarUrl,
-      scopes: row.scopes,
-      authMethod:
-        row.authMethod === 'pat' || row.authMethod === 'oauth' ? row.authMethod : 'device',
-      hostname: normalizeGithubHostname(row.hostname),
-    });
+    // Same fail-closed rule as getStoredGitHubConnection: a blank or
+    // invalid persisted hostname never reports connected to
+    // github.com; fall through to adoption / not-connected instead.
+    let hostname: string | null = null;
+    try {
+      hostname = resolveGithubStoredHostname(row.hostname);
+    } catch (error) {
+      ignoreCaughtError(
+        'current status stored hostname in github auth',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
+    }
+    if (hostname) {
+      return statusShape({
+        state: 'connected',
+        login: row.login,
+        avatarUrl: row.avatarUrl,
+        scopes: row.scopes,
+        authMethod:
+          row.authMethod === 'pat' || row.authMethod === 'oauth' ? row.authMethod : 'device',
+        hostname,
+      });
+    }
   }
   try {
     const adopted = await adoptExistingToken(userId);
