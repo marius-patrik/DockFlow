@@ -469,7 +469,7 @@ describe('land-all / merge-queue in real git repos', () => {
       expect(readFileSync(path.join(repo.dir, 'ok.txt'), 'utf8')).toBe('ok\n');
       expect(repo.git('branch', '--list', 'screenshots')).toContain('screenshots');
       expect(repo.git('ls-remote', 'origin', 'screenshots')).toContain('screenshots');
-      expect(repo.git('ls-tree', '--name-only', 'dev')).not.toContain('shots.txt');
+      expect(repo.git('ls-tree', '--name-only', 'dev')).toBe('code.txt\nok.txt');
     } finally {
       repo.cleanup();
     }

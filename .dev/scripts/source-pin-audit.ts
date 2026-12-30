@@ -22,17 +22,124 @@
  * the dominant form in this tree — a classifier that only knows the
  * raw calls misses most pins, and one that counts every toContain in
  * a file that reads anything counts behavioural assertions as pins).
+ *
+ * Absence assertions are the sibling class: `.not.toContain(...)` /
+ * `.not.toMatch(...)` assert mere absence, where the rule is the exact
+ * positive result (the set kept, the redacted output, the argv). Their
+ * count is gated at zero: the scanner below strips string literals and
+ * comments first, so classifier fixtures quoting the pattern as data
+ * stay data, and only real assertions count.
  */
 
 export interface SourcePinFile {
   path: string;
   snippetPins: number;
+  absenceAssertions: number;
   scannerGate: boolean;
 }
 
 export interface SourcePinAudit {
   files: SourcePinFile[];
-  totals: { files: number; filesWithPins: number; snippetPins: number; scannerGates: number };
+  totals: {
+    files: number;
+    filesWithPins: number;
+    snippetPins: number;
+    absenceAssertions: number;
+    scannerGates: number;
+  };
+}
+
+interface StripCursor {
+  i: number;
+  out: string;
+}
+
+/** Skip a // or /* comment starting at the cursor. */
+function skipComment(text: string, cursor: StripCursor): void {
+  if (text[cursor.i + 1] === '/') {
+    while (cursor.i < text.length && text[cursor.i] !== '\n') cursor.i++;
+    return;
+  }
+  cursor.i += 2;
+  while (cursor.i < text.length && !(text[cursor.i] === '*' && text[cursor.i + 1] === '/')) {
+    if (text[cursor.i] === '\n') cursor.out += '\n';
+    cursor.i++;
+  }
+  cursor.i += 2;
+}
+
+/** Skip a single/double-quoted literal starting at the cursor. */
+function skipQuoted(text: string, cursor: StripCursor): void {
+  const quote = text[cursor.i] as string;
+  cursor.i++;
+  while (cursor.i < text.length && text[cursor.i] !== quote && text[cursor.i] !== '\n') {
+    cursor.i += text[cursor.i] === '\\' ? 2 : 1;
+  }
+  cursor.i++;
+  cursor.out += "''";
+}
+
+/**
+ * Consume template-literal text from the cursor (just past the opening
+ * backtick, or just past a substitution's closing brace). Returns true
+ * when it stopped at a `${` substitution the caller must scan as code.
+ */
+function consumeTemplate(text: string, cursor: StripCursor): boolean {
+  while (cursor.i < text.length && text[cursor.i] !== '`') {
+    if (text[cursor.i] === '\\') cursor.i += 2;
+    else if (text[cursor.i] === '$' && text[cursor.i + 1] === '{') {
+      cursor.i += 2;
+      return true;
+    } else {
+      if (text[cursor.i] === '\n') cursor.out += '\n';
+      cursor.i++;
+    }
+  }
+  if (text[cursor.i] === '`') cursor.i++;
+  return false;
+}
+
+/** Source text with string literals and comments blanked out. */
+function stripStringsAndComments(text: string): string {
+  const cursor: StripCursor = { i: 0, out: '' };
+  // Brace depth inside each open template substitution.
+  const substitutions: number[] = [];
+  while (cursor.i < text.length) {
+    const ch = text[cursor.i] as string;
+    const next = text[cursor.i + 1] ?? '';
+    if (ch === '/' && (next === '/' || next === '*')) {
+      skipComment(text, cursor);
+    } else if (ch === "'" || ch === '"') {
+      skipQuoted(text, cursor);
+    } else if (ch === '`') {
+      cursor.i++;
+      cursor.out += "''";
+      if (consumeTemplate(text, cursor)) substitutions.push(1);
+    } else if (ch === '{' && substitutions.length > 0) {
+      substitutions[substitutions.length - 1] = (substitutions.at(-1) as number) + 1;
+      cursor.out += ch;
+      cursor.i++;
+    } else if (ch === '}' && substitutions.length > 0) {
+      substitutions[substitutions.length - 1] = (substitutions.at(-1) as number) - 1;
+      cursor.i++;
+      if (substitutions.at(-1) === 0) {
+        substitutions.pop();
+        if (consumeTemplate(text, cursor)) substitutions.push(1);
+      } else {
+        cursor.out += ch;
+      }
+    } else {
+      cursor.out += ch;
+      cursor.i++;
+    }
+  }
+  return cursor.out;
+}
+
+/** Real `.not.toContain` / `.not.toMatch` assertions in one test file. */
+export function countAbsenceAssertions(text: string): number {
+  const code = stripStringsAndComments(text);
+  return [...code.matchAll(/\.not\.(?:toContain|toMatch)\s*\(/g)].length;
 }
 
 const IDENT = '[A-Za-z_$][\\w$]*';
@@ -117,21 +224,27 @@ export function auditSourcePins(path: string, text: string): SourcePinFile {
   const readsSource = /readFileSync|readSourceWithParts|globSync|readdirSync/.test(text);
   const scannerGate =
     readsSource && /expect\(\s*(?:offenders|violations)\s*\)\.toEqual\(\[\]\)/.test(text);
-  return { path, snippetPins, scannerGate };
+  return { path, snippetPins, absenceAssertions: countAbsenceAssertions(text), scannerGate };
 }
 
 /** Audit a set of test files, worst pin counts first. */
 export function auditSourcePinFiles(files: { path: string; text: string }[]): SourcePinAudit {
   const audited = files
     .map((file) => auditSourcePins(file.path, file.text))
-    .filter((file) => file.snippetPins > 0 || file.scannerGate)
-    .sort((a, b) => b.snippetPins - a.snippetPins || a.path.localeCompare(b.path));
+    .filter((file) => file.snippetPins > 0 || file.absenceAssertions > 0 || file.scannerGate)
+    .sort(
+      (a, b) =>
+        b.snippetPins - a.snippetPins ||
+        b.absenceAssertions - a.absenceAssertions ||
+        a.path.localeCompare(b.path),
+    );
   return {
     files: audited,
     totals: {
       files: files.length,
       filesWithPins: audited.filter((file) => file.snippetPins > 0).length,
       snippetPins: audited.reduce((sum, file) => sum + file.snippetPins, 0),
+      absenceAssertions: audited.reduce((sum, file) => sum + file.absenceAssertions, 0),
       scannerGates: audited.filter((file) => file.scannerGate).length,
     },
   };
@@ -149,5 +262,14 @@ if (import.meta.main) {
       path: `.dev/tests/unit/${name}`,
       text: readFileSync(path.join(dir, name), 'utf8'),
     }));
-  console.log(JSON.stringify(auditSourcePinFiles(files), null, 2));
+  const audit = auditSourcePinFiles(files);
+  console.log(JSON.stringify(audit, null, 2));
+  // Zero gate: absence assertions assert the exact positive result
+  // instead (AGENTS.md, Tests prove what the app does).
+  if (process.argv.includes('--gate') && audit.totals.absenceAssertions > 0) {
+    console.error(
+      `absence-assertion gate: ${audit.totals.absenceAssertions} .not.toContain/.not.toMatch assertion(s); assert the exact positive result`,
+    );
+    process.exit(1);
+  }
 }

@@ -216,6 +216,20 @@ export const widgets = pgTable(
 });
 
 describe('serial -> UUIDv7 expand phase (row 67)', () => {
+  // The exact statement sequence of an expand migration: add the
+  // nullable column, backfill it, index it. The contract phase owns
+  // every destructive step, so this sequence is the whole migration.
+  const statementVerbs = (sql: string): string[] =>
+    sql
+      .replace(/--[^\n]*/g, '')
+      .split(';')
+      .map((statement) => statement.trim())
+      .filter(Boolean)
+      .map(
+        (statement) =>
+          statement.match(/^(ALTER TABLE|CREATE UNIQUE INDEX|[A-Z]+)/)?.[1] ?? statement,
+      );
+  const expandVerbs = ['ALTER TABLE', 'UPDATE', 'CREATE UNIQUE INDEX'];
   test('expand SQL adds, backfills and indexes uuid_id, keeping the serial PK', () => {
     const sql = uuidv7ExpandSql('video_bookmarks');
     expect(sql).toContain('ALTER TABLE "video_bookmarks" ADD COLUMN IF NOT EXISTS "uuid_id" uuid;');
@@ -223,10 +237,7 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
     expect(sql).toContain(
       'CREATE UNIQUE INDEX IF NOT EXISTS "video_bookmarks_uuid_id_idx" ON "video_bookmarks" ("uuid_id");',
     );
-    // Expand only: the contract phase owns every destructive step.
-    for (const destructive of ['DROP', 'SET NOT NULL', 'ALTER COLUMN', 'RENAME']) {
-      expect(sql).not.toContain(destructive);
-    }
+    expect(statementVerbs(sql)).toEqual(expandVerbs);
   });
 
   test('backfill hex assembly yields a v7 id timestamped from created_at', () => {
@@ -289,9 +300,7 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
     );
     expect(migration).toContain(uuidv7ExpandSql('chat_messages').split('\n')[0] ?? '');
     expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "chat_messages_uuid_id_idx"');
-    for (const destructive of ['DROP', 'SET NOT NULL', 'ALTER COLUMN', 'RENAME']) {
-      expect(migration).not.toContain(destructive);
-    }
+    expect(statementVerbs(migration)).toEqual(expandVerbs);
   });
 
   test('diagrams carries the expand column beside its serial PK', () => {
@@ -309,9 +318,7 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
     );
     expect(migration).toContain(uuidv7ExpandSql('diagrams').split('\n')[0] ?? '');
     expect(migration).toContain('CREATE UNIQUE INDEX IF NOT EXISTS "diagrams_uuid_id_idx"');
-    for (const destructive of ['DROP', 'SET NOT NULL', 'ALTER COLUMN', 'RENAME']) {
-      expect(migration).not.toContain(destructive);
-    }
+    expect(statementVerbs(migration)).toEqual(expandVerbs);
   });
 });
 

@@ -191,17 +191,25 @@ describe('layout edit guarantees', () => {
   });
 
   test('every real tab setting in the schema reaches the tab inspector', () => {
-    const keys = tabSettingFields(SETTINGS_SCHEMA.sections).map((f) => f.key);
-    for (const key of [
+    expect(tabSettingFields(SETTINGS_SCHEMA.sections).map((f) => f.key)).toEqual([
       'workbench.editor.showTabs',
+      'appearance.tabDisplay',
+      'appearance.tabCloseVisibility',
+      'appearance.tabStyle',
+      'appearance.tabPlusAlignment',
+      'appearance.tabBarPosition',
+      'appearance.tabBarVisibility',
+      'editor.tabSize',
       'editor.previewTabs',
       'editor.previewTabItalic',
       'editor.pinnedTabSizing',
+      'editor.tabSizing',
       'editor.wrapTabs',
-      'appearance.tabBarPosition',
-    ]) {
-      expect(keys).toContain(key);
-    }
-    expect(keys).not.toContain('database.showInternalTables');
+      'editor.tabHeight',
+      'terminal.tabTitle',
+      'terminal.integrated.tabs.enabled',
+      'browser.tabGroups',
+      'browser.tabGroupDefaultColor',
+    ]);
   });
 });

@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { auditSourcePinFiles, auditSourcePins } from '../../scripts/source-pin-audit';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import {
+  auditSourcePinFiles,
+  auditSourcePins,
+  countAbsenceAssertions,
+} from '../../scripts/source-pin-audit';
 
 describe('source-snippet pin audit (PLAN row 34)', () => {
   test('exact snippet pins on source text count; behavioural assertions do not', () => {
@@ -13,6 +19,7 @@ describe('source-snippet pin audit (PLAN row 34)', () => {
     expect(auditSourcePins('pinned.test.ts', pinned)).toEqual({
       path: 'pinned.test.ts',
       snippetPins: 2,
+      absenceAssertions: 0,
       scannerGate: false,
     });
   });
@@ -33,6 +40,7 @@ describe('source-snippet pin audit (PLAN row 34)', () => {
     expect(auditSourcePins('helper.test.ts', pinned)).toEqual({
       path: 'helper.test.ts',
       snippetPins: 3,
+      absenceAssertions: 1,
       scannerGate: false,
     });
   });
@@ -46,6 +54,7 @@ describe('source-snippet pin audit (PLAN row 34)', () => {
     expect(auditSourcePins('scanner.test.ts', scanner)).toEqual({
       path: 'scanner.test.ts',
       snippetPins: 0,
+      absenceAssertions: 0,
       scannerGate: true,
     });
   });
@@ -62,7 +71,34 @@ describe('source-snippet pin audit (PLAN row 34)', () => {
         text: "const s = readFileSync('b.ts', 'utf8');\nexpect(s).toContain('x');\nexpect(s).toContain('y');",
       },
     ]);
-    expect(audit.totals).toEqual({ files: 3, filesWithPins: 2, snippetPins: 3, scannerGates: 0 });
+    expect(audit.totals).toEqual({
+      files: 3,
+      filesWithPins: 2,
+      snippetPins: 3,
+      absenceAssertions: 0,
+      scannerGates: 0,
+    });
     expect(audit.files.map((file) => file.path)).toEqual(['two.test.ts', 'one.test.ts']);
+  });
+  test('absence assertions count as code; quoted fixtures and comments are data', () => {
+    expect(countAbsenceAssertions("expect(args).not.toContain('-i');")).toBe(1);
+    expect(countAbsenceAssertions('expect(out).not.toMatch(/secret/);')).toBe(1);
+    expect(countAbsenceAssertions('const fixture = "expect(css).not.toContain(x)";')).toBe(0);
+    expect(countAbsenceAssertions('// expect(css).not.toContain(x)')).toBe(0);
+    expect(countAbsenceAssertions('const s = `a $' + '{expect(x).not.toContain(y)} b`;')).toBe(1);
+    expect(countAbsenceAssertions("expect(batch).toEqual(['a']);")).toBe(0);
+  });
+
+  test('absence-assertion gate: every unit test asserts exact positive results', () => {
+    const dir = path.resolve(import.meta.dir);
+    const offenders = readdirSync(dir)
+      .filter((name) => name.endsWith('.test.ts'))
+      .sort()
+      .map((name) => ({
+        path: `.dev/tests/unit/${name}`,
+        absenceAssertions: countAbsenceAssertions(readFileSync(path.join(dir, name), 'utf8')),
+      }))
+      .filter((file) => file.absenceAssertions > 0);
+    expect(offenders).toEqual([]);
   });
 });

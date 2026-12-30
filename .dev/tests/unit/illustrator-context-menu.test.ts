@@ -12,14 +12,42 @@ const ids = (target: Parameters<typeof resolveContextMenu>[0], context = { selec
 describe('context menus (PLAN 74)', () => {
   test('menus are target-aware', () => {
     expect(ids('group')).toContain('ungroup');
-    expect(ids('object')).not.toContain('ungroup');
+    expect(ids('object')).toEqual([
+      'cut',
+      'copy',
+      'paste',
+      'duplicate',
+      'delete',
+      'transform-again',
+      'transform-each',
+      'group',
+      'bring-to-front',
+      'send-to-back',
+      'make-clipping-mask',
+      'lock',
+      'hide',
+      'outline-stroke',
+      'expand-appearance',
+      'collect-in-new-layer',
+      'make-guides',
+    ]);
     expect(ids('text')).toContain('create-outlines');
     expect(ids('placed-image')).toContain('relink');
     expect(ids('artboard')).toContain('artboard-options');
     expect(ids('layer')).toContain('new-layer');
     expect(ids('guide')).toContain('clear-guides');
-    expect(ids('canvas')).toContain('select-all');
-    expect(ids('canvas')).not.toContain('cut');
+    expect(ids('canvas')).toEqual([
+      'paste',
+      'paste-in-place',
+      'new-layer',
+      'rearrange-artboards',
+      'select-all',
+      'deselect',
+      'show-all',
+      'unlock-all',
+      'lock-guides',
+      'clear-guides',
+    ]);
   });
 
   test('disabled state carries a named reason', () => {
@@ -45,8 +73,24 @@ describe('context menus (PLAN 74)', () => {
       { hidden: ['delete'], order: ['duplicate', 'copy'], separatorsAfter: ['copy'] },
     );
     const commands = menu.items.filter((i) => i.kind === 'command').map((i) => i.id);
-    expect(commands.slice(0, 2)).toEqual(['duplicate', 'copy']);
-    expect(commands).not.toContain('delete');
+    expect(commands).toEqual([
+      'duplicate',
+      'copy',
+      'cut',
+      'paste',
+      'transform-again',
+      'transform-each',
+      'group',
+      'bring-to-front',
+      'send-to-back',
+      'make-clipping-mask',
+      'lock',
+      'hide',
+      'outline-stroke',
+      'expand-appearance',
+      'collect-in-new-layer',
+      'make-guides',
+    ]);
     const copyIndex = menu.items.findIndex((i) => i.kind === 'command' && i.id === 'copy');
     expect(menu.items[copyIndex + 1]?.kind).toBe('separator');
     expect(menu.unknownConfigIds).toEqual([]);
