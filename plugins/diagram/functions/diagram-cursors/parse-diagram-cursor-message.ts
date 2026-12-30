@@ -1,4 +1,8 @@
-import type { DiagramCursor } from './diagram-cursor';
+import {
+  DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS,
+  DIAGRAM_CURSOR_MAX_PEER_ID_CHARS,
+  type DiagramCursor,
+} from './diagram-cursor';
 
 /** Validate an untrusted presence message; returns null for anything malformed. */
 export function parseDiagramCursorMessage(value: unknown): DiagramCursor | null {
@@ -9,9 +13,11 @@ export function parseDiagramCursorMessage(value: unknown): DiagramCursor | null 
   if (
     typeof peerId !== 'string' ||
     !peerId.trim() ||
+    peerId.length > DIAGRAM_CURSOR_MAX_PEER_ID_CHARS ||
     typeof name !== 'string' ||
     typeof documentKey !== 'string' ||
     !documentKey ||
+    documentKey.length > DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS ||
     typeof x !== 'number' ||
     !Number.isFinite(x) ||
     typeof y !== 'number' ||

@@ -9,7 +9,9 @@ import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { protectedProcedure, requireDb } from '../procedure';
+import { requireTupleCursor } from '../require-keyset-cursor';
 import { submitScrobbles } from '../scrobble/submit-scrobbles';
+import { sortedKeysetPage } from '../sorted-keyset-page';
 
 /** Play recording, history listing/export/deletion procedures. */
 export const musicHistoryProcedures = {
@@ -65,6 +67,7 @@ export const musicHistoryProcedures = {
       z
         .object({
           limit: z.number().int().min(1).max(500).default(50),
+          cursor: z.string().min(1).max(512).optional(),
           query: z.string().max(200).default(''),
           period: z.enum(MUSIC_STATS_PERIODS).default('all'),
         })
@@ -78,10 +81,16 @@ export const musicHistoryProcedures = {
         .where(eq(musicHistory.userId, ctx.session.user.id))
         .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
         .limit(5000);
-      return filterMusicHistory(rows, {
+      const filtered = filterMusicHistory(rows, {
         period: input?.period ?? 'all',
         query: input?.query ?? '',
-      }).slice(0, input?.limit ?? 50);
+      });
+      return sortedKeysetPage(filtered, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'desc',
+        keyOf: (row) => ({ key: row.playedAt.toISOString(), id: String(row.id).padStart(20, '0') }),
+      });
     }),
   exportHistory: protectedProcedure
     .input(

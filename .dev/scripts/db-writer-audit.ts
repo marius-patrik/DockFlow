@@ -192,6 +192,7 @@ function scanRawSqlWriters(state: AuditState, file: string, src: string): void {
     )) {
       const name = (m[1] as string).toLowerCase();
       if (name === 'skip') continue; // FOR UPDATE SKIP LOCKED
+      if (name === 'set') continue; // ON CONFLICT DO UPDATE SET ...
       if (name === 'drizzle.__drizzle_migrations') {
         state.writersByClass.exempt++;
         state.writerCount++;

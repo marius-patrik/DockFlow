@@ -127,8 +127,41 @@ function setCorsHeaders(
  * request is a CORS preflight or a cross-origin request that must be
  * refused (CSRF/CSWSH); null when routing should proceed.
  */
+/**
+ * OAuth public-client endpoints (database.md §22): registration,
+ * token and revocation carry no session cookie — the code/refresh
+ * secret in the body is the credential — so browser MCP clients on
+ * any origin may call them, like the discovery documents. The
+ * authorize endpoint is NOT exempt: consent is credentialed and
+ * keeps the exact-origin CSRF gate.
+ */
+const OAUTH_PUBLIC_PATHS = new Set([
+  '/api/oauth/register',
+  '/api/oauth/token',
+  '/api/oauth/revoke',
+]);
+
+export function isOauthPublicPath(pathname: string): boolean {
+  return OAUTH_PUBLIC_PATHS.has(pathname);
+}
+
 export function corsGate(request: Request, allowedOrigins: readonly string[]): Response | null {
   const { pathname } = new URL(request.url);
+  if (isOauthPublicPath(pathname)) {
+    if (isPreflight(request)) {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-methods': 'POST, OPTIONS',
+          'access-control-allow-headers': 'content-type, authorization',
+          'access-control-max-age': String(PREFLIGHT_MAX_AGE_SECONDS),
+          vary: 'Origin',
+        },
+      });
+    }
+    return null;
+  }
   if (!pathname.startsWith('/api/')) return null;
   const decision = classifyOrigin(request, allowedOrigins);
 
@@ -185,6 +218,16 @@ export function withCorsHeaders(
   allowedOrigins: readonly string[],
 ): Response {
   const { pathname } = new URL(request.url);
+  if (isOauthPublicPath(pathname)) {
+    const headers = new Headers(response.headers);
+    headers.set('access-control-allow-origin', '*');
+    headers.delete('access-control-allow-credentials');
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
   if (!pathname.startsWith('/api/') || pathname === '/api/health') return response;
   if (!request.headers.has('origin')) return response;
   const headers = new Headers(response.headers);

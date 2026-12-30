@@ -79,15 +79,18 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
       () => setCursors((previous) => pruneDiagramCursors(previous, Date.now(), staleMs)),
       1000,
     );
-    const sendLeave = () =>
-      channel?.postMessage(
-        leaveDiagramCursorMessage({
-          peerId: peerIdRef.current,
-          name: peerName,
-          documentKey,
-          updatedAt: Date.now(),
-        }),
-      );
+    // Leave goes over both transports: pagehide peers on other devices
+    // only hear the relay, same-origin windows only the channel.
+    const sendLeave = () => {
+      const leave = leaveDiagramCursorMessage({
+        peerId: peerIdRef.current,
+        name: peerName,
+        documentKey,
+        updatedAt: Date.now(),
+      });
+      channel?.postMessage(leave);
+      relay.send('leave', leave);
+    };
     // Closing the window never runs React cleanup; pagehide is the last
     // chance to drop this peer instead of leaving a ghost cursor behind
     // until the stale prune. The channel stays open so a bfcache
@@ -97,15 +100,6 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
       window.removeEventListener('pagehide', sendLeave);
       window.clearInterval(prune);
       sendLeave();
-      relay.send(
-        'leave',
-        leaveDiagramCursorMessage({
-          peerId: peerIdRef.current,
-          name: peerName,
-          documentKey,
-          updatedAt: Date.now(),
-        }),
-      );
       channel?.close();
       channelRef.current = null;
       relay.close();

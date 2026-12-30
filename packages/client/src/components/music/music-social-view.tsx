@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
 import {
   formatTimestamp,
@@ -40,10 +41,42 @@ export function MusicSocialView() {
   const client = useTRPCClient();
   const queryClient = useQueryClient();
   const profile = useQuery({ ...trpc.music.socialProfile.queryOptions() });
-  const directory = useQuery({ ...trpc.music.socialDirectory.queryOptions() });
-  const myShares = useQuery({ ...trpc.music.myShares.queryOptions() });
-  const feed = useQuery({ ...trpc.music.activityFeed.queryOptions() });
-  const library = useQuery({ ...trpc.music.library.queryOptions() });
+  const directory = useQuery({
+    queryKey: trpc.music.socialDirectory.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.socialDirectory.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
+  const myShares = useQuery({
+    queryKey: trpc.music.myShares.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.myShares.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
+  const feed = useQuery({
+    queryKey: trpc.music.activityFeed.queryKey(),
+    queryFn: async () => {
+      let followingCount = 0;
+      const entries = await fetchAllKeysetPages(async (cursor) => {
+        const page = await client.music.activityFeed.query({
+          limit: 50,
+          ...(cursor ? { cursor } : {}),
+        });
+        followingCount = page.followingCount;
+        return { items: page.entries, nextCursor: page.nextCursor };
+      });
+      return { entries, followingCount };
+    },
+  });
+  const library = useQuery({
+    queryKey: trpc.music.library.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.library.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const playlists = useQuery({
     queryKey: trpc.music.playlists.queryKey(),
     queryFn: () =>

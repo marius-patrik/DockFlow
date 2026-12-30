@@ -49,6 +49,7 @@ describe('live-only partial uniques (§11)', () => {
     }
     expect(checked.sort()).toEqual([
       'conversations.conversations_uuid_id_idx',
+      'nodes.nodes_live_parent_lower_name_idx',
       'workspaces.workspaces_owner_slug_idx',
       'workspaces.workspaces_personal_owner_idx',
     ]);

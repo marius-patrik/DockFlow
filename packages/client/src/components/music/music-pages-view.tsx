@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import {
   alphabetJumpIndex,
   applyFilterChips,
@@ -17,7 +18,7 @@ import {
 } from '@/lib/music-browsing-depth';
 import { requestMusicPlayback } from '@/lib/music-shell';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type PageRef =
   | { kind: 'artist'; name: string }
@@ -67,6 +68,7 @@ function FolderRows({ nodes, depth }: { nodes: FolderNode[]; depth: number }) {
 export function MusicPagesView() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const [mode, setMode] = useState<'album' | 'track'>('album');
   const [page, setPage] = useState<PageRef>(null);
   const [chips, setChips] = useState<FilterChip[]>([]);
@@ -80,7 +82,13 @@ export function MusicPagesView() {
   const listRef = useRef<HTMLDivElement | null>(null);
 
   const artists = useQuery(trpc.music.browsingArtists.queryOptions({ mode }));
-  const library = useQuery(trpc.music.library.queryOptions());
+  const library = useQuery({
+    queryKey: trpc.music.library.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.library.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const folders = useQuery(trpc.music.folderTree.queryOptions());
   const artist = useQuery({
     ...trpc.music.artistPage.queryOptions({ name: page?.kind === 'artist' ? page.name : '' }),

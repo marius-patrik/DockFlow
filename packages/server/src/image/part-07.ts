@@ -54,6 +54,8 @@ import {
 import type { ImageDocument } from '../image-core';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from '../image-workspace';
 import { protectedProcedure } from '../procedure';
+import { requireTupleCursor } from '../require-keyset-cursor';
+import { sortedKeysetPage } from '../sorted-keyset-page';
 import {
   collabFor,
   dirFor,
@@ -375,28 +377,46 @@ export const imageProceduresPart07 = {
       await saveCollaborationState(next);
       return { role, documentId: input.id };
     }),
-  sharedWithMe: protectedProcedure.query(async ({ ctx }) => {
-    const user = ctx.session.user;
-    const out = [];
-    for (const state of await listCollaborationStates()) {
-      if (state.ownerId === user.id) continue;
-      const invite = state.invites.find((i) => i.email === user.email.toLowerCase());
-      const role = effectiveRole(state, { id: user.id, email: user.email });
-      if (!invite && !role) continue;
-      const doc = await readDocFile(state.ownerId, state.documentId);
-      out.push({
-        documentId: state.documentId,
-        name: doc?.name ?? 'Shared document',
-        ownerId: state.ownerId,
-        ownerEmail: state.ownerEmail,
-        role: role ?? invite!.role,
-        status: invite?.status ?? 'accepted',
-        updatedAt: doc?.updatedAt ?? state.updatedAt,
-        unresolvedComments: commentSummary(state).unresolved,
+  sharedWithMe: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const user = ctx.session.user;
+      const out = [];
+      for (const state of await listCollaborationStates()) {
+        if (state.ownerId === user.id) continue;
+        const invite = state.invites.find((i) => i.email === user.email.toLowerCase());
+        const role = effectiveRole(state, { id: user.id, email: user.email });
+        if (!invite && !role) continue;
+        const doc = await readDocFile(state.ownerId, state.documentId);
+        out.push({
+          documentId: state.documentId,
+          name: doc?.name ?? 'Shared document',
+          ownerId: state.ownerId,
+          ownerEmail: state.ownerEmail,
+          role: role ?? invite!.role,
+          status: invite?.status ?? 'accepted',
+          updatedAt: doc?.updatedAt ?? state.updatedAt,
+          unresolvedComments: commentSummary(state).unresolved,
+        });
+      }
+      out.sort(
+        (a, b) =>
+          b.updatedAt.localeCompare(a.updatedAt) || b.documentId.localeCompare(a.documentId),
+      );
+      return sortedKeysetPage(out, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'desc',
+        keyOf: (row) => ({ key: row.updatedAt, id: row.documentId }),
       });
-    }
-    return out.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  }),
+    }),
   addComment: protectedProcedure
     .input(
       z.object({

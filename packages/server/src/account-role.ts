@@ -37,16 +37,37 @@ export function effectiveAccountRole(
   accountsOldestFirst: readonly RoleAccount[],
   configuredOwnerEmail: string | null,
 ): AccountRole {
+  return effectiveAccountRoleFromFacts(account, {
+    storedOwnerExists: accountsOldestFirst.some(
+      (other) => storedAccountRole(other.role) === 'owner',
+    ),
+    oldestAccountId: accountsOldestFirst[0]?.id ?? null,
+    configuredOwnerEmail,
+  });
+}
+
+/**
+ * The same effective role from the two aggregate facts it actually
+ * needs — whether a stored owner exists and which account is
+ * oldest — so paged account lists resolve roles without loading
+ * every account (database.md §22 keyset pagination).
+ */
+export function effectiveAccountRoleFromFacts(
+  account: RoleAccount,
+  facts: {
+    storedOwnerExists: boolean;
+    oldestAccountId: string | null;
+    configuredOwnerEmail: string | null;
+  },
+): AccountRole {
   const stored = storedAccountRole(account.role);
   if (stored !== 'member') return stored;
-  if (accountsOldestFirst.some((other) => storedAccountRole(other.role) === 'owner')) {
-    return 'member';
-  }
-  const configured = configuredOwnerEmail?.trim().toLowerCase();
+  if (facts.storedOwnerExists) return 'member';
+  const configured = facts.configuredOwnerEmail?.trim().toLowerCase();
   if (configured) {
     return account.email.trim().toLowerCase() === configured ? 'owner' : 'member';
   }
-  return accountsOldestFirst[0]?.id === account.id ? 'owner' : 'member';
+  return facts.oldestAccountId === account.id ? 'owner' : 'member';
 }
 
 export function canAdministerAccounts(role: AccountRole): boolean {
