@@ -1,6 +1,8 @@
 import { Node } from '@tiptap/react';
 import { normalizeCitationOptions } from '@/lib/document/citation-edit';
 import {
+  CITATION_STYLES,
+  type CitationStyle,
   collectCaptions,
   collectNotes,
   formatCitation,
@@ -197,9 +199,12 @@ export const CitationNode = inlineAtom(
   }),
   (attrs) => {
     const options = normalizeCitationOptions(attrs);
+    const style = CITATION_STYLES.includes(attrs.style as CitationStyle)
+      ? (attrs.style as CitationStyle)
+      : 'apa';
     return formatCitation(
       normalizeSource(attrs.source),
-      (attrs.style as never) ?? 'apa',
+      style,
       omitUndefined({
         pages: options.pages || undefined,
         suppressAuthor: options.suppressAuthor || undefined,
