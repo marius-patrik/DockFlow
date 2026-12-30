@@ -20,7 +20,19 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/lib": {
-      "entry": ["src/plugin/index.ts", "src/parse-yaml.ts", "src/stringify-yaml.ts"],
+      "entry": [
+        "src/plugin/index.ts",
+        "src/parse-yaml.ts",
+        "src/stringify-yaml.ts",
+        "src/components/ui/*.tsx",
+        "src/caught-error/*.ts",
+        "src/form-errors/*.ts",
+        "src/input-attributes/*.ts",
+        "src/microcopy/*.ts",
+        "src/motion-origin/*.ts",
+        "src/omit-undefined.ts",
+        "src/svg-preview-stroke-widths.ts"
+      ],
       "project": ["src/**/*.{ts,tsx}"]
     },
     "plugins/diagram": {

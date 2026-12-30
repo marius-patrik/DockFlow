@@ -10,6 +10,38 @@
       "types": "./src/plugin/index.ts",
       "default": "./src/plugin/index.ts"
     },
+    "./components/ui/*": {
+      "types": "./src/components/ui/*.tsx",
+      "default": "./src/components/ui/*.tsx"
+    },
+    "./caught-error/*": {
+      "types": "./src/caught-error/*.ts",
+      "default": "./src/caught-error/*.ts"
+    },
+    "./form-errors/*": {
+      "types": "./src/form-errors/*.ts",
+      "default": "./src/form-errors/*.ts"
+    },
+    "./input-attributes/*": {
+      "types": "./src/input-attributes/*.ts",
+      "default": "./src/input-attributes/*.ts"
+    },
+    "./microcopy/*": {
+      "types": "./src/microcopy/*.ts",
+      "default": "./src/microcopy/*.ts"
+    },
+    "./motion-origin/*": {
+      "types": "./src/motion-origin/*.ts",
+      "default": "./src/motion-origin/*.ts"
+    },
+    "./omit-undefined": {
+      "types": "./src/omit-undefined.ts",
+      "default": "./src/omit-undefined.ts"
+    },
+    "./svg-preview-stroke-widths": {
+      "types": "./src/svg-preview-stroke-widths.ts",
+      "default": "./src/svg-preview-stroke-widths.ts"
+    },
     "./parse-yaml": {
       "types": "./src/parse-yaml.ts",
       "default": "./src/parse-yaml.ts"
@@ -27,8 +59,14 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@base-ui/react": "^1.10.0",
     "@standard-schema/spec": "1.1.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
     "cordis": "4.0.0-rc.16",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-resizable-panels": "^4.28.1",
     "yaml": "2.9.1"
   }
 }

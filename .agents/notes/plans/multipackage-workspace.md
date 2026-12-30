@@ -5,8 +5,16 @@ Status: **approved 2026-12-29, TODO implementation**
 2026-12-27 coarse apps+engines draft). Nothing has migrated
 except `apps/native` (Tauri, moved 2026-12-28) and the first
 plugin package `plugins/diagram` (`@dockflow/plugin-diagram`,
-functions extracted 2026-12-30; components/panel follow once
-the shell they import lands in `packages/lib`). Issue #319.
+functions extracted 2026-12-30; shell tranche 2026-12-30 moved
+the diagram-needed ui primitives (alert/badge/button/checkbox/
+dialog/input/label/resizable/select/skeleton/slider/textarea)
+plus their helper closure (input-attributes, microcopy
+placeholder label, motion-origin dialog origin, omit-undefined,
+svg-preview stroke widths, ignore-caught-error, form-errors)
+into `packages/lib` with re-export shims at the old client paths;
+diagram components/panel follow, importing `@dockflow/lib/...`
+directly; remaining shell (settings/theme/toolbar/toast/Tip/
+AnimatedIcon/ColorPicker) still to land before the panel moves). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

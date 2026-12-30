@@ -18,6 +18,8 @@
 @source "./components/hairline/streaming-answer.tsx";
 @source "./components/hairline/text-morph.tsx";
 @source "./components/hairline/tool-call.tsx";
+/* Shell ui primitives extracted to @dockflow/lib: scan their classes. */
+@source "../../lib/src/components/ui";
 
 @custom-variant dark (&:is(.dark *));
 /* shadcn Base UI components style orientation via data-horizontal:/data-vertical:
