@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { formatVectorMeasurement } from '@/lib/illustrator/format-vector-measurement';
 import {
   type CornerType,
   defaultAppearance,
@@ -20,6 +21,7 @@ import {
   updateLiveShape,
 } from '@/lib/illustrator/shapes';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+import { useVectorPreferences } from './use-vector-preferences';
 
 const KINDS: [PrimitiveKind, string][] = [
   ['rectangle', 'Rectangle (M)'],
@@ -59,6 +61,7 @@ export function ShapesPanel({
   commit: (doc: VectorDocument) => void;
   select: (id: string | null) => void;
 }) {
+  const vectorPrefs = useVectorPreferences();
   const [spec, setSpec] = useState<ShapeSpec>({
     kind: 'rounded-rectangle',
     x: 100,
@@ -376,10 +379,18 @@ export function ShapesPanel({
             Use preview bounds (include stroke)
           </label>
           <p className="text-caption text-muted-foreground">
-            Geometric bounds {Math.round(shapeBounds(shape).width)}×
-            {Math.round(shapeBounds(shape).height)} · preview ({widestStrokeWidth(shape)}pt stroke){' '}
-            {Math.round(shapeBounds(shape, 'preview', widestStrokeWidth(shape)).width)}×
-            {Math.round(shapeBounds(shape, 'preview', widestStrokeWidth(shape)).height)}
+            Geometric bounds {formatVectorMeasurement(vectorPrefs, shapeBounds(shape).width)}×
+            {formatVectorMeasurement(vectorPrefs, shapeBounds(shape).height)} · preview (
+            {formatVectorMeasurement(vectorPrefs, widestStrokeWidth(shape), 'stroke')} stroke){' '}
+            {formatVectorMeasurement(
+              vectorPrefs,
+              shapeBounds(shape, 'preview', widestStrokeWidth(shape)).width,
+            )}
+            ×
+            {formatVectorMeasurement(
+              vectorPrefs,
+              shapeBounds(shape, 'preview', widestStrokeWidth(shape)).height,
+            )}
             {shapeSvgElement(shape) ? ` · SVG ${shapeSvgElement(shape)}` : ' · SVG path'}
           </p>
           <Button
