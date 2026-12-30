@@ -1,166 +1,113 @@
 /**
- * Document §8 Mailings — Update Labels engine
+ * Document §8 Mailings — Update Labels
  * (.agents/notes/requirements/document-mailings.md).
  *
- * Word's "Update Labels" copies the first label's contents to every
- * other label cell on the sheet, prefixing each subsequent cell with
- * a «Next Record» field so each label merges the next recipient.
- * Pure and junk-tolerant like `mailings.ts`: grids normalise
- * defensively (ragged rows padded, caps honoured), an empty or
- * out-of-range source refuses by name and leaves the grid unchanged
- * (fail-closed, never a silent no-op), and re-running an update on
- * an already-updated sheet is idempotent. `renderLabelGrid` renders
- * a (possibly updated) sheet against a recipient table honouring the
- * Next Record markers in reading order. Panel wiring remains
- * separate checklist work.
+ * Word's label main document is a grid whose first cell holds the
+ * address block / merge fields and whose remaining cells hold a
+ * Next Record field followed by the same content. Editing the first
+ * label and choosing Update Labels propagates that content to every
+ * other label. This pure engine performs exactly that propagation
+ * over a string grid: the source cell is normalised to its body
+ * (any leading Next Record markers stripped), every other existing
+ * cell becomes marker + separator + body, and the report names the
+ * cells that were stale, already current, and updated. An empty
+ * source body or an out-of-grid source leaves the grid untouched
+ * (fail-closed: labels are never wiped by an empty first label).
+ * With `advanceRecord: false` every label receives the bare body,
+ * which is the full-page-of-the-same-label shape.
  */
-import { type RecipientTable, renderMerge } from './mailings';
 
-/** 1-based label cell reference, matching `labelSheet` single-label. */
 export interface LabelCellRef {
   row: number;
   column: number;
 }
 
-export type LabelMarkerStyle = 'guillemet' | 'braces';
-
 export interface UpdateLabelsOptions {
-  /** Label cell holding the template; defaults to the first label. */
+  /** Source label cell, 0-based. Defaults to the top-left label. */
   source?: LabelCellRef;
-  /** Next Record marker written into propagated cells. */
-  marker?: LabelMarkerStyle;
+  /** Next Record marker prefixed to propagated labels. */
+  nextRecordMarker?: string;
+  /** Text between the marker and the propagated body. */
+  separator?: string;
+  /** False propagates the bare body (same label on the full page). */
+  advanceRecord?: boolean;
 }
 
 export interface UpdateLabelsResult {
+  status: 'updated' | 'empty-grid' | 'empty-source' | 'invalid-source';
   grid: string[][];
-  /** Source template with any leading Next Record markers stripped. */
-  template: string;
   source: LabelCellRef;
-  /** Cells whose contents changed, in reading order. */
-  updatedCells: LabelCellRef[];
-  /** Named refusals (`empty-label-grid`, `source-out-of-range`, `empty-source-label`). */
-  issues: string[];
-  changed: boolean;
+  body: string;
+  updated: LabelCellRef[];
+  alreadyCurrent: LabelCellRef[];
 }
 
-export interface RenderLabelGridResult {
-  grid: string[][];
-  /** Recipient record indices rendered, in reading order (repeats kept). */
-  recordsUsed: number[];
-}
+const MAX_ROWS = 500;
+const MAX_COLUMNS = 100;
+const MAX_CELL_CHARS = 20_000;
+const KNOWN_MARKERS = ['«Next Record»', '{{NextRecord}}', '{{Next Record}}'];
 
-const MAX_ROWS = 200;
-const MAX_COLUMNS = 50;
-const MAX_CELL_CHARS = 100_000;
-
-const MARKERS: Record<LabelMarkerStyle, string> = {
-  guillemet: '«Next Record»',
-  braces: '{{NextRecord}}',
-};
-
-// Leading Next Record field in either spelling, repeated markers included.
-const LEADING_NEXT_RECORD =
-  /^(?:\s*(?:«\s*Next\s*Record\s*»|\{\{\s*Next\s*Record\s*\}\}|\{\{NextRecord\}\})(?:\r?\n)?)+/;
-
-/** Normalise unknown input into a rectangular grid of label strings. */
-export function normalizeLabelGrid(value: unknown): string[][] {
+function normalizeGrid(value: unknown): string[][] {
   if (!Array.isArray(value)) return [];
-  const rows = value
+  return value
     .slice(0, MAX_ROWS)
     .map((row) =>
-      (Array.isArray(row) ? row : [row])
-        .slice(0, MAX_COLUMNS)
-        .map((cell) =>
-          (typeof cell === 'string' ? cell : cell == null ? '' : String(cell)).slice(
-            0,
-            MAX_CELL_CHARS,
-          ),
-        ),
+      Array.isArray(row)
+        ? row
+            .slice(0, MAX_COLUMNS)
+            .map((cell) => (typeof cell === 'string' ? cell.slice(0, MAX_CELL_CHARS) : ''))
+        : [],
     );
-  const columns = Math.max(0, ...rows.map((row) => row.length));
-  return rows.map((row) => [...row, ...Array<string>(columns - row.length).fill('')]);
 }
 
-/** Split a label cell into its template text and Next Record prefix. */
-export function labelCellTemplate(cell: string): { template: string; nextRecord: boolean } {
-  const match = cell.match(LEADING_NEXT_RECORD);
-  if (!match) return { template: cell, nextRecord: false };
-  return { template: cell.slice(match[0].length), nextRecord: true };
+function stripLeadingMarkers(body: string, markers: string[]): string {
+  let out = body;
+  for (;;) {
+    const trimmed = out.replace(/^\s+/, '');
+    const marker = markers.find((candidate) => candidate && trimmed.startsWith(candidate));
+    if (!marker) return trimmed.trimEnd();
+    out = trimmed.slice(marker.length);
+  }
 }
 
-/**
- * Propagate the source label to every cell on the sheet. The first
- * cell in reading order carries the bare template; every later cell
- * is prefixed with the Next Record marker so it merges the next
- * recipient. Dimensions are preserved; prior cell contents outside
- * the source are overwritten, as in Word.
- */
 export function updateLabels(
-  value: unknown,
+  gridInput: unknown,
   options: UpdateLabelsOptions = {},
 ): UpdateLabelsResult {
-  const grid = normalizeLabelGrid(value);
-  const source = options.source ?? { row: 1, column: 1 };
-  const refuse = (issue: string): UpdateLabelsResult => ({
-    grid,
-    template: '',
-    source,
-    updatedCells: [],
-    issues: [issue],
-    changed: false,
-  });
-  if (grid.length === 0 || (grid[0]?.length ?? 0) === 0) return refuse('empty-label-grid');
-  if (
-    !Number.isInteger(source.row) ||
-    !Number.isInteger(source.column) ||
-    source.row < 1 ||
-    source.column < 1 ||
-    source.row > grid.length ||
-    source.column > (grid[0]?.length ?? 0)
-  )
-    return refuse('source-out-of-range');
-  const template = labelCellTemplate(grid[source.row - 1]?.[source.column - 1] ?? '').template;
-  if (!template.trim()) return refuse('empty-source-label');
-  const marker = MARKERS[options.marker ?? 'guillemet'];
-  const updatedCells: LabelCellRef[] = [];
-  let flat = 0;
-  const next = grid.map((row, r) =>
-    row.map((cell, c) => {
-      const propagated = flat++ === 0 ? template : marker + template;
-      if (propagated !== cell) updatedCells.push({ row: r + 1, column: c + 1 });
-      return propagated;
-    }),
-  );
-  return {
-    grid: next,
-    template,
-    source,
-    updatedCells,
-    issues: [],
-    changed: updatedCells.length > 0,
+  const grid = normalizeGrid(gridInput);
+  const source: LabelCellRef = {
+    row: options.source?.row ?? 0,
+    column: options.source?.column ?? 0,
   };
-}
+  const marker = options.nextRecordMarker?.trim() || '«Next Record»';
+  const separator = options.separator ?? '\n';
+  const markers = [...new Set([marker, ...KNOWN_MARKERS])];
 
-/**
- * Render a label sheet against recipients in reading order. A cell
- * without a Next Record marker renders the current recipient; a
- * marked cell advances to the next included recipient first. Cells
- * past the last included recipient render empty.
- */
-export function renderLabelGrid(value: unknown, table: RecipientTable): RenderLabelGridResult {
-  const grid = normalizeLabelGrid(value);
-  const included = table.records.map((_, i) => i).filter((i) => table.included[i]);
-  const recordsUsed: number[] = [];
-  let cursor = 0;
-  const rendered = grid.map((row) =>
-    row.map((cell) => {
-      const { template, nextRecord } = labelCellTemplate(cell);
-      if (nextRecord) cursor++;
-      const index = included[cursor];
-      if (index === undefined || !template.trim()) return '';
-      recordsUsed.push(index);
-      return renderMerge(template, table.records[index] ?? {}, { recordNumber: cursor + 1 }) ?? '';
+  if (grid.length === 0 || grid.every((row) => row.length === 0)) {
+    return { status: 'empty-grid', grid, source, body: '', updated: [], alreadyCurrent: [] };
+  }
+  const sourceRow = Number.isInteger(source.row) ? grid[source.row] : undefined;
+  const sourceCell =
+    sourceRow && Number.isInteger(source.column) ? sourceRow[source.column] : undefined;
+  if (sourceCell === undefined) {
+    return { status: 'invalid-source', grid, source, body: '', updated: [], alreadyCurrent: [] };
+  }
+  const body = stripLeadingMarkers(sourceCell, markers);
+  if (!body) {
+    return { status: 'empty-source', grid, source, body: '', updated: [], alreadyCurrent: [] };
+  }
+
+  const propagated = options.advanceRecord === false ? body : `${marker}${separator}${body}`;
+  const updated: LabelCellRef[] = [];
+  const alreadyCurrent: LabelCellRef[] = [];
+  const nextGrid = grid.map((row, rowIndex) =>
+    row.map((cell, columnIndex) => {
+      if (rowIndex === source.row && columnIndex === source.column) return body;
+      const desired = propagated;
+      if (cell === desired) alreadyCurrent.push({ row: rowIndex, column: columnIndex });
+      else updated.push({ row: rowIndex, column: columnIndex });
+      return desired;
     }),
   );
-  return { grid: rendered, recordsUsed };
+  return { status: 'updated', grid: nextGrid, source, body, updated, alreadyCurrent };
 }

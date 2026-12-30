@@ -38,6 +38,12 @@ switches, template ↔ field markers, w:fldSimple and complex-field
 document.xml extraction, \b/\f affixes and \*/\#/\@ formatting
 pictures, unknown-field check; unsupported fields/switches refused
 by name. Server `document.mailings.*`
+label catalogues with geometry. Update Labels propagation
+(`mailings-update-labels.ts`): the source label body (leading Next
+Record markers stripped) propagates to every other label behind a
+Next Record marker, with a stale/already-current report; an empty
+source leaves the sheet untouched, and `advanceRecord: false`
+produces a full page of the same label. Server `document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Panel: Mailings bar (wizard steps, recipients,
 fields, preview navigation, envelopes/labels). No new dependencies,
