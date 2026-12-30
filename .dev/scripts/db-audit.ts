@@ -201,6 +201,8 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
   );
   // A column-level .unique() is a unique index starting with that
   // column (keychain_vaults.user_id), so it satisfies the FK index rule.
+  const compositePkFirst = block.match(/primaryKey\(\{\s*columns:\s*\[\s*table\.(\w+)/)?.[1];
+  if (compositePkFirst) pkCols.add(compositePkFirst);
   const uniqueCols = new Set(
     [
       ...block.matchAll(
@@ -208,11 +210,14 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       ),
     ].map((m) => m[1]),
   );
-  // `workspaceId: workspaceIdColumn()` is an FK to workspaces.id built
+  // `workspaceId: workspaceIdColumn()` (or the parent-derived
+  // `parentWorkspaceIdColumn()`) is an FK to workspaces.id built
   // by a helper, so the text/uuid('..._id') patterns above never see
   // it. It is the RLS policy column: database.md §6 requires an index
   // with workspace_id first on every table that carries it.
-  const workspaceCols = [...block.matchAll(/(\w+): workspaceIdColumn\(/g)].map((m) => m[1]);
+  const workspaceCols = [
+    ...block.matchAll(/(\w+): (?:parentWorkspaceIdColumn|workspaceIdColumn)\(/g),
+  ].map((m) => m[1]);
   if (
     !isAuth &&
     !GLOBAL_TABLES.includes(table) &&

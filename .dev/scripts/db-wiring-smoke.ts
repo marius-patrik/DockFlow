@@ -24,6 +24,7 @@ import {
   auditEvents,
   blobs,
   clipboardItems,
+  conversationParticipants,
   conversations,
   diagrams,
   documentStates,
@@ -35,9 +36,11 @@ import {
   musicPlaylistItems,
   musicPlaylists,
   musicTracks,
+  nodeShares,
   nodes,
   outboxEvents,
   searchChunks,
+  shareLinks,
   sheetWorkbooks,
   workspaceMembers,
   workspaces,
@@ -48,6 +51,12 @@ import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
 import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
+import {
+  advanceParticipantReadCursor,
+  ensureConversationParticipant,
+  listConversationParticipants,
+  setParticipantMuted,
+} from '../../packages/server/src/conversation-participants';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
@@ -64,6 +73,15 @@ import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-w
 import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
+import {
+  createShareLink,
+  effectiveNodeShareRole,
+  grantNodeShare,
+  hashShareToken,
+  resolveShareLink,
+  revokeNodeShare,
+  revokeShareLink,
+} from '../../packages/server/src/node-sharing';
 import { restoreNode } from '../../packages/server/src/node-trash';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
@@ -2026,6 +2044,190 @@ try {
     .from(mcpTokens)
     .where(eq(mcpTokens.id, `tok-${suffix}`));
   check('deleting a workspace cascades its bound api tokens', boundTokensLeft.length === 0);
+
+  // --- Participants + node sharing (database.md §1, migration 0044) --
+  const [shareConversation] = await db
+    .insert(conversations)
+    .values({
+      userId,
+      workspaceId: workspace.id,
+      title: 'Participants',
+      kind: 'chat',
+      lastSeq: 5,
+      lastReadSeq: 2,
+    })
+    .returning();
+  if (!shareConversation) throw new Error('participant conversation seed failed');
+  await ensureConversationParticipant(db, {
+    conversationId: shareConversation.id,
+    userId,
+    workspaceId: workspace.id,
+    role: 'owner',
+    lastReadSeq: 2,
+  });
+  await ensureConversationParticipant(db, {
+    conversationId: shareConversation.id,
+    userId: otherId,
+    workspaceId: workspace.id,
+    role: 'member',
+  });
+  const advanced = await advanceParticipantReadCursor(db, {
+    conversationId: shareConversation.id,
+    userId,
+    workspaceId: workspace.id,
+    seq: 4,
+  });
+  const rewound = await advanceParticipantReadCursor(db, {
+    conversationId: shareConversation.id,
+    userId,
+    workspaceId: workspace.id,
+    seq: 3,
+  });
+  const [projected] = await db
+    .select({ lastReadSeq: conversations.lastReadSeq })
+    .from(conversations)
+    .where(eq(conversations.id, shareConversation.id));
+  check(
+    'participant cursor advances monotonically and syncs the owner projection',
+    advanced === 4 && rewound === 4 && projected?.lastReadSeq === 4,
+    `${advanced}/${rewound}/${projected?.lastReadSeq}`,
+  );
+  await setParticipantMuted(db, {
+    conversationId: shareConversation.id,
+    userId: otherId,
+    workspaceId: workspace.id,
+    muted: true,
+  });
+  const participants = await listConversationParticipants(db, shareConversation.id);
+  check(
+    'participants carry per-user role, cursor and mute',
+    participants.length === 2 &&
+      participants.find((row) => row.userId === userId)?.role === 'owner' &&
+      participants.find((row) => row.userId === otherId)?.muted === true &&
+      participants.find((row) => row.userId === otherId)?.lastReadSeq === 0,
+    `${participants.length} participants`,
+  );
+  await refused('participant role outside owner|member is refused', () =>
+    db.insert(conversationParticipants).values({
+      conversationId: shareConversation.id,
+      userId: `nobody-${suffix}`,
+      workspaceId: workspace.id,
+      role: 'root',
+    }),
+  );
+
+  const [shareFolder] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'folder',
+      name: `Shared ${suffix}`,
+    })
+    .returning();
+  if (!shareFolder) throw new Error('share folder seed failed');
+  const [shareChild] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      parentId: shareFolder.id,
+      kind: 'document',
+      name: `Shared child ${suffix}`,
+    })
+    .returning();
+  if (!shareChild) throw new Error('share child seed failed');
+  const viewerGrant = await grantNodeShare(db, {
+    nodeId: shareFolder.id,
+    workspaceId: workspace.id,
+    subjectUserId: otherId,
+    role: 'viewer',
+    grantedBy: userId,
+  });
+  const inherited = await effectiveNodeShareRole(db, { nodeId: shareChild.id, userId: otherId });
+  check('folder share inherits to descendants', inherited === 'viewer', `${inherited}`);
+  const [otherWorkspace] = await db
+    .insert(workspaces)
+    .values({ ownerId: otherId, name: 'Other', slug: `other-${suffix}` })
+    .returning();
+  if (!otherWorkspace) throw new Error('other workspace seed failed');
+  await db.insert(workspaceMembers).values({
+    workspaceId: otherWorkspace.id,
+    userId: otherId,
+    role: 'owner',
+  });
+  const commenterGrant = await grantNodeShare(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    subjectWorkspaceId: otherWorkspace.id,
+    role: 'commenter',
+    grantedBy: userId,
+  });
+  const strongest = await effectiveNodeShareRole(db, { nodeId: shareChild.id, userId: otherId });
+  check(
+    'workspace-subject share resolves and strongest role wins',
+    strongest === 'commenter',
+    `${strongest}`,
+  );
+  if (viewerGrant) {
+    await revokeNodeShare(db, { shareId: viewerGrant.id, workspaceId: workspace.id });
+  }
+  if (commenterGrant) {
+    await revokeNodeShare(db, { shareId: commenterGrant.id, workspaceId: workspace.id });
+  }
+  const afterRevoke = await effectiveNodeShareRole(db, {
+    nodeId: shareChild.id,
+    userId: otherId,
+  });
+  check('revoked shares resolve to no access', afterRevoke === null, `${afterRevoke}`);
+  await refused('share with both subjects is refused by the exclusive arc', () =>
+    db.insert(nodeShares).values({
+      nodeId: shareChild.id,
+      workspaceId: workspace.id,
+      subjectUserId: otherId,
+      subjectWorkspaceId: otherWorkspace.id,
+      role: 'viewer',
+      grantedBy: userId,
+    }),
+  );
+  await refused('share with no subject is refused by the exclusive arc', () =>
+    db.insert(nodeShares).values({
+      nodeId: shareChild.id,
+      workspaceId: workspace.id,
+      role: 'viewer',
+      grantedBy: userId,
+    }),
+  );
+  const { link, token } = await createShareLink(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    role: 'editor',
+    createdBy: userId,
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+  });
+  const [storedLink] = await db.select().from(shareLinks).where(eq(shareLinks.id, link.id));
+  const resolved = await resolveShareLink(db, token);
+  const wrongToken = await resolveShareLink(db, `${token}x`);
+  check(
+    'share link stores only the hash and resolves token to node + role',
+    storedLink?.tokenHash === hashShareToken(token) &&
+      storedLink?.tokenHash !== token &&
+      resolved?.nodeId === shareChild.id &&
+      resolved?.role === 'editor' &&
+      wrongToken === null,
+  );
+  await revokeShareLink(db, { linkId: link.id, workspaceId: workspace.id });
+  const revokedLink = await resolveShareLink(db, token);
+  check('revoked share link resolves to nothing', revokedLink === null);
+  const policyRows = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from pg_policies where schemaname = 'public'
+      and tablename in ('conversation_participants', 'node_shares', 'share_links')`,
+  );
+  check(
+    'participants/sharing RLS policies installed (7)',
+    policyRows.rows[0]?.count === 7,
+    `${policyRows.rows[0]?.count} policies`,
+  );
 
   // --- Observability snapshot (database.md §21) against live PG -----
   const snapshot = await collectDbObservability({

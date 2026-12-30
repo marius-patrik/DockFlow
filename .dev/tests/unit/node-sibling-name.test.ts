@@ -94,7 +94,7 @@ describe('migration 0043 carries dedupe before the unique index', () => {
     expect(tags.indexOf('0043_nodes-live-sibling-unique')).toBe(
       tags.indexOf('0042_share_rls_policies') + 1,
     );
-    expect(journal.entries.at(-1)).toMatchObject({
+    expect(journal.entries[43]).toMatchObject({
       idx: 43,
       tag: '0043_nodes-live-sibling-unique',
     });

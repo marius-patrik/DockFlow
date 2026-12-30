@@ -1,4 +1,17 @@
+import { nodes } from '@dockflow/client/db/schema';
+import { TRPCError } from '@trpc/server';
+import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
+import {
+  createShareLink,
+  effectiveNodeShareRole,
+  grantNodeShare,
+  listNodeShares,
+  listShareLinks,
+  resolveShareLink,
+  revokeNodeShare,
+  revokeShareLink,
+} from './node-sharing';
 import {
   listTrashedNodes,
   nodeTrashRetentionDays,
@@ -7,7 +20,7 @@ import {
   restoreNode,
   trashNode,
 } from './node-trash';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, publicProcedure, requireDb, t } from './procedure';
 
 /**
  * Node trash API (database.md §11): the trash bin every file-like
@@ -17,7 +30,25 @@ import { protectedProcedure, requireDb, t } from './procedure';
  * instead of throwing, so the client surfaces the conflict as a
  * real, readable error. `purge`/`purgeAll` are delete-forever and
  * carry the MCP destructive-tool confirmation by name.
+ *
+ * Sharing (database.md §1): the node owner grants `node_shares`
+ * (user/workspace subject, viewer/commenter/editor/owner, optional
+ * expiry) and mints hashed-token `share_links` (never owner); a
+ * presented link token resolves publicly to its node + role, the
+ * CAD `openLink` shape. Effective share role inherits down the
+ * subtree (`node-sharing.ts`).
  */
+
+async function ownedNode(userId: string, nodeId: string) {
+  const db = requireDb();
+  const [row] = await db
+    .select()
+    .from(nodes)
+    .where(and(eq(nodes.id, nodeId), eq(nodes.ownerId, userId), isNull(nodes.deletedAt)))
+    .limit(1);
+  if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Node not found' });
+  return row;
+}
 export const nodesRouter = t.router({
   trashList: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
@@ -59,4 +90,143 @@ export const nodesRouter = t.router({
     const db = requireDb();
     return purgeAllTrashedNodes(db, { ownerId: ctx.session.user.id });
   }),
+
+  shares: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await ownedNode(ctx.session.user.id, input.nodeId);
+      const db = requireDb();
+      const rows = await listNodeShares(db, input.nodeId);
+      return rows.map((row) => ({
+        id: row.id,
+        nodeId: row.nodeId,
+        subjectUserId: row.subjectUserId,
+        subjectWorkspaceId: row.subjectWorkspaceId,
+        role: row.role,
+        expiresAt: row.expiresAt?.toISOString() ?? null,
+        createdAt: row.createdAt.toISOString(),
+      }));
+    }),
+  grantShare: protectedProcedure
+    .input(
+      z.object({
+        nodeId: z.string().uuid(),
+        subjectUserId: z.string().min(1).max(200).optional(),
+        subjectWorkspaceId: z.string().uuid().optional(),
+        role: z.enum(['viewer', 'commenter', 'editor', 'owner']),
+        expiresAt: z.string().datetime().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const node = await ownedNode(ctx.session.user.id, input.nodeId);
+      if (Boolean(input.subjectUserId) === Boolean(input.subjectWorkspaceId)) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Share needs exactly one subject (user or workspace)',
+        });
+      }
+      const db = requireDb();
+      const row = await grantNodeShare(db, {
+        nodeId: node.id,
+        workspaceId: node.workspaceId,
+        subjectUserId: input.subjectUserId,
+        subjectWorkspaceId: input.subjectWorkspaceId,
+        role: input.role,
+        grantedBy: ctx.session.user.id,
+        expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+      });
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+      return { id: row.id, role: row.role };
+    }),
+  revokeShare: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid(), shareId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const node = await ownedNode(ctx.session.user.id, input.nodeId);
+      const db = requireDb();
+      return {
+        revoked: await revokeNodeShare(db, {
+          shareId: input.shareId,
+          workspaceId: node.workspaceId,
+        }),
+      };
+    }),
+  shareRole: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      return {
+        role: await effectiveNodeShareRole(db, {
+          nodeId: input.nodeId,
+          userId: ctx.session.user.id,
+        }),
+      };
+    }),
+  shareLinks: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid() }))
+    .query(async ({ ctx, input }) => {
+      await ownedNode(ctx.session.user.id, input.nodeId);
+      const db = requireDb();
+      const rows = await listShareLinks(db, input.nodeId);
+      return rows.map((row) => ({
+        id: row.id,
+        nodeId: row.nodeId,
+        role: row.role,
+        expiresAt: row.expiresAt.toISOString(),
+        lastUsedAt: row.lastUsedAt?.toISOString() ?? null,
+        createdAt: row.createdAt.toISOString(),
+      }));
+    }),
+  createShareLink: protectedProcedure
+    .input(
+      z.object({
+        nodeId: z.string().uuid(),
+        role: z.enum(['viewer', 'commenter', 'editor']),
+        expiresAt: z.string().datetime(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const node = await ownedNode(ctx.session.user.id, input.nodeId);
+      const db = requireDb();
+      try {
+        const { link, token } = await createShareLink(db, {
+          nodeId: node.id,
+          workspaceId: node.workspaceId,
+          role: input.role,
+          createdBy: ctx.session.user.id,
+          expiresAt: new Date(input.expiresAt),
+        });
+        // Plaintext token returned exactly once; only its hash is stored.
+        return { id: link.id, role: link.role, token, expiresAt: link.expiresAt.toISOString() };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'share link refused',
+        });
+      }
+    }),
+  revokeShareLink: protectedProcedure
+    .input(z.object({ nodeId: z.string().uuid(), linkId: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const node = await ownedNode(ctx.session.user.id, input.nodeId);
+      const db = requireDb();
+      return {
+        revoked: await revokeShareLink(db, {
+          linkId: input.linkId,
+          workspaceId: node.workspaceId,
+        }),
+      };
+    }),
+  /** Guest link resolution: token in, node + role out; nothing else. */
+  resolveShareLink: publicProcedure
+    .input(z.object({ token: z.string().min(1).max(500) }))
+    .query(async ({ input }) => {
+      const db = requireDb();
+      const resolved = await resolveShareLink(db, input.token);
+      if (!resolved) throw new TRPCError({ code: 'NOT_FOUND', message: 'Link not found' });
+      return {
+        nodeId: resolved.nodeId,
+        role: resolved.role,
+        expiresAt: resolved.expiresAt.toISOString(),
+      };
+    }),
 });

@@ -234,12 +234,19 @@ if (import.meta.main) {
       // guest/member) converge the same way; idempotent. The
       // SECURITY DEFINER share helpers ride RLS_HELPERS_SQL above.
       const { SHARE_RLS_SQL } = await import('../../packages/server/src/db/share-rls-sql');
+      // Participants/sharing (migration 0044): owner participant
+      // backfill + RLS converge the same way; idempotent.
+      const { CONVERSATION_PARTICIPANT_BACKFILL_SQL, NODE_SHARING_RLS_SQL } = await import(
+        '../../packages/server/src/db/node-sharing-rls-sql'
+      );
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
       await pool.query(TENANT_RLS_SQL);
       await pool.query(AUDIT_OUTBOX_RLS_SQL);
       await pool.query(SHARE_RLS_SQL);
+      await pool.query(CONVERSATION_PARTICIPANT_BACKFILL_SQL);
+      await pool.query(NODE_SHARING_RLS_SQL);
       await pool.query(
         rlsEnforcementSql(
           configuredRoleNames(process.env),

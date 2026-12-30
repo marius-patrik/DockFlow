@@ -473,12 +473,15 @@ describe('workspace_id registry classification (row 49)', () => {
     // must join one side in the same change — otherwise it silently
     // produces nulls outside the stamp/backfill registry.
     const alreadyNotNull = [
+      'conversation_participants',
       'doc_snapshots',
       'doc_updates',
       'doc_versions',
       'file_versions',
       'idempotency_keys',
       'media_derivatives',
+      'node_shares',
+      'share_links',
       'workspace_invites',
       'workspace_members',
     ];

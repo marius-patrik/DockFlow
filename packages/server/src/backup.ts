@@ -14,6 +14,7 @@ import {
 import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
 import { eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { ensureConversationParticipant } from './conversation-participants';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -225,6 +226,13 @@ export const backupRouter = t.router({
         })
         .returning();
       if (!row) continue;
+      await ensureConversationParticipant(db, {
+        conversationId: row.id,
+        userId,
+        workspaceId: row.workspaceId,
+        role: 'owner',
+        lastReadSeq: messages.length,
+      });
       if (messages.length > 0) {
         await db.insert(agentMessages).values(
           messages.map((message, index) => ({

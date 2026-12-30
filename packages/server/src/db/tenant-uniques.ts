@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (72 tables incl. Better Auth, 42 carrying `workspace_id`):
+ * schema (75 tables incl. Better Auth, 45 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -189,6 +189,22 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'parent-scoped',
     reason: PARENT,
   },
+  {
+    table: 'node_shares',
+    name: 'node_shares_live_user_idx',
+    columns: ['node_id', 'subject_user_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+    partialWhere: 'revoked_at is null and subject_user_id is not null',
+  },
+  {
+    table: 'node_shares',
+    name: 'node_shares_live_workspace_idx',
+    columns: ['node_id', 'subject_workspace_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+    partialWhere: 'revoked_at is null and subject_workspace_id is not null',
+  },
   // --- global-identity ---
   {
     table: 'user',
@@ -263,6 +279,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   {
     table: 'workspace_invites',
     name: 'workspace_invites_token_hash_idx',
+    columns: ['token_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'share_links',
+    name: 'share_links_token_hash_idx',
     columns: ['token_hash'],
     disposition: 'global-identity',
     reason: GLOBAL,
@@ -450,6 +473,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     columns: ['workspace_id', 'user_id'],
     disposition: 'composite-pk',
     reason: 'already tenant-leading',
+  },
+  {
+    table: 'conversation_participants',
+    name: 'conversation_participants:pk(conversation_id,user_id)',
+    columns: ['conversation_id', 'user_id'],
+    disposition: 'composite-pk',
+    reason: PARENT,
   },
 ];
 
@@ -649,6 +679,34 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     disposition: 'composite-ready',
     currentFkName: 'user_active_host_host_id_ssh_hosts_id_fk',
     onDelete: 'set null',
+    reason: READY,
+  },
+  // --- composite-ready: participants/sharing, migration 0044 (3) ---
+  {
+    child: 'conversation_participants',
+    column: 'conversation_id',
+    parent: 'conversations',
+    disposition: 'composite-ready',
+    currentFkName: 'conversation_participants_conversation_id_conversations_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_shares',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_shares_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'share_links',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'share_links_node_id_nodes_id_fk',
+    onDelete: 'cascade',
     reason: READY,
   },
   // --- blocked-child-no-workspace: outbox MATCH undecided (1) ---

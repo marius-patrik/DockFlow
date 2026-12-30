@@ -309,6 +309,13 @@
       "when": 1798614463968,
       "tag": "0043_nodes-live-sibling-unique",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798624792327,
+      "tag": "0044_participants-node-sharing",
+      "breakpoints": true
     }
   ]
 }
