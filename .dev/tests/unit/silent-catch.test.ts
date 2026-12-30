@@ -99,6 +99,10 @@ describe('silent-catch scanner (row 41)', () => {
     expect(isGated('packages/client/src/components/music/music-residency-view.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/Omnibar.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/ui/button.tsx')).toBe(true);
+    expect(isGated('packages/client/src/lib/music-radio.ts')).toBe(true);
+    expect(isGated('packages/client/src/panels/CadPanel.tsx')).toBe(true);
+    expect(isGated('packages/client/src/panels/MusicPanel/music-panel-content.tsx')).toBe(true);
+    expect(isGated('packages/client/src/panels/VideoPanel/use-video-panel-open.tsx')).toBe(true);
     expect(isGated('packages/server/src/index.ts')).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { type HostMatch, matchItemHostToPageHost } from './keychain-bridge-validation';
 import { otpCode } from './keychain-otp';
 import type { DecryptedItem, LoginPayload } from './keychain-types';
@@ -17,7 +18,8 @@ export function hostOf(url: string): string | null {
     return new URL(trimmed.includes('://') ? trimmed : `https://${trimmed}`).hostname
       .toLowerCase()
       .replace(/\.$/, '');
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse login host', error, 'an unparseable URL is the invalid-input outcome');
     return null;
   }
 }
@@ -69,7 +71,8 @@ export function buildFillPayload(item: DecryptedItem): FillPayload {
   if (payload.totp?.secret) {
     try {
       totp = otpCode(payload.totp);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError('compute totp code', error, 'an invalid TOTP secret yields no code');
       totp = null;
     }
   }

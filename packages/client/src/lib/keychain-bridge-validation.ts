@@ -3,6 +3,7 @@
  * public-suffix awareness, autofill host matching, and passkey rpId
  * binding. Contract: .agents/notes/plans/browser-keychain-trust-boundary.md
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 // Two-level public suffixes: registrable domain has three labels.
 const TWO_LEVEL_SUFFIXES = new Set([
@@ -82,7 +83,8 @@ export function normalizeHost(host: string): string | null {
   try {
     const parsed = new URL(`https://${trimmed}`).hostname.replace(/\.$/, '');
     return parsed || null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('normalize host', error, 'an unparseable URL is the invalid-input outcome');
     return null;
   }
 }
@@ -150,7 +152,12 @@ export function trustedPageUrl(url: string): URL | null {
     if (parsed.protocol === 'https:') return parsed;
     if (parsed.protocol === 'http:' && parsed.hostname === 'localhost') return parsed;
     return null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse trusted page url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return null;
   }
 }

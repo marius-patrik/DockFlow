@@ -4,6 +4,7 @@ import type { PlayableStation } from '@/components/music/music-radio-view';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { foldDiacritics, type MusicVoiceCommand } from '@/lib/music-accessibility';
 import { seekTarget } from '@/lib/music-playback';
 import { parseResumeMap, shouldResume } from '@/lib/music-playback-engine';
@@ -276,12 +277,18 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
         },
         {
           onSuccess: () => {
-            void queryClient.invalidateQueries({
-              queryKey: trpc.music.podcastEpisodes.queryKey(),
-            });
-            void queryClient.invalidateQueries({
-              queryKey: trpc.music.podcastSubscriptions.queryKey(),
-            });
+            fireAndForget(
+              'invalidate music podcast episodes queries',
+              queryClient.invalidateQueries({
+                queryKey: trpc.music.podcastEpisodes.queryKey(),
+              }),
+            );
+            fireAndForget(
+              'invalidate music podcast subscriptions queries',
+              queryClient.invalidateQueries({
+                queryKey: trpc.music.podcastSubscriptions.queryKey(),
+              }),
+            );
           },
         },
       );
@@ -420,7 +427,7 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
       }
       if (index === queue.currentIndex && auto && audioRef.current) {
         audioRef.current.currentTime = 0;
-        void audioRef.current.play();
+        fireAndForget('play music', audioRef.current.play());
         return;
       }
       setQueue({ ...queue, currentIndex: index });
@@ -481,7 +488,7 @@ export function useMusicPanelPlayback(ctx: MusicPanelCore) {
   const runVoiceCommand = (command: MusicVoiceCommand) => {
     switch (command.kind) {
       case 'play':
-        void audioRef.current?.play();
+        fireAndForget('play music', audioRef.current?.play());
         break;
       case 'pause':
         audioRef.current?.pause();

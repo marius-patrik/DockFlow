@@ -1,9 +1,11 @@
 /** Music panel queue, playlist, browse and lyrics views (split from ../MusicPanel.tsx). */
+
 import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicSmartPlaylistBuilder } from '@/components/music/music-smart-playlist';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import { filterExplicit } from '@/lib/music-settings';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
@@ -79,7 +81,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
               {
                 onSuccess: () => {
                   toast.add({ type: 'success', title: t('music.savedAsPlaylist') });
-                  void invalidatePlaylists();
+                  fireAndForget('invalidate music playlists queries', invalidatePlaylists());
                 },
               },
             )
@@ -106,7 +108,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                 {
                   onSuccess: () => {
                     setSmartBuilder(null);
-                    void invalidatePlaylists();
+                    fireAndForget('invalidate music playlists queries', invalidatePlaylists());
                   },
                 },
               );
@@ -117,7 +119,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                   onSuccess: (row) => {
                     setSmartBuilder(null);
                     if (row.id !== undefined) setView(row.id);
-                    void invalidatePlaylists();
+                    fireAndForget('invalidate music playlists queries', invalidatePlaylists());
                   },
                 },
               );
@@ -192,7 +194,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
               {
                 onSuccess: () => {
                   setView('browse');
-                  void invalidatePlaylists();
+                  fireAndForget('invalidate music playlists queries', invalidatePlaylists());
                 },
               },
             )
@@ -347,7 +349,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                     {
                       onSuccess: () => {
                         toast.successCopy({ done: t('music.addedToLibrary'), detail: track.title });
-                        void invalidateLibrary();
+                        fireAndForget('invalidate music library queries', invalidateLibrary());
                       },
                     },
                   )

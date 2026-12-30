@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { closeSocketQuietly } from '@/lib/close-socket-quietly';
 import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
@@ -40,15 +41,18 @@ export function useFileWatch() {
     let closed = false;
 
     const invalidate = () => {
-      void queryClient.invalidateQueries({
-        predicate: (query) => {
-          const head = query.queryKey[0];
-          return (
-            Array.isArray(head) &&
-            (head[0] === 'git' || (head[0] === 'files' && head[1] === 'list'))
-          );
-        },
-      });
+      fireAndForget(
+        'invalidate git and file list queries',
+        queryClient.invalidateQueries({
+          predicate: (query) => {
+            const head = query.queryKey[0];
+            return (
+              Array.isArray(head) &&
+              (head[0] === 'git' || (head[0] === 'files' && head[1] === 'list'))
+            );
+          },
+        }),
+      );
     };
 
     const connect = () => {

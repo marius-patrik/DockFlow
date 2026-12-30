@@ -6,6 +6,8 @@
  * is off (strategy 'all'). Returns the start function; starting twice
  * is a no-op.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+
 export function createPrefetchScheduler(options: {
   queue: readonly string[];
   load: (id: string) => Promise<unknown> | void;
@@ -20,7 +22,14 @@ export function createPrefetchScheduler(options: {
     if (!id) return;
     const run = (): void => {
       void Promise.resolve(options.load(id))
-        .catch(() => undefined)
+        .catch((error) => {
+          ignoreCaughtError(
+            'prefetch panel module',
+            error,
+            'a failed prefetch loads on demand instead',
+          );
+          return undefined;
+        })
         .then(() => options.scheduleIdle(next));
     };
     if (options.deferHeavy && options.isHeavy(id)) {

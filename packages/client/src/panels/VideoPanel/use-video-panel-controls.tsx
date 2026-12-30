@@ -1,4 +1,5 @@
 /** Video panel snapshot, display/audio and control actions (split from ../VideoPanel.tsx). */
+
 import { useCallback, useEffect } from 'react';
 import { toast } from '@/components/ui/toast';
 import { buildVideoToolbarContributions } from '@/components/video/build-video-toolbar-contributions';
@@ -7,6 +8,8 @@ import type {
   SnapshotRequestInput,
 } from '@/components/video/VideoSnapshotSection';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
 import { openPanel } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
@@ -121,7 +124,10 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
 
   const reopen = useCallback(
     (next: VideoOptionsState) => {
-      void openPath(next, videoRef.current?.currentTime ?? 0, undefined, undefined, false);
+      fireAndForget(
+        'open video path',
+        openPath(next, videoRef.current?.currentTime ?? 0, undefined, undefined, false),
+      );
     },
     [openPath, videoRef.current?.currentTime],
   );
@@ -226,7 +232,12 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
       try {
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
         copied = true;
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'copy video snapshot',
+          error,
+          'a denied clipboard write leaves the preview as the record',
+        );
         copied = false;
       }
       showSnapshotPreview({
@@ -507,7 +518,7 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
           else void containerRef.current?.requestFullscreen();
           break;
         case 'snapshot':
-          void takeSnapshot();
+          fireAndForget('take video snapshot', takeSnapshot());
           break;
         case 'loop':
           setLoop((prior) => (prior === 'off' ? 'all' : prior === 'all' ? 'one' : 'off'));
