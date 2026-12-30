@@ -240,11 +240,19 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
   ),
   F(
     'cineon',
-    ['cin', 'dpx'],
-    'Cineon/DPX',
+    ['cin'],
+    'Kodak Cineon',
+    'partial',
     'unsupported',
+    'Grey, printing-density RGB (linearised, black 95 / white 685) and Rec.709 RGB(A) read server-side at 8/10/12/16-bit, pixel/line/channel interleave, tight and cell packing, both byte orders; >8-bit and density sources land as a float master. Write remains.',
+  ),
+  F(
+    'dpx',
+    ['dpx'],
+    'DPX',
+    'partial',
     'unsupported',
-    'Film-scan formats not implemented.',
+    'SMPTE ST 268 read server-side: 1/8/10/12/16-bit integer and 16/32/64-bit float, packed/filled/RLE, RGB(A)/ABGR/BGR-family, grey and YCbCr (4:4:4/4:2:2/4:2:0) descriptors, multi-element combine, printing-density/log/linear/sRGB/BT.709/BT.2020/PQ/HLG transfer decoding and primaries conversion to linear sRGB; >8-bit, density, linear and HDR sources land as a float master. ADX, ICtCp, composite/depth/user descriptors and write remain.',
   ),
   F(
     'jp2',
@@ -290,9 +298,9 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
     'pcx',
     ['pcx'],
     'PCX',
-    'partial',
-    'status-only',
-    'Detected + header parsed; pixel decode pending.',
+    'full',
+    'unsupported',
+    'Raw + RLE scanlines read server-side: monochrome, 16-colour planar, indexed (header and 256-colour trailer palettes), greyscale, RGB and RGBA planes at 1/2/4/8 bits per plane. Write remains.',
   ),
   F(
     'pnm',
@@ -304,13 +312,20 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
   ),
   F(
     'sgi',
-    ['sgi', 'rgb'],
+    ['sgi', 'rgb', 'rgba', 'bw'],
     'SGI RGB',
-    'status-only',
+    'partial',
     'unsupported',
-    'Detected; RLE decode pending.',
+    'Verbatim + RLE read server-side at 8/16-bit, grey/grey+alpha/RGB/RGBA; 16-bit lands as a float master. Colour-map modes and write remain.',
   ),
-  F('iff', ['iff', 'lbm'], 'IFF ILBM', 'status-only', 'unsupported', 'Detected; decode pending.'),
+  F(
+    'iff',
+    ['iff', 'lbm', 'ilbm'],
+    'IFF ILBM',
+    'partial',
+    'unsupported',
+    'ILBM/PBM/ACBM read server-side: planar/chunky indexed, ByteRun1, mask plane and transparent-colour masking, Extra Half-Brite, HAM6/HAM8 and 24/32-plane direct colour. RGB8/RGBN/DEEP forms and write remain.',
+  ),
   F('wbmp', ['wbmp'], 'WBMP', 'full', 'full', '1-bit wireless bitmap codec in this slice.'),
   F(
     'dicom',
@@ -466,9 +481,21 @@ export function detectFormat(bytes: Uint8Array): string | null {
     ascii(0, 'P7')
   )
     return 'pnm';
+  if (has(0, [0x80, 0x2a, 0x5f, 0xd7]) || has(0, [0xd7, 0x5f, 0x2a, 0x80])) return 'cineon';
+  if (ascii(0, 'SDPX') || ascii(0, 'XPDS')) return 'dpx';
   if (has(0, [0x0a]) && [0, 2, 3, 5].includes(bytes[1] ?? 0)) return 'pcx';
   if (has(0, [0x01, 0xda])) return 'sgi';
-  if (ascii(0, 'FORM')) return 'iff';
+  if (
+    ascii(0, 'FORM') &&
+    (ascii(8, 'ILBM') ||
+      ascii(8, 'PBM ') ||
+      ascii(8, 'ACBM') ||
+      ascii(8, 'RGB8') ||
+      ascii(8, 'RGBN') ||
+      ascii(8, 'DEEP') ||
+      ascii(8, 'TVPP'))
+  )
+    return 'iff';
   if (ascii(128, 'DICM')) return 'dicom';
   if (ascii(0, 'SIMPLE  =')) return 'fits';
   if (has(0, [0x76, 0x2f, 0x31, 0x01])) return 'exr';

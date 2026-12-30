@@ -1,3 +1,4 @@
+import { detectFormat, formatByExtension } from '@dockflow/client/lib/image-access-formats';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import sharp from 'sharp';
 import { decodeExrToFloatTiff } from '../image-decoders';
@@ -17,6 +18,7 @@ import {
 import { decodeRadianceHdr } from '../image-exr-hdr';
 import { applyFilterRaw } from '../image-filters';
 import { floatTiff, floatTiffInfo, floatTiffPixels, srgbToLinear } from '../image-hdr';
+import { decodeLegacyFormat, isLegacyFormat } from '../image-legacy-formats';
 import type {
   AdjustmentParams,
   AdjustmentType,
@@ -94,7 +96,7 @@ function smartFilteredMasterRgba(
         `${width}x${height} — refusing to render smart filters from a desynced layer.`,
     );
   const original = encodedToolPixels(master.rgba);
-  let data = new Float32Array(original);
+  let data: Float32Array = new Float32Array(original);
   for (const filter of filters)
     data = applyFilterRaw(data, width, height, filter.filter, filter.params, null, filter.opacity);
   const rgba = linearFromToolPixels(data);
@@ -866,6 +868,52 @@ export async function importImage(name: string, buffer: Buffer): Promise<ImageDo
           opacity: 1,
           blendMode: 'normal',
           pngBase64: await blankPng(pixels.width, pixels.height),
+        },
+      ],
+    };
+  }
+  // Cineon/DPX/PCX/SGI/IFF open through the built-in legacy codecs:
+  // >8-bit, density, linear and HDR-transfer sources land as a
+  // float master at their depth, the rest as an 8-bit document.
+  const legacyFormat = detectFormat(buffer) ?? formatByExtension(name.split('.').pop() ?? '')?.id;
+  if (isLegacyFormat(legacyFormat)) {
+    const image = decodeLegacyFormat(legacyFormat, buffer);
+    const preview = await sharp(Buffer.from(image.data), {
+      raw: { width: image.width, height: image.height, channels: 4 },
+    })
+      .png()
+      .toBuffer();
+    return {
+      id: newId(),
+      name,
+      width: image.width,
+      height: image.height,
+      updatedAt: new Date().toISOString(),
+      ...(image.masterBitDepth ? { bitDepth: image.masterBitDepth } : {}),
+      layers: [
+        {
+          id: newId(),
+          name: 'Background',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: preview.toString('base64'),
+          ...(image.linear && image.masterBitDepth
+            ? {
+                floatTiffBase64: floatTiff(image.width, image.height, image.linear).toString(
+                  'base64',
+                ),
+                floatMasterBitDepth: image.masterBitDepth,
+              }
+            : {}),
+        },
+        {
+          id: newId(),
+          name: 'Layer 1',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await blankPng(image.width, image.height),
         },
       ],
     };

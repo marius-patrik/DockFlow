@@ -1,7 +1,7 @@
 ---
 title: Image requirements
 status: partial
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Image
@@ -27,7 +27,8 @@ processing on the server.
 
 - One panel instance per open document (`image:<docId>` tab params);
   raster file types (PSD/PSB/PNG/JPEG/WebP/TIFF/GIF/BMP/TGA/ICO/AVIF,
-  camera RAW, SVG/EPS/PDF by rasterise-or-place choice) route here
+  Cineon/DPX/PCX/SGI/IFF, camera RAW, SVG/EPS/PDF by
+  rasterise-or-place choice) route here
   from Explorer, omnibar, drag-drop, and paste, with magic-byte
   sniffing winning over extension. New documents are created
   server-side immediately and gain a file association on Save As.
@@ -56,6 +57,24 @@ processing on the server.
   import and place as 32-bit float-master documents and export from
   the float composite at any document depth, with EXR channel
   depth/compression/alpha and Radiance RLE configurable at export.
+- Cineon, DPX, PCX, SGI and IFF ILBM open, import and place through
+  built-in server readers (`image-cineon.ts`, `image-dpx.ts`,
+  `image-pcx-sgi-iff.ts`): Cineon grey/printing-density/Rec.709 at
+  8/10/12/16-bit with pixel/line/channel interleave and tight/cell
+  packing; DPX 1/8/10/12/16-bit integer and 16/32/64-bit float,
+  packed/filled/RLE, RGB(A)/ABGR/BGR-family, grey and YCbCr
+  descriptors, multi-element combine, density/log/linear/sRGB/
+  BT.709/BT.2020/PQ/HLG transfer decoding and primaries conversion;
+  PCX monochrome/16-colour/indexed/greyscale/RGB(A) raw+RLE; SGI
+  verbatim/RLE grey/RGB(A) at 8/16-bit; IFF ILBM/PBM/ACBM indexed,
+  ByteRun1, mask/transparent-colour, Extra Half-Brite, HAM6/HAM8
+  and 24/32-plane direct colour. Printing-density codes linearise
+  (black 95, white 685); >8-bit, density, linear and HDR-transfer
+  sources land as a 16/32-bit float master beside the preview
+  cache, plain 8-bit sources as 8-bit documents. ADX, ICtCp,
+  composite/depth/user DPX descriptors, SGI colour-map modes and
+  RGB8/RGBN/DEEP IFF forms refuse by name; write for all five
+  remains, stated in the format registry.
 - 16-bit and 32-bit documents share one linear float layer master
   (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
   and place) land at full uint16 precision with document bitDepth 16,

@@ -32,6 +32,7 @@ import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from 
 import { previewPngBase64 } from './image-depth';
 import { decodeRadianceHdr } from './image-exr-hdr';
 import { floatTiff, floatTiffPixels } from './image-hdr';
+import { decodeLegacyFormat, isLegacyFormat } from './image-legacy-formats';
 
 /**
  * Slice 14 server side: accessibility preferences persistence (§25,
@@ -216,6 +217,60 @@ export async function importDocumentFormat(
             pngBase64: await previewPngBase64(pixels.rgba, pixels.width, pixels.height),
             floatTiffBase64: master.toString('base64'),
             floatMasterBitDepth: 32,
+          },
+          {
+            id: newId(),
+            name: 'Layer 1',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: blank.toString('base64'),
+          },
+        ],
+      },
+    };
+  }
+  if (isLegacyFormat(format)) {
+    const image = decodeLegacyFormat(format, buffer);
+    const blank = await sharp({
+      create: {
+        width: image.width,
+        height: image.height,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    })
+      .png()
+      .toBuffer();
+    return {
+      format,
+      doc: {
+        id: newId(),
+        name,
+        width: image.width,
+        height: image.height,
+        updatedAt: new Date().toISOString(),
+        ...(image.masterBitDepth ? { bitDepth: image.masterBitDepth } : {}),
+        layers: [
+          {
+            id: newId(),
+            name: 'Background',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await rawToPngBase64({
+              width: image.width,
+              height: image.height,
+              data: image.data,
+            }),
+            ...(image.linear && image.masterBitDepth
+              ? {
+                  floatTiffBase64: floatTiff(image.width, image.height, image.linear).toString(
+                    'base64',
+                  ),
+                  floatMasterBitDepth: image.masterBitDepth,
+                }
+              : {}),
           },
           {
             id: newId(),
