@@ -66,6 +66,7 @@ const DOMAIN_PLUGIN: Record<string, string> = {
   cad: 'cad',
   code: 'code',
   database: 'database',
+  'debug-adapter-protocol': 'code',
   'debug-breakpoints': 'code',
   'debug-commands': 'code',
   'debug-console': 'code',
