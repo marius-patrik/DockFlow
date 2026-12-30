@@ -17,22 +17,6 @@ in from the client to any remote environment — wherever the server
 runs — via the actual system login or an SSH key; multiple servers
 supported; our server is not hardcoded.
 
-## Current state (verified 2026-12-28, dev `1e8bb59c`)
-
-Dockflow is server-centric SSH-out, the inverse of the requirement:
-one already-running server (whichever origin served the page:
-`packages/client/src/lib/auth-client.ts` baseURL = `window.location.origin`, tRPC
-relative `/api/trpc`, terminal/watch/LSP WebSockets on
-`window.location.host`) authenticates a Dockflow account (Better
-Auth email/password + OAuth, `packages/server/src/auth.ts`), gates host
-access per account (`packages/server/src/host-access.ts`), then SSHes from
-that server to target hosts (`packages/server/src/hosts/`, `HostInfo` in
-`packages/lib/src/host-types.ts`, registry in that server's Postgres).
-SSH keys/agent/config belong to the server process user, never the
-client. There is no client-side server registry, no OS/PAM or
-SSH-key login, no bootstrap/tunnel, and the active host is global
-per account. Tauri is scaffold-only with a hardcoded devUrl.
-
 ## Contract
 
 A **remote server** is a whole Dockflow environment, distinct from

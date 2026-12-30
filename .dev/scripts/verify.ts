@@ -25,10 +25,11 @@ import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { resolveChromeBin } from './chrome-bin';
-import { collectParityCounts, totalParityCounts } from './parity-count';
+import { checkVersionManifests } from './check-version-manifests';
+import { collectParityCounts } from './collect-parity-counts';
+import { resolveChromeBin } from './resolve-chrome-bin';
+import { totalParityCounts } from './total-parity-counts';
 import { sectionsForShard, type VerifySection } from './verify-shards';
-import { checkVersionManifests } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 const quick = process.argv.includes('--quick');

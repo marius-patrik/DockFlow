@@ -14,15 +14,6 @@ user choice only: a context-menu action "Open in browser tab" hands the URL
 to Dockflow's own Browser tab. Nothing navigates to an external browser by
 default, and no row is a bare external link.
 
-## Current state (2026-12-27, before slice 1)
-
-- Auth: `gh` CLI device flow, token encrypted per account, Octokit
-  server-side (`packages/server/src/github.ts`, `packages/server/src/github-auth.ts`); Better
-  Auth OAuth provider token preferred when linked.
-- Reads: viewer, repositories (`per_page: 10` — the truncation bug), issues
-  and PRs for one repo (50, external links). Sidebar + tab share
-  `GitHubBrowser` (compact/comfortable density).
-
 ## Contract
 
 ### 1. Server (`packages/server/src/github.ts`, tRPC `integrations.*`)

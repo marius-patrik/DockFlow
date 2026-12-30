@@ -15,7 +15,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
-import { shouldPreflight } from './preflight';
+import { shouldPreflight } from './should-preflight';
 
 const root = path.resolve(import.meta.dir, '../..');
 const args = process.argv.slice(2);

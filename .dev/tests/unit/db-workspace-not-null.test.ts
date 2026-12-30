@@ -9,7 +9,8 @@ import {
   WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
 import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-stamp-sql';
-import { hasContractMarker, migrationGateFailures } from '../../scripts/db-migration-safety';
+import { hasContractMarker } from '../../scripts/has-contract-marker';
+import { migrationGateFailures } from '../../scripts/migration-gate-failures';
 
 /**
  * DB workspace_id NOT NULL flip (PLAN row 21, issue #322): the

@@ -16,7 +16,7 @@ import {
 import { parseCssColor } from '../../../packages/client/src/lib/color/parse-css-color';
 import { rgbaToHex } from '../../../packages/client/src/lib/color/rgba-to-hex';
 import { changeCase } from '../../../packages/client/src/lib/document/change-case';
-import { fingerprint } from '../../scripts/ci-classify';
+import { fingerprint } from '../../scripts/fingerprint';
 
 function mulberry32(seed: number) {
   return () => {

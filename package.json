@@ -61,7 +61,7 @@
     "version:stamp": "bun .dev/scripts/app-version.ts --write",
     "version:check": "bun .dev/scripts/app-version.ts --check",
     "passkey:verify": "bun .dev/scripts/passkey-verify.ts",
-    "github:sync": "bun run .dev/scripts/github-sync-branches.ts",
+    "github:sync": "bun run .dev/scripts/github-sync-branches.ts --strict",
     "github:protection": "bun run .dev/scripts/branch-protection.ts",
     "prepare": "bun .dev/scripts/install-hooks.ts",
     "preflight": "bun run .dev/scripts/preflight.ts",

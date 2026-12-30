@@ -7,8 +7,8 @@ import {
   SUPERSEDED_MIGRATION_HASHES,
 } from '../../../packages/server/src/db/migrate';
 import { auditDbSources, LEGACY_NON_WORKSPACE_TABLES } from '../../scripts/db-audit';
-import { planRecordApplied } from '../../scripts/db-migrate';
-import { migrationReplayDuplicates } from '../../scripts/db-migration-safety';
+import { migrationReplayDuplicates } from '../../scripts/migration-replay-duplicates';
+import { planRecordApplied } from '../../scripts/plan-record-applied';
 
 /**
  * PLAN rows 18 + 20 (issue #224): shard-readiness ratchet and

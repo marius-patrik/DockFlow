@@ -22,8 +22,10 @@ symlink), `.agents/notes/decisions/` (decisions), `.agents/notes/requirements/`
 - **Auth:** Better Auth (email + password and passkeys, Drizzle adapter on
   PostgreSQL, sessions gate the APIs and the terminal). GitHub connects
   with the `gh` CLI device flow (Connect GitHub in the account menu, no
-  OAuth app needed, ADR-0018); own-OAuth-app and PAT options are TODO
-  work in `.agents/PLAN.md`, so GitHub sign-in supports all options.
+  OAuth app needed, ADR-0018), an own OAuth app (enabled by
+  `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` in `.env`), or a personal
+  access token pasted into the connect dialog — GitHub sign-in
+  supports all options.
   Google/Apple provider code enables when their OAuth credentials are set
   in `.env`, and configuring them is deferred (PLAN DECISIONS); OAuth
   callback URLs are
@@ -35,7 +37,9 @@ symlink), `.agents/notes/decisions/` (decisions), `.agents/notes/requirements/`
   Bun PTY shell over WebSocket
 - **Animation:** Motion (`motion/react`)
 - **i18n:** i18next + react-i18next (EN / CS / SK in `packages/client/src/i18n/`;
-  runtime-editable language packs are approved TODO work per
+  runtime-editable language packs — ICU MessageFormat, import/export,
+  per-resource-pack wording — live in
+  `packages/client/src/lib/language-pack/`, contract
   `.agents/notes/plans/language-pack-format.md`)
 - **State:** Zustand
 - **Database:** PostgreSQL + Drizzle ORM / drizzle-kit
@@ -70,8 +74,13 @@ assistant bridge), Browser (Scramjet proxy), Keychain (client-side
 vault, virtual passkey authenticator), Document (Tiptap + Typst +
 pandoc, with code and PDF modes), Image, Slide, Sheet, Vector, Terminal
 (xterm.js WebGL + Bun PTY), Problems, Remote, 3D, PCB, CAD, Music,
-Video, Preferences, Appearance, Layout editor. The Cordis plugin system
-is under review with approval deferred in `.agents/PLAN.md` DECISIONS.
+Video, Preferences, Appearance, Layout editor. The Cordis plugin
+system is approved and landing as strangler extraction: the facade
+lives in `packages/lib/src/plugin/` (`cordis` exact-pinned there
+only), diagram/document/layout/sheet already extract to `plugins/*`,
+and the remaining per-app extractions plus runtime `.data` drop-ins
+are the next actions in `.agents/PLAN.md` (contract
+`.agents/notes/plans/cordis-plugin-system.md`).
 A @parcel/watcher WebSocket (`/api/watch`) pushes file changes so the
 explorer and git status refresh live. File/git/layout APIs are
 auth-gated and path-safe, and `.env` files stay server-side.

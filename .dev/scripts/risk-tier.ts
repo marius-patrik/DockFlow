@@ -16,6 +16,13 @@ const TIER3: [RegExp, string][] = [
   [/(^|\/)\.env($|\.)/, 'secrets/env'],
   [/^\.github\/workflows\//, 'CI definition'],
   [/^\.dev\/scripts\/verify\.ts$/, 'verification gate itself'],
+  // Gate/landing tooling is tier 3 (AGENTS: gates/CI/secrets/AGENTS/
+  // ADR/frozen). Named list, not every script: smoke/e2e/release
+  // generators stay ordinary. Add a gate here same-change.
+  [
+    /^\.dev\/scripts\/(verify-shards|verify-aggregator|evaluate-verify-aggregator|ratchets|styling-ratchet|merge-artefacts|merge-artefacts-code|preflight|land-queue|landing-merge|dispatch|branch-protection|db-audit|silent-catch|source-pin-audit|catalogue-floor-audit|checklist-duplicate-titles|density-audit|contrast-audit|import-boundaries|settings-dead-keys|strict-plus|ci-changes|ci-classify|github-push|worktree-guard|risk-tier|flaky-quarantine|heavy-gate|highlight-surfaces|one-function-report|database-requirements-merge|migration-renumber)\.ts$/,
+    'gate/landing tooling',
+  ],
   [/^\.dev\/tests\/acceptance\//, 'frozen acceptance tests'],
   [/^(ratchets|knip)-baseline\.json$/, 'quality baseline'],
   [/^\.dev\/ops\/systemd\//, 'service definitions'],
@@ -24,7 +31,7 @@ const TIER3: [RegExp, string][] = [
 ];
 
 const TIER2: [RegExp, string][] = [
-  [/^packages\/client\/src\/db\//, 'database schema'],
+  [/^packages\/server\/src\/db\//, 'database schema'],
   [/^packages\/server\/src\/db\/migrations\//, 'migration'],
   [/auth/i, 'auth surface'],
   [/keychain/i, 'keychain/crypto'],

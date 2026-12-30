@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  type CommitRecord,
-  computeMetrics,
-  formatMetrics,
-  isConflictRepair,
-  isFix,
-  isRevert,
-  mergeBranchName,
-  parseGitLog,
-} from '../../scripts/autonomy-metrics';
+import type { CommitRecord } from '../../scripts/autonomy-metrics';
+import { computeMetrics } from '../../scripts/compute-metrics';
+import { formatMetrics } from '../../scripts/format-metrics';
+import { isConflictRepair } from '../../scripts/is-conflict-repair';
+import { isFix } from '../../scripts/is-fix';
+import { isRevert } from '../../scripts/is-revert';
+import { mergeBranchName } from '../../scripts/merge-branch-name';
+import { parseGitLog } from '../../scripts/parse-git-log';
 
 const NOW = 1_800_000_000;
 const rec = (subject: string, parents = 1, ageDays = 0): CommitRecord => ({

@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  evaluateDeadKeys,
-  extractDefinedKeys,
-  findConsumedKeys,
-  isNonConsumptionFile,
-} from '../../scripts/settings-dead-keys';
+import { evaluateDeadKeys } from '../../scripts/evaluate-dead-keys';
+import { extractDefinedKeys } from '../../scripts/extract-defined-keys';
+import { findConsumedKeys } from '../../scripts/find-consumed-keys';
+import { isNonConsumptionFile } from '../../scripts/is-non-consumption-file';
 
 const KEYS = [
   'general.quietHours',

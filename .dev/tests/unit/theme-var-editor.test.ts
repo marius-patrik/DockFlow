@@ -17,7 +17,7 @@ import { serializeLengthExpression } from '@dockflow/plugin-appearance/functions
 import { serializeShadow } from '@dockflow/plugin-appearance/functions/theme-var-editor/serialize-shadow';
 import { THEME_VAR_USAGE } from '@dockflow/plugin-appearance/functions/theme-var-usage-data';
 import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
-import { buildThemeVarUsage } from '../../scripts/theme-var-usage';
+import { buildThemeVarUsage } from '../../scripts/build-theme-var-usage';
 
 describe('classifyThemeVar', () => {
   test('every text/font/shadow var gets a structured kind', () => {

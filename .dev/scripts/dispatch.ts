@@ -31,9 +31,13 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { admissionDecision, classifyBranches, refillDecision } from './branch-hygiene-classify';
-import { wipDecision } from './efficiency';
-import { evaluateLoad, parseLoadThresholds, readLoadSample } from './load-aware';
+import { admissionDecision } from './admission-decision';
+import { classifyBranches } from './classify-branches';
+import { wipDecision } from './efficiency-wip-decision';
+import { evaluateLoad } from './evaluate-load';
+import { parseLoadThresholds } from './parse-load-thresholds';
+import { readLoadSample } from './read-load-sample';
+import { refillDecision } from './refill-decision';
 
 const root = path.resolve(import.meta.dir, '../..');
 /** Unlanded tips + dirty worktrees cap for new production slices.

@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  evaluateQuarantine,
-  findSkips,
-  type QuarantineEntry,
-} from '../../scripts/flaky-quarantine';
+import { evaluateQuarantine } from '../../scripts/evaluate-quarantine';
+import { findSkips } from '../../scripts/find-skips';
+import type { QuarantineEntry } from '../../scripts/flaky-quarantine';
 
 // Assembled so this file does not itself trip the quarantine gate.
 const skipLine = `test.${'skip'}('flaky thing', () => {});`;

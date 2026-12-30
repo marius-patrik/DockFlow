@@ -7,14 +7,12 @@ import {
   musicTracks,
 } from '../../../packages/server/src/db/tables/music-tracks';
 import { auditDbSources } from '../../scripts/db-audit';
-import {
-  factorySuffix,
-  makeSearchChunk,
-  makeTrack,
-  makeUser,
-  makeWorkspace,
-  withRollback,
-} from '../../scripts/db-test-factories';
+import { factorySuffix } from '../../scripts/factory-suffix';
+import { makeSearchChunk } from '../../scripts/make-search-chunk';
+import { makeTrack } from '../../scripts/make-track';
+import { makeUser } from '../../scripts/make-user';
+import { makeWorkspace } from '../../scripts/make-workspace';
+import { withRollback } from '../../scripts/with-rollback';
 
 /**
  * PLAN rows 10/13/15 (database.md §14/§13/§20): the last

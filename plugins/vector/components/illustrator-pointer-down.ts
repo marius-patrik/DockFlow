@@ -40,6 +40,7 @@ import {
   type VectorDocument,
 } from '../functions/illustrator/model';
 import { scissorsCut } from '../functions/illustrator/path-ops';
+import { resolveVectorCornerRadius } from '../functions/illustrator/resolve-vector-corner-radius';
 import {
   copyNodes,
   flattenNodes,
@@ -52,7 +53,6 @@ import { duplicateArtboard } from '../functions/illustrator/structure';
 import { applySymbolismTool } from '../functions/illustrator/symbols';
 import type { useIllustratorFinish } from './illustrator-finish';
 import { hitNode } from './illustrator-state';
-
 /** Canvas pointer-down tool dispatch.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour
  * is unchanged, stages chain via ReturnType. */
@@ -100,6 +100,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
     editGroup,
     addText,
     addTextOnPath,
+    vectorPrefs,
   } = prev;
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
@@ -706,7 +707,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
         shapeSpec: {
           kind: ToolKind[tool] ?? 'rectangle',
           sides: tool === 'star' ? 5 : 6,
-          cornerRadius: 16,
+          cornerRadius: resolveVectorCornerRadius(vectorPrefs),
         },
         lastPoint: point,
       };

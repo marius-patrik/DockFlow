@@ -4,7 +4,7 @@ Contract: batch (`agent/land-*`/`agent/batch-*`) and promotion
 (`dev` -> `main`) PRs merge only when the head contains the current
 tip of the base. `dev` itself is direct-push by the integrator with
 no required-check gate; dev branch protection is deferred
-(PLAN DECISIONS row 159). Per-slice PRs skip CI
+(PLAN DECISIONS). Per-slice PRs skip CI
 and up-to-date gating (local preflight + targeted tests prove the
 slice; its batch/dev push proves the tree).
 
@@ -32,8 +32,9 @@ slice; its batch/dev push proves the tree).
   the `needs-rebase` label + one comment, the label clears on the next
   successful rebase.
 - Manual dispatch takes a base (`dev`/`main`/`all`) or a single PR
-  number. A newer base push cancels a superseded rebase sweep for the
-  same base; the newest run rebases onto the newest tip.
+  number. Sweeps never cancel mid-run; GitHub keeps only the newest
+  pending sweep per base and it fetches the base tip per PR, so it
+  rebases onto the newest tip.
 - PR comments from owner/member/collaborator: `/update-branch` and
   `/rebase` both run the same bot rebase + formatting for that PR
   (explicit command lifts draft/`no-auto-update` skips; same-repo heads

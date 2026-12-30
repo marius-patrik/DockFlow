@@ -7,13 +7,11 @@ import { ToggleChips } from '../../../packages/client/src/components/github/shar
 import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
 import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
 import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
-import {
-  findingsByFile,
-  isGated,
-  KNOWN_FINDINGS,
-  scanSource,
-  scanTree,
-} from '../../scripts/highlight-surfaces';
+import { KNOWN_FINDINGS } from '../../scripts/highlight-surfaces';
+import { findingsByFile } from '../../scripts/highlight-surfaces-findings-by-file';
+import { isGated } from '../../scripts/highlight-surfaces-is-gated';
+import { scanSource } from '../../scripts/highlight-surfaces-scan-source';
+import { scanTree } from '../../scripts/highlight-surfaces-scan-tree';
 
 /** Selected surfaces paint through the one highlight token (PLAN
  * row 39): aria-current / data-highlight-active hooks, which the

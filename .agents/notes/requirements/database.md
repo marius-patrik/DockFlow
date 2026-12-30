@@ -1,6 +1,6 @@
 # DB programme — PostgreSQL + Drizzle checklist
 
-> **Status (2026-12-29): parity deferred.** Freeze until PLAN TODO is zero and the maintainer has tested the client; open boxes below are the BACKLOG inventory, not the current queue. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
+> **Status:** open boxes below are the DB constituents in PLAN TODO order. `.agents/PLAN.md` is canonical for sequencing. A box flips only when implemented + verified.
 
 > **Done = every box below checked + verified.** Each item is implemented
 > in the schema/server/ops code and verified against a real PostgreSQL
@@ -13,33 +13,10 @@
 > installed versions before implementing §5/§15 items). Section numbers
 > below mirror the report's §1–§23 so every research item maps to a box.
 >
-> **Audit basis (2026-12-28, `dev` @ `ebd8889e`):** `packages/client/src/db/*.ts`
-> (46 tables), `packages/client/src/db/index.ts`, `drizzle.config.ts`, `package.json`
-> scripts, `packages/server/src/settings.ts`, `packages/server/src/bounded-json.ts`,
-> `packages/server/src/database/internal-tables.ts`, `packages/server/src/mcp/`,
-> `.dev/ops/ensure-stack.sh`, `.dev/scripts/db-embedded.ts`. Checked = verified in
-> that code; partial implementations stay open with the gap named.
->
 > **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change
 > that lands + verifies the item, with the verification method/date.
 
-## Schema inventory at audit (2026-12-28 snapshot; superseded counts above)
-
-46 tables: auth `user/session/account/verification`; shell
-`layouts/user_settings`; documents `document_states/pdf_annotations`;
-creators `diagrams/illustrator_documents/presentations/sheet_workbooks/
-blender_scenes/cad_designs`; chat `conversations/chat_messages`; music
-14 tables (`music_tracks` … `music_reports`); video
-`video_library_items/video_playlists/video_bookmarks`; browser
-`browser_history/browser_bookmarks/browser_downloads/browser_sessions`;
-`clipboard_items`; keychain `keychain_vaults/keychain_items`;
-`github_connections`; `db_connections`; `ssh_hosts/user_active_host`.
-Shape: 33 `serial` PKs, 27 `jsonb` columns, 71 of 83 `timestamp` columns
-`timestamptz` (the 12 zone-less ones are all Better Auth tables), 54 FKs
-(53 `ON DELETE CASCADE`, 1 `SET NULL`), 16 indexes + 4 unique indexes,
-0 `CHECK` constraints, 0 `workspace_id` columns, no `packages/server/src/db/migrations/` migrations
-directory, driver `drizzle-orm/node-postgres` + `pg` Pool
-(`drizzle-orm ^0.45.4`, `drizzle-kit ^0.31.11`).
+## Counts
 
 **Counts (measured 2026-12-30): 155 checked / 36 open / 191 total.**
 Per section (checked/open): §1 22/12 · §2 5/5 · §3 9/0 · §4 5/0 ·
@@ -54,20 +31,6 @@ policies), subtypes/identity migration, backup/DR, and presigned
 multipart upload.
 
 ## 1. Schema design principles & domain modeling
-
-> **§1 re-audit 2026-12-29 (dev `4cbc0e0`, PLAN row: DB checklist:
-> schema design principles, 25 open boxes at audit start).** Every
-> open box below was re-checked against the schema/migration code
-> on dev and now names what has landed since the 2026-12-28 audit
-> and the exact remaining gap; stale premises were corrected in
-> place. Two boxes flip on decisions recorded in the box itself
-> (`ltree`/closure, plural-name exception): §1 goes 9 checked /
-> 25 open → 11 checked / 23 open. No other box flips: several are
-> foundation-landed but not wired/verified end-to-end against a
-> real PostgreSQL database (the done rule at the top of this
-> file), and each such box says so instead of claiming done.
-> Header counts above are shared with the other DB rows and are
-> updated by the integrator on landing.
 
 - [x] Plain PostgreSQL (never Supabase) + Drizzle as the only app database — embedded cluster, `packages/client/src/db/index.ts`
 - [x] One shared schema/database for all users (no schema- or db-per-tenant)
