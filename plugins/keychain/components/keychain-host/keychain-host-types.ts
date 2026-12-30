@@ -147,7 +147,7 @@ export interface KeychainClient {
     };
     items: {
       list: KeychainClientQuery<
-        { cursor?: string; limit?: number } | undefined,
+        { cursor?: string; limit?: number },
         { items: VaultItemRecord[]; nextCursor: string | null }
       >;
       create: KeychainClientMutation<KeychainInput, VaultItemRecord>;
@@ -163,7 +163,7 @@ export interface KeychainClient {
     };
     shares: {
       list: KeychainClientQuery<
-        { cursor?: string; limit?: number } | undefined,
+        { cursor?: string; limit?: number },
         { items: KeychainShareListItem[]; nextCursor: string | null }
       >;
       create: KeychainClientMutation<KeychainInput, KeychainShareRecord>;
