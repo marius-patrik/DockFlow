@@ -3,7 +3,7 @@ import {
   resolveHolePlan,
   resolveThread,
   threadCallout,
-} from '@dockflow/client/lib/cad/hole-thread';
+} from '@dockflow/plugin-cad/functions/hole-thread';
 import { z } from 'zod';
 import { num, threadSpecInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';

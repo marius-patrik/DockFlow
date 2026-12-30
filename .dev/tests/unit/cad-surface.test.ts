@@ -8,7 +8,7 @@ import {
   surfaceCatalogue,
   wrapCurve,
   zebraPlan,
-} from '../../../packages/client/src/lib/cad/surface';
+} from '@dockflow/plugin-cad/functions/surface';
 
 describe('cad surface depth (slice 32)', () => {
   test('catalogue lists operations and option sets', () => {

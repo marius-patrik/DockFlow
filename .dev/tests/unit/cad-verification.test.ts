@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { CadMassProperties } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   boxOverlapVolume,
   CAD_FEATURE_MATRIX,
@@ -10,8 +11,7 @@ import {
   runPureVerification,
   verificationCatalogue,
   verificationReport,
-} from '../../../packages/client/src/lib/cad/verification';
-import type { CadMassProperties } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/verification';
 
 const massOf = (fixture: (typeof CAD_FIXTURES)[number]): CadMassProperties => ({
   volume: fixture.reference.volume,

@@ -1,7 +1,3 @@
-import { cn } from 'cn';
-import { Trash2 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   type CadConstraint,
   type CadFeature,
@@ -9,7 +5,11 @@ import {
   type CadSketchEntity,
   type CadSolveResult,
   constraintEntityIndexes,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { cn } from 'cn';
+import { Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { CONSTRAINT_GLYPHS, parseDimensionInput } from '@/panels/CadToolbarContext';
 

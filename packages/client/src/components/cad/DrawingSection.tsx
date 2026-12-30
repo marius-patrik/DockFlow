@@ -1,21 +1,21 @@
-import { useMutation } from '@tanstack/react-query';
-import { Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import {
-  createDefaultDrawing,
-  DRAWING_SHEET_PRESETS,
-  drawingModelHash,
-  scaleLabel,
-} from '@/lib/cad/drawings';
 import type {
   CadDesign,
   CadDrawing,
   CadDrawingAnnotation,
   CadDrawingView,
   CadDrawingViewKind,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  createDefaultDrawing,
+  DRAWING_SHEET_PRESETS,
+  drawingModelHash,
+  scaleLabel,
+} from '@dockflow/plugin-cad/functions/drawings';
+import { useMutation } from '@tanstack/react-query';
+import { Download, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { useTRPC } from '@/lib/trpc';
 
 /**

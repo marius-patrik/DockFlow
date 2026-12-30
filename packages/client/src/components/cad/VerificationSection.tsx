@@ -1,8 +1,8 @@
+import { CAD_FIXTURES, CAD_HARNESSES } from '@dockflow/plugin-cad/functions/verification';
 import { useMutation } from '@tanstack/react-query';
 import { CircleCheck, CircleX, FlaskConical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { CAD_FIXTURES, CAD_HARNESSES } from '@/lib/cad/verification';
 import { useTRPC } from '@/lib/trpc';
 
 /**

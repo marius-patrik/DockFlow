@@ -1,5 +1,3 @@
-import type { RefObject } from 'react';
-import type { normalizeCustomisation } from '@/lib/cad/customisation';
 import type {
   CadConstraint,
   CadDesign,
@@ -8,7 +6,9 @@ import type {
   CadRecomputeResult,
   CadSketchEntity,
   CadSolidFeature,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import type { normalizeCustomisation } from '@dockflow/plugin-cad/functions/customisation';
+import type { RefObject } from 'react';
 
 /** State + callbacks CadPanel hands to its toolbar/command hook
  * (useCadToolbar) and the solid toolbar group (CadSolidToolbar). */

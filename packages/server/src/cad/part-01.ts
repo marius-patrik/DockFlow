@@ -7,6 +7,23 @@ import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
 import { splitDecalAcrossChain } from '@dockflow/client/lib/cad/decal-chain';
 import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/documents';
 import { GENERATIVE_METHODS } from '@dockflow/client/lib/cad/generative';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { explodeAssembly } from '@dockflow/plugin-cad/functions/assembly';
+import { enrichBodyResults } from '@dockflow/plugin-cad/functions/bodies';
+import type {
+  CadConstraint,
+  CadDesign,
+  CadMassProperties,
+  CadRecomputeResult,
+  CadSimulationStudy,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { isCadCollabRowName } from '@dockflow/plugin-cad/functions/collaboration';
+import {
+  CAD_RECOVERY_PREFIX,
+  normalizeCadDocumentMeta,
+} from '@dockflow/plugin-cad/functions/documents';
+import { GENERATIVE_METHODS } from '@dockflow/plugin-cad/functions/generative';
 import {
   configurationsFromCsv,
   configurationsToCsv,
@@ -17,6 +34,7 @@ import {
   snapshotConfiguration,
 } from '@dockflow/client/lib/cad/history';
 import { snapJointOrigin } from '@dockflow/client/lib/cad/joint-origin-snap';
+} from '@dockflow/plugin-cad/functions/history';
 import {
   APPEARANCE_LIBRARY,
   calibrateCanvas,
@@ -27,22 +45,13 @@ import {
   massAnalysis,
   PHYSICAL_MATERIAL_LIBRARY,
   resolveAppearance,
-} from '@dockflow/client/lib/cad/materials';
+} from '@dockflow/plugin-cad/functions/materials';
 import {
   compareResults,
   probeResult,
   SIMULATION_STUDY_TYPES,
-} from '@dockflow/client/lib/cad/simulation';
-import { isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
-import type {
-  CadConstraint,
-  CadDesign,
-  CadMassProperties,
-  CadRecomputeResult,
-  CadSimulationStudy,
-} from '@dockflow/client/lib/cad-types';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-cad/functions/simulation';
+import { isCadVersionRowName } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

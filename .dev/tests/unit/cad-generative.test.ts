@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  type CadGenerativeStudy,
+  defaultCadDesign,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
   filterOutcomes,
   manufacturingFilter,
   normalizeGenerativeStudy,
   outcomeScatter,
   outcomeToFeatures,
   solveGenerative,
-} from '../../../packages/client/src/lib/cad/generative';
-import {
-  type CadGenerativeStudy,
-  defaultCadDesign,
-} from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/generative';
 
 const v = [
   [0, 0, 0],

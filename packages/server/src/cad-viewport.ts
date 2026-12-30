@@ -1,3 +1,4 @@
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   explodedTweakCatalogue,
   resolveExplodedTweaks,
@@ -23,7 +24,7 @@ import {
   sectionAnalysis,
   standardViewPose,
   viewCubePose,
-} from '@dockflow/client/lib/cad/viewport';
+} from '@dockflow/plugin-cad/functions/viewport';
 import {
   applyBrowserOp,
   applyCloseChoice,
@@ -41,8 +42,7 @@ import {
   undercutAnalysis,
   vertexCurvature,
   zebraBands,
-} from '@dockflow/client/lib/cad/viewport-interaction';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/viewport-interaction';
 import { z } from 'zod';
 import { designInput, num, viewportInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';

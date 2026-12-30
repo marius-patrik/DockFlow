@@ -1,3 +1,15 @@
+import { sampleStoryboard } from '@dockflow/plugin-cad/functions/animation';
+import type {
+  CadAnimationAction,
+  CadDesign,
+  CadRenderScene,
+  CadStoryboard,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  defaultRenderScene,
+  RENDER_ENVIRONMENTS,
+  RENDER_RESOLUTION_PRESETS,
+} from '@dockflow/plugin-cad/functions/render';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Clapperboard, Download, Plus, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -5,13 +17,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { HonestProgress } from '@/components/ui/progress';
 import { cadMotionDecision, normalizeCadAccessibility } from '@/lib/cad/accessibility';
-import { sampleStoryboard } from '@/lib/cad/animation';
-import {
-  defaultRenderScene,
-  RENDER_ENVIRONMENTS,
-  RENDER_RESOLUTION_PRESETS,
-} from '@/lib/cad/render';
-import type { CadAnimationAction, CadDesign, CadRenderScene, CadStoryboard } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
 
 /**

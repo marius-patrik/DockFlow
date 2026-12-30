@@ -1,3 +1,5 @@
+import type { CadDesign, CadDocumentMeta } from '@dockflow/plugin-cad/functions/cad-types';
+import { CAD_TEMPLATES, normalizeCadDocumentMeta } from '@dockflow/plugin-cad/functions/documents';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { FolderOpen, Pin, PinOff, RotateCcw, Trash2 } from 'lucide-react';
@@ -6,8 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { CAD_TEMPLATES, normalizeCadDocumentMeta } from '@/lib/cad/documents';
-import type { CadDesign, CadDocumentMeta } from '@/lib/cad-types';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 

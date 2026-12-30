@@ -1,10 +1,10 @@
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import type { CadDesign } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
 
 interface ExportFile {

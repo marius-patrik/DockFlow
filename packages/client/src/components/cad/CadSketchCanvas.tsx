@@ -1,9 +1,3 @@
-import { Circle, Square, Trash2 } from 'lucide-react';
-import { type Dispatch, type MutableRefObject, type SetStateAction, useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { CAD_SKETCH_ENTITY_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';
-import { snapSketchPoint } from '@/lib/cad/customisation';
-import { occurrenceKeys } from '@/lib/cad/occurrence-keys';
 import {
   type CadConstraint,
   type CadFeature,
@@ -11,7 +5,13 @@ import {
   type CadSketchEntity,
   type CadSolveResult,
   constraintEntityIndexes,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { CAD_SKETCH_ENTITY_STROKE_WIDTH_MM } from '@dockflow/plugin-cad/functions/canvas-stroke-widths';
+import { snapSketchPoint } from '@dockflow/plugin-cad/functions/customisation';
+import { occurrenceKeys } from '@dockflow/plugin-cad/functions/occurrence-keys';
+import { Circle, Square, Trash2 } from 'lucide-react';
+import { type Dispatch, type MutableRefObject, type SetStateAction, useRef } from 'react';
+import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { CONSTRAINT_GLYPHS } from '@/panels/CadToolbarContext';
 

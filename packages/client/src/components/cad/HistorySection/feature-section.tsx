@@ -1,10 +1,11 @@
 /** Extracted from ../HistorySection.tsx (ratchet split): CAD history feature list section. Behavior preserved verbatim. */
+
+import { configurationsToCsv, snapshotConfiguration } from '@dockflow/plugin-cad/functions/history';
+import { insertConfiguredInstance } from '@dockflow/plugin-cad/functions/history-depth';
 import { Download, Plus, Trash2, Upload } from 'lucide-react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { configurationsToCsv, snapshotConfiguration } from '@/lib/cad/history';
-import { insertConfiguredInstance } from '@/lib/cad/history-depth';
 import type { useHistorySection } from './use-history-section';
 import { downloadCsv, uid } from './use-history-section';
 

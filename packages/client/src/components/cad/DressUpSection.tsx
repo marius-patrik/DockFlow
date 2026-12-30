@@ -1,21 +1,21 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import {
-  CHAMFER_MODES,
-  FACE_SETS,
-  FILLET_MODES,
-  resolveChamfer,
-  resolveFillet,
-} from '@/lib/cad/dress-up';
 import type {
   CadChamferMode,
   CadDesign,
   CadEdgeSelector,
   CadFaceSet,
   CadFilletMode,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  CHAMFER_MODES,
+  FACE_SETS,
+  FILLET_MODES,
+  resolveChamfer,
+  resolveFillet,
+} from '@dockflow/plugin-cad/functions/dress-up';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { omitUndefined } from '@/lib/omit-undefined';
 
 /**

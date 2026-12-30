@@ -149,7 +149,7 @@ describe('Stryker mutation testing adapter (PLAN row 33)', () => {
     const status = mutationTestingStatus({ devDependencies: {} });
     expect(status.installed).toBe(false);
     expect(status.detail).toContain('dependency approval needed');
-    expect(status.config.mutate).toContain('packages/client/src/lib/cad/solve-sketch.ts');
+    expect(status.config.mutate).toContain('plugins/cad/functions/solve-sketch.ts');
   });
 
   test('installed dep reports ready to run', () => {

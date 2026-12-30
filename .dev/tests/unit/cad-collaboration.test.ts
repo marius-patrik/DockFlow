@@ -12,7 +12,7 @@ import {
   normalizeCadCollaboration,
   planCadOfflineSync,
   pruneCadPresence,
-} from '../../../packages/client/src/lib/cad/collaboration';
+} from '@dockflow/plugin-cad/functions/collaboration';
 
 const fallback = { designId: 7, ownerId: 'owner', ownerName: 'Owner' };
 

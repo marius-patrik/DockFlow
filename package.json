@@ -23,7 +23,8 @@
     "plugins/keychain",
     "plugins/3d",
     "plugins/preferences",
-    "plugins/image"
+    "plugins/image",
+    "plugins/cad"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

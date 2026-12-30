@@ -1,0 +1,72 @@
+{
+  "name": "@dockflow/plugin-cad",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json",
+    "./functions/cad-types/*": {
+      "types": "./functions/cad-types/*.ts",
+      "default": "./functions/cad-types/*.ts"
+    },
+    "./functions/cam/*": {
+      "types": "./functions/cam/*.ts",
+      "default": "./functions/cam/*.ts"
+    },
+    "./functions/cam-additive/*": {
+      "types": "./functions/cam-additive/*.ts",
+      "default": "./functions/cam-additive/*.ts"
+    },
+    "./functions/cam-surface/*": {
+      "types": "./functions/cam-surface/*.ts",
+      "default": "./functions/cam-surface/*.ts"
+    },
+    "./functions/drawings/*": {
+      "types": "./functions/drawings/*.ts",
+      "default": "./functions/drawings/*.ts"
+    },
+    "./functions/export/*": {
+      "types": "./functions/export/*.ts",
+      "default": "./functions/export/*.ts"
+    },
+    "./functions/form/*": {
+      "types": "./functions/form/*.ts",
+      "default": "./functions/form/*.ts"
+    },
+    "./functions/import/*": {
+      "types": "./functions/import/*.ts",
+      "default": "./functions/import/*.ts"
+    },
+    "./functions/render/*": {
+      "types": "./functions/render/*.ts",
+      "default": "./functions/render/*.ts"
+    },
+    "./functions/simulation/*": {
+      "types": "./functions/simulation/*.ts",
+      "default": "./functions/simulation/*.ts"
+    },
+    "./functions/sketch-geometry/*": {
+      "types": "./functions/sketch-geometry/*.ts",
+      "default": "./functions/sketch-geometry/*.ts"
+    },
+    "./functions/verification/*": {
+      "types": "./functions/verification/*.ts",
+      "default": "./functions/verification/*.ts"
+    }
+  },
+  "files": [
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*"
+  }
+}

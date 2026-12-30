@@ -1,16 +1,20 @@
-import { useEffect, useRef } from 'react';
-import * as Three from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { altTextFor, normalizeCadAccessibility } from '@/lib/cad/accessibility';
+import type { CadDesign, CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   cadPixelRatio,
   cadViewportBackground,
   cadViewportEdgeColour,
   normalizeCustomisation,
-} from '@/lib/cad/customisation';
-import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
-import { cycleColour, focalToFov, normalizeCadViewport } from '@/lib/cad/viewport';
-import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/customisation';
+import { findAppearance, resolveAppearance } from '@dockflow/plugin-cad/functions/materials';
+import {
+  cycleColour,
+  focalToFov,
+  normalizeCadViewport,
+} from '@dockflow/plugin-cad/functions/viewport';
+import { useEffect, useRef } from 'react';
+import * as Three from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { altTextFor, normalizeCadAccessibility } from '@/lib/cad/accessibility';
 import { omitUndefined } from '@/lib/omit-undefined';
 export function CadViewport({
   result,

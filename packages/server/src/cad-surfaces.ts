@@ -7,6 +7,7 @@ import {
   surfaceCatalogue,
 } from '@dockflow/client/lib/cad/surfaces';
 import { orientedSweepSections } from '@dockflow/client/lib/cad/sweep-orientation';
+} from '@dockflow/plugin-cad/functions/surfaces';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure } from './procedure';

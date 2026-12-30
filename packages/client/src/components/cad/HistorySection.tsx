@@ -1,12 +1,10 @@
-import { Download, Plus, Star, Trash2, Upload } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import type { CadDesign, CadParameterUnit } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   deleteFeatureWithHealing,
   modelParameters,
   parametersToCsv,
   sortParameters,
-} from '@/lib/cad/history';
+} from '@dockflow/plugin-cad/functions/history';
 import {
   applyFeatureEdit,
   capturePosition,
@@ -18,8 +16,10 @@ import {
   setHistoryCapture,
   syncLinkedParameters,
   timelineEntries,
-} from '@/lib/cad/history-depth';
-import type { CadDesign, CadParameterUnit } from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/history-depth';
+import { Download, Plus, Star, Trash2, Upload } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { HistoryFeatureSection } from './HistorySection/feature-section';
 import { downloadCsv, uid, useHistorySection } from './HistorySection/use-history-section';
 

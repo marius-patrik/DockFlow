@@ -1,7 +1,9 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
+import type {
+  CadDesign,
+  CadMirrorFace,
+  CadPatternComputeType,
+  CadPatternTargetType,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   COMPUTE_TYPES,
   MIRROR_FACES,
@@ -11,13 +13,11 @@ import {
   resolvePattern,
   SPACING_TYPES,
   TARGET_TYPES,
-} from '@/lib/cad/patterns';
-import type {
-  CadDesign,
-  CadMirrorFace,
-  CadPatternComputeType,
-  CadPatternTargetType,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/patterns';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /**
  * Patterns & mirror sidebar section (Fusion parity §4, slice 30):

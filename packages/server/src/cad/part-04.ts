@@ -7,6 +7,11 @@ import {
   normalizeCadLocale,
   viewportContrastCheck,
 } from '@dockflow/client/lib/cad/accessibility';
+import type {
+  CadDesign,
+  CadMassProperties,
+  CadRecomputeResult,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -18,12 +23,7 @@ import {
   runPureVerification,
   verificationCatalogue,
   verificationReport,
-} from '@dockflow/client/lib/cad/verification';
-import type {
-  CadDesign,
-  CadMassProperties,
-  CadRecomputeResult,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/verification';
 import { z } from 'zod';
 import { assemblyRequest } from '../cad-assembly';
 import { cadBodiesRouter } from '../cad-bodies';

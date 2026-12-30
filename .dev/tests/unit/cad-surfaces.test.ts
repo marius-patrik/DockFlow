@@ -10,7 +10,7 @@ import {
   samplePolyline,
   surfaceCatalogue,
   sweepSections,
-} from '../../../packages/client/src/lib/cad/surfaces';
+} from '@dockflow/plugin-cad/functions/surfaces';
 
 describe('cad surfaces (slice 32)', () => {
   test('catalogue lists every kind and option set', () => {

@@ -1,3 +1,22 @@
+import {
+  type CadConstraint,
+  type CadDesign,
+  type CadFeature,
+  type CadPointRef,
+  type CadRecomputeResult,
+  type CadSketchEntity,
+  type CadSolidFeature,
+  type CadSolveResult,
+  defaultCadDesign,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  cadNewDesignDefaults,
+  cadRecoveryIntervalMs,
+  formatCadLength,
+  normalizeCustomisation,
+} from '@dockflow/plugin-cad/functions/customisation';
+import { normalizeCadDocumentMeta } from '@dockflow/plugin-cad/functions/documents';
+import { deleteFeatureWithHealing } from '@dockflow/plugin-cad/functions/history';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Box, ChevronDown, ChevronUp, Eye, EyeOff, Trash2 } from 'lucide-react';
@@ -18,25 +37,6 @@ import {
   normalizeCadAccessibility,
   normalizeCadLocale,
 } from '@/lib/cad/accessibility';
-import {
-  cadNewDesignDefaults,
-  cadRecoveryIntervalMs,
-  formatCadLength,
-  normalizeCustomisation,
-} from '@/lib/cad/customisation';
-import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
-import { deleteFeatureWithHealing } from '@/lib/cad/history';
-import {
-  type CadConstraint,
-  type CadDesign,
-  type CadFeature,
-  type CadPointRef,
-  type CadRecomputeResult,
-  type CadSketchEntity,
-  type CadSolidFeature,
-  type CadSolveResult,
-  defaultCadDesign,
-} from '@/lib/cad-types';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { fetchAllCadPages } from '@/lib/fetch-all-cad-pages';

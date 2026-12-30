@@ -3,6 +3,10 @@ import {
   resolveFlangePattern,
 } from '@dockflow/client/lib/cad/flange-pattern';
 import { patternCatalogue, resolveMirror, resolvePattern } from '@dockflow/client/lib/cad/patterns';
+  patternCatalogue,
+  resolveMirror,
+  resolvePattern,
+} from '@dockflow/plugin-cad/functions/patterns';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

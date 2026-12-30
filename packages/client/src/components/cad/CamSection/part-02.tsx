@@ -1,13 +1,5 @@
 /** Part 2 of 2 — split from ../CamSection.tsx; entry re-exports all parts. */
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { Download, Play, Plus, Square, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { applyCamTemplate, CAM_MACHINES, camToolsForDesign } from '@/lib/cad/cam';
-import { CAD_TOOLPATH_PREVIEW_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';
-import { PHYSICAL_MATERIAL_LIBRARY } from '@/lib/cad/materials';
+
 import type {
   CadCamOperation,
   CadCamOperationKind,
@@ -16,7 +8,20 @@ import type {
   CadCamSetup,
   CadCamSimulation,
   CadDesign,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  applyCamTemplate,
+  CAM_MACHINES,
+  camToolsForDesign,
+} from '@dockflow/plugin-cad/functions/cam';
+import { CAD_TOOLPATH_PREVIEW_STROKE_WIDTH_MM } from '@dockflow/plugin-cad/functions/canvas-stroke-widths';
+import { PHYSICAL_MATERIAL_LIBRARY } from '@dockflow/plugin-cad/functions/materials';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Download, Play, Plus, Square, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useTRPC } from '@/lib/trpc';
 import { CamAdvancedSection } from '../CamAdvancedSection';
 import {

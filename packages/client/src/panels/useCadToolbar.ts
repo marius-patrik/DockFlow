@@ -1,3 +1,9 @@
+import type { CadPointRef } from '@dockflow/plugin-cad/functions/cad-types/part-01';
+import {
+  CAD_COMMANDS,
+  formatCadLength,
+  normalizeCustomisation,
+} from '@dockflow/plugin-cad/functions/customisation';
 import { Box, Circle, Download, Plus, Square, Upload } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { CAD_COMMANDS, formatCadLength, normalizeCustomisation } from '@/lib/cad/customisation';

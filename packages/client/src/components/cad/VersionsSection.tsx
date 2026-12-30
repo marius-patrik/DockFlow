@@ -1,3 +1,4 @@
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { GitBranch, History, Star } from 'lucide-react';
@@ -7,7 +8,6 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { ConflictChooser } from '@/components/panel-states/ConflictChooser';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { CadDesign } from '@/lib/cad-types';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { resolveConflictChoice } from '@/lib/panel-states/resolve-conflict-choice';

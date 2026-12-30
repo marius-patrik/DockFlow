@@ -1,17 +1,17 @@
+import type {
+  CadDesign,
+  CadGenerativeMethod,
+  CadGenerativeOutcome,
+  CadGenerativeStudy,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { GENERATIVE_METHODS } from '@dockflow/plugin-cad/functions/generative';
+import { PHYSICAL_MATERIAL_LIBRARY } from '@dockflow/plugin-cad/functions/materials';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Play, Plus, Square, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';
-import { GENERATIVE_METHODS } from '@/lib/cad/generative';
-import { PHYSICAL_MATERIAL_LIBRARY } from '@/lib/cad/materials';
-import type {
-  CadDesign,
-  CadGenerativeMethod,
-  CadGenerativeOutcome,
-  CadGenerativeStudy,
-} from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
 
 /**

@@ -1,3 +1,4 @@
+import type { CadDesign, CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
 import { AccessibilitySection } from '@/components/cad/AccessibilitySection';
 import { AssemblySection } from '@/components/cad/AssemblySection';
 import { BodiesSection } from '@/components/cad/BodiesSection';
@@ -24,7 +25,6 @@ import { SurfaceSection } from '@/components/cad/SurfaceSection';
 import { VerificationSection } from '@/components/cad/VerificationSection';
 import { VersionsSection } from '@/components/cad/VersionsSection';
 import { ViewportSection } from '@/components/cad/ViewportSection';
-import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
 
 export interface CadOpenedDesign {
   id: number;

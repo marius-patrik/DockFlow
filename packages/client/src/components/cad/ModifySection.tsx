@@ -1,7 +1,10 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
+import type {
+  CadAlignFace,
+  CadAxis,
+  CadCombineOperation,
+  CadDesign,
+  CadToolShape,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   ALIGN_FACES,
   COMBINE_OPERATIONS,
@@ -11,14 +14,11 @@ import {
   resolveDraft,
   resolveMove,
   TOOL_SHAPES,
-} from '@/lib/cad/modify';
-import type {
-  CadAlignFace,
-  CadAxis,
-  CadCombineOperation,
-  CadDesign,
-  CadToolShape,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/modify';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /**
  * Draft & modify sidebar section (Fusion parity §4, slice 31):

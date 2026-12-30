@@ -1,10 +1,14 @@
+import type { CadCamSetup, CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  ADDITIVE_MACHINES,
+  CUTTING_PROCESSES,
+  type CuttingProcess,
+} from '@dockflow/plugin-cad/functions/cam-additive';
 import { useMutation } from '@tanstack/react-query';
 import { Download, Play } from 'lucide-react';
 import { useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { ADDITIVE_MACHINES, CUTTING_PROCESSES, type CuttingProcess } from '@/lib/cad/cam-additive';
-import type { CadCamSetup, CadDesign } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
 
 /**

@@ -42,7 +42,8 @@
       "@dockflow/plugin-keychain/functions/*": ["./plugins/keychain/functions/*"],
       "@dockflow/plugin-3d/functions/*": ["./plugins/3d/functions/*"],
       "@dockflow/plugin-preferences/functions/*": ["./plugins/preferences/functions/*"],
-      "@dockflow/plugin-image/functions/*": ["./plugins/image/functions/*"]
+      "@dockflow/plugin-image/functions/*": ["./plugins/image/functions/*"],
+      "@dockflow/plugin-cad/functions/*": ["./plugins/cad/functions/*"]
     },
     "skipLibCheck": true,
     "strict": true,

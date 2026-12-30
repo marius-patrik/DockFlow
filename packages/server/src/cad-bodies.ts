@@ -30,6 +30,8 @@ import {
   validateMotionStudy,
 } from '@dockflow/client/lib/cad/motion-study';
 import type { CadDesign, CadFeature } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/bodies';
+import type { CadDesign, CadFeature } from '@dockflow/plugin-cad/functions/cad-types';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

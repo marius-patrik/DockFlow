@@ -1,3 +1,5 @@
+import type { CadAccessibilityState, CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { normalizeCustomisation } from '@dockflow/plugin-cad/functions/customisation';
 import { cn } from 'cn';
 import { Accessibility, Ban, CircleCheck, CircleX, EyeOff, TriangleAlert } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -17,8 +19,6 @@ import {
   typeaheadIndex,
   viewportContrastCheck,
 } from '@/lib/cad/accessibility';
-import { normalizeCustomisation } from '@/lib/cad/customisation';
-import type { CadAccessibilityState, CadDesign } from '@/lib/cad-types';
 
 /**
  * Accessibility sidebar section (Fusion parity §18 + §19 core):

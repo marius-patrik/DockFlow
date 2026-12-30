@@ -14,7 +14,7 @@ import {
   parseSvg,
   standardPartDesign,
   standardPartFeatures,
-} from '../../../packages/client/src/lib/cad/import';
+} from '@dockflow/plugin-cad/functions/import';
 
 const cubeStlAscii = `solid cube
 ${[

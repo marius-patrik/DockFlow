@@ -6,6 +6,7 @@ import {
   resolveMove,
 } from '@dockflow/client/lib/cad/modify';
 import { pressPullCatalogue, resolvePressPull } from '@dockflow/client/lib/cad/press-pull';
+} from '@dockflow/plugin-cad/functions/modify';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

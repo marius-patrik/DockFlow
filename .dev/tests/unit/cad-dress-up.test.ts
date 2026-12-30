@@ -6,7 +6,7 @@ import {
   radiusFromChord,
   resolveChamfer,
   resolveFillet,
-} from '../../../packages/client/src/lib/cad/dress-up';
+} from '@dockflow/plugin-cad/functions/dress-up';
 
 describe('cad dress-up engine (slice 29)', () => {
   test('catalogue lists modes, face sets and caps', () => {

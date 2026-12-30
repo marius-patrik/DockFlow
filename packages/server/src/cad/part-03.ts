@@ -13,10 +13,29 @@ import {
   normalizeCadLocale,
 } from '@dockflow/client/lib/cad/accessibility';
 import {
+  coolingStudy,
+  ELECTRONICS_SCOPE,
+  ecadExchange,
+  enclosureFit,
+  findElectronicsLink,
+  linkFromBoard,
+  normalizeElectronicsLink,
+  outlineFromBodyFace,
+  outlineFromSketch,
+  pullOutlineToBoard,
+} from '@dockflow/client/lib/cad/electronics';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import {
   captureJointAction,
   explodeOffsets,
   sampleStoryboard,
-} from '@dockflow/client/lib/cad/animation';
+} from '@dockflow/plugin-cad/functions/animation';
+import type {
+  CadDesign,
+  CadDrawing,
+  CadRenderScene,
+  CadStoryboard,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   batchPlan,
   CAD_COMMANDS,
@@ -31,46 +50,28 @@ import {
   runCadScript,
 } from '@dockflow/client/lib/cad/customisation';
 import { cutAcrossBend } from '@dockflow/client/lib/cad/cut-across-bend';
+} from '@dockflow/plugin-cad/functions/customisation';
 import {
   drawingSheetToSvg,
   drawingToDxf,
   drawingToPdf,
-} from '@dockflow/client/lib/cad/drawing-export';
+} from '@dockflow/plugin-cad/functions/drawing-export';
 import {
   generateDrawing,
   renumberBalloons,
   verifyPrintScale,
-} from '@dockflow/client/lib/cad/drawings';
-import {
-  coolingStudy,
-  ELECTRONICS_SCOPE,
-  ecadExchange,
-  enclosureFit,
-  findElectronicsLink,
-  linkFromBoard,
-  normalizeElectronicsLink,
-  outlineFromBodyFace,
-  outlineFromSketch,
-  pullOutlineToBoard,
-} from '@dockflow/client/lib/cad/electronics';
+} from '@dockflow/plugin-cad/functions/drawings';
 import {
   defaultRenderScene,
   focalLengthToFovDeg,
   RENDER_ENVIRONMENTS,
   RENDER_RESOLUTION_PRESETS,
-} from '@dockflow/client/lib/cad/render';
+} from '@dockflow/plugin-cad/functions/render';
 import {
   nestFlatPattern,
   SHEET_METAL_RULE_LIBRARY,
   sheetMetalFlatPattern,
-} from '@dockflow/client/lib/cad/sheet-metal';
-import type {
-  CadDesign,
-  CadDrawing,
-  CadRenderScene,
-  CadStoryboard,
-} from '@dockflow/client/lib/cad-types';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+} from '@dockflow/plugin-cad/functions/sheet-metal';
 import { parseBoard } from '@dockflow/plugin-pcb/functions/board';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

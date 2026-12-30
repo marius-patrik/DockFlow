@@ -312,6 +312,17 @@ mutationOptions/queryKey) and the imperative image client
 the panel through a typed image-host registry the client
 registers before the panel loads (loader and prefetch).
 Client image inventory 43 → 0.
+Cad functions tranche (2026-12-30) moved lib/cad + cad-types
+(82 files) into `plugins/cad` (`@dockflow/plugin-cad`) importing
+`@dockflow/lib/...` directly (caught-error, form-errors,
+omit-undefined already live in `packages/lib`); cad components
+(36), the Cad panels (5) and lib/cad accessibility + electronics
+stay in client importing the plugin functions — accessibility
+reuses the music-accessibility helpers and electronics imports
+plugin-pcb board/interchange/view3d, so both move with the
+components/panel tranche behind the typed cad host (pcb board
+functions injected, never a plugin→plugin edge), and server
+imports the cad functions. Client cad inventory 125 → 43.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

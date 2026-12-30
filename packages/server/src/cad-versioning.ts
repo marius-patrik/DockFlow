@@ -1,8 +1,10 @@
 import { cadDesigns } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { CadDesign, CadVersionInfo } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   cadDesignThumbnailSvg,
   normalizeCadDocumentMeta,
-} from '@dockflow/client/lib/cad/documents';
+} from '@dockflow/plugin-cad/functions/documents';
 import {
   cadBranchNameError,
   cadDesignContentHash,
@@ -15,9 +17,7 @@ import {
   normalizeCadVersionInfo,
   normalizeCadVersioning,
   parseCadVersionRowName,
-} from '@dockflow/client/lib/cad/versioning';
-import type { CadDesign, CadVersionInfo } from '@dockflow/client/lib/cad-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';

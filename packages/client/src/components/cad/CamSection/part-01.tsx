@@ -3,7 +3,7 @@ import type {
   CadCamOperationKind,
   CadCamPostId,
   CadCamSetup,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
 
 let counter = 0;
 export const uid = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${counter++}`;

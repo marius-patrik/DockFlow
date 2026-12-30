@@ -11,7 +11,7 @@
  * music-accessibility (one implementation app-wide).
  */
 
-import type { CadAccessibilityState, CadDesign } from '../cad-types';
+import type { CadAccessibilityState, CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import { contrastRatio, hexToRgb, reducedMotionDecision } from '../music-accessibility';
 
 export { nextListIndex, typeaheadIndex } from '../music-accessibility';

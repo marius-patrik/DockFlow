@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { cadThreadStandard, normalizeCustomisation } from '@/lib/cad/customisation';
+import type { CadDesign, CadThreadSpec } from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  cadThreadStandard,
+  normalizeCustomisation,
+} from '@dockflow/plugin-cad/functions/customisation';
 import {
   type CadHoleDepthType,
   type CadHoleFit,
@@ -10,8 +10,11 @@ import {
   THREAD_CATALOGUE,
   THREAD_CLASSES,
   threadCallout,
-} from '@/lib/cad/hole-thread';
-import type { CadDesign, CadThreadSpec } from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/hole-thread';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /**
  * Hole & thread sidebar section (Fusion parity §4, slice 28):

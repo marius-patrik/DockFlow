@@ -77,7 +77,7 @@ describe('package inventory over the real client tree', () => {
   test('every file is mapped and every unextracted target carries files', () => {
     const inventory = inventoryClientTree(root);
     expect(inventory.unmapped).toEqual([]);
-    expect(inventory.total).toBeGreaterThan(2500);
+    expect(inventory.total).toBeGreaterThan(2400);
     const expectedTargets = [
       'packages/client',
       'packages/lib',

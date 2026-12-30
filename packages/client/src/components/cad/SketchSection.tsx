@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
+import type {
+  CadConstraint,
+  CadDesign,
+  CadSketchEntity,
+  CadSketchEntityRole,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   autoDimension,
   constraintGlyphs,
@@ -10,7 +11,7 @@ import {
   inferConstraints,
   measureDimensions,
   toggleRadiusDiameter,
-} from '@/lib/cad/sketch-dimensions';
+} from '@dockflow/plugin-cad/functions/sketch-dimensions';
 import {
   buildCircle,
   buildEllipse,
@@ -24,7 +25,7 @@ import {
   rectangularPattern,
   scaleEntities,
   sketchHealth,
-} from '@/lib/cad/sketch-geometry';
+} from '@dockflow/plugin-cad/functions/sketch-geometry';
 import {
   explodeSketchText,
   importCurvesIntoSketch,
@@ -32,13 +33,12 @@ import {
   resolveSketchFrame,
   setEntityRole,
   sketchLifecycle,
-} from '@/lib/cad/sketch-planes';
-import type {
-  CadConstraint,
-  CadDesign,
-  CadSketchEntity,
-  CadSketchEntityRole,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/sketch-planes';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { RequiredMark } from '@/components/FormErrorSummary';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /**
  * Sketch sidebar section (Fusion parity §3): geometry builders

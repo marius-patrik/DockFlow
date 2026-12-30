@@ -1,9 +1,10 @@
 /** Extracted from ../HistorySection.tsx (ratchet split): CAD history parameters and feature actions hook. Behavior preserved verbatim. */
+
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { configurationsFromCsv, parametersFromCsv } from '@dockflow/plugin-cad/functions/history';
+import { lostReferences } from '@dockflow/plugin-cad/functions/history-depth';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { configurationsFromCsv, parametersFromCsv } from '@/lib/cad/history';
-import { lostReferences } from '@/lib/cad/history-depth';
-import type { CadDesign } from '@/lib/cad-types';
 
 /**
  * History sidebar section (Fusion parity §9): timeline marker,

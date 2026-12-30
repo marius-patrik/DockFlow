@@ -1,15 +1,15 @@
-import { useMutation } from '@tanstack/react-query';
-import { Play, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { SIMULATION_STUDY_TYPES } from '@/lib/cad/simulation';
 import type {
   CadDesign,
   CadSimulationResult,
   CadSimulationStudy,
   CadSimulationStudyType,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { SIMULATION_STUDY_TYPES } from '@dockflow/plugin-cad/functions/simulation';
+import { useMutation } from '@tanstack/react-query';
+import { Play, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import { useTRPC } from '@/lib/trpc';
 
 /**

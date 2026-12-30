@@ -1,3 +1,16 @@
+import type {
+  CadCustomisation,
+  CadDesign,
+  CadMousePreset,
+  CadWorkspaceId,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  CAD_COMMANDS,
+  CAD_SCRIPT_HELP,
+  CAD_WORKSPACES,
+  MOUSE_PRESETS,
+  normalizeCustomisation,
+} from '@dockflow/plugin-cad/functions/customisation';
 import { useMutation } from '@tanstack/react-query';
 import { Play, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
@@ -6,14 +19,6 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  CAD_COMMANDS,
-  CAD_SCRIPT_HELP,
-  CAD_WORKSPACES,
-  MOUSE_PRESETS,
-  normalizeCustomisation,
-} from '@/lib/cad/customisation';
-import type { CadCustomisation, CadDesign, CadMousePreset, CadWorkspaceId } from '@/lib/cad-types';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { useTRPC } from '@/lib/trpc';

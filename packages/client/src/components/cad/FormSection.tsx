@@ -1,7 +1,13 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
+import type {
+  CadDesign,
+  CadFormBody,
+  CadFormConvertTarget,
+  CadFormDisplayMode,
+  CadFormFeature,
+  CadFormOperation,
+  CadFormPrimitive,
+  CadFormSelectionMode,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   bridgeForm,
   clearFormSymmetry,
@@ -24,17 +30,11 @@ import {
   thickenForm,
   validateForm,
   weldFormVertices,
-} from '@/lib/cad/form';
-import type {
-  CadDesign,
-  CadFormBody,
-  CadFormConvertTarget,
-  CadFormDisplayMode,
-  CadFormFeature,
-  CadFormOperation,
-  CadFormPrimitive,
-  CadFormSelectionMode,
-} from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/form';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /**
  * Form / T-spline sculpting sidebar section (Fusion parity §6,

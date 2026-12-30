@@ -239,6 +239,10 @@
     "plugins/image": {
       "entry": ["components/ImagePanel.tsx", "components/ImagePanelIcon.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/cad": {
+      "entry": ["functions/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

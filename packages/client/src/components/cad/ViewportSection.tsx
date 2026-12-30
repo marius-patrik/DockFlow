@@ -1,10 +1,4 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import type { CadDesign, CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   applyNamedViewOp,
   applySelectionSetOp,
@@ -19,7 +13,7 @@ import {
   sectionAnalysis,
   standardViewPose,
   viewCubePose,
-} from '@/lib/cad/viewport';
+} from '@dockflow/plugin-cad/functions/viewport';
 import {
   applyBrowserOp,
   browserTree,
@@ -27,8 +21,14 @@ import {
   explodedOffsets,
   searchCadCommands,
   undercutAnalysis,
-} from '@/lib/cad/viewport-interaction';
-import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/viewport-interaction';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 
 /**

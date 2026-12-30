@@ -1,8 +1,8 @@
-import { Plus, Trash2 } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
+import type {
+  CadAppearance,
+  CadDesign,
+  CadPhysicalMaterial,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   allAppearances,
   allMaterials,
@@ -15,8 +15,12 @@ import {
   normalizeAppearance,
   normalizeMaterial,
   resolveAppearance,
-} from '@/lib/cad/materials';
-import type { CadAppearance, CadDesign, CadPhysicalMaterial } from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/materials';
+import { Plus, Trash2 } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 /**
  * Materials & appearance sidebar section (Fusion parity §10):

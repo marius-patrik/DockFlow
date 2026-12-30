@@ -1,24 +1,24 @@
 import { spawn } from 'node:child_process';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   explodeOffsets,
   sampleStoryboard,
   storyboardFrameTimes,
   trailSegments,
-} from '@dockflow/client/lib/cad/animation';
+} from '@dockflow/plugin-cad/functions/animation';
+import type {
+  CadDesign,
+  CadRecomputeResult,
+  CadRenderScene,
+  CadStoryboard,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   type CadRenderEnvironment,
   type CadRenderTexture,
   normalizeRenderScene,
   renderCadScene,
   turntableAzimuths,
-} from '@dockflow/client/lib/cad/render';
-import type {
-  CadDesign,
-  CadRecomputeResult,
-  CadRenderScene,
-  CadStoryboard,
-} from '@dockflow/client/lib/cad-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-cad/functions/render';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 

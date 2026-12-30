@@ -1,8 +1,13 @@
+import type {
+  CadComponentInstance,
+  CadDesign,
+  CadJoint,
+  CadJointType,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import type { CadComponentInstance, CadDesign, CadJoint, CadJointType } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
 
 /**

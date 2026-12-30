@@ -1,9 +1,3 @@
-import { Anchor, Box, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   activateComponent,
   activeComponentId,
@@ -23,16 +17,22 @@ import {
   setBodyVisible,
   setComponentOrigin,
   validateBodies,
-} from '@/lib/cad/bodies';
-import { allMaterials } from '@/lib/cad/materials';
-import type { CadBodyResult, CadDesign } from '@/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/bodies';
+import type { CadBodyResult, CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { allMaterials } from '@dockflow/plugin-cad/functions/materials';
+import { Anchor, Box, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 /**
  * Bodies & components sidebar section (Fusion parity §4): many
  * bodies per component with name/material/visibility/properties,
  * body↔component conversion, active-component picker (new features
  * land in its timeline), grounding, rigid groups and independent
- * component origins. Engine: lib/cad/bodies (cad.bodies.* mirrors).
+ * component origins. Engine: plugin-cad functions/bodies (cad.bodies.* mirrors).
  */
 
 let counter = 0;

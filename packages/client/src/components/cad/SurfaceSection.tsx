@@ -1,7 +1,15 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
+import type {
+  CadDesign,
+  CadExtendEdge,
+  CadExtendType,
+  CadFeature,
+  CadPatchEdgeCondition,
+  CadRuledDirectionType,
+  CadSurfaceExtensionType,
+  CadSurfaceKeep,
+  CadTrimKeepSide,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import type { CadPatchNamedEdgeCondition } from '@dockflow/plugin-cad/functions/cad-types/part-01';
 import {
   continuityReport,
   PATCH_EDGE_CONDITIONS,
@@ -12,7 +20,7 @@ import {
   SURFACE_PLANES,
   surfaceBrowser,
   zebraPlan,
-} from '@/lib/cad/surface';
+} from '@dockflow/plugin-cad/functions/surface';
 import {
   EDGE_CONDITIONS,
   EXTEND_EDGES,
@@ -26,19 +34,11 @@ import {
   RULED_DIRECTION_TYPES as SURFACES_RULED_DIRECTION_TYPES,
   SWEEP_ORIENTATIONS,
   TRIM_KEEP_SIDES,
-} from '@/lib/cad/surfaces';
-import type {
-  CadDesign,
-  CadExtendEdge,
-  CadExtendType,
-  CadFeature,
-  CadPatchEdgeCondition,
-  CadRuledDirectionType,
-  CadSurfaceExtensionType,
-  CadSurfaceKeep,
-  CadTrimKeepSide,
-} from '@/lib/cad-types';
-import type { CadPatchNamedEdgeCondition } from '@/lib/cad-types/part-01';
+} from '@dockflow/plugin-cad/functions/surfaces';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 
 type SurfaceSectionProps = {
   design: CadDesign;

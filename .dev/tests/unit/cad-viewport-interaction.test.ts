@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   applyBrowserOp,
   applyCloseChoice,
@@ -16,8 +17,7 @@ import {
   undercutAnalysis,
   vertexCurvature,
   zebraBands,
-} from '../../../packages/client/src/lib/cad/viewport-interaction';
-import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/viewport-interaction';
 
 const design = (): CadDesign =>
   ({

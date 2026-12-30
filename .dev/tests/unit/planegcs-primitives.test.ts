@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { planegcsPrimitives } from '../../../packages/client/src/lib/cad/planegcs-primitives';
 import { measureDimension, solveSketch } from '../../../packages/client/src/lib/cad/solve-sketch';
+import { planegcsPrimitives } from '@dockflow/plugin-cad/functions/planegcs-primitives';
 import { solveSketchPlanegcs } from '../../../packages/server/src/cad/planegcs-solve';
 
 const entities = [
