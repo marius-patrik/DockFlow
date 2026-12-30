@@ -24,11 +24,15 @@ import {
 } from '@/lib/i18n-polish/build-translation-report-url';
 import { exportLanguagePack } from '@/lib/language-pack/export-language-pack';
 import { importLanguagePack } from '@/lib/language-pack/import-language-pack';
+import { flattenTranslations } from '@/lib/i18n-parity/flatten-translations';
 import {
   installedPackLanguages,
   installLanguagePack,
   loadLanguagePacks,
+  removeLanguagePack,
+  setLanguagePackEnabled,
 } from '@/lib/language-pack/language-pack-registry';
+import type { LanguagePack } from '@/lib/language-pack/language-pack-types';
 import { retitlePanels } from '@/lib/layout';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
@@ -158,7 +162,16 @@ function TranslationFlowItems() {
   const open = (url: string) => window.open(url, '_blank', 'noopener,noreferrer');
   const install = async (blob: Blob, source: string) => {
     try {
-      const pack = await importLanguagePack(blob, source);
+      // Validate against the English source catalogue (coverage,
+      // placeholder inventory) and harvest l10n source-as-key files.
+      const catalogueMessages = flattenTranslations((await import('@/i18n/en')).default);
+      const sourceCatalogue = Object.fromEntries(
+        Object.entries(catalogueMessages).map(([key, text]) => [text, key]),
+      );
+      const pack = await importLanguagePack(blob, source, {
+        catalogueMessages,
+        sourceCatalogue,
+      });
       installLanguagePack(pack);
       window.dispatchEvent(new Event('dockflow-language-packs-changed'));
       const languageId = pack.manifest.contributes.localizations[0]?.languageId ?? 'en';
@@ -174,6 +187,47 @@ function TranslationFlowItems() {
         }),
       );
     }
+  };
+  // Runtime-editable locale files, compile-free (row 85): export the
+  // active built-in locale as a pack, edit its JSON, reinstall it.
+  const exportBuiltin = async () => {
+    const code = ['en', 'cs', 'sk'].includes(i18n.language) ? i18n.language : 'en';
+    const bundle =
+      code === 'cs'
+        ? (await import('@/i18n/cs')).default
+        : code === 'sk'
+          ? (await import('@/i18n/sk')).default
+          : (await import('@/i18n/en')).default;
+    const label = LANGUAGES.find((entry) => entry.code === code)?.label ?? code;
+    const pack: LanguagePack = {
+      manifest: {
+        name: `dockflow-language-pack-${code}`,
+        displayName: label,
+        publisher: 'dockflow',
+        version: '0.1.0',
+        engines: { vscode: '^1.90.0', dockflow: '>=0.1.0' },
+        categories: ['Language Packs'],
+        contributes: {
+          localizations: [
+            {
+              languageId: code,
+              languageName: label,
+              localizedLanguageName: label,
+              translations: [
+                { id: 'dockflow.dockflow', path: `./translations/${code}.i18n.json` },
+              ],
+            },
+          ],
+        },
+        dockflow: { localization: { formatVersion: 1, messageFormat: 'vscode' } },
+      },
+      messages: { [code]: flattenTranslations(bundle) },
+      messageFormat: 'vscode',
+      source: 'built-in',
+      installedAt: Date.now(),
+      enabled: true,
+    };
+    exportPack(pack);
   };
   const installFromSource = () => {
     if (sourceUrl?.trim()) {
@@ -205,11 +259,44 @@ function TranslationFlowItems() {
       <DropdownMenuItem onClick={installFromSource}>
         {t('languageMenu.installPack')}
       </DropdownMenuItem>
-      {installedPacks.map((pack) => (
-        <DropdownMenuItem key={pack.manifest.name} onClick={() => exportPack(pack)}>
-          {t('languageMenu.exportPack', { name: pack.manifest.name })}
-        </DropdownMenuItem>
-      ))}
+      {installedPacks.map((pack) => {
+        const id = `${pack.manifest.publisher}.${pack.manifest.name}`;
+        const changed = () =>
+          window.dispatchEvent(new Event('dockflow-language-packs-changed'));
+        return (
+          <DropdownMenuSub key={id}>
+            <DropdownMenuSubTrigger>{pack.manifest.name}</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem onClick={() => exportPack(pack)}>
+                {t('languageMenu.exportPack', { name: pack.manifest.name })}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setLanguagePackEnabled(id, !pack.enabled);
+                  changed();
+                  void ensureLanguage(i18n.language);
+                }}
+              >
+                {t(pack.enabled ? 'languageMenu.disablePack' : 'languageMenu.enablePack', {
+                  name: pack.manifest.name,
+                })}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  removeLanguagePack(id);
+                  changed();
+                  void ensureLanguage(i18n.language);
+                }}
+              >
+                {t('languageMenu.removePack', { name: pack.manifest.name })}
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        );
+      })}
+      <DropdownMenuItem onClick={() => void exportBuiltin()}>
+        {t('languageMenu.exportBuiltin', { language: i18n.language })}
+      </DropdownMenuItem>
       <DropdownMenuItem onClick={() => open(buildTranslationReportUrl({ locale: i18n.language }))}>
         {t('languageMenu.reportIssue')}
       </DropdownMenuItem>

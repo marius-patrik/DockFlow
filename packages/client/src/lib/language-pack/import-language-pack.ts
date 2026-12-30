@@ -25,6 +25,8 @@ export interface ImportLanguagePackOptions {
   /** Source catalogue text -> key, for harvesting source-as-key
    * `bundle.l10n.<locale>.json` files (plan §6.2). */
   sourceCatalogue?: Record<string, string>;
+  /** Source catalogue key -> text, for placeholder validation. */
+  catalogueMessages?: Record<string, string>;
   now?: number;
 }
 
@@ -294,7 +296,11 @@ export async function importLanguagePack(
     }
     pack = packFromFiles(files, source, now, options.sourceCatalogue);
   }
-  const validation = validateLanguagePack(pack, options.catalogueKeys ?? []);
+  const validation = validateLanguagePack(
+    pack,
+    options.catalogueKeys ?? Object.keys(options.catalogueMessages ?? {}),
+    options.catalogueMessages ?? {},
+  );
   if (!validation.ok) {
     throw new Error(`Language pack refused: ${validation.errors.join('; ')}`);
   }
