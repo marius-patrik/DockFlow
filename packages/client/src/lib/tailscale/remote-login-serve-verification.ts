@@ -13,7 +13,12 @@ import type { TailscaleStatus } from '../tailscale-types';
  * a share URL whose host and port are this node's serve mapping
  * (a mapping or URL for another host/port proves nothing about this
  * node), no funnel exposure, and no
- * health warnings or expired node key. Anything the maintainer
+ * health warnings or expired node key. A self-contradictory status
+ * proves nothing either: a login claim without an installed client,
+ * a running daemon, a real mode, an online self node, or with a
+ * pending auth URL is not a live login, and a serve endpoint whose
+ * `host:port` key disagrees with its HTTPS port, or that also maps
+ * `/` somewhere else, is ambiguous. Anything the maintainer
  * still has to do (sign in, turn serve on) is `pending`; a status
  * that contradicts a working tailnet-only serve (wrong target,
  * funnel on, mismatched share URL, health warnings) is `fail`, so
@@ -55,6 +60,12 @@ function mappingHost(hostPort: string): string {
   return normalizeHost(host);
 }
 
+/** Port part of a serve mapping's `host:port` key, or null if absent. */
+function mappingPort(hostPort: string): number | null {
+  const match = /:(\d+)$/.exec(hostPort.trim());
+  return match ? Number(match[1]) : null;
+}
+
 function parseShareUrl(status: TailscaleStatus): URL | null {
   if (!status.shareUrl) return null;
   try {
@@ -92,18 +103,45 @@ export function remoteLoginServeVerification(
   );
   // Only a mapping on this node, on the port the share URL points at,
   // proves this node's serve; a client mapping for another host/port
-  // is a contradiction, not a pass.
+  // is a contradiction, not a pass. The mapping's `host:port` key and
+  // its HTTPS port must also agree — a status that names two ports
+  // for one endpoint does not prove which one serves the client.
   const clientMapping = clientCandidates.find(
     (mapping) =>
       selfDns !== '' &&
       mappingHost(mapping.hostPort) === selfDns &&
       mapping.httpsPort !== null &&
+      mappingPort(mapping.hostPort) === mapping.httpsPort &&
       (sharePort === null || mapping.httpsPort === sharePort),
   );
+  // The same endpoint also mapping `/` to a non-client target is
+  // ambiguous about what the share URL actually serves.
+  const conflictingRootMapping =
+    clientMapping !== undefined &&
+    status.serveMappings.some(
+      (mapping) =>
+        mapping !== clientMapping &&
+        mapping.path === '/' &&
+        mappingHost(mapping.hostPort) === selfDns &&
+        mapping.httpsPort === clientMapping.httpsPort &&
+        !CLIENT_TARGET.test(mapping.target),
+    );
   const funnelExposed =
     status.funnelEnabled || status.serveMappings.some((mapping) => mapping.funnel);
+  // A live login needs the whole chain in one status: installed
+  // client, answering daemon, a real mode, strict Running, no
+  // pending auth URL, and this node online. Any missing link reads
+  // as maintainer-pending, never as verified.
   const loggedIn =
-    status.loggedIn && !status.needsLogin && status.backendState === 'Running' && selfDns !== '';
+    status.available &&
+    status.daemonRunning &&
+    status.mode !== 'none' &&
+    status.loggedIn &&
+    !status.needsLogin &&
+    !status.authUrl &&
+    status.backendState === 'Running' &&
+    selfDns !== '' &&
+    status.self?.online === true;
 
   const steps: RemoteVerificationStep[] = [
     { id: 'installed', state: status.available ? 'pass' : 'pending' },
@@ -112,7 +150,7 @@ export function remoteLoginServeVerification(
     {
       id: 'serve',
       state:
-        clientMapping && !clientMapping.funnel && status.serveEnabled
+        clientMapping && !conflictingRootMapping && !clientMapping.funnel && status.serveEnabled
           ? 'pass'
           : status.serveEnabled || clientCandidates.length > 0
             ? 'fail'
