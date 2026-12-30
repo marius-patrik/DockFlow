@@ -56,7 +56,7 @@ Options considered:
 (FK to `workspaces`, `ON DELETE SET NULL`, workspace-leading index),
 backfilled from its event and stamped from the event on every write
 by the existing parent-derived mechanism
-(`WORKSPACE_PARENT_BACKFILL_TABLES`, migration `0038`). The stamp
+(`WORKSPACE_PARENT_BACKFILL_TABLES`, migration `0039`). The stamp
 forces the event's exact workspace — including forcing null for a
 system event — so no writer can choose a delivery's tenant. A
 propagation trigger on `outbox_events` follows workspace transitions

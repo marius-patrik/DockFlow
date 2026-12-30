@@ -1,5 +1,5 @@
 {
-  "id": "354ca766-d58e-475f-9754-8c187fdd5e7a",
+  "id": "8225a8e4-ccea-4961-8213-58b6c179f6c0",
   "prevId": "00ec94a7-14e4-458d-97f7-42701b34ffeb",
   "version": "7",
   "dialect": "postgresql",
@@ -221,12 +221,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "workspace_id": {
-          "name": "workspace_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "delivered_at": {
           "name": "delivered_at",
           "type": "timestamp with time zone",
@@ -236,27 +230,6 @@
         }
       },
       "indexes": {
-        "outbox_deliveries_workspace_idx": {
-          "name": "outbox_deliveries_workspace_idx",
-          "columns": [
-            {
-              "expression": "workspace_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "event_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "outbox_deliveries_consumer_idx": {
           "name": "outbox_deliveries_consumer_idx",
           "columns": [
@@ -287,15 +260,6 @@
           "columnsFrom": ["event_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "outbox_deliveries_workspace_id_workspaces_id_fk": {
-          "name": "outbox_deliveries_workspace_id_workspaces_id_fk",
-          "tableFrom": "outbox_deliveries",
-          "tableTo": "workspaces",
-          "columnsFrom": ["workspace_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },

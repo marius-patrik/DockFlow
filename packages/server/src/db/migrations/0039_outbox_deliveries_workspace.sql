@@ -11,7 +11,7 @@
 -- after the push. No CHECK / NOT NULL: null workspace is the system
 -- shape. The composite tenant FK (MATCH SIMPLE + retained
 -- single-column event FK, ADR-0039) lands with the flip.
--- Numbering: renumbered to 0038 at land time (0033_rls_enforcement_refresh, 0034_jobs_queue, 0035_idempotency-workspace-scope, 0036_clipboard-image-blobs and 0037_chat-seq-not-null
+-- Numbering: renumbered to 0039 at land time (0033_rls_enforcement_refresh, 0034_jobs_queue, 0035_idempotency-workspace-scope, 0036_clipboard-image-blobs and 0037_chat-seq-not-null
 -- landed on dev first).
 ALTER TABLE "outbox_deliveries" ADD COLUMN IF NOT EXISTS "workspace_id" uuid;--> statement-breakpoint
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'outbox_deliveries_workspace_id_workspaces_id_fk') THEN ALTER TABLE "outbox_deliveries" ADD CONSTRAINT "outbox_deliveries_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint

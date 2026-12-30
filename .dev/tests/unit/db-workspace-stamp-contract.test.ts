@@ -40,7 +40,7 @@ const expandMigration = readFileSync(
   'utf8',
 );
 const outboxMigration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0038_outbox_deliveries_workspace.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0039_outbox_deliveries_workspace.sql'),
   'utf8',
 );
 

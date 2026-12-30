@@ -1,7 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {
   colourPolicyMode,
   resolveMismatch,
@@ -65,7 +69,7 @@ type ProfileAction = 'use-embedded' | 'convert' | 'assign' | 'discard';
 const PROFILE_ACTIONS_KEY = 'dockflow:image-profile-actions';
 function rememberedProfileAction(name: string): ProfileAction | null {
   try {
-    const map = JSON.parse(localStorage.getItem(PROFILE_ACTIONS_KEY) ?? '{}') as Record<
+    const map = JSON.parse(readScopedMirror(PROFILE_ACTIONS_KEY) ?? '{}') as Record<
       string,
       ProfileAction
     >;
@@ -77,12 +81,12 @@ function rememberedProfileAction(name: string): ProfileAction | null {
 }
 function rememberProfileAction(name: string, action: ProfileAction) {
   try {
-    const map = JSON.parse(localStorage.getItem(PROFILE_ACTIONS_KEY) ?? '{}') as Record<
+    const map = JSON.parse(readScopedMirror(PROFILE_ACTIONS_KEY) ?? '{}') as Record<
       string,
       ProfileAction
     >;
     map[name] = action;
-    localStorage.setItem(PROFILE_ACTIONS_KEY, JSON.stringify(map));
+    writeScopedMirror(PROFILE_ACTIONS_KEY, JSON.stringify(map));
   } catch {
     // Remembering is best-effort; the import itself still proceeds.
   }
@@ -564,18 +568,17 @@ export function AccessFormatsSection({
                 </label>
               )}
               {jp2Container !== 'j2k' && (
-                <label className={rowCls}>
+                <span className={rowCls}>
                   <span className={labelCls}>Resolution dpi</span>
-                  <input
-                    type="number"
+                  <NumericInput
                     className={inputCls}
                     min={1}
                     max={100000}
                     value={jp2ResolutionDpi}
                     aria-label="JPEG 2000 capture resolution dpi"
-                    onChange={(e) => setJp2ResolutionDpi(Number(e.target.value))}
+                    onChange={setJp2ResolutionDpi}
                   />
-                </label>
+                </span>
               )}
               <label className={rowCls}>
                 <input
@@ -718,7 +721,10 @@ export function AccessFormatsSection({
                 const workingSpace = doc.profile ?? 'srgb';
                 const parsed = await client.image.parseProfile
                   .query({ base64: dataBase64 })
-                  .catch(() => null);
+                  .catch((error: unknown) => {
+                    reportCaughtError('image import profile parse', error);
+                    return null;
+                  });
                 const profileName = parsed?.profile?.name ?? null;
                 const runImport = (profileAction?: ProfileAction) =>
                   importFormat.mutate(

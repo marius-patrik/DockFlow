@@ -431,7 +431,7 @@ export interface AuthoredProfileOptions {
   /** Custom RGB white point xy. */
   white?: [number, number] | undefined;
   /** CMYK solid ink colours (sRGB 0..255 at 100% ink). */
-  inkColours?: Partial<InkColours> | undefined;
+  inkColours?: { [K in keyof InkColours]?: InkColours[K] | undefined } | undefined;
   /** Separation type: grey-component replacement or under-colour removal. */
   separation?: 'gcr' | 'ucr' | undefined;
   /** UCR strength 0..1 (neutral-area under-colour removal). */
