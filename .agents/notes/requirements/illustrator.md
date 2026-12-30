@@ -576,7 +576,7 @@ verification (ADR-0022).
 - [x] Brush stroke expand appearance to paths/raster per brush type (slice 5; unit tests + illustrator-smoke)
 - [ ] Pressure/tilt/stylus input drives brush variation live with preview (slice 5 partial: pressure samples captured and drive variation; tilt/bearing/rotation are path-direction driven, no live preview)
 - [x] Brushes on text paths and shape strokes via appearance (slice 5; unit tests + illustrator-smoke)
-- [ ] Unused brushes select/delete; brush name search in panel (slice 5 partial: search + delete unused; select-unused pending)
+- [ ] Unused brushes select/delete; brush name search in panel (slice 5 partial: search + delete unused; select-unused engine `unusedBrushIds` + `illustrator.unusedBrushIds` procedure landed, counting mask/repeat/symbol/style/layer/default/brush-artwork references, and delete-unused shares it; panel select-unused UI pending)
 
 ## 12. Symbols
 
