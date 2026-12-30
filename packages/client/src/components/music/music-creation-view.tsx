@@ -6,6 +6,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
 import {
   formatExportDuration,
@@ -50,7 +51,13 @@ export function MusicCreationView() {
   const trpc = useTRPC();
   const client = useTRPCClient();
   const queryClient = useQueryClient();
-  const library = useQuery(trpc.music.library.queryOptions());
+  const library = useQuery({
+    queryKey: trpc.music.library.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.library.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const playlists = useQuery({
     queryKey: trpc.music.playlists.queryKey(),
     queryFn: () =>

@@ -189,8 +189,9 @@ describe('chat trash (§12)', () => {
       'client.agent.conversations.delete.mutate',
       'client.agent.conversations.deleteForever.mutate',
       'client.agent.conversations.restore.mutate',
+      'client.agent.conversations.trash.query',
       'trpc.agent.conversations.trash.queryFilter',
-      'trpc.agent.conversations.trash.queryOptions',
+      'trpc.agent.conversations.trash.queryKey',
     ]);
     expect(
       panel.stringLiterals.filter((literal) => literal.includes('conversationTrashed')),

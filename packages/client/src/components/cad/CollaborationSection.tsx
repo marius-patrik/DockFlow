@@ -17,9 +17,10 @@ import type { CadDesign } from '@/lib/cad-types';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { FormFieldError } from '@/lib/form-errors/form-error-types';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 interface OpenedDesign {
@@ -64,6 +65,7 @@ export function CollaborationSection({
 }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [email, setEmail] = useState('');
   const [shareRole, setShareRole] = useState<Role>('view');
@@ -97,7 +99,16 @@ export function CollaborationSection({
     ...trpc.cad.collaboration.state.queryOptions({ id: designId ?? -1 }),
     enabled,
   });
-  const shared = useQuery(trpc.cad.collaboration.sharedWithMe.queryOptions());
+  const shared = useQuery({
+    queryKey: trpc.cad.collaboration.sharedWithMe.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.cad.collaboration.sharedWithMe.query({
+          limit: 50,
+          ...(cursor ? { cursor } : {}),
+        }),
+      ),
+  });
   const notifications = useQuery(trpc.cad.collaboration.notifications.queryOptions());
   const presenceMutation = useMutation(trpc.cad.collaboration.presence.mutationOptions());
   const [presence, setPresence] = useState<

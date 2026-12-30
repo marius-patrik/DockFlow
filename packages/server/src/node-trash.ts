@@ -15,7 +15,21 @@ import {
 } from '@dockflow/client/db/schema';
 import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
 import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, like, lt, ne, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  lt,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { nodePermissionCache } from './node-permissions';
 import { lockNodeSiblingScope } from './node-sibling-name';
 import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';
@@ -185,7 +199,12 @@ export interface TrashedNode {
 /** The owner's trash, most recently trashed first, bounded. */
 export async function listTrashedNodes(
   db: Db,
-  input: { ownerId: string; limit?: number },
+  input: {
+    ownerId: string;
+    limit?: number;
+    /** Keyset cursor tuple (deleted_at desc, id asc), database.md §22. */
+    cursor?: { deletedAt: Date; id: string } | null;
+  },
 ): Promise<TrashedNode[]> {
   requireOwner(input.ownerId);
   const limit = Math.min(
@@ -203,7 +222,18 @@ export async function listTrashedNodes(
       updatedAt: nodes.updatedAt,
     })
     .from(nodes)
-    .where(and(eq(nodes.ownerId, input.ownerId), isNotNull(nodes.deletedAt)))
+    .where(
+      and(
+        eq(nodes.ownerId, input.ownerId),
+        isNotNull(nodes.deletedAt),
+        input.cursor
+          ? or(
+              lt(nodes.deletedAt, input.cursor.deletedAt),
+              and(eq(nodes.deletedAt, input.cursor.deletedAt), gt(nodes.id, input.cursor.id)),
+            )
+          : undefined,
+      ),
+    )
     .orderBy(desc(nodes.deletedAt), asc(nodes.id))
     .limit(limit);
   return rows.flatMap((row) =>
