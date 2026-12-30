@@ -72,7 +72,7 @@ const library = await readFile(
 check('upload gate wired', library.includes('validateMusicUpload'));
 check('client path guard wired', library.includes('validateClientRelPath'));
 const catalogue = await readFile(
-  join(process.cwd(), 'packages/server/src/music-catalogue.ts'),
+  join(process.cwd(), 'packages/server/src/music-catalogue-depth.ts'),
   'utf8',
 );
 check('catalogue rate-limited', catalogue.includes('musicRemoteFetchJson'));

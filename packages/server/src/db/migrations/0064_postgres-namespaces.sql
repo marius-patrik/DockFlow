@@ -15,6 +15,7 @@
 create schema if not exists app;
 create schema if not exists auth;
 create schema if not exists system;
+SET search_path = app, auth, system, public, pg_temp;--> statement-breakpoint
 revoke create on schema public from public;
 revoke create on schema app from public;
 revoke all on schema auth from public;

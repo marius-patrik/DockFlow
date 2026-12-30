@@ -19,6 +19,7 @@ import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import sharp from 'sharp';
 import { agentRouter } from '../../packages/server/src/agent';
+import { allocateAgentSeq } from '../../packages/server/src/agent/allocate-agent-seq';
 import { ensureAgentSeq } from '../../packages/server/src/agent/ensure-agent-seq';
 import { appendDocUpdate } from '../../packages/server/src/append-doc-update';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';

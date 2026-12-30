@@ -540,7 +540,7 @@ check(
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/thread-discovery.tsx',
     '../../plugins/forge/components/github/repo-detail.tsx',
-    '../../plugins/forge/functions/github-thread-discovery.ts',
+    '../../packages/lib/src/github-thread-discovery.ts',
   ]).then(
     ([server, trpc, ui, detail, lib]) =>
       ['githubThreadSearch', 'githubTemplates'].every((name) => server!.includes(name)) &&
@@ -561,7 +561,7 @@ check(
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/pr-readiness.tsx',
     '../../plugins/forge/components/github/thread-detail.tsx',
-    '../../plugins/forge/functions/github-pr-readiness.ts',
+    '../../packages/lib/src/github-pr-readiness.ts',
   ]).then(
     ([server, trpc, ui, detail, lib]) =>
       [
@@ -616,10 +616,8 @@ check(
   'slice 17 shell integration wired',
   await readSources([
     '../../packages/lib/src/github-shell.ts',
-    '../../packages/client/src/components/GitHubBrowser.tsx',
-    '../../packages/client/src/components/GitHubBrowser/use-github-browser.tsx',
-    '../../plugins/forge/functions/github-shell.ts',
     '../../plugins/forge/components/GitHubBrowser.tsx',
+    '../../plugins/forge/components/GitHubBrowser/use-github-browser.tsx',
     '../../packages/client/src/components/ContextProducers.tsx',
     '../../plugins/forge/components/github/repo-detail.tsx',
     '../../plugins/forge/components/GitHubPanel.tsx',

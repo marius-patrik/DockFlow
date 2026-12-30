@@ -472,10 +472,10 @@ check('svg round-trip keeps swatches', fancyBack.swatches.length === fancy.swatc
 // Slice 31: i18n depth (§25).
 const i18n31 = {
   ...(await import('@dockflow/plugin-vector/functions/illustrator/collate')),
-  ...(await import('@dockflow/plugin-pcb/functions/format-number')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/format-number')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/lookup-term')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/missing-translations')),
-  ...(await import('@dockflow/plugin-pcb/functions/customisation/parse-measurement')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/parse-measurement')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/smart-quotes')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/spell-check')),
 };

@@ -1,0 +1,8 @@
+{
+  "id": "example-hello",
+  "title": "Example Hello",
+  "version": "0.1.0",
+  "entry": "index.ts",
+  "inject": [],
+  "permissions": []
+}

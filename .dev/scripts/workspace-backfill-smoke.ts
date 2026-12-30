@@ -81,7 +81,7 @@ try {
     await pg.createDatabase('dockflow');
     connectionString = `postgresql://dockflow:dockflow@127.0.0.1:${port}/dockflow`;
   }
-  pool = new Pool({ connectionString });
+  pool = new Pool({ connectionString, options: '-c search_path=app,auth,system,public,pg_temp' });
   // Dropping the scratch database force-terminates idle clients;
   // that teardown noise is not a suite failure.
   pool.on('error', () => undefined);
@@ -94,10 +94,13 @@ try {
 
   // Minimal real shape: auth user, workspaces/members, registry tables,
   // and the storage-reconcile inputs the backfill SQL sums over.
-  await query(`create table "user" (id text primary key)`);
+  await query(
+    'create schema if not exists app; create schema if not exists auth; create schema if not exists system;',
+  );
+  await query(`create table auth."user" (id text primary key)`);
   await query(
     `create table workspaces (
-       id uuid primary key, owner_id text not null references "user"(id),
+       id uuid primary key, owner_id text not null references auth."user"(id),
        name text not null, slug text not null, kind text not null default 'shared',
        storage_bytes bigint not null default 0, deleted_at timestamptz)`,
   );

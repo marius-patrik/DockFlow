@@ -56,6 +56,7 @@ import {
  * then does NOT NULL check the row.
  */
 export const WORKSPACE_OWNER_STAMP_SQL = `
+SET search_path = app, auth, system, public, pg_temp;
 create schema if not exists dockflow_private;
 grant usage on schema dockflow_private to public;
 
@@ -118,6 +119,7 @@ ${WORKSPACE_BACKFILL_TABLES.map(
  * the push.
  */
 export const WORKSPACE_PARENT_STAMP_SQL = `
+SET search_path = app, auth, system, public, pg_temp;
 create schema if not exists dockflow_private;
 grant usage on schema dockflow_private to public;
 

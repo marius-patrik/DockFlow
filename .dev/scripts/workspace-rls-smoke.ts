@@ -54,7 +54,10 @@ const role = `dockflow_rls_test_${process.pid}`;
 const inviteToken = `invite-${randomUUID()}`;
 const inviteHash = createHash('sha256').update(inviteToken).digest('hex');
 
-const pool = new Pool({ connectionString: databaseUrl });
+const pool = new Pool({
+  connectionString: databaseUrl,
+  options: '-c search_path=app,auth,system,public,pg_temp',
+});
 
 async function asPrincipal<T>(
   principal: string | null,
