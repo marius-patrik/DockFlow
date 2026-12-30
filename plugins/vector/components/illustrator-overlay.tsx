@@ -1,8 +1,16 @@
 import { allArtboardsBounds } from '../functions/illustrator/artboard-view';
-import { hoverAnchor, selectionOverlay } from '../functions/illustrator/direct-selection';
+import {
+  hoverAnchor,
+  selectionOverlay,
+} from '../functions/illustrator/direct-selection';
 import { gradientAnnotator } from '../functions/illustrator/gradients';
 import { livePaintHit } from '../functions/illustrator/live-paint';
-import { flattenSubpath, nodeBounds, nodeSubpaths, type Vec } from '../functions/illustrator/model';
+import {
+  flattenSubpath,
+  nodeBounds,
+  nodeSubpaths,
+  type Vec,
+} from '../functions/illustrator/model';
 import {
   ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH,
   ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH,
@@ -12,6 +20,7 @@ import {
   ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
 } from '../functions/illustrator/overlay-stroke-widths';
 import {
+  vectorAnchorDisplay,
   vectorGridInFront,
   vectorGridSpacing,
   vectorGridSubdivisions,
@@ -20,7 +29,6 @@ import {
 } from '../functions/illustrator/preferences';
 import { gridLines } from '../functions/illustrator/view-system';
 import type { IllustratorCtx } from './illustrator-toolbar';
-
 /** Selection/gradient/drag/pen/curvature/live-paint/guides/grid overlay extras inside the canvas SVG.
  * Split from IllustratorPanel.tsx (ratchet god-file split). */
 export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
@@ -51,8 +59,11 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             x: v.x * view.scale + view.offsetX,
             y: v.y * view.scale + view.offsetY,
           });
+          const anchorDisplay = vectorAnchorDisplay(vectorPrefs);
           const hover =
-            tool === 'direct' && hoverPoint ? hoverAnchor(doc, hoverPoint, 8 / view.scale) : null;
+            tool === 'direct' && hoverPoint && anchorDisplay.highlightOnHover
+              ? hoverAnchor(doc, hoverPoint, anchorDisplay.hoverRadiusPx / view.scale)
+              : null;
           const hoverPoint2 = hover
             ? overlay.anchors.find(
                 (a) =>
@@ -78,15 +89,16 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                   {!singleShape &&
                     overlay.handles.map((h) => {
                       const c = px(h.point);
+                      const size = anchorDisplay.handlePx + 1;
                       return (
                         <rect
                           key={`bbox-${h.handle}`}
-                          x={c.x - 4}
-                          y={c.y - 4}
-                          width={8}
-                          height={8}
+                          x={c.x - size / 2}
+                          y={c.y - size / 2}
+                          width={size}
+                          height={size}
                           fill="var(--background)"
-                          stroke="var(--ring)"
+                          stroke={anchorDisplay.color}
                         />
                       );
                     })}
@@ -115,35 +127,57 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                         />
                       );
                     })}
-                  {overlay.handleLines.map((line, i) => {
-                    const a = px(line.anchor);
-                    const b = px(line.handle);
-                    return (
-                      <g
-                        key={`handle-${line.anchor.x}-${line.anchor.y}-${line.handle.x}-${line.handle.y}`}
-                      >
-                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--ring)" />
-                        <circle
-                          cx={b.x}
-                          cy={b.y}
-                          r={3.5}
-                          fill="var(--background)"
-                          stroke="var(--ring)"
-                        />
-                      </g>
-                    );
-                  })}
+                  {anchorDisplay.showHandles &&
+                    overlay.handleLines.map((line, i) => {
+                      const a = px(line.anchor);
+                      const b = px(line.handle);
+                      return (
+                        <g
+                          key={`handle-${line.anchor.x}-${line.anchor.y}-${line.handle.x}-${line.handle.y}`}
+                        >
+                          <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={anchorDisplay.color} />
+                          {anchorDisplay.handleStyle === 'round' ? (
+                            <circle
+                              cx={b.x}
+                              cy={b.y}
+                              r={anchorDisplay.handlePx / 2}
+                              fill="var(--background)"
+                              stroke={anchorDisplay.color}
+                            />
+                          ) : (
+                            <rect
+                              x={b.x - anchorDisplay.handlePx / 2}
+                              y={b.y - anchorDisplay.handlePx / 2}
+                              width={anchorDisplay.handlePx}
+                              height={anchorDisplay.handlePx}
+                              fill="var(--background)"
+                              stroke={anchorDisplay.color}
+                            />
+                          )}
+                        </g>
+                      );
+                    })}
                   {overlay.anchors.map((anchor) => {
                     const c = px(anchor.point);
-                    return (
+                    const fill = anchor.selected ? anchorDisplay.color : 'var(--background)';
+                    return anchorDisplay.anchorStyle === 'round' ? (
+                      <circle
+                        key={`anchor-${anchor.ref.nodeId}-${anchor.ref.subpath}-${anchor.ref.anchor}`}
+                        cx={c.x}
+                        cy={c.y}
+                        r={anchorDisplay.anchorPx / 2}
+                        fill={fill}
+                        stroke={anchorDisplay.color}
+                      />
+                    ) : (
                       <rect
                         key={`anchor-${anchor.ref.nodeId}-${anchor.ref.subpath}-${anchor.ref.anchor}`}
-                        x={c.x - 3.5}
-                        y={c.y - 3.5}
-                        width={7}
-                        height={7}
-                        fill={anchor.selected ? 'var(--ring)' : 'var(--background)'}
-                        stroke="var(--ring)"
+                        x={c.x - anchorDisplay.anchorPx / 2}
+                        y={c.y - anchorDisplay.anchorPx / 2}
+                        width={anchorDisplay.anchorPx}
+                        height={anchorDisplay.anchorPx}
+                        fill={fill}
+                        stroke={anchorDisplay.color}
                       />
                     );
                   })}
@@ -152,10 +186,10 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                       const c = px(hoverPoint2);
                       return (
                         <rect
-                          x={c.x - 5.5}
-                          y={c.y - 5.5}
-                          width={11}
-                          height={11}
+                          x={c.x - anchorDisplay.hoverPx / 2}
+                          y={c.y - anchorDisplay.hoverPx / 2}
+                          width={anchorDisplay.hoverPx}
+                          height={anchorDisplay.hoverPx}
                           fill="none"
                           stroke="var(--warning)"
                           strokeWidth={ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH}

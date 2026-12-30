@@ -4,7 +4,6 @@ import {
   normalizeVectorPreferences,
   type VectorPreferences,
 } from './workspace';
-
 /**
  * Preferences depth engine (parity §23, slice 29). The catalogue is
  * the single source the panel renders from and normalisation clamps
@@ -465,6 +464,54 @@ export function vectorSmartGuideColor(prefs: VectorPreferences): string {
 /** Constrain angle: non-zero preference wins over drawing options. */
 export function vectorConstrainAngle(prefs: VectorPreferences, drawingAngle: number): number {
   return prefs.general.constrainAngle !== 0 ? prefs.general.constrainAngle : drawingAngle;
+}
+
+export interface VectorAnchorDisplay {
+  /** Anchor marker diameter in screen px (stock 7). */
+  anchorPx: number;
+  /** Bezier/bounding-box handle diameter in screen px (stock 7). */
+  handlePx: number;
+  /** Hover-highlight ring diameter in screen px (stock 11). */
+  hoverPx: number;
+  /** Hover pick radius in screen px (stock 8; non-default tolerance wins). */
+  hoverRadiusPx: number;
+  anchorStyle: 'square' | 'round';
+  handleStyle: 'square' | 'round';
+  /** Marker stroke/fill colour; stock keeps the theme ring token. */
+  color: string;
+  showHandles: boolean;
+  highlightOnHover: boolean;
+}
+
+/**
+ * Selection & Anchor Display preferences resolved for the canvas
+ * overlay. Every catalogue field in the section drives rendering:
+ * sizes/styles/colour shape the markers, showHandles hides bezier
+ * handle lines+knobs, highlightOnHover gates the hover ring, and a
+ * non-default selection tolerance sets the hover pick radius.
+ * Stock values reproduce the previous hardcoded overlay exactly.
+ */
+export function vectorAnchorDisplay(prefs: VectorPreferences): VectorAnchorDisplay {
+  const sel = prefs.selectionAnchor;
+  const clampSize = (v: number): number =>
+    Math.min(12, Math.max(1, Number.isFinite(v) ? Math.round(v) : 3));
+  const anchorPx = clampSize(sel.anchorSize) * 2 + 1;
+  const handlePx = clampSize(sel.handleSize) * 2 + 1;
+  const tolerance = Number.isFinite(sel.tolerance) ? sel.tolerance : 3;
+  return {
+    anchorPx,
+    handlePx,
+    hoverPx: anchorPx + 4,
+    hoverRadiusPx: tolerance !== 3 ? Math.min(20, Math.max(1, tolerance)) : 8,
+    anchorStyle: sel.anchorStyle === 'round' ? 'round' : 'square',
+    handleStyle: sel.handleStyle === 'square' ? 'square' : 'round',
+    color:
+      sel.anchorColor !== '#1971c2' && /^#[0-9a-f]{6}$/i.test(sel.anchorColor)
+        ? sel.anchorColor
+        : 'var(--ring)',
+    showHandles: sel.showHandles,
+    highlightOnHover: sel.highlightOnHover,
+  };
 }
 
 /** UI brightness filter for the canvas surround (stock dark = none). */
