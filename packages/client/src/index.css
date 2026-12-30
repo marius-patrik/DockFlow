@@ -12,6 +12,7 @@
 @source not "./components/hairline";
 @source not "./components/react-bits";
 @source "./components/hairline/code-block.tsx";
+@source "./components/hairline/empty-state.tsx";
 @source "./components/hairline/number-roll.tsx";
 @source "./components/hairline/prompt-composer.tsx";
 @source "./components/hairline/status-button.tsx";
@@ -24,6 +25,7 @@
 @source "../../../plugins/layout/components";
 @source "../../../plugins/document/components";
 @source "../../../plugins/sheet/components";
+@source "./components/hairline/voice-input.tsx";
 
 @custom-variant dark (&:is(.dark *));
 /* shadcn Base UI components style orientation via data-horizontal:/data-vertical:
