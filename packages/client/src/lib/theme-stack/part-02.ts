@@ -1,5 +1,7 @@
 /** Part 2 of 3 — split from ../theme-stack.ts; entry re-exports all parts. */
 import { mergeContextMenuConfigs, parseContextMenuConfig } from '@/lib/context-menu-config';
+import { profileSettingsFromLayoutDocument } from '@/lib/declarative-layout/profile-settings-from-layout-document';
+import { stackProfileLayoutLayers } from '@/lib/declarative-layout/stack-profile-layout-layers';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { migrateThemeVars } from '@/lib/migrate-theme-vars';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
@@ -379,11 +381,17 @@ export function parseLayerDoc(raw: unknown, kind: ThemeLayerKind): ThemeLayerDoc
           ? parseKeybindingWhenClauses(value)
           : value;
   }
-  return {
+  const doc: ThemeLayerDoc = {
     kind,
     label: typeof raw.label === 'string' && raw.label ? raw.label : kind,
     settings,
   };
+  if (kind === 'layout') {
+    if (raw.root !== undefined) doc.root = raw.root;
+    if (isRecord(raw.patch)) doc.patch = raw.patch;
+    if (raw.detached !== undefined) doc.detached = raw.detached;
+  }
+  return doc;
 }
 
 export function parseProfileFolder(raw: unknown): ProfileFolder | null {
@@ -572,10 +580,31 @@ export function mergeLayerSettings(
 /** Resolve the enabled stack layers, in order, into one settings patch. */
 export function resolveStack(state: ProfileState): Record<string, unknown> {
   const resolved: Record<string, unknown> = {};
+  const layoutLayers: ThemeLayerDoc[] = [];
   for (const ref of state.stack) {
     if (!ref.enabled) continue;
     const doc = findProfile(state, ref.profileId)?.layers[ref.kind];
-    if (doc) mergeLayerSettings(resolved, doc.settings);
+    if (doc) {
+      mergeLayerSettings(resolved, doc.settings);
+      if (ref.kind === 'layout') layoutLayers.push(doc);
+    }
+  }
+  // Declarative layout trees (PLAN 27): when any layout layer carries
+  // an explicit root/patch, the stacked tree is the structure and
+  // resolves into `general.declarativeLayout` alongside the merged
+  // settings. A malformed tree fails closed to the plain settings
+  // merge — the shell never composes blank.
+  if (
+    layoutLayers.some(
+      (doc) => doc.root !== undefined || doc.patch !== undefined || doc.detached !== undefined,
+    )
+  ) {
+    try {
+      const { document } = stackProfileLayoutLayers(layoutLayers);
+      mergeLayerSettings(resolved, profileSettingsFromLayoutDocument(document));
+    } catch {
+      // Plain settings merge above already applied.
+    }
   }
   return resolved;
 }

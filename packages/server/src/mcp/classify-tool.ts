@@ -17,6 +17,11 @@ const GATED_PATHS = new Set([
   // install/workspace/host paths: two-step confirmation (rows 43/45).
   'admin.transferOwnership',
   'workspaces.transferOwnership',
+  // Erasure + full-workspace export: irreversible / whole-tenant
+  // disclosure, two-step confirmation plus the in-procedure re-type.
+  'admin.eraseMyAccount',
+  'workspaces.erase',
+  'workspaces.exportData',
   'admin.grantCapability',
   'admin.setRole',
   'admin.setHostAccess',

@@ -3,7 +3,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { removeNodeIdentity, syncNodeIdentity } from './nodes-writer';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 const MAX_CODE_BYTES = 512 * 1024;
@@ -32,7 +32,12 @@ export const diagramsRouter = t.router({
       .from(diagrams)
       .where(eq(diagrams.userId, ctx.session.user.id))
       .orderBy(desc(diagrams.updatedAt), desc(diagrams.id));
-    return rows.map(toClient);
+    const trashed = await trashedNodeSourceIds(db, {
+      ownerId: ctx.session.user.id,
+      kind: 'diagram',
+      sourceIds: rows.map((row) => row.id),
+    });
+    return rows.filter((row) => !trashed.has(row.id)).map(toClient);
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -103,18 +108,22 @@ export const diagramsRouter = t.router({
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const deleted = await db
-        .delete(diagrams)
+      const [row] = await db
+        .select({ id: diagrams.id, name: diagrams.name })
+        .from(diagrams)
         .where(and(eq(diagrams.id, input.id), eq(diagrams.userId, ctx.session.user.id)))
-        .returning({ id: diagrams.id });
-      if (deleted.length === 0) {
+        .limit(1);
+      if (!row) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Diagram not found' });
       }
-      await removeNodeIdentity(db, {
+      // Delete = trash (database.md §11): source row survives for
+      // restore; hard delete is the Trash dialog purge.
+      await trashNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'diagram',
-        sourceId: input.id,
+        sourceId: row.id,
+        name: row.name,
       });
-      return { deleted: true };
+      return { deleted: true, trashed: true };
     }),
 });

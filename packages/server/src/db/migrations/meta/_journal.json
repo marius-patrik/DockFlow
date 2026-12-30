@@ -185,10 +185,24 @@
       "breakpoints": true
     },
     {
-      "idx": 28,
+      "idx": 26,
       "version": "7",
-      "when": 1798589816941,
-      "tag": "0028_music-track-source-check",
+      "when": 1798585209730,
+      "tag": "0026_workspace-id-default-null",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798594300000,
+      "tag": "0027_mcp-token-scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798594600000,
+      "tag": "0030_music-track-source-check",
       "breakpoints": true
     }
   ]

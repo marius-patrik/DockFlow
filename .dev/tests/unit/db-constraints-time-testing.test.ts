@@ -53,9 +53,9 @@ describe('music_tracks.source CHECK (§14)', () => {
     );
   });
 
-  test('migration 0028 normalizes legacy values then adds the CHECK', () => {
+  test('migration 0030 normalizes legacy values then adds the CHECK', () => {
     const sql = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0028_music-track-source-check.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0030_music-track-source-check.sql'),
       'utf8',
     );
     for (const source of MUSIC_TRACK_SOURCES) expect(sql).toContain(`'${source}'`);

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { i18nReady } from './i18n';
 import { installPixelSnapVars } from './lib/pixel-snap/install-pixel-snap-vars';
+import { generatedClientPlugins } from './lib/plugins.generated.client';
 import './index.css';
 import './tabular-numbers.css';
 import './colour-vision.css';
@@ -15,6 +16,17 @@ import './ux-foundations.css';
 // Hairlines snap to the physical pixel grid at fractional scaling
 // (125%/150%) before first paint, and re-snap on display change.
 installPixelSnapVars();
+
+// Client plugins (Cordis plan D4): the host and the Cordis facade
+// load only when the generated index names a plugin, so a
+// zero-plugin core pays no bundle cost for the plugin system.
+if (generatedClientPlugins.length > 0) {
+  void import('./lib/plugin-host')
+    .then((host) => host.startClientPlugins())
+    .catch((error: unknown) => {
+      console.error('[plugins] client host failed to start:', error);
+    });
+}
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root element');

@@ -20,7 +20,7 @@ import { z } from 'zod';
 import { canAdministerAccounts } from './account-role';
 import { accountRoleFor } from './assistant';
 import { writeAuditAndOutbox } from './audit-outbox';
-import { availablePluginIds } from './plugin-availability';
+import { availablePluginIds, pluginDiagnostics } from './plugin-availability';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -64,6 +64,11 @@ async function readScope(
   return parsePluginScopeState(row.data);
 }
 
+/** Persisted install-scope choices, for the server plugin loader. */
+export async function readInstallPluginState(): Promise<PluginScopeState> {
+  return readScope(requireDb(), 'install', '');
+}
+
 async function readEnableState(db: Db | Tx, accountId: string): Promise<PluginEnableState> {
   const [install, account] = await Promise.all([
     readScope(db, 'install', accountId),
@@ -76,6 +81,7 @@ function presentState(state: PluginEnableState, canEditInstall: boolean) {
   const available = availablePluginIds();
   return {
     available,
+    diagnostics: pluginDiagnostics(),
     install: state.install,
     account: state.account,
     resolved: resolvePluginLoadOrder(available, state),

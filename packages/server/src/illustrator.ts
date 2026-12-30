@@ -85,7 +85,7 @@ import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
 import { illustratorWebDepthProcedures } from './illustrator-web-depth';
-import { removeNodeIdentity, syncNodeIdentity } from './nodes-writer';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -157,7 +157,12 @@ export const illustratorRouter = t.router({
       .from(illustratorDocuments)
       .where(eq(illustratorDocuments.userId, ctx.session.user.id))
       .orderBy(desc(illustratorDocuments.updatedAt), desc(illustratorDocuments.id));
-    return rows.map(toClient);
+    const trashed = await trashedNodeSourceIds(db, {
+      ownerId: ctx.session.user.id,
+      kind: 'vector',
+      sourceIds: rows.map((row) => row.id),
+    });
+    return rows.filter((row) => !trashed.has(row.id)).map(toClient);
   }),
   create: protectedProcedure
     .input(z.object({ name: nameInput, document: documentInput }))
@@ -224,23 +229,26 @@ export const illustratorRouter = t.router({
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const deleted = await db
-        .delete(illustratorDocuments)
+      const [row] = await db
+        .select({ id: illustratorDocuments.id, name: illustratorDocuments.name })
+        .from(illustratorDocuments)
         .where(
           and(
             eq(illustratorDocuments.id, input.id),
             eq(illustratorDocuments.userId, ctx.session.user.id),
           ),
         )
-        .returning({ id: illustratorDocuments.id });
-      if (deleted.length > 0) {
-        await removeNodeIdentity(db, {
+        .limit(1);
+      if (row) {
+        // Delete = trash (database.md §11); purge hard-deletes.
+        await trashNodeIdentity(db, {
           ownerId: ctx.session.user.id,
           kind: 'vector',
-          sourceId: input.id,
+          sourceId: row.id,
+          name: row.name,
         });
       }
-      return { deleted: true };
+      return { deleted: true, trashed: row !== undefined };
     }),
   /** Pathfinder boolean over flattened rings (Clipper2, server-side). */
   boolean: protectedProcedure

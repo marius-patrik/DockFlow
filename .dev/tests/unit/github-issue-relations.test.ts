@@ -4,6 +4,7 @@ import {
   normaliseLinkedPullRequests,
   parseIssueReference,
   parseSavedReplies,
+  planIssueToDiscussionConversion,
   removeSavedReply,
   subIssueProgress,
   upsertSavedReply,
@@ -131,5 +132,39 @@ describe('convertedDiscussionBody', () => {
     expect(body).toBe(
       'Converted from https://github.com/acme/app/issues/3 (opened by the original author).\n\n_No description provided._',
     );
+  });
+});
+
+describe('planIssueToDiscussionConversion', () => {
+  const base = {
+    isPullRequest: false,
+    locked: false,
+    discussionsEnabled: true,
+    categoryId: 'DIC_1',
+    categoryIds: ['DIC_1', 'DIC_2'],
+    commentCount: 3,
+  };
+
+  test('valid conversion states preserved and not-preserved honestly', () => {
+    const plan = planIssueToDiscussionConversion(base);
+    expect(plan.ok).toBe(true);
+    expect(plan.nativeConvertSupportedViaApi).toBe(false);
+    expect(plan.preserved).toContain('title');
+    expect(plan.notPreserved.some((item) => item.includes('3 comments'))).toBe(true);
+  });
+
+  test('refuses PR, locked, disabled discussions and foreign category by name', () => {
+    expect(planIssueToDiscussionConversion({ ...base, isPullRequest: true }).errors[0]).toContain(
+      'pull request',
+    );
+    expect(planIssueToDiscussionConversion({ ...base, locked: true }).errors[0]).toContain(
+      'locked',
+    );
+    expect(
+      planIssueToDiscussionConversion({ ...base, discussionsEnabled: false }).errors[0],
+    ).toContain('not enabled');
+    const foreign = planIssueToDiscussionConversion({ ...base, categoryId: 'DIC_other' });
+    expect(foreign.ok).toBe(false);
+    expect(foreign.errors[0]).toContain('does not belong');
   });
 });

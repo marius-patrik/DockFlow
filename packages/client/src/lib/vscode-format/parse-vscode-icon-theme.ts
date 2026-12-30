@@ -2,6 +2,7 @@ import type { IconPackFile, IconPackIcon, IconPackMapping } from '@/lib/icon-pac
 import { PRODUCT_ICON_PANELS } from '@/lib/icon-pack/product-icon-panels';
 import { slugifyIconId } from '@/lib/icon-pack/slugify-icon-id';
 import { sanitizeSvg } from '@/lib/sanitize-svg';
+import { fontGlyphIcon } from './font-glyph-icon';
 import type { ParsedVsCodeIconTheme, VsCodeIconThemeKind } from './icon-theme-document';
 
 const MAX_ICONS = 512;
@@ -59,14 +60,74 @@ const GENERIC_KEYS: [string, string][] = [
   ['rootFolderExpanded', 'root-folder-open'],
 ];
 
+interface ThemeFont {
+  id: string;
+  src: { path: string; format?: string | undefined }[];
+  weight?: string | undefined;
+  style?: string | undefined;
+  size?: string | undefined;
+}
+
+function themeFonts(doc: Record<string, unknown>): ThemeFont[] {
+  if (!Array.isArray(doc.fonts)) return [];
+  const fonts: ThemeFont[] = [];
+  for (const raw of doc.fonts) {
+    const font = asRecord(raw);
+    if (!font || typeof font.id !== 'string' || !Array.isArray(font.src)) continue;
+    const src = font.src.flatMap((entry) => {
+      const record = asRecord(entry);
+      return record && typeof record.path === 'string'
+        ? [
+            {
+              path: record.path,
+              format: typeof record.format === 'string' ? record.format : undefined,
+            },
+          ]
+        : [];
+    });
+    if (src.length === 0) continue;
+    fonts.push({
+      id: font.id,
+      src,
+      weight: typeof font.weight === 'string' ? font.weight : undefined,
+      style: typeof font.style === 'string' ? font.style : undefined,
+      size: typeof font.size === 'string' ? font.size : undefined,
+    });
+  }
+  return fonts;
+}
+
+/** Embedded font data URI: inline in the theme, or a selected font file. */
+function fontDataUri(
+  font: ThemeFont,
+  files: IconPackFile[],
+  stored: Record<string, unknown>,
+): string | undefined {
+  const embedded = stored[font.id];
+  if (typeof embedded === 'string' && embedded.startsWith('data:font/')) return embedded;
+  for (const { path } of font.src) {
+    if (path.startsWith('data:font/')) return path;
+    const wanted = normalisePath(path);
+    const file = files.find(
+      (entry) =>
+        entry.text.startsWith('data:font/') &&
+        (normalisePath(entry.name) === wanted || baseName(entry.name) === baseName(wanted)),
+    );
+    if (file) return file.text;
+  }
+  return undefined;
+}
+
 /**
  * Parse a VS Code file or product icon theme document. The document
  * itself is preserved verbatim for lossless re-export; renderable SVG
  * definitions become custom icons and every mapping table (including
  * `languageIds`, root-folder and `light`/`highContrast` variants,
  * keyed `light:`/`highcontrast:`) becomes Dockflow mappings. Font
- * glyphs and missing assets are reported and kept in the document,
- * never silently dropped.
+ * glyph definitions render as embedded-font SVG icons when their
+ * theme font is selected (or inline as a data URI); glyphs without
+ * their font and missing assets are reported and kept in the
+ * document, never silently dropped.
  */
 export function parseVsCodeIconTheme(
   doc: Record<string, unknown>,
@@ -78,6 +139,8 @@ export function parseVsCodeIconTheme(
   const missingAssets: string[] = [];
   const index = svgIndex(files);
   const definitions = asRecord(doc.iconDefinitions) ?? {};
+  const fonts = themeFonts(doc);
+  const fontFaces: Record<string, string> = {};
   const dockflow = asRecord(doc.dockflow) ?? {};
   const svgDefinitions = asRecord(dockflow.svgDefinitions) ?? {};
 
@@ -110,7 +173,28 @@ export function parseVsCodeIconTheme(
         skipped.push(`${definitionId}: ${iconPath} was not selected (definition preserved)`);
       }
     } else if (typeof definition?.fontCharacter === 'string') {
-      preserved.push(`${definitionId}: font glyph preserved in the theme document`);
+      const fontId = typeof definition.fontId === 'string' ? definition.fontId : undefined;
+      const font =
+        fonts.find((entry) => entry.id === fontId) ?? (fonts.length === 1 ? fonts[0] : undefined);
+      const dataUri = font
+        ? fontDataUri(font, files, asRecord(dockflow.fontFaces) ?? {})
+        : undefined;
+      const glyph =
+        font && dataUri
+          ? fontGlyphIcon({
+              fontCharacter: definition.fontCharacter,
+              fontId: font.id,
+              fontColor:
+                typeof definition.fontColor === 'string' ? definition.fontColor : undefined,
+              fontSize: typeof definition.fontSize === 'string' ? definition.fontSize : font.size,
+              fontWeight: font.weight,
+              fontStyle: font.style,
+            })
+          : null;
+      if (glyph && font && dataUri) {
+        fontFaces[font.id] = dataUri;
+        addIcon(definitionId, glyph);
+      } else preserved.push(`${definitionId}: font glyph preserved in the theme document`);
     } else {
       skipped.push(`${definitionId}: no iconPath`);
     }
@@ -170,7 +254,7 @@ export function parseVsCodeIconTheme(
       if (sub) addFileTables(sub, `${variant.toLowerCase()}:`);
     }
     if (doc.hidesExplorerArrows === true) {
-      preserved.push('hidesExplorerArrows preserved in the theme document');
+      preserved.push('hidesExplorerArrows applied in the explorer tree');
     }
     // Dockflow-only mappings from our own export round-trip verbatim.
     const extra = asRecord(dockflow.fileMappings);
@@ -199,6 +283,8 @@ export function parseVsCodeIconTheme(
     preserved.push(`${doc.fonts.length} theme font(s) preserved in the theme document`);
   }
 
+  const document =
+    Object.keys(fontFaces).length > 0 ? { ...doc, dockflow: { ...dockflow, fontFaces } } : doc;
   return {
     kind,
     label:
@@ -208,7 +294,7 @@ export function parseVsCodeIconTheme(
     icons,
     panelMappings,
     fileMappings,
-    document: doc,
+    document,
     missingAssets,
     preserved,
     skipped,

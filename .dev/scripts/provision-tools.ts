@@ -16,8 +16,14 @@
  * comes from winget (Gyan.FFmpeg) and is copied into tools/ffmpeg/
  * so managed resolution works even when the winget link dir is not
  * on the server process PATH. On macOS/Linux the distro packages
- * provide all four; --install verifies and names the package to
- * install instead of running a package manager with sudo.
+ * provide libheif/ffmpeg/LibRaw; --install verifies and names the
+ * package to install instead of running a package manager with
+ * sudo. LibreDWG has no Debian/Ubuntu package, so on Linux/macOS
+ * --install builds dwg2dxf + dxf2dwg from the pinned, SHA-256
+ * verified upstream source tarball (static libredwg, no sudo, no
+ * system install) into tools/libredwg/; the build needs a C
+ * compiler and make. $DOCKFLOW_PROVISION_JOBS caps make parallelism
+ * (default 2).
  *
  * Usage:
  *   bun .dev/scripts/provision-tools.ts --check [--json] [tool...]
@@ -30,6 +36,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
+  chmodSync,
   copyFileSync,
   existsSync,
   lstatSync,
@@ -43,7 +50,15 @@ import path from 'node:path';
 export interface ProvisionArtifact {
   url: string;
   sha256: string;
-  kind: 'zip' | 'msys2';
+  kind: 'zip' | 'msys2' | 'source';
+}
+
+/** Linux/macOS source build for tools with no distro package. */
+export interface ProvisionSourceBuild {
+  artifact: ProvisionArtifact;
+  configureArgs: string[];
+  /** Program names copied from the build tree into tools/<managedDir>. */
+  programs: string[];
 }
 
 export interface ProvisionTool {
@@ -62,6 +77,8 @@ export interface ProvisionTool {
   wingetId?: string;
   /** ffmpeg decoders the image pipeline requires. */
   requiredDecoders?: string[];
+  /** Pinned source build used by --install on Linux/macOS. */
+  sourceBuild?: ProvisionSourceBuild;
   systemHint: string;
 }
 
@@ -258,14 +275,15 @@ export const PROVISION_TOOLS: ProvisionTool[] = [
   },
   {
     id: 'libredwg',
-    label: 'LibreDWG dwg2dxf 0.15.9676 (official win64 zip)',
+    label: 'LibreDWG dwg2dxf 0.15.9676 (official win64 zip / source build)',
     managedDir: 'libredwg',
     binary: 'dwg2dxf',
     envVar: 'DWG2DXF_BIN',
     versionArgs: ['--version'],
     versionPattern: /dwg2dxf|libredwg|0\.15/i,
     layout: 'root',
-    systemHint: 'install libredwg-tools (distro) or libredwg (Homebrew)',
+    systemHint:
+      'run bun .dev/scripts/provision-tools.ts --install libredwg (pinned source build on Linux/macOS, needs a C compiler + make) or install libredwg (Homebrew)',
     artifacts: [
       {
         url: 'https://github.com/LibreDWG/libredwg/releases/download/0.15.9676/libredwg-0.15.9676-win64.zip',
@@ -273,6 +291,28 @@ export const PROVISION_TOOLS: ProvisionTool[] = [
         kind: 'zip',
       },
     ],
+    sourceBuild: {
+      // SHA-256 from the release's own dist.sha256 asset.
+      artifact: {
+        url: 'https://github.com/LibreDWG/libredwg/releases/download/0.15.9676/libredwg-0.15.9676.tar.gz',
+        sha256: '5793277331c827256452b77225ab4b0be8885b43352dd8cb203b9b130f7c25af',
+        kind: 'source',
+      },
+      // Static libredwg so the copied programs run standalone from
+      // tools/libredwg/ with no rpath or system library install.
+      configureArgs: [
+        '--disable-shared',
+        '--enable-static',
+        '--disable-bindings',
+        '--disable-docs',
+        '--disable-python',
+        '--disable-plugins',
+        '--disable-werror',
+      ],
+      // dxf2dwg is the DWG writer counterpart, provisioned with the
+      // reader so DWG export work has its tool on the same host.
+      programs: ['dwg2dxf', 'dxf2dwg'],
+    },
   },
 ];
 
@@ -505,12 +545,115 @@ function installFfmpegWinget(tool: ProvisionTool, toolsDir: string): void {
   copyFileSync(source, path.join(target, 'ffmpeg.exe'));
 }
 
-export async function installTool(tool: ProvisionTool, toolsDir: string): Promise<void> {
-  if (process.platform !== 'win32') {
-    throw new Error(`${tool.id}: no managed download for ${process.platform}; ${tool.systemHint}`);
+function runBuildStep(
+  label: string,
+  bin: string,
+  args: string[],
+  cwd: string,
+  env: Record<string, string> = {},
+): void {
+  const result = spawnSync(bin, args, {
+    cwd,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    maxBuffer: 64 * 1024 * 1024,
+    env: { ...process.env, ...env },
+  });
+  if (result.status !== 0) {
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim().split('\n');
+    throw new Error(
+      `${label} failed (exit ${result.status ?? result.error?.message ?? 'unknown'}):\n${output.slice(-20).join('\n')}`,
+    );
   }
-  if (tool.layout === 'winget') installFfmpegWinget(tool, toolsDir);
-  else await installDownloaded(tool, toolsDir);
+}
+
+/** Prefer clang for source builds when present: measured on
+ * LibreDWG 0.15's largest translation units, gcc cc1 peaks above
+ * 3 GB RSS where clang stays under 1 GB, which decides whether a
+ * small host or CI runner finishes the build at all. $CC wins. */
+export function sourceBuildCompiler(
+  env: Record<string, string | undefined> = process.env,
+  probe: (bin: string) => boolean = (bin) =>
+    spawnSync(bin, ['--version'], { encoding: 'utf8', timeout: 10_000 }).status === 0,
+): string | undefined {
+  if (env.CC) return env.CC;
+  return probe('clang') ? 'clang' : undefined;
+}
+
+async function installSourceBuild(tool: ProvisionTool, toolsDir: string): Promise<void> {
+  const build = tool.sourceBuild as ProvisionSourceBuild;
+  const staging = path.join(toolsDir, `.provision-staging-${tool.id}`);
+  const target = path.join(toolsDir, tool.managedDir);
+  rmSync(staging, { recursive: true, force: true });
+  mkdirSync(staging, { recursive: true });
+  try {
+    const archive = path.join(staging, 'source.tar.gz');
+    console.log(`  download ${build.artifact.url}`);
+    await downloadVerified(build.artifact, archive);
+    const extracted = path.join(staging, 'src');
+    extract(archive, extracted);
+    rmSync(archive, { force: true });
+    const roots = readdirSync(extracted);
+    const root = roots.length === 1 ? path.join(extracted, roots[0] as string) : extracted;
+    if (!existsSync(path.join(root, 'configure'))) {
+      throw new Error(`${tool.id} source archive has no configure script; installing nothing`);
+    }
+    console.log(`  configure ${build.configureArgs.join(' ')}`);
+    // CFLAGS -O1 without -g: LibreDWG's largest translation units
+    // OOM small hosts at parallel -g -O2 (measured cc1 RSS >3 GB on
+    // decode2.c); the managed converter needs no debug info and
+    // -O1 conversion speed is ample.
+    const compiler = sourceBuildCompiler();
+    runBuildStep(`${tool.id} configure`, './configure', build.configureArgs, root, {
+      CFLAGS: '-O1 -pipe',
+      ...(compiler ? { CC: compiler } : {}),
+    });
+    const jobs = Math.max(1, Math.min(8, Number(process.env.DOCKFLOW_PROVISION_JOBS) || 2));
+    // Library + the named programs only; examples/test trees are
+    // most of the remaining compile time and ship nothing.
+    console.log(`  make -j${jobs} (src + ${build.programs.join(' ')})`);
+    runBuildStep(`${tool.id} make src`, 'make', [`-j${jobs}`, '-C', 'src'], root);
+    runBuildStep(
+      `${tool.id} make programs`,
+      'make',
+      [`-j${jobs}`, '-C', 'programs', ...build.programs],
+      root,
+    );
+    // Stage the programs beside the target first so a missing
+    // program installs nothing instead of a half-populated dir.
+    const staged = path.join(staging, 'programs');
+    mkdirSync(staged, { recursive: true });
+    for (const program of build.programs) {
+      const built = path.join(root, 'programs', program);
+      if (!existsSync(built)) {
+        throw new Error(`${tool.id} build produced no programs/${program}; installing nothing`);
+      }
+      copyFileSync(built, path.join(staged, program));
+      chmodSync(path.join(staged, program), 0o755);
+    }
+    rmSync(target, { recursive: true, force: true });
+    mkdirSync(target, { recursive: true });
+    copyTree(staged, target);
+  } finally {
+    rmSync(staging, { recursive: true, force: true });
+  }
+}
+
+export async function installTool(
+  tool: ProvisionTool,
+  toolsDir: string,
+  platform: string = process.platform,
+): Promise<void> {
+  if (platform === 'win32') {
+    if (tool.layout === 'winget') installFfmpegWinget(tool, toolsDir);
+    else await installDownloaded(tool, toolsDir);
+    return;
+  }
+  if ((platform === 'linux' || platform === 'darwin') && tool.sourceBuild) {
+    await installSourceBuild(tool, toolsDir);
+    return;
+  }
+  throw new Error(`${tool.id}: no managed download for ${platform}; ${tool.systemHint}`);
 }
 
 function defaultToolsDir(): string {

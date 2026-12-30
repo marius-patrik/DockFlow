@@ -1,9 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { writeAuditAndOutbox } from '../audit-outbox';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
+import { encodeKeysetCursor } from '../encode-keyset-cursor';
 import { protectedProcedure, requireDb, t } from '../procedure';
+import { DEFAULT_MCP_TOKEN_SCOPES, normalizeMcpTokenScopes } from './normalize-mcp-token-scopes';
 import { mcpBearerConfigured } from './owner-session';
 import {
   createMcpTokenSecret,
@@ -19,37 +23,91 @@ import { ackUiCommand, pendingUiCommands } from './ui-command-queue';
  * (TODO 102 — a token acts as its owning account only). Token
  * creation/revocation are gated MCP tools (classify-tool.ts).
  */
+/** Only interactive sessions mint/revoke tokens (database.md §22):
+ *  a token session must never widen or replace its own access. */
+function requireInteractiveSession(sessionId: string): void {
+  if (sessionId.startsWith('mcp-token:') || sessionId === 'mcp-bearer') {
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'MCP tokens can only be minted or revoked from an interactive session',
+    });
+  }
+}
+
 export const mcpRouter = t.router({
   status: protectedProcedure.query(() => ({
     endpoint: '/api/mcp',
     bearerConfigured: mcpBearerConfigured(),
   })),
-  listTokens: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(mcpTokens)
-      .where(eq(mcpTokens.userId, ctx.session.user.id))
-      .orderBy(desc(mcpTokens.createdAt), desc(mcpTokens.id));
-    return rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      prefix: row.prefix,
-      createdAt: row.createdAt,
-      lastUsedAt: row.lastUsedAt,
-      expiresAt: row.expiresAt,
-      revokedAt: row.revokedAt,
-    }));
-  }),
+  listTokens: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (created_at, id) desc (database.md
+      // §22): no OFFSET, so concurrent mints cannot shift a page.
+      const limit = input?.limit ?? 50;
+      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(mcpTokens)
+        .where(
+          and(
+            eq(mcpTokens.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  lt(mcpTokens.createdAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(mcpTokens.createdAt, new Date(cursor.createdAt)),
+                    lt(mcpTokens.id, cursor.id),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(mcpTokens.createdAt), desc(mcpTokens.id))
+        .limit(limit + 1);
+      const page = rows.slice(0, limit);
+      const last = page[page.length - 1];
+      return {
+        items: page.map((row) => ({
+          id: row.id,
+          name: row.name,
+          prefix: row.prefix,
+          scopes: normalizeMcpTokenScopes(row.scopes),
+          createdAt: row.createdAt,
+          lastUsedAt: row.lastUsedAt,
+          expiresAt: row.expiresAt,
+          revokedAt: row.revokedAt,
+        })),
+        nextCursor:
+          rows.length > limit && last
+            ? encodeKeysetCursor({ createdAt: last.createdAt.toISOString(), id: last.id })
+            : null,
+      };
+    }),
   createToken: protectedProcedure
     .input(
       z.object({
         name: z.string().min(1).max(80),
         expiresInDays: z.number().int().min(1).max(3650).optional(),
+        scopes: z
+          .array(z.enum(['read', 'write', 'delete']))
+          .min(1)
+          .max(3)
+          .optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      requireInteractiveSession(ctx.session.session.id);
       const name = validateMcpTokenName(input.name);
+      const scopes = normalizeMcpTokenScopes(input.scopes ?? DEFAULT_MCP_TOKEN_SCOPES);
       const secret = createMcpTokenSecret();
       const id = randomUUID();
       const expiresAt = input.expiresInDays
@@ -63,6 +121,7 @@ export const mcpRouter = t.router({
           name,
           tokenHash: hashMcpToken(secret),
           prefix: mcpTokenPrefix(secret),
+          scopes,
           expiresAt,
         });
         await writeAuditAndOutbox(tx, {
@@ -72,17 +131,18 @@ export const mcpRouter = t.router({
           action: 'mcp.token.created',
           entityType: 'mcp_token',
           entityId: id,
-          metadata: { name, prefix: mcpTokenPrefix(secret) },
+          metadata: { name, prefix: mcpTokenPrefix(secret), scopes },
           topic: 'mcp.token.changed',
           payload: { tokenId: id, change: 'created' },
         });
       });
       // The secret is returned exactly once; only its hash is stored.
-      return { id, name, prefix: mcpTokenPrefix(secret), expiresAt, secret };
+      return { id, name, prefix: mcpTokenPrefix(secret), scopes, expiresAt, secret };
     }),
   revokeToken: protectedProcedure
     .input(z.object({ id: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {
+      requireInteractiveSession(ctx.session.session.id);
       const db = requireDb();
       return db.transaction(async (tx) => {
         const updated = await tx
