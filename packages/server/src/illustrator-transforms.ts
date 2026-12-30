@@ -17,6 +17,11 @@ import {
   spineOverlay,
 } from '@dockflow/client/lib/illustrator/blend-spine-edit';
 import {
+  applyFreeTransformBoxDrag,
+  classifyFreeTransformPoint,
+  type FreeTransformZone,
+} from '@dockflow/client/lib/illustrator/free-transform-box';
+import {
   nodeBounds,
   normalizeDocument,
   type VectorDocument,
@@ -379,6 +384,53 @@ export const illustratorTransformProcedures = {
         referencePoint: input.referencePoint as ReferencePoint | undefined,
       });
       return transformAgain(doc(input), input.nodeIds, last, input.times ?? 1);
+    }),
+  freeTransformBox: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: z.array(id).max(500),
+        bounds: z.object({ x: num, y: num, width: num, height: num }),
+        zone: z.discriminatedUnion('kind', [
+          z.object({ kind: z.literal('move') }),
+          z.object({
+            kind: z.literal('scale-corner'),
+            corner: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+          }),
+          z.object({
+            kind: z.literal('scale-edge'),
+            edge: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+          }),
+          z.object({
+            kind: z.literal('rotate'),
+            corner: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]),
+          }),
+          z.object({ kind: z.literal('outside') }),
+        ]),
+        start: vec,
+        current: vec,
+        shift: z.boolean().optional(),
+        alt: z.boolean().optional(),
+        scaleStrokes: z.boolean().optional(),
+        classifyAt: vec.optional(),
+        tolerance: num.min(0).max(1000).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const result = applyFreeTransformBoxDrag(doc(input), input.nodeIds, {
+        bounds: input.bounds,
+        zone: input.zone as FreeTransformZone,
+        start: input.start,
+        current: input.current,
+        modifiers: { shift: input.shift, alt: input.alt },
+        scaleStrokes: input.scaleStrokes,
+      });
+      return {
+        ...result,
+        hit: input.classifyAt
+          ? classifyFreeTransformPoint(input.bounds, input.classifyAt, input.tolerance)
+          : null,
+      };
     }),
   transformToolDrag: protectedProcedure
     .input(
