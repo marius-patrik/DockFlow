@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { VolumeOperator, VolumePreset } from '@/lib/blender/evaluate-volume';
-import { volumeSlice, volumeStatistics } from '@/lib/blender/evaluate-volume';
 import type { BlenderVolume, Vec3, VolumeDisplay } from '@/lib/blender/scene-types';
+import { volumeSlice } from '@/lib/blender/volume-slice';
+import { volumeStatistics } from '@/lib/blender/volume-statistics';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { NumberField } from './NumberField';
 

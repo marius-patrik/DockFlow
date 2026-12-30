@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { MetaballOperator } from '@/lib/blender/evaluate-metaball';
-import { metaballStatistics } from '@/lib/blender/evaluate-metaball';
+import { metaballStatistics } from '@/lib/blender/metaball-statistics';
 import type {
   BlenderMetaball,
   BlenderMetaballElement,

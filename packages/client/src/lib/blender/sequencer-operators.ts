@@ -1,18 +1,14 @@
+import { defaultStrip } from './default-strip';
+import { evaluateSequencer } from './evaluate-sequencer';
+import { mergePatch } from './merge-patch';
+import { normalizeSequencer } from './normalize-sequencer';
+import { requireStrip } from './require-strip';
 import type { BlenderSceneDocument } from './scene-types';
-import {
-  defaultStrip,
-  evaluateSequencer,
-  mergePatch,
-  normalizeSequencer,
-  requireStrip,
-  SEQUENCER_CATALOGUE,
-  type SequencerEvaluation,
-  type SequencerOperator,
-  sequencerPlan,
-  snapFrame,
-  sourceFrameAt,
-  stripEnd,
-} from './sequencer';
+import { SEQUENCER_CATALOGUE, type SequencerEvaluation, type SequencerOperator } from './sequencer';
+import { sequencerPlan } from './sequencer-plan';
+import { snapFrame } from './snap-frame';
+import { sourceFrameAt } from './source-frame-at';
+import { stripEnd } from './strip-end';
 
 /** Video Sequencer operators (slice 34, §16): strip editing,
  * transitions/effects/modifiers, meta grouping, markers, multicam

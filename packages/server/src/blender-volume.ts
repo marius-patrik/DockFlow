@@ -1,17 +1,13 @@
-import {
-  applyPointCloudOperator,
-  defaultPointCloud,
-  normalizePointCloud,
-  pointCloudStatistics,
-} from '@dockflow/client/lib/blender/evaluate-point-cloud';
-import {
-  applyVolumeOperator,
-  defaultVolume,
-  normalizeVolume,
-  volumeSlice,
-  volumeStatistics,
-} from '@dockflow/client/lib/blender/evaluate-volume';
+import { applyPointCloudOperator } from '@dockflow/client/lib/blender/apply-point-cloud-operator';
+import { applyVolumeOperator } from '@dockflow/client/lib/blender/apply-volume-operator';
+import { defaultPointCloud } from '@dockflow/client/lib/blender/default-point-cloud';
+import { defaultVolume } from '@dockflow/client/lib/blender/default-volume';
+import { normalizePointCloud } from '@dockflow/client/lib/blender/normalize-point-cloud';
+import { normalizeVolume } from '@dockflow/client/lib/blender/normalize-volume';
+import { pointCloudStatistics } from '@dockflow/client/lib/blender/point-cloud-statistics';
 import type { BlenderObject } from '@dockflow/client/lib/blender/scene-types';
+import { volumeSlice } from '@dockflow/client/lib/blender/volume-slice';
+import { volumeStatistics } from '@dockflow/client/lib/blender/volume-statistics';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadObject, saveDocument } from './blender-scene-store';

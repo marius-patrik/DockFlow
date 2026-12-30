@@ -1,8 +1,11 @@
 import { primitiveMesh } from '../primitive-mesh';
 import type { Vec3 } from '../scene-types';
-import type { SocketValue } from './part-01';
-import { geometryFromMesh, MAX_INSTANCES } from './part-01';
-import { circleMesh, gridMesh, transformMesh } from './part-02';
+import { circleMesh } from './circle-mesh';
+import { geometryFromMesh } from './geometry-from-mesh';
+import type { SocketValue } from './geometry-node-catalogue';
+import { MAX_INSTANCES } from './geometry-node-catalogue';
+import { gridMesh } from './grid-mesh';
+import { transformMesh } from './transform-mesh';
 
 /** Socket accessors `evaluateNode` binds to the node's inputs. */
 export interface PrimitiveNodeInputs {

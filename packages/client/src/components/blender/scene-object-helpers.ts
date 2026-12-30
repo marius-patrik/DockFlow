@@ -1,13 +1,11 @@
 import * as Three from 'three';
-import {
-  cameraFrustumCorners,
-  defaultCamera,
-  defaultEmpty,
-  defaultLight,
-  defaultSpeaker,
-  emptyHelperSegments,
-  lightHelperSegments,
-} from '@/lib/blender/scene-objects';
+import { cameraFrustumCorners } from '@/lib/blender/camera-frustum-corners';
+import { defaultCamera } from '@/lib/blender/default-camera';
+import { defaultEmpty } from '@/lib/blender/default-empty';
+import { defaultLight } from '@/lib/blender/default-light';
+import { defaultSpeaker } from '@/lib/blender/default-speaker';
+import { emptyHelperSegments } from '@/lib/blender/empty-helper-segments';
+import { lightHelperSegments } from '@/lib/blender/light-helper-segments';
 import type { BlenderObject, BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
 
 /** Viewport helpers for empty/light/camera/speaker objects (slice

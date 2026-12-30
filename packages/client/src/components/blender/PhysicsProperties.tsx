@@ -1,11 +1,11 @@
 import { useId, useMemo, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { evaluatePhysics } from '@/lib/blender/evaluate-physics';
+import { normalizePhysics } from '@/lib/blender/normalize-physics';
 import {
   COLLISION_SHAPES,
-  evaluatePhysics,
   FORCE_FIELD_TYPES,
-  normalizePhysics,
   PHYSICS_PRESETS,
   type PhysicsOperator,
   type PhysicsOperatorOptions,

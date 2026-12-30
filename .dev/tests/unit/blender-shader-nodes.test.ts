@@ -1,18 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/materials';
-import {
-  evaluateShaderTree,
-  shaderPreviewSvg,
-} from '../../../packages/client/src/lib/blender/shader-evaluate';
-import {
-  applyShaderNodeOperator,
-  createShaderNode,
-  defaultShaderTree,
-  normalizeShaderTree,
-  SHADER_NODE_CATALOGUE,
-  searchShaderNodes,
-  validateShaderLink,
-} from '../../../packages/client/src/lib/blender/shader-nodes';
+import { applyShaderNodeOperator } from '../../../packages/client/src/lib/blender/apply-shader-node-operator';
+import { createShaderNode } from '../../../packages/client/src/lib/blender/create-shader-node';
+import { defaultMaterial } from '../../../packages/client/src/lib/blender/default-material';
+import { defaultShaderTree } from '../../../packages/client/src/lib/blender/default-shader-tree';
+import { evaluateShaderTree } from '../../../packages/client/src/lib/blender/evaluate-shader-tree';
+import { normalizeShaderTree } from '../../../packages/client/src/lib/blender/normalize-shader-tree';
+import { searchShaderNodes } from '../../../packages/client/src/lib/blender/search-shader-nodes';
+import { SHADER_NODE_CATALOGUE } from '../../../packages/client/src/lib/blender/shader-nodes';
+import { shaderPreviewSvg } from '../../../packages/client/src/lib/blender/shader-preview-svg';
+import { validateShaderLink } from '../../../packages/client/src/lib/blender/validate-shader-link';
 
 function materialWithTree() {
   const material = defaultMaterial('m', 'M');

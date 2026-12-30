@@ -1,9 +1,7 @@
-import {
-  applyMetaballOperator,
-  type MetaballOperator,
-  metaballFamily,
-  metaballStatistics,
-} from '@dockflow/client/lib/blender/evaluate-metaball';
+import { applyMetaballOperator } from '@dockflow/client/lib/blender/apply-metaball-operator';
+import type { MetaballOperator } from '@dockflow/client/lib/blender/evaluate-metaball';
+import { metaballFamily } from '@dockflow/client/lib/blender/metaball-family';
+import { metaballStatistics } from '@dockflow/client/lib/blender/metaball-statistics';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { metaballInput, metaballOperatorInput } from './blender-metaball-input';

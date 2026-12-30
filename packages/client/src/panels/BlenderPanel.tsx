@@ -15,22 +15,14 @@ import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStat
 import { Button } from '@/components/ui/button';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import {
-  type BrushAsset,
-  builtinBrushAssets,
-  normalizeBrushAssets,
-} from '@/lib/blender/brush-assets';
-import { decideWorkspaceLayoutSync } from '@/lib/blender/decide-workspace-layout-sync';
+import type { BrushAsset } from '@/lib/blender/brush-assets';
+import { builtinBrushAssets } from '@/lib/blender/builtin-brush-assets';
 import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import type { VolumePreset } from '@/lib/blender/evaluate-volume';
-import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
-import {
-  BLENDER_LAYOUT_MIRROR_KEY,
-  defaultBlenderLayoutSettings,
-  parseBlenderLayoutSettings,
-} from '@/lib/blender/layout-settings';
-import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
+import { type MeshOperator, meshEdges } from '@/lib/blender/mesh-operators';
+import { meshStatistics } from '@/lib/blender/mesh-statistics';
+import { normalizeBrushAssets } from '@/lib/blender/normalize-brush-assets';
 import { defaultPaintBrush, type PaintBrush, type PaintMode } from '@/lib/blender/paint';
 import type {
   BlenderObject,

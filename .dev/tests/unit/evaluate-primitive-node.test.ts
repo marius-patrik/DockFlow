@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { evaluatePrimitiveNode } from '../../../packages/client/src/lib/blender/geometry-nodes/evaluate-primitive-node';
-import type { GeometryValue } from '../../../packages/client/src/lib/blender/geometry-nodes/part-01';
+import type { GeometryValue } from '../../../packages/client/src/lib/blender/geometry-nodes/geometry-node-catalogue';
 
 const inputs = {
   scalar: (_name: string, fallback = 0) => fallback,

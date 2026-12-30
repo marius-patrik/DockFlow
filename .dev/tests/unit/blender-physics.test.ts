@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyPhysicsOperator,
-  defaultForceField,
-  defaultPhysicsWorld,
-  defaultRigidBody,
-  evaluatePhysics,
-  forceFieldAcceleration,
-  normalizePhysics,
-} from '../../../packages/client/src/lib/blender/physics';
+import { applyPhysicsOperator } from '../../../packages/client/src/lib/blender/apply-physics-operator';
+import { defaultForceField } from '../../../packages/client/src/lib/blender/default-force-field';
+import { defaultPhysicsWorld } from '../../../packages/client/src/lib/blender/default-physics-world';
+import { defaultRigidBody } from '../../../packages/client/src/lib/blender/default-rigid-body';
+import { evaluatePhysics } from '../../../packages/client/src/lib/blender/evaluate-physics';
+import { forceFieldAcceleration } from '../../../packages/client/src/lib/blender/force-field-acceleration';
+import { normalizePhysics } from '../../../packages/client/src/lib/blender/normalize-physics';
 import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
 
 function sceneWithBody(y = 5) {

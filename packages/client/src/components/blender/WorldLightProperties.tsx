@@ -3,29 +3,24 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { hexToLinear, linearToHex } from '@/lib/blender/materials';
+import { activeWorld } from '@/lib/blender/active-world';
+import { defaultLightTree } from '@/lib/blender/default-light-tree';
+import { defaultWorldTree } from '@/lib/blender/default-world-tree';
+import { evaluateLight } from '@/lib/blender/evaluate-light';
+import { evaluateWorld } from '@/lib/blender/evaluate-world';
+import { hexToLinear } from '@/lib/blender/hex-to-linear';
+import { linearToHex } from '@/lib/blender/linear-to-hex';
 import type {
   BlenderObject,
   BlenderSceneDocument,
   BlenderShaderNodeTree,
   Vec3,
 } from '@/lib/blender/scene-types';
-import {
-  type ShaderNodeOperator,
-  type ShaderNodeOperatorOptions,
-  searchShaderNodes,
-  shaderNodeDefFor,
-  socketsCompatible,
-} from '@/lib/blender/shader-nodes';
-import {
-  activeWorld,
-  defaultLightTree,
-  defaultWorldTree,
-  evaluateLight,
-  evaluateWorld,
-  type WorldOperator,
-  type WorldOperatorOptions,
-} from '@/lib/blender/worlds';
+import { searchShaderNodes } from '@/lib/blender/search-shader-nodes';
+import { shaderNodeDefFor } from '@/lib/blender/shader-node-def-for';
+import type { ShaderNodeOperator, ShaderNodeOperatorOptions } from '@/lib/blender/shader-nodes';
+import { socketsCompatible } from '@/lib/blender/sockets-compatible';
+import type { WorldOperator, WorldOperatorOptions } from '@/lib/blender/worlds';
 
 /** World & light shader section (slice 26, §8): world data-block
  * picker + create/duplicate/delete/fake-user/purge, colour/

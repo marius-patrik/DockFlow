@@ -1,11 +1,9 @@
+import { evaluateSequencer } from '@dockflow/client/lib/blender/evaluate-sequencer';
+import { normalizeSequencer } from '@dockflow/client/lib/blender/normalize-sequencer';
 import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
-import {
-  evaluateSequencer,
-  normalizeSequencer,
-  SEQUENCER_CATALOGUE,
-  sequencerPlan,
-} from '@dockflow/client/lib/blender/sequencer';
+import { SEQUENCER_CATALOGUE } from '@dockflow/client/lib/blender/sequencer';
 import { applySequencerOperator } from '@dockflow/client/lib/blender/sequencer-operators';
+import { sequencerPlan } from '@dockflow/client/lib/blender/sequencer-plan';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene, saveDocument } from './blender-scene-store';

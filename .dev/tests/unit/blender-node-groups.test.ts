@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/materials';
+import { applyShaderNodeOperator } from '../../../packages/client/src/lib/blender/apply-shader-node-operator';
+import { defaultMaterial } from '../../../packages/client/src/lib/blender/default-material';
+import { defaultShaderTree } from '../../../packages/client/src/lib/blender/default-shader-tree';
+import { evaluateShaderTree } from '../../../packages/client/src/lib/blender/evaluate-shader-tree';
 import {
   applyNodeGroupOperator,
   expandShaderTree,
@@ -7,17 +10,12 @@ import {
   nodeGroupUsers,
   normalizeNodeGroups,
 } from '../../../packages/client/src/lib/blender/node-groups';
+import { normalizeShaderTree } from '../../../packages/client/src/lib/blender/normalize-shader-tree';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
 } from '../../../packages/client/src/lib/blender/scene-types';
-import { evaluateShaderTree } from '../../../packages/client/src/lib/blender/shader-evaluate';
-import {
-  applyShaderNodeOperator,
-  defaultShaderTree,
-  normalizeShaderTree,
-  shaderNodeDefFor,
-} from '../../../packages/client/src/lib/blender/shader-nodes';
+import { shaderNodeDefFor } from '../../../packages/client/src/lib/blender/shader-node-def-for';
 
 function sceneWithMaterial(): { document: BlenderSceneDocument; materialId: string } {
   const document = defaultSceneDocument();

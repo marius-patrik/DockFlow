@@ -1,25 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  depsgraphPlan,
-  deterministicHash,
-  frameBudgetEstimate,
-  jobSchedule,
-  normalizePerformance,
-  performanceReadout,
-  progressiveLoadPlan,
-  resolveConflict,
-  sceneStatistics,
-  simplifyPlan,
-  streamingPlan,
-  textureCachePlan,
-  undoReadout,
-} from '../../../packages/client/src/lib/blender/performance';
+import { depsgraphPlan } from '../../../packages/client/src/lib/blender/depsgraph-plan';
+import { deterministicHash } from '../../../packages/client/src/lib/blender/deterministic-hash';
+import { frameBudgetEstimate } from '../../../packages/client/src/lib/blender/frame-budget-estimate';
+import { jobSchedule } from '../../../packages/client/src/lib/blender/job-schedule';
+import { normalizePerformance } from '../../../packages/client/src/lib/blender/normalize-performance';
 import { applyPerformanceOperator } from '../../../packages/client/src/lib/blender/performance-operators';
+import { performanceReadout } from '../../../packages/client/src/lib/blender/performance-readout';
+import { progressiveLoadPlan } from '../../../packages/client/src/lib/blender/progressive-load-plan';
+import { resolveConflict } from '../../../packages/client/src/lib/blender/resolve-conflict';
+import { sceneStatistics } from '../../../packages/client/src/lib/blender/scene-statistics';
 import type {
   BlenderObject,
   BlenderSceneDocument,
 } from '../../../packages/client/src/lib/blender/scene-types';
 import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+import { simplifyPlan } from '../../../packages/client/src/lib/blender/simplify-plan';
+import { streamingPlan } from '../../../packages/client/src/lib/blender/streaming-plan';
+import { textureCachePlan } from '../../../packages/client/src/lib/blender/texture-cache-plan';
+import { undoReadout } from '../../../packages/client/src/lib/blender/undo-readout';
 
 function cube(id: string, parentId?: string): BlenderObject {
   return {

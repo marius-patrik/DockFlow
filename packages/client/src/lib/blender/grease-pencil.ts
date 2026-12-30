@@ -4,25 +4,20 @@
  * effects, SVG/convert. Pure + deterministic; contract
  * .agents/notes/plans/blender-grease-pencil.md. */
 
-export type { GreasePencilBrush } from './grease-pencil/part-01';
-/** Split into declaration parts under ./grease-pencil/ so no single file is a god-file. */
+export { applyGreasePencilOperator } from './grease-pencil/apply-grease-pencil-operator';
+export { captureStroke } from './grease-pencil/capture-stroke';
+export { createGreasePencil } from './grease-pencil/create-grease-pencil';
+export { evaluateGreasePencil } from './grease-pencil/evaluate-grease-pencil';
+export type { GreasePencilBrush } from './grease-pencil/grease-pencil-catalogue';
 export {
-  createGreasePencil,
   GREASE_PENCIL_BRUSHES,
   GREASE_PENCIL_CATALOGUE,
-  normalizeGreasePencils,
-} from './grease-pencil/part-01';
+} from './grease-pencil/grease-pencil-catalogue';
+export { greasePencilMesh } from './grease-pencil/grease-pencil-mesh';
 export type {
   GreasePencilOperator,
   GreasePencilOperatorOptions,
-} from './grease-pencil/part-02';
-export {
-  captureStroke,
-  evaluateGreasePencil,
-  greasePencilMesh,
-  pressureFactor,
-} from './grease-pencil/part-02';
-export {
-  applyGreasePencilOperator,
-  svgToStrokes,
-} from './grease-pencil/part-03';
+} from './grease-pencil/grease-pencil-operator-types';
+export { normalizeGreasePencils } from './grease-pencil/normalize-grease-pencils';
+export { pressureFactor } from './grease-pencil/pressure-factor';
+export { svgToStrokes } from './grease-pencil/svg-to-strokes';

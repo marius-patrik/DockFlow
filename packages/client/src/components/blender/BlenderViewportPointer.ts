@@ -7,7 +7,8 @@ import {
   blenderDragThresholdScale,
   normalizeWorkspaces,
 } from '@/lib/blender/workspaces';
-import { type BlenderViewportProps, displayMesh } from './BlenderViewportMesh';
+import type { BlenderViewportProps } from './BlenderViewportMesh';
+import { displayMesh } from './display-mesh';
 
 export interface BlenderViewportPointerContext {
   host: HTMLDivElement;

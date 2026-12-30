@@ -4,15 +4,20 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WebGPURenderer } from 'three/webgpu';
-import { evaluateTransform } from '@/lib/blender/evaluate-constraints';
-import { sampleSpline } from '@/lib/blender/evaluate-curve';
-import { metaballBounds, metaballFamily } from '@/lib/blender/evaluate-metaball';
-import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
-import { compositePaintChannel } from '@/lib/blender/images';
-import { linearToHex, materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
+import { activeWorld } from '@/lib/blender/active-world';
+import { compositePaintChannel } from '@/lib/blender/composite-paint-channel';
+import { effectiveMaterial } from '@/lib/blender/effective-material';
+import { evaluateTransform } from '@/lib/blender/evaluate-transform';
+import { evaluateWorld } from '@/lib/blender/evaluate-world';
+import { linearToHex } from '@/lib/blender/linear-to-hex';
+import { materialViewportParams } from '@/lib/blender/material-viewport-params';
 import { meshEdges } from '@/lib/blender/mesh-operators';
+import { metaballBounds } from '@/lib/blender/metaball-bounds';
+import { metaballFamily } from '@/lib/blender/metaball-family';
+import { normalizeMaterials } from '@/lib/blender/normalize-materials';
+import { normalizePointCloud } from '@/lib/blender/normalize-point-cloud';
+import { sampleSpline } from '@/lib/blender/sample-spline';
 import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
-import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
 import {
   blenderFontSize,
   blenderLineWidth,
@@ -24,18 +29,15 @@ import {
   blenderZoomToMouse,
   normalizeWorkspaces,
 } from '@/lib/blender/workspaces';
-import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import {
-  type BlenderViewportProps,
-  displayMesh,
-  evaluatedMesh,
-  meshGeometry,
-  particleViewportObjects,
-  viewportPalette,
-} from './BlenderViewportMesh';
+import type { BlenderViewportProps } from './BlenderViewportMesh';
 import { attachBlenderViewportPointer } from './BlenderViewportPointer';
+import { displayMesh } from './display-mesh';
+import { evaluatedMesh } from './evaluated-mesh';
+import { meshGeometry } from './mesh-geometry';
+import { particleViewportObjects } from './particle-viewport-objects';
 import { sceneObjectHelper } from './scene-object-helpers';
+import { viewportPalette } from './viewport-palette';
 
 export type {
   BlenderViewportProps,
@@ -43,7 +45,7 @@ export type {
   EditSelectMode,
   GizmoMode,
 } from './BlenderViewportMesh';
-export { displayMesh } from './BlenderViewportMesh';
+export { displayMesh } from './display-mesh';
 
 /** Imperative three.js viewport: WebGPURenderer first (final
  * architecture), WebGLRenderer only as capability fallback with the

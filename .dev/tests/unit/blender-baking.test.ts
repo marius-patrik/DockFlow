@@ -6,7 +6,7 @@ import {
   bakeObject,
   normalizeBakeSettings,
 } from '../../../packages/client/src/lib/blender/baking';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/materials';
+import { defaultMaterial } from '../../../packages/client/src/lib/blender/default-material';
 import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
 import {
   type BlenderSceneDocument,

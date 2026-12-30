@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';
-import { normalizePerformance, performanceReadout } from '@/lib/blender/performance';
+import { normalizePerformance } from '@/lib/blender/normalize-performance';
 import type { PerformanceOperatorInput } from '@/lib/blender/performance-operators';
+import { performanceReadout } from '@/lib/blender/performance-readout';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 

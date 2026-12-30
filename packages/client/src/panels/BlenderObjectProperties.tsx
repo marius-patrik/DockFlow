@@ -18,7 +18,7 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Input } from '@/components/ui/input';
 import type { BrushAsset } from '@/lib/blender/brush-assets';
-import { metaballFamily } from '@/lib/blender/evaluate-metaball';
+import { metaballFamily } from '@/lib/blender/metaball-family';
 import type { PaintBrush, PaintMode } from '@/lib/blender/paint';
 import type { BlenderMesh, BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
 import type { SculptBrush } from '@/lib/blender/sculpt';

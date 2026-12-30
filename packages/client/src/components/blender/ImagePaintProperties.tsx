@@ -2,15 +2,15 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { hexToLinear } from '@/lib/blender/hex-to-linear';
+import { imagePixels } from '@/lib/blender/image-pixels';
+import { imageStatistics } from '@/lib/blender/image-statistics';
 import {
   type ImageOperator,
-  imagePixels,
-  imageStatistics,
   PAINT_BLEND_MODES,
   PAINT_CHANNELS,
   type PaintSlotOperator,
 } from '@/lib/blender/images';
-import { hexToLinear } from '@/lib/blender/materials';
 import type {
   BlenderGeneratedImageType,
   BlenderImage,

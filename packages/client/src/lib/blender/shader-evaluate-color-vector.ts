@@ -1,15 +1,12 @@
+import { asColor } from './as-color';
+import { clamp } from './clamp';
+import { dot } from './dot';
+import { lerp } from './lerp';
+import { luminance } from './luminance';
+import { mix3 } from './mix3';
+import { normalize3 } from './normalize3';
 import type { BlenderShaderNode, Vec3 } from './scene-types';
-import {
-  asColor,
-  type Context,
-  clamp,
-  dot,
-  lerp,
-  luminance,
-  mix3,
-  type NodeEvalHelpers,
-  normalize3,
-} from './shader-evaluate-shared';
+import type { Context, NodeEvalHelpers } from './shader-evaluate-shared';
 
 /** Color, converter, vector and layout shader nodes. */
 export function evaluateColorVectorNode(

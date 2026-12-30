@@ -2,18 +2,14 @@
  * markers, shape keys, keying sets, bake. Pure + deterministic;
  * contract .agents/notes/plans/blender-animation.md. */
 
-/** Split into declaration parts under ./animation/ so no single file is a god-file. */
-export {
-  ANIMATION_CATALOGUE,
-  BUILTIN_KEYING_SETS,
-  easeValue,
-  evaluateAnimation,
-  evaluateCurve,
-  evaluateExpression,
-  normalizeAnimation,
-} from './animation/part-01';
+export { ANIMATION_CATALOGUE, BUILTIN_KEYING_SETS } from './animation/animation-catalogue';
 export type {
   AnimationOperator,
   AnimationOperatorOptions,
-} from './animation/part-02';
-export { applyAnimationOperator } from './animation/part-02';
+} from './animation/apply-animation-operator';
+export { applyAnimationOperator } from './animation/apply-animation-operator';
+export { easeValue } from './animation/ease-value';
+export { evaluateAnimation } from './animation/evaluate-animation';
+export { evaluateCurve } from './animation/evaluate-curve';
+export { evaluateExpression } from './animation/evaluate-expression';
+export { normalizeAnimation } from './animation/normalize-animation';

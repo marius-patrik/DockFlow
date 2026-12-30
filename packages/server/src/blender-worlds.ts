@@ -1,13 +1,11 @@
-import { normalizeMaterials } from '@dockflow/client/lib/blender/materials';
+import { activeWorld } from '@dockflow/client/lib/blender/active-world';
+import { applyLightTreeOperator } from '@dockflow/client/lib/blender/apply-light-tree-operator';
+import { applyWorldOperator } from '@dockflow/client/lib/blender/apply-world-operator';
+import { evaluateLight } from '@dockflow/client/lib/blender/evaluate-light';
+import { evaluateWorld } from '@dockflow/client/lib/blender/evaluate-world';
+import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
+import { normalizeWorlds } from '@dockflow/client/lib/blender/normalize-worlds';
 import type { BlenderSceneDocument, Vec3 } from '@dockflow/client/lib/blender/scene-types';
-import {
-  activeWorld,
-  applyLightTreeOperator,
-  applyWorldOperator,
-  evaluateLight,
-  evaluateWorld,
-  normalizeWorlds,
-} from '@dockflow/client/lib/blender/worlds';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { shaderNodeTreeInput } from './blender-materials-input';

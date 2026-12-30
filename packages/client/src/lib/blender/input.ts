@@ -5,28 +5,22 @@
  * expressions, drag-scrub maths and colour-field conversions.
  * Mutations run server-side via blender.inputOperator. */
 
-/** Split into declaration parts under ./input/ so no single file is a god-file. */
-export {
-  defaultInput,
-  displayChord,
-  emulateMouse,
-  emulateNumpad,
-  exportKeymap,
-  INPUT_CATALOGUE,
-  inputConflicts,
-  normalizeChord,
-  normalizeHex,
-  normalizeInput,
-  parseKeymap,
-  resolveChord,
-  searchBindings,
-} from './input/part-01';
-
-export {
-  colorReadout,
-  evaluateNumericExpression,
-  hsvToHex,
-  inputReadout,
-  resetScrubValue,
-  scrubValue,
-} from './input/part-02';
+export { colorReadout } from './input/color-readout';
+export { defaultInput } from './input/default-input';
+export { displayChord } from './input/display-chord';
+export { emulateMouse } from './input/emulate-mouse';
+export { emulateNumpad } from './input/emulate-numpad';
+export { evaluateNumericExpression } from './input/evaluate-numeric-expression';
+export { exportKeymap } from './input/export-keymap';
+export { hsvToHex } from './input/hsv-to-hex';
+export { INPUT_CATALOGUE } from './input/input-catalogue';
+export { inputConflicts } from './input/input-conflicts';
+export { inputReadout } from './input/input-readout';
+export { normalizeChord } from './input/normalize-chord';
+export { normalizeHex } from './input/normalize-hex';
+export { normalizeInput } from './input/normalize-input';
+export { parseKeymap } from './input/parse-keymap';
+export { resetScrubValue } from './input/reset-scrub-value';
+export { resolveChord } from './input/resolve-chord';
+export { scrubValue } from './input/scrub-value';
+export { searchBindings } from './input/search-bindings';

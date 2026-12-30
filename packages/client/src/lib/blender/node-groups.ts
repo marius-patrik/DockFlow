@@ -4,17 +4,12 @@
  * (expandShaderTree) so the slice-22 evaluator, viewport, glTF and
  * baking consume group results unchanged. */
 
-/** Split into declaration parts under ./node-groups/ so no single file is a god-file. */
-export {
-  expandShaderTree,
-  nodeGroupUsers,
-  normalizeNodeGroups,
-} from './node-groups/part-01';
+export { applyNodeGroupOperator } from './node-groups/apply-node-group-operator';
+export { expandShaderTree } from './node-groups/expand-shader-tree';
+export { exportNodeGroup } from './node-groups/export-node-group';
 export type {
   NodeGroupOperator,
   NodeGroupOperatorOptions,
-} from './node-groups/part-02';
-export {
-  applyNodeGroupOperator,
-  exportNodeGroup,
-} from './node-groups/part-02';
+} from './node-groups/node-group-operator-types';
+export { nodeGroupUsers } from './node-groups/node-group-users';
+export { normalizeNodeGroups } from './node-groups/normalize-node-groups';

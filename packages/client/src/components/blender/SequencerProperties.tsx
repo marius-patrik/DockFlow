@@ -1,16 +1,14 @@
 import { useId, useMemo, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { evaluateSequencer } from '@/lib/blender/evaluate-sequencer';
+import { normalizeSequencer } from '@/lib/blender/normalize-sequencer';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
 import type { SequencerOperator } from '@/lib/blender/sequencer';
-import {
-  evaluateSequencer,
-  normalizeSequencer,
-  SEQUENCER_CATALOGUE,
-  sequencerPlan,
-  stripEnd,
-} from '@/lib/blender/sequencer';
+import { SEQUENCER_CATALOGUE } from '@/lib/blender/sequencer';
 import type { SequencerOperatorOptions } from '@/lib/blender/sequencer-operators';
+import { sequencerPlan } from '@/lib/blender/sequencer-plan';
+import { stripEnd } from '@/lib/blender/strip-end';
 
 /** Video Sequencer section (slice 34, §16): timeline strips by
  * channel, frame scrub with evaluation readout (active strips,

@@ -5,6 +5,7 @@ import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import type { BrushAsset } from '@/lib/blender/brush-assets';
+import { multiresStatistics } from '@/lib/blender/multires-statistics';
 import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
 import {
   SCULPT_BRUSHES,
@@ -21,7 +22,7 @@ import type {
   SculptMaskByOperator,
   SculptTrimMode,
 } from '@/lib/blender/sculpt-advanced';
-import { multiresStatistics, type SculptMultiresOperator } from '@/lib/blender/sculpt-multires';
+import type { SculptMultiresOperator } from '@/lib/blender/sculpt-multires';
 import { NumberField } from './NumberField';
 
 /** Sculpt properties (slice 14): brush picker + radius/strength/

@@ -9,6 +9,17 @@
  * clusters by normal angle. Islands for packing/editing derive
  * from UV connectivity (shared edge + matching corner UVs). */
 
+export { applyUvEditOperator } from './uv-unwrap/apply-uv-edit-operator';
+export { applyUvMapOperator } from './uv-unwrap/apply-uv-map-operator';
+export { applyUvSeamOperator } from './uv-unwrap/apply-uv-seam-operator';
+export { generatedCoordinates } from './uv-unwrap/generated-coordinates';
+export { normalizeUvData } from './uv-unwrap/normalize-uv-data';
+export { seamIslands } from './uv-unwrap/seam-islands';
+export { unwrapMesh } from './uv-unwrap/unwrap-mesh';
+export { uvIslands } from './uv-unwrap/uv-islands';
+export { uvLayoutSvg } from './uv-unwrap/uv-layout-svg';
+export { uvStatistics } from './uv-unwrap/uv-statistics';
+export { uvTestGridSvg } from './uv-unwrap/uv-test-grid-svg';
 export type {
   UvEditOperator,
   UvEditOptions,
@@ -16,23 +27,4 @@ export type {
   UvSeamOperator,
   UvUnwrapMethod,
   UvUnwrapOptions,
-} from './uv-unwrap/part-01';
-/** Split into declaration parts under ./uv-unwrap/ so no single file is a god-file. */
-export {
-  generatedCoordinates,
-  normalizeUvData,
-  seamIslands,
-  uvIslands,
-} from './uv-unwrap/part-01';
-export {
-  applyUvMapOperator,
-  applyUvSeamOperator,
-  unwrapMesh,
-} from './uv-unwrap/part-02';
-
-export {
-  applyUvEditOperator,
-  uvLayoutSvg,
-  uvStatistics,
-  uvTestGridSvg,
-} from './uv-unwrap/part-03';
+} from './uv-unwrap/uv-unwrap-types';

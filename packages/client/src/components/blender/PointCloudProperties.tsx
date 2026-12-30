@@ -4,7 +4,7 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { PointCloudOperator, PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
-import { pointCloudStatistics } from '@/lib/blender/evaluate-point-cloud';
+import { pointCloudStatistics } from '@/lib/blender/point-cloud-statistics';
 import type { BlenderPointCloud, PointAttributeType, Vec3 } from '@/lib/blender/scene-types';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { NumberField } from './NumberField';

@@ -1,12 +1,10 @@
+import { exportTracking } from './export-tracking';
+import { fitMotion } from './fit-motion';
+import { markerAt } from './marker-at';
+import { normalizeTracking } from './normalize-tracking';
 import type { BlenderSceneDocument, BlenderTrack } from './scene-types';
-import {
-  exportTracking,
-  fitMotion,
-  markerAt,
-  normalizeTracking,
-  solveReadout,
-  trackingId,
-} from './tracking';
+import { solveReadout } from './solve-readout';
+import { trackingId } from './tracking-id';
 
 /** Tracking operators (slice 35, §17): mutate document.tracking. */
 

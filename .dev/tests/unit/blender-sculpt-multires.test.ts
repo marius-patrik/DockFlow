@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
+import { applySculptMultiresOperator } from '../../../packages/client/src/lib/blender/apply-sculpt-multires-operator';
+import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-statistics';
+import { multiresOf } from '../../../packages/client/src/lib/blender/multires-of';
+import { multiresStatistics } from '../../../packages/client/src/lib/blender/multires-statistics';
 import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
 import type { BlenderMesh, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
 import {
@@ -7,12 +10,7 @@ import {
   applySculptStroke,
   defaultSculptBrush,
 } from '../../../packages/client/src/lib/blender/sculpt';
-import {
-  applySculptMultiresOperator,
-  multiresOf,
-  multiresStatistics,
-  subdivideLevel,
-} from '../../../packages/client/src/lib/blender/sculpt-multires';
+import { subdivideLevel } from '../../../packages/client/src/lib/blender/subdivide-level';
 
 const topY = (mesh: BlenderMesh) => Math.max(...mesh.vertices.map((v) => v[1]));
 

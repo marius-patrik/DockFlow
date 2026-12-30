@@ -1,10 +1,10 @@
 import { useId } from 'react';
 import { NumericInput } from '@/components/NumericInput';
+import { defaultBrushTexture } from '@/lib/blender/default-brush-texture';
 import {
   BRUSH_TEXTURE_KINDS,
   BRUSH_TEXTURE_MAPPINGS,
   type BrushTexture,
-  defaultBrushTexture,
 } from '@/lib/blender/sculpt-texture';
 
 /** Texture-mask controls (slice 19), shared by sculpt and paint

@@ -1,9 +1,7 @@
-import {
-  normalizePerformance,
-  PERFORMANCE_CATALOGUE,
-  performanceReadout,
-} from '@dockflow/client/lib/blender/performance';
+import { normalizePerformance } from '@dockflow/client/lib/blender/normalize-performance';
+import { PERFORMANCE_CATALOGUE } from '@dockflow/client/lib/blender/performance';
 import { applyPerformanceOperator } from '@dockflow/client/lib/blender/performance-operators';
+import { performanceReadout } from '@dockflow/client/lib/blender/performance-readout';
 import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

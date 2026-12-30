@@ -1,19 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import { sampleSpline } from '@dockflow/client/lib/blender/evaluate-curve';
-import {
-  evaluateTextMesh,
-  type ShapedTextGlyph,
-  type ShapedTextLine,
-  textStatistics,
-  textToCurve,
-  wrapGlyphParagraph,
-} from '@dockflow/client/lib/blender/evaluate-text';
+import type { ShapedTextGlyph, ShapedTextLine } from '@dockflow/client/lib/blender/evaluate-text';
+import { evaluateTextMesh } from '@dockflow/client/lib/blender/evaluate-text-mesh';
+import { sampleSpline } from '@dockflow/client/lib/blender/sample-spline';
 import type {
   BlenderObject,
   BlenderSceneDocument,
   BlenderText,
   Vec3,
 } from '@dockflow/client/lib/blender/scene-types';
+import { textStatistics } from '@dockflow/client/lib/blender/text-statistics';
+import { textToCurve } from '@dockflow/client/lib/blender/text-to-curve';
+import { wrapGlyphParagraph } from '@dockflow/client/lib/blender/wrap-glyph-paragraph';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadObject, saveDocument, uniqueName } from './blender-scene-store';

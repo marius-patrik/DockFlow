@@ -1,10 +1,10 @@
-import { normalizeMaterials } from '@dockflow/client/lib/blender/materials';
 import {
   applyNodeGroupOperator,
   exportNodeGroup,
   nodeGroupUsers,
   normalizeNodeGroups,
 } from '@dockflow/client/lib/blender/node-groups';
+import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
 import type { BlenderSceneDocument, Vec3 } from '@dockflow/client/lib/blender/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

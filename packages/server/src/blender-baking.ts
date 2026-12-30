@@ -6,16 +6,14 @@ import {
   bakeObject,
   normalizeBakeSettings,
 } from '@dockflow/client/lib/blender/baking';
-import {
-  defaultImage,
-  findImage,
-  imagePixels,
-  MAX_IMAGE_SIZE,
-  setImagePixels,
-  uniqueImageName,
-} from '@dockflow/client/lib/blender/images';
-import { normalizeMaterials } from '@dockflow/client/lib/blender/materials';
+import { defaultImage } from '@dockflow/client/lib/blender/default-image';
+import { findImage } from '@dockflow/client/lib/blender/find-image';
+import { imagePixels } from '@dockflow/client/lib/blender/image-pixels';
+import { MAX_IMAGE_SIZE } from '@dockflow/client/lib/blender/images';
+import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
 import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import { setImagePixels } from '@dockflow/client/lib/blender/set-image-pixels';
+import { uniqueImageName } from '@dockflow/client/lib/blender/unique-image-name';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene, saveDocument } from './blender-scene-store';

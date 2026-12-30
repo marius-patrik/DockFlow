@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applySurfaceOperator,
-  defaultSurface,
-  evaluateSurfaceMesh,
-  evaluateSurfacePoint,
-  surfaceStatistics,
-} from '../../../packages/client/src/lib/blender/evaluate-surface';
+import { applySurfaceOperator } from '../../../packages/client/src/lib/blender/apply-surface-operator';
+import { defaultSurface } from '../../../packages/client/src/lib/blender/default-surface';
+import { evaluateSurfaceMesh } from '../../../packages/client/src/lib/blender/evaluate-surface-mesh';
+import { evaluateSurfacePoint } from '../../../packages/client/src/lib/blender/evaluate-surface-point';
 import type { BlenderSurface } from '../../../packages/client/src/lib/blender/scene-types';
+import { surfaceStatistics } from '../../../packages/client/src/lib/blender/surface-statistics';
 
 const flatPatch = (): BlenderSurface => {
   const surface = defaultSurface('patch');

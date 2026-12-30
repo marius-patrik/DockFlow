@@ -6,16 +6,11 @@
  * with BVH shadow rays, hemisphere AO from geometry, active-world
  * environment), not a path tracer. */
 
+export { bakeImageName } from './baking/bake-image-name';
+export { bakeObject } from './baking/bake-object';
 export type {
   BakeSettings,
   BakeType,
-} from './baking/part-01';
-/** Split into declaration parts under ./baking/ so no single file is a god-file. */
-export {
-  BAKE_TYPE_CATALOGUE,
-  BAKE_TYPES,
-  bakeImageName,
-  DEFAULT_BAKE_SETTINGS,
-  normalizeBakeSettings,
-} from './baking/part-01';
-export { bakeObject } from './baking/part-02';
+} from './baking/baking-types';
+export { BAKE_TYPE_CATALOGUE, BAKE_TYPES, DEFAULT_BAKE_SETTINGS } from './baking/baking-types';
+export { normalizeBakeSettings } from './baking/normalize-bake-settings';

@@ -1,13 +1,10 @@
 import { ColorPicker } from '@/components/ColorPicker';
-import {
-  cameraFieldOfView,
-  defaultCamera,
-  defaultEmpty,
-  defaultLight,
-  defaultSpeaker,
-  lightIlluminanceAt,
-  speakerGainAt,
-} from '@/lib/blender/scene-objects';
+import { cameraFieldOfView } from '@/lib/blender/camera-field-of-view';
+import { defaultCamera } from '@/lib/blender/default-camera';
+import { defaultEmpty } from '@/lib/blender/default-empty';
+import { defaultLight } from '@/lib/blender/default-light';
+import { defaultSpeaker } from '@/lib/blender/default-speaker';
+import { lightIlluminanceAt } from '@/lib/blender/light-illuminance-at';
 import type {
   BlenderCamera,
   BlenderEmpty,
@@ -15,6 +12,7 @@ import type {
   BlenderObject,
   BlenderSpeaker,
 } from '@/lib/blender/scene-types';
+import { speakerGainAt } from '@/lib/blender/speaker-gain-at';
 import { NumberField } from './NumberField';
 
 /** Empty/light/camera/speaker properties (slice 12). Mutations go

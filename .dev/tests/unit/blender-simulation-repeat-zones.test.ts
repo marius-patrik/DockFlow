@@ -1,18 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  bakedFrame,
-  deserializeSimulationBake,
-  emptySimulationBakeCache,
-  freeSimulationBake,
-  readCachedFrame,
-  runRepeatZone,
-  runSimulationZone,
-  sampleBakedFrame,
-  serializeSimulationBake,
-  simulationBakeCacheStatus,
-  storeSimulationBake,
-  validateZoneState,
-} from '../../../packages/client/src/lib/blender/simulation-repeat-zones';
+import { bakedFrame } from '../../../packages/client/src/lib/blender/baked-frame';
+import { runRepeatZone } from '../../../packages/client/src/lib/blender/run-repeat-zone';
+import { runSimulationZone } from '../../../packages/client/src/lib/blender/run-simulation-zone';
+import { validateZoneState } from '../../../packages/client/src/lib/blender/validate-zone-state';
 
 const items = [
   { name: 'count', type: 'int' },

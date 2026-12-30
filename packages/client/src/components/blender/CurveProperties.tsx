@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { curveStatistics } from '@/lib/blender/curve-statistics';
 import type { CurveOperator } from '@/lib/blender/evaluate-curve';
-import { curveStatistics } from '@/lib/blender/evaluate-curve';
 import type { BlenderCurve, CurveHandleType, CurveSplineType } from '@/lib/blender/scene-types';
 import { NumberField } from './NumberField';
 

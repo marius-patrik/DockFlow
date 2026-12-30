@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { LatticeOperator } from '@/lib/blender/evaluate-lattice';
-import { latticeStatistics } from '@/lib/blender/evaluate-lattice';
+import { latticeStatistics } from '@/lib/blender/lattice-statistics';
 import type { BlenderLattice, LatticeInterpolation, Vec3 } from '@/lib/blender/scene-types';
 import { NumberField } from './NumberField';
 

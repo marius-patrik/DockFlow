@@ -1,17 +1,15 @@
-import { sampleEnvironment, sampleImage } from './images';
+import { clamp } from './clamp';
+import { dot } from './dot';
+import { fbm } from './fbm';
+import { hash3 } from './hash3';
+import { luminance } from './luminance';
+import { mix3 } from './mix3';
+import { normalize3 } from './normalize3';
+import { sampleEnvironment } from './sample-environment';
+import { sampleImage } from './sample-image';
 import type { BlenderShaderNode, Vec3 } from './scene-types';
-import {
-  type Context,
-  clamp,
-  dot,
-  fbm,
-  hash3,
-  luminance,
-  mix3,
-  type NodeEvalHelpers,
-  normalize3,
-  valueNoise,
-} from './shader-evaluate-shared';
+import type { Context, NodeEvalHelpers } from './shader-evaluate-shared';
+import { valueNoise } from './value-noise';
 
 /** Input and texture shader nodes (see shader-evaluate.ts). */
 export function evaluateInputTextureNode(

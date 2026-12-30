@@ -3,19 +3,18 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { hexToLinear, linearToHex } from '@/lib/blender/materials';
+import { defaultShaderTree } from '@/lib/blender/default-shader-tree';
+import { evaluateShaderTree } from '@/lib/blender/evaluate-shader-tree';
+import { hexToLinear } from '@/lib/blender/hex-to-linear';
+import { linearToHex } from '@/lib/blender/linear-to-hex';
 import type { NodeGroupOperator, NodeGroupOperatorOptions } from '@/lib/blender/node-groups';
+import { normalizeShaderTree } from '@/lib/blender/normalize-shader-tree';
 import type { BlenderMaterial, BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
-import { evaluateShaderTree, shaderPreviewSvg } from '@/lib/blender/shader-evaluate';
-import {
-  defaultShaderTree,
-  normalizeShaderTree,
-  type ShaderNodeOperator,
-  type ShaderNodeOperatorOptions,
-  searchShaderNodes,
-  shaderNodeDefFor,
-  socketsCompatible,
-} from '@/lib/blender/shader-nodes';
+import { searchShaderNodes } from '@/lib/blender/search-shader-nodes';
+import { shaderNodeDefFor } from '@/lib/blender/shader-node-def-for';
+import type { ShaderNodeOperator, ShaderNodeOperatorOptions } from '@/lib/blender/shader-nodes';
+import { shaderPreviewSvg } from '@/lib/blender/shader-preview-svg';
+import { socketsCompatible } from '@/lib/blender/sockets-compatible';
 import { NodeGroupProperties } from './NodeGroupProperties';
 
 /** Shader editor (slice 22, §8): searchable add menu, node list

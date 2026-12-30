@@ -1,18 +1,16 @@
 import { randomUUID } from 'node:crypto';
-import {
-  applySlotOperator,
-  assignFacesToSlot,
-  defaultMaterial,
-  materialLibrary,
-  materialPreviewSvg,
-  materialStatistics,
-  normalizeMaterial,
-  normalizeMaterials,
-  normalizePrincipled,
-  selectFacesBySlot,
-  uniqueMaterialName,
-} from '@dockflow/client/lib/blender/materials';
+import { applySlotOperator } from '@dockflow/client/lib/blender/apply-slot-operator';
+import { assignFacesToSlot } from '@dockflow/client/lib/blender/assign-faces-to-slot';
+import { defaultMaterial } from '@dockflow/client/lib/blender/default-material';
+import { materialLibrary } from '@dockflow/client/lib/blender/material-library';
+import { materialPreviewSvg } from '@dockflow/client/lib/blender/material-preview-svg';
+import { materialStatistics } from '@dockflow/client/lib/blender/material-statistics';
+import { normalizeMaterial } from '@dockflow/client/lib/blender/normalize-material';
+import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
+import { normalizePrincipled } from '@dockflow/client/lib/blender/normalize-principled';
 import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import { selectFacesBySlot } from '@dockflow/client/lib/blender/select-faces-by-slot';
+import { uniqueMaterialName } from '@dockflow/client/lib/blender/unique-material-name';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {

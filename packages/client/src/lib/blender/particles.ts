@@ -3,14 +3,11 @@
  * the same code as viewport echo. Contract:
  * .agents/notes/requirements/blender-particles.md. */
 
-/** Split into declaration parts under ./particles/ so no single file is a god-file. */
-export {
-  normalizeParticleSystems,
-  PARTICLE_CATALOGUE,
-} from './particles/part-01';
+export { applyParticleOperator } from './particles/apply-particle-operator';
+export { evaluateParticleSystem } from './particles/evaluate-particle-system';
+export { normalizeParticleSystems } from './particles/normalize-particle-systems';
+export { PARTICLE_CATALOGUE } from './particles/particle-catalogue';
 export type {
   ParticleOperator,
   ParticleOperatorOptions,
-} from './particles/part-02';
-export { evaluateParticleSystem } from './particles/part-02';
-export { applyParticleOperator } from './particles/part-03';
+} from './particles/particle-operator-types';

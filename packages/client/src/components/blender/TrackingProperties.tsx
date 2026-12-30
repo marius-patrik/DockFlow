@@ -1,14 +1,12 @@
 import { useId, useMemo, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { maskCoverage } from '@/lib/blender/mask-coverage';
+import { normalizeTracking } from '@/lib/blender/normalize-tracking';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
-import {
-  maskCoverage,
-  normalizeTracking,
-  solveReadout,
-  stabilizationAt,
-  TRACKING_CATALOGUE,
-} from '@/lib/blender/tracking';
+import { solveReadout } from '@/lib/blender/solve-readout';
+import { stabilizationAt } from '@/lib/blender/stabilization-at';
+import { TRACKING_CATALOGUE } from '@/lib/blender/tracking';
 import type { TrackingOperatorInput } from '@/lib/blender/tracking-operators';
 
 /** Motion Tracking section (slice 35, §17): clip, tracks, solve

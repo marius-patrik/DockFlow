@@ -2,21 +2,16 @@
  * server evaluation is authoritative, the client runs the same code
  * as viewport echo. Contract: .agents/notes/requirements/blender-geometry-nodes.md. */
 
-/** Split into declaration parts under ./geometry-nodes/ so no single file is a god-file. */
-export {
-  GEOMETRY_NODE_CATALOGUE,
-  geometryNodeDefinition,
-  hash01,
-} from './geometry-nodes/part-01';
+export { applyGeometryNodeOperator } from './geometry-nodes/apply-geometry-node-operator';
+export { defaultGeometryNodeGroup } from './geometry-nodes/default-geometry-node-group';
+export { evaluateGeometryGroup } from './geometry-nodes/evaluate-geometry-group';
 
 export type {
   GeometryNodeOperator,
   GeometryNodeOperatorOptions,
-} from './geometry-nodes/part-04';
-export {
-  applyGeometryNodeOperator,
-  defaultGeometryNodeGroup,
-  evaluateGeometryGroup,
-  geometryNodeGroupUsers,
-  normalizeGeometryNodeGroups,
-} from './geometry-nodes/part-04';
+} from './geometry-nodes/geometry-evaluation';
+export { GEOMETRY_NODE_CATALOGUE } from './geometry-nodes/geometry-node-catalogue';
+export { geometryNodeDefinition } from './geometry-nodes/geometry-node-definition';
+export { geometryNodeGroupUsers } from './geometry-nodes/geometry-node-group-users';
+export { hash01 } from './geometry-nodes/hash01';
+export { normalizeGeometryNodeGroups } from './geometry-nodes/normalize-geometry-node-groups';

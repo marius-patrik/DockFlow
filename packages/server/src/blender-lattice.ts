@@ -1,8 +1,6 @@
-import {
-  applyLatticeOperator,
-  type LatticeOperator,
-  latticeStatistics,
-} from '@dockflow/client/lib/blender/evaluate-lattice';
+import { applyLatticeOperator } from '@dockflow/client/lib/blender/apply-lattice-operator';
+import type { LatticeOperator } from '@dockflow/client/lib/blender/evaluate-lattice';
+import { latticeStatistics } from '@dockflow/client/lib/blender/lattice-statistics';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { latticeInput, latticeOperatorInput } from './blender-lattice-input';

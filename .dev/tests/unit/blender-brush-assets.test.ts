@@ -1,13 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  builtinBrushAssets,
-  normalizeBrushAssets,
-  removeBrushAsset,
-  uniqueBrushAssetName,
-  upsertBrushAsset,
-} from '../../../packages/client/src/lib/blender/brush-assets';
+import { brushTextureWeight } from '../../../packages/client/src/lib/blender/brush-texture-weight';
+import { builtinBrushAssets } from '../../../packages/client/src/lib/blender/builtin-brush-assets';
+import { defaultBrushTexture } from '../../../packages/client/src/lib/blender/default-brush-texture';
+import { normalizeBrushAssets } from '../../../packages/client/src/lib/blender/normalize-brush-assets';
+import { normalizeBrushTexture } from '../../../packages/client/src/lib/blender/normalize-brush-texture';
 import { defaultPaintBrush } from '../../../packages/client/src/lib/blender/paint';
 import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import { removeBrushAsset } from '../../../packages/client/src/lib/blender/remove-brush-asset';
 import type { Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
 import {
   applySculptStroke,
@@ -15,11 +14,8 @@ import {
   sculptPressureResponse,
   stabilizeStroke,
 } from '../../../packages/client/src/lib/blender/sculpt';
-import {
-  brushTextureWeight,
-  defaultBrushTexture,
-  normalizeBrushTexture,
-} from '../../../packages/client/src/lib/blender/sculpt-texture';
+import { uniqueBrushAssetName } from '../../../packages/client/src/lib/blender/unique-brush-asset-name';
+import { upsertBrushAsset } from '../../../packages/client/src/lib/blender/upsert-brush-asset';
 
 const dab = (co: Vec3, normal: Vec3 = [0, 1, 0], pressure = 1) => ({ co, normal, pressure });
 

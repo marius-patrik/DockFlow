@@ -1,7 +1,16 @@
-import type { BlenderSocketType, BlenderSocketValue, Vec3 } from './scene-types';
+import { c } from './c';
+import { f } from './f';
+import type { BlenderSocketType, BlenderSocketValue } from './scene-types';
+import { s } from './shader-node-catalogue-shader-s';
+import { v } from './v';
 
-/** Shader node catalogue, part 1: output, shader, world/light,
- * input and texture nodes (see shader-nodes.ts). */
+const bsdf = (type: string, label: string, inputs: ShaderSocketDef[]): ShaderNodeDef => ({
+  type,
+  label,
+  category: 'Shader',
+  inputs,
+  outputs: [s('BSDF')],
+});
 
 export interface ShaderSocketDef {
   name: string;
@@ -12,6 +21,7 @@ export interface ShaderSocketDef {
   min?: number | undefined;
   max?: number | undefined;
 }
+
 export interface ShaderNodeDef {
   type: string;
   label: string;
@@ -21,26 +31,6 @@ export interface ShaderNodeDef {
   props?: Record<string, string | number | boolean>;
   propOptions?: Record<string, string[]>;
 }
-
-export const f = (name: string, d = 0): ShaderSocketDef => ({ name, type: 'float', default: d });
-export const c = (name: string, d: Vec3 = [0.8, 0.8, 0.8]): ShaderSocketDef => ({
-  name,
-  type: 'color',
-  default: d,
-});
-export const v = (name: string, d: Vec3 = [0, 0, 0]): ShaderSocketDef => ({
-  name,
-  type: 'vector',
-  default: d,
-});
-const s = (name: string): ShaderSocketDef => ({ name, type: 'shader' });
-const bsdf = (type: string, label: string, inputs: ShaderSocketDef[]): ShaderNodeDef => ({
-  type,
-  label,
-  category: 'Shader',
-  inputs,
-  outputs: [s('BSDF')],
-});
 
 export const SHADER_NODE_CATALOGUE_SHADER: ShaderNodeDef[] = [
   {

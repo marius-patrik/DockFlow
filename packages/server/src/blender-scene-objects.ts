@@ -1,19 +1,17 @@
-import {
-  cameraFieldOfView,
-  defaultCamera,
-  defaultEmpty,
-  defaultLight,
-  defaultSpeaker,
-  emptyHelperSegments,
-  lightIlluminanceAt,
-  normalizeCamera,
-  normalizeEmpty,
-  normalizeLight,
-  normalizeSpeaker,
-  type SceneObjectStatistics,
-  speakerGainAt,
-} from '@dockflow/client/lib/blender/scene-objects';
+import { cameraFieldOfView } from '@dockflow/client/lib/blender/camera-field-of-view';
+import { defaultCamera } from '@dockflow/client/lib/blender/default-camera';
+import { defaultEmpty } from '@dockflow/client/lib/blender/default-empty';
+import { defaultLight } from '@dockflow/client/lib/blender/default-light';
+import { defaultSpeaker } from '@dockflow/client/lib/blender/default-speaker';
+import { emptyHelperSegments } from '@dockflow/client/lib/blender/empty-helper-segments';
+import { lightIlluminanceAt } from '@dockflow/client/lib/blender/light-illuminance-at';
+import { normalizeCamera } from '@dockflow/client/lib/blender/normalize-camera';
+import { normalizeEmpty } from '@dockflow/client/lib/blender/normalize-empty';
+import { normalizeLight } from '@dockflow/client/lib/blender/normalize-light';
+import { normalizeSpeaker } from '@dockflow/client/lib/blender/normalize-speaker';
+import type { SceneObjectStatistics } from '@dockflow/client/lib/blender/scene-objects';
 import type { BlenderObject } from '@dockflow/client/lib/blender/scene-types';
+import { speakerGainAt } from '@dockflow/client/lib/blender/speaker-gain-at';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { cameraInput, emptyInput, lightInput, speakerInput } from './blender-scene-objects-input';

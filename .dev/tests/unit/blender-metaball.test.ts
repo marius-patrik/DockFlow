@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyMetaballOperator,
-  defaultMetaball,
-  defaultMetaballElement,
-  evaluateMetaballFamilyMesh,
-  evaluateMetaballMesh,
-  metaballElementField,
-  metaballFamily,
-  metaballField,
-  metaballStatistics,
-} from '../../../packages/client/src/lib/blender/evaluate-metaball';
+import { applyMetaballOperator } from '../../../packages/client/src/lib/blender/apply-metaball-operator';
+import { defaultMetaball } from '../../../packages/client/src/lib/blender/default-metaball';
+import { defaultMetaballElement } from '../../../packages/client/src/lib/blender/default-metaball-element';
+import { evaluateMetaballFamilyMesh } from '../../../packages/client/src/lib/blender/evaluate-metaball-family-mesh';
+import { evaluateMetaballMesh } from '../../../packages/client/src/lib/blender/evaluate-metaball-mesh';
+import { metaballElementField } from '../../../packages/client/src/lib/blender/metaball-element-field';
+import { metaballFamily } from '../../../packages/client/src/lib/blender/metaball-family';
+import { metaballField } from '../../../packages/client/src/lib/blender/metaball-field';
+import { metaballStatistics } from '../../../packages/client/src/lib/blender/metaball-statistics';
 import type {
   BlenderObject,
   BlenderSceneDocument,

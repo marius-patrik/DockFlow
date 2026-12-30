@@ -1,13 +1,15 @@
-import {
-  type BrushAsset,
-  builtinBrushAssets,
-  normalizeBrushAssets,
-  removeBrushAsset,
-  upsertBrushAsset,
-} from '@dockflow/client/lib/blender/brush-assets';
-import { meshStatistics } from '@dockflow/client/lib/blender/mesh-operators';
+import { applySculptHide } from '@dockflow/client/lib/blender/apply-sculpt-hide';
+import { applySculptMaskBy } from '@dockflow/client/lib/blender/apply-sculpt-mask-by';
+import { applySculptMultiresOperator } from '@dockflow/client/lib/blender/apply-sculpt-multires-operator';
+import { applySculptTrim } from '@dockflow/client/lib/blender/apply-sculpt-trim';
+import type { BrushAsset } from '@dockflow/client/lib/blender/brush-assets';
+import { builtinBrushAssets } from '@dockflow/client/lib/blender/builtin-brush-assets';
+import { meshStatistics } from '@dockflow/client/lib/blender/mesh-statistics';
+import { multiresStatistics } from '@dockflow/client/lib/blender/multires-statistics';
+import { normalizeBrushAssets } from '@dockflow/client/lib/blender/normalize-brush-assets';
 import { paintStatistics } from '@dockflow/client/lib/blender/paint';
 import { primitiveMesh } from '@dockflow/client/lib/blender/primitive-mesh';
+import { removeBrushAsset } from '@dockflow/client/lib/blender/remove-brush-asset';
 import type { BlenderMesh, BlenderObject } from '@dockflow/client/lib/blender/scene-types';
 import {
   applySculptFaceSetOperator,
@@ -23,19 +25,13 @@ import {
   sculptStatistics,
   voxelRemesh,
 } from '@dockflow/client/lib/blender/sculpt';
-import {
-  applySculptHide,
-  applySculptMaskBy,
-  applySculptTrim,
-  type SculptHideOperator,
-  type SculptMaskByOperator,
-  type SculptTrimMode,
+import type {
+  SculptHideOperator,
+  SculptMaskByOperator,
+  SculptTrimMode,
 } from '@dockflow/client/lib/blender/sculpt-advanced';
-import {
-  applySculptMultiresOperator,
-  multiresStatistics,
-  type SculptMultiresOperator,
-} from '@dockflow/client/lib/blender/sculpt-multires';
+import type { SculptMultiresOperator } from '@dockflow/client/lib/blender/sculpt-multires';
+import { upsertBrushAsset } from '@dockflow/client/lib/blender/upsert-brush-asset';
 import { uvStatistics } from '@dockflow/client/lib/blender/uv-unwrap';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

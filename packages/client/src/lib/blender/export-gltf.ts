@@ -1,19 +1,22 @@
 import { deflateSync } from 'node:zlib';
-import { evaluateTransform } from './evaluate-constraints';
-import { evaluateCurveMesh } from './evaluate-curve';
-import { evaluateMetaballFamilyMesh } from './evaluate-metaball';
+import { cameraFieldOfView } from './camera-field-of-view';
+import { compositePaintChannel } from './composite-paint-channel';
+import { defaultCamera } from './default-camera';
+import { defaultLight } from './default-light';
+import { effectiveMaterial } from './effective-material';
+import { evaluateCurveMesh } from './evaluate-curve-mesh';
+import { evaluateMetaballFamilyMesh } from './evaluate-metaball-family-mesh';
 import { evaluateModifiers } from './evaluate-modifiers';
-import { normalizePointCloud } from './evaluate-point-cloud';
-import { evaluateSurfaceMesh } from './evaluate-surface';
-import { evaluateVolumeMesh } from './evaluate-volume';
+import { evaluateSurfaceMesh } from './evaluate-surface-mesh';
+import { evaluateTransform } from './evaluate-transform';
+import { evaluateVolumeMesh } from './evaluate-volume-mesh';
 import { greasePencilMesh } from './grease-pencil';
-import { compositePaintChannel } from './images';
-import { materialToGltf, normalizeMaterials } from './materials';
+import { materialToGltf } from './material-to-gltf';
 import { faceNormal } from './mesh-operators';
+import { normalizeMaterials } from './normalize-materials';
+import { normalizePointCloud } from './normalize-point-cloud';
 import { primitiveMesh } from './primitive-mesh';
-import { cameraFieldOfView, defaultCamera, defaultLight } from './scene-objects';
 import type { BlenderMesh, BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
-import { effectiveMaterial } from './shader-evaluate';
 import { normalizeUvData } from './uv-unwrap';
 
 /** Server-side glTF 2.0 export of the scene document: primitives become

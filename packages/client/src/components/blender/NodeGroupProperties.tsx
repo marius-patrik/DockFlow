@@ -5,7 +5,8 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { hexToLinear, linearToHex } from '@/lib/blender/materials';
+import { hexToLinear } from '@/lib/blender/hex-to-linear';
+import { linearToHex } from '@/lib/blender/linear-to-hex';
 import {
   exportNodeGroup,
   type NodeGroupOperator,
@@ -20,7 +21,7 @@ import type {
   BlenderSocketType,
   Vec3,
 } from '@/lib/blender/scene-types';
-import { searchShaderNodes } from '@/lib/blender/shader-nodes';
+import { searchShaderNodes } from '@/lib/blender/search-shader-nodes';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 
 /** Node groups (slice 25, §8): group data-block list with user

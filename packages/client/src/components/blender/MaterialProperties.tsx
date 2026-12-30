@@ -5,19 +5,15 @@ import { RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { BakeSettings, BakeType } from '@/lib/blender/baking';
+import { hexToLinear } from '@/lib/blender/hex-to-linear';
 import type { ImageOperator, PaintSlotOperator } from '@/lib/blender/images';
-import {
-  hexToLinear,
-  linearToHex,
-  type MaterialOperator,
-  type MaterialSlotOperator,
-  materialLibrary,
-  materialPreviewSvg,
-  materialStatistics,
-  normalizeMaterials,
-  selectFacesBySlot,
-} from '@/lib/blender/materials';
+import { linearToHex } from '@/lib/blender/linear-to-hex';
+import { materialLibrary } from '@/lib/blender/material-library';
+import { materialPreviewSvg } from '@/lib/blender/material-preview-svg';
+import { materialStatistics } from '@/lib/blender/material-statistics';
+import type { MaterialOperator, MaterialSlotOperator } from '@/lib/blender/materials';
 import type { NodeGroupOperator, NodeGroupOperatorOptions } from '@/lib/blender/node-groups';
+import { normalizeMaterials } from '@/lib/blender/normalize-materials';
 import type {
   BlenderGeneratedImageType,
   BlenderImage,
@@ -29,6 +25,7 @@ import type {
   BlenderSceneDocument,
   Vec3,
 } from '@/lib/blender/scene-types';
+import { selectFacesBySlot } from '@/lib/blender/select-faces-by-slot';
 import type { ShaderNodeOperator, ShaderNodeOperatorOptions } from '@/lib/blender/shader-nodes';
 import { BakeProperties } from './BakeProperties';
 import { ImagePaintProperties } from './ImagePaintProperties';

@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyCurveOperator,
-  curveLength,
-  curveStatistics,
-  defaultCurve,
-  evaluateCurveMesh,
-  sampleSpline,
-} from '../../../packages/client/src/lib/blender/evaluate-curve';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
+import { applyCurveOperator } from '../../../packages/client/src/lib/blender/apply-curve-operator';
+import { curveLength } from '../../../packages/client/src/lib/blender/curve-length';
+import { curveStatistics } from '../../../packages/client/src/lib/blender/curve-statistics';
+import { defaultCurve } from '../../../packages/client/src/lib/blender/default-curve';
+import { evaluateCurveMesh } from '../../../packages/client/src/lib/blender/evaluate-curve-mesh';
+import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-statistics';
+import { sampleSpline } from '../../../packages/client/src/lib/blender/sample-spline';
 import type { BlenderCurvePoint, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
 
 const polyPoint = (co: Vec3): BlenderCurvePoint => ({

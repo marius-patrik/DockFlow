@@ -1,8 +1,6 @@
-import {
-  applySurfaceOperator,
-  type SurfaceOperator,
-  surfaceStatistics,
-} from '@dockflow/client/lib/blender/evaluate-surface';
+import { applySurfaceOperator } from '@dockflow/client/lib/blender/apply-surface-operator';
+import type { SurfaceOperator } from '@dockflow/client/lib/blender/evaluate-surface';
+import { surfaceStatistics } from '@dockflow/client/lib/blender/surface-statistics';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadObject, saveDocument } from './blender-scene-store';

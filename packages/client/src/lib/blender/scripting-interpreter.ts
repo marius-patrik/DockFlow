@@ -4,23 +4,13 @@
  * in scripting.ts). No host globals are reachable; every run is
  * bounded by a step cap, an output cap and a wall-clock deadline. */
 
-export type { ScriptRuntimeValue } from './scripting-interpreter/part-01';
-/** Split into declaration parts under ./scripting-interpreter/ so no single file is a god-file. */
-export {
-  Environment,
-  isScriptClass,
-  isScriptClosure,
-  ScriptError,
-  ScriptFacade,
-} from './scripting-interpreter/part-01';
-
-export {
-  scriptRepr,
-  scriptStr,
-} from './scripting-interpreter/part-02';
-export { Interpreter } from './scripting-interpreter/part-03';
-export {
-  MATH_MODULE,
-  scriptBuiltins,
-  toScriptValue,
-} from './scripting-interpreter/part-04';
+export { Interpreter } from './scripting-interpreter/interpreter';
+export { isScriptClass } from './scripting-interpreter/is-script-class';
+export { isScriptClosure } from './scripting-interpreter/is-script-closure';
+export { MATH_MODULE } from './scripting-interpreter/math-module';
+export { scriptBuiltins } from './scripting-interpreter/script-builtins';
+export { scriptRepr } from './scripting-interpreter/script-repr';
+export { scriptStr } from './scripting-interpreter/script-str';
+export type { ScriptRuntimeValue } from './scripting-interpreter/script-types';
+export { Environment, ScriptError, ScriptFacade } from './scripting-interpreter/script-types';
+export { toScriptValue } from './scripting-interpreter/to-script-value';

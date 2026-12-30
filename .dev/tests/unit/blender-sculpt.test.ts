@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-operators';
+import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-statistics';
 import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
 import type { BlenderMesh, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
 import {

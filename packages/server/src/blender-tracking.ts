@@ -1,11 +1,9 @@
+import { maskCoverage } from '@dockflow/client/lib/blender/mask-coverage';
+import { normalizeTracking } from '@dockflow/client/lib/blender/normalize-tracking';
 import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
-import {
-  maskCoverage,
-  normalizeTracking,
-  solveReadout,
-  stabilizationAt,
-  TRACKING_CATALOGUE,
-} from '@dockflow/client/lib/blender/tracking';
+import { solveReadout } from '@dockflow/client/lib/blender/solve-readout';
+import { stabilizationAt } from '@dockflow/client/lib/blender/stabilization-at';
+import { TRACKING_CATALOGUE } from '@dockflow/client/lib/blender/tracking';
 import { applyTrackingOperator } from '@dockflow/client/lib/blender/tracking-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

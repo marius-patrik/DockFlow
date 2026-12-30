@@ -1,21 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cameraFieldOfView,
-  cameraFrustumCorners,
-  defaultCamera,
-  defaultEmpty,
-  defaultLight,
-  defaultSpeaker,
-  emptyHelperSegments,
-  lightHelperSegments,
-  lightIlluminanceAt,
-  normalizeCamera,
-  normalizeEmpty,
-  normalizeLight,
-  normalizeSpeaker,
-  speakerGainAt,
-  spotConeFactor,
-} from '../../../packages/client/src/lib/blender/scene-objects';
+import { cameraFieldOfView } from '../../../packages/client/src/lib/blender/camera-field-of-view';
+import { cameraFrustumCorners } from '../../../packages/client/src/lib/blender/camera-frustum-corners';
+import { defaultCamera } from '../../../packages/client/src/lib/blender/default-camera';
+import { defaultEmpty } from '../../../packages/client/src/lib/blender/default-empty';
+import { defaultLight } from '../../../packages/client/src/lib/blender/default-light';
+import { defaultSpeaker } from '../../../packages/client/src/lib/blender/default-speaker';
+import { emptyHelperSegments } from '../../../packages/client/src/lib/blender/empty-helper-segments';
+import { lightHelperSegments } from '../../../packages/client/src/lib/blender/light-helper-segments';
+import { lightIlluminanceAt } from '../../../packages/client/src/lib/blender/light-illuminance-at';
+import { normalizeCamera } from '../../../packages/client/src/lib/blender/normalize-camera';
+import { normalizeEmpty } from '../../../packages/client/src/lib/blender/normalize-empty';
+import { normalizeLight } from '../../../packages/client/src/lib/blender/normalize-light';
+import { normalizeSpeaker } from '../../../packages/client/src/lib/blender/normalize-speaker';
+import { speakerGainAt } from '../../../packages/client/src/lib/blender/speaker-gain-at';
+import { spotConeFactor } from '../../../packages/client/src/lib/blender/spot-cone-factor';
 
 const degrees = (radians: number) => (radians * 180) / Math.PI;
 
