@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Heart, KeyRound, Mail, Plus, ShieldBan, Trash2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Heart, KeyRound, Mail, Plus, RefreshCw, ShieldBan, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelError } from '@/components/PanelStates';
@@ -21,7 +21,8 @@ import {
   parseSshPublicKey,
   shortenKeyBlob,
 } from '@/lib/github-account';
-import type { GitHubAccountSection, GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '@/lib/github-route';
+import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
 import { useTRPC } from '@/lib/trpc';
 import { validateGithubSessionsLinks } from '@/lib/validate-github-sessions-links';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
@@ -695,65 +696,57 @@ function SocialAccountsSection() {
 function SessionsSection({ focused }: { focused: boolean }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
-  const sessions = useQuery({
-    ...trpc.integrations.githubSessions.queryOptions(),
-    // Not-connected / unauthorized cannot succeed on retry; only
-    // transient failures keep the global single retry.
-    retry: (failureCount, error) =>
-      classifyGithubSessionsError(error).retryable && failureCount < 1,
-  });
-  const sessionsError = sessions.isError ? classifyGithubSessionsError(sessions.error) : null;
+  const sessions = useQuery(trpc.integrations.githubSessions.queryOptions());
+  // A failed or in-flight re-check keeps the last good handoff links
+  // on screen; only a first load with nothing to show is an error.
+  const view = githubSessionsViewState(sessions);
   return (
-<div ref={anchorRef} data-github-account-section="sessions">
-  <SettingsSection
-    title={t('repository.accountPage.sessionsTitle')}
-    description={t('repository.accountPage.sessionsDescription')}
-  >
-    {sessions.isPending ? (
-      <Skeleton className="h-12" />
-    ) : sessionsError?.kind === 'not-connected' ? (
-      // A normal state, not a panel failure: no sessions page to
-      // hand off to until GitHub is connected.
-      <p className="text-sm text-muted-foreground">{t('repository.notConnectedCompact')}</p>
-    ) : sessions.isError ? (
-      <PanelError error={sessions.error} onRetry={() => void sessions.refetch()} />
-    ) : !links?.ok ? (
-      <PanelError
-        error={
-          new Error(
-            `Sessions handoff refused: server returned an unverified link (${links?.reason ?? 'missing'}).`,
-          )
-        }
-        onRetry={() => void sessions.refetch()}
-      />
-    ) : (
-      <>
-        <p className="text-sm text-muted-foreground">
-          {t('repository.accountPage.sessionsNote', { hostname: links.hostname })}
-        </p>
-        <div className="flex flex-wrap gap-3 text-sm">
-          <a
-            className="underline"
-            href={links.sessionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t('repository.accountPage.sessionsOpen')}
-          </a>
-          <a
-            className="underline"
-            href={links.securityLogUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t('repository.accountPage.securityLogOpen')}
-          </a>
-        </div>
-      </>
-    )}
-  </SettingsSection>
-</div>
-);
+    <SettingsSection
+      title={t('repository.accountPage.sessionsTitle')}
+      description={t('repository.accountPage.sessionsDescription')}
+    >
+      {view.kind === 'loading' ? (
+        <Skeleton className="h-12" />
+      ) : view.kind === 'error' ? (
+        <PanelError error={view.error} onRetry={() => void sessions.refetch()} />
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">
+            {t('repository.accountPage.sessionsNote', { hostname: view.data.hostname })}
+          </p>
+          {view.refreshError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {view.refreshError instanceof Error
+                ? view.refreshError.message
+                : t('panelState.errorFallback')}
+            </p>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <a className="underline" href={view.data.sessionsUrl} target="_blank" rel="noreferrer">
+              {t('repository.accountPage.sessionsOpen')}
+            </a>
+            <a
+              className="underline"
+              href={view.data.securityLogUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('repository.accountPage.securityLogOpen')}
+            </a>
+            <Button
+              size="sm"
+              variant="ghost"
+              disabled={view.refreshing}
+              aria-busy={view.refreshing}
+              onClick={() => void sessions.refetch()}
+            >
+              <RefreshCw className="size-3.5" /> {t('repository.refresh')}
+            </Button>
+          </div>
+        </>
+      )}
+    </SettingsSection>
+  );
 }
 
 export function AccountSettings({
