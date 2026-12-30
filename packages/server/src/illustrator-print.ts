@@ -1,3 +1,4 @@
+import { planFlattenTransparency } from '@dockflow/client/lib/illustrator/flatten-transparency-options';
 import { normalizeDocument } from '@dockflow/client/lib/illustrator/model';
 import { planPrintPages } from '@dockflow/client/lib/illustrator/prepress';
 import {
@@ -124,4 +125,32 @@ export const illustratorPrintProcedures = {
           };
       }
     }),
+  /** Flatten Transparency dialog plan (§6/§16): preset/balance/
+   * resolutions/convert/clip fields resolved against the document's
+   * transparency regions; refusals named, nothing rewritten. */
+  flattenTransparencyPlan: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        ids: z.array(z.string().max(200)).max(512).default([]),
+        preset: z.enum(['high', 'medium', 'low']).optional(),
+        rasterVectorBalance: z.number().optional(),
+        lineArtTextPpi: z.number().optional(),
+        gradientMeshPpi: z.number().optional(),
+        convertTextToOutlines: z.boolean().optional(),
+        convertStrokesToOutlines: z.boolean().optional(),
+        clipComplexRegions: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      planFlattenTransparency(normalizeDocument(input.document), input.ids, {
+        preset: input.preset,
+        rasterVectorBalance: input.rasterVectorBalance,
+        lineArtTextPpi: input.lineArtTextPpi,
+        gradientMeshPpi: input.gradientMeshPpi,
+        convertTextToOutlines: input.convertTextToOutlines,
+        convertStrokesToOutlines: input.convertStrokesToOutlines,
+        clipComplexRegions: input.clipComplexRegions,
+      }),
+    ),
 };
