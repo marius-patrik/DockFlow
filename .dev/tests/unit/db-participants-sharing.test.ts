@@ -134,9 +134,9 @@ describe('migration 0052 carries backfill + RLS verbatim', () => {
     ]);
     const migrationStatements = parseSqlStatements(migration);
     // The RLS block rides the migration verbatim as one DO-block
-    // statement (followed only by the FORCE-RLS privilege block),
-    // normalised exactly.
-    expect(migrationStatements.at(-2)).toBe(normalizeSql(NODE_SHARING_RLS_SQL));
+    // statement, normalised exactly (position-independent: later
+    // trigger/privilege statements follow it).
+    expect(migrationStatements).toContain(normalizeSql(NODE_SHARING_RLS_SQL));
     const policyNames = [
       ...normalizeSql(NODE_SHARING_RLS_SQL).matchAll(/create policy (\w+)/g),
     ].map((match) => match[1]);
