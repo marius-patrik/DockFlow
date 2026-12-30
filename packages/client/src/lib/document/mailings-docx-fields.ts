@@ -1,578 +1,518 @@
 /**
- * Document §8 Mailings merge-field docx round-trip engine.
- * Pure functions converting between Dockflow merge templates
- * («Field» / {{Field}}, «AddressBlock», «GreetingLine») and the
- * WordprocessingML field markup Word writes into word/document.xml:
- * complex fields (fldChar begin / instrText / separate / result /
- * end) for MERGEFIELD, ADDRESSBLOCK and GREETINGLINE, with field
- * switches (\b \f \m \v, \e \l \c \d …) preserved through the
- * segment model. Parsing accepts both complex fields and
- * w:fldSimple, split instrText runs, nested fields (a MERGEFIELD
- * inside an IF survives; the unsupported outer field is named in
- * issues and its result text kept), tabs/breaks/paragraphs, and
- * XML entities. Anything unsupported or malformed is a named
- * issue, never a silent drop. Wiring into the document file
- * save/load path and the Mailings panel remain separate work.
+ * Document §8 Mailings — docx merge-field round-trip engine
+ * (.agents/notes/requirements/document-mailings.md).
+ *
+ * Pure, junk-tolerant conversion between Dockflow merge templates
+ * («Field» / {{Field}} / «AddressBlock» / «GreetingLine») and the Word
+ * field instructions stored in .docx (MERGEFIELD / ADDRESSBLOCK /
+ * GREETINGLINE), including their switches, simple-field XML
+ * (w:fldSimple) and complex-field XML (w:fldChar begin/separate/end
+ * with w:instrText). Unsupported field types and switches are refused
+ * by name, never silently dropped, so a round-trip either preserves a
+ * field exactly (canonical form) or says why it cannot.
  */
-import { addressBlock, greetingLine, matchFields } from './mailings';
 
-export type DocxMergeFieldKind = 'mergefield' | 'addressblock' | 'greetingline';
-
-export interface DocxMergeFieldSwitch {
-  /** Switch letter without the backslash, e.g. 'b', 'f', 'l', '*'. */
-  name: string;
-  /** Switch argument, or null for a flag switch (\d, \m, \v). */
-  value: string | null;
-}
-
-export interface DocxMergeField {
-  kind: DocxMergeFieldKind;
-  /** Recipient field name for MERGEFIELD; null for the block fields. */
-  fieldName: string | null;
-  switches: DocxMergeFieldSwitch[];
-  /** Canonical field instruction, e.g. 'MERGEFIELD FirstName \\b "Dr. "'. */
-  instruction: string;
-  /** Cached field result text (placeholder or rendered record value). */
-  resultText: string;
-}
-
-export type DocxMergeSegment =
-  { type: 'text'; text: string } | { type: 'field'; field: DocxMergeField };
-
-export interface DocxMergeSegmentsResult {
-  segments: DocxMergeSegment[];
-  fields: DocxMergeField[];
-  issues: string[];
-}
-
-const KIND_INSTRUCTION: Record<DocxMergeFieldKind, string> = {
-  mergefield: 'MERGEFIELD',
-  addressblock: 'ADDRESSBLOCK',
-  greetingline: 'GREETINGLINE',
-};
-
-const fold = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '');
-
-const escapeXml = (value: string) =>
-  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-export function decodeXmlEntities(value: string): string {
-  return value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, body: string) => {
-    if (body.startsWith('#x') || body.startsWith('#X')) {
-      const code = Number.parseInt(body.slice(2), 16);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : match;
+export type MailMergeField =
+  | {
+      kind: 'mergefield';
+      name: string;
+      /** \b — text inserted before a non-empty value. */
+      before?: string;
+      /** \f — text inserted after a non-empty value. */
+      after?: string;
+      /** \m — field is a mapped field. */
+      mapped?: boolean;
+      /** \v — vertical formatting for East Asian text. */
+      vertical?: boolean;
+      /** \@ — date/time picture. */
+      datePicture?: string;
+      /** \# — numeric picture. */
+      numericPicture?: string;
+      /** \* — general format switches (Upper, Lower, FirstCap, Caps, MERGEFORMAT…). */
+      format?: string[];
     }
-    if (body.startsWith('#')) {
-      const code = Number.parseInt(body.slice(1), 10);
-      return Number.isFinite(code) ? String.fromCodePoint(code) : match;
+  | {
+      kind: 'addressblock';
+      /** \c — country/region code. */
+      countryCode?: string;
+      /** \d — do not include the country/region in the address. */
+      omitCountry?: boolean;
+      /** \e — excluded country/region name. */
+      excludedCountry?: string;
+      /** \f — name/address format string (<<_COMPANY_>> style tokens). */
+      format?: string;
+      /** \l — language id. */
+      languageId?: string;
     }
-    const named: Record<string, string> = {
-      amp: '&',
-      lt: '<',
-      gt: '>',
-      quot: '"',
-      apos: "'",
+  | {
+      kind: 'greetingline';
+      /** \e — fallback text when the recipient name is invalid. */
+      fallback?: string;
+      /** \f — greeting format string (<<_TITLE0_>> style tokens). */
+      format?: string;
+      /** \l — language id. */
+      languageId?: string;
     };
-    return named[body] ?? match;
-  });
-}
 
-const quoteInstructionArg = (value: string) =>
-  /^[\p{L}\p{N}_]+$/u.test(value) ? value : `"${value.replace(/"/g, '\\"')}"`;
+export type ParseFieldResult = { ok: true; field: MailMergeField } | { ok: false; reason: string };
 
-/** Build the canonical instruction for a merge field. */
-export function mergeFieldInstruction(field: {
-  kind: DocxMergeFieldKind;
-  fieldName?: string | null;
-  switches?: DocxMergeFieldSwitch[];
-}): string {
-  const parts = [KIND_INSTRUCTION[field.kind]];
-  if (field.kind === 'mergefield' && field.fieldName)
-    parts.push(quoteInstructionArg(field.fieldName));
-  for (const sw of field.switches ?? []) {
-    parts.push(
-      sw.value === null ? `\\${sw.name}` : `\\${sw.name} ${quoteInstructionArg(sw.value)}`,
-    );
-  }
-  return parts.join(' ');
-}
+const MAX_INSTRUCTION = 4096;
+const MAX_FIELDS = 512;
 
-interface InstructionToken {
-  text: string;
-  quoted: boolean;
-}
-
-function tokenizeInstruction(instruction: string): InstructionToken[] {
-  const tokens: InstructionToken[] = [];
+/** Split an instruction into bare words, quoted strings and \switches. */
+function tokenize(instruction: string): { tokens: string[] } | { error: string } {
+  const tokens: string[] = [];
   let i = 0;
   while (i < instruction.length) {
     const ch = instruction[i] as string;
     if (/\s/.test(ch)) {
       i++;
-    } else if (ch === '"') {
-      let text = '';
+      continue;
+    }
+    if (ch === '"') {
+      let value = '';
       i++;
-      while (i < instruction.length && instruction[i] !== '"') {
-        if (instruction[i] === '\\' && instruction[i + 1] === '"') {
-          text += '"';
+      let closed = false;
+      while (i < instruction.length) {
+        const c = instruction[i] as string;
+        if (c === '\\' && instruction[i + 1] === '"') {
+          value += '"';
           i += 2;
-        } else {
-          text += instruction[i];
-          i++;
+          continue;
         }
-      }
-      i++;
-      tokens.push({ text, quoted: true });
-    } else {
-      let text = '';
-      while (i < instruction.length && !/\s/.test(instruction[i] as string)) {
-        text += instruction[i];
+        if (c === '"') {
+          closed = true;
+          i++;
+          break;
+        }
+        value += c;
         i++;
       }
-      tokens.push({ text, quoted: false });
+      if (!closed) return { error: 'unterminated-quote' };
+      tokens.push(`"${value}"`);
+      continue;
     }
+    let token = '';
+    while (i < instruction.length && !/\s/.test(instruction[i] as string)) {
+      token += instruction[i];
+      i++;
+    }
+    tokens.push(token);
   }
-  return tokens;
+  return { tokens };
 }
 
+const unquote = (token: string) =>
+  token.length >= 2 && token.startsWith('"') && token.endsWith('"') ? token.slice(1, -1) : token;
+
+const quote = (value: string) => `"${value.replace(/"/g, '\\"')}"`;
+
 /**
- * Parse one field instruction. Returns the merge field (resultText
- * empty; the caller fills the cached result) or a null field with a
- * named issue for non-merge / malformed instructions.
+ * Parse one Word field instruction, e.g.
+ * ` MERGEFIELD FirstName \b "Dear " \* Upper ` or
+ * `ADDRESSBLOCK \f "<<_COMPANY_>>" \d`. Leading/trailing whitespace
+ * (Word pads instructions) is accepted; anything outside the three
+ * mail-merge field types is refused by name.
  */
-export function parseMergeFieldInstruction(instruction: string): {
-  field: DocxMergeField | null;
-  issues: string[];
-} {
-  const tokens = tokenizeInstruction(instruction.trim());
-  const name = (tokens[0]?.text ?? '').toUpperCase();
-  const kind = (Object.keys(KIND_INSTRUCTION) as DocxMergeFieldKind[]).find(
-    (k) => KIND_INSTRUCTION[k] === name,
-  );
-  if (!kind) return { field: null, issues: [`unsupported-field:${name || '(empty)'}`] };
-  const issues: string[] = [];
-  let index = 1;
-  let fieldName: string | null = null;
-  if (kind === 'mergefield') {
-    const arg = tokens[index];
-    if (!arg || (!arg.quoted && arg.text.startsWith('\\'))) {
-      return { field: null, issues: ['mergefield-missing-name'] };
-    }
-    fieldName = arg.text.trim().slice(0, 200);
-    index++;
-    if (!fieldName) return { field: null, issues: ['mergefield-missing-name'] };
-  }
-  const switches: DocxMergeFieldSwitch[] = [];
-  while (index < tokens.length) {
-    const token = tokens[index] as InstructionToken;
-    if (!token.quoted && /^\\.$/.test(token.text)) {
-      const next = tokens[index + 1];
-      if (next && (next.quoted || !next.text.startsWith('\\'))) {
-        switches.push({ name: token.text[1] as string, value: next.text });
-        index += 2;
-      } else {
-        switches.push({ name: token.text[1] as string, value: null });
-        index++;
+export function parseMailMergeFieldInstruction(value: unknown): ParseFieldResult {
+  if (typeof value !== 'string' || !value.trim()) return { ok: false, reason: 'empty' };
+  if (value.length > MAX_INSTRUCTION) return { ok: false, reason: 'instruction-too-long' };
+  const split = tokenize(value.trim());
+  if ('error' in split) return { ok: false, reason: split.error };
+  const [head, ...rest] = split.tokens;
+  const type = (head ?? '').toUpperCase();
+
+  // Collect positional arguments and switches in order.
+  const positional: string[] = [];
+  const switches = new Map<string, string[]>();
+  for (let i = 0; i < rest.length; i++) {
+    const token = rest[i] as string;
+    if (token.startsWith('\\') && token.length >= 2) {
+      const name = token.slice(1);
+      const args: string[] = [];
+      // A switch argument is the next token when it is quoted or when
+      // the switch is one that always takes a value and the next token
+      // is not another switch.
+      const next = rest[i + 1];
+      if (next !== undefined && !next.startsWith('\\')) {
+        args.push(unquote(next));
+        i++;
       }
+      const existing = switches.get(name);
+      if (existing) existing.push(...args);
+      else switches.set(name, args);
     } else {
-      issues.push(`unexpected-field-argument:${token.text}`);
-      index++;
+      positional.push(unquote(token));
     }
   }
-  const field: DocxMergeField = {
-    kind,
-    fieldName,
-    switches,
-    instruction: '',
-    resultText: '',
-  };
-  field.instruction = mergeFieldInstruction(field);
-  return { field, issues };
-}
 
-export interface TemplateToDocxOptions {
-  /** When given, cached field results render this recipient. */
-  record?: Record<string, string>;
-  mapping?: Record<string, string | null>;
-  mergeFieldSwitches?: DocxMergeFieldSwitch[];
-  addressBlockSwitches?: DocxMergeFieldSwitch[];
-  greetingLineSwitches?: DocxMergeFieldSwitch[];
-}
-
-const TEMPLATE_FIELD = /«([^»]*)»|\{\{([^}]*)\}\}/g;
-const UNSUPPORTED_TEMPLATE =
-  /^(#if\b|else$|\/if$|skipif\b|nextrecord|mergerecord$|mergesequence$)/i;
-
-function recordValue(record: Record<string, string>, fieldName: string): string {
-  const exact = record[fieldName];
-  if (exact !== undefined) return exact;
-  const found = Object.keys(record).find((key) => fold(key) === fold(fieldName));
-  return found ? (record[found] as string) : '';
-}
-
-function templateFieldKind(raw: string): DocxMergeFieldKind {
-  const folded = fold(raw);
-  if (folded === 'addressblock') return 'addressblock';
-  if (folded === 'greetingline') return 'greetingline';
-  return 'mergefield';
-}
-
-function switchesFor(kind: DocxMergeFieldKind, options: TemplateToDocxOptions) {
-  if (kind === 'addressblock') return options.addressBlockSwitches ?? [];
-  if (kind === 'greetingline') return options.greetingLineSwitches ?? [];
-  return options.mergeFieldSwitches ?? [];
-}
-
-function templateResultText(
-  kind: DocxMergeFieldKind,
-  fieldName: string | null,
-  switches: DocxMergeFieldSwitch[],
-  options: TemplateToDocxOptions,
-  mapping: Record<string, string | null>,
-): string {
-  if (!options.record) {
-    if (kind === 'addressblock') return '«AddressBlock»';
-    if (kind === 'greetingline') return '«GreetingLine»';
-    return `«${fieldName}»`;
-  }
-  if (kind === 'addressblock') return addressBlock(options.record, mapping, { country: true });
-  if (kind === 'greetingline') {
-    const fallback = switches.find((s) => s.name === 'e')?.value ?? undefined;
-    return greetingLine(options.record, mapping, fallback === undefined ? {} : { fallback });
-  }
-  const value = recordValue(options.record, fieldName as string);
-  const before = switches.find((s) => s.name === 'b')?.value ?? '';
-  const after = switches.find((s) => s.name === 'f')?.value ?? '';
-  return value ? `${before}${value}${after}` : '';
-}
-
-function buildTemplateField(
-  raw: string,
-  options: TemplateToDocxOptions,
-  mapping: Record<string, string | null>,
-): { field: DocxMergeField | null; issue: string | null } {
-  if (!raw) return { field: null, issue: 'empty-merge-field' };
-  if (UNSUPPORTED_TEMPLATE.test(raw))
-    return { field: null, issue: `unsupported-template-field:${raw.split(/\s/)[0]}` };
-  const kind = templateFieldKind(raw);
-  const fieldName = kind === 'mergefield' ? raw.slice(0, 200) : null;
-  if (fieldName && /[«»{}<>\n\r]/.test(fieldName))
-    return { field: null, issue: `invalid-merge-field-name:${fieldName}` };
-  const switches = switchesFor(kind, options);
-  const field: DocxMergeField = {
-    kind,
-    fieldName,
-    switches: switches.map((s) => ({ ...s })),
-    instruction: '',
-    resultText: templateResultText(kind, fieldName, switches, options, mapping),
-  };
-  field.instruction = mergeFieldInstruction(field);
-  return { field, issue: null };
-}
-
-/** Split a merge template into text / merge-field segments. */
-export function templateToDocxSegments(
-  template: string,
-  options: TemplateToDocxOptions = {},
-): DocxMergeSegmentsResult {
-  const segments: DocxMergeSegment[] = [];
-  const fields: DocxMergeField[] = [];
-  const issues: string[] = [];
-  const mapping =
-    options.mapping ?? (options.record ? matchFields(Object.keys(options.record)) : {});
-  const pushText = (text: string) => {
-    if (!text) return;
-    const last = segments[segments.length - 1];
-    if (last?.type === 'text') last.text += text;
-    else segments.push({ type: 'text', text });
-  };
-  let cursor = 0;
-  for (const match of template.matchAll(TEMPLATE_FIELD)) {
-    pushText(template.slice(cursor, match.index));
-    cursor = match.index + match[0].length;
-    const raw = (match[1] ?? match[2] ?? '').trim();
-    const { field, issue } = buildTemplateField(raw, options, mapping);
-    if (!field) {
-      if (issue) issues.push(issue);
-      pushText(match[0]);
-      continue;
+  const refuseUnknown = (allowed: string[]): string | null => {
+    for (const name of switches.keys()) {
+      if (!allowed.includes(name)) return `unsupported-switch:\\${name}`;
     }
-    fields.push(field);
-    segments.push({ type: 'field', field });
+    return null;
+  };
+  const arg = (name: string): string | undefined => switches.get(name)?.[0];
+  const needsArg = (name: string): string | null =>
+    switches.has(name) && arg(name) === undefined ? `switch-needs-argument:\\${name}` : null;
+
+  if (type === 'MERGEFIELD') {
+    const unknown = refuseUnknown(['b', 'f', 'm', 'v', '@', '#', '*']);
+    if (unknown) return { ok: false, reason: unknown };
+    for (const name of ['b', 'f', '@', '#', '*']) {
+      const missing = needsArg(name);
+      if (missing) return { ok: false, reason: missing };
+    }
+    const name = positional.join(' ').trim();
+    if (!name) return { ok: false, reason: 'mergefield-missing-name' };
+    const field: Extract<MailMergeField, { kind: 'mergefield' }> = { kind: 'mergefield', name };
+    if (arg('b') !== undefined) field.before = arg('b');
+    if (arg('f') !== undefined) field.after = arg('f');
+    if (switches.has('m')) field.mapped = true;
+    if (switches.has('v')) field.vertical = true;
+    if (arg('@') !== undefined) field.datePicture = arg('@');
+    if (arg('#') !== undefined) field.numericPicture = arg('#');
+    const format = switches.get('*');
+    if (format?.length) field.format = format;
+    return { ok: true, field };
   }
-  pushText(template.slice(cursor));
-  return { segments, fields, issues };
+
+  if (type === 'ADDRESSBLOCK') {
+    const unknown = refuseUnknown(['c', 'd', 'e', 'f', 'l']);
+    if (unknown) return { ok: false, reason: unknown };
+    for (const name of ['c', 'e', 'f', 'l']) {
+      const missing = needsArg(name);
+      if (missing) return { ok: false, reason: missing };
+    }
+    if (positional.length) return { ok: false, reason: 'addressblock-unexpected-argument' };
+    const field: Extract<MailMergeField, { kind: 'addressblock' }> = { kind: 'addressblock' };
+    if (arg('c') !== undefined) field.countryCode = arg('c');
+    if (switches.has('d')) field.omitCountry = true;
+    if (arg('e') !== undefined) field.excludedCountry = arg('e');
+    if (arg('f') !== undefined) field.format = arg('f');
+    if (arg('l') !== undefined) field.languageId = arg('l');
+    return { ok: true, field };
+  }
+
+  if (type === 'GREETINGLINE') {
+    const unknown = refuseUnknown(['e', 'f', 'l']);
+    if (unknown) return { ok: false, reason: unknown };
+    for (const name of ['e', 'f', 'l']) {
+      const missing = needsArg(name);
+      if (missing) return { ok: false, reason: missing };
+    }
+    if (positional.length) return { ok: false, reason: 'greetingline-unexpected-argument' };
+    const field: Extract<MailMergeField, { kind: 'greetingline' }> = { kind: 'greetingline' };
+    if (arg('e') !== undefined) field.fallback = arg('e');
+    if (arg('f') !== undefined) field.format = arg('f');
+    if (arg('l') !== undefined) field.languageId = arg('l');
+    return { ok: true, field };
+  }
+
+  return { ok: false, reason: `unsupported-field:${type || 'unknown'}` };
 }
 
-function textRunsXml(text: string): string {
-  return text
-    .split(/(\t|\n)/)
-    .map((part) => {
-      if (part === '\t') return '<w:r><w:tab/></w:r>';
-      if (part === '\n') return '<w:r><w:br/></w:r>';
-      if (!part) return '';
-      return `<w:r><w:t xml:space="preserve">${escapeXml(part)}</w:t></w:r>`;
-    })
-    .join('');
+/** Canonical instruction text; parse(format(field)) returns the field. */
+export function formatMailMergeFieldInstruction(field: MailMergeField): string {
+  if (field.kind === 'mergefield') {
+    const parts = ['MERGEFIELD', /\s/.test(field.name) ? quote(field.name) : field.name];
+    if (field.before !== undefined) parts.push('\\b', quote(field.before));
+    if (field.after !== undefined) parts.push('\\f', quote(field.after));
+    if (field.mapped) parts.push('\\m');
+    if (field.vertical) parts.push('\\v');
+    if (field.datePicture !== undefined) parts.push('\\@', quote(field.datePicture));
+    if (field.numericPicture !== undefined) parts.push('\\#', quote(field.numericPicture));
+    for (const format of field.format ?? []) parts.push('\\*', format);
+    return parts.join(' ');
+  }
+  if (field.kind === 'addressblock') {
+    const parts = ['ADDRESSBLOCK'];
+    if (field.countryCode !== undefined) parts.push('\\c', quote(field.countryCode));
+    if (field.omitCountry) parts.push('\\d');
+    if (field.excludedCountry !== undefined) parts.push('\\e', quote(field.excludedCountry));
+    if (field.format !== undefined) parts.push('\\f', quote(field.format));
+    if (field.languageId !== undefined) parts.push('\\l', quote(field.languageId));
+    return parts.join(' ');
+  }
+  const parts = ['GREETINGLINE'];
+  if (field.fallback !== undefined) parts.push('\\e', quote(field.fallback));
+  if (field.format !== undefined) parts.push('\\f', quote(field.format));
+  if (field.languageId !== undefined) parts.push('\\l', quote(field.languageId));
+  return parts.join(' ');
 }
 
-function fieldXml(field: DocxMergeField): string {
-  return [
-    '<w:r><w:fldChar w:fldCharType="begin"/></w:r>',
-    `<w:r><w:instrText xml:space="preserve"> ${escapeXml(field.instruction)} </w:instrText></w:r>`,
-    '<w:r><w:fldChar w:fldCharType="separate"/></w:r>',
-    textRunsXml(field.resultText),
-    '<w:r><w:fldChar w:fldCharType="end"/></w:r>',
-  ].join('');
+/** Template placeholder for one field («Field» style, as renderMerge reads). */
+export function mailMergeFieldToTemplate(field: MailMergeField): string {
+  if (field.kind === 'mergefield') return `«${field.name}»`;
+  return field.kind === 'addressblock' ? '«AddressBlock»' : '«GreetingLine»';
+}
+
+export interface TemplateField {
+  field: MailMergeField;
+  /** The exact placeholder text found in the template. */
+  placeholder: string;
+  index: number;
 }
 
 /**
- * Serialise segments as WordprocessingML. With paragraphs (default)
- * each template line becomes a w:p; otherwise a bare run fragment.
+ * Extract every merge placeholder from a Dockflow template, in order,
+ * as docx fields. «AddressBlock»/«GreetingLine» (either bracket style,
+ * any case) become ADDRESSBLOCK/GREETINGLINE; rule placeholders
+ * ({{#if …}}, {{SkipIf …}}, {{MergeRecord}}) are not fields and are
+ * reported separately by name so nothing is silently converted.
  */
-export function segmentsToDocxXml(
-  segments: DocxMergeSegment[],
-  options: { paragraphs?: boolean } = {},
-): string {
-  if (options.paragraphs === false)
-    return segments
-      .map((s) => (s.type === 'text' ? textRunsXml(s.text) : fieldXml(s.field)))
-      .join('');
-  const paragraphs: DocxMergeSegment[][] = [[]];
-  for (const segment of segments) {
-    if (segment.type === 'field') {
-      paragraphs[paragraphs.length - 1]?.push(segment);
-      continue;
-    }
-    segment.text.split('\n').forEach((line, i) => {
-      if (i > 0) paragraphs.push([]);
-      if (line) paragraphs[paragraphs.length - 1]?.push({ type: 'text', text: line });
-    });
-  }
-  return paragraphs
-    .map(
-      (paragraph) =>
-        `<w:p>${paragraph
-          .map((s) => (s.type === 'text' ? textRunsXml(s.text) : fieldXml(s.field)))
-          .join('')}</w:p>`,
-    )
-    .join('');
-}
-
-/** Template → WordprocessingML field markup, with the segment model. */
-export function templateToDocxXml(
-  template: string,
-  options: TemplateToDocxOptions & { paragraphs?: boolean } = {},
-): DocxMergeSegmentsResult & { xml: string } {
-  const result = templateToDocxSegments(template, options);
-  return { ...result, xml: segmentsToDocxXml(result.segments, options) };
-}
-
-/** Segments → merge template (switches live on the field model). */
-export function segmentsToTemplate(segments: DocxMergeSegment[]): string {
-  return segments
-    .map((s) => {
-      if (s.type === 'text') return s.text;
-      if (s.field.kind === 'addressblock') return '«AddressBlock»';
-      if (s.field.kind === 'greetingline') return '«GreetingLine»';
-      return `«${s.field.fieldName}»`;
-    })
-    .join('');
-}
-
-interface FieldFrame {
-  instruction: string;
-  simple: boolean;
-  separated: boolean;
-  result: DocxMergeSegment[];
-}
-
-const attrValue = (tag: string, name: string): string | null => {
-  const match = tag.match(new RegExp(`(?:^|\\s)(?:w:)?${name}="([^"]*)"`));
-  return match ? decodeXmlEntities(match[1] as string) : null;
-};
-
-class DocxFieldParser {
-  readonly issues: string[] = [];
-  readonly root: DocxMergeSegment[] = [];
-  private readonly stack: FieldFrame[] = [];
-  private inText = false;
-  private inInstr = false;
-
-  private target(): DocxMergeSegment[] {
-    return this.stack[this.stack.length - 1]?.result ?? this.root;
-  }
-
-  private pushText(text: string): void {
-    if (!text) return;
-    const into = this.target();
-    const last = into[into.length - 1];
-    if (last?.type === 'text') last.text += text;
-    else into.push({ type: 'text', text });
-  }
-
-  private closeField(): void {
-    const frame = this.stack.pop();
-    if (!frame) return;
-    const { field, issues } = parseMergeFieldInstruction(frame.instruction);
-    this.issues.push(...issues);
-    const into = this.target();
-    if (!field) {
-      into.push(...frame.result);
-      return;
-    }
-    // Result text is the cached rendering: literal text runs, with
-    // any nested field shown as its placeholder.
-    field.resultText = frame.result
-      .map((seg) => (seg.type === 'text' ? seg.text : `«${seg.field.fieldName ?? seg.field.kind}»`))
-      .join('');
-    into.push({ type: 'field', field });
-  }
-
-  private handleText(token: string): void {
-    const text = decodeXmlEntities(token);
-    if (this.inInstr) {
-      const frame = this.stack[this.stack.length - 1];
-      if (frame) frame.instruction += text;
-      else this.issues.push('instrtext-outside-field');
-    } else if (this.inText) {
-      this.pushText(text);
-    }
-  }
-
-  private handleFldChar(token: string): void {
-    const type = attrValue(token, 'fldCharType');
-    if (type === 'begin') {
-      this.stack.push({ instruction: '', simple: false, separated: false, result: [] });
-    } else if (type === 'separate') {
-      const frame = this.stack[this.stack.length - 1];
-      if (frame) frame.separated = true;
-      else this.issues.push('stray-field-separate');
-    } else if (type === 'end') {
-      if (this.stack.length === 0) this.issues.push('stray-field-end');
-      else this.closeField();
-    }
-  }
-
-  private handleTag(token: string): void {
-    const closing = token.startsWith('</');
-    const selfClosing = token.endsWith('/>');
-    const name = token.replace(/^<\/?/, '').split(/[\s/>]/)[0] ?? '';
-    switch (name) {
-      case 'w:t':
-        this.inText = !closing && !selfClosing;
-        break;
-      case 'w:instrText':
-        this.inInstr = !closing && !selfClosing;
-        break;
-      case 'w:tab':
-        if (!closing) this.pushText('\t');
-        break;
-      case 'w:br':
-      case 'w:cr':
-        if (!closing) this.pushText('\n');
-        break;
-      case 'w:p':
-        if (closing && this.stack.length === 0) this.pushText('\n');
-        break;
-      case 'w:fldSimple':
-        if (closing) this.closeField();
-        else {
-          this.stack.push({
-            instruction: attrValue(token, 'instr') ?? '',
-            simple: true,
-            separated: true,
-            result: [],
-          });
-          if (selfClosing) this.closeField();
-        }
-        break;
-      case 'w:fldChar':
-        this.handleFldChar(token);
-        break;
-      default:
-        break;
-    }
-  }
-
-  parse(xml: string): DocxMergeSegmentsResult & { template: string } {
-    for (const match of xml.matchAll(/<[^>]+>|[^<]+/g)) {
-      const token = match[0];
-      if (token.startsWith('<')) this.handleTag(token);
-      else this.handleText(token);
-    }
-    while (this.stack.length > 0) {
-      this.issues.push('unclosed-field');
-      this.closeField();
-    }
-    // Paragraph joins add one trailing newline; drop exactly that.
-    const last = this.root[this.root.length - 1];
-    if (last?.type === 'text' && last.text.endsWith('\n')) {
-      last.text = last.text.slice(0, -1);
-      if (!last.text) this.root.pop();
-    }
-    const fields = this.root
-      .filter((seg): seg is Extract<DocxMergeSegment, { type: 'field' }> => seg.type === 'field')
-      .map((seg) => seg.field);
-    return {
-      segments: this.root,
-      fields,
-      issues: this.issues,
-      template: segmentsToTemplate(this.root),
-    };
-  }
-}
-
-/**
- * Parse WordprocessingML (a document.xml body or fragment) back into
- * segments + template. Merge fields become field segments; other
- * fields keep their result text and are named in issues.
- */
-export function docxXmlToSegments(xml: string): DocxMergeSegmentsResult & { template: string } {
-  return new DocxFieldParser().parse(xml);
-}
-
-/** Full round-trip check: template → docx XML → template. */
-export function mailingsDocxRoundTrip(
-  template: string,
-  options: TemplateToDocxOptions = {},
-): {
-  xml: string;
-  template: string;
-  fields: DocxMergeField[];
-  issues: string[];
-  stable: boolean;
+export function templateToMailMergeFields(template: unknown): {
+  fields: TemplateField[];
+  nonFieldPlaceholders: string[];
 } {
-  const written = templateToDocxXml(template, options);
-  const read = docxXmlToSegments(written.xml);
-  const issues = [...written.issues, ...read.issues];
-  return {
-    xml: written.xml,
-    template: read.template,
-    fields: read.fields,
-    issues,
-    stable: issues.length === 0 && read.template === segmentsToTemplate(written.segments),
-  };
+  const text = typeof template === 'string' ? template : '';
+  const fields: TemplateField[] = [];
+  const nonFieldPlaceholders: string[] = [];
+  for (const match of text.matchAll(/«([^»]+)»|\{\{([^}]+)\}\}/g)) {
+    if (fields.length >= MAX_FIELDS) break;
+    const inner = (match[1] ?? match[2] ?? '').trim();
+    const placeholder = match[0];
+    const folded = inner.toLowerCase().replace(/[^a-z]/g, '');
+    if (folded === 'addressblock') {
+      fields.push({ field: { kind: 'addressblock' }, placeholder, index: match.index });
+    } else if (folded === 'greetingline') {
+      fields.push({ field: { kind: 'greetingline' }, placeholder, index: match.index });
+    } else if (/^(#if|else|\/if|skipif|mergerecord)\b/i.test(inner) || !inner) {
+      nonFieldPlaceholders.push(placeholder);
+    } else {
+      fields.push({
+        field: { kind: 'mergefield', name: inner },
+        placeholder,
+        index: match.index,
+      });
+    }
+  }
+  return { fields, nonFieldPlaceholders };
 }
 
-export function docxMergeFieldCatalogue() {
-  return {
-    kinds: Object.keys(KIND_INSTRUCTION) as DocxMergeFieldKind[],
-    instructions: {
-      mergefield: 'MERGEFIELD FirstName',
-      addressblock: 'ADDRESSBLOCK \\f "<<_TITLE0_>> <<_FIRST0_>> <<_LAST0_>>" \\l 1033',
-      greetingline: 'GREETINGLINE \\f "Dear <<_TITLE0_>> <<_LAST0_>>," \\e "Dear Sir or Madam,"',
-    },
-    switches: {
-      mergefield: ['b', 'f', 'm', 'v'],
-      addressblock: ['c', 'd', 'e', 'f', 'l'],
-      greetingline: ['e', 'f', 'l'],
-    },
-    markup: ['complex-field', 'fldSimple'],
-  };
+/**
+ * Replace template placeholders with canonical docx instructions in
+ * `«MERGEFIELD …»`-free form: returns the template rewritten with
+ * `\u0001<instruction>\u0002` markers a docx writer can turn into
+ * field runs, plus the fields in order. Non-field placeholders are
+ * left untouched and reported.
+ */
+export function templateToDocxFieldMarkers(template: unknown): {
+  text: string;
+  fields: MailMergeField[];
+  nonFieldPlaceholders: string[];
+} {
+  const source = typeof template === 'string' ? template : '';
+  const { fields, nonFieldPlaceholders } = templateToMailMergeFields(source);
+  let text = '';
+  let cursor = 0;
+  for (const entry of fields) {
+    text += source.slice(cursor, entry.index);
+    text += `\u0001${formatMailMergeFieldInstruction(entry.field)}\u0002`;
+    cursor = entry.index + entry.placeholder.length;
+  }
+  text += source.slice(cursor);
+  return { text, fields: fields.map((entry) => entry.field), nonFieldPlaceholders };
+}
+
+/** Inverse of templateToDocxFieldMarkers; unparseable markers are named. */
+export function docxFieldMarkersToTemplate(text: unknown): {
+  text: string;
+  fields: MailMergeField[];
+  refused: string[];
+} {
+  const source = typeof text === 'string' ? text : '';
+  const fields: MailMergeField[] = [];
+  const refused: string[] = [];
+  let out = '';
+  let cursor = 0;
+  for (;;) {
+    const start = source.indexOf('\u0001', cursor);
+    const end = start === -1 ? -1 : source.indexOf('\u0002', start + 1);
+    if (start === -1 || end === -1) break;
+    out += source.slice(cursor, start);
+    const instruction = source.slice(start + 1, end);
+    const parsed = parseMailMergeFieldInstruction(instruction);
+    if (parsed.ok) {
+      fields.push(parsed.field);
+      out += mailMergeFieldToTemplate(parsed.field);
+    } else {
+      refused.push(parsed.reason);
+      out += source.slice(start, end + 1);
+    }
+    cursor = end + 1;
+  }
+  out += source.slice(cursor);
+  return { text: out, fields, refused };
+}
+
+const escapeXml = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const unescapeXml = (value: string) =>
+  value
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+
+/** One w:fldSimple run for a field, with its cached display text. */
+export function mailMergeFieldToFldSimpleXml(field: MailMergeField, displayText = ''): string {
+  const instruction = ` ${formatMailMergeFieldInstruction(field)} `;
+  const display = displayText || mailMergeFieldToTemplate(field);
+  return (
+    `<w:fldSimple w:instr="${escapeXml(instruction)}">` +
+    `<w:r><w:t xml:space="preserve">${escapeXml(display)}</w:t></w:r></w:fldSimple>`
+  );
+}
+
+export interface ExtractedDocxField {
+  field: MailMergeField;
+  instruction: string;
+  displayText: string;
+  form: 'simple' | 'complex';
+}
+
+/**
+ * Extract mail-merge fields from document.xml text: both w:fldSimple
+ * elements and complex fields (w:fldChar begin … w:instrText …
+ * separate … display runs … end). Non-mail-merge fields and
+ * unterminated complex fields are reported in `refused`, by name.
+ */
+export function extractMailMergeFieldsFromDocumentXml(xml: unknown): {
+  fields: ExtractedDocxField[];
+  refused: string[];
+} {
+  const source = typeof xml === 'string' ? xml.slice(0, 2_000_000) : '';
+  const fields: ExtractedDocxField[] = [];
+  const refused: string[] = [];
+
+  for (const match of source.matchAll(
+    /<w:fldSimple\b[^>]*\bw:instr="([^"]*)"[^>]*>([\s\S]*?)<\/w:fldSimple>/g,
+  )) {
+    if (fields.length >= MAX_FIELDS) break;
+    const instruction = unescapeXml(match[1] as string);
+    const displayText = [...(match[2] as string).matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)]
+      .map((run) => unescapeXml(run[1] as string))
+      .join('');
+    const parsed = parseMailMergeFieldInstruction(instruction);
+    if (parsed.ok) fields.push({ field: parsed.field, instruction, displayText, form: 'simple' });
+    else refused.push(parsed.reason);
+  }
+
+  // Complex fields: scan fldChar/instrText/w:t events in order.
+  const events = source.matchAll(
+    /<w:fldChar\b[^>]*\bw:fldCharType="(begin|separate|end)"[^>]*\/>|<w:instrText[^>]*>([^<]*)<\/w:instrText>|<w:t[^>]*>([^<]*)<\/w:t>/g,
+  );
+  let open: { instruction: string; display: string; separated: boolean } | null = null;
+  for (const event of events) {
+    const [, fldCharType, instrText, runText] = event;
+    if (fldCharType === 'begin') {
+      if (open) refused.push('nested-complex-field');
+      open = { instruction: '', display: '', separated: false };
+    } else if (fldCharType === 'separate') {
+      if (open) open.separated = true;
+      else refused.push('separate-without-begin');
+    } else if (fldCharType === 'end') {
+      if (!open) {
+        refused.push('end-without-begin');
+        continue;
+      }
+      const parsed = parseMailMergeFieldInstruction(unescapeXml(open.instruction));
+      if (parsed.ok && fields.length < MAX_FIELDS) {
+        fields.push({
+          field: parsed.field,
+          instruction: unescapeXml(open.instruction),
+          displayText: unescapeXml(open.display),
+          form: 'complex',
+        });
+      } else if (!parsed.ok) {
+        refused.push(parsed.reason);
+      }
+      open = null;
+    } else if (instrText !== undefined) {
+      if (open && !open.separated) open.instruction += instrText;
+    } else if (runText !== undefined) {
+      if (open?.separated) open.display += runText;
+    }
+  }
+  if (open) refused.push('unterminated-complex-field');
+
+  return { fields, refused };
+}
+
+/**
+ * Apply a MERGEFIELD's own formatting to a raw recipient value:
+ * \* Upper/Lower/FirstCap/Caps, \# numeric picture (grouping and fixed
+ * decimals), \@ date picture (yyyy MM dd HH mm ss tokens), then the
+ * \b/\f affixes — which Word only emits for a non-empty value.
+ * Unrecognised pictures leave the value unchanged.
+ */
+export function applyMergeFieldFormatting(
+  field: Extract<MailMergeField, { kind: 'mergefield' }>,
+  rawValue: unknown,
+): string {
+  let value = typeof rawValue === 'string' ? rawValue : rawValue == null ? '' : String(rawValue);
+  if (!value.trim()) return '';
+
+  if (field.numericPicture) {
+    const numeric = Number(value.replace(/[\s,]/g, ''));
+    if (Number.isFinite(numeric)) {
+      const decimals = field.numericPicture.split('.')[1]?.replace(/[^0#]/g, '').length ?? 0;
+      const grouped = field.numericPicture.includes(',');
+      value = numeric.toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+        useGrouping: grouped,
+      });
+    }
+  }
+  if (field.datePicture) {
+    const date = new Date(value);
+    if (!Number.isNaN(date.getTime())) {
+      const pad = (n: number) => String(n).padStart(2, '0');
+      value = field.datePicture
+        .replace(/yyyy/g, String(date.getFullYear()))
+        .replace(/MM/g, pad(date.getMonth() + 1))
+        .replace(/dd/g, pad(date.getDate()))
+        .replace(/HH/g, pad(date.getHours()))
+        .replace(/mm/g, pad(date.getMinutes()))
+        .replace(/ss/g, pad(date.getSeconds()));
+    }
+  }
+  for (const format of field.format ?? []) {
+    const name = format.toLowerCase();
+    if (name === 'upper') value = value.toUpperCase();
+    else if (name === 'lower') value = value.toLowerCase();
+    else if (name === 'firstcap') value = value.charAt(0).toUpperCase() + value.slice(1);
+    else if (name === 'caps')
+      value = value.replace(
+        /(^|[^\p{L}])(\p{L})/gu,
+        (_whole, prefix: string, letter: string) => prefix + letter.toUpperCase(),
+      );
+    // MERGEFORMAT / CHARFORMAT govern run formatting, not the text.
+  }
+  return `${field.before ?? ''}${value}${field.after ?? ''}`;
+}
+
+/**
+ * Check extracted/template fields against a recipient table's field
+ * names: MERGEFIELD names with no matching column (case-insensitive)
+ * are named, so an imported .docx's broken fields surface before a
+ * merge run instead of rendering blank.
+ */
+export function unknownMergeFieldNames(
+  fields: MailMergeField[],
+  recipientFields: string[],
+): string[] {
+  const known = new Set(recipientFields.map((name) => name.trim().toLowerCase()));
+  const unknown: string[] = [];
+  for (const field of fields) {
+    if (field.kind !== 'mergefield') continue;
+    if (!known.has(field.name.trim().toLowerCase()) && !unknown.includes(field.name)) {
+      unknown.push(field.name);
+    }
+  }
+  return unknown;
 }

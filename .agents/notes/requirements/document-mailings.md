@@ -31,6 +31,13 @@ label catalogues with geometry. Finish-merge dispatch plans
 collation order) and email messages (To field, per-record subject,
 HTML/attachment/plain placement, named missing/invalid-To refusals,
 duplicate-recipient report); plans only, `dispatch: 'planned'`. Server `document.mailings.*`
+label catalogues with geometry. Docx field engine
+`packages/client/src/lib/document/mailings-docx-fields.ts` (pure):
+MERGEFIELD/ADDRESSBLOCK/GREETINGLINE instruction parse/format with
+switches, template ↔ field markers, w:fldSimple and complex-field
+document.xml extraction, \b/\f affixes and \*/\#/\@ formatting
+pictures, unknown-field check; unsupported fields/switches refused
+by name. Server `document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Panel: Mailings bar (wizard steps, recipients,
 fields, preview navigation, envelopes/labels). No new dependencies,

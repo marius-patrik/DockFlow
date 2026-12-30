@@ -612,7 +612,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain) (partial: same engine — To field resolution, per-record subject/body rendering, HTML/attachment/plain placement, missing/invalid-To refusals + duplicate-recipient report, unit-tested; dialog + mail transport remain)
 - [ ] Merge to new document preserves formatting/sections per record
 - [ ] Main document ↔ data source link saved; reopen prompts; remove merge data (partial: saved-link/reopen-decision/drift/refresh/relink/remove-merge-data engine `mailings-data-source-link.ts` unit-tested; document persistence + prompt UI remain)
-- [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE)
+- [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE) (partial: pure engine `mailings-docx-fields.ts` — instruction parse/format with switches, template ↔ field markers, w:fldSimple + complex-field document.xml extraction, field formatting pictures, unknown-field check, unsupported fields/switches refused by name — unit-tested; docx writer/reader wiring remains)
 - [x] Server-side merge run (batch render, progress, cancel)
 
 ### Envelopes & Labels
