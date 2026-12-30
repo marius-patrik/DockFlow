@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SetupChecklist } from '@/components/SetupChecklist';
+import { SetupChecklist } from '@/components/setup-checklist';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,

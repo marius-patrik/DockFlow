@@ -22,7 +22,7 @@ import { tildeDuplicateOffsets } from '@dockflow/client/lib/illustrator/tilde-du
 import { transformLiveShape } from '@dockflow/client/lib/illustrator/transform-live-shape';
 import { updateLiveShape } from '@dockflow/client/lib/illustrator/update-live-shape';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

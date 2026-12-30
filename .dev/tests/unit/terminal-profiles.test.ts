@@ -11,7 +11,7 @@ import schemaJsonYaml from '../../../settings.yaml';
 
 const schemaJson: any = parseYaml(schemaJsonYaml);
 
-import { parseTerminalArgsParam } from '../../../packages/server/src/shell-integration';
+import { parseTerminalArgsParam } from '../../../packages/server/src/parse-terminal-args-param';
 
 describe('terminal.profiles parsing', () => {
   test('parses name=path [args] entries, quotes group one arg', () => {

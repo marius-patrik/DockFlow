@@ -31,7 +31,7 @@ import { setGraphicStyleOptions } from '@dockflow/client/lib/illustrator/set-gra
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

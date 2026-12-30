@@ -1,18 +1,16 @@
-import { dateToExcelSerial, excelSerialToDate } from './sheet-criteria';
+import { dateToExcelSerial } from './date-to-excel-serial';
+import { div0 } from './div0';
+import { excelSerialToDate } from './excel-serial-to-date';
+import { fact } from './fact';
+import { gcd2 } from './gcd2';
+import { mean } from './mean';
+import { n } from './n';
+import { nums } from './nums';
+import { percentile } from './percentile';
 import { confidenceHalfWidth, etsStat, forecastAt, resolveFit } from './sheet-forecast';
 import { FormulaError } from './sheet-formula-parser';
-import {
-  div0,
-  type ExtendedFunctionArgs,
-  type FnValue,
-  fact,
-  gcd2,
-  mean,
-  n,
-  nums,
-  percentile,
-  text,
-} from './sheet-functions-shared';
+import type { ExtendedFunctionArgs, FnValue } from './sheet-functions-shared';
+import { text } from './text';
 
 /** Math/trig, statistical, text, date/time and lookup functions. */
 export function evaluateGeneralFunction(args: ExtendedFunctionArgs): FnValue | undefined {

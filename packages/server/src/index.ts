@@ -27,7 +27,7 @@ import {
   collaborationSocketData,
   documentCollaborationHandlers,
 } from './document-collaboration/room-hub';
-import { hasHostAccess } from './host-access';
+import { hasHostAccess } from './has-host-access';
 import { diffWatchSnapshots } from './hosts/diff-watch-snapshots';
 import { effectiveHost } from './hosts/effective-host';
 import { getHostCredential } from './hosts/get-host-credential';
@@ -49,6 +49,7 @@ import { handleMusicRadioStream } from './music-radio';
 import { handleOauthRequest, oauthMetadata } from './oauth/handle-oauth-request';
 import { builtInOutboxConsumers } from './outbox-consumers';
 import { startOutboxRelay } from './outbox-relay';
+import { parseTerminalArgsParam } from './parse-terminal-args-param';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
 import { startServerPlugins } from './plugin-loader';
@@ -57,7 +58,7 @@ import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
 import { resolveTerminalShell } from './resolve-terminal-shell';
 import { serveWebClient } from './serve-web-client';
-import { parseTerminalArgsParam, shellIntegrationLaunch } from './shell-integration';
+import { shellIntegrationLaunch } from './shell-integration-launch';
 import { startCacheInvalidationListener } from './start-cache-invalidation-listener';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';

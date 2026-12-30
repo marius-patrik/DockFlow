@@ -2,7 +2,7 @@ import { type ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CadRecomputeResult } from '@dockflow/client/lib/cad-types';
-import { resolveTool } from './tool-path';
+import { resolveTool } from './resolve-tool';
 
 /**
  * OCCT kernel worker pool (slice 1: one warm worker, crash-isolated).

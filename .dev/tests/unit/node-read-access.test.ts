@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { NodePermissionCache } from '../../../packages/server/src/node-permissions';
-import { requireNodeReadAccess } from '../../../packages/server/src/node-read-access';
+import { requireNodeReadAccess } from '../../../packages/server/src/require-node-read-access';
 
 /**
  * database.md §2: node read paths adopt resolveNodeAccess as their

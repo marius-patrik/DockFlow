@@ -7,8 +7,8 @@ import {
 } from '@dockflow/client/lib/github-codespaces-copilot';
 import { z } from 'zod';
 import { githubClient, runGithub } from './github';
-import { sealGitHubSecret } from './github-sealed-box';
 import { protectedProcedure } from './procedure';
+import { sealGitHubSecret } from './seal-git-hub-secret';
 
 /**
  * GitHub Codespaces + Copilot settings (Repository slice 26,

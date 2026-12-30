@@ -1,4 +1,4 @@
-import { formatA1Range } from '../sheet-a1-range';
+import { formatA1Range } from '../format-a1-range';
 import type { SheetWorkbook } from '../sheet-model';
 import { clone } from './clone';
 import { findTable } from './find-table';

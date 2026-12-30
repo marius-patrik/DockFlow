@@ -17,9 +17,10 @@ import {
 import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
 import { paintColorAt } from '@/lib/illustrator/paint-color-at';
 import { sampleGradientAt } from '@/lib/illustrator/sample-gradient-at';
+import { buildVertexBatches } from './build-vertex-batches';
 import type { ViewTransform } from './part-01';
-import { buildVertexBatches, strokePolygons } from './part-01';
 import { blendState, COMPOSITE, SHADER } from './part-02';
+import { strokePolygons } from './stroke-polygons';
 
 export class IllustratorRenderer {
   private device: GPUDevice | null = null;

@@ -1,6 +1,6 @@
 import { NOT_MINIMIZED } from '@dockflow/client/lib/github-comment-minimize';
-import { summariseChecks } from '@dockflow/client/lib/github-remote';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { summariseChecks } from '@dockflow/client/lib/summarise-checks';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { z } from 'zod';

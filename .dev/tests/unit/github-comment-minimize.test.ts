@@ -1,11 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  COMMENT_MINIMIZE_CLASSIFIERS,
-  mapMinimizedState,
-  minimizedReasonKey,
-  NOT_MINIMIZED,
-  normalizeMinimizedReason,
-} from '@/lib/github-comment-minimize';
+import { COMMENT_MINIMIZE_CLASSIFIERS, NOT_MINIMIZED } from '@/lib/github-comment-minimize';
+import { mapMinimizedState } from '@/lib/map-minimized-state';
+import { minimizedReasonKey } from '@/lib/minimized-reason-key';
+import { normalizeMinimizedReason } from '@/lib/normalize-minimized-reason';
 
 describe('github comment minimize', () => {
   test('classifiers are GitHub ReportedContentClassifiers in menu order', () => {

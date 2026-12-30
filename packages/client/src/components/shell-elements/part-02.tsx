@@ -10,17 +10,17 @@ import {
 } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardButton';
-import { HostSwitcher } from '@/components/HostSwitcher';
-import { ShellLanguageMenu } from '@/components/LanguageMenu';
+import { HostSwitcher } from '@/components/host-switcher';
 import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
 import { RepoSelector } from '@/components/RepoSelector';
-import { ShellSettingsButton } from '@/components/SettingsButton';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
+import { ShellLanguageMenu } from '@/components/shell-language-menu';
+import { ShellSettingsButton } from '@/components/shell-settings-button';
 import {
   GitStatusElement,
   NotificationsStatusElement,

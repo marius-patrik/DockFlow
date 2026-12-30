@@ -1,5 +1,5 @@
 import { pathFromPanelId } from '@/lib/layout/path-from-panel-id';
-import { pushClosedFile } from '@/lib/pinned-tabs';
+import { pushClosedFile } from '@/lib/push-closed-file';
 import { useAppStore } from '@/store/app-store';
 
 /** Record an editor tab on the recently-closed stack (Ctrl+Shift+T)

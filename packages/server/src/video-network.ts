@@ -18,8 +18,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { getAuth } from './auth';
-import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
-import { hasHostAccess } from './host-access';
+import { hasHostAccess } from './has-host-access';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { PayloadTooLargeError } from './read-body-with-cap';
 import { assertUpstreamUrlAllowed, isAlwaysBlockedIp, isLoopbackIp } from './upstream-url';

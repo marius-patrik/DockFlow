@@ -1,12 +1,9 @@
 import { clampDockDelay } from '@/lib/dock-rail/clamp-dock-delay';
 import { resolveRailOverflow } from '@/lib/dock-rail/resolve-rail-overflow';
 import { resolveDockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-separator-placement';
-import {
-  isPinnedDockAlign,
-  isPinnedDockPosition,
-  type PinnedDockAlign,
-  type PinnedDockPosition,
-} from '@/lib/pinned-placement';
+import { isPinnedDockAlign } from '@/lib/is-pinned-dock-align';
+import { isPinnedDockPosition } from '@/lib/is-pinned-dock-position';
+import type { PinnedDockAlign, PinnedDockPosition } from '@/lib/pinned-placement';
 import { useSetting } from '@/lib/settings';
 
 export function useDockSettings() {

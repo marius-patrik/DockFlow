@@ -17,14 +17,13 @@ const SessionsDialog = lazy(() =>
   import('@/components/SessionsDialog').then((m) => ({ default: m.SessionsDialog })),
 );
 
-import { AccountHostMenu } from '@/components/HostSwitcher';
-import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
+import { AccountAppearanceItem } from '@/components/account-appearance-item';
+import { AccountHostMenu } from '@/components/account-host-menu';
+import { AccountLanguageMenu } from '@/components/account-language-menu';
+import { AccountSettingsItem } from '@/components/account-settings-item';
 import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';
-import {
-  AccountAppearanceItem,
-  AccountSettingsItem,
-  SignedOutSettingsButton,
-} from '@/components/SettingsButton';
+import { SignedOutLanguageMenu } from '@/components/signed-out-language-menu';
+import { SignedOutSettingsButton } from '@/components/signed-out-settings-button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {

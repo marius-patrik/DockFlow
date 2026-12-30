@@ -46,7 +46,6 @@ import {
   openBrowserTab,
   recordLocalBrowserTab,
 } from '@/lib/browser-engine';
-import { registerBrowserFrame } from '@/lib/browser-frame-registry';
 import { iframeAllow } from '@/lib/browser-permissions/iframe-allow';
 import { parseSitePermissions } from '@/lib/browser-permissions/parse-site-permissions';
 import { recordSitePermission } from '@/lib/browser-permissions/record-site-permission';
@@ -86,6 +85,7 @@ import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
 import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { promptText } from '@/lib/prompt/prompt-text';
+import { registerBrowserFrame } from '@/lib/register-browser-frame';
 import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';

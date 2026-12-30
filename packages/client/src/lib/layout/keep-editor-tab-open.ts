@@ -1,4 +1,4 @@
-import { keepPreviewOpen } from '@/lib/preview-tabs';
+import { keepPreviewOpen } from '@/lib/keep-preview-open';
 import { useAppStore } from '@/store/app-store';
 
 /** Keep the named editor tab open permanently (ends preview state). */

@@ -1,8 +1,6 @@
-import {
-  distributePanels,
-  type EditorGroupLayoutId,
-  editorGroupLayoutPreset,
-} from '@/lib/editor-group-layout';
+import { distributePanels } from '@/lib/distribute-panels';
+import type { EditorGroupLayoutId } from '@/lib/editor-group-layout';
+import { editorGroupLayoutPreset } from '@/lib/editor-group-layout-preset';
 import { saveLayout } from './save-layout';
 import { api } from './set-api';
 import { syncStore } from './sync-store';

@@ -14,7 +14,7 @@ import { separationsReport } from '@dockflow/client/lib/illustrator/separations-
 import { setAttributes } from '@dockflow/client/lib/illustrator/set-attributes';
 import { upsertPrintPreset } from '@dockflow/client/lib/illustrator/upsert-print-preset';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-35 procedures (parity §21 Print & Prepress depth),

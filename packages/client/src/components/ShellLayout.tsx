@@ -26,8 +26,10 @@ import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { Button } from '@/components/ui/button';
 import { useSidebar } from '@/components/ui/sidebar';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
+import { isStatusItemVisible } from '@/lib/is-status-item-visible';
 import { closePanelById, floatPanelById, openPanel } from '@/lib/layout';
 import { TAB_BAR_SELECTION_ID, tabBarPositionFromDrag } from '@/lib/layout-edit-forms';
+import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   findShellInstance,
@@ -38,7 +40,6 @@ import {
   type ShellRegionId,
 } from '@/lib/shell-layout';
 import { addShellElement } from '@/lib/shell-layout-actions';
-import { isStatusItemVisible, parseHiddenStatusItems } from '@/lib/status-items';
 import { computedThemeVar } from '@/lib/theme';
 import { parseMotionDurationMs } from '@/lib/window-minimize/parse-motion-duration-ms';
 import { useAppStore } from '@/store/app-store';

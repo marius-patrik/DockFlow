@@ -18,7 +18,7 @@ import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { useContextActions } from '@/lib/context-target';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { issueBranchName } from '@/lib/github-remote';
+import { issueBranchName } from '@/lib/issue-branch-name';
 import { openPanel } from '@/lib/layout';
 import { githubCreatePrefill } from '@/lib/panel-ux/github-create-prefill';
 import { useTRPC } from '@/lib/trpc';

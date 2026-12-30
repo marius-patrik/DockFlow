@@ -2,7 +2,7 @@ import { getDb } from '@dockflow/client/db/index';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { writeAuditAndOutbox } from '../audit-outbox';
 import { createRateLimiter } from '../create-rate-limiter';
-import { hasHostAccess } from '../host-access';
+import { hasHostAccess } from '../has-host-access';
 import {
   createIdempotencyStore,
   hashIdempotentProcedureRequest,

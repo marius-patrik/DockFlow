@@ -2,8 +2,10 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { parseA1Range } from '../../functions/sheet-a1-range';
-import type { SheetWorkbook } from '../../functions/sheet-model';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import { parseA1Range } from '@/lib/parse-a1-range';
+import type { SheetWorkbook } from '@/lib/sheet-model';
 import {
   columnFromInput,
   createCustomList,

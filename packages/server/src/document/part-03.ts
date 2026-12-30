@@ -18,9 +18,8 @@ import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { appendDocUpdate } from '../append-doc-update';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
-import { decodeKeysetCursor } from '../decode-keyset-cursor';
-import { appendDocUpdate } from '../doc-log';
 import { compactDocNode } from '../doc-snapshot';
 import { documentKeysetPage } from '../document-keyset-page';
 import {

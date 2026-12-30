@@ -44,8 +44,10 @@ import { SuggestedPrompts } from '../suggested-prompts';
 import { TypingIndicator } from '../typing-indicator';
 import { useAgentDraft } from '../use-agent-draft';
 import { useConversationHistory } from '../use-conversation-history';
+import { applyUpdate } from './apply-update';
+import { asRecord } from './as-record';
+import { blocksToParts } from './blocks-to-parts';
 import type { AcpViewProps, Block, PermissionRequest, Phase } from './part-01';
-import { applyUpdate, asRecord, blocksToParts } from './part-01';
 
 export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const { t } = useTranslation();

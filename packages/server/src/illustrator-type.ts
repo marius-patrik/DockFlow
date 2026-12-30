@@ -30,8 +30,8 @@ import { wrapExclusionSpans } from '@dockflow/client/lib/illustrator/wrap-exclus
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
 import { listFonts } from './illustrator-text';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-25 procedures (parity §10 Type), auto-MCP. */

@@ -12,12 +12,8 @@ import {
   uploadBlob,
 } from './blob-upload';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
-import { encodeTupleCursor } from './encode-tuple-cursor';
-import { keysetPage } from './keyset-page';
-import { requireNodeReadAccess } from './node-read-access';
 import { protectedProcedure, requireDb, t } from './procedure';
-import { requireTupleCursor } from './require-keyset-cursor';
-import { resolveBlobStore } from './s3-blob-store';
+import { requireNodeReadAccess } from './require-node-read-access';
 
 /**
  * Blob upload/download procedures (DB-8, issue #323): workspace

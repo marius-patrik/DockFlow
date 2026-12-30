@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { resolveTool } from './tool-path';
+import { resolveTool } from './resolve-tool';
 
 /**
  * Pandoc + Typst binary runners for the Document panel.

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { resolveRangeRequest } from '@dockflow/client/lib/video-pipeline';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { getAuth } from '../auth';
-import { hasHostAccess } from '../host-access';
+import { hasHostAccess } from '../has-host-access';
 import { handleDlnaRequest } from '../video-cast';
 import { handleSoutRequest } from '../video-convert';
 import { handleCaptureRequest } from '../video-disc';

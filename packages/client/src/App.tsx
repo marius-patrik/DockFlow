@@ -13,7 +13,8 @@ import { DeepLinkHost } from '@/components/DeepLinkHost';
 import { DeclarativeShell } from '@/components/declarative-layout/DeclarativeShell';
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
 import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
-import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
+import { GroupHeaderActions } from '@/components/group-header-actions';
+import { GroupHeaderLeftActions } from '@/components/group-header-left-actions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
 import { NativeUpdateCheck } from '@/components/NativeUpdateCheck';
@@ -70,7 +71,7 @@ const InviteAcceptDialog = lazy(() =>
   import('@/components/InviteAcceptDialog').then((m) => ({ default: m.InviteAcceptDialog })),
 );
 const ManageHostsHost = lazy(() =>
-  import('@/components/HostSwitcher').then((m) => ({ default: m.ManageHostsHost })),
+  import('@/components/manage-hosts-host').then((m) => ({ default: m.ManageHostsHost })),
 );
 const ClipboardManagerDialog = lazy(() =>
   import('@/components/ClipboardManager').then((m) => ({ default: m.ClipboardManagerDialog })),

@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { settingsIntentGroup, settingsIntentRank } from '@/lib/settings-intent-group';
+import { settingsIntentGroup } from '@/lib/settings-intent-group';
+import { settingsIntentRank } from '@/lib/settings-intent-rank';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { sectionBelongsToSurface } from '@/lib/settings-surface';
 

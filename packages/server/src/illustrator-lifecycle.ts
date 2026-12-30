@@ -16,7 +16,7 @@ import { planSave } from '@dockflow/client/lib/illustrator/plan-save';
 import { specFromPreset } from '@dockflow/client/lib/illustrator/spec-from-preset';
 import { templateCategories } from '@dockflow/client/lib/illustrator/template-categories';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

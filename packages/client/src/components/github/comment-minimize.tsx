@@ -7,8 +7,8 @@ import {
   COMMENT_MINIMIZE_CLASSIFIERS,
   type CommentMinimizeClassifier,
   type CommentMinimizedState,
-  minimizedReasonKey,
 } from '@/lib/github-comment-minimize';
+import { minimizedReasonKey } from '@/lib/minimized-reason-key';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from './github-error-toast';
 import { selectClassName } from './shared';

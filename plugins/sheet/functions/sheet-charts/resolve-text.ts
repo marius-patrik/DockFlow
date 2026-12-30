@@ -1,4 +1,4 @@
-import { parseA1Range } from '../sheet-a1-range';
+import { parseA1Range } from '../parse-a1-range';
 import type { SheetWorksheet } from '../sheet-model';
 import { cellValue } from './cell-value';
 

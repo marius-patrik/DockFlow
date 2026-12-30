@@ -5,10 +5,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { hostCapabilityGrants } from '../../../packages/client/src/db/tables/host-capability-grants';
-import {
-  planAccountOwnershipTransfer,
-  planWorkspaceOwnershipTransfer,
-} from '../../../packages/server/src/ownership-transfer';
+import { planAccountOwnershipTransfer } from '../../../packages/server/src/plan-account-ownership-transfer';
+import { planWorkspaceOwnershipTransfer } from '../../../packages/server/src/plan-workspace-ownership-transfer';
 import {
   capabilityAllows,
   ensureUserWorkspace,

@@ -32,7 +32,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { hostProcedure, protectedProcedure, t } from './procedure';
-import { resolveTool } from './tool-path';
+import { resolveTool } from './resolve-tool';
 
 const RUN_TIMEOUT_MS = 60_000;
 const MAX_RAW_BYTES = 64 * 1024 * 1024;

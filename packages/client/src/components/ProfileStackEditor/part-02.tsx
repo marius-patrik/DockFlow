@@ -47,7 +47,6 @@ import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { buildProfileImportReport } from '@/lib/profile-import/build-profile-import-report';
 import { profilePreviewSwatches } from '@/lib/profile-preview/profile-preview-swatches';
-import { unzipFiles, zipFiles } from '@/lib/profile-zip';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   allProfiles,
@@ -70,9 +69,11 @@ import {
   THEME_LAYER_KINDS,
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
+import { unzipFiles } from '@/lib/unzip-files';
 import { parseVsCodeIconThemeDocuments } from '@/lib/vscode-format/icon-theme-document';
 import { serializeVsCodeFileIconTheme } from '@/lib/vscode-format/serialize-vscode-file-icon-theme';
 import { serializeVsCodeProductIconTheme } from '@/lib/vscode-format/serialize-vscode-product-icon-theme';
+import { zipFiles } from '@/lib/zip-files';
 import { profileSyncInput } from './part-01';
 import { AddLayerRow } from './part-03';
 import { snapshotProfileLayers } from './snapshot-profile-layers';

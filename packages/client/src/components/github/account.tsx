@@ -14,15 +14,11 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import {
-  isArmoredGpgPublicKey,
-  isValidEmail,
-  parseSshPublicKey,
-  shortenKeyBlob,
-} from '@/lib/github-account';
 import type { GitHubRoute } from '@/lib/github-route';
-import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
-import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
+import { isArmoredGpgPublicKey } from '@/lib/is-armored-gpg-public-key';
+import { isValidEmail } from '@/lib/is-valid-email';
+import { parseSshPublicKey } from '@/lib/parse-ssh-public-key';
+import { shortenKeyBlob } from '@/lib/shorten-key-blob';
 import { useTRPC } from '@/lib/trpc';
 import { CodespacesSection } from './codespaces-section';
 import { CopilotSection } from './copilot-section';

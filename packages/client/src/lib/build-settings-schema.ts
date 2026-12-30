@@ -1,28 +1,10 @@
-/**
- * Settings form validation (zod schema built from settings.yaml).
- * Split from settings.ts: only the Settings panel validates, so zod
- * stays out of the shell chunk (perf budget).
- */
 import { z } from 'zod';
 import { isCssColor } from '@/lib/color/is-css-color';
 import type { SettingField, SettingsValues } from '@/lib/settings';
 import { ALL_FIELDS } from '@/lib/settings-schema';
+import { isCalendarDate } from './is-calendar-date';
 
-/** True only for a real calendar date in `YYYY-MM-DD` form:
- *  `2026-02-31` matches the shape but must not persist (downstream
- *  `Date` parsing turns it into a different day or `NaN`). */
-export function isCalendarDate(value: string): boolean {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-  if (!match) return false;
-  const year = Number(match[1]);
-  const month = Number(match[2]);
-  const day = Number(match[3]);
-  const date = new Date(Date.UTC(2000, month - 1, day));
-  date.setUTCFullYear(year);
-  return (
-    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
-  );
-}
+let cachedSettingsSchema: z.ZodType<SettingsValues> | null = null;
 
 function fieldSchema(field: SettingField): z.ZodType {
   switch (field.type) {
@@ -70,8 +52,6 @@ function fieldSchema(field: SettingField): z.ZodType {
   }
 }
 
-let cachedSettingsSchema: z.ZodType<SettingsValues> | null = null;
-
 /** Zod schema for the whole values record, built from settings.yaml (cached:
  *  validateSettings runs per keystroke in the Settings form).
  *  Unknown keys are deliberately not flagged: a record written by a
@@ -82,18 +62,4 @@ export function buildSettingsSchema(): z.ZodType<SettingsValues> {
     Object.fromEntries(ALL_FIELDS.map((field) => [field.key, fieldSchema(field)])),
   ) as z.ZodType<SettingsValues>;
   return cachedSettingsSchema;
-}
-
-/** Returns {fieldKey: message} for invalid values, empty when valid.
- *  A non-record root (null/array from corrupt storage) reports under
- *  the empty key instead of looking valid. */
-export function validateSettings(values: SettingsValues): Record<string, string> {
-  const result = buildSettingsSchema().safeParse(values);
-  if (result.success) return {};
-  const errors: Record<string, string> = {};
-  for (const issue of result.error.issues) {
-    const key = String(issue.path[0] ?? '');
-    if (!errors[key]) errors[key] = issue.message;
-  }
-  return errors;
 }

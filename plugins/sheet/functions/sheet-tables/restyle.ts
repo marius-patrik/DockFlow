@@ -1,4 +1,4 @@
-import { formatA1Range } from '../sheet-a1-range';
+import { formatA1Range } from '../format-a1-range';
 import type { SheetTable, SheetWorkbook, SheetWorksheet } from '../sheet-model';
 import { applyTableStyle, type TableStyleOptions } from '../sheet-styles';
 import { overlaps } from './overlaps';

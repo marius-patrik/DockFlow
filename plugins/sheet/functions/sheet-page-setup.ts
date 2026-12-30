@@ -1,5 +1,7 @@
-import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
-import { formatA1Range, parseA1Range, type SheetRange } from './sheet-a1-range';
+import { formatA1Range } from './format-a1-range';
+import { omitUndefined, type PartialUndefined } from './omit-undefined';
+import { parseA1Range } from './parse-a1-range';
+import type { SheetRange } from './sheet-a1-range';
 import {
   blankOutline,
   blankPageSetup,

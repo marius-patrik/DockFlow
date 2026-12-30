@@ -1,8 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  isReadonlyPath,
-  toggleReadonlyPath,
-} from '../../../packages/client/src/lib/readonly-editor';
+import { isReadonlyPath } from '../../../packages/client/src/lib/is-readonly-path';
+import { toggleReadonlyPath } from '../../../packages/client/src/lib/toggle-readonly-path';
 
 describe('toggleReadonlyPath', () => {
   test('clean file becomes readonly, then writable again', () => {

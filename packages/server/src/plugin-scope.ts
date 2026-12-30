@@ -17,9 +17,9 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { canAdministerAccounts } from './account-role';
 import { accountRoleFor } from './assistant';
 import { writeAuditAndOutbox } from './audit-outbox';
+import { canAdministerAccounts } from './can-administer-accounts';
 import {
   availablePluginIds,
   type PluginDiagnostic,

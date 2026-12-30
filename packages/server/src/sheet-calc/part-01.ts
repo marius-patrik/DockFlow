@@ -1,4 +1,4 @@
-import { cellToText } from '../sheet-criteria';
+import { cellToText } from '../cell-to-text';
 
 export type CellValue = string | number | boolean | null;
 

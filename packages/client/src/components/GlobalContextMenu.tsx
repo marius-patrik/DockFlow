@@ -24,7 +24,7 @@ import type { MenuState } from '@/components/context-menu/menu-state';
 import { runClipboardAction } from '@/components/context-menu/run-clipboard-action';
 import { buildShellElementActions } from '@/components/context-menu/shell-element-actions';
 import { buildWindowActions } from '@/components/context-menu/window-actions';
-import { ToolbarDropdownItems } from '@/components/toolbar-items';
+import { ToolbarDropdownItems } from '@/components/toolbar-dropdown-items';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,8 +60,8 @@ import {
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { PANEL_IDS, splitPanelById } from '@/lib/layout';
+import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
-import { parseHiddenStatusItems } from '@/lib/status-items';
 import { getToolbarContributions, groupContextActions, type ToolbarAction } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 

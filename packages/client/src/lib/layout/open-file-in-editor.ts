@@ -1,6 +1,6 @@
+import { decidePreviewOpen } from '@/lib/decide-preview-open';
 import { editorPanelId } from '@/lib/layout/editor-panel-id';
 import { EDITOR_FILE_COMPONENT, EDITOR_FILE_TAB } from '@/lib/layout/panel-registry';
-import { decidePreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 import { openTargetGroup } from './open-target-group';

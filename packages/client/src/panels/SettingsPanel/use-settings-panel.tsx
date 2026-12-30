@@ -18,7 +18,7 @@ import {
   type SettingsFieldRequest,
 } from '@/lib/palette/settings-field-request';
 import { SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
-import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
+import { resolveSettingsNavGrouping } from '@/lib/resolve-settings-nav-grouping';
 import {
   applySettings,
   defaultValues,
@@ -31,7 +31,6 @@ import {
   useSetting,
 } from '@/lib/settings';
 import { recordSettingsHistory } from '@/lib/settings-history/record-settings-history';
-import { resolveSettingsNavGrouping } from '@/lib/settings-intent-group';
 import {
   noteSettingsServerUpdatedAt,
   noteSettingsServerVersion,
@@ -52,7 +51,6 @@ import {
   surfaceTitle,
   viewBelongsToSurface,
 } from '@/lib/settings-surface';
-import { validateSettings } from '@/lib/settings-validation';
 import {
   isShellRegionHidden,
   SHELL_REGION_VISIBILITY_KEYS,
@@ -62,6 +60,7 @@ import { saveSettingsWithConflictChoice } from '@/lib/sync-conflict/save-setting
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { validateSettings } from '@/lib/validate-settings';
 import { useAppStore } from '@/store/app-store';
 
 export {

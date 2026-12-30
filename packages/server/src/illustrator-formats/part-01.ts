@@ -46,7 +46,7 @@ import {
   setStrokingRgbColor,
 } from 'pdf-lib';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from '../bounded-json';
+import { jsonObjectWithinBytes } from '../json-object-within-bytes';
 
 export const documentInput = jsonObjectWithinBytes(4 * 1024 * 1024);
 export const marksInput = z

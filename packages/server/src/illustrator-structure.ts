@@ -42,7 +42,7 @@ import { updateArtboard } from '@dockflow/client/lib/illustrator/update-artboard
 import { updateLayer } from '@dockflow/client/lib/illustrator/update-layer';
 import { visibleArtboards } from '@dockflow/client/lib/illustrator/visible-artboards';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

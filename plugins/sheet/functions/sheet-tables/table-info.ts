@@ -1,4 +1,4 @@
-import { formatA1Range } from '../sheet-a1-range';
+import { formatA1Range } from '../format-a1-range';
 import type { SheetTable, SheetWorksheet } from '../sheet-model';
 import type { TableInfo } from './part-01';
 

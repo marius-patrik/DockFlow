@@ -37,7 +37,7 @@ import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApp
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SidebarSection } from '@/components/SidebarSection';
 import { Tip } from '@/components/Tip';
-import { ToolbarMenubarItems } from '@/components/toolbar-items';
+import { ToolbarMenubarItems } from '@/components/toolbar-menubar-items';
 import { Button } from '@/components/ui/button';
 import { Menubar, MenubarContent, MenubarMenu, MenubarTrigger } from '@/components/ui/menubar';
 import {

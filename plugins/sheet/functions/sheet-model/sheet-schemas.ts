@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { blankOutline } from './blank-outline';
-import { blankPageSetup } from './blank-page-setup';
 
 export const sheetCellSchema = z.object({
   v: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(),
@@ -465,7 +464,7 @@ export const sheetWorksheetSchema = z.object({
   /** Inserted hyperlinks on this sheet (slice 15). */
   hyperlinks: z.array(sheetHyperlinkSchema).max(65_530).default([]),
   /** Page setup + scale to fit (slice 16). */
-  pageSetup: sheetPageSetupSchema.default(blankPageSetup),
+  pageSetup: sheetPageSetupSchema.default(() => sheetPageSetupSchema.parse({})),
   /** Formulas > Show Formulas toggle (slice 18). */
   showFormulas: z.boolean().default(false),
   /** Embedded chart objects (slice 18; forecast charts slice 21). */

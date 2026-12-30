@@ -1,4 +1,4 @@
-import { savedClosableTabIds } from '@/lib/pinned-tabs';
+import { savedClosableTabIds } from '@/lib/saved-closable-tab-ids';
 import { useAppStore } from '@/store/app-store';
 import { loadPinnedPanelIds } from './load-pinned-panel-ids';
 import { recordClosedEditor } from './panels-record-closed-editor';

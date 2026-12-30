@@ -1,9 +1,6 @@
 import type { SettingsNavItem } from '@/components/settings/SettingsNav';
-import {
-  type SettingsNavGrouping,
-  settingsIntentGroup,
-  settingsIntentRank,
-} from '@/lib/settings-intent-group';
+import { type SettingsNavGrouping, settingsIntentGroup } from '@/lib/settings-intent-group';
+import { settingsIntentRank } from '@/lib/settings-intent-rank';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
   type SettingsSurface,

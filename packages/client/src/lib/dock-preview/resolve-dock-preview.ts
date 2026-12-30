@@ -1,9 +1,7 @@
-import {
-  isPinnedActivityBarSide,
-  isPinnedDockAlign,
-  isPinnedDockPosition,
-  normalizePinnedPlacement,
-} from '@/lib/pinned-placement';
+import { isPinnedActivityBarSide } from '@/lib/is-pinned-activity-bar-side';
+import { isPinnedDockAlign } from '@/lib/is-pinned-dock-align';
+import { isPinnedDockPosition } from '@/lib/is-pinned-dock-position';
+import { normalizePinnedPlacement } from '@/lib/normalize-pinned-placement';
 import type { DockPreviewInput, DockPreviewModel } from './dock-preview-types';
 
 /** Canonical shared icon-token sizes (.agents/notes/plans/icon-size-tokens.md). */

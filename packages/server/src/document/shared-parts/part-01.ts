@@ -25,9 +25,10 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '@dockflow/lib/document-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonValueInput, jsonValueWithinBytes } from '../../bounded-json';
+import { jsonValueInput } from '../../bounded-json';
 import { readValidatedPayload } from '../../db/read-validated-payload';
 import { DocumentToolError } from '../../document-tools';
+import { jsonValueWithinBytes } from '../../json-value-within-bytes';
 import {
   fillPdfForm,
   listPdfFormFields,

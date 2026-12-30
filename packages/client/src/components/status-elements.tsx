@@ -33,13 +33,14 @@ import {
   unreadNotificationCount,
   useNotifications,
 } from '@/lib/notifications';
+import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
 import { resolveStatusItemDetail } from '@/lib/resolve-status-item-detail';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import type { ShellRegionId } from '@/lib/shell-layout';
 import { statusItemShedClass } from '@/lib/status-item-shed-class';
-import { parseHiddenStatusItems, visibleStatusItems } from '@/lib/status-items';
 import { type ToolbarStatusItem, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { visibleStatusItems } from '@/lib/visible-status-items';
 
 /**
  * Status-bar shell elements (VS Code parity slice 6, general

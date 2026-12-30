@@ -17,7 +17,7 @@ import { updatePatternSwatch } from '@dockflow/client/lib/illustrator/update-pat
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-24 procedures (parity §8 Patterns), auto-MCP. */

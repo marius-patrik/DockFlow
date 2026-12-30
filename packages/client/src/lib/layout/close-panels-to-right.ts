@@ -1,4 +1,4 @@
-import { closableTabIds } from '@/lib/pinned-tabs';
+import { closableTabIds } from '@/lib/closable-tab-ids';
 import { loadPinnedPanelIds } from './load-pinned-panel-ids';
 import { recordClosedEditor } from './panels-record-closed-editor';
 import { api } from './set-api';

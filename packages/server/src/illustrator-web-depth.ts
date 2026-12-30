@@ -21,7 +21,7 @@ import type { BatchItem, ColourTableEntry } from '@dockflow/client/lib/illustrat
 import { webSafeEntry } from '@dockflow/client/lib/illustrator/web-safe-entry';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-36 procedures (parity §22 Web/Export completion),

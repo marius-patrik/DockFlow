@@ -1,11 +1,9 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { videoLibraryItems } from '@dockflow/client/db/schema';
-import {
-  continueWatchingRow,
-  type PolicyEntry,
-  storagePolicyPlan,
-} from '@dockflow/client/lib/video-home';
+import { continueWatchingRow } from '@dockflow/client/lib/continue-watching-row';
+import { storagePolicyPlan } from '@dockflow/client/lib/storage-policy-plan';
+import type { PolicyEntry } from '@dockflow/client/lib/video-home';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

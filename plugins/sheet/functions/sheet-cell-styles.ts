@@ -1,5 +1,5 @@
-import { isControlCharacter } from '@dockflow/lib/is-control-character';
-import { parseA1Range } from './sheet-a1-range';
+import { isControlCharacter } from './is-control-character';
+import { parseA1Range } from './parse-a1-range';
 import { SHEET_BUILT_IN_CELL_STYLES } from './sheet-cell-style-catalogue';
 import {
   applyCellFormatToCells,

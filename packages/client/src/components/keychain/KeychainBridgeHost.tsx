@@ -11,8 +11,9 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { respondToCredentialsRequest, sendBrowserCommand } from '@/lib/browser-bridge';
-import { findBrowserFrameByIframe, findBrowserFrameBySource } from '@/lib/browser-frame-registry';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { findBrowserFrameByIframe } from '@/lib/find-browser-frame-by-iframe';
+import { findBrowserFrameBySource } from '@/lib/find-browser-frame-by-source';
 import {
   buildFillPayload,
   detectSaveCandidate,

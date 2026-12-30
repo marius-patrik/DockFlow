@@ -13,7 +13,7 @@ import { nextUnresolvedPin } from '@dockflow/client/lib/illustrator/next-unresol
 import { validateGuideColour } from '@dockflow/client/lib/illustrator/validate-guide-colour';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-30 procedures (parity §24 Accessibility), auto-MCP. */

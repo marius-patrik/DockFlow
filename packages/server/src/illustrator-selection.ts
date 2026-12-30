@@ -45,7 +45,7 @@ import { toggleAnchorRefs } from '@dockflow/client/lib/illustrator/toggle-anchor
 import { unlockAll } from '@dockflow/client/lib/illustrator/unlock-all';
 import { zoomToSelection } from '@dockflow/client/lib/illustrator/zoom-to-selection';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

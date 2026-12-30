@@ -13,7 +13,7 @@ import { setLivePaintGap } from '@dockflow/client/lib/illustrator/set-live-paint
 import { shapeBuilder } from '@dockflow/client/lib/illustrator/shape-builder';
 import { shaperScribble } from '@dockflow/client/lib/illustrator/shaper-scribble';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

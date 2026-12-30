@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { formatA1Range, parseA1Range } from '../../../plugins/sheet/functions/sheet-a1-range';
-import { blankWorkbook } from '../../../plugins/sheet/functions/sheet-model';
+import { formatA1Range } from '../../../packages/client/src/lib/format-a1-range';
+import { parseA1Range } from '../../../packages/client/src/lib/parse-a1-range';
+import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import {
   addConditionalFormat,
   addDataValidation,

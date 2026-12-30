@@ -3,7 +3,6 @@ import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import { initTRPC, TRPCError } from '@trpc/server';
 import { getAuth, type Session } from './auth';
 import { fetchUpstream } from './fetch-upstream';
-import { requireHostAccess } from './host-access';
 import {
   createIdempotencyStore,
   hashIdempotentProcedureRequest,
@@ -14,7 +13,7 @@ import {
   runIdempotent,
 } from './idempotency';
 import { mapDbError } from './map-db-error';
-import { ensurePersonalWorkspaceId } from './personal-workspace';
+import { requireHostAccess } from './require-host-access';
 
 export interface Context {
   session: Session | null;

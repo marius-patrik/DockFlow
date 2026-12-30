@@ -1,4 +1,4 @@
-import { formatA1Range } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
+import { formatA1Range } from '@dockflow/client/lib/format-a1-range';
 import {
   columnLetters,
   defaultCalculation,

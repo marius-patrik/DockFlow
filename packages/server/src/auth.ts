@@ -9,7 +9,7 @@ import { twoFactor } from 'better-auth/plugins';
 import { count } from 'drizzle-orm';
 import { acceptInviteForNewUser } from './accept-invite-signup';
 import { decideSignupAllowed } from './decide-signup-allowed';
-import { peekInviteSignupGrant } from './invite-signup-grant';
+import { peekInviteSignupGrant } from './peek-invite-signup-grant';
 import { type PasskeyConfig, resolvePasskeyConfig } from './resolve-passkey-config';
 import { resolveServerConfig, type ServerConfig } from './resolve-server-config';
 

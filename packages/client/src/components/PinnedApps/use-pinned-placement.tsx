@@ -1,4 +1,5 @@
-import { normalizePinnedPlacement, type PinnedPlacement } from '@/lib/pinned-placement';
+import { normalizePinnedPlacement } from '@/lib/normalize-pinned-placement';
+import type { PinnedPlacement } from '@/lib/pinned-placement';
 import { useSetting } from '@/lib/settings';
 
 export function usePinnedPlacement(): PinnedPlacement {

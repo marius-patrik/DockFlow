@@ -5,9 +5,9 @@ import {
 } from '@dockflow/client/db/workspace-schema';
 import { and, eq, gt, isNull } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';
-import { consumeInviteSignupGrant, restoreInviteSignupGrant } from './invite-signup-grant';
+import { consumeInviteSignupGrant } from './consume-invite-signup-grant';
 import type { requireDb } from './procedure';
-import { workspaceInviteRejection } from './workspace-invites';
+import { workspaceInviteRejection } from './workspace-invite-rejection';
 import { setRlsInviteTokenHash, setRlsUserId } from './workspace-rls';
 
 /**

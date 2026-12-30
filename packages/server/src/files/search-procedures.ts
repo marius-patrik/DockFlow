@@ -4,7 +4,9 @@ import { applyReplacementOnLine } from '@dockflow/client/lib/workspace-search/ap
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo';
-import { decodeFileBuffer, detectFileEncoding, encodeFileContent } from '../file-encoding';
+import { decodeFileBuffer } from '../decode-file-buffer';
+import { detectFileEncoding } from '../detect-file-encoding';
+import { encodeFileContent } from '../encode-file-content';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteRead } from '../hosts/remote-read';
 import { remoteSearch } from '../hosts/remote-search';

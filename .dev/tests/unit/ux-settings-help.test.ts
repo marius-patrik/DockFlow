@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveSettingsNavGrouping } from '../../../packages/client/src/lib/settings-intent-group';
+import { resolveSettingsNavGrouping } from '../../../packages/client/src/lib/resolve-settings-nav-grouping';
 import { settingsNavItems } from '../../../packages/client/src/panels/SettingsPanel/settings-nav-items';
 
 function navLabels(grouping: 'intent' | 'flat' | 'alphabetical') {

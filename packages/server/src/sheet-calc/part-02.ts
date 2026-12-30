@@ -1,7 +1,9 @@
 /** Part 2 of 3 — split from ../sheet-calc.ts; entry re-exports all parts. */
-import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { expandStructuredReferences } from '@dockflow/plugin-sheet/functions/sheet-tables';
-import { dateToExcelSerial, excelSerialToDate, matchesCriteria } from '../sheet-criteria';
+import { columnLetters, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { expandStructuredReferences } from '@dockflow/client/lib/sheet-tables';
+import { dateToExcelSerial } from '../date-to-excel-serial';
+import { excelSerialToDate } from '../excel-serial-to-date';
+import { matchesCriteria } from '../matches-criteria';
 import { FormulaError, type FormulaNode, FormulaParser } from '../sheet-formula-parser';
 import { evaluateExtendedFunction } from '../sheet-functions';
 import { displayedDecimals } from './displayed-decimals';

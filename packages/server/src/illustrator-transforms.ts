@@ -25,7 +25,7 @@ import type {
   ReferencePoint,
 } from '@dockflow/client/lib/illustrator/transform-system';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-26 procedures (parity §14 Transforms), auto-MCP. */

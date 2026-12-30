@@ -27,7 +27,7 @@ import { updateEnvelope } from '@dockflow/client/lib/illustrator/update-envelope
 import { updateRepeat } from '@dockflow/client/lib/illustrator/update-repeat';
 import type { WarpBrushTool } from '@dockflow/client/lib/illustrator/warp-brush';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

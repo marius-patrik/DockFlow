@@ -24,7 +24,8 @@ import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { parseGithubRemote, pullRequestPrefill } from '@/lib/github-remote';
+import { parseGithubRemote } from '@/lib/parse-github-remote';
+import { pullRequestPrefill } from '@/lib/pull-request-prefill';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**

@@ -27,7 +27,7 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchUpstream } from './fetch-upstream';
 import { hostProcedure, protectedProcedure } from './procedure';
-import { resolveTool } from './tool-path';
+import { resolveTool } from './resolve-tool';
 import { assertStreamUrlAllowed, fetchGuardedText, sanitizeHeaders } from './video-network';
 import { resolveWorkspacePath } from './workspace-path';
 

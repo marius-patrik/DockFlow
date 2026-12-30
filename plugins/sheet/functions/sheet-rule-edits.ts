@@ -1,5 +1,5 @@
-import { formatA1Range } from './sheet-a1-range';
-import { isValidDefinedName, type SheetWorkbook, type SheetWorksheet } from './sheet-model';
+import { formatA1Range } from '@/lib/format-a1-range';
+import { isValidDefinedName, type SheetWorkbook, type SheetWorksheet } from '@/lib/sheet-model';
 
 export type DefinedName = SheetWorkbook['definedNames'][number];
 export type ConditionalFormat = SheetWorksheet['conditionalFormats'][number];

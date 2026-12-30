@@ -1,4 +1,4 @@
-import { popClosedFile } from '@/lib/pinned-tabs';
+import { popClosedFile } from '@/lib/pop-closed-file';
 import { useAppStore } from '@/store/app-store';
 import { openFileInEditor } from './open-file-in-editor';
 

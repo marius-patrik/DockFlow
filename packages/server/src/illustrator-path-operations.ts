@@ -33,7 +33,7 @@ import { splitIntoGrid } from '@dockflow/client/lib/illustrator/split-into-grid'
 import { trimMarkSubpaths } from '@dockflow/client/lib/illustrator/trim-mark-subpaths';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

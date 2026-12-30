@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { DISCUSSION_REACTIONS, labelDiff } from '@/lib/github-discussion';
+import { DISCUSSION_REACTIONS } from '@/lib/github-discussion';
+import { labelDiff } from '@/lib/label-diff';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 

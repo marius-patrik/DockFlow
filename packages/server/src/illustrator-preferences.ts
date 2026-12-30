@@ -14,7 +14,7 @@ import { richBlack } from '@dockflow/client/lib/illustrator/rich-black';
 import { scratchQuotaCheck } from '@dockflow/client/lib/illustrator/scratch-quota-check';
 import { searchPreferences } from '@dockflow/client/lib/illustrator/search-preferences';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-29 procedures (parity §23 Preferences), auto-MCP. */

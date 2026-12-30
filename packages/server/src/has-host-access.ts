@@ -1,6 +1,5 @@
 import { user } from '@dockflow/client/db/auth-schema';
 import { getDb } from '@dockflow/client/db/index';
-import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { isMachineOwner } from './machine-owner';
 
@@ -30,13 +29,4 @@ export async function hasHostAccess(userId: string): Promise<boolean> {
   if (!row) return false;
   if (row.hostAccess === true) return true;
   return isMachineOwner({ id: userId, email: row.email });
-}
-
-export async function requireHostAccess(userId: string): Promise<void> {
-  if (!(await hasHostAccess(userId))) {
-    throw new TRPCError({
-      code: 'FORBIDDEN',
-      message: 'Host access required. The machine owner can grant it in Settings → Host access.',
-    });
-  }
 }

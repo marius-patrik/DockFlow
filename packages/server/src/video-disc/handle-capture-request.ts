@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { getAuth } from '../auth';
-import { hasHostAccess } from '../host-access';
+import { hasHostAccess } from '../has-host-access';
 import { CAPTURE_DIR } from './disc-source-types';
 import { captures } from './video-disc-procedures';
 

@@ -6,6 +6,8 @@
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { continueWatchingRow } from '../../packages/client/src/lib/continue-watching-row';
+import { storagePolicyPlan } from '../../packages/client/src/lib/storage-policy-plan';
 import { classifyAccess, mapAccessError } from '../../packages/client/src/lib/video-access';
 import {
   evaluateProfileDefaults,
@@ -64,7 +66,6 @@ import {
   assessHardLimits,
   VIDEO_HARD_LIMITS,
 } from '../../packages/client/src/lib/video-hard-limits';
-import { continueWatchingRow, storagePolicyPlan } from '../../packages/client/src/lib/video-home';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../../packages/client/src/lib/video-hotkeys';
 import { evaluateMenus, VIDEO_MENUS } from '../../packages/client/src/lib/video-menus';
 import {

@@ -38,7 +38,7 @@ import { smartGuidesComplete } from '@dockflow/client/lib/illustrator/smart-guid
 import { snapDrawingPointComplete } from '@dockflow/client/lib/illustrator/snap-drawing-point-complete';
 import { strokePreview } from '@dockflow/client/lib/illustrator/stroke-preview';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /**

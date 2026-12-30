@@ -14,7 +14,7 @@ import { resolvePackMessage } from '../../../packages/client/src/lib/language-pa
 import { setIcuMissingValue } from '../../../packages/client/src/lib/language-pack/set-icu-missing-value';
 import { validateIcuMessage } from '../../../packages/client/src/lib/language-pack/validate-icu-message';
 import { validateLanguagePack } from '../../../packages/client/src/lib/language-pack/validate-language-pack';
-import { zipFiles } from '../../../packages/client/src/lib/profile-zip';
+import { zipFiles } from '../../../packages/client/src/lib/zip-files';
 
 const csPack: LanguagePack = {
   manifest: {

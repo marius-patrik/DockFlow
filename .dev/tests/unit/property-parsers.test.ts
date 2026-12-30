@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import * as fc from 'fast-check';
-import { issueBranchName, parseGithubRemote } from '../../../packages/client/src/lib/github-remote';
+import { issueBranchName } from '../../../packages/client/src/lib/issue-branch-name';
+import { parseGithubRemote } from '../../../packages/client/src/lib/parse-github-remote';
 
 /** Property tests (fast-check, P0 #54): parsers never throw, round-trip. Seeded for replay. */
 fc.configureGlobal({ seed: 20261228, numRuns: 200 });

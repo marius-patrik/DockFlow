@@ -3,8 +3,12 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatA1Range, parseA1Range } from '../../functions/sheet-a1-range';
-import type { SheetWorkbook } from '../../functions/sheet-model';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import { formatA1Range } from '@/lib/format-a1-range';
+import { parseA1Range } from '@/lib/parse-a1-range';
+import type { SheetWorkbook } from '@/lib/sheet-model';
 import {
   addConditionalFormat,
   addDataValidation,

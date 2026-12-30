@@ -10,7 +10,7 @@ import { outlineStrokeFull } from '@dockflow/client/lib/illustrator/outline-stro
 import { strokePreviewBounds } from '@dockflow/client/lib/illustrator/stroke-preview-bounds';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Vector slice-23 procedures (parity §9 stroke): dash alignment probe,

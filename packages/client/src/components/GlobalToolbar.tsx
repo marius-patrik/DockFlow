@@ -2,7 +2,7 @@ import { ChevronDown, CircleHelp, Ellipsis } from 'lucide-react';
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
-import { ToolbarDropdownItems } from '@/components/toolbar-items';
+import { ToolbarDropdownItems } from '@/components/toolbar-dropdown-items';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,

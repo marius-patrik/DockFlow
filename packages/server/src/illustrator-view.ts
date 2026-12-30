@@ -18,7 +18,7 @@ import { validateContextMenuConfig } from '@dockflow/client/lib/illustrator/vali
 import { VIEW_CATALOGUE } from '@dockflow/client/lib/illustrator/view-system';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
 /** Illustrator slice-28 procedures (parity §18 View), auto-MCP. */

@@ -6,8 +6,8 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { asc } from 'drizzle-orm';
 import { z } from 'zod';
-import { effectiveAccountRole } from './account-role';
 import { assistantBridgeDir } from './assistant-bridge-dir';
+import { effectiveAccountRole } from './effective-account-role';
 import { isMachineOwner } from './machine-owner';
 import { protectedProcedure, requireDb, t } from './procedure';
 
