@@ -1,4 +1,4 @@
-import type { CadPreferences } from '../cad-types';
+import type { CadPreferences } from './cad-types';
 
 /**
  * Sketch draft-point snapping from preferences (settings-dead-b):

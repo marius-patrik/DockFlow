@@ -1,6 +1,6 @@
-import type { CadDesign } from '../cad-types';
 import { requireBody } from './bodies-require-body';
 import { withBodies } from './bodies-with-bodies';
+import type { CadDesign } from './cad-types';
 import { findMaterial } from './find-material';
 import { normalizeBodies } from './normalize-bodies';
 

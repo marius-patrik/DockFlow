@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../../cad-types';
+import type { CadSketchEntity } from '../cad-types';
 import { circleThrough } from './circle-through';
 import { dist } from './dist';
 import type { SketchPoint } from './part-01';

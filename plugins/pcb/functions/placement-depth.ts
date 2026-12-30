@@ -7,7 +7,7 @@
  * Locked items never move in group operations — they are reported.
  */
 import { type Board, type BoardGroup, type FootprintInstance, type Pad, ratsnest } from './board';
-import { footprintBounds, nextReference, normalizeAngle } from './placement';
+import { footprintBounds } from './placement';
 import { newUuid } from './schematic';
 
 const round6 = (value: number) => Math.round(value * 1e6) / 1e6;
@@ -414,3 +414,6 @@ export function courtyardHalos(board: Board, clearance: number): CourtyardHaloRe
   }
   return { clearance, halos, courtyardOverlaps, haloOverlaps };
 }
+export { copyGroup } from './copy-group';
+export { moveGroup } from './move-group';
+export { rotateGroup } from './rotate-group';

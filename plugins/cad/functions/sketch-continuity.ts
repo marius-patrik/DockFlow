@@ -24,7 +24,7 @@
  * (zero-length line, collinear arc points, non-positive radius,
  * non-finite coordinates) is refused by name instead of measured.
  */
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 import type { SketchPoint } from './sketch-geometry';
 
 export interface SketchContinuityInput {

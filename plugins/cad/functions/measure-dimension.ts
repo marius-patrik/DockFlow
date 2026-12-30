@@ -1,4 +1,4 @@
-import type { CadConstraint, CadSketchEntity } from '../cad-types';
+import type { CadConstraint, CadSketchEntity } from './cad-types';
 import type { SketchView } from './solve-sketch';
 import { layoutOf } from './solve-sketch-layout-of';
 import { measure } from './solve-sketch-measure';

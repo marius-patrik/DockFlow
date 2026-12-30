@@ -1,4 +1,4 @@
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { storageKey } from './schematic-clipboard-store-storage-key';
 
 export function stashSchematicClipboard(accountKey: string, text: string): void {

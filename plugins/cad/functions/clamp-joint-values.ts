@@ -1,4 +1,4 @@
-import type { CadJoint } from '../cad-types';
+import type { CadJoint } from './cad-types';
 
 /** Clamp joint channels to limits; rest fills an unset (NaN) channel. */
 export function clampJointValues(joint: CadJoint): {

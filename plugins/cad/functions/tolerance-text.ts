@@ -1,4 +1,4 @@
-import type { CadDrawingDimension } from '../cad-types';
+import type { CadDrawingDimension } from './cad-types';
 import { fitDeviations } from './fit-deviations';
 
 export function toleranceText(dimension: CadDrawingDimension, valueMm: number): string {

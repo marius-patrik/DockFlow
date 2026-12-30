@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 import { type CadScriptResult, SCRIPT_HELP } from './customisation';
 
 /**

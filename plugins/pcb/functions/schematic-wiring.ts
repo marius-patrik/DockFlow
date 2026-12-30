@@ -1,4 +1,10 @@
 import type { LabelShape, Schematic, SchematicLabel, Wire } from './schematic';
+import { compileNets } from './schematic/compile-nets';
+import { expandBusMembers } from './schematic/expand-bus-members';
+import { isBusName } from './schematic/is-bus-name';
+import { newUuid } from './schematic/new-uuid';
+import { placedPins } from './schematic/placed-pins';
+import { samePoint } from './schematic-wiring-same-point';
 
 export type RouteMode = 'orthogonal' | 'diagonal45' | 'free';
 
@@ -608,3 +614,4 @@ export function netAtPoint(schematic: Schematic, point: Point): NetAtPoint | nul
     ...(schematic.netColors[net.name] ? { color: schematic.netColors[net.name] } : {}),
   };
 }
+export { routeWire } from './route-wire';

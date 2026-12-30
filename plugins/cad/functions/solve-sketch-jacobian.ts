@@ -1,4 +1,4 @@
-import { type CadConstraint, type CadSketchEntity, constraintEntityIndexes } from '../cad-types';
+import { type CadConstraint, type CadSketchEntity, constraintEntityIndexes } from './cad-types';
 import type { Layout, Row, SketchView } from './solve-sketch';
 import { num } from './solve-sketch-num';
 import { residuals } from './solve-sketch-residuals';

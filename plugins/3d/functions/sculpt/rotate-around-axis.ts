@@ -1,4 +1,4 @@
-import type { Vec3 } from '@/lib/blender/scene-types/object-types';
+import type { Vec3 } from '../scene-types/object-types';
 
 /** Rotate a vector around a coordinate axis (radial symmetry). */
 export function rotateAroundAxis(v: Vec3, axis: number, angle: number): Vec3 {

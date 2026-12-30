@@ -1,4 +1,4 @@
-import type { CadElectronicsLink } from '../cad-types';
+import type { CadElectronicsLink } from './cad-types';
 import { componentBox } from './component-box';
 import type { ElectronicsFitReport } from './electronics';
 import { electronicsHash } from './electronics-hash';

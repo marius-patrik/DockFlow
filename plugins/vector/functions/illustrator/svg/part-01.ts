@@ -590,3 +590,10 @@ export interface ExportSvgOptions {
   /** Background rect colour (slice/matte background). */
   background?: string | undefined;
 }
+export { artNodes } from '../brushes/art-nodes';
+export { bristleSubpaths } from '../brushes/bristle-subpaths';
+export { calligraphicSubpaths } from '../brushes/calligraphic-subpaths';
+export { patternNodes } from '../brushes/pattern-nodes';
+export { sampleSubpath } from '../brushes/sample-subpath';
+export { scatterNodes } from '../brushes/scatter-nodes';
+export { widthOutlineSubpaths } from '../brushes/width-outline-subpaths';

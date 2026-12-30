@@ -1,5 +1,5 @@
-import type { HarmonyRule } from '@/lib/illustrator/colour';
-import type { BlendMode } from '@/lib/illustrator/model';
+import type { HarmonyRule } from '../../../functions/illustrator/colour';
+import type { BlendMode } from '../../../functions/illustrator/model';
 
 export const BLEND_MODES: BlendMode[] = [
   'normal',

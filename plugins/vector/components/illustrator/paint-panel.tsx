@@ -1,6 +1,6 @@
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import type { LivePaintGapSize } from '@/lib/illustrator/model';
+import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { Button } from '@dockflow/lib/components/ui/button';
+import type { LivePaintGapSize } from '../../functions/illustrator/model';
 import { btn, type PaintOptions } from './PaintPanel';
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';

@@ -4,3 +4,4 @@ export interface StrokeBounds {
   width: number;
   height: number;
 }
+export { outlineStrokeFull } from './outline-stroke-full';

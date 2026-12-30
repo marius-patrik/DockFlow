@@ -1,4 +1,4 @@
-import type { CadVersionInfo } from '../cad-types';
+import type { CadVersionInfo } from './cad-types';
 import { SOURCES } from './versioning';
 
 export function normalizeCadVersionInfo(raw: unknown): CadVersionInfo | null {

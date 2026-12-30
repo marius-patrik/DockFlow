@@ -51,3 +51,9 @@ export interface SculptMultiresStatistics {
   /** Vertex/face counts per level, base first. */
   levels: Array<{ vertices: number; faces: number }>;
 }
+export { applySculptMultiresOperator } from './apply-sculpt-multires-operator';
+export { cloneMultires } from './clone-multires';
+export { multiresOf } from './multires-of';
+export { multiresStatistics } from './multires-statistics';
+export { subdivideLevel } from './subdivide-level';
+export { syncMultiresAfterEdit } from './sync-multires-after-edit';

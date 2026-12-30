@@ -1,4 +1,4 @@
-import type { CadAxis } from '../../cad-types';
+import type { CadAxis } from '../cad-types';
 import { add } from './add';
 import { cross } from './cross';
 import { dot } from './dot';

@@ -1,4 +1,4 @@
-import type { CadSimulationSelector, CadSimulationStudy } from '../../cad-types';
+import type { CadSimulationSelector, CadSimulationStudy } from '../cad-types';
 import { num } from './num';
 import { selectNodes } from './select-nodes';
 import type { Grid } from './simulation-types';

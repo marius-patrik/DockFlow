@@ -1,4 +1,4 @@
-import type { CadSimulationResult } from '../../cad-types';
+import type { CadSimulationResult } from '../cad-types';
 import { num } from './num';
 
 /** Probe the solved field at the node nearest a point. */

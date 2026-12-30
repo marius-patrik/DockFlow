@@ -1,4 +1,4 @@
-import type { CadBodyResult } from '../cad-types';
+import type { CadBodyResult } from './cad-types';
 
 /** Per-body properties readout: volume, area, mass, centroid, inertia. */
 export function bodyProperties(row: CadBodyResult) {

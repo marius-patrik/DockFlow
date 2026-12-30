@@ -1,4 +1,4 @@
-import type { Vec3 } from '@/lib/blender/scene-types/object-types';
+import type { Vec3 } from '../scene-types/object-types';
 import type { SculptDab } from './sculpt-types';
 
 export function mirroredDabs(dab: SculptDab, symmetry: [boolean, boolean, boolean]): SculptDab[] {

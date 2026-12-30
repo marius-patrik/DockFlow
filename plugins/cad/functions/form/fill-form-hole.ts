@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { bodyEdgeKey } from './body-edge-key';
 import { centroid } from './centroid';
 import { cloneBody } from './clone-body';

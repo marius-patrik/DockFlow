@@ -1,4 +1,4 @@
-import type { CadDesign, CadSketchFeature } from '../cad-types';
+import type { CadDesign, CadSketchFeature } from './cad-types';
 
 /** Sketches grouped by owning component (absent componentId = root). */
 export function sketchesByComponent(

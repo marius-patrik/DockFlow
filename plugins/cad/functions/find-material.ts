@@ -1,5 +1,5 @@
-import type { CadDesign, CadPhysicalMaterial } from '../cad-types';
 import { allMaterials } from './all-materials';
+import type { CadDesign, CadPhysicalMaterial } from './cad-types';
 
 export function findMaterial(
   design: CadDesign,

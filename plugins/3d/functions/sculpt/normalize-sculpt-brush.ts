@@ -1,6 +1,6 @@
-import { normalizeBrushTexture } from '@/lib/blender/normalize-brush-texture';
-import type { Vec3 } from '@/lib/blender/scene-types/object-types';
-import type { SculptStrokeMethod } from '@/lib/blender/sculpt-stroke';
+import { normalizeBrushTexture } from '../normalize-brush-texture';
+import type { Vec3 } from '../scene-types/object-types';
+import type { SculptStrokeMethod } from '../sculpt-stroke';
 import { defaultSculptBrush } from './default-sculpt-brush';
 import { clamp, SCULPT_BRUSHES, type SculptBrush } from './sculpt-types';
 

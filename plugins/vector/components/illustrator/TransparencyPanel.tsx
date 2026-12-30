@@ -1,18 +1,18 @@
-import { Button } from '@/components/ui/button';
-import { expandAppearance } from '@/lib/illustrator/evaluate';
-import { flattenTransparency } from '@/lib/illustrator/flatten-transparency';
-import { makeClippingMask } from '@/lib/illustrator/make-clipping-mask';
-import { makeOpacityMask } from '@/lib/illustrator/make-opacity-mask';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { expandAppearance } from '../../functions/illustrator/evaluate';
+import { flattenTransparency } from '../../functions/illustrator/flatten-transparency';
+import { makeClippingMask } from '../../functions/illustrator/make-clipping-mask';
+import { makeOpacityMask } from '../../functions/illustrator/make-opacity-mask';
 import {
   BLEND_MODES,
   type BlendMode,
   type VectorDocument,
   type VectorNode,
-} from '@/lib/illustrator/model';
-import { releaseClippingMask } from '@/lib/illustrator/release-clipping-mask';
-import { releaseOpacityMask } from '@/lib/illustrator/release-opacity-mask';
-import { setOpacityMaskOptions } from '@/lib/illustrator/set-opacity-mask-options';
-import { setTransparency } from '@/lib/illustrator/set-transparency';
+} from '../../functions/illustrator/model';
+import { releaseClippingMask } from '../../functions/illustrator/release-clipping-mask';
+import { releaseOpacityMask } from '../../functions/illustrator/release-opacity-mask';
+import { setOpacityMaskOptions } from '../../functions/illustrator/set-opacity-mask-options';
+import { setTransparency } from '../../functions/illustrator/set-transparency';
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { Sel } from './panel-controls-sel';

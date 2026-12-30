@@ -3,7 +3,7 @@ import {
   type CadPointRef,
   type CadSketchEntity,
   constraintEntityIndexes,
-} from '../cad-types';
+} from './cad-types';
 import { entityPoint } from './entity-point';
 import { entityRadius } from './entity-radius';
 import type { InferredConstraint, SketchPoint } from './sketch-dimensions';

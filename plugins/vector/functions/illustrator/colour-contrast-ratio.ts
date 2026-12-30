@@ -1,4 +1,4 @@
-import { parseCssColor } from '../color/parse-css-color';
+import { parseCssColor } from '@dockflow/lib/color/parse-css-color';
 
 /** WCAG contrast ratio between two colours (1..21). */
 export function contrastRatio(first: string, second: string): number {

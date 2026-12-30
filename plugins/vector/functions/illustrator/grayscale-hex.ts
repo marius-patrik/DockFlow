@@ -1,5 +1,5 @@
-import { parseCssColor } from '../color/parse-css-color';
-import { rgbaToHex } from '../color/rgba-to-hex';
+import { parseCssColor } from '@dockflow/lib/color/parse-css-color';
+import { rgbaToHex } from '@dockflow/lib/color/rgba-to-hex';
 
 export function grayscaleHex(color: string): string {
   const rgba = parseCssColor(color) ?? { r: 0, g: 0, b: 0, a: 1 };

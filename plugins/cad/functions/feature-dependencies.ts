@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 
 function collectReferencedIds(value: unknown, known: Set<string>, into: Set<string>): void {
   if (typeof value === 'string') {

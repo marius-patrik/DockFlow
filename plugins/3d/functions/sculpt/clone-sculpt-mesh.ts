@@ -1,4 +1,4 @@
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types/object-types';
+import type { BlenderMesh, Vec3 } from '../scene-types/object-types';
 import { sculptDataOf } from './sculpt-data-of';
 import { clamp } from './sculpt-types';
 

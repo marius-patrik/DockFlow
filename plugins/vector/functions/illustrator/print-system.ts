@@ -85,3 +85,4 @@ export interface AttributesPatch {
   knockoutGroup?: boolean | undefined;
   hyperlink?: string | undefined;
 }
+export { flattenerRegions } from './flattener-regions';

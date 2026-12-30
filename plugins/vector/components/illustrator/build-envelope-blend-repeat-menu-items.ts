@@ -1,13 +1,13 @@
-import { defaultBlend } from '@/lib/illustrator/default-blend';
-import { defaultEnvelope } from '@/lib/illustrator/default-envelope';
-import { defaultRepeat } from '@/lib/illustrator/default-repeat';
-import { expandAppearance } from '@/lib/illustrator/evaluate';
-import { makeBlend } from '@/lib/illustrator/make-blend';
-import { makeEnvelope } from '@/lib/illustrator/make-envelope';
-import { makeRepeat } from '@/lib/illustrator/make-repeat';
-import { releaseEnvelope } from '@/lib/illustrator/release-envelope';
-import { reverseBlend } from '@/lib/illustrator/reverse-blend';
-import type { ToolbarAction } from '@/lib/toolbar';
+import type { ToolbarAction } from '@dockflow/lib/toolbar';
+import { defaultBlend } from '../../functions/illustrator/default-blend';
+import { defaultEnvelope } from '../../functions/illustrator/default-envelope';
+import { defaultRepeat } from '../../functions/illustrator/default-repeat';
+import { expandAppearance } from '../../functions/illustrator/evaluate';
+import { makeBlend } from '../../functions/illustrator/make-blend';
+import { makeEnvelope } from '../../functions/illustrator/make-envelope';
+import { makeRepeat } from '../../functions/illustrator/make-repeat';
+import { releaseEnvelope } from '../../functions/illustrator/release-envelope';
+import { reverseBlend } from '../../functions/illustrator/reverse-blend';
 import type { EffectMenuContext } from './effects-menus';
 
 /** Object > Envelope/Blend/Repeat submenu items (parity §14). */

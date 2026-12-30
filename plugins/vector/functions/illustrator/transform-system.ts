@@ -55,3 +55,8 @@ export interface PuppetPin {
   to: Vec;
   depth?: number | undefined;
 }
+export { applyDialogTransform } from './apply-dialog-transform';
+export { freeDistort } from './free-distort';
+export { parseUnitExpression } from './parse-unit-expression';
+export { puppetPinOrder } from './puppet-pin-order';
+export { referencePointCoords } from './reference-point-coords';

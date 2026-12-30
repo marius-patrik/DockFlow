@@ -50,3 +50,4 @@ export function evaluateCadExpression(text: string, values: ReadonlyMap<string, 
   if (!Number.isFinite(value.value)) throw new Error(`expression "${text}": result is not finite`);
   return value.value;
 }
+export { cadExpressionDependencies } from './cad-expression-dependencies';

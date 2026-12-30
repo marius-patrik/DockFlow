@@ -108,11 +108,19 @@ function solveVoltages(
     if (!component.has(edge.a) || !component.has(edge.b)) continue;
     const ia = index.get(edge.a);
     const ib = index.get(edge.b);
-    if (ia !== undefined) (matrix[ia] as number[])[ia] += edge.conductance;
-    if (ib !== undefined) (matrix[ib] as number[])[ib] += edge.conductance;
+    if (ia !== undefined) {
+      const row = matrix[ia] as number[];
+      row[ia] = (row[ia] as number) + edge.conductance;
+    }
+    if (ib !== undefined) {
+      const row = matrix[ib] as number[];
+      row[ib] = (row[ib] as number) + edge.conductance;
+    }
     if (ia !== undefined && ib !== undefined) {
-      (matrix[ia] as number[])[ib] -= edge.conductance;
-      (matrix[ib] as number[])[ia] -= edge.conductance;
+      const rowA = matrix[ia] as number[];
+      const rowB = matrix[ib] as number[];
+      rowA[ib] = (rowA[ib] as number) - edge.conductance;
+      rowB[ia] = (rowB[ia] as number) - edge.conductance;
     }
   }
   (matrix[index.get(source) as number] as number[])[n] = currentA;
@@ -133,8 +141,9 @@ function solveVoltages(
       if (row === col) continue;
       const factor = ((matrix[row] as number[])[col] as number) / (pivotRow[col] as number);
       if (factor === 0) continue;
+      const targetRow = matrix[row] as number[];
       for (let k = col; k <= n; k++)
-        (matrix[row] as number[])[k] -= factor * (pivotRow[k] as number);
+        targetRow[k] = (targetRow[k] as number) - factor * (pivotRow[k] as number);
     }
   }
   const voltage = new Map<string, number>([[sink, 0]]);

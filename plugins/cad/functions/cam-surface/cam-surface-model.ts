@@ -6,6 +6,9 @@ import type {
   CadCamSurface,
   CadCamTool,
 } from '../cad-types';
+import { clamp } from './clamp';
+import { geometryBounds } from './geometry-bounds';
+import { pointInPolygon } from './point-in-polygon';
 
 export type Pt = [number, number];
 

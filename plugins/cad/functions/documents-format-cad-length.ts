@@ -1,5 +1,5 @@
-import type { CadDocumentMeta } from '../cad-types';
 import { cadLengthInUnit } from './cad-length-in-unit';
+import type { CadDocumentMeta } from './cad-types';
 
 function gcd(a: number, b: number): number {
   return b === 0 ? a : gcd(b, a % b);

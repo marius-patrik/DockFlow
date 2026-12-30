@@ -1,4 +1,4 @@
-import type { CadFilletStation } from '../cad-types';
+import type { CadFilletStation } from './cad-types';
 import { finite } from './dress-up-finite';
 
 /** Interpolated radius of a station law at `at` (0..1). */

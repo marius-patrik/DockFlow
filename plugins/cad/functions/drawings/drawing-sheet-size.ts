@@ -1,4 +1,4 @@
-import type { CadDrawingSheet } from '../../cad-types';
+import type { CadDrawingSheet } from '../cad-types';
 import { DRAWING_SHEET_PRESETS } from './drawing-types';
 
 export function drawingSheetSize(sheet: CadDrawingSheet): { widthMm: number; heightMm: number } {

@@ -1,4 +1,4 @@
-import type { CadAccessibilityState } from '../cad-types';
+import type { CadAccessibilityState } from './cad-types';
 
 /** Alt text for a component/render, falling back to its name. */
 export function altTextFor(

@@ -1,15 +1,19 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { applyEffectToSelection } from '@/lib/illustrator/apply-effect-to-selection';
-import { defaultBlend } from '@/lib/illustrator/default-blend';
-import { defaultEnvelope } from '@/lib/illustrator/default-envelope';
-import { defaultRepeat } from '@/lib/illustrator/default-repeat';
-import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
-import { expandAppearance } from '@/lib/illustrator/evaluate';
-import { makeBlend } from '@/lib/illustrator/make-blend';
-import { makeEnvelope } from '@/lib/illustrator/make-envelope';
-import { makeRepeat } from '@/lib/illustrator/make-repeat';
+
+import { applyEffectToSelection } from '../../functions/illustrator/apply-effect-to-selection';
+import { defaultBlend } from '../../functions/illustrator/default-blend';
+import { defaultEnvelope } from '../../functions/illustrator/default-envelope';
+import { defaultRepeat } from '../../functions/illustrator/default-repeat';
+import {
+  defaultEffect,
+  EFFECT_CATALOG,
+  EFFECT_LABELS,
+} from '../../functions/illustrator/effect-catalog';
+import { expandAppearance } from '../../functions/illustrator/evaluate';
+import { makeBlend } from '../../functions/illustrator/make-blend';
+import { makeEnvelope } from '../../functions/illustrator/make-envelope';
+import { makeRepeat } from '../../functions/illustrator/make-repeat';
 import {
   BLEND_MODES,
   type LiveEffect,
@@ -17,17 +21,17 @@ import {
   type VectorDocument,
   type VectorNode,
   WARP_STYLES,
-} from '@/lib/illustrator/model';
-import { moveEffect } from '@/lib/illustrator/move-effect';
-import { releaseEnvelope } from '@/lib/illustrator/release-envelope';
-import { removeEffect } from '@/lib/illustrator/remove-effect';
-import { reverseBlend } from '@/lib/illustrator/reverse-blend';
-import { THREE_D_POSITION_PRESETS } from '@/lib/illustrator/three-d';
-import { updateBlend } from '@/lib/illustrator/update-blend';
-import { updateEffect } from '@/lib/illustrator/update-effect';
-import { updateEnvelope } from '@/lib/illustrator/update-envelope';
-import { updateRepeat } from '@/lib/illustrator/update-repeat';
-import type { WarpBrushTool } from '@/lib/illustrator/warp-brush';
+} from '../../functions/illustrator/model';
+import { moveEffect } from '../../functions/illustrator/move-effect';
+import { releaseEnvelope } from '../../functions/illustrator/release-envelope';
+import { removeEffect } from '../../functions/illustrator/remove-effect';
+import { reverseBlend } from '../../functions/illustrator/reverse-blend';
+import { THREE_D_POSITION_PRESETS } from '../../functions/illustrator/three-d';
+import { updateBlend } from '../../functions/illustrator/update-blend';
+import { updateEffect } from '../../functions/illustrator/update-effect';
+import { updateEnvelope } from '../../functions/illustrator/update-envelope';
+import { updateRepeat } from '../../functions/illustrator/update-repeat';
+import type { WarpBrushTool } from '../../functions/illustrator/warp-brush';
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { Sel } from './panel-controls-sel';

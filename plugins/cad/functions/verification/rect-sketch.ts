@@ -1,4 +1,4 @@
-import type { CadFeature } from '../../cad-types';
+import type { CadFeature } from '../cad-types';
 
 export const rectSketch = (id: string, width: number, height: number): CadFeature => ({
   id,

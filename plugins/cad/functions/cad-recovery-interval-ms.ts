@@ -1,4 +1,4 @@
-import type { CadPreferences } from '../cad-types';
+import type { CadPreferences } from './cad-types';
 
 /**
  * Crash-recovery snapshot interval from preferences: stock 300 s

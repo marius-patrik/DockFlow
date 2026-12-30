@@ -1,4 +1,4 @@
-import type { CadElectronicsKeepOut, CadElectronicsLink } from '../cad-types';
+import type { CadElectronicsKeepOut, CadElectronicsLink } from './cad-types';
 import type { Point } from './electronics';
 import { clamp } from './electronics-clamp';
 

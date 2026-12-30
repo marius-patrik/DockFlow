@@ -1,19 +1,19 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { breakSymbolLink } from '@/lib/illustrator/break-symbol-link';
-import { createSymbolFromSelection } from '@/lib/illustrator/create-symbol-from-selection';
-import { deleteUnusedSymbols } from '@/lib/illustrator/delete-unused-symbols';
-import { duplicateSymbol } from '@/lib/illustrator/duplicate-symbol';
-import { expandSymbolInstance } from '@/lib/illustrator/evaluate';
-import { expandSymbolSet } from '@/lib/illustrator/expand-symbol-set';
-import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
-import { redefineSymbol } from '@/lib/illustrator/redefine-symbol';
-import { replaceSymbolInstances } from '@/lib/illustrator/replace-symbol-instances';
-import { symbolInstanceCount } from '@/lib/illustrator/symbol-instance-count';
-import type { SymbolismTool } from '@/lib/illustrator/symbols';
-import { promptText } from '@/lib/prompt/prompt-text';
+
+import { breakSymbolLink } from '../../functions/illustrator/break-symbol-link';
+import { createSymbolFromSelection } from '../../functions/illustrator/create-symbol-from-selection';
+import { deleteUnusedSymbols } from '../../functions/illustrator/delete-unused-symbols';
+import { duplicateSymbol } from '../../functions/illustrator/duplicate-symbol';
+import { expandSymbolInstance } from '../../functions/illustrator/evaluate';
+import { expandSymbolSet } from '../../functions/illustrator/expand-symbol-set';
+import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
+import { redefineSymbol } from '../../functions/illustrator/redefine-symbol';
+import { replaceSymbolInstances } from '../../functions/illustrator/replace-symbol-instances';
+import { symbolInstanceCount } from '../../functions/illustrator/symbol-instance-count';
+import type { SymbolismTool } from '../../functions/illustrator/symbols';
+
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { Sel } from './panel-controls-sel';

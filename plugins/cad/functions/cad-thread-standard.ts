@@ -1,4 +1,4 @@
-import type { CadPreferences } from '../cad-types';
+import type { CadPreferences } from './cad-types';
 
 /** Thread-standard preference mapped to the hole/thread spec standard. */
 export function cadThreadStandard(prefs: CadPreferences): 'iso-metric' | 'unc' | 'bsp' {

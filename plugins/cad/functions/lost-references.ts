@@ -1,4 +1,4 @@
-import type { CadDesign, CadFeature } from '../cad-types';
+import type { CadDesign, CadFeature } from './cad-types';
 import { type CadLostReference, REFERENCE_FIELDS } from './history-depth';
 
 /** Dangling sketch/plane/section/host references (topo naming). */

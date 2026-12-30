@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 import type { Point } from './electronics';
 
 /**

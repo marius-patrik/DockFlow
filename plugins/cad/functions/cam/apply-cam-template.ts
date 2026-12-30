@@ -1,5 +1,5 @@
-import type { CadCamOperation, CadCamOperationTemplate } from '../../cad-types';
-import { omitUndefined } from '../../omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import type { CadCamOperation, CadCamOperationTemplate } from '../cad-types';
 
 export function applyCamTemplate(
   operation: CadCamOperation,

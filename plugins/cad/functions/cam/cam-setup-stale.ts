@@ -1,4 +1,4 @@
-import type { CadCamBounds, CadCamSetup, CadCamTool } from '../../cad-types';
+import type { CadCamBounds, CadCamSetup, CadCamTool } from '../cad-types';
 import { camSetupHash } from './cam-setup-hash';
 
 export function camSetupStale(

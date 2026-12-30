@@ -1,4 +1,4 @@
-import type { CadVersioning } from '../cad-types';
+import type { CadVersioning } from './cad-types';
 
 export function normalizeCadVersioning(raw: unknown): CadVersioning {
   const fallback: CadVersioning = { branchName: 'main', referencePins: {} };

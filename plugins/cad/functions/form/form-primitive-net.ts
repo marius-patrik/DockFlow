@@ -1,4 +1,4 @@
-import type { CadFormPrimitive } from '../../cad-types';
+import type { CadFormPrimitive } from '../cad-types';
 import { add } from './add';
 import { clampInt } from './clamp-int';
 import { type FormNet, NetBuilder, type Vec3 } from './form-types';

@@ -42,3 +42,19 @@ export type MaterialSlotOperator =
   | 'moveDown'
   | 'copyFromObject'
   | 'linkFromObject';
+export { applySlotOperator } from './apply-slot-operator';
+export { assignFacesToSlot } from './assign-faces-to-slot';
+export { defaultMaterial } from './default-material';
+export { defaultPrincipled } from './default-principled';
+export { hexToLinear } from './hex-to-linear';
+export { linearToHex } from './linear-to-hex';
+export { materialLibrary } from './material-library';
+export { materialPreviewSvg } from './material-preview-svg';
+export { materialStatistics } from './material-statistics';
+export { materialToGltf } from './material-to-gltf';
+export { materialViewportParams } from './material-viewport-params';
+export { normalizeMaterial } from './normalize-material';
+export { normalizeMaterials } from './normalize-materials';
+export { normalizePrincipled } from './normalize-principled';
+export { selectFacesBySlot } from './select-faces-by-slot';
+export { uniqueMaterialName } from './unique-material-name';

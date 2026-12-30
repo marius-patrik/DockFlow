@@ -1,5 +1,5 @@
-import type { CadAccessibilityState } from '../cad-types';
 import type { CadLocale } from './accessibility';
+import type { CadAccessibilityState } from './cad-types';
 import { colourMapAt } from './colour-map-at';
 import { formatCadNumber } from './format-cad-number';
 

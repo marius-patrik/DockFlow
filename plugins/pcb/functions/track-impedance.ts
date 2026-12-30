@@ -23,3 +23,5 @@ export interface TrackSegmentImpedance extends TrackImpedanceReadout {
   lengthMm: number;
   delayPs: number;
 }
+export { trackImpedanceReadout } from './track-impedance-readout';
+export { trackSegmentsImpedanceReadout } from './track-segments-impedance-readout';

@@ -1,4 +1,4 @@
-import type { Vec } from '@/lib/illustrator/model';
+import type { Vec } from '../../../functions/illustrator/model';
 import { numAt } from './part-01-num-at';
 import { vecAt } from './part-01-vec-at';
 

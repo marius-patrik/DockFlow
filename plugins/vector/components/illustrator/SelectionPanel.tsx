@@ -1,42 +1,42 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { applySavedSelection } from '@/lib/illustrator/apply-saved-selection';
-import { applyTransformSpec } from '@/lib/illustrator/apply-transform-spec';
-import { boundsOf } from '@/lib/illustrator/bounds-of';
-import { copyNodes } from '@/lib/illustrator/copy-nodes';
-import { cutNodes } from '@/lib/illustrator/cut-nodes';
-import { defaultMagicWand } from '@/lib/illustrator/default-magic-wand';
-import { deleteSavedSelection } from '@/lib/illustrator/delete-saved-selection';
-import { findByName } from '@/lib/illustrator/find-by-name';
-import { hideSelected } from '@/lib/illustrator/hide-selected';
-import { identityTransform } from '@/lib/illustrator/identity-transform';
-import { lockSelected } from '@/lib/illustrator/lock-selected';
-import { magicWand } from '@/lib/illustrator/magic-wand';
-import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
-import { moveFromDistanceAngle } from '@/lib/illustrator/move-from-distance-angle';
-import { pasteClipboard } from '@/lib/illustrator/paste-clipboard';
-import { renameSavedSelection } from '@/lib/illustrator/rename-saved-selection';
-import { saveSelection } from '@/lib/illustrator/save-selection';
-import { selectAll } from '@/lib/illustrator/select-all';
-import { selectInverse } from '@/lib/illustrator/select-inverse';
-import { selectObject } from '@/lib/illustrator/select-object';
-import { selectOnActiveArtboard } from '@/lib/illustrator/select-on-active-artboard';
-import { selectSame } from '@/lib/illustrator/select-same';
+
+import { applySavedSelection } from '../../functions/illustrator/apply-saved-selection';
+import { applyTransformSpec } from '../../functions/illustrator/apply-transform-spec';
+import { boundsOf } from '../../functions/illustrator/bounds-of';
+import { copyNodes } from '../../functions/illustrator/copy-nodes';
+import { cutNodes } from '../../functions/illustrator/cut-nodes';
+import { defaultMagicWand } from '../../functions/illustrator/default-magic-wand';
+import { deleteSavedSelection } from '../../functions/illustrator/delete-saved-selection';
+import { findByName } from '../../functions/illustrator/find-by-name';
+import { hideSelected } from '../../functions/illustrator/hide-selected';
+import { identityTransform } from '../../functions/illustrator/identity-transform';
+import { lockSelected } from '../../functions/illustrator/lock-selected';
+import { magicWand } from '../../functions/illustrator/magic-wand';
+import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
+import { moveFromDistanceAngle } from '../../functions/illustrator/move-from-distance-angle';
+import { pasteClipboard } from '../../functions/illustrator/paste-clipboard';
+import { renameSavedSelection } from '../../functions/illustrator/rename-saved-selection';
+import { saveSelection } from '../../functions/illustrator/save-selection';
+import { selectAll } from '../../functions/illustrator/select-all';
+import { selectInverse } from '../../functions/illustrator/select-inverse';
+import { selectObject } from '../../functions/illustrator/select-object';
+import { selectOnActiveArtboard } from '../../functions/illustrator/select-on-active-artboard';
+import { selectSame } from '../../functions/illustrator/select-same';
 import type {
   ClipboardPayload,
   MagicWandOptions,
   ObjectCriterion,
   PasteMode,
   SameCriterion,
-} from '@/lib/illustrator/selection';
-import { selectionHighlights } from '@/lib/illustrator/selection-highlights';
-import type { TransformSpec } from '@/lib/illustrator/selection-transform';
-import { setSelectionTransform } from '@/lib/illustrator/set-selection-transform';
-import { showAll } from '@/lib/illustrator/show-all';
-import { unlockAll } from '@/lib/illustrator/unlock-all';
-import { promptText } from '@/lib/prompt/prompt-text';
+} from '../../functions/illustrator/selection';
+import { selectionHighlights } from '../../functions/illustrator/selection-highlights';
+import type { TransformSpec } from '../../functions/illustrator/selection-transform';
+import { setSelectionTransform } from '../../functions/illustrator/set-selection-transform';
+import { showAll } from '../../functions/illustrator/show-all';
+import { unlockAll } from '../../functions/illustrator/unlock-all';
+
 import { panelHeading } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { TransformPanel } from './TransformPanel';

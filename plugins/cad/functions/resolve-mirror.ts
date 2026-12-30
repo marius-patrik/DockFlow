@@ -1,5 +1,5 @@
-import type { CadMirrorFeature, CadPatternTargetType } from '../cad-types';
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
+import type { CadMirrorFeature, CadPatternTargetType } from './cad-types';
 import {
   FACE_NORMALS,
   MIRROR_FACES,

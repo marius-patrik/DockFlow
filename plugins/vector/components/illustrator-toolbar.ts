@@ -1,11 +1,11 @@
-import { buildEffectMenuItem } from '@/components/illustrator/build-effect-menu-item';
-import { buildEnvelopeBlendRepeatMenuItems } from '@/components/illustrator/build-envelope-blend-repeat-menu-items';
-import { buildVectorMenuItems } from '@/components/illustrator/vector-menus';
-import { expandAppearance } from '@/lib/illustrator/evaluate';
-import { makeClippingMask } from '@/lib/illustrator/make-clipping-mask';
-import { makeOpacityMask } from '@/lib/illustrator/make-opacity-mask';
-import { releaseClippingMask } from '@/lib/illustrator/release-clipping-mask';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import { expandAppearance } from '../functions/illustrator/evaluate';
+import { makeClippingMask } from '../functions/illustrator/make-clipping-mask';
+import { makeOpacityMask } from '../functions/illustrator/make-opacity-mask';
+import { releaseClippingMask } from '../functions/illustrator/release-clipping-mask';
+import { buildEffectMenuItem } from './illustrator/build-effect-menu-item';
+import { buildEnvelopeBlendRepeatMenuItems } from './illustrator/build-envelope-blend-repeat-menu-items';
+import { buildVectorMenuItems } from './illustrator/vector-menus';
 import type { useIllustratorFileOps } from './illustrator-file-ops';
 import { TOOLS } from './illustrator-state';
 

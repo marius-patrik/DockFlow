@@ -1,4 +1,3 @@
-import type { CadJoint } from '../cad-types';
 import type { CadMatrix } from './assembly';
 import { normalize } from './assembly-normalize';
 import { rad } from './assembly-rad';
@@ -6,6 +5,7 @@ import { rotationX } from './assembly-rotation-x';
 import { rotationY } from './assembly-rotation-y';
 import { rotationZ } from './assembly-rotation-z';
 import { translationMatrix } from './assembly-translation-matrix';
+import type { CadJoint } from './cad-types';
 import { identityMatrix } from './identity-matrix';
 import { multiplyMatrix } from './multiply-matrix';
 

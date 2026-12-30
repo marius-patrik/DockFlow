@@ -22,7 +22,7 @@ import {
   splineLength,
   splineParameter,
   trimCurve,
-} from '../../../packages/client/src/lib/blender/curve-volume-nodes';
+} from '@dockflow/plugin-3d/functions/curve-volume-nodes';
 
 describe('curve primitives', () => {
   test('line, circle, arc, star, spiral geometry', () => {

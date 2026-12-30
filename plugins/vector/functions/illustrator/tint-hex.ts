@@ -1,5 +1,5 @@
-import { parseCssColor } from '../color/parse-css-color';
-import { rgbaToHex } from '../color/rgba-to-hex';
+import { parseCssColor } from '@dockflow/lib/color/parse-css-color';
+import { rgbaToHex } from '@dockflow/lib/color/rgba-to-hex';
 import { clamp } from './colour-clamp';
 
 /** Tint: mix toward white by (100 - tint)% — tint 100 is the full colour. */

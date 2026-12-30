@@ -1,4 +1,4 @@
-import type { CadDesign, CadDrawing, CadRecomputeResult } from '../../cad-types';
+import type { CadDesign, CadDrawing, CadRecomputeResult } from '../cad-types';
 import type { DrawingEdge, Triangle, Vec2, Vec3, ViewBasis } from './drawing-types';
 
 export interface ViewTransform {

@@ -6,17 +6,13 @@ import { faceNormal } from './face-normal';
 import { knifeCut } from './knife-mesh';
 import { loopCut } from './loop-cut';
 import { meshEdges } from './mesh-edges';
-import type { MeshOperator } from './mesh-operators';
-import { add } from './mesh-operators-add';
-import { cloneMesh } from './mesh-operators-clone-mesh';
+
 import { flipNormals } from './mesh-operators-flip-normals';
-import { length } from './mesh-operators-length';
+
 import { mergeByDistance } from './mesh-operators-merge-by-distance';
-import { normalize } from './mesh-operators-normalize';
-import { scale } from './mesh-operators-scale';
+
 import { signedVolume } from './mesh-operators-signed-volume';
-import { sub } from './mesh-operators-sub';
-import { validFaces } from './mesh-operators-valid-faces';
+
 import type { BlenderMesh, Vec3 } from './scene-types';
 
 export { faceNormal, meshEdges } from './mesh-geometry';

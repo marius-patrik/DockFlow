@@ -1,4 +1,4 @@
-import type { CadDrawing } from '../../cad-types';
+import type { CadDrawing } from '../cad-types';
 import { drawingSheetSize } from './drawing-sheet-size';
 
 export function validateDrawing(drawing: CadDrawing): string[] {

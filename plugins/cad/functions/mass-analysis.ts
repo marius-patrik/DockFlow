@@ -1,5 +1,5 @@
-import type { CadDesign } from '../cad-types';
 import { bodyMaterial } from './body-material';
+import type { CadDesign } from './cad-types';
 import { findMaterial } from './find-material';
 import { massGrams } from './mass-grams';
 import type { CadMassEntry } from './materials';

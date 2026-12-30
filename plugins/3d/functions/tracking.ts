@@ -65,3 +65,16 @@ export interface StabilizationTransform {
   scale: number;
   autoscaleFactor: number;
 }
+export { distortPoint } from './distort-point';
+export { exportTracking } from './export-tracking';
+export { fitMotion } from './fit-motion';
+export { importTracking } from './import-tracking';
+export { maskCoverage } from './mask-coverage';
+export { maskValueAt } from './mask-value-at';
+export { normalizeTracking } from './normalize-tracking';
+export { patchNcc } from './patch-ncc';
+export { patchSad } from './patch-sad';
+export { searchPattern } from './search-pattern';
+export { solveReadout } from './solve-readout';
+export { stabilizationAt } from './stabilization-at';
+export { undistortPoint } from './undistort-point';

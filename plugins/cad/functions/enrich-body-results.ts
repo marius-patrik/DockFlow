@@ -1,4 +1,4 @@
-import type { CadBodyResult, CadDesign, CadKernelBody, CadRecomputeResult } from '../cad-types';
+import type { CadBodyResult, CadDesign, CadKernelBody, CadRecomputeResult } from './cad-types';
 import { reconcileBodies } from './reconcile-bodies';
 
 /** Enrich a kernel recompute/assembly result with body metadata. */

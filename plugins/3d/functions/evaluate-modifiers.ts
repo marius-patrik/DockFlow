@@ -13,3 +13,4 @@ export function evaluateModifiers(
     clone(mesh),
   );
 }
+export { defaultModifier } from './default-modifier';

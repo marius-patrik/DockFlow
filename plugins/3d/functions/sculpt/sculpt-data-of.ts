@@ -1,6 +1,6 @@
-import { cloneMultires } from '@/lib/blender/clone-multires';
-import { multiresOf } from '@/lib/blender/multires-of';
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types/object-types';
+import { cloneMultires } from '../clone-multires';
+import { multiresOf } from '../multires-of';
+import type { BlenderMesh, Vec3 } from '../scene-types/object-types';
 import { clamp, type SculptData } from './sculpt-types';
 
 /** Sculpt arrays aligned to the mesh, repairing any length drift. */

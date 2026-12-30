@@ -26,7 +26,7 @@ export const ELECTRONICS_SCOPE =
   'keep-outs, enclosure fit and cooling. Outline changes pull back to the ' +
   'board as Edge.Cuts; component placement stays authored in PCB.';
 
-type Point = [number, number];
+export type Point = [number, number];
 
 const clamp = (value: number, min: number, max: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;

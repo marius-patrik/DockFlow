@@ -1,5 +1,5 @@
-import type { CadAppearance, CadDesign } from '../cad-types';
 import { allAppearances } from './all-appearances';
+import type { CadAppearance, CadDesign } from './cad-types';
 
 export function findAppearance(
   design: CadDesign,

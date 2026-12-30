@@ -240,3 +240,4 @@ export interface VectorPreferences {
   hyphens: { language: string; hyphenate: boolean };
   scratch: { storageQuotaMb: number; pluginsFolder: string };
 }
+export { defaultVectorPreferences } from './default-vector-preferences';

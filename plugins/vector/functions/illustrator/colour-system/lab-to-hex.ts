@@ -1,4 +1,4 @@
-import { rgbaToHex } from '../../color/rgba-to-hex';
+import { rgbaToHex } from '@dockflow/lib/color/rgba-to-hex';
 import { clamp } from './clamp';
 
 /** Lab (D65) → hex; channels clamp into sRGB (see labInGamut). */

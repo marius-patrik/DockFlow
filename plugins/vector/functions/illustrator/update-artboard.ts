@@ -1,4 +1,4 @@
-import { omitUndefined, type PartialUndefined } from '../omit-undefined';
+import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type { Artboard, VectorDocument } from './model';
 import { cloneDoc } from './structure-clone-doc';
 

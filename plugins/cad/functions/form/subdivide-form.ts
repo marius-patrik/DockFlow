@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import type { FormNet } from './form-types';
 import { isFormBody } from './is-form-body';
 import { subdivideFormBody } from './subdivide-form-body';

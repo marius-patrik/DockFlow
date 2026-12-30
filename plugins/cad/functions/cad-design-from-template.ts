@@ -1,4 +1,4 @@
-import { type CadDesign, defaultCadDesign } from '../cad-types';
+import { type CadDesign, defaultCadDesign } from './cad-types';
 import { defaultCadDocumentMeta } from './default-cad-document-meta';
 import { CAD_TEMPLATES } from './documents';
 

@@ -13,3 +13,18 @@ export interface SceneObjectStatistics {
   /** Empty helper segment count. */
   helperSegments?: number;
 }
+export { cameraFieldOfView } from './camera-field-of-view';
+export { cameraFrustumCorners } from './camera-frustum-corners';
+export { defaultCamera } from './default-camera';
+export { defaultEmpty } from './default-empty';
+export { defaultLight } from './default-light';
+export { defaultSpeaker } from './default-speaker';
+export { emptyHelperSegments } from './empty-helper-segments';
+export { lightHelperSegments } from './light-helper-segments';
+export { lightIlluminanceAt } from './light-illuminance-at';
+export { normalizeCamera } from './normalize-camera';
+export { normalizeEmpty } from './normalize-empty';
+export { normalizeLight } from './normalize-light';
+export { normalizeSpeaker } from './normalize-speaker';
+export { speakerGainAt } from './speaker-gain-at';
+export { spotConeFactor } from './spot-cone-factor';

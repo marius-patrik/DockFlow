@@ -1,4 +1,4 @@
-import type { CadCamOperation } from '../cad-types';
+import type { CadCamOperation } from './cad-types';
 
 /** Profile points [axial Z, radius], sorted by Z. */
 export function turningProfile(op: CadCamOperation): Array<[number, number]> {

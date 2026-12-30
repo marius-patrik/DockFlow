@@ -1,4 +1,4 @@
-import type { CadConstraint, CadSketchEntity } from '../cad-types';
+import type { CadConstraint, CadSketchEntity } from './cad-types';
 
 /**
  * Undo/redo inside a sketch editing session (Fusion parity §3,

@@ -3,18 +3,33 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
+import {
+  BLENDER_LAYOUT_SETTINGS_KEY,
+  BLENDER_WORKSPACE_LAYOUT_KEY,
+} from '@dockflow/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Download, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { fetchAllBlenderPages } from '@/lib/fetch-all-blender-pages';
+import { useTRPCClient } from '@/lib/trpc';
 import {
   type BrushAsset,
   builtinBrushAssets,
   normalizeBrushAssets,
 } from '../functions/brush-assets';
+import { decideWorkspaceLayoutSync } from '../functions/decide-workspace-layout-sync';
 import type { PointCloudPreset } from '../functions/evaluate-point-cloud';
 import type { SurfacePreset } from '../functions/evaluate-surface';
 import type { VolumePreset } from '../functions/evaluate-volume';
+import { extractWorkspaceLayout } from '../functions/extract-workspace-layout';
+import {
+  BLENDER_LAYOUT_MIRROR_KEY,
+  defaultBlenderLayoutSettings,
+  parseBlenderLayoutSettings,
+} from '../functions/layout-settings';
 import { type MeshOperator, meshEdges, meshStatistics } from '../functions/mesh-operators';
 import { defaultPaintBrush, type PaintBrush, type PaintMode } from '../functions/paint';
 import type {
@@ -27,6 +42,10 @@ import type {
   Vec3,
 } from '../functions/scene-types';
 import { defaultSculptBrush, type SculptBrush } from '../functions/sculpt';
+import {
+  BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY,
+  parseBlenderWorkspaceLayout,
+} from '../functions/workspace-layout-settings';
 import { getThreeDHost } from './3d-host/get-3d-host';
 import { BlenderObjectProperties } from './BlenderObjectProperties';
 import { BlenderSceneProperties } from './BlenderSceneProperties';
@@ -36,56 +55,8 @@ import {
   type EditSelection,
   type EditSelectMode,
   type GizmoMode,
-} from '@/components/blender/BlenderViewport';
-import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
-import { Button } from '@/components/ui/button';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
-import {
-  type BrushAsset,
-  builtinBrushAssets,
-  normalizeBrushAssets,
-} from '@/lib/blender/brush-assets';
-import { decideWorkspaceLayoutSync } from '@/lib/blender/decide-workspace-layout-sync';
-import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
-import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
-import type { VolumePreset } from '@/lib/blender/evaluate-volume';
-import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
-import {
-  BLENDER_LAYOUT_MIRROR_KEY,
-  defaultBlenderLayoutSettings,
-  parseBlenderLayoutSettings,
-} from '@/lib/blender/layout-settings';
-import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
-import { defaultPaintBrush, type PaintBrush, type PaintMode } from '@/lib/blender/paint';
-import type {
-  BlenderObject,
-  BlenderSceneDocument,
-  EmptyDisplayType,
-  LightType,
-  MetaballElementType,
-  PrimitiveKind,
-  Vec3,
-} from '@/lib/blender/scene-types';
-import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
-import {
-  BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY,
-  parseBlenderWorkspaceLayout,
-} from '@/lib/blender/workspace-layout-settings';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { fetchAllBlenderPages } from '@/lib/fetch-all-blender-pages';
-import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
-import {
-  BLENDER_LAYOUT_SETTINGS_KEY,
-  BLENDER_WORKSPACE_LAYOUT_KEY,
-} from '@/lib/profile-sync/synced-setting-keys';
-import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
+} from './blender/BlenderViewport';
 
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { BlenderObjectProperties } from './BlenderObjectProperties';
-import { BlenderSceneProperties } from './BlenderSceneProperties';
 import { EditModeSidebar } from './blender/EditModeSidebar';
 import { useBlenderToolbar } from './useBlenderToolbar';
 
@@ -93,8 +64,6 @@ import { useBlenderToolbar } from './useBlenderToolbar';
  * object operators, glTF import/export. Tools live in the global
  * toolbar; outliner/properties are the panel's own sidebar. */
 export function BlenderPanel() {
-  const { data: session, isPending } = useSession();
-  const trpc = useTRPC();
   const client = useTRPCClient();
   const { data: session, isPending } = getThreeDHost().useSession();
   const trpc = getThreeDHost().useThreeDApi();
@@ -266,7 +235,7 @@ export function BlenderPanel() {
                   })
                 ).scene
               : fetched;
-          setSceneId(scene.id);
+          setSceneId(fetched.id);
           setDocument(scene.document);
           baseUpdatedAt.current = scene.updatedAt;
           setSelectedId(scene.document.objects[0]?.id ?? null);

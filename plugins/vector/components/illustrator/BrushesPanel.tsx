@@ -14,8 +14,8 @@ import {
   newId,
   type VectorDocument,
   type VectorNode,
-} from '@/lib/illustrator/model';
-import { promptText } from '@/lib/prompt/prompt-text';
+} from '../../functions/illustrator/model';
+
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { Sel } from './panel-controls-sel';

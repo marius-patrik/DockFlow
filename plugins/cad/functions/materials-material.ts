@@ -1,4 +1,4 @@
-import type { CadPhysicalMaterial } from '../cad-types';
+import type { CadPhysicalMaterial } from './cad-types';
 
 export const material = (
   id: string,

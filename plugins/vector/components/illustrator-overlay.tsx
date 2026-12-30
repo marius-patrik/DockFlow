@@ -1,9 +1,9 @@
-import { allArtboardsBounds } from '@/lib/illustrator/all-artboards-bounds';
-import { gradientAnnotator } from '@/lib/illustrator/gradient-annotator';
-import { gridLines } from '@/lib/illustrator/grid-lines';
-import { hoverAnchor } from '@/lib/illustrator/hover-anchor';
-import { livePaintHit } from '@/lib/illustrator/live-paint-hit';
-import { flattenSubpath, nodeBounds, nodeSubpaths, type Vec } from '@/lib/illustrator/model';
+import { allArtboardsBounds } from '../functions/illustrator/all-artboards-bounds';
+import { gradientAnnotator } from '../functions/illustrator/gradient-annotator';
+import { gridLines } from '../functions/illustrator/grid-lines';
+import { hoverAnchor } from '../functions/illustrator/hover-anchor';
+import { livePaintHit } from '../functions/illustrator/live-paint-hit';
+import { flattenSubpath, nodeBounds, nodeSubpaths, type Vec } from '../functions/illustrator/model';
 import {
   ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH,
   ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH,
@@ -11,13 +11,19 @@ import {
   ILLUSTRATOR_OVERLAY_STROKE_WIDTH,
   ILLUSTRATOR_SEGMENT_BOTH_ENDS_STROKE_WIDTH,
   ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
-} from '@/lib/illustrator/overlay-stroke-widths';
-import { selectionOverlay } from '@/lib/illustrator/selection-overlay';
-import { vectorGridInFront } from '@/lib/illustrator/vector-grid-in-front';
-import { vectorGridSpacing } from '@/lib/illustrator/vector-grid-spacing';
-import { vectorGridSubdivisions } from '@/lib/illustrator/vector-grid-subdivisions';
-import { vectorGuideColor } from '@/lib/illustrator/vector-guide-color';
-import { vectorGuideDash } from '@/lib/illustrator/vector-guide-dash';
+} from '../functions/illustrator/overlay-stroke-widths';
+import {
+  vectorAccessibility,
+  vectorAnchorDisplay,
+  vectorSelectionAnchorDisplay,
+} from '../functions/illustrator/preferences';
+import { resolveVectorSliceOverlay } from '../functions/illustrator/resolve-vector-slice-overlay';
+import { selectionOverlay } from '../functions/illustrator/selection-overlay';
+import { vectorGridInFront } from '../functions/illustrator/vector-grid-in-front';
+import { vectorGridSpacing } from '../functions/illustrator/vector-grid-spacing';
+import { vectorGridSubdivisions } from '../functions/illustrator/vector-grid-subdivisions';
+import { vectorGuideColor } from '../functions/illustrator/vector-guide-color';
+import { vectorGuideDash } from '../functions/illustrator/vector-guide-dash';
 import type { IllustratorCtx } from './illustrator-toolbar';
 /** Selection/gradient/drag/pen/curvature/live-paint/guides/grid overlay extras inside the canvas SVG.
  * Split from IllustratorPanel.tsx (ratchet god-file split). */
@@ -83,7 +89,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                   {!singleShape &&
                     overlay.handles.map((h) => {
                       const c = px(h.point);
-                      const size = anchorDisplay.handlePx + 1;
+                      const size = anchorDisplay.anchorPx + 1;
                       return (
                         <rect
                           key={`bbox-${h.handle}`}

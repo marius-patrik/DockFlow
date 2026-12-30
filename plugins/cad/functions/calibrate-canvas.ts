@@ -1,4 +1,4 @@
-import type { CadCanvas } from '../cad-types';
+import type { CadCanvas } from './cad-types';
 
 /**
  * Two-point canvas calibration: the marked image span (fractions of

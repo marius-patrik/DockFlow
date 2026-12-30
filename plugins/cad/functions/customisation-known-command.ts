@@ -1,4 +1,4 @@
-import type { CadAddIn } from '../cad-types';
+import type { CadAddIn } from './cad-types';
 import { CAD_COMMANDS } from './customisation';
 
 export const knownCommand = (id: string, addIns: CadAddIn[] = []) =>

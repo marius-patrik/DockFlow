@@ -5,58 +5,67 @@ import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/profile-sync/s
 import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { altTextAudit } from '@/lib/illustrator/alt-text-audit';
-import { announce } from '@/lib/illustrator/announce';
-import { announcementText } from '@/lib/illustrator/announcement-text';
-import { collate } from '@/lib/illustrator/collate';
-import { contrastPresets } from '@/lib/illustrator/contrast-presets';
-import { controlPanelContents } from '@/lib/illustrator/control-panel-contents';
-import { defaultVectorPreferences } from '@/lib/illustrator/default-vector-preferences';
-import { deleteCustomWorkspace } from '@/lib/illustrator/delete-custom-workspace';
-import { exportPreferences } from '@/lib/illustrator/export-preferences';
-import { exportShortcutSet } from '@/lib/illustrator/export-shortcut-set';
-import { findShortcutConflicts } from '@/lib/illustrator/find-shortcut-conflicts';
-import { formatMeasurement } from '@/lib/illustrator/format-measurement';
-import { formatNumber } from '@/lib/illustrator/format-number';
-import { hyphenate } from '@/lib/illustrator/hyphenate';
-import { TERM_CATALOGUE, type VectorLocale } from '@/lib/illustrator/i18n';
-import { importPreferences } from '@/lib/illustrator/import-preferences';
-import { importShortcutSet } from '@/lib/illustrator/import-shortcut-set';
-import { keyboardNavStops } from '@/lib/illustrator/keyboard-nav-stops';
-import { languageMetadata } from '@/lib/illustrator/language-metadata';
-import { lookupTerm } from '@/lib/illustrator/lookup-term';
-import { missingTranslations } from '@/lib/illustrator/missing-translations';
-import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
-import { normalizeLocale } from '@/lib/illustrator/normalize-locale';
-import { normalizePreferencesStrict } from '@/lib/illustrator/normalize-preferences-strict';
-import { parseMeasurement } from '@/lib/illustrator/parse-measurement';
-import { preferenceDiff } from '@/lib/illustrator/preference-diff';
+import { altTextAudit } from '../../functions/illustrator/alt-text-audit';
+import { announce } from '../../functions/illustrator/announce';
+import { announcementText } from '../../functions/illustrator/announcement-text';
+import { applyIllustratorProfileLayers } from '../../functions/illustrator/apply-illustrator-profile-layers';
+import { collate } from '../../functions/illustrator/collate';
+import { contrastPresets } from '../../functions/illustrator/contrast-presets';
+import { controlPanelContents } from '../../functions/illustrator/control-panel-contents';
+import { deleteCustomWorkspace } from '../../functions/illustrator/delete-custom-workspace';
+import { exportIllustratorProfile } from '../../functions/illustrator/export-illustrator-profile';
+import { exportPreferences } from '../../functions/illustrator/export-preferences';
+import { exportShortcutSet } from '../../functions/illustrator/export-shortcut-set';
+import { findShortcutConflicts } from '../../functions/illustrator/find-shortcut-conflicts';
+import { formatMeasurement } from '../../functions/illustrator/format-measurement';
+import { formatNumber } from '../../functions/illustrator/format-number';
+import { hyphenate } from '../../functions/illustrator/hyphenate';
+import { TERM_CATALOGUE, type VectorLocale } from '../../functions/illustrator/i18n';
+import { illustratorProfileLayerFromSettings } from '../../functions/illustrator/illustrator-profile-layer-from-settings';
+import { importPreferences } from '../../functions/illustrator/import-preferences';
+import { importShortcutSet } from '../../functions/illustrator/import-shortcut-set';
+import { keyboardNavStops } from '../../functions/illustrator/keyboard-nav-stops';
+import { languageMetadata } from '../../functions/illustrator/language-metadata';
+import { lookupTerm } from '../../functions/illustrator/lookup-term';
+import { mergeIllustratorProfileLayers } from '../../functions/illustrator/merge-illustrator-profile-layers';
+import { missingTranslations } from '../../functions/illustrator/missing-translations';
+import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
+import { moveIllustratorProfileLayer } from '../../functions/illustrator/move-illustrator-profile-layer';
+import { normalizeLocale } from '../../functions/illustrator/normalize-locale';
+import { parseIllustratorProfile } from '../../functions/illustrator/parse-illustrator-profile';
+import { parseMeasurement } from '../../functions/illustrator/parse-measurement';
+import { preferenceDiff } from '../../functions/illustrator/preference-diff';
 import {
   PREFERENCE_CATALOGUE,
   type PreferenceField,
   VECTOR_PREFERENCES_EVENT,
   VECTOR_WORKSPACE_STORAGE_KEY,
-} from '@/lib/illustrator/preferences';
-import { propertiesSectionsFor } from '@/lib/illustrator/properties-sections-for';
-import { punctuationSpacing } from '@/lib/illustrator/punctuation-spacing';
-import { rebindShortcut } from '@/lib/illustrator/rebind-shortcut';
-import { resetPreferences } from '@/lib/illustrator/reset-preferences';
-import { saveCustomWorkspace } from '@/lib/illustrator/save-custom-workspace';
-import { searchPreferences } from '@/lib/illustrator/search-preferences';
-import { shortcutDisplay } from '@/lib/illustrator/shortcut-display';
-import { smartQuotes } from '@/lib/illustrator/smart-quotes';
-import { spellCheck } from '@/lib/illustrator/spell-check';
+  vectorHyphenation,
+} from '../../functions/illustrator/preferences';
+import { propertiesSectionsFor } from '../../functions/illustrator/properties-sections-for';
+import { punctuationSpacing } from '../../functions/illustrator/punctuation-spacing';
+import { rebindShortcut } from '../../functions/illustrator/rebind-shortcut';
+import { resetPreferences } from '../../functions/illustrator/reset-preferences';
+import { saveCustomWorkspace } from '../../functions/illustrator/save-custom-workspace';
+import { searchPreferences } from '../../functions/illustrator/search-preferences';
+import { shortcutDisplay } from '../../functions/illustrator/shortcut-display';
+import { smartQuotes } from '../../functions/illustrator/smart-quotes';
+import { spellCheck } from '../../functions/illustrator/spell-check';
 import {
-  type CustomWorkspace,
   DEFAULT_SHORTCUTS,
   type VectorPreferences,
   WORKSPACE_PRESETS,
   type WorkspacePreset,
-} from '@/lib/illustrator/workspace';
+} from '../../functions/illustrator/workspace';
+import {
+  defaultIllustratorWorkspaceSettings,
+  parseIllustratorWorkspaceSettings,
+} from '../../functions/illustrator/workspace-settings';
+import type {
+  IllustratorProfileLayer,
+  IllustratorProfileLayerScope,
+  IllustratorWorkspaceSettings,
+} from '../../functions/illustrator/workspace-settings-types';
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { Sel } from './panel-controls-sel';

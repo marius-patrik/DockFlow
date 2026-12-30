@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { normalizeFormBody } from './normalize-form-body';
 
 export const cloneBody = (body: CadFormBody): CadFormBody =>

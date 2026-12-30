@@ -1,3 +1,4 @@
+import { safeArchivePath } from './safe-archive-path';
 export const ARCHIVE_MAX_FILES = 1000;
 
 export const ARCHIVE_MAX_TOTAL_BYTES = 64 * 1024 * 1024;
@@ -30,3 +31,4 @@ export function checkArchiveEntries(
   if (total > ARCHIVE_MAX_TOTAL_BYTES) errors.push(`archive too large: ${total} bytes`);
   return { ok: errors.length === 0, errors };
 }
+export { safeArchivePath } from './safe-archive-path';

@@ -1,5 +1,5 @@
-import type { CadPointRef, CadSketchEntity } from '../cad-types';
 import { arcCentre } from './arc-centre';
+import type { CadPointRef, CadSketchEntity } from './cad-types';
 import type { SketchPoint } from './sketch-dimensions';
 
 /** Named point of an entity, mirroring the solver's point model. */

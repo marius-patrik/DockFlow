@@ -1,7 +1,7 @@
-import { boolRings } from '../illustrator/bool-rings';
-import { fromClipperPaths } from '../illustrator/from-clipper-paths';
-import type { Ring } from '../illustrator/pathfinder';
-import { toClipperPaths } from '../illustrator/to-clipper-paths';
+import { boolRings } from '@dockflow/plugin-vector/functions/illustrator/bool-rings';
+import { fromClipperPaths } from '@dockflow/plugin-vector/functions/illustrator/from-clipper-paths';
+import type { Ring } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+import { toClipperPaths } from '@dockflow/plugin-vector/functions/illustrator/to-clipper-paths';
 import { type Board, netName, padLayer, padPosition, type Zone } from './board';
 import { hatchLines } from './hatch-lines';
 import { normalizeZoneSettings } from './normalize-zone-settings';

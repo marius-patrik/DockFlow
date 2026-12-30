@@ -1,4 +1,4 @@
-import type { CadAppearance } from '../cad-types';
+import type { CadAppearance } from './cad-types';
 import { focalLengthToFovDeg } from './focal-length-to-fov-deg';
 import { hexToRgb } from './hex-to-rgb';
 import { normalizeRenderScene } from './normalize-render-scene';

@@ -1,4 +1,4 @@
-import type { CadConstraint, CadPointRef, CadSketchEntity } from '../cad-types';
+import type { CadConstraint, CadPointRef, CadSketchEntity } from './cad-types';
 import { entityPoint } from './entity-point';
 import { entityRadius } from './entity-radius';
 import type { DimensionKind, DimensionPlacement, SketchPoint } from './sketch-dimensions';

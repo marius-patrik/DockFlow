@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../../cad-types';
+import type { CadSketchEntity } from '../cad-types';
 import { add } from './add';
 import { line } from './line';
 import type { SketchPoint } from './part-01';

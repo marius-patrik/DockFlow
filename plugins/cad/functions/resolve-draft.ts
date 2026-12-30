@@ -1,4 +1,4 @@
-import type { CadAxis, CadDraftFeature } from '../cad-types';
+import type { CadAxis, CadDraftFeature } from './cad-types';
 import { type BBox, PULL_AXES, type ResolvedDraft, type Vec3 } from './modify';
 import { axisIndex } from './modify-axis-index';
 import { finite } from './modify-finite';

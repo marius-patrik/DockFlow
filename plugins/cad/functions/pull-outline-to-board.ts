@@ -1,4 +1,4 @@
-import type { CadElectronicsLink } from '../cad-types';
+import type { CadElectronicsLink } from './cad-types';
 import type { Point } from './electronics';
 import { polygonArea } from './polygon-area';
 import { polygonBounds } from './polygon-bounds';

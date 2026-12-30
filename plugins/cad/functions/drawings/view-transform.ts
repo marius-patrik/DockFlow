@@ -1,4 +1,4 @@
-import type { CadDrawingView, CadRecomputeResult } from '../../cad-types';
+import type { CadDrawingView, CadRecomputeResult } from '../cad-types';
 import type { Vec2, Vec3, ViewBasis } from './drawing-types';
 import { project } from './project';
 import type { ViewTransform } from './view-context';

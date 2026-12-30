@@ -1,18 +1,24 @@
-import { Button } from '@/components/ui/button';
-import { breakThread } from '@/lib/illustrator/break-thread';
-import { convertTextMode } from '@/lib/illustrator/convert-text-mode';
-import { createOutlines } from '@/lib/illustrator/create-outlines';
-import { linkThread } from '@/lib/illustrator/link-thread';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { useEffect, useState } from 'react';
+import { breakThread } from '../../functions/illustrator/break-thread';
+import { convertTextMode } from '../../functions/illustrator/convert-text-mode';
+import { createOutlines } from '../../functions/illustrator/create-outlines';
+import { linkThread } from '../../functions/illustrator/link-thread';
+import { loadVectorPreferences } from '../../functions/illustrator/load-vector-preferences';
 import {
   type CharacterAttrs,
   newId,
   type ParagraphAlign,
   type ParagraphAttrs,
   type TextNode,
-} from '@/lib/illustrator/model';
-import { redefineCharacterStyle } from '@/lib/illustrator/redefine-character-style';
-import { redefineParagraphStyle } from '@/lib/illustrator/redefine-paragraph-style';
-import { promptText } from '@/lib/prompt/prompt-text';
+} from '../../functions/illustrator/model';
+import {
+  VECTOR_PREFERENCES_EVENT,
+  vectorTypePreferences,
+} from '../../functions/illustrator/preferences';
+import { redefineCharacterStyle } from '../../functions/illustrator/redefine-character-style';
+import { redefineParagraphStyle } from '../../functions/illustrator/redefine-paragraph-style';
 import { Check } from './check';
 import { Section } from './section';
 import { FEATURES, type TypePanelReadyCtx } from './type-panel-state';

@@ -1,4 +1,4 @@
-import type { CadFilletStation } from '../cad-types';
+import type { CadFilletStation } from './cad-types';
 import { finite } from './dress-up-finite';
 
 /** Sorted, deduped (last wins), clamped station law; junk dropped. */

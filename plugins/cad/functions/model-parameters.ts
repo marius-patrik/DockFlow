@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 import type { CadModelParameter } from './history';
 
 /** Every numeric feature input as a model parameter (parity §9). */

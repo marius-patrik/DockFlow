@@ -136,3 +136,10 @@ export interface PhysicsOperatorResult {
   evaluation?: PhysicsEvaluation | undefined;
   keyframes?: Array<{ frame: number; positions: Record<string, Vec3> }> | undefined;
 }
+export { applyPhysicsOperator } from './apply-physics-operator';
+export { defaultForceField } from './default-force-field';
+export { defaultPhysicsWorld } from './default-physics-world';
+export { defaultRigidBody } from './default-rigid-body';
+export { evaluatePhysics } from './evaluate-physics';
+export { forceFieldAcceleration } from './force-field-acceleration';
+export { normalizePhysics } from './normalize-physics';

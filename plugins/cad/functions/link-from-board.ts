@@ -1,6 +1,6 @@
-import type { CadElectronicsComponent, CadElectronicsLink } from '../cad-types';
-import type { Board } from '../kicad/board';
-import { boardOutline, componentHeight } from '../kicad/view3d';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
+import { boardOutline, componentHeight } from '@dockflow/plugin-pcb/functions/view3d';
+import type { CadElectronicsComponent, CadElectronicsLink } from './cad-types';
 import { electronicsHash } from './electronics-hash';
 
 /** Snapshot a KiCad board into a link (3D push: components as bodies). */

@@ -120,7 +120,7 @@ export function evaluatedMesh(
   return evaluated;
 }
 
-const FACE_SET_TINTS: Vec3[] = [
+export const FACE_SET_TINTS: Vec3[] = [
   [1, 1, 1],
   [1, 0.55, 0.55],
   [0.55, 1, 0.55],

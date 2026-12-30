@@ -49,7 +49,7 @@ export interface DimensionFormatOptions {
   showUnit?: boolean | undefined;
 }
 
-const UNIT_DIVISOR = { mm: 1, cm: 10, m: 1000, in: 25.4 } as const;
+export const UNIT_DIVISOR = { mm: 1, cm: 10, m: 1000, in: 25.4 } as const;
 
 export function formatDimensionValue(
   valueMm: number,

@@ -1,4 +1,4 @@
-import { omitUndefined } from '../omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { flattenSubpath, type Subpath, type Vec } from './model';
 import { scanlineSpans } from './scanline-spans';
 import type { Measure } from './text';

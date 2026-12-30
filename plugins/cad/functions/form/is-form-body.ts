@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import type { FormNet } from './form-types';
 
 export function isFormBody(input: FormNet | CadFormBody): input is CadFormBody {

@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { IDENTIFIER_RE, type PluginCommand, type PluginParseResult } from './scripting';
 
 function asRecord(value: unknown): Record<string, unknown> {

@@ -1,4 +1,4 @@
-import { parseCssColor } from '../color/parse-css-color';
+import { parseCssColor } from '@dockflow/lib/color/parse-css-color';
 import type { Rgba01 } from './gradients';
 
 export function gradientColorToRgba(color: string, opacity = 1): Rgba01 {

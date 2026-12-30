@@ -1,5 +1,5 @@
-import type { CadBody, CadDesign } from '../cad-types';
 import { cleanName } from './bodies-clean-name';
+import type { CadBody, CadDesign } from './cad-types';
 
 /** Validated body records: ids/names present, duplicates dropped. */
 export function normalizeBodies(design: CadDesign): CadBody[] {

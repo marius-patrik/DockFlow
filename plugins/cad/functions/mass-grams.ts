@@ -1,4 +1,4 @@
-import type { CadPhysicalMaterial } from '../cad-types';
+import type { CadPhysicalMaterial } from './cad-types';
 
 /** Mass in grams: volume mm³ → cm³ × density g/cm³. */
 export function massGrams(volumeMm3: number, material: CadPhysicalMaterial | null): number | null {

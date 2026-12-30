@@ -1,5 +1,5 @@
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types/object-types';
-import { syncMultiresAfterEdit } from '@/lib/blender/sync-multires-after-edit';
+import type { BlenderMesh, Vec3 } from '../scene-types/object-types';
+import { syncMultiresAfterEdit } from '../sync-multires-after-edit';
 import { cloneSculptMesh } from './clone-sculpt-mesh';
 import { dot } from './dot';
 import { neighborLists } from './neighbor-lists';

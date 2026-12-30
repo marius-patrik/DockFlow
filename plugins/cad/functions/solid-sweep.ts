@@ -26,8 +26,8 @@
  * origin, which rides the path).
  */
 
-import type { CadSweepFeature, CadSweepOrientation } from '../cad-types';
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
+import type { CadSweepFeature, CadSweepOrientation } from './cad-types';
 
 export type { CadSweepOrientation };
 export type Vec3 = [number, number, number];

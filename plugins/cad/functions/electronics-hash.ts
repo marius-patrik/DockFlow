@@ -1,4 +1,4 @@
-import type { CadElectronicsLink } from '../cad-types';
+import type { CadElectronicsLink } from './cad-types';
 
 export function electronicsHash(link: CadElectronicsLink): string {
   const text = JSON.stringify([

@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 import type { DrawingHoleRow } from './drawings';
 import { holeCallout } from './hole-callout';
 import { holeFeatures } from './hole-features';

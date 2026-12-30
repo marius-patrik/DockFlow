@@ -1,4 +1,4 @@
-import type { CadFeature } from '../../cad-types';
+import type { CadFeature } from '../cad-types';
 import { hexSketch } from './hex-sketch';
 import { CAD_STANDARD_PARTS, STANDARD_DIMENSIONS } from './standard-parts';
 

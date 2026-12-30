@@ -1,19 +1,10 @@
 import { useEffect } from 'react';
-import type { BoardEditorState } from '@/components/kicad/use-board-editor-state';
-import { padLayer, padPosition } from '@/lib/kicad/board';
-import { magneticSnap, normalizeGrid } from '@/lib/kicad/board-appearance';
-import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
-import { resolveNetClass } from '@/lib/kicad/board-setup';
-import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
-import { routePath, trackAtPoint, viaAtPoint } from '@/lib/kicad/routing';
-import { newUuid } from '@/lib/kicad/schematic';
-import { hatchLines, isKeepoutZone, normalizeZoneSettings, zoneLayers } from '@/lib/kicad/zones';
 import { padLayer, padPosition } from '../../functions/board';
 import { magneticSnap, normalizeGrid } from '../../functions/board-appearance';
 import { expandGraphicForPlot, originMarkers } from '../../functions/board-graphics';
 import { resolveNetClass } from '../../functions/board-setup';
 import { courtyardHalos, ratsnestView } from '../../functions/placement-depth';
-import { routePath } from '../../functions/routing';
+import { routePath, trackAtPoint, viaAtPoint } from '../../functions/routing';
 import { newUuid } from '../../functions/schematic';
 import {
   hatchLines,

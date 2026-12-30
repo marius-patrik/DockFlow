@@ -3,7 +3,7 @@ import {
   type DecalChainFace,
   decalChainFaceFromNormal,
   splitDecalAcrossChain,
-} from '../../../packages/client/src/lib/cad/decal-chain';
+} from '@dockflow/plugin-cad/functions/decal-chain';
 
 /** Flat XY face: s along +x from x0, v along +y, normal +z. */
 const flat = (id: string, x0: number, widthMm: number): DecalChainFace => ({

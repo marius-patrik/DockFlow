@@ -1,4 +1,4 @@
-import { rgbaToHex } from '../color/rgba-to-hex';
+import { rgbaToHex } from '@dockflow/lib/color/rgba-to-hex';
 import type { Hsb } from './colour';
 import { clamp } from './colour-clamp';
 

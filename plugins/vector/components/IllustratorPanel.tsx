@@ -4,9 +4,9 @@ import { useIllustratorPointerDown } from './illustrator-pointer-down';
 import { useIllustratorPointerMove } from './illustrator-pointer-move';
 import { useIllustratorPointerUp } from './illustrator-pointer-up';
 import { useIllustratorSelection } from './illustrator-selection';
+import { useIllustratorState } from './illustrator-state';
 import { useIllustratorToolbar } from './illustrator-toolbar';
 import { IllustratorView } from './illustrator-view';
-import { useIllustratorState } from './use-illustrator-state';
 
 /** Illustrator-parity vector editor, slice 1 (.agents/plans/illustrator-editor.md).
  * State, handlers and view live in the sibling illustrator-* files (ratchet

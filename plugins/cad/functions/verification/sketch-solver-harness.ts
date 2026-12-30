@@ -1,4 +1,4 @@
-import { defaultCadDesign } from '../../cad-types';
+import { defaultCadDesign } from '../cad-types';
 import { solveSketch } from '../solve-sketch';
 import { booleanCheck } from './boolean-check';
 import { numericCheck } from './numeric-check';

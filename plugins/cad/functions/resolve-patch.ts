@@ -1,4 +1,4 @@
-import type { CadPatchEdgeCondition, CadPatchFeature } from '../cad-types';
+import type { CadPatchEdgeCondition, CadPatchFeature } from './cad-types';
 import { cleanPolyline } from './clean-polyline';
 import { EDGE_CONDITIONS, type ResolvedPatch, type Vec3 } from './surfaces';
 import { add } from './surfaces-add';

@@ -1,4 +1,4 @@
-import type { CadAxis } from '../../cad-types';
+import type { CadAxis } from '../cad-types';
 import { add } from './add';
 import type { Vec3 } from './form-types';
 import { sub } from './sub';

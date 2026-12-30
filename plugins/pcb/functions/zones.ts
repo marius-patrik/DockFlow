@@ -10,13 +10,6 @@
  * the injected Clipper2 handle (same contract as the illustrator
  * pathfinder), and the panel + `kicad.zones.*` procedures share it.
  */
-import {
-  boolRings,
-  type ClipperLike,
-  fromClipperPaths,
-  type Ring,
-  toClipperPaths,
-} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 
 import {
   boolRings,
@@ -325,7 +318,7 @@ export interface ZoneFillReport {
   hatchSegments: number;
 }
 
-interface FillResult {
+export interface FillResult {
   rings: Ring[];
   report: ZoneFillReport;
 }

@@ -1,7 +1,7 @@
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import { type Paint, type Swatch, solidPaint } from '@/lib/illustrator/model';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
+import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { type Paint, type Swatch, solidPaint } from '../../../functions/illustrator/model';
+import { paintBaseColor } from '../../../functions/illustrator/paint-base-color';
 import { GradientEditor } from '../GradientEditor';
 import { PatternEditor } from '../PatternEditor';
 import { ColourReadout } from './colour-readout';

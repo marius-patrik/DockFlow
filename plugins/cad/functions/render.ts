@@ -187,7 +187,7 @@ export function focalLengthToFovDeg(focalLengthMm: number): number {
   return (2 * Math.atan(12 / Math.max(1, focalLengthMm)) * 180) / Math.PI;
 }
 
-type Vec3 = [number, number, number];
+export type Vec3 = [number, number, number];
 
 /** Numeric index read: out-of-range reads as 0, so this renderer is
  * clean under noUncheckedIndexedAccess. */

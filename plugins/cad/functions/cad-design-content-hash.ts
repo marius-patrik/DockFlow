@@ -1,5 +1,5 @@
-import type { CadDesign } from '../cad-types';
 import { cadStableStringify } from './cad-stable-stringify';
+import type { CadDesign } from './cad-types';
 
 /** Content hash of a design, ignoring snapshot metadata so a version
  * snapshot hashes exactly like the design it was taken from. */

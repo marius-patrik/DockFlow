@@ -1,4 +1,4 @@
-import { omitUndefined } from '../omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { COLOUR_FONT_HINTS, type FontStatus } from './type-system';
 
 export function fontStatus(

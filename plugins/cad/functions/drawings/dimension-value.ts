@@ -1,4 +1,4 @@
-import type { CadDesign, CadDrawingDimension } from '../../cad-types';
+import type { CadDesign, CadDrawingDimension } from '../cad-types';
 import { holeCallout } from '../hole-callout';
 import { holeFeatures } from '../hole-features';
 import { toleranceText } from '../tolerance-text';

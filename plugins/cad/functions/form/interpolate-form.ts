@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import type { FormNet } from './form-types';
 import { interpolateFormBody } from './interpolate-form-body';
 import { interpolateFormNet } from './interpolate-form-net';

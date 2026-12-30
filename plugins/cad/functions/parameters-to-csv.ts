@@ -1,4 +1,4 @@
-import type { CadParameter } from '../cad-types';
+import type { CadParameter } from './cad-types';
 import { csvCell } from './history-csv-cell';
 
 /** Parameters CSV: name,value,unit,expression,comment,favourite. */

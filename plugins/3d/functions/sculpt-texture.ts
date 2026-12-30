@@ -30,3 +30,6 @@ export interface BrushTexture {
    * Bounded: at most 256×256. */
   image?: { width: number; height: number; data: number[] } | undefined;
 }
+export { brushTextureWeight } from './brush-texture-weight';
+export { defaultBrushTexture } from './default-brush-texture';
+export { normalizeBrushTexture } from './normalize-brush-texture';

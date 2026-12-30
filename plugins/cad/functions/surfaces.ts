@@ -98,3 +98,14 @@ export interface ResolvedExtend {
   distance: number;
   warnings: string[];
 }
+export { cleanPolyline } from './clean-polyline';
+export { patchRingBlend } from './patch-ring-blend';
+export { resamplePolyline } from './resample-polyline';
+export { resolveExtend } from './resolve-extend';
+export { resolvePatch } from './resolve-patch';
+export { resolveRuled } from './resolve-ruled';
+export { resolveSweepSurface } from './resolve-sweep-surface';
+export { resolveTrim } from './resolve-trim';
+export { samplePolyline } from './sample-polyline';
+export { surfaceCatalogue } from './surfaces-surface-catalogue';
+export { sweepSections } from './sweep-sections';

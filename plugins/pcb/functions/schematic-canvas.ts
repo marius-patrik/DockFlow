@@ -1,4 +1,6 @@
-import type { MeasurementUnit } from './customisation';
+import type { CursorStyle, MeasurementUnit } from './customisation';
+import { clampScale } from './schematic-editor/clamp-scale';
+import type { SchematicView } from './schematic-editor/schematic-view';
 
 export interface CanvasViewport {
   width: number;
@@ -204,3 +206,9 @@ export function coordinateReadout(
     distanceMm: Math.hypot(relative.x, relative.y),
   };
 }
+export { gridSpacingInUnit } from './grid-spacing-in-unit';
+export { gridStepMm } from './grid-step-mm';
+export type { SchematicView } from './schematic-editor/schematic-view';
+export { snapSheetPoint } from './snap-sheet-point';
+export { visibleGrid } from './visible-grid';
+export { wheelView } from './wheel-view';

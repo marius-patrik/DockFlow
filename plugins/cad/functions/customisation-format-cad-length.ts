@@ -1,4 +1,4 @@
-import type { CadPreferences } from '../cad-types';
+import type { CadPreferences } from './cad-types';
 
 /** Length in the preference unit at preference precision (stock mm/2). */
 export function formatCadLength(prefs: CadPreferences, mm: number): string {

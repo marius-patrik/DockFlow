@@ -1,7 +1,7 @@
-import { Button } from '@/components/ui/button';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { nodeBounds, type VectorDocument } from '@/lib/illustrator/model';
-import { resolveProgress } from '@/lib/perf/resolve-progress';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { resolveProgress } from '@dockflow/lib/perf/resolve-progress';
+import { nodeBounds, type VectorDocument } from '../../functions/illustrator/model';
 import { downloadBase64 } from './download-base64';
 import { ExportPanelSections } from './export-panel-sections';
 import type { ExportPanelProps } from './export-panel-state';
@@ -460,7 +460,10 @@ export function ExportPanel(props: ExportPanelProps) {
                 });
                 const annotations = 'annotations' in result ? (result.annotations ?? []) : [];
                 setReport(
-                  annotations.map((a) => `${a.source} ${a.name} → ${a.url} [${a.rect.join(', ')}]`),
+                  annotations.map(
+                    (a: { source: string; name: string; url: string; rect: number[] }) =>
+                      `${a.source} ${a.name} → ${a.url} [${a.rect.join(', ')}]`,
+                  ),
                 );
                 onStatus(`${annotations.length} PDF link annotation(s)`);
               })
@@ -479,7 +482,7 @@ export function ExportPanel(props: ExportPanelProps) {
                 });
                 setReport(
                   ('table' in result ? (result.table ?? []) : []).map(
-                    (e) => `${e.colour} count ${e.count}`,
+                    (e: { colour: string; count: number }) => `${e.colour} count ${e.count}`,
                   ),
                 );
               })

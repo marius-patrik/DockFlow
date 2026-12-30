@@ -1,5 +1,5 @@
-import type { CadDesign, CadRigidGroup } from '../cad-types';
 import { cleanName } from './bodies-clean-name';
+import type { CadDesign, CadRigidGroup } from './cad-types';
 
 export function normalizeRigidGroups(design: CadDesign): CadRigidGroup[] {
   const seen = new Set<string>();

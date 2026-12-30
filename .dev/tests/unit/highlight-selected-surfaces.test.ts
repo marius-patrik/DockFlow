@@ -1,30 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
-import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
-import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
-import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
-import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
-import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
-import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/drawing';
+import { FOOTPRINT_LIBRARY, FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
+import { defaultDrawingOptions, defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { ToggleChips } from '../../../packages/client/src/components/github/shared';
-import { DrawingPanel } from '../../../packages/client/src/components/illustrator/DrawingPanel';
-import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
-import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
-import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
-import {
-  findingsByFile,
-  isGated,
-  KNOWN_FINDINGS,
-  scanSource,
-  scanTree,
-} from '../../scripts/highlight-surfaces';
 import { ToggleChips } from '../../../plugins/forge/components/github/shared';
 import { BoardSidebarLists } from '../../../plugins/pcb/components/kicad/BoardSidebarLists';
 import { SettingsNav } from '../../../plugins/preferences/components/SettingsNav';
 import { DrawingPanel } from '../../../plugins/vector/components/illustrator/DrawingPanel';
-import { isGated, scanSource } from '../../scripts/highlight-surfaces';
+import {
+  findingsByFile,
+  isGated,isGated, 
+  KNOWN_FINDINGS,
+  scanSource,scanSource, 
+  scanTree
+} from '../../scripts/highlight-surfaces';
 
 /** Selected surfaces paint through the one highlight token (PLAN
  * row 39): aria-current / data-highlight-active hooks, which the

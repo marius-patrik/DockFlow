@@ -459,7 +459,7 @@ export function applyBrowserOp(
 
 // --- Marking menu / shortcut bar / command search --------------------------
 
-const RADIAL_DIRECTIONS = [
+export const RADIAL_DIRECTIONS = [
   'north',
   'north-east',
   'east',

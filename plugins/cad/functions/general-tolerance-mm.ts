@@ -1,4 +1,4 @@
-import type { CadDrawing } from '../cad-types';
+import type { CadDrawing } from './cad-types';
 
 export function generalToleranceMm(
   nominalMm: number,

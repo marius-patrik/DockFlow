@@ -282,7 +282,7 @@ export function centrelineAxes(
  * separated by ';', points 'x,y'. Diacritics fold to the base
  * letter; unknown characters render as a box.
  */
-const GLYPHS: Record<string, string> = {
+export const GLYPHS: Record<string, string> = {
   A: '0,0 2,6 4,0;1,2 3,2',
   B: '0,0 0,6 2.6,6 3.4,4.8 2.6,3.4 0,3.4;2.6,3.4 3.6,2 3,0 0,0',
   C: '4,5 2.8,6 1.2,6 0,4.6 0,1.4 1.2,0 2.8,0 4,1',
@@ -331,7 +331,7 @@ const GLYPHS: Record<string, string> = {
   '°': '1.4,5 2,5.8 2.6,5 2,4.2 1.4,5',
   ' ': '',
 };
-const FALLBACK_GLYPH = '0,0 4,0 4,6 0,6 0,0';
+export const FALLBACK_GLYPH = '0,0 4,0 4,6 0,6 0,0';
 
 const foldChar = (ch: string): string => ch.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
 

@@ -1,5 +1,5 @@
-import type { CadDesign } from '../cad-types';
 import { ROOT_COMPONENT_ID } from './bodies';
+import type { CadDesign } from './cad-types';
 import { findMaterial } from './find-material';
 import { isRootComponent } from './is-root-component';
 import { normalizeBodies } from './normalize-bodies';

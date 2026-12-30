@@ -1,6 +1,9 @@
 import type { GlobalConstraints, NetClass } from './board-setup';
-import type { checkLibraryIntegrity } from './check-library-integrity';
+import { checkLibraryIntegrity } from './check-library-integrity';
 import type { LibraryTableEntry } from './library-manager';
+import { parseLibraryTable } from './parse-library-table';
+import { resolveLibraryTables } from './resolve-library-tables';
+import type { SimulationSetup } from './spice';
 
 export interface SchematicDefaults {
   textSizeMm: number;
@@ -90,3 +93,14 @@ export function libraryTablesView(input: {
   const { effective, shadowed } = resolveLibraryTables(global, project);
   return { effective, shadowed, issues: checkLibraryIntegrity(effective) };
 }
+export { addFieldTemplate } from './add-field-template';
+export { moveFieldTemplate } from './move-field-template';
+export { normalizePaths } from './normalize-paths';
+export { readProjectSettings } from './read-project-settings';
+export { removeFieldTemplate } from './remove-field-template';
+export { removeNetClass } from './remove-net-class';
+export { renameNetClass } from './rename-net-class';
+export { resolveSearchPaths } from './resolve-search-paths';
+export { upsertNetClass } from './upsert-net-class';
+export { validateProjectSettings } from './validate-project-settings';
+export { writeProjectSettings } from './write-project-settings';

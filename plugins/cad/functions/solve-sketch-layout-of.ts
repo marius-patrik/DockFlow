@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 import type { Layout } from './solve-sketch';
 
 export function layoutOf(entities: CadSketchEntity[]): Layout {

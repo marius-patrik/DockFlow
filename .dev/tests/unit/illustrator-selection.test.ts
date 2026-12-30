@@ -1,26 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import { applySavedSelection } from '../../../packages/client/src/lib/illustrator/apply-saved-selection';
-import { applyTransformSpec } from '../../../packages/client/src/lib/illustrator/apply-transform-spec';
-import { boundingBoxHandles } from '../../../packages/client/src/lib/illustrator/bounding-box-handles';
-import { boundingBoxTransform } from '../../../packages/client/src/lib/illustrator/bounding-box-transform';
-import { copyNodes } from '../../../packages/client/src/lib/illustrator/copy-nodes';
-import { createHistory } from '../../../packages/client/src/lib/illustrator/create-history';
-import { cutNodes } from '../../../packages/client/src/lib/illustrator/cut-nodes';
-import { deleteAnchors } from '../../../packages/client/src/lib/illustrator/delete-anchors';
-import { deleteSavedSelection } from '../../../packages/client/src/lib/illustrator/delete-saved-selection';
-import { deleteSegment } from '../../../packages/client/src/lib/illustrator/delete-segment';
-import { distanceAngleFromMove } from '../../../packages/client/src/lib/illustrator/distance-angle-from-move';
-import { findByName } from '../../../packages/client/src/lib/illustrator/find-by-name';
-import { groupSelectionAscend } from '../../../packages/client/src/lib/illustrator/group-selection-ascend';
-import { hideSelected } from '../../../packages/client/src/lib/illustrator/hide-selected';
-import { historyPush } from '../../../packages/client/src/lib/illustrator/history-push';
-import { historyRedo } from '../../../packages/client/src/lib/illustrator/history-redo';
-import { historyUndo } from '../../../packages/client/src/lib/illustrator/history-undo';
-import { identityTransform } from '../../../packages/client/src/lib/illustrator/identity-transform';
-import { lassoSelect } from '../../../packages/client/src/lib/illustrator/lasso-select';
-import { lockSelected } from '../../../packages/client/src/lib/illustrator/lock-selected';
-import { magicWand } from '../../../packages/client/src/lib/illustrator/magic-wand';
-import { marqueeSelect } from '../../../packages/client/src/lib/illustrator/marquee-select';
+import { applySavedSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-saved-selection';
+import { applyTransformSpec } from '@dockflow/plugin-vector/functions/illustrator/apply-transform-spec';
+import { boundingBoxHandles } from '@dockflow/plugin-vector/functions/illustrator/bounding-box-handles';
+import { boundingBoxTransform } from '@dockflow/plugin-vector/functions/illustrator/bounding-box-transform';
+import { copyNodes } from '@dockflow/plugin-vector/functions/illustrator/copy-nodes';
+import { createHistory } from '@dockflow/plugin-vector/functions/illustrator/create-history';
+import { cutNodes } from '@dockflow/plugin-vector/functions/illustrator/cut-nodes';
+import { deleteAnchors } from '@dockflow/plugin-vector/functions/illustrator/delete-anchors';
+import { deleteSavedSelection } from '@dockflow/plugin-vector/functions/illustrator/delete-saved-selection';
+import { deleteSegment } from '@dockflow/plugin-vector/functions/illustrator/delete-segment';
+import { distanceAngleFromMove } from '@dockflow/plugin-vector/functions/illustrator/distance-angle-from-move';
+import { findByName } from '@dockflow/plugin-vector/functions/illustrator/find-by-name';
+import { groupSelectionAscend } from '@dockflow/plugin-vector/functions/illustrator/group-selection-ascend';
+import { hideSelected } from '@dockflow/plugin-vector/functions/illustrator/hide-selected';
+import { historyPush } from '@dockflow/plugin-vector/functions/illustrator/history-push';
+import { historyRedo } from '@dockflow/plugin-vector/functions/illustrator/history-redo';
+import { historyUndo } from '@dockflow/plugin-vector/functions/illustrator/history-undo';
+import { identityTransform } from '@dockflow/plugin-vector/functions/illustrator/identity-transform';
+import { lassoSelect } from '@dockflow/plugin-vector/functions/illustrator/lasso-select';
+import { lockSelected } from '@dockflow/plugin-vector/functions/illustrator/lock-selected';
+import { magicWand } from '@dockflow/plugin-vector/functions/illustrator/magic-wand';
+import { marqueeSelect } from '@dockflow/plugin-vector/functions/illustrator/marquee-select';
 import {
   createDocument,
   defaultAppearance,
@@ -30,24 +30,24 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { moveAnchors } from '../../../packages/client/src/lib/illustrator/move-anchors';
-import { moveFromDistanceAngle } from '../../../packages/client/src/lib/illustrator/move-from-distance-angle';
-import { pasteClipboard } from '../../../packages/client/src/lib/illustrator/paste-clipboard';
-import { reselect } from '../../../packages/client/src/lib/illustrator/reselect';
-import { saveSelection } from '../../../packages/client/src/lib/illustrator/save-selection';
-import { selectAll } from '../../../packages/client/src/lib/illustrator/select-all';
-import { selectInverse } from '../../../packages/client/src/lib/illustrator/select-inverse';
-import { selectObject } from '../../../packages/client/src/lib/illustrator/select-object';
-import { selectOnActiveArtboard } from '../../../packages/client/src/lib/illustrator/select-on-active-artboard';
-import { selectSame } from '../../../packages/client/src/lib/illustrator/select-same';
-import { selectionHighlights } from '../../../packages/client/src/lib/illustrator/selection-highlights';
-import { hitTest } from '../../../packages/client/src/lib/illustrator/selection-transform-hit-test';
-import { setSelectionTransform } from '../../../packages/client/src/lib/illustrator/set-selection-transform';
-import { showAll } from '../../../packages/client/src/lib/illustrator/show-all';
-import { smartSnap } from '../../../packages/client/src/lib/illustrator/smart-snap';
-import { unlockAll } from '../../../packages/client/src/lib/illustrator/unlock-all';
-import { zoomToSelection } from '../../../packages/client/src/lib/illustrator/zoom-to-selection';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveAnchors } from '@dockflow/plugin-vector/functions/illustrator/move-anchors';
+import { moveFromDistanceAngle } from '@dockflow/plugin-vector/functions/illustrator/move-from-distance-angle';
+import { pasteClipboard } from '@dockflow/plugin-vector/functions/illustrator/paste-clipboard';
+import { reselect } from '@dockflow/plugin-vector/functions/illustrator/reselect';
+import { saveSelection } from '@dockflow/plugin-vector/functions/illustrator/save-selection';
+import { selectAll } from '@dockflow/plugin-vector/functions/illustrator/select-all';
+import { selectInverse } from '@dockflow/plugin-vector/functions/illustrator/select-inverse';
+import { selectObject } from '@dockflow/plugin-vector/functions/illustrator/select-object';
+import { selectOnActiveArtboard } from '@dockflow/plugin-vector/functions/illustrator/select-on-active-artboard';
+import { selectSame } from '@dockflow/plugin-vector/functions/illustrator/select-same';
+import { selectionHighlights } from '@dockflow/plugin-vector/functions/illustrator/selection-highlights';
+import { hitTest } from '@dockflow/plugin-vector/functions/illustrator/selection-transform-hit-test';
+import { setSelectionTransform } from '@dockflow/plugin-vector/functions/illustrator/set-selection-transform';
+import { showAll } from '@dockflow/plugin-vector/functions/illustrator/show-all';
+import { smartSnap } from '@dockflow/plugin-vector/functions/illustrator/smart-snap';
+import { unlockAll } from '@dockflow/plugin-vector/functions/illustrator/unlock-all';
+import { zoomToSelection } from '@dockflow/plugin-vector/functions/illustrator/zoom-to-selection';
 
 const rect = (id: string, x: number, y: number, fill = '#e03131'): VectorNode => ({
   kind: 'shape',

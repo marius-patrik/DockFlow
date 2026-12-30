@@ -1,4 +1,4 @@
-import type { CadCamBounds, CadCamOperation, CadCamResult, CadCamSurface } from '../../cad-types';
+import type { CadCamBounds, CadCamOperation, CadCamResult, CadCamSurface } from '../cad-types';
 import { CamSurfaceModel } from '../cam-surface';
 import { clamp } from './clamp';
 

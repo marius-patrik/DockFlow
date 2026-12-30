@@ -1,4 +1,4 @@
-import type { CadPointRef, CadSketchEntity } from '../cad-types';
+import type { CadPointRef, CadSketchEntity } from './cad-types';
 import { entityPoint } from './entity-point';
 import { formatDimensionValue } from './format-dimension-value';
 import type { DimensionFormatOptions, OrdinateDimension, SketchPoint } from './sketch-dimensions';

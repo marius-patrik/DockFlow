@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 import { normalizeCadVersioning } from './normalize-cad-versioning';
 import type { CadReferenceStatus } from './versioning';
 

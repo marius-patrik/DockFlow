@@ -1,13 +1,3 @@
-/**
- * Per-layer vector plots + assembly/fabrication drawings (slice 15):
- * SVG/DXF/HPGL/PostScript/PDF layer plots with scale/mirror/colour, and
- * assembly (per side, DNP-aware) + fabrication (dimensions, stackup,
- * drill table) drawings. Pure functions over the board model.
- */
-import { type Board, LAYER_COLOURS, padPosition } from './board';
-import { expandGraphicForPlot } from './board-graphics';
-import { boardBounds, type OutputFile } from './manufacturing';
-
 const esc = (value: string) =>
   value
     .replaceAll('&', '&amp;')
@@ -33,3 +23,7 @@ export interface DrawItem {
 }
 
 export type PlotFormat = 'svg' | 'dxf' | 'hpgl' | 'ps' | 'pdf';
+export { assemblyDrawing } from './assembly-drawing';
+export { fabricationDrawing } from './fabrication-drawing';
+export { pdfFromDrawItems } from './pdf-from-draw-items';
+export { plotLayer } from './plot-layer';

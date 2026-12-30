@@ -1,4 +1,4 @@
-import type { Vec } from '@/lib/illustrator/model';
+import type { Vec } from '../../../functions/illustrator/model';
 import { vecAt } from './part-01-vec-at';
 import { signedArea } from './signed-area';
 

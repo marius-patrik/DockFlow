@@ -1,4 +1,11 @@
-import type { NetClassRuleParams, Schematic } from './schematic';
+import { netClassAssignments } from './net-class-assignments';
+import { remainingUnits } from './remaining-units';
+import type { NetClassRuleParams, PlacedSymbol, Schematic, SchematicLabel } from './schematic';
+import { newUuid } from './schematic/new-uuid';
+import { symbolDefFor } from './schematic/symbol-def-for';
+import { symbolPinsFor } from './symbol-library/symbol-pins-for';
+import { symbolUnitCount } from './symbol-library/symbol-unit-count';
+import { unitSuffix } from './unit-suffix';
 
 export interface SwappablePinGroup {
   electricalType: string;
@@ -390,3 +397,4 @@ export function directiveInventory(schematic: Schematic): DirectiveInventory {
   }
   return inventory;
 }
+export { netClassAssignments } from './net-class-assignments';

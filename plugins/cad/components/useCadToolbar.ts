@@ -3,15 +3,9 @@ import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { Box, Circle, Download, Plus, Square, Upload } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { CAD_COMMANDS } from '@/lib/cad/customisation';
-import { formatCadLength } from '@/lib/cad/customisation-format-cad-length';
-import { normalizeCustomisation } from '@/lib/cad/normalize-customisation';
-import type { CadPointRef } from '@/lib/cad-types/part-01';
-import { registerCommand } from '@/lib/register-command';
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
-import { useAppStore } from '@/store/app-store';
 import type { CadPointRef } from '../functions/cad-types/part-01';
 import { CAD_COMMANDS, formatCadLength, normalizeCustomisation } from '../functions/customisation';
+import { tangentPlaneFeature, tangentPlaneFromPrimitive } from '../functions/solid-tangent-plane';
 import { cadSolidToolbarAction } from './CadSolidToolbar';
 import { type CadToolbarContext, nextConstraintId, nextFeatureId } from './CadToolbarContext';
 

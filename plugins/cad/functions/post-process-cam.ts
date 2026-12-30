@@ -1,4 +1,4 @@
-import type { CadCamPostId, CadCamResult, CadCamSetup } from '../cad-types';
+import type { CadCamPostId, CadCamResult, CadCamSetup } from './cad-types';
 import { CAM_MACHINES } from './cam';
 import type { CamPostOptions } from './cam-post';
 import { clamp } from './cam-post-clamp';

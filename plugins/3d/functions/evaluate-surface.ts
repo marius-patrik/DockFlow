@@ -32,3 +32,8 @@ export type SurfaceOperator =
   | { type: 'extrude'; axis: 'u' | 'v' }
   | { type: 'subdivide'; axis: 'u' | 'v' }
   | { type: 'deleteRow'; axis: 'u' | 'v'; index: number };
+export { applySurfaceOperator } from './apply-surface-operator';
+export { defaultSurface } from './default-surface';
+export { evaluateSurfaceMesh } from './evaluate-surface-mesh';
+export { evaluateSurfacePoint } from './evaluate-surface-point';
+export { surfaceStatistics } from './surface-statistics';

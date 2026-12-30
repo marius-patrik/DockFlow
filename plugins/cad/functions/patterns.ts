@@ -64,13 +64,13 @@ const cross = (a: Vec3, b: Vec3): Vec3 => [
   a[0] * b[1] - a[1] * b[0],
 ];
 
-const ORIGIN_NORMALS: Record<string, Vec3> = {
+export const ORIGIN_NORMALS: Record<string, Vec3> = {
   XY: [0, 0, 1],
   XZ: [0, 1, 0],
   YZ: [1, 0, 0],
 };
 
-const FACE_NORMALS: Record<CadMirrorFace, Vec3> = {
+export const FACE_NORMALS: Record<CadMirrorFace, Vec3> = {
   top: [0, 0, 1],
   bottom: [0, 0, -1],
   front: [0, -1, 0],

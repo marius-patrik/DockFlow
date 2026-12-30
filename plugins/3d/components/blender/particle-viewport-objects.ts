@@ -1,6 +1,8 @@
 import * as Three from 'three';
-import { evaluateParticleSystem } from '@/lib/blender/particles';
-import type { BlenderObject, BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
+import { evaluateParticleSystem } from '../../functions/particles';
+import type { Vec3 } from '../../functions/scene-types/part-01';
+import type { BlenderObject } from '../../functions/scene-types/part-02';
+import type { BlenderSceneDocument } from '../../functions/scene-types/part-04';
 
 /** Particle/hair viewport echo (slice 28): same engine as the server,
  * points for emitters (velocity streaks for line/path), line segments

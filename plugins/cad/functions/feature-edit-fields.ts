@@ -1,4 +1,4 @@
-import type { CadFeature } from '../cad-types';
+import type { CadFeature } from './cad-types';
 import type { CadFeatureEditField } from './history-depth';
 
 /** Stored scalar/tuple inputs of a feature, for the edit dialog. */

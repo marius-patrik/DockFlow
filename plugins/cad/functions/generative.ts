@@ -53,7 +53,7 @@ export function normalizeGenerativeStudy(study: CadGenerativeStudy): CadGenerati
   };
 }
 
-type Vec3 = [number, number, number];
+export type Vec3 = [number, number, number];
 
 function dominantAxis(direction: Vec3 | undefined, fallback: Vec3): { axis: number; sign: number } {
   const d = direction ?? fallback;
@@ -62,7 +62,7 @@ function dominantAxis(direction: Vec3 | undefined, fallback: Vec3): { axis: numb
   return { axis, sign: (d[axis] ?? 0) < 0 ? -1 : 1 };
 }
 
-interface GridIndex {
+export interface GridIndex {
   coords: Array<[number, number, number]>;
   byCoord: Map<string, number>;
   counts: [number, number, number];

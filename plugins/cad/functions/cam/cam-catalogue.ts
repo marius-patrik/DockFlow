@@ -5,7 +5,7 @@ import type {
   CadCamOperation,
   CadCamSetup,
   CadCamTool,
-} from '../../cad-types';
+} from '../cad-types';
 import { clamp } from './clamp';
 import { machine } from './machine';
 import { pathLength } from './path-length';

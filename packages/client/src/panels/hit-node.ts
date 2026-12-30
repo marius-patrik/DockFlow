@@ -1,10 +1,10 @@
-import { effectiveLayerState } from '@/lib/illustrator/effective-layer-state';
+import { effectiveLayerState } from '@dockflow/plugin-vector/functions/illustrator/effective-layer-state';
 import {
   nodeBounds,
   type Vec,
   type VectorDocument,
   type VectorNode,
-} from '@/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 
 export function hitNode(doc: VectorDocument, point: Vec): VectorNode | null {
   for (let i = doc.nodes.length - 1; i >= 0; i--) {

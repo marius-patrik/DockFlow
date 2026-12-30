@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 import type { SketchPoint } from './sketch-geometry';
 import type { SketchFrame, Vec3 } from './sketch-planes';
 import { dot3 } from './sketch-planes-dot3';

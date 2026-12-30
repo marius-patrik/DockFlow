@@ -1,8 +1,13 @@
+import type { VectorBlackDisplay } from '../../../functions/illustrator/resolve-vector-black-display';
+import {
+  displayColorForVectorBlack,
+  displayRgbaForVectorBlack,
+} from '../../../functions/illustrator/resolve-vector-black-display';
 /** Part 3 of 3 — split from ../webgpu-renderer.ts; entry re-exports all parts. */
 
-import { type EvaluatedNode, evaluateDocument } from '@/lib/illustrator/evaluate';
-import { gradientStopColor } from '@/lib/illustrator/gradient-stop-color';
-import { gradientVector } from '@/lib/illustrator/gradient-vector';
+import { type EvaluatedNode, evaluateDocument } from '../../../functions/illustrator/evaluate';
+import { gradientStopColor } from '../../../functions/illustrator/gradient-stop-color';
+import { gradientVector } from '../../../functions/illustrator/gradient-vector';
 import {
   type AppearanceItem,
   BLEND_MODES,
@@ -13,12 +18,12 @@ import {
   type Vec,
   type VectorDocument,
   type VectorNode,
-} from '@/lib/illustrator/model';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
-import { paintColorAt } from '@/lib/illustrator/paint-color-at';
-import { sampleGradientAt } from '@/lib/illustrator/sample-gradient-at';
-import { buildVertexBatches } from './build-vertex-batches';
+} from '../../../functions/illustrator/model';
+import { paintBaseColor } from '../../../functions/illustrator/paint-base-color';
+import { paintColorAt } from '../../../functions/illustrator/paint-color-at';
+import { sampleGradientAt } from '../../../functions/illustrator/sample-gradient-at';
 import type { ViewTransform } from './part-01';
+import { buildVertexBatches } from './part-01';
 import { blendState, COMPOSITE, SHADER } from './part-02';
 import { strokePolygons } from './stroke-polygons';
 

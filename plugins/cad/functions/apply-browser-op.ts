@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 import type { CadBrowserOp } from './viewport-interaction';
 
 export function applyBrowserOp(

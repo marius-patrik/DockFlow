@@ -1,4 +1,4 @@
-import { type CadConstraint, type CadSketchEntity, constraintEntityIndexes } from '../cad-types';
+import { type CadConstraint, type CadSketchEntity, constraintEntityIndexes } from './cad-types';
 import { entityPoint } from './entity-point';
 import { CONSTRAINT_GLYPHS, type ConstraintGlyph, type SketchPoint } from './sketch-dimensions';
 

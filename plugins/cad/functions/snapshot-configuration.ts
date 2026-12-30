@@ -1,4 +1,4 @@
-import type { CadConfiguration, CadDesign } from '../cad-types';
+import type { CadConfiguration, CadDesign } from './cad-types';
 
 /** Snapshot the current parameter values + suppression as a variant. */
 export function snapshotConfiguration(

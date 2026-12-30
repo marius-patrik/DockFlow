@@ -55,3 +55,9 @@ export interface TextStatistics {
   faces: number;
   volume: number;
 }
+export { defaultText } from './default-text';
+export { evaluateTextMesh } from './evaluate-text-mesh';
+export { layoutText } from './layout-text';
+export { textStatistics } from './text-statistics';
+export { textToCurve } from './text-to-curve';
+export { wrapGlyphParagraph } from './wrap-glyph-paragraph';

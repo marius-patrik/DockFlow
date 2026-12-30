@@ -1,4 +1,4 @@
-import type { CadExtendEdge, CadExtendSurfaceFeature, CadExtendType } from '../cad-types';
+import type { CadExtendEdge, CadExtendSurfaceFeature, CadExtendType } from './cad-types';
 import { cleanPolyline } from './clean-polyline';
 import {
   EXTEND_DIRECTIONS,

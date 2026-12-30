@@ -1,4 +1,4 @@
-import type { CadCamBounds, CadCamGeometry } from '../../cad-types';
+import type { CadCamBounds, CadCamGeometry } from '../cad-types';
 import type { Pt } from './cam-surface-model';
 import { geometryBounds } from './geometry-bounds';
 

@@ -1,4 +1,4 @@
-import type { CadConstraint } from '../cad-types';
+import type { CadConstraint } from './cad-types';
 import type { SketchView } from './solve-sketch';
 import { dot } from './solve-sketch-dot';
 import { entityPoints } from './solve-sketch-entity-points';

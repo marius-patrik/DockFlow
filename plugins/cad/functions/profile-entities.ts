@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 
 /** Profile geometry only — construction/centreline/reference out. */
 export function profileEntities(entities: CadSketchEntity[]): CadSketchEntity[] {

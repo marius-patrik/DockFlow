@@ -1,4 +1,4 @@
-import type { CadSketchFeature } from '../../cad-types';
+import type { CadSketchFeature } from '../cad-types';
 
 /** Circumcentre + radius of a three-point arc; null when collinear. */
 export function arcCentre(

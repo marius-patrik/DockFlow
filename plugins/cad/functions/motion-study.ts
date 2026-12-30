@@ -13,8 +13,9 @@
  * and keyframes outside joint limits refuse by name; nothing is
  * silently clamped. Viewport playback controls remain panel work.
  */
-import type { CadDesign, CadJoint } from '../cad-types';
+
 import { easingValue } from './animation';
+import type { CadDesign, CadJoint } from './cad-types';
 import type { CadAnimationEasing } from './render-types';
 
 export type MotionLoopMode = 'once' | 'loop' | 'ping-pong';

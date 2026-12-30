@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { add } from './add';
 import { cloneBody } from './clone-body';
 import { finite } from './finite';

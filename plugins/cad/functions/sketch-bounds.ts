@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 
 /** Sketch profile bounding box (the base flange footprint). */
 export function sketchBounds(entities: CadSketchEntity[]): {

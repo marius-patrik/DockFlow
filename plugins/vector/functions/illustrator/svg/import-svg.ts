@@ -1,4 +1,4 @@
-import { omitUndefined } from '../../omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   type Appearance,
   createDocument,

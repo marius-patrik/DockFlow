@@ -1,4 +1,4 @@
-import type { CadAddIn, CadCustomisation } from '../cad-types';
+import type { CadAddIn, CadCustomisation } from './cad-types';
 import { CAD_WORKSPACES, MOUSE_PRESETS } from './customisation';
 import { knownCommand } from './customisation-known-command';
 import { defaultCustomisation } from './default-customisation';

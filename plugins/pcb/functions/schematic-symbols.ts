@@ -1,5 +1,16 @@
-import type { SymbolField } from './schematic';
+import { changeSymbol } from './change-symbol';
+import { fold } from './customisation/fold';
+import type { PlacedSymbol, Schematic, SymbolField } from './schematic';
+import { duplicateReferences } from './schematic/duplicate-references';
+import { newUuid } from './schematic/new-uuid';
+import { nextReference } from './schematic/next-reference';
+import { defFingerprint } from './schematic-symbols-def-fingerprint';
+import { mergedFields } from './schematic-symbols-merged-fields';
 import type { SymbolDef } from './symbol-library';
+import { BUILTIN_SYMBOLS } from './symbol-library/builtin-symbols';
+import { symbolBodyStyles } from './symbol-library/symbol-body-styles';
+import { symbolPinsFor } from './symbol-library/symbol-pins-for';
+import { symbolUnitCount } from './symbol-library/symbol-unit-count';
 
 export interface SymbolChooserState {
   recents: string[];
@@ -448,3 +459,5 @@ export function applySymbolProperties(
     };
   return { schematic: next, applied: true, message: `Updated ${reference}.` };
 }
+export { changeSymbol } from './change-symbol';
+export { pinTable } from './pin-table';

@@ -1,4 +1,4 @@
-import type { TextNode, VectorDocument } from '@/lib/illustrator/model';
+import type { TextNode, VectorDocument } from '../../functions/illustrator/model';
 import type { useTypePanel } from './use-type-panel';
 
 /** Type panel helpers and state/handlers. Split from TypePanel.tsx

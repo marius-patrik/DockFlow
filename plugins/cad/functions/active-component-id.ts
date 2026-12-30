@@ -1,5 +1,5 @@
-import type { CadDesign } from '../cad-types';
 import { ROOT_COMPONENT_ID } from './bodies';
+import type { CadDesign } from './cad-types';
 import { isRootComponent } from './is-root-component';
 
 export function activeComponentId(design: CadDesign): string {

@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { deletePrintPreset } from '../../../packages/client/src/lib/illustrator/delete-print-preset';
-import { exportPrintPresets } from '../../../packages/client/src/lib/illustrator/export-print-presets';
-import { flattenerDecision } from '../../../packages/client/src/lib/illustrator/flattener-decision';
-import { flattenerRegions } from '../../../packages/client/src/lib/illustrator/flattener-regions';
-import { importPrintPresets } from '../../../packages/client/src/lib/illustrator/import-print-presets';
+import { deletePrintPreset } from '@dockflow/plugin-vector/functions/illustrator/delete-print-preset';
+import { exportPrintPresets } from '@dockflow/plugin-vector/functions/illustrator/export-print-presets';
+import { flattenerDecision } from '@dockflow/plugin-vector/functions/illustrator/flattener-decision';
+import { flattenerRegions } from '@dockflow/plugin-vector/functions/illustrator/flattener-regions';
+import { importPrintPresets } from '@dockflow/plugin-vector/functions/illustrator/import-print-presets';
 import {
   createDocument,
   fillItem,
   solidPaint,
   strokeItem,
   type VectorDocument,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { normalizePrintPresets } from '../../../packages/client/src/lib/illustrator/normalize-print-presets';
-import { normalizePrintSettings } from '../../../packages/client/src/lib/illustrator/normalize-print-settings';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { normalizePrintPresets } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-presets';
+import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
 import {
   defaultPrintSettings,
   linkInventory,
@@ -20,14 +20,14 @@ import {
   placementOrigin,
   planPrintPages,
   preflight,
-} from '../../../packages/client/src/lib/illustrator/prepress';
-import { printSummary } from '../../../packages/client/src/lib/illustrator/print-summary';
-import { MEDIA_PRESETS } from '../../../packages/client/src/lib/illustrator/print-system';
-import { readAttributes } from '../../../packages/client/src/lib/illustrator/read-attributes';
-import { screeningTable } from '../../../packages/client/src/lib/illustrator/screening-table';
-import { separationsReport } from '../../../packages/client/src/lib/illustrator/separations-report';
-import { setAttributes } from '../../../packages/client/src/lib/illustrator/set-attributes';
-import { upsertPrintPreset } from '../../../packages/client/src/lib/illustrator/upsert-print-preset';
+} from '@dockflow/plugin-vector/functions/illustrator/prepress';
+import { printSummary } from '@dockflow/plugin-vector/functions/illustrator/print-summary';
+import { MEDIA_PRESETS } from '@dockflow/plugin-vector/functions/illustrator/print-system';
+import { readAttributes } from '@dockflow/plugin-vector/functions/illustrator/read-attributes';
+import { screeningTable } from '@dockflow/plugin-vector/functions/illustrator/screening-table';
+import { separationsReport } from '@dockflow/plugin-vector/functions/illustrator/separations-report';
+import { setAttributes } from '@dockflow/plugin-vector/functions/illustrator/set-attributes';
+import { upsertPrintPreset } from '@dockflow/plugin-vector/functions/illustrator/upsert-print-preset';
 
 function fixture(): VectorDocument {
   const doc = createDocument('Print fixture');

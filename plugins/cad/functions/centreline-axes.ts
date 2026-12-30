@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 import type { SketchPoint } from './sketch-geometry';
 
 /** Centreline entities as revolve/pattern axis candidates. */

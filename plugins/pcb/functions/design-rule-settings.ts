@@ -1,3 +1,5 @@
+import { normalizeDesignRuleSettings } from './normalize-design-rule-settings';
+import { validateDesignRuleSettings } from './validate-design-rule-settings';
 /**
  * Design-rule settings engine (slice 36,
  * .agents/requirements/kicad-design-rule-settings.md): net class colours +
@@ -13,7 +15,6 @@
 import { type Board, padPosition } from './board';
 import {
   type BoardDesignSetup,
-  type DesignRuleSettings,
   resolveNetClass,
   type TeardropShape,
   type TuningProfile,
@@ -278,3 +279,6 @@ export function designRuleSettingsReport(board: Board, setup: BoardDesignSetup) 
       .map((net) => ({ net: net.name, ...resolveNetDisplay(setup, net.name) })),
   };
 }
+export { defaultDesignRuleSettings } from './default-design-rule-settings';
+export { normalizeDesignRuleSettings } from './normalize-design-rule-settings';
+export { validateDesignRuleSettings } from './validate-design-rule-settings';

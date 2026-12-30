@@ -289,7 +289,7 @@ export interface CadScriptResult {
   operations: string[];
 }
 
-const SCRIPT_HELP = [
+export const SCRIPT_HELP = [
   'design.add_box(name, x, y, z)          # primitive box, size mm',
   'design.add_cylinder(name, radius, height)',
   'design.set_parameter(name, value)      # user parameter',

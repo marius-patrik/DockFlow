@@ -1,6 +1,8 @@
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import type { VectorDocument } from '@/lib/illustrator/model';
+import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { loadVectorPreferences } from '../../functions/illustrator/load-vector-preferences';
+import type { VectorDocument } from '../../functions/illustrator/model';
+import { vectorClipboardPlan } from '../../functions/illustrator/vector-clipboard-plan';
 import { downloadBase64 } from './download-base64';
 import type { ExportPanelCtx } from './export-panel-state';
 import { panelHeading, panelSection } from './panel-controls';
@@ -364,13 +366,16 @@ export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {
                 vision,
               });
               setReport([
-                ...result.simulation.map((s) => `${s.from} → ${s.to}`),
+                ...result.simulation.map(
+                  (s: { from: string; to: string }) => `${s.from} → ${s.to}`,
+                ),
                 ...result.contrast.map(
-                  (c) =>
+                  (c: { label: string; ratio: number; passesAA: boolean }) =>
                     `${c.label} on white: ${c.ratio.toFixed(2)}:1 ${c.passesAA ? 'AA' : 'below AA'}`,
                 ),
                 ...result.tree.map(
-                  (n) => `${'  '.repeat(n.depth)}${n.role}: ${n.label || '(decorative)'}`,
+                  (n: { depth: number; role: string; label: string }) =>
+                    `${'  '.repeat(n.depth)}${n.role}: ${n.label || '(decorative)'}`,
                 ),
               ]);
               onStatus('Accessibility report ready');

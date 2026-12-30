@@ -100,3 +100,9 @@ export type VolumeOperator =
       value: number;
       mode: 'add' | 'set' | 'subtract';
     };
+export { applyVolumeOperator } from './apply-volume-operator';
+export { defaultVolume } from './default-volume';
+export { evaluateVolumeMesh } from './evaluate-volume-mesh';
+export { normalizeVolume } from './normalize-volume';
+export { volumeSlice } from './volume-slice';
+export { volumeStatistics } from './volume-statistics';

@@ -19,6 +19,7 @@ export { blenderStudioLightIntensity } from './workspaces/blender-studio-light-i
 export { blenderToneExposure } from './workspaces/blender-tone-exposure';
 export { blenderZoomToMouse } from './workspaces/blender-zoom-to-mouse';
 export { defaultPreferences } from './workspaces/default-preferences';
+export { defaultWorkspaces } from './workspaces/default-workspaces';
 export { exportTheme } from './workspaces/export-theme';
 export { fuzzyScore } from './workspaces/fuzzy-score';
 export { importTheme } from './workspaces/import-theme';

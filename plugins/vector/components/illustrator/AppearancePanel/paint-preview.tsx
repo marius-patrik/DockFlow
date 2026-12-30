@@ -1,5 +1,5 @@
-import type { Paint, Swatch } from '@/lib/illustrator/model';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
+import type { Paint, Swatch } from '../../../functions/illustrator/model';
+import { paintBaseColor } from '../../../functions/illustrator/paint-base-color';
 
 export function PaintPreview({ paint, swatches }: { paint: Paint; swatches: Swatch[] }) {
   let background = 'transparent';

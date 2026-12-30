@@ -1,4 +1,4 @@
-import type { CadDrawingView } from '../../cad-types';
+import type { CadDrawingView } from '../cad-types';
 import { clipSegmentToRect } from './clip-segment-to-rect';
 import type { Segment, Vec2 } from './drawing-types';
 

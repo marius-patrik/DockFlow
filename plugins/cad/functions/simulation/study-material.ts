@@ -1,5 +1,5 @@
-import type { CadDesign, CadPhysicalMaterial, CadSimulationStudy } from '../../cad-types';
 import { bodyMaterial } from '../body-material';
+import type { CadDesign, CadPhysicalMaterial, CadSimulationStudy } from '../cad-types';
 import { findMaterial } from '../find-material';
 
 export function studyMaterial(design: CadDesign, study: CadSimulationStudy): CadPhysicalMaterial {

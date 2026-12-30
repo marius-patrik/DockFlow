@@ -1,4 +1,4 @@
-import { parseCssColor } from '../../color/parse-css-color';
+import { parseCssColor } from '@dockflow/lib/color/parse-css-color';
 import { grayscaleHex } from '../grayscale-hex';
 import { hexToCmyk } from '../hex-to-cmyk';
 import { hexToHsb } from '../hex-to-hsb';

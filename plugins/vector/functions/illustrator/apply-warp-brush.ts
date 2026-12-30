@@ -18,6 +18,20 @@ export function applyWarpBrush(
   delta: Vec,
   seed = 7,
 ): Subpath[] {
+  // Junk-tolerant: a non-finite centre/delta/strength or a
+  // non-positive radius leaves the geometry untouched instead of
+  // writing NaN anchors (radius 0 made the centre falloff 0/0).
+  if (
+    !Number.isFinite(centre.x) ||
+    !Number.isFinite(centre.y) ||
+    !Number.isFinite(delta.x) ||
+    !Number.isFinite(delta.y) ||
+    !Number.isFinite(strength) ||
+    !Number.isFinite(radius) ||
+    radius <= 0
+  ) {
+    return subpaths;
+  }
   const random = seededRandom(seed);
   const jitter = new Map<string, number>();
   return mapSubpathPoints(densifySubpaths(subpaths, Math.max(radius / 6, 2)), (p) => {

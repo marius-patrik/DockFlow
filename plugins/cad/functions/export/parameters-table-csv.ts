@@ -1,4 +1,4 @@
-import type { CadDesign } from '../../cad-types';
+import type { CadDesign } from '../cad-types';
 import { modelParameters } from '../model-parameters';
 import { csvCell } from './csv-cell';
 

@@ -1,5 +1,5 @@
-import type { BlenderMesh } from '@/lib/blender/scene-types/object-types';
-import { syncMultiresAfterEdit } from '@/lib/blender/sync-multires-after-edit';
+import type { BlenderMesh } from '../scene-types/object-types';
+import { syncMultiresAfterEdit } from '../sync-multires-after-edit';
 import { cloneSculptMesh } from './clone-sculpt-mesh';
 import { neighborLists } from './neighbor-lists';
 import type { SculptMaskOperator } from './sculpt-filter-types';

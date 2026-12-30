@@ -1,4 +1,4 @@
-import type { CadFormBody, CadFormSelectionMode } from '../../cad-types';
+import type { CadFormBody, CadFormSelectionMode } from '../cad-types';
 import { formEdges } from './form-edges';
 
 /** Expand a face/edge/vertex selection to its vertex set. */

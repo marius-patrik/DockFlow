@@ -1,4 +1,4 @@
-import type { CadCamMove, CadCamOperation } from '../cad-types';
+import type { CadCamMove, CadCamOperation } from './cad-types';
 import type { AdvancedCamContext, AdvancedCamOutput } from './cam-surface';
 import { clamp } from './cam-turning-clamp';
 import { turningProfile } from './turning-profile';

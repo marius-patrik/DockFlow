@@ -1,4 +1,4 @@
-import type { CadToolShape } from '../cad-types';
+import type { CadToolShape } from './cad-types';
 import type { Vec3 } from './modify';
 import { finite } from './modify-finite';
 

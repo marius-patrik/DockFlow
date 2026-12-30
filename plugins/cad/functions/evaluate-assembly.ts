@@ -1,5 +1,5 @@
-import type { CadComponentInstance, CadDesign } from '../cad-types';
 import type { CadAssemblyEvaluation, CadMatrix } from './assembly';
+import type { CadComponentInstance, CadDesign } from './cad-types';
 import { clampJointValues } from './clamp-joint-values';
 import { identityMatrix } from './identity-matrix';
 import { jointMotionMatrix } from './joint-motion-matrix';

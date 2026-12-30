@@ -1,4 +1,4 @@
-import type { CadSweepSurfaceFeature } from '../cad-types';
+import type { CadSweepSurfaceFeature } from './cad-types';
 import { cleanPolyline } from './clean-polyline';
 import type { ResolvedSweepSurface, Vec3 } from './surfaces';
 import { sweepSections } from './sweep-sections';

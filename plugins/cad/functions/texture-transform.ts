@@ -1,4 +1,4 @@
-import type { CadAppearance } from '../cad-types';
+import type { CadAppearance } from './cad-types';
 
 /** Texture UV transform (repeat/rotation) for the viewport material. */
 export function textureTransform(appearance: CadAppearance): {

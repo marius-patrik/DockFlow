@@ -1,5 +1,5 @@
-import type { CadSketchEntity } from '../cad-types';
 import { arcCentre } from './arc-centre';
+import type { CadSketchEntity } from './cad-types';
 
 export function entityRadius(entity: CadSketchEntity): number {
   if (entity.type === 'circle') return Math.abs(entity.r);

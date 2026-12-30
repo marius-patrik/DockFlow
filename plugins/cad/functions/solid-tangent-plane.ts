@@ -27,7 +27,7 @@ import type {
   CadConstructionPlaneFeature,
   CadPrimitiveFeature,
   CadTangentCylinder,
-} from '../cad-types/part-01';
+} from './cad-types/part-01';
 
 export type { CadTangentCylinder };
 export type Vec3 = [number, number, number];

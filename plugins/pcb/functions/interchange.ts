@@ -1,5 +1,17 @@
-import type { Board } from './board';
+import { type Board, LAYER_COLOURS } from './board';
+import { emptyBoard } from './board/empty-board';
+import { padPosition } from './board/pad-position';
 import type { ConversionReport } from './import-export';
+import { esc } from './interchange-esc';
+import { f3 } from './interchange-f3';
+import type { OutputFile } from './manufacturing';
+import { newReport } from './new-report';
+import type { Schematic } from './schematic';
+import { newUuid } from './schematic/new-uuid';
+import { placedPins } from './schematic/placed-pins';
+import { symbolDefFor } from './schematic/symbol-def-for';
+import { boardOutline } from './view3d/board-outline';
+import { componentHeight } from './view3d/component-height';
 
 /* ------------------------------------------------------------------ */
 export const DXF_UNIT_MM: Record<number, number> = {
@@ -544,3 +556,5 @@ export function importImageGraphic(
   report.approximated.push('image placed as scaled outline + caption graphic');
   return { format, widthPx, heightPx, widthMm, heightMm, graphics, report };
 }
+export { exportBoardDxf } from './export-board-dxf';
+export { importDxf } from './import-dxf';

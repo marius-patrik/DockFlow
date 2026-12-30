@@ -111,3 +111,19 @@ export interface CadOfflineOp {
   document?: unknown;
   name?: string;
 }
+export { appendCadActivity } from './append-cad-activity';
+export { cadAuthorColour } from './cad-author-colour';
+export { cadCollabRoleFor } from './cad-collab-role-for';
+export { cadCollabRowName } from './cad-collab-row-name';
+export { cadLinkVerdict } from './cad-link-verdict';
+export { cadLockHeldByOther } from './cad-lock-held-by-other';
+export { cadMentionNotifications } from './cad-mention-notifications';
+export { cadRoleAtLeast } from './cad-role-at-least';
+export { cadRolePermissions } from './cad-role-permissions';
+export { emptyCadCollaboration } from './empty-cad-collaboration';
+export { extractCadMentions } from './extract-cad-mentions';
+export { isCadCollabRowName } from './is-cad-collab-row-name';
+export { normalizeCadCollaboration } from './normalize-cad-collaboration';
+export { parseCadCollabRowName } from './parse-cad-collab-row-name';
+export { planCadOfflineSync } from './plan-cad-offline-sync';
+export { pruneCadPresence } from './prune-cad-presence';

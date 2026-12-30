@@ -1,4 +1,4 @@
-import type { CadBaseFeature, CadDesign } from '../cad-types';
+import type { CadBaseFeature, CadDesign } from './cad-types';
 
 /**
  * Convert a direct design to parametric: history starts from the

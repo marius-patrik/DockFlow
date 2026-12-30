@@ -407,7 +407,7 @@ export interface CadOutputs {
   generativeJob: CadAnswer;
   get: CadDesignAnswer;
   kernelStatus: CadKernelStatusAnswer;
-  list: CadDesignListItem[];
+  list: { items: CadDesignListItem[]; nextCursor: string | null };
   renderJob: CadAnswer;
   sheetMetalRules: CadSheetMetalRule[];
   animationCaptureJoint: CadAnswer;
@@ -457,7 +457,15 @@ export interface CadOutputs {
   solveSketch: CadSolveResult;
   verificationRun: CadAnswer;
   collaboration: {
-    notifications: CadAnswer[];
+    notifications: {
+      items: {
+        designId: number;
+        commentId: string;
+        createdAt: string;
+        authorName: string;
+        body: string;
+      }[];
+    };
     sharedWithMe: CadAnswer[];
     state: CadCollaborationStateAnswer;
     commentAdd: CadAnswer;

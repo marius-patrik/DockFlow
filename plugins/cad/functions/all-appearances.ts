@@ -1,4 +1,4 @@
-import type { CadAppearance, CadDesign } from '../cad-types';
+import type { CadAppearance, CadDesign } from './cad-types';
 import { APPEARANCE_LIBRARY } from './materials';
 
 export function allAppearances(design: CadDesign): CadAppearance[] {

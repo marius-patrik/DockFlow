@@ -4,7 +4,7 @@ import type {
   CadFormPrimitive,
   CadFormSelectionMode,
   CadFormSymmetry,
-} from '../../cad-types';
+} from '../cad-types';
 import type { FormNet, FormState, Vec3 } from './form-types';
 import type { validateForm } from './validate-form';
 

@@ -1,4 +1,4 @@
-import { rgbaToHex } from '../../color/rgba-to-hex';
+import { rgbaToHex } from '@dockflow/lib/color/rgba-to-hex';
 import { cmykToHex } from '../cmyk-to-hex';
 import { hsbToHex } from '../hsb-to-hex';
 import type { SwatchColorMode } from '../model';

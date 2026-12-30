@@ -31,6 +31,7 @@ export { netName } from './board/net-name';
 export { padLayer } from './board/pad-layer';
 export { padPosition } from './board/pad-position';
 export { parseBoard } from './board/parse-board';
+export type { BoardNet } from './board/part-01';
 export { pointSegmentDistance } from './board/point-segment-distance';
 export { ratsnest } from './board/ratsnest';
 export { routePoints } from './board/route-points';

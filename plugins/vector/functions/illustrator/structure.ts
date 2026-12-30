@@ -39,3 +39,5 @@ export const LAYER_COLORS: [string, ...string[]] = [
   '#e64980',
   '#0ca678',
 ];
+export { boundsOf } from './bounds-of';
+export { effectiveLayerState } from './effective-layer-state';

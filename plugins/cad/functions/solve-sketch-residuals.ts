@@ -1,4 +1,4 @@
-import type { CadConstraint } from '../cad-types';
+import type { CadConstraint } from './cad-types';
 import type { SketchView, Vec } from './solve-sketch';
 import { cross } from './solve-sketch-cross';
 import { dot } from './solve-sketch-dot';

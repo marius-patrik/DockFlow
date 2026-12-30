@@ -1,4 +1,4 @@
-import type { CadParameter, CadParameterUnit } from '../cad-types';
+import type { CadParameter, CadParameterUnit } from './cad-types';
 import { PARAMETER_UNITS } from './history';
 import { parseCsvRows } from './parse-csv-rows';
 

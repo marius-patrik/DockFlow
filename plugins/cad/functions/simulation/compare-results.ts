@@ -1,4 +1,4 @@
-import type { CadSimulationResult } from '../../cad-types';
+import type { CadSimulationResult } from '../cad-types';
 
 /** Compare two study results (headline deltas). */
 export function compareResults(a: CadSimulationResult, b: CadSimulationResult) {

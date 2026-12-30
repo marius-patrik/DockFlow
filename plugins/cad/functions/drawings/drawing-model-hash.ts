@@ -1,4 +1,4 @@
-import type { CadDesign } from '../../cad-types';
+import type { CadDesign } from '../cad-types';
 import { stableStringify } from './stable-stringify';
 
 /** Hash of everything a drawing depends on; mismatch = out of date. */

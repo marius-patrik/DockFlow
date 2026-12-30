@@ -1,6 +1,6 @@
-import type { CadDesign } from '../cad-types';
 import { type CadLocale, type CadStateId, type CadTreeItem, GROUP_LABELS } from './accessibility';
 import { altTextFor } from './alt-text-for';
+import type { CadDesign } from './cad-types';
 import { formatCadCount } from './format-cad-count';
 import { normalizeCadAccessibility } from './normalize-cad-accessibility';
 import { stateDescriptor } from './state-descriptor';

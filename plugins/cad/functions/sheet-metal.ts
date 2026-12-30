@@ -174,7 +174,7 @@ export interface CadFlatPattern {
   bendTableCsv: string;
 }
 
-interface BendSpec {
+export interface BendSpec {
   featureId: string;
   edge: CadSheetEdge;
   angle: number;

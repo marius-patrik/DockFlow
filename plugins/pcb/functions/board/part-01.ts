@@ -325,3 +325,10 @@ export interface DrcMarker {
   y?: number | undefined;
   net?: string | undefined;
 }
+export { emptyBoard } from './empty-board';
+export { netName } from './net-name';
+export { padLayer } from './pad-layer';
+export { padPosition } from './pad-position';
+export { pointSegmentDistance } from './point-segment-distance';
+export { ratsnest } from './ratsnest';
+export { segmentDistance } from './segment-distance';

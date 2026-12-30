@@ -1,4 +1,4 @@
-import type { CadRuledDirectionType, CadRuledSurfaceFeature } from '../cad-types';
+import type { CadRuledDirectionType, CadRuledSurfaceFeature } from './cad-types';
 import { cleanPolyline } from './clean-polyline';
 import { resamplePolyline } from './resample-polyline';
 import { samplePolyline } from './sample-polyline';

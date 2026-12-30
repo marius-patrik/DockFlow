@@ -1,4 +1,4 @@
-import type { CadCamTool, CadDesign } from '../../cad-types';
+import type { CadCamTool, CadDesign } from '../cad-types';
 import { CAM_TOOL_LIBRARY } from './cam-catalogue';
 import { normalizeCamTool } from './normalize-cam-tool';
 

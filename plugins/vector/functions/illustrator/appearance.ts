@@ -79,3 +79,14 @@ export const BUILTIN_GRAPHIC_STYLES: GraphicStyle[] = [
     },
   },
 ];
+export { addUsedColorsToSwatches } from './add-used-colors-to-swatches';
+export { cloneAppearance } from './clone-appearance';
+export { colorToRgba01 } from './color-to-rgba01';
+export { deleteUnusedSwatches } from './delete-unused-swatches';
+export { paintBaseColor } from './paint-base-color';
+export { proxyPaint } from './proxy-paint';
+export { recolorDocument } from './recolor-document';
+export { remapDocumentColors } from './remap-document-colors';
+export { rgba01ToHex } from './rgba01-to-hex';
+export { setProxyPaint } from './set-proxy-paint';
+export { usedColors } from './used-colors';

@@ -1,4 +1,4 @@
-import type { CadAxis, CadFormBody, CadFormDisplayMode, CadFormSymmetry } from '../../cad-types';
+import type { CadAxis, CadFormBody, CadFormDisplayMode, CadFormSymmetry } from '../cad-types';
 import { clampInt } from './clamp-int';
 import { FORM_DISPLAY_MODES, type Vec3 } from './form-types';
 

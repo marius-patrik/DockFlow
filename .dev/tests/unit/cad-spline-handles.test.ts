@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { buildSpline } from '../../../packages/client/src/lib/cad/sketch-geometry';
+import { buildSpline } from '@dockflow/plugin-cad/functions/sketch-geometry';
 import {
   defaultSplineHandles,
   dragSplineHandle,
@@ -9,7 +9,7 @@ import {
   setSplineHandleMode,
   splineHandleGeometry,
   splineSpans,
-} from '../../../packages/client/src/lib/cad/spline-handles';
+} from '@dockflow/plugin-cad/functions/spline-handles';
 
 const closeVec = (a: SplineHandleVec2, b: SplineHandleVec2, eps = 1e-9) =>
   Math.abs(a[0] - b[0]) < eps && Math.abs(a[1] - b[1]) < eps;

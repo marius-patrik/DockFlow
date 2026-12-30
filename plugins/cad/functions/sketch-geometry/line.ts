@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../../cad-types';
+import type { CadSketchEntity } from '../cad-types';
 import type { SketchPoint } from './part-01';
 
 export const line = (a: SketchPoint, b: SketchPoint): CadSketchEntity => ({

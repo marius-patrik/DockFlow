@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { CadAddIn } from '../cad-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { CadAddIn } from './cad-types';
 import { CAD_COMMANDS } from './customisation';
 import { normalizeAddIn } from './normalize-add-in';
 

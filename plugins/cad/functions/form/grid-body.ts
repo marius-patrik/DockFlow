@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import type { Vec3 } from './form-types';
 import { weldCoincident } from './weld-coincident';
 

@@ -40,3 +40,4 @@ export const ACI: [number, string][] = [
   [150, '#007fff'],
   [92, '#7fff00'],
 ];
+export { exportEps } from './export-eps';

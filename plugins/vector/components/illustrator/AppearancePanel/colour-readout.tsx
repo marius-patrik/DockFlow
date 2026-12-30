@@ -1,7 +1,7 @@
-import { contrastRatio } from '@/lib/illustrator/colour-contrast-ratio';
-import { hexToCmyk } from '@/lib/illustrator/hex-to-cmyk';
-import { hexToHsb } from '@/lib/illustrator/hex-to-hsb';
-import { hexToLab } from '@/lib/illustrator/hex-to-lab';
+import { contrastRatio } from '../../../functions/illustrator/colour-contrast-ratio';
+import { hexToCmyk } from '../../../functions/illustrator/hex-to-cmyk';
+import { hexToHsb } from '../../../functions/illustrator/hex-to-hsb';
+import { hexToLab } from '../../../functions/illustrator/hex-to-lab';
 
 export function ColourReadout({ color }: { color: string }) {
   const hsb = hexToHsb(color);

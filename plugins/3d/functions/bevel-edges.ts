@@ -1,12 +1,10 @@
-import type { BevelOptions, Edge } from './bevel-loop-cut';
-import { add } from './bevel-loop-cut-add';
-import { dot } from './bevel-loop-cut-dot';
+import type { BevelOptions } from './bevel-loop-cut';
+
 import { edgeFaces } from './bevel-loop-cut-edge-faces';
 import { edgeKey } from './bevel-loop-cut-edge-key';
 import { length } from './bevel-loop-cut-length';
 import { lerp } from './bevel-loop-cut-lerp';
-import { scale } from './bevel-loop-cut-scale';
-import { sub } from './bevel-loop-cut-sub';
+
 import { faceCentroid } from './face-centroid';
 import { faceNormal } from './face-normal';
 import type { BlenderMesh, Vec3 } from './scene-types';

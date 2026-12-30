@@ -1,3 +1,5 @@
+import { defaultProjectLocal } from './default-project-local';
+import { serializeProjectLocal } from './serialize-project-local';
 /**
  * KiCad project files (parity §1): `.kicad_pro` + `.kicad_prl` JSON,
  * text/path variables, project tree classification, archive manifest.
@@ -236,3 +238,6 @@ export function archiveManifest(
     bytes: new TextEncoder().encode(files.find((f) => f.path === entry.path)?.text ?? '').length,
   }));
 }
+export { defaultProjectLocal } from './default-project-local';
+export { parseProjectLocal } from './parse-project-local';
+export { serializeProjectLocal } from './serialize-project-local';

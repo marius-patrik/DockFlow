@@ -1,4 +1,4 @@
-import type { CadConstraint } from '../cad-types';
+import type { CadConstraint } from './cad-types';
 
 /** Radius ⇄ diameter toggle: same geometry, value halved/doubled. */
 export function toggleRadiusDiameter(constraint: CadConstraint): CadConstraint {

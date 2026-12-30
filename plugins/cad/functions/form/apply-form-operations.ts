@@ -1,4 +1,4 @@
-import type { CadAxis, CadFormOperation } from '../../cad-types';
+import type { CadAxis, CadFormOperation } from '../cad-types';
 import { add } from './add';
 import { applyEdit } from './apply-edit';
 import { boundaryLoop } from './boundary-loop';

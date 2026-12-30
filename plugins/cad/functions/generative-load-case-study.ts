@@ -1,4 +1,4 @@
-import type { CadGenerativeStudy, CadSimulationStudy } from '../cad-types';
+import type { CadGenerativeStudy, CadSimulationStudy } from './cad-types';
 
 export function loadCaseStudy(
   study: CadGenerativeStudy,

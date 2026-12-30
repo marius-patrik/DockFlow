@@ -1,5 +1,5 @@
-import type { CadDesign, CadPhysicalMaterial } from '../cad-types';
 import { bodyMaterial } from './body-material';
+import type { CadDesign, CadPhysicalMaterial } from './cad-types';
 import { findMaterial } from './find-material';
 
 /** Per-component material override, falling back to the body material. */

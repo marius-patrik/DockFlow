@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 import { normalizeRigidGroups } from './normalize-rigid-groups';
 
 export function deleteRigidGroup(design: CadDesign, groupId: string): CadDesign {

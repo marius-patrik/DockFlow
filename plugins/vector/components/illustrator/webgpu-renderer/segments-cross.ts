@@ -1,4 +1,4 @@
-import type { Vec } from '@/lib/illustrator/model';
+import type { Vec } from '../../../functions/illustrator/model';
 
 export function segmentsCross(a: Vec, b: Vec, c: Vec, d: Vec): boolean {
   const cross = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);

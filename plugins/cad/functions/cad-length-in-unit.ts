@@ -1,4 +1,4 @@
-import type { CadDisplayUnit } from '../cad-types';
+import type { CadDisplayUnit } from './cad-types';
 import { MM_PER_UNIT } from './documents';
 
 export function cadLengthInUnit(mm: number, unit: CadDisplayUnit): number {

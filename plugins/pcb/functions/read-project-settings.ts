@@ -15,6 +15,7 @@ import { positive } from './project-settings-positive';
 import { record } from './project-settings-record';
 import { str } from './project-settings-str';
 import { stringList } from './project-settings-string-list';
+import { readProjectSimulationSetups } from './read-project-simulation-setups';
 
 function readNetClasses(raw: Raw): NetClass[] {
   const netSettings = record(raw.net_settings);
@@ -124,5 +125,6 @@ export function readProjectSettings(project: KicadProject): ProjectSettings {
     modelSearchPaths: normalizePaths(stringList(board.model_search_paths)),
     pinnedSymbolLibs: normalizePaths(stringList(libraries.pinned_symbol_libs)),
     pinnedFootprintLibs: normalizePaths(stringList(libraries.pinned_footprint_libs)),
+    simulationSetups: readProjectSimulationSetups(project),
   };
 }

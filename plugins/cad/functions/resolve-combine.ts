@@ -1,4 +1,4 @@
-import type { CadCombineFeature, CadCombineOperation, CadToolShape } from '../cad-types';
+import type { CadCombineFeature, CadCombineOperation, CadToolShape } from './cad-types';
 import { COMBINE_OPERATIONS, type ResolvedCombine, TOOL_SHAPES } from './modify';
 import { vec } from './modify-vec';
 import { toolVolume } from './tool-volume';

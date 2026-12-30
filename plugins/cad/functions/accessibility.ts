@@ -36,7 +36,7 @@ export function normalizeCadLocale(raw: string | null | undefined): CadLocale {
   return base === 'cs' || base === 'sk' ? base : 'en';
 }
 
-const INTL_LOCALE: Record<CadLocale, string> = { en: 'en-GB', cs: 'cs-CZ', sk: 'sk-SK' };
+export const INTL_LOCALE: Record<CadLocale, string> = { en: 'en-GB', cs: 'cs-CZ', sk: 'sk-SK' };
 
 // --- Prefs + alt text ----------------------------------------------------
 
@@ -294,7 +294,7 @@ export function formatCadDate(iso: string, locale: CadLocale): string {
 
 export type CadCountNoun = 'body' | 'feature' | 'version' | 'component';
 
-const COUNT_FORMS: Record<CadCountNoun, Record<CadLocale, Record<string, string>>> = {
+export const COUNT_FORMS: Record<CadCountNoun, Record<CadLocale, Record<string, string>>> = {
   body: {
     en: { one: 'body', other: 'bodies' },
     cs: { one: 'těleso', few: 'tělesa', other: 'těles' },
@@ -391,7 +391,7 @@ export type CadAnnouncementEvent =
   | { kind: 'solver-state'; status: CadStateId; dof: number }
   | { kind: 'selection'; name: string };
 
-const ANNOUNCE_TEXT: Record<
+export const ANNOUNCE_TEXT: Record<
   CadAnnouncementEvent['kind'],
   Record<CadLocale, (event: never) => string>
 > = {
@@ -466,7 +466,7 @@ export interface CadTreeItem {
   altText?: string;
 }
 
-const GROUP_LABELS = {
+export const GROUP_LABELS = {
   features: { en: 'Timeline', cs: 'Časová osa', sk: 'Časová os' },
   components: { en: 'Components', cs: 'Komponenty', sk: 'Komponenty' },
   renders: { en: 'Renders', cs: 'Rendery', sk: 'Rendery' },
@@ -645,7 +645,7 @@ export type CadDiagnosticCode =
   | 'invalid-dimension'
   | 'kernel-unavailable';
 
-const DIAGNOSTICS: Record<
+export const DIAGNOSTICS: Record<
   CadDiagnosticCode,
   Record<CadLocale, (params: Record<string, string | number>) => string>
 > = {

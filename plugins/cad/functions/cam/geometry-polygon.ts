@@ -1,4 +1,4 @@
-import type { CadCamGeometry } from '../../cad-types';
+import type { CadCamGeometry } from '../cad-types';
 import type { Pt } from './cam-catalogue';
 import { ccw } from './ccw';
 

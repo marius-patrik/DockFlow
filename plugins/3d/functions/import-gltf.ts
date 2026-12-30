@@ -7,3 +7,5 @@ export interface GltfNode {
   scale?: number[] | undefined;
   children?: number[];
 }
+export { importGltfObjects } from './import-gltf-objects';
+export { parseGltfJson } from './parse-gltf-json';

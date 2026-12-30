@@ -1,4 +1,4 @@
-import type { CadParameter } from '../cad-types';
+import type { CadParameter } from './cad-types';
 
 /** Favourites first, then the chosen order; query filters name/comment. */
 export function sortParameters(

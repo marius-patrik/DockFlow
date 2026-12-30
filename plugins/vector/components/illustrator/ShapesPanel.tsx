@@ -1,8 +1,9 @@
 import { Button } from '@dockflow/lib/components/ui/button';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { createShapeNode } from '@/lib/illustrator/create-shape-node';
-import { expandShape } from '@/lib/illustrator/expand-shape';
+import { useEffect, useRef, useState } from 'react';
+import { createShapeNode } from '../../functions/illustrator/create-shape-node';
+import { expandShape } from '../../functions/illustrator/expand-shape';
+import { formatVectorMeasurement } from '../../functions/illustrator/format-vector-measurement';
+import { loadVectorPreferences } from '../../functions/illustrator/load-vector-preferences';
 import {
   type CornerType,
   defaultAppearance,
@@ -10,12 +11,14 @@ import {
   type VectorDocument,
   type VectorNode,
   widestStrokeWidth,
-} from '@/lib/illustrator/model';
-import { shapeBounds } from '@/lib/illustrator/shape-bounds';
-import { shapeProperties } from '@/lib/illustrator/shape-properties';
-import { shapeSvgElement } from '@/lib/illustrator/shape-svg-element';
-import type { PrimitiveKind, ShapeNode, ShapeSpec } from '@/lib/illustrator/shapes';
-import { updateLiveShape } from '@/lib/illustrator/update-live-shape';
+} from '../../functions/illustrator/model';
+import { VECTOR_PREFERENCES_EVENT } from '../../functions/illustrator/preferences';
+import { resolveVectorCornerRadius as vectorCornerRadius } from '../../functions/illustrator/resolve-vector-corner-radius';
+import { shapeBounds } from '../../functions/illustrator/shape-bounds';
+import { shapeProperties } from '../../functions/illustrator/shape-properties';
+import { shapeSvgElement } from '../../functions/illustrator/shape-svg-element';
+import type { PrimitiveKind, ShapeNode, ShapeSpec } from '../../functions/illustrator/shapes';
+import { updateLiveShape } from '../../functions/illustrator/update-live-shape';
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { Sel } from './panel-controls-sel';
@@ -94,6 +97,7 @@ export function ShapesPanel({
     window.addEventListener(VECTOR_PREFERENCES_EVENT, sync);
     return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, sync);
   }, []);
+  const vectorPrefs = loadVectorPreferences();
   const shape = selected?.kind === 'shape' ? (selected as ShapeNode) : null;
   const replace = (next: VectorNode) =>
     commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === next.id ? next : n)) });

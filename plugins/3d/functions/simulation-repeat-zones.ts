@@ -64,3 +64,30 @@ export interface SimulationZoneResult {
   issues: ZoneIssue[];
   bake: SimulationBake | undefined;
 }
+export { bakedFrame } from './baked-frame';
+export { runRepeatZone } from './run-repeat-zone';
+export { runSimulationZone } from './run-simulation-zone';
+export { validateZoneState } from './validate-zone-state';
+
+/** Plain-JSON form of a bake, for disk/memory cache persistence. */
+export interface SimulationBakeRecord {
+  version: 1;
+  inputKey: string;
+  startFrame: number;
+  endFrame: number;
+  substeps: number;
+  frames: { frame: number; state: Record<string, ZoneStateValue> }[];
+}
+
+/** One-bake memory cache: store, read/scrub, free, status readout. */
+export interface SimulationBakeCache {
+  bake: SimulationBake | undefined;
+}
+export { deserializeSimulationBake } from './deserialize-simulation-bake';
+export { emptySimulationBakeCache } from './empty-simulation-bake-cache';
+export { freeSimulationBake } from './free-simulation-bake';
+export { readCachedFrame } from './read-cached-frame';
+export { sampleBakedFrame } from './sample-baked-frame';
+export { serializeSimulationBake } from './serialize-simulation-bake';
+export { simulationBakeCacheStatus } from './simulation-bake-cache-status';
+export { storeSimulationBake } from './store-simulation-bake';

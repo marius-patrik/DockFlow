@@ -1,4 +1,4 @@
-import type { CadFeature } from '../../cad-types';
+import type { CadFeature } from '../cad-types';
 
 export const primitive = (
   shape: 'box' | 'cylinder' | 'sphere' | 'cone' | 'torus',

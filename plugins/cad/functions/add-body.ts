@@ -1,7 +1,7 @@
-import type { CadBody, CadDesign } from '../cad-types';
 import { cleanName } from './bodies-clean-name';
 import { requireComponent } from './bodies-require-component';
 import { withBodies } from './bodies-with-bodies';
+import type { CadBody, CadDesign } from './cad-types';
 import { isRootComponent } from './is-root-component';
 import { normalizeBodies } from './normalize-bodies';
 

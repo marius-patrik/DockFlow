@@ -1,4 +1,4 @@
-import type { CadAxis, CadFormBody, CadFormSelectionMode } from '../../cad-types';
+import type { CadAxis, CadFormBody, CadFormSelectionMode } from '../cad-types';
 import { add } from './add';
 import { centroid } from './centroid';
 import { cloneBody } from './clone-body';

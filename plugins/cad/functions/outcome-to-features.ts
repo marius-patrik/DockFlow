@@ -1,4 +1,4 @@
-import type { CadGenerativeOutcome, CadPrimitiveFeature } from '../cad-types';
+import type { CadGenerativeOutcome, CadPrimitiveFeature } from './cad-types';
 import type { Vec3 } from './generative';
 import { gridIndex } from './generative-grid-index';
 

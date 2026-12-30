@@ -1,4 +1,4 @@
-import type { CadMassProperties } from '../../cad-types';
+import type { CadMassProperties } from '../cad-types';
 import { numericCheck } from './numeric-check';
 import { round } from './round';
 import type { CadFixture, CadVerificationCheck } from './verification-fixtures';

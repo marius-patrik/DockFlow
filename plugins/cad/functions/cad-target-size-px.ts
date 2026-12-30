@@ -1,4 +1,4 @@
-import type { CadAccessibilityState } from '../cad-types';
+import type { CadAccessibilityState } from './cad-types';
 
 /** Minimum touch target px: large-targets pref or shell touch mode → 44. */
 export function cadTargetSizePx(

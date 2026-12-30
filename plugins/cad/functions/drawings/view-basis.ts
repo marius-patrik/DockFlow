@@ -1,4 +1,4 @@
-import type { CadDrawingView } from '../../cad-types';
+import type { CadDrawingView } from '../cad-types';
 import { basisFromNormal } from './basis-from-normal';
 import { ORIENTATION_NORMALS, type Vec3, type ViewBasis } from './drawing-types';
 import { scale3 } from './scale3';

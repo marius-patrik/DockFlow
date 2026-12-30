@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { alignedDashPattern } from '../../../packages/client/src/lib/illustrator/aligned-dash-pattern';
-import { arrowheadPolygon } from '../../../packages/client/src/lib/illustrator/arrowhead-polygon';
-import { cornerIndices } from '../../../packages/client/src/lib/illustrator/corner-indices';
-import { dashRuns } from '../../../packages/client/src/lib/illustrator/dash-runs';
-import type { StrokeStyle, Subpath } from '../../../packages/client/src/lib/illustrator/model';
-import { outlineStrokeFull } from '../../../packages/client/src/lib/illustrator/outline-stroke-full';
-import { polylineLength } from '../../../packages/client/src/lib/illustrator/polyline-length';
-import { strokePreviewBounds } from '../../../packages/client/src/lib/illustrator/stroke-preview-bounds';
+import { alignedDashPattern } from '@dockflow/plugin-vector/functions/illustrator/aligned-dash-pattern';
+import { arrowheadPolygon } from '@dockflow/plugin-vector/functions/illustrator/arrowhead-polygon';
+import { cornerIndices } from '@dockflow/plugin-vector/functions/illustrator/corner-indices';
+import { dashRuns } from '@dockflow/plugin-vector/functions/illustrator/dash-runs';
+import type { StrokeStyle, Subpath } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { outlineStrokeFull } from '@dockflow/plugin-vector/functions/illustrator/outline-stroke-full';
+import { polylineLength } from '@dockflow/plugin-vector/functions/illustrator/polyline-length';
+import { strokePreviewBounds } from '@dockflow/plugin-vector/functions/illustrator/stroke-preview-bounds';
 
 const style = (patch: Partial<StrokeStyle> = {}): StrokeStyle => ({
   weight: 4,

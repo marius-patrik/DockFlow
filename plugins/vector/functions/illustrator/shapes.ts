@@ -62,3 +62,7 @@ export const KIND_SHAPE: Partial<Record<PrimitiveKind, ShapeNode['shape']>> = {
   star: 'polygon',
   line: 'line',
 };
+export { constrainAngle } from './constrain-angle';
+export { liveShapeSubpaths } from './live-shape-subpaths';
+export { normalizeLiveShape } from './normalize-live-shape';
+export { transformLiveShape } from './transform-live-shape';

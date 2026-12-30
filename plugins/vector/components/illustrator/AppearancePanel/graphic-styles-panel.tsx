@@ -1,26 +1,30 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { focusFormField } from '@/components/focus-form-field';
 import { FormErrorSummary } from '@/components/form-error-summary';
 import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { allGraphicStyles } from '@/lib/illustrator/all-graphic-styles';
-import { GRAPHIC_STYLE_LIBRARIES } from '@/lib/illustrator/appearance-stack';
-import { applyGraphicStyleToNodes } from '@/lib/illustrator/apply-graphic-style-to-nodes';
-import { createGraphicStyle } from '@/lib/illustrator/create-graphic-style';
-import { deleteGraphicStyle } from '@/lib/illustrator/delete-graphic-style';
-import { duplicateGraphicStyle } from '@/lib/illustrator/duplicate-graphic-style';
-import { exportGraphicStyleLibrary } from '@/lib/illustrator/export-graphic-style-library';
-import { filterGraphicStyles } from '@/lib/illustrator/filter-graphic-styles';
-import { importGraphicStyleLibrary } from '@/lib/illustrator/import-graphic-style-library';
-import type { GraphicStyle, VectorDocument, VectorNode } from '@/lib/illustrator/model';
-import { openGraphicStyleLibrary } from '@/lib/illustrator/open-graphic-style-library';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
-import { redefineGraphicStyle } from '@/lib/illustrator/redefine-graphic-style';
-import { setGraphicStyleOptions } from '@/lib/illustrator/set-graphic-style-options';
+import { allGraphicStyles } from '../../../functions/illustrator/all-graphic-styles';
+import { GRAPHIC_STYLE_LIBRARIES } from '../../../functions/illustrator/appearance-stack';
+import { applyGraphicStyleToNodes } from '../../../functions/illustrator/apply-graphic-style-to-nodes';
+import { createGraphicStyle } from '../../../functions/illustrator/create-graphic-style';
+import { deleteGraphicStyle } from '../../../functions/illustrator/delete-graphic-style';
+import { duplicateGraphicStyle } from '../../../functions/illustrator/duplicate-graphic-style';
+import { exportGraphicStyleLibrary } from '../../../functions/illustrator/export-graphic-style-library';
+import { filterGraphicStyles } from '../../../functions/illustrator/filter-graphic-styles';
+import { importGraphicStyleLibrary } from '../../../functions/illustrator/import-graphic-style-library';
+import type {
+  GraphicStyle,
+  VectorDocument,
+  VectorNode,
+} from '../../../functions/illustrator/model';
+import { openGraphicStyleLibrary } from '../../../functions/illustrator/open-graphic-style-library';
+import { paintBaseColor } from '../../../functions/illustrator/paint-base-color';
+import { redefineGraphicStyle } from '../../../functions/illustrator/redefine-graphic-style';
+import { setGraphicStyleOptions } from '../../../functions/illustrator/set-graphic-style-options';
 
 export function GraphicStylesPanel({
   doc,

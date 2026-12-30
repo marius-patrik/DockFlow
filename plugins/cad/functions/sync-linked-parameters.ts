@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 
 /**
  * Sync linked parameters from spreadsheet values keyed

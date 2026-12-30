@@ -1,8 +1,9 @@
+import { scaleLabel } from './scale-label';
 /** Part 3 of 5 — split from ../drawings.ts; entry re-exports all parts. */
 
 import { sampleStoryboard } from '../animation';
-import type { CadDesign, CadDrawingDimension, CadDrawingView } from '../cad-types';
-import { holeCallout, holeFeatures, toleranceText } from '../drawing-tables';
+import type { CadDrawingView } from '../cad-types';
+import { holeFeatures } from '../drawing-tables';
 import { sheetMetalFlatPattern } from '../sheet-metal';
 import type { DrawingPrimitive, Segment, Triangle, Vec2, Vec3 } from './part-01';
 import {
@@ -10,7 +11,6 @@ import {
   clipSegmentToCircle,
   clipSegmentToRect,
   dot,
-  length3,
   normalize,
   project,
   projectedEdges,

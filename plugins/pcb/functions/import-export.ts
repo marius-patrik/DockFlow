@@ -1,3 +1,8 @@
+import type { Board } from './board';
+import { netIdFor } from './board/net-id-for';
+import { newReport } from './new-report';
+import { newUuid } from './schematic/new-uuid';
+
 export { importEagleBoard } from './import-eagle-board';
 export { importEagleLibrary } from './import-eagle-library';
 export { importEagleSchematic } from './import-eagle-schematic';
@@ -164,3 +169,9 @@ export function applyNetlistToBoard(
   }
   return { board: next, report };
 }
+export { detectForeignFormat } from './detect-foreign-format';
+export { importAltiumProject } from './import-altium-project';
+export { importEasyEda } from './import-easy-eda';
+export { importGedaSchematic } from './import-geda-schematic';
+export { importPadsBoard } from './import-pads-board';
+export { reportText } from './report-text';

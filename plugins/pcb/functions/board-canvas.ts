@@ -69,3 +69,8 @@ export function isClickTravel(
 ): boolean {
   return Math.hypot(endPx[0] - startPx[0], endPx[1] - startPx[1]) <= thresholdPx;
 }
+export { zoomAtPoint } from './board-canvas-zoom-at-point';
+export { boardToScreen } from './board-to-screen';
+export { cycleLayer } from './cycle-layer';
+export { panBy } from './pan-by';
+export { screenToBoard } from './screen-to-board';

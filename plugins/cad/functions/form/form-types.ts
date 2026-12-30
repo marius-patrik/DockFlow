@@ -3,7 +3,7 @@ import type {
   CadFormDisplayMode,
   CadFormPrimitive,
   CadFormSelectionMode,
-} from '../../cad-types';
+} from '../cad-types';
 
 export type Vec3 = [number, number, number];
 

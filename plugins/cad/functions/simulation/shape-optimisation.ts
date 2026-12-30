@@ -1,4 +1,4 @@
-import type { CadSimulationStudy } from '../../cad-types';
+import type { CadSimulationStudy } from '../cad-types';
 import { clamp } from './clamp';
 import { elementStress } from './element-stress';
 import { num } from './num';

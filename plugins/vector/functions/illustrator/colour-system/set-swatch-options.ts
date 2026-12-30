@@ -1,4 +1,4 @@
-import { omitUndefined } from '../../omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type { Swatch, SwatchColorMode, VectorDocument } from '../model';
 import { tintHex } from '../tint-hex';
 import { clamp } from './clamp';

@@ -1,4 +1,4 @@
-import type { CadGenerativeStudy } from '../cad-types';
+import type { CadGenerativeStudy } from './cad-types';
 import { clamp } from './generative-clamp';
 
 export function normalizeGenerativeStudy(study: CadGenerativeStudy): CadGenerativeStudy {

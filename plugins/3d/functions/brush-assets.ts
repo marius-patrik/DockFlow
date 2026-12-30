@@ -16,3 +16,8 @@ export interface BrushAsset {
   /** Present when mode is 'vertex' or 'weight'. */
   paintBrush?: PaintBrush;
 }
+export { builtinBrushAssets } from './builtin-brush-assets';
+export { normalizeBrushAssets } from './normalize-brush-assets';
+export { removeBrushAsset } from './remove-brush-asset';
+export { uniqueBrushAssetName } from './unique-brush-asset-name';
+export { upsertBrushAsset } from './upsert-brush-asset';

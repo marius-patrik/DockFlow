@@ -80,3 +80,5 @@ export interface MeshStatistics {
   nonManifoldEdges: number;
   looseVertices: number;
 }
+export { applyMeshOperator } from './apply-mesh-operator';
+export { meshStatistics } from './mesh-statistics';

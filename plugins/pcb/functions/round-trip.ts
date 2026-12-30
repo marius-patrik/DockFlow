@@ -9,21 +9,12 @@
  * structure diff. Pure engine: the panel, the `kicad.verify.*` server
  * procedures (auto-MCP) and the unit tests all run the same code.
  */
-import { type Board, parseBoard, runDrc, serializeBoard } from './board';
+import { parseBoard, runDrc, serializeBoard } from './board';
+import { goldenHash } from './golden-hash';
 import { exportBoardSvg, exportSchematicSvg } from './interchange';
-import {
-  parseDesignRules,
-  parseFootprint,
-  parseSymbolLibraryText,
-  parseWorksheet,
-  serializeDesignRules,
-  serializeFootprint,
-  serializeSymbolLibrary,
-  serializeWorksheet,
-} from './library-files';
 import { bomFile, plotDrill, plotGerbers, positionFile } from './manufacturing';
-import { parseProject, serializeProject, textVariables } from './project';
-import { parseSchematic, runErc, type Schematic, serializeSchematic } from './schematic';
+import { roundTripFile } from './round-trip-file';
+import { parseSchematic, runErc, serializeSchematic } from './schematic';
 import { headOf, parseSexpr, type SExpr, type SList, scalarAt } from './sexpr';
 
 export type KicadFileKind =
@@ -573,3 +564,4 @@ export function runVerification(fixtures: KicadFixture[] = KICAD_FIXTURES): Veri
     golden,
   };
 }
+export { roundTripFile } from './round-trip-file';

@@ -1,4 +1,4 @@
-import type { CadDesign, CadPhysicalMaterial } from '../cad-types';
+import type { CadDesign, CadPhysicalMaterial } from './cad-types';
 import { findMaterial } from './find-material';
 
 /** Copy a library material into the design as an editable custom. */

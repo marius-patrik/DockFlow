@@ -1,4 +1,4 @@
-import type { CadAccessibilityState } from '../cad-types';
+import type { CadAccessibilityState } from './cad-types';
 
 function cleanAltRecord(raw: unknown): Record<string, string> {
   if (!raw || typeof raw !== 'object') return {};

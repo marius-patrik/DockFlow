@@ -1,4 +1,4 @@
-import type { CadAppearance } from '../cad-types';
+import type { CadAppearance } from './cad-types';
 
 const clamp01 = (value: number, fallback: number) =>
   Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : fallback;

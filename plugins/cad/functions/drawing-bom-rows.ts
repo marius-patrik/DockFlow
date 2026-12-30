@@ -1,4 +1,4 @@
-import type { CadDesign, CadDrawing, CadRecomputeResult } from '../cad-types';
+import type { CadDesign, CadDrawing, CadRecomputeResult } from './cad-types';
 import type { DrawingBomRow } from './drawings';
 import { findMaterial } from './find-material';
 

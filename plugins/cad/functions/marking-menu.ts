@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 import { CAD_COMMANDS } from './customisation';
 import { defaultCustomisation } from './default-customisation';
 import { normalizeCustomisation } from './normalize-customisation';

@@ -216,7 +216,7 @@ export function checkLibraryIntegrity(
 }
 
 /** Official KiCad library index: nickname + stock URI, searchable. */
-const OFFICIAL_SYMBOL_LIBRARIES = [
+export const OFFICIAL_SYMBOL_LIBRARIES = [
   'Device',
   'power',
   'Amplifier_Operational',
@@ -243,7 +243,7 @@ const OFFICIAL_SYMBOL_LIBRARIES = [
   'Transistor_BJT',
   'Transistor_FET',
 ];
-const OFFICIAL_FOOTPRINT_LIBRARIES = [
+export const OFFICIAL_FOOTPRINT_LIBRARIES = [
   'Resistor_SMD',
   'Capacitor_SMD',
   'Inductor_SMD',
@@ -526,7 +526,7 @@ export interface InstalledPackage {
   installedAt: number;
 }
 
-const PCM_TYPES = new Set(['symbol', 'footprint', '3d', 'plugin', 'fabrication']);
+export const PCM_TYPES = new Set(['symbol', 'footprint', '3d', 'plugin', 'fabrication']);
 
 export function parsePcmRepository(text: string): { packages: PcmPackage[]; errors: string[] } {
   let raw: unknown;

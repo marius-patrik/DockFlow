@@ -8,3 +8,4 @@ export interface SymbolismOptions {
   symbolId?: string | undefined;
   color?: string | undefined;
 }
+export { symbolBounds } from './symbol-bounds';

@@ -1,5 +1,5 @@
-import type { CadBodyResult, CadDesign, CadKernelBody } from '../cad-types';
 import { bodiesForComponent } from './bodies-for-component';
+import type { CadBodyResult, CadDesign, CadKernelBody } from './cad-types';
 import { componentMaterial } from './component-material';
 import { findMaterial } from './find-material';
 import { isRootComponent } from './is-root-component';

@@ -1,4 +1,4 @@
-import type { CadDesign, CadDrawingDimension } from '../../cad-types';
+import type { CadDesign, CadDrawingDimension } from '../cad-types';
 import { arrow } from './arrow';
 import { dimensionValue } from './dimension-value';
 import type { DrawingPrimitive, Vec2 } from './drawing-types';

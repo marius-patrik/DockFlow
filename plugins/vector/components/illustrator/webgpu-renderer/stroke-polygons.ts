@@ -1,5 +1,5 @@
-import { dashRuns } from '@/lib/illustrator/dash-runs';
-import type { StrokeStyle, Vec } from '@/lib/illustrator/model';
+import { dashRuns } from '../../../functions/illustrator/dash-runs';
+import type { StrokeStyle, Vec } from '../../../functions/illustrator/model';
 import { dashPolyline } from './dash-polyline';
 import { vecAt } from './part-01-vec-at';
 import { signedArea } from './signed-area';

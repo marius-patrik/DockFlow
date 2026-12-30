@@ -19,7 +19,7 @@
  * or taken from the sketch's tangent-cylinder host.
  */
 
-import type { CadEmbossFeature, CadEmbossMode } from '../cad-types';
+import type { CadEmbossFeature, CadEmbossMode } from './cad-types';
 
 export type { CadEmbossMode };
 export type Vec3 = [number, number, number];

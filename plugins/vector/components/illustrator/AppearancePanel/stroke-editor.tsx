@@ -1,6 +1,6 @@
-import { Input } from '@/components/ui/input';
-import { WIDTH_PROFILES } from '@/lib/illustrator/brushes';
-import type { AppearanceItem, VectorDocument } from '@/lib/illustrator/model';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { WIDTH_PROFILES } from '../../../functions/illustrator/brushes';
+import type { AppearanceItem, VectorDocument } from '../../../functions/illustrator/model';
 import { NumberField } from './number-field';
 
 export function StrokeEditor({

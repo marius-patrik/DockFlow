@@ -1,4 +1,4 @@
-import type { CadPhysicalMaterial } from '../../cad-types';
+import type { CadPhysicalMaterial } from '../cad-types';
 import { num } from './num';
 import type { Grid, LinearSystem } from './simulation-types';
 import { solveCg } from './solve-cg';

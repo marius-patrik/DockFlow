@@ -17,6 +17,8 @@ import {
   positionFile,
   preflight,
 } from './manufacturing';
+import { esc } from './manufacturing-outputs-esc';
+import { f3 } from './manufacturing-outputs-f3';
 import { assemblyDrawing, fabricationDrawing, plotLayer } from './manufacturing-plots';
 import type { Schematic } from './schematic';
 

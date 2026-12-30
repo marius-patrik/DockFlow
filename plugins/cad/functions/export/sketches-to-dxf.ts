@@ -1,4 +1,4 @@
-import type { CadSketchFeature } from '../../cad-types';
+import type { CadSketchFeature } from '../cad-types';
 import { arcCentre } from './arc-centre';
 import { dxfInsunits } from './dxf-insunits';
 import { exportUnitScale } from './export-unit-scale';

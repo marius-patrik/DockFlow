@@ -1,33 +1,33 @@
 import { describe, expect, test } from 'bun:test';
-import { applyDataSet } from '../../../packages/client/src/lib/illustrator/apply-data-set';
-import { attachToPlane } from '../../../packages/client/src/lib/illustrator/attach-to-plane';
-import { captureDataSet } from '../../../packages/client/src/lib/illustrator/capture-data-set';
-import { createGraph } from '../../../packages/client/src/lib/illustrator/create-graph';
-import { defaultTraceOptions } from '../../../packages/client/src/lib/illustrator/default-trace-options';
-import { dimensionArtwork } from '../../../packages/client/src/lib/illustrator/dimension-artwork';
-import { effectivePpi } from '../../../packages/client/src/lib/illustrator/effective-ppi';
-import { exportActionSet } from '../../../packages/client/src/lib/illustrator/export-action-set';
-import { exportVariablesXml } from '../../../packages/client/src/lib/illustrator/export-variables-xml';
-import { importActionSet } from '../../../packages/client/src/lib/illustrator/import-action-set';
-import { importVariablesXml } from '../../../packages/client/src/lib/illustrator/import-variables-xml';
-import { maskBoundaryRings } from '../../../packages/client/src/lib/illustrator/mask-boundary-rings';
-import { measurePoints } from '../../../packages/client/src/lib/illustrator/measure-points';
+import { applyDataSet } from '@dockflow/plugin-vector/functions/illustrator/apply-data-set';
+import { attachToPlane } from '@dockflow/plugin-vector/functions/illustrator/attach-to-plane';
+import { captureDataSet } from '@dockflow/plugin-vector/functions/illustrator/capture-data-set';
+import { createGraph } from '@dockflow/plugin-vector/functions/illustrator/create-graph';
+import { defaultTraceOptions } from '@dockflow/plugin-vector/functions/illustrator/default-trace-options';
+import { dimensionArtwork } from '@dockflow/plugin-vector/functions/illustrator/dimension-artwork';
+import { effectivePpi } from '@dockflow/plugin-vector/functions/illustrator/effective-ppi';
+import { exportActionSet } from '@dockflow/plugin-vector/functions/illustrator/export-action-set';
+import { exportVariablesXml } from '@dockflow/plugin-vector/functions/illustrator/export-variables-xml';
+import { importActionSet } from '@dockflow/plugin-vector/functions/illustrator/import-action-set';
+import { importVariablesXml } from '@dockflow/plugin-vector/functions/illustrator/import-variables-xml';
+import { maskBoundaryRings } from '@dockflow/plugin-vector/functions/illustrator/mask-boundary-rings';
+import { measurePoints } from '@dockflow/plugin-vector/functions/illustrator/measure-points';
 import {
   createDocument,
   fillItem,
   normalizeDocument,
   solidPaint,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { parseGraphData } from '../../../packages/client/src/lib/illustrator/parse-graph-data';
-import { perspectiveGridLines } from '../../../packages/client/src/lib/illustrator/perspective-grid-lines';
-import { planePoint } from '../../../packages/client/src/lib/illustrator/plane-point';
-import { planeQuad } from '../../../packages/client/src/lib/illustrator/plane-quad';
-import { playAction } from '../../../packages/client/src/lib/illustrator/play-action';
-import { quantizePalette } from '../../../packages/client/src/lib/illustrator/quantize-palette';
-import { runScript } from '../../../packages/client/src/lib/illustrator/run-script';
-import { tracePixels } from '../../../packages/client/src/lib/illustrator/trace-pixels';
-import { transposeGraphData } from '../../../packages/client/src/lib/illustrator/transpose-graph-data';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { parseGraphData } from '@dockflow/plugin-vector/functions/illustrator/parse-graph-data';
+import { perspectiveGridLines } from '@dockflow/plugin-vector/functions/illustrator/perspective-grid-lines';
+import { planePoint } from '@dockflow/plugin-vector/functions/illustrator/plane-point';
+import { planeQuad } from '@dockflow/plugin-vector/functions/illustrator/plane-quad';
+import { playAction } from '@dockflow/plugin-vector/functions/illustrator/play-action';
+import { quantizePalette } from '@dockflow/plugin-vector/functions/illustrator/quantize-palette';
+import { runScript } from '@dockflow/plugin-vector/functions/illustrator/run-script';
+import { tracePixels } from '@dockflow/plugin-vector/functions/illustrator/trace-pixels';
+import { transposeGraphData } from '@dockflow/plugin-vector/functions/illustrator/transpose-graph-data';
 
 function pixels(
   width: number,

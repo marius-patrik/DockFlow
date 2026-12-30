@@ -1,6 +1,6 @@
-import type { CadDesign } from '../cad-types';
 import { applyMatrix } from './apply-matrix';
 import { requireComponent } from './bodies-require-component';
+import type { CadDesign } from './cad-types';
 import { multiplyMatrix } from './multiply-matrix';
 import { transformMatrix } from './transform-matrix';
 

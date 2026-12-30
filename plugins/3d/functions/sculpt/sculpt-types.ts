@@ -1,6 +1,6 @@
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types/object-types';
-import type { SculptStrokeMethod } from '@/lib/blender/sculpt-stroke';
-import type { BrushTexture } from '@/lib/blender/sculpt-texture';
+import type { BlenderMesh, Vec3 } from '../scene-types/object-types';
+import type { SculptStrokeMethod } from '../sculpt-stroke';
+import type { BrushTexture } from '../sculpt-texture';
 import { clampSculptValue } from './clamp-sculpt-value';
 
 export type SculptBrushType =

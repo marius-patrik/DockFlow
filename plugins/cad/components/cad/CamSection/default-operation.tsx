@@ -1,4 +1,4 @@
-import type { CadCamOperation, CadCamOperationKind } from '@/lib/cad-types';
+import type { CadCamOperation, CadCamOperationKind } from '../../../functions/cad-types';
 import { OP_KINDS, SURFACE_KINDS, TURNING_KINDS } from './part-01';
 import { uid } from './uid';
 

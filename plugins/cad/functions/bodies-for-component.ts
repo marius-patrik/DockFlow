@@ -1,4 +1,4 @@
-import type { CadBody, CadDesign } from '../cad-types';
+import type { CadBody, CadDesign } from './cad-types';
 import { isRootComponent } from './is-root-component';
 import { normalizeBodies } from './normalize-bodies';
 

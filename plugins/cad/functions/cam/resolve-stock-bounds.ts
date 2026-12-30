@@ -1,4 +1,4 @@
-import type { CadCamBounds, CadCamSetup } from '../../cad-types';
+import type { CadCamBounds, CadCamSetup } from '../cad-types';
 import { clamp } from './clamp';
 
 export function resolveStockBounds(

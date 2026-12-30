@@ -1,4 +1,4 @@
-import type { CadDesign, CadPhysicalMaterial } from '../cad-types';
+import type { CadDesign, CadPhysicalMaterial } from './cad-types';
 import { findMaterial } from './find-material';
 
 /** Body material: configuration override already applied upstream. */

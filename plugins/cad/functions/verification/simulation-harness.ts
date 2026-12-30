@@ -1,4 +1,4 @@
-import type { CadSimulationStudy } from '../../cad-types';
+import type { CadSimulationStudy } from '../cad-types';
 import { findMaterial } from '../find-material';
 import { PHYSICAL_MATERIAL_LIBRARY } from '../materials';
 import { solveSimulation } from '../simulation';

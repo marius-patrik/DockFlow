@@ -1,4 +1,4 @@
-import type { CadCustomisation } from '../cad-types';
+import type { CadCustomisation } from './cad-types';
 
 /** Recorded macro → replayable script text. */
 export function macroToScript(customisation: CadCustomisation): string {

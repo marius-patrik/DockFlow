@@ -1,13 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import type { CharacterAttrs, ParagraphAttrs, TextNode } from '@/lib/illustrator/model';
-import { resolveTextAttrs } from '@/lib/illustrator/resolve-text-attrs';
-import { useTRPC } from '@/lib/trpc';
+import type { CharacterAttrs, ParagraphAttrs, TextNode } from '../../functions/illustrator/model';
+import { resolveTextAttrs } from '../../functions/illustrator/resolve-text-attrs';
+import { getVectorHost } from '../vector-host/get-vector-host';
 import type { TypePanelProps } from './type-panel-state';
 
 export function useTypePanel(props: TypePanelProps) {
   const { doc, node, selection, onApplyText } = props;
-  const trpc = useTRPC();
+  const trpc = getVectorHost().useTrpc();
   const fontsQuery = useQuery({ ...trpc.illustrator.fonts.queryOptions(), retry: false });
   const [glyphQuery, setGlyphQuery] = useState('');
   const { character, paragraph } = node

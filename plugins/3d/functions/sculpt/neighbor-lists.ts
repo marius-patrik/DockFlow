@@ -1,5 +1,5 @@
-import type { BlenderMesh } from '@/lib/blender/scene-types/object-types';
 import { meshEdges } from '../mesh-edges';
+import type { BlenderMesh } from '../scene-types/object-types';
 
 export function neighborLists(mesh: BlenderMesh): number[][] {
   const lists = mesh.vertices.map(() => new Set<number>());

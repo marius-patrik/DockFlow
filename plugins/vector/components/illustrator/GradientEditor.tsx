@@ -2,25 +2,23 @@ import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useId, useRef, useState } from 'react';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/numeric-input';
-import { Button } from '@/components/ui/button';
-import { addFreeformLine } from '@/lib/illustrator/add-freeform-line';
-import { addFreeformPoint } from '@/lib/illustrator/add-freeform-point';
-import { addGradientStop } from '@/lib/illustrator/add-gradient-stop';
-import { createGradientMesh } from '@/lib/illustrator/create-gradient-mesh';
-import { defaultFreeform } from '@/lib/illustrator/default-freeform';
-import { deleteFreeformLine } from '@/lib/illustrator/delete-freeform-line';
-import { deleteFreeformPoint } from '@/lib/illustrator/delete-freeform-point';
-import { gradientStopColor } from '@/lib/illustrator/gradient-stop-color';
-import { meshPointOp } from '@/lib/illustrator/mesh-point-op';
-import type { GradientPaint, Swatch } from '@/lib/illustrator/model';
-import { moveGradientStop } from '@/lib/illustrator/move-gradient-stop';
-import { releaseMesh } from '@/lib/illustrator/release-mesh';
-import { removeGradientStop } from '@/lib/illustrator/remove-gradient-stop';
-import { reverseGradient } from '@/lib/illustrator/reverse-gradient';
-import { setGradientStop } from '@/lib/illustrator/set-gradient-stop';
-import { updateFreeformPoint } from '@/lib/illustrator/update-freeform-point';
+
+import { addFreeformLine } from '../../functions/illustrator/add-freeform-line';
+import { addFreeformPoint } from '../../functions/illustrator/add-freeform-point';
+import { addGradientStop } from '../../functions/illustrator/add-gradient-stop';
+import { createGradientMesh } from '../../functions/illustrator/create-gradient-mesh';
+import { defaultFreeform } from '../../functions/illustrator/default-freeform';
+import { deleteFreeformLine } from '../../functions/illustrator/delete-freeform-line';
+import { deleteFreeformPoint } from '../../functions/illustrator/delete-freeform-point';
+import { gradientStopColor } from '../../functions/illustrator/gradient-stop-color';
+import { meshPointOp } from '../../functions/illustrator/mesh-point-op';
+import type { GradientPaint, Swatch } from '../../functions/illustrator/model';
+import { moveGradientStop } from '../../functions/illustrator/move-gradient-stop';
+import { releaseMesh } from '../../functions/illustrator/release-mesh';
+import { removeGradientStop } from '../../functions/illustrator/remove-gradient-stop';
+import { reverseGradient } from '../../functions/illustrator/reverse-gradient';
+import { setGradientStop } from '../../functions/illustrator/set-gradient-stop';
+import { updateFreeformPoint } from '../../functions/illustrator/update-freeform-point';
 
 /** Gradient panel editor (parity §8): stop bar with draggable stops +
  * midpoint diamonds, freeform points/lines, mesh grid. */

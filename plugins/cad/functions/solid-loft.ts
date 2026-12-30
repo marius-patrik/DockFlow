@@ -31,8 +31,8 @@
  * profiles, so a wrap would need oriented section planes.
  */
 
-import type { CadLoftEndCondition, CadLoftFeature } from '../cad-types';
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
+import type { CadLoftEndCondition, CadLoftFeature } from './cad-types';
 
 export type { CadLoftEndCondition };
 export type Vec3 = [number, number, number];

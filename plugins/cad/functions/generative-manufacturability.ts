@@ -1,4 +1,4 @@
-import type { CadGenerativeManufacturing } from '../cad-types';
+import type { CadGenerativeManufacturing } from './cad-types';
 import type { Vec3 } from './generative';
 import { manufacturingFilter } from './manufacturing-filter';
 

@@ -62,3 +62,5 @@ export const VIEW_CATALOGUE = [
   { id: 'perspective-handles', label: 'Vanishing point / horizon handles' },
   { id: 'perspective-selection', label: 'Perspective Selection move/scale in plane' },
 ] as const;
+export { panView } from './pan-view';
+export { zoomAtPoint } from './zoom-at-point';

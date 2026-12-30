@@ -45,3 +45,10 @@ export interface PathSample {
   tangent: Vec; // unit
   length: number; // cumulative
 }
+export { changeCase } from './change-case';
+export { createOutlines } from './create-outlines';
+export { defaultCharacterAttrs } from './default-character-attrs';
+export { findReplaceInDocument } from './find-replace-in-document';
+export { smartPunctuation } from './smart-punctuation';
+export { threadChain } from './thread-chain';
+export { transformDocumentText } from './transform-document-text';

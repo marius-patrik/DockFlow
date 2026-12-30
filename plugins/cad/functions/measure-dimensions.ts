@@ -1,4 +1,4 @@
-import { type CadConstraint, type CadSketchEntity, constraintEntityIndexes } from '../cad-types';
+import { type CadConstraint, type CadSketchEntity, constraintEntityIndexes } from './cad-types';
 import { formatDimensionValue } from './format-dimension-value';
 import { measureConstraint } from './measure-constraint';
 import type { DimensionFormatOptions, DimensionKind, MeasuredDimension } from './sketch-dimensions';

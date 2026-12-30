@@ -1,10 +1,12 @@
-import { Button } from '@/components/ui/button';
-import { allArtboardsBounds } from '@/lib/illustrator/all-artboards-bounds';
-import { artboardGuides } from '@/lib/illustrator/artboard-guides';
-import { freeTransformHandles } from '@/lib/illustrator/free-transform-handles';
-import { gridLines } from '@/lib/illustrator/grid-lines';
-import { guideFromRuler } from '@/lib/illustrator/guide-from-ruler';
-import { nodeBounds } from '@/lib/illustrator/model';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { useEffect, useRef } from 'react';
+import { allArtboardsBounds } from '../functions/illustrator/all-artboards-bounds';
+import { artboardGuides } from '../functions/illustrator/artboard-guides';
+import { filterVectorSmartGuides } from '../functions/illustrator/filter-vector-smart-guides';
+import { freeTransformHandles } from '../functions/illustrator/free-transform-handles';
+import { gridLines } from '../functions/illustrator/grid-lines';
+import { guideFromRuler } from '../functions/illustrator/guide-from-ruler';
+import { nodeBounds } from '../functions/illustrator/model';
 import {
   ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH,
   ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH,
@@ -12,25 +14,32 @@ import {
   ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH,
   ILLUSTRATOR_OVERLAY_STROKE_WIDTH,
   ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
-} from '@/lib/illustrator/overlay-stroke-widths';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
-import { perspectiveGridLines } from '@/lib/illustrator/perspective-grid-lines';
-import { proxyPaint } from '@/lib/illustrator/proxy-paint';
-import { rulerOrigin } from '@/lib/illustrator/ruler-origin';
-import { rulerTicks } from '@/lib/illustrator/ruler-ticks';
-import { shapeWidgets } from '@/lib/illustrator/shape-widgets';
-import { smartGuidesComplete } from '@/lib/illustrator/smart-guides-complete';
-import { strokePreview } from '@/lib/illustrator/stroke-preview';
-import { truncateCanvasLabel } from '@/lib/illustrator/truncate-canvas-label';
-import { vectorBrightnessFilter } from '@/lib/illustrator/vector-brightness-filter';
-import { vectorCanvasColor } from '@/lib/illustrator/vector-canvas-color';
-import { vectorCanvasCursor } from '@/lib/illustrator/vector-canvas-cursor';
-import { vectorGridInFront } from '@/lib/illustrator/vector-grid-in-front';
-import { vectorGridSpacing } from '@/lib/illustrator/vector-grid-spacing';
-import { vectorGridSubdivisions } from '@/lib/illustrator/vector-grid-subdivisions';
-import { vectorSmartGuideColor } from '@/lib/illustrator/vector-smart-guide-color';
-import { vectorSmartGuidesEnabled } from '@/lib/illustrator/vector-smart-guides-enabled';
-import { zoomAtPoint } from '@/lib/illustrator/zoom-at-point';
+} from '../functions/illustrator/overlay-stroke-widths';
+import { paintBaseColor } from '../functions/illustrator/paint-base-color';
+import { perspectiveGridLines } from '../functions/illustrator/perspective-grid-lines';
+import {
+  isGreekedAtScale,
+  vectorPerformance,
+  vectorRulerUnit,
+  vectorSelectionAnnouncement,
+  vectorZoomFrame,
+} from '../functions/illustrator/preferences';
+import { proxyPaint } from '../functions/illustrator/proxy-paint';
+import { rulerOrigin } from '../functions/illustrator/ruler-origin';
+import { rulerTicks } from '../functions/illustrator/ruler-ticks';
+import { shapeWidgets } from '../functions/illustrator/shape-widgets';
+import { smartGuidesComplete } from '../functions/illustrator/smart-guides-complete';
+import { strokePreview } from '../functions/illustrator/stroke-preview';
+import { truncateCanvasLabel } from '../functions/illustrator/truncate-canvas-label';
+import { vectorBrightnessFilter } from '../functions/illustrator/vector-brightness-filter';
+import { vectorCanvasColor } from '../functions/illustrator/vector-canvas-color';
+import { vectorCanvasCursor } from '../functions/illustrator/vector-canvas-cursor';
+import { vectorGridInFront } from '../functions/illustrator/vector-grid-in-front';
+import { vectorGridSpacing } from '../functions/illustrator/vector-grid-spacing';
+import { vectorGridSubdivisions } from '../functions/illustrator/vector-grid-subdivisions';
+import { vectorSmartGuideColor } from '../functions/illustrator/vector-smart-guide-color';
+import { vectorSmartGuidesEnabled } from '../functions/illustrator/vector-smart-guides-enabled';
+import { zoomAtPoint } from '../functions/illustrator/zoom-at-point';
 import { IllustratorOverlayExtras } from './illustrator-overlay';
 import type { IllustratorCtx } from './illustrator-toolbar';
 /** Canvas column: isolation banner, canvas, placed images, grid/artboard/perspective/smart-guide overlay and rulers.

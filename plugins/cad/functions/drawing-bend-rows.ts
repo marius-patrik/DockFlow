@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { CadDesign } from '../cad-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { CadDesign } from './cad-types';
 import type { DrawingBendRow } from './drawings';
 import { sheetMetalFlatPattern } from './sheet-metal-flat-pattern';
 

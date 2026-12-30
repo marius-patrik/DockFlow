@@ -11,6 +11,7 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
+import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Board } from '../../functions/board';

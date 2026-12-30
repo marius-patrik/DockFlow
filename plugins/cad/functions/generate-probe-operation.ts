@@ -1,4 +1,4 @@
-import type { CadCamMove, CadCamOperation } from '../cad-types';
+import type { CadCamMove, CadCamOperation } from './cad-types';
 import {
   type AdvancedCamContext,
   type AdvancedCamOutput,

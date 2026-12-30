@@ -1,4 +1,4 @@
-import type { CadSketchEntity, CadSketchEntityRole } from '../cad-types';
+import type { CadSketchEntity, CadSketchEntityRole } from './cad-types';
 
 /** Set the role of the given entity indexes (all when omitted). */
 export function setEntityRole(

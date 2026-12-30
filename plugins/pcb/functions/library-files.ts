@@ -1,3 +1,5 @@
+import { num } from './library-files-num';
+import { point } from './library-files-point';
 /**
  * KiCad library/rule/worksheet file formats (slice 8, .agents/plans/kicad-editor.md
  * §1/§2.3): `.kicad_sym` symbol libraries, `.pretty/` footprint libraries of
@@ -405,3 +407,4 @@ export function paperDimensions(paper: string, portrait = false): [number, numbe
   const size = PAPER_SIZES[paper] ?? PAPER_SIZES.A4 ?? [0, 0];
   return portrait ? [size[1], size[0]] : size;
 }
+export { validateDesignRules } from './validate-design-rules';

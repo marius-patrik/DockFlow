@@ -127,10 +127,10 @@ describe('mutation testing adapter (ADR-0038)', () => {
       .split('\n')
       .filter((line) => line.startsWith('import '));
     expect(cadImports).toContain(
-      "import { planegcsPrimitives } from '../../../packages/client/src/lib/cad/planegcs-primitives';",
+      "import { planegcsPrimitives } from '@dockflow/plugin-cad/functions/planegcs-primitives';",
     );
     expect(cadImports).toContain(
-      "import { measureDimension, solveSketch } from '../../../packages/client/src/lib/cad/solve-sketch';",
+      "import { measureDimension, solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';",
     );
   });
 });

@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 import type { CadAnimationAction } from './render-types';
 
 /** Joint-motion capture: snapshot current joint values as an action. */

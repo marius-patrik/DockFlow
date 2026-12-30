@@ -1,4 +1,4 @@
-import type { CadPreferences } from '../cad-types';
+import type { CadPreferences } from './cad-types';
 
 /** Edge colour override; blank/invalid keeps stock #27272a. */
 export function cadViewportEdgeColour(prefs: CadPreferences): string {

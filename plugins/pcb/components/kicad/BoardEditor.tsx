@@ -2,8 +2,6 @@ import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { ctxAttrs } from '@dockflow/lib/context-target';
-import { instantiateFootprint, netName, parseBoard } from '../../functions/board';
-import { cycleSelection } from '../../functions/customisation';
 import {
   placeVia,
   routePath,
@@ -12,34 +10,11 @@ import {
   tracksFromPath,
   walkAroundPath,
 } from '@dockflow/plugin-pcb/functions/routing';
-import { newUuid } from '@dockflow/plugin-pcb/functions/schematic';
-import { BoardNavigationSection } from '@/components/kicad/BoardNavigationSection';
-import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
-import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
-import { GraphicsSection } from '@/components/kicad/GraphicsSection';
-import { PlacementDepthSection } from '@/components/kicad/PlacementDepthSection';
-import { PlacementSection } from '@/components/kicad/PlacementSection';
-import { RoutingSection } from '@/components/kicad/RoutingSection';
-import { ZonesSection } from '@/components/kicad/ZonesSection';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { PanelEmpty } from '@/components/PanelStates';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ctxAttrs } from '@/lib/context-target';
-import { instantiateFootprint, netName, parseBoard } from '@/lib/kicad/board';
-import { cycleSelection } from '@/lib/kicad/customisation';
-import { dragFootprintTo } from '@/lib/kicad/placement';
-import {
-  deleteRoutingItems,
-  placeVia,
-  routePath,
-  routingCollisions,
-  shoveTracks,
-  trackChain,
-  tracksFromPath,
-  walkAroundPath,
-} from '@/lib/kicad/routing';
-import { newUuid } from '@/lib/kicad/schematic';
+import { instantiateFootprint, netName, parseBoard } from '../../functions/board';
+import { cycleSelection } from '../../functions/customisation';
+import { dragFootprintTo } from '../../functions/placement';
+import { deleteRoutingItems, trackChain } from '../../functions/routing';
+
 import { newUuid } from '../../functions/schematic';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 import { BoardNavigationSection } from './BoardNavigationSection';

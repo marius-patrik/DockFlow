@@ -14,3 +14,5 @@ export interface StepEntity {
 }
 
 export const MAX_ENTITIES = 2_000_000;
+export { exportStepMeshes } from './export-step-meshes';
+export { parseStepModel } from './parse-step-model';

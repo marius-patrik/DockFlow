@@ -1,5 +1,5 @@
-import type { CadTransform } from '../cad-types';
 import type { CadMatrix } from './assembly';
+import type { CadTransform } from './cad-types';
 
 /** Matrix → transform (Euler ZYX, matching CadTransform rotation). */
 export function matrixToTransform(matrix: CadMatrix): CadTransform {

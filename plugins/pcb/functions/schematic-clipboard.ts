@@ -25,8 +25,8 @@ import { BUILTIN_SYMBOLS, type SymbolDef } from './symbol-library';
 
 export const CLIPBOARD_FORMAT = 'dockflow.kicad.schematic-clipboard';
 export const CLIPBOARD_VERSION = 1;
-const MAX_CLIPBOARD_TEXT = 4 * 1024 * 1024;
-const MAX_ITEMS = 10000;
+export const MAX_CLIPBOARD_TEXT = 4 * 1024 * 1024;
+export const MAX_ITEMS = 10000;
 
 export interface ClipboardCounts {
   symbols: number;
@@ -176,8 +176,13 @@ function parseWire(value: unknown): Wire | null {
   return wire;
 }
 
-const LABEL_KINDS = ['label', 'global_label', 'hierarchical_label', 'netclass_flag'] as const;
-const LABEL_SHAPES = ['input', 'output', 'bidirectional', 'tri_state', 'passive'] as const;
+export const LABEL_KINDS = [
+  'label',
+  'global_label',
+  'hierarchical_label',
+  'netclass_flag',
+] as const;
+export const LABEL_SHAPES = ['input', 'output', 'bidirectional', 'tri_state', 'passive'] as const;
 
 function parseLabel(value: unknown): SchematicLabel | null {
   if (

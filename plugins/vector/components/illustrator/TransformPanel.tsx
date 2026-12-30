@@ -1,17 +1,19 @@
 import { Button } from '@dockflow/lib/components/ui/button';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { alignObjects } from '@/lib/illustrator/align-objects';
-import type { AlignBounds, AlignMode, AlignTarget } from '@/lib/illustrator/align-system';
-import { applyDialogTransform } from '@/lib/illustrator/apply-dialog-transform';
-import { applyTransformEach } from '@/lib/illustrator/apply-transform-each';
-import { distributeObjects } from '@/lib/illustrator/distribute-objects';
-import type { VectorDocument } from '@/lib/illustrator/model';
-import { parseUnitExpression } from '@/lib/illustrator/parse-unit-expression';
-import { snapToPixelGrid } from '@/lib/illustrator/snap-to-pixel-grid';
-import { transformEachPreview } from '@/lib/illustrator/transform-each-preview';
-import { transformFillsOnly } from '@/lib/illustrator/transform-fills-only';
-import type { DialogTransform, ReferencePoint } from '@/lib/illustrator/transform-system';
+import { useEffect, useState } from 'react';
+import { alignObjects } from '../../functions/illustrator/align-objects';
+import type { AlignBounds, AlignMode, AlignTarget } from '../../functions/illustrator/align-system';
+import { applyDialogTransform } from '../../functions/illustrator/apply-dialog-transform';
+import { applyTransformEach } from '../../functions/illustrator/apply-transform-each';
+import { distributeObjects } from '../../functions/illustrator/distribute-objects';
+import { loadVectorPreferences } from '../../functions/illustrator/load-vector-preferences';
+import type { VectorDocument } from '../../functions/illustrator/model';
+import { parseUnitExpression } from '../../functions/illustrator/parse-unit-expression';
+import { VECTOR_PREFERENCES_EVENT } from '../../functions/illustrator/preferences';
+import { resolveVectorTransformDefaults } from '../../functions/illustrator/resolve-vector-transform-defaults';
+import { snapToPixelGrid } from '../../functions/illustrator/snap-to-pixel-grid';
+import { transformEachPreview } from '../../functions/illustrator/transform-each-preview';
+import { transformFillsOnly } from '../../functions/illustrator/transform-fills-only';
+import type { DialogTransform, ReferencePoint } from '../../functions/illustrator/transform-system';
 import { panelHeading } from './panel-controls';
 /** Transform dialogs section (parity §14): rotate/reflect/scale/shear/each. */
 export function TransformPanel(props: {

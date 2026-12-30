@@ -1,17 +1,17 @@
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import type { HarmonyRule } from '@/lib/illustrator/colour';
-import { harmonyColors } from '@/lib/illustrator/harmony-colors';
+import type { HarmonyRule } from '../../../functions/illustrator/colour';
+import { harmonyColors } from '../../../functions/illustrator/harmony-colors';
 import {
   type Appearance,
   solidPaint,
   type VectorDocument,
   type VectorNode,
-} from '@/lib/illustrator/model';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
-import { proxyPaint } from '@/lib/illustrator/proxy-paint';
-import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
+} from '../../../functions/illustrator/model';
+import { paintBaseColor } from '../../../functions/illustrator/paint-base-color';
+import { proxyPaint } from '../../../functions/illustrator/proxy-paint';
+import { setProxyPaint } from '../../../functions/illustrator/set-proxy-paint';
 import { HARMONY_RULES } from './part-01';
 
 export function ColourGuide({

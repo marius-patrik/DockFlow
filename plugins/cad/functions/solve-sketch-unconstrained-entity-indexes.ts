@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 import type { Layout, Row } from './solve-sketch';
 import { num } from './solve-sketch-num';
 import { reducedRowEchelon } from './solve-sketch-reduced-row-echelon';

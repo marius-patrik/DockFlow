@@ -1,4 +1,4 @@
-import type { CadCamMachine } from '../../cad-types';
+import type { CadCamMachine } from '../cad-types';
 
 export function machine(
   id: string,

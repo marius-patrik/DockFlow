@@ -1,4 +1,4 @@
-import type { CadCamBounds, CadCamResult, CadCamSetup, CadDesign } from '../../cad-types';
+import type { CadCamBounds, CadCamResult, CadCamSetup, CadDesign } from '../cad-types';
 import { CAM_MACHINES, type GenContext } from './cam-catalogue';
 import { camSetupHash } from './cam-setup-hash';
 import { camToolsForDesign } from './cam-tools-for-design';

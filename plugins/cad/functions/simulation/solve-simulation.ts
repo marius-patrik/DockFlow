@@ -1,4 +1,4 @@
-import type { CadSimulationResult } from '../../cad-types';
+import type { CadSimulationResult } from '../cad-types';
 import { applyLoads } from './apply-loads';
 import { bucklingFactor } from './buckling-factor';
 import { buildGrid } from './build-grid';

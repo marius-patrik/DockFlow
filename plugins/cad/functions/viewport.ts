@@ -115,3 +115,26 @@ export interface CadMeshInspect {
   draft: { positive: number; neutral: number; negative: number };
   thicknessEstimate: number | null;
 }
+export { applyClickSelection } from './apply-click-selection';
+export { applyNamedViewOp } from './apply-named-view-op';
+export { applySelectionSetOp } from './apply-selection-set-op';
+export { applyVisibilityOp } from './apply-visibility-op';
+export { boxSelect } from './box-select';
+export { cycleColour } from './cycle-colour';
+export { cycleHit } from './cycle-hit';
+export { defaultCadViewport } from './default-cad-viewport';
+export { filterTreeNames } from './filter-tree-names';
+export { fitPose } from './fit-pose';
+export { focalToFov } from './focal-to-fov';
+export { gridSpacingForDistance } from './grid-spacing-for-distance';
+export { inspectMesh } from './inspect-mesh';
+export { interferenceVolume } from './interference-volume';
+export { lookAtPose } from './look-at-pose';
+export { measureAngle } from './measure-angle';
+export { measureDistance } from './measure-distance';
+export { meshBounds } from './mesh-bounds';
+export { minDistanceBetween } from './min-distance-between';
+export { normalizeCadViewport } from './normalize-cad-viewport';
+export { sectionAnalysis } from './section-analysis';
+export { standardViewPose } from './standard-view-pose';
+export { viewCubePose } from './view-cube-pose';

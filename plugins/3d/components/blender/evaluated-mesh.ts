@@ -1,10 +1,13 @@
-import { evaluateCurveMesh } from '@/lib/blender/evaluate-curve-mesh';
-import { evaluateMetaballFamilyMesh } from '@/lib/blender/evaluate-metaball-family-mesh';
-import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
-import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface-mesh';
-import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume-mesh';
-import { greasePencilMesh } from '@/lib/blender/grease-pencil';
-import type { BlenderMesh, BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
+import { evaluateCurveMesh } from '../../functions/evaluate-curve-mesh';
+import { evaluateMetaballFamilyMesh } from '../../functions/evaluate-metaball-family-mesh';
+import { evaluateModifiers } from '../../functions/evaluate-modifiers';
+import { evaluateSurfaceMesh } from '../../functions/evaluate-surface-mesh';
+import { evaluateVolumeMesh } from '../../functions/evaluate-volume-mesh';
+import { greasePencilMesh } from '../../functions/grease-pencil';
+import type { BlenderMesh } from '../../functions/scene-types/part-01';
+import type { BlenderObject } from '../../functions/scene-types/part-02';
+import type { BlenderSceneDocument } from '../../functions/scene-types/part-04';
+
 import { displayMesh } from './display-mesh';
 
 /** Grease pencil data lives on document.greasePencils (server

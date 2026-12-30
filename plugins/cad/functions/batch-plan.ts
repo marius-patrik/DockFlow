@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 
 /** Batch operations plan: export every configuration, regen CAM. */
 export function batchPlan(design: CadDesign, designName: string) {

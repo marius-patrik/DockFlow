@@ -1,4 +1,4 @@
-import type { CadDesign, CadFeature } from '../cad-types';
+import type { CadDesign, CadFeature } from './cad-types';
 
 /** Re-pick a lost reference to an existing feature. */
 export function repairReference(

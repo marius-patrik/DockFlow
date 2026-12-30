@@ -1,5 +1,5 @@
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types/object-types';
 import { faceNormal } from '../face-normal';
+import type { BlenderMesh, Vec3 } from '../scene-types/object-types';
 
 export function vertexNormals(mesh: BlenderMesh): Vec3[] {
   const normals = mesh.vertices.map((): Vec3 => [0, 0, 0]);

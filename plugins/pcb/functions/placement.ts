@@ -1,4 +1,9 @@
-import type { Board } from './board';
+import type { Board, FootprintInstance } from './board';
+import { normalizeAngle } from './normalize-angle';
+import { applyPositions } from './placement-apply-positions';
+import { round6 } from './placement-round6';
+import { targets } from './placement-targets';
+import { newUuid } from './schematic/new-uuid';
 
 export interface PlacementResult {
   board: Board;
@@ -311,3 +316,9 @@ export interface ConnectedDragResult extends PlacementResult {
 
 /** Endpoint-to-pad-centre coincidence tolerance for a connected track, mm. */
 export const CONNECT_EPSILON_MM = 0.001;
+export { alignFootprints } from './align-footprints';
+export { distributeFootprints } from './distribute-footprints';
+export { dragFootprintTo } from './drag-footprint-to';
+export { dragFootprintWithConnectedTracks } from './drag-footprint-with-connected-tracks';
+export { normalizeAngle } from './normalize-angle';
+export { footprintBounds } from './placement-footprint-bounds';

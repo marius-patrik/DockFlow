@@ -5,7 +5,7 @@ import {
   classifyBoundaryFillPoint,
   resolveBoundaryFill,
   resolveBoundaryFillCells,
-} from '../../../packages/client/src/lib/cad/boundary-fill';
+} from '@dockflow/plugin-cad/functions/boundary-fill';
 
 /** Axis-aligned box [0,w]×[0,h]×[0,d] as outward-normal boundary planes. */
 function box(w: number, h: number, d: number, at: [number, number, number] = [0, 0, 0]) {

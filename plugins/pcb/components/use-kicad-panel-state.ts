@@ -10,6 +10,8 @@ import { nearestPinSnap, normalizePcbPreferences } from '../functions/customisat
 import { downloadBoardFiles } from '../functions/download-board-files';
 import type { EditableFootprint } from '../functions/footprint-editor';
 import { instantiateTemplate, templateById } from '../functions/project-templates';
+import { readZoneRefillPolicy } from '../functions/read-zone-refill-policy';
+import { refillZonesForHook } from '../functions/refill-zones-for-hook';
 import type { LabelShape, Schematic } from '../functions/schematic';
 import {
   compileNets,
@@ -45,50 +47,7 @@ import type { WiringTool } from './kicad/SchematicWiringSection';
 import {
   fetchSchematicClipboard,
   stashSchematicClipboard,
-} from '@/components/kicad/schematic-clipboard-store';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useSession } from '@/lib/auth-client';
-import type { Board } from '@/lib/kicad/board';
-import { emptyBoard, serializeBoard } from '@/lib/kicad/board';
-import type { PcbPreferences } from '@/lib/kicad/customisation';
-import { nearestPinSnap, normalizePcbPreferences } from '@/lib/kicad/customisation';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import type { EditableFootprint } from '@/lib/kicad/footprint-editor';
-import { instantiateTemplate, templateById } from '@/lib/kicad/project-templates';
-import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
-import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
-import type { LabelShape, Schematic } from '@/lib/kicad/schematic';
-import {
-  compileNets,
-  emptySchematic,
-  parseSchematic,
-  placedPins,
-  serializeSchematic,
-} from '@/lib/kicad/schematic';
-import { runErcProject } from '@/lib/kicad/schematic-annotation-erc';
-import { snapSheetPoint } from '@/lib/kicad/schematic-canvas';
-import type { PasteAnnotation } from '@/lib/kicad/schematic-clipboard';
-import {
-  clipboardToText,
-  copyToClipboard,
-  cutToClipboard,
-  parseClipboardText,
-  pasteClipboard,
-} from '@/lib/kicad/schematic-clipboard';
-import type { SchematicHistory, SchematicItemKind } from '@/lib/kicad/schematic-editor';
-import {
-  deleteSelection,
-  emptyHistory,
-  type netHighlight,
-  pushHistory,
-  redoHistory,
-  undoHistory,
-} from '@/lib/kicad/schematic-editor';
-import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols';
-import type { RouteMode } from '@/lib/kicad/schematic-wiring';
-import type { SymbolDef } from '@/lib/kicad/symbol-library';
-import { useTRPC } from '@/lib/trpc';
+} from './kicad/schematic-clipboard-store';
 import { getPcbHost } from './pcb-host/get-pcb-host';
 
 type Tool = WiringTool;

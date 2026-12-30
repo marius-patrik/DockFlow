@@ -1,23 +1,17 @@
-import { useMutation } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { adoptUnscopedSimulationSetups } from '@/lib/kicad/adopt-unscoped-simulation-setups';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import { compileNets, type Schematic } from '@/lib/kicad/schematic';
-import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
-import { compileNets, type Schematic } from '@dockflow/plugin-pcb/functions/schematic';
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
+import { KICAD_SIMULATION_SETUPS_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
+import { useMutation } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { adoptUnscopedSimulationSetups } from '../../functions/adopt-unscoped-simulation-setups';
 import { downloadBoardFiles } from '../../functions/download-board-files';
 import { compileNets, type Schematic } from '../../functions/schematic';
 import {
   parseSimulationSetupsByProject,
   type SimulationSetupsByProject,
-} from '@/lib/kicad/simulation-setups-by-project';
+} from '../../functions/simulation-setups-by-project';
 import {
   acMagnitudePhase,
   BUILTIN_SPICE_MODELS,
@@ -34,19 +28,8 @@ import {
   type SimulationSetup,
   serializeSetup,
   waveformCsv,
-} from '@/lib/kicad/spice';
-import { withSimulationSetupsForProject } from '@/lib/kicad/with-simulation-setups-for-project';
-import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
-import { KICAD_SIMULATION_SETUPS_KEY } from '@/lib/profile-sync/synced-setting-keys';
-import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
-import { useMutation } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { useTRPC } from '@/lib/trpc';
+} from '../../functions/spice';
+import { withSimulationSetupsForProject } from '../../functions/with-simulation-setups-for-project';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 
 type AnalysisKind = SimAnalysis['kind'];

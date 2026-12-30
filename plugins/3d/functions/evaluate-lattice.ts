@@ -46,3 +46,12 @@ export interface LatticeStatistics {
   /** Largest distance any control point sits from its rest position. */
   maxDisplacement: number;
 }
+export { applyLatticeOperator } from './apply-lattice-operator';
+export { defaultLattice } from './default-lattice';
+export { evaluateLatticePoint } from './evaluate-lattice-point';
+export { inverseTransformPoint } from './inverse-transform-point';
+export { latticeAxisWeights } from './lattice-axis-weights';
+export { latticeDeformMesh } from './lattice-deform-mesh';
+export { latticePointIndex } from './lattice-point-index';
+export { latticeStatistics } from './lattice-statistics';
+export { transformPoint } from './transform-point';

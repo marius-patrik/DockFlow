@@ -4,25 +4,28 @@ import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { addAppearanceItem } from '@/lib/illustrator/add-appearance-item';
-import { allGraphicStyles } from '@/lib/illustrator/all-graphic-styles';
-import { appearanceRows } from '@/lib/illustrator/appearance-rows';
-import type { AppearanceTargetKind } from '@/lib/illustrator/appearance-stack';
-import { appearanceTarget } from '@/lib/illustrator/appearance-target';
-import { basicAppearance } from '@/lib/illustrator/basic-appearance';
-import { breakGraphicStyleLink } from '@/lib/illustrator/break-graphic-style-link';
-import { clearAppearance } from '@/lib/illustrator/clear-appearance';
-import { duplicateAppearanceRow } from '@/lib/illustrator/duplicate-appearance-row';
-import type { Appearance, BlendMode, VectorDocument, VectorNode } from '@/lib/illustrator/model';
-import { moveAppearanceRow } from '@/lib/illustrator/move-appearance-row';
-import { removeAppearanceRow } from '@/lib/illustrator/remove-appearance-row';
-import { reorderAppearanceRow } from '@/lib/illustrator/reorder-appearance-row';
-import { setAppearanceTarget } from '@/lib/illustrator/set-appearance-target';
-import { setDefaultAppearance } from '@/lib/illustrator/set-default-appearance';
-import { updateAppearanceItem } from '@/lib/illustrator/update-appearance-item';
+
+import { addAppearanceItem } from '../../../functions/illustrator/add-appearance-item';
+import { allGraphicStyles } from '../../../functions/illustrator/all-graphic-styles';
+import { appearanceRows } from '../../../functions/illustrator/appearance-rows';
+import type { AppearanceTargetKind } from '../../../functions/illustrator/appearance-stack';
+import { appearanceTarget } from '../../../functions/illustrator/appearance-target';
+import { basicAppearance } from '../../../functions/illustrator/basic-appearance';
+import { breakGraphicStyleLink } from '../../../functions/illustrator/break-graphic-style-link';
+import { clearAppearance } from '../../../functions/illustrator/clear-appearance';
+import { duplicateAppearanceRow } from '../../../functions/illustrator/duplicate-appearance-row';
+import type {
+  Appearance,
+  BlendMode,
+  VectorDocument,
+  VectorNode,
+} from '../../../functions/illustrator/model';
+import { moveAppearanceRow } from '../../../functions/illustrator/move-appearance-row';
+import { removeAppearanceRow } from '../../../functions/illustrator/remove-appearance-row';
+import { reorderAppearanceRow } from '../../../functions/illustrator/reorder-appearance-row';
+import { setAppearanceTarget } from '../../../functions/illustrator/set-appearance-target';
+import { setDefaultAppearance } from '../../../functions/illustrator/set-default-appearance';
+import { updateAppearanceItem } from '../../../functions/illustrator/update-appearance-item';
 import { PaintEditor } from './paint-editor';
 import { PaintPreview } from './paint-preview';
 import { BLEND_MODES } from './part-01';

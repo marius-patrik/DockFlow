@@ -1,4 +1,4 @@
-import type { CadDrawing } from '../../cad-types';
+import type { CadDrawing } from '../cad-types';
 
 /** A starter drawing: A3 ISO, front/top/right views, overall dims, BOM. */
 export function createDefaultDrawing(name = 'Drawing1'): CadDrawing {

@@ -1,7 +1,7 @@
 import type { VectorDocument } from '../model';
-import { usedBrushIds } from './used-brush-ids';
+import { unusedBrushIds } from '../unused-brush-ids';
 
 export function deleteUnusedBrushes(doc: VectorDocument): VectorDocument {
-  const used = usedBrushIds(doc);
-  return { ...doc, brushes: doc.brushes.filter((b) => used.has(b.id)) };
+  const unused = new Set(unusedBrushIds(doc));
+  return { ...doc, brushes: doc.brushes.filter((b) => !unused.has(b.id)) };
 }

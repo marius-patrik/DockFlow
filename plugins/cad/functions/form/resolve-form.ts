@@ -1,4 +1,4 @@
-import type { CadFormFeature } from '../../cad-types';
+import type { CadFormFeature } from '../cad-types';
 import { analyzeForm } from './analyze-form';
 import { bodyFromNet } from './body-from-net';
 import { expandFormSymmetry } from './expand-form-symmetry';

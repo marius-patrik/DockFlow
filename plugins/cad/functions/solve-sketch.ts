@@ -16,13 +16,13 @@ import {
  * drags locally and reconciles with the solved entities.
  */
 
-type Vec = [number, number];
+export type Vec = [number, number];
 
 /** Numeric index read: out-of-range reads as 0, so this solver is
  * clean under noUncheckedIndexedAccess. */
 const num = (values: ArrayLike<number>, index: number): number => values[index] ?? 0;
 
-interface Layout {
+export interface Layout {
   offsets: number[];
   count: number;
 }
@@ -97,7 +97,7 @@ function arcCenter(p1: Vec, pm: Vec, p2: Vec): Vec {
   ];
 }
 
-interface SketchView {
+export interface SketchView {
   entities: CadSketchEntity[];
   layout: Layout;
   params: number[];
@@ -284,7 +284,7 @@ function residuals(view: SketchView, constraint: CadConstraint): number[] {
   }
 }
 
-interface Row {
+export interface Row {
   constraintIndex: number;
   values: number[];
 }

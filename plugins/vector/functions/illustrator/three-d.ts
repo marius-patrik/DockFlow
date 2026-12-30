@@ -35,3 +35,6 @@ export interface Vec3 {
   y: number;
   z: number;
 }
+export { evaluateThreeD } from './evaluate-three-d';
+export { shadeColor } from './shade-color';
+export { threeDFrontBounds } from './three-d-front-bounds';

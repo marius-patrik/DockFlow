@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 import { circleThrough, type SketchPoint } from './sketch-geometry';
 
 /** Point + unit tangent at arc length `s` along a line/arc/circle. */

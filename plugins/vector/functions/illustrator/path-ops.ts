@@ -1,21 +1,3 @@
-/**
- * Path operations + transforms (.agents/plans/illustrator-editor.md slice 3,
- * parity §3/§6/§14). Pure shared client/server: the panel uses these for
- * latency, the server router wraps them as MCP tools, and Clipper2 (server)
- * owns boolean/offset geometry. Coordinates are points, y-down.
- */
-import {
-  type Anchor,
-  flattenSubpath,
-  newId,
-  nodeBounds,
-  nodeSubpaths,
-  type Subpath,
-  type Vec,
-  type VectorNode,
-} from './model';
-import { transformLiveShape } from './shapes';
-
 export interface Matrix {
   a: number;
   b: number;
@@ -38,3 +20,26 @@ export interface TransformEachOptions {
   random?: boolean | undefined;
   seed?: number | undefined;
 }
+export { addAnchorPoints } from './add-anchor-points';
+export { alignNodes } from './align-nodes';
+export { applyMatrix } from './apply-matrix';
+export { averageAnchors } from './average-anchors';
+export { cleanUpNodes } from './clean-up-nodes';
+export { distributeNodes } from './distribute-nodes';
+export { fitAnchors } from './fit-anchors';
+export { identityMatrix } from './identity-matrix';
+export { joinNodes } from './join-nodes';
+export { makeCompoundPath } from './make-compound-path';
+export { multiplyMatrix } from './multiply-matrix';
+export { reflectMatrix } from './reflect-matrix';
+export { releaseCompoundPath } from './release-compound-path';
+export { reverseSubpaths } from './reverse-subpaths';
+export { rotateMatrix } from './rotate-matrix';
+export { scaleMatrix } from './scale-matrix';
+export { selectionCentre } from './selection-centre';
+export { shearMatrix } from './shear-matrix';
+export { simplifyPolyline } from './simplify-polyline';
+export { simplifySubpaths } from './simplify-subpaths';
+export { splitSegment } from './split-segment';
+export { transformNode } from './transform-node';
+export { translateMatrix } from './translate-matrix';

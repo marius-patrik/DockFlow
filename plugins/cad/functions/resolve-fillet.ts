@@ -1,5 +1,5 @@
-import type { CadFaceSet, CadFilletFeature, CadFilletMode } from '../cad-types';
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
+import type { CadFaceSet, CadFilletFeature, CadFilletMode } from './cad-types';
 import { FACE_SETS, FILLET_MODES, type ResolvedFillet } from './dress-up';
 import { finite } from './dress-up-finite';
 import { positive } from './dress-up-positive';

@@ -1,13 +1,14 @@
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { applyEffectToSelection } from '@/lib/illustrator/apply-effect-to-selection';
-import { applySymbolismTool } from '@/lib/illustrator/apply-symbolism-tool';
-import { boundingBoxHit } from '@/lib/illustrator/bounding-box-hit';
-import { cloneAppearance } from '@/lib/illustrator/clone-appearance';
-import { copyNodes } from '@/lib/illustrator/copy-nodes';
-import { createGradientMesh } from '@/lib/illustrator/create-gradient-mesh';
-import { defaultBlend } from '@/lib/illustrator/default-blend';
-import { defaultGradientPaint } from '@/lib/illustrator/default-gradient-paint';
-import { directHitTest } from '@/lib/illustrator/direct-hit-test';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { applyEffectToSelection } from '../functions/illustrator/apply-effect-to-selection';
+import { applySymbolismTool } from '../functions/illustrator/apply-symbolism-tool';
+import { boundingBoxHit } from '../functions/illustrator/bounding-box-hit';
+import { cloneAppearance } from '../functions/illustrator/clone-appearance';
+import { copyNodes } from '../functions/illustrator/copy-nodes';
+import { createGradientMesh } from '../functions/illustrator/create-gradient-mesh';
+import { defaultBlend } from '../functions/illustrator/default-blend';
+import { defaultGradientPaint } from '../functions/illustrator/default-gradient-paint';
+import { directHitTest } from '../functions/illustrator/direct-hit-test';
 import {
   addAnchorAtPoint,
   convertAnchorAtPoint,
@@ -15,30 +16,35 @@ import {
   editCurvaturePath,
   findOpenEndpoint,
   nearestAnchor,
-} from '@/lib/illustrator/drawing';
-import type { FreeTransformHandle } from '@/lib/illustrator/drawing-finish';
-import { duplicateArtboard } from '@/lib/illustrator/duplicate-artboard';
-import { defaultEffect } from '@/lib/illustrator/effect-catalog';
-import { freeTransformHandles } from '@/lib/illustrator/free-transform-handles';
-import { groupSelectionAscend } from '@/lib/illustrator/group-selection-ascend';
-import { hitShapeWidget } from '@/lib/illustrator/hit-shape-widget';
-import { magicWand } from '@/lib/illustrator/magic-wand';
-import { makeBlend } from '@/lib/illustrator/make-blend';
-import { meshPointOp } from '@/lib/illustrator/mesh-point-op';
-import { nodeBounds, nodeSubpaths, solidPaint, type VectorDocument } from '@/lib/illustrator/model';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
-import { pasteClipboard } from '@/lib/illustrator/paste-clipboard';
-import { proxyPaint } from '@/lib/illustrator/proxy-paint';
-import { scissorsCut } from '@/lib/illustrator/scissors-cut';
-import { selectionBoundsOf } from '@/lib/illustrator/selection-bounds-of';
-import { flattenNodes } from '@/lib/illustrator/selection-flatten-nodes';
-import { setGradientOnNode } from '@/lib/illustrator/set-gradient-on-node';
-import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
-import type { ShapeWidget } from '@/lib/illustrator/shape-widgets';
-import { toggleAnchorRefs } from '@/lib/illustrator/toggle-anchor-refs';
-import { promptText } from '@/lib/prompt/prompt-text';
-import { hitNode } from './hit-node';
+} from '../functions/illustrator/drawing';
+import type { FreeTransformHandle } from '../functions/illustrator/drawing-finish';
+import { duplicateArtboard } from '../functions/illustrator/duplicate-artboard';
+import { defaultEffect } from '../functions/illustrator/effect-catalog';
+import { freeTransformHandles } from '../functions/illustrator/free-transform-handles';
+import { groupSelectionAscend } from '../functions/illustrator/group-selection-ascend';
+import { hitShapeWidget } from '../functions/illustrator/hit-shape-widget';
+import { magicWand } from '../functions/illustrator/magic-wand';
+import { makeBlend } from '../functions/illustrator/make-blend';
+import { meshPointOp } from '../functions/illustrator/mesh-point-op';
+import {
+  nodeBounds,
+  nodeSubpaths,
+  solidPaint,
+  type VectorDocument,
+} from '../functions/illustrator/model';
+import { paintBaseColor } from '../functions/illustrator/paint-base-color';
+import { pasteClipboard } from '../functions/illustrator/paste-clipboard';
+import { proxyPaint } from '../functions/illustrator/proxy-paint';
+import { resolveVectorCornerRadius } from '../functions/illustrator/resolve-vector-corner-radius';
+import { scissorsCut } from '../functions/illustrator/scissors-cut';
+import { selectionBoundsOf } from '../functions/illustrator/selection-bounds-of';
+import { flattenNodes } from '../functions/illustrator/selection-flatten-nodes';
+import { setGradientOnNode } from '../functions/illustrator/set-gradient-on-node';
+import { setProxyPaint } from '../functions/illustrator/set-proxy-paint';
+import type { ShapeWidget } from '../functions/illustrator/shape-widgets';
+import { toggleAnchorRefs } from '../functions/illustrator/toggle-anchor-refs';
 import type { useIllustratorFinish } from './illustrator-finish';
+import { hitNode } from './illustrator-state';
 
 /** Canvas pointer-down tool dispatch.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour

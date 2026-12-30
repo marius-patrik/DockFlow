@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 
 /**
  * Roll the timeline marker: only the first `timelineMarker` features

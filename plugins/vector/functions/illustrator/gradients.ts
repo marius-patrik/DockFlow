@@ -28,3 +28,5 @@ export interface GradientSampleContext {
   strokeU?: number | undefined;
   strokeV?: number | undefined;
 }
+export { createGradientMesh } from './create-gradient-mesh';
+export { expandMesh } from './expand-mesh';

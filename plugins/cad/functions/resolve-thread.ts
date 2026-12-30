@@ -1,4 +1,4 @@
-import type { CadThreadSpec } from '../cad-types';
+import type { CadThreadSpec } from './cad-types';
 import {
   type CadThreadStandard,
   type ResolvedThread,

@@ -1,4 +1,4 @@
-import { parseCssColor } from '../../color/parse-css-color';
+import { parseCssColor } from '@dockflow/lib/color/parse-css-color';
 import { newId, type Swatch, type VectorDocument } from '../model';
 
 export function importSwatchLibrary(doc: VectorDocument, json: string): VectorDocument {

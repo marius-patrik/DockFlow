@@ -1,4 +1,4 @@
-import type { CadAxis, CadFormOperation, CadFormSelectionMode } from '../../cad-types';
+import type { CadAxis, CadFormOperation, CadFormSelectionMode } from '../cad-types';
 import { add } from './add';
 import { centroid } from './centroid';
 import { finite } from './finite';

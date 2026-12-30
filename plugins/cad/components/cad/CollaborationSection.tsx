@@ -6,6 +6,7 @@ import { FormErrorSummary, focusFormField } from '@dockflow/lib/components/FormE
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import type { FormFieldError } from '@dockflow/lib/form-errors/form-error-types';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
@@ -14,20 +15,9 @@ import { cn } from 'cn';
 import { Link2, Lock, MessageSquare, Share2, Unlock, Users } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CollaborationRequiredField } from '@/components/cad/collaboration-required-field';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import type { FormFieldError } from '@/lib/form-errors/form-error-types';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { withContentKeys } from '@/lib/with-content-keys';
+
+import { useTRPCClient } from '@/lib/trpc';
+
 import {
   type CadCollaborationFormMessages,
   cadCollaborationFormErrors,
@@ -77,7 +67,6 @@ export function CollaborationSection({
   onNotice: (message: string | null) => void;
 }) {
   const { t } = useTranslation();
-  const trpc = useTRPC();
   const client = useTRPCClient();
   const trpc = getCadHost().useCadApi();
   const queryClient = useQueryClient();

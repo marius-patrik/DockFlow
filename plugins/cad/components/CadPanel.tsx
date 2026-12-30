@@ -5,11 +5,18 @@ import { PanelSidebar } from '@dockflow/lib/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import {
+  cadNewDesignDefaults,
+  cadRecoveryIntervalMs,
+  formatCadLength,
+  normalizeCustomisation,
+} from '@dockflow/plugin-cad/functions/customisation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Box, ChevronDown, ChevronUp, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fetchAllCadPages } from '@/lib/fetch-all-cad-pages';
 import {
   cadAnnouncement,
   normalizeCadAccessibility,
@@ -26,39 +33,6 @@ import {
   type CadSolveResult,
   defaultCadDesign,
 } from '../functions/cad-types';
-import {
-  cadNewDesignDefaults,
-  cadRecoveryIntervalMs,
-  formatCadLength,
-  normalizeCustomisation,
-} from '@dockflow/plugin-cad/functions/customisation';
-import { normalizeCadDocumentMeta } from '@dockflow/plugin-cad/functions/documents';
-import { deleteFeatureWithHealing } from '@dockflow/plugin-cad/functions/history';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { cn } from 'cn';
-import { Box, ChevronDown, ChevronUp, Eye, EyeOff, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { CadConstraintList } from '@/components/cad/CadConstraintList';
-import { CadSections } from '@/components/cad/CadSections';
-import { CadSketchCanvas } from '@/components/cad/CadSketchCanvas';
-import { HistorySection } from '@/components/cad/HistorySection';
-import { NumericInput } from '@/components/NumericInput';
-import { PanelSidebar } from '@/components/PanelSidebar';
-import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { useSession } from '@/lib/auth-client';
-import {
-  cadAnnouncement,
-  normalizeCadAccessibility,
-  normalizeCadLocale,
-} from '@/lib/cad/accessibility';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { fetchAllCadPages } from '@/lib/fetch-all-cad-pages';
-
-import { useTRPC } from '@/lib/trpc';
 import { normalizeCadDocumentMeta } from '../functions/documents';
 import { deleteFeatureWithHealing } from '../functions/history';
 import { nextConstraintId } from './CadToolbarContext';

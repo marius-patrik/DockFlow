@@ -1,4 +1,4 @@
-import { contrastRatio } from '../contrast-ratio';
+import { contrastRatio } from '@dockflow/plugin-pcb/functions/customisation/contrast-ratio';
 import type { ViewportContrastEntry } from './accessibility';
 
 export function viewportContrastCheck(colours: {

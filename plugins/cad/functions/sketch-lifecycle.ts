@@ -1,4 +1,4 @@
-import type { CadDesign, CadSketchFeature, CadSketchHost } from '../cad-types';
+import type { CadDesign, CadSketchFeature, CadSketchHost } from './cad-types';
 import type { SketchLifecycleOp } from './sketch-planes';
 
 const planeOfHost = (host: CadSketchHost): 'XY' | 'XZ' | 'YZ' =>

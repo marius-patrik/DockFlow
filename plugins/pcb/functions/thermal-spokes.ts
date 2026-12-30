@@ -1,4 +1,4 @@
-import type { Ring } from '../illustrator/pathfinder';
+import type { Ring } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import type { Point } from './zones';
 
 /** Thermal-relief spoke rectangles bridging a pad to the zone fill. */

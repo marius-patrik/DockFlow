@@ -66,3 +66,16 @@ export interface ConflictEdit {
   value: string;
   at: number;
 }
+export { depsgraphPlan } from './depsgraph-plan';
+export { deterministicHash } from './deterministic-hash';
+export { frameBudgetEstimate } from './frame-budget-estimate';
+export { jobSchedule } from './job-schedule';
+export { normalizePerformance } from './normalize-performance';
+export { performanceReadout } from './performance-readout';
+export { progressiveLoadPlan } from './progressive-load-plan';
+export { resolveConflict } from './resolve-conflict';
+export { sceneStatistics } from './scene-statistics';
+export { simplifyPlan } from './simplify-plan';
+export { streamingPlan } from './streaming-plan';
+export { textureCachePlan } from './texture-cache-plan';
+export { undoReadout } from './undo-readout';

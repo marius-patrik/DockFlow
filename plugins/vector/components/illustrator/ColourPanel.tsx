@@ -11,16 +11,8 @@ import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-erro
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { HarmonyRule } from '@/lib/illustrator/colour';
+
+import type { HarmonyRule } from '../../functions/illustrator/colour';
 import {
   COLOR_MODES,
   colorValues,
@@ -61,11 +53,11 @@ import {
   solidPaint,
   type VectorDocument,
   type VectorNode,
-} from '@/lib/illustrator/model';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
-import { proxyPaint } from '@/lib/illustrator/proxy-paint';
-import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
-import { usedColors } from '@/lib/illustrator/used-colors';
+} from '../../functions/illustrator/model';
+import { paintBaseColor } from '../../functions/illustrator/paint-base-color';
+import { proxyPaint } from '../../functions/illustrator/proxy-paint';
+import { setProxyPaint } from '../../functions/illustrator/set-proxy-paint';
+import { usedColors } from '../../functions/illustrator/used-colors';
 import { MODE_CHANNELS, MODE_LABELS } from './colour-panel-modes';
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';

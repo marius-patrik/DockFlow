@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { clampInt } from './clamp-int';
 import { expandFormSymmetry } from './expand-form-symmetry';
 import { subdivideFormBody } from './subdivide-form-body';

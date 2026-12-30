@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 
 export function pack(entities: CadSketchEntity[]): number[] {
   const params: number[] = [];

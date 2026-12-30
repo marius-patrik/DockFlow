@@ -1,8 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  curvatureJoinReport,
-  curvatureOf,
-} from '../../../packages/client/src/lib/cad/sketch-curvature';
+import { curvatureJoinReport, curvatureOf } from '@dockflow/plugin-cad/functions/sketch-curvature';
 
 const arcEnd = {
   point: [5, 0] as [number, number],

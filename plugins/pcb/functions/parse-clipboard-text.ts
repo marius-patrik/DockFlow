@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { clipboardCounts } from './clipboard-counts';
 import type { PlacedSymbol, SchematicLabel, Wire } from './schematic';
 import {

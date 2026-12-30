@@ -3,7 +3,7 @@ import type {
   CadFormFeature,
   CadFormPrimitive,
   CadFormSelectionMode,
-} from '../../cad-types';
+} from '../cad-types';
 import { analyzeForm } from './analyze-form';
 import { applyFormOperations } from './apply-form-operations';
 import type { ResolvedForm } from './form-analysis-types';

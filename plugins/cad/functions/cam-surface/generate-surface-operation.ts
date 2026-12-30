@@ -1,17 +1,14 @@
 /** Part 2 of 2 — split from ../cam-surface.ts; entry re-exports all parts. */
 import type { CadCamOperation } from '../cad-types';
-import type { AdvancedCamContext, AdvancedCamOutput, Pt } from './part-01';
-import {
-  type AdvancedCamContext,
-  type AdvancedCamOutput,
-  CamSurfaceModel,
-  type Pt,
-  SurfaceMoves,
-} from './cam-surface-model';
+import { axisAngles } from './axis-angles';
+import { boundaryPointAtAngle } from './boundary-point-at-angle';
+import { boundaryPolygon } from './boundary-polygon';
+import { CamSurfaceModel, SurfaceMoves } from './cam-surface-model';
 import { chainSegments } from './chain-segments';
 import { clamp } from './clamp';
 import { contourSegments } from './contour-segments';
 import { densify } from './densify';
+import type { AdvancedCamContext, AdvancedCamOutput, Pt } from './part-01';
 import { pointInPolygon } from './point-in-polygon';
 
 export function generateSurfaceOperation(

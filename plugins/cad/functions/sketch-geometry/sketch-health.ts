@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../../cad-types';
+import type { CadSketchEntity } from '../cad-types';
 import { arcSweep } from './arc-sweep';
 import { circleThrough } from './circle-through';
 import { entityEndpoints } from './entity-endpoints';

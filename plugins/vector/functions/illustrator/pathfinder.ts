@@ -124,3 +124,5 @@ export function pathfinder(
       throw new Error(`Unknown pathfinder op ${op}`);
   }
 }
+export { fromClipperPaths } from './from-clipper-paths';
+export { toClipperPaths } from './to-clipper-paths';

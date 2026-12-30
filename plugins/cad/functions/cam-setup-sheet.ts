@@ -1,4 +1,4 @@
-import type { CadCamResult, CadCamSetup, CadCamSimulation, CadDesign } from '../cad-types';
+import type { CadCamResult, CadCamSetup, CadCamSimulation, CadDesign } from './cad-types';
 import { CAM_MACHINES, camToolsForDesign } from './cam';
 
 const escapeHtml = (text: string) =>

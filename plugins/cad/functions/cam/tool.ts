@@ -1,4 +1,4 @@
-import type { CadCamTool } from '../../cad-types';
+import type { CadCamTool } from '../cad-types';
 
 export function tool(
   id: string,

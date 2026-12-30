@@ -26,3 +26,6 @@ export interface PatternLibrary {
   name: string;
   patterns: Array<{ name: string; paint: PatternPaint }>;
 }
+export { defaultPatternPaint } from './default-pattern-paint';
+export { expandPattern } from './expand-pattern';
+export { patternPlacements } from './pattern-placements';

@@ -48,7 +48,7 @@ export interface PluginParseResult {
   problems: string[];
 }
 
-const IDENTIFIER_RE = /^[a-z0-9][a-z0-9._-]*$/i;
+export const IDENTIFIER_RE = /^[a-z0-9][a-z0-9._-]*$/i;
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -265,7 +265,7 @@ export function actionPluginClasses(source: string, entry: string): PluginComman
 /* Static safety scan (the sandbox enforces; this explains)            */
 /* ------------------------------------------------------------------ */
 
-const FORBIDDEN_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
+export const FORBIDDEN_PATTERNS: Array<{ pattern: RegExp; reason: string }> = [
   {
     pattern: /\bimport\s+(os|sys|subprocess|socket|ctypes|shutil|pathlib)\b/,
     reason: 'host module import',

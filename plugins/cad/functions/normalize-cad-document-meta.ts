@@ -1,4 +1,4 @@
-import type { CadCustomProperty, CadDisplayUnit, CadDocumentMeta } from '../cad-types';
+import type { CadCustomProperty, CadDisplayUnit, CadDocumentMeta } from './cad-types';
 import { defaultCadDocumentMeta } from './default-cad-document-meta';
 import { DISPLAY_UNITS, PROPERTY_KINDS } from './documents';
 

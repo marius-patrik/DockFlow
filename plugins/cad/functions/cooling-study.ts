@@ -1,4 +1,4 @@
-import type { CadElectronicsLink, CadSimulationStudy } from '../cad-types';
+import type { CadElectronicsLink, CadSimulationStudy } from './cad-types';
 import { componentBox } from './component-box';
 
 /**

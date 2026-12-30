@@ -1,4 +1,4 @@
-import { defaultBrushTexture } from '@/lib/blender/default-brush-texture';
+import { defaultBrushTexture } from '../default-brush-texture';
 import type { SculptBrush } from './sculpt-types';
 
 export function defaultSculptBrush(): SculptBrush {

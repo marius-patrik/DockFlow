@@ -79,3 +79,5 @@ export function transformAgain(
     label: `Transform Again: ${describeTransform(last.spec)}`,
   };
 }
+export { describeTransform } from './describe-transform';
+export { recordTransform } from './record-transform';

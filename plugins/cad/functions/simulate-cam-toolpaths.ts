@@ -5,7 +5,7 @@ import type {
   CadCamSimulation,
   CadCamTool,
   CadDesign,
-} from '../cad-types';
+} from './cad-types';
 import { camToolsForDesign } from './cam';
 import { clamp } from './cam-post-clamp';
 

@@ -1,26 +1,27 @@
-import { Button } from '@/components/ui/button';
-import { applyDataSet } from '@/lib/illustrator/apply-data-set';
-import { attachToPlane } from '@/lib/illustrator/attach-to-plane';
-import { ACTION_OPS } from '@/lib/illustrator/automation';
-import { captureDataSet } from '@/lib/illustrator/capture-data-set';
-import { createGraph } from '@/lib/illustrator/create-graph';
-import { effectivePpi } from '@/lib/illustrator/effective-ppi';
-import { exportActionSet } from '@/lib/illustrator/export-action-set';
-import { exportVariablesXml } from '@/lib/illustrator/export-variables-xml';
-import { formatMeasure } from '@/lib/illustrator/format-measure';
-import { importActionSet } from '@/lib/illustrator/import-action-set';
-import { importVariablesXml } from '@/lib/illustrator/import-variables-xml';
-import { newId, nodeBounds, normalizeDocument } from '@/lib/illustrator/model';
-import { parseGraphData } from '@/lib/illustrator/parse-graph-data';
-import { PERSPECTIVE_PRESETS } from '@/lib/illustrator/perspective';
-import { playAction } from '@/lib/illustrator/play-action';
-import { regenerateGraph } from '@/lib/illustrator/regenerate-graph';
-import { runScript } from '@/lib/illustrator/run-script';
-import { TRACE_PRESETS } from '@/lib/illustrator/trace';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { applyDataSet } from '../../functions/illustrator/apply-data-set';
+import { attachToPlane } from '../../functions/illustrator/attach-to-plane';
+import { ACTION_OPS } from '../../functions/illustrator/automation';
+import { captureDataSet } from '../../functions/illustrator/capture-data-set';
+import { createGraph } from '../../functions/illustrator/create-graph';
+import { effectivePpi } from '../../functions/illustrator/effective-ppi';
+import { exportActionSet } from '../../functions/illustrator/export-action-set';
+import { exportVariablesXml } from '../../functions/illustrator/export-variables-xml';
+import { formatVectorMeasurement } from '../../functions/illustrator/format-vector-measurement';
+import { importActionSet } from '../../functions/illustrator/import-action-set';
+import { importVariablesXml } from '../../functions/illustrator/import-variables-xml';
+import { newId, nodeBounds, normalizeDocument } from '../../functions/illustrator/model';
+import { parseGraphData } from '../../functions/illustrator/parse-graph-data';
+import { PERSPECTIVE_PRESETS } from '../../functions/illustrator/perspective';
+import { playAction } from '../../functions/illustrator/play-action';
+import { regenerateGraph } from '../../functions/illustrator/regenerate-graph';
+import { runScript } from '../../functions/illustrator/run-script';
+import { TRACE_PRESETS } from '../../functions/illustrator/trace';
 import { type DataPanelProps, useDataPanel } from './data-panel-state';
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { Sel } from './panel-controls-sel';
+import { useVectorPreferences } from './use-vector-preferences';
 
 /**
  * Trace & Data panel (slice 8, parity §15/§18–§20): placed images +

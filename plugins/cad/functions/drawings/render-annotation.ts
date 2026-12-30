@@ -1,4 +1,4 @@
-import type { CadDrawingAnnotation } from '../../cad-types';
+import type { CadDrawingAnnotation } from '../cad-types';
 import { arrow } from './arrow';
 import { DRAWING_GDT_SYMBOLS, type DrawingPrimitive, type Vec2 } from './drawing-types';
 import { substituteProperties } from './substitute-properties';

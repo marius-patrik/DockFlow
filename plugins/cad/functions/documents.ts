@@ -39,8 +39,8 @@ export function defaultCadDocumentMeta(): CadDocumentMeta {
   };
 }
 
-const DISPLAY_UNITS: CadDisplayUnit[] = ['mm', 'cm', 'm', 'in', 'ft'];
-const PROPERTY_KINDS: CadCustomProperty['kind'][] = ['text', 'number', 'date', 'yes-no'];
+export const DISPLAY_UNITS: CadDisplayUnit[] = ['mm', 'cm', 'm', 'in', 'ft'];
+export const PROPERTY_KINDS: CadCustomProperty['kind'][] = ['text', 'number', 'date', 'yes-no'];
 
 function text(value: unknown, max: number): string {
   return typeof value === 'string' ? value.slice(0, max) : '';
@@ -122,7 +122,7 @@ export function validateCustomProperties(
 
 /* ---------------- display units ---------------- */
 
-const MM_PER_UNIT: Record<CadDisplayUnit, number> = {
+export const MM_PER_UNIT: Record<CadDisplayUnit, number> = {
   mm: 1,
   cm: 10,
   m: 1000,

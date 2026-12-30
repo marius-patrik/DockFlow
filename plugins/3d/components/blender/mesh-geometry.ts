@@ -1,7 +1,8 @@
 import * as Three from 'three';
-import { faceNormal } from '@/lib/blender/mesh-operators';
-import { weightToColor } from '@/lib/blender/paint';
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
+import { faceNormal } from '../../functions/mesh-operators';
+import { weightToColor } from '../../functions/paint';
+import type { BlenderMesh, Vec3 } from '../../functions/scene-types/part-01';
+
 import { FACE_SET_TINTS } from './BlenderViewportMesh';
 
 function sculptVertexColor(

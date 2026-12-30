@@ -1,4 +1,4 @@
-import { rgbaToHex } from '../color/rgba-to-hex';
+import { rgbaToHex } from '@dockflow/lib/color/rgba-to-hex';
 import type { Rgba01 } from './appearance';
 
 export function rgba01ToHex(color: Rgba01): string {

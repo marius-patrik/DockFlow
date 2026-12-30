@@ -1,4 +1,4 @@
-import type { Ring } from '../illustrator/pathfinder';
+import type { Ring } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import type { Point } from './zones';
 
 export const circleRing = (centre: Point, radius: number, segments = 24): Ring =>

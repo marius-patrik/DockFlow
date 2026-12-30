@@ -1,4 +1,4 @@
-import type { CadDesign, CadElectronicsLink } from '../cad-types';
+import type { CadDesign, CadElectronicsLink } from './cad-types';
 
 export function findElectronicsLink(design: CadDesign, linkId?: string): CadElectronicsLink | null {
   const links = design.electronicsLinks ?? [];

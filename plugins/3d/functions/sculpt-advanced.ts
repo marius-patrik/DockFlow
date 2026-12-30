@@ -45,3 +45,6 @@ export const SCULPT_HIDE_OPERATORS: SculptHideOperator[] = [
 ];
 
 export type SculptTrimMode = 'box' | 'plane' | 'projectLine';
+export { applySculptHide } from './apply-sculpt-hide';
+export { applySculptMaskBy } from './apply-sculpt-mask-by';
+export { applySculptTrim } from './apply-sculpt-trim';

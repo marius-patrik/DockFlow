@@ -1,5 +1,5 @@
-import type { CadPatternComputeType, CadPatternFeature, CadPatternTargetType } from '../cad-types';
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
+import type { CadPatternComputeType, CadPatternFeature, CadPatternTargetType } from './cad-types';
 import { pathStations } from './path-stations';
 import {
   COMPUTE_TYPES,

@@ -1,5 +1,5 @@
-import type { CadDesign } from '../cad-types';
 import { requireComponent } from './bodies-require-component';
+import type { CadDesign } from './cad-types';
 import { normalizeBodies } from './normalize-bodies';
 import { normalizeRigidGroups } from './normalize-rigid-groups';
 

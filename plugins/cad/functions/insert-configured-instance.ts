@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 
 /** Insert a component instance carrying a chosen configuration. */
 export function insertConfiguredInstance(

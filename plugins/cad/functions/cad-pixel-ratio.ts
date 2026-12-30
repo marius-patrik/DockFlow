@@ -1,4 +1,4 @@
-import type { CadPreferences } from '../cad-types';
+import type { CadPreferences } from './cad-types';
 
 /** Viewport pixel-ratio cap from graphics quality (stock high = 2). */
 export function cadPixelRatio(prefs: CadPreferences, devicePixelRatio: number): number {

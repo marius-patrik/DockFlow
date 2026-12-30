@@ -1,7 +1,7 @@
-import type { CadSheetMetalRule } from '../cad-types';
 import { bendAllowance } from './bend-allowance';
 import { bendDeduction } from './bend-deduction';
 import { bendSetback } from './bend-setback';
+import type { CadSheetMetalRule } from './cad-types';
 import type { CadBendAllowanceRow } from './sheet-metal';
 
 /** Allowance/deduction table for the rule across bend angles. */

@@ -1,7 +1,7 @@
 import type { ToolbarAction } from '@dockflow/lib/toolbar';
 import { Box } from 'lucide-react';
-import { embossFeature } from '@/lib/cad/solid-emboss';
-import type { ToolbarAction } from '@/lib/toolbar';
+import { embossFeature } from '../functions/solid-emboss';
+
 import { type CadToolbarContext, nextFeatureId } from './CadToolbarContext';
 
 /** Solid submenu of the CAD toolbar (split from useCadToolbar). */

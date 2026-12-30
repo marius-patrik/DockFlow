@@ -1,4 +1,4 @@
-import type { CadPointRef } from '../cad-types';
+import type { CadPointRef } from './cad-types';
 import type { SketchView, Vec } from './solve-sketch';
 import { entityPoints } from './solve-sketch-entity-points';
 

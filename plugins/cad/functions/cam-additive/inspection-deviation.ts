@@ -1,4 +1,4 @@
-import type { CadCamOperation, CadCamSurface } from '../../cad-types';
+import type { CadCamOperation, CadCamSurface } from '../cad-types';
 import { CamSurfaceModel } from '../cam-surface';
 import type { Vec3 } from './additive-catalogue';
 import type { InspectionResult } from './additive-result-types';

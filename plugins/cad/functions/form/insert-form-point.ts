@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { centroid } from './centroid';
 import { cloneBody } from './clone-body';
 import type { Vec3 } from './form-types';

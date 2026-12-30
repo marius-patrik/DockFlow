@@ -1,4 +1,4 @@
-import type { BlenderMesh } from '@/lib/blender/scene-types/object-types';
+import type { BlenderMesh } from '../scene-types/object-types';
 import { sculptDataOf } from './sculpt-data-of';
 import type { SculptStatistics } from './sculpt-statistics-types';
 

@@ -1,5 +1,10 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { defaultVectorPreferences } from './default-vector-preferences';
+import { historyCap } from './history-cap';
+import { isGreeked } from './is-greeked';
+import { normalizePreferencesStrict } from './normalize-preferences-strict';
 import { fieldKind } from './preferences-field-kind';
+import type { VectorPreferences } from './workspace';
 
 function buildCatalogue(): PreferenceSection[] {
   const defaults = defaultVectorPreferences() as unknown as Record<string, Record<string, unknown>>;
@@ -359,6 +364,16 @@ export function trimVectorHistory<T>(stack: readonly T[], cap: number): T[] {
   return stack.length > limit ? stack.slice(stack.length - limit) : [...stack];
 }
 
+/** Push an entry onto an undo/redo stack in place, trimmed to the
+ * preference history cap (newest entries kept). */
+export function pushVectorHistory<T>(stack: T[], entry: T, prefs: VectorPreferences): T[] {
+  stack.push(entry);
+  const trimmed = trimVectorHistory(stack, historyCap(prefs));
+  stack.length = 0;
+  stack.push(...trimmed);
+  return stack;
+}
+
 export interface VectorViewTransform {
   scale: number;
   offsetX: number;
@@ -609,4 +624,19 @@ export function vectorSelectionAnchorDisplay(
     handleRound: selectionAnchor.handleStyle === 'round',
     anchorColor: color !== '#1971c2' && /^#[0-9a-f]{6}$/i.test(color) ? color : undefined,
   };
+}
+export { convertUnit } from './convert-unit';
+export { normalizePreferencesStrict } from './normalize-preferences-strict';
+export { nudgeDistance } from './nudge-distance';
+
+/** General preferences (§23): corner radius is the default radius for
+ * newly drawn rounded rectangles, clamped to the catalogue range
+ * (0–200 pt); a corrupt/non-finite value falls back to the 9 pt
+ * catalogue default. */
+export function vectorCornerRadius(prefs: VectorPreferences, stock = 16): number {
+  const value = prefs.general.cornerRadius;
+  // Catalogue default (9) means "stock new-shape radius"; an explicit
+  // non-default preference (including 0) wins, clamped to catalogue range.
+  if (!Number.isFinite(value) || value === 9) return stock;
+  return Math.min(200, Math.max(0, value));
 }

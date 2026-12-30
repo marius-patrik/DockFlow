@@ -1,5 +1,5 @@
-import type { CadDesign, CadTransform } from '../cad-types';
 import { requireComponent } from './bodies-require-component';
+import type { CadDesign, CadTransform } from './cad-types';
 import { matrixToTransform } from './matrix-to-transform';
 import { multiplyMatrix } from './multiply-matrix';
 import { normalizeRigidGroups } from './normalize-rigid-groups';

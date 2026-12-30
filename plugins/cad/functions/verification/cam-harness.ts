@@ -1,4 +1,4 @@
-import type { CadCamSetup } from '../../cad-types';
+import type { CadCamSetup } from '../cad-types';
 import { generateCamToolpaths } from '../cam';
 import { simulateCamToolpaths } from '../simulate-cam-toolpaths';
 import { booleanCheck } from './boolean-check';

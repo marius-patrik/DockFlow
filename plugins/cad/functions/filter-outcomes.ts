@@ -1,4 +1,4 @@
-import type { CadGenerativeOutcome } from '../cad-types';
+import type { CadGenerativeOutcome } from './cad-types';
 import type { GenerativeOutcomeFilter } from './generative';
 
 export function filterOutcomes(

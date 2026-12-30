@@ -1,4 +1,4 @@
-import type { CadRecomputeResult } from '../../cad-types';
+import type { CadRecomputeResult } from '../cad-types';
 import { cross } from './cross';
 import type { Triangle, Vec3 } from './drawing-types';
 import { length3 } from './length3';

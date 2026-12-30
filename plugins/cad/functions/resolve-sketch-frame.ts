@@ -1,4 +1,4 @@
-import type { CadSketchFeature, CadSketchHost } from '../cad-types';
+import type { CadSketchFeature, CadSketchHost } from './cad-types';
 import { ORIGIN_FRAMES, type SketchFrame, type Vec3 } from './sketch-planes';
 import { finite } from './sketch-planes-finite';
 

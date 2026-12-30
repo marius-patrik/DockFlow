@@ -33,7 +33,7 @@ export function parseCadVersionRowName(name: string): { designId: number; versio
 
 export const isCadVersionRowName = (name: string): boolean => parseCadVersionRowName(name) !== null;
 
-const SOURCES = ['save', 'manual', 'restore', 'branch', 'merge'] as const;
+export const SOURCES = ['save', 'manual', 'restore', 'branch', 'merge'] as const;
 
 export function normalizeCadVersionInfo(raw: unknown): CadVersionInfo | null {
   if (!raw || typeof raw !== 'object') return null;
@@ -264,7 +264,7 @@ export interface CadMergeResult {
   applied: string[];
 }
 
-type Resolution = 'ours' | 'theirs';
+export type Resolution = 'ours' | 'theirs';
 
 function mergeKeyed<T>(
   base: Map<string, T>,

@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 
 export function requireComponent(design: CadDesign, componentId: string) {
   const instance = (design.components ?? []).find((entry) => entry.id === componentId);

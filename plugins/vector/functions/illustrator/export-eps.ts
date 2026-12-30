@@ -1,10 +1,10 @@
 import { evaluateDocument } from './evaluate';
 import { num } from './formats-num';
 import { rgb01 } from './formats-rgb01';
-import { hexToCmyk } from './hex-to-cmyk';
 import { nodeSubpaths, type Subpath, type VectorDocument } from './model';
 import { paintBaseColor } from './paint-base-color';
 import { type PrintSettings, printerMarks } from './prepress';
+import { cmykForVectorExport, type VectorBlackExport } from './resolve-vector-black-export';
 
 function subpathPs(sp: Subpath, flipY: (y: number) => number): string[] {
   const lines: string[] = [];
@@ -40,6 +40,7 @@ export function exportEps(
     artboardIndex?: number | undefined;
     marks?: PrintSettings['marks'] | undefined;
     markOffset?: number | undefined;
+    blackExport?: VectorBlackExport | undefined;
   } = {},
 ): string {
   const board = doc.artboards[options.artboardIndex ?? 0] ??
@@ -75,7 +76,7 @@ export function exportEps(
   ];
   const setColor = (color: string) => {
     if (doc.colorMode === 'cmyk') {
-      const cmyk = hexToCmyk(color);
+      const cmyk = cmykForVectorExport(color, options.blackExport ?? 'accurate');
       lines.push(
         `${num(cmyk.c / 100)} ${num(cmyk.m / 100)} ${num(cmyk.y / 100)} ${num(cmyk.k / 100)} setcmykcolor`,
       );

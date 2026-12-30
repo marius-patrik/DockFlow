@@ -1,4 +1,4 @@
-import type { CadCustomisation } from '../cad-types';
+import type { CadCustomisation } from './cad-types';
 import { DEFAULT_CAD_PREFERENCES } from './customisation';
 
 export function defaultCustomisation(): CadCustomisation {

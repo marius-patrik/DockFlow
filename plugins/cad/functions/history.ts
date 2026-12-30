@@ -148,7 +148,7 @@ export function snapshotConfiguration(
   };
 }
 
-const SKETCH_REFERENCE_FIELDS = ['sketchId'] as const;
+export const SKETCH_REFERENCE_FIELDS = ['sketchId'] as const;
 
 /**
  * Delete a feature and heal references to it: sketches lose a deleted
@@ -310,7 +310,7 @@ export function parseCsvRows(text: string): string[][] {
   return rows;
 }
 
-const PARAMETER_UNITS: CadParameterUnit[] = ['mm', 'cm', 'm', 'in', 'deg', 'unitless'];
+export const PARAMETER_UNITS: CadParameterUnit[] = ['mm', 'cm', 'm', 'in', 'deg', 'unitless'];
 
 /** Parameters CSV: name,value,unit,expression,comment,favourite. */
 export function parametersToCsv(parameters: CadParameter[]): string {

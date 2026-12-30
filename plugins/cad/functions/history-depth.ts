@@ -195,7 +195,7 @@ export interface CadLostReference {
   missingId: string;
 }
 
-const REFERENCE_FIELDS = ['sketchId', 'planeId', 'profileSketchId', 'pathSketchId'] as const;
+export const REFERENCE_FIELDS = ['sketchId', 'planeId', 'profileSketchId', 'pathSketchId'] as const;
 
 /** Dangling sketch/plane/section/host references (topo naming). */
 export function lostReferences(design: CadDesign): CadLostReference[] {

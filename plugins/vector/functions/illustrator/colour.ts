@@ -21,3 +21,7 @@ export interface Lab {
 
 export type HarmonyRule =
   'complementary' | 'analogous' | 'monochromatic' | 'triad' | 'tetrad' | 'shades';
+export { cmykToHex } from './cmyk-to-hex';
+export { contrastRatio } from './colour-contrast-ratio';
+export { harmonyColors } from './harmony-colors';
+export { hexToCmyk } from './hex-to-cmyk';

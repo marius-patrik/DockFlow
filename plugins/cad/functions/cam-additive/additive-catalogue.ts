@@ -1,4 +1,4 @@
-import type { CadCamSurface } from '../../cad-types';
+import type { CadCamSurface } from '../cad-types';
 
 export type Pt = [number, number];
 

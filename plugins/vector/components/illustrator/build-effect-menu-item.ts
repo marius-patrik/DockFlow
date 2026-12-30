@@ -1,6 +1,10 @@
-import { applyEffectToSelection } from '@/lib/illustrator/apply-effect-to-selection';
-import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
-import type { ToolbarAction } from '@/lib/toolbar';
+import type { ToolbarAction } from '@dockflow/lib/toolbar';
+import { applyEffectToSelection } from '../../functions/illustrator/apply-effect-to-selection';
+import {
+  defaultEffect,
+  EFFECT_CATALOG,
+  EFFECT_LABELS,
+} from '../../functions/illustrator/effect-catalog';
 import type { EffectMenuContext } from './effects-menus';
 
 /** Effect menu: the live-effect catalogue (parity §17). */

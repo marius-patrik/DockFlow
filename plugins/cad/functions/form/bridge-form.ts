@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { cloneBody } from './clone-body';
 
 /** Bridge two faces: remove both, quad-strip their loops together. */

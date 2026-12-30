@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '../../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { defaultFields } from './default-fields';
 import type { EditableSymbol } from './symbol-editor-types';
 

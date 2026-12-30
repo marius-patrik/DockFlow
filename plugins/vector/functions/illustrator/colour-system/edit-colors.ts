@@ -1,5 +1,5 @@
-import { parseCssColor } from '../../color/parse-css-color';
-import { rgbaToHex } from '../../color/rgba-to-hex';
+import { parseCssColor } from '@dockflow/lib/color/parse-css-color';
+import { rgbaToHex } from '@dockflow/lib/color/rgba-to-hex';
 import { grayscaleHex } from '../grayscale-hex';
 import { hexToCmyk } from '../hex-to-cmyk';
 import { invertHex } from '../invert-hex';

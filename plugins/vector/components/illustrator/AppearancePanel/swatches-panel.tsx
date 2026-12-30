@@ -1,8 +1,8 @@
+import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
 import { useState } from 'react';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   type Appearance,
   newId,
@@ -11,10 +11,10 @@ import {
   solidPaint,
   type VectorDocument,
   type VectorNode,
-} from '@/lib/illustrator/model';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
-import { proxyPaint } from '@/lib/illustrator/proxy-paint';
-import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
+} from '../../../functions/illustrator/model';
+import { paintBaseColor } from '../../../functions/illustrator/paint-base-color';
+import { proxyPaint } from '../../../functions/illustrator/proxy-paint';
+import { setProxyPaint } from '../../../functions/illustrator/set-proxy-paint';
 import { ColourGuide } from './colour-guide';
 import { ColourReadout } from './colour-readout';
 

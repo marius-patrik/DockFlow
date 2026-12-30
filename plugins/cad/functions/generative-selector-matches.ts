@@ -1,4 +1,4 @@
-import type { CadSimulationSelector } from '../cad-types';
+import type { CadSimulationSelector } from './cad-types';
 import type { Vec3 } from './generative';
 import { clamp } from './generative-clamp';
 

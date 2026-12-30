@@ -1,4 +1,4 @@
-import type { CadDocumentMeta } from '../cad-types';
+import type { CadDocumentMeta } from './cad-types';
 
 export function defaultCadDocumentMeta(): CadDocumentMeta {
   return {

@@ -1,4 +1,4 @@
-import type { CadDrawing, CadDrawingSheet } from '../../cad-types';
+import type { CadDrawing, CadDrawingSheet } from '../cad-types';
 import { drawingSheetSize } from './drawing-sheet-size';
 import type { DrawingPrimitive } from './drawing-types';
 import { renderTable } from './render-table';

@@ -1,4 +1,4 @@
-import type { CadBody, CadDesign } from '../cad-types';
+import type { CadBody, CadDesign } from './cad-types';
 import { normalizeBodies } from './normalize-bodies';
 
 export function requireBody(design: CadDesign, bodyId: string): CadBody {

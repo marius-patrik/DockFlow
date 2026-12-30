@@ -1,4 +1,4 @@
-import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
 
 export interface EffectMenuContext {
   doc: VectorDocument;

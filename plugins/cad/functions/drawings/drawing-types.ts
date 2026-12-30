@@ -1,4 +1,4 @@
-import type { CadDrawing } from '../../cad-types';
+import type { CadDrawing } from '../cad-types';
 
 export type Vec2 = [number, number];
 

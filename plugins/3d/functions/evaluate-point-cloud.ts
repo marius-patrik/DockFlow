@@ -33,3 +33,8 @@ export type PointCloudOperator =
   | { type: 'renameAttribute'; name: string; newName: string }
   | { type: 'setAttributeValue'; name: string; index: number; value: PointAttributeValue }
   | { type: 'fillAttribute'; name: string; value: PointAttributeValue };
+export { applyPointCloudOperator } from './apply-point-cloud-operator';
+export { defaultPointCloud } from './default-point-cloud';
+export { evaluatePointCloudMesh } from './evaluate-point-cloud-mesh';
+export { normalizePointCloud } from './normalize-point-cloud';
+export { pointCloudStatistics } from './point-cloud-statistics';

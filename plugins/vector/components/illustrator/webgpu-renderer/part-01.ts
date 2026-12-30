@@ -1,5 +1,21 @@
-import type { MaskShape } from '@/lib/illustrator/evaluate';
-import type { BlendMode, Vec } from '@/lib/illustrator/model';
+import { colorToRgba01 } from '../../../functions/illustrator/color-to-rgba01';
+import type { MaskShape } from '../../../functions/illustrator/evaluate';
+import { evaluateDocument } from '../../../functions/illustrator/evaluate/evaluate-document';
+import type { EvaluatedNode } from '../../../functions/illustrator/evaluate/evaluate-types';
+import { flattenSubpath } from '../../../functions/illustrator/flatten-subpath';
+import type { Rgba01 } from '../../../functions/illustrator/gradients';
+import type { BlendMode, Vec } from '../../../functions/illustrator/model';
+import type { VectorDocument } from '../../../functions/illustrator/model/model-entities';
+import { nodeBounds } from '../../../functions/illustrator/model/node-bounds';
+import { nodeSubpaths } from '../../../functions/illustrator/model/node-subpaths';
+import { paintColorAt } from '../../../functions/illustrator/paint-color-at';
+import type { VectorBlackDisplay } from '../../../functions/illustrator/resolve-vector-black-display';
+import { displayRgbaForVectorBlack } from '../../../functions/illustrator/resolve-vector-black-display';
+import { earClip } from './ear-clip';
+import { vecAt } from './part-01-vec-at';
+import { strokePolygons } from './stroke-polygons';
+import { subdivide } from './subdivide';
+import { triangulateRings } from './triangulate-rings';
 
 export interface Vertex {
   x: number;

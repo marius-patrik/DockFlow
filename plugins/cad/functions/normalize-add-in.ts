@@ -1,4 +1,4 @@
-import type { CadAddIn } from '../cad-types';
+import type { CadAddIn } from './cad-types';
 import { CAD_WORKSPACES } from './customisation';
 
 export function normalizeAddIn(addIn: CadAddIn): CadAddIn {

@@ -1,4 +1,4 @@
-import type { CadDesign, CadFeature } from '../cad-types';
+import type { CadDesign, CadFeature } from './cad-types';
 import { SKETCH_REFERENCE_FIELDS } from './history';
 
 /**

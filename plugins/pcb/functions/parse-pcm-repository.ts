@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { PCM_TYPES, type PcmPackage, type PcmPackageType } from './library-manager';
 
 export function parsePcmRepository(text: string): { packages: PcmPackage[]; errors: string[] } {

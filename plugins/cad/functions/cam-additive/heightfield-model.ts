@@ -1,4 +1,4 @@
-import type { CadCamOperation } from '../../cad-types';
+import type { CadCamOperation } from '../cad-types';
 import { CamSurfaceModel } from '../cam-surface';
 import type { AdditiveShape } from './additive-catalogue';
 

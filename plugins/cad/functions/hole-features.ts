@@ -1,4 +1,4 @@
-import type { CadDesign, CadHoleFeature } from '../cad-types';
+import type { CadDesign, CadHoleFeature } from './cad-types';
 
 export function holeFeatures(design: CadDesign): CadHoleFeature[] {
   return design.features.filter(

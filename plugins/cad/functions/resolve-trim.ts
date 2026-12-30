@@ -1,4 +1,4 @@
-import type { CadTrimKeepSide, CadTrimSurfaceFeature, CadTrimTool } from '../cad-types';
+import type { CadTrimKeepSide, CadTrimSurfaceFeature, CadTrimTool } from './cad-types';
 import { cleanPolyline } from './clean-polyline';
 import { type ResolvedTrim, TRIM_FACES, TRIM_KEEP_SIDES, TRIM_TOOLS, type Vec3 } from './surfaces';
 import { isVec } from './surfaces-is-vec';

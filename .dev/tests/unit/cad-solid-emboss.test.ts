@@ -3,7 +3,7 @@ import {
   embossFeature,
   resolveEmboss,
   solidEmbossCatalogue,
-} from '../../../packages/client/src/lib/cad/solid-emboss';
+} from '@dockflow/plugin-cad/functions/solid-emboss';
 
 describe('cad emboss / deboss on a cylindrical face (row 39)', () => {
   test('catalogue names modes and defaults', () => {

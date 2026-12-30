@@ -1,6 +1,6 @@
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useRef } from 'react';
-import { cloneAppearance } from '@/lib/illustrator/clone-appearance';
+import { cloneAppearance } from '../../functions/illustrator/clone-appearance';
 import {
   defaultAppearance,
   fillItem,
@@ -11,14 +11,13 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '@/lib/illustrator/model';
-import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
-import type { PathfinderOptions } from '@/lib/illustrator/path-operations';
-import type { Matrix } from '@/lib/illustrator/path-ops';
-import { proxyPaint } from '@/lib/illustrator/proxy-paint';
-import { transformNode } from '@/lib/illustrator/transform-node';
-import { promptText } from '@/lib/prompt/prompt-text';
-import type { useTRPCClient } from '@/lib/trpc';
+} from '../../functions/illustrator/model';
+import { paintBaseColor } from '../../functions/illustrator/paint-base-color';
+import type { PathfinderOptions } from '../../functions/illustrator/path-operations';
+import type { Matrix } from '../../functions/illustrator/path-ops';
+import { proxyPaint } from '../../functions/illustrator/proxy-paint';
+import { transformNode } from '../../functions/illustrator/transform-node';
+import type { VectorClient } from '../vector-host/vector-host-types';
 
 export type PathfinderOp =
   | 'unite'

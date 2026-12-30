@@ -1,4 +1,4 @@
-import type { CadCamGeometry, CadCamMove } from '../../cad-types';
+import type { CadCamGeometry, CadCamMove } from '../cad-types';
 import { offsetPolygon } from '../cam';
 import { geometryBounds } from '../cam-surface';
 import { CUTTING_PROCESSES, type CuttingProcess, type Pt } from './additive-catalogue';

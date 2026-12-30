@@ -1,4 +1,4 @@
-import type { CadCamMove } from '../../cad-types';
+import type { CadCamMove } from '../cad-types';
 import type { CuttingProcess, Pt, Vec3 } from './additive-catalogue';
 
 export interface CuttingResult {

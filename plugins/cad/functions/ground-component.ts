@@ -1,5 +1,5 @@
-import type { CadDesign } from '../cad-types';
 import { requireComponent } from './bodies-require-component';
+import type { CadDesign } from './cad-types';
 
 /** Ground a component to the origin; snap resets its placement. */
 export function groundComponent(

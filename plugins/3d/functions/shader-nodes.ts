@@ -47,3 +47,11 @@ export interface ShaderNodeOperatorOptions {
   link?: Omit<BlenderShaderLink, 'id'> | undefined;
   linkId?: string | undefined;
 }
+export { applyShaderNodeOperator } from './apply-shader-node-operator';
+export { createShaderNode } from './create-shader-node';
+export { defaultShaderTree } from './default-shader-tree';
+export { normalizeShaderTree } from './normalize-shader-tree';
+export { searchShaderNodes } from './search-shader-nodes';
+export { shaderNodeDefFor } from './shader-node-def-for';
+export { socketsCompatible } from './sockets-compatible';
+export { validateShaderLink } from './validate-shader-link';

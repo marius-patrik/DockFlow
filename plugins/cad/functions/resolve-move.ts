@@ -1,5 +1,5 @@
-import type { CadAxis, CadMoveFeature } from '../cad-types';
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
+import type { CadAxis, CadMoveFeature } from './cad-types';
 import { PULL_AXES, type ResolvedMove } from './modify';
 import { finite } from './modify-finite';
 import { vec } from './modify-vec';

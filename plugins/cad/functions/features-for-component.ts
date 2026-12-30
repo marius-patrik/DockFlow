@@ -1,4 +1,4 @@
-import type { CadDesign, CadFeature } from '../cad-types';
+import type { CadDesign, CadFeature } from './cad-types';
 import { isRootComponent } from './is-root-component';
 
 /** Features owned by a component (absent/'root' = root timeline). */

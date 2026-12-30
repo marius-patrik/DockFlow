@@ -1,4 +1,4 @@
-import type { Vec } from '@/lib/illustrator/model';
+import type { Vec } from '../../../functions/illustrator/model';
 import { earClip } from './ear-clip';
 import { at } from './part-01-at';
 import { numAt } from './part-01-num-at';

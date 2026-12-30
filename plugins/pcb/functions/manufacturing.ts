@@ -9,6 +9,9 @@
  */
 import { type Board, netName, padPosition, ratsnest, runDrc } from './board';
 import { expandGraphicForPlot } from './board-graphics';
+import { gerberJobFile } from './gerber-job-file';
+import { round3 } from './manufacturing-round3';
+import { plotGerbers } from './plot-gerbers';
 import type { Schematic } from './schematic';
 
 export interface OutputFile {
@@ -567,3 +570,6 @@ export function fabricationBundle(board: Board, projectName = 'dockflow'): Outpu
     ipc356File(board, projectName),
   ];
 }
+export { boardBounds } from './board-bounds';
+export { gerberJobFile } from './gerber-job-file';
+export { plotGerbers } from './plot-gerbers';

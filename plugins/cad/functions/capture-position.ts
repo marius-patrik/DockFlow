@@ -1,4 +1,4 @@
-import type { CadCapturedPosition, CadDesign } from '../cad-types';
+import type { CadCapturedPosition, CadDesign } from './cad-types';
 
 /** Snapshot a component instance transform into the timeline. */
 export function capturePosition(

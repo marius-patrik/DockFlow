@@ -1,4 +1,4 @@
-import { parseCssColor } from '../color/parse-css-color';
+import { parseCssColor } from '@dockflow/lib/color/parse-css-color';
 import type { Cmyk } from './colour';
 
 export function hexToCmyk(color: string): Cmyk {

@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 import { importUnitScale, parseDxf, parseSvg, scaleSketch } from './import';
 
 /**

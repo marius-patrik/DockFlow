@@ -3,7 +3,7 @@ import type {
   CadRuledDirectionType,
   CadSurfaceExtensionType,
   CadSurfaceKeep,
-} from '../cad-types';
+} from './cad-types';
 import {
   PATCH_EDGE_CONDITIONS,
   type ResolvedSurface,

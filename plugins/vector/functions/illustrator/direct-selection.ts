@@ -30,3 +30,4 @@ export interface SelectionOverlay {
   handleLines: { anchor: Vec; handle: Vec }[];
   segments: { a: Vec; b: Vec; highlighted: boolean; bothEnds: boolean }[];
 }
+export { selectionBoundsOf } from './selection-bounds-of';

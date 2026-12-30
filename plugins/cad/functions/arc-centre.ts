@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../cad-types';
+import type { CadSketchEntity } from './cad-types';
 import type { SketchPoint } from './sketch-dimensions';
 
 export function arcCentre(entity: Extract<CadSketchEntity, { type: 'arc' }>): SketchPoint {

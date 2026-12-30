@@ -1,5 +1,5 @@
-import type { CadDesign, CadFeature, CadParameter } from '../cad-types';
 import { cadStableStringify } from './cad-stable-stringify';
+import type { CadDesign, CadFeature, CadParameter } from './cad-types';
 import type { CadMergeConflict, CadMergeResult, Resolution } from './versioning';
 import { byId } from './versioning-by-id';
 

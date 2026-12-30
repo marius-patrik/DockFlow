@@ -1,4 +1,4 @@
-import type { CadCamMachine, CadCamTool } from '../../cad-types';
+import type { CadCamMachine, CadCamTool } from '../cad-types';
 import { CAM_CUTTING_PRESETS } from './cam-catalogue';
 import { camMaterialGroup } from './cam-material-group';
 import { clamp } from './clamp';

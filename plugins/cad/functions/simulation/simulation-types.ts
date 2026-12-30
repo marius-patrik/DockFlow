@@ -1,4 +1,4 @@
-import type { CadPhysicalMaterial, CadSimulationStudy } from '../../cad-types';
+import type { CadPhysicalMaterial, CadSimulationStudy } from '../cad-types';
 
 export const SIMULATION_STUDY_TYPES = [
   'static',

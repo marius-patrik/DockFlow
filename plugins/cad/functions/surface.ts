@@ -56,3 +56,11 @@ export interface ContinuityReport {
   curvatureDelta: number;
   verdict: string;
 }
+export { continuityReport } from './continuity-report';
+export { projectCurve } from './project-curve';
+export { resolveSurface } from './resolve-surface';
+export { silhouetteSplitLine } from './silhouette-split-line';
+export { surfaceBrowser } from './surface-browser';
+export { surfaceCatalogue } from './surface-surface-catalogue';
+export { wrapCurve } from './wrap-curve';
+export { zebraPlan } from './zebra-plan';

@@ -1,4 +1,4 @@
-import type { CadSketchEntity } from '../../cad-types';
+import type { CadSketchEntity } from '../cad-types';
 import { capSketch } from './cap-sketch';
 import type { CadImportUnit } from './import-types';
 import type { CadImportedSketch, SvgMatrix } from './sketch-import-types';

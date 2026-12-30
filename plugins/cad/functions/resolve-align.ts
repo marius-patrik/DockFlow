@@ -1,4 +1,4 @@
-import type { CadAlignFace, CadAlignFeature, CadAxis } from '../cad-types';
+import type { CadAlignFace, CadAlignFeature, CadAxis } from './cad-types';
 import { ALIGN_FACES, type BBox, PULL_AXES, type ResolvedAlign, type Vec3 } from './modify';
 import { axisIndex } from './modify-axis-index';
 import { finite } from './modify-finite';

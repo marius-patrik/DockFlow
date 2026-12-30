@@ -1,4 +1,4 @@
-import type { CadCustomProperty } from '../cad-types';
+import type { CadCustomProperty } from './cad-types';
 
 /** Validate custom property values against their declared kind. */
 export function validateCustomProperties(

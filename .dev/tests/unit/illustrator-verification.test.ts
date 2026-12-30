@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { budgetVerdict } from '../../../packages/client/src/lib/illustrator/budget-verdict';
-import { corpusCoverage } from '../../../packages/client/src/lib/illustrator/corpus-coverage';
-import { performanceFixture } from '../../../packages/client/src/lib/illustrator/performance-fixture';
-import { plateDiff } from '../../../packages/client/src/lib/illustrator/plate-diff';
-import { roundTripHarness } from '../../../packages/client/src/lib/illustrator/round-trip-harness';
-import { typeDiff } from '../../../packages/client/src/lib/illustrator/type-diff';
-import { validateLedger } from '../../../packages/client/src/lib/illustrator/validate-ledger';
-import { visualDiff } from '../../../packages/client/src/lib/illustrator/visual-diff';
+import { budgetVerdict } from '@dockflow/plugin-vector/functions/illustrator/budget-verdict';
+import { corpusCoverage } from '@dockflow/plugin-vector/functions/illustrator/corpus-coverage';
+import { performanceFixture } from '@dockflow/plugin-vector/functions/illustrator/performance-fixture';
+import { plateDiff } from '@dockflow/plugin-vector/functions/illustrator/plate-diff';
+import { roundTripHarness } from '@dockflow/plugin-vector/functions/illustrator/round-trip-harness';
+import { typeDiff } from '@dockflow/plugin-vector/functions/illustrator/type-diff';
+import { validateLedger } from '@dockflow/plugin-vector/functions/illustrator/validate-ledger';
+import { visualDiff } from '@dockflow/plugin-vector/functions/illustrator/visual-diff';
 
 describe('illustrator verification (§28)', () => {
   test('corpus covers sections and formats', () => {

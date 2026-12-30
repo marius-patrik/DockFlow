@@ -1,4 +1,4 @@
-import type { CadDesign, CadFeature } from '../cad-types';
+import type { CadDesign, CadFeature } from './cad-types';
 import { featureEditFields } from './feature-edit-fields';
 
 /** Apply edit-dialog values; unknown fields / bad numbers throw. */

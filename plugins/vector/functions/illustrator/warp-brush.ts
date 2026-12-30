@@ -1,3 +1,9 @@
+import { densifySubpaths } from './densify-subpaths';
+import { mapNodesById } from './map-nodes-by-id';
+import { mapSubpathPoints } from './map-subpath-points';
+import type { Subpath, Vec, VectorDocument } from './model';
+import { shapeToSubpaths } from './model/shape-to-subpaths';
+import { seededRandom } from './seeded-random';
 export type WarpBrushTool =
   'warp' | 'twirl' | 'pucker' | 'bloat' | 'scallop' | 'crystallize' | 'wrinkle' | 'reshape';
 

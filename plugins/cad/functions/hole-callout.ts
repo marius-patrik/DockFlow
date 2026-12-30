@@ -1,4 +1,4 @@
-import type { CadHoleFeature } from '../cad-types';
+import type { CadHoleFeature } from './cad-types';
 
 export function holeCallout(hole: CadHoleFeature): string {
   const parts = [

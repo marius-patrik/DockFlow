@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { cloneBody } from './clone-body';
 import { formEdges } from './form-edges';
 import { weldFormVertices } from './weld-form-vertices';

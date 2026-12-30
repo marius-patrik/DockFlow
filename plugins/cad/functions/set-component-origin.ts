@@ -1,4 +1,4 @@
-import type { CadDesign, CadTransform } from '../cad-types';
+import type { CadDesign, CadTransform } from './cad-types';
 
 /** Set a definition's independent origin transform. */
 export function setComponentOrigin(

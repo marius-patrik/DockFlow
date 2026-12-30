@@ -320,3 +320,8 @@ export interface DocumentFont {
   uses: number;
   missing: boolean;
 }
+export { autosaveDue } from './autosave-due';
+export { defaultAutosave } from './default-autosave';
+export { makeRecoverySnapshot } from './make-recovery-snapshot';
+export { normalizeRecovery } from './normalize-recovery';
+export { recoveryOffer } from './recovery-offer';

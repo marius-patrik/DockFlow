@@ -1,6 +1,6 @@
-import type { CadDesign } from '../cad-types';
 import { activeComponentId } from './active-component-id';
 import { ROOT_COMPONENT_ID } from './bodies';
+import type { CadDesign } from './cad-types';
 
 /**
  * Stamp features that appeared between two document states (panel

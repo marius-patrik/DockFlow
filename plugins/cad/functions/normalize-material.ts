@@ -1,4 +1,4 @@
-import type { CadPhysicalMaterial } from '../cad-types';
+import type { CadPhysicalMaterial } from './cad-types';
 
 export function normalizeMaterial(input: CadPhysicalMaterial): CadPhysicalMaterial {
   const positive = (value: number, fallback: number) =>

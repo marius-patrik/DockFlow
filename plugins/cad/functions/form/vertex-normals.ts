@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { add } from './add';
 import { cross } from './cross';
 import type { Vec3 } from './form-types';

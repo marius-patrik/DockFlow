@@ -17,7 +17,6 @@ import {
   type VectorNode,
   type WidthPoint,
 } from '../model';
-import { unusedBrushIds } from '../unused-brush-ids';
 import {
   artNodes,
   bristleSubpaths,
@@ -26,7 +25,8 @@ import {
   sampleSubpath,
   scatterNodes,
   widthOutlineSubpaths,
-} from './part-01';
+} from '../svg/part-01';
+import { unusedBrushIds } from '../unused-brush-ids';
 /**
  * Expand one brush/width stroke item to filled path nodes.
  * Returns null when the item is a plain uniform stroke.

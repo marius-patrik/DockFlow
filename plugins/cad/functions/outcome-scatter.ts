@@ -1,4 +1,4 @@
-import type { CadGenerativeOutcome } from '../cad-types';
+import type { CadGenerativeOutcome } from './cad-types';
 
 /** Mass vs stiffness vs cost scatter points for outcome comparison. */
 export function outcomeScatter(outcomes: CadGenerativeOutcome[]) {

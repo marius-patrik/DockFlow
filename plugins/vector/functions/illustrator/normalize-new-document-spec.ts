@@ -1,4 +1,4 @@
-import { omitUndefined, type PartialUndefined } from '../omit-undefined';
+import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { DOCUMENT_UNITS, INTENT_PRESETS, type NewDocumentSpec } from './lifecycle';
 import { clamp } from './lifecycle-clamp';
 import { specFromPreset } from './spec-from-preset';

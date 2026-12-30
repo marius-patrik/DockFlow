@@ -22,6 +22,14 @@ export function validateProjectSettings(settings: ProjectSettings): string[] {
     }
   }
   if (!names.has('default')) problems.push('Default net class is missing');
+  const setupNames = new Set<string>();
+  for (const setup of settings.simulationSetups) {
+    if (!setup.name.trim()) problems.push('Simulation setup name is empty');
+    if (setupNames.has(setup.name)) {
+      problems.push(`Duplicate simulation setup "${setup.name}"`);
+    }
+    setupNames.add(setup.name);
+  }
   if (settings.constraints.minViaDrill >= settings.constraints.minViaDiameter) {
     problems.push('Minimum via drill must be smaller than minimum via diameter');
   }

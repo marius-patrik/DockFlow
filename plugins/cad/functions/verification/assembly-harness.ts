@@ -1,4 +1,4 @@
-import type { CadDesign } from '../../cad-types';
+import type { CadDesign } from '../cad-types';
 import { clampJointValues } from '../clamp-joint-values';
 import { evaluateAssembly } from '../evaluate-assembly';
 import { booleanCheck } from './boolean-check';

@@ -1,4 +1,4 @@
-import type { CadFeature, CadSketchEntity } from '../../cad-types';
+import type { CadFeature, CadSketchEntity } from '../cad-types';
 
 export function hexSketch(id: string, name: string, acrossFlats: number): CadFeature {
   const radius = acrossFlats / Math.sqrt(3);

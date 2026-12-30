@@ -1,4 +1,4 @@
-import type { Vec3 } from '@/lib/blender/scene-types/object-types';
+import type { Vec3 } from '../scene-types/object-types';
 import { mirroredDabs } from './mirrored-dabs';
 import { rotateAroundAxis } from './rotate-around-axis';
 import type { SculptBrush, SculptDab } from './sculpt-types';

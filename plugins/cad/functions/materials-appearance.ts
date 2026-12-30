@@ -1,4 +1,4 @@
-import type { CadAppearance } from '../cad-types';
+import type { CadAppearance } from './cad-types';
 
 export const appearance = (
   id: string,

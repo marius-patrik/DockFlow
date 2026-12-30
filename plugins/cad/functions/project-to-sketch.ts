@@ -1,4 +1,4 @@
-import type { CadSketchEntity, CadSketchPoint, CadSketchReference3d } from '../cad-types';
+import type { CadSketchEntity, CadSketchPoint, CadSketchReference3d } from './cad-types';
 import type { SketchPoint } from './sketch-geometry';
 import type { ProjectedSketchGeometry, SketchFrame, Vec3 } from './sketch-planes';
 import { worldPointToSketch } from './world-point-to-sketch';

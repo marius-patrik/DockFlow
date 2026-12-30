@@ -1,4 +1,4 @@
-import type { CadCamBounds, CadCamSetup, CadCamTool } from '../../cad-types';
+import type { CadCamBounds, CadCamSetup, CadCamTool } from '../cad-types';
 
 /** Stable hash of everything a generation depends on (stale flagging). */
 export function camSetupHash(

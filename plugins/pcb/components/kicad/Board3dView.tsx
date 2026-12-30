@@ -1,17 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import type { Board } from '@/lib/kicad/board';
-import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import type { ModelMesh, Vec3 } from '@/lib/kicad/model-mesh';
-import type { Board } from '@dockflow/plugin-pcb/functions/board';
-import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
-import type { ModelMesh, Vec3 } from '@dockflow/plugin-pcb/functions/model-mesh';
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
+import { KICAD_VIEW3D_PRESENTATION_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Board } from '../../functions/board';
 import { downloadBoardFiles } from '../../functions/download-board-files';
 import type { ModelMesh, Vec3 } from '../../functions/model-mesh';
@@ -28,18 +21,8 @@ import {
   type PresetView,
   type SceneBox,
   type View3dPresentation,
-} from '@/lib/kicad/view3d';
-import { parseView3dPresentation } from '@/lib/kicad/view3d-presentation-settings';
-import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
-import { KICAD_VIEW3D_PRESENTATION_KEY } from '@/lib/profile-sync/synced-setting-keys';
-import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useTRPCClient } from '@/lib/trpc';
+} from '../../functions/view3d';
+import { parseView3dPresentation } from '../../functions/view3d-presentation-settings';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 
 const shade = (hex: string, factor: number, alpha = 1) => {

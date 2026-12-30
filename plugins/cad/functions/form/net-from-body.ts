@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { edgeKey } from './edge-key';
 import type { FormNet } from './form-types';
 

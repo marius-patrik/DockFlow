@@ -1,5 +1,5 @@
-import { Button } from '@/components/ui/button';
-import type { DrawingMode, DrawingOptions } from '@/lib/illustrator/drawing';
+import { Button } from '@dockflow/lib/components/ui/button';
+import type { DrawingMode, DrawingOptions } from '../../functions/illustrator/drawing';
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { Sel } from './panel-controls-sel';

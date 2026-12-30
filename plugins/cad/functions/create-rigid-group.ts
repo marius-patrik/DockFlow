@@ -1,6 +1,6 @@
-import type { CadDesign, CadRigidGroup } from '../cad-types';
 import { cleanName } from './bodies-clean-name';
 import { requireComponent } from './bodies-require-component';
+import type { CadDesign, CadRigidGroup } from './cad-types';
 import { normalizeRigidGroups } from './normalize-rigid-groups';
 
 export function createRigidGroup(

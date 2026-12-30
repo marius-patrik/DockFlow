@@ -1,4 +1,4 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { defaultVectorPreferences } from './default-vector-preferences';
 import { normalizePreferencesStrict } from './normalize-preferences-strict';
 import { VECTOR_WORKSPACE_STORAGE_KEY } from './preferences';

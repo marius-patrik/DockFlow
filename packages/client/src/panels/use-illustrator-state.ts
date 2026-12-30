@@ -1,3 +1,41 @@
+import { autosaveDue } from '@dockflow/plugin-vector/functions/illustrator/autosave-due';
+import { defaultAutosave } from '@dockflow/plugin-vector/functions/illustrator/default-autosave';
+import {
+  type DrawingMode,
+  type DrawingOptions,
+  defaultDrawingOptions,
+  normalizeDrawingOptions,
+  type PenAnchorInput,
+  type StylusSample,
+} from '@dockflow/plugin-vector/functions/illustrator/drawing';
+import type { FreeTransformHandle } from '@dockflow/plugin-vector/functions/illustrator/drawing-finish';
+import type { DocumentSession } from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
+import { loadVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/load-vector-preferences';
+import { makeRecoverySnapshot } from '@dockflow/plugin-vector/functions/illustrator/make-recovery-snapshot';
+import {
+  createDocument,
+  normalizeDocument,
+  type Subpath,
+  type Vec,
+  type VectorDocument,
+  type VectorNode,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { normalizeRecovery } from '@dockflow/plugin-vector/functions/illustrator/normalize-recovery';
+import { VECTOR_PREFERENCES_EVENT } from '@dockflow/plugin-vector/functions/illustrator/preferences';
+import { recoveryOffer } from '@dockflow/plugin-vector/functions/illustrator/recovery-offer';
+import type {
+  AnchorRef,
+  ClipboardPayload,
+} from '@dockflow/plugin-vector/functions/illustrator/selection';
+import type { selectionBoundsOf } from '@dockflow/plugin-vector/functions/illustrator/selection-bounds-of';
+import type {
+  BoundsHandle,
+  TransformSpec,
+} from '@dockflow/plugin-vector/functions/illustrator/selection-transform';
+import type { ShapeWidget } from '@dockflow/plugin-vector/functions/illustrator/shape-widgets';
+import type { ShapeSpec } from '@dockflow/plugin-vector/functions/illustrator/shapes';
+import type { SymbolismTool } from '@dockflow/plugin-vector/functions/illustrator/symbols';
+import type { WarpBrushTool } from '@dockflow/plugin-vector/functions/illustrator/warp-brush';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { defaultPaintOptions } from '@/components/illustrator/default-paint-options';
@@ -10,38 +48,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { autosaveDue } from '@/lib/illustrator/autosave-due';
-import { defaultAutosave } from '@/lib/illustrator/default-autosave';
-import {
-  type DrawingMode,
-  type DrawingOptions,
-  defaultDrawingOptions,
-  normalizeDrawingOptions,
-  type PenAnchorInput,
-  type StylusSample,
-} from '@/lib/illustrator/drawing';
-import type { FreeTransformHandle } from '@/lib/illustrator/drawing-finish';
-import type { DocumentSession } from '@/lib/illustrator/lifecycle';
-import { loadVectorPreferences } from '@/lib/illustrator/load-vector-preferences';
-import { makeRecoverySnapshot } from '@/lib/illustrator/make-recovery-snapshot';
-import {
-  createDocument,
-  normalizeDocument,
-  type Subpath,
-  type Vec,
-  type VectorDocument,
-  type VectorNode,
-} from '@/lib/illustrator/model';
-import { normalizeRecovery } from '@/lib/illustrator/normalize-recovery';
-import { VECTOR_PREFERENCES_EVENT } from '@/lib/illustrator/preferences';
-import { recoveryOffer } from '@/lib/illustrator/recovery-offer';
-import type { AnchorRef, ClipboardPayload } from '@/lib/illustrator/selection';
-import type { selectionBoundsOf } from '@/lib/illustrator/selection-bounds-of';
-import type { BoundsHandle, TransformSpec } from '@/lib/illustrator/selection-transform';
-import type { ShapeWidget } from '@/lib/illustrator/shape-widgets';
-import type { ShapeSpec } from '@/lib/illustrator/shapes';
-import type { SymbolismTool } from '@/lib/illustrator/symbols';
-import type { WarpBrushTool } from '@/lib/illustrator/warp-brush';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { STORAGE_KEY, type Tool } from './illustrator-state';
 

@@ -32,6 +32,14 @@ export { netLengthReadout } from './routing/net-length-readout';
 export { nextViaType } from './routing/next-via-type';
 export { normalizeRoutingOptions } from './routing/normalize-routing-options';
 export { optimizeRoutePoints } from './routing/optimize-route-points';
+export {
+  deleteRoutingItems,
+  dragCornerDetailed,
+  dragTrackSegmentDetailed,
+  dragViaDetailed,
+  trackAtPoint,
+  viaAtPoint,
+} from './routing/part-02';
 export { pathLength } from './routing/path-length';
 export { placeVia } from './routing/place-via';
 export { predefinedSizeChoices } from './routing/predefined-size-choices';

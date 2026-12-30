@@ -3,12 +3,12 @@ import {
   extendSimulationBake,
   planSimulationBakeRange,
   truncateSimulationBake,
-} from '../../../packages/client/src/lib/blender/simulation-bake-range';
+} from '@dockflow/plugin-3d/functions/simulation-bake-range';
 import {
   bakedFrame,
   runSimulationZone,
   type SimulationBake,
-} from '../../../packages/client/src/lib/blender/simulation-repeat-zones';
+} from '@dockflow/plugin-3d/functions/simulation-repeat-zones';
 
 const items = [
   { name: 'height', type: 'float' },

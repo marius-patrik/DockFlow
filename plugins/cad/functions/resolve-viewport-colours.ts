@@ -1,4 +1,4 @@
-import type { CadPreferences } from '../cad-types';
+import type { CadPreferences } from './cad-types';
 
 /** Viewport colours: CAD overrides win, else the theme stack values. */
 export function resolveViewportColours(

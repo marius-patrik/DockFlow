@@ -3,29 +3,26 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { defaultPathfinderOptions } from '@/lib/illustrator/default-pathfinder-options';
-import { defaultSimplifyOptions } from '@/lib/illustrator/default-simplify-options';
-import { defaultSplitGridOptions } from '@/lib/illustrator/default-split-grid-options';
+
+import { defaultPathfinderOptions } from '../../functions/illustrator/default-pathfinder-options';
+import { defaultSimplifyOptions } from '../../functions/illustrator/default-simplify-options';
+import { defaultSplitGridOptions } from '../../functions/illustrator/default-split-grid-options';
 import {
   type CompoundShapeOp,
   nodeSubpaths,
   type Subpath,
   type VectorDocument,
   type VectorNode,
-} from '@/lib/illustrator/model';
-import { normalizePathfinderOptions } from '@/lib/illustrator/normalize-pathfinder-options';
-import { pathDirection } from '@/lib/illustrator/path-direction';
+} from '../../functions/illustrator/model';
+import { normalizePathfinderOptions } from '../../functions/illustrator/normalize-pathfinder-options';
+import { pathDirection } from '../../functions/illustrator/path-direction';
 import type {
   PathfinderOptions,
   SimplifyOptions,
   SplitGridOptions,
-} from '@/lib/illustrator/path-operations';
-import { simplifyWithOptions } from '@/lib/illustrator/simplify-with-options';
-import { useTRPCClient } from '@/lib/trpc';
+} from '../../functions/illustrator/path-operations';
+import { simplifyWithOptions } from '../../functions/illustrator/simplify-with-options';
+import { getVectorHost } from '../vector-host/get-vector-host';
 import { panelHeading, panelSection } from './panel-controls';
 import { Num } from './panel-controls-num';
 import { Sel } from './panel-controls-sel';

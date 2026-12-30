@@ -1,6 +1,10 @@
 /** Part 1 of 2 — split from ../verification.ts; entry re-exports all parts. */
-import type { CadDesign, CadFeature, CadMassProperties } from '../cad-types';
+import type { CadDesign } from '../cad-types';
 import { bendAllowance, DEFAULT_SHEET_METAL_RULE } from '../sheet-metal';
+import { box } from './box';
+import { designOf } from './design-of';
+import { primitive } from './primitive';
+import { rectSketch } from './rect-sketch';
 
 export type CadHarnessId =
   | 'fixtures'

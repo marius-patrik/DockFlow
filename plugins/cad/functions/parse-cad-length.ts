@@ -1,5 +1,5 @@
-import type { CadDisplayUnit } from '../cad-types';
 import { cadLengthToMm } from './cad-length-to-mm';
+import type { CadDisplayUnit } from './cad-types';
 
 /** Parse a typed length ("12.5", "1 1/2 in", "3cm", "2'") into mm. */
 export function parseCadLength(input: string, fallbackUnit: CadDisplayUnit): number | null {

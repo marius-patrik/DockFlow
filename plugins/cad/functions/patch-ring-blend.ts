@@ -1,4 +1,4 @@
-import type { CadPatchEdgeCondition } from '../cad-types';
+import type { CadPatchEdgeCondition } from './cad-types';
 
 /** Interior-ring blend toward the centre per edge condition. */
 export function patchRingBlend(condition: CadPatchEdgeCondition): number {

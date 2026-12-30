@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 
 /** Design-history toggle: capture (parametric) or direct modelling. */
 export function setHistoryCapture(

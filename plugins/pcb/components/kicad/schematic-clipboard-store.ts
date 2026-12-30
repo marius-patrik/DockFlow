@@ -10,8 +10,6 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
  * two clipboard slots.
  */
 
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { parseClipboardText } from '../../functions/schematic-clipboard';
 
 const storageKey = (accountKey: string) => `dockflow-kicad-clipboard-${accountKey}`;

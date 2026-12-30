@@ -1,4 +1,4 @@
-import type { CadCamSetup } from '@/lib/cad-types';
+import type { CadCamSetup } from '../../../functions/cad-types';
 import { defaultOperation } from './default-operation';
 import { uid } from './uid';
 

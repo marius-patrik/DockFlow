@@ -1,21 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import { applyEffectToSelection } from '../../../packages/client/src/lib/illustrator/apply-effect-to-selection';
-import { applyGeometryEffect } from '../../../packages/client/src/lib/illustrator/apply-geometry-effect';
-import { applyWarpBrush } from '../../../packages/client/src/lib/illustrator/apply-warp-brush';
-import { blendIntermediate } from '../../../packages/client/src/lib/illustrator/blend-intermediate';
-import { blendStepCount } from '../../../packages/client/src/lib/illustrator/blend-step-count';
-import { defaultBlend } from '../../../packages/client/src/lib/illustrator/default-blend';
-import { defaultEnvelope } from '../../../packages/client/src/lib/illustrator/default-envelope';
-import { defaultRepeat } from '../../../packages/client/src/lib/illustrator/default-repeat';
-import { defaultEffect } from '../../../packages/client/src/lib/illustrator/effect-catalog';
-import { envelopeMapPoint } from '../../../packages/client/src/lib/illustrator/envelope-map-point';
+import { applyEffectToSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-effect-to-selection';
+import { applyGeometryEffect } from '@dockflow/plugin-vector/functions/illustrator/apply-geometry-effect';
+import { applyWarpBrush } from '@dockflow/plugin-vector/functions/illustrator/apply-warp-brush';
+import { blendIntermediate } from '@dockflow/plugin-vector/functions/illustrator/blend-intermediate';
+import { blendStepCount } from '@dockflow/plugin-vector/functions/illustrator/blend-step-count';
+import { defaultBlend } from '@dockflow/plugin-vector/functions/illustrator/default-blend';
+import { defaultEnvelope } from '@dockflow/plugin-vector/functions/illustrator/default-envelope';
+import { defaultRepeat } from '@dockflow/plugin-vector/functions/illustrator/default-repeat';
+import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
+import { envelopeMapPoint } from '@dockflow/plugin-vector/functions/illustrator/envelope-map-point';
 import {
   evaluateDocument,
   expandAppearance,
-} from '../../../packages/client/src/lib/illustrator/evaluate';
-import { makeBlend } from '../../../packages/client/src/lib/illustrator/make-blend';
-import { makeEnvelope } from '../../../packages/client/src/lib/illustrator/make-envelope';
-import { makeRepeat } from '../../../packages/client/src/lib/illustrator/make-repeat';
+} from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { makeBlend } from '@dockflow/plugin-vector/functions/illustrator/make-blend';
+import { makeEnvelope } from '@dockflow/plugin-vector/functions/illustrator/make-envelope';
+import { makeRepeat } from '@dockflow/plugin-vector/functions/illustrator/make-repeat';
 import {
   createDocument,
   fillItem,
@@ -25,17 +25,17 @@ import {
   type VectorDocument,
   type VectorNode,
   WARP_STYLES,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { moveEffect } from '../../../packages/client/src/lib/illustrator/move-effect';
-import { releaseEnvelope } from '../../../packages/client/src/lib/illustrator/release-envelope';
-import { removeEffect } from '../../../packages/client/src/lib/illustrator/remove-effect';
-import { repeatTransforms } from '../../../packages/client/src/lib/illustrator/repeat-transforms';
-import { reverseBlend } from '../../../packages/client/src/lib/illustrator/reverse-blend';
-import { subpathsBounds } from '../../../packages/client/src/lib/illustrator/subpaths-bounds';
-import { exportSvg } from '../../../packages/client/src/lib/illustrator/svg';
-import { updateEffect } from '../../../packages/client/src/lib/illustrator/update-effect';
-import { updateRepeat } from '../../../packages/client/src/lib/illustrator/update-repeat';
-import { warpPoint } from '../../../packages/client/src/lib/illustrator/warp-effect';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { moveEffect } from '@dockflow/plugin-vector/functions/illustrator/move-effect';
+import { releaseEnvelope } from '@dockflow/plugin-vector/functions/illustrator/release-envelope';
+import { removeEffect } from '@dockflow/plugin-vector/functions/illustrator/remove-effect';
+import { repeatTransforms } from '@dockflow/plugin-vector/functions/illustrator/repeat-transforms';
+import { reverseBlend } from '@dockflow/plugin-vector/functions/illustrator/reverse-blend';
+import { subpathsBounds } from '@dockflow/plugin-vector/functions/illustrator/subpaths-bounds';
+import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import { updateEffect } from '@dockflow/plugin-vector/functions/illustrator/update-effect';
+import { updateRepeat } from '@dockflow/plugin-vector/functions/illustrator/update-repeat';
+import { warpPoint } from '@dockflow/plugin-vector/functions/illustrator/warp-effect';
 
 const rect = (id: string, x: number, y: number, color = '#e03131'): VectorNode => ({
   kind: 'shape',

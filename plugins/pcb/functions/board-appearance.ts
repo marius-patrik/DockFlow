@@ -7,8 +7,8 @@
  * the PCB editor echoes the same engine locally.
  */
 import { type Board, LAYER_COLOURS, padPosition } from './board';
+import { clamp01 } from './board-appearance-clamp01';
 import {
-  type BoardAppearance,
   type BoardDesignSetup,
   type BoardGrid,
   boardLayersForSetup,
@@ -17,6 +17,8 @@ import {
   type StackupEntry,
   TECHNICAL_LAYERS,
 } from './board-setup';
+import { defaultGrid } from './default-grid';
+import { normalizeAppearance } from './normalize-appearance';
 
 export interface BoardTheme {
   id: string;
@@ -388,3 +390,4 @@ export function removeStackupEntry(setup: BoardDesignSetup, index: number): Boar
     stackup: { ...setup.stackup, entries: setup.stackup.entries.filter((_, i) => i !== index) },
   };
 }
+export { normalizeAppearance } from './normalize-appearance';

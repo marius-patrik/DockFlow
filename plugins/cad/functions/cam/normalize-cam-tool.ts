@@ -1,4 +1,4 @@
-import type { CadCamTool } from '../../cad-types';
+import type { CadCamTool } from '../cad-types';
 import { clamp } from './clamp';
 
 export function normalizeCamTool(input: CadCamTool): CadCamTool {

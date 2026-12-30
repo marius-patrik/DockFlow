@@ -85,6 +85,14 @@ export function writeProjectSettings(
   drawing.field_names = settings.fieldTemplates
     .filter((template) => !template.builtin)
     .map((template) => ({ name: template.name, visible: template.visible }));
+  // Setups ride the project file so they travel with the project;
+  // an empty list removes the key, every other schematic key
+  // (known or unknown) is preserved verbatim by the clone above.
+  if (settings.simulationSetups.length > 0) {
+    schematic.simulation_setups = structuredClone(settings.simulationSetups);
+  } else {
+    delete schematic.simulation_setups;
+  }
   schematic.spice_library_paths = normalizePaths(settings.spiceLibraryPaths);
   schematic.spice_external_command = settings.spiceExternalCommand;
   schematic.spice_adjust_passive_vals = settings.spiceAdjustPassiveVals;

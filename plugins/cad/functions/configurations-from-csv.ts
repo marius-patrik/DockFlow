@@ -1,4 +1,4 @@
-import type { CadConfiguration } from '../cad-types';
+import type { CadConfiguration } from './cad-types';
 import { parseCsvRows } from './parse-csv-rows';
 
 export function configurationsFromCsv(text: string): CadConfiguration[] {

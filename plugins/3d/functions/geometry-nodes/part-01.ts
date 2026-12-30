@@ -483,3 +483,11 @@ export const GEOMETRY_NODE_CATALOGUE: GeometryNodeDefinition[] = [
 export const MAX_VERTICES = 250_000;
 
 export const MAX_INSTANCES = 50_000;
+export { cloneGeometry } from './clone-geometry';
+export { faceContexts } from './face-contexts';
+export { geometryFromMesh } from './geometry-from-mesh';
+export { geometryNodeDefinition } from './geometry-node-definition';
+export { hash01 } from './hash01';
+export { instanceContexts } from './instance-contexts';
+export { isGeometry } from './is-geometry';
+export { pointContexts } from './point-contexts';

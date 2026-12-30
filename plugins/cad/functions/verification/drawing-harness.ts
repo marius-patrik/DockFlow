@@ -1,4 +1,4 @@
-import { type CadRecomputeResult, defaultCadDesign } from '../../cad-types';
+import { type CadRecomputeResult, defaultCadDesign } from '../cad-types';
 import { createDefaultDrawing, generateDrawing } from '../drawings';
 import { booleanCheck } from './boolean-check';
 import { boxMesh } from './box-mesh';

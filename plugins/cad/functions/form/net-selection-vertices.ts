@@ -1,4 +1,4 @@
-import type { CadFormSelectionMode } from '../../cad-types';
+import type { CadFormSelectionMode } from '../cad-types';
 import { edgeFaceCounts } from './edge-face-counts';
 import type { FormNet } from './form-types';
 

@@ -1,4 +1,4 @@
-import type { CadElectronicsComponent, CadElectronicsLink } from '../cad-types';
+import type { CadElectronicsComponent, CadElectronicsLink } from './cad-types';
 
 /** Component body box in mechanical coordinates (placement applied). */
 export function componentBox(link: CadElectronicsLink, component: CadElectronicsComponent) {

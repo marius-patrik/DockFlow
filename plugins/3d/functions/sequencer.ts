@@ -112,3 +112,10 @@ export interface SequencerEvaluation {
   };
   warnings: string[];
 }
+export { defaultStrip } from './default-strip';
+export { evaluateSequencer } from './evaluate-sequencer';
+export { normalizeSequencer } from './normalize-sequencer';
+export { sequencerPlan } from './sequencer-plan';
+export { snapFrame } from './snap-frame';
+export { sourceFrameAt } from './source-frame-at';
+export { stripEnd } from './strip-end';

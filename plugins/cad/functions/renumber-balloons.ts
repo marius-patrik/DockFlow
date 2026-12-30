@@ -1,4 +1,4 @@
-import type { CadDrawing } from '../cad-types';
+import type { CadDrawing } from './cad-types';
 import type { DrawingBomRow } from './drawings';
 
 /** Renumber balloon annotations to match BOM item order. */

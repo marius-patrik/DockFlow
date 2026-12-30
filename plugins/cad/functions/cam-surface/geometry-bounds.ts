@@ -1,4 +1,4 @@
-import type { CadCamBounds, CadCamGeometry } from '../../cad-types';
+import type { CadCamBounds, CadCamGeometry } from '../cad-types';
 
 export function geometryBounds(
   geometry: CadCamGeometry,

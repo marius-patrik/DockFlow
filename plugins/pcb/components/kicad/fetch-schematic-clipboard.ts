@@ -1,5 +1,5 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { parseClipboardText } from '@/lib/kicad/parse-clipboard-text';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { parseClipboardText } from '../../functions/parse-clipboard-text';
 import { storageKey } from './schematic-clipboard-store-storage-key';
 
 export async function fetchSchematicClipboard(accountKey: string): Promise<string | null> {

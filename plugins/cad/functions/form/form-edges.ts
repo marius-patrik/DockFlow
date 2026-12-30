@@ -1,4 +1,4 @@
-import type { CadFormBody } from '../../cad-types';
+import type { CadFormBody } from '../cad-types';
 import { bodyEdgeKey } from './body-edge-key';
 import type { FormEdge } from './form-edge';
 

@@ -33,3 +33,13 @@ export interface MetaballStatistics {
   /** Field value at each element centre (blend strength readout). */
   centreField: number[];
 }
+export { applyMetaballOperator } from './apply-metaball-operator';
+export { defaultMetaball } from './default-metaball';
+export { defaultMetaballElement } from './default-metaball-element';
+export { evaluateMetaballFamilyMesh } from './evaluate-metaball-family-mesh';
+export { evaluateMetaballMesh } from './evaluate-metaball-mesh';
+export { metaballBounds } from './metaball-bounds';
+export { metaballElementField } from './metaball-element-field';
+export { metaballFamily } from './metaball-family';
+export { metaballField } from './metaball-field';
+export { metaballStatistics } from './metaball-statistics';

@@ -1,4 +1,4 @@
-import { omitUndefined, type PartialUndefined } from '../omit-undefined';
+import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { collectNodes } from './collect-nodes';
 import { defaultSaveOptions } from './default-save-options';
 import type { DocumentSession, SaveOptions, SavePlan } from './lifecycle';

@@ -1,4 +1,4 @@
-import type { CadDesign } from '../../cad-types';
+import type { CadDesign } from '../cad-types';
 import { componentMaterial } from '../component-material';
 import { findAppearance } from '../find-appearance';
 import { resolveAppearance } from '../resolve-appearance';

@@ -2,11 +2,11 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
-import { fetchAllIllustratorPages } from '@dockflow/lib/fetch-all-illustrator-pages';
 import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
 import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { fetchAllIllustratorPages } from '../functions/fetch-all-illustrator-pages';
 import type { selectionBoundsOf } from '../functions/illustrator/direct-selection';
 import {
   type DrawingMode,
@@ -36,12 +36,9 @@ import {
 } from '../functions/illustrator/model';
 import {
   loadVectorPreferences,
-  pushVectorHistory,
   VECTOR_PREFERENCES_EVENT,
   VECTOR_WORKSPACE_STORAGE_KEY,
-  vectorPerformance,
 } from '../functions/illustrator/preferences';
-import { resolveVectorBlackDisplay } from '../functions/illustrator/resolve-vector-black-display';
 import type { AnchorRef, ClipboardPayload } from '../functions/illustrator/selection';
 import type { BoundsHandle, TransformSpec } from '../functions/illustrator/selection-transform';
 import type { ShapeWidget } from '../functions/illustrator/shape-widgets';
@@ -161,7 +158,7 @@ export const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
 
 function loadLocal(): VectorDocument {
   try {
-    const raw = readScopedMirror(STORAGE_KEY);
+    const raw = readScopedMirror(VECTOR_WORKSPACE_STORAGE_KEY);
     if (raw) return normalizeDocument(JSON.parse(raw));
   } catch {
     /* fresh document */
@@ -379,7 +376,7 @@ export function useIllustratorState() {
     });
   }, []);
   useEffect(() => {
-    writeScopedMirror(STORAGE_KEY, JSON.stringify(doc));
+    writeScopedMirror(VECTOR_WORKSPACE_STORAGE_KEY, JSON.stringify(doc));
   }, [doc]);
   useEffect(() => {
     writeScopedMirror('dockflow:illustrator:drawing', JSON.stringify(drawingOptions));

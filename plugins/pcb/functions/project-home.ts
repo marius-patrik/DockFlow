@@ -1,6 +1,13 @@
+import type { Board } from './board';
+import { parseUserTemplate } from './parse-user-template';
 import type { ProjectFileEntry } from './project';
-import type { ProjectTemplate } from './project-templates';
-import type { TitleBlockFields } from './schematic-graphics';
+import { fold } from './project-home-fold';
+import type { ProjectFileText } from './project-lifecycle';
+import { BUILTIN_TEMPLATES, type ProjectTemplate } from './project-templates';
+import { projectTree } from './project-tree';
+import type { Schematic } from './schematic';
+import type { PageSetup, TitleBlockFields } from './schematic-graphics';
+import { normalizePageSetup } from './schematic-graphics/normalize-page-setup';
 
 export const RECENT_PROJECT_CAP = 20;
 
@@ -284,3 +291,6 @@ export function titleBlockDiff(before: PageSetup, after: PageSetup): string[] {
   }
   return changed;
 }
+export { normalizeRecentProjects } from './normalize-recent-projects';
+export { recentProjectSummary } from './recent-project-summary';
+export { searchRecentProjects } from './search-recent-projects';

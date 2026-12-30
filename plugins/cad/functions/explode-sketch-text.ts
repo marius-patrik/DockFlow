@@ -1,4 +1,4 @@
-import type { CadSketchEntity, CadSketchText } from '../cad-types';
+import type { CadSketchEntity, CadSketchText } from './cad-types';
 import { samplePath } from './sample-path';
 import type { SketchPoint } from './sketch-geometry';
 import { FALLBACK_GLYPH, GLYPHS, SKETCH_TEXT_ADVANCE } from './sketch-planes';

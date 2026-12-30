@@ -1,8 +1,8 @@
-import type { CadDesign, CadSheetEdge, CadSheetMetalRule } from '../cad-types';
 import { bendAllowance } from './bend-allowance';
 import { bendAllowanceTable } from './bend-allowance-table';
 import { bendDeduction } from './bend-deduction';
 import { bendTableCsv } from './bend-table-csv';
+import type { CadDesign, CadSheetEdge, CadSheetMetalRule } from './cad-types';
 import { flatPatternDxf } from './flat-pattern-dxf';
 import { type BendSpec, type CadFlatBend, type CadFlatPattern, HEM_ANGLES } from './sheet-metal';
 import { profileDevelopedLength } from './sheet-metal-profile-developed-length';

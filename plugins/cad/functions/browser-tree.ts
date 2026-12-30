@@ -1,4 +1,4 @@
-import type { CadDesign } from '../cad-types';
+import type { CadDesign } from './cad-types';
 import type { CadBrowserNode } from './viewport-interaction';
 
 export function browserTree(design: CadDesign): CadBrowserNode {

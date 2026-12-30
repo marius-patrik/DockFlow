@@ -1,3 +1,5 @@
+import { parseFootprint } from './parse-footprint';
+import { serializeFootprint } from './serialize-footprint';
 import type { SExpr } from './sexpr';
 
 export interface FootprintPadDef {

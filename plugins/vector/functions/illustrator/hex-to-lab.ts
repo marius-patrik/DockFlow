@@ -1,4 +1,4 @@
-import { parseCssColor } from '../color/parse-css-color';
+import { parseCssColor } from '@dockflow/lib/color/parse-css-color';
 import type { Lab } from './colour';
 
 export function hexToLab(color: string): Lab {

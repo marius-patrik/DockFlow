@@ -3,7 +3,7 @@ import type {
   CadGenerativeOutcome,
   CadGenerativeStudy,
   CadPhysicalMaterial,
-} from '../cad-types';
+} from './cad-types';
 import { findMaterial } from './find-material';
 import type { GenerativeInput, Vec3 } from './generative';
 import { clamp } from './generative-clamp';

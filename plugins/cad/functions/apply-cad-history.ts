@@ -1,6 +1,6 @@
-import type { CadDesign } from '../cad-types';
 import { applyActiveConfiguration } from './apply-active-configuration';
 import { applyTimelineMarker } from './apply-timeline-marker';
+import type { CadDesign } from './cad-types';
 import type { CadHistoryReport } from './history';
 
 /** Configuration + marker, the history half of the recompute pipeline. */

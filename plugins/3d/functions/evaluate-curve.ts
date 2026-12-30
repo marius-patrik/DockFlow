@@ -30,3 +30,9 @@ export type CurveOperator =
   | { type: 'movePoint'; splineIndex: number; pointIndex: number; co: Vec3 }
   | { type: 'addSpline'; splineType: CurveSplineType }
   | { type: 'deleteSpline'; splineIndex: number };
+export { applyCurveOperator } from './apply-curve-operator';
+export { curveLength } from './curve-length';
+export { curveStatistics } from './curve-statistics';
+export { defaultCurve } from './default-curve';
+export { evaluateCurveMesh } from './evaluate-curve-mesh';
+export { sampleSpline } from './sample-spline';

@@ -1,4 +1,4 @@
-import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
 import type { useExportPanel } from './use-export-panel';
 
 /** Export panel state/handlers. Split from ExportPanel.tsx (ratchet

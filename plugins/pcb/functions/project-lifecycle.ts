@@ -1,4 +1,13 @@
+import { classifyProjectFile } from './classify-project-file';
+import { legacyKindOf } from './legacy-kind-of';
+import { migrateLegacyFootprintLibrary } from './migrate-legacy-footprint-library';
+import { migrateLegacySymbolLibrary } from './migrate-legacy-symbol-library';
 import type { ProjectFileEntry } from './project';
+import { BUILTIN_TEMPLATES } from './project-templates';
+import { semanticDiff } from './semantic-diff';
+import { serializeFootprint } from './serialize-footprint';
+import { serializeSymbolLibrary } from './serialize-symbol-library';
+import type { PinElectricalType } from './symbol-library';
 
 export interface ProjectFileText {
   path: string;
@@ -635,3 +644,7 @@ export function changeLogFromRuns(projectName: string, runs: CheckRunRecord[]): 
   if (sorted.length === 0) lines.push('- No annotation/ERC/DRC runs recorded yet.');
   return `${lines.join('\n')}\n`;
 }
+export { externalChangeState } from './external-change-state';
+export { openModeFor } from './open-mode-for';
+export { planSaveAll } from './plan-save-all';
+export { recoveryOffers } from './recovery-offers';

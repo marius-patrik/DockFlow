@@ -1,4 +1,4 @@
-import type { CadDesign, CadFeature } from '../cad-types';
+import type { CadDesign, CadFeature } from './cad-types';
 import { stampActiveComponent } from './stamp-active-component';
 
 /** Append a feature into the active component timeline. */

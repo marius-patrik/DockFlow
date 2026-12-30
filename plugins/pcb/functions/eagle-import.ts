@@ -1,4 +1,16 @@
+import type { Board, FootprintInstance, Pad } from './board';
+import { emptyBoard } from './board/empty-board';
+import { netIdFor } from './board/net-id-for';
+import { kid } from './eagle-import-kid';
+import { kids } from './eagle-import-kids';
+import { num } from './eagle-import-num';
+import { parseEagleLibraries } from './eagle-import-parse-eagle-libraries';
 import type { FootprintDef } from './footprint-file';
+import type { ConversionReport } from './import-export';
+import { newReport } from './new-report';
+import { parseEagleRot } from './parse-eagle-rot';
+import { parseXml } from './parse-xml';
+import { newUuid } from './schematic/new-uuid';
 import type { PinElectricalType, SymbolDef } from './symbol-library';
 
 /* ------------------------------------------------------------------ */

@@ -1,5 +1,5 @@
-import type { CadAppearance, CadDesign } from '../cad-types';
 import { bodyMaterial } from './body-material';
+import type { CadAppearance, CadDesign } from './cad-types';
 import { findAppearance } from './find-appearance';
 import { DEFAULT_APPEARANCE } from './materials';
 

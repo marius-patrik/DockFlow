@@ -1,4 +1,4 @@
-import type { CadCamTool } from '../../cad-types';
+import type { CadCamTool } from '../cad-types';
 import { csvCell } from './csv-cell';
 
 /** CAM tool list CSV for the tools a setup actually uses. */

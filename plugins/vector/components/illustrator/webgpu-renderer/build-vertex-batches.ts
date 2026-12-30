@@ -1,6 +1,6 @@
-import type { Rgba01 } from '@/lib/illustrator/appearance';
-import { colorToRgba01 } from '@/lib/illustrator/color-to-rgba01';
-import { type EvaluatedNode, evaluateDocument } from '@/lib/illustrator/evaluate';
+import type { Rgba01 } from '../../../functions/illustrator/appearance';
+import { colorToRgba01 } from '../../../functions/illustrator/color-to-rgba01';
+import { type EvaluatedNode, evaluateDocument } from '../../../functions/illustrator/evaluate';
 import {
   type BlendMode,
   flattenSubpath,
@@ -8,8 +8,8 @@ import {
   nodeSubpaths,
   type Vec,
   type VectorDocument,
-} from '@/lib/illustrator/model';
-import { paintColorAt } from '@/lib/illustrator/paint-color-at';
+} from '../../../functions/illustrator/model';
+import { paintColorAt } from '../../../functions/illustrator/paint-color-at';
 import { earClip } from './ear-clip';
 import type { VertexBatch } from './part-01';
 import { vecAt } from './part-01-vec-at';

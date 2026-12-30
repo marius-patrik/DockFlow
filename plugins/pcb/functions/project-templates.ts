@@ -319,3 +319,8 @@ export interface RecentProject {
 }
 
 export const RECENT_CAP = 20;
+export { addRecentProject } from './add-recent-project';
+export { clearRecentProjects } from './clear-recent-projects';
+export { markRecentMissing } from './mark-recent-missing';
+export { removeRecentProject } from './remove-recent-project';
+export { toggleRecentPin } from './toggle-recent-pin';
