@@ -54,6 +54,8 @@ runs:
           plugins/document/node_modules
           plugins/layout/node_modules
           plugins/sheet/node_modules
+          plugins/image/node_modules
+          plugins/vector/node_modules
         key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
 
     - name: Cache Bun dependencies
@@ -98,4 +100,6 @@ runs:
           plugins/document/node_modules
           plugins/layout/node_modules
           plugins/sheet/node_modules
+          plugins/image/node_modules
+          plugins/vector/node_modules
         key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
