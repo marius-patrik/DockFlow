@@ -63,7 +63,7 @@ jobs:
       - id: version
         run: |
           DEV=""
-          if [ "${{ inputs.channel }}" = "dev" ] || [ "${{ github.ref_name }}" != "${{ github.ref_name%-dev}}" ]; then DEV="--dev"; fi
+          if [ "${{ inputs.channel }}" = "dev" ] || [ "${{ endsWith(github.ref_name, '-dev') }}" = "true" ]; then DEV="--dev"; fi
           if [ "${{ github.ref_type }}" = "tag" ]; then
             bun .dev/scripts/release-version.ts --github-output $DEV --check-tag "${{ github.ref_name }}"
           else
