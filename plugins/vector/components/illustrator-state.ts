@@ -55,6 +55,7 @@ import {
 import {
   loadVectorPreferences,
   pushVectorHistory,
+  trimVectorHistory,
   VECTOR_PREFERENCES_EVENT,
   VECTOR_WORKSPACE_STORAGE_KEY,
   vectorPerformance,
