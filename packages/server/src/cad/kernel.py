@@ -12,6 +12,7 @@ sketch, extrude, revolve, primitive, fillet, chamfer, shell, draft, hole,
 mirror, pattern, scale, move, sweep, loft, coil, pipe, split,
 construction plane/axis/point, surface extrude/revolve/loft, patch,
 offset surface, reverse normal, stitch, unstitch, thicken, rib/web,
+emboss/deboss onto a cylindrical face,
 offset/replace/split face, sheet metal (flange, edge flange, hem,
 contour flange, bend, punch, unfold). Features recompute in timeline order; a
 failing feature after a body exists records an error state and the body
@@ -2283,6 +2284,113 @@ def rib_tool(feature, sketches, planes):
     return thicken_sheet(sheet, thickness, "both")
 
 
+def emboss_tool(shape, feature, sketches):
+    """Emboss/deboss (parity section 4): profile in tangent-plane
+    coordinates (x circumferential, y axial) projected radially onto
+    a cylindrical face. The tool is the profile lofted along the
+    radial direction (taper narrows it away from the face), clipped
+    to the annular shell radius..radius+depth (emboss) or
+    radius-depth..radius (deboss), so the far face conforms to the
+    cylinder. Mirrors resolveEmboss in lib/cad/solid-emboss.ts."""
+    sketch = sketch_of(feature, sketches)
+    mode = feature.get("mode", "emboss")
+    if mode not in ("emboss", "deboss"):
+        raise ValueError(f"unknown emboss mode: {mode}")
+    depth = positive(feature.get("depth", 2), "emboss depth")
+    taper = float(feature.get("taperAngle", 0))
+    if abs(taper) > 45:
+        raise ValueError("emboss taper angle must be within ±45 degrees")
+    cylinder = feature.get("cylinder") or {}
+    host = sketch.get("host") or {}
+    if not cylinder and host.get("kind") == "tangent-cylinder":
+        cylinder = host
+    if not cylinder:
+        raise ValueError(
+            "emboss needs a cylinder (feature cylinder or tangent-cylinder sketch host)"
+        )
+    centre = cylinder.get("centre") or [0, 0]
+    cx, cy = float(centre[0]), float(centre[1])
+    radius = positive(cylinder.get("radius", 10), "emboss cylinder radius")
+    if mode == "deboss" and depth >= radius:
+        raise ValueError("deboss depth must be less than the cylinder radius")
+    angle = math.radians(float(cylinder.get("angleDeg", 0)))
+    normal = (math.cos(angle), math.sin(angle), 0.0)
+    x_axis = (-math.sin(angle), math.cos(angle), 0.0)
+    wires = sketch_wires(sketch.get("entities", []))
+    # Profile extents in tangent-plane coordinates drive taper scale
+    # and the radial over-travel that keeps booleans off coincident
+    # faces (sagitta of the widest profile point plus margin).
+    boxes = [bbox(wire) for wire in wires]
+    xmin = min(box[0][0] for box in boxes)
+    xmax = max(box[1][0] for box in boxes)
+    ymin = min(box[0][1] for box in boxes)
+    ymax = max(box[1][1] for box in boxes)
+    width, height = xmax - xmin, ymax - ymin
+    if width <= 0 or height <= 0:
+        raise ValueError("emboss profile has no area")
+    taper_offset = depth * math.tan(math.radians(taper))
+    if 2 * taper_offset >= min(width, height):
+        raise ValueError("emboss taper narrows the profile to nothing")
+    extra = math.hypot(radius, max(abs(xmin), abs(xmax))) - radius + 1.0
+    # Signed radial distance from the face, outward positive. The
+    # loft spans past both shell boundaries; taper scale is a
+    # function of distance into the raised/engraved region.
+    if mode == "emboss":
+        stations = [-extra, depth + extra]
+        inner_radius, outer_radius = radius, radius + depth
+    else:
+        stations = [-(depth + extra), extra]
+        inner_radius, outer_radius = radius - depth, radius
+
+    def section(wire, t):
+        into = t if mode == "emboss" else -t
+        # Radial projection: circumferential coordinates scale with
+        # radius about the tangent point (x=0) so profile edges stay
+        # at constant angle about the cylinder axis (side walls are
+        # planes through the axis); taper narrows about the profile
+        # centre before that projection.
+        radial = (radius + t) / radius
+        taper_sx = 1 - 2 * math.tan(math.radians(taper)) * into / width
+        sx = radial * taper_sx
+        sy = 1 - 2 * math.tan(math.radians(taper)) * into / height
+        if sx <= 0 or sy <= 0:
+            raise ValueError("emboss taper narrows the profile to nothing")
+        gtrsf = gp_GTrsf()
+        gtrsf.SetValue(1, 1, sx)
+        gtrsf.SetValue(2, 2, sy)
+        gtrsf.SetValue(1, 4, (xmin + xmax) / 2 * (1 - taper_sx) * radial)
+        gtrsf.SetValue(2, 4, (ymin + ymax) / 2 * (1 - sy))
+        scaled = BRepBuilderAPI_GTransform(wire, gtrsf, True).Shape()
+        origin = (
+            cx + (radius + t) * normal[0],
+            cy + (radius + t) * normal[1],
+            0.0,
+        )
+        return on_frame(scaled, (origin, x_axis, (0.0, 0.0, 1.0), normal))
+
+    solids = []
+    for wire in wires:
+        maker = BRepOffsetAPI_ThruSections(True, True, 1e-6)
+        for t in stations:
+            maker.AddWire(as_wire(section(wire, t)))
+        maker.Build()
+        if not maker.IsDone():
+            raise ValueError("emboss loft failed: profile may be incompatible")
+        solids.append(maker.Shape())
+    prism = fuse_all(solids)
+    (_, _, zmin), (_, _, zmax) = bbox(shape)
+    shell = BRepAlgoAPI_Cut(
+        cylinder_tool(cx, cy, zmin, outer_radius, zmax - zmin),
+        cylinder_tool(cx, cy, zmin - 1, inner_radius, zmax - zmin + 2),
+    ).Shape()
+    tool = BRepAlgoAPI_Common(prism, shell).Shape()
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(tool, props)
+    if abs(props.Mass()) < 1e-9:
+        raise ValueError("emboss profile misses the cylindrical face")
+    return tool
+
+
 def offset_face_body(shape, face_name, distance):
     if distance == 0:
         raise ValueError("offset face distance must be non-zero")
@@ -3354,6 +3462,13 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
         return shell_body(shape, feature)
     if kind == "draft":
         return draft_body(shape, feature)
+    if kind == "emboss":
+        mode = feature.get("mode", "emboss")
+        return combine(
+            shape,
+            emboss_tool(shape, feature, sketches),
+            feature.get("operation", "join" if mode == "emboss" else "cut"),
+        )
     if kind == "hole":
         return BRepAlgoAPI_Cut(shape, hole_tool(shape, feature)).Shape()
     if kind == "thread":

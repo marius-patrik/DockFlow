@@ -30,6 +30,7 @@ import { cadBodiesRouter } from '../cad-bodies';
 import { cadCollaborationRouter } from '../cad-collaboration';
 import { cadDocumentsRouter } from '../cad-documents';
 import { cadDressUpRouter } from '../cad-dress-up';
+import { cadEmbossRouter } from '../cad-emboss';
 import { createCadExportRouter } from '../cad-export';
 import { cadFormRouter } from '../cad-form';
 import { cadHistoryRouter } from '../cad-history';
@@ -276,8 +277,8 @@ export const cadProceduresPart04 = {
       ),
   }),
   modify: cadModifyRouter,
-  /** Solid sweep orientation/twist/scale (§4): catalogue, resolution. */
-  solid: cadSolidRouter,
+  /** Emboss / deboss onto a cylindrical face (§4): catalogue, resolution. */
+  emboss: cadEmbossRouter,
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */
 
   /** Surface depth (§5): catalogue, resolution, continuity analysis. */

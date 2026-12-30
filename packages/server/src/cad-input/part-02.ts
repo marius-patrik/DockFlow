@@ -565,6 +565,22 @@ export const featureInput = z.discriminatedUnion('kind', [
   }),
   z.object({
     ...solidBase,
+    kind: z.literal('emboss'),
+    sketchId: featureId,
+    mode: z.enum(['emboss', 'deboss']).optional(),
+    depth: num.positive(),
+    taperAngle: num.optional(),
+    cylinder: z
+      .object({
+        centre: z.tuple([num, num]),
+        radius: num.positive(),
+        angleDeg: num.optional(),
+      })
+      .optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
     kind: z.literal('offsetFace'),
     face: z.enum(['top', 'bottom']),
     distance: num,

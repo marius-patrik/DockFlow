@@ -359,8 +359,8 @@
 - [ ] Loft: closed loft (wrap-around), ruled vs smooth surface
 - [x] Rib: profile to walls, thickness, direction, draft
 - [ ] Web: network of profiles, thickness, depth type (slice 5: rib/web share the thickened-sheet mechanism; multi-profile network pending)
-- [ ] Emboss: sketch/profile onto curved face, depth, taper
-- [ ] Deboss (engrave) counterpart of emboss
+- [x] Emboss: sketch/profile onto curved face, depth, taper — `kind: 'emboss'` on a cylindrical face (feature `cylinder` or tangent-cylinder sketch host), profile in tangent-plane coordinates projected radially (side walls are planes through the axis), tool clipped to the radius..radius+depth annular shell so the raised face conforms; `lib/cad/solid-emboss.ts` resolution + `cad.emboss.*`, toolbar entry; kernel-verified: 8×10 profile on r10 cylinder, depth 2 = +167.42 mm³ exact sector volume, offset profile exact, taper 20° = +144.26 (click-picked face pending, cylinder named numerically)
+- [x] Deboss (engrave) counterpart of emboss — same feature `mode: 'deboss'`, shell radius−depth..radius, cut; kernel-verified −136.98 mm³ exact sector volume, taper 20° = −118.37, depth ≥ radius refused by name
 - [x] Hole: simple, counterbore, countersink, spotface — slice 28 placement variants below complete the box
 - [x] Hole: clearance/tapped/threaded, thread standard + size + class — slice 28 fit resolution (`cad.holeThread.*`, clearance close/normal/free, tap-drill, minor)
 - [x] Hole: depth types (distance, through all, to object), drill point angle — slice 28 `depthType` + `targetZ`, drill-point cone kept

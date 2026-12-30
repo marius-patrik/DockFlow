@@ -1,4 +1,5 @@
 import { Box } from 'lucide-react';
+import { embossFeature } from '@/lib/cad/solid-emboss';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { type CadToolbarContext, nextFeatureId } from './CadToolbarContext';
 
@@ -356,6 +357,40 @@ export function cadSolidToolbarAction(ctx: CadToolbarContext): ToolbarAction {
             depth: 20,
             operation: 'join',
           }),
+      },
+      {
+        id: 'cad.solid.emboss',
+        label: 'Emboss sketch on cylinder (r10)',
+        disabled: !sketch,
+        onSelect: () =>
+          sketch &&
+          addSolidFeature(
+            embossFeature({
+              id: nextFeatureId('emboss'),
+              name: 'Emboss',
+              sketchId: sketch.id,
+              mode: 'emboss',
+              depth: 2,
+              radius: 10,
+            }),
+          ),
+      },
+      {
+        id: 'cad.solid.deboss',
+        label: 'Deboss sketch on cylinder (r10)',
+        disabled: !sketch,
+        onSelect: () =>
+          sketch &&
+          addSolidFeature(
+            embossFeature({
+              id: nextFeatureId('deboss'),
+              name: 'Deboss',
+              sketchId: sketch.id,
+              mode: 'deboss',
+              depth: 2,
+              radius: 10,
+            }),
+          ),
       },
       {
         id: 'cad.solid.offsetFace',
