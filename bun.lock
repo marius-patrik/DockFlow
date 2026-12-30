@@ -60,6 +60,7 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-diagram": "workspace:*",
         "@gsap/react": "^2.1.2",
         "@hugeicons/core-free-icons": "^4.3.3",
         "@hugeicons/react": "^1.1.10",
@@ -204,6 +205,10 @@
       "devDependencies": {
         "@types/qrcode": "^1.5.6",
       },
+    },
+    "plugins/diagram": {
+      "name": "@dockflow/plugin-diagram",
+      "version": "0.1.6241",
     },
   },
   "trustedDependencies": [
@@ -375,6 +380,8 @@
     "@dockflow/client": ["@dockflow/client@workspace:packages/client"],
 
     "@dockflow/lib": ["@dockflow/lib@workspace:packages/lib"],
+
+    "@dockflow/plugin-diagram": ["@dockflow/plugin-diagram@workspace:plugins/diagram"],
 
     "@dockflow/server": ["@dockflow/server@workspace:packages/server"],
 

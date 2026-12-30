@@ -1,5 +1,5 @@
+import type { ArrowKind } from '@dockflow/plugin-diagram/functions/diagram-model';
 import { MarkerType } from '@xyflow/react';
-import type { ArrowKind } from '@/lib/diagram-model';
 
 export function marker(
   arrow: 'arrow' | 'both',

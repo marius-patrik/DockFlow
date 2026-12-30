@@ -1,4 +1,4 @@
-import type { ShapeKind } from '@/lib/diagram-model';
+import type { ShapeKind } from '@dockflow/plugin-diagram/functions/diagram-model';
 
 export function ShapeSvg({
   shape,

@@ -1,4 +1,9 @@
 import {
+  DIAGRAM_STYLE_PRESETS,
+  generateMermaid,
+  VISUAL_TEMPLATES,
+} from '@dockflow/plugin-diagram/functions/diagram-model';
+import {
   Code2,
   FilePlus2,
   ImageDown,
@@ -12,7 +17,6 @@ import {
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Download, Maximize, Plus, SquarePen, Workflow } from '@/components/AnimatedIcon';
-import { DIAGRAM_STYLE_PRESETS, generateMermaid, VISUAL_TEMPLATES } from '@/lib/diagram-model';
 import { MERMAID_TEMPLATES } from '@/lib/mermaid-lang';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import type { SaveState } from '@/lib/save-state/next-save-state';

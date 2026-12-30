@@ -1,4 +1,4 @@
-import type { DiagramNode, VisualModel } from '@/lib/diagram-model';
+import type { DiagramNode, VisualModel } from '@dockflow/plugin-diagram/functions/diagram-model';
 import { omitUndefined } from '@/lib/omit-undefined';
 import type { DNode } from './diagram-types';
 export function toRfNodes(model: VisualModel, selectedIds = new Set<string>()): DNode[] {

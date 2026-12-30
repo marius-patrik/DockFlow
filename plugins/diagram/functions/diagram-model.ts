@@ -1,7 +1,9 @@
 /**
- * Migration barrel: the visual diagram model lives in `packages/client/src/lib/diagram/`
+ * Migration barrel: the visual diagram model lives in `plugins/diagram/functions/diagram/`
  * (one function per file — types, generate/parse Mermaid, layout,
- * templates). Importers keep using `@/lib/diagram-model`.
+ * templates), the first strangler-extracted plugin package
+ * (@dockflow/plugin-diagram). Components/panel follow once the
+ * shell they import lands in packages/lib.
  */
 export { applyDiagramStylePreset } from './diagram/apply-diagram-style-preset';
 export { defaultNodeSize } from './diagram/default-node-size';

@@ -1,3 +1,9 @@
+import type {
+  ArrowKind,
+  Direction,
+  EdgeLine,
+  EdgeRouting,
+} from '@dockflow/plugin-diagram/functions/diagram-model';
 import {
   AlignCenterHorizontal,
   AlignCenterVertical,
@@ -29,7 +35,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
-import type { ArrowKind, Direction, EdgeLine, EdgeRouting } from '@/lib/diagram-model';
 import type { AlignMode, DEdge, DNode, EdgeData, NodeData, VisualPrefs } from './diagram-types';
 import { SHAPE_OPTIONS } from './Palette';
 

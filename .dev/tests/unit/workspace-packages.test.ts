@@ -27,7 +27,12 @@ describe('workspace packages', () => {
   const workspaceDirs = rootPackage.workspaces ?? [];
 
   test('root declares the workspace packages and isolated linker', () => {
-    expect(workspaceDirs).toEqual(['packages/client', 'packages/lib', 'packages/server']);
+    expect(workspaceDirs).toEqual([
+      'packages/client',
+      'packages/lib',
+      'packages/server',
+      'plugins/diagram',
+    ]);
     const bunfig = readFileSync(join(root, 'bunfig.toml'), 'utf8');
     expect(bunfig).toContain('linker = "isolated"');
   });

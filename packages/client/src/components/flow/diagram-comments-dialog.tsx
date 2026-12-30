@@ -1,3 +1,4 @@
+import type { DiagramComment } from '@dockflow/plugin-diagram/functions/diagram-model';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +14,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import type { DiagramComment } from '@/lib/diagram-model';
 
 const WHOLE_DIAGRAM = '__whole-diagram__';
 

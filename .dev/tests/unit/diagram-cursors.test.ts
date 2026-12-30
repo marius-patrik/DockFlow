@@ -3,12 +3,12 @@ import {
   type DiagramCursor,
   diagramCursorColor,
   diagramCursorInitials,
-} from '../../../packages/client/src/lib/diagram-cursors/diagram-cursor';
-import { parseDiagramCursorMessage } from '../../../packages/client/src/lib/diagram-cursors/parse-diagram-cursor-message';
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
+import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
 import {
   pruneDiagramCursors,
   upsertDiagramCursor,
-} from '../../../packages/client/src/lib/diagram-cursors/upsert-diagram-cursor';
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
 
 function cursor(overrides: Partial<DiagramCursor> = {}): DiagramCursor {
   return {

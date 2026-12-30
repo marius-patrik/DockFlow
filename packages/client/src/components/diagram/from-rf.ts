@@ -1,4 +1,4 @@
-import type { Direction, VisualModel } from '@/lib/diagram-model';
+import type { Direction, VisualModel } from '@dockflow/plugin-diagram/functions/diagram-model';
 import type { DEdge, DNode } from './diagram-types';
 export function fromRf(
   nodes: DNode[],

@@ -3,7 +3,10 @@
 Status: **approved 2026-12-29, TODO implementation**
 (rewritten 2026-12-28 to the decided shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
-except `apps/native` (Tauri, moved 2026-12-28). Issue #319.
+except `apps/native` (Tauri, moved 2026-12-28) and the first
+plugin package `plugins/diagram` (`@dockflow/plugin-diagram`,
+functions extracted 2026-12-30; components/panel follow once
+the shell they import lands in `packages/lib`). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

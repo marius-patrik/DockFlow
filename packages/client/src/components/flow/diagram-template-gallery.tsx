@@ -1,3 +1,10 @@
+import {
+  applyDiagramStylePreset,
+  DIAGRAM_STYLE_PRESETS,
+  templatePreviewGeometry,
+  VISUAL_TEMPLATES,
+  type VisualModel,
+} from '@dockflow/plugin-diagram/functions/diagram-model';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -9,13 +16,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import {
-  applyDiagramStylePreset,
-  DIAGRAM_STYLE_PRESETS,
-  templatePreviewGeometry,
-  VISUAL_TEMPLATES,
-  type VisualModel,
-} from '@/lib/diagram-model';
 import { presetLabelKey } from './preset-label-key';
 
 /** Preview stroke in SVG user units (scales with the viewBox, like

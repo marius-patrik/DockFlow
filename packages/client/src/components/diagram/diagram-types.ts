@@ -1,8 +1,13 @@
+import type {
+  ArrowKind,
+  EdgeLine,
+  EdgeRouting,
+  ShapeKind,
+} from '@dockflow/plugin-diagram/functions/diagram-model';
 import { type Edge, type Node, Position } from '@xyflow/react';
 import { createContext } from 'react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { ArrowKind, EdgeLine, EdgeRouting, ShapeKind } from '@/lib/diagram-model';
 export interface NodeData extends Record<string, unknown> {
   label: string;
   shape: ShapeKind;

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { nextDiagramSelection } from '../../../packages/client/src/lib/diagram/next-diagram-selection';
+import { nextDiagramSelection } from '@dockflow/plugin-diagram/functions/diagram/next-diagram-selection';
 import { appendDictation } from '../../../packages/client/src/lib/panel-ux/append-dictation';
 import { branchTitle } from '../../../packages/client/src/lib/panel-ux/branch-title';
 import { buildErDiagram } from '../../../packages/client/src/lib/panel-ux/build-er-diagram';

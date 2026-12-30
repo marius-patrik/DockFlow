@@ -1,4 +1,4 @@
-import type { VisualModel } from '@/lib/diagram-model';
+import type { VisualModel } from '@dockflow/plugin-diagram/functions/diagram-model';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { dashArray } from './dash-array';
 import type { DEdge } from './diagram-types';

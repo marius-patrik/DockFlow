@@ -143,7 +143,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/lib/cad/', surfaces: ['cad'] },
   { prefix: 'packages/client/src/lib/kicad/', surfaces: ['pcb'] },
   { prefix: 'packages/client/src/lib/illustrator/', surfaces: ['vector'] },
-  { prefix: 'packages/client/src/lib/diagram/', surfaces: ['diagram'] },
+  { prefix: 'plugins/diagram/', surfaces: ['diagram'] },
   { prefix: 'packages/client/src/lib/database/', surfaces: ['database'] },
   { prefix: 'packages/client/src/lib/blender/', surfaces: ['blender'] },
   { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'layout'] },

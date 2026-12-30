@@ -1,4 +1,15 @@
 /** Part 1 of 1 — split from ../FlowPanel.tsx; entry re-exports all parts. */
+
+import {
+  applyDiagramStylePreset,
+  type DiagramComment,
+  generateMermaid,
+  parseDiagramComments,
+  parseMermaid,
+  removeDiagramComment,
+  upsertDiagramComment,
+  type VisualModel,
+} from '@dockflow/plugin-diagram/functions/diagram-model';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   type ComponentType,
@@ -43,16 +54,6 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/componen
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
-import {
-  applyDiagramStylePreset,
-  type DiagramComment,
-  generateMermaid,
-  parseDiagramComments,
-  parseMermaid,
-  removeDiagramComment,
-  upsertDiagramComment,
-  type VisualModel,
-} from '@/lib/diagram-model';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';

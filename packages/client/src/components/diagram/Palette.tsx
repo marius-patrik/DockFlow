@@ -1,7 +1,7 @@
+import { PALETTE_SHAPES, type ShapeKind } from '@dockflow/plugin-diagram/functions/diagram-model';
 import { Code2, Grid3x3, Magnet, Map as MapIcon } from 'lucide-react';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import { PALETTE_SHAPES, type ShapeKind } from '@/lib/diagram-model';
 import { DIAGRAM_PALETTE_GLYPH_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 import type { VisualPrefs } from './diagram-types';
 import { ShapeSvg } from './ShapeSvg';

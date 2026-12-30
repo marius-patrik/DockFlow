@@ -1,8 +1,8 @@
+import { diagramExportBackground } from '@dockflow/plugin-diagram/functions/diagram/diagram-export-background';
+import { svgWithBackground } from '@dockflow/plugin-diagram/functions/diagram/svg-with-background';
 import type { RefObject } from 'react';
 import { toast } from '@/components/ui/toast';
 import { writeClipboardText } from '@/lib/clipboard';
-import { diagramExportBackground } from '@/lib/diagram/diagram-export-background';
-import { svgWithBackground } from '@/lib/diagram/svg-with-background';
 import { useSetting } from '@/lib/settings';
 import { themeColorHex } from '@/lib/theme';
 import type { DiagramItem } from './diagram-item';

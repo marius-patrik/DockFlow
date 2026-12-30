@@ -1,16 +1,16 @@
-import { useReactFlow, ViewportPortal } from '@xyflow/react';
-import { useEffect, useRef, useState } from 'react';
 import {
   DIAGRAM_CURSOR_CHANNEL,
   type DiagramCursor,
   diagramCursorColor,
   diagramCursorInitials,
-} from '@/lib/diagram-cursors/diagram-cursor';
-import { parseDiagramCursorMessage } from '@/lib/diagram-cursors/parse-diagram-cursor-message';
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
+import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
 import {
   pruneDiagramCursors,
   upsertDiagramCursor,
-} from '@/lib/diagram-cursors/upsert-diagram-cursor';
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
+import { useReactFlow, ViewportPortal } from '@xyflow/react';
+import { useEffect, useRef, useState } from 'react';
 import { useSetting } from '@/lib/settings';
 
 interface DiagramCursorLayerProps {

@@ -1,4 +1,17 @@
 /** Extracted from ../DiagramVisualEditor.tsx (ratchet split): diagram nodes, edges, layout and editing hook. Behavior preserved verbatim. */
+
+import { nextDiagramSelection } from '@dockflow/plugin-diagram/functions/diagram/next-diagram-selection';
+import {
+  type DiagramEdge,
+  type DiagramNode,
+  type Direction,
+  defaultNodeSize,
+  layoutModel,
+  newNodeId,
+  PALETTE_SHAPES,
+  type ShapeKind,
+  type VisualModel,
+} from '@dockflow/plugin-diagram/functions/diagram-model';
 import { useEdgesState, useNodesState, useReactFlow } from '@xyflow/react';
 import {
   type DragEvent,
@@ -29,18 +42,6 @@ import { useDiagramContributions } from '@/components/diagram/use-diagram-contri
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { readClipboardText, writeClipboardText } from '@/lib/clipboard';
-import { nextDiagramSelection } from '@/lib/diagram/next-diagram-selection';
-import {
-  type DiagramEdge,
-  type DiagramNode,
-  type Direction,
-  defaultNodeSize,
-  layoutModel,
-  newNodeId,
-  PALETTE_SHAPES,
-  type ShapeKind,
-  type VisualModel,
-} from '@/lib/diagram-model';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { type DiagramSnapGuide, diagramSnapGuides } from '@/lib/panel-ux/diagram-snap-guides';
 

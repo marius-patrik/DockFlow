@@ -23,6 +23,10 @@
       "entry": ["src/plugin/index.ts", "src/parse-yaml.ts", "src/stringify-yaml.ts"],
       "project": ["src/**/*.{ts,tsx}"]
     },
+    "plugins/diagram": {
+      "entry": ["functions/diagram-model.ts"],
+      "project": ["functions/**/*.ts"]
+    },
     "packages/server": {
       "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],
       "project": ["src/**/*.{ts,tsx}"]
