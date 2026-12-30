@@ -110,14 +110,63 @@ choices, never product doctrine.
 ## Links
 
 - PRD §4, §5.23: [`../../PRD.md`](../PRD.md)
-- Plans: [`../plans/settings-per-profile.md`](../plans/settings-per-profile.md),
-  [`../plans/icon-size-tokens.md`](../plans/icon-size-tokens.md),
-  [`../requirements/motion-and-focus.md`](../requirements/motion-and-focus.md),
-  [`../plans/styling-profile-inheritance.md`](../plans/styling-profile-inheritance.md),
-  [`../plans/styling-theme-import.md`](../plans/styling-theme-import.md)
+- Contracts: icon-size tokens above; motion in
+  [motion-and-focus.md](motion-and-focus.md); per-profile settings in
+  [settings-theme.md](settings-theme.md); inheritance, icon packs and
+  theme import in [styling-engine.md](styling-engine.md)
 - Decisions: [`../decisions/0009-unified-chrome-spacing-token.md`](../decisions/0009-unified-chrome-spacing-token.md),
   [`../decisions/0010-tab-shape-vs-highlight.md`](../decisions/0010-tab-shape-vs-highlight.md),
   [`../decisions/0024-stacking-themes-profiles.md`](../decisions/0024-stacking-themes-profiles.md),
   [`../decisions/0025-pinned-apps-placement.md`](../decisions/0025-pinned-apps-placement.md)
 - Sibling contracts: [`settings.md`](settings.md),
   [`layout.md`](layout.md)
+
+## Icon size tokens — exact contract
+
+Dockflow UI icons use exactly three shared size tokens:
+
+| Token | Default | Use |
+| --- | --- | --- |
+| `--icon-size-sm` | `calc(var(--icon-size) * 0.875)` | dense rows, tab/search affordances |
+| `--icon-size` | `1rem` | default UI, file, panel and menu icons |
+| `--icon-size-lg` | `calc(var(--icon-size) * 1.25)` | activity bar, dock, empty states, prominent actions |
+
+`appearance.iconSize` (default 16, slider 12–24) sets the base token
+(`--icon-size` = `iconSize / 16` rem). Small and large derive from it
+unless a profile layer or theme-editor override pins either token
+directly. All three tokens are registered in the theme editor (Shape
+group), so each remains adjustable without adding a surface-specific
+size variable. Surface-specific icon-size variables are not part of
+the contract: activity bar, search, tab controls, layout controls,
+breadcrumbs, account chevron, empty-state and panel-menu icons
+resolve through one of the three tokens.
+
+Runtime bucketing — legacy utility and numeric sizes remain readable
+at call sites, but render through the three tokens:
+
+- Tailwind `size-3.5` and smaller icon classes use `--icon-size-sm`;
+  `size-4` uses `--icon-size`; `size-5` and larger icon classes use
+  `--icon-size-lg` (CSS bucket rules in `packages/client/src/index.css`;
+  explicit `size-(--icon-size*)` token classes pass through).
+- Numeric icon props use the same buckets: at most 14 is small, 15–17
+  is base, 18 or more is large. New literal props use the canonical
+  values 14, 16 or 20.
+- Animated, static, panel, file, brand and custom SVG icons all
+  expose the same bucket behaviour. Dock magnification remains a
+  transform of the whole dock button; the unmagnified glyph uses a
+  shared token. Window-control glyphs remain proportional to their
+  disc because they are chrome glyphs inside a fixed disc, not
+  standalone UI icons.
+
+Enforcement: `.dev/tests/unit/icon-size-tokens.test.ts` verifies that
+CSS and the theme registry expose exactly the three tokens, no
+surface-specific icon-size variable returns in source or profiles,
+icon tokens are never scaled with `calc()` at a call site, new
+literal numeric icon sizes are canonical, and the CSS bucket rules
+cover small, base and large classes. Vendor component libraries
+(`hairline`, `react-bits`) are outside the source scan; Dockflow-owned
+icon wrappers and surfaces are inside it.
+
+Profile inheritance, layer diff, icon packs and theme-file import:
+[styling-engine.md](styling-engine.md). Per-profile settings:
+[settings-theme.md](settings-theme.md).

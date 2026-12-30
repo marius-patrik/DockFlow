@@ -52,3 +52,41 @@ Status: implemented. This file is the module contract code links to; parity stat
 - **Motion package**: first-party adoption wraps the subtree in
   `MotionConfig reducedMotion="user"` and uses the token durations/easings
   as transition values, so JS and CSS motion match.
+
+## One resolver for every motion decision
+
+- `appearance.motion` (`system` | `full` | `reduced` | `off`, default
+  `system`) plus the OS `prefers-reduced-motion` query resolve through
+  one pure function, `resolveMotionPreference(setting, osReduced)` in
+  `packages/client/src/lib/motion-preference.ts`, returning `full` |
+  `reduced` | `off`:
+
+  | Setting | OS reduced | OS not reduced |
+  | --- | --- | --- |
+  | `full` | `full` | `full` |
+  | `reduced` | `reduced` | `reduced` |
+  | `off` | `off` | `off` |
+  | `system` or unknown | `reduced` | `full` |
+
+  So `full` overrides the OS, `reduced`/`off` always still motion,
+  and `system` (and any unknown value) follows the OS.
+- CSS motion keys off the `html[data-motion]` stamp the settings
+  applier writes, with the OS query winning unless the setting is
+  `full` (`packages/client/src/index.css` motion block). JS-driven
+  motion uses the same resolver via `useMotionPreference()` /
+  `useReducedMotion()`, so CSS and JS never disagree. The OS query is
+  one shared `matchMedia` listener (`useSyncExternalStore`), live in
+  both directions.
+- Consumers: animated icons (`useIconAnimationEnabled`:
+  `appearance.animateIcons`, default `true`, AND resolved preference
+  `full`); dock magnification (hover scaling is JS transform motion,
+  so the floating dock magnifies only when the resolved preference is
+  `full`; `general.pinnedDockMagnification` and its context-menu
+  toggle keep their meaning — the preference gates, never rewrites
+  the setting); panel transitions, menus, dialogs, skeleton shimmer
+  and the chat streaming caret (CSS animation/transition, stilled by
+  the global `index.css` motion block under `reduced`/`off`/OS
+  reduced).
+- Verification: `.dev/tests/unit/motion-preference.test.ts` covers the
+  full resolver truth table (every setting × OS state, unknown
+  setting values) and the animation-allowed predicate.

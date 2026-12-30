@@ -49,3 +49,100 @@ staleTime 30 s).
 `.dev/scripts/setup-status-smoke.ts` exercises the pure item builders
 (signed-out, all-ok, attention counting). Headless: empty workspace
 shows the checklist; status bar shows both elements.
+
+## Setup surface and panel menu — design and theme-var contract
+
+Surfaces: `SetupChecklist` (welcome surface, Help centre, and the
+Setup dialog from `SetupStatusElement`; one shared component, dialog
+chrome matches it) and the panel menu (the pinned-list sidebar
+element, `PinnedListElement` in `shell-elements.tsx` — the Explorer /
+Source Control / Repository / … rows). Status: implemented in code
+(component + registered vars below); live-view polish acceptance is
+not claimed here.
+
+Every painted dimension/colour is a theme var with a stock default,
+registered in the theme registry (`packages/lib/src/theme-registry/`,
+groups `Setup` and `Panel menu`) so the theme editor exposes it and
+profile layers can pin it as data. No profile special-case components
+or branches. Defaults chain into the palette (`--card`, `--primary`,
+`--accent`, `--border`, `--muted-foreground`, `--highlight-*`,
+`--shadow-*`) so every theme/profile recolours both surfaces. The
+root rem renders at 14px, so rem values land smaller than named —
+size vars are set for the measured px.
+
+Setup vars (registered default, dark = light unless noted):
+
+| Var | Default |
+| --- | --- |
+| `--setup-width` | `36rem` |
+| `--setup-radius` | `var(--radius-xl)` |
+| `--setup-padding` | `0px` |
+| `--setup-gap` | `1.25rem` |
+| `--setup-background` | `transparent` |
+| `--setup-border` | `transparent` |
+| `--setup-shadow` | `none` |
+| `--setup-title-size` | `1.375rem` |
+| `--setup-label-size` | `1.125rem` |
+| `--setup-hint-size` | `1rem` |
+| `--setup-hint-foreground` | `color-mix(in oklch, var(--foreground) 80%, transparent)` |
+| `--setup-progress-height` | `0.375rem` |
+| `--setup-progress-background` | `var(--muted)` |
+| `--setup-progress-fill` | `var(--primary)` |
+| `--setup-row-radius` | `var(--radius-lg)` |
+| `--setup-row-padding-x` | `0.875rem` |
+| `--setup-row-padding-y` | `1rem` |
+| `--setup-row-gap` | `0.875rem` |
+| `--setup-row-hover-background` | `var(--accent)` |
+| `--setup-row-next-background` | `transparent` |
+| `--setup-row-next-border` | `transparent` |
+| `--setup-chip-size` | `2.25rem` |
+| `--setup-chip-radius` | `999px` |
+| `--setup-chip-background` | `var(--muted)` |
+| `--setup-chip-foreground` | `color-mix(in oklch, var(--foreground) 85%, transparent)` |
+| `--setup-chip-done-background` | `var(--primary)` |
+| `--setup-chip-done-foreground` | `var(--primary-foreground)` |
+
+Panel-menu vars (registered default, dark = light):
+
+| Var | Default |
+| --- | --- |
+| `--panel-menu-row-height` | `var(--density-row-height)` |
+| `--panel-menu-row-gap` | `2px` |
+| `--panel-menu-row-radius` | `var(--radius-md)` |
+| `--panel-menu-row-padding-x` | `0.5rem` |
+| `--panel-menu-font-size` | `0.8125rem` |
+| `--panel-menu-hover-background` | `color-mix(in oklch, var(--highlight-color) 10%, transparent)` |
+| `--panel-menu-active-background` | `var(--highlight-fill)` |
+| `--panel-menu-active-foreground` | `var(--highlight-foreground)` |
+| `--panel-menu-active-indicator` | `transparent` |
+| `--panel-menu-badge-background` | `var(--primary)` |
+| `--panel-menu-badge-foreground` | `var(--primary-foreground)` |
+
+Panel-menu icons resolve through the three shared icon-size tokens
+([appearance.md](appearance.md)); there is no panel-menu icon-size
+var.
+
+Design: Setup is one flat list, no card-in-dialog. The dialog adds
+only its surface and padding (its title is screen-reader-only; the
+checklist heading is the one visible title). Header is title + "n of
+5" and a thin progress line. Steps are single-line rows (plain icon,
+short label, chevron) with per-step icon chips and a done state
+(check chip); only the first unfinished step carries the "Next" pill,
+a semibold label and the only one-line hint text. Server detail
+paragraphs are not repeated in the dialog — attention items the steps
+do not cover get one quiet line of labels. Footer carries dismiss.
+Readable type: measured 18px title, 15px labels, 14px hint at 1.5
+line-height in `--setup-hint-foreground` (80% foreground mix, not
+muted), short hints, generous row padding. Flat/spacious defaults
+live in the `--setup-*` vars (transparent background/border, no
+shadow/padding), so a profile can still pin a card look as data.
+
+Panel menu: compact rows (density-chained height), icon + truncating
+label, active row = accent/highlight surface + indicator bar + medium
+weight, hover surface, count badge as a pill, open-but-inactive dot.
+Collapsed rail keeps icon-only centring (existing index.css contract).
+
+Verification: unit tests for theme-registry coverage of these vars;
+theme-var usage index regenerated when vars change; headless
+screenshot of the welcome setup card, sidebar panel menu and Setup
+dialog.

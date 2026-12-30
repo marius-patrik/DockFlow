@@ -14,7 +14,8 @@ General options still to complete:
 - Type scale registration with weight/tracking inputs; chrome
   dimensions in rem, registered in the theme editor.
 - Shared resizable panel sidebar with persisted per-panel width.
-- Icon size and stroke through the shared icon tokens everywhere.
+- Icon size and stroke through the three shared icon tokens
+  ([appearance.md](appearance.md)) everywhere.
 - Registry-generated CSS defaults, with profile variables checked
   against the registry.
 - Per-panel chrome colour through theme variables for every editor
