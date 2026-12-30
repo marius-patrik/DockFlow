@@ -437,7 +437,7 @@ export function SortableList<T extends { id: string }>({
                   <span
                     key={badge.key}
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-2.5 right-3 rounded-full border border-border bg-card px-1.5 text-[11px] font-medium leading-[18px] tabular-nums text-foreground"
+                    className="pointer-events-none absolute -top-2.5 end-3 rounded-full border border-border bg-card px-1.5 text-[11px] font-medium leading-[18px] tabular-nums text-foreground"
                     ref={(el) => {
                       if (!el || reduced || el.dataset.in) return;
                       el.dataset.in = '1';

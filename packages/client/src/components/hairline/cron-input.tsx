@@ -584,7 +584,7 @@ export function CronInput({
             {morph && (
               <span
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-y-0 left-0 flex items-center whitespace-pre ${TYPE}`}
+                className={`pointer-events-none absolute inset-y-0 start-0 flex items-center whitespace-pre ${TYPE}`}
                 style={{ wordSpacing: '1.1em' }}
               >
                 <MorphOnce key={morph.key} from={morph.from} to={morph.to} onDone={morphDone} />

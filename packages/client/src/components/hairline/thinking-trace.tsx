@@ -374,7 +374,7 @@ export function ThinkingTrace({
           <div className="relative ms-[5px] mt-1 ps-4">
             <span
               aria-hidden="true"
-              className="absolute bottom-1.5 left-[3px] top-0 w-px bg-border"
+              className="absolute bottom-1.5 start-[3px] top-0 w-px bg-border"
             />
             <ul className="flex flex-col gap-0.5 py-1">
               {query && (

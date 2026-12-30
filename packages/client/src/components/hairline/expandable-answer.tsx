@@ -925,7 +925,7 @@ export function ExpandableAnswer({
                   // The rail runs down the left of the list and stops just above the chevron of the row that opens it all.
                   <ul
                     aria-label={textLabels.jumpTo}
-                    className="relative flex flex-col ps-5 before:absolute before:-bottom-[6px] before:left-[7px] before:top-[7px] before:w-px before:bg-border"
+                    className="relative flex flex-col ps-5 before:absolute before:-bottom-[6px] before:start-[7px] before:top-[7px] before:w-px before:bg-border"
                   >
                     {hiddenSections.slice(0, 4).map((section, i) => (
                       <li

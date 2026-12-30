@@ -374,7 +374,7 @@ function GhostChip({ ghost, onDone }: { ghost: Ghost; onDone: (ghost: Ghost) => 
         />
       )}
       {ghost.avatar && (
-        <span data-ghost-avatar="" className="absolute left-1 top-1">
+        <span data-ghost-avatar="" className="absolute start-1 top-1">
           <Avatar image={ghost.avatar.image} name={ghost.avatar.name} size={20} />
         </span>
       )}
@@ -1221,7 +1221,7 @@ export function TagInput({
                       <span
                         data-token-shell=""
                         aria-hidden="true"
-                        className="absolute inset-y-0 left-0 w-full rounded-full transition-[background-color,box-shadow] duration-200"
+                        className="absolute inset-y-0 start-0 w-full rounded-full transition-[background-color,box-shadow] duration-200"
                         style={shellStyle(!!t.error, selected === t.id)}
                       />
                       <span

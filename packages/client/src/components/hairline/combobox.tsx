@@ -1111,7 +1111,7 @@ export function Combobox(props: ComboboxProps) {
             <Chevron
               up={expanded}
               reduced={reduced}
-              className="pointer-events-none absolute right-3 top-[12px] size-3.5"
+              className="pointer-events-none absolute end-3 top-[12px] size-3.5"
             />
             <div
               ref={chipGhosts}
@@ -1528,7 +1528,7 @@ export function Combobox(props: ComboboxProps) {
             setAnnounce('Cleared');
             triggerRef.current?.focus({ preventScroll: true });
           }}
-          className={`absolute top-1/2 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS} ${pill ? 'right-6' : 'right-8'}`}
+          className={`absolute top-1/2 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS} ${pill ? 'end-6' : 'end-8'}`}
           style={{
             opacity: single ? 1 : 0,
             filter: single ? 'none' : 'blur(3px)',

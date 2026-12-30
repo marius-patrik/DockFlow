@@ -172,7 +172,7 @@ export function WaitlistField({
         <button
           type="submit"
           aria-disabled={covering || undefined}
-          className="cursor-pointer disabled:cursor-default aria-disabled:cursor-default absolute bottom-1 right-1 top-1 flex items-center justify-center overflow-hidden rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]"
+          className="cursor-pointer disabled:cursor-default aria-disabled:cursor-default absolute bottom-1 end-1 top-1 flex items-center justify-center overflow-hidden rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]"
           style={{ width: covering ? 'calc(100% - 8px)' : restWidth || undefined, transition }}
         >
           {status === 'pending' && (

@@ -536,7 +536,7 @@ export function TaskCard({
                       </span>
                       <span
                         aria-hidden="true"
-                        className="absolute left-0 right-0 top-1/2 h-px origin-left rounded-full"
+                        className="absolute start-0 end-0 top-1/2 h-px origin-left rounded-full"
                         style={{
                           background: strikeLine,
                           transform: t.done ? 'none' : 'scaleX(0)',

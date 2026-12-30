@@ -270,14 +270,14 @@ export function QuorumTrack({
                           {approved ? (
                             <span
                               aria-hidden="true"
-                              className="absolute -right-0.5 -bottom-0.5 flex size-3.5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-[1.5px] ring-card"
+                              className="absolute -end-0.5 -bottom-0.5 flex size-3.5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-[1.5px] ring-card"
                             >
                               <Check className="size-2 stroke-[3]" />
                             </span>
                           ) : blocked ? (
                             <span
                               aria-hidden="true"
-                              className="absolute -right-0.5 -bottom-0.5 size-3 rounded-full bg-amber-500 ring-[1.5px] ring-card dark:bg-amber-400"
+                              className="absolute -end-0.5 -bottom-0.5 size-3 rounded-full bg-amber-500 ring-[1.5px] ring-card dark:bg-amber-400"
                             />
                           ) : null}
                         </button>

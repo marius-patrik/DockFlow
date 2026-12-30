@@ -787,7 +787,7 @@ export function LiquidLog({
         </div>
 
         <div
-          className="absolute right-4 top-4 grid transition-[grid-template-columns,opacity] duration-[420ms] @[17rem]:right-5 @[17rem]:top-5"
+          className="absolute end-4 top-4 grid transition-[grid-template-columns,opacity] duration-[420ms] @[17rem]:end-5 @[17rem]:top-5"
           style={{
             gridTemplateColumns: canUndo ? '1fr' : '0fr',
             opacity: canUndo ? 1 : 0,
@@ -832,7 +832,7 @@ export function LiquidLog({
             setSaid(`Logged ${fmt(step)}${unitText}.`);
           }}
           onContextMenu={(e) => e.preventDefault()}
-          className={`absolute bottom-4 right-4 flex cursor-pointer touch-manipulation select-none items-center justify-center rounded-full bg-background shadow-[inset_0_0_0_1px_var(--border)] transition-[scale] duration-200 active:scale-[0.9] ${MATERIAL_LIFT} ${FOCUS}`}
+          className={`absolute bottom-4 end-4 flex cursor-pointer touch-manipulation select-none items-center justify-center rounded-full bg-background shadow-[inset_0_0_0_1px_var(--border)] transition-[scale] duration-200 active:scale-[0.9] ${MATERIAL_LIFT} ${FOCUS}`}
           style={{
             width: BUTTON,
             height: BUTTON,

@@ -189,7 +189,7 @@ function Badge({
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute -top-[11px] right-2.5 z-[1] flex h-[22px] items-center rounded-full bg-background p-px shadow-[0_0_0_1px_var(--border)]"
+      className="pointer-events-none absolute -top-[11px] end-2.5 z-[1] flex h-[22px] items-center rounded-full bg-background p-px shadow-[0_0_0_1px_var(--border)]"
       // While the button is open as the card, its padlock is the big one inside; the badge comes back as the card folds.
       style={{
         opacity: hidden ? 0 : 1,

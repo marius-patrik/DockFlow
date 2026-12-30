@@ -468,7 +468,7 @@ function NavRow({ item, active, onPick, linkAs, tip }: RowProps & { tip: TipHand
         {item.work && (
           <WorkMark
             work={item.work}
-            className="absolute -right-0.5 -top-1 rounded-full bg-[var(--as-ground)]"
+            className="absolute -end-0.5 -top-1 rounded-full bg-[var(--as-ground)]"
           />
         )}
       </span>
@@ -631,7 +631,7 @@ function GroupRow({ item, active, onPick, linkAs, group }: RowProps & { group: A
               <span
                 key={work.state === 'running' ? work.note : work.state}
                 aria-hidden="true"
-                className="absolute left-0 flex w-8 justify-center"
+                className="absolute start-0 flex w-8 justify-center"
                 style={{ animation: `as-hop 320ms ${EASE_OUT}` }}
               >
                 {mark}
@@ -668,7 +668,7 @@ function GroupRow({ item, active, onPick, linkAs, group }: RowProps & { group: A
             )}
           </Tag>
           {acts && (
-            <span className="absolute right-[3px] top-1/2 flex -translate-y-1/2">
+            <span className="absolute end-[3px] top-1/2 flex -translate-y-1/2">
               {mode === 'more' ? (
                 <>
                   {group.onRename && (
@@ -1212,7 +1212,7 @@ export function AppShell({
           <div
             aria-hidden="true"
             data-edge=""
-            className="absolute inset-y-0 left-0 z-20 w-3"
+            className="absolute inset-y-0 start-0 z-20 w-3"
             onPointerEnter={(e) => e.pointerType === 'mouse' && setPeek(true)}
             onPointerLeave={endPeek}
           />
@@ -1243,7 +1243,7 @@ export function AppShell({
           {/* It starts as the icon's own square and opens to the right, over whatever is there. */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-0 flex items-center whitespace-nowrap rounded-[var(--as-r)] bg-[var(--as-peek)] ps-[38px] pe-3 text-[13px] font-medium tracking-[-0.005em] text-[var(--as-ink)]"
+            className="pointer-events-none absolute start-3 top-0 flex items-center whitespace-nowrap rounded-[var(--as-r)] bg-[var(--as-peek)] ps-[38px] pe-3 text-[13px] font-medium tracking-[-0.005em] text-[var(--as-ink)]"
             style={{
               height: tip.h,
               transform: `translateY(${tip.y}px)`,
@@ -1440,7 +1440,7 @@ export function AppShell({
                       <span className="relative flex w-8 shrink-0 justify-center">
                         {drawIcon(group.icon, lit)}
                         <span
-                          className="absolute -right-0.5 -top-1 rounded-full bg-[var(--as-under)] p-px"
+                          className="absolute -end-0.5 -top-1 rounded-full bg-[var(--as-under)] p-px"
                           style={{
                             scale: raised ? '1' : '0',
                             transition: `scale 300ms ${EASE_OUT}`,
@@ -1740,7 +1740,7 @@ export function AppShellPage({
           {work && away && (
             <WorkMark
               work={work}
-              className="absolute right-1.5 top-1.5 rounded-full bg-[var(--as-sheet)] ring-2 ring-[var(--as-sheet)]"
+              className="absolute end-1.5 top-1.5 rounded-full bg-[var(--as-sheet)] ring-2 ring-[var(--as-sheet)]"
             />
           )}
         </button>

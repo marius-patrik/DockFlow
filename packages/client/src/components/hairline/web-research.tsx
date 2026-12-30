@@ -337,7 +337,7 @@ function SourceGroup({ sources, reduced }: { sources: ResearchSource[]; reduced:
     <div className="relative mb-1 ms-6">
       <span
         aria-hidden="true"
-        className="absolute -left-3.5 -top-1 h-[13px] w-2.5 rounded-bl-[5px] border-b border-l border-border"
+        className="absolute -start-3.5 -top-1 h-[13px] w-2.5 rounded-bl-[5px] border-b border-l border-border"
       />
       <button
         type="button"
@@ -599,12 +599,12 @@ export function WebResearch({
                       {/* The trail: a hairline down the left, a short branch to each search. */}
                       <span
                         aria-hidden="true"
-                        className="absolute -left-[19px] top-0 w-px bg-border"
+                        className="absolute -start-[19px] top-0 w-px bg-border"
                         style={last ? { height: 15 } : { bottom: 0 }}
                       />
                       <span
                         aria-hidden="true"
-                        className="absolute -left-[19px] top-[15px] h-px w-3 bg-border"
+                        className="absolute -start-[19px] top-[15px] h-px w-3 bg-border"
                       />
                       <div className="flex items-start gap-2 py-1.5 text-[12.5px] leading-[18px] text-muted-foreground">
                         <span className="mt-px flex size-4 shrink-0 items-center justify-center">

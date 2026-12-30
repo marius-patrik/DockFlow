@@ -495,7 +495,7 @@ export function ColorPicker({
                   <span
                     ref={hueThumb}
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-0 top-1/2 size-4 rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_35%,var(--border))]"
+                    className="pointer-events-none absolute start-0 top-1/2 size-4 rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_35%,var(--border))]"
                     style={{ transform: railTransform(color.h / 360, railWidth) }}
                   />
                 </div>
@@ -535,7 +535,7 @@ export function ColorPicker({
                     <span
                       ref={alphaThumb}
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-0 top-1/2 size-4 rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_35%,var(--border))]"
+                      className="pointer-events-none absolute start-0 top-1/2 size-4 rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_35%,var(--border))]"
                       style={{ transform: railTransform(color.a, railWidth) }}
                     />
                   </div>

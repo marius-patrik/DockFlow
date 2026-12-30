@@ -416,7 +416,7 @@ function Incident({
     <article className="relative rounded-[14px] py-3 pe-3 ps-4 shadow-[inset_0_0_0_1px_var(--border)]">
       <span
         aria-hidden="true"
-        className={`absolute top-3 bottom-3 left-0 w-0.5 rounded-full transition-colors duration-500 ${tick}`}
+        className={`absolute top-3 bottom-3 start-0 w-0.5 rounded-full transition-colors duration-500 ${tick}`}
       />
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 text-[13.5px] font-medium tracking-[-0.01em]">{inc.title}</h3>

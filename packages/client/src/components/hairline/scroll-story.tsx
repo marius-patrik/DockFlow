@@ -278,11 +278,11 @@ export function ScrollStory({
           ref={listRef}
           className="relative pb-[calc(var(--story-h)*0.12)] pt-8 @min-[520px]:pt-[calc(var(--story-h)*0.38)]"
         >
-          <span ref={trackRef} aria-hidden="true" className="absolute left-[5px] w-px bg-border" />
+          <span ref={trackRef} aria-hidden="true" className="absolute start-[5px] w-px bg-border" />
           <span
             ref={fillRef}
             aria-hidden="true"
-            className="absolute left-[5px] w-px bg-foreground"
+            className="absolute start-[5px] w-px bg-foreground"
           />
           {steps.map((s, i) => {
             const on = i === active;
@@ -301,7 +301,7 @@ export function ScrollStory({
                     dotRefs.current[i] = el;
                   }}
                   aria-hidden="true"
-                  className="absolute left-0 top-[3px] size-[11px] rounded-full border"
+                  className="absolute start-0 top-[3px] size-[11px] rounded-full border"
                   style={{
                     borderColor: reached ? 'var(--foreground)' : 'var(--border)',
                     backgroundColor: reached ? 'var(--foreground)' : 'var(--background)',

@@ -785,7 +785,7 @@ export function CinemaHero({
                 type="button"
                 onClick={toggleMute}
                 aria-label={phase === "sound" ? "Mute" : "Play with sound"}
-                className={`absolute bottom-2.5 right-2.5 z-10 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] bg-black/55 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-black/70 ${FOCUS}`}
+                className={`absolute bottom-2.5 end-2.5 z-10 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[6px] bg-black/55 px-2.5 text-[12px] font-medium text-white transition-colors hover:bg-black/70 ${FOCUS}`}
               >
                 {phase === "sound" ? <Volume2 className="size-4" strokeWidth={2} /> : <VolumeX className="size-4" strokeWidth={2} />}
                 <span className="hidden @[520px]/screen:inline">{phase === "sound" ? "Sound on" : "Tap for sound"}</span>
@@ -795,7 +795,7 @@ export function CinemaHero({
             {/* how far through the film */}
             <span
               aria-hidden="true"
-              className="absolute bottom-0 left-0 z-10 h-[3px] bg-[var(--ch-signal)]"
+              className="absolute bottom-0 start-0 z-10 h-[3px] bg-[var(--ch-signal)]"
               style={{ width: `${progress * 100}%`, transition: playing ? "width 1s linear" : "none" }}
             />
           </div>

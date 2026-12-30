@@ -219,7 +219,7 @@ function RailSegment({
     <span
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute -bottom-[7px] left-[13px] top-[21px] z-[1] w-px origin-top bg-border"
+      className="pointer-events-none absolute -bottom-[7px] start-[13px] top-[21px] z-[1] w-px origin-top bg-border"
     />
   );
 }

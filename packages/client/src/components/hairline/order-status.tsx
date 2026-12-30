@@ -410,12 +410,12 @@ export function OrderStatus({
                     <li key={e.id} data-row-id={e.id} className="relative flex gap-3 py-2 ps-4">
                       <span
                         aria-hidden="true"
-                        className={`absolute left-0 top-[13px] size-[7px] rounded-full ${i === 0 && !cancelled ? 'bg-primary shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_18%,transparent)]' : 'bg-border'}`}
+                        className={`absolute start-0 top-[13px] size-[7px] rounded-full ${i === 0 && !cancelled ? 'bg-primary shadow-[0_0_0_3px_color-mix(in_oklab,var(--primary)_18%,transparent)]' : 'bg-border'}`}
                       />
                       {i < rows.length - 1 && (
                         <span
                           aria-hidden="true"
-                          className="absolute bottom-[-7px] left-[3px] top-[24px] w-px bg-border"
+                          className="absolute bottom-[-7px] start-[3px] top-[24px] w-px bg-border"
                         />
                       )}
                       <span className="min-w-0 flex-1">

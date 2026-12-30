@@ -673,7 +673,7 @@ export function ChangelogScrubber({
             className="pointer-events-none absolute inset-y-0 left-0 w-px"
             style={{ transform: 'translateX(calc(var(--x) * 1cqw))' }}
           >
-            <span className="absolute left-0 top-[20px] h-[30px] w-px bg-primary" />
+            <span className="absolute start-0 top-[20px] h-[30px] w-px bg-primary" />
             <span className="absolute left-0 top-0 flex h-5 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-primary px-2 font-mono text-[11px] font-medium text-primary-foreground">
               <TextMorph>{current.version ?? dateText(current.date, true)}</TextMorph>
             </span>

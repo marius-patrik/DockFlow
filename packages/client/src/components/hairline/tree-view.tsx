@@ -1038,7 +1038,7 @@ export function TreeView<T extends TreeNode>({
             }}
           >
             <span className="absolute inset-0 rounded-full bg-current" />
-            <span className="absolute -left-1 -top-[3px] size-2 rounded-full border-[1.5px] border-current bg-background" />
+            <span className="absolute -start-1 -top-[3px] size-2 rounded-full border-[1.5px] border-current bg-background" />
           </div>
           <div
             ref={ringRef}

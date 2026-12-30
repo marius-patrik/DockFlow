@@ -969,7 +969,7 @@ export function TimezonePicker({
         )}
       </button>
 
-      {open && <div className="absolute left-0 top-[calc(100%+6px)] z-40 w-full">{panelBody}</div>}
+      {open && <div className="absolute start-0 top-[calc(100%+6px)] z-40 w-full">{panelBody}</div>}
     </div>
   );
 }

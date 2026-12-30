@@ -335,7 +335,7 @@ export default function GhostComplete({
         <div className="relative [margin:0_5px] overflow-hidden [font-family:inherit] leading-[var(--gc-row)] text-[15px] tracking-[-.015em] [font-weight:400] [white-space:pre-wrap] [overflow-wrap:break-word] [word-break:normal] [tab-size:4] text-start">
           <div
             aria-hidden="true"
-            className="absolute w-[max-content] max-w-full top-0 left-0 invisible pointer-events-none [white-space:pre-wrap] [overflow-wrap:break-word]"
+            className="absolute w-[max-content] max-w-full top-0 start-0 invisible pointer-events-none [white-space:pre-wrap] [overflow-wrap:break-word]"
           >
             {text}
             <span ref={marker} className="[display:inline-block] w-0 h-[1px] [vertical-align:top]" />
@@ -343,7 +343,7 @@ export default function GhostComplete({
           <div
             ref={ghost}
             aria-hidden="true"
-            className="absolute left-0 w-full pointer-events-none [white-space:pre-wrap] [overflow-wrap:break-word] [color:color-mix(in_srgb,currentColor_51%,transparent)]"
+            className="absolute start-0 w-full pointer-events-none [white-space:pre-wrap] [overflow-wrap:break-word] [color:color-mix(in_srgb,currentColor_51%,transparent)]"
           >
             {suffix && (
               <motion.span

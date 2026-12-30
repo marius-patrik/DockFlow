@@ -385,7 +385,7 @@ export function AwayDigest({
                   }}
                 >
                   {idleLabel ? (
-                    <span className="absolute top-1 left-2 text-[10px] font-medium text-muted-foreground/85">
+                    <span className="absolute top-1 start-2 text-[10px] font-medium text-muted-foreground/85">
                       {idleLabel}
                     </span>
                   ) : null}

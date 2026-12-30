@@ -309,7 +309,7 @@ export function CreatePassword({
           className="relative isolate overflow-clip rounded-[22px] text-primary-foreground"
           style={STAGE}
         >
-          <p className="absolute left-3.5 top-3 z-10 text-[12.5px] font-medium text-primary-foreground/85">
+          <p className="absolute start-3.5 top-3 z-10 text-[12.5px] font-medium text-primary-foreground/85">
             <TextMorph>{mood}</TextMorph>
           </p>
           <Hide

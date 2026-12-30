@@ -479,7 +479,7 @@ export function PillSelect({
             {/* The pill's label, fading out as the surface grows and back in as it folds. */}
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute inline-flex ${PILL_SIZE[size]} items-center gap-1.5 font-medium whitespace-nowrap ${fit.up ? 'bottom-0' : 'top-0'} ${align === 'start' ? 'left-0' : 'right-0'}`}
+              className={`pointer-events-none absolute inline-flex ${PILL_SIZE[size]} items-center gap-1.5 font-medium whitespace-nowrap ${fit.up ? 'bottom-0' : 'top-0'} ${align === 'start' ? 'start-0' : 'end-0'}`}
               style={{
                 width: pill.width,
                 opacity: expanded ? 0 : 1,

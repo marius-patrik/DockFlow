@@ -233,7 +233,7 @@ export function WorkflowCanvas({
         </div>
         <div
           data-workflow-control
-          className="absolute bottom-3 left-3 flex items-center gap-0.5 rounded-xl border border-border bg-background p-1"
+          className="absolute bottom-3 start-3 flex items-center gap-0.5 rounded-xl border border-border bg-background p-1"
         >
           <button
             type="button"

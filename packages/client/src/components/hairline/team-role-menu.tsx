@@ -364,7 +364,7 @@ export function RoleMenu({
           {/* The pill's label, fading out as the surface grows and back in as it folds. */}
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute right-0 inline-flex h-7 items-center whitespace-nowrap px-2.5 text-[12px] font-medium ${fit.up ? 'bottom-0' : 'top-0'}`}
+            className={`pointer-events-none absolute end-0 inline-flex h-7 items-center whitespace-nowrap px-2.5 text-[12px] font-medium ${fit.up ? 'bottom-0' : 'top-0'}`}
             style={{
               opacity: expanded ? 0 : 1,
               transition: reduced

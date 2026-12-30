@@ -312,7 +312,7 @@ export function CurrencyInput({
           {rolling && (
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-y-0 left-0 flex items-center tabular-nums text-foreground ${sm ? 'px-2.5' : 'px-3'}`}
+              className={`pointer-events-none absolute inset-y-0 start-0 flex items-center tabular-nums text-foreground ${sm ? 'px-2.5' : 'px-3'}`}
             >
               <NumberRoll
                 value={current}

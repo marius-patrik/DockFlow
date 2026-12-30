@@ -275,7 +275,7 @@ export default function PinCluster({
                     {symbol(pin)}
                     {isChosen && (
                       <span
-                        className="absolute right-[-3px] bottom-[-3px] grid size-[17px] place-items-center rounded-full shadow-[0_2px_4px_#0003]"
+                        className="absolute end-[-3px] bottom-[-3px] grid size-[17px] place-items-center rounded-full shadow-[0_2px_4px_#0003]"
                         style={{ background: surfaceColor, color: inkColor }}
                       >
                         <HugeiconsIcon icon={Tick02Icon} size={12} strokeWidth={2.5} />
@@ -291,7 +291,7 @@ export default function PinCluster({
       {active && pages > 1 && (
         <button
           type="button"
-          className="absolute top-[12px] left-[12px] rounded-[10px] border-0 text-inherit cursor-pointer px-[10px] py-[7px] text-[11px]"
+          className="absolute top-[12px] start-[12px] rounded-[10px] border-0 text-inherit cursor-pointer px-[10px] py-[7px] text-[11px]"
           style={{ background: surfaceColor }}
           disabled={disabled}
           onClick={() => {

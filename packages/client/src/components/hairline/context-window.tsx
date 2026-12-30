@@ -374,12 +374,12 @@ export function ContextWindow({
             className="relative w-full cursor-grab touch-none active:cursor-grabbing"
             style={{ aspectRatio: '16 / 9.4' }}
           />
-          <p className="pointer-events-none absolute left-3.5 top-3 z-10 text-[12.5px] font-medium tracking-[-0.01em] text-muted-foreground">
+          <p className="pointer-events-none absolute start-3.5 top-3 z-10 text-[12.5px] font-medium tracking-[-0.01em] text-muted-foreground">
             <TextMorph>{statusLine}</TextMorph>
           </p>
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute right-3.5 top-3 z-10 font-mono text-[12px] font-medium tabular-nums ${
+            className={`pointer-events-none absolute end-3.5 top-3 z-10 font-mono text-[12px] font-medium tabular-nums ${
               stuffed || flash === 'rejected'
                 ? 'text-red-600 dark:text-red-400'
                 : heavy

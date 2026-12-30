@@ -293,7 +293,7 @@ export function ChangelogTimeline({
             <div
               ref={railRef}
               aria-hidden="true"
-              className="absolute bottom-2 top-2 left-[5px] w-px bg-border @[36rem]:left-[133px]"
+              className="absolute bottom-2 top-2 start-[5px] w-px bg-border @[36rem]:left-[133px]"
             >
               <div
                 className="absolute inset-0 origin-top bg-foreground/70"

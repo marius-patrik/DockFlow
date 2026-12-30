@@ -308,7 +308,7 @@ export function Waitlist({
               </span>
             </div>
           </Scene>
-          <p className="absolute left-3.5 top-3 z-10 text-[12.5px] font-medium text-primary-foreground/85">
+          <p className="absolute start-3.5 top-3 z-10 text-[12.5px] font-medium text-primary-foreground/85">
             <TextMorph>{mood}</TextMorph>
           </p>
         </div>

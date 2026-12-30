@@ -810,7 +810,7 @@ export function IpAllowlist({
               />
               {cidrDraft.trim() && (
                 <span
-                  className={`pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors ${
+                  className={`pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 rounded-[5px] px-1.5 py-0.5 font-mono text-[10px] font-medium transition-colors ${
                     !parsedDraft.valid
                       ? 'bg-red-500/12 text-red-600 dark:text-red-400'
                       : parsedDraft.isWildcard

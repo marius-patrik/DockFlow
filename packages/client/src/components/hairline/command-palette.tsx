@@ -318,7 +318,7 @@ function Results({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="absolute inset-y-0 right-0 flex items-center"
+                  className="absolute inset-y-0 end-0 flex items-center"
                   style={swap(state === 'pending', reduced)}
                 >
                   <span
@@ -327,7 +327,7 @@ function Results({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="absolute inset-y-0 right-0 flex items-center text-emerald-600 dark:text-emerald-400"
+                  className="absolute inset-y-0 end-0 flex items-center text-emerald-600 dark:text-emerald-400"
                   style={swap(state === 'done', reduced)}
                 >
                   <Check drawn={state === 'done'} reduced={reduced} />
@@ -731,7 +731,7 @@ export function CommandPalette({
           {from && (
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap ps-3 pe-1.5 text-[13px] text-muted-foreground"
+              className="pointer-events-none absolute start-0 top-0 flex items-center gap-2 whitespace-nowrap ps-3 pe-1.5 text-[13px] text-muted-foreground"
               style={{
                 height: from.height,
                 opacity: isOpen ? 0 : 1,

@@ -219,7 +219,7 @@ export function PresenceBar({
                         <span
                           aria-hidden="true"
                           style={{ backgroundColor: color }}
-                          className="absolute -top-0.5 -right-0.5 size-2 rounded-full ring-[1.5px] ring-card"
+                          className="absolute -top-0.5 -end-0.5 size-2 rounded-full ring-[1.5px] ring-card"
                         />
                       ) : null}
                     </button>

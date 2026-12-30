@@ -274,7 +274,7 @@ export function AnnouncementPill({
               type="button"
               aria-label="Close"
               onClick={() => close()}
-              className={`cursor-pointer absolute right-2.5 top-2.5 z-10 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
+              className={`cursor-pointer absolute end-2.5 top-2.5 z-10 flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
             >
               <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3">
                 <path

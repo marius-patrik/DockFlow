@@ -273,7 +273,7 @@ export default function MentionDeck({
               id={id}
               role="listbox"
               aria-label="Available mentions"
-              className="absolute left-0 w-full max-h-[232px] overflow-y-auto box-border [z-index:5] [overscroll-behavior:contain] rounded-[var(--md-radius)] [padding:6px] [background:var(--md-bg)] [box-shadow:0_10px_24px_#00000016,0_0_0_1px_light-dark(#00000012,transparent)]"
+              className="absolute start-0 w-full max-h-[232px] overflow-y-auto box-border [z-index:5] [overscroll-behavior:contain] rounded-[var(--md-radius)] [padding:6px] [background:var(--md-bg)] [box-shadow:0_10px_24px_#00000016,0_0_0_1px_light-dark(#00000012,transparent)]"
               style={{
                 [side === 'top' ? 'bottom' : 'top']: 'calc(100% + 7px)',
                 transformOrigin: side === 'top' ? 'bottom' : 'top'

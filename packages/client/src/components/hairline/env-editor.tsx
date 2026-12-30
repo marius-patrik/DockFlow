@@ -802,7 +802,7 @@ export function EnvEditor({
                       }`}
                     />
                     {isDup && (
-                      <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-[5px] bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                      <span className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 rounded-[5px] bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-300">
                         Duplicate
                       </span>
                     )}
@@ -841,7 +841,7 @@ export function EnvEditor({
                             aria-label={`Make ${row.key || 'variable'} plain text`}
                             title="Convert to plain variable"
                             onClick={() => updateRow(row.id, { secret: false })}
-                            className={`absolute right-1 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground/65 hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                            className={`absolute end-1 top-1/2 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-[6px] text-muted-foreground/65 hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                           >
                             <Lock className="size-3" strokeWidth={2} />
                           </button>

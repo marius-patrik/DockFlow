@@ -548,7 +548,7 @@ export function AgentPlayback({
         aria-label={userPaused ? 'Play demo' : 'Pause demo'}
         aria-pressed={userPaused}
         onClick={() => setUserPaused((p) => !p)}
-        className={`cursor-pointer absolute right-2.5 top-2 z-10 flex size-7 items-center justify-center rounded-full bg-background text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:text-foreground ${FOCUS}`}
+        className={`cursor-pointer absolute end-2.5 top-2 z-10 flex size-7 items-center justify-center rounded-full bg-background text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-colors hover:text-foreground ${FOCUS}`}
       >
         <span
           aria-hidden="true"

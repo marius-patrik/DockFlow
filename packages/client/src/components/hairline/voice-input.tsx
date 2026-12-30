@@ -404,7 +404,7 @@ export function VoiceInput({
             </span>
             <span
               aria-hidden="true"
-              className={`absolute inset-y-0 flex items-center text-[13px] font-medium ${end ? 'right-1' : 'left-1'} ${transcribing ? SHEEN : ''}`}
+              className={`absolute inset-y-0 flex items-center text-[13px] font-medium ${end ? 'end-1' : 'start-1'} ${transcribing ? SHEEN : ''}`}
               style={appear(transcribing, reduced)}
             >
               <TextMorph>{transcribing ? 'Transcribing' : 'Listening'}</TextMorph>

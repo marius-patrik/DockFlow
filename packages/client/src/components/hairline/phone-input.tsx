@@ -1063,7 +1063,7 @@ export function PhoneInput({
         <div
           role="dialog"
           aria-label="Choose country calling code"
-          className={`absolute left-0 top-[calc(100%_+_6px)] z-40 w-full overflow-hidden rounded-[14px] border border-border bg-card text-card-foreground ${MATERIAL_LIFT}`}
+          className={`absolute start-0 top-[calc(100%_+_6px)] z-40 w-full overflow-hidden rounded-[14px] border border-border bg-card text-card-foreground ${MATERIAL_LIFT}`}
         >
           <div className="flex items-center gap-2 border-b border-border px-3 py-2">
             <Search

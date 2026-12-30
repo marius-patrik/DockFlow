@@ -242,7 +242,7 @@ export function Textarea({
           {overflows && (
             <span
               aria-hidden="true"
-              className="absolute right-0 top-0 h-full w-4 touch-none"
+              className="absolute end-0 top-0 h-full w-4 touch-none"
               onPointerDown={(e) => {
                 const el = area.current;
                 if (!el) return;
@@ -271,7 +271,7 @@ export function Textarea({
             >
               <span
                 ref={thumb}
-                className="absolute right-1.5 top-0 w-[3px] rounded-full bg-foreground/25 transition-[opacity,width] duration-300 hover:w-[5px] hover:bg-foreground/35"
+                className="absolute end-1.5 top-0 w-[3px] rounded-full bg-foreground/25 transition-[opacity,width] duration-300 hover:w-[5px] hover:bg-foreground/35"
                 style={{ opacity: 0 }}
               />
             </span>

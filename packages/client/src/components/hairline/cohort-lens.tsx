@@ -320,7 +320,7 @@ export function CohortLens({
                       onPointerLeave={() => setHoveredCohortId(null)}
                       onClick={() => toggleCohortPin(s.id)}
                       style={{ top: `${s.rowCenterYPct}%` }}
-                      className={`absolute left-0 flex w-full -translate-y-1/2 cursor-pointer items-center gap-1.5 pe-1.5 text-start text-[11px] transition-opacity duration-300 motion-reduce:transition-none ${
+                      className={`absolute start-0 flex w-full -translate-y-1/2 cursor-pointer items-center gap-1.5 pe-1.5 text-start text-[11px] transition-opacity duration-300 motion-reduce:transition-none ${
                         mode === 'grid'
                           ? dimmed
                             ? 'opacity-35'
@@ -344,7 +344,7 @@ export function CohortLens({
                     key={`ytick-${tick}`}
                     aria-hidden={mode !== 'curves'}
                     style={{ top: `${retentionToCurveYPct(tick)}%` }}
-                    className={`pointer-events-none absolute right-2.5 -translate-y-1/2 font-mono text-[10px] tabular-nums text-muted-foreground/75 transition-opacity duration-300 motion-reduce:transition-none ${
+                    className={`pointer-events-none absolute end-2.5 -translate-y-1/2 font-mono text-[10px] tabular-nums text-muted-foreground/75 transition-opacity duration-300 motion-reduce:transition-none ${
                       mode === 'curves' ? 'opacity-100' : 'opacity-0'
                     }`}
                   >

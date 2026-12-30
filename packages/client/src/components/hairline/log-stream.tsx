@@ -168,7 +168,7 @@ const Row = React.memo(function Row({ line, open, query, enter, reduced, toggle 
     <>
       <span
         aria-hidden="true"
-        className={`absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full ${TICK[line.level]}`}
+        className={`absolute top-1.5 bottom-1.5 start-0 w-0.5 rounded-full ${TICK[line.level]}`}
       />
       <time
         dateTime={new Date(toTime(line.at)).toISOString()}
@@ -242,7 +242,7 @@ const Row = React.memo(function Row({ line, open, query, enter, reduced, toggle 
                       setCopied('failed');
                     }
                   }}
-                  className={`absolute top-1.5 right-1.5 h-6 cursor-pointer rounded-full px-2 font-sans text-[11px] font-medium transition-colors hover:bg-accent ${copied === 'failed' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground hover:text-foreground'} ${FOCUS}`}
+                  className={`absolute top-1.5 end-1.5 h-6 cursor-pointer rounded-full px-2 font-sans text-[11px] font-medium transition-colors hover:bg-accent ${copied === 'failed' ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground hover:text-foreground'} ${FOCUS}`}
                 >
                   <TextMorph>
                     {copied === 'copied'

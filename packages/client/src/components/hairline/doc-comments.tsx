@@ -1254,7 +1254,7 @@ export function DocComments({
                       e.stopPropagation();
                       setActive((a) => (a === f.id ? null : f.id));
                     }}
-                    className={`absolute -right-9 flex h-6 cursor-pointer items-center gap-1 rounded-full px-1.5 text-[11px] tabular-nums transition-colors ${openId === f.id ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'} ${FOCUS}`}
+                    className={`absolute -end-9 flex h-6 cursor-pointer items-center gap-1 rounded-full px-1.5 text-[11px] tabular-nums transition-colors ${openId === f.id ? 'bg-accent text-foreground' : 'text-muted-foreground hover:bg-accent hover:text-foreground'} ${FOCUS}`}
                     style={{ top: f.top - 2 }}
                   >
                     <MessageSquare className="size-3" strokeWidth={2} aria-hidden="true" />

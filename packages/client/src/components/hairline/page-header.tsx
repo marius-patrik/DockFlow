@@ -388,7 +388,7 @@ function TabStrip({
         <span
           ref={line}
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-foreground"
+          className="pointer-events-none absolute bottom-0 start-0 h-[2px] rounded-full bg-foreground"
           style={{ width: 0 }}
         />
       </div>
@@ -599,7 +599,7 @@ export function PageHeader({
         {parent && (
           <div
             ref={backRef}
-            className="absolute left-3 z-[1] opacity-0 @min-[36rem]:left-4"
+            className="absolute start-3 z-[1] opacity-0 @min-[36rem]:start-4"
             inert
             style={{ top: BAR / 2 - 16 }}
           >
@@ -645,7 +645,7 @@ export function PageHeader({
             {actions.length > 0 && (
               <div
                 ref={actionsRef}
-                className={`flex shrink-0 items-center gap-2 ${breadcrumbs.length ? '@max-[36rem]:absolute @max-[36rem]:right-4 @max-[36rem]:top-2.5' : ''}`}
+                className={`flex shrink-0 items-center gap-2 ${breadcrumbs.length ? '@max-[36rem]:absolute @max-[36rem]:end-4 @max-[36rem]:top-2.5' : ''}`}
               >
                 {secondary.map(actionButton)}
                 {secondary.length > 0 && (

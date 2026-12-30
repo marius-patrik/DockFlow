@@ -505,7 +505,7 @@ export function ModelPicker({
           {/* The pill's label, fading out as the surface grows (and back in as it folds). */}
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute inline-flex h-8 items-center gap-1.5 px-3 text-[12.5px] font-medium ${side === 'top' ? 'bottom-0' : 'top-0'} ${align === 'start' ? 'left-0' : 'right-0'}`}
+            className={`pointer-events-none absolute inline-flex h-8 items-center gap-1.5 px-3 text-[12.5px] font-medium ${side === 'top' ? 'bottom-0' : 'top-0'} ${align === 'start' ? 'start-0' : 'end-0'}`}
             style={{
               opacity: expanded ? 0 : 1,
               transition: reduced

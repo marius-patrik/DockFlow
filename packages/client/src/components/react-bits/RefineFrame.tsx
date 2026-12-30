@@ -399,7 +399,7 @@ const RefineFrame: React.FC<RefineFrameProps> = ({
       {showStatus ? (
         <div
           data-hidden={!chip || undefined}
-          className="pointer-events-none absolute bottom-2.5 left-2.5 inline-flex h-[30px] translate-y-0 items-center gap-1.5 rounded-[10px] pe-2.5 ps-2 opacity-100 backdrop-blur-[12px] shadow-[inset_0_1px_light-dark(rgb(255_255_255/0.14),transparent),0_1px_4px_rgb(0_0_0/0.12)] data-[hidden]:opacity-0 motion-safe:data-[hidden]:translate-y-1 [background:color-mix(in_srgb,var(--rf-bg)_84%,transparent)] [transition:opacity_200ms_ease,translate_200ms_cubic-bezier(0.23,1,0.32,1)] starting:translate-y-1 starting:opacity-0 motion-reduce:[transition:opacity_200ms_ease]"
+          className="pointer-events-none absolute bottom-2.5 start-2.5 inline-flex h-[30px] translate-y-0 items-center gap-1.5 rounded-[10px] pe-2.5 ps-2 opacity-100 backdrop-blur-[12px] shadow-[inset_0_1px_light-dark(rgb(255_255_255/0.14),transparent),0_1px_4px_rgb(0_0_0/0.12)] data-[hidden]:opacity-0 motion-safe:data-[hidden]:translate-y-1 [background:color-mix(in_srgb,var(--rf-bg)_84%,transparent)] [transition:opacity_200ms_ease,translate_200ms_cubic-bezier(0.23,1,0.32,1)] starting:translate-y-1 starting:opacity-0 motion-reduce:[transition:opacity_200ms_ease]"
           aria-hidden="true"
         >
           <span

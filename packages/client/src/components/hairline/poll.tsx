@@ -294,7 +294,7 @@ export function Poll({
                       {!showing && (
                         <span
                           aria-hidden="true"
-                          className="absolute right-0 size-[18px] rounded-full"
+                          className="absolute end-0 size-[18px] rounded-full"
                           style={{
                             boxShadow: `inset 0 0 0 1.5px ${mix('var(--primary-foreground)', 55)}`,
                           }}

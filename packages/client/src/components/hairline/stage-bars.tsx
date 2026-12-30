@@ -256,7 +256,7 @@ export function StageBars({
                   <div className="relative mt-1 h-3.5 @md:mt-1.5 @md:h-[18px]">
                     <div
                       aria-hidden="true"
-                      className="absolute inset-y-0 left-0 rounded-r-[4px]"
+                      className="absolute inset-y-0 start-0 rounded-r-[4px]"
                       style={{
                         width: `${visible ? Math.max(0.5, share * 100) : 0}%`,
                         background: `color-mix(in oklab, ${HUE} ${Math.round(strength * 100)}%, var(--background))`,

@@ -770,7 +770,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
           ref={lightRef}
           width={896}
           height={200}
-          className="absolute -z-10 w-full h-[100px] left-0 bottom-0 rounded-[inherit] [color:var(--pb-spark)] opacity-0 pointer-events-none motion-safe:[transition:opacity_var(--pb-fade)] data-[on]:opacity-100 [background:linear-gradient(transparent_60%,color-mix(in_srgb,var(--pb-spark)_18%,transparent))]"
+          className="absolute -z-10 w-full h-[100px] start-0 bottom-0 rounded-[inherit] [color:var(--pb-spark)] opacity-0 pointer-events-none motion-safe:[transition:opacity_var(--pb-fade)] data-[on]:opacity-100 [background:linear-gradient(transparent_60%,color-mix(in_srgb,var(--pb-spark)_18%,transparent))]"
           data-on={maxed ? '' : undefined}
           aria-hidden="true"
         />

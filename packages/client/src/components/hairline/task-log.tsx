@@ -190,12 +190,12 @@ function Task({
                   {/* The trail: a hairline down from the task, branching to each step, the last one turning the corner. */}
                   <span
                     aria-hidden="true"
-                    className="absolute -left-[16px] top-0 w-px bg-border"
+                    className="absolute -start-[16px] top-0 w-px bg-border"
                     style={last ? { height: 10 } : { bottom: 0 }}
                   />
                   <span
                     aria-hidden="true"
-                    className={`absolute -left-[16px] top-[3px] h-[8px] w-[9px] border-b border-border ${last ? 'rounded-bl-[5px] border-l' : ''}`}
+                    className={`absolute -start-[16px] top-[3px] h-[8px] w-[9px] border-b border-border ${last ? 'rounded-bl-[5px] border-l' : ''}`}
                   />
                   <div className="flex min-h-[26px] flex-wrap items-center gap-x-1.5 gap-y-1 py-[3px] text-[12.5px] leading-5 text-muted-foreground">
                     <span className={live ? SHEEN : ''}>{step.text}</span>

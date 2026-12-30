@@ -304,7 +304,7 @@ function ItemIcon({ item }: { item: SidebarItem }) {
       {item.dot && (
         <span
           aria-hidden="true"
-          className="absolute -right-0.5 -top-0.5 size-[7px] rounded-full bg-primary shadow-[0_0_0_2px_var(--ui-sb-bg)]"
+          className="absolute -end-0.5 -top-0.5 size-[7px] rounded-full bg-primary shadow-[0_0_0_2px_var(--ui-sb-bg)]"
         />
       )}
     </span>
@@ -315,7 +315,7 @@ function Badge({ value }: { value: number }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute right-1.5 top-1/2 -mt-[9px] flex h-[18px] min-w-[18px] items-center justify-center overflow-hidden rounded-full px-[5px] text-[11px] font-medium leading-[1.15] tabular-nums"
+      className="pointer-events-none absolute end-1.5 top-1/2 -mt-[9px] flex h-[18px] min-w-[18px] items-center justify-center overflow-hidden rounded-full px-[5px] text-[11px] font-medium leading-[1.15] tabular-nums"
       style={BADGE}
     >
       <NumberRoll value={value} duration={700} />
@@ -846,7 +846,7 @@ export function Sidebar({
       <>
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute left-1 top-1/2 h-3.5 w-[2.5px] -translate-y-1/2 rounded-full bg-primary transition-opacity duration-0 ${
+          className={`pointer-events-none absolute start-1 top-1/2 h-3.5 w-[2.5px] -translate-y-1/2 rounded-full bg-primary transition-opacity duration-0 ${
             active ? `opacity-100 ${glideDelay}` : 'opacity-0'
           }`}
         />
@@ -1043,7 +1043,7 @@ export function Sidebar({
       {drawer && drawerCloseButton}
       {showDesktopToggle && (
         <div
-          className={`absolute right-2.5 top-1/2 -translate-y-1/2 ${rail ? 'pointer-events-none' : ''}`}
+          className={`absolute end-2.5 top-1/2 -translate-y-1/2 ${rail ? 'pointer-events-none' : ''}`}
           style={LABEL_FAST}
         >
           {desktopToggleButton}
@@ -1077,7 +1077,7 @@ export function Sidebar({
         </span>
         {searchShortcut && (
           <kbd
-            className="absolute right-2 rounded-[5px] px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)]"
+            className="absolute end-2 rounded-[5px] px-1.5 py-0.5 font-sans text-[11px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)]"
             style={LABEL_FAST}
           >
             {searchShortcut}
@@ -1219,7 +1219,7 @@ export function Sidebar({
                   aria-hidden="true"
                   className="pointer-events-none absolute left-0 top-0 rounded-[10px] bg-[var(--ui-sb-active)] opacity-0"
                 >
-                  <span className="absolute left-1 top-1/2 h-3.5 w-[2.5px] -translate-y-1/2 rounded-full bg-primary" />
+                  <span className="absolute start-1 top-1/2 h-3.5 w-[2.5px] -translate-y-1/2 rounded-full bg-primary" />
                 </div>
                 {sections.map((section, i) => (
                   <div key={section.id} className={i ? 'pt-3' : ''}>
@@ -1230,7 +1230,7 @@ export function Sidebar({
                         </span>
                         <span
                           aria-hidden="true"
-                          className="absolute bottom-[11px] left-[14px] h-px w-4 bg-border"
+                          className="absolute bottom-[11px] start-[14px] h-px w-4 bg-border"
                           style={RULE}
                         />
                       </div>
@@ -1278,7 +1278,7 @@ export function Sidebar({
               onPointerCancel={onEdgeUp}
               onDoubleClick={() => setCollapsed(!collapsed)}
               onKeyDown={onEdgeKey}
-              className="group/edge absolute inset-y-0 -right-[5px] z-10 w-[9px] cursor-ew-resize touch-none outline-none"
+              className="group/edge absolute inset-y-0 -end-[5px] z-10 w-[9px] cursor-ew-resize touch-none outline-none"
             >
               <span
                 className={`absolute inset-y-0 left-1/2 w-[2px] -translate-x-1/2 bg-[color-mix(in_oklab,var(--foreground)_22%,transparent)] transition-opacity duration-200 group-hover/edge:opacity-100 group-focus-visible/edge:opacity-100 ${resizing ? 'opacity-100' : 'opacity-0'}`}
@@ -1291,7 +1291,7 @@ export function Sidebar({
         {rail && peekItem && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute left-2 top-0 z-40"
+            className="pointer-events-none absolute start-2 top-0 z-40"
             style={{
               transform: `translateY(${peek!.top}px)`,
               // Closing folds the label back into the rail first, then the fill fades.
@@ -1393,7 +1393,7 @@ export function Sidebar({
             {!drawerOpen && (
               <div
                 aria-hidden="true"
-                className="absolute inset-y-0 left-0 z-10 w-4 touch-none"
+                className="absolute inset-y-0 start-0 z-10 w-4 touch-none"
                 onPointerDown={(e) => startSwipe(e, true)}
                 onPointerMove={moveSwipe}
                 onPointerUp={endSwipe}

@@ -523,7 +523,7 @@ export function CookieBanner({
           ref={askRef}
           inert={phase !== 'ask'}
           aria-hidden={phase !== 'ask' || undefined}
-          className="absolute bottom-0 left-0 p-4"
+          className="absolute bottom-0 start-0 p-4"
           style={{
             width: Math.min(400, room - 32),
             opacity: phase === 'ask' ? 1 : 0,
@@ -601,7 +601,7 @@ export function CookieBanner({
           aria-labelledby={`${id}-title`}
           inert={!prefs}
           aria-hidden={!prefs || undefined}
-          className="absolute bottom-0 left-0 p-4"
+          className="absolute bottom-0 start-0 p-4"
           style={{
             width: Math.min(420, room - 32),
             opacity: prefs ? 1 : 0,

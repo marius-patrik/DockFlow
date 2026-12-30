@@ -2118,12 +2118,12 @@ export function EvidenceLens({
           {/* Right-Edge Minimal Scroll & Finding Minimap Rail */}
           <div
             aria-hidden={minimapTicks.length === 0}
-            className="absolute bottom-3 right-2 top-3 z-10 flex w-3 flex-col items-center"
+            className="absolute bottom-3 end-2 top-3 z-10 flex w-3 flex-col items-center"
           >
             <div className="relative h-full w-[2px] rounded-full bg-border/65">
               <div
                 ref={scrollThumbRef}
-                className="pointer-events-none absolute left-0 w-full rounded-full bg-muted-foreground/35 transition-opacity duration-200"
+                className="pointer-events-none absolute start-0 w-full rounded-full bg-muted-foreground/35 transition-opacity duration-200"
                 style={{ height: '40%', top: '0%' }}
               />
               {minimapTicks.map((t) => (
@@ -2133,7 +2133,7 @@ export function EvidenceLens({
                   title={t.label}
                   aria-label={`Jump to ${t.label}`}
                   onClick={() => selectFinding(t.id)}
-                  className={`absolute -left-[4px] flex h-3 w-[10px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full ${INTERACTION_FOCUS}`}
+                  className={`absolute -start-[4px] flex h-3 w-[10px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full ${INTERACTION_FOCUS}`}
                   style={{ top: `${t.topPct}%` }}
                 >
                   <span

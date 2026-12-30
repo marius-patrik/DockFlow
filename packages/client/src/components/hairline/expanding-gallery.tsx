@@ -83,7 +83,7 @@ export function ExpandingGallery({
               <div className="size-full transition-transform duration-500 ease-out group-hover:scale-[1.025] motion-reduce:transform-none">
                 <GalleryPicture key={image.src} image={image} />
               </div>
-              <span className="absolute bottom-3 right-3 flex size-7 items-center justify-center rounded-full border border-border bg-background text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
+              <span className="absolute bottom-3 end-3 flex size-7 items-center justify-center rounded-full border border-border bg-background text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100">
                 <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </span>
             </div>

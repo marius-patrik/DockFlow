@@ -825,7 +825,7 @@ export function Booking({
                   {zoneLabel}
                 </p>
               </div>
-              <span className="absolute right-5 top-3">
+              <span className="absolute end-5 top-3">
                 <Stamp on={done} reduced={reduced} />
               </span>
             </div>

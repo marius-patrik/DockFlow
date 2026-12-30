@@ -511,7 +511,7 @@ export function PermissionMatrix({
                                         />
                                         <span
                                           aria-hidden="true"
-                                          className={`pointer-events-none absolute -top-1 -right-1 size-[6px] rounded-full bg-primary ring-2 ring-card transition-[opacity,transform] duration-200 ${
+                                          className={`pointer-events-none absolute -top-1 -end-1 size-[6px] rounded-full bg-primary ring-2 ring-card transition-[opacity,transform] duration-200 ${
                                             dirty ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
                                           }`}
                                         />

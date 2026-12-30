@@ -309,7 +309,7 @@ export function CodeBlock({
                   {lineNumbers && (
                     <span
                       aria-hidden="true"
-                      className="sticky left-0 shrink-0 select-none bg-background ps-3.5 pe-4 text-end tabular-nums text-muted-foreground/50"
+                      className="sticky start-0 shrink-0 select-none bg-background ps-3.5 pe-4 text-end tabular-nums text-muted-foreground/50"
                       style={{ width: `calc(${gutter}ch + 2.25rem)` }}
                     >
                       {i + 1}

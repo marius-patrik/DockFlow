@@ -455,7 +455,7 @@ export function FileShare({
                       // The fan is on the outer layer, the pop on the inner one, so the keyframe never undoes the turn.
                       <span
                         key={it.id}
-                        className="absolute left-2 top-0"
+                        className="absolute start-2 top-0"
                         style={{ transform: `rotate(${turn}deg) translateX(${turn * 0.6}px)` }}
                       >
                         <span

@@ -186,7 +186,7 @@ function TopRuler({ width, bandRef }: { width: number; bandRef: React.Ref<HTMLSp
         backgroundRepeat: "no-repeat",
       }}
     >
-      <span ref={bandRef} className="absolute bottom-0 left-0 h-[20px] w-0 opacity-0" style={{ background: "color-mix(in oklab, var(--dh-accent) 22%, transparent)", borderLeft: "1px solid var(--dh-accent)", borderRight: "1px solid var(--dh-accent)" }} />
+      <span ref={bandRef} className="absolute bottom-0 start-0 h-[20px] w-0 opacity-0" style={{ background: "color-mix(in oklab, var(--dh-accent) 22%, transparent)", borderLeft: "1px solid var(--dh-accent)", borderRight: "1px solid var(--dh-accent)" }} />
       {Array.from({ length: marks + 1 }, (_, i) => (
         <span key={i} className="absolute top-[2px] text-[9px] leading-none font-medium tabular-nums" style={{ left: RULER + i * 100 + 3, color: "var(--dh-ink-3)" }}>
           {i * 100}
@@ -495,7 +495,7 @@ export function DeckHero({
       <TopRuler width={width} bandRef={bandRef} />
       <div
         aria-hidden="true"
-        className="absolute top-[20px] bottom-0 left-0 z-20 hidden w-[20px] border-r @min-[720px]:block"
+        className="absolute top-[20px] bottom-0 start-0 z-20 hidden w-[20px] border-r @min-[720px]:block"
         style={{
           background: "var(--dh-ruler)",
           borderColor: "var(--dh-rule)",
@@ -658,7 +658,7 @@ export function DeckHero({
                         {[p.kind, p.year].filter(Boolean).join(" · ")}
                       </span>
                       {p.result && (
-                        <span className="absolute top-0 right-0 block whitespace-nowrap opacity-0 transition-opacity duration-300 [[data-selected]_&]:opacity-100" style={{ color: "var(--dh-accent)" }}>
+                        <span className="absolute top-0 end-0 block whitespace-nowrap opacity-0 transition-opacity duration-300 [[data-selected]_&]:opacity-100" style={{ color: "var(--dh-accent)" }}>
                           {p.result}
                         </span>
                       )}

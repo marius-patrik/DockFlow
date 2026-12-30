@@ -974,7 +974,7 @@ export function WeekCalendar({
               {hours.slice(1).map((h) => (
                 <span
                   key={h}
-                  className="absolute right-2 -translate-y-1/2 text-[10.5px] tabular-nums text-muted-foreground"
+                  className="absolute end-2 -translate-y-1/2 text-[10.5px] tabular-nums text-muted-foreground"
                   style={{ top: (h * 60 - min) * ppm }}
                 >
                   {fmt.hour.format(atMinutes(days[0], h * 60))}
@@ -1192,7 +1192,7 @@ export function WeekCalendar({
                     transition: reduced ? 'none' : `top 1s ${EASE}`,
                   }}
                 >
-                  <span className="absolute -left-[3.5px] -top-[3px] size-[7px] rounded-full bg-primary" />
+                  <span className="absolute -start-[3.5px] -top-[3px] size-[7px] rounded-full bg-primary" />
                 </div>
               )}
             </div>

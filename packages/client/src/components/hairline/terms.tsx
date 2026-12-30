@@ -309,7 +309,7 @@ export function Terms({
           <div className="relative mb-auto me-3 mt-4 min-w-0 flex-1">
             <span
               aria-hidden="true"
-              className="absolute -left-[5px] top-6 size-2.5 rotate-45 rounded-[2px]"
+              className="absolute -start-[5px] top-6 size-2.5 rotate-45 rounded-[2px]"
               style={{ background: PF }}
             />
             <div
