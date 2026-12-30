@@ -14,3 +14,8 @@ export interface GitDiffSelection {
 export const GIT_DIFF_EVENT = 'dockflow:git-diff';
 
 export const pendingDiffHolder: { current: GitDiffSelection | null } = { current: null };
+
+export function requestGitDiff(selection: GitDiffSelection): void {
+  pendingDiffHolder.current = selection;
+  window.dispatchEvent(new CustomEvent<GitDiffSelection>(GIT_DIFF_EVENT, { detail: selection }));
+}

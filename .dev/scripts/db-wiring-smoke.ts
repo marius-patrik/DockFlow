@@ -27,6 +27,10 @@ import { backfillNodes } from '../../packages/server/src/backfill-nodes';
 import { blenderRouter } from '../../packages/server/src/blender';
 import { blobStorageKey } from '../../packages/server/src/blob-storage-key';
 import { type BlobStore, LocalBlobStore } from '../../packages/server/src/blob-store';
+import {
+  completeMultipartBlobUpload,
+  initiateMultipartBlobUpload,
+} from '../../packages/server/src/blob-upload';
 import { listBrowserBookmarks } from '../../packages/server/src/browser/list-browser-bookmarks';
 import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
 import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';

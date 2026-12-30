@@ -575,3 +575,4 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
     </div>
   );
 }
+export { SessionsDialog } from '../SessionsDialog';

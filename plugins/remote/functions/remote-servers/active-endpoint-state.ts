@@ -1,4 +1,4 @@
-import type { RemoteServerEntry } from './remote-server-types';
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 
 /** Shared mutable endpoint state for the split active-endpoint units. */
 export const activeEndpointState = {

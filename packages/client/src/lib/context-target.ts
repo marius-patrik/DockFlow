@@ -65,3 +65,5 @@ interface ProviderEntry {
 }
 
 export const providers = new Map<string, ProviderEntry>();
+export { ctxAttrs } from './ctx-attrs';
+export { useContextActions } from './use-context-actions';

@@ -73,8 +73,8 @@ import { getRemoteHost } from './remote-host/get-remote-host';
  * `needs-auth` gets its own dialog: the endpoint already moved, so
  * signing in happens against that server — never a password here.
  */
-const REGISTRY_CHANGED_EVENT = 'dockflow:remote-servers-changed';
-const STARTUP_DISMISSED_KEY = 'dockflow.remote-servers.startup-dismissed.v1';
+export const REGISTRY_CHANGED_EVENT = 'dockflow:remote-servers-changed';
+export const STARTUP_DISMISSED_KEY = 'dockflow.remote-servers.startup-dismissed.v1';
 
 function useRemoteServerRegistry() {
   const [registry, setRegistry] = useState<RemoteServerRegistry>(() => loadRemoteServerRegistry());
@@ -343,7 +343,7 @@ export function RemoteServerStartupGate() {
   );
 }
 
-const EMPTY_FORM = {
+export const EMPTY_FORM = {
   name: '',
   origin: '',
   authMethod: 'ssh-key',
@@ -357,7 +357,7 @@ const EMPTY_FORM = {
   color: '',
   icon: '',
 };
-type ServerForm = typeof EMPTY_FORM;
+export type ServerForm = typeof EMPTY_FORM;
 
 function formFromEntry(entry: RemoteServerEntry): ServerForm {
   return {

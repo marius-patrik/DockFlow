@@ -19,3 +19,4 @@ export type EditorCursorStyle =
 /** Editor cursor blink styles Monaco accepts. Reduced motion still wins
  * in useMonacoOptions (solid), whatever this resolves to. */
 export type EditorCursorBlinking = 'smooth' | 'blink' | 'phase' | 'expand' | 'solid';
+export { resolveDockAttention } from './resolve-dock-attention';

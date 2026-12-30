@@ -13,3 +13,5 @@ export const COLLAPSED_VISIBLE = new Set([
   'edit-layout-button',
   'layout-controls',
 ]);
+export { ShellLayoutProvider } from './shell-layout-provider';
+export { ShellRegion } from './shell-region';
