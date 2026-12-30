@@ -219,7 +219,11 @@
       "acceptSelectedSuggestion": "enter",
       "acceptAlternativeSelectedSuggestion": "shift+enter",
       "cursorLineStartSelect": "mod+shift+a",
-      "editor.action.quickCommand": "f1"
+      "editor.action.quickCommand": "f1",
+      "cursorLineEndSelect": "mod+shift+e",
+      "lineBreakInsert": "mod+o",
+      "editor.action.joinLines": "mod+j",
+      "editor.action.transposeLetters": "mod+t"
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -324,7 +328,11 @@
       "acceptSelectedSuggestion": "editorTextFocus",
       "acceptAlternativeSelectedSuggestion": "editorTextFocus",
       "cursorLineStartSelect": "editorTextFocus",
-      "editor.action.quickCommand": "editorTextFocus"
+      "editor.action.quickCommand": "editorTextFocus",
+      "cursorLineEndSelect": "editorTextFocus",
+      "lineBreakInsert": "editorTextFocus",
+      "editor.action.joinLines": "editorTextFocus",
+      "editor.action.transposeLetters": "editorTextFocus"
     }
   }
 }

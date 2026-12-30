@@ -335,3 +335,14 @@ settings:
     cursorLineStartSelect: editorTextFocus
     editor.action.quickCommand: editorTextFocus
 
+
+    cursorLineEndSelect: mod+shift+e
+    lineBreakInsert: mod+o
+    editor.action.joinLines: mod+j
+    editor.action.transposeLetters: mod+t
+  keybindings.whenClauses:
+    cursorLineEndSelect: editorTextFocus
+    lineBreakInsert: editorTextFocus
+    editor.action.joinLines: editorTextFocus
+    editor.action.transposeLetters: editorTextFocus
+

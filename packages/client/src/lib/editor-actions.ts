@@ -53,14 +53,10 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
-  ['tab', 'Tab'],
-  ['outdent', 'Outdent'],
-  ['cancelSelection', 'Cancel selection'],
-  ['removeSecondaryCursors', 'Remove secondary cursors'],
-  ['acceptSelectedSuggestion', 'Accept selected suggestion'],
-  ['acceptAlternativeSelectedSuggestion', 'Accept alternative selected suggestion'],
-  ['cursorLineStartSelect', 'Select to line start'],
-  ['editor.action.quickCommand', 'Editor command palette'],
+  ['cursorLineEndSelect', 'Select to line end'],
+  ['lineBreakInsert', 'Insert line break'],
+  ['editor.action.joinLines', 'Join lines'],
+  ['editor.action.transposeLetters', 'Transpose letters'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();
