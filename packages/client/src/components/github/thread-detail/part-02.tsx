@@ -500,9 +500,7 @@ export function PullDetail({
             onClick={() => setSection(value)}
             className={cn(
               'rounded-md px-2 py-1 text-xs hover:bg-accent',
-              section === value
-                ? 'bg-accent font-medium text-accent-foreground'
-                : 'text-muted-foreground',
+              section === value ? 'font-medium' : 'text-muted-foreground',
             )}
           >
             {label}

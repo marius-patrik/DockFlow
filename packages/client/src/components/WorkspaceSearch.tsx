@@ -214,7 +214,6 @@ export function WorkspaceSearchResults({
           className={cn(
             'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md px-2 text-left hover:bg-accent',
             compact ? 'py-1' : 'py-1.5',
-            active && 'bg-accent text-accent-foreground',
           )}
         >
           {!grouped ? (

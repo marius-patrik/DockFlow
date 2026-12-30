@@ -307,10 +307,10 @@ function NotificationRow({
   return (
     <div
       aria-current={selected || undefined}
+      data-highlight-active={selected || undefined}
       className={cn(
         'group flex min-w-0 items-start gap-2 rounded-md px-2 py-2 hover:bg-accent',
         item.unread && 'bg-accent/50',
-        selected && 'bg-accent ring-(length:--border-width) ring-ring',
       )}
     >
       <Button

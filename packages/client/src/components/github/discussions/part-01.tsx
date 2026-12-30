@@ -137,7 +137,7 @@ export function DiscussionsTab({
           onClick={() => setCategoryId(undefined)}
           className={cn(
             'rounded-md px-2 py-1 text-xs hover:bg-accent',
-            !categoryId ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground',
+            !categoryId ? 'font-medium' : 'text-muted-foreground',
           )}
         >
           {t('repository.discussion.allCategories')}
@@ -153,9 +153,7 @@ export function DiscussionsTab({
             onClick={() => setCategoryId(category.id)}
             className={cn(
               'rounded-md px-2 py-1 text-xs hover:bg-accent',
-              categoryId === category.id
-                ? 'bg-accent font-medium text-accent-foreground'
-                : 'text-muted-foreground',
+              categoryId === category.id ? 'font-medium' : 'text-muted-foreground',
             )}
           >
             {category.emoji ? `${category.emoji} ` : ''}

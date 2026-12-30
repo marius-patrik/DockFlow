@@ -431,7 +431,6 @@ export function SourceControl({
         className={cn(
           'group flex w-full min-w-0 items-center gap-1 rounded-md px-1.5 hover:bg-accent',
           compact ? 'py-0.5' : 'py-1',
-          active && 'bg-accent text-accent-foreground',
         )}
       >
         {/* Filename first, directory muted after it: the directory is
