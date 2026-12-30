@@ -6,6 +6,8 @@
  * DeepLinkHost once a session exists. Local `ui.*` intents are not
  * held — they need no session and the shell is usable signed out.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+
 export const PENDING_DEEP_LINKS_KEY = 'dockflow.pendingDeepLinks';
 
 export interface DeepLinkStorage {
@@ -17,7 +19,12 @@ export interface DeepLinkStorage {
 function defaultStorage(): DeepLinkStorage | null {
   try {
     return window.sessionStorage;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'open pending deep-link storage',
+      error,
+      'private-mode session storage refusal drops held deep links',
+    );
     return null;
   }
 }
@@ -29,7 +36,12 @@ function readQueue(storage: DeepLinkStorage | null): string[] {
     return Array.isArray(parsed)
       ? parsed.filter((entry): entry is string => typeof entry === 'string')
       : [];
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read pending deep links',
+      error,
+      'corrupt held-link queue reads as empty; links can be reopened',
+    );
     return [];
   }
 }
@@ -43,7 +55,12 @@ export function enqueuePendingDeepLink(
   try {
     storage.setItem(PENDING_DEEP_LINKS_KEY, JSON.stringify([...readQueue(storage), raw]));
     return true;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'hold pending deep link',
+      error,
+      'storage refusal returns false so the caller reports the link not held',
+    );
     return false;
   }
 }
