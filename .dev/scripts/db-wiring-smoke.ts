@@ -803,11 +803,11 @@ try {
     .from(musicPlaylistItems)
     .where(eq(musicPlaylistItems.playlistId, playlist!.id));
   check(
-    'playlist membership promotes to one deduped join row at position 0',
+    'playlist membership promotes to one deduped join row with an order key',
     synced === 1 &&
       memberRows.length === 1 &&
       memberRows[0]?.trackId === track!.id &&
-      memberRows[0]?.position === 0,
+      memberRows[0]?.orderKey === 'i',
     `${synced}/${memberRows.length}`,
   );
   const arrayContained = await db
@@ -2744,7 +2744,7 @@ try {
   const revokedLink = await resolveShareLink(db, token);
   check('revoked share link resolves to nothing', revokedLink === null);
   const policyRows = await db.execute<{ count: number }>(
-    sql`select count(*)::int as count from pg_policies where schemaname = 'public'
+    sql`select count(*)::int as count from pg_policies where schemaname in ('app','auth','system')
       and tablename in ('conversation_participants', 'node_shares', 'share_links')`,
   );
   check(

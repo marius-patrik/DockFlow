@@ -407,6 +407,13 @@
       "when": 1798614763978,
       "tag": "0057_postgres-namespaces",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1798614763979,
+      "tag": "0058_playlist-fractional-order-keys",
+      "breakpoints": true
     }
   ]
 }
