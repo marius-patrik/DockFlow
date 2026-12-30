@@ -148,7 +148,6 @@ export const workspaceMembers = pgTable(
   (table) => [
     primaryKey({ columns: [table.workspaceId, table.userId] }),
     index('workspace_members_user_idx').on(table.userId),
-    index('workspace_members_workspace_idx').on(table.workspaceId),
     check('workspace_members_role', sql`${table.role} in ('owner', 'admin', 'member')`),
     pgPolicy('workspace_members_self_select', {
       as: 'permissive',

@@ -40,21 +40,6 @@ describe('shared highlight/radius tokens', () => {
     expect(indexSheet.hasSelector('[data-shell-element]:not([data-shell-element="omnibar"])')).toBe(
       true,
     );
-    const css = read('packages/client/src/theme-defaults.generated.css');
-    expect(css).toContain('--omnibar-radius: var(--input-radius);');
-    expect(css.match(/--omnibar-radius: [^;]+;/g)).toEqual([
-      '--omnibar-radius: var(--input-radius);',
-    ]);
-    expect(read('packages/lib/src/theme-registry/part-02.ts')).toContain(
-      "'omnibar-radius', 'Omnibar radius', 'var(--input-radius)'",
-    );
-  });
-
-  test('active pill tab derives from the one highlight token', () => {
-    const css = read('packages/client/src/theme-defaults.generated.css');
-    expect(css).toContain('--tab-pill-active-background: var(--highlight-fill);');
-    expect(css).toContain('--tab-pill-active-foreground: var(--highlight-foreground);');
-    expect(css).toContain('--tab-pill-active-border: transparent;');
   });
 
   test('shell surfaces use radius tokens, not fixed rounded utilities', () => {

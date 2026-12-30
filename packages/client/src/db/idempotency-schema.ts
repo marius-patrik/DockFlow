@@ -40,7 +40,6 @@ export const idempotencyKeys = pgTable(
   },
   (table) => [
     primaryKey({ columns: [table.workspaceId, table.actorId, table.key] }),
-    index('idempotency_keys_workspace_idx').on(table.workspaceId, table.actorId),
     index('idempotency_keys_expires_idx').on(table.expiresAt),
     check('idempotency_keys_status_check', sql`${table.status} IN ('in_progress', 'completed')`),
     check('idempotency_keys_actor_check', sql`length(${table.actorId}) > 0`),

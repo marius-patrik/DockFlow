@@ -1,8 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolveChevronAction } from '../../../packages/client/src/lib/shell-sidebar/resolve-chevron-action';
+import { tsStructure } from '../../scripts/ts-structure';
 
-const renderer = readFileSync('packages/client/src/components/shell-elements/part-02.tsx', 'utf8');
+const renderer = tsStructure(
+  readFileSync('packages/client/src/components/shell-elements/part-02.tsx', 'utf8'),
+);
 
 describe('placeable chevrons are decorative by default', () => {
   test('unknown/missing actions resolve to decorative, never a toggle', () => {
@@ -11,15 +14,18 @@ describe('placeable chevrons are decorative by default', () => {
     }
   });
   test('decorative chevron is not a button', () => {
-    expect(renderer).toContain("if (action === 'none')");
-    expect(renderer).toContain('aria-hidden="true"');
-    expect(renderer).toContain('pointer-events-none');
+    expect(renderer.comparisons).toContain("action === 'none'");
+    expect(renderer.jsxUsages.some((usage) => usage.includes('aria-hidden="true"'))).toBe(true);
+    expect(renderer.templates.some((template) => template.includes('pointer-events-none'))).toBe(
+      true,
+    );
   });
   test('inspector defaults to decorative, action still adjustable', () => {
-    const panel = readFileSync('plugins/layout/components/ShellEditPanel.tsx', 'utf8');
-    expect(panel).toContain("instance.props?.action ?? 'none'");
-    expect(panel).toContain('<SelectItem value="none">Decorative</SelectItem>');
-    expect(panel).toContain('<SelectItem value="toggle-sidebar">Toggle sidebar</SelectItem>');
+    const panel = tsStructure(readFileSync('plugins/layout/components/ShellEditPanel.tsx', 'utf8'));
+    expect(panel.memberChains).toContain('instance.props?.action');
+    expect(panel.stringLiterals).toContain('none');
+    expect(panel.jsxUsages).toContain('SelectItem value="none"');
+    expect(panel.jsxUsages).toContain('SelectItem value="toggle-sidebar"');
   });
 
   test('explicit toggle actions pass through exactly', () => {

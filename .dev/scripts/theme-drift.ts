@@ -151,7 +151,9 @@ export function measureThemeDrift(): string[] {
   ]);
   const tailwindThemeNamespace = /^--(text|font|tracking|leading)-/;
   let consumedText = '';
-  for (const file of globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root })) {
+  for (const file of globSync('{packages/{client,lib}/src,plugins}/**/*.{ts,tsx,css}', {
+    cwd: root,
+  })) {
     if (file.includes('theme-registry') || file.includes('theme-var-usage-data')) continue;
     consumedText += readFileSync(path.join(root, file), 'utf8');
   }
@@ -182,7 +184,7 @@ export function measureThemeDrift(): string[] {
   // (--available-*) and sonner (--toast-*) set theirs at runtime.
   const defined = new Set<string>(registered);
   const consumedVars = new Set<string>();
-  for (const file of globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', {
+  for (const file of globSync('{packages/{client,lib}/src,plugins}/**/*.{ts,tsx,css}', {
     cwd: root,
   }).sort()) {
     // Vendor consumption is not gated, but vendor definitions count:

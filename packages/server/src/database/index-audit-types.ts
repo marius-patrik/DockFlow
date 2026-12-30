@@ -52,9 +52,9 @@ export interface IndexAuditFacts {
   rangeOrLtreeColumns: number;
   appendTables: IndexAuditAppendTable[];
   /** Representative window before idx_scan = 0 means unused. */
-  minWindowSeconds?: number;
+  minWindowSeconds?: number | undefined;
   /** Append-table size at which a BRIN candidate is named. */
-  brinMinBytes?: number;
+  brinMinBytes?: number | undefined;
 }
 
 export interface RedundantIndexVerdict {

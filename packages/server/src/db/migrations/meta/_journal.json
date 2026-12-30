@@ -321,14 +321,21 @@
       "idx": 45,
       "version": "7",
       "when": 1798614763966,
-      "tag": "0045_file-version-names-brin",
+      "tag": "0045_drop_prefix_redundant_indexes_2",
       "breakpoints": true
     },
     {
       "idx": 46,
       "version": "7",
       "when": 1798614763967,
-      "tag": "0046_record-version-settings-layouts",
+      "tag": "0046_file-version-names-brin",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1798614763968,
+      "tag": "0047_record-version-settings-layouts",
       "breakpoints": true
     }
   ]
