@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import {
   parseCodeSnippets,
@@ -14,14 +10,10 @@ import {
 } from '@dockflow/plugin-code/functions/symbols/parse-workspace-symbol-results';
 import { parseWorkspaceTasks } from '@dockflow/plugin-code/functions/tasks/parse-workspace-tasks';
 import { VSCODE_COMMAND_ALIASES } from '@dockflow/plugin-code/functions/vscode-command-aliases';
-import {
-  listCommands,
-  runCommandById,
-} from '@/lib/keybindings';
-import { listCommands } from '@/lib/list-commands';
-import { replaceDynamicCommands, replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
-import { parseYaml, parseYaml } from '@/lib/parse-yaml';
-import { runCommandById } from '@/lib/run-command-by-id';
+import { listCommands, runCommandById } from '@/lib/keybindings';
+
+import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
+import { parseYaml } from '@/lib/parse-yaml';
 
 describe('vscode commands batch 4', () => {
   test('catalogue has the seven batch-4 ids, debug stays out', () => {

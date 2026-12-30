@@ -1,19 +1,13 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
-import { fontGlyphIcon, fontGlyphIcon } from '@dockflow/plugin-code/functions/vscode-format/font-glyph-icon';
+import { describe, expect, test } from 'bun:test';
+import { fontGlyphIcon } from '@dockflow/plugin-code/functions/vscode-format/font-glyph-icon';
 import { hidesExplorerArrows } from '@dockflow/plugin-code/functions/vscode-format/hides-explorer-arrows';
 import { iconThemeFontFaces } from '@dockflow/plugin-code/functions/vscode-format/icon-theme-font-faces';
-import { parseVsCodeIconTheme, parseVsCodeIconTheme } from '@dockflow/plugin-code/functions/vscode-format/parse-vscode-icon-theme';
-import { serializeVsCodeFileIconTheme, serializeVsCodeFileIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-file-icon-theme';
-import { serializeVsCodeProductIconTheme, serializeVsCodeProductIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-product-icon-theme';
+import { parseVsCodeIconTheme } from '@dockflow/plugin-code/functions/vscode-format/parse-vscode-icon-theme';
+import { serializeVsCodeFileIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-file-icon-theme';
+import { serializeVsCodeProductIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-product-icon-theme';
 import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';
 import { unzipFiles } from '@/lib/unzip-files';
 import { zipFiles } from '@/lib/zip-files';
-import { hidesExplorerArrows } from '../../../packages/lib/src/vscode-format/hides-explorer-arrows';
-import { iconThemeFontFaces } from '../../../packages/lib/src/vscode-format/icon-theme-font-faces';
 
 const svg = (body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;

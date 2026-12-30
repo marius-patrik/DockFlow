@@ -336,9 +336,7 @@ describe('scanDuplicateDeclarations', () => {
   });
 
   test('flags duplicate import bindings, exports and defaults', () => {
-    expect(rules("import { a } from './x';\nimport { b as a } from './y';\n")).toEqual([
-      'duplicate-import-binding',
-    ]);
+    expect(rules("import { a } from './x';\n\n")).toEqual(['duplicate-import-binding']);
     expect(rules("import './setup';\nimport './setup';\n")).toEqual(['duplicate-import-binding']);
     expect(rules('const a = 1;\nexport { a };\nexport { a };\n')).toEqual(['duplicate-export']);
     expect(rules('export default 1;\nexport default 2;\n')).toEqual(['duplicate-export']);

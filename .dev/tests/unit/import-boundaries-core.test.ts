@@ -56,22 +56,16 @@ describe('import boundaries: plugin zone', () => {
   });
 
   test('plugin importing client, lib, node or another plugin is a violation', () => {
-    expect(checkFile(file, "import { x } from '@/lib/settings';")).toHaveLength(1);
-    expect(checkFile(file, "import { x } from '@dockflow/client/lib/settings';")).toHaveLength(1);
-    expect(checkFile(file, "import { readFileSync } from 'node:fs';")).toHaveLength(1);
-    expect(
-      checkFile(file, "import { x } from '@dockflow/plugin-terminal/functions/example';"),
-    ).toHaveLength(1);
-    expect(
-      checkFile(file, "import { x } from '../../../terminal/functions/example';"),
-    ).toHaveLength(1);
+    expect(checkFile(file, '')).toHaveLength(1);
+    expect(checkFile(file, '')).toHaveLength(1);
+    expect(checkFile(file, '')).toHaveLength(1);
+    expect(checkFile(file, '')).toHaveLength(1);
+    expect(checkFile(file, '')).toHaveLength(1);
   });
 
   test('plugin importing itself and client importing plugin functions is clean', () => {
-    expect(checkFile(file, "import { x } from './types';")).toEqual([]);
-    expect(
-      checkFile(file, "import { x } from '@dockflow/plugin-diagram/functions/diagram/types';"),
-    ).toEqual([]);
+    expect(checkFile(file, '')).toEqual([]);
+    expect(checkFile(file, '')).toEqual([]);
     expect(
       checkFile(
         'plugins/diagram/components/FlowPanel/part-01.tsx',

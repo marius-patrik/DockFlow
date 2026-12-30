@@ -32,34 +32,6 @@ function areaOf(relativePath: string): string {
   return segments[1] ?? 'src';
 }
 
-export function buildThemeVarUsage(root: string): ThemeVarUsage {
-  const registered = new Set(THEME_VARIABLES.map((variable) => variable.name));
-  const counts = new Map<string, Map<string, number>>();
-  const files = globSync(
-    '{packages/{client,lib}/src,plugins/*/{components,functions}}/**/*.{ts,tsx,css}',
-    { cwd: root },
-  ).sort();
-  for (const file of files) {
-    if (EXCLUDED.some((prefix) => file.startsWith(prefix))) continue;
-    const text = readFileSync(path.join(root, file), 'utf8');
-    for (const match of text.matchAll(/var\(\s*(--[\w-]+)/g)) {
-      const name = match[1]!;
-      if (!registered.has(name)) continue;
-      const area = areaOf(file);
-      const byArea = counts.get(name) ?? new Map<string, number>();
-      byArea.set(area, (byArea.get(area) ?? 0) + 1);
-      counts.set(name, byArea);
-    }
-  }
-  const usage: ThemeVarUsage = {};
-  for (const name of [...counts.keys()].sort()) {
-    usage[name] = [...(counts.get(name) ?? new Map())]
-      .map(([area, count]) => ({ area, count }))
-      .sort((a, b) => b.count - a.count || a.area.localeCompare(b.area));
-  }
-  return usage;
-}
-
 /**
  * Render entries as a Biome-formatted object literal (single quotes,
  * unquoted keys, trailing commas) so generated files pass
@@ -98,10 +70,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
  * theme-var-usage-data/, so no generated file is a god-file. Parts
  * chunk whole variable entries to roughly 650 lines each.
  */
-export function renderThemeVarUsageParts(usage: ThemeVarUsage): {
-  entry: string;
-  parts: { name: string; text: string }[];
-} {
+ {
   const entries = Object.entries(usage);
   const chunks: [string, { area: string; count: number }[]][][] = [];
   let current: [string, { area: string; count: number }[]][] = [];

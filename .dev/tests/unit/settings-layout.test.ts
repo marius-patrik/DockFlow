@@ -5,9 +5,6 @@ import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/Se
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { registerCommand } from '../../../packages/client/src/lib/register-command';
-import { KeybindingsEditor } from '../../../plugins/preferences/components/KeybindingsEditor';
-import { SettingsForm } from '../../../plugins/preferences/components/SettingsForm';
-import { SettingsNav } from '../../../plugins/preferences/components/SettingsNav';
 
 /**
  * Preferences layout verdicts: nav and content left-aligned, canonical

@@ -267,11 +267,6 @@ export function screenshotComment(input: {
   return lines.join('\n');
 }
 
-/** Screenshots-branch prefix a `dev` landing batch uploads under. */
-export function devScreenshotPrefix(sha: string): string {
-  return `dev-${sha.slice(0, 9)}`;
-}
-
 /**
  * Diff base for a capture run. A landing push reports the previous
  * `dev` tip as its base; a first push (or a missing base) reports
@@ -654,46 +649,12 @@ export interface ScreenshotSurface {
 }
 
 /** Registry order is capture/comment order; shell always first. */
-export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
-  { id: 'shell', label: null, aliases: [] },
-  { id: 'explorer', label: 'Explorer', aliases: ['Files'] },
-  { id: 'source-control', label: 'Source Control', aliases: [] },
-  { id: 'repository', label: 'Repository', aliases: ['GitHub'] },
-  { id: 'diagram', label: 'Diagram', aliases: ['Diagrams'] },
-  { id: 'database', label: 'Database', aliases: [] },
-  { id: 'agent', label: 'Agent', aliases: ['Chat'] },
-  { id: 'browser', label: 'Browser', aliases: [] },
-  { id: 'keychain', label: 'Keychain', aliases: [] },
-  { id: 'document', label: 'Document', aliases: [] },
-  { id: 'image', label: 'Image', aliases: [] },
-  { id: 'slide', label: 'Slide', aliases: [] },
-  { id: 'sheet', label: 'Sheet', aliases: [] },
-  { id: 'vector', label: 'Vector', aliases: ['Illustrator'] },
-  { id: 'terminal', label: 'Terminal', aliases: [] },
-  { id: 'problems', label: 'Problems', aliases: [] },
-  { id: 'remote', label: 'Remote', aliases: [] },
-  { id: 'blender', label: '3D', aliases: ['3D Model', 'Blender'] },
-  { id: 'pcb', label: 'PCB', aliases: ['KiCad', 'Kicad'] },
-  { id: 'cad', label: 'CAD', aliases: [] },
-  { id: 'music', label: 'Music', aliases: [] },
-  { id: 'video', label: 'Video', aliases: [] },
-  { id: 'preferences', label: 'Preferences', aliases: ['Settings'] },
-  { id: 'appearance', label: 'Appearance', aliases: [] },
-  { id: 'layout', label: 'Layout', aliases: ['Layout editor', 'Edit shell layout'] },
-];
-
-export const MAX_SURFACES = 6;
-
 /**
  * Exact text only (same fix as e2e-flow.ts): the statusbar's
  * "sign in for git" contains "Sign in" as a case-insensitive
  * substring and opens no auth dialog, so a substring locator clicks
  * it and capture dies with "auth dialog did not open".
  */
-export const SIGN_IN_BUTTON_TEXT = /^Sign in$/;
-
-export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
-
 /**
  * Path-prefix rules: first match wins per file. Panel areas map to
  * their panel; shell/theme/design-system changes map to shell (plus
@@ -702,83 +663,6 @@ export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
  * docs map to nothing — except this mechanism's own files, which map
  * to shell so the PR that changes screenshot capture proves itself.
  */
-export const RULES: { prefix: string; surfaces: string[] }[] = [
-  { prefix: '.github/workflows/pr-screenshots.yml', surfaces: ['shell'] },
-  { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/panels/AppearancePanel', surfaces: ['appearance'] },
-  { prefix: 'plugins/appearance/', surfaces: ['appearance'] },
-  { prefix: 'packages/client/src/panels/SettingsPanel', surfaces: ['preferences'] },
-  { prefix: 'plugins/preferences/', surfaces: ['preferences'] },
-  { prefix: 'packages/client/src/panels/FileExplorerPanel', surfaces: ['explorer'] },
-  { prefix: 'packages/client/src/panels/GitHubPanel', surfaces: ['repository'] },
-  { prefix: 'packages/client/src/panels/GitPanel', surfaces: ['source-control'] },
-  { prefix: 'packages/client/src/panels/DatabasePanel', surfaces: ['database'] },
-  { prefix: 'packages/client/src/panels/ChatPanel', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/panels/AgentPanel', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/panels/BrowserPanel', surfaces: ['browser'] },
-  { prefix: 'packages/client/src/panels/KeychainPanel', surfaces: ['keychain'] },
-  { prefix: 'packages/client/src/panels/DocumentPanel', surfaces: ['document'] },
-  { prefix: 'plugins/image/components/ImagePanel', surfaces: ['image'] },
-  { prefix: 'packages/client/src/panels/SlidePanel', surfaces: ['slide'] },
-  { prefix: 'plugins/sheet/components/SheetPanel', surfaces: ['sheet'] },
-  { prefix: 'plugins/vector/components/IllustratorPanel', surfaces: ['vector'] },
-  { prefix: 'plugins/terminal/components/TerminalPanel', surfaces: ['terminal'] },
-  { prefix: 'packages/client/src/panels/ProblemsPanel', surfaces: ['problems'] },
-  { prefix: 'packages/client/src/panels/RemotePanel', surfaces: ['remote'] },
-  { prefix: 'packages/client/src/panels/BlenderPanel', surfaces: ['blender'] },
-  { prefix: 'packages/client/src/panels/KicadPanel', surfaces: ['pcb'] },
-  { prefix: 'packages/client/src/panels/CadPanel', surfaces: ['cad'] },
-  { prefix: 'packages/client/src/panels/MusicPanel', surfaces: ['music'] },
-  { prefix: 'packages/client/src/panels/VideoPanel', surfaces: ['video'] },
-  { prefix: 'packages/client/src/panels/EditorPanel', surfaces: ['explorer'] },
-  { prefix: 'packages/client/src/panels/SearchEditorPanel', surfaces: ['explorer'] },
-  { prefix: 'packages/client/src/components/settings/', surfaces: ['preferences', 'appearance'] },
-  { prefix: 'packages/client/src/components/github/', surfaces: ['repository'] },
-  { prefix: 'packages/client/src/components/document/', surfaces: ['document'] },
-  { prefix: 'packages/client/src/components/keychain/', surfaces: ['keychain'] },
-  { prefix: 'packages/client/src/components/music/', surfaces: ['music'] },
-  { prefix: 'packages/client/src/components/video/', surfaces: ['video'] },
-  { prefix: 'packages/client/src/components/cad/', surfaces: ['cad'] },
-  { prefix: 'packages/client/src/components/kicad/', surfaces: ['pcb'] },
-  { prefix: 'plugins/vector/', surfaces: ['vector'] },
-  { prefix: 'plugins/image/', surfaces: ['image'] },
-  { prefix: 'plugins/sheet/components/sheet/', surfaces: ['sheet'] },
-  { prefix: 'packages/client/src/components/slide/', surfaces: ['slide'] },
-  { prefix: 'packages/client/src/components/database/', surfaces: ['database'] },
-  { prefix: 'packages/client/src/components/browser/', surfaces: ['browser'] },
-  { prefix: 'packages/client/src/components/agent/', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/components/agent/', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/components/terminal/', surfaces: ['terminal'] },
-  { prefix: 'packages/client/src/components/explorer/', surfaces: ['explorer'] },
-  { prefix: 'packages/client/src/components/remote/', surfaces: ['remote'] },
-  { prefix: 'packages/client/src/components/blender/', surfaces: ['blender'] },
-  { prefix: 'packages/client/src/lib/document/', surfaces: ['document'] },
-  { prefix: 'packages/client/src/lib/music/', surfaces: ['music'] },
-  { prefix: 'packages/client/src/lib/video/', surfaces: ['video'] },
-  { prefix: 'packages/client/src/lib/cad/', surfaces: ['cad'] },
-  { prefix: 'packages/client/src/lib/kicad/', surfaces: ['pcb'] },
-  { prefix: 'plugins/diagram/', surfaces: ['diagram'] },
-  { prefix: 'plugins/layout/', surfaces: ['layout'] },
-  { prefix: 'plugins/document/', surfaces: ['document'] },
-  { prefix: 'packages/client/src/lib/database/', surfaces: ['database'] },
-  { prefix: 'packages/client/src/lib/blender/', surfaces: ['blender'] },
-  { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'layout'] },
-  { prefix: '.data/resourcepacks/', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/theme', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/index.css', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/i18n/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/components/ui/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/components/hairline/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/components/react-bits/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/components/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/panels/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/App', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/main', surfaces: ['shell'] },
-  { prefix: 'index.html', surfaces: ['shell'] },
-  { prefix: 'public/', surfaces: ['shell'] },
-];
-
 export interface ScreenshotPlan {
   surfaces: ScreenshotSurface[];
   /** Surface ids dropped by the cap, named so nothing hides. */
@@ -792,11 +676,6 @@ export interface ScreenshotPlan {
    */
   keepTour: boolean;
 }
-
-export const TOUR_FILES = [
-  'packages/client/src/components/CoachMarks.tsx',
-  'packages/client/src/lib/coach-marks/',
-];
 
 export interface CapturedSurface {
   id: string;

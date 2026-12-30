@@ -8,7 +8,6 @@ import { isVolatileFormula } from '../../../packages/server/src/is-volatile-form
 import { setCalculationSettings } from '../../../packages/server/src/set-calculation-settings';
 import { workbookToXlsx } from '../../../packages/server/src/sheet-xlsx/workbook-to-xlsx';
 import { xlsxToWorkbook } from '../../../packages/server/src/sheet-xlsx/xlsx-to-workbook';
-import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Calc');

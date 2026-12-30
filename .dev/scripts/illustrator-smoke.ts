@@ -682,8 +682,8 @@ if (failures) process.exit(1);
 console.log('illustrator slice 3 smoke: all ok');
 
 import { pathfinder } from '@dockflow/lib/clipper-boolean';
+
 // Pathfinder full set through the server implementation + Clipper2.
-import { pathfinder } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 
 const sq = (x: number, y: number, s: number): [number, number][][] => [
   [

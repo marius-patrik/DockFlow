@@ -679,7 +679,6 @@ import { setThemeColors } from '../../packages/client/src/lib/set-theme-colors';
 import { themeInfo } from '../../packages/client/src/lib/theme-info';
 import { buildThemeFile } from '../../packages/server/src/build-theme-file';
 import { parseThemeFile } from '../../packages/server/src/parse-theme-file';
-import { buildThemeFile, parseThemeFile } from '../../packages/server/src/sheet-theme-file';
 
 const wb17 = blankWorkbook('Slice17');
 const sheet17 = wb17.sheets[wb17.sheetOrder[0]!]!;

@@ -5,7 +5,6 @@
 import { parseTailscaleStatus } from '@dockflow/lib/tailscale/parse-tailscale-status';
 import { remoteRouter } from '../../packages/server/src/remote';
 import { findTailscaleBinary } from '../../packages/server/src/tailscale/find-tailscale-binary';
-import { parseTailscaleStatus } from '../../plugins/remote/functions/tailscale/parse-tailscale-status';
 
 const checks: Array<[string, boolean]> = [];
 const binary = findTailscaleBinary();

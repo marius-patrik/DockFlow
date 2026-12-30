@@ -12,8 +12,8 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { frameTraceStats } from '../../packages/client/src/lib/perf/frame-trace-stats';
 import { latencyMedian } from '../../packages/client/src/lib/perf/latency-median';
-import type {
-  LayoutShiftEntry,
+import {
+  type LayoutShiftEntry,
   sumLayoutShift,
 } from '../../packages/client/src/lib/perf/sum-layout-shift';
 import { pwtestDir } from './pwtest-dir';

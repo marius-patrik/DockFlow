@@ -49,36 +49,6 @@ export interface ReleaseVersion {
   tag: string;
 }
 
-export function releaseVersionFromCommitCount(
-  commitCount: number,
-  baseVersion: string,
-  channel: 'stable' | 'dev' = 'stable',
-): ReleaseVersion {
-  if (!Number.isInteger(commitCount) || commitCount <= 0) {
-    throw new Error(`commit count must be a positive integer, got ${commitCount}`);
-  }
-  const version = versionForCommitCount(baseVersion, commitCount);
-  // Windows MSI caps the third version field at 65535; patch is the
-  // remainder, so it is the field that grows with the commit count.
-  const patch = Number(version.split('.')[2]);
-  if (patch > 65535) {
-    throw new Error(
-      `version ${version} patch exceeds the MSI version field cap (65535); ` +
-        'increment major/minor so the remainder drops',
-    );
-  }
-  return {
-    commitCount,
-    version,
-    tag: channel === 'dev' ? `v${commitCount}-dev` : `v${commitCount}`,
-  };
-}
-
-export function parseReleaseTag(tag: string): number | null {
-  const match = /^v([0-9]+)(?:-dev)?$/.exec(tag.trim());
-  return match ? Number(match[1]) : null;
-}
-
 const root = path.resolve(import.meta.dir, '../..');
 
 if (import.meta.main) {

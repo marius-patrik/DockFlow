@@ -1,13 +1,6 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
-import { planegcsPrimitives, planegcsPrimitives } from '@dockflow/plugin-cad/functions/planegcs-primitives';
-import {
-  measureDimension,
-  solveSketch,
-} from '@dockflow/plugin-cad/functions/solve-sketch';
+import { describe, expect, test } from 'bun:test';
+import { planegcsPrimitives } from '@dockflow/plugin-cad/functions/planegcs-primitives';
+import { measureDimension, solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
 import { solveSketchPlanegcs } from '../../../packages/server/src/cad/planegcs-solve';
 
 const entities = [

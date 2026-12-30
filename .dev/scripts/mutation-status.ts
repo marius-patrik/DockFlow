@@ -82,31 +82,6 @@ export const MUTATION_TEST_FILES = [
 ];
 
 /** Stryker config for the critical modules named in the autonomy plan. */
-export function mutationConfig() {
-  return {
-    $schema:
-      'https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-schema.json',
-    mutate: [
-      'plugins/keychain/functions/keychain-crypto.ts',
-      'plugins/keychain/functions/keychain-crypto/*.ts',
-      'packages/lib/src/context-bus-core.ts',
-      'plugins/sheet/functions/sheet-model.ts',
-      'plugins/sheet/functions/sheet-model/*.ts',
-      'plugins/cad/functions/solve-sketch.ts',
-      'plugins/cad/functions/planegcs-primitives.ts',
-      'packages/lib/src/keybindings-json/*.ts',
-      'packages/client/src/lib/code-profile/*.ts',
-      'packages/server/src/dwg-convert.ts',
-      'packages/server/src/image-ai-provider.ts',
-    ],
-    testRunner: 'command',
-    commandRunner: { command: `bun test ${MUTATION_TEST_FILES.join(' ')}` },
-    reporters: ['clear-text', 'progress', 'json'],
-    jsonReporter: { fileName: 'reports/mutation/mutation.json' },
-    coverageAnalysis: 'off',
-  };
-}
-
 /**
  * The validly declared `@stryker-mutator/core` version spec, or null.
  *
@@ -134,34 +109,6 @@ export function mutationDependencyDeclared(packageJson: unknown): string | null 
     return trimmed;
   }
   return null;
-}
-
-export function mutationTestingStatus(packageJson: unknown, probe?: MutationProbe): MutationStatus {
-  const declaredVersion = mutationDependencyDeclared(packageJson);
-  const declared = declaredVersion !== null;
-  const state: MutationState = !declared
-    ? 'not-declared'
-    : probe === undefined
-      ? 'declared-unverified'
-      : probe.packagePresent
-        ? 'ready'
-        : 'declared-not-installed';
-  const installed = state === 'ready' || state === 'declared-unverified';
-  const detail =
-    state === 'not-declared'
-      ? 'Stryker not installed: dependency approval needed (@stryker-mutator/core, ADR-0038). Config is ready in stryker.config.json; no mutation score is claimed.'
-      : state === 'declared-not-installed'
-        ? `Stryker declared (${declaredVersion}) but not present in node_modules; run bun install --frozen-lockfile. Failing closed: no registry fetch, no mutation score is claimed.`
-        : 'Stryker installed; run via bun run test:mutation (heavy-gate it locally).';
-  return {
-    installed,
-    declared,
-    declaredVersion,
-    state,
-    detail,
-    requiredPackages: [...MUTATION_REQUIRED_PACKAGES],
-    config: mutationConfig(),
-  };
 }
 
 if (import.meta.main) {

@@ -25,7 +25,6 @@ import { PANEL_IDS } from '../../packages/client/src/lib/layout/panel-ids';
 import { defaultShellLayout } from '../../packages/client/src/lib/shell-layout';
 import { layoutNodeStyle } from '../../packages/lib/src/declarative-layout/layout-node-style';
 
-import { layoutElementCatalogue } from '../../plugins/layout/functions/declarative-layout/layout-element-catalogue';
 import { pwtestDir } from './pwtest-dir';
 import { resolveChromeBin } from './resolve-chrome-bin';
 

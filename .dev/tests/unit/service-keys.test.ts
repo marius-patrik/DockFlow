@@ -17,24 +17,7 @@ import { scrobbleConfigRecord } from '@dockflow/plugin-keychain/functions/servic
 import { isScrobbleService } from '@dockflow/plugin-keychain/functions/service-keys/scrobble-service';
 import { serviceKeyHint } from '@dockflow/plugin-keychain/functions/service-keys/service-key-hint';
 import { isServiceKeyService } from '@dockflow/plugin-keychain/functions/service-keys/service-key-types';
-import { aiProviderConfigRecord } from '../../../packages/lib/src/service-keys/ai-provider-config-record';
-import { buildAudioscrobblerParams } from '../../../packages/lib/src/service-keys/build-audioscrobbler-params';
-import { buildListenBrainzPayload } from '../../../packages/lib/src/service-keys/build-listenbrainz-payload';
-import { decodeOpenSubtitlesCredential } from '../../../packages/lib/src/service-keys/decode-opensubtitles-credential';
-import { decodeScrobbleCredential } from '../../../packages/lib/src/service-keys/decode-scrobble-credential';
-import { encodeOpenSubtitlesCredential } from '../../../packages/lib/src/service-keys/encode-opensubtitles-credential';
-import { encodeScrobbleCredential } from '../../../packages/lib/src/service-keys/encode-scrobble-credential';
-import { normalizeServiceKeyValue } from '../../../packages/lib/src/service-keys/normalize-service-key-value';
-import { openSubtitlesConfigRecord } from '../../../packages/lib/src/service-keys/opensubtitles-config-record';
-import { parseAcoustIdResponse } from '../../../packages/lib/src/service-keys/parse-acoustid-response';
-import { parseFpcalcOutput } from '../../../packages/lib/src/service-keys/parse-fpcalc-output';
-import { resolveAiProviderConfig } from '../../../packages/lib/src/service-keys/resolve-ai-provider-config';
-import { resolveOpenSubtitlesConfig } from '../../../packages/lib/src/service-keys/resolve-opensubtitles-config';
-import { resolveScrobbleConfig } from '../../../packages/lib/src/service-keys/resolve-scrobble-config';
-import { scrobbleConfigRecord } from '../../../packages/lib/src/service-keys/scrobble-config-record';
-import { isScrobbleService } from '../../../packages/lib/src/service-keys/scrobble-service';
-import { serviceKeyHint } from '../../../packages/lib/src/service-keys/service-key-hint';
-import { isServiceKeyService } from '../../../packages/lib/src/service-keys/service-key-types';
+
 import type { OpenSubtitlesFetch } from '../../../packages/server/src/opensubtitles/provider-request';
 import { testOpenSubtitlesConnection } from '../../../packages/server/src/opensubtitles/test-opensubtitles-connection';
 import { signAudioscrobblerParams } from '../../../packages/server/src/scrobble/sign-audioscrobbler-params';

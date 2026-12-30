@@ -13,7 +13,7 @@ import { layoutKeyLabel } from '../../../packages/client/src/lib/locale-text/lay
 import { buildProfileImportReport } from '../../../packages/client/src/lib/profile-import/build-profile-import-report';
 import { buildPrintableShortcutSheet } from '../../../packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet';
 import { advanceChordCapture } from '../../../packages/lib/src/keybinding-conflict/advance-chord-capture';
-import { compareLocaleText } from '../../../packages/lib/src/locale-text/compare-locale-text';
+
 import { formatCurrency } from '../../../packages/lib/src/number-format/format-currency';
 import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
 import {

@@ -1,27 +1,17 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { ToggleChips } from '@dockflow/plugin-forge/components/github/shared';
-import { BoardSidebarLists, BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
-import { FOOTPRINT_LIBRARY, FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
-import { SettingsNav, SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
-import { DrawingPanel, DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
-import { defaultDrawingOptions, defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
+import { BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
+import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
+import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
+import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
-import { ToggleChips } from '../../../plugins/forge/components/github/shared';
-import { BoardSidebarLists } from '../../../plugins/pcb/components/kicad/BoardSidebarLists';
-import { SettingsNav } from '../../../plugins/preferences/components/SettingsNav';
-import { DrawingPanel } from '../../../plugins/vector/components/illustrator/DrawingPanel';
+
 import {
   findingsByFile,
   isGated,
-  isGated,
   KNOWN_FINDINGS,
-  scanSource,
   scanSource,
   scanTree,
 } from '../../scripts/highlight-surfaces';
