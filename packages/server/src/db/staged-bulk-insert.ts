@@ -36,6 +36,13 @@ export interface StagedBulkInsertOptions {
 interface StagedBulkInsertDb {
   execute(query: SQL): PromiseLike<unknown>;
   insert(table: never): { values(rows: never[]): PromiseLike<unknown> };
+  /**
+   * Present on the pooled database handle (and on a transaction, as a
+   * savepoint). Staging runs inside it: a temp table is session-scoped,
+   * so bare pooled `execute` calls can land on different connections
+   * and the staging table would not exist for the next statement.
+   */
+  transaction?: <T>(run: (tx: StagedBulkInsertDb) => Promise<T>) => Promise<T>;
 }
 
 function assertIdentifier(kind: string, value: string): void {
@@ -78,26 +85,36 @@ export async function stagedBulkInsert(
 
   const stage = `dockflow_stage_${table}`;
   const columnList = columns.map((column) => `"${column}"`).join(', ');
-  await db.execute(sql.raw(`drop table if exists pg_temp."${stage}"`));
-  await db.execute(sql.raw(`create temp table "${stage}" (payload jsonb not null) on commit drop`));
-  try {
-    for (let offset = 0; offset < rows.length; offset += chunkSize) {
-      const chunk = rows.slice(offset, offset + chunkSize);
-      const values = sql.join(
-        chunk.map((row) => sql`(${JSON.stringify(row)}::jsonb)`),
-        sql`, `,
-      );
-      await db.execute(sql`insert into ${sql.raw(`"${stage}"`)} (payload) values ${values}`);
-    }
-    await db.execute(
-      sql.raw(
-        `insert into "${table}" (${columnList}) ` +
-          `select ${columnList} from jsonb_populate_recordset(null::"${table}", ` +
-          `(select coalesce(jsonb_agg(payload), '[]'::jsonb) from "${stage}"))`,
-      ),
+  const runStaged = async (session: StagedBulkInsertDb): Promise<number> => {
+    await session.execute(sql.raw(`drop table if exists pg_temp."${stage}"`));
+    await session.execute(
+      sql.raw(`create temp table "${stage}" (payload jsonb not null) on commit drop`),
     );
-  } finally {
-    await db.execute(sql.raw(`drop table if exists pg_temp."${stage}"`));
-  }
-  return rows.length;
+    try {
+      for (let offset = 0; offset < rows.length; offset += chunkSize) {
+        const chunk = rows.slice(offset, offset + chunkSize);
+        const values = sql.join(
+          chunk.map((row) => sql`(${JSON.stringify(row)}::jsonb)`),
+          sql`, `,
+        );
+        await session.execute(
+          sql`insert into ${sql.raw(`pg_temp."${stage}"`)} (payload) values ${values}`,
+        );
+      }
+      await session.execute(
+        sql.raw(
+          `insert into "${table}" (${columnList}) ` +
+            `select ${columnList} from jsonb_populate_recordset(null::"${table}", ` +
+            `(select coalesce(jsonb_agg(payload), '[]'::jsonb) from pg_temp."${stage}"))`,
+        ),
+      );
+    } finally {
+      await session.execute(sql.raw(`drop table if exists pg_temp."${stage}"`));
+    }
+    return rows.length;
+  };
+  // One session for create -> stage -> land -> drop (see the
+  // transaction note on StagedBulkInsertDb); a handle without a
+  // transaction method is already a single session.
+  return db.transaction ? db.transaction(runStaged) : runStaged(db);
 }
