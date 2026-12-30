@@ -24,8 +24,6 @@
  */
 import { omitUndefined } from './omit-undefined';
 
-import { omitUndefined } from './omit-undefined';
-
 export type ExtensionDetailTab = 'details' | 'contributions' | 'changelog' | 'dependencies';
 
 export type ExtensionDetailActionKind =

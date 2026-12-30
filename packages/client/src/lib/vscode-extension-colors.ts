@@ -26,8 +26,6 @@
  */
 import { omitUndefined } from './omit-undefined';
 
-import { omitUndefined } from './omit-undefined';
-
 export const MAX_COLOR_EXTENSIONS = 1_000;
 export const MAX_COLORS_PER_EXTENSION = 1_000;
 export const MAX_COLOR_ID_CHARS = 200;
