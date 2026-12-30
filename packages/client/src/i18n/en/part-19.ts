@@ -52,6 +52,11 @@ export default {
     dataErasePersonal:
       'This is your personal workspace — it erases with your account in Preferences → Account.',
     dataQueueing: 'Queueing…',
+    dataArtefactsTitle: 'Background export artefacts',
+    dataArtefactDownload: 'Download artefact',
+    dataArtefactDownloading: 'Downloading…',
+    dataArtefactMeta: '{{date}} · {{size}} bytes',
+    dataArtefactTruncated: 'truncated',
     dataJobAlreadyQueued: 'Already queued as background job {{jobId}}',
   },
   invite: {

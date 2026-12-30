@@ -1,3 +1,4 @@
+import { auditEvents } from '@dockflow/client/db/audit-schema';
 import { user } from '@dockflow/client/db/auth-schema';
 import {
   type WorkspaceRole,
@@ -6,9 +7,10 @@ import {
   workspaces,
 } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, isNull, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, isNull, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { writeAuditAndOutbox } from './audit-outbox';
+import { isSha256, LocalBlobStore } from './blob-store';
 import { hasHostCapability, listCapabilityGrants } from './host-capability';
 import { INVITE_SIGNUP_GRANT_TTL_MS, recordInviteSignupGrant } from './invite-signup-grant';
 import { enqueueWorkspaceErasure } from './jobs/enqueue-workspace-erasure';
@@ -19,6 +21,7 @@ import { planWorkspaceOwnershipTransfer, type WorkspaceTransferPlan } from './ow
 import { protectedProcedure, requireDb, t } from './procedure';
 import { ensureUserWorkspace } from './user-workspace-data';
 import { eraseWorkspaceData, exportWorkspaceData, workspaceErasureRefusal } from './workspace-data';
+import { exportArtefactMaxBytes, exportArtefactsFromAudit } from './workspace-export-artefacts';
 import {
   canInviteAtRole,
   generateWorkspaceInviteToken,
@@ -74,6 +77,27 @@ async function requireRole(
 }
 
 const workspaceIdInput = z.object({ workspaceId: z.string().uuid() });
+
+/** Audit-tied export artefacts for one workspace, newest first. */
+async function loadExportArtefacts(
+  tx: Parameters<Parameters<Db['transaction']>[0]>[0],
+  workspaceId: string,
+) {
+  const rows = await tx
+    .select({ metadata: auditEvents.metadata, createdAt: auditEvents.createdAt })
+    .from(auditEvents)
+    .where(
+      and(
+        eq(auditEvents.workspaceId, workspaceId),
+        eq(auditEvents.action, 'workspace.exported'),
+        eq(auditEvents.entityId, workspaceId),
+        sql`${auditEvents.metadata} ->> 'blobSha' is not null`,
+      ),
+    )
+    .orderBy(desc(auditEvents.createdAt), desc(auditEvents.id))
+    .limit(50);
+  return exportArtefactsFromAudit(rows);
+}
 
 /** Postgres 23505 anywhere in the Drizzle/pg cause chain (§14 mapper). */
 function isUniqueViolation(error: unknown): boolean {
@@ -667,6 +691,83 @@ export const workspacesRouter = t.router({
         });
         return { jobId: queued.id, deduped: queued.deduped };
       });
+    }),
+
+  /**
+   * Owner-only export artefacts (database.md §2/§9): background
+   * exports recorded in the audit trail for this workspace, newest
+   * first. Synchronous exports carry no artefact and never list.
+   */
+  exportArtefacts: protectedProcedure.input(workspaceIdInput).query(async ({ ctx, input }) => {
+    const db = requireDb();
+    return db.transaction(async (tx) => {
+      await setRlsUserId(tx, ctx.session.user.id);
+      await requireRole(tx, input.workspaceId, ctx.session.user.id, 'owner');
+      return loadExportArtefacts(tx, input.workspaceId);
+    });
+  }),
+
+  /**
+   * Owner-only artefact download: the sha must be tied to this
+   * workspace by its `workspace.exported` audit row and the caller
+   * must still be owner — knowing a sha alone never grants bytes.
+   * Capped (`DOCKFLOW_EXPORT_ARTEFACT_MAX_BYTES`); the download is
+   * audited like the export itself.
+   */
+  exportArtefactDownload: protectedProcedure
+    .input(
+      workspaceIdInput.extend({
+        sha256: z.string().refine(isSha256, 'sha256 must be lowercase sha256 hex'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const artefact = await db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await requireRole(tx, input.workspaceId, ctx.session.user.id, 'owner');
+        const artefacts = await loadExportArtefacts(tx, input.workspaceId);
+        return artefacts.find((entry) => entry.sha256 === input.sha256);
+      });
+      if (!artefact) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Export artefact not found' });
+      }
+      if (artefact.sizeBytes > exportArtefactMaxBytes()) {
+        throw new TRPCError({
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'Export artefact exceeds the download cap',
+        });
+      }
+      const bytes = await new LocalBlobStore().get(artefact.sha256);
+      if (bytes.byteLength > exportArtefactMaxBytes()) {
+        throw new TRPCError({
+          code: 'PAYLOAD_TOO_LARGE',
+          message: 'Export artefact exceeds the download cap',
+        });
+      }
+      await db.transaction(async (tx) => {
+        await setRlsUserId(tx, ctx.session.user.id);
+        await writeAuditAndOutbox(tx, {
+          userId: ctx.session.user.id,
+          actorType: 'user',
+          actorId: ctx.session.user.id,
+          workspaceId: input.workspaceId,
+          action: 'workspace.export.downloaded',
+          entityType: 'workspace',
+          entityId: input.workspaceId,
+          metadata: { blobSha: artefact.sha256, sizeBytes: bytes.byteLength },
+          topic: 'workspace.member.changed',
+          payload: {
+            workspaceId: input.workspaceId,
+            change: 'export-downloaded',
+            blobSha: artefact.sha256,
+          },
+        });
+      });
+      return {
+        sha256: artefact.sha256,
+        sizeBytes: bytes.byteLength,
+        dataBase64: Buffer.from(bytes).toString('base64'),
+      };
     }),
 
   /**

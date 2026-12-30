@@ -52,6 +52,11 @@ export default {
     dataErasePersonal:
       'Toto je váš osobný pracovný priestor — zmaže sa spolu s vaším účtom v Predvoľby → Účet.',
     dataQueueing: 'Zaraďujem…',
+    dataArtefactsTitle: 'Artefakty exportu na pozadí',
+    dataArtefactDownload: 'Stiahnuť artefakt',
+    dataArtefactDownloading: 'Sťahujem…',
+    dataArtefactMeta: '{{date}} · {{size}} bajtov',
+    dataArtefactTruncated: 'skrátené',
     dataJobAlreadyQueued: 'Už zaradené ako úloha na pozadí {{jobId}}',
   },
   invite: {

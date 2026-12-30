@@ -3,6 +3,7 @@ import { workspaces } from '@dockflow/client/db/workspace-schema';
 import { eq } from 'drizzle-orm';
 import { writeAuditAndOutbox } from '../audit-outbox';
 import { exportWorkspaceData } from '../workspace-data';
+import { collectExportObjects } from '../workspace-export-objects';
 import { setRlsUserId } from '../workspace-rls';
 import { jobPayloadOptionalInt, jobPayloadUuid, jobRequestingUserId } from './job-payload';
 import { JOB_KINDS, type JobHandler } from './job-types';
@@ -13,7 +14,9 @@ import { loadJobWorkspace } from './load-job-workspace';
  * redaction and truncation flags as the synchronous
  * `workspaces.exportData`, run by the worker for large workspaces.
  * The artefact is a content-addressed blob (JSON dump + blob
- * manifest); its sha, size and truncation state land in the audit
+ * manifest + the referenced object bytes embedded base64 under
+ * explicit caps, omissions named per object); its sha, size,
+ * truncation and object counts land in the audit
  * trail and outbox event, which is how the requester finds it.
  *
  * Authorization is re-checked at execution: the requesting user
@@ -42,9 +45,14 @@ export const workspaceExportHandler: JobHandler = {
       return exportWorkspaceData(tx, workspaceId, rowCapPerTable ?? 5000);
     });
     if (!exported) return;
-    const bytes = new TextEncoder().encode(JSON.stringify(exported));
+    const objectBytes = await collectExportObjects(context.blobStore, exported.blobs);
+    const artefact = { ...exported, objects: objectBytes.objects };
+    const bytes = new TextEncoder().encode(JSON.stringify(artefact));
     const put = await context.blobStore.put(bytes);
-    const truncated = Object.values(exported.tables).some((table) => table.truncated);
+    const truncated =
+      exported.blobsTruncated ||
+      objectBytes.omitted > 0 ||
+      Object.values(exported.tables).some((table) => table.truncated);
     await context.db.transaction(async (tx) => {
       await setRlsUserId(tx, userId);
       await tx
@@ -79,6 +87,9 @@ export const workspaceExportHandler: JobHandler = {
           sizeBytes: put.sizeBytes,
           tables: Object.keys(exported.tables).length,
           truncated,
+          objectsIncluded: objectBytes.included,
+          objectsOmitted: objectBytes.omitted,
+          objectBytesIncluded: objectBytes.includedBytes,
         },
         requestId: job.requestId,
         topic: 'workspace.member.changed',
@@ -89,6 +100,8 @@ export const workspaceExportHandler: JobHandler = {
           blobSha: put.sha256,
           sizeBytes: put.sizeBytes,
           truncated,
+          objectsIncluded: objectBytes.included,
+          objectsOmitted: objectBytes.omitted,
         },
       });
     });

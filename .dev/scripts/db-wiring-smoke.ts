@@ -1153,9 +1153,18 @@ try {
     ? (JSON.parse(new TextDecoder().decode(await store.get(exportSha))) as {
         workspaceId?: string;
         tables?: Record<string, unknown>;
-        blobs?: unknown[];
+        // biome-ignore lint/style/useNamingConvention: manifest rows carry SQL column names
+        blobs?: { sha256?: string; object_prefix?: string }[];
+        blobsTruncated?: boolean;
+        objects?: {
+          sha256?: string;
+          objectPrefix?: string;
+          dataBase64?: string | null;
+          omittedReason?: string | null;
+        }[];
       })
     : null;
+  const exportedObject = artefact?.objects?.find((object) => object.sha256 === upload1.sha256);
   check(
     'worker runs workspace export job to a content-addressed artefact, deduped enqueue',
     exportTwin.deduped &&
@@ -1164,8 +1173,21 @@ try {
       exportJobRow?.status === 'completed' &&
       artefact?.workspaceId === workspace.id &&
       Object.keys(artefact?.tables ?? {}).length > 0 &&
-      Array.isArray(artefact?.blobs),
-    `job=${exportJob.id} sha=${exportSha.slice(0, 12)} tables=${Object.keys(artefact?.tables ?? {}).length}`,
+      Array.isArray(artefact?.blobs) &&
+      artefact?.blobsTruncated === false &&
+      artefact.blobs.some(
+        (blob) =>
+          blob.sha256 === upload1.sha256 &&
+          blob.object_prefix === `${upload1.sha256.slice(0, 2)}/${upload1.sha256.slice(2, 4)}/`,
+      ) &&
+      exportedObject?.objectPrefix ===
+        `${upload1.sha256.slice(0, 2)}/${upload1.sha256.slice(2, 4)}/` &&
+      exportedObject?.omittedReason === null &&
+      Buffer.from(exportedObject?.dataBase64 ?? '', 'base64').toString() ===
+        `hello blobs ${suffix}` &&
+      Number(exportMeta.objectsIncluded) >= 1 &&
+      exportMeta.objectsOmitted === 0,
+    `job=${exportJob.id} sha=${exportSha.slice(0, 12)} tables=${Object.keys(artefact?.tables ?? {}).length} objects=${exportMeta.objectsIncluded}/${exportMeta.objectsOmitted}`,
   );
 
   const pngBytes = new Uint8Array(

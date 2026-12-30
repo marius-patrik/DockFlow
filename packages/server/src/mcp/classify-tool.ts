@@ -25,6 +25,8 @@ const GATED_PATHS = new Set([
   'workspaces.eraseAsync',
   'workspaces.exportData',
   'workspaces.exportDataAsync',
+  'workspaces.exportArtefacts',
+  'workspaces.exportArtefactDownload',
   'admin.grantCapability',
   'admin.setRole',
   'admin.setHostAccess',

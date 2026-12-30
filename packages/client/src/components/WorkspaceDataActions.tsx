@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -77,6 +77,29 @@ export function WorkspaceDataActions({ workspace }: { workspace: WorkspaceDataTa
       onError,
     }),
   );
+  const artefacts = useQuery({
+    ...trpc.workspaces.exportArtefacts.queryOptions({ workspaceId: workspace.id }),
+    enabled: workspace.role === 'owner',
+  });
+  const artefactDownload = useMutation(
+    trpc.workspaces.exportArtefactDownload.mutationOptions({
+      onSuccess: (artefact) => {
+        const binary = atob(artefact.dataBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let index = 0; index < binary.length; index += 1) {
+          bytes[index] = binary.charCodeAt(index);
+        }
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/json' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `dockflow-workspace-${workspace.slug}-export-artefact.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        toast.add({ title: t('workspaces.dataExportDone', { slug: workspace.slug }) });
+      },
+      onError,
+    }),
+  );
   const eraseNow = useMutation(
     trpc.workspaces.erase.mutationOptions({
       onSuccess: () => {
@@ -102,7 +125,11 @@ export function WorkspaceDataActions({ workspace }: { workspace: WorkspaceDataTa
     confirmSlug,
   });
   const busy =
-    exportNow.isPending || exportQueued.isPending || eraseNow.isPending || eraseQueued.isPending;
+    exportNow.isPending ||
+    exportQueued.isPending ||
+    eraseNow.isPending ||
+    eraseQueued.isPending ||
+    artefactDownload.isPending;
 
   return (
     <section className="grid gap-3">
@@ -134,6 +161,33 @@ export function WorkspaceDataActions({ workspace }: { workspace: WorkspaceDataTa
           </Button>
         ) : null}
       </div>
+      {artefacts.data && artefacts.data.length > 0 ? (
+        <div className="grid gap-2">
+          <h4 className="text-sm font-medium">{t('workspaces.dataArtefactsTitle')}</h4>
+          {artefacts.data.map((artefact) => (
+            <div key={artefact.sha256} className="flex flex-wrap items-center gap-2">
+              <span className="text-sm text-muted-foreground">
+                {t('workspaces.dataArtefactMeta', {
+                  date: new Date(artefact.createdAt).toLocaleString(),
+                  size: artefact.sizeBytes,
+                })}
+                {artefact.truncated ? ` · ${t('workspaces.dataArtefactTruncated')}` : ''}
+              </span>
+              <Button
+                variant="outline"
+                disabled={busy}
+                onClick={() =>
+                  artefactDownload.mutate({ workspaceId: workspace.id, sha256: artefact.sha256 })
+                }
+              >
+                {artefactDownload.isPending
+                  ? t('workspaces.dataArtefactDownloading')
+                  : t('workspaces.dataArtefactDownload')}
+              </Button>
+            </div>
+          ))}
+        </div>
+      ) : null}
       {workspace.kind === 'personal' ? (
         <p className="text-sm text-muted-foreground">{t('workspaces.dataErasePersonal')}</p>
       ) : (
