@@ -154,6 +154,18 @@ settings:
     cursorPageDownSelect: shift+pagedown
     cursorWordLeftSelect: mod+shift+arrowleft
     cursorWordEndRightSelect: mod+shift+arrowright
+    editor.action.setSelectionAnchor: mod+k mod+b
+    editor.action.selectFromAnchorToCursor: mod+k mod+k
+    editor.action.showContextMenu: shift+f10
+    editor.action.removeBrackets: mod+alt+backspace
+    editor.toggleFoldRecursively: mod+k mod+shift+l
+    editor.action.linkedEditing: mod+shift+f2
+    cursorLeft: arrowleft
+    cursorRight: arrowright
+    cursorUp: arrowup
+    cursorDown: arrowdown
+    deleteLeft: backspace
+    deleteRight: delete
   keybindings.whenClauses:
     editor.action.insertLineAfter: editorTextFocus
     actions.find: editorTextFocus
@@ -197,3 +209,16 @@ settings:
     cursorPageDownSelect: editorTextFocus
     cursorWordLeftSelect: editorTextFocus
     cursorWordEndRightSelect: editorTextFocus
+  keybindings.whenClauses:
+    editor.action.setSelectionAnchor: editorTextFocus
+    editor.action.selectFromAnchorToCursor: editorTextFocus
+    editor.action.showContextMenu: editorTextFocus
+    editor.action.removeBrackets: editorTextFocus
+    editor.toggleFoldRecursively: editorTextFocus
+    editor.action.linkedEditing: editorTextFocus
+    cursorLeft: editorTextFocus
+    cursorRight: editorTextFocus
+    cursorUp: editorTextFocus
+    cursorDown: editorTextFocus
+    deleteLeft: editorTextFocus
+    deleteRight: editorTextFocus

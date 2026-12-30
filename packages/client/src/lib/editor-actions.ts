@@ -53,21 +53,22 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
-  // next31: cursor-selection long tail + select all. Ids are Monaco's
-  // own (selection extension lives under bare cursor*Select).
-  ['editor.action.selectAll', 'Select all'],
-  ['cursorLeftSelect', 'Select left'],
-  ['cursorRightSelect', 'Select right'],
-  ['cursorUpSelect', 'Select up'],
-  ['cursorDownSelect', 'Select down'],
-  ['cursorHomeSelect', 'Select to beginning of line'],
-  ['cursorEndSelect', 'Select to end of line'],
-  ['cursorTopSelect', 'Select to beginning of file'],
-  ['cursorBottomSelect', 'Select to end of file'],
-  ['cursorPageUpSelect', 'Select page up'],
-  ['cursorPageDownSelect', 'Select page down'],
-  ['cursorWordLeftSelect', 'Select word left'],
-  ['cursorWordEndRightSelect', 'Select word right'],
+  // next32: selection-anchor/context-menu/bracket/fold/linked-editing
+  // long tail plus bare cursor/delete movement. Ids are Monaco's own
+  // (fold toggling lives under editor.toggle*, movement under bare
+  // cursor*/delete*).
+  ['editor.action.setSelectionAnchor', 'Set selection anchor'],
+  ['editor.action.selectFromAnchorToCursor', 'Select from anchor to cursor'],
+  ['editor.action.showContextMenu', 'Show editor context menu'],
+  ['editor.action.removeBrackets', 'Remove brackets'],
+  ['editor.toggleFoldRecursively', 'Toggle fold recursively'],
+  ['editor.action.linkedEditing', 'Start linked editing'],
+  ['cursorLeft', 'Move cursor left'],
+  ['cursorRight', 'Move cursor right'],
+  ['cursorUp', 'Move cursor up'],
+  ['cursorDown', 'Move cursor down'],
+  ['deleteLeft', 'Delete left'],
+  ['deleteRight', 'Delete right'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();

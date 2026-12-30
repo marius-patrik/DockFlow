@@ -41,12 +41,17 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(36);
+    expect(ids.length).toBe(35);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco's find action id is actions.find and selection extension
-      // lives under bare cursor*Select, not editor.action.*.
+      // Monaco's find action id is actions.find, fold toggling lives
+      // under editor.toggle* and movement under bare cursor*/delete*,
+      // not editor.action.*.
       expect(
-      id.startsWith('editor.action.') || id.startsWith('cursor') || id === 'actions.find',
+      id.startsWith('editor.action.') ||
+        id.startsWith('editor.toggle') ||
+        id.startsWith('cursor') ||
+        id.startsWith('delete') ||
+        id === 'actions.find',
     ).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }
