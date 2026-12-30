@@ -36,7 +36,7 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-29, 263 plans retained); PLAN is canonical when
+(2026-12-30, 232 plans retained); PLAN is canonical when
 they move. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -45,20 +45,21 @@ references stripped in the same change.
 
 | Plan | PLAN rows |
 | --- | --- |
-| [autonomy.md](autonomy.md) | 33 |
-| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 102 |
-| [cordis-plugin-system.md](cordis-plugin-system.md) | 3-4, 6, 37 |
-| [custom-links.md](custom-links.md) | 57, 112 |
-| [database-design.md](database-design.md) | 23 |
-| [game-dev.md](game-dev.md) | 119-126 |
-| [github-without-gh-cli.md](github-without-gh-cli.md) | 5 |
-| [language-pack-format.md](language-pack-format.md) | 54 |
-| [layout-edit-everything.md](layout-edit-everything.md) | 28 |
-| [multipackage-workspace.md](multipackage-workspace.md) | 37 |
-| [museic-signing-renewal.md](museic-signing-renewal.md) | 58 |
-| [project-management.md](project-management.md) | 118 |
-| [update-and-version-switching.md](update-and-version-switching.md) | 105 |
-| [vscode-format-extended.md](vscode-format-extended.md) | 29 |
+| [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | 22, 52 |
+| [autonomy.md](autonomy.md) | 30 |
+| [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md) | 93 |
+| [cordis-plugin-system.md](cordis-plugin-system.md) | 3, 5, 33 |
+| [custom-links.md](custom-links.md) | 48, 103 |
+| [game-dev.md](game-dev.md) | 110-117 |
+| [github-without-gh-cli.md](github-without-gh-cli.md) | 4 |
+| [language-pack-format.md](language-pack-format.md) | 45 |
+| [layout-edit-everything.md](layout-edit-everything.md) | 25 |
+| [multipackage-workspace.md](multipackage-workspace.md) | 33 |
+| [museic-signing-renewal.md](museic-signing-renewal.md) | 49 |
+| [passkeys.md](passkeys.md) | 54 |
+| [project-management.md](project-management.md) | 109 |
+| [update-and-version-switching.md](update-and-version-switching.md) | 96 |
+| [vscode-format-extended.md](vscode-format-extended.md) | 26 |
 
 ## Governing entry points
 
@@ -87,6 +88,10 @@ references stripped in the same change.
 Every retained plan, grouped by family. A plan leaves this index
 only by leaving the directory (retention rule above).
 
+### anyone (1)
+
+[anyone-ssh-and-invites.md](anyone-ssh-and-invites.md)
+
 ### app (1)
 
 [app-version-display.md](app-version-display.md)
@@ -95,7 +100,7 @@ only by leaving the directory (retention rule above).
 
 [async-ownership.md](async-ownership.md)
 
-### autonomy.md (1)
+### autonomy (1)
 
 [autonomy.md](autonomy.md)
 
@@ -203,7 +208,7 @@ only by leaving the directory (retention rule above).
 
 [login-2fa.md](login-2fa.md)
 
-### lsp.md (1)
+### lsp (1)
 
 [lsp.md](lsp.md)
 
@@ -231,7 +236,7 @@ only by leaving the directory (retention rule above).
 
 [one-shell-sidebar.md](one-shell-sidebar.md)
 
-### passkeys.md (1)
+### passkeys (1)
 
 [passkeys.md](passkeys.md)
 
@@ -307,9 +312,9 @@ only by leaving the directory (retention rule above).
 
 [uuidv7-serial-migration.md](uuidv7-serial-migration.md)
 
-### ux (44)
+### ux (12)
 
-[ux-forms-craft-close.md](ux-forms-craft-close.md), [ux-p0-phase1.md](ux-p0-phase1.md), [ux-phase10.md](ux-phase10.md), [ux-phase12.md](ux-phase12.md), [ux-phase14.md](ux-phase14.md), [ux-phase15.md](ux-phase15.md), [ux-phase16.md](ux-phase16.md), [ux-phase17.md](ux-phase17.md), [ux-phase18.md](ux-phase18.md), [ux-phase19.md](ux-phase19.md), [ux-phase20.md](ux-phase20.md), [ux-phase21.md](ux-phase21.md), [ux-phase22.md](ux-phase22.md), [ux-phase23.md](ux-phase23.md), [ux-phase24.md](ux-phase24.md), [ux-phase25.md](ux-phase25.md), [ux-phase26.md](ux-phase26.md), [ux-phase27.md](ux-phase27.md), [ux-phase29.md](ux-phase29.md), [ux-phase30.md](ux-phase30.md), [ux-phase31.md](ux-phase31.md), [ux-phase32.md](ux-phase32.md), [ux-phase33.md](ux-phase33.md), [ux-phase34.md](ux-phase34.md), [ux-phase35.md](ux-phase35.md), [ux-phase36.md](ux-phase36.md), [ux-phase37.md](ux-phase37.md), [ux-phase38.md](ux-phase38.md), [ux-phase39.md](ux-phase39.md), [ux-phase4.md](ux-phase4.md), [ux-phase40.md](ux-phase40.md), [ux-phase41.md](ux-phase41.md), [ux-phase42.md](ux-phase42.md), [ux-phase43.md](ux-phase43.md), [ux-phase44.md](ux-phase44.md), [ux-phase45.md](ux-phase45.md), [ux-phase46.md](ux-phase46.md), [ux-phase48.md](ux-phase48.md), [ux-phase5.md](ux-phase5.md), [ux-phase52.md](ux-phase52.md), [ux-phase6.md](ux-phase6.md), [ux-phase7.md](ux-phase7.md), [ux-phase8.md](ux-phase8.md), [ux-phase9.md](ux-phase9.md)
+[ux-p0-phase1.md](ux-p0-phase1.md), [ux-phase12.md](ux-phase12.md), [ux-phase14.md](ux-phase14.md), [ux-phase17.md](ux-phase17.md), [ux-phase23.md](ux-phase23.md), [ux-phase24.md](ux-phase24.md), [ux-phase25.md](ux-phase25.md), [ux-phase27.md](ux-phase27.md), [ux-phase29.md](ux-phase29.md), [ux-phase33.md](ux-phase33.md), [ux-phase5.md](ux-phase5.md), [ux-phase9.md](ux-phase9.md)
 
 ### video (5)
 
@@ -322,4 +327,3 @@ only by leaving the directory (retention rule above).
 ### yaml (1)
 
 [yaml-swap.md](yaml-swap.md)
-
