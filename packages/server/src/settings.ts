@@ -39,6 +39,7 @@ import { planExtensionCommands } from '@dockflow/client/lib/vscode-extension-com
 import { planExtensionMenus } from '@dockflow/client/lib/vscode-extension-menus';
 import { planExtensionSnippets } from '@dockflow/client/lib/vscode-extension-snippets';
 import { planExtensionDiagnostics } from '@dockflow/client/lib/vscode-extension-diagnostics';
+import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
@@ -268,44 +269,28 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension diagnostics (parity §14, PLAN row 49): parse
-   * diagnostic collections as extensions would publish them, apply
-   * set/delete/clear/dispose operations, and build the Problems
-   * model. Pure computation; nothing is published or persisted.
+   * VS Code extension colour contributions (parity §14, PLAN row 46):
+   * build the `contributes.colors` registry from extension manifests
+   * and resolve it for a theme kind plus user
+   * `workbench.colorCustomizations`. Pure computation; nothing is
+   * registered, painted or persisted.
    */
-  extensionsDiagnostics: protectedProcedure
+  extensionsColors: protectedProcedure
     .input(
       z.object({
-        collections: z
+        extensions: z
           .array(
             z.object({
               extensionId: z.string().max(300),
-              name: z.string().max(200).optional(),
-              entries: z
-                .array(
-                  z.object({
-                    uri: z.string().max(4096),
-                    diagnostics: z.array(z.unknown()).max(1000),
-                  }),
-                )
-                .max(1000)
-                .optional(),
+              colors: z.array(z.unknown()).max(1000).optional(),
             }),
           )
-          .max(100)
+          .max(1000)
           .optional(),
-        operations: z.array(z.unknown()).max(1000).optional(),
-        filter: z
-          .object({
-            severities: z
-              .array(z.enum(['error', 'warning', 'information', 'hint']))
-              .max(4)
-              .optional(),
-            query: z.string().max(500).optional(),
-            uri: z.string().max(4096).optional(),
-          })
-          .optional(),
+        kind: z.enum(['dark', 'light', 'highContrast', 'highContrastLight']).optional(),
+        themeName: z.string().max(200).optional(),
+        customizations: z.record(z.string().max(300), z.unknown()).optional(),
       }),
     )
-    .mutation(({ input }) => planExtensionDiagnostics(input)),
+    .mutation(({ input }) => planExtensionColors(input)),
 });
