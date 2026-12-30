@@ -55,6 +55,16 @@ describe('workspace packages', () => {
     expect(bunfig).toEqual({ install: { linker: 'isolated' } });
   });
 
+  test('the Dockerfile copies every workspace manifest before install', () => {
+    // The image install layer is a pruned checkout: bun refuses to
+    // install when a workspace a remaining workspace depends on is
+    // missing, so each new workspace needs its manifest COPY line.
+    const dockerfile = readFileSync(join(root, 'Dockerfile'), 'utf8');
+    for (const dir of workspaceDirs) {
+      expect(dockerfile).toContain(`COPY ${dir}/package.json ${dir}/package.json`);
+    }
+  });
+
   test('every workspace package is private with clean exports', () => {
     for (const dir of workspaceDirs) {
       const pkg = readPackage(dir);
