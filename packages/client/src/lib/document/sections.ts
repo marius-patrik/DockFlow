@@ -585,6 +585,247 @@ export function applySubdocumentOp(
   }
 }
 
+export interface BalancedColumn {
+  /** Block indexes (relative to the balanced run) in this column. */
+  blocks: number[];
+  height: number;
+}
+
+export interface ColumnBalance {
+  columnCount: number;
+  columns: BalancedColumn[];
+  /** Height of the tallest column after balancing. */
+  balancedHeight: number;
+  /** Tallest minus shortest non-empty column height. */
+  imbalance: number;
+}
+
+interface ColumnBlock {
+  height: number;
+  columnBreakBefore: boolean;
+  keepWithNext: boolean;
+}
+
+function normalizeColumnBlock(value: unknown): ColumnBlock {
+  if (typeof value === 'number') {
+    return {
+      height: Number.isFinite(value) ? Math.min(10000, Math.max(0, value)) : 1,
+      columnBreakBefore: false,
+      keepWithNext: false,
+    };
+  }
+  const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const measured = typeof raw.height === 'number' ? raw.height : raw.lines;
+  return {
+    height:
+      typeof measured === 'number' && Number.isFinite(measured)
+        ? Math.min(10000, Math.max(0, measured))
+        : 1,
+    columnBreakBefore: raw.columnBreakBefore === true,
+    keepWithNext: raw.keepWithNext === true,
+  };
+}
+
+/**
+ * Balance a run of blocks across columns the way Word does at a
+ * continuous section break (§12): contiguous columns, the tallest
+ * column as short as possible, ties resolved toward fuller earlier
+ * columns. A manual column break (`columnBreakBefore`) always starts
+ * a new column — extra columns are added when breaks outnumber the
+ * section's column count — and `keepWithNext` blocks are not left
+ * last in a column unless a manual break forces it. Heights are in
+ * any consistent unit (lines, cm, px); junk measures count as 1.
+ */
+export function balanceColumns(blocks: readonly unknown[], columnCount: unknown): ColumnBalance {
+  const items = blocks.slice(0, 500).map(normalizeColumnBlock);
+  const forced = items.filter((item, i) => i > 0 && item.columnBreakBefore).length;
+  const count = Math.max(
+    1,
+    forced + 1,
+    Math.min(12, Math.round(typeof columnCount === 'number' ? columnCount : 1) || 1),
+  );
+  if (items.length === 0) {
+    return {
+      columnCount: count,
+      columns: Array.from({ length: count }, () => ({ blocks: [], height: 0 })),
+      balancedHeight: 0,
+      imbalance: 0,
+    };
+  }
+  const prefix = [0];
+  for (const item of items) prefix.push((prefix[prefix.length - 1] as number) + item.height);
+  // A column [from, to) is legal when no manual break falls inside it
+  // and its last block is not kept with the next (manual break wins).
+  const legal = (from: number, to: number): boolean => {
+    for (let i = from + 1; i < to; i++) if (items[i]?.columnBreakBefore) return false;
+    if (to < items.length && items[to - 1]?.keepWithNext && !items[to]?.columnBreakBefore)
+      return false;
+    return true;
+  };
+  interface State {
+    max: number;
+    sumSq: number;
+    from: number;
+    prev: State | null;
+  }
+  // dp[c][i]: Pareto frontier for the first i blocks in c columns.
+  let dp: Array<State[] | null> = Array.from({ length: items.length + 1 }, () => null);
+  dp[0] = [{ max: 0, sumSq: 0, from: 0, prev: null }];
+  for (let c = 1; c <= count; c++) {
+    const next: Array<State[] | null> = Array.from({ length: items.length + 1 }, () => null);
+    for (let to = 0; to <= items.length; to++) {
+      const frontier: State[] = [];
+      // Descending `from`: fuller earlier columns are seen first and
+      // win exact ties (equal candidates never replace an incumbent).
+      for (let from = to; from >= 0; from--) {
+        const prevStates = dp[from];
+        if (!prevStates || (from < to && !legal(from, to))) continue;
+        const height = (prefix[to] as number) - (prefix[from] as number);
+        for (const prev of prevStates) {
+          const candidate: State = {
+            max: Math.max(prev.max, height),
+            sumSq: prev.sumSq + height * height,
+            from,
+            prev,
+          };
+          if (
+            frontier.some(
+              (s) => s.max <= candidate.max && s.sumSq <= candidate.sumSq,
+            )
+          )
+            continue;
+          for (let i = frontier.length - 1; i >= 0; i--) {
+            const s = frontier[i] as State;
+            if (candidate.max <= s.max && candidate.sumSq <= s.sumSq) frontier.splice(i, 1);
+          }
+          frontier.push(candidate);
+        }
+      }
+      next[to] = frontier.length > 0 ? frontier : null;
+    }
+    dp = next;
+  }
+  const finals = dp[items.length] ?? [];
+  // Tallest column first, then least squared height; exact ties keep
+  // the incumbent, which the descending `from` scan made the fuller
+  // earlier column.
+  const best = finals.reduce<State | null>(
+    (winner, s) =>
+      !winner || s.max < winner.max || (s.max === winner.max && s.sumSq < winner.sumSq)
+        ? s
+        : winner,
+    null,
+  );
+  const ranges: Array<[number, number]> = [];
+  let state: State | null = best;
+  let to = items.length;
+  while (state && state.prev) {
+    ranges.unshift([state.from, to]);
+    to = state.from;
+    state = state.prev;
+  }
+  while (ranges.length < count) ranges.push([items.length, items.length]);
+  const columns = ranges.map(([from, end]) => ({
+    blocks: Array.from({ length: end - from }, (_, i) => from + i),
+    height: (prefix[end] as number) - (prefix[from] as number),
+  }));
+  const heights = columns.filter((c) => c.blocks.length > 0).map((c) => c.height);
+  return {
+    columnCount: count,
+    columns,
+    balancedHeight: heights.length > 0 ? Math.max(...heights) : 0,
+    imbalance: heights.length > 1 ? Math.max(...heights) - Math.min(...heights) : 0,
+  };
+}
+
+export interface SectionColumnPlan {
+  index: number;
+  columnCount: number;
+  /** Word balances only where a continuous break (or the document
+   * end) closes a multi-column section; other sections fill first. */
+  balanced: boolean;
+  /** Columns of top-level block indexes for this section. */
+  columns: BalancedColumn[];
+  balancedHeight: number;
+  imbalance: number;
+}
+
+/**
+ * Per-section column plan for a document (§6 columns per section +
+ * §12 continuous balancing). `blockHeights` is indexed by top-level
+ * block (number, or `{ height | lines, columnBreakBefore,
+ * keepWithNext }`); manual column breaks and keep-with-next are also
+ * read from block attrs. Balanced sections partition their blocks
+ * with `balanceColumns`; unbalanced multi-column sections fill
+ * columns in order up to `columnCapacity` (one flowing column when
+ * no capacity is supplied).
+ */
+export function planSectionColumns(
+  doc: unknown,
+  baseSetup: PageSetup,
+  blockHeights: readonly unknown[] = [],
+  columnCapacity?: number,
+): SectionColumnPlan[] {
+  const sections = collectSections(doc, baseSetup);
+  const content = blocks(doc);
+  return sections.map((section, i) => {
+    const columnCount = normalizeColumns(section.effectiveSetup.columns).count;
+    const next = sections[i + 1];
+    const balanced = columnCount > 1 && (!next || next.startType === 'continuous');
+    const run: ColumnBlock[] = [];
+    for (let b = section.fromBlock; b < section.toBlock; b++) {
+      const measured = normalizeColumnBlock(blockHeights[b]);
+      const attrs = content[b]?.attrs ?? {};
+      run.push({
+        height: measured.height,
+        columnBreakBefore: measured.columnBreakBefore || attrs.columnBreakBefore === true,
+        keepWithNext: measured.keepWithNext || attrs.keepWithNext === true,
+      });
+    }
+    const offset = (balance: ColumnBalance): BalancedColumn[] =>
+      balance.columns.map((column) => ({
+        blocks: column.blocks.map((b) => b + section.fromBlock),
+        height: column.height,
+      }));
+    if (balanced) {
+      const balance = balanceColumns(run, columnCount);
+      return {
+        index: i,
+        columnCount,
+        balanced,
+        columns: offset(balance),
+        balancedHeight: balance.balancedHeight,
+        imbalance: balance.imbalance,
+      };
+    }
+    const capacity =
+      typeof columnCapacity === 'number' && Number.isFinite(columnCapacity) && columnCapacity > 0
+        ? columnCapacity
+        : null;
+    const columns: BalancedColumn[] = [{ blocks: [], height: 0 }];
+    run.forEach((item, j) => {
+      let column = columns[columns.length - 1] as BalancedColumn;
+      const overflows =
+        capacity !== null && column.blocks.length > 0 && column.height + item.height > capacity;
+      if (j > 0 && (item.columnBreakBefore || overflows)) {
+        column = { blocks: [], height: 0 };
+        columns.push(column);
+      }
+      column.blocks.push(section.fromBlock + j);
+      column.height += item.height;
+    });
+    const heights = columns.filter((c) => c.blocks.length > 0).map((c) => c.height);
+    return {
+      index: i,
+      columnCount,
+      balanced,
+      columns,
+      balancedHeight: heights.length > 0 ? Math.max(...heights) : 0,
+      imbalance: heights.length > 1 ? Math.max(...heights) - Math.min(...heights) : 0,
+    };
+  });
+}
+
 export const SECTION_CATALOGUE = SECTION_START_TYPES.map((startType) => ({
   startType,
   label:

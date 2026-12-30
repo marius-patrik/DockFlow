@@ -53,6 +53,7 @@ import {
   normalizeSubdocuments,
   parseSectPrXml,
   patchSectionProperties,
+  planSectionColumns,
   resolvePageNumbering,
   SECTION_CATALOGUE,
   type SubdocumentOp,
@@ -132,6 +133,36 @@ export const sectionsProcedures = t.router({
   sectPr: protectedProcedure
     .input(z.object({ xml: z.string().max(20000) }))
     .query(({ input }) => parseSectPrXml(input.xml)),
+  balanceColumns: protectedProcedure
+    .input(
+      z.object({
+        doc: z.unknown(),
+        pageSetup: z.unknown().optional(),
+        blockHeights: z
+          .array(
+            z.union([
+              z.number(),
+              z.object({
+                height: z.number().optional(),
+                lines: z.number().optional(),
+                columnBreakBefore: z.boolean().optional(),
+                keepWithNext: z.boolean().optional(),
+              }),
+            ]),
+          )
+          .max(500)
+          .optional(),
+        columnCapacity: z.number().positive().max(100000).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      sections: planSectionColumns(
+        input.doc,
+        pageSetupFrom(input.pageSetup),
+        input.blockHeights ?? [],
+        input.columnCapacity,
+      ),
+    })),
   subdocuments: protectedProcedure
     .input(
       z.object({

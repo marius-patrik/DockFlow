@@ -842,7 +842,7 @@ Built 2026-12-27 (`.agents/notes/requirements/document-sections.md`, engine
 - [ ] Show document text while editing header/footer toggle
 - [x] Page numbering restart/continue per section; format per section
 - [x] Section start type change without moving content
-- [ ] Continuous section column balancing; continuous break + columns — Typst clause emits the column change; editor reflow/balancing open
+- [x] Continuous section column balancing; continuous break + columns — balancing engine (`balanceColumns`/`planSectionColumns` in `packages/client/src/lib/document/sections.ts`, `document.sections.balanceColumns` auto-MCP): exact contiguous partition minimising the tallest column, earlier columns fuller on ties, manual column breaks and keep-with-next honoured, per-section plan balances only where a continuous break or document end closes a multi-column section (other sections fill to capacity); unit-tested 2026-12-30 (live editor reflow from measured block heights not verified)
 - [ ] Footnote/endnote placement per section (end of section) — placement modelled in section properties; rendering open
 - [x] Section properties round-trip in docx (sectPr)
 - [x] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove — engine + procedures; in-editor placeholder rendering open
