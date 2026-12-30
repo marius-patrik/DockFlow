@@ -1,145 +1,118 @@
 /**
- * Document §8 Mailings return-address default engine.
- * Pure functions: the envelope/label return address defaults from the
- * user's info (name + mailing address, Word's User Information), a
- * remembered default saved from a previous envelope wins over user
- * info, an explicit edit wins over both, and Omit suppresses the
- * return address entirely. Junk-tolerant at the boundary: persisted
- * or imported user-info shapes normalise defensively, unknown keys
- * drop, lines and lengths are capped. Dialog/settings wiring remains
- * separate checklist work.
+ * Document §8 Mailings: return-address default from user info.
+ * Pure and junk-tolerant. Precedence mirrors the Envelopes dialog:
+ * omit-return wins over everything, an explicitly entered return
+ * address (including an intentionally blank one) wins over the
+ * default, and only an absent explicit value falls back to the
+ * user-info name + mailing address. Panel/settings wiring remains
+ * separate checklist work; this engine only resolves the default.
  */
 
-export interface MailingUserInfo {
-  name: string;
-  company: string;
-  /** Free-text mailing address as typed in user info, one line per row. */
-  mailingAddress: string;
-  address1: string;
-  address2: string;
-  city: string;
-  state: string;
-  postalCode: string;
-  country: string;
+export interface MailingsUserInfo {
+  name?: string;
+  company?: string;
+  /** Free-form mailing address, one line per line break. */
+  address?: string;
+  street?: string;
+  city?: string;
+  state?: string;
+  postalCode?: string;
+  country?: string;
 }
 
-const MAX_LINE_LENGTH = 120;
-export const MAX_RETURN_ADDRESS_LINES = 8;
+export type ReturnAddressSource = 'omitted' | 'explicit' | 'user-info' | 'none';
 
-const cleanLine = (value: unknown): string =>
-  typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, MAX_LINE_LENGTH) : '';
+export interface ReturnAddressResult {
+  /** Resolved return address, lines joined with `\n`; '' when none/omitted. */
+  address: string;
+  lines: string[];
+  source: ReturnAddressSource;
+  /** Named problems, e.g. `no-return-address`, `missing-return-name`. */
+  issues: string[];
+}
 
-const cleanBlock = (value: unknown): string =>
+const MAX_LINES = 8;
+const MAX_LINE = 200;
+
+const clean = (value: unknown): string =>
+  typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, MAX_LINE) : '';
+
+const cleanLines = (value: unknown): string[] =>
   typeof value === 'string'
     ? value
         .split(/\r\n|\r|\n/)
-        .map(cleanLine)
+        .map(clean)
         .filter(Boolean)
-        .slice(0, MAX_RETURN_ADDRESS_LINES)
-        .join('\n')
-    : '';
+        .slice(0, MAX_LINES)
+    : [];
 
-/** Normalise an unknown persisted/imported user-info shape. */
-export function normalizeMailingUserInfo(value: unknown): MailingUserInfo {
+/** Normalise persisted/imported user info; unknown keys are dropped. */
+export function normalizeMailingsUserInfo(value: unknown): MailingsUserInfo {
   const raw = (value ?? {}) as Record<string, unknown>;
-  return {
-    name: cleanLine(raw.name),
-    company: cleanLine(raw.company),
-    mailingAddress: cleanBlock(raw.mailingAddress ?? raw.address),
-    address1: cleanLine(raw.address1),
-    address2: cleanLine(raw.address2),
-    city: cleanLine(raw.city),
-    state: cleanLine(raw.state),
-    postalCode: cleanLine(raw.postalCode),
-    country: cleanLine(raw.country),
-  };
-}
-
-export interface ReturnAddressOptions {
-  includeCompany?: boolean;
-  includeCountry?: boolean;
+  const info: MailingsUserInfo = {};
+  for (const key of [
+    'name',
+    'company',
+    'street',
+    'city',
+    'state',
+    'postalCode',
+    'country',
+  ] as const) {
+    const cleaned = clean(raw[key]);
+    if (cleaned) info[key] = cleaned;
+  }
+  const address = cleanLines(raw.address).join('\n');
+  if (address) info.address = address;
+  return info;
 }
 
 /**
- * Compose return-address lines from user info. Structured address
- * parts win when any are present; otherwise the free-text mailing
- * address is used as typed. The name leads unless it already opens
- * the free-text block.
+ * The default return address from user info: name line, then the
+ * free-form mailing address, or the structured fields when no
+ * free-form address is set. The name is not repeated when the
+ * address already starts with it.
  */
-export function returnAddressLines(
-  info: MailingUserInfo,
-  options: ReturnAddressOptions = {},
-): string[] {
-  const structured = [info.address1, info.address2].filter(Boolean);
+export function defaultReturnAddress(userInfo: unknown): ReturnAddressResult {
+  const info = normalizeMailingsUserInfo(userInfo);
   const cityLine = [info.postalCode, info.city, info.state].filter(Boolean).join(' ');
-  const body =
-    structured.length > 0 || cityLine
-      ? [...structured, cityLine].filter(Boolean)
-      : info.mailingAddress.split('\n').filter(Boolean);
-  const lines: string[] = [];
-  const push = (line: string) => {
-    if (line && lines[lines.length - 1]?.toLowerCase() !== line.toLowerCase()) lines.push(line);
+  const body = info.address
+    ? cleanLines(info.address)
+    : [info.company, info.street, cityLine, info.country].filter((line): line is string => !!line);
+  const lines = (
+    info.name && body[0]?.toLowerCase() !== info.name.toLowerCase() ? [info.name, ...body] : body
+  ).slice(0, MAX_LINES);
+  const issues: string[] = [];
+  if (lines.length === 0) issues.push('no-return-address');
+  else if (!info.name) issues.push('missing-return-name');
+  return {
+    address: lines.join('\n'),
+    lines,
+    source: lines.length === 0 ? 'none' : 'user-info',
+    issues,
   };
-  push(info.name);
-  if (options.includeCompany !== false) push(info.company);
-  for (const line of body) push(line);
-  if (options.includeCountry) push(info.country);
-  return lines.slice(0, MAX_RETURN_ADDRESS_LINES);
 }
 
-export type ReturnAddressSource = 'omit' | 'override' | 'saved-default' | 'user-info' | 'none';
-
-export interface ResolvedReturnAddress {
-  lines: string[];
-  text: string;
-  source: ReturnAddressSource;
-}
-
-export interface ResolveReturnAddressInput extends ReturnAddressOptions {
-  userInfo?: unknown;
-  /** Address typed in the envelope/label dialog; blank means untouched. */
-  override?: string;
-  /** Remembered default from a previous envelope, if one was saved. */
-  savedDefault?: string;
+/**
+ * Resolve the envelope/label return address. `omit` suppresses it
+ * entirely; a provided `explicit` value (even blank, i.e. cleared by
+ * the user) is used as entered and never silently replaced by the
+ * default; `explicit: undefined` falls back to user info.
+ */
+export function resolveReturnAddress(options: {
+  explicit?: string;
   omit?: boolean;
-}
-
-/**
- * Resolve the return address an envelope/label starts with:
- * omit > explicit override > saved default > user info > none.
- */
-export function resolveReturnAddress(input: ResolveReturnAddressInput): ResolvedReturnAddress {
-  if (input.omit) return { lines: [], text: '', source: 'omit' };
-  const override = cleanBlock(input.override);
-  if (override) return { lines: override.split('\n'), text: override, source: 'override' };
-  const savedDefault = cleanBlock(input.savedDefault);
-  if (savedDefault)
-    return { lines: savedDefault.split('\n'), text: savedDefault, source: 'saved-default' };
-  const lines = returnAddressLines(normalizeMailingUserInfo(input.userInfo), input);
-  if (lines.length > 0) return { lines, text: lines.join('\n'), source: 'user-info' };
-  return { lines: [], text: '', source: 'none' };
-}
-
-/**
- * The saved default after an envelope is confirmed: an edited address
- * is remembered only when the user asked to keep it as the default;
- * otherwise the previous default stands. A blank edit never erases a
- * saved default.
- */
-export function rememberReturnAddress(
-  currentDefault: string,
-  edited: string,
-  remember: boolean,
-): string {
-  const next = cleanBlock(edited);
-  if (remember && next) return next;
-  return cleanBlock(currentDefault);
-}
-
-/** Named gaps that make a return address unusable on an envelope. */
-export function returnAddressProblems(lines: string[]): string[] {
-  const cleaned = lines.map(cleanLine).filter(Boolean);
-  if (cleaned.length === 0) return ['missing-return-address'];
-  if (cleaned.length === 1) return ['missing-address-lines'];
-  return [];
+  userInfo?: unknown;
+}): ReturnAddressResult {
+  if (options.omit) return { address: '', lines: [], source: 'omitted', issues: [] };
+  if (options.explicit !== undefined) {
+    const lines = cleanLines(options.explicit);
+    return {
+      address: lines.join('\n'),
+      lines,
+      source: 'explicit',
+      issues: lines.length === 0 ? ['no-return-address'] : [],
+    };
+  }
+  return defaultReturnAddress(options.userInfo);
 }

@@ -45,6 +45,8 @@ Next Record marker, with a stale/already-current report; an empty
 source leaves the sheet untouched, and `advanceRecord: false`
 produces a full page of the same label. Server `document.mailings.*`
 label catalogues with geometry. Wizard state machine (`mailings-wizard.ts`): six steps with named per-step blockers (starting document, recipients/included, merge fields, preview recheck), free revisits up to the furthest step, forward jumps stopping at the first blocked step, and finish readiness; a normal document skips merge gates. Server `document.mailings.*`
+label catalogues with geometry. `mailings-return-address.ts` resolves
+the return address (omit > explicit > user-info default). Server `document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Return-address default engine
 `packages/client/src/lib/document/mailings-return-address.ts` (pure,
