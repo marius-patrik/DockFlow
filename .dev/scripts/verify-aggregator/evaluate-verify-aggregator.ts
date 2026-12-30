@@ -15,7 +15,8 @@
 /** Heavy jobs: success required on a full run, skipped allowed on
  * docs-only / behind-base runs. Order matches ci.yml `needs`. */
 export const VERIFY_AGGREGATOR_HEAVY_JOBS = [
-  'static-tests',
+  'static',
+  'tests',
   'build',
   'smoke-container',
   'headless',
