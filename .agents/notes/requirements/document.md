@@ -547,7 +547,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 - [x] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc. — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Insert citation from source list — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets) — types + core fields in bar; full per-type field sets pending
+- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets) — types + core fields in bar; per-type field-set engine (`references-source-fields.ts`: catalogue, junk-tolerant extras normalisation, required/kind validation incl. ISBN/ISSN checksums, completeness) unit-tested on branch agent/annie-refill0921-row45z-doc26; dialog wiring for extra fields remains
 - [x] Add new placeholder source — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort — engine `source-manager.ts` (master/current copy with refuse/replace/keep/rename conflicts, edit with tag-rename guard, cited-source delete refusal, diacritic-insensitive token search, author/title/year/type/tag sort, master-vs-current summary) unit-tested; dialog + master-list persistence remain
 - [ ] Edit citation: pages, suppress author/year/title, prefix/suffix — engine `citation-edit.ts` (normalize/edit by index/source/all, node attrs + rendering honour options) unit-tested; References-bar controls remain
