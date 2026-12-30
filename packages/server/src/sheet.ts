@@ -46,8 +46,12 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { creatorKeysetPage } from './creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
+import { creatorListWhere } from './creator-list-where';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
+import { decodeCreatorCursor } from './decode-creator-cursor';
+import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
@@ -108,8 +112,12 @@ function assertXlsxPath(rel: string) {
  * automatically (dockflow_sheet_*).
  */
 export const sheetRouter = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
+  // Keyset page (§22): (updated_at, id) desc, trashed
+  // identity rows anti-joined in SQL before paging,
+  // { items, nextCursor }; the panel walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
     const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
     const rows = await db
       .select({
         id: sheetWorkbooks.id,
@@ -118,20 +126,27 @@ export const sheetRouter = t.router({
         updatedAt: sheetWorkbooks.updatedAt,
       })
       .from(sheetWorkbooks)
-      .where(eq(sheetWorkbooks.userId, ctx.session.user.id))
-      .orderBy(desc(sheetWorkbooks.updatedAt), desc(sheetWorkbooks.id));
-    const trashed = await trashedNodeSourceIds(db, {
-      ownerId: ctx.session.user.id,
-      kind: 'sheet',
-      sourceIds: rows.map((row) => row.id),
-    });
-    return rows
-      .filter((row) => !trashed.has(row.id))
-      .map((r) => ({
+      .where(
+        creatorListWhere({
+          userId: sheetWorkbooks.userId,
+          updatedAt: sheetWorkbooks.updatedAt,
+          id: sheetWorkbooks.id,
+          ownerId: ctx.session.user.id,
+          kind: 'sheet',
+          cursor: decodeCreatorCursor(input?.cursor),
+        }),
+      )
+      .orderBy(desc(sheetWorkbooks.updatedAt), desc(sheetWorkbooks.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit);
+    return {
+      items: page.items.map((r) => ({
         ...r,
         createdAt: r.createdAt.toISOString(),
         updatedAt: r.updatedAt.toISOString(),
-      }));
+      })),
+      nextCursor: page.nextCursor,
+    };
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))

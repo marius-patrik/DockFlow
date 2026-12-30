@@ -23,7 +23,12 @@ export const blenderScenes = pgTable(
   (table) => [
     index('blender_scenes_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('blender_scenes', table.workspaceId),
-    index('blender_scenes_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('blender_scenes_user_updated_idx').on(
+      table.userId,
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     schemaVersionCheck('blender_scenes', table.schemaVersion),
     jsonbSizeCheck('blender_scenes', table.document, 'document'),
   ],

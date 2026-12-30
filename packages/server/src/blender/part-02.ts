@@ -82,7 +82,11 @@ import { volumeProcedures } from '../blender-volume';
 import { pointCloudPresetInput, volumePresetInput } from '../blender-volume-input';
 import { workspacesProcedures } from '../blender-workspaces';
 import { worldProcedures } from '../blender-worlds';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { creatorKeysetPage } from '../creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from '../creator-list-input';
+import { creatorListWhere } from '../creator-list-where';
+import { decodeCreatorCursor } from '../decode-creator-cursor';
+import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import {
   baseMeshOf,
@@ -94,26 +98,37 @@ import {
 } from './part-01';
 
 export const blenderRouter = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
+  // Keyset page (§22): (updated_at, id) desc, trashed
+  // identity rows anti-joined in SQL before paging,
+  // { items, nextCursor }; the panel walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
     const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
     const rows = await db
       .select()
       .from(blenderScenes)
-      .where(eq(blenderScenes.userId, ctx.session.user.id))
-      .orderBy(desc(blenderScenes.updatedAt), desc(blenderScenes.id));
-    const trashed = await trashedNodeSourceIds(db, {
-      ownerId: ctx.session.user.id,
-      kind: 'blender',
-      sourceIds: rows.map((row) => row.id),
-    });
-    return rows
-      .filter((row) => !trashed.has(row.id))
-      .map((row) => ({
+      .where(
+        creatorListWhere({
+          userId: blenderScenes.userId,
+          updatedAt: blenderScenes.updatedAt,
+          id: blenderScenes.id,
+          ownerId: ctx.session.user.id,
+          kind: 'blender',
+          cursor: decodeCreatorCursor(input?.cursor),
+        }),
+      )
+      .orderBy(desc(blenderScenes.updatedAt), desc(blenderScenes.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit);
+    return {
+      items: page.items.map((row) => ({
         id: row.id,
         name: row.name,
         objectCount: (row.document as BlenderSceneDocument).objects.length,
         updatedAt: row.updatedAt.toISOString(),
-      }));
+      })),
+      nextCursor: page.nextCursor,
+    };
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))

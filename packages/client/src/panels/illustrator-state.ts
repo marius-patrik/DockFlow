@@ -9,6 +9,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import type { selectionBoundsOf } from '@/lib/illustrator/direct-selection';
 import {
   type DrawingMode,
@@ -352,7 +353,13 @@ export function useIllustratorState() {
     redoRef.current = [];
   };
 
-  const listQuery = useQuery({ ...trpc.illustrator.list.queryOptions(), retry: false });
+  // Keyset list (§22): walk every page, same query key.
+  const listQuery = useQuery({
+    queryKey: trpc.illustrator.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.illustrator.list.query({ limit: 500, cursor })),
+    retry: false,
+  });
   const createMutation = useMutation(trpc.illustrator.create.mutationOptions());
   const updateMutation = useMutation(trpc.illustrator.update.mutationOptions());
 

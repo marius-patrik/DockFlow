@@ -23,7 +23,12 @@ export const sheetWorkbooks = pgTable(
   (table) => [
     index('sheet_workbooks_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('sheet_workbooks', table.workspaceId),
-    index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('sheet_workbooks_user_updated_idx').on(
+      table.userId,
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     schemaVersionCheck('sheet_workbooks', table.schemaVersion),
     jsonbSizeCheck('sheet_workbooks', table.workbook, 'document'),
   ],

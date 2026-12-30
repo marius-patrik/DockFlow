@@ -47,14 +47,14 @@ import {
   parseBlenderWorkspaceLayout,
 } from '@/lib/blender/workspace-layout-settings';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
 import {
   BLENDER_LAYOUT_SETTINGS_KEY,
   BLENDER_WORKSPACE_LAYOUT_KEY,
 } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
-
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { BlenderObjectProperties } from './BlenderObjectProperties';
 import { BlenderSceneProperties } from './BlenderSceneProperties';
 import { useBlenderToolbar } from './useBlenderToolbar';
@@ -65,6 +65,7 @@ import { useBlenderToolbar } from './useBlenderToolbar';
 export function BlenderPanel() {
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [sceneId, setSceneId] = useState<number | null>(null);
   const [document, setDocument] = useState<BlenderSceneDocument | null>(null);
@@ -140,7 +141,13 @@ export function BlenderPanel() {
   const saveTimer = useRef<number | null>(null);
   const baseUpdatedAt = useRef<string | undefined>(undefined);
 
-  const list = useQuery({ ...trpc.blender.list.queryOptions(), enabled: !!session });
+  // Keyset list (§22): walk every page, same query key.
+  const list = useQuery({
+    queryKey: trpc.blender.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.blender.list.query({ limit: 500, cursor })),
+    enabled: !!session,
+  });
   const create = useMutation(trpc.blender.create.mutationOptions());
   const save = useMutation(trpc.blender.save.mutationOptions());
   const addObject = useMutation(trpc.blender.addObject.mutationOptions());

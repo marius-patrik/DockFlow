@@ -56,6 +56,7 @@ import {
   upsertDiagramComment,
   type VisualModel,
 } from '@/lib/diagram-model';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
@@ -228,8 +229,12 @@ export function FlowPanel() {
     };
   }, [mode, VisualEditor]);
 
+  // Keyset list (§22): the import dedupe below needs every
+  // diagram, so walk all pages under the same query key.
   const serverList = useQuery({
-    ...trpc.diagrams.list.queryOptions(),
+    queryKey: trpc.diagrams.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.diagrams.list.query({ limit: 500, cursor })),
     enabled: Boolean(session),
   });
   const createMutation = useMutation(trpc.diagrams.create.mutationOptions());

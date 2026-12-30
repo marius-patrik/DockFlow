@@ -55,6 +55,10 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { creatorKeysetPage } from './creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
+import { creatorListWhere } from './creator-list-where';
+import { decodeCreatorCursor } from './decode-creator-cursor';
 import { illustratorAccessibilityProcedures } from './illustrator-accessibility';
 import { illustratorAppearanceProcedures } from './illustrator-appearance';
 import { illustratorAutomationProcedures } from './illustrator-automation';
@@ -85,7 +89,7 @@ import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
 import { illustratorWebDepthProcedures } from './illustrator-web-depth';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
+import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -150,19 +154,29 @@ const ringsToSubpaths = (rings: Ring[]): Subpath[] =>
   rings.map((ring) => ({ closed: true, anchors: ring.map(([x, y]) => ({ point: { x, y } })) }));
 
 export const illustratorRouter = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
+  // Keyset page (§22): (updated_at, id) desc, trashed
+  // identity rows anti-joined in SQL before paging,
+  // { items, nextCursor }; the panel walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
     const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
     const rows = await db
       .select()
       .from(illustratorDocuments)
-      .where(eq(illustratorDocuments.userId, ctx.session.user.id))
-      .orderBy(desc(illustratorDocuments.updatedAt), desc(illustratorDocuments.id));
-    const trashed = await trashedNodeSourceIds(db, {
-      ownerId: ctx.session.user.id,
-      kind: 'vector',
-      sourceIds: rows.map((row) => row.id),
-    });
-    return rows.filter((row) => !trashed.has(row.id)).map(toClient);
+      .where(
+        creatorListWhere({
+          userId: illustratorDocuments.userId,
+          updatedAt: illustratorDocuments.updatedAt,
+          id: illustratorDocuments.id,
+          ownerId: ctx.session.user.id,
+          kind: 'vector',
+          cursor: decodeCreatorCursor(input?.cursor),
+        }),
+      )
+      .orderBy(desc(illustratorDocuments.updatedAt), desc(illustratorDocuments.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit);
+    return { items: page.items.map(toClient), nextCursor: page.nextCursor };
   }),
   create: protectedProcedure
     .input(z.object({ name: nameInput, document: documentInput }))

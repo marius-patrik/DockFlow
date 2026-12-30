@@ -3,7 +3,11 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
+import { creatorKeysetPage } from './creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
+import { creatorListWhere } from './creator-list-where';
+import { decodeCreatorCursor } from './decode-creator-cursor';
+import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 const MAX_CODE_BYTES = 512 * 1024;
@@ -25,19 +29,29 @@ function toClient(row: typeof diagrams.$inferSelect) {
 
 /** Per-user Mermaid diagrams for the Mermaid panel. */
 export const diagramsRouter = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
+  // Keyset page (§22): (updated_at, id) desc, trashed
+  // identity rows anti-joined in SQL before paging,
+  // { items, nextCursor }; the panel walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
     const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
     const rows = await db
       .select()
       .from(diagrams)
-      .where(eq(diagrams.userId, ctx.session.user.id))
-      .orderBy(desc(diagrams.updatedAt), desc(diagrams.id));
-    const trashed = await trashedNodeSourceIds(db, {
-      ownerId: ctx.session.user.id,
-      kind: 'diagram',
-      sourceIds: rows.map((row) => row.id),
-    });
-    return rows.filter((row) => !trashed.has(row.id)).map(toClient);
+      .where(
+        creatorListWhere({
+          userId: diagrams.userId,
+          updatedAt: diagrams.updatedAt,
+          id: diagrams.id,
+          ownerId: ctx.session.user.id,
+          kind: 'diagram',
+          cursor: decodeCreatorCursor(input?.cursor),
+        }),
+      )
+      .orderBy(desc(diagrams.updatedAt), desc(diagrams.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit);
+    return { items: page.items.map(toClient), nextCursor: page.nextCursor };
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))

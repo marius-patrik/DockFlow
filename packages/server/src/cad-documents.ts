@@ -19,14 +19,10 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput, documentMetaInput } from './cad-input';
+import { creatorListWhere } from './creator-list-where';
 import { restoreNode } from './node-trash';
 import { legacyNodeId } from './nodes-backfill';
-import {
-  removeNodeIdentity,
-  syncNodeIdentity,
-  trashedNodeSourceIds,
-  trashNodeIdentity,
-} from './nodes-writer';
+import { removeNodeIdentity, syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -65,12 +61,23 @@ function toEntry(row: Row): CadLibraryEntry {
   };
 }
 
-async function ownedRows(userId: string): Promise<Row[]> {
+async function ownedRows(userId: string, excludeNodeTrashed = false): Promise<Row[]> {
   const db = requireDb();
   const rows = await db
     .select()
     .from(cadDesigns)
-    .where(eq(cadDesigns.userId, userId))
+    .where(
+      excludeNodeTrashed
+        ? creatorListWhere({
+            userId: cadDesigns.userId,
+            updatedAt: cadDesigns.updatedAt,
+            id: cadDesigns.id,
+            ownerId: userId,
+            kind: 'cad',
+            cursor: null,
+          })
+        : eq(cadDesigns.userId, userId),
+    )
     .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id));
   return rows.filter(
     (row) => !isRecoveryRow(row) && !isCadVersionRowName(row.name) && !isCadCollabRowName(row.name),
@@ -163,17 +170,13 @@ export const cadDocumentsRouter = t.router({
       }),
     )
     .query(async ({ ctx, input }) => {
-      const rows = await ownedRows(ctx.session.user.id);
-      // Node-trashed designs (kind-panel delete) leave the library
-      // unless the caller asked for the trash view.
-      const nodeTrashed = input.includeTrashed
-        ? new Set<number>()
-        : await trashedNodeSourceIds(requireDb(), {
-            ownerId: ctx.session.user.id,
-            kind: 'cad',
-            sourceIds: rows.map((row) => row.id),
-          });
-      const entries = rows.filter((row) => !nodeTrashed.has(row.id)).map(toEntry);
+      // Node-trashed designs (kind-panel delete) leave the
+      // library in SQL (§22 anti-join) unless the caller
+      // asked for the trash view. The library aggregates
+      // (recent/projects/trash count) over the whole set, so
+      // it keeps its shape rather than paging.
+      const rows = await ownedRows(ctx.session.user.id, !input.includeTrashed);
+      const entries = rows.map(toEntry);
       return {
         designs: searchCadLibrary(entries, input),
         recent: cadRecentDesigns(entries),

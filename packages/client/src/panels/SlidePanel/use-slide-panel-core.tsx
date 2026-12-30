@@ -14,6 +14,7 @@ import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { clickStepCount } from '@/lib/slide-animations';
 import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
 import type { InkPoint } from '@/lib/slide-ink';
@@ -28,13 +29,14 @@ import {
   showSequence,
 } from '@/lib/slide-show';
 import { transitionSound } from '@/lib/slide-transitions';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export const RECOVERY_KEY = 'dockflow-slide-recovery';
 
 export function useSlidePanelCore() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session, isPending } = useSession();
   const [deck, setDeck] = useState<SlideDeck>(loadLocalSlideDeck);
@@ -108,7 +110,13 @@ export function useSlidePanelCore() {
   const dragSlideRef = useRef<number | null>(null);
   const addShapeRef = useRef<(shape: SlideShape) => void>(() => {});
 
-  const list = useQuery({ ...trpc.presentations.list.queryOptions(), enabled: Boolean(session) });
+  // Keyset list (§22): walk every page, same query key.
+  const list = useQuery({
+    queryKey: trpc.presentations.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.presentations.list.query({ limit: 500, cursor })),
+    enabled: Boolean(session),
+  });
   const create = useMutation(trpc.presentations.create.mutationOptions());
   const update = useMutation(trpc.presentations.update.mutationOptions());
   const exportPptx = useMutation(trpc.presentations.exportPptx.mutationOptions());

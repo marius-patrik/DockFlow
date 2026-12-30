@@ -23,7 +23,12 @@ export const illustratorDocuments = pgTable(
   (table) => [
     index('illustrator_documents_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('illustrator_documents', table.workspaceId),
-    index('illustrator_documents_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('illustrator_documents_user_updated_idx').on(
+      table.userId,
+      table.updatedAt.desc(),
+      table.id.desc(),
+    ),
     schemaVersionCheck('illustrator_documents', table.schemaVersion),
     jsonbSizeCheck('illustrator_documents', table.document, 'document'),
   ],

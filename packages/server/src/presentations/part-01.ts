@@ -9,12 +9,7 @@ import {
   pastePayload,
   slideClipboardPayloadSchema,
 } from '@dockflow/client/lib/slide-clipboard';
-import {
-  cleanSlideDeck,
-  inspectSlideDeck,
-  slideDeckInfo,
-  sortRecentPresentations,
-} from '@dockflow/client/lib/slide-file';
+import { cleanSlideDeck, inspectSlideDeck, slideDeckInfo } from '@dockflow/client/lib/slide-file';
 import {
   changeCase,
   clearFormatting,
@@ -40,48 +35,65 @@ import {
 } from '@dockflow/client/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '@dockflow/client/lib/slide-templates';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
+import { creatorKeysetPage } from '../creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from '../creator-list-input';
+import { creatorListWhere } from '../creator-list-where';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { decodeCreatorCursor } from '../decode-creator-cursor';
+import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';
 import { exportDeckToPdf } from '../slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../slide-pptx';
 import { MAX_PPTX_BYTES, nameInput, toClient } from './shared';
 
 export const presentationsProceduresPart01 = {
-  list: protectedProcedure.query(async ({ ctx }) => {
+  // Keyset page (§22): pinned-first (pinned lives in the
+  // deck JSON), then (updated_at, id) desc — the order the
+  // list already used — trashed identity rows anti-joined
+  // in SQL before paging, { items, nextCursor }; the panel
+  // walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
     const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
+    const pinned = sql<boolean>`(${presentations.deck} -> 'pinned' = 'true'::jsonb)`;
     const rows = await db
       .select()
       .from(presentations)
-      .where(eq(presentations.userId, ctx.session.user.id))
-      .orderBy(desc(presentations.updatedAt), desc(presentations.id));
-    const trashed = await trashedNodeSourceIds(db, {
-      ownerId: ctx.session.user.id,
-      kind: 'slide',
-      sourceIds: rows.map((row) => row.id),
-    });
-    return sortRecentPresentations(
-      rows
-        .filter((row) => !trashed.has(row.id))
-        .map((r) => {
-          const deck = slideDeckSchema.parse(r.deck);
-          const info = slideDeckInfo(deck);
-          return {
-            id: r.id,
-            name: r.name,
-            createdAt: r.createdAt.toISOString(),
-            updatedAt: r.updatedAt.toISOString(),
-            pinned: deck.pinned,
-            final: deck.final,
-            slideCount: info.slideCount,
-            sizeBytes: info.sizeBytes,
-          };
+      .where(
+        creatorListWhere({
+          userId: presentations.userId,
+          updatedAt: presentations.updatedAt,
+          id: presentations.id,
+          ownerId: ctx.session.user.id,
+          kind: 'slide',
+          cursor: decodeCreatorCursor(input?.cursor),
+          pinned,
         }),
-    );
+      )
+      .orderBy(desc(pinned), desc(presentations.updatedAt), desc(presentations.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit, (row) => slideDeckSchema.parse(row.deck).pinned);
+    return {
+      items: page.items.map((r) => {
+        const deck = slideDeckSchema.parse(r.deck);
+        const info = slideDeckInfo(deck);
+        return {
+          id: r.id,
+          name: r.name,
+          createdAt: r.createdAt.toISOString(),
+          updatedAt: r.updatedAt.toISOString(),
+          pinned: deck.pinned,
+          final: deck.final,
+          slideCount: info.slideCount,
+          sizeBytes: info.sizeBytes,
+        };
+      }),
+      nextCursor: page.nextCursor,
+    };
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))

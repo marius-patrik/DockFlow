@@ -26,7 +26,8 @@ export const diagrams = pgTable(
     uniqueIndex('diagrams_uuid_id_idx').on(table.uuidId),
     index('diagrams_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('diagrams', table.workspaceId),
-    index('diagrams_user_updated_idx').on(table.userId, table.updatedAt),
+    // (user, updated_at, id) desc: the keyset page order (§22).
+    index('diagrams_user_updated_idx').on(table.userId, table.updatedAt.desc(), table.id.desc()),
   ],
 );
 

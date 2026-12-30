@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { clipboardItems } from '../../../packages/client/src/db/clipboard-schema';
-import { fetchAllClipboardItems } from '../../../packages/client/src/lib/clipboard/fetch-all-clipboard-items';
+import { fetchAllKeysetItems } from '../../../packages/client/src/lib/fetch-all-keyset-items';
 import { clipboardKeysetPage } from '../../../packages/server/src/clipboard-keyset-page';
 import { decodeClipboardCursor } from '../../../packages/server/src/decode-clipboard-cursor';
 import { encodeClipboardCursor } from '../../../packages/server/src/encode-clipboard-cursor';
@@ -149,9 +149,9 @@ describe('clipboard keyset pagination (§22)', () => {
   });
 
   test('sync client walks every page and stops on a repeated cursor', async () => {
-    const all = await fetchAllClipboardItems(async (cursor) => fetchPage(cursor, 3));
+    const all = await fetchAllKeysetItems(async (cursor) => fetchPage(cursor, 3));
     expect(all.map((row) => row.id)).toEqual([1, 3, 2, 4, 6, 5, 7]);
-    const stuck = await fetchAllClipboardItems(async () => ({
+    const stuck = await fetchAllKeysetItems(async () => ({
       items: [1],
       nextCursor: 'same',
     }));
@@ -175,10 +175,9 @@ describe('clipboard keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.at(-1)).toMatchObject({
-      idx: 43,
-      tag: '0043_clipboard-keyset-index',
-    });
+    expect(journal.entries).toContainEqual(
+      expect.objectContaining({ idx: 43, tag: '0043_clipboard-keyset-index' }),
+    );
     const snapshot = JSON.parse(
       read('packages/server/src/db/migrations/meta/0043_snapshot.json'),
     ) as { prevId: string };
@@ -197,6 +196,6 @@ describe('clipboard keyset pagination (§22)', () => {
       'desc(clipboardItems.pinned), desc(clipboardItems.updatedAt), desc(clipboardItems.id)',
     );
     const sync = read('packages/client/src/components/ClipboardSync.tsx');
-    expect(sync).toContain('fetchAllClipboardItems');
+    expect(sync).toContain('fetchAllKeysetItems');
   });
 });

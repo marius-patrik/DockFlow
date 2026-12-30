@@ -15,10 +15,11 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { createDeferredNotice } from '@/lib/sheet/create-deferred-notice';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export const LOCAL_KEY = 'dockflow-sheet-workbook';
 export interface UniverHandle {
@@ -63,6 +64,7 @@ export function useSheetPanel() {
   const { t } = useTranslation();
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const containerRef = useRef<HTMLDivElement>(null);
   const univerRef = useRef<UniverHandle | null>(null);
@@ -137,7 +139,12 @@ export function useSheetPanel() {
     return workbook;
   }, []);
 
-  const list = useQuery({ ...trpc.sheet.list.queryOptions(), enabled: Boolean(session) });
+  // Keyset list (§22): walk every page, same query key.
+  const list = useQuery({
+    queryKey: trpc.sheet.list.queryKey(),
+    queryFn: () => fetchAllKeysetItems((cursor) => client.sheet.list.query({ limit: 500, cursor })),
+    enabled: Boolean(session),
+  });
   const create = useMutation(trpc.sheet.create.mutationOptions());
   const update = useMutation(trpc.sheet.update.mutationOptions());
   const remove = useMutation(trpc.sheet.delete.mutationOptions());

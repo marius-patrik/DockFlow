@@ -207,9 +207,16 @@ if (import.meta.main) {
         '../../packages/server/src/db/workspace-backfill-sql'
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
+      // Creator-list trashed anti-join (§22, migration 0044):
+      // the SQL twin of legacyNodeId must exist before the
+      // lists query it; idempotent create-or-replace.
+      const { LEGACY_NODE_ID_SQL } = await import(
+        '../../packages/server/src/db/legacy-node-id-sql'
+      );
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
+      await pool.query(LEGACY_NODE_ID_SQL);
       await pool.query(
         rlsEnforcementSql(
           configuredRoleNames(process.env),

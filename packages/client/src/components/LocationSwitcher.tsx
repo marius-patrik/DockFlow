@@ -17,13 +17,14 @@ import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
 import { formatCount } from '@/lib/number-format/format-count';
 import { setOmnibarPanelContext, setOmnibarWorkspaceContext, useOmnibarMode } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 interface LocalDiagram {
@@ -52,6 +53,7 @@ function localDiagrams(): LocalDiagram[] {
 export function LocationSwitcher({ embedded = false }: { embedded?: boolean } = {}) {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const { data: session } = useSession();
   const activePanelId = useAppStore((state) => state.activePanelId);
   const openFiles = useAppStore((state) => state.openFiles);
@@ -77,8 +79,11 @@ export function LocationSwitcher({ embedded = false }: { embedded?: boolean } = 
     ...trpc.files.search.queryOptions({ query: debounced }),
     enabled: open && Boolean(session) && debounced.length >= 2,
   });
+  // Keyset list (§22): walk every page, same query key.
   const serverDiagrams = useQuery({
-    ...trpc.diagrams.list.queryOptions(),
+    queryKey: trpc.diagrams.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.diagrams.list.query({ limit: 500, cursor })),
     enabled: open && Boolean(session),
   });
   const tables = useQuery({

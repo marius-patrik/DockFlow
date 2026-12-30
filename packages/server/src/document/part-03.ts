@@ -22,6 +22,10 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
+import { creatorKeysetPage } from '../creator-keyset-page';
+import { creatorListInput } from '../creator-list-input';
+import { creatorListWhere } from '../creator-list-where';
+import { decodeCreatorCursor } from '../decode-creator-cursor';
 import { appendDocUpdate } from '../doc-log';
 import { compactDocNode } from '../doc-snapshot';
 import {
@@ -39,7 +43,7 @@ import {
 } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote-source';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
 import { withTypstPreamble } from '../tiptap-typst';
@@ -301,8 +305,13 @@ export const documentProceduresPart03 = {
         });
         return { deleted: true, trashed: true };
       }),
-    list: protectedProcedure.query(async ({ ctx }) => {
+    // Keyset page (§22): (updated_at, id) desc, trashed
+    // identity rows anti-joined in SQL before paging (the
+    // old limit-100-then-filter could return short pages),
+    // { items, nextCursor }; default page stays 100.
+    list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
       const db = requireDb();
+      const limit = input?.limit ?? 100;
       const rows = await db
         .select({
           id: documentStates.id,
@@ -312,22 +321,28 @@ export const documentProceduresPart03 = {
           updatedAt: documentStates.updatedAt,
         })
         .from(documentStates)
-        .where(eq(documentStates.userId, ctx.session.user.id))
+        .where(
+          creatorListWhere({
+            userId: documentStates.userId,
+            updatedAt: documentStates.updatedAt,
+            id: documentStates.id,
+            ownerId: ctx.session.user.id,
+            kind: 'document',
+            cursor: decodeCreatorCursor(input?.cursor),
+          }),
+        )
         .orderBy(desc(documentStates.updatedAt), desc(documentStates.id))
-        .limit(100);
-      const trashed = await trashedNodeSourceIds(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'document',
-        sourceIds: rows.map((row) => row.id),
-      });
-      return rows
-        .filter((row) => !trashed.has(row.id))
-        .map((row) => ({
+        .limit(limit + 1);
+      const page = creatorKeysetPage(rows, limit);
+      return {
+        items: page.items.map((row) => ({
           fileKey: row.fileKey,
           title: row.title,
           mode: row.mode as z.infer<typeof stateInput>['mode'],
           updatedAt: row.updatedAt.toISOString(),
-        }));
+        })),
+        nextCursor: page.nextCursor,
+      };
     }),
   }),
 

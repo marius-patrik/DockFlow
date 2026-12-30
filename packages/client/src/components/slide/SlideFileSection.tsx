@@ -3,9 +3,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { inspectSlideDeck, slideDeckInfo } from '@/lib/slide-file';
 import type { SlideDeck } from '@/lib/slide-model';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =
@@ -36,13 +37,19 @@ export function SlideFileSection(props: SlideFileSectionProps) {
   const { deck, deckId } = props;
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [saveAsName, setSaveAsName] = useState('');
   const [saveAsFormat, setSaveAsFormat] = useState<'dockflow' | 'pptx' | 'pdf'>('dockflow');
   const [showInspector, setShowInspector] = useState(false);
   const info = slideDeckInfo(deck);
   const findings = inspectSlideDeck(deck);
-  const list = useQuery(trpc.presentations.list.queryOptions());
+  // Keyset list (§22): walk every page, same query key.
+  const list = useQuery({
+    queryKey: trpc.presentations.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.presentations.list.query({ limit: 500, cursor })),
+  });
   const saveAs = useMutation(trpc.presentations.saveAs.mutationOptions());
   const clean = useMutation(trpc.presentations.clean.mutationOptions());
   const setPinned = useMutation(trpc.presentations.setPinned.mutationOptions());

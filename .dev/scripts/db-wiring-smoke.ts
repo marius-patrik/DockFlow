@@ -22,16 +22,19 @@ import { getDb } from '../../packages/client/src/db/index';
 import {
   agentMessages,
   auditEvents,
+  blenderScenes,
   blobs,
   browserBookmarks,
   browserDownloads,
   browserHistory,
+  cadDesigns,
   clipboardItems,
   conversations,
   diagrams,
   documentStates,
   fileVersions,
   idempotencyKeys,
+  illustratorDocuments,
   jobs,
   layouts,
   mcpTokens,
@@ -41,31 +44,38 @@ import {
   musicTracks,
   nodes,
   outboxEvents,
+  presentations,
   searchChunks,
   sheetWorkbooks,
   userSettings,
   workspaceMembers,
   workspaces,
 } from '../../packages/client/src/db/schema';
+import { blankDeck } from '../../packages/client/src/lib/slide-model';
 import { allocateAgentSeqs, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
 import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
+import { blenderRouter } from '../../packages/server/src/blender';
 import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
 import { listBrowserBookmarks } from '../../packages/server/src/browser/list-browser-bookmarks';
 import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
 import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
+import { cadRouter } from '../../packages/server/src/cad';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
+import { diagramsRouter } from '../../packages/server/src/diagrams';
 import { appendDocUpdate } from '../../packages/server/src/doc-log';
 import {
   compactDocNode,
   docSnapshotStatus,
   loadDocSnapshotTail,
 } from '../../packages/server/src/doc-snapshot';
+import { documentRouter } from '../../packages/server/src/document';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
+import { illustratorRouter } from '../../packages/server/src/illustrator';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
 import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
 import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';
@@ -82,9 +92,12 @@ import { listClipboardItems } from '../../packages/server/src/list-clipboard-ite
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
+import { trashNodeIdentity } from '../../packages/server/src/nodes-writer';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
+import { presentationsRouter } from '../../packages/server/src/presentations';
 import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
+import { sheetRouter } from '../../packages/server/src/sheet';
 import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
 import { listNodeVersions } from '../../packages/server/src/version-history/list-node-versions';
 import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
@@ -2488,6 +2501,272 @@ try {
     'clipboard malformed cursor fails closed',
     malformedClipCursor === 'Invalid pagination cursor',
     malformedClipCursor,
+  );
+  // Creator lists (§22): (updated_at, id) desc keyset with
+  // trashed identity rows anti-joined in SQL before paging.
+  // The SQL identity twin must equal the JS derivation.
+  const twinRows = await db.execute(
+    sql`select dockflow_legacy_node_id(${userId}, 'diagram', 42) as id`,
+  );
+  check(
+    'dockflow_legacy_node_id matches legacyNodeId',
+    (twinRows.rows[0] as { id: string }).id === legacyNodeId(userId, 'diagram', 42),
+  );
+  const creatorCtx = {
+    session: { user: { id: userId, email: 'creator@example.com' } },
+    headers: new Headers(),
+  } as never;
+  const walkCreator = async (
+    list: (input: {
+      cursor?: string | undefined;
+      limit: number;
+    }) => Promise<{ items: { id?: number; fileKey?: string }[]; nextCursor: string | null }>,
+  ) => {
+    const seen: (number | string)[] = [];
+    let cursor: string | undefined;
+    for (let guard = 0; guard < 10; guard += 1) {
+      const page = await list({ cursor, limit: 2 });
+      seen.push(...page.items.map((item) => item.id ?? item.fileKey ?? 0));
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    return seen;
+  };
+  // Diagrams: equal updated_at pair, one trashed mid-order,
+  // one other-owner row newest of all.
+  const diagramSeed = [9, 6, 6, 6, 5, 1];
+  const seededDiagrams = await db
+    .insert(diagrams)
+    .values(
+      diagramSeed.map((hours, i) => ({
+        userId,
+        name: `keyset diagram ${i}`,
+        code: 'graph TD',
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await db.insert(diagrams).values({
+    userId: otherId,
+    name: 'other diagram',
+    code: 'graph TD',
+    updatedAt: new Date(keysetBase + 10 * 3_600_000),
+  });
+  await trashNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'diagram',
+    sourceId: seededDiagrams[2]!.id,
+    name: seededDiagrams[2]!.name,
+  });
+  const expectedDiagrams = seededDiagrams
+    .filter((row) => row.id !== seededDiagrams[2]!.id)
+    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || b.id - a.id)
+    .map((row) => row.id);
+  const walkedDiagrams = await walkCreator((input) =>
+    diagramsRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator diagrams walk: trashed excluded in SQL, every live row once',
+    JSON.stringify(walkedDiagrams) === JSON.stringify(expectedDiagrams),
+    walkedDiagrams.join(','),
+  );
+  const exactDiagrams = await diagramsRouter
+    .createCaller(creatorCtx)
+    .list({ limit: expectedDiagrams.length });
+  check(
+    'creator diagrams exact page size closes with null nextCursor',
+    exactDiagrams.items.length === expectedDiagrams.length && exactDiagrams.nextCursor === null,
+  );
+  let malformedCreatorCursor = '';
+  try {
+    await diagramsRouter.createCaller(creatorCtx).list({ cursor: 'not-a-cursor', limit: 2 });
+  } catch (error) {
+    malformedCreatorCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'creator malformed cursor fails closed',
+    malformedCreatorCursor.includes('Invalid pagination cursor'),
+    malformedCreatorCursor,
+  );
+  // Slide: pinned deck older than every unpinned deck still
+  // leads; the walk crosses the pinned transition once.
+  const slideSeed: [boolean, number][] = [
+    [true, 1],
+    [false, 9],
+    [false, 6],
+    [false, 6],
+  ];
+  const seededSlides = await db
+    .insert(presentations)
+    .values(
+      slideSeed.map(([pinned, hours], i) => ({
+        userId,
+        name: `keyset deck ${i}`,
+        deck: { ...blankDeck(), pinned },
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  const expectedSlides = [...seededSlides]
+    .sort(
+      (a, b) =>
+        Number((b.deck as { pinned: boolean }).pinned) -
+          Number((a.deck as { pinned: boolean }).pinned) ||
+        b.updatedAt.getTime() - a.updatedAt.getTime() ||
+        b.id - a.id,
+    )
+    .map((row) => row.id);
+  const walkedSlides = await walkCreator((input) =>
+    presentationsRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator slide walk: pinned-first across pages',
+    JSON.stringify(walkedSlides) === JSON.stringify(expectedSlides),
+    walkedSlides.join(','),
+  );
+  // CAD: recovery/version/collab hidden rows, meta-trashed
+  // and node-trashed designs all excluded before paging.
+  const cadSeed: [string, number, string | undefined][] = [
+    ['keyset cad a', 9, undefined],
+    ['__recovery__:1', 8, undefined],
+    ['keyset cad b', 6, undefined],
+    ['__version__:1:2', 6, undefined],
+    ['keyset cad trashed meta', 6, '2026-12-30T00:00:00.000Z'],
+    ['__collab__:1', 5, undefined],
+    ['keyset cad c', 1, undefined],
+  ];
+  const seededCad = await db
+    .insert(cadDesigns)
+    .values(
+      cadSeed.map(([name, hours, trashedAt]) => ({
+        userId,
+        name,
+        document: {
+          version: 1,
+          units: 'mm',
+          features: [],
+          ...(trashedAt ? { documentMeta: { trashedAt } } : {}),
+        },
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'cad',
+    sourceId: seededCad[6]!.id,
+    name: seededCad[6]!.name,
+  });
+  const walkedCad = await walkCreator((input) => cadRouter.createCaller(creatorCtx).list(input));
+  check(
+    'creator cad walk: hidden, meta-trashed and node-trashed excluded in SQL',
+    JSON.stringify(walkedCad) === JSON.stringify([seededCad[0]!.id, seededCad[2]!.id]),
+    walkedCad.join(','),
+  );
+  // Document: default page stays 100, walk covers the rest.
+  const seededDocs = await db
+    .insert(documentStates)
+    .values(
+      [9, 6, 6, 1].map((hours, i) => ({
+        userId,
+        fileKey: `untitled:keyset-${suffix}-${i}`,
+        title: `keyset doc ${i}`,
+        mode: 'wysiwyg',
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'document',
+    sourceId: seededDocs[1]!.id,
+    name: seededDocs[1]!.title,
+  });
+  const walkedDocs = await walkCreator((input) =>
+    documentRouter.createCaller(creatorCtx).state.list(input),
+  );
+  check(
+    'creator document walk: trashed excluded, fileKeys in order',
+    JSON.stringify(walkedDocs) ===
+      JSON.stringify([seededDocs[0]!.fileKey, seededDocs[2]!.fileKey, seededDocs[3]!.fileKey]),
+    walkedDocs.join(','),
+  );
+  // Sheet/illustrator/blender share the helper; one live
+  // walk each proves the family wiring and kind anti-join.
+  const seededSheets = await db
+    .insert(sheetWorkbooks)
+    .values(
+      [9, 6, 1].map((hours, i) => ({
+        userId,
+        name: `keyset sheet ${i}`,
+        workbook: {},
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'sheet',
+    sourceId: seededSheets[0]!.id,
+    name: seededSheets[0]!.name,
+  });
+  const walkedSheets = await walkCreator((input) =>
+    sheetRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator sheet walk: trashed newest excluded, page stays full',
+    JSON.stringify(walkedSheets) === JSON.stringify([seededSheets[1]!.id, seededSheets[2]!.id]),
+    walkedSheets.join(','),
+  );
+  const seededVectors = await db
+    .insert(illustratorDocuments)
+    .values(
+      [9, 6, 1].map((hours, i) => ({
+        userId,
+        name: `keyset vector ${i}`,
+        document: {},
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'vector',
+    sourceId: seededVectors[1]!.id,
+    name: seededVectors[1]!.name,
+  });
+  const walkedVectors = await walkCreator((input) =>
+    illustratorRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator illustrator walk: trashed excluded in SQL',
+    JSON.stringify(walkedVectors) === JSON.stringify([seededVectors[0]!.id, seededVectors[2]!.id]),
+    walkedVectors.join(','),
+  );
+  const seededScenes = await db
+    .insert(blenderScenes)
+    .values(
+      [9, 6, 1].map((hours, i) => ({
+        userId,
+        name: `keyset scene ${i}`,
+        document: { objects: [] },
+        updatedAt: new Date(keysetBase + hours * 3_600_000),
+      })),
+    )
+    .returning();
+  await trashNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'blender',
+    sourceId: seededScenes[2]!.id,
+    name: seededScenes[2]!.name,
+  });
+  const walkedScenes = await walkCreator((input) =>
+    blenderRouter.createCaller(creatorCtx).list(input),
+  );
+  check(
+    'creator blender walk: trashed excluded in SQL',
+    JSON.stringify(walkedScenes) === JSON.stringify([seededScenes[0]!.id, seededScenes[1]!.id]),
+    walkedScenes.join(','),
   );
 } finally {
   await db

@@ -1,12 +1,13 @@
 /**
- * Walk every keyset page of `clipboard.list` (database.md
- * §22) for the account sync merge, which needs the whole
- * server history — a first-page-only read (row limit or the
- * per-page byte bound) would silently miss older copies.
- * Stops on a null cursor; a repeated cursor (a server bug)
- * also stops the walk instead of looping.
+ * Walk every keyset page of a `{ items, nextCursor }` list
+ * (database.md §22) for callers that need the whole set —
+ * clipboard sync merge, creator panels mirroring the full
+ * library, diagram import dedupe — where a first-page-only
+ * read would silently miss older rows. Stops on a null
+ * cursor; a repeated cursor (a server bug) also stops the
+ * walk instead of looping.
  */
-export async function fetchAllClipboardItems<Item>(
+export async function fetchAllKeysetItems<Item>(
   fetchPage: (cursor: string | undefined) => Promise<{
     items: Item[];
     nextCursor: string | null;
