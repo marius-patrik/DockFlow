@@ -611,7 +611,8 @@ export function ImagePanelLayersSection({ state }: { state: ImagePanelState }) {
         {[...(doc?.layers ?? [])].reverse().map((layer) => (
           <div
             key={layer.id}
-            className={`flex items-center gap-1 rounded px-1 py-1 ${layer.id === activeLayer ? 'bg-accent' : ''}`}
+            data-highlight-active={layer.id === activeLayer || undefined}
+            className="flex items-center gap-1 rounded px-1 py-1"
           >
             <Button
               variant="ghost"

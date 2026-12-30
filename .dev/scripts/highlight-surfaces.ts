@@ -47,18 +47,15 @@ export const GATED_SCOPES: string[] = [
 ];
 
 /**
- * Exact conditional selected-paint debt measured 2026-12-30 (row 2):
- * file -> finding count. Migrating a surface to
- * `data-highlight-active` removes its entry in the same change.
+ * Exact conditional selected-paint debt: file -> finding count.
+ * Measured 26 findings / 20 files on 2026-12-30 (row 2); the
+ * highlight-debt migration moved every one to
+ * `data-highlight-active`, so the map is empty and the gate now
+ * fails on any new conditional selected paint. A future entry is
+ * only for debt that cannot migrate in the same change, and
+ * migrating a surface removes its entry in that change.
  */
-export const KNOWN_FINDINGS: Record<string, number> = {
-  'packages/client/src/panels/BlenderPanel.tsx': 1,
-  'packages/client/src/panels/CadPanel.tsx': 2,
-  'packages/client/src/panels/ImagePanelLayersSection.tsx': 1,
-  'packages/client/src/panels/SlidePanel.tsx': 1,
-  'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx': 1,
-  'plugins/sheet/components/SheetPanel.tsx': 1,
-};
+export const KNOWN_FINDINGS: Record<string, number> = {};
 
 const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];
 
