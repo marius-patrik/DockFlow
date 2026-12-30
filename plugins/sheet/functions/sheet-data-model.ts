@@ -1322,7 +1322,7 @@ const CUBE_FUNCTIONS: Record<string, { min: number; max: number }> = {
   CUBEMEMBERPROPERTY: { min: 3, max: 3 },
   CUBEKPIMEMBER: { min: 3, max: 4 },
   CUBERANKEDMEMBER: { min: 3, max: 4 },
-  CUBESET: { min: 2, max: 4 },
+  CUBESET: { min: 2, max: 5 },
   CUBESETCOUNT: { min: 1, max: 1 },
   CUBEVALUE: { min: 1, max: 255 },
 };
