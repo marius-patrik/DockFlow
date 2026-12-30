@@ -8,7 +8,7 @@ import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Illustrator artwork documents, per user. `document` is the scene
  * model (.agents/plans/illustrator-editor.md §2) as jsonb. */
-export const illustratorDocuments = pgTable(
+export const illustratorDocuments = appSchema.table(
   'illustrator_documents',
   {
     id: serial('id').primaryKey(),
