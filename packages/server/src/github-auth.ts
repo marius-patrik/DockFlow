@@ -10,6 +10,7 @@ import {
   normalizeGithubHostname,
 } from '@dockflow/client/lib/github-enterprise';
 import { assessGithubPatScopes } from '@dockflow/client/lib/github-pat/assess-github-pat-scopes';
+import { assessGithubPatExpiration } from '@dockflow/client/lib/github-pat/github-pat-expiration';
 import { normalizeGithubPat } from '@dockflow/client/lib/github-pat/normalize-github-pat';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -112,6 +113,14 @@ export interface GithubAuthStatus {
   oauthHostname: string | null;
   /** How the stored token was obtained; null when not connected. */
   authMethod: 'device' | 'pat' | 'oauth' | null;
+  /**
+   * Expiration of the just-connected personal access token (ISO
+   * 8601), from GitHub's `github-authentication-token-expiration`
+   * header; null for a non-expiring token, an unparseable header,
+   * or any non-PAT state. Distinct from `expiresAt`, which is the
+   * pending device code's lifetime.
+   */
+  tokenExpiresAt: string | null;
   /** Connected (or connecting) host: github.com or GHES hostname. */
   hostname: string;
 }
@@ -380,6 +389,8 @@ interface GithubIdentity {
   login: string;
   avatarUrl: string | null;
   scopes: string | null;
+  /** Raw `github-authentication-token-expiration` header, if sent. */
+  tokenExpiration: string | null;
 }
 
 async function fetchIdentity(token: string, hostname: string): Promise<GithubIdentity> {
@@ -413,11 +424,15 @@ async function fetchIdentity(token: string, hostname: string): Promise<GithubIde
     throw new Error('GitHub API returned an unexpected identity payload');
   }
   const scopes = result.headers.find(([key]) => key === 'x-oauth-scopes')?.[1];
+  const tokenExpiration = result.headers.find(
+    ([key]) => key.toLowerCase() === 'github-authentication-token-expiration',
+  )?.[1];
   return {
     id: data.id,
     login: data.login,
     avatarUrl: data.avatar_url ?? null,
     scopes: scopes || null,
+    tokenExpiration: tokenExpiration || null,
   };
 }
 
@@ -518,6 +533,7 @@ async function statusShape(
     oauthEnabled: 'config' in oauth && oauth.config.enabled,
     oauthHostname: 'config' in oauth ? oauth.config.hostname : null,
     authMethod: null,
+    tokenExpiresAt: null,
     hostname: config?.defaultHostname ?? GH_HOSTNAME,
     ...partial,
   };
@@ -1060,10 +1076,11 @@ export const githubAuthRouter = t.router({
   /**
    * Connect with a personal access token instead of the device flow:
    * shape-checked, confirmed against GET /user on the chosen host,
-   * scope-checked (classic tokens must carry every scope Dockflow
-   * needs; fine-grained permissions are not reported by GitHub and
-   * stay GitHub-enforced), then stored encrypted exactly like a
-   * device-flow token. The token itself is never returned or logged.
+   * expiration-checked from GitHub's token-expiration header (an
+   * already-expired token is refused, nothing stored; a live
+   * expiration is returned as `tokenExpiresAt`), then stored
+   * encrypted exactly like a device-flow token. The token itself
+   * is never returned or logged.
    */
   connectPat: protectedProcedure
     .input(
@@ -1106,6 +1123,14 @@ export const githubAuthRouter = t.router({
           error: `That token is missing scopes Dockflow needs: ${scopeCheck.missing.join(', ')}. Create a token with those scopes, or use a fine-grained token, then connect again — nothing was stored.`,
         });
       }
+      const expiration = assessGithubPatExpiration(identity.tokenExpiration, new Date());
+      if (expiration.kind === 'expires' && expiration.expired) {
+        return statusShape({
+          state: 'error',
+          hostname,
+          error: `That token expired on ${expiration.expiresAt.slice(0, 10)} — create a new personal access token on ${hostname}, then connect again. Nothing was stored.`,
+        });
+      }
       cancelFlow(userId);
       await persistConnection(userId, token, identity, hostname, 'pat');
       return statusShape({
@@ -1114,6 +1139,7 @@ export const githubAuthRouter = t.router({
         avatarUrl: identity.avatarUrl,
         scopes: identity.scopes,
         authMethod: 'pat',
+        tokenExpiresAt: expiration.expiresAt,
         hostname,
       });
     }),
