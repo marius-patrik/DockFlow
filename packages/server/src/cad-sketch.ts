@@ -38,6 +38,11 @@ import {
   snapCandidates,
   trimExtendLine,
 } from '@dockflow/client/lib/cad/sketch-geometry';
+import {
+  type SketchHistoryAction,
+  type SketchHistoryState,
+  sketchEditHistory,
+} from '@dockflow/client/lib/cad/sketch-history';
 import { inferenceGuides } from '@dockflow/client/lib/cad/sketch-inference';
 import {
   centrelineAxes,
@@ -74,6 +79,27 @@ const cleanEntities = (list: z.infer<typeof entities>) =>
   list.map((entity) => omitUndefined(entity));
 const cleanConstraints = (list: Array<z.infer<typeof constraintInput>>) =>
   list.map((constraint) => omitUndefined(constraint));
+
+/** Sketch-session undo/redo state (cad.sketch.history); the engine
+ * JSON-clones entries, dropping zod's explicit `undefined` optionals. */
+const historySnapshot = z.object({
+  entities,
+  constraints: z.array(constraintInput).max(10000),
+});
+const historyEntry = historySnapshot.extend({
+  label: z.string().max(128),
+  coalesceKey: z.string().max(128).optional(),
+  atMs: num.optional(),
+});
+const cleanHistoryState = (state: {
+  past: Array<z.infer<typeof historyEntry>>;
+  present: z.infer<typeof historyEntry>;
+  future: Array<z.infer<typeof historyEntry>>;
+}) => ({
+  past: state.past.map((entry) => omitUndefined(entry)),
+  present: omitUndefined(state.present),
+  future: state.future.map((entry) => omitUndefined(entry)),
+});
 
 export const cadSketchRouter = t.router({
   catalogue: protectedProcedure.query(() => ({
@@ -602,5 +628,43 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({ report: curvatureJoinReport(input) })),
+
+  history: protectedProcedure
+    .input(
+      z.object({
+        state: z
+          .object({
+            past: z.array(historyEntry).max(500),
+            present: historyEntry,
+            future: z.array(historyEntry).max(500),
+          })
+          .nullable(),
+        action: z.discriminatedUnion('kind', [
+          z.object({
+            kind: z.literal('push'),
+            label: z.string().max(128),
+            snapshot: historySnapshot,
+            coalesceKey: z.string().max(128).optional(),
+            atMs: num.optional(),
+            coalesceWindowMs: num.positive().max(60000).optional(),
+          }),
+          z.object({ kind: z.literal('undo') }),
+          z.object({ kind: z.literal('redo') }),
+          z.object({
+            kind: z.literal('reset'),
+            label: z.string().max(128),
+            snapshot: historySnapshot,
+          }),
+        ]),
+        limit: z.number().int().min(1).max(500).optional(),
+      }),
+    )
+    .mutation(({ input }) =>
+      sketchEditHistory(
+        input.state === null ? null : (cleanHistoryState(input.state) as SketchHistoryState),
+        omitUndefined(input.action) as SketchHistoryAction,
+        { limit: input.limit },
+      ),
+    ),
 
 });
