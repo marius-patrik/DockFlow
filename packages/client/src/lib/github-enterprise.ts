@@ -164,14 +164,31 @@ export function githubSecurityLogUrl(hostname: string): string {
   return `${githubWebOrigin(hostname)}/settings/security-log`;
 }
 
+/**
+ * Owner/repo path segments for clone URLs, which callers hand to git.
+ * Fail closed: anything outside GitHub's login/repository character
+ * sets (slashes, `..`, query/fragment, whitespace, percent-escapes)
+ * is refused instead of being interpolated into the URL path, where
+ * it could point git at a different repository than the one named.
+ */
+function clonePath(owner: string, repo: string): string {
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(owner)) {
+    throw new Error(`"${owner}" is not a valid GitHub owner.`);
+  }
+  if (!/^[A-Za-z0-9._-]{1,100}$/.test(repo) || /^\.+$/.test(repo)) {
+    throw new Error(`"${repo}" is not a valid GitHub repository name.`);
+  }
+  return `${owner}/${repo}`;
+}
+
 /** HTTPS clone URL for owner/repo on the connected host. */
 export function githubCloneUrl(hostname: string, owner: string, repo: string): string {
-  return `${githubWebOrigin(hostname)}/${owner}/${repo}.git`;
+  return `${githubWebOrigin(hostname)}/${clonePath(owner, repo)}.git`;
 }
 
 /** Wiki clone URL (<repo>.wiki.git) on the connected host. */
 export function githubWikiCloneUrl(hostname: string, owner: string, repo: string): string {
-  return `${githubWebOrigin(hostname)}/${owner}/${repo}.wiki.git`;
+  return `${githubWebOrigin(hostname)}/${clonePath(owner, repo)}.wiki.git`;
 }
 
 /** Human label for UI: "github.com" or "GitHub Enterprise (host)". */

@@ -218,3 +218,40 @@ describe('numeric IP host forms (sessions handoff guard)', () => {
     expect(normalizeGithubHostname('0x7f.example.com')).toBe('0x7f.example.com');
   });
 });
+
+describe('clone URL path segments', () => {
+  test('valid owner/repo shapes pass through unchanged', () => {
+    expect(githubCloneUrl('github.com', 'a', 'b')).toBe('https://github.com/a/b.git');
+    expect(githubCloneUrl('github.com', 'acme-inc', 'my.app_v2-1')).toBe(
+      'https://github.com/acme-inc/my.app_v2-1.git',
+    );
+    expect(githubWikiCloneUrl('github.com', 'Acme9', '.github')).toBe(
+      'https://github.com/Acme9/.github.wiki.git',
+    );
+  });
+  test('path escapes and junk segments are refused, not interpolated', () => {
+    for (const [owner, repo] of [
+      ['', 'app'],
+      ['acme', ''],
+      ['../acme', 'app'],
+      ['acme/other', 'app'],
+      ['acme', '../other'],
+      ['acme', 'app/other'],
+      ['acme', '..'],
+      ['acme', '.'],
+      ['acme', '...'],
+      ['-acme', 'app'],
+      ['acme-', 'app'],
+      ['acme inc', 'app'],
+      ['acme', 'app?x=1'],
+      ['acme', 'app#frag'],
+      ['acme', 'app%2fother'],
+      ['acme', 'app\\other'],
+      ['a'.repeat(40), 'app'],
+      ['acme', 'a'.repeat(101)],
+    ] as const) {
+      expect(() => githubCloneUrl('github.com', owner, repo)).toThrow();
+      expect(() => githubWikiCloneUrl('github.com', owner, repo)).toThrow();
+    }
+  });
+});
