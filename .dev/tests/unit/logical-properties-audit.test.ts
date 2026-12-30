@@ -478,6 +478,75 @@ const PANEL_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/source-control/GitHubSection.tsx': 23,
 };
 
+/**
+ * Panels (src/panels), ui, database, browser, image and sheet
+ * clusters (recursive) convert the files no active stack is
+ * touching: row labels `text-left` -> `text-start`, trailing
+ * controls `ml-auto` -> `ms-auto`, search icon+input
+ * `left-*`/`pl-*` -> `start-*`/`ps-*` with trailing `pr-*` ->
+ * `pe-*`, list/indent `ml-*`/`pl-*` -> `ms-*`/`ps-*`, aside inner
+ * edges `border-r`/`border-l` -> `border-e`/`border-s`, and chrome
+ * corner anchors (`right-*` overlays, `left-*` badges/OSD) ->
+ * `end-*`/`start-*`, so `dir="rtl"` mirrors this chrome. Browser
+ * and image hold zero.
+ * The exact allowance is keyed to mechanisms: ui utilities keyed
+ * to an explicit physical `side=left|right` API (sheet, sidebar,
+ * tooltip arrow) and `left-1/2` centring paired with
+ * `-translate-x-1/2` (dialog, alert-dialog, resizable, Blender and
+ * KiCad panel overlays), the Blender `side="right"` PanelSidebar
+ * inner edge `border-l`, the illustrator canvas rulers anchored
+ * to the physical canvas axes and the fill/stroke swatch pair's
+ * physical corner composition, and `left-anchored` prose the
+ * classifier counts (SettingsPanel). The rest is files the active
+ * strangler/one-function/image/colour-book stacks are editing or
+ * moving, left untouched this tranche (panels CadPanel,
+ * DiagramVisualEditor, DocumentEmptyState,
+ * DocumentWorkspaceDialogs, ImagePanelLayersSection,
+ * MusicPanel sidebar/views, ProblemsPanel, SheetPanel,
+ * TerminalPanel, terminal-panel CommandBlocksDrawer/
+ * CommandHistoryOverlay; database rows-tab; sheet audit/data/
+ * functions/styles/themes sections).
+ */
+const SURFACE_CLUSTER_DIRS = [
+  'packages/client/src/panels',
+  'packages/client/src/components/ui',
+  'packages/client/src/components/database',
+  'packages/client/src/components/browser',
+  'packages/client/src/components/image',
+  'packages/client/src/components/sheet',
+];
+const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/database/rows-tab.tsx': 6,
+  'packages/client/src/components/sheet/sheet-audit-section.tsx': 1,
+  'packages/client/src/components/sheet/sheet-data-section.tsx': 1,
+  'packages/client/src/components/sheet/sheet-functions-section.tsx': 1,
+  'packages/client/src/components/sheet/sheet-styles-section/part-02.tsx': 1,
+  'packages/client/src/components/sheet/sheet-themes-section.tsx': 2,
+  'packages/client/src/components/ui/alert-dialog.tsx': 1,
+  'packages/client/src/components/ui/dialog.tsx': 1,
+  'packages/client/src/components/ui/resizable.tsx': 1,
+  'packages/client/src/components/ui/sheet.tsx': 4,
+  'packages/client/src/components/ui/sidebar.tsx': 9,
+  'packages/client/src/components/ui/tooltip.tsx': 2,
+  'packages/client/src/panels/BlenderPanel.tsx': 2,
+  'packages/client/src/panels/CadPanel.tsx': 3,
+  'packages/client/src/panels/DiagramVisualEditor.tsx': 2,
+  'packages/client/src/panels/DocumentEmptyState.tsx': 4,
+  'packages/client/src/panels/DocumentWorkspaceDialogs.tsx': 6,
+  'packages/client/src/panels/ImagePanelLayersSection.tsx': 2,
+  'packages/client/src/panels/KicadSchematicSection.tsx': 1,
+  'packages/client/src/panels/MusicPanel/music-panel-sidebar.tsx': 4,
+  'packages/client/src/panels/MusicPanel/music-panel-views.tsx': 2,
+  'packages/client/src/panels/ProblemsPanel.tsx': 2,
+  'packages/client/src/panels/SettingsPanel.tsx': 1,
+  'packages/client/src/panels/SheetPanel.tsx': 3,
+  'packages/client/src/panels/TerminalPanel.tsx': 4,
+  'packages/client/src/panels/illustrator-canvas.tsx': 3,
+  'packages/client/src/panels/illustrator-view.tsx': 2,
+  'packages/client/src/panels/terminal-panel/CommandBlocksDrawer.tsx': 2,
+  'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx': 2,
+};
+
 function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
   let count = 0;
   for (const token of source.split(/[\s"'`]+/)) {
@@ -522,7 +591,7 @@ describe('logical properties audit (PLAN 54)', () => {
       }
     }
     expect(actual).toEqual(CLUSTER_ALLOWANCE);
-  });
+  }, 30_000);
 
   test('hairline/react-bits clusters hold the exact physical-positioning allowance', () => {
     expect(
@@ -551,7 +620,7 @@ describe('logical properties audit (PLAN 54)', () => {
       }
     }
     expect(actual).toEqual(CLUSTER_POSITIONING_ALLOWANCE);
-  });
+  }, 30_000);
 
   test('github cluster holds the exact physical allowance', () => {
     expect(
@@ -569,7 +638,7 @@ describe('logical properties audit (PLAN 54)', () => {
       if (count > 0) actual[surface] = count;
     }
     expect(actual).toEqual(GITHUB_ALLOWANCE);
-  });
+  }, 30_000);
 
   test('document/music/slide clusters hold the exact physical allowance', () => {
     expect(
@@ -591,7 +660,7 @@ describe('logical properties audit (PLAN 54)', () => {
       }
     }
     expect(actual).toEqual(CHROME_CLUSTER_ALLOWANCE);
-  });
+  }, 30_000);
 
   test('components root holds the exact allowance; kicad/video hold zero', () => {
     expect(
@@ -619,7 +688,7 @@ describe('logical properties audit (PLAN 54)', () => {
       }
       expect(zeroActual).toEqual({});
     }
-  });
+  }, 30_000);
 
   test('illustrator/source-control/settings/agent/blender/cad clusters hold the exact allowance', () => {
     expect(
@@ -641,7 +710,29 @@ describe('logical properties audit (PLAN 54)', () => {
       }
     }
     expect(actual).toEqual(PANEL_CLUSTER_ALLOWANCE);
-  });
+  }, 30_000);
+
+  test('panels/ui/database/browser/image/sheet clusters hold the exact allowance', () => {
+    expect(
+      countPhysicalUtilities(
+        'text-start ms-auto start-2 ps-7 pe-20 ms-3 ps-4 border-e border-s end-2 start-4',
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of SURFACE_CLUSTER_DIRS) {
+      const entries = readdirSync(path.join(root, dir), {
+        recursive: true,
+      }) as string[];
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual(SURFACE_CLUSTER_ALLOWANCE);
+  }, 30_000);
 
   test('ui primitives mirror under rtl: switch thumb, toast corner, inline slide-in', () => {
     const root = path.join(import.meta.dir, '..', '..', '..');

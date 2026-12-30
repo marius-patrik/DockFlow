@@ -170,7 +170,7 @@ export function MusicPanelContent({ ctx }: { ctx: MusicPanelContext }) {
               variant="row"
               size="sm"
               type="button"
-              className="block max-w-full truncate text-left font-medium hover:underline"
+              className="block max-w-full truncate text-start font-medium hover:underline"
               onClick={() => setView('now')}
             >
               {nowPlaying.title}
