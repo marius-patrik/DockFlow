@@ -231,8 +231,7 @@ export function planIssueToDiscussionConversion(input: {
   const errors: string[] = [];
   if (input.isPullRequest) errors.push('A pull request cannot be converted to a discussion.');
   if (input.locked) errors.push('A locked issue cannot be converted; unlock it first.');
-  if (!input.discussionsEnabled)
-    errors.push('Discussions are not enabled for this repository.');
+  if (!input.discussionsEnabled) errors.push('Discussions are not enabled for this repository.');
   else if (!input.categoryIds.includes(input.categoryId))
     errors.push('The discussion category does not belong to this repository.');
   return {

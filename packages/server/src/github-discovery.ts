@@ -155,7 +155,6 @@ async function assertPublicHost(hostname: string): Promise<void> {
     });
 }
 
-
 type PinnedNode = {
   __typename: string;
   id: string;
