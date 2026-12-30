@@ -7,7 +7,7 @@
  * root package.json carries the chosen major/minor. Tag/human form
  * stays `v<count>`: it names the same count the version's parts sum
  * to, and release asset URLs already carry it.
- * Contract: .agents/notes/plans/release-assets.md.
+ * Contract: .agents/notes/requirements/release-assets.md.
  *
  * Usage:
  *   bun .dev/scripts/release-version.ts             print count/version/tag/sha

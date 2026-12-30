@@ -291,7 +291,7 @@ export function DocumentCollaborationBar({
           size="none"
           type="button"
           aria-label={t('document.collabClose', 'Close collaboration')}
-          className="ml-auto cursor-pointer"
+          className="ms-auto cursor-pointer"
           onClick={onClose}
         >
           <HoverAnimatedIcon icon={XIcon} className="size-4" />

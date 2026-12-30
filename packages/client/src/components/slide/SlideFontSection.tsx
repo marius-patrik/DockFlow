@@ -357,7 +357,7 @@ export function SlideFontSection({
                 size="sm"
                 key={`recent-${f}`}
                 type="button"
-                className="block w-full px-2 py-0.5 text-left hover:bg-accent"
+                className="block w-full px-2 py-0.5 text-start hover:bg-accent"
                 style={{ fontFamily: f }}
                 onClick={() => pickFont(f)}
               >
@@ -377,7 +377,7 @@ export function SlideFontSection({
                   size="sm"
                   key={`theme-${f}`}
                   type="button"
-                  className="block w-full px-2 py-0.5 text-left hover:bg-accent"
+                  className="block w-full px-2 py-0.5 text-start hover:bg-accent"
                   style={{ fontFamily: f }}
                   onClick={() => pickFont(f)}
                 >
@@ -395,7 +395,7 @@ export function SlideFontSection({
             type="button"
             aria-pressed={selected.fontFamily === f}
             data-highlight-active={selected.fontFamily === f || undefined}
-            className={`block w-full px-2 py-0.5 text-left hover:bg-accent ${
+            className={`block w-full px-2 py-0.5 text-start hover:bg-accent ${
               selected.fontFamily === f ? 'font-medium' : ''
             }`}
             style={{ fontFamily: f }}
@@ -409,7 +409,7 @@ export function SlideFontSection({
             variant="row"
             size="sm"
             type="button"
-            className="block w-full px-2 py-1 text-left hover:bg-accent"
+            className="block w-full px-2 py-1 text-start hover:bg-accent"
             onClick={() => pickFont(fontQuery.trim())}
           >
             Use “{fontQuery.trim()}”

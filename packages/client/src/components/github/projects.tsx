@@ -187,7 +187,7 @@ export function ProjectDetail({
               ? ` · ${t('repository.projectsPage.showing', { shown: data.items.length, total: data.itemTotal })}`
               : ''}
           </span>
-          <span className="ml-auto flex gap-1">
+          <span className="ms-auto flex gap-1">
             <Button
               size="sm"
               variant="outline"
@@ -316,7 +316,7 @@ export function ProjectDetail({
         <div className="grid gap-3 p-3">
           {layout === 'table' ? (
             <div className="overflow-x-auto rounded-md border border-border">
-              <table className="w-full min-w-(--layout-projects-table-min-width) text-left text-sm">
+              <table className="w-full min-w-(--layout-projects-table-min-width) text-start text-sm">
                 <thead className="bg-muted/40 text-xs text-muted-foreground">
                   <tr>
                     <th className="px-2 py-1.5 font-medium">
@@ -499,7 +499,7 @@ export function ProjectDetail({
                     {field.options.map((option) => option.name).join(' · ')}
                     {field.iterations.map((iteration) => iteration.title).join(' · ')}
                   </span>
-                  <span className="ml-auto flex gap-1">
+                  <span className="ms-auto flex gap-1">
                     <Button
                       size="sm"
                       variant="ghost"
@@ -712,7 +712,7 @@ export function ProjectDetail({
                       <Button
                         size="sm"
                         variant="ghost"
-                        className="ml-auto h-6 text-xs text-destructive"
+                        className="ms-auto h-6 text-xs text-destructive"
                         onClick={() => deleteStatus.mutate({ statusUpdateId: update.id })}
                       >
                         {t('repository.projectsPage.delete')}

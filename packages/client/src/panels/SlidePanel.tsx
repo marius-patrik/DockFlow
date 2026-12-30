@@ -501,7 +501,7 @@ export function SlidePanel() {
             variant="plain"
             size="none"
             type="button"
-            className="ml-auto rounded border px-2 py-1 text-xs"
+            className="ms-auto rounded border px-2 py-1 text-xs"
             onClick={endShow}
           >
             End show
@@ -546,7 +546,7 @@ export function SlidePanel() {
           onClose={() => clipboard.setClipboardOpen(false)}
         />
       )}
-      <aside className="flex w-44 shrink-0 flex-col gap-2 overflow-y-auto border-r p-2">
+      <aside className="flex w-44 shrink-0 flex-col gap-2 overflow-y-auto border-e p-2">
         <Input
           className="h-7 w-full text-sm"
           value={deck.title}

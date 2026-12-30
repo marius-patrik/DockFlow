@@ -193,7 +193,7 @@ void startServerPlugins(ROOT).catch((error: unknown) => {
 
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server
-  // release on the network (.agents/notes/plans/release-assets.md).
+  // release on the network (.agents/notes/requirements/release-assets.md).
   hostname: serverConfig.host,
   port: serverConfig.port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;

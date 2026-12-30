@@ -100,7 +100,7 @@ export function PreferencesPanel({
           ).map(([name, colour]) => (
             <span key={name} className="h-4 w-6 rounded-sm border" style={{ background: colour }} />
           ))}
-          <span className="ml-2 text-xs text-muted-foreground">
+          <span className="ms-2 text-xs text-muted-foreground">
             {t('pcbPrefs.contrast', { passing, total: report.length })}
           </span>
         </div>
@@ -365,11 +365,11 @@ export function PreferencesPanel({
             aria-label={t('pcbPrefs.searchCommands')}
           />
           <div className="max-h-80 overflow-y-auto">
-            <table className="w-full text-left text-sm">
+            <table className="w-full text-start text-sm">
               <thead>
                 <tr className="text-xs text-muted-foreground">
-                  <th className="py-1 pr-2 font-medium">{t('pcbPrefs.command')}</th>
-                  <th className="py-1 pr-2 font-medium">{t('pcbPrefs.editor')}</th>
+                  <th className="py-1 pe-2 font-medium">{t('pcbPrefs.command')}</th>
+                  <th className="py-1 pe-2 font-medium">{t('pcbPrefs.editor')}</th>
                   <th className="py-1 font-medium">{t('pcbPrefs.binding')}</th>
                 </tr>
               </thead>
@@ -378,13 +378,13 @@ export function PreferencesPanel({
                   const entry = bindingById.get(command.id);
                   return (
                     <tr key={command.id} className="border-t">
-                      <td className="py-1 pr-2">
+                      <td className="py-1 pe-2">
                         {command.label}
                         <span className="block text-xs text-muted-foreground">
                           {command.description}
                         </span>
                       </td>
-                      <td className="py-1 pr-2 text-muted-foreground">{command.editor}</td>
+                      <td className="py-1 pe-2 text-muted-foreground">{command.editor}</td>
                       <td className="py-1">
                         {entry?.binding ? formatBinding(entry.binding) : '—'}
                         {entry?.source === 'override' ? ' *' : ''}

@@ -59,7 +59,7 @@ export function AuthDialog() {
   const [busy, setBusy] = useState(false);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [touched, setTouched] = useState({ email: false, password: false, confirm: false });
-  // Two-factor step after a correct password (.agents/notes/plans/login-2fa.md).
+  // Two-factor step after a correct password (.agents/notes/requirements/login-2fa.md).
   const [twoFactorStep, setTwoFactorStep] = useState<null | 'totp' | 'backup'>(null);
   const [twoFactorCode, setTwoFactorCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -500,7 +500,7 @@ export function AuthDialog() {
                         ? 'auth-password-hint'
                         : undefined
                   }
-                  className="pr-9"
+                  className="pe-9"
                 />
                 <Tip
                   content={showPassword ? t('authForm.hidePassword') : t('authForm.showPassword')}
@@ -509,7 +509,7 @@ export function AuthDialog() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="absolute top-1/2 right-1 size-7 -translate-y-1/2"
+                    className="absolute top-1/2 end-1 size-7 -translate-y-1/2"
                     aria-label={
                       showPassword ? t('authForm.hidePassword') : t('authForm.showPassword')
                     }

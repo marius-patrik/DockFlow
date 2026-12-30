@@ -480,7 +480,7 @@ parameter values. Every row must be a Dockflow parameter:
   restore plays it in reverse; `--motion-duration-minimize`/
   `--window-minimize-scale`/`--window-minimize-genie-skew` vars,
   reduced motion wins; macOS ships genie, Windows scale, VS Code
-  none as data; `.agents/notes/plans/styling-minimize-effect.md`)
+  none as data; `.agents/notes/requirements/styling-minimize-effect.md`)
 - [x] Sidebar slide duration var (`--motion-duration-sidebar`)
 - [x] Skeleton pulse speed var (`--motion-skeleton-duration`)
 - [x] Cursor style/blink settings (`editor.cursorStyle` six Monaco
@@ -912,7 +912,12 @@ parameter values. Every row must be a Dockflow parameter:
   `data-dock-offset` from `general.pinnedDockOffset`; region inset
   measures the chrome wrapper `data-shell-region-chrome` (padding
   owner), not the inner region container; a profile with no
-  junction/offset/pitch measurement, or measuring nothing, fails)
+  junction/offset/pitch measurement, or measuring nothing, fails).
+  A seeded pass (each profile, plus the dockflow density passes)
+  waits for the applied-profile stamp naming its seeded profile
+  before measuring and throws plainly on timeout, like visual
+  capture — the pre-load default look is never measured as that
+  profile
 - [x] Grep gate: no hardcoded colour/size literals in shell components outside var defaults (`shellHardcodedColours` and `shellArbitraryPx` at zero in verify; comment/placeholder example copy exempt)
 - [x] Grep gate: no profile-name branches anywhere in `packages/client/src/`
   (`profileIdentityBranches` zero, all comparison

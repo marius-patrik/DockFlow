@@ -52,7 +52,7 @@ export interface LayoutBlob {
 
 export type OmnibarLocation = 'header' | 'statusbar' | 'activity-bar' | 'hidden' | 'floating';
 
-/** Active repo (repo selector, .agents/notes/plans/repo-selector.md). */
+/** Active repo (repo selector, .agents/notes/requirements/repo-selector.md). */
 export interface ActiveRepo {
   id: string;
   label: string;

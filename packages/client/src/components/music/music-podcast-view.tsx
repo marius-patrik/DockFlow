@@ -248,7 +248,7 @@ export function MusicPodcastView({
                   variant="plain"
                   size="none"
                   type="button"
-                  className="min-w-0 flex-1 text-left"
+                  className="min-w-0 flex-1 text-start"
                   onClick={() => setSelectedId(selectedId === podcast.id ? null : podcast.id)}
                 >
                   <span className="block truncate text-sm font-medium">{podcast.title}</span>
@@ -470,7 +470,7 @@ export function MusicPodcastView({
                           size="sm"
                           type="button"
                           aria-current={active || undefined}
-                          className={`w-full rounded px-2 py-1 text-left text-sm ${active ? 'bg-(--highlight-fill) font-medium' : 'text-muted-foreground'}`}
+                          className={`w-full rounded px-2 py-1 text-start text-sm ${active ? 'bg-(--highlight-fill) font-medium' : 'text-muted-foreground'}`}
                           onClick={() => {
                             if (captionsFor === nowPlayingEpisodeId) {
                               onSeekCurrent(cue.startSec);
@@ -489,7 +489,7 @@ export function MusicPodcastView({
                             }
                           }}
                         >
-                          <span className="mr-2 text-xs tabular-nums">
+                          <span className="me-2 text-xs tabular-nums">
                             {formatClock(cue.startSec)}
                           </span>
                           {cue.speaker ? `${cue.speaker}: ` : ''}
@@ -558,7 +558,7 @@ export function MusicPodcastView({
                   variant="plain"
                   size="none"
                   type="button"
-                  className="min-w-0 flex-1 text-left"
+                  className="min-w-0 flex-1 text-start"
                   onClick={() => {
                     if (bookmark.episodeId === nowPlayingEpisodeId) {
                       onSeekCurrent(bookmark.positionSec);

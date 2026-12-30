@@ -31,7 +31,7 @@ import { withContentKeys } from '@/lib/with-content-keys';
  * PDF tools drawer for the Document panel: page management
  * (reorder/delete/rotate/split/merge), AcroForm fill, redaction and
  * text extraction. Operations run server-side (document.pdf.* tRPC,
- * .agents/notes/plans/server-processing-phase-1.md): the client sends the
+ * .agents/notes/requirements/server-processing-phase-1.md): the client sends the
  * current bytes + edits and receives result bytes, which replace the
  * viewer bytes (panel keeps an undo stack). Redaction defaults to
  * rasterising affected pages (canvas, client rendering) so text is
@@ -301,7 +301,7 @@ export function PdfTools({
       id="pdf-tools"
       side="right"
       defaultWidth={256}
-      className="flex flex-col overflow-y-auto border-l border-border bg-(--shell-background) p-2 text-(--shell-foreground)"
+      className="flex flex-col overflow-y-auto border-s border-border bg-(--shell-background) p-2 text-(--shell-foreground)"
     >
       <div className="flex items-center gap-1 px-1">
         <span className="text-sm font-medium">{t('document.pdfTools', 'PDF tools')}</span>

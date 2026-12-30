@@ -43,7 +43,7 @@ import {
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =
-  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-left text-sm hover:bg-accent disabled:opacity-50';
+  'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-start text-sm hover:bg-accent disabled:opacity-50';
 
 export interface SlideViewSectionProps {
   deck: SlideDeck;
@@ -150,7 +150,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
                 variant="plain"
                 size="none"
                 type="button"
-                className="flex-1 truncate text-left hover:underline"
+                className="flex-1 truncate text-start hover:underline"
                 style={s.outlineShowFormatting && line.isTitle ? { fontWeight: 600 } : undefined}
                 onClick={() => props.onJumpToSlide(line.slideIndex)}
               >
@@ -255,7 +255,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
             size="none"
             key={cell.slideId}
             type="button"
-            className="truncate text-left hover:underline"
+            className="truncate text-start hover:underline"
             onClick={() => props.onJumpToSlide(cell.slideIndex)}
           >
             {cell.slideIndex + 1}. {cell.title || '—'}
@@ -500,7 +500,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
               variant="plain"
               size="none"
               type="button"
-              className="flex-1 truncate text-left font-medium hover:underline"
+              className="flex-1 truncate text-start font-medium hover:underline"
               onClick={() =>
                 section.slideIndexes[0] !== undefined &&
                 props.onJumpToSlide(section.slideIndexes[0])

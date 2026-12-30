@@ -112,7 +112,7 @@ export function Inspector({
   onDelete: () => void;
 }) {
   return (
-    <div className="flex w-60 shrink-0 flex-col gap-3 overflow-y-auto border-l border-border bg-muted/20 p-3">
+    <div className="flex w-60 shrink-0 flex-col gap-3 overflow-y-auto border-s border-border bg-muted/20 p-3">
       {singleNode ? (
         <>
           <p className="text-sm font-medium">
@@ -378,7 +378,7 @@ export function Inspector({
                   onClick={() => onPrefsChange({ ...prefs, [key]: !prefs[key] })}
                 >
                   <Icon className="size-4" /> {label}
-                  <span className="ml-auto text-xs text-muted-foreground">
+                  <span className="ms-auto text-xs text-muted-foreground">
                     {prefs[key] ? 'On' : 'Off'}
                   </span>
                 </Button>

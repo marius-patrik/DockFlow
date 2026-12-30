@@ -428,7 +428,7 @@ export function DocumentViewBar({
                   variant="plain"
                   size="none"
                   type="button"
-                  className="truncate text-left hover:underline"
+                  className="truncate text-start hover:underline"
                   onClick={() => jumpToBlock(editor, entry.index)}
                 >
                   {entry.level ? `H${entry.level} ` : ''}
@@ -505,7 +505,7 @@ export function DocumentViewBar({
                 size="sm"
                 key={item.key}
                 type="button"
-                className="block w-full truncate text-left text-xs hover:underline"
+                className="block w-full truncate text-start text-xs hover:underline"
                 style={{ paddingLeft: `${(item.level - 1) * 14}px` }}
                 onClick={() => jumpToBlock(editor, item.index)}
               >

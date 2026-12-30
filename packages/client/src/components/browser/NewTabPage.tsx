@@ -31,7 +31,7 @@ export function NewTabPage(props: NewTabPageProps) {
       key={key}
       type="button"
       onClick={() => props.onNavigate(url)}
-      className="flex w-full items-center gap-2.5 rounded-lg border border-border bg-(--shell-background) px-3 py-2 text-left text-sm text-(--shell-foreground) hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
+      className="flex w-full items-center gap-2.5 rounded-lg border border-border bg-(--shell-background) px-3 py-2 text-start text-sm text-(--shell-foreground) hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
       aria-label={url}
     >
       <img
@@ -76,7 +76,7 @@ export function NewTabPage(props: NewTabPageProps) {
           size="default"
           type="button"
           onClick={() => focusOmnibar()}
-          className="flex h-11 w-full items-center gap-3 rounded-(--input-radius) border border-input bg-background px-4 text-left text-base text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+          className="flex h-11 w-full items-center gap-3 rounded-(--input-radius) border border-input bg-background px-4 text-start text-base text-muted-foreground hover:bg-accent hover:text-accent-foreground"
         >
           <BrowserIcons.search className="size-4 shrink-0 opacity-50" />
           <span className="min-w-0 flex-1 truncate">{t('browser.searchOrUrl')}</span>

@@ -51,7 +51,7 @@ export function SlidePanelBanners(props: SlidePanelBannersProps) {
       )}
       {pasteOptions && (
         <div className="flex flex-wrap items-center gap-1 rounded-md border bg-background px-3 py-2 text-xs">
-          <span className="mr-1 text-muted-foreground">Paste options:</span>
+          <span className="me-1 text-muted-foreground">Paste options:</span>
           {PASTE_MODES.map((mode) => (
             <Button
               variant="plain"
@@ -68,7 +68,7 @@ export function SlidePanelBanners(props: SlidePanelBannersProps) {
             variant="plain"
             size="none"
             type="button"
-            className="ml-auto rounded border px-2 py-0.5"
+            className="ms-auto rounded border px-2 py-0.5"
             onClick={onDismissPasteOptions}
           >
             Dismiss

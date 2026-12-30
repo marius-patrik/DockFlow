@@ -44,7 +44,7 @@ function TrackRow({
       variant="row"
       size="sm"
       type="button"
-      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
+      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted"
       onClick={() => onPlay([track.id], track.title)}
     >
       {track.artworkUrl ? (
@@ -282,7 +282,7 @@ export function MusicDiscoveryView({
                       size="sm"
                       key={hit.playlist.id}
                       type="button"
-                      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
+                      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted"
                       onClick={() => onPlaySet(hit.playlist.trackIds, hit.playlist.name)}
                     >
                       <Play className="size-3.5" /> {hit.playlist.name}

@@ -9,7 +9,7 @@ import { useTRPC } from '@/lib/trpc';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =
-  'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-left text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-start text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 function download(filename: string, dataBase64: string) {
   const bytes = Uint8Array.from(atob(dataBase64), (c) => c.charCodeAt(0));
@@ -188,7 +188,7 @@ export function SlideFileSection(props: SlideFileSectionProps) {
               variant="plain"
               size="none"
               type="button"
-              className="min-w-0 flex-1 truncate rounded border px-1.5 py-1 text-left"
+              className="min-w-0 flex-1 truncate rounded border px-1.5 py-1 text-start"
               onClick={() => props.onOpen(row.id)}
             >
               {row.pinned ? '📌 ' : ''}

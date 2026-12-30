@@ -529,7 +529,7 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
           </video>
           {osdVisible(osd, Date.now()) && osd ? (
             <div
-              className={`pointer-events-none absolute left-4 z-10 rounded bg-black/70 px-3 py-1.5 text-sm text-white ${
+              className={`pointer-events-none absolute start-4 z-10 rounded bg-black/70 px-3 py-1.5 text-sm text-white ${
                 initialEffects.osdPosition === 'bottom'
                   ? 'bottom-16'
                   : initialEffects.osdPosition === 'centre'
@@ -569,7 +569,7 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
             <Button
               size="sm"
               variant="outline"
-              className="absolute right-3 top-3 z-10"
+              className="absolute end-3 top-3 z-10"
               onClick={() => {
                 setTheatre(false);
                 updateWindowPrefs({ ...windowPrefs, miniPlayer: false, minimal: false });

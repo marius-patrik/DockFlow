@@ -290,7 +290,7 @@ export function TemplateFormFields({
   onChange: (values: Record<string, string | string[]>) => void;
 }) {
   return (
-    <div className="grid max-h-72 gap-2 overflow-y-auto pr-1">
+    <div className="grid max-h-72 gap-2 overflow-y-auto pe-1">
       {template.fields.map((field) => (
         <FormField
           key={field.id}
