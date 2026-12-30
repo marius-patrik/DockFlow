@@ -1984,15 +1984,17 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   per-column before → after, paged reads capped at 5,000 rows/side
   with the cap stated — `packages/client/src/lib/panel-ux/diff-rows.ts`,
   unit-tested. Scheduled exports: hourly/daily/weekly CSV schedule
-  per table from the Database menu, persisted locally, next run
-  shown in the panel, due schedules export the whole unfiltered
-  table with progress and collapse missed intervals into one run —
-  `packages/client/src/lib/panel-ux/parse-export-schedules.ts`, unit-tested.
-  Limitation, stated in the UI: schedules run while the table is
-  open in Dockflow, not server-side; a failed scheduled export
-  retries on the next 30 s check rather than being skipped, and
-  duplicate-key diff rows match in order with surplus rows reported
-  added/removed (PLAN row 48). EN/CS/SK.)
+  per table from the Database menu, persisted server-side in
+  `db_export_schedules` and run by the server runner whether or
+  not the table is open (missed intervals collapse into one run,
+  whole unfiltered table paged server-side, 32 MiB cap named on
+  refusal, latest export stored as a blob and downloadable from
+  the panel status line, failures recorded on the schedule and
+  retried after a 15-minute backoff, local-only schedules from
+  before migrate to the server once) —
+  `packages/server/src/database/export-schedules/`, unit-tested.
+  Duplicate-key diff rows match in order with surplus rows
+  reported added/removed (PLAN row 48). EN/CS/SK.)
 
 ### Diagram
 - [x] **P0** Canvas keyboard model (select/move/connect/label), zoom
@@ -2013,14 +2015,18 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   so they sync with it (`diagram.showResolvedComments`); EN/CS/SK;
   unit tests `.dev/tests/unit/diagram-gallery-comments.test.ts`; specimen
   screenshot `~/workspace/screenshots/todo-batch3-diagram-keychain/diagram-gallery-comments.png`.)
-- [x] **P2** Real-time cursors. (BroadcastChannel presence between
-  windows on the same origin: coloured pointer + name chip per peer in
-  flow space, same-document only, stale pruning; configurable
-  `diagram.realtimeCursors`/`shareCursor`/`cursorLabel`/
+- [x] **P2** Real-time cursors. (Presence between windows on the same
+  origin over BroadcastChannel and across devices over the server
+  relay (`/api/diagram/cursors/ws`, session-authenticated, one
+  ephemeral room per document, session name stamped server-side,
+  peer-bound sockets, rate-capped frames), one message shape merged
+  through a single upsert/prune path: coloured pointer + name chip
+  per peer in flow space, same-document only, stale pruning;
+  configurable `diagram.realtimeCursors`/`shareCursor`/`cursorLabel`/
   `cursorStaleSeconds`; unit tests
+  `.dev/tests/unit/diagram-cursors.test.ts` and
   `.dev/tests/unit/zerg-l-rows-75-77-79-81.test.ts`; specimen
-  `~/workspace/screenshots/zerg-l/zerg-l-specimen.png`. Cross-device
-  relay rides the same message shape when server collaboration lands.)
+  `~/workspace/screenshots/zerg-l/zerg-l-specimen.png`.)
 
 ### Agent
 - [x] **P0** Streaming state, stop/regenerate/edit, model + cost/token

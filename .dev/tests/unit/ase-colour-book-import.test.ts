@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { parseAseSwatchLibrary } from '../../../packages/client/src/lib/illustrator/ase-swatch-library';
 import { importAseSwatchLibrary } from '../../../packages/client/src/lib/illustrator/colour-system';
+import { importAseColourBook } from '../../../packages/client/src/lib/illustrator/import-ase-colour-book';
 import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
 
 /** Build a minimal .ase colour book in memory (no licensed data). */
@@ -113,5 +114,23 @@ describe('ASE licensed colour book import (PLAN row 30)', () => {
     expect(() => parseAseSwatchLibrary(truncated)).toThrow(/truncated/);
     const unknown = aseBook([colour('Mystery', 'XYZ ', [0, 0, 0], 2)]);
     expect(() => parseAseSwatchLibrary(unknown)).toThrow(/unknown colour model/);
+  });
+  test('panel file-picker import names the library from the file and counts additions', () => {
+    const book = aseBook([
+      colour('Spot Red', 'LAB ', [0.48, 68, 54], 1),
+      colour('Process Cyan', 'CMYK', [1, 0, 0, 0], 2),
+    ]);
+    const first = importAseColourBook(createDocument('x'), 'My Licensed Book.ase', book);
+    expect(first.libraryName).toBe('My Licensed Book');
+    expect(first.added).toBe(2);
+    const imported = first.document.swatches.filter(
+      (swatch) => swatch.library === 'My Licensed Book',
+    );
+    expect(imported.map((swatch) => swatch.name)).toEqual(['Spot Red', 'Process Cyan']);
+    const second = importAseColourBook(first.document, 'My Licensed Book.ase', book);
+    expect(second.added).toBe(0);
+    expect(() =>
+      importAseColourBook(createDocument('x'), 'broken.ase', new Uint8Array([1])),
+    ).toThrow(/truncated/);
   });
 });
