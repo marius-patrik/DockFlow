@@ -1,3 +1,6 @@
+import { animatedIcon, type IconProps } from '@dockflow/lib/components/AnimatedIcon';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -30,9 +33,6 @@ import {
   XIcon,
 } from 'lucide-animated';
 import type { ComponentType, ReactNode } from 'react';
-import { animatedIcon, type IconProps } from '@dockflow/lib/components/AnimatedIcon';
-import { Tip } from '@dockflow/lib/components/Tip';
-import { Button } from '@dockflow/lib/components/ui/button';
 
 /**
  * All Browser panel icons are lucide-animated via the shared

@@ -1,4 +1,6 @@
 /** Extracted from ../GitHubBrowser.tsx (ratchet split): GitHub browser routing, session and navigation hook. Behavior preserved verbatim. */
+
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -34,7 +36,6 @@ import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';

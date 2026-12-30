@@ -1,6 +1,5 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { BROWSER_SW_PATH, BROWSER_SW_SCOPE } from '@dockflow/plugin-browser/functions/browser-url';
 import type { BrowserEngineConfig } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-config';
 import { browserEngineState } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-state';
 import { installCookiePersistence } from '@dockflow/plugin-browser/functions/browser-engine/install-cookie-persistence';
@@ -10,6 +9,7 @@ import { probeServiceWorkerStatus } from '@dockflow/plugin-browser/functions/bro
 import { sendBrowserConfig } from '@dockflow/plugin-browser/functions/browser-engine/send-browser-config';
 import { COOKIE_STORAGE_KEY } from '@dockflow/plugin-browser/functions/browser-engine/storage-keys';
 import { waitForActiveWorker } from '@dockflow/plugin-browser/functions/browser-engine/wait-for-active-worker';
+import { BROWSER_SW_PATH, BROWSER_SW_SCOPE } from '@dockflow/plugin-browser/functions/browser-url';
 
 /** Register the SW (once), push config + persisted cookies, start keepalive. */
 export function ensureBrowserEngine(

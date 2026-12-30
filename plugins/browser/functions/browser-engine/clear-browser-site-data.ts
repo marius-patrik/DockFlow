@@ -1,8 +1,8 @@
 import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
-import { BROWSER_SW_SCOPE } from '@dockflow/plugin-browser/functions/browser-url';
 import { browserEngineState } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-state';
 import { postToServiceWorker } from '@dockflow/plugin-browser/functions/browser-engine/post-to-service-worker';
 import { COOKIE_STORAGE_KEY } from '@dockflow/plugin-browser/functions/browser-engine/storage-keys';
+import { BROWSER_SW_SCOPE } from '@dockflow/plugin-browser/functions/browser-url';
 
 export async function clearBrowserSiteData(options: {
   cookies: boolean;

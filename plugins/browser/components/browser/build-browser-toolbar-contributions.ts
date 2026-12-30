@@ -1,9 +1,9 @@
-import type { TFunction } from 'i18next';
-import type { Dispatch, SetStateAction } from 'react';
-import { BrowserIcons, toolbarIcon } from '@dockflow/plugin-browser/components/browser/icons';
-import { displayUrl, siteIdentity } from '@dockflow/plugin-browser/functions/browser-url';
 import { writeClipboardText } from '@dockflow/lib/clipboard';
 import type { ToolbarContributions } from '@dockflow/lib/toolbar';
+import { BrowserIcons, toolbarIcon } from '@dockflow/plugin-browser/components/browser/icons';
+import { displayUrl, siteIdentity } from '@dockflow/plugin-browser/functions/browser-url';
+import type { TFunction } from 'i18next';
+import type { Dispatch, SetStateAction } from 'react';
 
 interface BrowserToolbarOptions {
   adBlock: boolean;

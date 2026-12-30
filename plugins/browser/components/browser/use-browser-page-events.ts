@@ -1,7 +1,13 @@
-import type { TFunction } from 'i18next';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { useEffect, useRef } from 'react';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import {
+  type ClipboardContextProvider,
+  readClipboardText,
+  writeClipboardText,
+} from '@dockflow/lib/clipboard';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { handleBinding, listActiveBindings } from '@dockflow/lib/keybindings';
+import type { BrowserPanelProps } from '@dockflow/plugin-browser/components/browser/browser-panel-props';
 import {
   dispatchOpenPdf,
   installCredentialsOverride,
@@ -12,16 +18,10 @@ import {
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import type { SitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
 import { faviconUrlFor, hostnameOf } from '@dockflow/plugin-browser/functions/browser-url';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
-import {
-  type ClipboardContextProvider,
-  readClipboardText,
-  writeClipboardText,
-} from '@dockflow/lib/clipboard';
-import { handleBinding, listActiveBindings } from '@dockflow/lib/keybindings';
+import type { TFunction } from 'i18next';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { useEffect, useRef } from 'react';
 import type { BrowserApi } from '../browser-host/browser-host-types';
-import type { BrowserPanelProps } from '@dockflow/plugin-browser/components/browser/browser-panel-props';
 
 interface BrowserPageEventsOptions {
   api: BrowserApi;

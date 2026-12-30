@@ -1,9 +1,9 @@
-import { siteIdentity } from '@dockflow/plugin-browser/functions/browser-url/site-identity';
 import {
   DEFAULT_SITE_PERMISSIONS,
   type SitePermissionKey,
   type SitePermissions,
 } from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
+import { siteIdentity } from '@dockflow/plugin-browser/functions/browser-url/site-identity';
 
 /**
  * Record one permission change for a page origin. Values back at the

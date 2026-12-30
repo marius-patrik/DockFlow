@@ -1,3 +1,11 @@
+import {
+  respondToCredentialsRequest,
+  sendBrowserCommand,
+} from '@dockflow/plugin-browser/functions/browser-bridge';
+import {
+  findBrowserFrameByIframe,
+  findBrowserFrameBySource,
+} from '@dockflow/plugin-browser/functions/browser-frame-registry';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -10,8 +18,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { respondToCredentialsRequest, sendBrowserCommand } from '@dockflow/plugin-browser/functions/browser-bridge';
-import { findBrowserFrameByIframe, findBrowserFrameBySource } from '@dockflow/plugin-browser/functions/browser-frame-registry';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   buildFillPayload,

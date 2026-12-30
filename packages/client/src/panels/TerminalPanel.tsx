@@ -1,5 +1,6 @@
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import '@xterm/xterm/css/xterm.css';
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
@@ -28,7 +29,6 @@ import { resolveTerminalScreenReaderMode } from '@/lib/accessibility/resolve-ter
 import { terminalBellAnnouncement } from '@/lib/accessibility/terminal-bell-announcement';
 import { useSession } from '@/lib/auth-client';
 import { notifyBackgroundTask } from '@/lib/background-notifications/notify-background-task';
-import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { closeSocketQuietly } from '@/lib/close-socket-quietly';
 import type { PanelId } from '@/lib/layout/panel-ids';

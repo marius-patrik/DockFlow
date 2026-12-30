@@ -1,3 +1,4 @@
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, GitPullRequest, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -18,7 +19,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';

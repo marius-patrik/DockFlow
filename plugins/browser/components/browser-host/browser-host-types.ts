@@ -64,7 +64,8 @@ type NoInputMutation<Output> = { mutate: () => Promise<Output> };
 export interface BrowserApi {
   history: {
     list: Query<
-      { query?: string | undefined; cursor?: string | undefined; limit?: number | undefined } | undefined,
+      | { query?: string | undefined; cursor?: string | undefined; limit?: number | undefined }
+      | undefined,
       { items: BrowserHistoryEntry[]; nextCursor: string | null }
     >;
     add: Mutation<

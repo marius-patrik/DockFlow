@@ -1,7 +1,18 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { isUnauthorized, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
+import { Progress } from '@dockflow/lib/components/ui/progress';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
+import { listActiveBindings, useKeybindingsVersion } from '@dockflow/lib/keybindings';
+import { useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { confirmDestructiveEnabled, useSetting } from '@dockflow/lib/settings';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { BrowserBookmarksBar } from '@dockflow/plugin-browser/components/browser/BrowserBookmarksBar';
 import { BrowserClearDataDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearDataDialog';
 import { BrowserClearHistoryDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearHistoryDialog';
@@ -11,7 +22,10 @@ import {
 } from '@dockflow/plugin-browser/components/browser/BrowserDownloadShelf';
 import { BrowserFindBar } from '@dockflow/plugin-browser/components/browser/BrowserFindBar';
 import { BrowserFrameContent } from '@dockflow/plugin-browser/components/browser/BrowserFrameContent';
-import { BrowserSidebar, type BrowserSidebarTab } from '@dockflow/plugin-browser/components/browser/BrowserSidebar';
+import {
+  BrowserSidebar,
+  type BrowserSidebarTab,
+} from '@dockflow/plugin-browser/components/browser/BrowserSidebar';
 import { BrowserSitePermissionsDialog } from '@dockflow/plugin-browser/components/browser/BrowserSitePermissionsDialog';
 import { BrowserTabGroupsBar } from '@dockflow/plugin-browser/components/browser/BrowserTabGroupsBar';
 import type { BrowserPanelProps } from '@dockflow/plugin-browser/components/browser/browser-panel-props';
@@ -22,11 +36,6 @@ import { settingString } from '@dockflow/plugin-browser/components/browser/setti
 import { useBrowserAddress } from '@dockflow/plugin-browser/components/browser/use-browser-address';
 import { useBrowserKeybindings } from '@dockflow/plugin-browser/components/browser/use-browser-keybindings';
 import { useBrowserPageEvents } from '@dockflow/plugin-browser/components/browser/use-browser-page-events';
-import { isUnauthorized, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
-import { Progress } from '@dockflow/lib/components/ui/progress';
-import { toast } from '@dockflow/lib/components/ui/toast';
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import {
   detectDockflowExtension,
   dispatchOpenPdf,
@@ -77,16 +86,10 @@ import {
 import { parseSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/parse-site-zoom';
 import { recordSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/record-site-zoom';
 import { resolveSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/resolve-site-zoom';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
-import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
-import { listActiveBindings, useKeybindingsVersion } from '@dockflow/lib/keybindings';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getBrowserHost } from './browser-host/get-browser-host';
-import { useOmnibarContribution } from '@dockflow/lib/omnibar';
-import { promptText } from '@dockflow/lib/prompt/prompt-text';
-import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
-import { confirmDestructiveEnabled, useSetting } from '@dockflow/lib/settings';
-import { useToolbarContributions } from '@dockflow/lib/toolbar';
 
 /**
  * Browser panel: one Dockview tab per page (browser:<id>, singleton

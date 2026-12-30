@@ -1,7 +1,7 @@
-import { useTranslation } from 'react-i18next';
-import { BrowserIconButton, BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Progress } from '@dockflow/lib/components/ui/progress';
+import { BrowserIconButton, BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
+import { useTranslation } from 'react-i18next';
 
 export interface ShelfDownload {
   id: string;

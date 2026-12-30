@@ -1,8 +1,16 @@
-import { useCallback, useRef, useState } from 'react';
-import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
-import type { BrowserBookmark, BrowserHistoryEntry } from '@dockflow/plugin-browser/functions/browser-client';
-import { displayUrl, normalizeOmniboxInput, searchUrl, siteIdentity } from '@dockflow/plugin-browser/functions/browser-url';
 import type { OmnibarContribution, OmnibarSuggestion } from '@dockflow/lib/omnibar';
+import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
+import type {
+  BrowserBookmark,
+  BrowserHistoryEntry,
+} from '@dockflow/plugin-browser/functions/browser-client';
+import {
+  displayUrl,
+  normalizeOmniboxInput,
+  searchUrl,
+  siteIdentity,
+} from '@dockflow/plugin-browser/functions/browser-url';
+import { useCallback, useRef, useState } from 'react';
 
 /**
  * Address/omnibox state for one browser tab, exposed as a shell omnibar

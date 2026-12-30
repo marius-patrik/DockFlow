@@ -1,4 +1,7 @@
-import { type BrowserEngineConfig, DEFAULT_BROWSER_CONFIG } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-config';
+import {
+  type BrowserEngineConfig,
+  DEFAULT_BROWSER_CONFIG,
+} from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-config';
 
 /** Mutable service-worker bootstrap state, shared by the engine helpers. */
 export const browserEngineState: {

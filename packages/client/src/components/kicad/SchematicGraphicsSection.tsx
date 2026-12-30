@@ -1,7 +1,7 @@
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { useMemo, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { Schematic } from '@/lib/kicad/schematic';
 import {

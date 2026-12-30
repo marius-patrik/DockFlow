@@ -1,11 +1,17 @@
-import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { useTranslation } from 'react-i18next';
-import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
-import { NewTabPage } from '@dockflow/plugin-browser/components/browser/NewTabPage';
 import { PanelLoading } from '@dockflow/lib/components/PanelStates';
 import { Button } from '@dockflow/lib/components/ui/button';
-import type { BrowserBookmark, BrowserHistoryEntry } from '@dockflow/plugin-browser/functions/browser-client';
-import { type BrowserTabState, browserFrameName } from '@dockflow/plugin-browser/functions/browser-engine';
+import { BrowserIcons } from '@dockflow/plugin-browser/components/browser/icons';
+import { NewTabPage } from '@dockflow/plugin-browser/components/browser/NewTabPage';
+import type {
+  BrowserBookmark,
+  BrowserHistoryEntry,
+} from '@dockflow/plugin-browser/functions/browser-client';
+import {
+  type BrowserTabState,
+  browserFrameName,
+} from '@dockflow/plugin-browser/functions/browser-engine';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface BrowserFrameContentProps {
   bookmarks: BrowserBookmark[];
