@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (71 tables incl. Better Auth, 41 carrying `workspace_id`):
+ * schema (72 tables incl. Better Auth, 43 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -263,6 +263,15 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: GLOBAL,
   },
   {
+    table: 'jobs',
+    name: 'jobs_dedupe_active_idx',
+    columns: ['dedupe_key'],
+    disposition: 'global-identity',
+    reason:
+      'active-job dedupe coalesces enqueue globally by design; workspace_id is nullable for system jobs',
+    partialWhere: "dedupe_key is not null and status in ('pending', 'running')",
+  },
+  {
     table: 'plugin_scope_state',
     name: 'plugin_scope_state_install_idx',
     columns: ['scope'],
@@ -404,10 +413,10 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   // --- composite-pk ---
   {
     table: 'idempotency_keys',
-    name: 'idempotency_keys:pk(actor_id,key)',
-    columns: ['actor_id', 'key'],
+    name: 'idempotency_keys:pk(workspace_id,actor_id,key)',
+    columns: ['workspace_id', 'actor_id', 'key'],
     disposition: 'composite-pk',
-    reason: 'actor-scoped idempotency key',
+    reason: 'already tenant-leading: workspace + actor scoped idempotency key',
   },
   {
     table: 'music_playlist_items',

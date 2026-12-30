@@ -15,6 +15,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.icuMissingValue': 'throw',
   'general.languagePackPayload': 'canonical',
   'general.deepLinkWriteConfirmation': true,
+  'general.dataJobMode': 'both',
   'auth.preferPasskey': true,
   'auth.sessionExpiryWarnMinutes': 15,
   'general.timeZone': '',

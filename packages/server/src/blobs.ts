@@ -2,11 +2,12 @@ import { blobs, fileVersions } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import { isSha256, LocalBlobStore } from './blob-store';
+import { type BlobStore, isSha256 } from './blob-store';
 import { BlobUploadError, uploadBlob } from './blob-upload';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { requireNodeReadAccess } from './node-read-access';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { resolveBlobStore } from './s3-blob-store';
 
 /**
  * Blob upload/download procedures (DB-8, issue #323): workspace
@@ -21,9 +22,9 @@ import { protectedProcedure, requireDb, t } from './procedure';
 
 const MAX_BLOB_BYTES = 10 * 1024 * 1024;
 
-let store: LocalBlobStore | undefined;
-function blobStore(): LocalBlobStore {
-  store ??= new LocalBlobStore();
+let store: BlobStore | undefined;
+function blobStore(): BlobStore {
+  store ??= resolveBlobStore();
   return store;
 }
 
@@ -66,6 +67,7 @@ export const blobsRouter = t.router({
           bytes,
           expectedSha256: input.expectedSha256,
           quotaBytes: workspaceQuotaBytes(),
+          requestId: ctx.requestId ?? null,
         });
       } catch (error) {
         if (error instanceof BlobUploadError) {

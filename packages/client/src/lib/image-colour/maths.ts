@@ -16,7 +16,7 @@ const BRADFORD: Mat = [
   [0.0389, -0.0685, 1.0296],
 ];
 
-function invert(m: Mat): Mat {
+export function invertColourMatrix(m: Mat): Mat {
   const [a, b, c] = m;
   const det =
     a[0] * (b[1] * c[2] - b[2] * c[1]) -
@@ -52,18 +52,33 @@ function adaptMatrix(white: [number, number]): Mat {
     [0, dst[1] / src[1], 0],
     [0, 0, dst[2] / src[2]],
   ];
-  return mulMat(invert(BRADFORD), mulMat(scale, BRADFORD));
+  return mulMat(invertColourMatrix(BRADFORD), mulMat(scale, BRADFORD));
 }
 
+const spaceMatrixCache = new Map<string, Mat>();
+
 /** Linear RGB → XYZ (D50 PCS) matrix for a working space. */
-export function spaceMatrix(space: WorkingSpace, adapt = true): Mat {
+export type RgbSpaceGeometry = Pick<WorkingSpace, 'primaries' | 'white'>;
+const geometryKey = (space: RgbSpaceGeometry, adapt: boolean) =>
+  `${JSON.stringify(space.primaries)}:${JSON.stringify(space.white)}:${adapt}`;
+
+export function spaceMatrix(space: RgbSpaceGeometry, adapt = true): Mat {
+  const key = geometryKey(space, adapt);
+  const cached = spaceMatrixCache.get(key);
+  if (cached) return cached;
+  const matrix = computeSpaceMatrix(space, adapt);
+  spaceMatrixCache.set(key, matrix);
+  return matrix;
+}
+
+function computeSpaceMatrix(space: RgbSpaceGeometry, adapt = true): Mat {
   const cols = space.primaries.map(xyToXyz);
   const primaries: Mat = [
     [(cols[0] ?? [0, 0])[0], (cols[1] ?? [0, 0])[0], (cols[2] ?? [0, 0])[0]],
     [(cols[0] ?? [0, 0])[1], (cols[1] ?? [0, 0])[1], (cols[2] ?? [0, 0])[1]],
     [(cols[0] ?? [0, 0, 0])[2], (cols[1] ?? [0, 0, 0])[2], (cols[2] ?? [0, 0, 0])[2]],
   ];
-  const scales = mul(invert(primaries), xyToXyz(space.white));
+  const scales = mul(invertColourMatrix(primaries), xyToXyz(space.white));
   const scaled = primaries.map((row) => row.map((v, j) => v * (scales[j] ?? 0))) as Mat;
   return adapt ? mulMat(adaptMatrix(space.white), scaled) : scaled;
 }
@@ -76,9 +91,19 @@ export function rgbToXyz(rgb: Rgb, spaceId: string, adapt = true): Xyz {
   return mul(spaceMatrix(space, adapt), linear);
 }
 
+const inverseSpaceMatrixCache = new Map<string, Mat>();
+function inverseSpaceMatrix(space: WorkingSpace, adapt: boolean): Mat {
+  const key = geometryKey(space, adapt);
+  const cached = inverseSpaceMatrixCache.get(key);
+  if (cached) return cached;
+  const matrix = invertColourMatrix(spaceMatrix(space, adapt));
+  inverseSpaceMatrixCache.set(key, matrix);
+  return matrix;
+}
+
 export function xyzToRgb(xyz: Xyz, spaceId: string, adapt = true): Rgb {
   const space = workingSpace(spaceId);
-  const linear = mul(invert(spaceMatrix(space, adapt)), xyz);
+  const linear = mul(inverseSpaceMatrix(space, adapt), xyz);
   return linear.map((v) =>
     Math.round(clamp01(Math.sign(v) * Math.abs(v) ** (1 / space.gamma)) * 255),
   ) as Rgb;
@@ -93,6 +118,15 @@ export function xyzToLab([x, y, z]: Xyz): [number, number, number] {
 }
 
 export const rgbToLab = (rgb: Rgb, spaceId: string) => xyzToLab(rgbToXyz(rgb, spaceId));
+
+/** Lab (D50) back to XYZ (D50 PCS), inverse of `xyzToLab`. */
+export function labToXyz([l, a, b]: [number, number, number]): Xyz {
+  const fy = (l + 16) / 116;
+  const fx = fy + a / 500;
+  const fz = fy - b / 200;
+  const inv = (t: number) => (t > 6 / 29 ? t ** 3 : 3 * (6 / 29) ** 2 * (t - 16 / 116));
+  return [D50[0] * inv(fx), D50[1] * inv(fy), D50[2] * inv(fz)];
+}
 
 export function deltaE76(a: Rgb, b: Rgb, spaceId = 'srgb'): number {
   const la = rgbToLab(a, spaceId);
@@ -130,7 +164,7 @@ export const assignRgb = (rgb: Rgb): Rgb => [...rgb] as Rgb;
 /** True when the colour (in source space) fits the target gamut. */
 export function inGamut(rgb: Rgb, fromId: string, toId: string): boolean {
   const space = workingSpace(toId);
-  const linear = mul(invert(spaceMatrix(space)), rgbToXyz(rgb, fromId));
+  const linear = mul(inverseSpaceMatrix(space, true), rgbToXyz(rgb, fromId));
   return linear.every((v) => v >= -0.001 && v <= 1.001);
 }
 
@@ -202,48 +236,130 @@ export const COLOUR_PROOF_PRESETS: ProofPreset[] = [
   },
 ];
 
-export type MismatchAction = 'use-embedded' | 'convert' | 'assign' | 'ask';
+export type MismatchAction = 'use-embedded' | 'convert' | 'assign' | 'discard' | 'ask';
+export type ColourPolicyMode = 'rgb' | 'cmyk' | 'gray';
+/**
+ * Colour-management policies per mode (Photoshop Colour Settings):
+ * preserve the embedded profile, convert to the working space, or
+ * off (discard it and assume the working space), with independent
+ * ask-on-mismatch / ask-on-missing warning toggles and remembered
+ * per-profile exceptions. Persisted per account server-side
+ * (`_colour-policy.json`); junk-tolerant normalisation keeps old
+ * saves valid as fields are added.
+ */
 export interface ColourPolicy {
   rgb: MismatchAction;
   cmyk: MismatchAction;
   gray: MismatchAction;
+  askOnMismatch: boolean;
+  askOnMissing: boolean;
   exceptions: Record<string, MismatchAction>;
 }
 export const DEFAULT_COLOUR_POLICY: ColourPolicy = {
-  rgb: 'convert',
+  rgb: 'use-embedded',
   cmyk: 'use-embedded',
-  gray: 'convert',
+  gray: 'use-embedded',
+  askOnMismatch: true,
+  askOnMissing: false,
   exceptions: {},
 };
 
+const MISMATCH_ACTIONS: readonly string[] = ['use-embedded', 'convert', 'assign', 'discard', 'ask'];
+const asAction = (value: unknown, fallback: MismatchAction): MismatchAction =>
+  typeof value === 'string' && MISMATCH_ACTIONS.includes(value)
+    ? (value as MismatchAction)
+    : fallback;
+
+/** Defensive normalisation of a persisted/imported colour policy. */
+export function normalizeColourPolicy(input: unknown): ColourPolicy {
+  const raw = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
+  const exceptions: Record<string, MismatchAction> = {};
+  if (raw.exceptions && typeof raw.exceptions === 'object')
+    for (const [name, action] of Object.entries(raw.exceptions as Record<string, unknown>)) {
+      if (Object.keys(exceptions).length >= 200) break;
+      if (name.length > 0 && name.length <= 200 && typeof action === 'string')
+        exceptions[name] = asAction(action, 'use-embedded');
+    }
+  return {
+    rgb: asAction(raw.rgb, DEFAULT_COLOUR_POLICY.rgb),
+    cmyk: asAction(raw.cmyk, DEFAULT_COLOUR_POLICY.cmyk),
+    gray: asAction(raw.gray, DEFAULT_COLOUR_POLICY.gray),
+    askOnMismatch:
+      typeof raw.askOnMismatch === 'boolean'
+        ? raw.askOnMismatch
+        : DEFAULT_COLOUR_POLICY.askOnMismatch,
+    askOnMissing:
+      typeof raw.askOnMissing === 'boolean' ? raw.askOnMissing : DEFAULT_COLOUR_POLICY.askOnMissing,
+    exceptions,
+  };
+}
+
+/** Policy mode for an ICC profile colour-space signature. */
+export function colourPolicyMode(colourSpace: string | null | undefined): ColourPolicyMode {
+  const space = (colourSpace ?? '').trim().toUpperCase();
+  if (space === 'CMYK') return 'cmyk';
+  if (space === 'GRAY') return 'gray';
+  return 'rgb';
+}
+
+export interface MismatchResolution {
+  action: MismatchAction;
+  mismatch: boolean;
+  missing: boolean;
+  /** The dialog should ask before applying `action` as its default. */
+  needsDialog: boolean;
+  reason: string;
+}
+
 export function resolveMismatch(
   policy: ColourPolicy,
-  mode: 'rgb' | 'cmyk' | 'gray',
+  mode: ColourPolicyMode,
   embeddedName: string | null,
   workingName: string,
-): { action: MismatchAction; mismatch: boolean; reason: string } {
+): MismatchResolution {
   if (!embeddedName)
     return {
-      action: 'assign',
+      action: policy.askOnMissing ? 'ask' : 'assign',
       mismatch: false,
-      reason: 'No embedded profile; working space assumed.',
+      missing: true,
+      needsDialog: policy.askOnMissing,
+      reason: policy.askOnMissing
+        ? 'No embedded profile; missing-profile warning asks before assigning the working space.'
+        : 'No embedded profile; working space assigned.',
     };
   if (embeddedName === workingName)
     return {
       action: 'use-embedded',
       mismatch: false,
+      missing: false,
+      needsDialog: false,
       reason: 'Embedded profile matches working space.',
     };
   const exception = policy.exceptions[embeddedName];
   if (exception)
     return {
-      action: exception,
+      action: exception === 'ask' && !policy.askOnMismatch ? 'use-embedded' : exception,
       mismatch: true,
+      missing: false,
+      needsDialog: exception === 'ask' && policy.askOnMismatch,
       reason: `Remembered exception for ${embeddedName}.`,
     };
+  const action = policy[mode];
+  if (action === 'ask')
+    return {
+      action: policy.askOnMismatch ? 'ask' : 'use-embedded',
+      mismatch: true,
+      missing: false,
+      needsDialog: policy.askOnMismatch,
+      reason: policy.askOnMismatch
+        ? `${mode.toUpperCase()} policy asks on mismatch (${embeddedName} vs ${workingName}).`
+        : `${mode.toUpperCase()} policy asks, but the mismatch warning is off; embedded profile preserved.`,
+    };
   return {
-    action: policy[mode],
+    action,
     mismatch: true,
+    missing: false,
+    needsDialog: policy.askOnMismatch,
     reason: `${mode.toUpperCase()} policy for ${embeddedName} vs ${workingName}.`,
   };
 }

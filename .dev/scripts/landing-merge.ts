@@ -15,12 +15,33 @@
  * binary) stays a conflict: that tip is held, the merge is
  * aborted, and the integrator resolves it once in the batch.
  * The PLAN table is the one structured merge (todo-table.ts,
- * keyed by item), never a line union.
+ * keyed by item), never a line union. A migration-number
+ * collision (parallel slices claiming the same next number) is
+ * renumbered mechanically inside the merge instead of holding
+ * the tip for a manual renumber round (migration-renumber.ts).
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import {
+  isMigrationCollisionPath,
+  MIGRATIONS_DIR,
+  type MigrationRenumberPlan,
+  mergeFinalSnapshot,
+  mergeMigrationJournal,
+  planMigrationRenumber,
+  rechainSnapshot,
+  rewriteTagReferences,
+} from './migration-renumber';
 import {
   isTodoPath,
   mergeTodoTables,
@@ -355,6 +376,143 @@ async function canonicalisePlan(dir: string): Promise<void> {
   await git(['commit', '--no-edit', '-m', 'docs(plan): canonicalise PLAN rows after merge'], dir);
 }
 
+async function showFile(dir: string, ref: string, file: string): Promise<string | null> {
+  const result = await git(['show', `${ref}:${file}`], dir);
+  return result.code === 0 ? result.out : null;
+}
+
+const snapshotPath = (idx: number): string =>
+  `${MIGRATIONS_DIR}/meta/${String(idx).padStart(4, '0')}_snapshot.json`;
+
+async function migrationTagsAt(dir: string, ref: string): Promise<string[]> {
+  const listed = await git(['ls-tree', '--name-only', ref, `${MIGRATIONS_DIR}/`], dir);
+  if (listed.code !== 0) return [];
+  return lines(listed.out)
+    .filter((f) => f.endsWith('.sql'))
+    .map((f) => path.basename(f, '.sql'));
+}
+
+/**
+ * Renumber plan for merging `theirsRef` into `oursRef`, or null
+ * when the incoming migrations already start after ours' last
+ * (or shifting them is not provably safe). The land-queue
+ * forecast uses the same plan: journal/snapshot conflicts a plan
+ * covers are clean, not held.
+ */
+export async function migrationRenumberPlanFor(
+  dir: string,
+  oursRef: string,
+  theirsRef: string,
+): Promise<{ plan: MigrationRenumberPlan; base: string } | null> {
+  const base = (await git(['merge-base', oursRef, theirsRef], dir)).out.trim();
+  if (!base) return null;
+  const added = lines(
+    (
+      await git(
+        ['diff', '--name-only', '--diff-filter=A', `${base}..${theirsRef}`, '--', MIGRATIONS_DIR],
+        dir,
+      )
+    ).out,
+  )
+    .filter((f) => f.endsWith('.sql') && path.dirname(f) === MIGRATIONS_DIR)
+    .map((f) => path.basename(f, '.sql'));
+  const plan = planMigrationRenumber(await migrationTagsAt(dir, oursRef), added);
+  return plan ? { plan, base } : null;
+}
+
+/**
+ * Apply a renumber plan inside an in-progress merge: shift the
+ * incoming SQL/snapshot files to their new numbers (reverse
+ * order, so a shift by one never overwrites the next file),
+ * rebuild the journal, re-chain snapshot prevIds, 3-way merge
+ * the final snapshot, restore dev's own snapshots at colliding
+ * paths, and rewrite exact tag references. Returns the resolved
+ * paths, or null when a piece is missing/incompatible and the
+ * merge must abort and hold the tip.
+ */
+async function applyMigrationRenumber(
+  dir: string,
+  ref: string,
+  base: string,
+  plan: MigrationRenumberPlan,
+): Promise<string[] | null> {
+  const oursTags = await migrationTagsAt(dir, 'HEAD');
+  const baseTags = await migrationTagsAt(dir, base);
+  const idxOf = (tag: string) => Number(tag.slice(0, 4));
+  const oursTipIdx = Math.max(...oursTags.map(idxOf));
+  const oursTipSnapshot = await showFile(dir, 'HEAD', snapshotPath(oursTipIdx));
+  const baseTipSnapshot =
+    baseTags.length > 0
+      ? await showFile(dir, base, snapshotPath(Math.max(...baseTags.map(idxOf))))
+      : null;
+  const oursJournal = await showFile(dir, 'HEAD', `${MIGRATIONS_DIR}/meta/_journal.json`);
+  const theirsJournal = await showFile(dir, ref, `${MIGRATIONS_DIR}/meta/_journal.json`);
+  if (!oursTipSnapshot || !baseTipSnapshot || !oursJournal || !theirsJournal) return null;
+  const journal = mergeMigrationJournal(oursJournal, theirsJournal, plan);
+  if (!journal) return null;
+  let prevId: string;
+  try {
+    prevId = (JSON.parse(oursTipSnapshot) as { id: string }).id;
+  } catch {
+    return null;
+  }
+  // Forward pass: build every renumbered snapshot text first, so
+  // a failure leaves the merge untouched for the abort.
+  const snapshotWrites = new Map<string, string>();
+  for (const [i, step] of plan.mapping.entries()) {
+    const theirsSnapshot = await showFile(dir, ref, snapshotPath(step.fromIdx));
+    if (!theirsSnapshot) continue;
+    const isFinal = i === plan.mapping.length - 1;
+    const text = isFinal
+      ? mergeFinalSnapshot(baseTipSnapshot, oursTipSnapshot, theirsSnapshot, prevId)
+      : rechainSnapshot(theirsSnapshot, prevId);
+    if (!text) return null;
+    snapshotWrites.set(snapshotPath(step.toIdx), text);
+    try {
+      prevId = (JSON.parse(theirsSnapshot) as { id: string }).id;
+    } catch {
+      return null;
+    }
+  }
+  for (const step of plan.mapping) {
+    if (!existsSync(path.join(dir, MIGRATIONS_DIR, `${step.fromTag}.sql`))) return null;
+  }
+  for (const step of [...plan.mapping].reverse()) {
+    const from = path.join(dir, MIGRATIONS_DIR, `${step.fromTag}.sql`);
+    const to = path.join(dir, MIGRATIONS_DIR, `${step.toTag}.sql`);
+    renameSync(from, to);
+    const staleSnapshot = path.join(dir, snapshotPath(step.fromIdx));
+    if (existsSync(staleSnapshot)) rmSync(staleSnapshot);
+  }
+  for (const [file, text] of snapshotWrites) writeFileSync(path.join(dir, file), text);
+  // Dev's own snapshots at paths the incoming block also claimed.
+  for (const step of plan.mapping) {
+    if (step.fromIdx > oursTipIdx) continue;
+    const oursSnapshot = await showFile(dir, 'HEAD', snapshotPath(step.fromIdx));
+    if (oursSnapshot) writeFileSync(path.join(dir, snapshotPath(step.fromIdx)), oursSnapshot);
+  }
+  writeFileSync(path.join(dir, MIGRATIONS_DIR, 'meta/_journal.json'), journal);
+  await git(['add', '-A', MIGRATIONS_DIR], dir);
+  const resolved = plan.mapping.flatMap((s) => [
+    `${MIGRATIONS_DIR}/${s.toTag}.sql`,
+    snapshotPath(s.toIdx),
+  ]);
+  resolved.push(`${MIGRATIONS_DIR}/meta/_journal.json`);
+  for (const step of plan.mapping) {
+    const referencing = lines(
+      (await git(['grep', '-I', '-l', '-F', '--', step.fromTag], dir)).out,
+    ).filter((f) => !isMigrationCollisionPath(f));
+    for (const file of referencing) {
+      const full = path.join(dir, file);
+      if (!existsSync(full)) continue;
+      writeFileSync(full, rewriteTagReferences(readFileSync(full, 'utf8'), plan));
+      await git(['add', file], dir);
+      resolved.push(file);
+    }
+  }
+  return resolved;
+}
+
 export interface MergeOutcome {
   ok: boolean;
   /** Files auto-resolved by the rules above. */
@@ -369,13 +527,19 @@ export interface MergeOutcome {
  * aborts the merge so the tree is exactly as before.
  */
 export async function mergeRef(dir: string, ref: string): Promise<MergeOutcome> {
-  const merge = await git(['merge', '--no-edit', ref], dir);
-  if (merge.code === 0) {
+  const renumber = await migrationRenumberPlanFor(dir, 'HEAD', ref);
+  const merge = await git(
+    renumber ? ['merge', '--no-commit', '--no-ff', ref] : ['merge', '--no-edit', ref],
+    dir,
+  );
+  if (merge.code === 0 && !renumber) {
     await canonicalisePlan(dir);
     return { ok: true, resolvedFiles: [], conflictFiles: [] };
   }
   const conflicted = lines((await git(['diff', '--name-only', '--diff-filter=U'], dir)).out);
-  if (conflicted.length === 0) {
+  const mergeInProgress =
+    (await git(['rev-parse', '--verify', '--quiet', 'MERGE_HEAD'], dir)).code === 0;
+  if (!mergeInProgress) {
     await git(['merge', '--abort'], dir);
     return { ok: false, resolvedFiles: [], conflictFiles: [merge.out.trim().slice(-300)] };
   }
@@ -391,6 +555,9 @@ export async function mergeRef(dir: string, ref: string): Promise<MergeOutcome> 
   const writes: { file: string; text: string }[] = [];
   const unresolved: string[] = [];
   for (const file of conflicted) {
+    // Journal/snapshot conflicts from a migration-number collision
+    // are resolved by the renumber below, not by text merging.
+    if (renumber && isMigrationCollisionPath(file)) continue;
     const [base, ours, theirs] = [stage(1, file), stage(2, file), stage(3, file)];
     if (ours === null || theirs === null) {
       // Delete/modify (or binary): a real decision, never auto-kept.
@@ -409,13 +576,28 @@ export async function mergeRef(dir: string, ref: string): Promise<MergeOutcome> 
     writeFileSync(path.join(dir, file), text);
     await git(['add', file], dir);
   }
+  const resolvedFiles = writes.map((w) => w.file);
+  if (renumber) {
+    const applied = await applyMigrationRenumber(dir, ref, renumber.base, renumber.plan);
+    if (!applied) {
+      await git(['merge', '--abort'], dir);
+      return {
+        ok: false,
+        resolvedFiles: [],
+        conflictFiles: [
+          `migration renumber ${renumber.plan.mapping.map((s) => `${s.fromTag} -> ${s.toTag}`).join(', ')} could not be applied safely; integrator renumbers once in the batch`,
+        ],
+      };
+    }
+    resolvedFiles.push(...applied);
+  }
   const commit = await git(['commit', '--no-edit'], dir);
   if (commit.code !== 0) {
     await git(['merge', '--abort'], dir);
     return { ok: false, resolvedFiles: [], conflictFiles: [commit.out.trim().slice(-300)] };
   }
   await canonicalisePlan(dir);
-  return { ok: true, resolvedFiles: writes.map((w) => w.file), conflictFiles: [] };
+  return { ok: true, resolvedFiles, conflictFiles: [] };
 }
 
 /** Batch verification: no conflict markers, JSON parses, Biome parses changed files. */

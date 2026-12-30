@@ -58,6 +58,12 @@ import {
   recoverOpen,
   verifyEdgeStates,
 } from '../image-edge-states';
+import {
+  embedProfileInFile,
+  loadColourPolicy,
+  saveColourPolicy,
+  stripProfileFromFile,
+} from '../image-icc';
 import { importFromUrl, placeIntoDocument, videoFramesToLayers } from '../image-import';
 import {
   interactiveProbe,
@@ -128,6 +134,7 @@ export const imageProceduresPart10 = {
               buffer,
               linked: input.linked,
               sourceRef: input.url,
+              profile: { policy: await loadColourPolicy(ctx.session.user.id) },
             });
             return doc;
           },
@@ -431,17 +438,165 @@ export const imageProceduresPart10 = {
     }),
   colourReport: protectedProcedure
     .input(idInput)
-    .query(async ({ ctx, input }) => colourReport(await load(ctx.session.user.id, input.id))),
+    .query(async ({ ctx, input }) =>
+      colourReport(
+        await load(ctx.session.user.id, input.id),
+        await loadColourPolicy(ctx.session.user.id),
+      ),
+    ),
+  colourPolicy: protectedProcedure.query(async ({ ctx }) => loadColourPolicy(ctx.session.user.id)),
+  saveColourPolicy: protectedProcedure
+    .input(
+      z.object({
+        policy: z.object({
+          rgb: z.enum(['use-embedded', 'convert', 'assign', 'discard', 'ask']).optional(),
+          cmyk: z.enum(['use-embedded', 'convert', 'assign', 'discard', 'ask']).optional(),
+          gray: z.enum(['use-embedded', 'convert', 'assign', 'discard', 'ask']).optional(),
+          askOnMismatch: z.boolean().optional(),
+          askOnMissing: z.boolean().optional(),
+          exceptions: z
+            .record(
+              z.string().max(200),
+              z.enum(['use-embedded', 'convert', 'assign', 'discard', 'ask']),
+            )
+            .optional(),
+        }),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => saveColourPolicy(ctx.session.user.id, input.policy)),
+  embedProfileInFile: protectedProcedure
+    .input(
+      z.object({
+        dataBase64: z.string().max(64_000_000),
+        space: z.enum([
+          'srgb',
+          'adobe-rgb',
+          'prophoto',
+          'display-p3',
+          'dockflow-custom-rgb',
+          'dockflow-cmyk-coated',
+          'dockflow-cmyk-uncoated',
+          'dockflow-cmyk-newsprint',
+          'dockflow-cmyk-custom',
+          'dockflow-gray-gamma',
+          'dockflow-gray-dotgain',
+        ]),
+        options: z
+          .object({
+            intent: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]).optional(),
+            lutType: z.enum(['mft2', 'mAB']).optional(),
+            platform: z.string().length(4).optional(),
+            dotGain: z.number().min(0).max(0.5).optional(),
+            inkLimit: z.number().min(1).max(4).optional(),
+            gcr: z.number().min(0).max(1).optional(),
+            gamma: z.number().min(0.5).max(3.5).optional(),
+            gridPoints: z.number().int().min(2).max(33).optional(),
+            primaries: z
+              .tuple([
+                z.tuple([z.number().gt(0).lt(1), z.number().gt(0).lt(1)]),
+                z.tuple([z.number().gt(0).lt(1), z.number().gt(0).lt(1)]),
+                z.tuple([z.number().gt(0).lt(1), z.number().gt(0).lt(1)]),
+              ])
+              .optional(),
+            white: z.tuple([z.number().gt(0).lt(1), z.number().gt(0).lt(1)]).optional(),
+            inkColours: z
+              .object({
+                cyan: z
+                  .tuple([
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                  ])
+                  .optional(),
+                magenta: z
+                  .tuple([
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                  ])
+                  .optional(),
+                yellow: z
+                  .tuple([
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                  ])
+                  .optional(),
+                black: z
+                  .tuple([
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                    z.number().min(0).max(255),
+                  ])
+                  .optional(),
+              })
+              .optional(),
+            separation: z.enum(['gcr', 'ucr']).optional(),
+            ucr: z.number().min(0).max(1).optional(),
+            blackGeneration: z.number().min(0).max(1).optional(),
+            uca: z.number().min(0).max(1).optional(),
+            spotInkColour: z
+              .tuple([
+                z.number().min(0).max(255),
+                z.number().min(0).max(255),
+                z.number().min(0).max(255),
+              ])
+              .optional(),
+            spotDotGain: z.number().min(0).max(0.5).optional(),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      try {
+        return await embedProfileInFile(
+          Buffer.from(input.dataBase64, 'base64'),
+          input.space,
+          input.options ?? {},
+        );
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  stripProfileFromFile: protectedProcedure
+    .input(z.object({ dataBase64: z.string().max(64_000_000) }))
+    .mutation(async ({ input }) => {
+      try {
+        return await stripProfileFromFile(Buffer.from(input.dataBase64, 'base64'));
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
   exportWithProfile: protectedProcedure
     .input(
       idInput.extend({
-        format: z.enum(['jpeg', 'png']),
-        space: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
+        format: z.enum(['jpeg', 'png', 'psd', 'psb', 'tiff', 'webp', 'avif', 'jxl']),
+        space: z.enum([
+          'srgb',
+          'adobe-rgb',
+          'prophoto',
+          'display-p3',
+          'dockflow-custom-rgb',
+          'dockflow-cmyk-coated',
+          'dockflow-cmyk-uncoated',
+          'dockflow-cmyk-newsprint',
+          'dockflow-cmyk-custom',
+          'dockflow-gray-gamma',
+          'dockflow-gray-dotgain',
+        ]),
       }),
     )
-    .query(async ({ ctx, input }) =>
-      exportWithProfile(await load(ctx.session.user.id, input.id), input.format, input.space),
-    ),
+    .query(async ({ ctx, input }) => {
+      try {
+        return await exportWithProfile(
+          await load(ctx.session.user.id, input.id),
+          input.format,
+          input.space,
+        );
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
   parseProfile: protectedProcedure
     .input(z.object({ base64: z.string().max(32 * 1024 * 1024) }))
     .query(({ input }) => parseProfileFile(input.base64)),

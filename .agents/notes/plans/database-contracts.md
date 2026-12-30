@@ -462,8 +462,9 @@ audit_events(id bigint identity PK, workspace_id uuid,
   metadata jsonb, request_id text, created_at)
   INDEX (workspace_id, created_at DESC)
   INDEX (entity_type, entity_id, created_at DESC)
-idempotency_keys(actor_id text, key text, request_hash text,
-  response jsonb, expires_at, PRIMARY KEY (actor_id, key))
+idempotency_keys(workspace_id uuid FK, actor_id text, key text,
+  request_hash text, response jsonb, expires_at,
+  PRIMARY KEY (workspace_id, actor_id, key))
 api_tokens(id uuid PK, user_id text FK, workspace_id uuid FK,
   name text, token_hash text UNIQUE, prefix text, scopes text[],
   expires_at, revoked_at, last_used_at, created_at)
@@ -502,8 +503,11 @@ api_tokens(id uuid PK, user_id text FK, workspace_id uuid FK,
   idempotency key (`_idempotencyKey` tool argument /
   `Idempotency-Key` tRPC header, claimed generically in
   `mcp/call-tool.ts` + `procedure.ts`, executor
-  `packages/server/src/idempotency.ts`); `(actor_id, key)` uniqueness
-  (actor = account) + `request_hash` over procedure path + canonical
+  `packages/server/src/idempotency.ts`); `(workspace_id, actor_id,
+  key)` uniqueness (actor = account; both surfaces resolve the
+  actor's personal workspace until an active-workspace context
+  exists, so the same key in another workspace is an independent
+  claim) + `request_hash` over procedure path + canonical
   input, mismatch = typed conflict, identical replay returns the
   stored response without re-executing, in-flight duplicates refuse,
   failed executions release the claim, secret-bearing responses are
@@ -576,7 +580,7 @@ against concurrent uploads) are wired and integration-tested
 by hardlink into the store from maintenance before GC, GC counts
 music/video references, and the music import writer catalogues its
 bytes at import; `location`/`path` stay the read paths until the
-contract step). The S3 implementation is the remaining DB-8 step.
+contract step). The S3 implementation landed 2026-12-30 (`packages/server/src/s3-blob-store.ts`: SigV4 via node:crypto, env-selected by `resolveBlobStore`, presigned GET for export transfer past caps; requirements database.md §9).
 
 ```sql
 blobs(sha256 text PK, size bigint NOT NULL, content_type text,
@@ -592,9 +596,10 @@ media_derivatives(id uuid PK, node_id, workspace_id, kind text,
 - `BlobStore` interface (`put/get/head/delete/presign?`) with two
   implementations behind it: local filesystem (`data/blobs/aa/bb/
   <sha256>`, the embedded/dev default, generalizing today's
-  `data/music/objects`) and S3-compatible object storage (decision
-  D1 for when/which; presigned URLs only exist in that
-  implementation, browsers transfer directly, private bucket).
+  `data/music/objects`) and S3-compatible object storage
+  (`s3-blob-store.ts`, `DOCKFLOW_S3_*` env, partial config refuses;
+  presigned URLs only exist in that implementation, browsers
+  transfer directly, private bucket).
   Postgres rows never hold file bytes; the narrow exception is
   small CRDT snapshots (`bytea`, §11).
 - Upload flow: reserve (quota check) → stream to store (multipart

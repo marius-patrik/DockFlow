@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
+import { observabilityPostgresFlags } from '../../packages/server/src/db/observability-postgres-flags';
 
 /**
  * Runs a real PostgreSQL cluster from node_modules — no Docker required.
@@ -17,6 +18,14 @@ const pg = new EmbeddedPostgres({
   password: 'dockflow',
   port,
   persistent: true,
+  // §21 observability preload, same flags as docker-compose.yml:
+  // pg_stat_statements + sampled auto_explain + slow-query log on
+  // the DATABASE_SLOW_QUERY_LOG_MS threshold (default 1000ms).
+  postgresFlags: observabilityPostgresFlags(
+    Number.isNaN(Number.parseInt(process.env.DATABASE_SLOW_QUERY_LOG_MS ?? '', 10))
+      ? 1000
+      : Number.parseInt(process.env.DATABASE_SLOW_QUERY_LOG_MS ?? '', 10),
+  ),
   autoRehydrateSymlinks: true,
   // PostgreSQL refuses to run as root; in root containers (like Muse's VM)
   // let embedded-postgres create and drop to a dedicated postgres user.

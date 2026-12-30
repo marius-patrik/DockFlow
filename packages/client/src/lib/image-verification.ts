@@ -374,19 +374,19 @@ export interface ExportMatrixRow {
 }
 
 const EXPORT_EXTRAS: Record<string, Partial<ExportMatrixRow>> = {
-  png: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
-  jpeg: { transparency: 'flattened', metadata: 'embed', bitDepths: [8] },
-  webp: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
-  avif: { transparency: 'alpha', metadata: 'embed', bitDepths: [8, 10] },
+  png: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  jpeg: { icc: 'embed', transparency: 'flattened', metadata: 'embed', bitDepths: [8] },
+  webp: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  avif: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8, 10] },
   gif: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
-  tiff: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
-  psd: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
-  psb: { transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  tiff: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  psd: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
+  psb: { icc: 'embed', transparency: 'alpha', metadata: 'embed', bitDepths: [8] },
   pdf: { transparency: 'flattened', metadata: 'embed', bitDepths: [8] },
   svg: { transparency: 'alpha', metadata: 'strip', bitDepths: [] },
   eps: { transparency: 'status', icc: 'status', metadata: 'status', bitDepths: [] },
   heic: { transparency: 'status', icc: 'status', metadata: 'status', bitDepths: [] },
-  'jpeg-xl': { transparency: 'status', icc: 'status', metadata: 'status', bitDepths: [] },
+  jxl: { transparency: 'alpha', icc: 'embed', metadata: 'strip', bitDepths: [8, 16] },
   exr: { transparency: 'alpha', icc: 'status', metadata: 'strip', bitDepths: [16, 32] },
   hdr: { transparency: 'flattened', icc: 'status', metadata: 'strip', bitDepths: [32] },
   tga: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
@@ -397,7 +397,7 @@ const EXPORT_EXTRAS: Record<string, Partial<ExportMatrixRow>> = {
   pcx: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
   sgi: { transparency: 'alpha', metadata: 'strip', bitDepths: [8, 16] },
   iff: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
-  jp2: { transparency: 'alpha', metadata: 'strip', bitDepths: [8, 16] },
+  jp2: { transparency: 'alpha', icc: 'embed', metadata: 'strip', bitDepths: [8, 16] },
 };
 
 export const EXPORT_MATRIX_FORMATS = [
@@ -406,7 +406,7 @@ export const EXPORT_MATRIX_FORMATS = [
   'webp',
   'avif',
   'heic',
-  'jpeg-xl',
+  'jxl',
   'gif',
   'tiff',
   'psd',

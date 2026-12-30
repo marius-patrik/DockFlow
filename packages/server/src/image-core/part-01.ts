@@ -8,6 +8,11 @@ import type {
   MeasurementScale,
 } from '@dockflow/client/lib/image-analysis';
 import type { AutomationState } from '@dockflow/client/lib/image-automation';
+import {
+  extractPsdIcc,
+  parseIccProfile,
+  recognisedIccSpaceId,
+} from '@dockflow/client/lib/image-colour';
 import type { DataSet, ImageTimeline, ImageVariable } from '@dockflow/client/lib/image-timeline';
 import { type Layer as PsdLayer, readPsd } from 'ag-psd';
 import sharp from 'sharp';
@@ -352,6 +357,9 @@ export interface ImageDocument {
   colorMode?: ColorMode | undefined;
   bitDepth?: BitDepth | undefined;
   profile?: WorkingProfile | undefined;
+  /** Embedded ICC profile name preserved on open (PLAN 27); the
+   * declared `profile` is the recognised space it names, when any. */
+  embeddedProfileName?: string | undefined;
   proof?: ProofSetup | null | undefined;
   indexedPalette?: { r: number; g: number; b: number }[] | undefined;
   duotoneInks?: DuotoneInk[] | undefined;
@@ -669,6 +677,12 @@ export async function openPsd(name: string, buffer: Buffer): Promise<ImageDocume
       pngBase64: png.toString('base64'),
     });
   }
+  // Honour the embedded ICC profile (image resource 1039): a
+  // recognised authored profile declares the document space, any
+  // other profile is preserved by name for the assign/convert flow.
+  const embedded = extractPsdIcc(new Uint8Array(buffer));
+  const embeddedName = embedded ? parseIccProfile(embedded)?.name : null;
+  const recognised = embedded ? recognisedIccSpaceId(embedded) : null;
   return {
     id: newId(),
     name,
@@ -676,5 +690,7 @@ export async function openPsd(name: string, buffer: Buffer): Promise<ImageDocume
     height: psd.height,
     layers,
     updatedAt: new Date().toISOString(),
+    ...(recognised ? { profile: recognised } : {}),
+    ...(embeddedName ? { embeddedProfileName: embeddedName } : {}),
   };
 }

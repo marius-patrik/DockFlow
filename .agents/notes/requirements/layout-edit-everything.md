@@ -1,28 +1,15 @@
 # Layout edit mode: everything editable
 
-Status: implemented — sidebar always editable, drag everything
-(including the tab bar and placeable chevrons), tab-bar inspector and
-generated settings/theme forms are live in `ShellEditPanel` /
-`ShellLayout`, with the edit-mode guarantee, tab-bar drag and
-generated-form coverage unit-tested in `layout-edit-forms.test.ts`.
-
-Decision: sidebar disappeared in layout configuration mode so it
-could not be edited, and it was ugly before; tab bar plus literally
-everything the schema allows must be editable interactively in layout
-mode, with settings as generated forms.
-
-## Root causes found
-
-- `RegionVisibility` in `ShellEditPanel` filtered the sidebar out, so a
-  hidden sidebar could never be unhidden from the editor.
-- Zen mode removed the sidebar (and bars) from the tree even in edit
-  mode; a collapsed sidebar rendered as an icon rail of truncated
-  labels, effectively uneditable.
-- The tab bar is Dockview chrome, not a shell region, so it had no
-  selection target or inspector at all.
-- Element settings forms handled only some field types; multiselect and
-  textarea fell through to a text input. Only settings an element
-  explicitly listed were reachable.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in the owning requirements
+checklist ([layout.md](layout.md), [shell.md](shell.md)). The
+sidebar is always editable, everything drags (including the tab bar
+and placeable chevrons), and the tab-bar inspector and generated
+settings/theme forms are live in `ShellEditPanel` / `ShellLayout`,
+with the edit-mode guarantee, tab-bar drag and generated-form
+coverage unit-tested in `layout-edit-forms.test.ts`. Everything the
+schema allows is editable interactively in layout mode, with
+settings as generated forms and no profile special cases.
 
 ## Contract
 

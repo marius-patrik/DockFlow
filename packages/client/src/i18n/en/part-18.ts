@@ -139,6 +139,11 @@ export default {
     action: 'Erase my account',
     erasing: 'Erasing…',
     done: 'Account erased',
+    queuedAction: 'Erase in background',
+    queueing: 'Queueing…',
+    queued:
+      'Erasure queued as background job {{jobId}}. Your account stays usable until the job runs; ownership and transfers are re-checked then, and the job refuses visibly if they no longer hold.',
+    alreadyQueued: 'Erasure already queued as background job {{jobId}}',
   },
   remote: {
     verifyTitle: 'Login and serve verification',

@@ -96,8 +96,16 @@ export interface WorkspaceExport {
   exportedAt: string;
   rowCapPerTable: number;
   tables: Record<string, WorkspaceExportTable>;
-  /** Object-store manifest: blobs this workspace references (bytes stay in the store). */
+  /**
+   * Object-store manifest: every blob this workspace references
+   * (file versions, doc versions, media derivatives, registered
+   * music/video), each with its fan-out `object_prefix`. The
+   * synchronous export carries the manifest; the async artefact
+   * additionally embeds the object bytes (`workspace-export-objects.ts`).
+   */
   blobs: Record<string, unknown>[];
+  /** Manifest hit the row cap: more referenced objects exist. */
+  blobsTruncated: boolean;
 }
 
 /**
@@ -125,12 +133,19 @@ export async function exportWorkspaceData(
     };
   }
   const blobResult = await tx.execute(sql`
-    select distinct b.sha256, b.size_bytes, b.content_type, b.storage_key
+    select distinct b.sha256, b.size_bytes, b.content_type, b.storage_key,
+      left(b.storage_key, greatest(length(b.storage_key) - 64, 0)) as object_prefix
     from blobs b
     where b.sha256 in (
       select blob_sha from file_versions where workspace_id = ${workspaceId}
       union
+      select blob_sha from doc_versions where workspace_id = ${workspaceId}
+      union
       select blob_sha from media_derivatives where workspace_id = ${workspaceId}
+      union
+      select blob_sha from music_tracks where workspace_id = ${workspaceId}
+      union
+      select blob_sha from video_library_items where workspace_id = ${workspaceId}
     )
     order by b.sha256
     limit ${cap + 1}
@@ -141,6 +156,7 @@ export async function exportWorkspaceData(
     rowCapPerTable: cap,
     tables,
     blobs: blobResult.rows.slice(0, cap),
+    blobsTruncated: blobResult.rows.length > cap,
   };
 }
 
