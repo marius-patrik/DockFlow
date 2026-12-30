@@ -4,10 +4,8 @@ import {
   parseSshPublicKey,
 } from '@dockflow/client/lib/github-account';
 import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
-import { githubSessionsHandoff } from '@dockflow/client/lib/github-sessions-handoff';
-import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { githubClient, githubConnection, mapUser, runGithub } from './github';
+import { githubClient, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
@@ -62,7 +60,7 @@ interface SponsorsData {
  * githubClient's host choice: a linked provider token is github.com;
  * the stored device-flow/PAT connection carries its host.
  */
-async function connectedGithubHostname(headers: Headers, userId: string): Promise<string> {
+async function _connectedGithubHostname(headers: Headers, userId: string): Promise<string> {
   await githubClient(headers, userId);
   try {
     await providerAccessToken(headers, 'github');
