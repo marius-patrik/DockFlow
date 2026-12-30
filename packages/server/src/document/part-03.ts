@@ -72,7 +72,7 @@ import {
 } from './shared';
 
 export const documentProceduresPart03 = {
-  /** Lists & multilevel (.agents/notes/requirements/document-lists.md). */
+  /** Lists & multilevel (.agents/requirements/document-lists.md). */
   lists: t.router({
     catalogue: protectedProcedure.query(() => ({
       gallery: MULTILEVEL_GALLERY,
@@ -600,13 +600,13 @@ export const documentProceduresPart03 = {
       }
       throw new TRPCError({ code: 'CONFLICT', message: 'Could not find a free upload name' });
     }),
-  /** Sections, Headers & Footers (.agents/notes/requirements/document-sections.md); pure. */
+  /** Sections, Headers & Footers (.agents/requirements/document-sections.md); pure. */
   sections: sectionsProcedures,
-  /** Printing §18 (.agents/notes/requirements/document-printing.md); auto-MCP. */
+  /** Printing §18 (.agents/requirements/document-printing.md); auto-MCP. */
   printing: printingProcedures,
-  /** References §7 (.agents/notes/requirements/document-references.md). */
+  /** References §7 (.agents/requirements/document-references.md). */
   references: referencesProcedures,
-  /** Design tab themes/background (.agents/notes/requirements/document-design.md). */
+  /** Design tab themes/background (.agents/requirements/document-design.md). */
   design: designProcedures,
   /** Snapshot compaction status/load/compact (database.md §22); auto-MCP. */
   snapshot: documentSnapshotProcedures,

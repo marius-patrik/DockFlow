@@ -1,5 +1,14 @@
-import { DEFAULT_LAYERS } from './board';
-import { copper } from './board-setup-copper';
+/**
+ * Board setup engine (slice 9, .agents/plans/kicad-editor.md §2.2/§9):
+ * copper/technical layer sets, physical stackup with fab presets, net
+ * classes with pattern + membership assignment, global design-rule
+ * constraints, predefined sizes, per-field unit parsing, expanded DRC
+ * (net-class clearance, hole/annular/edge/silk/text/diff-pair checks,
+ * severity config + exclusions, text/JSON/HTML report), connectivity
+ * summary and board statistics. Pure functions over the board model;
+ * the server exposes them as `kicad.setup.*` (auto-MCP) and the PCB
+ * editor echoes the same engine locally for its Setup section.
+ */
 
 const dielectric = (
   name: string,

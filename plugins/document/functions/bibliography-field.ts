@@ -33,7 +33,7 @@ import { normalizeSource, parseAuthor } from './references';
  * GUID/LCID and unmapped fields are named on the way to a record, and
  * the placeholder flag is named on the way back. Anything that cannot
  * round-trip exactly refuses by name (`field: null` / `part: null`).
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export const BIBLIOGRAPHY_NAMESPACE =
@@ -260,9 +260,25 @@ export interface BibliographySourcesPart {
 const FIELD_NAME_RE = /^[A-Za-z][A-Za-z0-9]*$/;
 const GUID_RE =
   /^\{?[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}?$/;
-// XML 1.0 forbids most C0 controls; they cannot be written at all.
-// biome-ignore lint/suspicious/noControlCharactersInRegex: detecting forbidden XML controls is the point
-const XML_CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/;
+// XML 1.0 forbids most C0 controls (tab, LF and CR stay legal) plus
+// U+FFFE/U+FFFF; they cannot be written at all. Checked by code point
+// so no control character sits in a regex literal.
+function hasXmlInvalidControl(text: string): boolean {
+  for (const char of text) {
+    const code = char.codePointAt(0) ?? 0;
+    if (
+      code <= 0x08 ||
+      code === 0x0b ||
+      code === 0x0c ||
+      (code >= 0x0e && code <= 0x1f) ||
+      code === 0xfffe ||
+      code === 0xffff
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function normalizeContributor(value: unknown): BibliographyContributor | null {
   if (!isRecord(value)) return null;
@@ -330,7 +346,7 @@ export function bibliographySourcesIssues(value: unknown): string[] {
     ['StyleName', part.styleName],
     ['URI', part.uri],
   ] as const) {
-    if (XML_CONTROL_RE.test(text)) issues.push(`${label} contains XML-invalid control characters`);
+    if (hasXmlInvalidControl(text)) issues.push(`${label} contains XML-invalid control characters`);
   }
   const seenTags = new Set<string>();
   for (const source of part.sources) {
@@ -357,7 +373,7 @@ export function bibliographySourcesIssues(value: unknown): string[] {
       if (['Tag', 'SourceType', 'Guid', 'LCID', 'Author'].includes(name)) {
         issues.push(`${where}: field ${name} belongs in its own property, not fields`);
       }
-      if (XML_CONTROL_RE.test(text)) {
+      if (hasXmlInvalidControl(text)) {
         issues.push(`${where}: b:${name} contains XML-invalid control characters`);
       }
     }

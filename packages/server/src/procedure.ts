@@ -163,7 +163,7 @@ export const protectedProcedure = t.procedure
   });
 
 /**
- * Signed-in + host access (.agents/notes/plans/host-access.md): terminal,
+ * Signed-in + host access (.agents/plans/host-access.md): terminal,
  * files, git, database writes, ACP and destructive MCP tools sit
  * behind this. The flag is read fresh from Postgres per call.
  */

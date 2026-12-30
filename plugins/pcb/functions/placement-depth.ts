@@ -1,4 +1,22 @@
-import type { Board, BoardGroup, Pad } from './board';
+/**
+ * PCB placement depth (slice 37, .agents/requirements/kicad-placement-depth.md):
+ * footprint properties/flags, update-from-library + change footprint,
+ * item locks (tracks/vias/graphics), groups, ratsnest views and
+ * courtyard halos. Pure functions over the board model; the panel
+ * echoes locally and `kicad.placement.*` is authoritative for agents.
+ * Locked items never move in group operations — they are reported.
+ */
+import { type Board, type BoardGroup, type FootprintInstance, type Pad, ratsnest } from './board';
+import { footprintBounds, nextReference, normalizeAngle } from './placement';
+import { newUuid } from './schematic';
+
+const round6 = (value: number) => Math.round(value * 1e6) / 1e6;
+
+function sourceFootprint(board: Board, uuid: string): FootprintInstance {
+  const source = board.footprints.find((fp) => fp.uuid === uuid);
+  if (!source) throw new Error('footprint not found');
+  return source;
+}
 
 export interface FootprintPropertiesPatch {
   reference?: string | undefined;

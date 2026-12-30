@@ -11,7 +11,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * Podcast & audiobook depth (slice 41,
- * .agents/notes/plans/music-podcast-depth.md). All auto-projected as MCP tools.
+ * .agents/plans/music-podcast-depth.md). All auto-projected as MCP tools.
  */
 
 const retentionEpisode = z.object({

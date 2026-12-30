@@ -1,6 +1,6 @@
 /**
  * Pure helpers for GitHub discovery (Repository parity slice 23,
- * .agents/notes/requirements/github.md §2): Explore/trending/topics/marketplace
+ * .agents/requirements/github.md §2): Explore/trending/topics/marketplace
  * queries, repository-import source validation, social-preview URL,
  * and pinned-item selection rules. Server + client share these;
  * unit-tested in .dev/tests/unit/github-discovery.test.ts.
@@ -151,6 +151,51 @@ export function sniffSocialPreviewFormat(bytes: Uint8Array): SocialPreviewFormat
     return 'jpeg';
   const header = String.fromCharCode(...bytes.slice(0, 6));
   if (header === 'GIF87a' || header === 'GIF89a') return 'gif';
+  return null;
+}
+
+/**
+ * Pixel dimensions from the image header (PNG IHDR, GIF logical
+ * screen descriptor, JPEG start-of-frame segment); null when the
+ * header is truncated or malformed — never a guessed size.
+ */
+export function socialPreviewDimensions(
+  bytes: Uint8Array,
+  format: SocialPreviewFormat | null = sniffSocialPreviewFormat(bytes),
+): { width: number; height: number } | null {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (format === 'png') {
+    if (bytes.length < 24) return null;
+    const width = view.getUint32(16);
+    const height = view.getUint32(20);
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
+  if (format === 'gif') {
+    if (bytes.length < 10) return null;
+    const width = view.getUint16(6, true);
+    const height = view.getUint16(8, true);
+    return width > 0 && height > 0 ? { width, height } : null;
+  }
+  if (format === 'jpeg') {
+    // Walk marker segments until a start-of-frame (SOF0/1/2, not
+    // DHT/JPG/DAC); start-of-scan first means no frame header.
+    let offset = 2;
+    while (offset + 4 <= bytes.length) {
+      if (bytes[offset] !== 0xff) return null;
+      const marker = bytes[offset + 1] ?? 0;
+      if (marker === 0xda || marker === 0xd9) return null;
+      const length = view.getUint16(offset + 2);
+      if (length < 2 || offset + 2 + length > bytes.length + 2) return null;
+      if (marker >= 0xc0 && marker <= 0xc2) {
+        if (offset + 9 > bytes.length) return null;
+        const height = view.getUint16(offset + 5);
+        const width = view.getUint16(offset + 7);
+        return width > 0 && height > 0 ? { width, height } : null;
+      }
+      offset += 2 + length;
+    }
+    return null;
+  }
   return null;
 }
 

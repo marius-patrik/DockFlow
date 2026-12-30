@@ -1,5 +1,24 @@
-import type { OutputFile } from './manufacturing';
-import type { preflight } from './preflight';
+/**
+ * Manufacturing outputs completion (slice 15, .agents/plans/kicad-editor.md
+ * §9): fab preset packs, IPC-2581, ODB++ archive structure, per-layer
+ * vector plots (SVG/DXF/HPGL/PostScript/PDF), assembly + fabrication
+ * drawings, named job sets, variant bundles with DNP reports, and the
+ * interactive HTML BOM. Pure functions over the board/schematic models;
+ * the server zips and downloads through `kicad.output.*` (auto-MCP).
+ */
+import { type Board, padPosition } from './board';
+import {
+  boardBounds,
+  boardFingerprint,
+  bomFile,
+  type OutputFile,
+  plotDrill,
+  plotGerbers,
+  positionFile,
+  preflight,
+} from './manufacturing';
+import { assemblyDrawing, fabricationDrawing, plotLayer } from './manufacturing-plots';
+import type { Schematic } from './schematic';
 
 export { assemblyDrawing } from './assembly-drawing';
 export { fabricationDrawing } from './fabrication-drawing';

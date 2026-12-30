@@ -1,7 +1,7 @@
 /**
- * Static database-design audit (.agents/notes/plans/database-design.md).
- * Checks every Drizzle table in packages/server/src/db/*-schema.ts + schema.ts +
- * packages/server/src/db/tables/*.ts (one-table files, TODO 28) for:
+ * Static database-design audit (.agents/plans/database-design.md).
+ * Checks every Drizzle table in packages/client/src/db/*-schema.ts + schema.ts +
+ * packages/client/src/db/tables/*.ts (one-table files, TODO 28) for:
  *  - owner scoping (user_id / workspace_id / parent FK / auth table)
  *  - an index whose first column covers each FK / owner column,
  *    including the `workspaceIdColumn()` helper FK (RLS policy

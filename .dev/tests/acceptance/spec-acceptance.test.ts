@@ -1,6 +1,6 @@
 /**
  * Frozen acceptance tests — spec-derived, hash-pinned in manifest.yaml.
- * Sources: .agents/notes/plans/context-bus.md (caps, sensitive exclusion).
+ * Sources: .agents/plans/context-bus.md (caps, sensitive exclusion).
  */
 import { describe, expect, test } from 'bun:test';
 import {

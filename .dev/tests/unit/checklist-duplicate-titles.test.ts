@@ -29,7 +29,7 @@ describe('checklistDuplicateTitles', () => {
   });
 
   test('real requirements checklists have no duplicate items', () => {
-    const dir = path.resolve(import.meta.dir, '../../../.agents/notes/requirements');
+    const dir = path.resolve(import.meta.dir, '../../../.agents/requirements');
     const duplicates = readdirSync(dir)
       .filter((name) => name.endsWith('.md'))
       .flatMap((name) =>

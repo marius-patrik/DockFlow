@@ -1,6 +1,6 @@
 /**
  * Image slice 7 merges: HDR Pro, Photomerge panorama, focus stacking and
- * image-stack statistics over aligned layers (.agents/notes/plans/photoshop-editor.md
+ * image-stack statistics over aligned layers (.agents/plans/photoshop-editor.md
  * §8 slice 7). Deterministic integer-shift alignment + feather/weighted
  * blending, server-side, auto-MCP via image.* procedures.
  *

@@ -150,9 +150,11 @@ describe('vscode extension lifecycle actions', () => {
       id: 'dbaeumer.vscode-eslint',
     });
     expect(removed.applied).toBe(true);
-    expect(removed.state.installed.map((entry) => entry.id)).not.toContain(
-      'dbaeumer.vscode-eslint',
-    );
+    expect(removed.state.installed.map((entry) => entry.id)).toEqual([
+      'ms-python.python',
+      'esbenp.prettier-vscode',
+      'vscode.git',
+    ]);
     expect(removed.state.workspaceOverrides).toEqual({});
 
     const builtin = applyExtensionAction(state, { kind: 'uninstall', id: 'vscode.git' });

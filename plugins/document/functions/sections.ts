@@ -14,7 +14,7 @@ import { normalizeHeaderFooter } from './header-footer';
 import { CONTRACT_PAPER_CM, normalizeColumns, normalizeLineNumbers } from './layout';
 
 /**
- * Sections, Headers & Footers engine (.agents/notes/requirements/document-sections.md,
+ * Sections, Headers & Footers engine (.agents/requirements/document-sections.md,
  * Word parity §12): section model with Word sectPr semantics (the
  * break carries the ending section's properties; the final section
  * uses the document PageSetup), insert/delete/start-type/link ops

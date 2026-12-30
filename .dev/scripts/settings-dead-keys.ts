@@ -31,11 +31,8 @@
  *   bun .dev/scripts/settings-dead-keys.ts [--json]
  */
 import path from 'node:path';
-import { collectSourceFiles } from './collect-source-files';
-import { evaluateDeadKeys } from './evaluate-dead-keys';
-import { findConsumedKeys } from './find-consumed-keys';
-import { loadAllowlist } from './load-allowlist';
-import { loadDefinedKeys } from './load-defined-keys';
+import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
+import { toPosixPath } from './posix-path';
 
 export interface DeadKeyEntry {
   key: string;
@@ -66,6 +63,82 @@ export const NON_CONSUMPTION_PREFIXES: readonly string[] = [
   'packages/client/src/i18n/',
   'packages/lib/src/settings-search/',
 ];
+
+export function isNonConsumptionFile(rawFile: string): boolean {
+  const file = toPosixPath(rawFile);
+  return (
+    NON_CONSUMPTION_FILES.has(file) ||
+    NON_CONSUMPTION_PREFIXES.some((prefix) => file.startsWith(prefix))
+  );
+}
+
+/** Defined keys from the parsed settings.yaml schema, in schema order. */
+export function extractDefinedKeys(schema: unknown): string[] {
+  const sections = (schema as { sections?: unknown }).sections;
+  if (!Array.isArray(sections)) throw new Error('settings.yaml: sections must be an array');
+  const keys: string[] = [];
+  for (const section of sections) {
+    const fields = (section as { fields?: unknown }).fields;
+    if (!Array.isArray(fields)) throw new Error('settings.yaml: section.fields must be an array');
+    for (const field of fields) {
+      const key = (field as { key?: unknown }).key;
+      if (typeof key !== 'string' || !key) {
+        throw new Error('settings.yaml: every field needs a string key');
+      }
+      keys.push(key);
+    }
+  }
+  return keys;
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Comment lines (//, /*, *) mention keys without consuming them. */
+function codeLines(content: string): string[] {
+  return content.split('\n').filter((line) => {
+    const trimmed = line.trimStart();
+    return !trimmed.startsWith('//') && !trimmed.startsWith('*') && !trimmed.startsWith('/*');
+  });
+}
+
+/**
+ * Keys consumed by the given source files: literal occurrences plus
+ * last-segment template completions (see header). Non-consumption
+ * files are skipped even when passed in.
+ */
+export function findConsumedKeys(keys: string[], files: SourceFile[]): Set<string> {
+  const consumed = new Set<string>();
+  if (keys.length === 0) return consumed;
+  // Longest first so a key that prefixes another wins the match;
+  // boundaries stop `general.quietHours` claiming `...quietHoursStart`
+  // and stop suffix matches inside longer identifiers.
+  const literal = new RegExp(
+    `(?<![A-Za-z0-9_.])(?:${[...keys]
+      .sort((a, b) => b.length - a.length)
+      .map(escapeRegExp)
+      .join('|')})(?![A-Za-z0-9_])`,
+    'g',
+  );
+  // `appearance.density${region}` — prefix ends mid-segment.
+  const templatePrefix = /`([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+)\$\{/g;
+  for (const { file, content } of files) {
+    if (isNonConsumptionFile(file)) continue;
+    for (const line of codeLines(content)) {
+      for (const match of line.matchAll(literal)) consumed.add(match[0]);
+      for (const match of line.matchAll(templatePrefix)) {
+        const prefix = match[1]!;
+        for (const key of keys) {
+          if (key.startsWith(prefix) && /^[A-Z][a-zA-Z0-9]*$/.test(key.slice(prefix.length))) {
+            consumed.add(key);
+          }
+        }
+      }
+    }
+  }
+  return consumed;
+}
 
 export interface DeadKeyVerdict {
   ok: boolean;
@@ -162,6 +235,7 @@ export function loadAllowlist(root: string): DeadKeyEntry[] {
 
 export function collectSourceFiles(root: string): SourceFile[] {
   return globSync('{packages/{client,lib,server}/src,plugins}/**/*.{ts,tsx}', { cwd: root })
+    .map(toPosixPath)
     .filter((file) => !isNonConsumptionFile(file))
     .filter((file) => !file.includes('node_modules/') && !isNonConsumptionFile(file))
     .map((file) => ({ file, content: readFileSync(path.join(root, file), 'utf8') }));

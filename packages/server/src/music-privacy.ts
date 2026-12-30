@@ -1,3 +1,12 @@
+/**
+ * Music slice 26: privacy, safety & legal server procedures
+ * (.agents/plans/music-privacy.md). Protections catalogue, full
+ * per-account data export, delete-my-music-data (rows + unshared
+ * server audio objects), upload dry-run, and the shared
+ * per-provider rate limiter + response cache remote catalogue
+ * calls go through. Every procedure auto-projects as an MCP tool;
+ * deletion is confirmation-gated in classify-tool.ts.
+ */
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';

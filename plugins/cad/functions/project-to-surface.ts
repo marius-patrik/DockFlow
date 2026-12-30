@@ -1,6 +1,6 @@
 /**
  * Project to surface (Fusion parity §3, PLAN row 39,
- * .agents/notes/requirements/fusion360.md "Project to surface (curve
+ * .agents/requirements/fusion360.md "Project to surface (curve
  * projected onto face)"). Pure: given a curve as a polyline of 3D
  * points and an analytic target face (plane, cylinder or sphere),
  * project every point onto the face either to its closest point on

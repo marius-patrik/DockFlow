@@ -66,9 +66,20 @@ describe('assessGithubPatScopes (PLAN row 57)', () => {
   });
 
   test('assessment carries no token material', () => {
-    for (const token of [CLASSIC, FINE_GRAINED]) {
-      expect(JSON.stringify(assessGithubPatScopes(token, 'repo'))).not.toContain(token);
-    }
+    expect(assessGithubPatScopes(CLASSIC, 'repo')).toEqual({
+      kind: 'classic',
+      verifiable: true,
+      granted: ['repo'],
+      missing: ['read:org', 'gist', 'workflow', 'read:user', 'user:email', 'project'],
+      ok: false,
+    });
+    expect(assessGithubPatScopes(FINE_GRAINED, 'repo')).toEqual({
+      kind: 'fine-grained',
+      verifiable: false,
+      granted: ['repo'],
+      missing: [],
+      ok: true,
+    });
   });
 });
 

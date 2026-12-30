@@ -16,7 +16,7 @@
  * Usage: bun .dev/scripts/styling-ratchet.ts
  */
 import path from 'node:path';
-import { measureRepo } from './measure-repo';
+import { toPosixPath } from './posix-path';
 
 export const root = path.resolve(import.meta.dir, '../..');
 
@@ -27,6 +27,13 @@ export const EXCLUDED = [
   'packages/lib/src/theme-registry.ts',
   'packages/lib/src/theme-var-usage-data.ts',
 ];
+
+/** Vendored/i18n/token-definition files are out of scope on every
+ * platform (Windows glob results carry backslashes). */
+export function isStylingExcluded(file: string): boolean {
+  const rel = toPosixPath(file);
+  return EXCLUDED.some((prefix) => rel.startsWith(prefix));
+}
 
 /** Count metrics: occurrences of a hardcoded form. */
 export const COUNT_PATTERNS: Record<string, RegExp> = {
@@ -83,6 +90,43 @@ export const DISTINCT_PATTERNS: Record<string, RegExp> = {
   distinctSpacingArbitraryValues:
     /(?<![\w-])-?(?:p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy])-\[(-?\d+(?:\.\d+)?(?:px|rem|em|%))\]/g,
 };
+
+export function measureStylingRatchet(texts: Iterable<string>): Record<string, number> {
+  const counts: Record<string, number> = Object.fromEntries(
+    [...Object.keys(COUNT_PATTERNS), ...Object.keys(DISTINCT_PATTERNS)].map((k) => [k, 0]),
+  );
+  const distinct = new Map<string, Set<string>>(
+    Object.keys(DISTINCT_PATTERNS).map((k) => [k, new Set()]),
+  );
+  for (const text of texts) {
+    // Drop comment lines, then match whole-text (per-line matching
+    // over ~2k files is needlessly slow under parallel load).
+    const body = text
+      .split('\n')
+      .filter((line) => {
+        const trimmed = line.trimStart();
+        return !(trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*'));
+      })
+      .join('\n');
+    for (const [name, re] of Object.entries(COUNT_PATTERNS)) {
+      counts[name] = (counts[name] ?? 0) + (body.match(re)?.length ?? 0);
+    }
+    for (const [name, re] of Object.entries(DISTINCT_PATTERNS)) {
+      for (const match of body.matchAll(re)) {
+        distinct.get(name)?.add(match[1]!);
+      }
+    }
+  }
+  for (const [name, values] of distinct) counts[name] = values.size;
+  return counts;
+}
+
+export function measureRepo(): Record<string, number> {
+  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root })
+    .map(toPosixPath)
+    .filter((f) => !isStylingExcluded(f));
+  return measureStylingRatchet(files.map((f) => readFileSync(path.join(root, f), 'utf8')));
+}
 
 const REPORT_ONLY = new Set(['distinctSizeClassValues', 'distinctSpacingScaleValues']);
 

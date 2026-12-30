@@ -19,7 +19,7 @@ const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 const migration = read(
   'packages/server/src/db/migrations/0049_record-version-settings-layouts.sql',
 );
-const databaseMd = read('.agents/notes/requirements/database.md');
+const databaseMd = read('.agents/requirements/database.md');
 
 describe('assertRecordVersionCurrent (§10)', () => {
   test('matching base and omitted base are accepted', () => {

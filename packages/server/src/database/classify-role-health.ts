@@ -22,7 +22,7 @@ export interface RoleHealth {
 
 /**
  * Pure classification over facts read from pg_roles/pg_class by
- * role-health-procedure.ts (.agents/notes/requirements/database.md §5: separate migrator
+ * role-health-procedure.ts (.agents/requirements/database.md §5: separate migrator
  * role owning tables vs non-owner NOBYPASSRLS app role), so the rules are
  * unit-testable without a live PostgreSQL.
  */

@@ -19,7 +19,7 @@
  * not repeat it on the runner.
  * Nothing here
  * writes to the repo except build output (dist/) and a temp
- * screenshot. See .agents/notes/requirements/test-floor.md.
+ * screenshot. See .agents/requirements/test-floor.md.
  */
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -114,17 +114,17 @@ const docFiles = [
   '.agents/AGENTS.md',
   '.agents/PRD.md',
   '.agents/PLAN.md',
-  'PLAN.md',
-  '.agents/notes/decisions/README.md',
+  'README.md',
+  '.agents/decisions/README.md',
 ];
 for (const f of inSection('docs') ? docFiles : []) {
   record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
 }
-const adrCount = globSync('.agents/notes/decisions/[0-9]*.md', { cwd: root }).length;
+const adrCount = globSync('.agents/decisions/[0-9]*.md', { cwd: root }).length;
 if (inSection('docs')) record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 
 // --- Parity counts (informational; parity itself is not a gate yet) -----
-// Every .agents/notes/requirements/*.md discovered by listing, plus the styling/UX
+// Every .agents/requirements/*.md discovered by listing, plus the styling/UX
 // checklists (.dev/scripts/parity-count.ts, §Y).
 if (inSection('docs')) {
   const counts = collectParityCounts(root);

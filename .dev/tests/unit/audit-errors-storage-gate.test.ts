@@ -123,6 +123,7 @@ describe('row 6: localStorage account-scoping classification', () => {
     expect(byCategory('session')).toEqual([
       'dockflow-browser-session',
       'dockflow.pending-invite',
+      'dockflow.pendingDeepLinks',
       'dockflow.pendingPaletteQuery',
       'dockflow.pendingSettingsField',
       'dockflow.pendingSettingsTab',
@@ -139,7 +140,7 @@ describe('row 6: localStorage account-scoping classification', () => {
     // recorded. Pinning the count makes growth a deliberate,
     // reviewed change and shrinkage visible.
     expect(byCategory('account-scoped-local')).toHaveLength(150);
-    expect(Object.keys(MIRROR_REGISTRY)).toHaveLength(170);
+    expect(Object.keys(MIRROR_REGISTRY)).toHaveLength(171);
   });
 
   test('classifyMirrorKey resolves exact, dynamic and unknown keys', () => {

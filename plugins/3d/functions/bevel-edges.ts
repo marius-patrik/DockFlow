@@ -11,6 +11,30 @@ import { faceCentroid } from './face-centroid';
 import { faceNormal } from './face-normal';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
+/** Bevel + loop cut (.agents/plans/blender-editor.md slice 4, parity §6).
+ * Pure operators over the editable mesh model, executed server-side via
+ * blender.meshOperator so the panel and MCP agents share one path.
+ *
+ * Bevel: each face touching a selected edge is re-cut by offsetting the
+ * selected edge lines into the face plane (intersecting offset/original
+ * lines at corners, so adjacent selected edges miter), a profile strip
+ * bridges the two offset segments of every selected edge, and a fan
+ * patch closes the gap around each affected vertex. Segments/profile
+ * follow Blender: 1 segment = flat chamfer, more = quadratic profile
+ * through the original edge (profile 0 flat, 0.5 round, 1 bulged).
+ *
+ * Loop cut: the edge ring through the seed edge is walked across quad
+ * faces (opposite edge of each quad), cut vertices are inserted on every
+ * ring edge, and each crossed quad is split into strips. Open strips
+ * (boundary seed) and closed loops both work; non-quad faces stop the
+ * ring, as in Blender. */
+
+type Edge = [number, number];
+
+const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const scale = (a: Vec3, s: number): Vec3 => [a[0] * s, a[1] * s, a[2] * s];
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const cross = (a: Vec3, b: Vec3): Vec3 => [
   a[1] * b[2] - a[2] * b[1],
   a[2] * b[0] - a[0] * b[2],

@@ -1,3 +1,19 @@
+/**
+ * Secret scan (.agents/plans/autonomy.md item 11): deterministic,
+ * no-dependency gate against committing credentials — the check that
+ * must pass before any push, especially the public DockFlow repo.
+ *
+ *   bun .dev/scripts/secret-scan.ts            tracked files in working tree
+ *   bun .dev/scripts/secret-scan.ts --history  + every blob reachable from
+ *                                         any ref + commit messages
+ *   bun .dev/scripts/secret-scan.ts --json
+ *
+ * Findings print rule + path + line + a short hash fingerprint of the
+ * matched value — never the value itself. Zero findings required,
+ * no baseline/allowlist (2026-12-29). Verify runs the
+ * tracked-files mode; --history is the pre-push sweep.
+ */
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { credentialFilenameRule } from './credential-filename-rule';
@@ -22,7 +38,7 @@ function scanTracked(root: string): { findings: SecretFinding[]; scanned: number
     if (!existsSync(full)) continue;
     const stat = statSync(full);
     // Tracked symlinks can point at directories (root `docs` ->
-    // `.agents/notes/requirements`); only regular files carry scannable content.
+    // `.agents/requirements`); only regular files carry scannable content.
     if (!stat.isFile() || stat.size > MAX_BYTES) continue;
     scanned++;
     findings.push(...scanText(file, readFileSync(full, 'utf8')));

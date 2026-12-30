@@ -317,6 +317,23 @@ export function checkEmailAddress(value: string): EmailCheck {
 
 const POSTAL_KINDS: MergeKind[] = ['letters', 'envelopes', 'labels', 'directory'];
 
+// C0 controls other than tab/LF/CR, plus DEL, by code point so no
+// control character sits in a regex literal.
+function hasControlCharacters(cell: string): boolean {
+  for (const char of cell) {
+    const code = char.codePointAt(0) ?? 0;
+    if (
+      code <= 0x08 ||
+      code === 0x0b ||
+      code === 0x0c ||
+      (code >= 0x0e && code <= 0x1f) ||
+      code === 0x7f
+    )
+      return true;
+  }
+  return false;
+}
+
 /**
  * Deep-validate every included recipient. Issues come back in record
  * order; within a record, name → address → city → postal → country →
@@ -400,8 +417,7 @@ export function validateRecipientsDeep(
 
     for (const field of table.fields) {
       const cell = record[field] ?? '';
-      // biome-ignore lint/suspicious/noControlCharactersInRegex: detecting them is the point
-      if (/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(cell))
+      if (hasControlCharacters(cell))
         add({ code: 'control-characters', field, severity: 'warning' });
       if (cell.length > maxLength) add({ code: 'overlong-value', field, severity: 'warning' });
     }

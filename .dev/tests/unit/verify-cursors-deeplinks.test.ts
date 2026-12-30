@@ -14,7 +14,7 @@ const root = path.resolve(import.meta.dir, '../../..');
 
 /**
  * PLAN rows 88 + 90, agent-closable half (runbook
- * `.agents/notes/plans/cursors-deeplinks-verification.md`): the
+ * `.agents/plans/cursors-deeplinks-verification.md`): the
  * two-window cursor simulation and the deep-link registration
  * contract run in the unit gate so the prep cannot rot before the
  * live DECISIONS remainder is exercised on the serving host / an
@@ -36,7 +36,7 @@ describe('diagram cursors two-window harness (PLAN row 88)', () => {
 describe('deep links installed-app registration harness (PLAN row 90)', () => {
   test('scheme registration, native wiring and web landings all hold as shipped', () => {
     const checks = checkDeepLinkRegistration(root);
-    expect(checks.length).toBeGreaterThanOrEqual(20);
+    expect(checks.length).toBe(21);
     expect(checks.filter((check) => !check.ok)).toEqual([]);
     expect(checks.map((check) => check.name)).toContain(
       'native bundle registers the dockflow scheme on desktop',
@@ -52,7 +52,7 @@ describe('live remainder stays named, never claimed (PLAN rows 88 + 90)', () => 
     expect(LIVE_REMAINDER.map((remainder) => remainder.planRow)).toEqual(['88', '90']);
     for (const remainder of LIVE_REMAINDER) {
       expect(remainder.blocker).toContain('Not agent-closable — DECISIONS');
-      expect(remainder.steps.length).toBeGreaterThanOrEqual(3);
+      expect(remainder.steps.length).toBe(remainder.planRow === '88' ? 4 : 5);
     }
   });
 });

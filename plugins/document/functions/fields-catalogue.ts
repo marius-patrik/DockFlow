@@ -1,7 +1,7 @@
 /**
  * Field catalogue data (Word parity §11): every field type with its
  * category, switches, and honest evaluation status.
- * Contract: .agents/notes/requirements/document-fields.md.
+ * Contract: .agents/requirements/document-fields.md.
  */
 import type { FieldCatalogueEntry, FieldCategory, FieldStatus } from './fields';
 

@@ -99,7 +99,7 @@ type SocketData =
       cwd?: string | undefined;
       /** Profile environment additions (validated, local terminals). */
       profileEnv?: Record<string, string> | undefined;
-      /** SSH argv when the selected host is remote (.agents/notes/plans/ssh-hosts.md). */
+      /** SSH argv when the selected host is remote (.agents/plans/ssh-hosts.md). */
       sshCommand?: string[] | undefined;
       sshEnv?: Record<string, string> | undefined;
       sshCleanup?: (() => Promise<void>) | undefined;
@@ -217,7 +217,7 @@ void startServerPlugins(ROOT).catch((error: unknown) => {
 
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server
-  // release on the network (.agents/notes/requirements/release-assets.md).
+  // release on the network (.agents/requirements/release-assets.md).
   hostname: serverConfig.host,
   port: serverConfig.port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
@@ -339,7 +339,7 @@ const server = Bun.serve<SocketData>({
       if (!session) {
         return new Response('Sign in required', { status: 401 });
       }
-      // Terminal + file watch are host access (.agents/notes/plans/host-access.md).
+      // Terminal + file watch are host access (.agents/plans/host-access.md).
       if (!(await hasHostAccess(session.user.id))) {
         return cors(new Response('Host access required', { status: 403 }));
       }
@@ -493,7 +493,7 @@ const server = Bun.serve<SocketData>({
     }
 
     // MCP server: entire app API as tools/resources/prompts
-    // (.agents/notes/plans/mcp-app-api.md). Session cookie or bearer token.
+    // (.agents/plans/mcp-app-api.md). Session cookie or bearer token.
     if (url.pathname === '/api/mcp') {
       const capped = await capRequestBody(request, 64 * 1024 * 1024);
       return cors(capped instanceof Response ? capped : await handleMcpRequest(capped));

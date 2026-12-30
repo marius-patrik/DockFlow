@@ -390,7 +390,8 @@ export function useVideoPanelControls(ctx: VideoPanelCore & VideoPanelOpen) {
         if (document.fullscreenElement) void document.exitFullscreen();
         else void containerRef.current?.requestFullscreen();
       },
-      onPip: () => void videoRef.current?.requestPictureInPicture(),
+      onPip: () =>
+        fireAndForget('request picture-in-picture', videoRef.current?.requestPictureInPicture()),
       applyRate,
       onPreservePitch: (value) => {
         updatePlaybackSettings({ preservePitch: value });

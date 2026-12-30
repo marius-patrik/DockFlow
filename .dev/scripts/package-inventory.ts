@@ -1,6 +1,6 @@
 /**
  * Phase-0 package inventory for the strangler extraction
- * (.agents/notes/plans/multipackage-workspace.md step 0, PLAN row 36):
+ * (.agents/plans/multipackage-workspace.md step 0, PLAN row 36):
  * every file under packages/client/src/ maps to exactly one target —
  * packages/client, packages/lib, packages/server, one of the 24
  * plugins/<name>, or resourcepacks/dockflow. Unmapped is a gate
@@ -70,6 +70,13 @@ export const DOMAIN_PLUGIN: Record<string, string> = {
   code: 'code',
   database: 'database',
   debug: 'code',
+  'plan-debug-tasks': 'code',
+  'extension-configuration-defaults': 'code',
+  'quick-open': 'explorer',
+  'classify-github-sessions-error': 'forge',
+  'resolve-github-connection-hostname': 'forge',
+  'resolve-github-stored-hostname': 'forge',
+  'validate-github-sessions-links': 'forge',
   'debug-adapter-protocol': 'code',
   'debug-adapter': 'code',
   'debug-breakpoints': 'code',

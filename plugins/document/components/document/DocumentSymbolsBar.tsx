@@ -47,8 +47,8 @@ import { SymbolsRequiredField } from './symbols-required-field';
  * toolbar): symbol dialog (font, subset, search, recently used,
  * AutoCorrect assignment), special characters, equation gallery +
  * linear editor + ink recognition, and the emoji picker.
- * Engine: plugins/document/functions/symbols.ts; contract
- * .agents/notes/requirements/document-symbols.md.
+ * Engine: packages/client/src/lib/document/symbols.ts; contract
+ * .agents/requirements/document-symbols.md.
  */
 
 export type DocumentSymbolsTab = 'symbols' | 'special' | 'equation' | 'emoji';

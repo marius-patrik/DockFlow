@@ -1,6 +1,6 @@
 /**
  * Document §8 Mailings — Envelopes & Labels options engine
- * (.agents/notes/requirements/document-mailings.md).
+ * (.agents/requirements/document-mailings.md).
  *
  * Word's Envelopes dialog (delivery/return address, omit return,
  * return address defaulting from user info, envelope size incl.

@@ -11,11 +11,14 @@ import { globSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { countExportedFunctions } from './one-function/count-exported-functions';
 import { isScannedSourceFile } from './one-function/is-scanned-source-file';
+import { toPosixPath } from './posix-path';
 
 const root = path.resolve(import.meta.dir, '../..');
 const files = globSync(['packages/**/*.ts', 'packages/**/*.tsx', 'apps/**/*.ts', 'apps/**/*.tsx'], {
   cwd: root,
-}).filter((file) => isScannedSourceFile(file) && statSync(path.join(root, file)).isFile());
+})
+  .map(toPosixPath)
+  .filter((file) => isScannedSourceFile(file) && statSync(path.join(root, file)).isFile());
 const multiFunction = files.filter(
   (file) => countExportedFunctions(readFileSync(path.join(root, file), 'utf8')) > 1,
 );

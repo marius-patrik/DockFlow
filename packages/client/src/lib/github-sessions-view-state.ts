@@ -1,6 +1,6 @@
 /**
  * View state for the sessions / security-log handoff
- * (PLAN row 58, .agents/notes/requirements/github.md §1).
+ * (PLAN row 58, .agents/requirements/github.md §1).
  *
  * The handoff is two links to the connected host's own pages, so a
  * failed background refresh must never take working links away: once

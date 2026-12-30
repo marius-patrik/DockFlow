@@ -81,7 +81,7 @@ function validateIdentityFile(userId: string, identityFile: string | null | unde
   }
 }
 
-/** SSH host registry + transport (.agents/notes/plans/ssh-hosts.md). */
+/** SSH host registry + transport (.agents/plans/ssh-hosts.md). */
 export const hostsRouter = t.router({
   /**
    * One keyset page of registered hosts (database.md §22),

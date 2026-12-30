@@ -44,8 +44,8 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
  * toolbar): grid picker, Insert Table dialog fields (columns/rows,
  * AutoFit behaviour, remember dimensions), Quick Tables gallery, and
  * Convert Text to Table / Table to Text. Engine:
- * plugins/document/functions/insert-tables.ts; contract
- * .agents/notes/requirements/document-insert-tables.md.
+ * packages/client/src/lib/document/insert-tables.ts; contract
+ * .agents/requirements/document-insert-tables.md.
  */
 
 const DIMENSIONS_KEY = 'dockflow-document-table-dimensions';

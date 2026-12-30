@@ -35,6 +35,13 @@ const EXCEPTIONS: Record<string, string> = {
   '--window-control-minimize-hover-background': 'var(--window-control-button-hover-background)',
   '--window-control-maximize-hover-background': 'var(--window-control-button-hover-background)',
   '--group-control-close-hover-background': 'var(--destructive)',
+  // VS Code colour-key surfaces (chat/notebook/settings) carry their
+  // own Dark Modern defaults, not the shell selection hover.
+  '--chat-request-bubble-hover-background': 'var(--selection-background)',
+  '--notebook-cell-hover-background': 'transparent',
+  '--notebook-cell-statusbar-item-hover-background': 'var(--accent)',
+  '--notebook-scrollbar-slider-hover-background': 'var(--scrollbar-thumb-hover)',
+  '--settings-row-hover-background': 'color-mix(in srgb, var(--accent) 30%, transparent)',
 };
 
 function derived(suffix: string): { name: string; dark: string; light: string }[] {
@@ -68,6 +75,10 @@ describe('highlight token', () => {
         // tokens; inactive selection is the 10% hover-strength mix.
         !v.name.startsWith('--editor-') &&
         !v.name.startsWith('--diff-') &&
+        // Peek-view result paint and scrollbar thumbs are editor
+        // paints with VS Code colour-key defaults, not surfaces.
+        !v.name.startsWith('--peek-view-') &&
+        !v.name.startsWith('--notebook-scrollbar-') &&
         v.name !== '--selection-background' &&
         !v.name.includes('-inactive-'),
     );
@@ -92,7 +103,13 @@ describe('highlight token', () => {
     const foregrounds = [
       ...derived('-active-foreground'),
       ...derived('-selection-foreground'),
-    ].filter((v) => !v.name.includes('-inactive-'));
+    ].filter(
+      (v) =>
+        !v.name.includes('-inactive-') &&
+        // Peek-view paint and link text are not selected surfaces.
+        !v.name.startsWith('--peek-view-') &&
+        !v.name.startsWith('--text-'),
+    );
     expect(foregrounds.map((v) => v.name).sort()).toEqual([
       '--breadcrumb-active-foreground',
       '--list-active-selection-foreground',
@@ -112,13 +129,18 @@ describe('highlight token', () => {
       '--activitybar-start-hover-background',
       '--breadcrumb-hover-background',
       '--button-hover-background',
+      '--chat-request-bubble-hover-background',
       '--dock-button-hover-background',
       '--group-control-close-hover-background',
       '--group-control-hover-background',
       '--menubar-item-hover-background',
+      '--notebook-cell-hover-background',
+      '--notebook-cell-statusbar-item-hover-background',
+      '--notebook-scrollbar-slider-hover-background',
       '--omnibar-hover-background',
       '--panel-menu-hover-background',
       '--panel-sidebar-handle-hover-background',
+      '--settings-row-hover-background',
       '--setup-row-hover-background',
       '--statusbar-item-hover-background',
       '--tab-hover-background',

@@ -32,8 +32,8 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
  * in-panel toolbar): category gallery inserts at the cursor; with a
  * graphic selected, the text pane (add/remove/move/promote/demote
  * items), layout, colour scheme, style, size, reset graphic and
- * convert to text/shapes. Engine: plugins/document/functions/smartart.ts;
- * contract .agents/notes/requirements/document-smartart.md.
+ * convert to text/shapes. Engine: packages/client/src/lib/document/smartart.ts;
+ * contract .agents/requirements/document-smartart.md.
  */
 
 function selectedSmartArt(editor: Editor): DocumentSmartArt | null {

@@ -15,7 +15,7 @@ import { isMachineOwner } from './machine-owner';
  * first registered account is the owner, and without this every
  * host-gated surface (files/git/LSP/watch socket) 403s until the
  * owner finds the self-grant toggle.
- * Contract: .agents/notes/plans/host-access.md.
+ * Contract: .agents/plans/host-access.md.
  *
  * Read fresh from Postgres on every gated call so revoking the
  * flag takes effect immediately, session cache or not.

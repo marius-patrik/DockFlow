@@ -7,7 +7,7 @@
  * DOCKFLOW_URL (default http://127.0.0.1:5173): sign in with the fixed
  * test account (created on first run), open panels, change a setting
  * and see it apply + persist across reload, terminal echo round-trip.
- * See .agents/notes/requirements/test-floor.md.
+ * See .agents/requirements/test-floor.md.
  */
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

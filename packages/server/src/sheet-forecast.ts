@@ -1,3 +1,20 @@
+import {
+  blankOutline,
+  blankPageSetup,
+  columnLetters,
+  type SheetWorkbook,
+  sheetChartSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
+import { parseSheetRef } from './sheet-what-if';
+
+/**
+ * Data > Forecast (slice 21, .agents/requirements/sheet-forecast.md): additive
+ * Holt-Winters ETS with SSE-fitted smoothing parameters, seasonality
+ * detection, missing-point completion and duplicate aggregation —
+ * Excel FORECAST.ETS semantics. All processing server-side.
+ */
+
 export interface ForecastOptions {
   /** 0 = no seasonality, 1 = detect, >1 = manual period. */
   seasonality?: number | undefined;

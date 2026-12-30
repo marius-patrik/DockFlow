@@ -158,7 +158,7 @@ describe('cad solid loft guide rails / centreline / end conditions (row 39)', ()
     });
     expect(resolved.stations).toHaveLength(2);
     expect(resolved.stations[0]?.scale).toBe(1);
-    expect(resolved.warnings.length).toBeGreaterThanOrEqual(4);
+    expect(resolved.warnings).toHaveLength(5);
     expect(resolveLoft({ sections: [sections[0] as never] }).stations).toEqual([]);
     const smoothTwo = resolveLoft({ sections, startCondition: 'smooth' });
     expect(smoothTwo.warnings.some((w) => w.includes('resolved as tangent'))).toBe(true);

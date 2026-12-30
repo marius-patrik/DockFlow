@@ -1,5 +1,35 @@
-import { collectForecasts } from './collect-forecasts';
-import { summariseForecasts } from './summarise-forecasts';
+/**
+ * Merge-conflict forecast (.agents/plans/autonomy.md item 16).
+ *
+ * Max-parallel dispatch means dozens of agent branches are in flight
+ * against a main that moves every few minutes. The recurring failure
+ * is not a branch being wrong — it is two correct branches touching
+ * the same file, discovered only mid-merge as fused imports, fused
+ * what's-new entries and duplicate exports. This forecast makes the
+ * collision visible BEFORE integration:
+ *
+ *   clean   no file the branch changed has moved on main since the
+ *           merge-base — land it first, it only gets worse
+ *   low     overlap only on known append/union files (what's-new,
+ *           changelog, TODO, i18n, PRD/parity docs) — union-resolve
+ *   medium  overlap on ordinary code/docs files
+ *   high    overlap on code plus a large behind count, or many
+ *           overlapping code files — expect real conflict work
+ *
+ * It also reports pairwise branch-vs-branch code overlap (the next
+ * collision after the first of the pair lands) and suggests a
+ * landing order: cleanest first, so each merge shrinks the surface
+ * for the rest. Report-only; deliberately NOT a verify gate — the
+ * forecast legitimately changes while agents run. `--strict` exits
+ * 1 when any branch is high risk, for integration scripts.
+ *
+ * Usage: bun .dev/scripts/merge-forecast.ts [--json] [--strict]
+ *        [--branch agent/x ...] [--limit N] [--base main]
+ * Default scope: every local agent/* branch not merged into base.
+ * Overlap is file-level, not hunk-level: a forecast, not a verdict —
+ * git may still merge an overlapping file cleanly, and a clean
+ * forecast does not prove the combination builds (verify does).
+ */
 
 export type ForecastRisk = 'clean' | 'low' | 'medium' | 'high';
 
@@ -9,9 +39,9 @@ export const HOT_PATTERNS: RegExp[] = [
   /^(\.agents\/PLAN\.md|PLAN\.md)$/,
   /^packages\/client\/src\/i18n\//,
   /^\.agents\/PRD\.md$/,
-  /^\.agents\/notes\/requirements\//,
+  /^\.agents\/requirements\//,
   /^\.agents\/AGENTS\.md$/,
-  /^\.agents\/notes\/plans\/autonomy\.md$/,
+  /^\.agents\/plans\/autonomy\.md$/,
 ];
 
 export interface BranchForecast {

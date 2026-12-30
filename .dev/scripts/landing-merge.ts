@@ -22,7 +22,81 @@
  * renumbered mechanically inside the merge instead of holding
  * the tip for a manual renumber round (migration-renumber.ts).
  */
-export const PR_LANDING_FLAGS = [
+import { execFileSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import {
+  isDatabaseRequirementsPath,
+  mergeDatabaseRequirements,
+} from './database-requirements-merge';
+import { mergeFileText } from './merge-file';
+import {
+  isMigrationCollisionPath,
+  MIGRATIONS_DIR,
+  type MigrationRenumberPlan,
+  mergeFinalSnapshot,
+  mergeMigrationJournal,
+  planMigrationRenumber,
+  rechainSnapshot,
+  rewriteTagReferences,
+} from './migration-renumber';
+import {
+  isTodoPath,
+  mergeTodoTables,
+  parseTodoRows,
+  todoItemKey,
+  todoRowNumber,
+} from './todo-table';
+
+/** Repo the integrator lands in (temp repos in tests override). */
+export function landingRoot(): string {
+  return process.env.DOCKFLOW_LAND_ROOT ?? path.resolve(import.meta.dir, '../..');
+}
+
+/** Remote `dev` is pushed to directly. */
+export function landingRemote(): string {
+  return process.env.DOCKFLOW_LAND_REMOTE ?? 'origin';
+}
+
+/**
+ * The named append-only files union may touch: the requests log
+ * (one append-only file per day) and the what's-new entry parts
+ * (entries only ever added). Everything else merges 3-way.
+ */
+export function isAppendOnlyPath(file: string): boolean {
+  return (
+    /^\.agents\/requests\/\d{4}-\d{2}-\d{2}\.md$/.test(file) ||
+    /^packages\/client\/src\/lib\/help\/whats-new\/part-\d+\.ts$/.test(file)
+  );
+}
+
+/**
+ * Paths whose conflicts the landing rules resolve mechanically
+ * (PLAN table merge, append-only union, database checklist
+ * semantic merge, migration renumber). The land-queue forecast
+ * passes a tip conflicting only here, and a tip held only here
+ * requeues when dev advances (land-queue-state.ts) instead of
+ * waiting for a new commit on its own branch.
+ */
+export function isRuleResolvedConflictPath(file: string): boolean {
+  return (
+    isTodoPath(file) ||
+    isAppendOnlyPath(file) ||
+    isDatabaseRequirementsPath(file) ||
+    isMigrationCollisionPath(file)
+  );
+}
+
+const PR_LANDING_FLAGS = [
   '--pr',
   '--create-pr',
   '--open-pr',

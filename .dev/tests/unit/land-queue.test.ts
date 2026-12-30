@@ -110,12 +110,12 @@ describe('land queue rule-resolved held requeue', () => {
       [
         {
           branch: 'agent/keyset',
-          reason: 'conflict forecast: Merge conflict in .agents/notes/requirements/database.md',
+          reason: 'conflict forecast: Merge conflict in .agents/requirements/database.md',
         },
         {
           branch: 'agent/multi',
           reason:
-            'conflict forecast: Merge conflict in .agents/notes/requirements/database.md\nMerge conflict in packages/server/src/sheet.ts',
+            'conflict forecast: Merge conflict in .agents/requirements/database.md\nMerge conflict in packages/server/src/sheet.ts',
         },
         { branch: 'agent/code', reason: 'conflicts: packages/server/src/sheet.ts' },
       ],
@@ -160,7 +160,7 @@ describe('land queue rule-resolved held requeue', () => {
       [
         {
           branch: 'agent/keyset',
-          reason: 'conflicts: .agents/notes/requirements/database.md',
+          reason: 'conflicts: .agents/requirements/database.md',
         },
       ],
       'dev-2',

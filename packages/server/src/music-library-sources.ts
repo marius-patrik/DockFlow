@@ -15,7 +15,7 @@ import { requireDb } from './require-db';
 
 /**
  * Library sources & ingestion (slice 39,
- * .agents/notes/plans/music-library-sources.md). All auto-projected as MCP
+ * .agents/plans/music-library-sources.md). All auto-projected as MCP
  * tools; catalogue counts are scoped to the caller's own library.
  */
 

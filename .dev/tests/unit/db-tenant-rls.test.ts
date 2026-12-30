@@ -81,13 +81,7 @@ describe('tenant RLS policies (rows 9/47)', () => {
       'SHARE_RLS_SQL',
       'CONVERSATION_PARTICIPANT_BACKFILL_SQL',
       'NODE_SHARING_RLS_SQL',
-      'METADATA_RLS_SQL',
-      'NODE_SUBTYPES_RLS_SQL',
-      'WORKSPACE_SETTINGS_RLS_SQL',
       'SEARCH_EMBEDDING_HNSW_SQL',
-      'NODE_COMMENTS_TAGS_RLS_SQL',
-      'MEDIA_ASSET_SQL',
-      'MEDIA_ASSET_BACKFILL_SQL',
     ]);
   });
 });

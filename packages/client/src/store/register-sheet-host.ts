@@ -60,6 +60,7 @@ registerSheetHost({
         convertTableToRange: (input) => client.sheet.convertTableToRange.mutate(input),
         copy: (input) => client.sheet.copy.mutate(input),
         copyPageSetup: (input) => client.sheet.copyPageSetup.mutate(input),
+        setBackgroundPicture: (input) => client.sheet.setBackgroundPicture.mutate(input),
         copySheet: (input) => client.sheet.copySheet.mutate(input),
         create: (input) => client.sheet.create.mutate(input),
         createChart: (input) => client.sheet.createChart.mutate(input),

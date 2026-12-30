@@ -445,7 +445,7 @@ const ZERO_CLUSTER_DIRS = ['plugins/pcb/components/kicad', 'packages/client/src/
  * ColourPanel.
  */
 const PANEL_CLUSTER_DIRS = [
-  'packages/client/src/components/illustrator',
+  'plugins/vector/components/illustrator',
   'packages/client/src/components/source-control',
   'plugins/preferences/components/settings',
   'packages/client/src/components/agent',
@@ -454,9 +454,9 @@ const PANEL_CLUSTER_DIRS = [
 ];
 const PANEL_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/agent/markdown.tsx': 2,
-  'packages/client/src/components/illustrator/BrushesPanel.tsx': 2,
-  'packages/client/src/components/illustrator/ColourPanel.tsx': 1,
-  'plugins/preferences/components/settings/SettingsForm.tsx': 2,
+  'plugins/vector/components/illustrator/BrushesPanel.tsx': 2,
+  'plugins/vector/components/illustrator/ColourPanel.tsx': 1,
+  'packages/client/src/components/settings/SettingsForm.tsx': 2,
   'packages/client/src/components/source-control/GitHubSection.tsx': 20,
 };
 
@@ -490,10 +490,11 @@ const SURFACE_CLUSTER_DIRS = [
   'packages/client/src/panels',
   'packages/client/src/components/ui',
   'packages/client/src/components/database',
-  'plugins/browser/components/browser',
-  'packages/client/src/components/image',
+  'packages/client/src/components/browser',
+  'plugins/image/components',
   'plugins/sheet/components',
   'plugins/diagram/components',
+  'plugins/vector/components',
 ];
 const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/ui/sheet.tsx': 4,
@@ -501,10 +502,14 @@ const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/panels/BlenderPanel.tsx': 2,
   'plugins/diagram/components/DiagramVisualEditor.tsx': 2,
   'plugins/diagram/components/diagram/DiagramCursorLayer.tsx': 1,
-  'plugins/pcb/components/KicadSchematicSection.tsx': 1,
-  'plugins/preferences/components/SettingsPanel.tsx': 1,
-  'packages/client/src/panels/illustrator-canvas.tsx': 3,
-  'packages/client/src/panels/illustrator-view.tsx': 2,
+  'packages/client/src/panels/KicadSchematicSection.tsx': 1,
+  'packages/client/src/panels/SettingsPanel.tsx': 1,
+  'plugins/vector/components/illustrator-canvas.tsx': 3,
+  'plugins/vector/components/illustrator-view.tsx': 2,
+  // Illustrator panels sit in both the panel cluster and, via the
+  // vector plugin tree, this surface cluster; same allowance.
+  'plugins/vector/components/illustrator/BrushesPanel.tsx': 2,
+  'plugins/vector/components/illustrator/ColourPanel.tsx': 1,
   'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx': 1,
 };
 

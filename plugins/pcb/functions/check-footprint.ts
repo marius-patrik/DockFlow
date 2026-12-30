@@ -1,3 +1,8 @@
+/**
+ * Footprint checker + IPC-7351 naming + pin/pad mapping (slice 13,
+ * .agents/plans/kicad-editor.md §4). Re-exported from footprint-editor.
+ */
+
 import { footprintBounds } from './footprint-bounds';
 import type { FootprintIssue } from './footprint-checks';
 import type { EditableFootprint, EditorPad } from './footprint-editor';

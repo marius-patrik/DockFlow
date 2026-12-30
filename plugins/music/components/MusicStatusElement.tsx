@@ -1,7 +1,7 @@
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 /**
- * music-status shell element (.agents/notes/plans/music-app.md slice 21):
+ * music-status shell element (.agents/plans/music-app.md slice 21):
  * now-playing readout + transport in any shell region. Renders nothing
  * until the Music panel publishes a snapshot; click opens Music.
  */

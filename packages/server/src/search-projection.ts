@@ -1,7 +1,33 @@
-import type { NewSearchChunk, searchChunks } from '@dockflow/client/db/search-schema';
-import { type SQL, sql } from 'drizzle-orm';
-import { optionalId } from './search-projection-optional-id';
-import { requireNonEmpty } from './search-projection-require-non-empty';
+import { type NewSearchChunk, searchChunks } from '@dockflow/client/db/search-schema';
+import { and, eq, type SQL, sql } from 'drizzle-orm';
+import { SEARCH_EMBEDDING_DIMENSIONS } from './db/search-embedding-sql';
+
+/**
+ * Search projection writer + query (PLAN row 23, issue #299;
+ * `.agents/plans/database-design.md` D8 / slice 7).
+ * `replaceSearchChunks` re-projects one entity inside the caller's
+ * transaction: delete-then-insert, so a rolled-back business write never
+ * leaves stale chunks and a committed one never misses them. The same
+ * writer runs from the outbox consumer (`search.reindex` /
+ * `search.remove` topics, `outbox-consumers.ts`) for rebuilds that must
+ * not block the business write, and from the `search.index` procedure
+ * (auto-exposed over MCP like every tRPC procedure).
+ *
+ * Search is always owner-scoped in the query itself (fail-closed:
+ * empty user/query throws; optional workspace narrows further), never
+ * post-filtered. Ranking is hybrid Reciprocal Rank Fusion in one SQL
+ * query (database.md §8, PLAN row 26): the generated weighted
+ * tsvector (title A, body B), pg_trgm title similarity (typos,
+ * substrings, quick-open) and — when the caller supplies a query
+ * embedding from the same model that indexed the chunks — semantic
+ * cosine over the fixed-dimension embedding each produce a ranked
+ * list inside the permission scope, and RRF (`1 / (k + rank)` summed
+ * across lists, k configurable) fuses them, best chunk per entity.
+ * The query sets `hnsw.iterative_scan` transaction-locally so a
+ * permission-filtered HNSW scan keeps returning rows where pgvector
+ * provides the index (`db/search-embedding-sql.ts`); without
+ * pgvector the cosine is exact over the scoped rows.
+ */
 
 export const SEARCH_CHUNK_CHARS = 1_000;
 

@@ -41,7 +41,7 @@ import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * Empty main area (UX phase 12, .agents/notes/plans/ux-phase12.md): the tab bar
+ * Empty main area (UX phase 12, .agents/plans/ux-phase12.md): the tab bar
  * never disappears — an empty grid group stays (lib/layout
  * ensureMainGroup) and paints the card + header, so this is only the
  * centred content below that header, inset half --main-inset from the

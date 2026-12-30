@@ -8,7 +8,7 @@ import { gitHubRouteUrl, parseGitHubUrl } from '../../../plugins/forge/functions
 import { extractGitHubRouteFromText } from '../../../plugins/forge/functions/github-shell';
 
 const GHES = 'github.example.com';
-const GHES_PORT = 'github.corp.example:8443';
+const GHES_PORT = 'github.corp.example.com:8443';
 
 describe('enterprise deep-link routing (slice 41)', () => {
   test('GHES web URLs route in-app like github.com paths', () => {
@@ -51,7 +51,7 @@ describe('enterprise deep-link routing (slice 41)', () => {
       repo: 'acme/app',
       tab: 'overview',
     });
-    expect(parseGitHubUrl('https://github.corp.example/acme/app', GHES_PORT)).toBeNull();
+    expect(parseGitHubUrl('https://github.corp.example.com/acme/app', GHES_PORT)).toBeNull();
   });
 
   test('a different host never routes in-app', () => {

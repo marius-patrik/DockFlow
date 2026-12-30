@@ -23,8 +23,8 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
  * Transient Insert bar (find/editing-bar pattern, no in-panel toolbar):
  * Insert > Pages — cover page gallery + building-block properties
  * (title/subtitle/author/date/company), remove cover page, blank page
- * and page break. Engine: plugins/document/functions/insert-pages.ts; contract
- * .agents/notes/requirements/document-insert-pages.md.
+ * and page break. Engine: packages/client/src/lib/document/insert-pages.ts; contract
+ * .agents/requirements/document-insert-pages.md.
  */
 
 function topBlocks(editor: Editor): CoverBlock[] {

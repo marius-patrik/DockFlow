@@ -1,11 +1,12 @@
-const starter = (
-  id: string,
-  name: string,
-  description: string,
-  category: string,
-  filename: string,
-  yaml: string,
-): StarterWorkflow => ({ id, name, description, category, filename, yaml: `${yaml.trim()}\n` });
+/**
+ * Pure helpers for the Actions completion slice (parity slice 19,
+ * .agents/requirements/github.md §7-8): starter-workflow catalogue, workflow
+ * YAML summary/validation (indentation subset, no YAML dependency —
+ * same approach as github-workflow-inputs), billable-minutes
+ * aggregation from job durations, and release-tag comparison picks.
+ * Server procedures live in packages/server/src/github-actions-extra.ts; the
+ * client only renders what these return.
+ */
 
 export interface StarterWorkflow {
   id: string;

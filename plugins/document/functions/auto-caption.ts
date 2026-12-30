@@ -4,6 +4,7 @@ import {
   type Caption,
   type CaptionNumberFormat,
   collectCaptions,
+  foldText,
   normalizeCaption,
 } from './references';
 
@@ -14,7 +15,7 @@ import {
  * Tiptap JSON document; the caption itself is the existing
  * `documentCaption` node, so numbering stays derived by
  * `collectCaptions` and no second caption model exists.
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export const AUTO_CAPTION_OBJECT_TYPES = [
@@ -268,4 +269,191 @@ export function applyAutoCaption(
   const derived = collectCaptions(next)[ordinal];
   if (!derived) return { ok: false, reason: 'invalid-path' };
   return { ok: true, value: { doc: next, caption: derived, placement } };
+}
+
+/**
+ * Whole-document layer over the rules engine: settings as a record
+ * keyed by object type (the catalogue/dialog shape), the caption due
+ * for one object, and captioning every enabled-type object in a
+ * document. Same rules, same caption node; numbering stays derived.
+ */
+
+export type AutoCaptionSettings = Record<
+  AutoCaptionObjectType,
+  Omit<AutoCaptionRule, 'objectType'>
+>;
+
+export const DEFAULT_AUTO_CAPTION_SETTINGS: AutoCaptionSettings = Object.fromEntries(
+  defaultAutoCaptionRules().map(({ objectType, ...rule }) => [objectType, rule]),
+) as AutoCaptionSettings;
+
+/**
+ * Junk-tolerant settings: a record keyed by object type, an array of
+ * `{ type, ...rule }` rows, or a rules array. Unknown types/keys
+ * drop; every type always resolves to a rule.
+ */
+export function normalizeAutoCaptionSettings(value: unknown): AutoCaptionSettings {
+  const rows: unknown[] = [];
+  if (Array.isArray(value)) {
+    for (const row of value.slice(0, 50)) {
+      const v = (row ?? {}) as Record<string, unknown>;
+      rows.push({ ...v, objectType: v.objectType ?? v.type });
+    }
+  } else if (value && typeof value === 'object') {
+    for (const [objectType, rule] of Object.entries(value as Record<string, unknown>)) {
+      rows.push({ ...((rule ?? {}) as Record<string, unknown>), objectType });
+    }
+  }
+  return Object.fromEntries(
+    normalizeAutoCaptionRules(rows).map(({ objectType, ...rule }) => [objectType, rule]),
+  ) as AutoCaptionSettings;
+}
+
+const settingsToRules = (settings: unknown): AutoCaptionRule[] =>
+  AUTO_CAPTION_OBJECT_TYPES.map((objectType) => ({
+    objectType,
+    ...normalizeAutoCaptionSettings(settings)[objectType],
+  }));
+
+/** Caption text seeded from the object: alt text, then title, then a
+ * humanised file-name stem. Blank when the object carries none. */
+function autoCaptionText(attrs: Record<string, unknown>): string {
+  const str = (candidate: unknown, max = 2000): string =>
+    typeof candidate === 'string' ? candidate.slice(0, max) : '';
+  const direct = [attrs.altText, attrs.alt, attrs.title]
+    .map((candidate) => str(candidate).trim())
+    .find(Boolean);
+  if (direct) return direct;
+  const name = str(attrs.name ?? attrs.filename, 500).trim();
+  if (!name) return '';
+  return name
+    .replace(/\.[a-z0-9]{1,10}$/i, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 2000);
+}
+
+export interface AutoCaptionObjectPlan {
+  objectType: AutoCaptionObjectType | null;
+  /** Caption node attrs to insert, or null when no caption is due. */
+  caption: Omit<Caption, 'display' | 'number' | 'chapter'> | null;
+  reason: 'unknown-object' | 'disabled' | null;
+}
+
+/**
+ * The caption due for one inserted object (an editor node, or a
+ * `{ type, attrs }` / `{ objectType, altText, title, name }` descriptor).
+ */
+export function autoCaptionForObject(
+  object: unknown,
+  settings?: unknown,
+): AutoCaptionObjectPlan {
+  const v = (object ?? {}) as Record<string, unknown>;
+  const rawType =
+    typeof (v.objectType ?? v.type) === 'string' ? String(v.objectType ?? v.type) : '';
+  const rule = resolveAutoCaptionRule(settingsToRules(settings), rawType);
+  if (!rule) return { objectType: null, caption: null, reason: 'unknown-object' };
+  if (!rule.enabled) return { objectType: rule.objectType, caption: null, reason: 'disabled' };
+  const attrs: Record<string, unknown> = { ...((v.attrs ?? {}) as Record<string, unknown>) };
+  for (const key of ['altText', 'alt', 'title', 'name', 'filename'] as const) {
+    if (v[key] !== undefined) attrs[key] = v[key];
+  }
+  return {
+    objectType: rule.objectType,
+    reason: null,
+    caption: {
+      label: rule.label,
+      text: autoCaptionText(attrs),
+      position: rule.position,
+      numberFormat: rule.numberFormat,
+      includeChapter: rule.includeChapter,
+      chapterSeparator: rule.chapterSeparator,
+      excludeLabel: rule.excludeLabel,
+    },
+  };
+}
+
+export interface AutoCaptionApplyResult {
+  doc: TiptapNode;
+  added: Array<{
+    objectType: AutoCaptionObjectType;
+    label: string;
+    position: 'above' | 'below';
+    text: string;
+  }>;
+  /** Objects left alone because an adjacent caption already covers them. */
+  skippedExisting: number;
+  /** Objects inline in running text, where a block caption cannot go. */
+  skippedInline: number;
+}
+
+/**
+ * Caption every enabled-type object in the document that has no
+ * adjacent caption with the rule's label yet (either side, so a
+ * hand-placed caption is never duplicated). Idempotent: a second run
+ * adds nothing. Objects wrapped alone in a paragraph are captioned
+ * outside it; objects inline in running text and anything inside a
+ * table are left alone. The input document is not mutated.
+ */
+export function applyAutoCaptions(doc: TiptapNode, settings?: unknown): AutoCaptionApplyResult {
+  const resolved = normalizeAutoCaptionSettings(settings);
+  const result: AutoCaptionApplyResult = {
+    doc: JSON.parse(JSON.stringify(doc)) as TiptapNode,
+    added: [],
+    skippedExisting: 0,
+    skippedInline: 0,
+  };
+  const isCoveringCaption = (node: TiptapNode | undefined, label: string): boolean =>
+    node?.type === 'documentCaption' &&
+    foldText(normalizeCaption(node.attrs).label) === foldText(label);
+  const visit = (parent: TiptapNode): void => {
+    if (!parent.content) return;
+    const next: TiptapNode[] = [];
+    parent.content.forEach((child, index) => {
+      // An object alone in a paragraph is captioned outside the
+      // paragraph; the same object among running text cannot take a
+      // block caption.
+      const sole =
+        child.type === 'paragraph' && child.content?.length === 1 ? child.content[0] : undefined;
+      if (child.type === 'paragraph' && !sole) {
+        result.skippedInline += (child.content ?? []).filter(
+          (inline) => autoCaptionForObject(inline, resolved).caption,
+        ).length;
+        next.push(child);
+        return;
+      }
+      const plan = autoCaptionForObject(sole ?? child, resolved);
+      if (!plan.caption || !plan.objectType) {
+        if (child.type !== 'table' && child.type !== 'documentCaption') visit(child);
+        next.push(child);
+        return;
+      }
+      const before = parent.content?.[index - 1];
+      const after = parent.content?.[index + 1];
+      if (
+        isCoveringCaption(before, plan.caption.label) ||
+        isCoveringCaption(after, plan.caption.label)
+      ) {
+        result.skippedExisting += 1;
+        next.push(child);
+        return;
+      }
+      const caption: TiptapNode = {
+        type: 'documentCaption',
+        attrs: { ...plan.caption },
+      };
+      if (plan.caption.position === 'above') next.push(caption, child);
+      else next.push(child, caption);
+      result.added.push({
+        objectType: plan.objectType,
+        label: plan.caption.label,
+        position: plan.caption.position,
+        text: plan.caption.text,
+      });
+    });
+    parent.content = next;
+  };
+  visit(result.doc);
+  return result;
 }

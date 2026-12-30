@@ -26,46 +26,85 @@
  * and full CI runs. This script never fails the run.
  *
  * Env in: EVENT_NAME, BASE_SHA, HEAD_SHA, GITHUB_REPOSITORY,
- * GH_TOKEN, DESKTOP_RUNNER_VAR, HEAD_REPO. Out:
- * docs_only/behind=true|false and desktop_runner/typecheck_runner (JSON label
- * array) appended to $GITHUB_OUTPUT.
+ * GH_TOKEN, CI_POOL_VAR, HEAD_REPO. Out: docs_only/behind,
+ * portable_runner (JSON label array shared by every portable
+ * job) and headless_matrix appended to $GITHUB_OUTPUT.
  *
- * Typecheck routing (2026-12-28 incident: desktop runner went
- * offline while DOCKFLOW_DESKTOP_RUNNER=true, 12 Typecheck jobs
- * queued on self-hosted labels for hours; flipping the variable
- * to false did not reroute already-created runs, because runs-on
- * is evaluated at run creation). The Changes job runs on ubuntu
- * first and probes the runner live: Typecheck routes to the
- * desktop only when the variable is true AND the runner reports
- * online AND the head is non-fork. Variable false, runner
- * offline, fork head, or probe failure all fall back to ubuntu,
- * so an offline desktop can never queue Typecheck again.
+ * Dynamic runner allocation (ci-runner-allocator.ts): no job is
+ * fixed to a runner or fixed-size pool; every portable job asks
+ * for the shared dockflow-ci label and whichever enrolled runner
+ * is free takes it. DOCKFLOW_CI_POOL=false or fork head routes
+ * portable jobs to hosted ubuntu.
  */
 
 import { appendFileSync } from 'node:fs';
 import path from 'node:path';
-import { classifyCompare } from './classify-compare';
-import { countOnlineRunners } from './count-online-runners';
-import { desktopRunner } from './desktop-runner';
-import { hasSymlink } from './has-symlink';
+import { poolRunner } from './ci-runner-allocator';
 
-async function desktopRunnersOnline(repo: string): Promise<number> {
-  // Count every pool instance, not just the first: one instance
-  // restarting must not route named jobs back to the saturated
-  // ubuntu queue while its siblings sit idle (measured 2026-12-28:
-  // Changes reported "desktop offline" with 3 runners online).
-  const proc = Bun.spawn(
-    [
-      'gh',
-      'api',
-      `repos/${repo}/actions/runners`,
-      '--jq',
-      '[.runners[] | select(.labels | map(.name) | index("dockflow-desktop")) | .status] | @tsv',
-    ],
-    { stdout: 'pipe', stderr: 'pipe' },
-  );
-  const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  return code === 0 ? countOnlineRunners(out.trim().split(/\s+/).filter(Boolean)) : 0;
+const root = path.resolve(import.meta.dir, '../..');
+
+/** Pure rule: non-empty and every path is a Markdown file. */
+export function isDocsOnly(files: string[]): boolean {
+  return files.length > 0 && files.every((f) => f.toLowerCase().endsWith('.md'));
+}
+
+/** A symlinked .md could retarget at non-doc content; never fast-path it. */
+export function hasSymlink(files: string[], baseDir: string = root): boolean {
+  return files.some((f) => {
+    try {
+      return lstatSync(path.join(baseDir, f)).isSymbolicLink();
+    } catch {
+      return false; // deleted file: nothing to retarget
+    }
+  });
+}
+
+export interface CompareVerdict {
+  docsOnly: boolean;
+  behind: boolean;
+  reason: string;
+}
+
+/**
+ * Pure verdict from a compare result. `files` is null when the file
+ * list is unusable (300+ cap); `status` is null when the compare
+ * itself failed. Behind/diverged wins over docs-only: the diff of a
+ * diverged head is not the change that would land.
+ */
+export function classifyCompare(input: {
+  eventName: string | undefined;
+  status: string | null;
+  files: string[] | null;
+  symlink: boolean;
+}): CompareVerdict {
+  const { eventName, status, files, symlink } = input;
+  if (status === null) return { docsOnly: false, behind: false, reason: 'compare unavailable' };
+  if (status === 'behind' || status === 'diverged') {
+    if (eventName !== 'pull_request')
+      return { docsOnly: false, behind: false, reason: `${status} on ${eventName}: full CI` };
+    return {
+      docsOnly: false,
+      behind: true,
+      reason: `head does not contain base tip (${status}): heavy shards skip, Up-to-date blocks merge`,
+    };
+  }
+  if (status !== 'ahead' && status !== 'identical')
+    return { docsOnly: false, behind: false, reason: `unknown compare status ${status}` };
+  if (files === null)
+    return { docsOnly: false, behind: false, reason: '300+ files (compare API cap)' };
+  if (!isDocsOnly(files))
+    return {
+      docsOnly: false,
+      behind: false,
+      reason: `${files.length} changed file(s), not all Markdown`,
+    };
+  if (symlink)
+    return { docsOnly: false, behind: false, reason: 'changed Markdown includes a symlink' };
+  return {
+    docsOnly: true,
+    behind: false,
+    reason: `${files.length} Markdown file(s) only: ${files.join(', ')}`,
+  };
 }
 
 async function compareFiles(
@@ -117,7 +156,7 @@ if (import.meta.main) {
     HEAD_SHA,
     GITHUB_REPOSITORY,
     GITHUB_OUTPUT,
-    DESKTOP_RUNNER_VAR,
+    CI_POOL_VAR,
     HEAD_REPO,
   } = process.env;
   let verdict: CompareVerdict = { docsOnly: false, behind: false, reason: 'full CI' };
@@ -138,29 +177,30 @@ if (import.meta.main) {
   } catch (e) {
     verdict = { docsOnly: false, behind: false, reason: `classifier error (${String(e)})` };
   }
-  // Probe only when opted in: variable false needs no API call.
-  const runnersOnline =
-    DESKTOP_RUNNER_VAR === 'true' && GITHUB_REPOSITORY
-      ? await desktopRunnersOnline(GITHUB_REPOSITORY).catch(() => 0)
-      : 0;
-  const runnerOnline = runnersOnline > 0;
-  const route = desktopRunner({
-    variable: DESKTOP_RUNNER_VAR,
+  const runner = poolRunner({
+    variable: CI_POOL_VAR,
     eventName: EVENT_NAME,
     headRepo: HEAD_REPO || GITHUB_REPOSITORY,
     repository: GITHUB_REPOSITORY,
-    runnerOnline,
   });
+  // Headless matrix is generated, not hand-listed: client-smoke
+  // panels shard across elastic hosted runners, so shard count is
+  // a computed value (6 smoke shards + flow/geometry/shell).
+  const smokeShards = 6;
+  const headlessMatrix = [
+    ...Array.from({ length: smokeShards }, (_, i) => ({
+      part: 'smoke',
+      smoke_shard: `${i}/${smokeShards}`,
+    })),
+    { part: 'flow', smoke_shard: '' },
+    { part: 'geometry', smoke_shard: '' },
+    { part: 'shell', smoke_shard: '' },
+  ];
   console.log(`docs_only=${verdict.docsOnly} behind=${verdict.behind} — ${verdict.reason}`);
-  console.log(
-    `desktop_runner=${JSON.stringify(route.labels)} — ${route.reason} (${runnersOnline} online)`,
-  );
+  console.log(`portable_runner=${JSON.stringify(runner)}`);
   if (GITHUB_OUTPUT)
     appendFileSync(
       GITHUB_OUTPUT,
-      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\ntypecheck_runner=${JSON.stringify(route.labels)}\ndesktop_runner=${JSON.stringify(route.labels)}\n`,
+      `docs_only=${verdict.docsOnly}\nbehind=${verdict.behind}\nportable_runner=${JSON.stringify(runner)}\nheadless_matrix=${JSON.stringify(headlessMatrix)}\n`,
     );
 }
-
-/** Back-compat alias: routing now covers all named jobs. */
-export const typecheckRunner = desktopRunner;

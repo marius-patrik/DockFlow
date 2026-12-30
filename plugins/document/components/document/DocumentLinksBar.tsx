@@ -39,8 +39,8 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
  * toolbar): hyperlink insert/edit/remove (web/email/file/place,
  * display text, ScreenTip tooltip, target frame), bookmarks
  * (add/go-to/delete, hidden, sort), and cross-references.
- * Engine: plugins/document/functions/links.ts; contract
- * .agents/notes/requirements/document-links.md.
+ * Engine: packages/client/src/lib/document/links.ts; contract
+ * .agents/requirements/document-links.md.
  */
 
 export type DocumentLinksTab = 'hyperlink' | 'bookmark' | 'cross-reference';

@@ -144,7 +144,7 @@ describe('live regions + canvas alternatives (UX §8)', () => {
     const pdf = structure('plugins/document/components/pdf/PdfPage.tsx');
     expect(pdf.jsxUsages.some((usage) => usage.includes('aria-hidden="true"'))).toBe(true);
     expect(pdf.calls).toContain("t('a11y.pdfPage')");
-    expect(structure('packages/client/src/panels/ImagePanelCanvasSection.tsx').calls).toContain(
+    expect(structure('plugins/image/components/ImagePanelCanvasSection.tsx').calls).toContain(
       "t('a11y.imageCanvas')",
     );
     const uv = structure('packages/client/src/components/blender/UvProperties.tsx');
@@ -182,7 +182,7 @@ describe('input labels (UX §8)', () => {
         'plugins/music/components/music/music-social-view.tsx',
         "aria-label={t('a11y.visibility')}",
       ],
-      ['packages/client/src/components/image/OptionsSection.tsx', 'aria-label={field.label}'],
+      ['plugins/image/components/image/OptionsSection.tsx', 'aria-label={field.label}'],
       ['packages/client/src/components/database/row-form-dialog.tsx', 'aria-label={column.name}'],
     ] as const)
       expect(hasJsx(file, label), file).toBe(true);

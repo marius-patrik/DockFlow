@@ -1,4 +1,17 @@
-import { existsSync, readdirSync } from 'node:fs';
+/**
+ * Every Dockflow version manifest, discovered from the tree so a new
+ * package or app is stamped automatically: root, `packages/*` and
+ * `apps/*` package.json, `packages/*` and `apps/*` Cargo.toml, and
+ * every `apps/*` Tauri config. One
+ * scheme everywhere (.agents/plans/commit-count-versioning.md):
+ * semver parts sum to the total commit count. Stamping also rewrites
+ * the workspace versions recorded in bun.lock, so a committed stamp
+ * keeps `bun install --frozen-lockfile` green. `app-version.ts
+ * --write` (promotion snapshot) and `release-version.ts --stamp`
+ * (CI checkout) both stamp through here, so no manifest can drift
+ * onto its own scheme.
+ */
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 export interface VersionManifest {

@@ -1,5 +1,5 @@
 /**
- * Data > Outline & Subtotal engine (.agents/notes/requirements/sheet-outline.md).
+ * Data > Outline & Subtotal engine (.agents/requirements/sheet-outline.md).
  * Pure functions over SheetWorkbook; procedures run them server-side.
  * Excel model: detail rows/columns carry an outline level 1-7, the
  * summary row/column after (or before) a run carries a lower level,

@@ -1,3 +1,12 @@
+/**
+ * Declarative language-server registry (.agents/plans/lsp.md). Entries are
+ * data: adding a server is a registry row, never a new code path
+ * through the host. Slice 3 ships the tier-1 breadth: command
+ * candidates resolved workspace-local -> managed install -> bundled ->
+ * PATH (resolve-server-command.ts), plus pinned managed-install
+ * recipes (install-server.ts) that run only on explicit action.
+ */
+
 export interface ServerCommandCandidate {
   /** Executable name looked up in workspace/managed/bundled/PATH. */
   bin: string;

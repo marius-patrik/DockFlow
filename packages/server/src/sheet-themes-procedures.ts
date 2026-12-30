@@ -15,7 +15,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * Page Layout > Themes procedures (slice 17,
- * .agents/notes/requirements/sheet-themes.md), spread into the sheet router;
+ * .agents/requirements/sheet-themes.md), spread into the sheet router;
  * auto-project as MCP tools. `.thmx` build/parse runs here.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

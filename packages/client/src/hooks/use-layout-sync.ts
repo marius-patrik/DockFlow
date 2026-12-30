@@ -29,7 +29,7 @@ export function useLayoutSync() {
   const userId = session?.user.id ?? null;
   const appliedFor = useRef<string | null>(null);
   // Layout writes sequence through one revisioned queue; the debounce
-  // only decides when to enqueue (.agents/notes/requirements/async-ownership.md).
+  // only decides when to enqueue (.agents/requirements/async-ownership.md).
   const layoutQueueRef = useRef(createRevisionedSaveQueue());
   const layoutBaseRef = useRef<string | undefined>(undefined);
   // Last known server record version (§10), sent as `baseVersion`

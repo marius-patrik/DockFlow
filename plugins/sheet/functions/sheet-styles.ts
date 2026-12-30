@@ -3,7 +3,7 @@ import { builtinStyles } from './sheet-styles-builtin-styles';
 import { tableGallery } from './sheet-styles-table-gallery';
 
 /**
- * Home Styles engine (slice 12, .agents/notes/requirements/sheet-styles.md): Excel
+ * Home Styles engine (slice 12, .agents/requirements/sheet-styles.md): Excel
  * built-in cell styles, custom styles / built-in overrides on the
  * workbook, merge-from-workbook, and the Format-as-Table gallery
  * (Light/Medium/Dark) + custom table styles. Pure over SheetWorkbook;

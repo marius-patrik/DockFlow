@@ -33,8 +33,8 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
  * shape selected, its Word formatting — text, size, rotation/flips,
  * fill/gradient, outline/dash/arrowheads, effects, style gallery,
  * change shape, text direction/alignment/autofit/margin, alt text.
- * Engine: plugins/document/functions/shapes.ts; contract
- * .agents/notes/requirements/document-shapes-icons.md.
+ * Engine: packages/client/src/lib/document/shapes.ts; contract
+ * .agents/requirements/document-shapes-icons.md.
  */
 
 function selectedShape(editor: Editor): DocumentShape | null {

@@ -2,7 +2,7 @@ import type { SheetCalculation } from '@dockflow/client/lib/sheet-model';
 import type { CellValue } from './sheet-calc';
 
 /**
- * Formulas > Calculation (slice 19, .agents/notes/requirements/sheet-calculation.md):
+ * Formulas > Calculation (slice 19, .agents/requirements/sheet-calculation.md):
  * calculation options, Calculate Now / Sheet / full recalc, iterative
  * circular calculation, volatile + dirty tracking, dependency order
  * and external-link update policy. All processing server-side.

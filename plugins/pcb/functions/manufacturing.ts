@@ -1,10 +1,15 @@
-const gerberCoord = (value: number, options: GerberPlotOptions) => {
-  const decimals = options.decimalPlaces ?? 6;
-  const scaled = Math.round(Math.abs(value) * 10 ** decimals);
-  return `${value < 0 ? '-' : ''}${String(scaled).padStart(4 + decimals, '0')}`;
-};
-
-const num = (value: number) => Number(value.toFixed(6)).toString();
+/**
+ * Manufacturing outputs (slice 3, .agents/plans/kicad-editor.md §9): Gerber
+ * RS-274X with X2 file-function attributes, Excellon drill, pick-and-place,
+ * grouped BOM, IPC-D-356 netlist, Gerber job file, and a preflight report.
+ * Pure functions over the board/schematic models; the server exposes them
+ * through `kicad.output.*` (auto-MCP) and the panel downloads the same
+ * payloads. Coordinates are KiCad millimetres (Y down); Gerber/Excellon
+ * output negates Y (Y up), matching KiCad's own plot convention.
+ */
+import { type Board, netName, padPosition, ratsnest, runDrc } from './board';
+import { expandGraphicForPlot } from './board-graphics';
+import type { Schematic } from './schematic';
 
 export interface OutputFile {
   filename: string;

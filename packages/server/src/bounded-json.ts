@@ -1,5 +1,31 @@
 import { z } from 'zod';
-import { isBoundedJsonScalar } from './bounded-json-is-bounded-json-scalar';
+
+/**
+ * Bounded-JSON zod schemas for opaque client blobs (layouts, settings,
+ * profile layers, document trees, agent parts, database cell values).
+ * Contract: .agents/requirements/typed-trpc-boundaries.md — JSON values only,
+ * bounded depth / key / string / array sizes, bounded serialized bytes,
+ * validated at the tRPC boundary before handler logic runs.
+ * Validation is one iterative walk (no recursive schema construction),
+ * so multi-MB document trees validate in linear time.
+ */
+
+const MAX_DEPTH = 32;
+const MAX_KEY_LENGTH = 512;
+const MAX_STRING_LENGTH = 2_000_000;
+const MAX_ARRAY_LENGTH = 10_000;
+const MAX_OBJECT_KEYS = 10_000;
+const MAX_NODES = 200_000;
+
+export type JsonValue =
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+
+function isBoundedJsonScalar(value: unknown): boolean | null {
+  if (value === null || typeof value === 'boolean') return true;
+  if (typeof value === 'string') return value.length <= MAX_STRING_LENGTH;
+  if (typeof value === 'number') return Number.isFinite(value);
+  return null;
+}
 
 function isBoundedJsonValue(root: unknown): root is JsonValue {
   let nodes = 0;

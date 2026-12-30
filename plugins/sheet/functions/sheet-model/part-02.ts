@@ -35,7 +35,7 @@ export const sheetThemeSchema = z.object({
 
 export type SheetTheme = z.infer<typeof sheetThemeSchema>;
 
-/** Watch Window entry (slice 18, .agents/notes/requirements/sheet-audit.md). */
+/** Watch Window entry (slice 18, .agents/requirements/sheet-audit.md). */
 export const sheetWatchSchema = z.object({
   sheetId: z.string().min(1).max(128),
   ref: z.string().min(1).max(16),
@@ -77,7 +77,7 @@ export const sheetAutoFilterSchema = z.object({
     .default([]),
 });
 
-/** Calculation options (slice 19, .agents/notes/requirements/sheet-calculation.md). */
+/** Calculation options (slice 19, .agents/requirements/sheet-calculation.md). */
 export const sheetCalculationSchema = z.object({
   /** Excel Formulas > Calculation Options. */
   mode: z.enum(['auto', 'autoExceptDataTables', 'manual']).default('auto'),
@@ -97,7 +97,7 @@ export const sheetCalculationSchema = z.object({
 
 export type SheetCalculation = z.infer<typeof sheetCalculationSchema>;
 
-/** What-If scenario (slice 20, .agents/notes/requirements/sheet-what-if.md). */
+/** What-If scenario (slice 20, .agents/requirements/sheet-what-if.md). */
 export const sheetScenarioSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -119,7 +119,7 @@ export const sheetScenarioSchema = z.object({
 
 export type SheetScenario = z.infer<typeof sheetScenarioSchema>;
 
-/** Threaded comment (slice 22, .agents/notes/requirements/sheet-review.md). */
+/** Threaded comment (slice 22, .agents/requirements/sheet-review.md). */
 export const sheetCommentMessageSchema = z.object({
   id: z.string().min(1).max(128),
   author: z.string().min(1).max(255),
@@ -161,7 +161,7 @@ export const sheetReviewSettingsSchema = z.object({
 
 export type SheetReviewSettings = z.infer<typeof sheetReviewSettingsSchema>;
 
-/** Workbook view mode (slice 23, .agents/notes/requirements/sheet-view.md). */
+/** Workbook view mode (slice 23, .agents/requirements/sheet-view.md). */
 export const sheetViewModeSchema = z.enum(['normal', 'pageBreakPreview', 'pageLayout']);
 
 export type SheetViewMode = z.infer<typeof sheetViewModeSchema>;

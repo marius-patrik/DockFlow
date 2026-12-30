@@ -7,7 +7,63 @@ import { loadPersistedChips } from '@/lib/context-chips/load-persisted-chips';
 import { persistedChipsKey } from '@/lib/context-chips/persisted-chips-key';
 import { savePersistedChips } from '@/lib/context-chips/save-persisted-chips';
 import type { ContextTarget } from '@/lib/context-target';
-import { isSensitiveContextItem } from '@/lib/is-sensitive-context-item';
+import { openPanel } from '@/lib/layout';
+
+export type { ContextItem } from '@/lib/context-bus-core';
+export { makeContextItem, renderContextItems } from '@/lib/context-bus-core';
+
+/**
+ * Context bus client registry (.agents/plans/context-bus.md §2–3): panels
+ * register producers for context-target types; "Send to" captures items
+ * and opens the Agent composer with chips attached. Destination defaults
+ * to the last used and persists per browser.
+ */
+
+export interface ContextProducer {
+  targetTypes: string[];
+  capture(target: ContextTarget): Promise<ContextItem[] | null>;
+}
+
+export type ContextDestination =
+  { kind: 'agent' } | { kind: 'assistant' } | { kind: 'acp'; agentId?: string };
+
+const producers = new Map<string, ContextProducer>();
+
+export function useContextProducer(producer: ContextProducer): void {
+  const instanceKey = useId();
+  const latest = useRef(producer);
+  latest.current = producer;
+  const typesKey = producer.targetTypes.join(',');
+  useEffect(() => {
+    producers.set(instanceKey, {
+      targetTypes: typesKey.split(','),
+      capture: (target) => latest.current.capture(target),
+    });
+    return () => {
+      producers.delete(instanceKey);
+    };
+  }, [instanceKey, typesKey]);
+}
+
+export function hasContextProducer(targetType: string): boolean {
+  for (const producer of producers.values()) {
+    if (producer.targetTypes.includes(targetType)) return true;
+  }
+  return false;
+}
+
+export async function captureContext(target: ContextTarget): Promise<ContextItem[]> {
+  for (const producer of producers.values()) {
+    if (!producer.targetTypes.includes(target.type)) continue;
+    const items = await producer.capture(target);
+    if (items && items.length > 0) {
+      return capContextItems(items.filter((item) => !isSensitiveContextItem(item)));
+    }
+  }
+  return [];
+}
+
+const DESTINATION_KEY = 'dockflow-context-destination';
 
 function loadDestination(): ContextDestination {
   try {

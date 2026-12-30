@@ -576,7 +576,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   },
 
   // --- Typography -----------------------------------------------------------
-  // Type scale / weight / tracking / leading tokens (.agents/notes/requirements/styling-engine.md
+  // Type scale / weight / tracking / leading tokens (.agents/requirements/styling-engine.md
   // §E): Tailwind text-*, font-*, tracking-* and leading-* utilities
   // resolve through these vars, so profiles re-type the whole UI as data.
   length('Typography', 'text-xs', 'Text XS', 'calc(12 / 14 * 1rem)', 0.625, 1.25, 0.0625, 'rem'),
@@ -709,7 +709,7 @@ export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // --- Material & interaction states ---------------------------------------
   // appearance.material presets (flat/acrylic/mica/vibrancy/liquid-glass)
   // are bundles of these vars in index.css; explicit values win.
-  // .agents/notes/requirements/styling-engine.md §D/§I/§K.
+  // .agents/requirements/styling-engine.md §D/§I/§K.
   length('Material', 'material-blur', 'Material backdrop blur', '0px', 0, 64),
   num('Material', 'material-saturation', 'Material backdrop saturation', '1', 0, 3, 0.05),
   color('Material', 'material-tint', 'Material tint', 'transparent', 'transparent'),

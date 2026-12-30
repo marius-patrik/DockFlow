@@ -98,8 +98,8 @@ jobs:
     outputs:
       docs_only: ${{ steps.classify.outputs.docs_only }}
       behind: ${{ steps.classify.outputs.behind }}
-      typecheck_runner: ${{ steps.classify.outputs.typecheck_runner }}
-      desktop_runner: ${{ steps.classify.outputs.desktop_runner }}
+      headless_matrix: ${{ steps.classify.outputs.headless_matrix }}
+      portable_runner: ${{ steps.classify.outputs.portable_runner }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -117,7 +117,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          DESKTOP_RUNNER_VAR: ${{ vars.DOCKFLOW_DESKTOP_RUNNER }}
+          CI_POOL_VAR: ${{ vars.DOCKFLOW_CI_POOL }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
         run: bun .dev/scripts/ci-changes.ts
 
@@ -131,7 +131,7 @@ jobs:
     if: >-
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON((vars.DOCKFLOW_VM_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Linux","X64","dockflow-linux"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 10
     steps:
       - name: Check out repository
@@ -146,6 +146,21 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
+      # Linux self-hosted (Percy VM ephemeral) runners ship Bun
+      # installed (e.g. /opt/hatch-image/bin/bun) but not on the
+      # runner PATH, and setup-bun's download is proxy-blocked
+      # there; expose the installed Bun instead. GITHUB_PATH
+      # applies to subsequent steps, so this precedes the shard.
+      - name: Add installed Bun to PATH (Linux self-hosted)
+        if: runner.environment != 'github-hosted' && runner.os != 'Windows'
+        shell: bash
+        run: |
+          for dir in /opt/hatch-image/bin "$HOME/.bun/bin"; do
+            if [ -x "$dir/bun" ]; then
+              echo "$dir" >> "$GITHUB_PATH"
+            fi
+          done
+
       # Dependency-free gates: no bun install, no cache restore.
       - name: Verify docs shard
         run: bun .dev/scripts/verify.ts --shard=docs
@@ -157,7 +172,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON((vars.DOCKFLOW_VM_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Linux","X64","dockflow-linux"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 20
     env:
       DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow # test-only CI value
@@ -263,7 +278,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 20
     # Build + bundle measurement only. The smoke suite this job
     # used to repeat on the runner (Postgres service, document/media
@@ -337,13 +352,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { part: smoke, smoke_shard: "0/3" }
-          - { part: smoke, smoke_shard: "1/3" }
-          - { part: smoke, smoke_shard: "2/3" }
-          - { part: flow, smoke_shard: "" }
-          - { part: geometry, smoke_shard: "" }
-          - { part: shell, smoke_shard: "" }
+        include: ${{ fromJSON(needs.changes.outputs.headless_matrix) }}
     needs: changes
     if: >-
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
@@ -476,19 +485,15 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    # Runner pools, sharded for max throughput (2026-12-30):
-    # desktop pool x3 (dockflow-desktop) takes Typecheck/Lint/
-    # Dead code; Linux VM pool (dockflow-linux: Percy + Annie VMs)
-    # takes Format plus the docs/static shards; ubuntu takes
-    # tests/build/smoke-container/headless matrix (postgres
-    # services, docker, browser deps). Routing is a runs-on
-    # expression gated on repo variables + non-fork head, not a
-    # Changes-job probe: the workflow token cannot list
-    # self-hosted runners, so the probe always reported offline
-    # and every named job fell back to ubuntu (measured
-    # 2026-12-30, pool online, 0 routed). Flip the variable to
-    # false to drain a pool back to ubuntu.
-    runs-on: ${{ fromJSON((vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Windows","X64","dockflow-desktop"]' || '["ubuntu-24.04"]') }}
+    # Dynamic runner allocation (ci-runner-allocator.ts): no job
+    # is fixed to a runner or fixed-size pool. Every self-hosted
+    # runner shares the dockflow-ci label and every portable job
+    # asks for it: whichever runner is free takes the next job,
+    # total runner count is however many are enrolled.
+    # DOCKFLOW_CI_POOL=false drains to hosted. Linux/Docker/
+    # service jobs (tests, smoke-container, headless) run on
+    # elastic hosted runners.
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -507,7 +512,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON((vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Windows","X64","dockflow-desktop"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -526,7 +531,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON((vars.DOCKFLOW_VM_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Linux","X64","dockflow-linux"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -545,7 +550,7 @@ jobs:
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft) &&
       needs.changes.outputs.docs_only != 'true' &&
       needs.changes.outputs.behind != 'true'
-    runs-on: ${{ fromJSON((vars.DOCKFLOW_DESKTOP_RUNNER == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)) && '["self-hosted","Windows","X64","dockflow-desktop"]' || '["ubuntu-24.04"]') }}
+    runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
       - name: Check out repository
@@ -560,7 +565,7 @@ jobs:
   # Self-hosted runner trial (non-required, workflow_dispatch opt-in):
   # proves the exact Typecheck provisioning (bun-deps composite,
   # incl. its Windows caches), tsc, biome and LF line endings on
-  # the self-hosted Windows runner before DOCKFLOW_DESKTOP_RUNNER routes
+  # the self-hosted Windows runner before DOCKFLOW_CI_POOL routes
   # Typecheck there; set that variable only after a green trial.
   # Dispatch needs write access, and the head-repo guard keeps it
   # non-fork even if the trigger ever widens: untrusted code never

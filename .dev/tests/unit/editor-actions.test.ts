@@ -42,16 +42,11 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(27);
+    expect(ids.length).toBe(163);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco ids: editor.action.* plus core command ids
-      // (cursorLineEndSelect, lineBreakInsert) and actions.find.
-      expect(
-        id.startsWith('editor.action.') ||
-          id === 'actions.find' ||
-          id === 'cursorLineEndSelect' ||
-          id === 'lineBreakInsert',
-      ).toBe(true);
+      // Monaco ids: editor.* / actions.* plus core editor command
+      // ids (cursor*, delete*, toggleFind*, undo/redo, tab, …).
+      expect(id.startsWith('workbench.')).toBe(false);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');

@@ -2,7 +2,7 @@ import type { SheetCell, SheetWorkbook, SheetWorksheet } from './sheet-model';
 
 /**
  * Find & Replace, Go To and Go To Special engine
- * (.agents/notes/requirements/sheet-find-replace.md). Pure over the workbook model; the
+ * (.agents/requirements/sheet-find-replace.md). Pure over the workbook model; the
  * server procedures run it, the panel renders results.
  */
 

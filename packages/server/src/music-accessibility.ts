@@ -15,7 +15,7 @@ import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 
 /**
- * Music slice 24: accessibility & input (.agents/notes/requirements/music-accessibility.md).
+ * Music slice 24: accessibility & input (.agents/requirements/music-accessibility.md).
  * Caption fetching/parsing and the voice-command parser run server-side
  * through the same pure engine the panel uses; every procedure
  * auto-projects as an MCP tool. Transcript fetches go through the

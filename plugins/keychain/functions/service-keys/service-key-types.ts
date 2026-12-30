@@ -1,5 +1,5 @@
 /**
- * Per-user service keys (.agents/notes/requirements/service-keys.md): the
+ * Per-user service keys (.agents/requirements/service-keys.md): the
  * catalogue of services whose API key belongs to the account, stored
  * encrypted per user in the Keychain surface and decrypted only
  * server-side at call time. Adding a service is one catalogue entry

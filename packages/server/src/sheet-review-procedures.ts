@@ -17,7 +17,7 @@ import { setReviewSettings } from './set-review-settings';
 import { workbookStatistics } from './sheet-review-workbook-statistics';
 
 /**
- * Review procedures (slice 22, .agents/notes/requirements/sheet-review.md), spread into
+ * Review procedures (slice 22, .agents/requirements/sheet-review.md), spread into
  * the sheet router; auto-project as MCP tools.
  */
 const wb = { workbook: sheetWorkbookSchema };

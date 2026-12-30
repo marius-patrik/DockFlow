@@ -1,7 +1,7 @@
 import type { SheetHyperlink, SheetHyperlinkKind } from './sheet-model';
 
 /**
- * Insert > Links engine (.agents/notes/requirements/sheet-links-symbols.md).
+ * Insert > Links engine (.agents/requirements/sheet-links-symbols.md).
  * Pure functions over SheetWorkbook; procedures run them server-side.
  * A hyperlink covers a range on one sheet; following it resolves to a
  * typed action the client performs (open URL, mail, jump, file).

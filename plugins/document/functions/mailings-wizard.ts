@@ -1,6 +1,6 @@
 /**
  * Document §8 Mailings — step-by-step Mail Merge Wizard state machine
- * (.agents/notes/requirements/document-mailings.md). Pure and
+ * (.agents/requirements/document-mailings.md). Pure and
  * junk-tolerant: the six Word steps in order, named blockers for
  * leaving each step, back/free navigation to already-visited steps,
  * and finish readiness. The bar previously allowed jumping to any

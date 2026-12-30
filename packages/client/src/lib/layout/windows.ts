@@ -4,9 +4,40 @@
 import { getSettingsValues } from '@/lib/get-settings-values';
 import { subscribeSettings } from '@/lib/subscribe-settings';
 import { tilingLayoutToApply } from '@/lib/window-manager/tiling-setting';
-import type { WindowMode, WindowRect } from '@/lib/window-manager/window-types';
-import { applyTilingLayout } from './apply-tiling-layout';
-import { windowsMeta } from './set-windows-meta';
+import {
+  interpretWindowModeKey,
+  nextWindowModeState,
+  type WindowModeKind,
+  type WindowModeState,
+} from '@/lib/window-manager/window-mode';
+import {
+  type Direction,
+  type SnapZone,
+  TILING_LAYOUTS,
+  type TilingLayoutId,
+  type WindowMode,
+  type WindowRect,
+} from '@/lib/window-manager/window-types';
+import { useAppStore } from '@/store/app-store';
+import {
+  api,
+  type DockGroup,
+  focusHistory,
+  setFocusHistory,
+  setNavigatingFocusHistory,
+  setStrictClearedPanelId,
+  setStrictFocusCleared,
+  setWindowsMeta,
+  strictFocusCleared,
+  windowsMeta,
+} from './core';
+import { activatePanelById, floatGeometry, floatGroup } from './panels';
+import { saveLayout, schedulePersist, syncStore } from './sync';
+
+// --- desktop window manager -------------------------------------------------
+// Tiled and floating windows are peers (.agents/plans/desktop-tiling.md):
+// a window is a Dockview group; mode is grid (tiled), floating, edge
+// area, or minimized. Pure geometry lives in packages/client/src/lib/window-manager/.
 
 export interface WindowInfo {
   groupId: string;

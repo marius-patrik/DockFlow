@@ -5,8 +5,8 @@ import { appSchema } from '../namespaces';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
-/** SSH host registry (.agents/notes/plans/ssh-hosts.md). Key/agent auth only. */
-export const sshHosts = appSchema.table(
+/** SSH host registry (.agents/plans/ssh-hosts.md). Key/agent auth only. */
+export const sshHosts = pgTable(
   'ssh_hosts',
   {
     id: serial('id').primaryKey(),

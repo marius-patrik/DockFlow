@@ -131,7 +131,8 @@ try {
   for (const table of ['file_versions', 'media_derivatives', 'doc_versions']) {
     await query(
       `create table ${table} (id bigint generated always as identity primary key,
-         workspace_id uuid not null, blob_sha text not null references blobs(sha256))`,
+         workspace_id uuid not null, blob_sha text not null references blobs(sha256)
+         ${table === 'media_derivatives' ? ', metadata jsonb' : ''})`,
     );
   }
 

@@ -1,5 +1,5 @@
 /**
- * Insert > Tables engine (slice 13, .agents/notes/requirements/sheet-tables.md):
+ * Insert > Tables engine (slice 13, .agents/requirements/sheet-tables.md):
  * bound Excel Table objects over SheetWorkbook — create with/without
  * headers, rename/resize/convert, style options, total-row
  * aggregates, calculated columns, remove duplicates, and structured

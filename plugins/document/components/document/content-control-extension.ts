@@ -21,7 +21,7 @@ import { normalizeProtect } from '../../functions/review';
  * view edits the value in place per kind (text, list, date, checkbox,
  * picture, repeating items, group children), HTML round-trips as
  * `<span data-content-control="<json>">display</span>`.
- * Contract: .agents/notes/requirements/document-content-controls.md.
+ * Contract: .agents/requirements/document-content-controls.md.
  */
 
 function loadProtect() {

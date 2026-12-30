@@ -2,7 +2,7 @@ import type { CadConstraint, CadSketchEntity } from '../cad-types';
 
 /**
  * Undo/redo inside a sketch editing session (Fusion parity §3,
- * .agents/notes/requirements/fusion360.md "Undo/redo inside sketch
+ * .agents/requirements/fusion360.md "Undo/redo inside sketch
  * editing session"). Pure and stateless: the caller holds the history
  * state (the canvas keeps it for the session, or round-trips it
  * through cad.sketch.history) and every action returns the next

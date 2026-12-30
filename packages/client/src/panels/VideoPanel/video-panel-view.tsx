@@ -318,7 +318,12 @@ export function VideoPanelView({ ctx }: { ctx: VideoPanelContext }) {
               }
               onWindowPrefs={updateWindowPrefs}
               onFullscreen={toggleFullscreen}
-              onPip={() => void videoRef.current?.requestPictureInPicture()}
+              onPip={() =>
+                fireAndForget(
+                  'request picture-in-picture',
+                  videoRef.current?.requestPictureInPicture(),
+                )
+              }
             />
           }
           audioSection={

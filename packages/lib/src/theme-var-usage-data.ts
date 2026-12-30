@@ -16,6 +16,7 @@ import { THEME_VAR_USAGE_PART as part07 } from './theme-var-usage-data/part-07';
 import { THEME_VAR_USAGE_PART as part08 } from './theme-var-usage-data/part-08';
 import { THEME_VAR_USAGE_PART as part09 } from './theme-var-usage-data/part-09';
 import { THEME_VAR_USAGE_PART as part10 } from './theme-var-usage-data/part-10';
+import { THEME_VAR_USAGE_PART as part11 } from './theme-var-usage-data/part-11';
 
 export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> = {
   ...part01,
@@ -28,4 +29,5 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   ...part08,
   ...part09,
   ...part10,
+  ...part11,
 };

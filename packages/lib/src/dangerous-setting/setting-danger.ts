@@ -1,7 +1,7 @@
 /**
  * A value of a setting that weakens a protection. Entering `when` from
  * any other value asks for confirmation with the `consequence` copy
- * first (.agents/notes/plans/ux-phase9.md); leaving it never asks. Declared in
+ * first (.agents/plans/ux-phase9.md); leaving it never asks. Declared in
  * settings.yaml as a field's `danger` block.
  */
 export interface SettingDanger {

@@ -24,8 +24,8 @@ import { downloadBytes } from '../../../functions/document';
  * custom theme colours and fonts, saved themes + .thmx browse/save,
  * watermark gallery + custom text/picture, page colour and page
  * borders, print-background toggle, set-as-default and reset.
- * Engine: plugins/document/functions/design.ts; contract
- * .agents/notes/requirements/document-design.md. Applying writes pageSetup.design
+ * Engine: packages/client/src/lib/document/design.ts; contract
+ * .agents/requirements/document-design.md. Applying writes pageSetup.design
  * (plus synced default font/size) through onPageSetup.
  */
 

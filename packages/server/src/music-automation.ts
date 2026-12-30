@@ -25,7 +25,7 @@ import { queueMusicDeviceCommand } from './queue-music-device-command';
 import { requireDb } from './require-db';
 
 /**
- * Music slice 23: MCP & automation (.agents/notes/requirements/music-mcp-automation.md).
+ * Music slice 23: MCP & automation (.agents/requirements/music-mcp-automation.md).
  * Agent-grade playback control, natural-language smart playlists and
  * webhook hooks over the same procedures the panel uses; every
  * procedure auto-projects as an MCP tool. Webhook subscriptions and

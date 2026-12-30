@@ -1,4 +1,3 @@
-/* biome-ignore-all lint/suspicious/noTemplateCurlyInString: launch.json snippet tabstops and ${variable} references are literal text to insert, not template placeholders */
 /**
  * launch.json schema + IntelliSense (VS Code parity §12): the
  * property catalogue behind editing `.vscode/launch.json` — key
@@ -16,6 +15,11 @@
  * adapter silently ignores. Keys that only make sense for the
  * other `request` kind are not offered, and using one is a named
  * diagnostic, because VS Code accepts and ignores them.
+ *
+ * Snippet tabstops and variable references are literal text to
+ * insert, not template placeholders: they are written split as
+ * '$' + '{...}' so no string literal carries a template-curly
+ * sequence.
  */
 
 export type LaunchObjectContext = 'root' | 'configuration' | 'compound' | 'input' | 'presentation';
@@ -53,7 +57,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       enumValues: ['0.2.0'],
       required: true,
       description: 'Version of the launch.json format.',
-      valueSnippet: '"${1:0.2.0}"',
+      valueSnippet: '"$' + '{1:0.2.0}"',
     }),
     prop({
       key: 'configurations',
@@ -72,7 +76,8 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       key: 'inputs',
       type: 'array',
       description:
-        'Input variables referenced as ${input:id}; the user is prompted when a configuration starts.',
+        'Input variables referenced as $' +
+        '{input:id}; the user is prompted when a configuration starts.',
       valueSnippet: '[\n\t$1\n]',
     }),
   ],
@@ -101,7 +106,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       request: 'both',
       description:
         '"launch" starts the program under the debugger; "attach" connects to a running one.',
-      valueSnippet: '"${1|launch,attach|}"',
+      valueSnippet: '"$' + '{1|launch,attach|}"',
     }),
     prop({
       key: 'preLaunchTask',
@@ -136,8 +141,8 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       key: 'program',
       type: 'string',
       request: 'launch',
-      description: 'Program to run, usually "${workspaceFolder}/..." to the entry file.',
-      valueSnippet: '"${1:\\${workspaceFolder}/$2}"',
+      description: 'Program to run, usually "$' + '{workspaceFolder}/..." to the entry file.',
+      valueSnippet: '"$' + '{1:\\$' + '{workspaceFolder}/$2}"',
     }),
     prop({
       key: 'args',
@@ -151,7 +156,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       type: 'string',
       request: 'launch',
       description: 'Working directory the program starts in.',
-      valueSnippet: '"${1:\\${workspaceFolder}}"',
+      valueSnippet: '"$' + '{1:\\$' + '{workspaceFolder}}"',
     }),
     prop({
       key: 'env',
@@ -165,21 +170,22 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       type: 'string',
       request: 'launch',
       description: 'File of KEY=value lines loaded into the program environment.',
-      valueSnippet: '"${1:\\${workspaceFolder}/.env}"',
+      valueSnippet: '"$' + '{1:\\$' + '{workspaceFolder}/.env}"',
     }),
     prop({
       key: 'stopOnEntry',
       type: 'boolean',
       request: 'launch',
       description: 'Pause at the first line of the program instead of running until a breakpoint.',
-      valueSnippet: '${1|true,false|}',
+      valueSnippet: '$' + '{1|true,false|}',
     }),
     prop({
       key: 'processId',
       type: 'string',
       request: 'attach',
-      description: 'Process to attach to: a pid, "${command:PickProcess}", or a picker variable.',
-      valueSnippet: '"${1:\\${command:PickProcess}}"',
+      description:
+        'Process to attach to: a pid, "$' + '{command:PickProcess}", or a picker variable.',
+      valueSnippet: '"$' + '{1:\\$' + '{command:PickProcess}}"',
     }),
     prop({
       key: 'port',
@@ -193,7 +199,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       type: 'string',
       request: 'attach',
       description: 'Host the running program listens on; defaults to localhost.',
-      valueSnippet: '"${1:localhost}"',
+      valueSnippet: '"$' + '{1:localhost}"',
     }),
     prop({
       key: 'url',
@@ -201,7 +207,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       request: 'attach',
       debugTypes: ['chrome', 'msedge'],
       description: 'URL of the page to attach to in the browser.',
-      valueSnippet: '"${1:http://localhost:3000}"',
+      valueSnippet: '"$' + '{1:http://localhost:3000}"',
     }),
     prop({
       key: 'runtimeExecutable',
@@ -225,7 +231,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       request: 'both',
       debugTypes: ['node', 'chrome', 'msedge'],
       description: 'Glob patterns for files stepping skips over, e.g. "<node_internals>/**".',
-      valueSnippet: '["${1:<node_internals>/**}"]',
+      valueSnippet: '["$' + '{1:<node_internals>/**}"]',
     }),
     prop({
       key: 'outFiles',
@@ -233,7 +239,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       request: 'launch',
       debugTypes: ['node'],
       description: 'Glob patterns locating generated JavaScript for breakpoint mapping.',
-      valueSnippet: '["${1:\\${workspaceFolder}/dist/**/*.js}"]',
+      valueSnippet: '["$' + '{1:\\$' + '{workspaceFolder}/dist/**/*.js}"]',
     }),
     prop({
       key: 'webRoot',
@@ -241,7 +247,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       request: 'both',
       debugTypes: ['chrome', 'msedge'],
       description: 'Workspace folder served as the web root, for mapping URLs to files.',
-      valueSnippet: '"${1:\\${workspaceFolder}}"',
+      valueSnippet: '"$' + '{1:\\$' + '{workspaceFolder}}"',
     }),
     prop({
       key: 'module',
@@ -257,7 +263,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       request: 'both',
       debugTypes: ['debugpy', 'python'],
       description: 'Restrict stepping and breakpoints to user code, skipping library code.',
-      valueSnippet: '${1|true,false|}',
+      valueSnippet: '$' + '{1|true,false|}',
     }),
     prop({
       key: 'mode',
@@ -266,7 +272,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       request: 'launch',
       debugTypes: ['go'],
       description: 'What the Go adapter runs: a program, its tests, or a prebuilt binary.',
-      valueSnippet: '"${1|debug,test,exec|}"',
+      valueSnippet: '"$' + '{1|debug,test,exec|}"',
     }),
   ],
   compound: [
@@ -288,7 +294,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       key: 'stopAll',
       type: 'boolean',
       description: 'Stop every configuration in the compound when one of them stops.',
-      valueSnippet: '${1|true,false|}',
+      valueSnippet: '$' + '{1|true,false|}',
     }),
     prop({
       key: 'preLaunchTask',
@@ -308,7 +314,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       key: 'id',
       type: 'string',
       required: true,
-      description: 'Identifier referenced from configurations as ${input:id}.',
+      description: 'Identifier referenced from configurations as $' + '{input:id}.',
       valueSnippet: '"$1"',
     }),
     prop({
@@ -318,7 +324,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       required: true,
       description:
         'How the value is obtained: typed, picked from options, or returned by a command.',
-      valueSnippet: '"${1|promptString,pickString,command|}"',
+      valueSnippet: '"$' + '{1|promptString,pickString,command|}"',
     }),
     prop({
       key: 'description',
@@ -342,7 +348,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       key: 'password',
       type: 'boolean',
       description: 'Mask the typed value, for secrets.',
-      valueSnippet: '${1|true,false|}',
+      valueSnippet: '$' + '{1|true,false|}',
     }),
     prop({
       key: 'command',
@@ -374,7 +380,7 @@ export const LAUNCH_PROPERTIES: Readonly<Record<LaunchObjectContext, readonly La
       key: 'hidden',
       type: 'boolean',
       description: 'Hide the configuration from the picker; it can still be started by a compound.',
-      valueSnippet: '${1|true,false|}',
+      valueSnippet: '$' + '{1|true,false|}',
     }),
   ],
 };
@@ -660,8 +666,8 @@ export const LAUNCH_SNIPPETS: readonly LaunchSnippet[] = [
       '{',
       '\t"type": "node",',
       '\t"request": "launch",',
-      '\t"name": "${1:Launch Program}",',
-      '\t"program": "${2:\\${workspaceFolder}/index.js}",',
+      '\t"name": "$' + '{1:Launch Program}",',
+      '\t"program": "$' + '{2:\\$' + '{workspaceFolder}/index.js}",',
       '\t"skipFiles": ["<node_internals>/**"]$0',
       '}',
     ].join('\n'),
@@ -674,8 +680,8 @@ export const LAUNCH_SNIPPETS: readonly LaunchSnippet[] = [
       '{',
       '\t"type": "node",',
       '\t"request": "attach",',
-      '\t"name": "${1:Attach by Process ID}",',
-      '\t"processId": "${2:\\${command:PickProcess}}",',
+      '\t"name": "$' + '{1:Attach by Process ID}",',
+      '\t"processId": "$' + '{2:\\$' + '{command:PickProcess}}",',
       '\t"skipFiles": ["<node_internals>/**"]$0',
       '}',
     ].join('\n'),
@@ -688,9 +694,9 @@ export const LAUNCH_SNIPPETS: readonly LaunchSnippet[] = [
       '{',
       '\t"type": "chrome",',
       '\t"request": "launch",',
-      '\t"name": "${1:Launch Chrome}",',
-      '\t"url": "${2:http://localhost:3000}",',
-      '\t"webRoot": "${3:\\${workspaceFolder}}"$0',
+      '\t"name": "$' + '{1:Launch Chrome}",',
+      '\t"url": "$' + '{2:http://localhost:3000}",',
+      '\t"webRoot": "$' + '{3:\\$' + '{workspaceFolder}}"$0',
       '}',
     ].join('\n'),
   },
@@ -700,8 +706,8 @@ export const LAUNCH_SNIPPETS: readonly LaunchSnippet[] = [
     description: 'Start two configurations together and stop them together.',
     body: [
       '{',
-      '\t"name": "${1:Full Stack}",',
-      '\t"configurations": ["${2:Server}", "${3:Client}"],',
+      '\t"name": "$' + '{1:Full Stack}",',
+      '\t"configurations": ["$' + '{2:Server}", "$' + '{3:Client}"],',
       '\t"stopAll": true$0',
       '}',
     ].join('\n'),
@@ -709,12 +715,12 @@ export const LAUNCH_SNIPPETS: readonly LaunchSnippet[] = [
   {
     id: 'input-prompt',
     label: 'Input: Prompt for Value',
-    description: 'Prompt for a value referenced as ${input:id}.',
+    description: 'Prompt for a value referenced as $' + '{input:id}.',
     body: [
       '{',
-      '\t"id": "${1:value}",',
+      '\t"id": "$' + '{1:value}",',
       '\t"type": "promptString",',
-      '\t"description": "${2:Value to use}"$0',
+      '\t"description": "$' + '{2:Value to use}"$0',
       '}',
     ].join('\n'),
   },

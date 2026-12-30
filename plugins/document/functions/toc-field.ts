@@ -25,7 +25,7 @@ import { normalizeTocOptions, slugify, type TocOptions, walkNodes } from './refe
  *
  * The editor `TocOptions`/`tocEntryMark` shapes are narrower, so both
  * conversion directions name their losses. Contract:
- * .agents/notes/requirements/document-references.md.
+ * .agents/requirements/document-references.md.
  */
 
 export interface LevelRange {

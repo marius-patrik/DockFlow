@@ -32,8 +32,8 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
  * insert at the cursor (current position), different-first-page /
  * odd-even / link-to-previous toggles, removal, and page-number
  * position/alignment/format/start-at/chapter controls with a live
- * resolved preview. Engine: plugins/document/functions/header-footer.ts;
- * contract .agents/notes/requirements/document-header-footer.md.
+ * resolved preview. Engine: packages/client/src/lib/document/header-footer.ts;
+ * contract .agents/requirements/document-header-footer.md.
  */
 
 export type HeaderFooterTab = 'header' | 'footer' | 'page-number';

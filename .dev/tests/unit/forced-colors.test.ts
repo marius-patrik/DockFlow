@@ -34,7 +34,7 @@ describe('forced-colors completeness (UX §8)', () => {
     const mappings = sheet.rules.flatMap((rule) =>
       Object.entries(rule.declarations).filter(([name]) => name.startsWith('--')),
     );
-    expect(mappings.length).toBe(119);
+    expect(mappings.length).toBe(127);
     const offenders = mappings
       .filter(([name, value]) => !theme.customProperties.has(name) || !SYSTEM.test(value))
       .map(([name, value]) => `${name}: ${value}`);

@@ -1,10 +1,11 @@
-import { shape } from './shapes-shape';
-
-const icon = (id: string, path: string, keywords: string): IconDefinition => ({
-  id,
-  path,
-  keywords,
-});
+/**
+ * Word Insert > Illustrations > Shapes & Icons engine (parity §3):
+ * shape/icon catalogues as data, the DocumentShape model with
+ * junk-repair normalisation, deterministic SVG rendering, style
+ * gallery presets and icon search. Pure — shared by the editor
+ * Shapes bar, the shape node view and the server document.insert.*
+ * procedures (auto-MCP). Contract: .agents/requirements/document-shapes-icons.md.
+ */
 
 export const SHAPE_CATEGORIES = [
   'lines',

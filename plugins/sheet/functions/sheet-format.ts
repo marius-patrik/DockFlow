@@ -2,7 +2,7 @@ import type { PartialUndefined } from './omit-undefined';
 
 /**
  * Home Font / Alignment / Number formatting engine (slice 11,
- * .agents/notes/requirements/sheet-format.md). Pure over SheetWorkbook; styles are
+ * .agents/requirements/sheet-format.md). Pure over SheetWorkbook; styles are
  * Univer IStyleData objects (flat ht/vt/tb), style ids resolve
  * through workbook.styles and patches write inline objects.
  */

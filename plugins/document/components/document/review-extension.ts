@@ -3,7 +3,7 @@ import { Mark } from '@tiptap/react';
 /**
  * Comment + revision marks (Word parity §9): threaded comments and tracked
  * changes persist inside the document JSON. Contract:
- * .agents/notes/requirements/document-review.md.
+ * .agents/requirements/document-review.md.
  */
 export const CommentMark = Mark.create({
   name: 'comment',

@@ -46,7 +46,7 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
  * select modes, ruler, ink replay, ink formatting, Ink to
  * Shape/Math/Text (recognition server-side), shapes gallery,
  * annotation mode and floating-object properties. Engine:
- * plugins/document/functions/draw.ts; contract .agents/notes/requirements/document-draw.md.
+ * packages/client/src/lib/document/draw.ts; contract .agents/requirements/document-draw.md.
  */
 
 type DrawTool = 'ink' | 'select' | 'lasso' | 'eraser';

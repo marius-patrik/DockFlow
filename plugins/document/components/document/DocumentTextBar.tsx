@@ -39,8 +39,8 @@ import { DocumentTextBarObjects } from './DocumentTextBarObjects';
  * toolbar): text box gallery + draw, formatting + linked boxes,
  * Quick Parts / Building Blocks Organizer, WordArt, drop cap,
  * signature line, date & time, embedded objects, horizontal line.
- * Engine: plugins/document/functions/insert-text.ts; contract
- * .agents/notes/requirements/document-insert-text.md.
+ * Engine: packages/client/src/lib/document/insert-text.ts; contract
+ * .agents/requirements/document-insert-text.md.
  */
 
 export type DocumentTextTab =

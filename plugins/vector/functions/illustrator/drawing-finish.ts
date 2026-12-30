@@ -1,5 +1,44 @@
-import type { SnapResult } from './drawing';
-import type { Subpath, Vec, WidthPoint } from './model';
+/**
+ * Drawing-tools completion engine (.agents/plans/illustrator-editor.md
+ * slice 16, parity §3 remainder): intersection + tangent Smart
+ * Guides, snap to intersection/tangent for every discrete-point
+ * drawing tool, Pencil stylus pressure width (variable-width profile
+ * + exact outline), exact in-progress stroke preview geometry (the
+ * same outline the finished stroke commits), and the Free Transform
+ * tool maths (scale / rotate / shear / distort / perspective from
+ * bounding-box handles). Pure shared client/server; coordinates are
+ * points, y-down. No profile special cases.
+ */
+import {
+  blobOutline,
+  type DrawingOptions,
+  normalizeDrawingOptions,
+  pencilSubpath,
+  type SmartGuide,
+  type SnapResult,
+  type StylusSample,
+  smartGuides,
+  snapDrawingPoint,
+} from './drawing';
+import {
+  flattenSubpath,
+  nodeBounds,
+  nodeSubpaths,
+  type Subpath,
+  type Vec,
+  type VectorDocument,
+  type WidthPoint,
+} from './model';
+import {
+  identityMatrix,
+  type Matrix,
+  multiplyMatrix,
+  rotateMatrix,
+  scaleMatrix,
+  shearMatrix,
+  transformNode,
+  translateMatrix,
+} from './path-ops';
 
 export interface Segment {
   a: Vec;

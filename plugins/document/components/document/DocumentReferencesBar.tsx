@@ -24,7 +24,7 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
 /**
  * Transient References bar (§7): contents, footnotes, citations,
  * captions, index, authorities. Entries derive from the document.
- * Contract: .agents/notes/requirements/document-references.md.
+ * Contract: .agents/requirements/document-references.md.
  */
 
 export type DocumentReferencesTab =

@@ -33,7 +33,7 @@ import { toggleToolbarActionHidden } from '@/lib/toolbar-customisation/toggle-to
 import { useAppStore } from '@/store/app-store';
 
 /**
- * The global toolbar (.agents/notes/requirements/global-toolbar.md): the single toolbar
+ * The global toolbar (.agents/requirements/global-toolbar.md): the single toolbar
  * surface for every tab, placed in the titlebar by default as the
  * `toolbar-actions` shell-layout element (movable in edit mode). It
  * renders the focused target's chip + actions first, then the active

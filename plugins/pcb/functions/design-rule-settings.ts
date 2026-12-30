@@ -1,4 +1,24 @@
-import type { TeardropShape, ViaProtectionSide } from './board-setup';
+/**
+ * Design-rule settings engine (slice 36,
+ * .agents/requirements/kicad-design-rule-settings.md): net class colours +
+ * visibility, teardrop settings (global / per net class / per pad /
+ * per via) with a board teardrop plan, tuning profiles (delay per
+ * unit length per layer) with per-net delay maths, and via
+ * protection (tenting/covering/plugging/filling, front/back +
+ * per-net-class overrides). Pure functions over the board setup;
+ * the server exposes them as `kicad.setup.designRules*` (auto-MCP)
+ * and the Board Setup section echoes the same engine locally.
+ */
+
+import { type Board, padPosition } from './board';
+import {
+  type BoardDesignSetup,
+  type DesignRuleSettings,
+  resolveNetClass,
+  type TeardropShape,
+  type TuningProfile,
+  type ViaProtectionSide,
+} from './board-setup';
 
 /** FR4 microstrip ballpark used when no tuning profile matches a net. */
 export const FALLBACK_DELAY_PS_PER_MM = 6.0;

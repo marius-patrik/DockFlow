@@ -183,7 +183,7 @@ export function FlowPanel() {
   const renderSeq = useRef(0);
   const svgHostRef = useRef<HTMLDivElement | null>(null);
   const mergedFor = useRef<string | null>(null);
-  // Per-diagram save ownership (.agents/notes/requirements/async-ownership.md): one
+  // Per-diagram save ownership (.agents/requirements/async-ownership.md): one
   // revisioned queue + debounce timer per diagram key, so editing A
   // then B saves both and deleting a diagram tombstones its queue.
   const saveQueuesRef = useRef(new Map<string, RevisionedSaveQueue>());

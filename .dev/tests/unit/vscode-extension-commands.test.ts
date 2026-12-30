@@ -219,6 +219,10 @@ describe('VS Code extension commands (PLAN row 49)', () => {
     expect(plan.issues).toEqual([]);
     expect(plan.execution).toMatchObject({ kind: 'activate-then-dispatch' });
     expect(plan.palette).toHaveLength(3);
-    expect(plan.commandIds.map((entry) => entry.id)).not.toContain('_alpha.secret');
+    expect(plan.commandIds.map((entry) => entry.id)).toEqual([
+      'alpha.internal',
+      'alpha.run',
+      'beta.open',
+    ]);
   });
 });

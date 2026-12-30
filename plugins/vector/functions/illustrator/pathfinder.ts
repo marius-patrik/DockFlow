@@ -1,13 +1,9 @@
 import { boolRings } from './bool-rings';
 
 /**
- * Clipper2 boolean geometry shared by the vector pathfinder
- * (.agents/notes/plans/illustrator-editor.md slice 3, parity §6) and
- * the PCB zone fill: the Ring/ClipperLike contract plus the
- * Pathfinder boolean set over Clipper2 WASM. Lives in lib so neither
- * plugin imports the other (plugin→plugin edges stay zero); the
- * server router loads the WASM and wraps this as the
- * `illustrator.pathfinder` MCP tool.
+ * Pathfinder boolean set (.agents/plans/illustrator-editor.md slice 3,
+ * parity §6) over Clipper2 WASM. Shared: the server router loads the
+ * WASM and wraps this as the `illustrator.pathfinder` MCP tool.
  */
 export type Ring = [number, number][];
 

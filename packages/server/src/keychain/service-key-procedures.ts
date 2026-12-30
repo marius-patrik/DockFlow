@@ -35,7 +35,7 @@ import { audioscrobblerAuthStart } from '../scrobble/audioscrobbler-auth-start';
 import { getServiceKey } from './get-service-key';
 
 /**
- * Per-user service keys (.agents/notes/requirements/service-keys.md), under
+ * Per-user service keys (.agents/requirements/service-keys.md), under
  * the keychain router so MCP projection gates every procedure
  * (secret-touching, two-step confirmation). Status only ever leaves
  * the server: configured, hint, non-secret config, updated-at.

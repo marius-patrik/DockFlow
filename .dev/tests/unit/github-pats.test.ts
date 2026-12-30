@@ -43,7 +43,18 @@ describe('githubPersonalAccessTokensState (PLAN row 57)', () => {
       'hostname',
       'reason',
     ]);
-    expect(JSON.stringify(state)).not.toMatch(/gh[pousr]_|github_pat_/);
+    expect(state).toEqual({
+      apiAvailable: false,
+      canList: false,
+      canCreate: false,
+      canRevoke: false,
+      reason: 'no-user-token-api',
+      hostname: 'github.com',
+      classicTokensUrl: 'https://github.com/settings/tokens',
+      fineGrainedTokensUrl: 'https://github.com/settings/personal-access-tokens',
+      createClassicTokenUrl:
+        'https://github.com/settings/tokens/new?scopes=repo%2Cread%3Aorg%2Cgist%2Cworkflow%2Cread%3Auser%2Cuser%3Aemail%2Cproject&description=Dockflow',
+    });
   });
 
   test('fail-closed: unvalidatable hosts throw instead of linking out', () => {

@@ -1,3 +1,10 @@
+/**
+ * Unified-diff hunk splitting for per-hunk review (.agents/plans/
+ * context-bus.md §5/§7 slice 4). Pure: the server re-derives hunks from
+ * `git diff` output and builds a single-hunk patch for `git apply`, so
+ * the client only ever names {path, staged, hunkIndex, action}.
+ */
+
 export interface DiffHunk {
   /** `@@ -a,b +c,d @@` header line. */
   header: string;

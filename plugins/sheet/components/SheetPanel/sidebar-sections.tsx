@@ -237,7 +237,7 @@ export function SheetSidebarSections(
         setHeaderFooter={async (workbook, patch) => setHeaderFooterMut({ workbook, patch })}
         copyPageSetup={async (workbook) => copyPageSetupMut({ workbook })}
         setBackgroundPicture={async (workbook, picture) =>
-          setBackgroundPictureMut.mutateAsync({ workbook, picture })
+          setBackgroundPictureMut({ workbook, picture })
         }
       />
       <SheetThemesSection

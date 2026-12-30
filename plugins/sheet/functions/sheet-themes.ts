@@ -1,4 +1,21 @@
-import { officeTheme, type SheetTheme, type SheetThemeColorSlot } from './sheet-model';
+import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
+import {
+  officeTheme,
+  type SheetTheme,
+  type SheetThemeColorSlot,
+  type SheetWorkbook,
+  sheetThemeSchema,
+} from './sheet-model';
+
+/**
+ * Page Layout > Themes engine (slice 17, .agents/requirements/sheet-themes.md).
+ * Pure over SheetWorkbook: gallery, custom colours/fonts/effects,
+ * saved custom themes, and consistent recolouring — colours equal to
+ * an old-theme slot (or a tint/shade step of one) remap to the new
+ * theme across cells, styles, rules, table styles and tab colours;
+ * major/minor theme fonts remap likewise. Non-theme colours/fonts
+ * are untouched, matching Excel.
+ */
 
 export const THEME_COLOR_SLOTS: SheetThemeColorSlot[] = [
   'lt1',

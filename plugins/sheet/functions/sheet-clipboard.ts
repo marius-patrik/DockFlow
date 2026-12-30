@@ -1,7 +1,7 @@
 import type { SheetCell } from './sheet-model';
 
 /**
- * Home Clipboard + Fill + AutoSum engine (.agents/notes/requirements/sheet-clipboard.md).
+ * Home Clipboard + Fill + AutoSum engine (.agents/requirements/sheet-clipboard.md).
  * Pure functions over SheetWorkbook; procedures run them server-side.
  */
 

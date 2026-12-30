@@ -1,3 +1,21 @@
+/**
+ * Path operations + transforms (.agents/plans/illustrator-editor.md slice 3,
+ * parity §3/§6/§14). Pure shared client/server: the panel uses these for
+ * latency, the server router wraps them as MCP tools, and Clipper2 (server)
+ * owns boolean/offset geometry. Coordinates are points, y-down.
+ */
+import {
+  type Anchor,
+  flattenSubpath,
+  newId,
+  nodeBounds,
+  nodeSubpaths,
+  type Subpath,
+  type Vec,
+  type VectorNode,
+} from './model';
+import { transformLiveShape } from './shapes';
+
 export interface Matrix {
   a: number;
   b: number;

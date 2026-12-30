@@ -1,6 +1,14 @@
-import { foldLibraryText } from './fold-library-text';
-import { GENRES, type SmartPlaylistRequest } from './music-automation';
-import { periodDays } from './music-automation-period-days';
+/**
+ * Pure MCP & automation logic for the Music panel (slice 23,
+ * .agents/requirements/music-mcp-automation.md): deterministic natural-language
+ * smart-playlist parsing (EN/CS/SK, diacritics-folded) over the
+ * existing rules API, the automation event catalogue, webhook URL
+ * validation, event envelopes and now-playing summarising. Shared by
+ * the server procedures (auto-MCP), the panel Automation view and
+ * .dev/scripts/music-automation-smoke.ts. No new dependencies.
+ */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { foldLibraryText } from './music-library';
 import type { SmartPlaylistRules, SmartRule } from './music-smart-playlist';
 
 /**

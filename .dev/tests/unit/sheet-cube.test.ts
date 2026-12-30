@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateCubeCall } from '../../../packages/client/src/lib/sheet-cube';
 import type { DataModel, DataModelData } from '../../../packages/client/src/lib/sheet-data-model';
+import { evaluateCubeCall } from '../../../plugins/sheet/functions/sheet-cube';
 
 const model: DataModel = {
   tables: [

@@ -6,7 +6,7 @@ import { protectedProcedure } from './procedure';
 import { sealGitHubSecret } from './seal-git-hub-secret';
 
 /**
- * GitHub Actions admin (parity slice 7, .agents/notes/requirements/github.md §7):
+ * GitHub Actions admin (parity slice 7, .agents/requirements/github.md §7):
  * Actions/workflow permissions, secrets (sealed-box encrypted
  * server-side; values never returned) and variables at repo/org/
  * environment scope, environments with protection rules, and pending

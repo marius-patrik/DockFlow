@@ -7,8 +7,8 @@ import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Blender editor scenes, per user. `document` is the authoritative
- * scene document (.agents/notes/plans/blender-editor.md §2) as jsonb. */
-export const blenderScenes = appSchema.table(
+ * scene document (.agents/plans/blender-editor.md §2) as jsonb. */
+export const blenderScenes = pgTable(
   'blender_scenes',
   {
     id: serial('id').primaryKey(),

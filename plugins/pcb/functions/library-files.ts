@@ -1,5 +1,25 @@
-import type { SExpr } from './sexpr';
-import type { SymbolDef } from './symbol-library';
+/**
+ * KiCad library/rule/worksheet file formats (slice 8, .agents/plans/kicad-editor.md
+ * §1/§2.3): `.kicad_sym` symbol libraries, `.pretty/` footprint libraries of
+ * `.kicad_mod` files, `.kicad_dru` custom design rules, `.kicad_wks` drawing
+ * sheets, and paper/title-block settings. Unknown s-expression nodes are
+ * preserved verbatim so newer KiCad fields round-trip.
+ */
+import {
+  atom,
+  childList,
+  childLists,
+  formatNumber,
+  headOf,
+  list,
+  parseSexpr,
+  type SExpr,
+  type SList,
+  scalarAt,
+  serializeSexpr,
+  str,
+} from './sexpr';
+import { parseSymbolLibrary, type SymbolDef, symbolDefToSexpr } from './symbol-library';
 
 export type {
   FootprintDef,

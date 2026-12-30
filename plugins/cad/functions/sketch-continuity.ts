@@ -1,6 +1,6 @@
 /**
  * Sketch tangent / smooth (G2) / curvature continuity (Fusion parity
- * §3, .agents/notes/requirements/fusion360.md "Tangent (endpoint
+ * §3, .agents/requirements/fusion360.md "Tangent (endpoint
  * tangent, curve-curve tangent)", "Smooth (G2 curvature continuity,
  * spline joins)", "Curvature constraint (equal curvature at join)").
  * Pure: given two sketch entities, measure the join between them.

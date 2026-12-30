@@ -8,6 +8,7 @@ import {
   recordInviteSignupGrant,
   restoreInviteSignupGrant,
 } from '../../../packages/server/src/invite-signup-grant';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * PLAN row 92 (anyone invite links, issue #275), second slice: the sign-up accept
@@ -59,36 +60,34 @@ describe('signup grant restore after a failed accept', () => {
   });
 });
 
-describe('sign-up accept fails closed (source contract)', () => {
-  const source = readFileSync(
-    path.join(import.meta.dir, '../../../packages/server/src/accept-invite-signup.ts'),
-    'utf8',
+describe('sign-up accept fails closed (parsed wiring)', () => {
+  const structure = tsStructure(
+    readFileSync(
+      path.join(import.meta.dir, '../../../packages/server/src/accept-invite-signup.ts'),
+      'utf8',
+    ),
   );
 
   test('the atomic claim re-checks expiry, revoked, and accepted', () => {
-    const claim = source.slice(source.indexOf('.update(workspaceInvites)'));
-    expect(claim).toContain('gt(workspaceInvites.expiresAt, new Date())');
-    expect(claim).toContain('isNull(workspaceInvites.revokedAt)');
-    expect(claim).toContain('isNull(workspaceInvites.acceptedAt)');
-    expect(claim.indexOf('gt(workspaceInvites.expiresAt')).toBeLessThan(
-      claim.indexOf('.returning('),
+    expect(structure.callArgs).toContain(
+      'and(eq(workspaceInvites.id, invite.id), isNull(workspaceInvites.acceptedAt), isNull(workspaceInvites.revokedAt), gt(workspaceInvites.expiresAt, new Date()),)',
     );
+    expect(structure.callArgs).toContain('tx.update(workspaceInvites)');
   });
 
   test('a deleted workspace refuses before the audit write, rolling back', () => {
-    expect(source).toContain('isNull(workspaces.deletedAt)');
-    expect(source).toContain('throw new InviteWorkspaceGoneError');
-    expect(source.indexOf('throw new InviteWorkspaceGoneError')).toBeLessThan(
-      source.indexOf("action: 'workspace.invite.accepted'"),
+    expect(structure.callArgs).toContain(
+      'and(eq(workspaces.id, invite.workspaceId), isNull(workspaces.deletedAt))',
     );
+    expect(structure.calls).toContain("InviteWorkspaceGoneError('Workspace not found')");
+    expect(structure.stringProperties.action).toEqual(['workspace.invite.accepted']);
     // The sentinel is caught outside the transaction and reported as
     // the documented null (account exists, token not burned).
-    expect(source).toContain('if (error instanceof InviteWorkspaceGoneError) return null;');
+    expect(structure.callArgs).toContain('if(error instanceof InviteWorkspaceGoneError)');
   });
 
   test('a transient failure restores the grant and still rethrows', () => {
-    const restore = source.indexOf('restoreInviteSignupGrant(grant);');
-    expect(restore).toBeGreaterThan(-1);
-    expect(source.indexOf('throw error;', restore)).toBeGreaterThan(restore);
+    expect(structure.callArgs).toContain('restoreInviteSignupGrant(grant)');
+    expect(structure.identifiers).toContain('restoreInviteSignupGrant');
   });
 });

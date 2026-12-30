@@ -33,6 +33,22 @@ export function checkContrast(vars: ReadonlyMap<string, string>): ContrastResult
       background = fallbackRaw === undefined ? null : resolveVarColor(fallbackRaw, vars);
     }
     if (!foreground || !background || background.a === 0) continue;
+    // A translucent surface (e.g. a selection tint) is seen composited
+    // over the app background, not as its opaque hue — the same
+    // measurement the verify audit makes, so the two never disagree.
+    if (background.a < 1 && backgroundName !== '--background') {
+      const surfaceRaw = vars.get('--background');
+      const surface = surfaceRaw === undefined ? null : resolveVarColor(surfaceRaw, vars);
+      if (surface) {
+        const alpha = background.a;
+        background = {
+          r: background.r * alpha + surface.r * (1 - alpha),
+          g: background.g * alpha + surface.g * (1 - alpha),
+          b: background.b * alpha + surface.b * (1 - alpha),
+          a: 1,
+        };
+      }
+    }
     const measured = contrastRatio(foreground, background);
     const ratio = Math.round(measured * 100) / 100;
     results.push({ ...pair, background: backgroundName, ratio, pass: measured >= pair.threshold });

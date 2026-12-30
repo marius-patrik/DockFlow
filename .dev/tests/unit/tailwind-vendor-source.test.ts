@@ -118,11 +118,27 @@ describe('tailwind vendor @source gate', () => {
   test('every explicit @source line names a reachable class-bearing file', () => {
     const { explicit } = sourcedFiles();
     const reachable = reachableVendorFiles();
-    const stale = explicit
+    const vendorExplicit = explicit.filter((file) => isVendor(file));
+    const stale = vendorExplicit
       .filter((file) => !existsSync(file) || !reachable.has(file) || !carriesClassName(file))
       .map(relative)
       .sort();
     expect(stale).toEqual([]);
-    expect(explicit.every((file) => isVendor(file))).toBe(true);
+    // Extracted shell/plugin component trees are sourced as whole
+    // directories so their classes scan; the set is exact.
+    const dirs = explicit
+      .filter((file) => !isVendor(file))
+      .map((file) => path.relative(root, file))
+      .sort();
+    expect(dirs).toEqual([
+      'packages/lib/src/components',
+      'plugins/diagram/components',
+      'plugins/document/components',
+      'plugins/image/components',
+      'plugins/layout/components',
+      'plugins/sheet/components',
+      'plugins/vector/components',
+    ]);
+    for (const dir of dirs) expect(existsSync(path.join(root, dir))).toBe(true);
   });
 });

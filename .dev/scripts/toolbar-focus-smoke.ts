@@ -1,6 +1,6 @@
 /**
  * Global-toolbar focused-target registry checks
- * (.agents/notes/requirements/global-toolbar.md). Run: bun .dev/scripts/toolbar-focus-smoke.ts
+ * (.agents/requirements/global-toolbar.md). Run: bun .dev/scripts/toolbar-focus-smoke.ts
  */
 
 import { getToolbarFocus } from '../../packages/client/src/lib/get-toolbar-focus';

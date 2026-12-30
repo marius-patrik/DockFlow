@@ -8,8 +8,8 @@ import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Sheet workbooks, per user. `workbook` is the SheetWorkbook snapshot
- * (.agents/notes/plans/sheet-app.md) as jsonb; calculation/xlsx run server-side. */
-export const sheetWorkbooks = appSchema.table(
+ * (.agents/plans/sheet-app.md) as jsonb; calculation/xlsx run server-side. */
+export const sheetWorkbooks = pgTable(
   'sheet_workbooks',
   {
     id: serial('id').primaryKey(),

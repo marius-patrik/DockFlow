@@ -225,9 +225,7 @@ export function takePendingDocumentSource(): DocumentSource | null {
 
 // ---------------------------------------------------------------------------
 // Document router types (derived from the inferred tRPC router —
-// .agents/notes/requirements/typed-trpc-boundaries.md; call sites use useTRPCClient())
-// Pandoc formats (the document.convert router contract; the client glue
-// asserts these names against the real router at host registration)
+// .agents/requirements/typed-trpc-boundaries.md; call sites use useTRPCClient())
 // ---------------------------------------------------------------------------
 
 /** Formats pandoc can read (convert output additionally includes pdf). */

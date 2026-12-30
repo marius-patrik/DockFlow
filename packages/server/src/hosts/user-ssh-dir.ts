@@ -1,5 +1,18 @@
 import path from 'node:path';
-import { userWorkspaceRoot } from '../user-workspace-root';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { userWorkspaceRoot } from '../user-workspace-data';
+
+/**
+ * Per-account SSH identity (.agents/plans/anyone-ssh-and-invites.md,
+ * PLAN row 25): SSH configuration and keys belong to the account, not
+ * the server process. Each account owns a home under its workspace
+ * data root — `<data>/home/.ssh/{config,known_hosts,keys/}` at mode
+ * 0700 — and every ssh spawn for that account runs with that config,
+ * that known_hosts, `HOME` pointing at the account home (so `~/…`
+ * in the account's own config resolves inside the account tree), and
+ * no inherited server agent. The server account's `~/.ssh` is never
+ * read for another account's connection.
+ */
 
 export interface UserSshDir {
   /** Account home; ssh spawns run with HOME set here. */

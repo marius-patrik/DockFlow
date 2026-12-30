@@ -3,12 +3,13 @@ import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseYaml } from '@/lib/parse-yaml';
-import { DESKTOP_RUNNER, typecheckRunner, UBUNTU_RUNNER } from '../../scripts/ci-changes';
-import { classifyCompare } from '../../scripts/classify-compare';
-import { countOnlineRunners } from '../../scripts/count-online-runners';
-import { desktopRunner } from '../../scripts/desktop-runner';
-import { hasSymlink } from '../../scripts/has-symlink';
-import { isDocsOnly } from '../../scripts/is-docs-only';
+import {
+  classifyCompare,
+  countOnlineRunners,
+  hasSymlink,
+  isDocsOnly,
+} from '../../scripts/ci-changes';
+import { HOSTED_RUNNER, POOL_RUNNER, poolRunner } from '../../scripts/ci-runner-allocator';
 import {
   NAMED_JOB_SECTIONS,
   sectionsForShard,
@@ -40,7 +41,7 @@ describe('docs-only classification', () => {
   test('all-Markdown change is docs-only', () => {
     expect(isDocsOnly(['.agents/PLAN.md'])).toBe(true);
     expect(
-      isDocsOnly(['README.md', '.agents/notes/plans/x.md', 'packages/client/src/lib/AGENTS.md']),
+      isDocsOnly(['README.md', '.agents/plans/x.md', 'packages/client/src/lib/AGENTS.md']),
     ).toBe(true);
   });
 
@@ -87,35 +88,21 @@ describe('behind-base classification', () => {
   });
 });
 
-describe('desktop runner pool routing (named jobs)', () => {
+describe('dynamic runner allocation', () => {
   const base = {
     variable: 'true',
     eventName: 'pull_request',
     headRepo: 'example-org/example-repo',
     repository: 'example-org/example-repo',
-    runnerOnline: true,
   };
-  test('opted in, online, non-fork routes to the desktop', () => {
-    expect(typecheckRunner(base).labels).toEqual(DESKTOP_RUNNER);
-    expect(typecheckRunner({ ...base, eventName: 'push' }).labels).toEqual(DESKTOP_RUNNER);
+  test('every portable job shares the one pool label, no fixed amount', () => {
+    expect(poolRunner(base)).toEqual(['self-hosted', 'dockflow-ci']);
+    expect(poolRunner({ ...base, eventName: 'push' })).toEqual(POOL_RUNNER);
   });
-  test('variable false routes to ubuntu even when runner online', () => {
-    expect(typecheckRunner({ ...base, variable: 'false' }).labels).toEqual(UBUNTU_RUNNER);
-    expect(typecheckRunner({ ...base, variable: undefined }).labels).toEqual(UBUNTU_RUNNER);
-  });
-  test('runner offline falls back to ubuntu', () => {
-    expect(typecheckRunner({ ...base, runnerOnline: false }).labels).toEqual(UBUNTU_RUNNER);
-  });
-  test('fork head routes to ubuntu', () => {
-    expect(typecheckRunner({ ...base, headRepo: 'someone/example-repo' }).labels).toEqual(
-      UBUNTU_RUNNER,
-    );
-  });
-});
-
-describe('desktopRunner alias', () => {
-  test('typecheckRunner is the same route function', () => {
-    expect(typecheckRunner).toBe(desktopRunner);
+  test('variable off or fork head routes portable jobs hosted', () => {
+    expect(poolRunner({ ...base, variable: 'false' })).toEqual(HOSTED_RUNNER);
+    expect(poolRunner({ ...base, variable: undefined })).toEqual(HOSTED_RUNNER);
+    expect(poolRunner({ ...base, headRepo: 'someone/example-repo' })).toEqual(HOSTED_RUNNER);
   });
 });
 
@@ -134,13 +121,5 @@ describe('stack-child queue guard', () => {
         'edited',
       ]);
     }
-  });
-});
-
-describe('desktop pool probe', () => {
-  test('counts every online instance, one restarting does not hide the pool', () => {
-    expect(countOnlineRunners(['online', 'online', 'online'])).toBe(3);
-    expect(countOnlineRunners(['offline', 'online', 'online'])).toBe(2);
-    expect(countOnlineRunners([])).toBe(0);
   });
 });

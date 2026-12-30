@@ -20,7 +20,7 @@ import { tsStructure } from '../../scripts/ts-structure';
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 const migration = read('packages/server/src/db/migrations/0048_file-version-names-brin.sql');
-const databaseMd = read('.agents/notes/requirements/database.md');
+const databaseMd = read('.agents/requirements/database.md');
 
 describe('prune policy (§10)', () => {
   const versions = [

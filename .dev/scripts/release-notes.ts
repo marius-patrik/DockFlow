@@ -1,3 +1,10 @@
+/**
+ * Generate GitHub release notes (.agents/requirements/release-assets.md):
+ * commit subjects since the previous v<count> tag, asset table,
+ * install/run instructions, checksum verification, signing status.
+ * Usage:
+ *   bun .dev/scripts/release-notes.ts --tag v2348 --assets-dir <dir> --out <file>
+ */
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildReleaseNotes } from './build-release-notes';

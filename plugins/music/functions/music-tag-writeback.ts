@@ -1,6 +1,6 @@
 /**
  * Pure tag write-back planning for library residency (PLAN 36,
- * .agents/notes/requirements/music.md "Tag write-back through client
+ * .agents/requirements/music.md "Tag write-back through client
  * handle and to server objects, undoable"): decides, per copy of a
  * recording, whether edited tags can be written into that copy, by
  * which strategy, in which steps, and how the write is undone.

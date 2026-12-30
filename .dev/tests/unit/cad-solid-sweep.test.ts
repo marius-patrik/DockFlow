@@ -149,7 +149,7 @@ describe('cad solid sweep orientation/twist/scale (§4)', () => {
     expect(resolved.orientation).toBe('perpendicular');
     expect(resolved.twistAngle).toBe(3600);
     expect(resolved.scaleEnd).toBe(1);
-    expect(resolved.warnings.length).toBeGreaterThanOrEqual(4);
+    expect(resolved.warnings).toHaveLength(4);
     expect(resolveSweep({ path: [[0, 0, 0]] }).warnings).toContain(
       'sweep path needs at least two points',
     );

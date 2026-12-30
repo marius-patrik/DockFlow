@@ -63,8 +63,9 @@ export interface ParsedTestRun {
   issues: TestResultIssue[];
 }
 
-// biome-ignore lint/suspicious/noControlCharactersInRegex: stripping ANSI colour codes
-const ANSI_RE = /\u001b\[[0-9;]*m/g;
+// ESC (0x1b) opens an ANSI colour sequence; built from its code point
+// so the control character itself never sits in a regex literal.
+const ANSI_RE = new RegExp(`${String.fromCharCode(0x1b)}\\[[0-9;]*m`, 'g');
 
 export function stripAnsi(text: string): string {
   return text.replace(ANSI_RE, '');

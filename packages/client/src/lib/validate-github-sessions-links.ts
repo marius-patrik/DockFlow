@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   githubSecurityLogUrl,
   githubSessionsUrl,
@@ -6,7 +7,7 @@ import {
 
 /**
  * Client-side validation of the sessions / security-log handoff
- * (PLAN row 58, .agents/notes/requirements/github.md §1).
+ * (PLAN row 58, .agents/requirements/github.md §1).
  *
  * Listing and revoking sessions are web-only (GitHub has no
  * user-token API), so the account section renders two external
@@ -49,7 +50,12 @@ export function validateGithubSessionsLinks(
     // but a handoff payload without a host is malformed.
     if (!payload.hostname?.trim()) return { ok: false, reason: 'hostname' };
     hostname = normalizeGithubHostname(payload.hostname);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'validate github sessions hostname',
+      error,
+      'an unparseable hostname is the hostname validation failure returned to the caller',
+    );
     return { ok: false, reason: 'hostname' };
   }
   const sessionsUrl = githubSessionsUrl(hostname);

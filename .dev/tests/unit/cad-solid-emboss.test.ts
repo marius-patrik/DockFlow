@@ -76,7 +76,7 @@ describe('cad emboss / deboss on a cylindrical face (row 39)', () => {
     expect(resolved.radius).toBe(10);
     expect(resolved.depth).toBe(2);
     expect(resolved.taperAngle).toBe(45);
-    expect(resolved.warnings.length).toBeGreaterThanOrEqual(3);
+    expect(resolved.warnings).toHaveLength(4);
     const deep = resolveEmboss({ mode: 'deboss', radius: 10, depth: 12 });
     expect(deep.warnings[0]).toContain('reaches the cylinder axis');
   });

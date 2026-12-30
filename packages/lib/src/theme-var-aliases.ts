@@ -5,6 +5,6 @@
  * `migrateThemeVars` rewrites stored records on read so storage
  * self-heals on the next save. A rename lands here in the same change
  * that renames the registry entry — never keep both names registered.
- * See .agents/notes/requirements/styling-engine.md §A.
+ * See .agents/requirements/styling-engine.md §A.
  */
 export const THEME_VAR_ALIASES: Readonly<Record<string, string>> = {};

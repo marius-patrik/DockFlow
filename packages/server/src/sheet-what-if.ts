@@ -1,4 +1,17 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  columnIndex,
+  columnLetters,
+  type SheetScenario,
+  type SheetWorkbook,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
+
+/**
+ * Data > What-If Analysis, Consolidate and Flash Fill (slice 20,
+ * .agents/requirements/sheet-what-if.md). All processing server-side; the client
+ * renders inputs and the returned workbook/stats.
+ */
 
 export interface ParsedRef {
   sheetId: string;

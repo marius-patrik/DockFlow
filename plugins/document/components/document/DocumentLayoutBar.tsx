@@ -26,7 +26,7 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
 import { DocumentArrangeBar } from './DocumentArrangeBar';
 
 /**
- * Transient Layout bar (.agents/notes/requirements/document-layout.md): Page Setup
+ * Transient Layout bar (.agents/requirements/document-layout.md): Page Setup
  * (margins/paper/layout tabs), Columns, Breaks, Line Numbers,
  * Hyphenation and Layout-tab paragraph numeric controls. One section
  * per document, so apply-to resolves whole-document (stated in UI).

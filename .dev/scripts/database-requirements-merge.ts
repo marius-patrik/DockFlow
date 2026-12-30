@@ -1,6 +1,6 @@
 /**
  * Semantic 3-way merge for the database requirements checklist
- * (.agents/notes/requirements/database.md), the one Markdown file
+ * (.agents/requirements/database.md), the one Markdown file
  * parallel slices all edit on the same lines: each keyset/evidence
  * slice appends a clause to the same checkbox line and bumps the
  * header counts, so a plain line merge conflicts on every landing
@@ -30,7 +30,7 @@
  */
 import { mergeFileText } from './merge-file';
 
-const DATABASE_REQUIREMENTS_PATH = '.agents/notes/requirements/database.md';
+const DATABASE_REQUIREMENTS_PATH = '.agents/requirements/database.md';
 
 export function isDatabaseRequirementsPath(file: string): boolean {
   return file.replace(/^\.\//, '') === DATABASE_REQUIREMENTS_PATH;

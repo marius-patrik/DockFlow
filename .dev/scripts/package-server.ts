@@ -1,3 +1,24 @@
+/**
+ * Stage and archive a Dockflow server release asset
+ * (.agents/requirements/release-assets.md): Bun runtime binary + bundled
+ * server.js + web client (dist/) + runtime files + native sidecars.
+ * Packaging is fail-closed: every manifest entry below is required,
+ * and a missing runtime file, sidecar or staged path aborts before
+ * any archive is written — a partial server never ships.
+ *
+ * Why not `bun build --compile`: compiled executables cannot resolve
+ * --external packages at runtime (verified 2026-12-27: "Cannot find
+ * package 'sharp' from '/$bunfs/root/...'"), and the native packages
+ * (watcher/sharp/dugite/ripgrep/embedded-postgres) cannot be embedded.
+ * So the archive ships the platform Bun binary, the server bundle
+ * with those packages external, and their full dependency closure
+ * under node_modules/ beside it; `dockflow-server` is the launcher.
+ *
+ * Usage:
+ *   bun .dev/scripts/package-server.ts --server-js <path> --bun-binary <path> \
+ *     --name <asset-base-name> --out-dir <dir>
+ * Produces <out-dir>/<name>.tar.gz (Windows: <name>.zip via bsdtar).
+ */
 import {
   chmodSync,
   cpSync,
@@ -66,7 +87,7 @@ export const ARCHIVE_FILES = [
   ['settings.yaml', 'settings.yaml'],
   ['.env.example', '.env.example'],
   ['README.md', 'README.md'],
-  ['.agents/notes/plans/release-assets.md', 'RELEASE.md'],
+  ['.agents/requirements/release-assets.md', 'RELEASE.md'],
   ['.data/resourcepacks', '.data/resourcepacks'],
 ] as const;
 

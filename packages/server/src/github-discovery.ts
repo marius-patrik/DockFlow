@@ -27,6 +27,7 @@ import {
 import { githubCloneUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { fetchUpstreamStream } from './fetch-upstream';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
 import { hostProcedure, protectedProcedure, providerAccessToken } from './procedure';
@@ -34,7 +35,7 @@ import { WORKSPACE_ROOT } from './workspace-path';
 
 /**
  * GitHub discovery procedures (Repository parity slice 23,
- * .agents/notes/requirements/github.md §2): Explore (trending approximation +
+ * .agents/requirements/github.md §2): Explore (trending approximation +
  * featured topics), topics browse, Marketplace (Actions/apps via
  * repository search — GitHub has no Marketplace API), repository
  * import (the Source Imports API is retired, so the server
@@ -521,12 +522,16 @@ export const githubDiscoveryProcedures = {
     let image: { contentType: string; dataBase64: string } | null = null;
     try {
       if (!url) throw new Error('No fetchable social-preview image URL for this host.');
-      const response = await fetch(url, {
-        redirect: 'follow',
-        signal: AbortSignal.timeout(10_000),
+      const response = await fetchUpstreamStream(url, {
+        timeoutMs: 10_000,
+        // A connected GHES host is user-configured and may live on
+        // the LAN/tailnet; github.com stays public-only.
+        policy: hostname === 'github.com' ? undefined : { allowPrivateNetwork: true },
       });
-      const declaredLength = Number(response.headers.get('content-length'));
-      if (response.ok && !(declaredLength > 2 * 1024 * 1024)) {
+      const declaredLength = Number(
+        response.headers.find(([name]) => name.toLowerCase() === 'content-length')?.[1],
+      );
+      if (response.status >= 200 && response.status < 300 && !(declaredLength > 2 * 1024 * 1024)) {
         // Bounded streaming read: content-length can lie or be absent,
         // so never buffer the whole body before checking its size.
         const bytes = await readSocialPreviewImageBytes(response.body);

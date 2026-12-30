@@ -1,6 +1,6 @@
 /**
  * Document §8 Mailings — Insert Barcode engine
- * (.agents/notes/requirements/document-mailings.md).
+ * (.agents/requirements/document-mailings.md).
  *
  * Word's Mailings → Insert Barcode (and the DISPLAYBARCODE /
  * MERGEBARCODE / BARCODE fields behind it) was status-only: the field

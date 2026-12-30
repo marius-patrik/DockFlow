@@ -12,7 +12,7 @@ import { watchRows } from './watch-rows';
 
 /**
  * Formulas > Formula Auditing procedures (slice 18,
- * .agents/notes/requirements/sheet-audit.md), spread into the sheet router;
+ * .agents/requirements/sheet-audit.md), spread into the sheet router;
  * auto-project as MCP tools. All auditing runs server-side.
  */
 const workbookInput = { workbook: sheetWorkbookSchema };

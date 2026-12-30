@@ -1,6 +1,6 @@
 /**
  * Pure helpers for GitHub account settings (parity slice 10,
- * .agents/notes/requirements/github.md §1): SSH/GPG key shape validation, email
+ * .agents/requirements/github.md §1): SSH/GPG key shape validation, email
  * validation, sponsor tier formatting. Shared by the server router
  * (input validation) and the account UI (inline errors before submit).
  */

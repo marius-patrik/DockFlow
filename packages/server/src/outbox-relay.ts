@@ -6,6 +6,38 @@ import { createDirectClient } from './db/create-direct-client';
 import { getDb } from './db/index';
 import { withSystemActor, withWorkspace } from './workspace-rls';
 
+/**
+ * Transactional outbox relay (DB slice 3, issue #296;
+ * .agents/plans/database-design.md): claims due `outbox_events`
+ * rows under a lease (`FOR UPDATE SKIP LOCKED`, so concurrent relays
+ * partition the queue), delivers each event to every registered
+ * consumer for its topic, and only then marks it delivered —
+ * at-least-once end to end. A crash or lease expiry makes the row
+ * claimable again; the per-consumer `outbox_deliveries` ledger,
+ * written in the same transaction as the consumer's database
+ * effects, makes redelivery skip consumers that already applied the
+ * event. Failures retry with exponential backoff and dead-letter
+ * (status `dead_letter`, `last_error` kept) once the attempt budget
+ * is spent — never silently dropped, never marked delivered.
+ *
+ * Wake-up is `LISTEN dockflow_outbox` on a dedicated direct
+ * connection (writers `pg_notify` in the business transaction) with
+ * a poll fallback that also covers missed pokes, reconnects, and
+ * rows whose backoff expires. Topics with no registered consumer are
+ * not claimed: they stay honestly `pending` (visible in
+ * `db.observability`) until a consumer registers, then deliver.
+ * Claim order is oldest-first; there is no per-topic ordering
+ * guarantee across retries, so consumers must be idempotent and
+ * order-tolerant. RLS: claim/complete run on the audited system
+ * path (`withSystemActor`, database.md §15 — the relay serves every
+ * tenant), delivery additionally narrows to the event's user/
+ * workspace so consumer effects stay inside that tenant, and
+ * catch-up reads run as the scoped user or the system path.
+ * All processing is server-side; tunables are env
+ * (`DOCKFLOW_OUTBOX_*`), `DOCKFLOW_OUTBOX_POLL_MS=0` disables the
+ * relay on an instance (e.g. a dedicated relay host runs it instead).
+ */
+
 export interface OutboxRelayConfig {
   batchSize: number;
   leaseMs: number;

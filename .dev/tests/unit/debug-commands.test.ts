@@ -113,9 +113,16 @@ describe('debug commands (PLAN 45)', () => {
     expect(unknown.issues[0]?.code).toBe('unknown-command');
     expect(debugCommandAvailability(paused)).toHaveLength(DEBUG_COMMANDS.length);
     const enabled = enabledDebugCommands(paused).map((command) => command.id);
-    expect(enabled).toContain('workbench.action.debug.continue');
-    expect(enabled).not.toContain('workbench.action.debug.start');
-    expect(enabled).not.toContain('workbench.action.debug.pause');
+    expect(enabled).toEqual([
+      'workbench.view.debug',
+      'workbench.action.debug.configure',
+      'workbench.action.debug.continue',
+      'workbench.action.debug.stepOver',
+      'workbench.action.debug.stepInto',
+      'workbench.action.debug.stepOut',
+      'workbench.action.debug.restart',
+      'workbench.action.debug.stop',
+    ]);
   });
 
   test('launch plans distinguish debug, run-without and pick-config', () => {
@@ -253,7 +260,7 @@ describe('debug commands (PLAN 45)', () => {
   test('stock keybindings per platform have no duplicate enabled claims', () => {
     for (const platform of ['mac', 'other'] as const) {
       const entries = debugKeybindings(platform);
-      expect(entries.length).toBeGreaterThan(8);
+      expect(entries).toHaveLength(11);
       for (const context of [inactive, paused, running]) {
         for (const entry of entries) {
           const resolved = resolveDebugKeybinding(entry.key, context, platform);

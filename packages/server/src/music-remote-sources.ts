@@ -21,7 +21,7 @@ import { hostProcedure, protectedProcedure } from './procedure';
 
 /**
  * Music free & legal remote sources (slice 33, contract
- * .agents/notes/plans/music-remote-sources.md): Internet Archive + Audius
+ * .agents/plans/music-remote-sources.md): Internet Archive + Audius
  * catalogue search/browse/stream with no key, Jamendo when
  * JAMENDO_CLIENT_ID is configured, Bandcamp/SoundCloud/Free Music
  * Archive as link-outs. Every procedure auto-projects as an MCP tool

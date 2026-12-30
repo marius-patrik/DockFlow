@@ -1,3 +1,26 @@
+/**
+ * Host update manifest (`host-manifest.json`) — the server/host half
+ * of the update contract in
+ * `.agents/plans/update-and-version-switching.md`.
+ *
+ * The release job runs this over the collected assets: every server
+ * archive and the web client tarball becomes one asset entry with
+ * its release URL, SHA-256 and size. CI then signs the manifest
+ * bytes with the shipped client updater key (the
+ * `TAURI_SIGNING_PRIVATE_KEY` CI secret, via the Tauri signer —
+ * decision D1, one signing custody for client and host manifests),
+ * publishing `host-manifest.json` + `host-manifest.json.sig` on the
+ * release and mirroring both to the rolling `updater` release.
+ * Hosts verify with `.dev/scripts/verify-host-update-manifest.ts`
+ * against the pubkey in `apps/native/tauri.conf.json` before
+ * trusting any URL or checksum in it; there is no unsigned host
+ * manifest path when the signing secret exists, and no manifest is
+ * mirrored when it does not (same honest-unsigned rule as the
+ * client `latest.json`).
+ *
+ *   bun .dev/scripts/host-update-manifest.ts --assets-dir release-assets \
+ *     --version 0.1.4120 --tag v4121 --sha <git-sha> --channel stable
+ */
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

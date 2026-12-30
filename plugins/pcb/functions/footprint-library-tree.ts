@@ -1,3 +1,7 @@
+/**
+ * Footprint library tree + search (slice 13, .agents/plans/kicad-editor.md §4).
+ * Re-exported from footprint-editor.
+ */
 import type { EditableFootprint } from './footprint-editor';
 
 export interface FootprintLibraryTreeEntry {

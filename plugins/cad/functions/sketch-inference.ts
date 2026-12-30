@@ -1,6 +1,6 @@
 /**
  * Sketch inferencing guides (Fusion parity §3, PLAN 70,
- * .agents/notes/requirements/fusion360.md "Inferencing lines:
+ * .agents/requirements/fusion360.md "Inferencing lines:
  * horizontal/vertical/tangent/perpendicular guides"). Pure: given the
  * anchor point a new segment starts from, the live cursor point and
  * reference geometry already in the sketch, report every guide the

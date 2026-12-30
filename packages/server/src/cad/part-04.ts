@@ -32,16 +32,20 @@ import { cadContactSetsRouter } from '../cad-contact-sets';
 import { cadCornerSeamRouter } from '../cad-corner-seam';
 import { cadDocumentsRouter } from '../cad-documents';
 import { cadDressUpRouter } from '../cad-dress-up';
+import { cadEmbossRouter } from '../cad-emboss';
 import { createCadExportRouter } from '../cad-export';
 import { cadFormRouter } from '../cad-form';
 import { cadHistoryRouter } from '../cad-history';
 import { cadHoleThreadRouter } from '../cad-hole-thread';
 import { cadImportRouter } from '../cad-import';
 import { num } from '../cad-input';
+import { cadJointOriginRouter } from '../cad-joint-origin';
 import { cadKernelInstalled } from '../cad-kernel';
+import { cadLoftRouter } from '../cad-loft';
 import { cadModifyRouter } from '../cad-modify';
 import { cadPatternRouter } from '../cad-pattern';
 import { cadSketchRouter } from '../cad-sketch';
+import { cadSolidRouter } from '../cad-solid';
 import { cadSplineHandlesRouter } from '../cad-spline-handles';
 import { cadSurfaceRouter } from '../cad-surface';
 import { cadTangentPlaneRouter } from '../cad-tangent-plane';
@@ -262,6 +266,14 @@ export const cadProceduresPart04 = {
   dressUp: cadDressUpRouter,
   /** Patterns & mirror depth (§4): catalogue, resolution. */
   pattern: cadPatternRouter,
+  /** Emboss / deboss (§4): catalogue, cylindrical-face resolution. */
+  emboss: cadEmbossRouter,
+  /** Solid sweep (§4): orientation/twist/scale catalogue, stations. */
+  solid: cadSolidRouter,
+  /** Loft (§4): guide rails, centreline, end conditions, sections. */
+  loft: cadLoftRouter,
+  /** Joint origin placement (§8): snap to face/edge/vertex/hole. */
+  jointOrigin: cadJointOriginRouter,
   /** Contact sets (§8): collide-and-push solving for drag/motion. */
   contactSets: cadContactSetsRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,

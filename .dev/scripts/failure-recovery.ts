@@ -1,3 +1,28 @@
+/**
+ * Failure recovery (.agents/plans/autonomy.md item 15): retry the step,
+ * not the run. Classifies a failed step, decides whether another
+ * attempt is allowed, and — when the budget is exhausted or the
+ * failure is permanent — emits a dead-letter record with a reason.
+ * Never a silent infinite requeue.
+ *
+ * Classes:
+ *   transient     429/5xx/timeout/network/resource pressure — retry
+ *                 the same step after capped exponential backoff.
+ *   model-fixable type/lint/test/assertion/merge-conflict errors —
+ *                 retry only with a changed approach (the caller
+ *                 must supply a new approach note; an identical
+ *                 retry is refused as a loop).
+ *   permanent     auth/permission/spec-conflict/missing dependency
+ *                 decision — fail fast, dead-letter, ask a human.
+ *   budget        attempts/time/cost budget exhausted — dead-letter.
+ *
+ * Usage:
+ *   bun .dev/scripts/failure-recovery.ts --log <file|-> --attempt N
+ *     [--max-attempts N] [--approach <note>] [--previous-approach <note>]
+ *     [--task <id>] [--step <name>] [--checkpoint <sha>] [--json]
+ * Exit 0 = retry allowed, 2 = dead-letter, 1 = usage error.
+ * The tool only decides; it never re-runs anything itself.
+ */
 import { readFileSync } from 'node:fs';
 import { decideRecovery } from './decide-recovery';
 

@@ -27,8 +27,8 @@ import { HoverAnimatedIcon } from '../pdf/animated-icon';
  * toolbar): insert from file/clipboard/camera, and with a picture
  * selected its Word formatting — size + lock aspect + reset, crop,
  * corrections, colour, border, alt text, change picture, compress.
- * Engine: plugins/document/functions/picture-format.ts; contract
- * .agents/notes/requirements/document-insert-pictures.md.
+ * Engine: packages/client/src/lib/document/picture-format.ts; contract
+ * .agents/requirements/document-insert-pictures.md.
  */
 
 type TrpcClient = DocumentApi;

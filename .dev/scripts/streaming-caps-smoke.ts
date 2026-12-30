@@ -1,6 +1,6 @@
 /**
  * Streaming caps / SSRF / redirect-credential smoke checks
- * (.agents/notes/requirements/streaming-caps.md). No network: fetch is stubbed.
+ * (.agents/requirements/streaming-caps.md). No network: fetch is stubbed.
  */
 
 import { assertUpstreamUrlAllowed } from '../../packages/server/src/assert-upstream-url-allowed';

@@ -19,6 +19,106 @@ import { sub } from './mesh-operators-sub';
 import { validFaces } from './mesh-operators-valid-faces';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
+export { faceNormal, meshEdges } from './mesh-geometry';
+
+/** Mesh modelling operators (.agents/plans/blender-editor.md slice 2,
+ * parity §4). Pure functions over the editable mesh model: shared
+ * vertices, polygon faces, derived edges. The server executes them
+ * (blender.meshOperator) so MCP agents and the panel share one path;
+ * the client only echoes selection. */
+
+export type MeshOperator =
+  | { type: 'extrudeFaces'; faceIndices: number[]; distance: number; individual?: boolean }
+  | { type: 'insetFaces'; faceIndices: number[]; thickness: number }
+  | { type: 'subdivide'; faceIndices?: number[] }
+  | { type: 'pokeFaces'; faceIndices: number[] }
+  | { type: 'triangulate'; faceIndices?: number[] }
+  | { type: 'bridgeFaces'; faceA: number; faceB: number }
+  | { type: 'deleteFaces'; faceIndices: number[] }
+  | { type: 'deleteVertices'; vertexIndices: number[] }
+  | { type: 'flipNormals'; faceIndices?: number[] }
+  | { type: 'recalculateNormals' }
+  | { type: 'mergeByDistance'; threshold: number }
+  | {
+      type: 'transformVertices';
+      vertexIndices: number[];
+      translation: Vec3;
+      proportionalRadius?: number;
+      falloff?: 'smooth' | 'linear' | 'constant' | 'sharp';
+    }
+  | { type: 'smoothVertices'; vertexIndices?: number[]; factor: number; repeat: number }
+  | { type: 'mirror'; axis: 0 | 1 | 2; mergeThreshold?: number }
+  | { type: 'shadeSmooth'; smooth: boolean }
+  | {
+      type: 'bevelEdges';
+      edges: Array<[number, number]>;
+      width: number;
+      segments?: number;
+      profile?: number;
+      clampOverlap?: boolean;
+    }
+  | {
+      type: 'loopCut';
+      edge: [number, number];
+      cuts?: number;
+      factor?: number;
+      smoothness?: number;
+      even?: boolean;
+      flipped?: boolean;
+    }
+  | {
+      type: 'bevelVertices';
+      vertexIndices: number[];
+      width: number;
+      segments?: number;
+      profile?: number;
+      clampOverlap?: boolean;
+    }
+  | {
+      type: 'knifeCut';
+      points: Vec3[];
+      viewDirection?: Vec3;
+      cutThrough?: boolean;
+      snap?: 'none' | 'vertex' | 'midpoint';
+      snapDistance?: number;
+      angleSnapDegrees?: number;
+      axis?: 0 | 1 | 2 | null;
+    }
+  | {
+      type: 'bisect';
+      point: Vec3;
+      normal: Vec3;
+      fill?: boolean | undefined;
+      clearInner?: boolean;
+      clearOuter?: boolean;
+    };
+
+const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const scale = (a: Vec3, s: number): Vec3 => [a[0] * s, a[1] * s, a[2] * s];
+const cross = (a: Vec3, b: Vec3): Vec3 => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const length = (a: Vec3) => Math.hypot(a[0], a[1], a[2]);
+const normalize = (a: Vec3): Vec3 => {
+  const len = length(a) || 1;
+  return scale(a, 1 / len);
+};
+
+function validFaces(mesh: BlenderMesh, indices: number[]): number[] {
+  return [...new Set(indices)].filter((i) => i >= 0 && i < mesh.faces.length);
+}
+
+function cloneMesh(mesh: BlenderMesh): BlenderMesh {
+  return {
+    vertices: mesh.vertices.map((v) => [...v] as Vec3),
+    faces: mesh.faces.map((f) => [...f]),
+    ...(mesh.shadeSmooth !== undefined ? { shadeSmooth: mesh.shadeSmooth } : {}),
+  };
+}
+
 function extrudeFaces(
   mesh: BlenderMesh,
   faceIndices: number[],

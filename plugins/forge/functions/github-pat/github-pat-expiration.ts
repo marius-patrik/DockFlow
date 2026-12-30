@@ -1,6 +1,6 @@
 /**
  * Personal access token expiration (PLAN row 57,
- * .agents/notes/requirements/github.md §1). GitHub has no user-token
+ * .agents/requirements/github.md §1). GitHub has no user-token
  * API to list/create/revoke PATs, but every authenticated response
  * for an expiring token carries a
  * `github-authentication-token-expiration` header (for example

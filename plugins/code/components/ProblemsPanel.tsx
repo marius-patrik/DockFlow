@@ -19,7 +19,7 @@ import { filterProblemFiles } from '../functions/filter-problem-files';
 import { getCodeHost } from './code-host/get-code-host';
 
 /**
- * Problems panel (.agents/notes/plans/lsp.md slice 2): every diagnostic from the
+ * Problems panel (.agents/plans/lsp.md slice 2): every diagnostic from the
  * shared LSP host sessions, grouped by file, filterable by severity
  * and text; selecting one opens the file at the diagnostic. Same data
  * agents get from lsp.diagnostics.

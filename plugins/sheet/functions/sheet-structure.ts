@@ -1,5 +1,5 @@
 /**
- * Home Cells structural operations engine (.agents/notes/requirements/sheet-structure.md).
+ * Home Cells structural operations engine (.agents/requirements/sheet-structure.md).
  * Pure functions over SheetWorkbook; procedures run them server-side.
  * Structural edits rewrite references with Excel semantics.
  */

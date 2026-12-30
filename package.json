@@ -4,7 +4,10 @@
   "private": true,
   "workspaces": [
     "packages/client",
+    "packages/core",
+    "packages/framework",
     "packages/lib",
+    "packages/sdk",
     "packages/server",
     "plugins/diagram",
     "plugins/layout",

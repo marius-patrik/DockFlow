@@ -1,7 +1,22 @@
-import { LAYER_COLOURS } from './board';
-
-const inner = (hexes: string[]) =>
-  Object.fromEntries(hexes.map((hex, index) => [`In${index + 1}.Cu`, hex]));
+/**
+ * Board appearance engine (slice 33, .agents/plans/kicad-board-setup.md):
+ * colour themes with JSON import/export, per-layer opacity/solo/
+ * high-contrast display resolution, layer presets/favourites, grid
+ * presets and magnetic-point snapping, stackup entry editing.
+ * Pure functions; server exposes them as `kicad.setup.*` (auto-MCP),
+ * the PCB editor echoes the same engine locally.
+ */
+import { type Board, LAYER_COLOURS, padPosition } from './board';
+import {
+  type BoardAppearance,
+  type BoardDesignSetup,
+  type BoardGrid,
+  boardLayersForSetup,
+  copperLayerNames,
+  type LayerPreset,
+  type StackupEntry,
+  TECHNICAL_LAYERS,
+} from './board-setup';
 
 export interface BoardTheme {
   id: string;

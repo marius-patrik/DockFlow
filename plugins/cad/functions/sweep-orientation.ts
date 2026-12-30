@@ -1,6 +1,6 @@
 /**
  * Solid sweep orientation / twist / scale engine (Fusion parity §4,
- * .agents/notes/requirements/fusion360.md "Sweep: orientation control
+ * .agents/requirements/fusion360.md "Sweep: orientation control
  * (perpendicular, parallel, fixed twist)" and "Sweep: twist angle
  * along path, scale along path"). Pure: given a profile polyline and
  * a path polyline, produce the section polyline at every path station

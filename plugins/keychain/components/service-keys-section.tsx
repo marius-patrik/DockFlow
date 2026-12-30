@@ -29,7 +29,7 @@ import { getKeychainHost } from './keychain-host/get-keychain-host';
 import type { ServiceKeyStatus } from './keychain-host/keychain-host-types';
 
 /**
- * Keychain → Service keys (.agents/notes/requirements/service-keys.md):
+ * Keychain → Service keys (.agents/requirements/service-keys.md):
  * per-account API keys the server uses on the user's behalf (AI
  * provider, AcoustID, scrobbling, OpenSubtitles). Encrypted per
  * account server-side, never

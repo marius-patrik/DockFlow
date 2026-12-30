@@ -28,7 +28,7 @@ describe('debug settings (PLAN 45)', () => {
     ]) {
       expect(debugSettingSpec(key)).toBeDefined();
     }
-    expect(DEBUG_SETTING_SPECS.length).toBeGreaterThanOrEqual(20);
+    expect(DEBUG_SETTING_SPECS).toHaveLength(24);
   });
 
   test('defaults are the VS Code defaults, provenance default', () => {

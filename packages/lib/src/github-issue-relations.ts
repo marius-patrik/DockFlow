@@ -1,6 +1,6 @@
 /**
  * Pure helpers for GitHub issue relationships (parity slice 16,
- * .agents/notes/requirements/github.md §5): sub-issue references + progress, linked
+ * .agents/requirements/github.md §5): sub-issue references + progress, linked
  * pull-request normalisation, saved replies (local — GitHub exposes no
  * saved-replies API), and the issue-to-discussion body (GitHub exposes
  * no convert mutation, so conversion recreates + cross-links).

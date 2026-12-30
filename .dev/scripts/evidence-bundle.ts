@@ -1,14 +1,22 @@
-import { buildBundle } from './build-bundle';
-import { parseNumstat } from './evidence-bundle-parse-numstat';
-import { formatBundle } from './format-bundle';
-
-function git(args: string[]): string {
-  const proc = Bun.spawnSync(['git', ...args], { stdout: 'pipe', stderr: 'pipe' });
-  if (proc.exitCode !== 0) {
-    throw new Error(`git ${args.join(' ')} failed: ${proc.stderr.toString().trim()}`);
-  }
-  return proc.stdout.toString();
-}
+/**
+ * Evidence bundle (.agents/plans/autonomy.md item 13): deterministic
+ * review packet for a slice branch, so review capacity — the stated
+ * bottleneck — is spent on judgement, not on re-deriving facts.
+ *
+ * Usage: bun .dev/scripts/evidence-bundle.ts [branch] [--base main]
+ *        [--json] [--check]
+ * Default branch: current HEAD. --check exits 1 on blockers.
+ *
+ * The bundle states: commits, diff size by area, risk tier + gate,
+ * and same-change evidence checks (tests touched, docs/TODO/what's-new
+ * touched, i18n locale balance, no test weakening, no profile
+ * special-cases, no new suppressions/`any`, no secrets in added
+ * lines). It never claims tests passed — that is verify's job; it
+ * makes missing evidence visible before merge.
+ */
+import { findTestWeakening } from './ci-classify';
+import { classifyRisk, TIER_GATE } from './risk-tier';
+import { scanText } from './secret-scan';
 
 export interface BundleFile {
   path: string;

@@ -5,7 +5,7 @@ import { forecastPreview } from './forecast-preview';
 import { protectedProcedure } from './procedure';
 
 /**
- * Data > Forecast procedures (slice 21, .agents/notes/requirements/sheet-forecast.md),
+ * Data > Forecast procedures (slice 21, .agents/requirements/sheet-forecast.md),
  * spread into the sheet router; auto-project as MCP tools.
  */
 const forecastInput = {

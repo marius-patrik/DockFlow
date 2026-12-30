@@ -10,6 +10,7 @@ import {
   webviewContentSecurityPolicy,
   webviewThemeVariables,
 } from '../../../packages/client/src/lib/vscode-extension-webview';
+import { VSCODE_COLOR_MAP } from '../../../packages/lib/src/vscode-color-map';
 
 const validOptions = {
   viewType: 'acme.preview',
@@ -53,7 +54,7 @@ describe('VS Code extension webview framework (PLAN row 49)', () => {
     expect(theme.variables['--vscode-font-family']).toBe('Inter');
     expect(theme.variables['--vscode-editor-font-size']).toBe('14px');
     expect(theme.missing).toContain('editor.foreground');
-    expect(theme.missing).not.toContain('editor.background');
+    expect(theme.missing.length).toBe(Object.keys(VSCODE_COLOR_MAP).length - 2);
     expect(webviewBodyClasses('high-contrast-light')).toEqual(['vscode-high-contrast-light']);
   });
 

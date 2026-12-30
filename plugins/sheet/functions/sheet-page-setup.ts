@@ -3,7 +3,7 @@ import type { SheetPageSetup, SheetPaperSize } from './sheet-model';
 
 /**
  * Page Layout > Page Setup & Scale to Fit engine
- * (.agents/notes/requirements/sheet-page-setup.md). Pure functions over
+ * (.agents/requirements/sheet-page-setup.md). Pure functions over
  * SheetWorkbook; procedures run them server-side. Row page breaks
  * share the slice-14 outline store; column breaks live on the setup.
  */

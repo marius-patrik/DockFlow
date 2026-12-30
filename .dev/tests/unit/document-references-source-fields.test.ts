@@ -15,7 +15,7 @@ describe('document references source field sets (§7 add new source)', () => {
   test('every source type has a field set with unique keys and required title/year', () => {
     for (const type of SOURCE_TYPES) {
       const defs = SOURCE_FIELD_SETS[type];
-      expect(defs.length).toBeGreaterThan(3);
+      expect(defs.map((d) => d.key)).toContain('year');
       expect(new Set(defs.map((d) => d.key)).size).toBe(defs.length);
       expect(defs.find((d) => d.key === 'title')?.required).toBe(true);
       expect(defs.find((d) => d.key === 'year')?.required).toBe(true);

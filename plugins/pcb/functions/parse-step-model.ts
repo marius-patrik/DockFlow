@@ -1,6 +1,29 @@
-import type { ModelMesh, ParsedModel, Vec3 } from './model-mesh';
-import { MAX_ENTITIES, type StepEntity, type StepValue } from './step-model';
-import { triangulatePolygon } from './triangulate-polygon';
+/**
+ * STEP (ISO 10303-21, AP203/AP214 subset) model parser + faceted export
+ * (PCB slice 41, .agents/plans/kicad-view3d-models.md). Parses polygonal
+ * face bounds (POLY_LOOP, EDGE_LOOP) into triangulated ModelMeshes,
+ * server-side; curved-surface faces without a polygonal bound are
+ * reported in diagnostics, never silently dropped. Corrupt input yields
+ * diagnostics + no meshes so the scene keeps its placeholder box.
+ */
+import { type ModelMesh, type ParsedModel, triangulatePolygon, type Vec3 } from './model-mesh';
+
+type StepValue =
+  | { kind: 'string'; value: string }
+  | { kind: 'number'; value: number }
+  | { kind: 'enum'; value: string }
+  | { kind: 'ref'; value: number }
+  | { kind: 'list'; value: StepValue[] }
+  | { kind: 'typed'; type: string; value: StepValue[] }
+  | { kind: 'null' };
+
+interface StepEntity {
+  id: number;
+  type: string;
+  args: StepValue[];
+}
+
+const MAX_ENTITIES = 2_000_000;
 
 function parseEntities(text: string, diagnostics: string[]): Map<number, StepEntity[]> {
   const entities = new Map<number, StepEntity[]>();

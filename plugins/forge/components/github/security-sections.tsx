@@ -32,7 +32,7 @@ import {
 
 /**
  * Security tab sections beyond alerts (parity slice 12,
- * .agents/notes/requirements/github.md §15): policy + private reporting, advisories,
+ * .agents/requirements/github.md §15): policy + private reporting, advisories,
  * dependency graph + Dependabot config, CodeQL default setup, and
  * delegated push-protection bypass requests. All data flows through
  * the githubSecurity* procedures (packages/server/src/github-security.ts).

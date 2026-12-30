@@ -8,7 +8,7 @@ updated: 2026-12-29
 
 # AGENTS.md — Dockflow
 
-**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md` (root `PLAN.md` symlink); the maintainer's verbatim asks = `.agents/notes/requests/`; detailed plans = `.agents/notes/plans/`; task brief template = `.agents/templates/`; skills = `.agents/skills/`; agent definitions = `.agents/agents/`; plans, requests, decisions and requirements live under `.agents/notes/`, and area notes live there too (e.g. `.agents/notes/resourcepacks.md`) — never as an `AGENTS.md` inside a data/resource-pack folder. Secrets/personal data stay out.
+**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; orchestration/work list = `.agents/PLAN.md`; the maintainer's verbatim asks = `.agents/requests/`; detailed plans = `.agents/plans/`; task brief template = `.agents/templates/`; skills = `.agents/skills/`; agent definitions = `.agents/agents/`; decisions, plans, requests and requirements live directly under `.agents/`, and area notes live in `.agents/notes/` (e.g. `.agents/notes/resourcepacks.md`) — never as an `AGENTS.md` inside a data/resource-pack folder. Secrets/personal data stay out.
 
 ## What this is
 
@@ -35,27 +35,27 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
 - **No profile or person special cases** (hard rule; app is for anyone, no hardcoded assistant/owner identity — per-install config e.g. `DOCKFLOW_ASSISTANT_NAME`): everything
   goes through the customisation system; no profile gets special-case
   components or `if (profile === …)` branches. If a profile look (e.g.
-  VS Code exact match, `.agents/notes/plans/vscode-profile.md`) needs something,
+  VS Code exact match, `.agents/plans/vscode-profile.md`) needs something,
   add a general customisation option usable by all profiles.
 - **Plan first, proper contracts**: before building a
-  feature/system, write the plan + contract in `.agents/notes/plans/` (types,
+  feature/system, write the plan + contract in `.agents/plans/` (types,
   APIs, JSON schemas, hook interfaces, persistence, migration); build
   against it. Implemented behaviour is requirements: every implemented
-  panel and system has current requirements in `.agents/notes/requirements/`
-  (index `.agents/notes/requirements/README.md`, coverage gate-tested against
+  panel and system has current requirements in `.agents/requirements/`
+  (index `.agents/requirements/README.md`, coverage gate-tested against
   the panel registry), updated in the same change when reality changes,
-  linking the detailed future plans in `.agents/notes/plans/`. There is no
+  linking the detailed future plans in `.agents/plans/`. There is no
   contracts directory: a contract is either a plan (future) or
   requirements (implemented). Architecture decisions live in
-  `.agents/notes/decisions/`.
+  `.agents/decisions/`.
 - **Docs positive-only and always current**: PLAN, PRD,
   AGENTS, README, notes and plans state what the system is and does, with
   current facts and next actions. Past info that is useless now is removed,
   not kept: no changelogs, maintenance logs, dated one-off audit/review
   reports, raw evidence dumps or superseded sections in artefacts — git
   history is the record. Stale/negative framing gets rewritten in the same
-  change, never appended to. Volatile positions (PLAN row numbers, counts, dates) live in their canonical artefact only; other docs name the programme, issue or gate instead of pinning a number that renumbering stale-dates. Agents apply this by judgement in the same change; no string-matching gate.
-- **`.agents/PLAN.md` is the canonical work list** (root `PLAN.md` symlink): TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `1. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: TODO = agent-closable work that is not editor parity checklist work or explicitly later work (companion browser extension, hosted instance, dual licence), whatever its priority; BACKLOG = editor parity checklist work plus explicitly later work, carrying the `Editor parity checklist — BACKLOG` or `Later — BACKLOG` marker, Active: no, gate-enforced; DECISIONS = decisions awaiting the maintainer plus anything that is not agent-closable (planning is TODO only while the plan is being written; plan written + approval pending carries the `Needs maintainer approval — do not implement until approved` marker, and a human/host/live-gated row carries the `Not agent-closable — DECISIONS` marker naming its exact blocker, Active: no, lives in DECISIONS — gate-enforced; a partially closable row keeps its agent part in TODO with its gated remainder as a DECISIONS row). Priority P0/P1/P2/P3 shared; rows order within each section by priority band, then dependency/efficiency sequence (unblockers and near-complete work first, programme groups together, separate tracks last in their band — sequence in PLAN frontmatter Order), and a new/moved row inserts at its sequence position; numbers are sequential position 1..N in file order across all sections (every add/remove/move/reorder renumbers same-change via `bun run plan:renumber`). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Active: yes only with live evidence (existing Branch or open PR linked in Status/counts), otherwise Active: no + Branch: —. **One row is one task**: no umbrella, programme or consolidated rows in any section — a row names one deliverable one agent can finish and verify in hours, anything bigger explodes into constituent task rows same-change; checklist work explodes by checklist section group with at most 12 open boxes per row stated in Status/counts (gate: umbrella markers, larger open-box counts and rows without an issue link are refused); Item titles stay short and list-free (gate: at most 72 characters, no semicolon list), detail in Status/counts. Merge driver renumbers on merge; merge-artefacts gate enforces section placement, sequential 1..N, active-with-evidence and single-task titles.
+  change, never appended to. Agents apply this by judgement in the same change; no string-matching gate.
+- **`.agents/PLAN.md` is the canonical work list**: TODO, BACKLOG and DECISIONS are sections in one file, each section containing only its table, all frontmatter (rules + orchestration) at the top. Columns Item (number merged in, `1. Name`) | Priority | Active | Branch | Files | Status/counts — no Section column, the PLAN section is the section. Section rule: TODO = agent-closable work that is not editor parity checklist work or explicitly later work (companion browser extension, hosted instance, dual licence), whatever its priority; BACKLOG = editor parity checklist work plus explicitly later work, carrying the `Editor parity checklist — BACKLOG` or `Later — BACKLOG` marker, Active: no, gate-enforced; DECISIONS = decisions awaiting the maintainer plus anything that is not agent-closable (planning is TODO only while the plan is being written; plan written + approval pending carries the `Needs maintainer approval — do not implement until approved` marker, and a human/host/live-gated row carries the `Not agent-closable — DECISIONS` marker naming its exact blocker, Active: no, lives in DECISIONS — gate-enforced; a partially closable row keeps its agent part in TODO with its gated remainder as a DECISIONS row). Priority P0/P1/P2/P3 shared; rows order within each section by priority band, then dependency/efficiency sequence (unblockers and near-complete work first, programme groups together, separate tracks last in their band — sequence in PLAN frontmatter Order), and a new/moved row inserts at its sequence position; numbers are sequential position 1..N in file order across all sections (every add/remove/move/reorder renumbers same-change via `bun run plan:renumber`). Every completion/merge/request/decision updates the owning PLAN row same-change; todo answers read PLAN complete, no sample. Active: yes only with live evidence (existing Branch or open PR linked in Status/counts), otherwise Active: no + Branch: —. **One row is one task**: no umbrella, programme or consolidated rows in any section — a row names one deliverable one agent can finish and verify in hours, anything bigger explodes into constituent task rows same-change; checklist work explodes by checklist section group with at most 12 open boxes per row stated in Status/counts (gate: umbrella markers, larger open-box counts and rows without an issue link are refused); Item titles stay short and list-free (gate: at most 72 characters, no semicolon list), detail in Status/counts. Merge driver renumbers on merge; merge-artefacts gate enforces section placement, sequential 1..N, active-with-evidence and single-task titles.
 - **Entire app API as MCP**: AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
@@ -70,7 +70,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
 - **Production commercial grade**: Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
-  `.agents/notes/requirements/ux.md` is the exhaustive prioritised checklist; forms never silently disable submit for invalid input (visible label, inline + summary errors, focus first invalid).
+  `.agents/requirements/ux.md` is the exhaustive prioritised checklist; forms never silently disable submit for invalid input (visible label, inline + summary errors, focus first invalid).
 - **Consistent, polished, unified, powerful**: every
   surface follows the same systems (hooks, spacing token, highlight style,
   context targets, omnibar contributions); polish is a requirement, not a
@@ -86,7 +86,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   (`packages/client/src/components/Tip.tsx`, never native `title=`), omnibar contributions
   (`useOmnibarContribution`). Shell-aware defaults: `detectShellKind()` is the only Tauri probe; browser-reserved Word bindings carry a catalogue `webBinding` remap (align Mod+L/E/R/J native → Mod+Alt+Shift+L/E/R/J web), overrides win both shells.
 - **One global toolbar for every tab** (ADR-0026,
-  contract `.agents/notes/requirements/global-toolbar.md`): `GlobalToolbar` component,
+  contract `.agents/requirements/global-toolbar.md`): `GlobalToolbar` component,
   shell element `toolbar-actions`, titlebar right in profiles
   (shell-layout v3 migration appends it once to saved layouts),
   movable in edit mode, overflow menu, `general.toolbarLabels`
@@ -137,7 +137,7 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   only from a click inside that panel's content (`data-panel-id` ancestry) or its tab,
   never the active panel.
 - Apps may have their own sidebars, consistent with the main sidebar.
-- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/notes/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`packages/server/src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `packages/server/src/db/tables/` (re-exported by `packages/server/src/db/schema.ts`); checked-in migrations live under the server in `packages/server/src/db/migrations/` (`drizzle.config.ts` `out`, shipped in the server archive as `db/migrations/`); db-audit and db-migrations scan `packages/server/src/db/tables/*.ts` (db-uuidv7 tests the helper and named tables) — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
+- Everything persists localStorage + Postgres per account ("data everywhere"); DB contract `.agents/plans/database-design.md` (owner-scoped + FK-indexed tables enforced by `.dev/scripts/db-audit.ts`, UUIDv7 for new user-visible tables via `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`; legacy serial PKs are defects to migrate, § Database design), jsonb payloads + promoted columns). App tables live one-per-file in `packages/client/src/db/tables/` (re-exported by `packages/client/src/db/schema.ts`); checked-in migrations live under the server in `packages/server/src/db/migrations/` (`drizzle.config.ts` `out`, shipped in the server archive as `db/migrations/`); db-audit, db-migrations and db-uuidv7 scanners all include `packages/client/src/db/tables/*.ts` — a scanner that only reads `*-schema.ts` silently drops tables. Workspace invites (`workspace_invites`): hashed single-use expiring tokens, owner/admin issue, admin invites member-only, never grants owner.
 - Save via File menu / Cmd+S. One account control only (sidebar footer); saved popouts restore as floating windows.
 - Unified chrome: sidebar/titlebar/statusbar one shell surface, no borders
   between them, main area rounded inset card, **one uniform gap on all sides**
@@ -195,12 +195,12 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   without being mobile-first, and no grayscale/no-purple palette is imposed.
   No page titles (`<h1>` in app surfaces), one shell sidebar. The user-visible
   name for chat is **Agent**.
-- Motion/focus contract (`.agents/notes/requirements/motion-and-focus.md`): durations/easings
+- Motion/focus contract (`.agents/requirements/motion-and-focus.md`): durations/easings
   from `--motion-*` tokens only; `appearance.motion`
   (system/full/reduced/off, theme-managed) stamps `html[data-motion]`;
   reduced/off + OS query collapse all durations app-wide and gate JS
   motion (dock magnification, icons) via `packages/client/src/lib/motion-preference.ts`
-  (`useReducedMotion`, `.agents/notes/plans/ux-phase5.md`); one 2px
+  (`useReducedMotion`, `.agents/plans/ux-phase5.md`); one 2px
   `var(--ring)` keyboard ring everywhere (global `:focus-visible` fallback
   in index.css); colour/opacity/transform transitions only, panel switches
   instant. UX foundations (`packages/client/src/ux-foundations.css`): pressed feedback, concentric radii, pixel-snapped hairlines (`packages/client/src/lib/pixel-snap/`), touch/density reaching panel controls (audit `.dev/scripts/density-audit.ts --strict`, 0 bypasses), `--border-width` hairline as sole 1px owner (border/divide/ring/outline + hardcoded CSS sites), elevation tokens as sole shadow owner, colour-vision presets, scheduled theme switch and editor/terminal font picker — gate `.dev/tests/unit/ux-foundations.test.ts`.
@@ -213,22 +213,22 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   client renders UI, sends edits, receives results/diffs. Exceptions by
   design: keychain vault crypto (client-side, zero-knowledge) and UI state.
 - Parity: Sheet/Slide/Document (Office), Database, KiCad PCB,
-  Blender 3D, Fusion 360 CAD — implemented requirements and checklists in `.agents/notes/requirements/`,
-  detailed future slice plans in `.agents/notes/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
-  inventories in `.agents/notes/requirements/parity-status.md` (editor parity
+  Blender 3D, Fusion 360 CAD — implemented requirements and checklists in `.agents/requirements/`,
+  detailed future slice plans in `.agents/plans/` (`kicad-editor`, `blender-editor`, `fusion360-editor`),
+  inventories in `.agents/requirements/parity-status.md` (editor parity
   checklist work lives in PLAN BACKLOG; everything else is TODO). Parity means every checklist
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
   `kicad.*` auto-MCP, `.dev/scripts/kicad-smoke.ts`; Blender server-side `packages/client/src/lib/blender/`;
   Fusion OCCT worker. Document includes code mode + content
   controls (module requirements `document-code-merge.md`,
-  `document-content-controls.md` in `.agents/notes/requirements/`).
+  `document-content-controls.md` in `.agents/requirements/`).
 - **Record the maintainer's Dockflow messages verbatim**:
   every Dockflow-related message from the maintainer appended same-turn to
-  `.agents/notes/requests/YYYY-MM-DD.md` (format + redaction rules in its
+  `.agents/requests/YYYY-MM-DD.md` (format + redaction rules in its
   README; skill `record_dockflow_requests`). Source of truth for asks.
 - Dockflow-owned repo config/data is YAML (profile layers ship
   `context-menu.yaml`/`keybindings.yaml`);
-  tool-mandated JSON stays (`.agents/notes/plans/yaml-swap.md`).
+  tool-mandated JSON stays (`.agents/plans/yaml-swap.md`).
 
 ## Performance (lag/input latency first, load second)
 
@@ -244,9 +244,9 @@ Measure and report real numbers (`.dev/scripts/latency-check.ts` medians/frame g
 
 ## Gotchas
 
-Architecture reference detail: [`.agents/notes/requirements/architecture.md`](notes/requirements/architecture.md) (update same-change); this file holds binding rules + gotchas.
+Architecture reference detail: [`.agents/requirements/architecture.md`](requirements/architecture.md) (update same-change); this file holds binding rules + gotchas.
 
-Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requirements/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
+Full list with mechanisms: [`.agents/requirements/gotchas.md`](requirements/gotchas.md) — load it before touching shell layout, settings, floating windows, Scramjet, terminal, or server guards; add new gotchas there same-change. The binding cores that stay here:
 
 - **Path/SSRF guards are shared, never re-implemented per panel:**
   `packages/server/src/workspace-path.ts` (requested + symlink-resolved targets,
@@ -281,7 +281,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   zero dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts`, app run
   in a container in CI), headless screenshot/DOM + flow tests
   (`.dev/scripts/e2e-flow.ts`, `bun run test:e2e`) when Chrome + dev server are
-  available. Contract: `.agents/notes/requirements/test-floor.md`. Exit 1 on any
+  available. Contract: `.agents/requirements/test-floor.md`. Exit 1 on any
   failure; report failures honestly, never silently skip. Test-local rules:
   `.dev/tests/AGENTS.md`; script-local rules: `.dev/scripts/AGENTS.md`.
 - **Preflight before every push:** `bun run preflight` (changed-files
@@ -361,7 +361,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   signing secrets exist (empty signing env must be unset, or Tauri
   codesigns with identity ""); macOS arm64 client cross-compiles on the
   Intel runner.
-- Decisions: `.agents/notes/decisions/` (new numbered ADR per decision, supersede
+- Decisions: `.agents/decisions/` (new numbered ADR per decision, supersede
   don't rewrite). Verify health locally and on the serving host before
   reporting recovery: `curl -s http://127.0.0.1:5173/api/health`.
 
@@ -379,7 +379,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   no shared checkout). One agent = one slot/worktree/branch/port/schema. Related things belong on the same branch: a branch is one related change with atomic commits on it, merged when done — not a branch per row, theme, checkbox or micro-slice. Related commits go on the same branch because they are related, full stop; branch count is merge debt. Follow-up commits for the same related change stack on its branch instead of opening a new one.
   Direct `dev`/`main` commits are blocked by `.dev/scripts/worktree-guard.ts` +
   `.githooks/pre-commit` (escape `DOCKFLOW_ALLOW_MAIN_COMMIT=1`).
-- **Max efficiency = rows closed/hour at high first-pass landing**, never agent count. Frozen closable batch (`bun run efficiency batch`), collision partition by domain/files (one Percy + one Annie coordinator, existing claims override), claims outside PLAN (`bun run efficiency claim/checkpoint/release`), slices do not edit PLAN — integrator updates PLAN once per landed batch. Slice contract: one closable unit, checkpoint at 30–45m, `bun run preflight -- --push` (biome/rules/targeted tests/conflict forecast) before push. WIP follows landing quality (`bun run efficiency metrics`: rows/h, first-pass, held age, slice/branch median, rework, CI, TODO delta; 16 only at ≥90% first-pass and held ≤2, else 10/6). Daemon parallel-forecasts conflicts, serial-merges clean tips, auto-biome-fixes the batch, held reasons lead with the first real error; queued/held tips contained in a queued descendant stack absorb into it instead of claiming twice. A dead/wedged daemon (stale heartbeat) respawns via the watchdog in land-queue status and efficiency metrics, not only at post-commit enqueue. Red dev pauses non-fix landing at the first failed CI job and clears only on a green run on the head or a superseded red head whose replacement stays inconclusive (cancelled/no run) past grace; gh query failure re-queries and clears nothing. Migration-number collisions renumber mechanically at merge (`.dev/scripts/migration-renumber.ts`): the incoming block shifts after dev's last migration with journal, snapshots and tag references rewritten, never a manual renumber round. The database requirements checklist (`.agents/notes/requirements/database.md`) merges semantically at merge (`.dev/scripts/database-requirements-merge.ts`): checkbox lines keyed by title, evidence clauses union, header counts recomputed from the merged boxes; only a true same-box disagreement (opposite checked states, rival `remains:` clauses, delete/modify, prose conflicts) holds. A tip held only on rule-resolved paths (PLAN, append-only union, database checklist, migration renumber) requeues once per dev advance instead of waiting for a new commit on its branch.
+- **Max efficiency = rows closed/hour at high first-pass landing**, never agent count. Frozen closable batch (`bun run efficiency batch`), collision partition by domain/files (one Percy + one Annie coordinator, existing claims override), claims outside PLAN (`bun run efficiency claim/checkpoint/release`), slices do not edit PLAN — integrator updates PLAN once per landed batch. Slice contract: one closable unit, checkpoint at 30–45m, `bun run preflight -- --push` (biome/rules/targeted tests/conflict forecast) before push. WIP follows landing quality (`bun run efficiency metrics`: rows/h, first-pass, held age, slice/branch median, rework, CI, TODO delta; 16 only at ≥90% first-pass and held ≤2, else 10/6). Daemon parallel-forecasts conflicts, serial-merges clean tips, auto-biome-fixes the batch, held reasons lead with the first real error; queued/held tips contained in a queued descendant stack absorb into it instead of claiming twice. A dead/wedged daemon (stale heartbeat) respawns via the watchdog in land-queue status and efficiency metrics, not only at post-commit enqueue. Red dev pauses non-fix landing at the first failed CI job and clears only on a green run on the head or a superseded red head whose replacement stays inconclusive (cancelled/no run) past grace; gh query failure re-queries and clears nothing. Migration-number collisions renumber mechanically at merge (`.dev/scripts/migration-renumber.ts`): the incoming block shifts after dev's last migration with journal, snapshots and tag references rewritten, never a manual renumber round. The database requirements checklist (`.agents/requirements/database.md`) merges semantically at merge (`.dev/scripts/database-requirements-merge.ts`): checkbox lines keyed by title, evidence clauses union, header counts recomputed from the merged boxes; only a true same-box disagreement (opposite checked states, rival `remains:` clauses, delete/modify, prose conflicts) holds. A tip held only on rule-resolved paths (PLAN, append-only union, database checklist, migration renumber) requeues once per dev advance instead of waiting for a new commit on its branch.
 - **Integrator batch-merges locally, automated:** coordinators dispatch
   subagents; the land-queue daemon (`.dev/scripts/land-queue.ts`,
   `bun run land:queue`) is the single integrator for `dev` — post-commit
@@ -429,7 +429,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
 
 ## Autonomy & gates
 
-Plan: `.agents/notes/plans/autonomy.md`. Bottleneck is
+Plan: `.agents/plans/autonomy.md`. Bottleneck is
 verification/integration: deterministic gates first, LLM review second,
 human only for irreversible risk.
 

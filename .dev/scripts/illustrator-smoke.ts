@@ -997,12 +997,11 @@ check(
 );
 
 // Slice 7: formats + prepress.
-const { exportDxf } = await import('../../packages/client/src/lib/illustrator/export-dxf');
-const { exportEps } = await import('../../packages/client/src/lib/illustrator/export-eps');
-const { importDxf } = await import('../../packages/client/src/lib/illustrator/import-dxf');
-const { importEps } = await import('../../packages/client/src/lib/illustrator/import-eps');
+const { exportDxf, exportEps, importDxf, importEps } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/formats'
+);
 const { separations, preflight, planPrintPages, defaultPrintSettings } = await import(
-  '../../packages/client/src/lib/illustrator/prepress'
+  '@dockflow/plugin-vector/functions/illustrator/prepress'
 );
 const slice7Doc = createDocument('Slice 7');
 slice7Doc.colorMode = 'cmyk';
@@ -1139,15 +1138,11 @@ check(
 );
 
 // Slice 8: trace, perspective, variables, graphs, actions, script.
-const { tracePixels } = await import('../../packages/client/src/lib/illustrator/trace-pixels');
-const { defaultTraceOptions } = await import(
-  '../../packages/client/src/lib/illustrator/default-trace-options'
+const { tracePixels, defaultTraceOptions } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/trace'
 );
-const { createGraph } = await import('../../packages/client/src/lib/illustrator/create-graph');
-const { playAction } = await import('../../packages/client/src/lib/illustrator/play-action');
-const { runScript } = await import('../../packages/client/src/lib/illustrator/run-script');
-const { captureDataSet } = await import(
-  '../../packages/client/src/lib/illustrator/capture-data-set'
+const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/automation'
 );
 const { applyDataSet } = await import('../../packages/client/src/lib/illustrator/apply-data-set');
 const { illustratorAutomationProcedures } = await import(
@@ -1225,10 +1220,10 @@ const { evaluateThreeD } = await import(
   '../../packages/client/src/lib/illustrator/evaluate-three-d'
 );
 const { defaultEffect: defaultEffect9 } = await import(
-  '../../packages/client/src/lib/illustrator/effect-catalog'
+  '@dockflow/plugin-vector/functions/illustrator/effect-catalog'
 );
 const { planArtboardExports, quantizePalette, slicesFromGuides } = await import(
-  '../../packages/client/src/lib/illustrator/web-export'
+  '@dockflow/plugin-vector/functions/illustrator/web-export'
 );
 const { illustratorWebProcedures } = await import('../../packages/server/src/illustrator-web');
 check(
@@ -1323,7 +1318,7 @@ const selection11 = {
   ...(await import('../../packages/client/src/lib/illustrator/select-same')),
 };
 const selectionTransform11 = await import(
-  '../../packages/client/src/lib/illustrator/selection-transform'
+  '@dockflow/plugin-vector/functions/illustrator/selection-transform'
 );
 const { illustratorSelectionProcedures } = await import(
   '../../packages/server/src/illustrator-selection'

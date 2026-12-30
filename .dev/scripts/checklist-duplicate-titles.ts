@@ -4,9 +4,9 @@ import { checklistItemTitle } from './checklist-item-title';
 
 if (import.meta.main) {
   const root = path.resolve(import.meta.dir, '../..');
-  const files = readdirSync(path.join(root, '.agents/notes/requirements'))
+  const files = readdirSync(path.join(root, '.agents/requirements'))
     .filter((name) => name.endsWith('.md'))
-    .map((name) => `.agents/notes/requirements/${name}`)
+    .map((name) => `.agents/requirements/${name}`)
     .sort();
   let failures = 0;
   for (const file of files) {

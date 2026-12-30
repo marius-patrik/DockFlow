@@ -1,6 +1,6 @@
 /**
  * Decal chain-faces continuation (Fusion parity §10,
- * .agents/notes/requirements/fusion360.md "Decal: image placed on
+ * .agents/requirements/fusion360.md "Decal: image placed on
  * face, scale/position/opacity, chain faces"). Pure: a decal whose
  * `chainFaces` flag is set continues across adjacent faces instead of
  * floating as one plane (the single-plane quad in render.ts).

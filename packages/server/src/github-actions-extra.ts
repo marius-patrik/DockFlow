@@ -14,7 +14,7 @@ import { protectedProcedure } from './procedure';
 
 /**
  * GitHub Actions completion procedures (parity slice 19,
- * .agents/notes/requirements/github.md §7): workflow file view/edit with shape
+ * .agents/requirements/github.md §7): workflow file view/edit with shape
  * validation, starter-workflow catalogue, and usage/billing minutes
  * aggregated server-side from job durations (the per-run timing
  * endpoint is closing down; job started/completed timestamps plus

@@ -121,10 +121,16 @@ describe('mutation testing adapter (ADR-0038)', () => {
     expect(mutationConfig().mutate).toContain('packages/client/src/lib/cad/solve-sketch.ts');
     expect(mutationConfig().mutate).toContain('packages/client/src/lib/cad/planegcs-primitives.ts');
     expect(MUTATION_TEST_FILES).toContain('./.dev/tests/unit/planegcs-primitives.test.ts');
-    const cadTest = await Bun.file(
-      new URL('.dev/tests/unit/planegcs-primitives.test.ts', root),
-    ).text();
-    expect(cadTest).toContain("from '../../../packages/client/src/lib/cad/planegcs-primitives'");
-    expect(cadTest).toContain("from '../../../packages/client/src/lib/cad/solve-sketch'");
+    const cadImports = (
+      await Bun.file(new URL('.dev/tests/unit/planegcs-primitives.test.ts', root)).text()
+    )
+      .split('\n')
+      .filter((line) => line.startsWith('import '));
+    expect(cadImports).toContain(
+      "import { planegcsPrimitives } from '../../../packages/client/src/lib/cad/planegcs-primitives';",
+    );
+    expect(cadImports).toContain(
+      "import { measureDimension, solveSketch } from '../../../packages/client/src/lib/cad/solve-sketch';",
+    );
   });
 });

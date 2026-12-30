@@ -27,7 +27,7 @@ import { requireDb } from './require-db';
 
 /**
  * Music library residency (slice 34, contract
- * .agents/notes/plans/music-residency.md): track locations, playback
+ * .agents/plans/music-residency.md): track locations, playback
  * resolution, badges/filters, manifest diff and quota usage.
  * Owner-scoped; extra copies persist in external_refs.
  */

@@ -54,7 +54,7 @@ import { SshIdentitySettings } from './SshIdentitySettings';
  * Host switcher (account menu by default; shell element `host-switcher`
  * placeable in any bar instead):
  * one button + menu for the SSH host every host-bound feature follows
- * (.agents/notes/plans/ssh-hosts.md). Local is the built-in default; the menu's
+ * (.agents/plans/ssh-hosts.md). Local is the built-in default; the menu's
  * Manage item configures hosts: add/edit/delete/test, and the
  * account's own SSH identity (config import + keys).
  */

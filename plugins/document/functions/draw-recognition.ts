@@ -1,3 +1,17 @@
+/**
+ * Ink to Text / Ink to Math recognition (Word Draw parity §4):
+ * $1-style point-cloud template matching over printed capitals,
+ * digits and math symbols, with x-gap character segmentation.
+ * Runs server-side via document.draw.recognize; pure engine shared
+ * with the Draw bar. Contract: .agents/requirements/document-draw.md.
+ */
+import { type InkStroke, strokeBounds } from './draw';
+
+const clamp = (value: number, min: number, max: number) =>
+  Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : min;
+const dist = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+  Math.hypot(a.x - b.x, a.y - b.y);
+
 /** Template strokes in a unit box, y down. Printed capitals + digits. */
 export const GLYPHS: Record<string, [number, number][][]> = {
   A: [

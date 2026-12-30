@@ -11,14 +11,29 @@ import { edgeThemeSize } from './edge-areas-edge-theme-size';
 import { edgeMinSize } from './edge-min-size';
 import { isSecondaryLocation } from './is-secondary-location';
 
-/** Persist a flipped location after a side conflict. Merges into the
- * stored settings record, NOT updateSettingsValues' in-memory snapshot:
- * conflict resolution can run during initLayout, before applySettings
- * has loaded the user's values into that snapshot (it still holds
- * defaults), and merging into defaults would wipe their settings. */
-function persistSetting(key: string, value: string) {
-  updateSettingsValues({ ...loadLocalSettings().values, [key]: value });
-}
+// --- secondary edge areas ----------------------------------------------------
+// Two Dockview edge groups (built-in EdgeGroup module in dockview-core
+// 8.11, not enterprise: AutoHide/AutoEdgeGroup are, and are not used):
+// the secondary PANEL (bottom/right/left/top, `general.
+// secondaryPanelLocation`) and the sidebar TAB AREA (left/right only,
+// independent of the primary shell sidebar: its own
+// `general.secondarySidebarSide/Width`, so primary-right +
+// secondary-left shows both at once — see
+// .agents/plans/one-shell-sidebar.md). Same Dockview instance as the
+// main grid, so tab drag between
+// either area and main (and between the two areas), the group header
+// actions (+ / layout controls) and sash resizing are all native.
+// Toggle-off is setEdgeGroupVisible(false): hidden, tabs retained.
+// Group ids are fixed so a restored layout's edge groups are
+// recognisable as ours.
+//
+// Dockview allows ONE edge group per position (addEdgeGroup throws on a
+// duplicate), so the panel and the sidebar cannot both sit on the same
+// side. Conflict rule: the area being opened/moved takes its configured
+// side and the other area flips to the opposite side (tabs, size and
+// open intent preserved; its store location + setting are updated so
+// the UI tells the truth). A straight side-swap routes the panel
+// through bottom temporarily, since the sidebar cannot go there.
 
 export const SECONDARY_GROUP_ID = 'dockflow-secondary';
 

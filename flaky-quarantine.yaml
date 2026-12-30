@@ -1,2 +1,2 @@
-comment: "Flaky-test quarantine registry (.agents/notes/plans/autonomy.md item 13). The only legal way to skip a test: each entry needs file, test name substring, owner, reason, added and expires (max 30 days). Expired/stale/unregistered skips fail .dev/scripts/flaky-quarantine.ts in verify. Count trends to zero."
+comment: "Flaky-test quarantine registry (.agents/plans/autonomy.md item 13). The only legal way to skip a test: each entry needs file, test name substring, owner, reason, added and expires (max 30 days). Expired/stale/unregistered skips fail .dev/scripts/flaky-quarantine.ts in verify. Count trends to zero."
 entries: []

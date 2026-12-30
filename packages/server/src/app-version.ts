@@ -5,7 +5,7 @@ import packageJson from '../../../package.json';
 
 /**
  * Server-side app version: derived live from the git commit count at
- * first use (.agents/notes/plans/commit-count-versioning.md), so ACP/LSP/MCP
+ * first use (.agents/plans/commit-count-versioning.md), so ACP/LSP/MCP
  * client identities report the exact commit the server runs from.
  * Deployments without a .git directory fall back to the stamped
  * package.json version. `DOCKFLOW_COMMIT_COUNT` overrides for packaged

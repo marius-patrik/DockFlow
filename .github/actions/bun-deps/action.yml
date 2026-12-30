@@ -26,7 +26,9 @@ inputs:
 runs:
   using: composite
   steps:
-    # Linux VM pool runners ship Bun on PATH and sit behind an
+    # Linux VM pool runners ship Bun installed but not necessarily
+    # on the runner PATH (Percy VM ephemeral runners: bun at
+    # /opt/hatch-image/bin/bun, PATH lacks it) and sit behind an
     # egress proxy that refuses setup-bun's release download
     # (407, measured 2026-12-30); use the installed Bun there.
     - name: Set up Bun
@@ -35,10 +37,25 @@ runs:
       with:
         bun-version: ${{ inputs.bun-version }}
 
+    # GITHUB_PATH applies to subsequent steps, so this must be its
+    # own step before any `bun` invocation below.
+    - name: Add installed Bun to PATH (Linux self-hosted)
+      if: runner.environment != 'github-hosted' && runner.os != 'Windows'
+      shell: bash
+      run: |
+        for dir in /opt/hatch-image/bin "$HOME/.bun/bin"; do
+          if [ -x "$dir/bun" ]; then
+            echo "$dir" >> "$GITHUB_PATH"
+          fi
+        done
+
     - name: Verify installed Bun (Linux self-hosted)
       if: runner.environment != 'github-hosted' && runner.os != 'Windows'
       shell: bash
-      run: bun --version
+      run: |
+        export PATH="$HOME/.bun/bin:$PATH"
+        echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+        bun --version
 
     - name: Restore node_modules cache
       if: runner.environment == 'github-hosted'
@@ -54,6 +71,8 @@ runs:
           plugins/document/node_modules
           plugins/layout/node_modules
           plugins/sheet/node_modules
+          plugins/image/node_modules
+          plugins/vector/node_modules
         key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
 
     - name: Cache Bun dependencies
@@ -68,9 +87,17 @@ runs:
     # `shell: bash` on Windows resolves to the WSL stub (no distro
     # on the self-hosted runner) and fails; PowerShell runs bun fine.
     - name: Install dependencies
-      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows'
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows' && runner.environment == 'github-hosted'
       shell: bash
       run: bun install --frozen-lockfile
+
+    # Linux VM pool: dugite postinstall downloads through the
+    # egress proxy and fails SSL (measured 2026-12-30); format/
+    # static shards need no postinstall binaries (system git).
+    - name: Install dependencies (Linux self-hosted)
+      if: steps.node-modules.outputs.cache-hit != 'true' && runner.os != 'Windows' && runner.environment != 'github-hosted'
+      shell: bash
+      run: bun install --frozen-lockfile --ignore-scripts
 
     - name: Install dependencies (Windows)
       if: steps.node-modules.outputs.cache-hit != 'true' && runner.os == 'Windows'
@@ -90,4 +117,6 @@ runs:
           plugins/document/node_modules
           plugins/layout/node_modules
           plugins/sheet/node_modules
+          plugins/image/node_modules
+          plugins/vector/node_modules
         key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}

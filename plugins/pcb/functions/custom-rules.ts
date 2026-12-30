@@ -1,6 +1,6 @@
 /**
  * Custom design rules (`.kicad_dru`, slice 35,
- * .agents/notes/requirements/kicad-custom-rules.md): parser with line/column errors,
+ * .agents/requirements/kicad-custom-rules.md): parser with line/column errors,
  * canonical serializer, condition language over item descriptors,
  * constraint catalogue, file-order resolution with provenance, and
  * board item descriptors for DRC/tester. Pure; the server exposes it

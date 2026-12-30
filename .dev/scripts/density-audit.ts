@@ -8,6 +8,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { panelDensityAudit } from '../../packages/client/src/lib/density/panel-density-audit';
+import { toPosixPath } from './posix-path';
 
 function panelSources(dir: string): { path: string; source: string }[] {
   const out: { path: string; source: string }[] = [];
@@ -15,7 +16,10 @@ function panelSources(dir: string): { path: string; source: string }[] {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) out.push(...panelSources(full));
     else if (entry.endsWith('.tsx'))
-      out.push({ path: relative(process.cwd(), full), source: readFileSync(full, 'utf8') });
+      out.push({
+        path: toPosixPath(relative(process.cwd(), full)),
+        source: readFileSync(full, 'utf8'),
+      });
   }
   return out;
 }
