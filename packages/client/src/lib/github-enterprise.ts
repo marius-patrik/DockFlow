@@ -13,7 +13,7 @@ export const GITHUB_DOTCOM = 'github.com';
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
 /** IETF special-use TLDs that can never be a GHES host (see below). */
-const RESERVED_TLDS = new Set(['test', 'example', 'invalid', 'local', 'onion', 'alt']);
+const _RESERVED_TLDS = new Set(['test', 'example', 'invalid', 'local', 'onion', 'alt']);
 
 /** Private/loopback/reserved literal IPs are never a GHES host (SSRF guard). */
 function isPrivateIpLiteral(host: string): boolean {
@@ -44,7 +44,7 @@ function isPrivateIpLiteral(host: string): boolean {
  * DNS names would walk straight past the private-IP guard above and
  * point the sessions/security-log handoff at loopback.
  */
-function isNonCanonicalNumericHost(labels: string[]): boolean {
+function _isNonCanonicalNumericHost(labels: string[]): boolean {
   if (!labels.every((label) => /^(?:0x[0-9a-f]+|\d+)$/.test(label))) return false;
   return !(
     labels.length === 4 &&
