@@ -19,6 +19,13 @@ import {
   ignoreExtensionUpdate,
   planExtensionUpdates,
 } from '@dockflow/client/lib/vscode-extension-updates';
+import {
+  applyExtensionAction,
+  extensionEnablementCounts,
+  planExtensionInstall,
+  planExtensionUninstall,
+  resolveExtensionEnablement,
+} from '@dockflow/client/lib/vscode-extension-lifecycle';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
@@ -245,66 +252,92 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extensions parity (§14, PLAN row 49): validate a
-   * `.vscode/extensions.json` payload, resolve its recommendations
-   * against the installed set, and apply an Extensions view query
-   * (`@installed` etc.) to a caller-supplied catalogue. Pure
-   * computation; no extension host, nothing installs or updates.
+   * VS Code extension lifecycle (parity §14, PLAN row 49): resolve
+   * effective enablement (workspace override over global over
+   * default), optionally apply one install/uninstall/enable/disable
+   * action, and plan installs (dependencies + packs) and an
+   * uninstall (dependents named). Pure computation; no extension
+   * host, nothing downloads, installs or runs.
    */
-  extensionsRecommendations: protectedProcedure
+  extensionsLifecycle: protectedProcedure
     .input(
       z.object({
-        extensions: z.unknown(),
         installed: z
-          .array(
-            z.union([
-              z.string().max(200),
-              z.object({
-                id: z.string().max(200),
-                version: z.string().max(100).optional(),
-                enabled: z.boolean().optional(),
-              }),
-            ]),
-          )
-          .max(1000)
-          .optional(),
-        ignoreRecommendations: z.boolean().optional(),
-        query: z.string().max(500).optional(),
-        catalogue: z
           .array(
             z.object({
               id: z.string().max(200),
-              displayName: z.string().max(300).optional(),
-              description: z.string().max(2000).optional(),
-              categories: z.array(z.string().max(100)).max(50).optional(),
-              installed: z.boolean().optional(),
+              version: z.string().max(100).optional(),
               builtin: z.boolean().optional(),
               enabled: z.boolean().optional(),
-              updateAvailable: z.boolean().optional(),
-              recommended: z.boolean().optional(),
-              installs: z.number().nonnegative().optional(),
-              rating: z.number().min(0).max(5).optional(),
+              extensionDependencies: z.array(z.string().max(200)).max(100).optional(),
+              extensionPack: z.array(z.string().max(200)).max(100).optional(),
             }),
           )
-          .max(1000)
+          .max(1000),
+        workspaceOverrides: z.record(z.string().max(200), z.boolean()).optional(),
+        action: z
+          .object({
+            kind: z.enum([
+              'install',
+              'uninstall',
+              'enable',
+              'disable',
+              'enable-workspace',
+              'disable-workspace',
+              'clear-workspace-override',
+            ]),
+            id: z.string().max(200),
+            version: z.string().max(100).optional(),
+            builtin: z.boolean().optional(),
+            extensionDependencies: z.array(z.string().max(200)).max(100).optional(),
+            extensionPack: z.array(z.string().max(200)).max(100).optional(),
+          })
           .optional(),
+        installPlan: z
+          .object({
+            requested: z.array(z.string().max(200)).max(100),
+            catalogue: z
+              .array(
+                z.object({
+                  id: z.string().max(200),
+                  version: z.string().max(100).optional(),
+                  builtin: z.boolean().optional(),
+                  enabled: z.boolean().optional(),
+                  extensionDependencies: z.array(z.string().max(200)).max(100).optional(),
+                  extensionPack: z.array(z.string().max(200)).max(100).optional(),
+                }),
+              )
+              .max(1000),
+          })
+          .optional(),
+        uninstallPlanId: z.string().max(200).optional(),
       }),
     )
     .mutation(({ input }) => {
-      const { file, issues } = parseExtensionsFile(input.extensions);
-      const parsedQuery = input.query === undefined ? null : parseExtensionsQuery(input.query);
+      const workspaceOverrides = input.workspaceOverrides ?? {};
+      const actionResult = input.action
+        ? applyExtensionAction({ installed: input.installed, workspaceOverrides }, input.action)
+        : null;
+      const state = actionResult?.state ?? { installed: input.installed, workspaceOverrides };
+      const resolved = resolveExtensionEnablement(state.installed, state.workspaceOverrides);
       return {
-        issues,
-        file,
-        resolution: resolveRecommendations(file, input.installed ?? [], {
-          ignoreRecommendations: input.ignoreRecommendations,
-        }),
-        query: parsedQuery?.query ?? null,
-        queryIssues: parsedQuery?.issues ?? [],
-        results:
-          parsedQuery && input.catalogue
-            ? filterExtensions(input.catalogue, parsedQuery.query)
-            : null,
+        action: actionResult
+          ? { applied: actionResult.applied, issues: actionResult.issues }
+          : null,
+        state,
+        extensions: resolved.extensions,
+        issues: resolved.issues,
+        counts: extensionEnablementCounts(resolved.extensions),
+        installPlan: input.installPlan
+          ? planExtensionInstall(
+              input.installPlan.requested,
+              input.installPlan.catalogue,
+              state.installed,
+            )
+          : null,
+        uninstallPlan: input.uninstallPlanId
+          ? planExtensionUninstall(input.uninstallPlanId, state.installed)
+          : null,
       };
     }),
 });
