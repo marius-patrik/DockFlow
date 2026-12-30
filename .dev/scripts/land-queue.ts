@@ -15,7 +15,11 @@
  *   bun run land:queue enqueue <branch...> [--ensure]
  *   bun run land:queue prune <branch...>  # drop held, no-remote entries
  *                                         # an operator verified superseded
- *   bun run land:queue ensure          # start daemon if absent
+ *   bun run land:queue ensure          # start daemon if absent,
+ *                                      # respawn if dead/wedged
+ *   bun run land:queue watchdog        # respawn only a daemon
+ *                                      # that was running here and
+ *                                      # died or stopped heartbeating
  *   bun run land:queue daemon [--once] [--interval-ms 15000] [--limit 12]
  *   bun run land:queue stop
  *
@@ -31,10 +35,18 @@
  * A migration-number collision is not a hold: the forecast
  * passes it and the merge renumbers the incoming migration
  * block after dev's last migration (migration-renumber.ts).
+ * Queued/held tips contained in a queued descendant stack are
+ * absorbed into it (absorbContained) instead of claiming both.
  * CI on the dev head is checked before every claim: the first
  * job to conclude in failure pauses non-fix landing (fix
- * branches keep claiming) until a CI run on the dev head fully
- * succeeds. External/df/screenshots branches are never touched.
+ * branches keep claiming); the pause clears only on a fully
+ * successful run on the head, or when the red head is
+ * superseded and the new head stays inconclusive (cancelled/
+ * no run) past the grace window — a failed gh query re-queries
+ * next cycle and clears nothing. Status and efficiency metrics
+ * run the daemon watchdog, so a dead or wedged daemon respawns
+ * between commits, not only at the next post-commit enqueue.
+ * External/df/screenshots branches are never touched.
  */
 import { spawn } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -52,9 +64,11 @@ import {
 import path from 'node:path';
 import { firstError } from './efficiency';
 import {
-  applyCiObservation,
+  applyCiCheck,
   type CiJobObservation,
   claimBatch,
+  type DaemonInfo,
+  daemonWatchdog,
   emptyState,
   enqueueEntries,
   type HeldVerdict,
@@ -63,6 +77,7 @@ import {
   type QueueEntry,
   type QueueState,
   requeueStaleClaims,
+  selectCiRun,
   settleEntries,
   sortQueue,
 } from './land-queue-state';
@@ -77,11 +92,17 @@ import {
 import { isMigrationCollisionPath } from './migration-renumber';
 
 export {
+  absorbContained,
+  applyCiCheck,
   applyCiObservation,
+  type CiCheck,
   type CiJobObservation,
   type CiRunObservation,
   type CiVerdict,
   claimBatch,
+  type DaemonInfo,
+  daemonWatchdog,
+  effectivePriority,
   enqueueEntries,
   type HeldVerdict,
   isEmptyPreCreated,
@@ -91,6 +112,7 @@ export {
   type QueueStatus,
   queuePriority,
   requeueStaleClaims,
+  selectCiRun,
   settleEntries,
   sortQueue,
 } from './land-queue-state';
@@ -184,16 +206,23 @@ async function updateState(dir: string, fn: (s: QueueState) => QueueState): Prom
   });
 }
 
-function daemonInfo(dir: string): { pid: number; alive: boolean; heartbeatAt?: string } | null {
+function daemonInfo(dir: string): (DaemonInfo & { token?: string }) | null {
   const file = path.join(dir, 'daemon.json');
   if (!existsSync(file)) return null;
   try {
-    const parsed = JSON.parse(readFileSync(file, 'utf8')) as { pid: number; heartbeatAt?: string };
+    const parsed = JSON.parse(readFileSync(file, 'utf8')) as {
+      pid: number;
+      heartbeatAt?: string;
+      intervalMs?: number;
+      token?: string;
+    };
     return { ...parsed, alive: pidAlive(parsed.pid) };
   } catch {
     return null;
   }
 }
+
+const heartbeatStaleMs = () => Number(process.env.DOCKFLOW_LAND_QUEUE_HEARTBEAT_STALE_MS ?? 90_000);
 
 async function integratorWorktree(): Promise<string> {
   if (process.env.DOCKFLOW_LAND_QUEUE_WORKTREE) return process.env.DOCKFLOW_LAND_QUEUE_WORKTREE;
@@ -255,6 +284,40 @@ const isCandidate = (b: string) =>
   b.startsWith('agent/') &&
   !b.startsWith('agent/land-batch-') &&
   b !== 'agent/land-queue-daemon-held';
+
+/**
+ * Containment among queue tips for absorbContained: branch ->
+ * branches whose tips contain it. One rev-list per distinct tip
+ * (reachability set), not a merge-base per pair.
+ */
+async function ancestryAmong(
+  tips: { branch: string; sha: string }[],
+): Promise<Map<string, string[]>> {
+  const bySha = new Map<string, string[]>();
+  for (const tip of tips) bySha.set(tip.sha, [...(bySha.get(tip.sha) ?? []), tip.branch]);
+  const reachable = new Map<string, Set<string>>();
+  await Promise.all(
+    [...bySha.keys()].map(async (sha) => {
+      const { code, out } = await git(['rev-list', sha], root);
+      reachable.set(sha, code === 0 ? new Set(lines(out)) : new Set([sha]));
+    }),
+  );
+  const ancestry = new Map<string, string[]>();
+  for (const tip of tips) {
+    const containers: string[] = [];
+    for (const [sha, branches] of bySha) {
+      if (reachable.get(sha)?.has(tip.sha))
+        containers.push(...branches.filter((b) => b !== tip.branch));
+    }
+    if (containers.length > 0) ancestry.set(tip.branch, containers);
+  }
+  return ancestry;
+}
+
+const queueTips = (state: QueueState) =>
+  state.entries
+    .filter((e) => e.status === 'queued' || e.status === 'held' || e.status === 'claimed')
+    .map((e) => ({ branch: e.branch, sha: e.sha }));
 
 async function worktreeMap(): Promise<Map<string, string>> {
   const { out } = await git(['worktree', 'list', '--porcelain'], root);
@@ -639,23 +702,28 @@ async function landClaimed(dir: string, claimedInput: QueueEntry[]): Promise<voi
   }
 }
 
-async function ghJson(args: string[]): Promise<unknown> {
+/** gh query outcome: failure is distinct from an empty result. */
+async function ghJson(args: string[]): Promise<{ ok: boolean; value: unknown }> {
   const proc = Bun.spawn(['gh', ...args], { cwd: root, stdout: 'pipe', stderr: 'pipe' });
   const out = await new Response(proc.stdout).text();
-  if ((await proc.exited) !== 0) return null;
+  if ((await proc.exited) !== 0) return { ok: false, value: null };
   try {
-    return JSON.parse(out) as unknown;
+    return { ok: true, value: JSON.parse(out) as unknown };
   } catch {
-    return null; // gh output shape changed; caller keeps CI state as-is
+    return { ok: false, value: null };
   }
 }
 
 /**
  * Watch CI on the dev head and fold it into the pause state
- * (applyCiObservation): any job concluding in failure pauses
- * non-fix landing immediately, even while the run is still in
- * progress; only a fully successful run unpauses. Runs before
- * claiming each cycle, so a newly red head blocks the next batch.
+ * (applyCiCheck for the exact semantics): any job concluding in
+ * failure pauses non-fix landing immediately, even while the run
+ * is still in progress; only a fully successful run on the head
+ * — or a superseded red head whose replacement stays
+ * inconclusive past the grace window — unpauses. Cancelled/
+ * no-run heads re-query next cycle; a failed gh query clears
+ * nothing and starts no grace. Runs before claiming each cycle,
+ * so a newly red head blocks the next batch.
  */
 async function checkCi(dir: string): Promise<void> {
   const headSha = (
@@ -663,7 +731,29 @@ async function checkCi(dir: string): Promise<void> {
   ).out.trim();
   const sha = headSha || readState(dir).lastDevSha;
   if (!sha) return;
-  const runs = (await ghJson([
+  const graceMs = Number(process.env.DOCKFLOW_LAND_QUEUE_CI_INCONCLUSIVE_GRACE_MS ?? 600_000);
+  const fold = async (check: Parameters<typeof applyCiCheck>[2]) => {
+    let transition = '';
+    await updateState(dir, (s) => {
+      const result = applyCiCheck(s, sha, check, new Date().toISOString(), graceMs);
+      if (result.verdict === 'red' && s.ciRedSha !== sha) {
+        const failed =
+          result.failedJobs.length > 0 ? ` (failed: ${result.failedJobs.join(', ')})` : '';
+        transition = `CI RED on dev ${sha.slice(0, 9)}${failed}; non-fix landing paused, fix branches first`;
+      } else if (result.verdict === 'green' && s.ciRedSha) {
+        transition = `CI green on dev ${sha.slice(0, 9)}; queue unpaused`;
+      } else if (result.verdict === 'superseded') {
+        transition = `CI inconclusive on dev ${sha.slice(0, 9)} past grace; superseded red ${s.ciRedSha?.slice(0, 9)} cleared, queue unpaused`;
+      } else if (result.verdict === 'inconclusive' && s.ciInconclusiveSha !== sha && s.ciRedSha) {
+        transition = `CI inconclusive on dev ${sha.slice(0, 9)} (cancelled/no run); pause stands, re-querying`;
+      } else if (result.verdict === 'query-failed' && s.ciRedSha) {
+        transition = `CI query failed for dev ${sha.slice(0, 9)}; pause stands, re-querying next cycle`;
+      }
+      return result.state;
+    });
+    if (transition) log(transition);
+  };
+  const runsResult = await ghJson([
     'run',
     'list',
     '--branch',
@@ -674,41 +764,48 @@ async function checkCi(dir: string): Promise<void> {
     '20',
     '--json',
     'workflowName,status,conclusion,databaseId',
-  ])) as { workflowName: string; status: string; conclusion: string; databaseId: number }[] | null;
-  const ci = runs?.find((r) => r.workflowName === 'CI');
-  if (!ci) return; // no CI run for this head yet; pause state stands
+  ]);
+  if (!runsResult.ok || !Array.isArray(runsResult.value)) {
+    await fold({ kind: 'query-failed' });
+    return;
+  }
+  const runs = runsResult.value as {
+    workflowName: string;
+    status: string;
+    conclusion: string;
+    databaseId: number;
+  }[];
+  const ci = selectCiRun(runs.map((r) => ({ ...r, conclusion: r.conclusion || null })));
+  if (!ci) {
+    await fold({ kind: 'no-run' });
+    return;
+  }
   let jobs: CiJobObservation[] = [];
   if (!(ci.status === 'completed' && ci.conclusion === 'success')) {
-    const view = (await ghJson(['run', 'view', String(ci.databaseId), '--json', 'jobs'])) as {
-      jobs?: { name?: unknown; status?: unknown; conclusion?: unknown }[];
-    } | null;
-    if (!view && ci.status !== 'completed') {
-      log(`CI jobs query failed for dev ${sha.slice(0, 9)}; pause state unchanged this cycle`);
+    const view = await ghJson(['run', 'view', String(ci.databaseId), '--json', 'jobs']);
+    const viewJobs = (view.value as { jobs?: unknown } | null)?.jobs;
+    if (!view.ok || !Array.isArray(viewJobs)) {
+      // A completed failed run is red on its own; anything else
+      // needs its jobs to prove no job failed, so re-query.
+      if (ci.status === 'completed' && ci.conclusion === 'failure') {
+        await fold({
+          kind: 'run',
+          run: { status: ci.status, conclusion: ci.conclusion, jobs: [] },
+        });
+      } else {
+        await fold({ kind: 'query-failed' });
+      }
       return;
     }
-    jobs = (view?.jobs ?? []).map((job) => ({
-      name: typeof job.name === 'string' ? job.name : 'unknown job',
-      status: typeof job.status === 'string' ? job.status : '',
-      conclusion: typeof job.conclusion === 'string' && job.conclusion ? job.conclusion : null,
-    }));
+    jobs = (viewJobs as { name?: unknown; status?: unknown; conclusion?: unknown }[]).map(
+      (job) => ({
+        name: typeof job.name === 'string' ? job.name : 'unknown job',
+        status: typeof job.status === 'string' ? job.status : '',
+        conclusion: typeof job.conclusion === 'string' && job.conclusion ? job.conclusion : null,
+      }),
+    );
   }
-  let transition = '';
-  await updateState(dir, (s) => {
-    const result = applyCiObservation(s, sha, {
-      status: ci.status,
-      conclusion: ci.conclusion || null,
-      jobs,
-    });
-    if (result.verdict === 'red' && s.ciRedSha !== sha) {
-      const failed =
-        result.failedJobs.length > 0 ? ` (failed: ${result.failedJobs.join(', ')})` : '';
-      transition = `CI RED on dev ${sha.slice(0, 9)}${failed}; non-fix landing paused, fix branches first`;
-    } else if (result.verdict === 'green' && s.ciRedSha) {
-      transition = `CI green on dev ${sha.slice(0, 9)}; queue unpaused`;
-    }
-    return result.state;
-  });
-  if (transition) log(transition);
+  await fold({ kind: 'run', run: { status: ci.status, conclusion: ci.conclusion, jobs } });
 }
 
 async function cycle(dir: string): Promise<void> {
@@ -726,16 +823,26 @@ async function cycle(dir: string): Promise<void> {
   await cleanupMerged(dir);
   const discovered = await discover();
   await pruneHeld(dir);
+  const ancestry = await ancestryAmong([...queueTips(readState(dir)), ...discovered]);
   if (discovered.length > 0) {
-    await updateState(dir, (s) => enqueueEntries(s, discovered));
+    await updateState(dir, (s) => enqueueEntries(s, discovered, undefined, ancestry));
   }
   await checkCi(dir);
   const claimId = randomUUID();
-  const { claimed } = await withStateLock(dir, () => {
-    const result = claimBatch(readState(dir), claimId, process.pid, batchLimit);
+  const { claimed, absorbed } = await withStateLock(dir, () => {
+    const before = readState(dir);
+    const result = claimBatch(before, claimId, process.pid, batchLimit, undefined, ancestry);
     writeState(dir, result.state);
-    return result;
+    const kept = new Set(result.state.entries.map((e) => e.branch));
+    return {
+      claimed: result.claimed,
+      absorbed: before.entries.filter((e) => !kept.has(e.branch)).map((e) => e.branch),
+    };
   });
+  if (absorbed.length > 0)
+    log(
+      `absorbed ${absorbed.length} contained tip(s) into descendant stack: ${absorbed.join(', ')}`,
+    );
   if (claimed.length === 0) {
     const state = readState(dir);
     const counts = state.entries.reduce<Record<string, number>>((acc, e) => {
@@ -774,16 +881,31 @@ function scriptHash(): string {
 async function daemon(dir: string): Promise<number> {
   mkdirSync(dir, { recursive: true });
   const existing = daemonInfo(dir);
-  if (existing?.alive && existing.pid !== process.pid) {
+  if (
+    existing?.alive &&
+    existing.pid !== process.pid &&
+    daemonWatchdog(existing, Date.now(), heartbeatStaleMs()) === 'healthy'
+  ) {
     log(`daemon already running pid ${existing.pid}`);
     return 0;
   }
-  const writeDaemon = () =>
+  if (existing?.alive && existing.pid !== process.pid)
+    log(`taking over from wedged daemon pid ${existing.pid} (stale heartbeat)`);
+  const token = randomUUID();
+  const writeDaemon = () => {
+    // A watchdog takeover owns daemon.json now: stop heartbeating
+    // so the new daemon's liveness is the one on record, and exit
+    // between cycles below instead of landing in parallel.
+    if (daemonInfo(dir)?.token !== token) return;
     writeFileSync(
       path.join(dir, 'daemon.json'),
-      `${JSON.stringify({ pid: process.pid, heartbeatAt: new Date().toISOString() })}\n`,
+      `${JSON.stringify({ pid: process.pid, heartbeatAt: new Date().toISOString(), intervalMs, token })}\n`,
     );
-  writeDaemon();
+  };
+  writeFileSync(
+    path.join(dir, 'daemon.json'),
+    `${JSON.stringify({ pid: process.pid, heartbeatAt: new Date().toISOString(), intervalMs, token })}\n`,
+  );
   const heartbeat = setInterval(writeDaemon, Math.max(1000, intervalMs));
   const startHash = scriptHash();
   log(`daemon started pid ${process.pid}, interval ${intervalMs}ms, limit ${batchLimit}`);
@@ -797,6 +919,10 @@ async function daemon(dir: string): Promise<number> {
         );
       }
       if (args.includes('--once')) return 0;
+      if (daemonInfo(dir)?.token !== token) {
+        log('daemon superseded by watchdog takeover; exiting');
+        return 0;
+      }
       if (scriptHash() !== startHash) {
         log('land-queue script changed; restarting daemon on new code');
         clearInterval(heartbeat);
@@ -811,12 +937,17 @@ async function daemon(dir: string): Promise<number> {
   }
 }
 
-async function ensureDaemon(dir: string): Promise<void> {
-  const existing = daemonInfo(dir);
-  if (existing?.alive) {
-    log(`daemon already running pid ${existing.pid}`);
-    return;
+/** True when /proc proves the pid is a land-queue daemon. */
+function pidIsLandQueueDaemon(pid: number): boolean | null {
+  try {
+    const cmdline = readFileSync(`/proc/${pid}/cmdline`, 'utf8');
+    return cmdline.includes('land-queue') && cmdline.includes('daemon');
+  } catch {
+    return null; // no /proc (or pid gone): identity unproven
   }
+}
+
+async function spawnDaemon(dir: string, say: (m: string) => void = log): Promise<void> {
   mkdirSync(dir, { recursive: true });
   const logFd = openSync(path.join(dir, 'daemon.log'), 'a');
   const integrator = await integratorWorktree();
@@ -830,7 +961,50 @@ async function ensureDaemon(dir: string): Promise<void> {
     env: process.env,
   });
   child.unref();
-  log(`daemon spawned pid ${child.pid}, log ${path.join(dir, 'daemon.log')}`);
+  say(`daemon spawned pid ${child.pid}, log ${path.join(dir, 'daemon.log')}`);
+}
+
+/**
+ * Ensure a daemon: first-start when absent, leave a healthy one
+ * alone, respawn a dead one, and take over from a wedged one
+ * (alive pid, stale heartbeat). A wedged pid is signalled only
+ * when /proc proves it is a land-queue daemon — a reused pid is
+ * never killed; the new daemon's takeover token supersedes it
+ * either way. With `watchdogOnly`, an absent daemon stays absent
+ * (status/metrics respawn, they do not first-start).
+ */
+async function ensureDaemon(dir: string, watchdogOnly = false): Promise<void> {
+  // Watchdog runs inside status/metrics output: keep stdout clean.
+  const say = watchdogOnly ? (m: string) => console.error(`land-queue ${m}`) : log;
+  const existing = daemonInfo(dir);
+  const verdict = daemonWatchdog(existing, Date.now(), heartbeatStaleMs());
+  if (verdict === 'healthy') {
+    if (!watchdogOnly) log(`daemon already running pid ${existing?.pid}`);
+    return;
+  }
+  if (verdict === 'absent' && watchdogOnly) return;
+  if (verdict === 'dead') say(`daemon pid ${existing?.pid} dead; respawning`);
+  if (verdict === 'stale-heartbeat' && existing) {
+    say(
+      `daemon pid ${existing.pid} heartbeat stale since ${existing.heartbeatAt ?? 'unknown'}; respawning`,
+    );
+    if (pidIsLandQueueDaemon(existing.pid)) {
+      try {
+        process.kill(existing.pid, 'SIGTERM');
+      } catch {
+        /* died between probe and signal */
+      }
+      for (let i = 0; i < 20 && pidAlive(existing.pid); i++) await Bun.sleep(100);
+      if (pidAlive(existing.pid) && pidIsLandQueueDaemon(existing.pid)) {
+        try {
+          process.kill(existing.pid, 'SIGKILL');
+        } catch {
+          /* died between probe and signal */
+        }
+      }
+    }
+  }
+  await spawnDaemon(dir, say);
 }
 
 async function pruneCommand(dir: string): Promise<number> {
@@ -876,7 +1050,10 @@ async function enqueueCommand(dir: string): Promise<number> {
       ).out.trim();
     if (sha) incoming.push({ branch, sha, explicit: true });
   }
-  if (incoming.length > 0) await updateState(dir, (s) => enqueueEntries(s, incoming));
+  if (incoming.length > 0) {
+    const ancestry = await ancestryAmong([...queueTips(readState(dir)), ...incoming]);
+    await updateState(dir, (s) => enqueueEntries(s, incoming, undefined, ancestry));
+  }
   log(`enqueued ${incoming.map((i) => i.branch).join(', ') || 'nothing'}`);
   if (args.includes('--ensure')) await ensureDaemon(dir);
   return 0;
@@ -889,6 +1066,10 @@ async function main(): Promise<number> {
     await ensureDaemon(dir);
     return 0;
   }
+  if (command === 'watchdog') {
+    await ensureDaemon(dir, true);
+    return 0;
+  }
   if (command === 'stop') {
     const info = daemonInfo(dir);
     if (info?.alive) process.kill(info.pid, 'SIGTERM');
@@ -898,6 +1079,9 @@ async function main(): Promise<number> {
   }
   if (command === 'prune') return pruneCommand(dir);
   if (command === 'enqueue') return enqueueCommand(dir);
+  // Status is a watchdog point: a dead/wedged daemon respawns
+  // here between commits; --no-ensure keeps status read-only.
+  if (!args.includes('--no-ensure')) await ensureDaemon(dir, true);
   const state = readState(dir);
   const info = daemonInfo(dir);
   console.log(
