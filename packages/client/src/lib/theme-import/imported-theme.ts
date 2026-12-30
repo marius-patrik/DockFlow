@@ -1,12 +1,4 @@
-/**
- * One imported foreign theme file, normalised: a display name, which
- * mode its colours belong to, and registered Dockflow theme vars.
- * `profileFromFiles` (theme-stack) wraps this into a colour-only
- * user profile. See .agents/notes/plans/styling-theme-import.md.
- */
-export interface ImportedTheme {
-  name: string;
-  description: string;
-  light: boolean;
-  vars: Record<string, string>;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/theme-import/imported-theme' in new code. */
+export * from '@dockflow/lib/theme-import/imported-theme';

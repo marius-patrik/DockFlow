@@ -38,7 +38,9 @@ mock.module('@/lib/layout', () => ({
 }));
 mock.module('@/store/app-store', () => ({
   registerEditorOpener: () => {},
+  activeFilePathFromPanelId: () => null,
   useAppStore: Object.assign(() => null, {
+    subscribe: () => () => {},
     getState: () => ({
       previewFile: null,
       pinnedPanelIds: [],

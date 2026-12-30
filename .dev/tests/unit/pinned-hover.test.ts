@@ -78,7 +78,7 @@ describe('settings, profile data, theme vars', () => {
     expect(SETTING_DEFAULTS['general.pinnedHoverDelay']).toBe(600);
     expect(THEME_MANAGED_KEYS).toContain('general.pinnedHoverPreview');
     expect(THEME_MANAGED_KEYS).toContain('general.pinnedHoverDelay');
-    const shellLayout = readSourceWithParts('packages/client/src/lib/shell-layout.ts');
+    const shellLayout = readSourceWithParts('packages/lib/src/shell-layout.ts');
     expect(shellLayout).toContain("'general.pinnedHoverPreview'");
     expect(shellLayout).toContain("'general.pinnedHoverDelay'");
   });

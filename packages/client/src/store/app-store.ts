@@ -1,3 +1,4 @@
+import type { OmnibarLocation, TabDisplay } from '@dockflow/lib/shell-host/shell-host-types';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
@@ -50,7 +51,7 @@ export interface LayoutBlob {
   };
 }
 
-export type OmnibarLocation = 'header' | 'statusbar' | 'activity-bar' | 'hidden' | 'floating';
+export type { OmnibarLocation, TabDisplay } from '@dockflow/lib/shell-host/shell-host-types';
 
 /** Active repo (repo selector, .agents/notes/plans/repo-selector.md). */
 export interface ActiveRepo {
@@ -58,7 +59,6 @@ export interface ActiveRepo {
   label: string;
   fullName: string | null;
 }
-export type TabDisplay = 'icon' | 'icon-text' | 'text';
 
 interface AppState {
   /** Id of the currently active Dockview panel, mirrored from Dockview events. */

@@ -324,11 +324,15 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--background': [
     {
       area: 'client',
-      count: 20,
+      count: 18,
     },
     {
       area: 'index.css',
       count: 3,
+    },
+    {
+      area: 'lib',
+      count: 2,
     },
   ],
   '--badge-font-size': [

@@ -122,11 +122,11 @@ describe('account mirror scoping (§12)', () => {
       'packages/client/src/panels/SheetPanel/use-sheet-panel.tsx',
       'packages/client/src/panels/illustrator-state.ts',
       'packages/client/src/panels/BlenderPanel.tsx',
-      'packages/client/src/lib/settings-history/settings-history-store.ts',
+      'packages/lib/src/settings-history/settings-history-store.ts',
     ]) {
       expect(read(path)).toContain('ScopedMirror');
     }
-    expect(read('packages/client/src/lib/account-mirror/read-scoped-mirror.ts')).toContain(
+    expect(read('packages/lib/src/account-mirror/read-scoped-mirror.ts')).toContain(
       'accountMirrorKey',
     );
   });

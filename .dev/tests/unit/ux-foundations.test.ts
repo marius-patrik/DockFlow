@@ -200,10 +200,13 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     const uses = indexCss.match(/var\(--motion-duration-/g) ?? [];
     expect(uses.length).toBeGreaterThan(20);
     // Menus/popovers/selects animate from their anchor origin.
-    for (const ui of ['dropdown-menu', 'popover', 'select', 'tooltip']) {
-      expect(read(`packages/client/src/components/ui/${ui}.tsx`)).toContain(
-        'origin-(--transform-origin)',
-      );
+    for (const ui of [
+      'packages/client/src/components/ui/dropdown-menu.tsx',
+      'packages/lib/src/components/ui/popover.tsx',
+      'packages/lib/src/components/ui/select.tsx',
+      'packages/lib/src/components/ui/tooltip.tsx',
+    ]) {
+      expect(read(ui)).toContain('origin-(--transform-origin)');
     }
   });
   test('§6 plain border/divide utilities consume the hairline token', () => {
@@ -219,10 +222,10 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
   });
 
   test('§6 ui primitives consume semantic radius tokens, items concentric', () => {
-    expect(read('packages/client/src/components/ui/dialog.tsx')).toContain(
+    expect(read('packages/lib/src/components/ui/dialog.tsx')).toContain(
       'rounded-(--dialog-radius)',
     );
-    expect(read('packages/client/src/components/ui/popover.tsx')).toContain(
+    expect(read('packages/lib/src/components/ui/popover.tsx')).toContain(
       'rounded-(--popover-radius)',
     );
     expect(read('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
@@ -231,12 +234,8 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(read('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
       'rounded-(--menu-item-radius)',
     );
-    expect(read('packages/client/src/components/ui/input.tsx')).toContain(
-      'rounded-(--input-radius)',
-    );
-    expect(read('packages/client/src/components/ui/toast.tsx')).toContain(
-      'rounded-(--toast-radius)',
-    );
+    expect(read('packages/lib/src/components/ui/input.tsx')).toContain('rounded-(--input-radius)');
+    expect(read('packages/lib/src/components/ui/toast.tsx')).toContain('rounded-(--toast-radius)');
     expect(read('packages/client/src/components/ui/command.tsx')).toContain(
       'rounded-(--radius-inner-xl)',
     );
@@ -244,8 +243,8 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
 
   test('§8 focus ring width is the one configurable token on ui primitives', () => {
     for (const file of [
-      'packages/client/src/components/ui/button.tsx',
-      'packages/client/src/components/ui/input.tsx',
+      'packages/lib/src/components/ui/button.tsx',
+      'packages/lib/src/components/ui/input.tsx',
       'packages/client/src/components/ui/tabs.tsx',
       'packages/client/src/components/ui/switch.tsx',
     ])
@@ -292,10 +291,10 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     expect(read('packages/client/src/panels/terminal-panel/CommandBlocksDrawer.tsx')).toContain(
       'shadow-(--sheet-shadow)',
     );
-    expect(read('packages/client/src/components/ui/tooltip.tsx')).toContain(
+    expect(read('packages/lib/src/components/ui/tooltip.tsx')).toContain(
       'rounded-(--tooltip-radius)',
     );
-    expect(read('packages/client/src/components/ui/dialog.tsx')).toContain(
+    expect(read('packages/lib/src/components/ui/dialog.tsx')).toContain(
       'rounded-b-(--dialog-radius)',
     );
     expect(read('packages/client/src/components/ui/alert-dialog.tsx')).toContain(

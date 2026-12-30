@@ -41,7 +41,7 @@ export interface DeadKeyEntry {
 }
 
 export interface SourceFile {
-  /** Repo-relative path, e.g. packages/client/src/lib/settings.ts */
+  /** Repo-relative path, e.g. packages/lib/src/settings.ts */
   file: string;
   content: string;
 }
@@ -49,14 +49,14 @@ export interface SourceFile {
 /** Files that define/default/translate/list keys without consuming them. */
 export const NON_CONSUMPTION_FILES: ReadonlySet<string> = new Set([
   'packages/client/src/lib/settings-schema.ts',
-  'packages/client/src/lib/settings-defaults.ts',
+  'packages/lib/src/settings-defaults.ts',
   'packages/client/src/lib/settings-search/setting-synonyms.ts',
   'packages/client/src/lib/help/whats-new.ts',
   'packages/client/src/lib/editor-options/editor-setting-keys.ts',
   'packages/client/src/lib/workbench-options/workspace-setting-keys.ts',
-  'packages/client/src/lib/theme-stack.ts',
-  'packages/client/src/lib/setting-key-aliases.ts',
-  'packages/client/src/lib/migrate-setting-keys.ts',
+  'packages/lib/src/theme-stack.ts',
+  'packages/lib/src/setting-key-aliases.ts',
+  'packages/lib/src/migrate-setting-keys.ts',
 ]);
 
 export const NON_CONSUMPTION_PREFIXES: readonly string[] = [
@@ -233,7 +233,7 @@ export function loadAllowlist(root: string): DeadKeyEntry[] {
 }
 
 export function collectSourceFiles(root: string): SourceFile[] {
-  return globSync('packages/{client,server}/src/**/*.{ts,tsx}', { cwd: root })
+  return globSync('packages/{client,lib,server}/src/**/*.{ts,tsx}', { cwd: root })
     .filter((file) => !isNonConsumptionFile(file))
     .map((file) => ({ file, content: readFileSync(path.join(root, file), 'utf8') }));
 }

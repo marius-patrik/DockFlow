@@ -6,49 +6,289 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    "./plugin": {
-      "types": "./src/plugin/index.ts",
-      "default": "./src/plugin/index.ts"
+    "./accessibility/*": {
+      "types": "./src/accessibility/*.ts",
+      "default": "./src/accessibility/*.ts"
     },
-    "./components/ui/*": {
-      "types": "./src/components/ui/*.tsx",
-      "default": "./src/components/ui/*.tsx"
+    "./account-epoch": {
+      "types": "./src/account-epoch.ts",
+      "default": "./src/account-epoch.ts"
+    },
+    "./account-mirror/*": {
+      "types": "./src/account-mirror/*.ts",
+      "default": "./src/account-mirror/*.ts"
+    },
+    "./brand-icons": {
+      "types": "./src/brand-icons.ts",
+      "default": "./src/brand-icons.ts"
     },
     "./caught-error/*": {
       "types": "./src/caught-error/*.ts",
       "default": "./src/caught-error/*.ts"
     },
+    "./color/*": {
+      "types": "./src/color/*.ts",
+      "default": "./src/color/*.ts"
+    },
+    "./components/*": {
+      "types": "./src/components/*.tsx",
+      "default": "./src/components/*.tsx"
+    },
+    "./components/animated-icon-set": {
+      "types": "./src/components/animated-icon-set.ts",
+      "default": "./src/components/animated-icon-set.ts"
+    },
+    "./components/ui/*": {
+      "types": "./src/components/ui/*.tsx",
+      "default": "./src/components/ui/*.tsx"
+    },
+    "./context-menu-config": {
+      "types": "./src/context-menu-config.ts",
+      "default": "./src/context-menu-config.ts"
+    },
+    "./contrast/*": {
+      "types": "./src/contrast/*.ts",
+      "default": "./src/contrast/*.ts"
+    },
+    "./dangerous-setting/*": {
+      "types": "./src/dangerous-setting/*.ts",
+      "default": "./src/dangerous-setting/*.ts"
+    },
+    "./date-time/*": {
+      "types": "./src/date-time/*.ts",
+      "default": "./src/date-time/*.ts"
+    },
+    "./declarative-layout/*": {
+      "types": "./src/declarative-layout/*.ts",
+      "default": "./src/declarative-layout/*.ts"
+    },
+    "./default-pinned-panels": {
+      "types": "./src/default-pinned-panels.ts",
+      "default": "./src/default-pinned-panels.ts"
+    },
+    "./density/*": {
+      "types": "./src/density/*.ts",
+      "default": "./src/density/*.ts"
+    },
     "./form-errors/*": {
       "types": "./src/form-errors/*.ts",
       "default": "./src/form-errors/*.ts"
+    },
+    "./icon-size-token": {
+      "types": "./src/icon-size-token.ts",
+      "default": "./src/icon-size-token.ts"
+    },
+    "./icon-stroke-style": {
+      "types": "./src/icon-stroke-style.ts",
+      "default": "./src/icon-stroke-style.ts"
+    },
+    "./icon-token-for-class": {
+      "types": "./src/icon-token-for-class.ts",
+      "default": "./src/icon-token-for-class.ts"
     },
     "./input-attributes/*": {
       "types": "./src/input-attributes/*.ts",
       "default": "./src/input-attributes/*.ts"
     },
+    "./keybinding-when/*": {
+      "types": "./src/keybinding-when/*.ts",
+      "default": "./src/keybinding-when/*.ts"
+    },
+    "./keybindings": {
+      "types": "./src/keybindings.ts",
+      "default": "./src/keybindings.ts"
+    },
+    "./language-pack/*": {
+      "types": "./src/language-pack/*.ts",
+      "default": "./src/language-pack/*.ts"
+    },
+    "./layout-direction/*": {
+      "types": "./src/layout-direction/*.ts",
+      "default": "./src/layout-direction/*.ts"
+    },
     "./microcopy/*": {
       "types": "./src/microcopy/*.ts",
       "default": "./src/microcopy/*.ts"
+    },
+    "./migrate-pinned-panels": {
+      "types": "./src/migrate-pinned-panels.ts",
+      "default": "./src/migrate-pinned-panels.ts"
+    },
+    "./migrate-setting-keys": {
+      "types": "./src/migrate-setting-keys.ts",
+      "default": "./src/migrate-setting-keys.ts"
+    },
+    "./migrate-theme-vars": {
+      "types": "./src/migrate-theme-vars.ts",
+      "default": "./src/migrate-theme-vars.ts"
     },
     "./motion-origin/*": {
       "types": "./src/motion-origin/*.ts",
       "default": "./src/motion-origin/*.ts"
     },
+    "./motion-preference": {
+      "types": "./src/motion-preference.ts",
+      "default": "./src/motion-preference.ts"
+    },
+    "./motion-preference/*": {
+      "types": "./src/motion-preference/*.ts",
+      "default": "./src/motion-preference/*.ts"
+    },
+    "./notification-preferences/*": {
+      "types": "./src/notification-preferences/*.ts",
+      "default": "./src/notification-preferences/*.ts"
+    },
+    "./notifications": {
+      "types": "./src/notifications.ts",
+      "default": "./src/notifications.ts"
+    },
     "./omit-undefined": {
       "types": "./src/omit-undefined.ts",
       "default": "./src/omit-undefined.ts"
     },
-    "./svg-preview-stroke-widths": {
-      "types": "./src/svg-preview-stroke-widths.ts",
-      "default": "./src/svg-preview-stroke-widths.ts"
+    "./optical-icon-stroke": {
+      "types": "./src/optical-icon-stroke.ts",
+      "default": "./src/optical-icon-stroke.ts"
+    },
+    "./os-notifications/*": {
+      "types": "./src/os-notifications/*.ts",
+      "default": "./src/os-notifications/*.ts"
+    },
+    "./palette/*": {
+      "types": "./src/palette/*.ts",
+      "default": "./src/palette/*.ts"
     },
     "./parse-yaml": {
       "types": "./src/parse-yaml.ts",
       "default": "./src/parse-yaml.ts"
     },
+    "./plugin": {
+      "types": "./src/plugin/index.ts",
+      "default": "./src/plugin/index.ts"
+    },
+    "./remote-servers/*": {
+      "types": "./src/remote-servers/*.ts",
+      "default": "./src/remote-servers/*.ts"
+    },
+    "./resolve-preferred-language": {
+      "types": "./src/resolve-preferred-language.ts",
+      "default": "./src/resolve-preferred-language.ts"
+    },
+    "./setting-key-aliases": {
+      "types": "./src/setting-key-aliases.ts",
+      "default": "./src/setting-key-aliases.ts"
+    },
+    "./settings": {
+      "types": "./src/settings.ts",
+      "default": "./src/settings.ts"
+    },
+    "./settings-defaults": {
+      "types": "./src/settings-defaults.ts",
+      "default": "./src/settings-defaults.ts"
+    },
+    "./settings-history/*": {
+      "types": "./src/settings-history/*.ts",
+      "default": "./src/settings-history/*.ts"
+    },
+    "./settings-values": {
+      "types": "./src/settings-values.ts",
+      "default": "./src/settings-values.ts"
+    },
+    "./shell-host/*": {
+      "types": "./src/shell-host/*.ts",
+      "default": "./src/shell-host/*.ts"
+    },
+    "./shell-layout": {
+      "types": "./src/shell-layout.ts",
+      "default": "./src/shell-layout.ts"
+    },
+    "./shell-layout/*": {
+      "types": "./src/shell-layout/*.ts",
+      "default": "./src/shell-layout/*.ts"
+    },
+    "./shortcut-chips/*": {
+      "types": "./src/shortcut-chips/*.ts",
+      "default": "./src/shortcut-chips/*.ts"
+    },
+    "./sound-cues/*": {
+      "types": "./src/sound-cues/*.ts",
+      "default": "./src/sound-cues/*.ts"
+    },
     "./stringify-yaml": {
       "types": "./src/stringify-yaml.ts",
       "default": "./src/stringify-yaml.ts"
+    },
+    "./svg-preview-stroke-widths": {
+      "types": "./src/svg-preview-stroke-widths.ts",
+      "default": "./src/svg-preview-stroke-widths.ts"
+    },
+    "./tab-bar-visibility/*": {
+      "types": "./src/tab-bar-visibility/*.ts",
+      "default": "./src/tab-bar-visibility/*.ts"
+    },
+    "./tab-sizing": {
+      "types": "./src/tab-sizing.ts",
+      "default": "./src/tab-sizing.ts"
+    },
+    "./theme": {
+      "types": "./src/theme.ts",
+      "default": "./src/theme.ts"
+    },
+    "./theme-import/*": {
+      "types": "./src/theme-import/*.ts",
+      "default": "./src/theme-import/*.ts"
+    },
+    "./theme-schedule/*": {
+      "types": "./src/theme-schedule/*.ts",
+      "default": "./src/theme-schedule/*.ts"
+    },
+    "./theme-stack": {
+      "types": "./src/theme-stack.ts",
+      "default": "./src/theme-stack.ts"
+    },
+    "./theme-stack/*": {
+      "types": "./src/theme-stack/*.ts",
+      "default": "./src/theme-stack/*.ts"
+    },
+    "./theme-var-aliases": {
+      "types": "./src/theme-var-aliases.ts",
+      "default": "./src/theme-var-aliases.ts"
+    },
+    "./toast/*": {
+      "types": "./src/toast/*.ts",
+      "default": "./src/toast/*.ts"
+    },
+    "./toolbar": {
+      "types": "./src/toolbar.ts",
+      "default": "./src/toolbar.ts"
+    },
+    "./toolbar-focus": {
+      "types": "./src/toolbar-focus.ts",
+      "default": "./src/toolbar-focus.ts"
+    },
+    "./transient-motion": {
+      "types": "./src/transient-motion.ts",
+      "default": "./src/transient-motion.ts"
+    },
+    "./ui-scale/*": {
+      "types": "./src/ui-scale/*.ts",
+      "default": "./src/ui-scale/*.ts"
+    },
+    "./vscode-color-map": {
+      "types": "./src/vscode-color-map.ts",
+      "default": "./src/vscode-color-map.ts"
+    },
+    "./wallpaper/*": {
+      "types": "./src/wallpaper/*.ts",
+      "default": "./src/wallpaper/*.ts"
+    },
+    "./with-content-keys": {
+      "types": "./src/with-content-keys.ts",
+      "default": "./src/with-content-keys.ts"
+    },
+    "./workbench-options/*": {
+      "types": "./src/workbench-options/*.ts",
+      "default": "./src/workbench-options/*.ts"
     },
     "./package.json": "./package.json"
   },
@@ -64,8 +304,10 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "cordis": "4.0.0-rc.16",
+    "lucide-animated": "^1.0.5",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
+    "react-colorful": "^5.9.0",
     "react-resizable-panels": "^4.28.1",
     "yaml": "2.9.1"
   }

@@ -76,9 +76,11 @@ describe('vscode next22 keymap (§16)', () => {
   });
 
   test('theme-stack imports profile layers from resourcepacks that exist', () => {
-    const source = readFileSync('packages/client/src/lib/theme-stack.ts', 'utf8');
-    for (const match of source.matchAll(/from '(\.\.\/\.\.\/\.data\/resourcepacks\/[^']+)'/g)) {
-      expect(existsSync(match[1]!.replace('../../', ''))).toBe(true);
+    const source = readFileSync('packages/lib/src/theme-stack/part-01.ts', 'utf8');
+    for (const match of source.matchAll(
+      /from '(\.\.\/\.\.\/\.\.\/\.\.\/\.data\/resourcepacks\/[^']+)'/g,
+    )) {
+      expect(existsSync(match[1]!.replace('../../../../', ''))).toBe(true);
     }
   });
 });

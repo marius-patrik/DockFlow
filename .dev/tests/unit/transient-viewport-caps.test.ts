@@ -23,7 +23,7 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
 
   test('popover and preview card cap to available space and scroll', () => {
     for (const file of [
-      'packages/client/src/components/ui/popover.tsx',
+      'packages/lib/src/components/ui/popover.tsx',
       'packages/client/src/components/ui/preview-card.tsx',
     ]) {
       const source = read(file);
@@ -34,7 +34,7 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
   });
 
   test('tooltip never wider than the available space', () => {
-    expect(read('packages/client/src/components/ui/tooltip.tsx')).toContain(
+    expect(read('packages/lib/src/components/ui/tooltip.tsx')).toContain(
       'max-w-[min(var(--tooltip-max-width),var(--available-width))]',
     );
   });
@@ -43,7 +43,7 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
     expect(read('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
       'min-w-[min(10rem,var(--available-width))]',
     );
-    expect(read('packages/client/src/components/ui/select.tsx')).toContain(
+    expect(read('packages/lib/src/components/ui/select.tsx')).toContain(
       'min-w-[min(9rem,var(--available-width))]',
     );
     expect(read('packages/client/src/components/ui/menubar.tsx')).toContain(

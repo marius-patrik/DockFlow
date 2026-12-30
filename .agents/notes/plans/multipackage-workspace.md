@@ -12,9 +12,12 @@ plus their helper closure (input-attributes, microcopy
 placeholder label, motion-origin dialog origin, omit-undefined,
 svg-preview stroke widths, ignore-caught-error, form-errors)
 into `packages/lib` with re-export shims at the old client paths;
+shell tranche 2 (2026-12-30) moved settings/theme/toolbar/toast/
+Tip/AnimatedIcon/ColorPicker plus their helper closure (153 files)
+the same way, with the app store + i18n registered into lib as the
+shell host (`packages/lib/src/shell-host/`) so lib imports neither;
 diagram components/panel follow, importing `@dockflow/lib/...`
-directly; remaining shell (settings/theme/toolbar/toast/Tip/
-AnimatedIcon/ColorPicker) still to land before the panel moves). Issue #319.
+directly). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

@@ -328,7 +328,11 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--dialog-width-scale': [
     {
       area: 'client',
-      count: 4,
+      count: 3,
+    },
+    {
+      area: 'lib',
+      count: 1,
     },
   ],
   '--dirty-indicator-radius': [
@@ -494,12 +498,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--editor-group-header-tabs-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--editor-group-header-tabs-border': [
     {
       area: 'index.css',
       count: 1,

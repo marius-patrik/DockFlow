@@ -33,7 +33,7 @@ function areaOf(relativePath: string): string {
 export function buildThemeVarUsage(root: string): ThemeVarUsage {
   const registered = new Set(THEME_VARIABLES.map((variable) => variable.name));
   const counts = new Map<string, Map<string, number>>();
-  const files = globSync('packages/client/src/**/*.{ts,tsx,css}', { cwd: root }).sort();
+  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root }).sort();
   for (const file of files) {
     if (EXCLUDED.some((prefix) => file.startsWith(prefix))) continue;
     const text = readFileSync(path.join(root, file), 'utf8');

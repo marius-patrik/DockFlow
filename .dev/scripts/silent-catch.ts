@@ -52,13 +52,14 @@ export interface SilentCatchFinding {
 
 /** Scopes triaged to zero findings; the gate enforces exactly these. */
 export const GATED_SCOPES: string[] = [
-  'packages/client/src/lib/account-mirror/',
+  'packages/lib/src/account-mirror/',
   'packages/client/src/lib/agent-attachments/',
   'packages/client/src/lib/agent-drafts/',
-  'packages/client/src/lib/caught-error/',
+  'packages/lib/src/caught-error/',
   'packages/client/src/lib/clipboard/',
   'packages/client/src/lib/document/',
   'packages/client/src/lib/palette/',
+  'packages/lib/src/palette/',
 ];
 
 const EXCLUDED = [

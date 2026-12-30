@@ -96,7 +96,7 @@ describe('panel alignment + preferred themes settings contract', () => {
   test('consumers read the settings', () => {
     const read = (path: string) =>
       readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-    expect(read('packages/client/src/lib/settings.ts')).toContain('workbench.panel.alignment');
+    expect(read('packages/lib/src/settings.ts')).toContain('workbench.panel.alignment');
     expect(read('packages/client/src/App.tsx')).toContain('workbench.preferredDarkColorTheme');
     expect(read('packages/client/src/App.tsx')).toContain('workbench.preferredLightColorTheme');
     expect(read('packages/client/src/components/GroupHeaderActions.tsx')).toContain(

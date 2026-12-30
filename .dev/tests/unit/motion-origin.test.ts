@@ -156,15 +156,13 @@ describe('motion system wiring (UX §9)', () => {
 
   test('panel motion setting is schema, default, stamp and theme-stack', () => {
     expect(read('settings.yaml')).toContain('key: appearance.panelMotion');
-    expect(read('packages/client/src/lib/settings-defaults.ts')).toContain(
+    expect(read('packages/lib/src/settings-defaults.ts')).toContain(
       "'appearance.panelMotion': 'fade-zoom'",
     );
-    expect(read('packages/client/src/lib/settings.ts')).toContain(
+    expect(read('packages/lib/src/settings.ts')).toContain(
       "'appearance.panelMotion', 'panelMotion'",
     );
-    expect(read('packages/client/src/lib/theme-stack/part-02.ts')).toContain(
-      "'appearance.panelMotion'",
-    );
+    expect(read('packages/lib/src/theme-stack/part-02.ts')).toContain("'appearance.panelMotion'");
   });
 
   test('drag feedback CSS: lift, validity, insertion, snap guides, dockview ghost', () => {
