@@ -33,6 +33,13 @@ const SENSITIVE_QUERY_KEYS = new Set([
   'csrf',
   'xsrf',
   'hmac',
+  // Signed-URL identifiers/policy that travel with the signature
+  // (legacy S3, Google storage, CloudFront): not usable alone, but
+  // they identify the signing account/key, so they never show raw.
+  'awsaccesskeyid',
+  'googleaccessid',
+  'keypairid',
+  'policy',
 ]);
 
 const SENSITIVE_KEY_SUFFIXES = [
@@ -44,33 +51,74 @@ const SENSITIVE_KEY_SUFFIXES = [
   'apikey',
   'credential',
   'credentials',
+  // `secretKey`/`streamKey`/`signing_key`-class keys. Bare `key` is
+  // deliberately not a suffix: `monkey`/`keyboard` stay readable.
+  'secretkey',
+  'accesskey',
+  'signingkey',
+  'streamkey',
+  'playbackkey',
+  'sessionkey',
+  'encryptionkey',
+  'keyid',
 ];
 
 const MASK = '\u2022\u2022\u2022';
 
 /**
  * Sensitive query/fragment key test. Keys are normalised by dropping
- * '-'/'_' and case, so `api-key`, `api_key` and `apiKey` all match, and
- * signed-URL parameters match by suffix (`X-Amz-Signature`,
- * `X-Amz-Security-Token`, `X-Goog-Signature`, `auth_token`).
+ * '-'/'_'/'.' and case, so `api-key`, `api_key`, `api.key` and `apiKey`
+ * all match, and signed-URL parameters match by suffix
+ * (`X-Amz-Signature`, `X-Amz-Security-Token`, `X-Goog-Signature`,
+ * `auth_token`).
  */
 export function isSensitiveQueryKey(key: string): boolean {
-  const normalised = key.toLowerCase().replace(/[-_]/g, '');
+  const normalised = key.toLowerCase().replace(/[-_.]/g, '');
   if (SENSITIVE_QUERY_KEYS.has(normalised)) return true;
   return SENSITIVE_KEY_SUFFIXES.some(
-    (suffix) => normalised.length > suffix.length && normalised.endsWith(suffix),
+    (suffix) => normalised.length >= suffix.length && normalised.endsWith(suffix),
   );
 }
 
+/**
+ * Semicolon-joined parameter segments (`?a=1;token=…`): URLSearchParams
+ * keeps them inside the first value, but plenty of servers split on
+ * ';' too, so a sensitive segment hiding there is still a credential.
+ */
+function embeddedSegments(value: string): string[] {
+  return value.includes(';') ? value.split(';').slice(1) : [];
+}
+
+function segmentKey(segment: string): string | null {
+  const eq = segment.indexOf('=');
+  return eq > 0 ? segment.slice(0, eq) : null;
+}
+
 function paramsHaveCredentials(params: URLSearchParams): boolean {
-  for (const key of params.keys()) if (isSensitiveQueryKey(key)) return true;
+  for (const [key, value] of params.entries()) {
+    if (isSensitiveQueryKey(key)) return true;
+    for (const segment of embeddedSegments(value)) {
+      const embedded = segmentKey(segment);
+      if (embedded !== null && isSensitiveQueryKey(embedded)) return true;
+    }
+  }
   return false;
+}
+
+function redactValue(value: string): string {
+  if (!value.includes(';')) return value;
+  const [first, ...rest] = value.split(';');
+  const masked = rest.map((segment) => {
+    const embedded = segmentKey(segment);
+    return embedded !== null && isSensitiveQueryKey(embedded) ? `${embedded}=${MASK}` : segment;
+  });
+  return [first, ...masked].join(';');
 }
 
 function redactParams(params: URLSearchParams): URLSearchParams {
   const out = new URLSearchParams();
   for (const [key, value] of params.entries()) {
-    out.append(key, isSensitiveQueryKey(key) ? MASK : value);
+    out.append(key, isSensitiveQueryKey(key) ? MASK : redactValue(value));
   }
   return out;
 }
@@ -89,8 +137,8 @@ export function streamUrlHasCredentials(input: string): boolean {
   if (!url)
     return (
       /\/\/[^/@\s]+:[^/@\s]+@/.test(input) ||
-      (/[#?&][^=\s&]+=[^&\s]+/.test(input) &&
-        [...input.matchAll(/[#?&]([^=\s&]+)=/g)].some((m) => isSensitiveQueryKey(m[1] ?? '')))
+      (/[#?&;][^=\s&;]+=[^&\s;]+/.test(input) &&
+        [...input.matchAll(/[#?&;]([^=\s&;]+)=/g)].some((m) => isSensitiveQueryKey(m[1] ?? '')))
     );
   if (url.password) return true;
   if (paramsHaveCredentials(url.searchParams)) return true;
@@ -127,13 +175,58 @@ export function redactStreamUrl(input: string): string {
   return url.toString();
 }
 
-/** Mask credential-shaped substrings inside free text (log lines, errors). */
+/**
+ * Mask credential-shaped substrings inside free text (log lines,
+ * errors): userinfo passwords, Bearer/Basic and other Authorization
+ * schemes, api-key/cookie headers, JSON `"key": "value"` pairs, and
+ * `key=value` assignments in query, form-body or bare form. Ordinary
+ * parameters (`quality=hd`, `channel: 1`) stay readable.
+ */
 export function redactText(text: string): string {
   return text
     .replace(/(\/\/[^/@\s:]+):[^/@\s]+@/g, `$1:${MASK}@`)
     .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, `$1 ${MASK}`)
-    .replace(/([#?&]([^=\s&]+)=)[^&\s]+/g, (match, prefix: string, key: string) =>
-      isSensitiveQueryKey(key) ? `${prefix}${MASK}` : match,
+    .replace(/\b(authorization\s*:\s*)(?:[A-Za-z][\w-]*\s+)?[^\s,;]+/gi, (match, prefix: string) =>
+      match.includes(MASK) ? match : `${prefix}${MASK}`,
+    )
+    .replace(
+      /\b((?:x-)?api[-_.]?key\s*:\s*)[^\s,;]+/gi,
+      (_match, prefix: string) => `${prefix}${MASK}`,
+    )
+    .replace(/\b((?:set-)?cookie\s*:\s*)([^\r\n]+)/gi, (_match, prefix: string, value: string) => {
+      const masked = value.includes('=')
+        ? value.replace(/([^=;\s]+)=[^;\s]*/g, `$1=${MASK}`)
+        : value.replace(/^\S+/, MASK);
+      return `${prefix}${masked}`;
+    })
+    .replace(
+      /(["'])([A-Za-z0-9_.-]+)\1(\s*:\s*)(["']?)([^\s"',}]+)\4/g,
+      (match, quote: string, key: string, colon: string, valueQuote: string) =>
+        isSensitiveQueryKey(key)
+          ? `${quote}${key}${quote}${colon}${valueQuote}${MASK}${valueQuote}`
+          : match,
+    )
+    .replace(
+      /(^|[#?&;\s"'([])([A-Za-z0-9_.-]+)=([^\s&;?#]+)/g,
+      (match, prefix: string, key: string) =>
+        isSensitiveQueryKey(key) ? `${prefix}${key}=${MASK}` : match,
+    )
+    .replace(
+      /(^|[\s{,;"'([])([A-Za-z0-9_.-]+)(\s*:\s*)([^\s,;}]+)/g,
+      (match, prefix: string, key: string, colon: string) => {
+        // Header keys were masked above with their structure kept;
+        // re-masking here would eat the cookie names / auth scheme.
+        const normalised = key.toLowerCase().replace(/[-_.]/g, '');
+        if (
+          normalised === 'cookie' ||
+          normalised === 'setcookie' ||
+          normalised === 'authorization' ||
+          normalised.endsWith('apikey')
+        ) {
+          return match;
+        }
+        return isSensitiveQueryKey(key) ? `${prefix}${key}${colon}${MASK}` : match;
+      },
     );
 }
 
@@ -211,7 +304,7 @@ export const VIDEO_PRIVACY_CATALOGUE: VideoPrivacyEntry[] = [
   {
     surface: 'Stream URL credentials never logged/shown raw',
     mechanism:
-      'redactStreamUrl masks userinfo passwords and sensitive query/fragment values (incl. signed-URL X-Amz-*/X-Goog-* parameters); recents persist and display only the redacted form; redactText also masks Bearer/Basic credentials in log text.',
+      'redactStreamUrl masks userinfo passwords and sensitive query/fragment values (incl. signed-URL X-Amz-*/X-Goog-*/legacy AWS/Google/CloudFront parameters and semicolon-joined segments); recents persist and display only the redacted form; redactText also masks Authorization/api-key/cookie headers and JSON/form credentials in log text.',
     enforcedAt: 'packages/client/src/lib/video-privacy.ts, recordRecent, video.redactStreamUrl',
   },
   {
