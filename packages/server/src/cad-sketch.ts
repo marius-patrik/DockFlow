@@ -1,5 +1,5 @@
-import { sketchContinuity } from '@dockflow/client/lib/cad/sketch-continuity';
 import { resolveRevolveExtent } from '@dockflow/client/lib/cad/resolve-revolve-extent';
+import { sketchContinuity } from '@dockflow/client/lib/cad/sketch-continuity';
 import { curvatureJoinReport } from '@dockflow/client/lib/cad/sketch-curvature';
 import {
   autoDimension,
@@ -666,5 +666,4 @@ export const cadSketchRouter = t.router({
         { limit: input.limit },
       ),
     ),
-
 });

@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { pressPullCatalogue, resolvePressPull } from '../../../packages/client/src/lib/cad/press-pull';
+import {
+  pressPullCatalogue,
+  resolvePressPull,
+} from '../../../packages/client/src/lib/cad/press-pull';
 
 describe('cad press-pull direct edit (row 39)', () => {
   test('catalogue lists targets and the hole drag rule', () => {
@@ -34,7 +37,12 @@ describe('cad press-pull direct edit (row 39)', () => {
     expect(out.ok).toBe(true);
     expect(out.patch).toEqual({ kind: 'fillet', radius: 4.5 });
     expect(out.limits.max).toBe(5);
-    const tooBig = resolvePressPull({ target: 'fillet', current: 3, value: 6, adjacentWidths: [5] });
+    const tooBig = resolvePressPull({
+      target: 'fillet',
+      current: 3,
+      value: 6,
+      adjacentWidths: [5],
+    });
     expect(tooBig.ok).toBe(false);
     expect(tooBig.refusals[0]).toContain('narrowest adjacent face');
     const removed = resolvePressPull({ target: 'fillet', current: 3, drag: -3 });
@@ -87,17 +95,15 @@ describe('cad press-pull direct edit (row 39)', () => {
     expect(
       resolvePressPull({ target: 'face', current: 10, drag: 1, value: 11 }).refusals[0],
     ).toContain('not both');
-    expect(
-      resolvePressPull({ target: 'hole', current: Number.NaN, drag: 1 }).ok,
-    ).toBe(false);
+    expect(resolvePressPull({ target: 'hole', current: Number.NaN, drag: 1 }).ok).toBe(false);
     expect(resolvePressPull({ target: 'fillet', current: -1, drag: 1 }).refusals[0]).toContain(
       'must be positive',
     );
     expect(
       resolvePressPull({ target: 'fillet', current: 3, drag: 1, adjacentWidths: [0] }).ok,
     ).toBe(false);
-    expect(resolvePressPull({ target: 'hole', current: 6, drag: 1, snap: 0 }).refusals[0]).toContain(
-      'snap',
-    );
+    expect(
+      resolvePressPull({ target: 'hole', current: 6, drag: 1, snap: 0 }).refusals[0],
+    ).toContain('snap');
   });
 });

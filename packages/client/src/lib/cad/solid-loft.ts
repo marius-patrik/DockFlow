@@ -237,11 +237,7 @@ export function resolveLoft(input: LoftInput): ResolvedLoft {
     }
     return (z < zFirst ? sections[0] : sections[sections.length - 1])?.scale ?? 1;
   };
-  const stationAt = (
-    sketchId: string,
-    z: number,
-    source: LoftStation['source'],
-  ): LoftStation => ({
+  const stationAt = (sketchId: string, z: number, source: LoftStation['source']): LoftStation => ({
     sketchId,
     z,
     scale: baseScaleAt(z) * railFactorAt(z),
