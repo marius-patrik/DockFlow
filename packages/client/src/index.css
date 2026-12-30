@@ -5818,3 +5818,81 @@ html[data-high-contrast="on"] :focus-visible {
 [data-chart="purple"] {
   color: var(--chart-purple);
 }
+
+
+/* VS Code §29 batch 8 consumers: notebook colours paint elements
+   stamped with the matching data attribute; stock vars alias core
+   surface/status colours, so invisible change by default. */
+[data-notebook="cell-border"] {
+  border-color: var(--notebook-cell-border);
+}
+[data-notebook="focused-editor-border"] {
+  border-color: var(--notebook-focused-editor-border);
+}
+[data-notebook="status-success-icon"] {
+  color: var(--notebook-status-success-icon);
+}
+[data-notebook="overview-ruler-running-cell"] {
+  color: var(--notebook-overview-ruler-running-cell);
+}
+[data-notebook="status-error-icon"] {
+  color: var(--notebook-status-error-icon);
+}
+[data-notebook="status-running-icon"] {
+  color: var(--notebook-status-running-icon);
+}
+[data-notebook="output-container-border"] {
+  border-color: var(--notebook-output-container-border);
+}
+[data-notebook="output-container-background"] {
+  background: var(--notebook-output-container-background);
+}
+[data-notebook="cell-toolbar-separator"] {
+  background: var(--notebook-cell-toolbar-separator);
+}
+[data-notebook="focused-cell-background"] {
+  background: var(--notebook-focused-cell-background);
+}
+[data-notebook="selected-cell-background"] {
+  background: var(--notebook-selected-cell-background);
+}
+[data-notebook="cell-hover-background"] {
+  background: var(--notebook-cell-hover-background);
+}
+[data-notebook="selected-cell-border"] {
+  border-color: var(--notebook-selected-cell-border);
+}
+[data-notebook="inactive-selected-cell-border"] {
+  border-color: var(--notebook-inactive-selected-cell-border);
+}
+[data-notebook="focused-cell-border"] {
+  border-color: var(--notebook-focused-cell-border);
+}
+[data-notebook="inactive-focused-cell-border"] {
+  border-color: var(--notebook-inactive-focused-cell-border);
+}
+[data-notebook="cell-statusbar-item-hover-background"] {
+  background: var(--notebook-cell-statusbar-item-hover-background);
+}
+[data-notebook="cell-insertion-indicator"] {
+  background: var(--notebook-cell-insertion-indicator);
+}
+[data-notebook="scrollbar-slider-background"] {
+  background: var(--notebook-scrollbar-slider-background);
+}
+[data-notebook="scrollbar-slider-hover-background"] {
+  background: var(--notebook-scrollbar-slider-hover-background);
+}
+[data-notebook="scrollbar-slider-active-background"] {
+  background: var(--notebook-scrollbar-slider-active-background);
+}
+[data-notebook="symbol-highlight-background"] {
+  background: var(--notebook-symbol-highlight-background);
+}
+[data-notebook="cell-editor-background"] {
+  background: var(--notebook-cell-editor-background);
+}
+[data-notebook="editor-background"] {
+  background: var(--notebook-editor-background);
+}
+

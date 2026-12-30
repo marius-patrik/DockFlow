@@ -215,6 +215,150 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
+  '--notebook-cell-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-cell-editor-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-cell-hover-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-cell-insertion-indicator': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-cell-statusbar-item-hover-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-cell-toolbar-separator': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-editor-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-focused-cell-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-focused-cell-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-focused-editor-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-inactive-focused-cell-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-inactive-selected-cell-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-output-container-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-output-container-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-overview-ruler-running-cell': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-scrollbar-slider-active-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-scrollbar-slider-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-scrollbar-slider-hover-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-selected-cell-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-selected-cell-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-status-error-icon': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-status-running-icon': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-status-success-icon': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--notebook-symbol-highlight-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--notification-center-header-background': [
     {
       area: 'index.css',
@@ -342,46 +486,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--palette-row-padding-y': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--palette-shadow': [
-    {
-      area: 'client',
-      count: 1,
-    },
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--palette-shortcut-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--palette-shortcut-color': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--palette-shortcut-font-size': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--palette-shortcut-padding-x': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--palette-shortcut-radius': [
     {
       area: 'index.css',
       count: 1,

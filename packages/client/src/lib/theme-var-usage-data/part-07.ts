@@ -367,46 +367,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--titlebar-inactive-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--toast-gap': [
-    {
-      area: 'lib',
-      count: 1,
-    },
-  ],
-  '--toast-offset': [
-    {
-      area: 'index.css',
-      count: 7,
-    },
-  ],
-  '--toast-padding': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--toast-radius': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--tooltip-max-width': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-    {
-      area: 'lib',
-      count: 1,
-    },
-  ],
   '--status-info-background': [
     {
       area: 'index.css',
@@ -501,6 +461,64 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--slider-thumb-size': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--slider-track-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--slider-track-height': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--snap-guide-color': [
+    {
+      area: 'client',
+      count: 2,
+    },
+  ],
+  '--snap-guide-width': [
+    {
+      area: 'client',
+      count: 3,
+    },
+  ],
+  '--spacing': [
+    {
+      area: 'index.css',
+      count: 5,
+    },
+    {
+      area: 'client',
+      count: 4,
+    },
+  ],
+  '--status-error-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--status-error-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--status-error-foreground': [
+    {
+      area: 'index.css',
+      count: 2,
     },
   ],
 };

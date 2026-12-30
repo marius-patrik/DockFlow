@@ -357,54 +357,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--segmented-active-foreground': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--segmented-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--segmented-foreground': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--segmented-padding': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--segmented-radius': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--segmented-trigger-radius': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--select-padding-x': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--select-padding-y': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
   '--palette-width': [
     {
       area: 'client',
@@ -510,6 +462,46 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--panel-toolbar-foreground': [
     {
       area: 'client',
+      count: 1,
+    },
+  ],
+  '--palette-shadow': [
+    {
+      area: 'client',
+      count: 1,
+    },
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--palette-shortcut-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--palette-shortcut-color': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--palette-shortcut-font-size': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--palette-shortcut-padding-x': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--palette-shortcut-radius': [
+    {
+      area: 'index.css',
       count: 1,
     },
   ],

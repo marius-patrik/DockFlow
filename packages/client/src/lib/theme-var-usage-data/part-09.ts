@@ -97,4 +97,40 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--window-control-minimize-hover-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--window-control-order-close': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--window-control-order-maximize': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--window-control-order-minimize': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--window-overview-background': [
+    {
+      area: 'client',
+      count: 2,
+    },
+  ],
+  '--window-overview-minimap-background': [
+    {
+      area: 'client',
+      count: 1,
+    },
+  ],
 };

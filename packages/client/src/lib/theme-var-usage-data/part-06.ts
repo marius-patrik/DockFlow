@@ -341,74 +341,28 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--slider-thumb-size': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--slider-track-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--slider-track-height': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--snap-guide-color': [
+  '--setup-chip-size': [
     {
       area: 'client',
       count: 2,
     },
   ],
-  '--snap-guide-width': [
+  '--setup-gap': [
     {
       area: 'client',
       count: 3,
-    },
-  ],
-  '--spacing': [
-    {
-      area: 'index.css',
-      count: 5,
-    },
-    {
-      area: 'client',
-      count: 4,
-    },
-  ],
-  '--status-error-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--status-error-border': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--status-error-foreground': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--selection': [
-    {
-      area: 'index.css',
-      count: 1,
     },
   ],
   '--separator-inset': [
     {
       area: 'client',
       count: 4,
+    },
+  ],
+  '--selection': [
+    {
+      area: 'index.css',
+      count: 1,
     },
   ],
   '--setup-background': [
@@ -471,18 +425,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--setup-chip-size': [
-    {
-      area: 'client',
-      count: 2,
-    },
-  ],
-  '--setup-gap': [
-    {
-      area: 'client',
-      count: 3,
-    },
-  ],
   '--setup-hint-foreground': [
     {
       area: 'client',
@@ -498,6 +440,54 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--setup-label-size': [
     {
       area: 'client',
+      count: 1,
+    },
+  ],
+  '--segmented-active-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--segmented-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--segmented-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--segmented-padding': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--segmented-radius': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--segmented-trigger-radius': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--select-padding-x': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--select-padding-y': [
+    {
+      area: 'index.css',
       count: 1,
     },
   ],

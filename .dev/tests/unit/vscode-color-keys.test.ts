@@ -82,8 +82,8 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(177);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(170);
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(174);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(167);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
@@ -269,6 +269,70 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     ).dark;
     expect(vars['--peek-view-border']).toBe('#123456');
     expect(vars['--titlebar-inactive-background']).toBe('#abcdef');
+  });
+
+  test('batch 8 notebook keys map to dedicated vars with exact registry values', () => {
+    const batch8: Record<string, [string, string]> = {
+      'notebook.cellBorderColor': ['--notebook-cell-border', '#37373d'],
+      'notebook.focusedEditorBorder': ['--notebook-focused-editor-border', '#0078d4'],
+      'notebookStatusSuccessIcon.foreground': ['--notebook-status-success-icon', '#89d185'],
+      'notebookEditorOverviewRuler.runningCellForeground': [
+        '--notebook-overview-ruler-running-cell',
+        '#89d185',
+      ],
+      'notebookStatusErrorIcon.foreground': ['--notebook-status-error-icon', '#f85149'],
+      'notebookStatusRunningIcon.foreground': ['--notebook-status-running-icon', '#cccccc'],
+      'notebook.outputContainerBorderColor': ['--notebook-output-container-border', 'transparent'],
+      'notebook.outputContainerBackgroundColor': [
+        '--notebook-output-container-background',
+        'transparent',
+      ],
+      'notebook.cellToolbarSeparator': ['--notebook-cell-toolbar-separator', '#80808059'],
+      'notebook.focusedCellBackground': ['--notebook-focused-cell-background', 'transparent'],
+      'notebook.selectedCellBackground': ['--notebook-selected-cell-background', '#37373d'],
+      'notebook.cellHoverBackground': ['--notebook-cell-hover-background', 'transparent'],
+      'notebook.selectedCellBorder': ['--notebook-selected-cell-border', '#37373d'],
+      'notebook.inactiveSelectedCellBorder': [
+        '--notebook-inactive-selected-cell-border',
+        'transparent',
+      ],
+      'notebook.focusedCellBorder': ['--notebook-focused-cell-border', '#0078d4'],
+      'notebook.inactiveFocusedCellBorder': ['--notebook-inactive-focused-cell-border', '#37373d'],
+      'notebook.cellStatusBarItemHoverBackground': [
+        '--notebook-cell-statusbar-item-hover-background',
+        '#ffffff26',
+      ],
+      'notebook.cellInsertionIndicator': ['--notebook-cell-insertion-indicator', '#0078d4'],
+      'notebookScrollbarSlider.background': ['--notebook-scrollbar-slider-background', '#79797966'],
+      'notebookScrollbarSlider.hoverBackground': [
+        '--notebook-scrollbar-slider-hover-background',
+        '#646464b3',
+      ],
+      'notebookScrollbarSlider.activeBackground': [
+        '--notebook-scrollbar-slider-active-background',
+        '#bfbfbf66',
+      ],
+      'notebook.symbolHighlightBackground': ['--notebook-symbol-highlight-background', '#ffffff0b'],
+      'notebook.cellEditorBackground': ['--notebook-cell-editor-background', '#181818'],
+      'notebook.editorBackground': ['--notebook-editor-background', '#1f1f1f'],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch8)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: { 'notebook.cellBorderColor': '#123456', 'notebook.editorBackground': '#abcdef' },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--notebook-cell-border']).toBe('#123456');
+    expect(vars['--notebook-editor-background']).toBe('#abcdef');
   });
 
   test('theme import converts new keys and ignores junk', () => {
