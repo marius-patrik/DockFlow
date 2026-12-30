@@ -32,9 +32,13 @@ store.
 - `serializeCustomRules(rules)` → canonical `.kicad_dru` text;
   parse∘serialize is a fixed point on rule content.
 - Constraint catalogue (`CUSTOM_RULE_CONSTRAINTS`): clearance,
-  creepage, track_width, via_diameter, via_count, hole_size,
+  creepage, track_width, via_diameter, via_hole, via_count, hole_size,
   hole_clearance, edge_clearance, silk_clearance,
-  courtyard_clearance, diff_pair_gap, length, skew, zone_connection.
+  courtyard_clearance, diff_pair_gap, diff_pair_uncoupled, length,
+  skew, zone_connection, annular_width, hole_to_hole,
+  physical_clearance, physical_hole_clearance, text_height,
+  text_thickness, thermal_relief_gap, thermal_spoke_width,
+  min_resolved_spokes, disallow.
   Each declares its value shape: length min/opt/max (mm, unit
   suffixes mm/mil/in parsed), count min/max, or enum
   (`zone_connection`: solid/thermal/none/thru-hole-thermal).
@@ -69,7 +73,11 @@ store.
   min/max, hole_size min/max, edge_clearance, silk_clearance,
   courtyard_clearance (footprint courtyard bbox gap), diff_pair_gap
   (minimum gap between the pair's tracks), length min/max and skew
-  max per net/pair, via_count max per net, and zone_connection
+  max per net/pair, via_count max per net, via_hole min/max on via
+  drills only (pad drills exempt), diff_pair_uncoupled max per pair
+  side (segment-granular: a segment is coupled when a same-layer
+  partner segment runs within the resolved diff_pair_gap opt/min or
+  the net-class gap; stated in the marker), and zone_connection
   style per zone are checked as `custom_rule` markers naming the
   rule. Creepage is measured as the straight surface gap (the same
   geometry as clearance) — stated in the marker, never faked as a

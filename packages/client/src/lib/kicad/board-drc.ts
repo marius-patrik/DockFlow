@@ -29,6 +29,7 @@ import {
   parseCustomRules,
   type RuleItem,
   resolveCustomConstraints,
+  uncoupledLengthMm,
 } from './custom-rules';
 
 export interface DrcOptions {
@@ -364,6 +365,18 @@ export function runDrcFull(
           y: via.y,
           message: `Custom rule "${hole.rule}": via hole ${via.drill}mm outside ${hole.min ?? 0}–${hole.max ?? '∞'}mm`,
         });
+      const viaHole = resolved.via_hole;
+      if (
+        (viaHole?.min !== undefined && via.drill < viaHole.min) ||
+        (viaHole?.max !== undefined && via.drill > viaHole.max)
+      )
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          x: via.x,
+          y: via.y,
+          message: `Custom rule "${viaHole.rule}": via drill ${via.drill}mm outside ${viaHole.min ?? 0}–${viaHole.max ?? '∞'}mm (via_hole, ${netName(board, via.netId)})`,
+        });
       const edge = resolved.edge_clearance;
       const dist = edgeDist(via.x, via.y);
       if (edge?.min !== undefined && dist !== null && dist - via.size / 2 < edge.min)
@@ -588,6 +601,26 @@ export function runDrcFull(
             net: pair.positive,
             message: `Custom rule "${resolved.diff_pair_gap.rule}": diff pair ${pair.base} gap ${minGap.toFixed(3)}mm < ${resolved.diff_pair_gap.min}mm`,
           });
+      }
+      if (resolved.diff_pair_uncoupled?.max !== undefined) {
+        const pos = board.tracks.filter((t) => netName(board, t.netId) === pair.positive);
+        const neg = board.tracks.filter((t) => netName(board, t.netId) === pair.negative);
+        const coupledGapMm =
+          resolved.diff_pair_gap?.opt ??
+          resolved.diff_pair_gap?.min ??
+          resolveNetClass(setup, pair.positive).diffPairGap;
+        const sides = [
+          { net: pair.positive, uncoupledMm: uncoupledLengthMm(pos, neg, coupledGapMm) },
+          { net: pair.negative, uncoupledMm: uncoupledLengthMm(neg, pos, coupledGapMm) },
+        ];
+        for (const side of sides)
+          if (side.uncoupledMm > resolved.diff_pair_uncoupled.max)
+            push({
+              severity: 'error',
+              rule: 'custom_rule',
+              net: side.net,
+              message: `Custom rule "${resolved.diff_pair_uncoupled.rule}": diff pair ${pair.base} uncoupled length ${side.uncoupledMm.toFixed(2)}mm > ${resolved.diff_pair_uncoupled.max}mm on ${side.net} (segment-granular, coupled within ${coupledGapMm}mm gap)`,
+            });
       }
     }
     for (const zone of board.zones) {

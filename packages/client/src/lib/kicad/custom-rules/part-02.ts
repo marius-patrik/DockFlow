@@ -1,5 +1,5 @@
 /** Part 2 of 2 — split from ../custom-rules.ts; entry re-exports all parts. */
-import { type Board, netName, padLayer, padPosition } from '../board';
+import { type Board, netName, padLayer, padPosition, pointSegmentDistance } from '../board';
 import { type BoardDesignSetup, resolveNetClass } from '../board-setup';
 import type {
   ConditionNode,
@@ -513,4 +513,43 @@ export function boardRuleItems(
       }),
     });
   return items;
+}
+
+export interface CoupledTrack {
+  start: [number, number];
+  end: [number, number];
+  width: number;
+  layer: string;
+}
+
+/**
+ * Uncoupled length of one differential-pair side (KiCad
+ * `diff_pair_uncoupled`): a segment counts as coupled when a
+ * same-layer segment of the partner net runs within `coupledGapMm`
+ * copper-edge gap of it; the lengths of the remaining segments sum.
+ * Segment-granular (a partly-coupled segment counts whole), stated
+ * in the DRC marker, never faked as a sampled centreline integral.
+ */
+export function uncoupledLengthMm(
+  side: CoupledTrack[],
+  partner: CoupledTrack[],
+  coupledGapMm: number,
+): number {
+  const edgeGap = (a: CoupledTrack, b: CoupledTrack): number =>
+    Math.min(
+      pointSegmentDistance(a.start[0], a.start[1], b.start, b.end),
+      pointSegmentDistance(a.end[0], a.end[1], b.start, b.end),
+      pointSegmentDistance(b.start[0], b.start[1], a.start, a.end),
+      pointSegmentDistance(b.end[0], b.end[1], a.start, a.end),
+    ) -
+    (a.width + b.width) / 2;
+  let uncoupled = 0;
+  for (const segment of side) {
+    const coupled = partner.some(
+      (other) => other.layer === segment.layer && edgeGap(segment, other) <= coupledGapMm,
+    );
+    if (!coupled)
+      uncoupled += Math.hypot(segment.end[0] - segment.start[0], segment.end[1] - segment.start[1]);
+  }
+  return uncoupled;
 }

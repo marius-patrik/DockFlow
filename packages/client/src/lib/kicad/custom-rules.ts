@@ -32,4 +32,5 @@ export {
   conditionMatches,
   customClearanceMm,
   resolveCustomConstraints,
+  uncoupledLengthMm,
 } from './custom-rules/part-02';

@@ -5,6 +5,7 @@ export type CustomConstraintKind =
   | 'creepage'
   | 'track_width'
   | 'via_diameter'
+  | 'via_hole'
   | 'via_count'
   | 'hole_size'
   | 'hole_clearance'
@@ -12,6 +13,7 @@ export type CustomConstraintKind =
   | 'silk_clearance'
   | 'courtyard_clearance'
   | 'diff_pair_gap'
+  | 'diff_pair_uncoupled'
   | 'length'
   | 'skew'
   | 'zone_connection'
@@ -83,6 +85,7 @@ export const CUSTOM_RULE_CONSTRAINTS: ConstraintSpec[] = [
   { kind: 'creepage', shape: 'length', description: 'Minimum surface creepage distance' },
   { kind: 'track_width', shape: 'length', description: 'Track width min/opt/max' },
   { kind: 'via_diameter', shape: 'length', description: 'Via diameter min/max' },
+  { kind: 'via_hole', shape: 'length', description: 'Via drill hole size min/max (vias only)' },
   { kind: 'via_count', shape: 'count', description: 'Maximum vias on the net' },
   { kind: 'hole_size', shape: 'length', description: 'Drill hole size min/max' },
   { kind: 'hole_clearance', shape: 'length', description: 'Hole-to-copper clearance' },
@@ -90,6 +93,11 @@ export const CUSTOM_RULE_CONSTRAINTS: ConstraintSpec[] = [
   { kind: 'silk_clearance', shape: 'length', description: 'Silkscreen-to-copper clearance' },
   { kind: 'courtyard_clearance', shape: 'length', description: 'Courtyard-to-courtyard clearance' },
   { kind: 'diff_pair_gap', shape: 'length', description: 'Differential pair gap min/opt/max' },
+  {
+    kind: 'diff_pair_uncoupled',
+    shape: 'length',
+    description: 'Maximum uncoupled length of a differential pair side',
+  },
   { kind: 'length', shape: 'length', description: 'Net length min/opt/max' },
   { kind: 'skew', shape: 'length', description: 'Maximum differential pair skew' },
   { kind: 'annular_width', shape: 'length', description: 'Via/pad annular ring width min/max' },
