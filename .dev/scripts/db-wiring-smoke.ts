@@ -37,6 +37,9 @@ import {
   idempotencyKeys,
   illustratorDocuments,
   jobs,
+  keychainItems,
+  keychainShares,
+  keychainVaults,
   layouts,
   mcpTokens,
   mediaDerivatives,
@@ -45,6 +48,7 @@ import {
   musicTracks,
   nodes,
   outboxEvents,
+  pdfAnnotations,
   presentations,
   searchChunks,
   sheetWorkbooks,
@@ -90,12 +94,14 @@ import { enqueueWorkspaceErasure } from '../../packages/server/src/jobs/enqueue-
 import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-workspace-export';
 import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
+import { keychainRouter } from '../../packages/server/src/keychain';
 import { listClipboardItems } from '../../packages/server/src/list-clipboard-items';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
 import { trashNodeIdentity } from '../../packages/server/src/nodes-writer';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
+import { pdfRouter } from '../../packages/server/src/pdf';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
 import { presentationsRouter } from '../../packages/server/src/presentations';
 import { profilesRouter } from '../../packages/server/src/profiles';
@@ -2876,6 +2882,256 @@ try {
     malformedProfileCursor,
   );
   await rm(profileBase, { recursive: true, force: true });
+  // Keychain items/shares + pdf annotations (§22): title,
+  // (created_at, id) desc and (page, created_at, id) keysets.
+  // Equal titles/timestamps tie-break on id; the other
+  // account's rows and other-file annotations never enter a
+  // page; share rows keep their redaction (no token hash, no
+  // ciphertext).
+  const vaultId = crypto.randomUUID();
+  await db.insert(keychainVaults).values({
+    id: vaultId,
+    userId,
+    kdfSalt: 'c2FsdA==',
+    kdfParams: { algorithm: 'argon2id', t: 3, m: 65536, p: 1, dkLen: 32, version: 1 },
+    wrappedKey: 'd3JhcA==',
+    recoverySalt: 'cmVj',
+    recoveryWrappedKey: 'cmVjd3JhcA==',
+  });
+  const itemIds = Array.from({ length: 6 }, () => crypto.randomUUID());
+  const itemTitles = ['beta', 'alpha', 'alpha', 'gamma', 'alpha'];
+  await db.insert(keychainItems).values(
+    itemTitles.map((title, index) => ({
+      id: itemIds[index]!,
+      vaultId,
+      userId,
+      type: 'login',
+      title,
+      encryptedPayload: 'AAAA',
+      ...(index === 2 ? { trashedAt: new Date() } : {}),
+    })),
+  );
+  const otherVaultId = crypto.randomUUID();
+  await db.insert(keychainVaults).values({
+    id: otherVaultId,
+    userId: otherId,
+    kdfSalt: 'c2FsdA==',
+    kdfParams: { algorithm: 'argon2id', t: 3, m: 65536, p: 1, dkLen: 32, version: 1 },
+    wrappedKey: 'd3JhcA==',
+    recoverySalt: 'cmVj',
+    recoveryWrappedKey: 'cmVjd3JhcA==',
+  });
+  await db.insert(keychainItems).values({
+    id: itemIds[5]!,
+    vaultId: otherVaultId,
+    userId: otherId,
+    type: 'login',
+    title: 'alpha',
+    encryptedPayload: 'AAAA',
+  });
+  const expectedItems = itemTitles
+    .map((title, index) => ({ title, id: itemIds[index]! }))
+    .sort((a, b) => (a.title < b.title ? -1 : a.title > b.title ? 1 : a.id < b.id ? -1 : 1))
+    .map((row) => row.id);
+  const walkedItems: string[] = [];
+  let itemCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await keychainRouter
+      .createCaller(creatorCtx)
+      .items.list({ cursor: itemCursor, limit: 2 });
+    walkedItems.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    itemCursor = page.nextCursor;
+  }
+  check(
+    'keychain items keyset walk: every row once, (title,id) asc, owner-scoped, trash listed',
+    JSON.stringify(walkedItems) === JSON.stringify(expectedItems),
+    walkedItems.join(','),
+  );
+  const exactItems = await keychainRouter
+    .createCaller(creatorCtx)
+    .items.list({ limit: itemTitles.length });
+  check(
+    'keychain items exact page size closes with null nextCursor',
+    exactItems.items.length === itemTitles.length && exactItems.nextCursor === null,
+  );
+  const shareIds = Array.from({ length: 4 }, () => crypto.randomUUID());
+  const shareTimes = [
+    '2026-12-30T10:00:00Z',
+    '2026-12-30T12:00:00Z',
+    '2026-12-30T12:00:00Z',
+    '2026-12-30T09:00:00Z',
+  ];
+  await db.insert(keychainShares).values(
+    shareTimes.map((createdAt, index) => ({
+      id: shareIds[index]!,
+      userId,
+      itemId: index === 2 ? itemIds[0]! : itemIds[1]!,
+      tokenHash: `smoke-${suffix}-${index}`,
+      title: 'alpha',
+      type: 'login',
+      encryptedPayload: 'AAAA',
+      expiresAt: new Date('2027-01-30T00:00:00Z'),
+      createdAt: new Date(createdAt),
+    })),
+  );
+  const expectedShares = shareTimes
+    .map((createdAt, index) => ({ createdAt, id: shareIds[index]! }))
+    .sort((a, b) =>
+      a.createdAt > b.createdAt ? -1 : a.createdAt < b.createdAt ? 1 : a.id < b.id ? 1 : -1,
+    )
+    .map((row) => row.id);
+  const walkedShares: string[] = [];
+  let shareCursor: string | undefined;
+  let shareKeys: string[] = [];
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await keychainRouter
+      .createCaller(creatorCtx)
+      .shares.list({ cursor: shareCursor, limit: 2 });
+    walkedShares.push(...page.items.map((row) => row.id));
+    if (page.items[0]) shareKeys = Object.keys(page.items[0]).sort();
+    if (!page.nextCursor) break;
+    shareCursor = page.nextCursor;
+  }
+  check(
+    'keychain shares keyset walk: every row once, (created_at,id) desc, owner-scoped',
+    JSON.stringify(walkedShares) === JSON.stringify(expectedShares),
+    walkedShares.join(','),
+  );
+  check(
+    'keychain shares list shape keeps redaction',
+    JSON.stringify(shareKeys) ===
+      JSON.stringify(
+        [
+          'createdAt',
+          'expiresAt',
+          'id',
+          'itemId',
+          'maxViews',
+          'revokedAt',
+          'status',
+          'title',
+          'type',
+          'viewCount',
+        ].sort(),
+      ),
+    shareKeys.join(','),
+  );
+  const sharesForItem = await keychainRouter
+    .createCaller(creatorCtx)
+    .shares.list({ itemId: itemIds[1]!, limit: 2 });
+  check(
+    'keychain shares item filter applies before paging',
+    sharesForItem.items.length === 2 && sharesForItem.nextCursor !== null,
+  );
+  const annotationRows = await db
+    .insert(pdfAnnotations)
+    .values([
+      {
+        userId,
+        fileKey: 'smoke.pdf',
+        page: 2,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T10:00:00Z'),
+      },
+      {
+        userId,
+        fileKey: 'smoke.pdf',
+        page: 1,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T11:00:00Z'),
+      },
+      {
+        userId,
+        fileKey: 'smoke.pdf',
+        page: 1,
+        type: 'highlight',
+        rects: [],
+        createdAt: new Date('2026-12-30T11:00:00Z'),
+      },
+      {
+        userId,
+        fileKey: 'smoke.pdf',
+        page: 1,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T09:00:00Z'),
+      },
+      {
+        userId,
+        fileKey: 'other.pdf',
+        page: 1,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T08:00:00Z'),
+      },
+      {
+        userId: otherId,
+        fileKey: 'smoke.pdf',
+        page: 1,
+        type: 'note',
+        rects: [],
+        createdAt: new Date('2026-12-30T07:00:00Z'),
+      },
+    ])
+    .returning();
+  const expectedAnnotations = annotationRows
+    .slice(0, 4)
+    .sort((a, b) => a.page - b.page || a.createdAt.getTime() - b.createdAt.getTime() || a.id - b.id)
+    .map((row) => row.id);
+  const walkedAnnotations: number[] = [];
+  let annotationCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await pdfRouter
+      .createCaller(creatorCtx)
+      .annotations.list({ fileKey: 'smoke.pdf', cursor: annotationCursor, limit: 2 });
+    walkedAnnotations.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    annotationCursor = page.nextCursor;
+  }
+  check(
+    'pdf annotations keyset walk: every row once, (page,created_at,id) asc, owner+file scoped',
+    JSON.stringify(walkedAnnotations) === JSON.stringify(expectedAnnotations),
+    walkedAnnotations.join(','),
+  );
+  const exactAnnotations = await pdfRouter
+    .createCaller(creatorCtx)
+    .annotations.list({ fileKey: 'smoke.pdf', limit: 4 });
+  check(
+    'pdf annotations exact page size closes with null nextCursor',
+    exactAnnotations.items.length === 4 && exactAnnotations.nextCursor === null,
+  );
+  for (const [label, run] of [
+    [
+      'keychain items',
+      () => keychainRouter.createCaller(creatorCtx).items.list({ cursor: 'not-a-cursor' }),
+    ],
+    [
+      'keychain shares',
+      () => keychainRouter.createCaller(creatorCtx).shares.list({ cursor: 'not-a-cursor' }),
+    ],
+    [
+      'pdf annotations',
+      () =>
+        pdfRouter
+          .createCaller(creatorCtx)
+          .annotations.list({ fileKey: 'smoke.pdf', cursor: 'not-a-cursor' }),
+    ],
+  ] as const) {
+    let malformed = '';
+    try {
+      await run();
+    } catch (error) {
+      malformed = error instanceof Error ? error.message : String(error);
+    }
+    check(
+      `${label} malformed cursor fails closed`,
+      malformed === 'Invalid pagination cursor',
+      malformed,
+    );
+  }
 } finally {
   await db
     .delete(idempotencyKeys)

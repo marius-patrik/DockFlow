@@ -81,7 +81,7 @@ export const keychainItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('keychain_items_user_idx').on(table.userId),
+    index('keychain_items_user_idx').on(table.userId, table.title, table.id),
     index('keychain_items_user_type_idx').on(table.userId, table.type),
     check(
       'keychain_items_type',
@@ -127,7 +127,7 @@ export const keychainShares = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('keychain_shares_user_idx').on(table.userId),
+    index('keychain_shares_user_idx').on(table.userId, table.createdAt.desc(), table.id.desc()),
     index('keychain_shares_item_idx').on(table.itemId),
     index('keychain_shares_expires_idx').on(table.expiresAt),
     check(

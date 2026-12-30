@@ -13,6 +13,7 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import {
   createVault,
   decryptItemPayload,
@@ -68,7 +69,7 @@ export function useKeychainPanel() {
   const [rotatedRecoveryKey, setRotatedRecoveryKey] = useState<string | null>(null);
   const [breachCounts, setBreachCounts] = useState<Record<string, number>>({});
   const [shares, setShares] = useState<
-    Awaited<ReturnType<typeof client.keychain.shares.list.query>>
+    Awaited<ReturnType<typeof client.keychain.shares.list.query>>['items']
   >([]);
   const [autoLockDeadline, setAutoLockDeadline] = useState<number | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -94,7 +95,7 @@ export function useKeychainPanel() {
     try {
       const [vaultRecord, itemRecords] = await Promise.all([
         client.keychain.vault.get.query(),
-        client.keychain.items.list.query(),
+        fetchAllKeysetItems((cursor) => client.keychain.items.list.query({ cursor })),
       ]);
       useVaultStore.getState().setVault(vaultRecord);
       useVaultStore.getState().setRecords(itemRecords);
@@ -557,7 +558,9 @@ export function useKeychainPanel() {
   // --- sharing with expiry (row 79) -------------------------------------------
   const refreshShares = useCallback(async () => {
     try {
-      setShares(await client.keychain.shares.list.query());
+      setShares(
+        await fetchAllKeysetItems((cursor) => client.keychain.shares.list.query({ cursor })),
+      );
     } catch {
       setShares([]);
     }

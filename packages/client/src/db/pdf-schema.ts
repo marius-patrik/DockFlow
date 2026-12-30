@@ -50,7 +50,13 @@ export const pdfAnnotations = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
-    index('pdf_annotations_user_file_idx').on(table.userId, table.fileKey),
+    index('pdf_annotations_user_file_idx').on(
+      table.userId,
+      table.fileKey,
+      table.page,
+      table.createdAt,
+      table.id,
+    ),
     check('pdf_annotations_type', sql`${table.type} in ('highlight', 'note')`),
     schemaVersionCheck('pdf_annotations', table.schemaVersion),
     jsonbSizeCheck('pdf_annotations', table.rects, 'auxiliary'),

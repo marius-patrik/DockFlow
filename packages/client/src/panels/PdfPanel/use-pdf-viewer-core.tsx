@@ -10,6 +10,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
 import {
   base64ToBytes,
@@ -262,7 +263,9 @@ export function usePdfViewerCore({
         );
         // Annotations: Postgres is source of truth, mirror is the fallback.
         try {
-          const rows = await pdfClient.pdf.annotations.list.query({ fileKey: key });
+          const rows = await fetchAllKeysetItems((cursor) =>
+            pdfClient.pdf.annotations.list.query({ fileKey: key, cursor }),
+          );
           if (!cancelled) {
             setAnnotations(rows);
             saveAnnotationMirror(key, rows);

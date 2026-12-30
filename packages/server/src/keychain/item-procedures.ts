@@ -1,22 +1,58 @@
 import { keychainItems } from '@dockflow/client/db/keychain-schema';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, isNotNull } from 'drizzle-orm';
+import { and, asc, eq, gt, isNotNull, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { decodeKeychainItemCursor } from '../decode-keychain-item-cursor';
+import { keychainItemKeysetPage } from '../keychain-item-keyset-page';
+import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { itemToClient } from './item-to-client';
 import { idInput, itemFields, MAX_BULK_ITEMS } from './keychain-inputs';
 import { requireOwnVault } from './require-own-vault';
 
 export const itemProcedures = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(keychainItems)
-      .where(eq(keychainItems.userId, ctx.session.user.id))
-      .orderBy(asc(keychainItems.title));
-    return rows.map(itemToClient);
-  }),
+  /**
+   * Keyset-paged in `(title, id)` asc (database.md §22): the
+   * title order this list already used, id breaking equal-title
+   * ties. Owner filter (trashed rows included, as before — the
+   * panel splits trash client-side) and tuple resume are in
+   * the SQL WHERE before the `limit + 1` probe. Item shape is
+   * unchanged: ciphertext payload only, exactly as before.
+   * The cursor bound is wider than the shared keyset input
+   * because it carries a title (up to 500 chars).
+   */
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(4096).optional(),
+          limit: z.number().int().min(1).max(KEYSET_PAGE_MAX).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const cursor = decodeKeychainItemCursor(input?.cursor);
+      const limit = input?.limit ?? KEYSET_PAGE_DEFAULT;
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(keychainItems)
+        .where(
+          and(
+            eq(keychainItems.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  gt(keychainItems.title, cursor.title),
+                  and(eq(keychainItems.title, cursor.title), gt(keychainItems.id, cursor.id)),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(asc(keychainItems.title), asc(keychainItems.id))
+        .limit(limit + 1);
+      const page = keychainItemKeysetPage(rows, limit);
+      return { items: page.items.map(itemToClient), nextCursor: page.nextCursor };
+    }),
   create: protectedProcedure
     .input(z.object({ id: idInput, ...itemFields }))
     .mutation(async ({ ctx, input }) => {
