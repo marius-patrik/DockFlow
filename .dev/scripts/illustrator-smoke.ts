@@ -1326,7 +1326,7 @@ const selection11 = {
   ...(await import('@dockflow/plugin-vector/functions/illustrator/apply-saved-selection')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/copy-nodes')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/magic-wand')),
-  ...(await import('@dockflow/plugin-pcb/functions/paste-clipboard')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/paste-clipboard')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/save-selection')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/select-all')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/select-inverse')),
@@ -1393,9 +1393,9 @@ const lifecycle12 = {
   ...(await import('@dockflow/plugin-vector/functions/illustrator/add-version')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/builtin-templates')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/create-from-spec')),
-  ...(await import('@dockflow/plugin-pcb/functions/instantiate-template')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/instantiate-template')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/plan-save')),
-  ...(await import('@dockflow/plugin-pcb/functions/record-recent')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/record-recent')),
 };
 const { illustratorLifecycleProcedures } = await import(
   '../../packages/server/src/illustrator-lifecycle'

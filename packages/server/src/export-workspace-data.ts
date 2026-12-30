@@ -33,7 +33,8 @@ export async function exportWorkspaceData(
     };
   }
   const blobResult = await tx.execute(sql`
-    select distinct b.sha256, b.size_bytes, b.content_type, b.storage_key
+    select distinct b.sha256, b.size_bytes, b.content_type, b.storage_key,
+      left(b.storage_key, length(b.storage_key) - 64) as object_prefix
     from blobs b
     where b.sha256 in (
       select blob_sha from file_versions where workspace_id = ${workspaceId}
@@ -49,5 +50,6 @@ export async function exportWorkspaceData(
     rowCapPerTable: cap,
     tables,
     blobs: blobResult.rows.slice(0, cap),
+    blobsTruncated: blobResult.rows.length > cap,
   };
 }

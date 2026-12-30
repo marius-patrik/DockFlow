@@ -5,6 +5,7 @@ import type { BlobGcResult, Db } from './blob-upload';
 import { lockBlobSha } from './blob-upload-lock-blob-sha';
 import {
   blobs,
+  clipboardItems,
   docVersions,
   fileVersions,
   mediaDerivatives,
@@ -37,6 +38,11 @@ export async function runBlobGc(
     const rows = await db.selectDistinct({ sha256: table.blobSha }).from(table);
     for (const row of rows) referenced.add(row.sha256);
   }
+  const clipboardRows = await db
+    .selectDistinct({ sha256: clipboardItems.imageBlobSha })
+    .from(clipboardItems)
+    .where(sql`${clipboardItems.imageBlobSha} is not null`);
+  for (const row of clipboardRows) if (row.sha256) referenced.add(row.sha256);
   for (const table of [musicTracks, videoLibraryItems] as const) {
     const rows = await db
       .selectDistinct({ sha256: table.blobSha })
@@ -67,6 +73,7 @@ export async function runBlobGc(
             sql`not exists (select 1 from ${mediaDerivatives} where ${mediaDerivatives.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${musicTracks} where ${musicTracks.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${videoLibraryItems} where ${videoLibraryItems.blobSha} = ${sha256})`,
+            sql`not exists (select 1 from ${clipboardItems} where ${clipboardItems.imageBlobSha} = ${sha256})`,
           ),
         )
         .returning({ sha256: blobs.sha256 });
