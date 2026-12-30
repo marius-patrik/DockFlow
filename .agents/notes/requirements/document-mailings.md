@@ -46,9 +46,13 @@ source leaves the sheet untouched, and `advanceRecord: false`
 produces a full page of the same label. Server `document.mailings.*`
 label catalogues with geometry. Wizard state machine (`mailings-wizard.ts`): six steps with named per-step blockers (starting document, recipients/included, merge fields, preview recheck), free revisits up to the furthest step, forward jumps stopping at the first blocked step, and finish readiness; a normal document skips merge gates. Server `document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
-envelope, labels. Panel: Mailings bar (wizard steps, recipients,
-fields, preview navigation, envelopes/labels). No new dependencies,
-no profile special cases. Email sending/print are status-only
+envelope, labels. Return-address default engine
+`packages/client/src/lib/document/mailings-return-address.ts` (pure,
+junk-tolerant): user-info normalisation, structured/free-text
+composition, omit > override > saved-default > user-info precedence,
+remember-default, named gaps. Panel: Mailings bar (wizard steps,
+recipients, fields, preview navigation, envelopes/labels). No new
+dependencies, no profile special cases. Email sending/print are status-only
 (no mail transport in Dockflow); merged output is documents/text.
 
 Envelopes & labels depth engine

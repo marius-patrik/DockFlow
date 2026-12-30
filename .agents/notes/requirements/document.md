@@ -625,6 +625,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Label options: vendor, product number, label dimensions, printer type — partial: `findLabelOptions` lookup + custom-label printer type/dimensions engine, unit-tested; dialog remains
 - [ ] New document from labels; custom label sizes — partial: `labelsDocumentPlan` pagination + `normalizeCustomLabel`/`customLabelIssues` geometry engine, unit-tested; document creation remains
 - [ ] Return address default from user info — partial: `returnAddressDefault` engine, unit-tested; user-info wiring remains
+- [ ] Return address default from user info (partial: pure engine `mailings-return-address.ts` — user-info normalisation, structured/free-text composition, omit > override > saved-default > user-info precedence, remember-default, named gaps — unit-tested; dialog + user-info settings wiring remain)
 
 ## 9. Review
 
