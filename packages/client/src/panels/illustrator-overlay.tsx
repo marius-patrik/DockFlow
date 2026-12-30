@@ -13,6 +13,7 @@ import {
 } from '@/lib/illustrator/overlay-stroke-widths';
 import {
   vectorAnchorDisplay,
+  vectorAccessibility,
   vectorGridInFront,
   vectorGridSpacing,
   vectorGridSubdivisions,
@@ -42,6 +43,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
     selected,
     livePaintGroup,
   } = ctx;
+  const a11y = vectorAccessibility(vectorPrefs);
   return (
     <>
       {(tool === 'select' || tool === 'direct') &&
@@ -76,7 +78,8 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                     width={overlay.bounds.width * view.scale}
                     height={overlay.bounds.height * view.scale}
                     fill="none"
-                    stroke="var(--ring)"
+                    stroke={a11y.selectionColor}
+                    strokeWidth={a11y.overlayStrokeScale}
                     strokeDasharray={doc.viewPrefs.usePreviewBounds ? '5 3' : undefined}
                   />
                   {!singleShape &&
@@ -91,7 +94,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                           width={size}
                           height={size}
                           fill="var(--background)"
-                          stroke={anchorDisplay.color}
+                          stroke={a11y.selectionColor}
                         />
                       );
                     })}
@@ -111,7 +114,7 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                           y1={a.y}
                           x2={b.x}
                           y2={b.y}
-                          stroke="var(--ring)"
+                          stroke={a11y.selectionColor}
                           strokeWidth={
                             segment.bothEnds
                               ? ILLUSTRATOR_SEGMENT_BOTH_ENDS_STROKE_WIDTH
@@ -128,14 +131,14 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                         <g
                           key={`handle-${line.anchor.x}-${line.anchor.y}-${line.handle.x}-${line.handle.y}`}
                         >
-                          <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={anchorDisplay.color} />
+                          <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={a11y.selectionColor} />
                           {anchorDisplay.handleStyle === 'round' ? (
                             <circle
                               cx={b.x}
                               cy={b.y}
                               r={anchorDisplay.handlePx / 2}
                               fill="var(--background)"
-                              stroke={anchorDisplay.color}
+                              stroke={a11y.selectionColor}
                             />
                           ) : (
                             <rect
@@ -169,8 +172,8 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                         y={c.y - anchorDisplay.anchorPx / 2}
                         width={anchorDisplay.anchorPx}
                         height={anchorDisplay.anchorPx}
-                        fill={fill}
-                        stroke={anchorDisplay.color}
+                        fill={anchor.selected ? a11y.selectionColor : 'var(--background)'}
+                        stroke={a11y.selectionColor}
                       />
                     );
                   })}
@@ -455,8 +458,8 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
               )
               .join(' ')}
             fill="none"
-            stroke={vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
-            strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH}
+            stroke={a11y.guideColor ?? vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
+            strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH * a11y.overlayStrokeScale}
             strokeDasharray={vectorGuideDash(vectorPrefs, doc.viewPrefs.guideStyle)}
             pointerEvents="none"
           />
@@ -467,8 +470,8 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             x2="100%"
             y1={guide.position * view.scale + view.offsetY}
             y2={guide.position * view.scale + view.offsetY}
-            stroke={vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
-            strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH}
+            stroke={a11y.guideColor ?? vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
+            strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH * a11y.overlayStrokeScale}
             strokeDasharray={vectorGuideDash(vectorPrefs, doc.viewPrefs.guideStyle)}
           />
         ) : (
@@ -478,8 +481,8 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             y2="100%"
             x1={guide.position * view.scale + view.offsetX}
             x2={guide.position * view.scale + view.offsetX}
-            stroke={vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
-            strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH}
+            stroke={a11y.guideColor ?? vectorGuideColor(vectorPrefs, doc.viewPrefs.guideColor)}
+            strokeWidth={ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH * a11y.overlayStrokeScale}
             strokeDasharray={vectorGuideDash(vectorPrefs, doc.viewPrefs.guideStyle)}
           />
         ),

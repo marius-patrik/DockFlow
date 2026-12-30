@@ -25,6 +25,7 @@ import {
   vectorGridSpacing,
   vectorGridSubdivisions,
   vectorPerformance,
+  vectorSelectionAnnouncement,
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
   vectorZoomFrame,
@@ -57,6 +58,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
     vectorPrefs,
     commit,
     selected,
+    selectedIds,
     currentAppearance,
     selectionBounds,
     exitIsolation,
@@ -98,6 +100,12 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
             : {}),
         }}
       >
+        <div role="status" aria-live="polite" className="sr-only">
+          {vectorSelectionAnnouncement(
+            vectorPrefs,
+            doc.nodes.filter((n) => selectedIds.includes(n.id)).map((n) => n.name),
+          )}
+        </div>
         <canvas
           // GPU-preview toggle remounts the canvas: its context type
           // (webgpu vs 2d) is fixed once created.
