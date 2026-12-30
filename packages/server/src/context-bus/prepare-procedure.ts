@@ -1,4 +1,4 @@
-import type { ContextItem } from '@dockflow/client/lib/context-bus-core';
+import type { ContextItem } from '@dockflow/lib/context-bus-core';
 import { z } from 'zod';
 import { protectedProcedure } from '../procedure';
 import { contextItemsInput } from './context-item-input';

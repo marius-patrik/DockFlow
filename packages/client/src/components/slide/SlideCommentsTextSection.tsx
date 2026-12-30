@@ -1,7 +1,7 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { omitUndefined } from '@/lib/omit-undefined';
 import {
   addComment,
   applyWordArt,

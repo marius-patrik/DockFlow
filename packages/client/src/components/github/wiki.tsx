@@ -1,3 +1,4 @@
+import { rewriteWikiLinks } from '@dockflow/lib/github-wiki';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { BookOpen, History, Pencil, Plus, Search, Trash2 } from 'lucide-react';
@@ -20,7 +21,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { rewriteWikiLinks } from '@/lib/github-wiki';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, MarkdownBody, relativeTime, splitRepo } from './shared';
 

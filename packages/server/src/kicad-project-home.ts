@@ -17,7 +17,7 @@ import {
   titleBlockDiff,
 } from '@dockflow/client/lib/kicad/project-home';
 import { normalizePageSetup } from '@dockflow/client/lib/kicad/schematic-graphics';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

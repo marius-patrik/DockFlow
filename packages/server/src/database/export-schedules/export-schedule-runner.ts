@@ -1,4 +1,4 @@
-import type { RowsExportFormat } from '@dockflow/client/lib/panel-ux/format-rows-export';
+import type { RowsExportFormat } from '@dockflow/lib/panel-ux/format-rows-export';
 import { and, eq } from 'drizzle-orm';
 import { LocalBlobStore } from '../../blob-store';
 import { user } from '../../db/auth-schema';

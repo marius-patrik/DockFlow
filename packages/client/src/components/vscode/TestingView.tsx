@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -20,7 +21,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
-import { omitUndefined } from '@/lib/omit-undefined';
 import { requestLineReveal } from '@/lib/outline';
 import { useTRPC } from '@/lib/trpc';
 import {

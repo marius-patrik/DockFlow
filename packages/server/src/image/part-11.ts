@@ -14,6 +14,7 @@ import {
   searchGeneratorCases,
 } from '@dockflow/plugin-image/functions/image-generators';
 import { historySummary, searchHistoryCases } from '@dockflow/plugin-image/functions/image-history';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { importImage } from '../image-core';

@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { useEffect, useRef } from 'react';
 import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -11,7 +12,6 @@ import {
 import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
 import { cycleColour, focalToFov, normalizeCadViewport } from '@/lib/cad/viewport';
 import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
-import { omitUndefined } from '@/lib/omit-undefined';
 export function CadViewport({
   result,
   design,

@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { COACH_MARK_IDS } from './coach-mark-registry';
 
 /** Parse stored seen ids; junk and unknown ids are dropped. */

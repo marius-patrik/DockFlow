@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { Node } from '@tiptap/react';
 import { normalizeCitationOptions } from '@/lib/document/citation-edit';
 import { collectCaptions, collectNotes, normalizeTocOptions } from '@/lib/document/references';

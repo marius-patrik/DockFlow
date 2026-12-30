@@ -1,5 +1,5 @@
-import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import type { LocalRepo } from '../active-repo';
 import { remoteExec, remotePathExpr } from './remote-workspace';
 import { shellQuote } from './ssh-args';

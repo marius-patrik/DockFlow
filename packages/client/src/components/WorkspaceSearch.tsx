@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
@@ -6,7 +7,6 @@ import { PanelError } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';

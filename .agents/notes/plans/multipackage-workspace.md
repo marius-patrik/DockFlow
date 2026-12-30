@@ -86,7 +86,27 @@ server illustrator API (64 procedures the panel calls, input/
 output types projected from the router) and i18n translate reach
 the panel through a vector-host registry the client registers
 before the panel loads, and the server illustrator procedures
-import the plugin functions. Issue #319.
+import the plugin functions.; terminal tranche (2026-12-30) moved the Terminal panel
+(TerminalPanel + command-blocks/history drawers) and the terminal
+functions (terminal-blocks/history/profiles/scrollback/sessions,
+find/link ranges, bell/screen-reader helpers) into
+`plugins/terminal` (`@dockflow/plugin-terminal`, manifest id
+`terminal`, permission `shell`, client+server plugin entries in the
+generated index) importing `@dockflow/lib/...` directly, with
+close-socket-quietly moved into `packages/lib` and session, shell
+actions (browser tab, new session, background-task notification),
+active panel and translation reaching the panel through a typed
+terminal-host registry the client registers before the panel loads;
+the PTY WebSocket (`/api/terminal`) and host shell resolution stay
+server-side; shared-lib tranche (2026-12-30, row 74) moved the
+shared helpers canonical into `packages/lib` — panel-ux,
+service-keys, tailscale (+ tailscale-types), the github-* helpers
+(+ github-pat/github-triage), host-types, number-format and
+context-bus-core, with omit-undefined already canonical there and
+its client shim deleted — and rewrote every consumer (client,
+server, .dev) to `@dockflow/lib/...`, so the server no longer
+imports helpers through `@dockflow/client`; import-boundaries
+holds at 0 violations. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

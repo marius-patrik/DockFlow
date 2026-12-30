@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { singleHunkPatch, splitFileDiff } from '../../../packages/client/src/lib/diff-hunks';
 import {
   issueBranchName,
   parseGithubRemote,
   pullRequestPrefill,
   summariseChecks,
-} from '../../../packages/client/src/lib/github-remote';
+} from '@dockflow/lib/github-remote';
+import { singleHunkPatch, splitFileDiff } from '../../../packages/client/src/lib/diff-hunks';
 
 describe('parseGithubRemote', () => {
   test('https, ssh and scp forms', () => {

@@ -3,7 +3,7 @@
  * public-suffix awareness, autofill host matching, and passkey rpId
  * binding. Contract: .agents/notes/requirements/browser-keychain-trust-boundary.md
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 // Two-level public suffixes: registrable domain has three labels.
 const TWO_LEVEL_SUFFIXES = new Set([

@@ -23,6 +23,7 @@ import {
   sortColourTable,
   webSafeEntry,
 } from '@dockflow/plugin-vector/functions/illustrator/web-depth';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

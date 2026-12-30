@@ -1,6 +1,6 @@
 import path from 'node:path';
-import { parseAcoustIdResponse } from '@dockflow/client/lib/service-keys/parse-acoustid-response';
-import { parseFpcalcOutput } from '@dockflow/client/lib/service-keys/parse-fpcalc-output';
+import { parseAcoustIdResponse } from '@dockflow/lib/service-keys/parse-acoustid-response';
+import { parseFpcalcOutput } from '@dockflow/lib/service-keys/parse-fpcalc-output';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

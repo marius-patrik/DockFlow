@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { gistDraftErrors } from '../../../packages/client/src/lib/github-gist-draft-errors';
+import { gistDraftErrors } from '@dockflow/lib/github-gist-draft-errors';
 import { suggestFileName } from '../../../packages/client/src/lib/smart-defaults/suggest-file-name';
 
 const copy = {

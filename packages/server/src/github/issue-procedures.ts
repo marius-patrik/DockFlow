@@ -1,5 +1,5 @@
-import { NOT_MINIMIZED } from '@dockflow/client/lib/github-comment-minimize';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { NOT_MINIMIZED } from '@dockflow/lib/github-comment-minimize';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';

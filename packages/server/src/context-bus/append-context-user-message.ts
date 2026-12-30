@@ -1,4 +1,4 @@
-import type { ContextItem } from '@dockflow/client/lib/context-bus-core';
+import type { ContextItem } from '@dockflow/lib/context-bus-core';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { allocateAgentSeq, ensureAgentSeq } from '../agent/agent-seq';

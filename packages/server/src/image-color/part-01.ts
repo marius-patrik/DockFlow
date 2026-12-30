@@ -1,4 +1,4 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument, type ImageLayer } from '../image-core';
 

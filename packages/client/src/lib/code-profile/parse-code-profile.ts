@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { CodeProfile, CodeProfileParse } from './code-profile-types';
 
 const TEXT_SLOTS = ['settings', 'keybindings', 'tasks'] as const;

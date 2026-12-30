@@ -3,7 +3,7 @@ import type {
   ProjectFieldValue,
   ProjectItem,
   ProjectSummary,
-} from '@dockflow/client/lib/github-projects';
+} from '@dockflow/lib/github-projects';
 
 /**
  * ProjectV2 GraphQL fragments + union normalisation (parity slice 11).

@@ -1,4 +1,4 @@
-import { omitUndefined } from '@/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { smartArtLayout } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
 

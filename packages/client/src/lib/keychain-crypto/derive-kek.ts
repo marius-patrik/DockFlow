@@ -1,6 +1,6 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { argon2idAsync } from '@noble/hashes/argon2.js';
 import type { KdfParams } from '../keychain-types';
-import { omitUndefined } from '../omit-undefined';
 import { utf8 } from './utf8';
 
 export async function deriveKek(

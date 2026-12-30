@@ -1,4 +1,4 @@
-import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
+import { type HostInfo, LOCAL_HOST } from '@dockflow/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';

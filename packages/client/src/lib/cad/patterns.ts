@@ -6,6 +6,7 @@
  * the same fields. Units are mm. Junk-tolerant: never throws.
  */
 
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type {
   CadMirrorFace,
   CadMirrorFeature,
@@ -13,7 +14,6 @@ import type {
   CadPatternFeature,
   CadPatternTargetType,
 } from '../cad-types';
-import type { PartialUndefined } from '../omit-undefined';
 
 export type { CadMirrorFace, CadPatternComputeType, CadPatternTargetType };
 

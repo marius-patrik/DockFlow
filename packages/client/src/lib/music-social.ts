@@ -6,7 +6,7 @@
  * share-card SVG generation. No I/O: the server owns persistence and
  * rasterises the card; the panel renders the same shapes.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export type ShareKind = 'track' | 'album' | 'playlist';
 export type ShareVisibility = 'link' | 'public';

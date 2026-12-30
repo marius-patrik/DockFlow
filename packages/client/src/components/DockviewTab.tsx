@@ -1,3 +1,5 @@
+import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
+import { tabHoverPreview } from '@dockflow/lib/panel-ux/tab-hover-preview';
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
 import { Pin } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -13,8 +15,6 @@ import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
-import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
-import { tabHoverPreview } from '@/lib/panel-ux/tab-hover-preview';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';

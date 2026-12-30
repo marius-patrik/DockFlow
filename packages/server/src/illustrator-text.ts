@@ -23,6 +23,7 @@ import {
   type ShapedGlyph,
   wrapText,
 } from '@dockflow/plugin-vector/functions/illustrator/text';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 
 export interface FontFamily {

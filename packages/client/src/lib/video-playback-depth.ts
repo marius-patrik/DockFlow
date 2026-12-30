@@ -5,7 +5,7 @@
  * buffer, timeline bookmarks, seek strategy. No DOM: unit-tested.
  */
 
-import type { PartialUndefined } from './omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 
 const clamp = (value: number, min: number, max: number, fallback: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;

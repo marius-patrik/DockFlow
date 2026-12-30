@@ -7,7 +7,7 @@ import {
   summariseParticipation,
   summarisePunchCard,
   summariseTraffic,
-} from '@dockflow/client/lib/github-insights';
+} from '@dockflow/lib/github-insights';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';

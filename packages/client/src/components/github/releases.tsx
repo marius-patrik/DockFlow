@@ -1,3 +1,4 @@
+import { defaultCompareTag } from '@dockflow/lib/github-actions';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Package, Pencil, Plus, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -19,7 +20,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { defaultCompareTag } from '@/lib/github-actions';
 import { useTRPC } from '@/lib/trpc';
 import {
   formatBytes,

@@ -71,7 +71,7 @@ covers; the only real service gh provides here is credential storage
   `curl`/`actions/github-script` with `GITHUB_TOKEN`).
 
 Not dependencies: secret-scan token regex, smoke-test fixtures,
-`gh repo clone` shown as copyable text in `packages/client/src/lib/github-code.ts`
+`gh repo clone` shown as copyable text in `packages/lib/src/github-code.ts`
 (keep as user-facing suggestion, or switch to plain `git clone`).
 
 ## Replacement design

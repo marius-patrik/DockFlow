@@ -1,12 +1,12 @@
 import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { decodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/decode-opensubtitles-credential';
-import { resolveOpenSubtitlesConfig } from '@dockflow/client/lib/service-keys/resolve-opensubtitles-config';
 import {
   mergeProviderCredentials,
   type ProviderCredentials,
 } from '@dockflow/client/lib/video-subtitles';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { decodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/decode-opensubtitles-credential';
+import { resolveOpenSubtitlesConfig } from '@dockflow/lib/service-keys/resolve-opensubtitles-config';
 import { getServiceKey } from '../keychain/get-service-key';
 import { storeOpenSubtitlesCredentials } from './store-opensubtitles-credentials';
 

@@ -1,3 +1,4 @@
+import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eraser, Link2, Table2, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -51,7 +52,6 @@ import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
 import { fetchAllDbConnectionPages } from '@/lib/fetch-all-db-connection-pages';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { formatCount } from '@/lib/number-format/format-count';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';

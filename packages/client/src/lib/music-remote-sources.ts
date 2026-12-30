@@ -5,7 +5,7 @@
  * download-eligibility decisions, and unified-search ranking.
  * No I/O here — the server fetches, the panel renders.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { ccLicenceBadge } from '@/lib/music-privacy';
 
 export type RemoteSourceId =

@@ -1,8 +1,12 @@
+import {
+  type ContextItem,
+  capContextItems,
+  isSensitiveContextItem,
+} from '@dockflow/lib/context-bus-core';
 import { useEffect, useId, useRef } from 'react';
 import { create } from 'zustand';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { type ContextItem, capContextItems, isSensitiveContextItem } from '@/lib/context-bus-core';
 import {
   loadPersistedChips,
   persistedChipsKey,
@@ -11,8 +15,8 @@ import {
 import type { ContextTarget } from '@/lib/context-target';
 import { openPanel } from '@/lib/layout';
 
-export type { ContextItem } from '@/lib/context-bus-core';
-export { makeContextItem, renderContextItems } from '@/lib/context-bus-core';
+export type { ContextItem } from '@dockflow/lib/context-bus-core';
+export { makeContextItem, renderContextItems } from '@dockflow/lib/context-bus-core';
 
 /**
  * Context bus client registry (.agents/notes/plans/context-bus.md §2–3): panels

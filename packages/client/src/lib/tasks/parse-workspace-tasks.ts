@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * Workspace tasks (VS Code `workbench.action.tasks.runTask`): pure
  * parser over the active workspace's `package.json` scripts and

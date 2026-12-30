@@ -1,3 +1,5 @@
+import { codeBlockRunCommand } from '@dockflow/lib/panel-ux/code-block-run-command';
+import { codeBlockScratchPaths } from '@dockflow/lib/panel-ux/code-block-scratch-paths';
 import { memo, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CodeBlock } from '@/components/hairline/code-block';
@@ -6,8 +8,6 @@ import { toast } from '@/components/ui/toast';
 import { openFileInEditor } from '@/lib/layout';
 import { openPanel } from '@/lib/layout/panels';
 import { splitMarkdownBlocks } from '@/lib/markdown/split-markdown-blocks';
-import { codeBlockRunCommand } from '@/lib/panel-ux/code-block-run-command';
-import { codeBlockScratchPaths } from '@/lib/panel-ux/code-block-scratch-paths';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';

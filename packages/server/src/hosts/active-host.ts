@@ -1,4 +1,4 @@
-import { type HostAuthMethod, type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
+import { type HostAuthMethod, type HostInfo, LOCAL_HOST } from '@dockflow/lib/host-types';
 import { eq } from 'drizzle-orm';
 import { getDb } from '../db/index';
 import { type SshHost, sshHosts, userActiveHost } from '../db/schema';

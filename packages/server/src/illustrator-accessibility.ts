@@ -14,6 +14,7 @@ import {
   validateGuideColour,
 } from '@dockflow/plugin-vector/functions/illustrator/accessibility';
 import type { Subpath } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

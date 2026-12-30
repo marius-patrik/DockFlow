@@ -1,24 +1,24 @@
-import { aiProviderConfigRecord } from '@dockflow/client/lib/service-keys/ai-provider-config-record';
-import { decodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/decode-opensubtitles-credential';
-import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/decode-scrobble-credential';
-import { encodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/encode-opensubtitles-credential';
-import { encodeScrobbleCredential } from '@dockflow/client/lib/service-keys/encode-scrobble-credential';
-import { normalizeServiceKeyValue } from '@dockflow/client/lib/service-keys/normalize-service-key-value';
-import { openSubtitlesConfigRecord } from '@dockflow/client/lib/service-keys/opensubtitles-config-record';
-import { resolveAiProviderConfig } from '@dockflow/client/lib/service-keys/resolve-ai-provider-config';
-import { resolveOpenSubtitlesConfig } from '@dockflow/client/lib/service-keys/resolve-opensubtitles-config';
-import { resolveScrobbleConfig } from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
-import { scrobbleConfigRecord } from '@dockflow/client/lib/service-keys/scrobble-config-record';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { aiProviderConfigRecord } from '@dockflow/lib/service-keys/ai-provider-config-record';
+import { decodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/decode-opensubtitles-credential';
+import { decodeScrobbleCredential } from '@dockflow/lib/service-keys/decode-scrobble-credential';
+import { encodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/encode-opensubtitles-credential';
+import { encodeScrobbleCredential } from '@dockflow/lib/service-keys/encode-scrobble-credential';
+import { normalizeServiceKeyValue } from '@dockflow/lib/service-keys/normalize-service-key-value';
+import { openSubtitlesConfigRecord } from '@dockflow/lib/service-keys/opensubtitles-config-record';
+import { resolveAiProviderConfig } from '@dockflow/lib/service-keys/resolve-ai-provider-config';
+import { resolveOpenSubtitlesConfig } from '@dockflow/lib/service-keys/resolve-opensubtitles-config';
+import { resolveScrobbleConfig } from '@dockflow/lib/service-keys/resolve-scrobble-config';
+import { scrobbleConfigRecord } from '@dockflow/lib/service-keys/scrobble-config-record';
 import {
   isScrobbleService,
   SCROBBLE_SERVICE_INFO,
-} from '@dockflow/client/lib/service-keys/scrobble-service';
-import { serviceKeyHint } from '@dockflow/client/lib/service-keys/service-key-hint';
+} from '@dockflow/lib/service-keys/scrobble-service';
+import { serviceKeyHint } from '@dockflow/lib/service-keys/service-key-hint';
 import {
   SERVICE_KEY_SERVICES,
   type ServiceKeyService,
-} from '@dockflow/client/lib/service-keys/service-key-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/lib/service-keys/service-key-types';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

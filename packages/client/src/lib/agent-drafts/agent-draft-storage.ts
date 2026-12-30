@@ -1,4 +1,4 @@
-import { accountMirrorKey } from '@/lib/account-epoch';
+import { accountMirrorKey } from '@dockflow/lib/account-epoch';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { AGENT_DRAFTS_STORAGE_KEY, type AgentDraftMap } from './agent-draft-types';
 import { parseAgentDrafts } from './parse-agent-drafts';

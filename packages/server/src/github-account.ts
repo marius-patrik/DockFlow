@@ -2,8 +2,12 @@ import {
   isArmoredGpgPublicKey,
   isValidEmail,
   parseSshPublicKey,
-} from '@dockflow/client/lib/github-account';
-import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
+} from '@dockflow/lib/github-account';
+import {
+  githubSecurityLogUrl,
+  githubSessionsUrl,
+  resolveGithubSessionsLinks,
+} from '@dockflow/lib/github-enterprise';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';
