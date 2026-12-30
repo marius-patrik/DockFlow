@@ -325,10 +325,12 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 8. **Visual regression** — DONE 2026-12-27: `.dev/scripts/visual-regression.ts`
    captures the signed-out shell (1600×1000, reduced motion,
    chrome-headless-shell) and pixel-diffs it against the reviewed
-   baseline `.dev/tests/visual/shell-signed-out.png` (channel tolerance 8,
-   ≤2% pixels changed); PNG codec implemented in-script, no new
-   dependency. Baseline updates require `--update --reviewed` after
-   inspecting the emitted `.current.png`/`.diff.png` (gitignored) —
+   baseline `.dev/tests/visual/shell-signed-out.png`; PNG codec
+   implemented in-script, no new dependency. Wired into verify's
+   headless section as measure-and-report: exact changed-pixel counts
+   per surface, no pixel budget; missing baselines and blank frames
+   fail. Baseline updates require `--update --reviewed` after
+   inspecting the emitted current/diff images (tmp dir) —
    never auto-accepted. More surfaces join `VISUAL_SURFACES` as they
    stabilise; run on a quiet tree (parallel merges legitimately move
    the shell).

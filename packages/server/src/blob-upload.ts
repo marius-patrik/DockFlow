@@ -1,5 +1,6 @@
 import {
   blobs,
+  docVersions,
   fileVersions,
   mediaDerivatives,
   musicTracks,
@@ -29,7 +30,8 @@ import type { requireDb } from './procedure';
  * never be collected underneath the upload.
  *
  * GC: catalogue rows with zero derived references (file_versions +
- * media_derivatives + registered music/video rows) past the grace
+ * doc_versions + media_derivatives + registered music/video rows)
+ * past the grace
  * period are deleted first, then
  * their bytes — a crash leaves dangling bytes (cheap, re-collectable
  * by key scan) rather than a catalogue row pointing at missing bytes
@@ -241,7 +243,7 @@ export async function runBlobGc(
     .where(sql`${blobs.createdAt} <= ${new Date(now.getTime() - graceMs)}`)
     .limit(limit * 4);
   const referenced = new Set<string>();
-  for (const table of [fileVersions, mediaDerivatives] as const) {
+  for (const table of [fileVersions, docVersions, mediaDerivatives] as const) {
     const rows = await db.selectDistinct({ sha256: table.blobSha }).from(table);
     for (const row of rows) referenced.add(row.sha256);
   }
@@ -271,6 +273,7 @@ export async function runBlobGc(
           and(
             eq(blobs.sha256, sha256),
             sql`not exists (select 1 from ${fileVersions} where ${fileVersions.blobSha} = ${sha256})`,
+            sql`not exists (select 1 from ${docVersions} where ${docVersions.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${mediaDerivatives} where ${mediaDerivatives.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${musicTracks} where ${musicTracks.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${videoLibraryItems} where ${videoLibraryItems.blobSha} = ${sha256})`,

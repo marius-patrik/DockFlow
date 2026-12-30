@@ -36,8 +36,9 @@ import {
  * GitHub account settings (parity slice 10, .agents/notes/requirements/github.md §1):
  * SSH authentication/signing keys, GPG keys, email addresses with
  * primary-email privacy, blocked users, social accounts and Sponsors.
- * Personal access tokens and sessions have no user-token API — noted
- * in the UI rather than faked.
+ * Personal access tokens have no user-token API — noted in the UI
+ * rather than faked. Sessions/security log are web-only too, so the
+ * section links to the connected host's own pages (PLAN 90).
  */
 
 function SshKeysSection() {
@@ -683,6 +684,48 @@ function SocialAccountsSection() {
   );
 }
 
+function SessionsSection() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const sessions = useQuery(trpc.integrations.githubSessions.queryOptions());
+  return (
+    <SettingsSection
+      title={t('repository.accountPage.sessionsTitle')}
+      description={t('repository.accountPage.sessionsDescription')}
+    >
+      {sessions.isPending ? (
+        <Skeleton className="h-12" />
+      ) : sessions.isError ? (
+        <PanelError error={sessions.error} />
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">
+            {t('repository.accountPage.sessionsNote', { hostname: sessions.data.hostname })}
+          </p>
+          <div className="flex flex-wrap gap-3 text-sm">
+            <a
+              className="underline"
+              href={sessions.data.sessionsUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('repository.accountPage.sessionsOpen')}
+            </a>
+            <a
+              className="underline"
+              href={sessions.data.securityLogUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('repository.accountPage.securityLogOpen')}
+            </a>
+          </div>
+        </>
+      )}
+    </SettingsSection>
+  );
+}
+
 export function AccountSettings({ navigate }: { navigate: (route: GitHubRoute) => void }) {
   const { t } = useTranslation();
   return (
@@ -696,6 +739,7 @@ export function AccountSettings({ navigate }: { navigate: (route: GitHubRoute) =
         <SocialAccountsSection />
         <CodespacesSection />
         <CopilotSection />
+        <SessionsSection />
         <p className="text-xs text-muted-foreground">{t('repository.accountPage.tokensNote')}</p>
       </div>
     </ScrollArea>

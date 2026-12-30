@@ -166,7 +166,7 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
   checks.push({
     name: 'no test weakening',
     status: weakening.length ? 'block' : 'ok',
-    detail: weakening.length ? weakening.join('; ') : 'no skip/retry/timeout loosening added',
+    detail: weakening.length ? weakening.join('; ') : 'no skip/retry/tautology weakening added',
   });
   const profileCases = productionAdded.filter((l) => /profile\s*===|profileId\s*===/.test(l));
   checks.push({

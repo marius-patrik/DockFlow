@@ -1,3 +1,10 @@
+-- Replay fix (PLAN row 20): workspaces.kind / storage_bytes and the
+-- workspaces_kind CHECK are added by 0015_constraints_indexes.sql;
+-- this file originally re-added all three, so the chain could not
+-- replay from scratch (fresh Postgres failed at ADD COLUMN "kind").
+-- The duplicates are removed here; databases that already recorded
+-- the old file hash are recognised via SUPERSEDED_MIGRATION_HASHES
+-- in packages/server/src/db/migrate.ts and never re-run this file.
 CREATE TABLE "doc_updates" (
 	"id" bigint PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "doc_updates_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1),
 	"node_id" uuid NOT NULL,
@@ -51,8 +58,6 @@ ALTER TABLE "ssh_hosts" ADD COLUMN "workspace_id" uuid;--> statement-breakpoint
 ALTER TABLE "video_bookmarks" ADD COLUMN "workspace_id" uuid;--> statement-breakpoint
 ALTER TABLE "video_library_items" ADD COLUMN "workspace_id" uuid;--> statement-breakpoint
 ALTER TABLE "video_playlists" ADD COLUMN "workspace_id" uuid;--> statement-breakpoint
-ALTER TABLE "workspaces" ADD COLUMN "kind" text DEFAULT 'shared' NOT NULL;--> statement-breakpoint
-ALTER TABLE "workspaces" ADD COLUMN "storage_bytes" bigint DEFAULT 0 NOT NULL;--> statement-breakpoint
 ALTER TABLE "doc_updates" ADD CONSTRAINT "doc_updates_node_id_nodes_id_fk" FOREIGN KEY ("node_id") REFERENCES "public"."nodes"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "doc_updates" ADD CONSTRAINT "doc_updates_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "doc_updates" ADD CONSTRAINT "doc_updates_actor_id_user_id_fk" FOREIGN KEY ("actor_id") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
@@ -120,7 +125,6 @@ CREATE INDEX "video_bookmarks_workspace_idx" ON "video_bookmarks" USING btree ("
 CREATE INDEX "video_library_items_workspace_idx" ON "video_library_items" USING btree ("workspace_id","user_id");--> statement-breakpoint
 CREATE INDEX "video_playlists_workspace_idx" ON "video_playlists" USING btree ("workspace_id","user_id");--> statement-breakpoint
 CREATE UNIQUE INDEX "workspaces_personal_owner_idx" ON "workspaces" USING btree ("owner_id") WHERE "workspaces"."kind" = 'personal' and "workspaces"."deleted_at" is null;--> statement-breakpoint
-ALTER TABLE "workspaces" ADD CONSTRAINT "workspaces_kind" CHECK ("workspaces"."kind" in ('personal', 'shared'));--> statement-breakpoint
 --> statement-breakpoint
 -- Workspace_id backfill (row 27): personal workspaces + null fill + storage reconcile.
 -- Verbatim WORKSPACE_BACKFILL_SQL (packages/server/src/db/workspace-backfill-sql.ts),

@@ -241,4 +241,19 @@ describe('github own OAuth app option', () => {
       });
     }
   });
+
+  test('PAT option rejects a malformed token through the router before any network call', async () => {
+    const caller = githubAuthRouter.createCaller({
+      session: { user: { id: 'pat-test-user' } },
+      headers: new Headers(),
+    } as Parameters<typeof githubAuthRouter.createCaller>[0]);
+    const rejected = await caller.connectPat({ token: 'not-a-github-token' });
+    expect(rejected.state).toBe('error');
+    expect(rejected.error).toContain('expected github_pat_… or ghp_…');
+    expect(rejected.login).toBeNull();
+    expect(rejected.authMethod).toBeNull();
+    const spaced = await caller.connectPat({ token: 'ghp_ has spaces in it' });
+    expect(spaced.state).toBe('error');
+    expect(spaced.error).toContain('Tokens contain no spaces');
+  });
 });

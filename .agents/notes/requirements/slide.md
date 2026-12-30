@@ -733,9 +733,9 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 ## 19. Printing & Handouts
 
 - [ ] Print backstage: printer picker, copies, collation, printer properties
-- [ ] Print range: all slides, selection, current slide, custom range, sections
+- [ ] Print range: all slides, selection, current slide, custom range, sections — partial 2026-12-29: print engine `packages/client/src/lib/slide-print.ts` (all/current/selection/custom resolution, custom range parse with named errors, hidden-slide option, unit-tested); sections and print backstage UI remain
 - [ ] Print layout: full-page slides
-- [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order
+- [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order — partial 2026-12-29: handout layout engine in `packages/client/src/lib/slide-print.ts` (grids 1/2/3/4/6/9, note lines on 3, horizontal/vertical fill, collated/uncollated copy order, unit-tested); rendering and preview remain
 - [ ] Print notes pages, outline view printing
 - [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups
 - [ ] Colour / grayscale / pure black-and-white printing

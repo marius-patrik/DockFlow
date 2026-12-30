@@ -100,7 +100,7 @@ only with end-to-end verification.
 - [x] Sponsors: sponsoring list, sponsor button state — slice 10 (sponsoring with tier/privacy, sponsors list, own listing live/not-set-up)
 - [x] SSH keys, GPG keys management — slice 10 (auth + signing SSH keys add/delete with key-shape validation; GPG add/delete, capabilities, verified emails)
 - [ ] Personal access tokens (list/create/revoke where API allows) — no user-token API exists; annotated in account UI slice 10
-- [ ] Sessions / security log — no user-token API exists; annotated in account UI slice 10
+- [ ] Sessions / security log — no user-token API exists; account UI links to the connected host's sessions + security-log pages via the `githubSessions` procedure (github.com/GHES aware); listing/revoke remain web-only
 - [x] Email addresses management — slice 10 (list/add/delete, primary + verified badges, primary-email privacy toggle)
 - [x] Blocked users — slice 10 (list, block by username, unblock)
 - [x] Rate-limit status display (remaining, reset) — slice 4
@@ -122,7 +122,7 @@ only with end-to-end verification.
 - [x] Archive/unarchive, delete repository (typed confirmation) — slice 7
 - [x] Rename, change visibility, default branch setting — slice 7
 - [x] Topics edit — slice 4
-- [ ] Social preview image — slice 23 shows + downloads the current OpenGraph preview in the repo-home sidebar; GitHub has no upload API for a custom image (annotated in UI)
+- [x] Social preview image — slice 23 shows + downloads the current OpenGraph preview in the repo-home sidebar; PLAN row 92: GraphQL `openGraphImageUrl`/`usesCustomOpenGraphImage` canonical custom-vs-generated state, magic-byte format sniff + documented-limit validation (PNG/JPG/GIF under 1 MB, ≥640x320, 1280x640 recommended) and prepared web-settings upload handoff — GitHub has no REST/GraphQL upload API, so no fake upload is claimed (annotated in UI)
 - [x] Explore/trending, marketplace, topics browse — slice 23 (Explore route + nav/toolbar: trending approximation stated plainly — created-in-window ranked by stars, no trending API — featured topics, topics search/browse into repository search, Marketplace Actions/apps categories via topic search, no Marketplace API; /explore, /trending, /topics, /marketplace URLs route in-app)
 
 ## 3. Repository home / code browsing
