@@ -56,8 +56,12 @@ const HOP_BY_HOP = new Set([
   'content-length',
 ]);
 
-/** Headers that must never cross an origin boundary on redirect. */
-const CREDENTIAL_HEADERS = new Set(['authorization', 'cookie']);
+/**
+ * Headers that must never cross an origin boundary on redirect:
+ * session credentials plus per-user API keys (`Api-Key` /
+ * `X-Api-Key`, e.g. the OpenSubtitles Keychain key).
+ */
+const CREDENTIAL_HEADERS = new Set(['authorization', 'cookie', 'api-key', 'x-api-key']);
 
 function isCredentialDowngrade(from: URL, to: URL): boolean {
   return from.origin !== to.origin || (from.protocol === 'https:' && to.protocol === 'http:');
@@ -141,8 +145,9 @@ export async function fetchUpstream(
   // Mutable across hops: credential headers are deleted in place when a
   // hop leaves the origin they were issued for, and never come back.
   const headers = initialHeaders(options);
-  let credentialOrigin: string | null =
-    headers.has('authorization') || headers.has('cookie') ? url.origin : null;
+  let credentialOrigin: string | null = [...CREDENTIAL_HEADERS].some((name) => headers.has(name))
+    ? url.origin
+    : null;
 
   for (let hop = 0; hop <= maxRedirects; hop += 1) {
     if (url.username || url.password) credentialOrigin = url.origin;
