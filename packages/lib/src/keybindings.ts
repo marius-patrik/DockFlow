@@ -301,7 +301,14 @@ export function bindingFromEvent(event: KeyboardEvent): string | null {
     ? event.code.slice(3).toLowerCase()
     : /^Digit([0-9])$/.test(event.code)
       ? event.code.slice(5)
-      : null;
+      : // Comma/Period likewise: Shift+. is '>' and macOS Option+Shift+.
+        // composes a character, but bindings spell the physical key
+        // (`alt+shift+.` — VS Code auto-fix default).
+        event.code === 'Comma'
+        ? ','
+        : event.code === 'Period'
+          ? '.'
+          : null;
   // `?` is Shift+/ on most layouts; normalise so `shift+/` (the cheat
   // sheet) matches the physical key the user pressed.
   parts.push(physical ?? (key === ' ' ? 'space' : key === '?' ? '/' : key));

@@ -44,10 +44,11 @@
 - [ ] Font: Segoe UI / system UI stack at 13px workbench, codicon glyphs for chrome icons
 - [ ] Density exactly VS Code (no compact/comfortable scaling in this profile)
 - [ ] Notifications: bottom-right toasts, progress, actions, dismiss, notification centre (bell in status bar), do-not-disturb (2026-12-27: centre + bell + DND live, suppressed toasts still record; progress toasts remain)
-- [ ] Progress indicators: window progress bar in title/activity area, badge counts
+- [ ] Progress indicators: window progress bar in title/activity area, badge counts — partial 2026-12-30 (PLAN row 49): extension Progress engine `packages/client/src/lib/vscode-extension-progress.ts` (`window.withProgress` option normalisation fail-closed by name incl. numeric `ProgressLocation` 1/10/15 and cancellable-only-on-notification, indeterminate until first increment then accumulation capped at 100, message updates/clearing, cancel-button token semantics — request does not end the task, return after request ends cancelled, throw ends failed — completed determinate reads 100, ended-task/invalid-increment/empty-report refusals, per-location aggregation with mean percent only when every active task is determinate, toast/window/SCM indicator and bell-badge projections; unit-tested, `settings.extensionsProgress`); rendering the progress toasts, window bar and badge counts, and running an extension task remain
 - [ ] Context menus: VS Code menu styling, separators, checkmarks, submenu arrows, keyboard navigation, mnemonics
-- [ ] Quick pick / command palette styling: centred overlay, input, list, highlights, keybinding hints right-aligned
-- [ ] Dialogs: modal confirm with VS Code button styling, file/folder pickers
+- [ ] Quick pick / command palette styling: centred overlay, input, list, highlights, keybinding hints right-aligned (match-highlight ranges engine `packages/client/src/lib/palette/fuzzy-match-ranges.ts`: best-alignment ranges folding like the ranker, diacritic/expansion-safe offsets, unit + property tested; row rendering wiring remains)
+- [ ] Quick pick / command palette styling: centred overlay, input, list, highlights, keybinding hints right-aligned — partial 2026-12-30 (PLAN row 49): extension Quick Pick engine `packages/client/src/lib/vscode-quick-pick.ts` (`showQuickPick`/`createQuickPick` item+option normalisation fail-closed by name incl. string shorthand, duplicate ids, picked-without-canPickMany; label substring/subsequence filter with highlight ranges + scores, opt-in matchOnDescription/matchOnDetail, alwaysShow, separator group headers collapsing when their group filters out, sortByLabel dropping separators; canPickMany toggle/toggleAll over visible, active navigation wrapping and skipping separators, accept resolving active/checked ids, hide cancelling, closed-state refusals; unit-tested, `settings.extensionsQuickPick`); rendering the centred overlay, keybinding hints and dispatching to an extension host remain
+- [ ] Dialogs: modal confirm with VS Code button styling, file/folder pickers — partial 2026-12-30 (PLAN row 49): extension Input Box engine `packages/client/src/lib/vscode-input-box.ts` (`showInputBox`/`createInputBox` option normalisation fail-closed by name incl. valueSelection bounds in code points and paired step/totalSteps, password masking projection, declarative validateInput rules required/min/max-length/pattern/forbidden/oneOf with info/warning/error severities and highest-severity message, error blocks accept while warning/info allow, quick-input buttons incl. back with duplicate/unknown refusals, enabled/busy, focus-out cancel unless ignoreFocusOut, accept/hide outcomes, closed-state refusals; unit-tested, `settings.extensionsInputBox`); rendering the centred overlay, modal confirm and file/folder pickers, and dispatching to an extension host remain
 - [ ] Welcome tab: getting-started walkthroughs, recent workspaces, start actions
 - [ ] Empty editor watermark: logo + keybinding hints (Show All Commands, Go to File, Find in Files, Start Debugging, Toggle Terminal) — hints for commands/go-to-file/terminal/sidebar/zen landed 2026-12-27 (`data-empty-watermark`); logo, find-in-files and debug hints remain
 - [ ] Settings Sync / accounts gear at activity bar bottom
@@ -79,7 +80,7 @@
 - [ ] Sidebar title header: view name uppercase 11px, actions toolbar right, ellipsis (Views and More Actions)
 - [ ] View sections (pane headers): uppercase title, twistie, section actions on hover, collapse/expand, drag to reorder sections
 - [ ] Section visibility toggles from sidebar ellipsis menu, persisted per view
-- [ ] Tree views: 22px row height, indent guides, twisties, hover background, selection background (focused/unfocused variants)
+- [ ] Tree views: 22px row height, indent guides, twisties, hover background, selection background (focused/unfocused variants) — partial 2026-12-30 (PLAN row 49): extension Tree View engine `packages/client/src/lib/vscode-extension-tree-view.ts` (`createTreeView`/`registerTreeDataProvider` TreeItem tree normalisation fail-closed by name incl. label highlights, duplicate ids, children-on-leaf, lazy collapsible nodes; visible-row preorder projection, expand/collapse/expandAll/collapseAll gated on showCollapseAll, single/canSelectMany selection in tree order, checkbox cascade + parent recompute unless manageCheckboxStateManually, reveal expanding ancestors, activate resolving the item command, focus movement clamped, title/description/message/badge/visibility, refresh preserving surviving expanded/selected/checked state, events as data; unit-tested incl. seeded property test, `settings.extensionsTreeView`); rendering rows/twisties/indent guides in a live sidebar view, drag-and-drop, type-ahead find and dispatching to an extension host remain
 - [ ] Tree keyboard navigation: arrows, type-ahead find (tree find mode), Enter, Space, PageUp/Down, Home/End
 - [ ] Tree multi-select (Ctrl/Shift click), drag and drop within/between trees with drop indicators
 - [ ] View badges, welcome content in empty views (links, buttons)
@@ -181,7 +182,7 @@
 - [x] Right items: line/column, indentation (spaces/tabs + size), encoding, EOL, language mode, feedback/bell — 2026-12-27 slice 6 complete: editor status contributions + notifications-status bell element (centre, unread count, do-not-disturb) as layout data
 - [x] Item hover background, click actions (branch picker, problems panel, go to line, indentation picker, encoding picker, language picker) — 2026-12-27 general ToolbarStatusItem.menu pickers; branch picker incl. remote tracking checkout, encoding reopen/save via server codec (UTF-8/BOM, UTF-16 LE/BE, Windows-1250/1252, ISO-8859-1/2), language per-file override
 - [x] Right-click status bar: toggle each item visibility, persisted — 2026-12-27 Status bar items submenu (bar elements + active panel items, checked = visible) writing general.hiddenStatusItems per profile
-- [ ] Extension status bar items with priority ordering, alignment left/right
+- [ ] Extension status bar items with priority ordering, alignment left/right — partial 2026-12-30 (PLAN row 49): extension status bar engine `packages/client/src/lib/vscode-extension-statusbar.ts` (raw `createStatusBarItem` payload normalisation fail-closed by name incl. extension/item id, alignment left/right or 1/2, finite priority, command, hex/theme colour, accessibility label, duplicate key per extension; `$(codicon)`/`$(icon~spin)` text parsing with malformed/unclosed refusal and plain-text projection; layout higher-priority-further-left within left/right groups, deterministic owner/id tie-break, hidden items excluded and named, shared width budget dropping lowest priority first into named overflow; hover/aria/click-command resolution with fallbacks; show/hide/setText/setTooltip/setCommand/dispose mutations with unknown/disposed named refusals and dispose terminal; unit-tested, `settings.extensionsStatusBar`); rendering extension items in the live status bar and dispatching clicks to an extension host remain
 - [ ] Status bar colours from theme (statusBar.* incl. debugging/noFolder/offline variants)
 - [x] No Dockflow elements (repo selector, omnibar, clipboard) in VS Code profile status bar (slice 6 layout data)
 
@@ -189,8 +190,8 @@
 
 - [ ] Panel tabs: Problems, Output, Debug Console, Terminal, Ports, plus extension panels — uppercase tab labels, active underline
 - [ ] Problems panel: grouped by file, severity icons, counts, filter input, click navigates, quick fix action (panel shipped LSP slice 2; quick-fix action in panel remains)
-- [ ] Output panel: channel picker, log levels, word wrap, clear, lock scroll, open log file
-- [ ] Debug Console: REPL input, evaluated output, coloured types
+- [ ] Output panel: channel picker, log levels, word wrap, clear, lock scroll, open log file — partial 2026-12-30 (PLAN row 49): extension output channels engine `packages/client/src/lib/vscode-output-channels.ts` (`createOutputChannel(name, {log})` normalisation fail-closed by name incl. extension id, duplicate channel; append continuing a partial tail line/appendLine/replace/clear/show(preserveFocus)/hide/dispose-terminal with unknown/disposed named refusals; log channels with VS Code `[level]` timestamp formatting, level filtering + setLogLevel, plain-channel level refusal; bounded buffer with named truncation; picker active-first then most-recently-touched; view projection text filter/word wrap/tail/lock-scroll; unit-tested, `settings.extensionsOutputChannels`); rendering channels in the live Output panel, open-log-file and dispatching to an extension host remain
+- [ ] Debug Console: REPL input, evaluated output, coloured types — partial: console engine `packages/client/src/lib/debug-console.ts` (per-category line-buffered output, REPL completeness/history/submit refusal by name, evaluated-value kind classification, source links, filter/copy/summary, junk-tolerant restore, unit-tested); panel rendering + adapter evaluate wiring remain
 - [ ] Ports panel: forwarded ports list, visibility, open in browser, copy address
 - [ ] Panel actions: maximise, close, move panel position, alignment, new terminal etc. per tab
 - [ ] Panel colours from theme (panel.*, panelTitle.*), border top
@@ -222,28 +223,57 @@
 
 ## 12. Run and Debug
 
+- [ ] Run and Debug view: launch config picker, run/debug buttons, variables, watch, call stack, breakpoints, loaded scripts sections — partial 2026-12-30: session engine `packages/client/src/lib/debug-session.ts` (lifecycle state machine with named illegal-transition refusal, threads/call stack/scopes/variables tree with cycle guard, watch add/remove/reorder, loaded-scripts dedupe/sort, compound stopAll, unit-tested); view rendering and debug adapter remain
+- [ ] Run and Debug view: launch config picker, run/debug buttons, variables, watch, call stack, breakpoints, loaded scripts sections — partial: variables/scopes depth engine `packages/client/src/lib/debug-variables.ts` (full DAP scope/variable normalisation incl. presentationHint + named/indexed counts + memoryReference, expensive-scope collapse, paged variables request plans + duplicate-safe merge, changed-value diff, capability-gated set/copy/watch/memory/data-breakpoint actions, setVariable/setExpression plans, call-stack totalFrames paging + frame presentation, unit-tested); view rendering and adapter transport remain
+- [ ] Run and Debug view: launch config picker, run/debug buttons, variables, watch, call stack, breakpoints, loaded scripts sections — partial: view engine `packages/client/src/lib/debug-view.ts` (section catalogue/order/visibility/collapse/weights + layout allocation, launch-config picker with hidden/presentation-order/recents/selection fallback by name, run-vs-debug start plans incl. create-launch-json, header/badges/empty-states/focus order, junk-tolerant restore, unit-tested); view rendering + adapter start wiring remain
+- [ ] Breakpoints: line, conditional, hit count, logpoints, exception breakpoints, function breakpoints, data breakpoints — partial 2026-12-29: breakpoints engine `packages/client/src/lib/debug-breakpoints.ts` (line/conditional/hit-count/logpoint/function/exception/data model, named validation, hit-count parse/eval, logpoint interpolation, fail-closed hit decision, unit-tested); DAP wire engine `packages/client/src/lib/debug-adapter-protocol.ts` (Content-Length framing, incremental decoder, message validation, seq allocation, request/response correlation with timeout/drain, reverse-request recognition, error-format substitution, unit-tested) — adapter process/session wiring and Run and Debug view remain
+- [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position — partial 2026-12-30: `debugToolbarActions` in `debug-session.ts` (VS Code order, continue/pause toggle, per-state enablement, `workbench.action.debug.*` command ids, unit-tested); floating toolbar rendering + drag position remain
+- [ ] Inline values in editor while debugging, hover evaluation, debug console REPL — partial 2026-12-30: `inlineValuesForLine` (active-frame scope variables matched as whole words, appearance order) + debug-console REPL model in `debug-session.ts` (frame-scoped evaluation, refusal without paused frame, console entries with cap/monotonic seq, unit-tested); editor rendering, hover and adapter evaluation remain
+- [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position — partial: stepping engine `packages/client/src/lib/debug-stepping.ts` (phase/capability-gated continue/pause/step over/into/out/back, reverse continue, restart frame, goto/run-to-cursor and step-into targets with named refusals, DAP request building, target validation/ordering/selection, unit-tested); floating toolbar UI, restart/stop session control and adapter transport remain
+- [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position — partial: toolbar engine `packages/client/src/lib/debug-toolbar.ts` (VS Code action order/icons/keybindings, continue/pause + stop/disconnect slots, state+capability enablement with named disabled reasons, fail-closed DAP request plans incl. terminate-vs-disconnect and restart-vs-relaunch, drag-position clamp/default/normalise, unit-tested); floating rendering + adapter send remain
+- [ ] Inline values in editor while debugging, hover evaluation, debug console REPL — partial: inline-values engine `packages/client/src/lib/debug-inline-values.ts` (auto/on/off gate with adapter support, per-line deduped/capped decorations up to the frame line, unknown/below-frame skip counts, member-chain hover extraction with keyword/string refusal, DAP hover evaluate plan, frame-scoped hover cache, junk-tolerant settings, unit-tested); editor decoration rendering, adapter evaluate wiring and console REPL (queued separately) remain
+- [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position — partial: session/toolbar engine `packages/client/src/lib/debug-session.ts` (fail-closed session state machine, VS Code-ordered continue/pause + step/restart/stop actions with `workbench.action.debug.*` ids and per-status enablement, dragged-position viewport clamping, unit/property-tested); floating toolbar UI, adapter wiring and keybindings remain
+- [ ] launch.json schema + IntelliSense, compound configs, preLaunchTask — engine on branch `agent/annie-even-80-82`: `debug-launch.ts` parse/validate (named issues, duplicate names, compound references), compound resolution with preLaunchTask order + stopAll, variable substitution with unresolved refusal, `settings.debugLaunch`; IntelliSense + adapter start remain; preLaunchTask/postDebugTask plan engine `packages/client/src/lib/plan-debug-tasks.ts` (compound-before-member preLaunch order or `ResolvedLaunch.preLaunchTasks` verbatim, per-configuration + compound postDebug, per-phase dedupe, block-launch vs report-only failure policy, unknown/duplicate/empty/command-less/cycle/unresolved-variable named issues failing closed with no steps, dependency-closure validation, run-plan-shaped steps label/type/command/args/dependsOn/dependsOrder, unit-tested); terminal execution wiring + adapter start remain
+- [ ] Attach configs, remote debugging framework — partial on branch `agent/annie-even-80-82`: attach configurations validated (processId/port/url target required, named issue otherwise) and resolvable like launch configs; partial 2026-12-30: process-picker engine `packages/client/src/lib/debug-process-picker.ts` (`ps`/`tasklist` parsing with named issues, system/excluded filtering, query ranking, process-tree rows, `${command:pickProcess}` resolution plan, unit-tested); host process enumeration, picker UI and remote debugging framework remain
+- [ ] Attach configs, remote debugging framework — partial on branch `agent/annie-even-80-82`: attach configurations validated (processId/port/url target required, named issue otherwise) and resolvable like launch configs; remote debugging framework remains; DAP wire engine `packages/client/src/lib/debug-adapter-protocol.ts` (Content-Length framing, incremental decode, validation, request correlation/cancel, reverse-request refusal, initialize→launch/attach→initialized→configurationDone lifecycle, unit-tested), adapter process/socket plumbing remains
 - [ ] Run and Debug view: launch config picker, run/debug buttons, variables, watch, call stack, breakpoints, loaded scripts sections
 - [ ] Breakpoints: line, conditional, hit count, logpoints, exception breakpoints, function breakpoints, data breakpoints — partial 2026-12-29: breakpoints engine `packages/client/src/lib/debug-breakpoints.ts` (line/conditional/hit-count/logpoint/function/exception/data model, named validation, hit-count parse/eval, logpoint interpolation, fail-closed hit decision, unit-tested); debug adapter and Run and Debug view remain
 - [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position
-- [ ] Inline values in editor while debugging, hover evaluation, debug console REPL
+- [ ] Inline values in editor while debugging, hover evaluation, debug console REPL — partial: debug-console input engine `packages/client/src/lib/debug-console.ts` (Enter evaluates / continues on unclosed bracket, string, template, block comment or regex / ignores blank, named openers, history navigation with draft stash + cap, unit-tested); inline values, hover evaluation, adapter evaluation and console view remain
 - [ ] launch.json schema + IntelliSense, compound configs, preLaunchTask — engine on branch `agent/annie-even-80-82`: `debug-launch.ts` parse/validate (named issues, duplicate names, compound references), compound resolution with preLaunchTask order + stopAll, variable substitution with unresolved refusal, `settings.debugLaunch`; IntelliSense + adapter start remain
 - [ ] Attach configs, remote debugging framework — partial on branch `agent/annie-even-80-82`: attach configurations validated (processId/port/url target required, named issue otherwise) and resolvable like launch configs; remote debugging framework remains
 - [ ] Debug colours from theme (debugToolBar.*, editor stack frame highlight)
+- [ ] Debug colours from theme (debugToolBar.*, editor stack frame highlight) — partial: debug colours engine `packages/client/src/lib/debug-colors.ts` (full debug colour-key catalogue with css-var contract + named fallback chains, hex parse/normalise, unknown/invalid/transparent-highlight/low-contrast named issues, breakpoint/toolbar/console/token key helpers, stopped-only top/focused stack-frame decoration plan with glyph precedence; unit-tested); theme vars/consumers for keys beyond debugToolBar.background + statusBar.debuggingBackground and editor decoration wiring remain
+- [ ] Debug settings behaviour (debug.*) — partial: engine `packages/client/src/lib/debug-settings.ts` (24-key catalogue with VS Code defaults, layered folder>workspace>remote>user resolution with provenance, invalid values named+dropped, start/break/end plans, onTaskErrors decision, allowBreakpointsEverywhere gate, console presentation inheritance, unit-tested); settings-store wiring + performing the plans remain
 
 ## 13. Testing
 
-- [x] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle — 2026-12-28 next18: discovery via files.search + `packages/client/src/lib/vscode-testing.ts`, sidebar Testing view, run/debug/profile sent to integrated terminal, continuous re-run on dirty test file (debounced, adjustable runner/args/sort/indent); results read in terminal, no invented statuses
+- [x] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle — 2026-12-28 next18: discovery via files.search + `packages/client/src/lib/vscode-testing.ts`, sidebar Testing view, run/debug/profile sent to integrated terminal, continuous re-run on dirty test file (debounced, adjustable runner/args/sort/indent); results read in terminal, no invented statuses; result-ingestion engine `packages/client/src/lib/test-results.ts` (bun/vitest/jest/node-TAP output parse, apply-to-tree with ambiguous/unmatched named and unapplied, summary+exit-code reconciliation, run compare/merge-flaky/rerun-failed, unit-tested) — wiring parsed results into the view remains
 - [ ] Test gutter icons (run/debug), inline results, test output panel
-- [ ] Test coverage: gutter decorations, coverage in explorer, summary
-- [ ] Test message diffs for assertion failures
+- [ ] Test coverage: gutter decorations, coverage in explorer, summary — partial: coverage engine `packages/client/src/lib/test-coverage.ts` (LCOV parse with named issues, multi-run merge, covered/uncovered/partial gutter decorations, uncovered ranges + navigation, file/directory rollups, explorer badge, threshold verdict, unit-tested); running with coverage and rendering remain
+- [ ] Test message diffs for assertion failures — partial: engine `packages/client/src/lib/test-assertion-diff.ts` (expected/actual line diff with LCS + hunks + inline word segments + unified render, named validation, assertion-message parsing for Jest/Vitest/JUnit/chai formats with null on unrecognised, unit-tested); Testing view diff-editor wiring remains
 
 ## 14. Extensions
 
+- [ ] Extensions view: search marketplace, installed/recommended/disabled sections, categories, sort/filter (@installed, @recommended, @builtin, @updates) — partial 2026-12-30 (PLAN row 49): query/filter engine `packages/client/src/lib/vscode-extensions.ts` (@installed/@recommended/@builtin/@updates/@enabled/@disabled, @category:, @sort:installs/rating/name, free text, unknown filter/sort named issues, catalogue filter+sort, unit-tested, `settings.extensionsRecommendations`); Extensions view UI and marketplace search remain
+- [ ] Extension detail page: readme, changelog, dependencies, contribution points, settings link, disable/uninstall, version picker — partial 2026-12-30 (PLAN row 49): detail-page engine `packages/client/src/lib/vscode-extension-detail.ts` (header with normalised id/installed-version label/categories/keywords/links/rating validation, DETAILS/FEATURE CONTRIBUTIONS/CHANGELOG/DEPENDENCIES tab availability, contribution-point summary with unknown/duplicate named, dependency + extension-pack status vs installed set with self/duplicate/malformed named, `@ext:publisher.name` settings link with sorted keys, offered install/uninstall/enable/disable/switch-version actions with named reasons incl. built-in refusal, version picker semver-sorted with current/latest/prerelease and malformed/duplicate named, unit-tested, `settings.extensionsDetail`); detail view UI, marketplace fetch and extension host remain
+- [ ] Install/uninstall/enable/disable per workspace, workspace recommendations (.vscode/extensions.json) — partial 2026-12-30 (PLAN row 49): extensions.json engine in `vscode-extensions.ts` (publisher.name[@version] id parse/normalise, recommendations + unwantedRecommendations validation with named invalid/duplicate/conflicting/unknown-key issues, unwanted wins, resolution vs installed set: toInstall/satisfied/pinned-version mismatch/unwantedInstalled, extensions.ignoreRecommendations suppression, unit-tested); install/uninstall/enable/disable actions and extension host remain
+- [ ] Install/uninstall/enable/disable per workspace, workspace recommendations (.vscode/extensions.json) — partial 2026-12-30 (PLAN row 49): lifecycle engine `packages/client/src/lib/vscode-extension-lifecycle.ts` (effective enablement workspace-override > global > default with Enabled/Disabled (Workspace) labels, install/uninstall/enable/disable/enable-workspace/disable-workspace/clear-override actions with named refusals incl. built-in uninstall, install plan expanding extensionDependencies + extensionPack transitively with cycle/missing named, uninstall plan naming dependents, unit-tested, `settings.extensionsLifecycle`); Extensions view UI, marketplace download/install and extension host remain
+- [ ] Extension updates: auto-update options, update all, ignore update — partial 2026-12-30 (PLAN row 49): update-plan engine `packages/client/src/lib/vscode-extension-updates.ts` (semver precedence incl. pre-release/build, `extensions.autoUpdate` all/onlyEnabledExtensions/never via canonical resolver, Update All set + badge count, ignore-version state suppressing that release with newer offered again, pre-release channel opt-in, builtin updates-with-product, malformed/duplicate named issues, unit-tested, `settings.extensionsUpdatePlan`); marketplace fetch, download/install and extension host remain
+- [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters) — partial 2026-12-30 (PLAN row 49): host-model engine `packages/client/src/lib/vscode-extension-host.ts` (engines.vscode range check incl. caret/tilde/partial/hyphen/|| with unsupported named, activation-event parsing with unknown/duplicate named, implicit events generated from contributed commands/views/languages/custom editors/notebooks/terminal profiles/auth/walkthroughs/chat/tools, contribution-point inventory with unknown/duplicate named and cross-extension conflicts on exclusive points, extensionKind + entry-point validation with declarative manifests allowed, workspaceContains glob, activate/defer/refuse plan per trigger with eager-first ordering, unit-tested, `settings.extensionsHostPlan`); actually loading/running extension code in a host process remains
+- [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters) — partial 2026-12-30 (PLAN row 49): extension commands engine `packages/client/src/lib/vscode-extension-commands.ts` (contributes.commands parse with duplicate/bad-id/missing-title/bad-icon/bad-enablement named, register/dispose with duplicate-registration and owner-only dispose refusals, executeCommand plan incl. onCommand activation-first, text-editor no-editor refusal, setContext, non-JSON args refused by path, enablement reported not enforced, getCommands internal filtering, palette projection with category label + themed icon, command: URI round-trip, unit-tested, `settings.extensionsCommands`); running extension handlers in a host remains
+- [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters) — partial 2026-12-30 (PLAN row 49): extension menus engine `packages/client/src/lib/vscode-extension-menus.ts` (contributes.menus/submenus parse over the known VS Code locations with unknown-location, both/neither command-submenu, undeclared-submenu, submenu-cycle, bad when/group/alt and exact-duplicate items named and dropped; resolve per location+context with navigation→default→named group order, @order, separators, view/item/context inline flag, alt substitution, commandPalette when:false hiding, unit-tested, `settings.extensionsMenus`); rendering contributed menus in the shell remains
+- [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters) — partial 2026-12-30 (PLAN row 49): extension diagnostics engine `packages/client/src/lib/vscode-extension-diagnostics.ts` (`languages.createDiagnosticCollection` contract: diagnostic normalisation with range/message/severity refusal and source/code+http(s) target/tags/related-information field refusal, collection state with set-replaces/delete/clear/dispose-refuses-publishing operations, Problems model grouped by URI with severity counts and severity/query/URI filter, unit-tested, `settings.extensionsDiagnostics`); publishing from a running extension host and squiggle rendering remain
+- [ ] Webview panels framework with theme variables — partial 2026-12-30 (PLAN row 49): webview contract engine `packages/client/src/lib/vscode-extension-webview.ts` (panel-options validation with invalid viewType/title/resource-roots/port-mapping/command-URI allowlist named, `--vscode-*` theme variables from resolved Dockflow vars via VSCODE_COLOR_MAP with missing keys named plus font vars, body class + theme-kind/name attributes, CSP template default-src 'none' with nonce-only scripts and scripts-without-nonce refused, document shell with escaped title, asWebviewUri-style resource resolution confined to localResourceRoots with escapes/schemes refused, host↔webview message validation with command allowlist + size cap, serializer restore planning with duplicate/unregistered named, unit-tested, `settings.extensionsWebviewPlan`); actually hosting an extension webview document in a sandboxed frame remains
+- [ ] Extension settings UI integration, extension badges/notifications — partial 2026-12-30 (PLAN row 49): settings contract engine `packages/client/src/lib/vscode-extension-settings.ts` (contributed configuration sections/properties parsed with duplicate/invalid-type/scope/enum/range/pattern/default violations named, value validation incl. enum/range/pattern/length/array items, scope-gated layer writes application/machine/machine-overridable/window/resource/language-overridable, default<user<remote<workspace<folder<language resolution with inspect + modified state and bad layers excluded by name, settings-editor row model with control kinds and @ext:/@modified/text search, activity badge sum with 99+ cap and per-kind tooltip, notification coalescing + severity order + visible cap/overflow + progress/action validation; unit-tested, `settings.extensionsSettingsPlan`); rendering the settings editor rows, badge and toasts in the shell remains
+- [ ] Built-in extensions set: language basics, themes, git, debug adapters, markdown, JSON, etc. equivalents — partial 2026-12-30 (PLAN row 49): built-in catalogue engine `packages/client/src/lib/vscode-builtin-extensions.ts` (bundled set as data with upstream ids across language-basics/language-features/themes/git/debug-adapters/markdown/json/notebooks/productivity, catalogue self-audit naming duplicate/foreign-publisher/missing-category/duplicate-language-basics/contribution mismatches, `@builtin` query by text/category/language/state with Built-in badge and no uninstall, persisted disabled-id resolution fail-closed by name incl. non-disableable foundational built-ins, per-language basics vs feature-provider resolution, enable/disable action planning with uninstall and individual update refused by name, category/language coverage audit; unit-tested, `settings.extensionsBuiltinPlan`); shipping/rendering each equivalent in the shell remains
+- [ ] Marketplace trust: publisher verification, pre-release versions, rating/downloads display — partial 2026-12-30 (PLAN row 49): marketplace trust engine `packages/client/src/lib/vscode-marketplace-trust.ts` (listing normalisation fail-closed by name incl. publisher/id mismatch, verified-without-domain and domain-verified-not-verified, duplicate/invalid versions, invalid rating/downloads/dates; publisher trust assessment with Verified Publisher badge only on marketplace verification, blocked-publisher refusal, typosquat/confusable lookalike of known publishers forcing confirmation, require-verified policy refusal, no-repository/no-license/low-rating warnings; semver ordering, stable channel never selecting a pre-release, pre-release channel taking the newest of either kind, channel-switch planning with already-on-channel/no-version refusals and named downgrades; rating stars to nearest half, compact rating/download counts, display rows with badges, verified-only/min-rating filtering and downloads/rating/trust/name sorting; unit-tested, `settings.extensionsMarketplaceTrust`); fetching the marketplace and rendering trust in the Extensions view remains
 - [ ] Extensions view: search marketplace, installed/recommended/disabled sections, categories, sort/filter (@installed, @recommended, @builtin, @updates)
 - [ ] Extension detail page: readme, changelog, dependencies, contribution points, settings link, disable/uninstall, version picker
 - [ ] Install/uninstall/enable/disable per workspace, workspace recommendations (.vscode/extensions.json)
 - [ ] Extension updates: auto-update options, update all, ignore update
-- [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters)
+- [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters) (contributes.viewsContainers pure engine `packages/client/src/lib/vscode-views-containers/`: activitybar/panel/secondarySidebar parse fail-closed with named issues, codicon/path icon rules, reserved built-in ids, cross-extension merge first-wins, empty-container/unknown-view-target audit, focus command id; unit-tested, shell rendering remains)
+- [ ] Custom editors contribution (`contributes.customEditors`) — partial: engine `packages/client/src/lib/vscode-extension-custom-editors.ts` (parse/validate with named issues, duplicate viewType first-wins, selector glob matching `*`/`**`/`?`/`{a,b}`, priority vs user-association resolution, Reopen With options, unit-tested), gated by switch `extensions.customEditors` (default on, `extensionCustomEditorsEnabled()`); rendering a custom editor and the reopen picker UI remain
 - [ ] Webview panels framework with theme variables
 - [ ] Extension settings UI integration, extension badges/notifications
 - [ ] Built-in extensions set: language basics, themes, git, debug adapters, markdown, JSON, etc. equivalents
@@ -270,27 +300,43 @@
 
 - [x] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (search by command/id/key/when-clause, record + conflict replace-swap + reset, when-clause edit with live validation, copy-id button; aliases listed with VS Code ids)
 - [x] keybindings.json with schema, user overrides over defaults, remove binding (Settings → Keybindings JSON view: VS Code-format document, JSONC comments/trailing commas, schema validation with [index].field errors, `-command` removal, when clauses, unknown/args/duplicate warnings, apply replaces user layer over profile stack, download/import/copy-schema; engine `packages/client/src/lib/keybindings-json/`, unit tests 11/11)
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next26 editor long-tail: copy/move line up, block comment, insert line above/below, fold/unfold, indent/outdent, trim trailing whitespace, format selection, find/replace, word wrap in keymap yaml+json with editorTextFocus when-clauses on shared mod+enter/mod+f/mod+h, canonical alt+shift/arrow-key spelling so shell dispatch matches, unit-tested; debug/F5 + Ctrl+Shift+D + Ctrl+K M remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next29 editor long-tail: find next/previous + selection-match f3/shift+f3/mod+f3/mod+shift+f3, refactor mod+shift+r, tab-focus mod+m, inline suggest alt+\\, fold block comments/regions mod+k mod+//8/9, scroll line/page mod+arrows/alt+pageup/pagedown in keymap yaml+json with editorTextFocus when-clauses on shared keys, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next30 folding/cursor long-tail: fold/unfold-all-except mod+k mod+-/=, manual folding ranges mod+k mod+,/., cursor home/end/top/bottom/page/word + delete-word mod+backspace/delete in keymap yaml+json with editorTextFocus when-clauses on shared cursor keys, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next31 cursor-selection long-tail: select-all mod+a, shift+arrows/home/end/pageup/pagedown, mod+shift+home/end/arrowleft/arrowright in keymap yaml+json with editorTextFocus when-clauses on every shared selection key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next32 anchor/context/bracket/fold/linked-editing/cursor/delete long-tail: mod+k mod+b/k, shift+f10, mod+alt+backspace, mod+k mod+shift+l, mod+shift+f2, arrows, backspace/delete in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next33 undo/redo, column-select page, find-widget toggles/replace/select-all-matches and reference navigation long tail: mod+z, mod+shift+z, mod+alt+shift+pageup/pagedown, alt+c/w/r/l/p, mod+shift+1, mod+alt+enter, alt+enter, f4/shift+f4 in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested; editor-action dispatch runs listed core commands through editor.trigger, since Monaco getAction only covers editor actions) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next34 column-select arrows, in-place replace, symbol-highlight and clipboard long tail: mod+alt+shift+arrowup/down/left/right, mod+shift+,/., f7/shift+f7, mod+c/x/v in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next35 fold levels 1-7, peek implementations and inline-suggestion cycling: mod+k mod+1..7, mod+shift+f12, alt+]/alt+[ in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next36 word-part cursor/selection/delete, organize imports, auto fix, suggestion focus, find with selection and peek-widget focus: mod+alt+arrowleft/arrowright (+shift select), mod+alt+delete, alt+shift+o, alt+shift+., mod+alt+space, mod+e, mod+k f2 in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next37 tab/outdent, cancel selection, remove secondary cursors, accept (alternative) selected suggestion, select to line start and editor command palette: tab, shift+tab, escape, shift+escape, enter, shift+enter, mod+shift+a, f1 in keymap yaml+json with editorTextFocus when-clauses on every shared key, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next38 macOS Ctrl editor tail: select to line end mod+shift+e, insert line break mod+o, join lines mod+j, transpose letters mod+t in keymap yaml+json with editorTextFocus when-clauses (the ungated explorer/open-file/panel/symbols commands keep those keys off-editor), unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next39 editor quick-access tail: goto line mod+g, quick outline mod+shift+o in keymap yaml+json with editorTextFocus when-clauses (the ungated workbench goto-line/goto-symbol commands keep those keys off-editor), unit-tested; bundled Monaco primary defaults then exhausted against dev + queued next26/27/29-38, shared-key/unbound omissions recorded in the next39 test) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
 - [x] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords incl. mod+k mod+s/t; when-clauses: !/&&/||/==/!=/=~/in over shell context keys sideBarVisible/panelVisible/auxiliaryBarVisible/statusBarVisible/titleBarVisible/zenMode/activePanelId/openPanelIds/editorTextFocus/inputFocus/terminalFocus, disjoint clauses share a key without conflict)
-- [ ] Keybinding hints in menus, palette, tooltips, welcome watermark
+- [ ] Keybinding hints in menus, palette, tooltips, welcome watermark (welcome watermark: rows resolve a profile-bound alias id before the canonical command — VS Code keymap shows mod+shift+p Show All Commands / mod+p Go to File / mod+` Toggle Terminal instead of the shared canonical palette/panel keys, unbound rows drop; engine `packages/client/src/lib/launchpad/resolve-welcome-watermark-hints.ts`, unit-tested; menus/palette/tooltips hints exist via `bindingLabel`, full-surface audit remains)
 - [ ] Accessibility: keybinding for every command, no mouse-only actions
 
 ## 17. Themes & icons
 
 - [ ] Colour themes: Dark Modern (default), Dark+, Light Modern, Light+, Dark High Contrast, Light High Contrast, plus bundled others — Light Modern headless suite on branch `agent/annie-even-80-82`: `vscode-light-modern-suite.ts` audits resolved vars for 8 Light Modern surfaces (light background, contrast floors, exact editor hex), `settings.lightModernAudit`, plus screenshot pixel-diff engine `diffScreenshots` on branch `agent/annie-even-82-86` (tolerance/threshold parameters, changed bounds, tile worst-region, mismatched/truncated frames refused by name); theme catalogue + reference-frame capture remain — catalogue partial 2026-12-29: `packages/client/src/lib/vscode-theme-catalogue.ts` (six bundled themes as data, catalogue validation, picker groups, colour-key audit vs VSCODE_COLOR_MAP, unit-tested); shipping each theme colour set as a selectable profile remains
-- [ ] Theme token colours: TextMate scopes + semantic tokens per theme, exact hex values
-- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.)
+- [ ] Theme token colours: TextMate scopes + semantic tokens per theme, exact hex values — TextMate resolution partial: `packages/client/src/lib/vscode-textmate-scopes.ts` (comma/descendant/exclusion selectors, dotted-prefix atom match, TextMate depth/segment ranking, independent foreground/background/fontStyle cascade with empty-fontStyle reset, global-rule floor, named refusals; `settings.tokenStyle` auto-MCP, unit-tested); per-theme exact hex sets + painting Monaco from resolved rules remain
+- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.) — batch 7: debugIcon (15) + testing remainder (iconErrored/iconQueued/iconUnset/iconSkipped/runAction) + charts (foreground/red/blue/yellow/orange/green/purple) dedicated vars + consumers, exact registry values verified against microsoft/vscode source, 177 keys mapped; notebook/chat and remaining families stay open
+- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.) — batch 8: notebook family (24 keys incl. notebookStatus*/notebookScrollbarSlider/notebookEditorOverviewRuler) dedicated vars + consumers, exact Dark Modern/registry values verified against microsoft/vscode notebookEditorWidget registerColor defaults, 174 keys mapped on this branch (batch 7 debugIcon/testing/charts queued separately, not in dev); chat and remaining families stay open
+- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.) — batch 9: chat family (27 keys incl. agentStatusIndicator.background, sessionStateIndicator, voice/dictation glow; deprecated inputWorkingBorderColor2/3 + voiceSpeakingGlow excluded) dedicated vars + consumers, exact Dark Modern/registry values verified against microsoft/vscode chatColors.ts registerColor defaults resolved against Dark Modern, 177 keys mapped on this branch (batches 7 debugIcon/testing/charts + 8 notebook queued separately, not in dev); inlineChat and remaining families stay open
+- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.) — batch 10: inlineChat family (13 keys: inlineChat, inlineChatInput, inlineChatDiff, editorOverviewRuler/editorMinimap inlineChat markers; upstream has no minimap removed marker) dedicated vars + consumers, exact Dark Modern/registry values verified against microsoft/vscode inlineChat.ts registerColor defaults resolved against Dark Modern (transparent() transforms resolved to alpha hex), 163 keys mapped on this branch (batches 7 debugIcon/testing/charts, 8 notebook, 9 chat queued separately, not in dev); remaining families stay open
+- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.) — batch 11: symbolIcon family (33 keys, every symbol kind foreground from microsoft/vscode symbolIcons.ts; coloured kinds class/enumerator/event, constructor/function/method, enumeratorMember/field/interface/variable take upstream dark defaults, the rest resolve through Dark Modern `foreground` #CCCCCC, no symbolIcon overrides in the Dark Modern include chain) dedicated vars + consumers, exact Dark Modern/registry values, 183 keys mapped on this branch (batches 7 debugIcon/testing/charts, 8 notebook, 9 chat, 10 inlineChat queued separately, not in dev); remaining families stay open
 - [ ] workbench.colorCustomizations overrides per theme, editor.tokenColorCustomizations
-- [ ] File icon themes: Seti (default), Minimal, None; folder/file/extension/language associations, light/high-contrast variants
+- [ ] File icon themes: Seti (default), Minimal, None; folder/file/extension/language associations, light/high-contrast variants — variant tables apply live: resolved colour mode (incl. system/scheduled) selects `light`, `appearance.increaseContrast` selects `highContrast` over it, folder resolution falls through variant→base per key like files (`resolve-icon-theme-variant.ts`, unit-tested); Seti/Minimal/None picker remains
 - [ ] Product icon themes: Default codicons, customisable via extensions
-- [ ] Theme picker with live preview (Ctrl+K Ctrl+T), icon theme picker, product icon picker
+- [ ] Theme picker with live preview (Ctrl+K Ctrl+T), icon theme picker, product icon picker — session engine partial: `packages/client/src/lib/vscode-theme-picker.ts` (bundled colour/file-icon/product-icon entries, highlight previews without persisting, commit applies, cancel reverts to theme in effect on open, wrap-around arrows, type-ahead filter, named refusals; `settings.themePicker` auto-MCP, unit-tested); rendering the picker surface + Ctrl+K Ctrl+T binding remain
 - [x] Auto-detect colour scheme from OS — Theme = System (single source; duplicate auto-detect toggle removed 2026-12-28, stored value migrates), preferred dark/light themes activate on OS scheme
 - [ ] Import VS Code theme JSON into Dockflow profile (existing) + export
 
 ## 18. Command palette, quick open & navigation
 
 - [x] Command palette Ctrl+Shift+P: all commands, fuzzy match, recently used first, keybinding hints, categories (Commands group: canonical + alias ids searchable by title/category/id, frecency, binding hints; query-only resting state)
-- [ ] Quick open Ctrl+P: files fuzzy, recent editors first, symbols @, line :, commands >, tasks task, help ?
+- [ ] Quick open Ctrl+P: files fuzzy, recent editors first, symbols @, line :, commands >, tasks task, help ? (prefix engine `packages/client/src/lib/quick-open/`: parse/format/help-filter + go-to-line target parse with named refusals, `@:` category grouping, `task ` needs its trailing space, unit-tested; palette wiring + recent-editors ordering remain)
+- [ ] Quick open Ctrl+P: files fuzzy, recent editors first, symbols @, line :, commands >, tasks task, help ? (recent-editors ordering engine `packages/client/src/lib/palette/order-quick-open-files.ts`: empty query lists recent editors in MRU order then remaining files, active editor omitted; typed query fuzzy-matches path/basename with bounded recency boost, exact matches still win; unit tests 11/11 incl. property; palette wiring remains)
 - [ ] Workspace symbol search Ctrl+T, editor symbol Ctrl+Shift+O with kind icons
 - [ ] Go back/forward navigation history (Alt+Left/Right), cursor undo/redo
 - [ ] Breadcrumbs navigation, outline navigation, call hierarchy, type hierarchy
@@ -332,7 +378,11 @@
 - [ ] Snippets: built-in per language, user snippets (global + per language + per project), snippet syntax (tabstops, placeholders, choices, variables, transforms)
 - [ ] Emmet, bracket matching per language configuration (comments, brackets, auto-closing, indentation rules)
 - [ ] Markdown preview (side-by-side, sync scroll, themes, extensions), JSON schema validation, HTML/CSS language features
-- [ ] Tasks: tasks.json, task types (shell/process/npm/typescript), problem matchers, background tasks, run build/test task keybindings
+- [ ] Tasks: tasks.json, task types (shell/process/npm/typescript), problem matchers, background tasks, run build/test task keybindings — partial: problem-matcher engine `packages/client/src/lib/tasks/problem-matchers.ts` (built-in $tsc/$tsc-watch/$gcc/$msCompile/$eslint-compact/$jshint/$lessCompile/$sassCompile, custom matcher named validation, multi-line loop patterns, fileLocation resolution, background begins/ends watch cycles replacing prior problems, dedupe/sort/summarize, unit-tested); task types, background task runner and keybindings remain
+- [ ] Tasks: tasks.json, task types (shell/process/npm/typescript), problem matchers, background tasks, run build/test task keybindings — partial: tasks run-plan engine `packages/client/src/lib/tasks/task-run-plan.ts` (compound dependsOn/dependsOrder sequence+parallel staging incl. nested compounds and diamonds, cycle/unknown/duplicate named issues fail-closed, default build/test resolution, presentation/runOptions defaults, hidden/background/folderOpen, picker rows; unit-tested); terminal execution, problem matchers and keybindings remain
+- [ ] Tasks: tasks.json, task types (shell/process/npm/typescript), problem matchers, background tasks, run build/test task keybindings — partial: npm/typescript task-type expansion engine `packages/client/src/lib/tasks/task-type-expansion.ts` (npm script/path/packageManager npm-yarn-pnpm arg forwarding, typescript build/watch $tsc/$tsc-watch defaults, shell/process pass-through, extension types refused by name, auto-detect from package.json scripts + tsconfigs, fail-closed named issues, duplicate-label refusal; unit-tested); terminal execution wiring, preLaunchTask consuming the run plan and keybindings remain
+- [ ] Tasks: tasks.json, task types (shell/process/npm/typescript), problem matchers, background tasks, run build/test task keybindings — partial: debug task plan above consumes shell/process/npm/typescript definitions (npm/typescript command synthesis left to the task run-plan layer, composite dependsOn tasks valid); problem matchers, background tasks, terminal execution wiring and run build/test keybindings remain
+- [ ] Tasks: tasks.json, task types (shell/process/npm/typescript), problem matchers, background tasks, run build/test task keybindings — partial 2026-12-30 row48an: problem-matcher engine `packages/client/src/lib/tasks/problem-matcher.ts` (built-ins $tsc/$tsc-watch/$gcc/$msCompile, custom single/multi-line + looping patterns, fileLocation, background begins/ends tracking, named fail-closed validation, unit-tested); live terminal-output feeding into Problems and the remaining task surface remain
 
 ## 22. Workspace, window & files
 
@@ -578,6 +628,13 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `editorIndentGuide.activeBackground1` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorBracketMatch.background` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorBracketMatch.border` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorBracketHighlight.foreground1` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground2` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground3` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground4` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground5` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.foreground6` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorBracketHighlight.unexpectedBracket.foreground` — colour batch 15: dedicated general var + Monaco consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `editorError.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorWarning.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorInfo.foreground` — 2026-12-27 next17 batch 4: dedicated general theme var + Monaco consumer, exact Dark Modern value
@@ -684,6 +741,208 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `textLink.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `errorForeground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `descriptionForeground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
+- [x] Colour key `debugIcon.breakpointForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.breakpointDisabledForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.breakpointUnverifiedForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.breakpointCurrentStackframeForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.breakpointStackframeForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.startForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.pauseForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stopForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.disconnectForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.restartForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stepOverForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stepIntoForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stepOutForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.continueForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `debugIcon.stepBackForeground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconErrored` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconQueued` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconUnset` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.iconSkipped` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `testing.runAction` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.foreground` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.red` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.blue` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.yellow` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.orange` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.green` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `charts.purple` — colour keys batch 7: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+
+- [x] Colour key `notebook.cellBorderColor` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.focusedEditorBorder` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebookStatusSuccessIcon.foreground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebookEditorOverviewRuler.runningCellForeground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebookStatusErrorIcon.foreground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebookStatusRunningIcon.foreground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.outputContainerBorderColor` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.outputContainerBackgroundColor` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.cellToolbarSeparator` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.focusedCellBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.selectedCellBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.cellHoverBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.selectedCellBorder` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.inactiveSelectedCellBorder` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.focusedCellBorder` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.inactiveFocusedCellBorder` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.cellStatusBarItemHoverBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.cellInsertionIndicator` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebookScrollbarSlider.background` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebookScrollbarSlider.hoverBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebookScrollbarSlider.activeBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.symbolHighlightBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.cellEditorBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `notebook.editorBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+
+- [x] Colour key `agentStatusIndicator.background` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.statusBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.sessionStateIndicator.inProgressBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.sessionStateIndicator.unvisitedBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.sessionStateIndicator.needsInputBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.slashCommandBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.slashCommandForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.avatarBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.avatarForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.editedFileForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestCodeBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestBubbleBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestBubbleHoverBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.checkpointSeparator` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.linesAddedForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.linesRemovedForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.findMatchHighlightBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.findMatchBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.thinkingShimmer` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.workingProgressStableIconForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.workingProgressInsidersIconForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.inputWorkingBorderColor1` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.voiceGlowBaseColor` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.voiceListeningGlow` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.dictationActiveMicGlow` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+
+
+- [x] Colour key `inlineChat.foreground` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `inlineChat.background` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `inlineChat.border` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `inlineChat.shadow` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `inlineChatInput.border` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `inlineChatInput.focusBorder` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `inlineChatInput.placeholderForeground` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `inlineChatInput.background` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `inlineChatDiff.inserted` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorOverviewRuler.inlineChatInserted` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorMinimap.inlineChatInserted` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `inlineChatDiff.removed` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `editorOverviewRuler.inlineChatRemoved` — colour keys batch 10: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+
+- [x] Colour key `symbolIcon.arrayForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.booleanForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.classForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.colorForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.constantForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.constructorForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.enumeratorForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.enumeratorMemberForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.eventForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.fieldForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.fileForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.folderForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.functionForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.interfaceForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.keyForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.keywordForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.methodForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.moduleForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.namespaceForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.nullForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.numberForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.objectForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.operatorForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.packageForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.propertyForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.referenceForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.snippetForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.stringForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.structForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.textForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.typeParameterForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.unitForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `symbolIcon.variableForeground` — colour keys batch 11: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.headerForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.settingsHeaderHoverForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.modifiedItemIndicator` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.headerBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.sashBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.dropdownBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.dropdownForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.dropdownBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.dropdownListBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.checkboxBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.checkboxForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.checkboxBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.textInputBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.textInputForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.textInputBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.numberInputBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.numberInputForeground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.numberInputBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.focusedRowBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.rowHoverBackground` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `settings.focusedRowBorder` — colour keys batch 12: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewTitle.background` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewTitleLabel.foreground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewTitleDescription.foreground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.fileForeground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.lineForeground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.selectionBackground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.selectionForeground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewResult.matchHighlightBackground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditorGutter.background` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditorStickyScroll.background` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditorStickyScrollGutter.background` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditor.matchHighlightBackground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `peekViewEditor.matchHighlightBorder` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.insertedLineBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.removedLineBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.insertedTextBorder` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.removedTextBorder` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditorGutter.insertedLineBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditorGutter.removedLineBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditorOverview.insertedForeground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditorOverview.removedForeground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.diagonalFill` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.unchangedRegionBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.unchangedRegionForeground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.unchangedCodeBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.unchangedRegionShadow` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.move.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.moveActive.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `multiDiffEditor.headerBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `multiDiffEditor.background` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `multiDiffEditor.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.currentContentBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.incomingContentBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.commonHeaderBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.commonContentBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `dropdown.background` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `dropdown.foreground` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `dropdown.border` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `dropdown.listBackground` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `checkbox.background` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `checkbox.foreground` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `checkbox.border` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `progressBar.background` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `textBlockQuote.background` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textBlockQuote.border` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textCodeBlock.background` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textLink.activeForeground` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textPreformat.foreground` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textPreformat.background` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textSeparator.foreground` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 
@@ -700,7 +959,7 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.view.explorer`
 - [x] Command `workbench.view.search`
 - [x] Command `workbench.view.scm`
-- [ ] Command `workbench.view.debug`
+- [ ] Command `workbench.view.debug` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
 - [x] Command `workbench.view.extensions` — 2026-12-28 commands batch 4 (.agents/notes/plans/vscode-commands-batch4.md): Settings → Language servers (install/manage language tooling, Dockflow's extension surface); no VS Code extension host
 - [x] Command `workbench.action.files.newUntitledFile` (opens Code panel untitled buffer)
 - [x] Command `workbench.action.files.openFile`
@@ -739,12 +998,12 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.terminal.toggleTerminal`
 - [x] Command `workbench.action.terminal.new` (opens terminal panel in editor area; one terminal panel)
 - [x] Command `workbench.action.tasks.runTask` — 2026-12-28 commands batch 4: package.json scripts + .vscode/tasks.json as dynamic palette commands, run in the terminal panel; mod+shift+b in VS Code profile (VS Code's build-task binding; runTask is unbound there)
-- [ ] Command `workbench.action.debug.start`
-- [ ] Command `workbench.action.debug.stop`
-- [ ] Command `workbench.action.debug.continue`
-- [ ] Command `workbench.action.debug.stepOver`
-- [ ] Command `workbench.action.debug.stepInto`
-- [ ] Command `workbench.action.debug.stepOut`
+- [ ] Command `workbench.action.debug.start` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.stop` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.continue` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.stepOver` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.stepInto` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
+- [ ] Command `workbench.action.debug.stepOut` — partial: debug-commands engine `packages/client/src/lib/debug-commands.ts` (catalogue, stock keybindings, when-clause enablement, DAP/launch/workbench dispatch plans, F5 start-vs-continue resolution, unit-tested); palette/keymap registration and adapter dispatch remain
 - [x] Command `workbench.action.openSettings`
 - [x] Command `workbench.action.openSettingsJson`
 - [x] Command `workbench.action.openKeybindings`
@@ -777,6 +1036,25 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `editor.action.showHover`
 - [x] Command `editor.action.marker.next`
 - [x] Command `editor.action.marker.prev`
+- [x] Command `editor.action.jumpToBracket` — next27
+- [x] Command `editor.action.addCommentLine` — next27
+- [x] Command `editor.action.removeCommentLine` — next27
+- [x] Command `editor.foldAll` — next27
+- [x] Command `editor.unfoldAll` — next27
+- [x] Command `editor.toggleFold` — next27
+- [x] Command `editor.foldRecursively` — next27
+- [x] Command `editor.unfoldRecursively` — next27
+- [x] Command `editor.action.insertCursorAtEndOfEachLineSelected` — next27
+- [x] Command `editor.action.changeAll` — next27
+- [x] Command `editor.action.moveSelectionToNextFindMatch` — next27
+- [x] Command `editor.action.revealDefinitionAside` — next27
+- [x] Command `editor.action.goToImplementation` — next27
+- [x] Command `editor.action.marker.nextInFiles` — next27
+- [x] Command `editor.action.marker.prevInFiles` — next27
+- [x] Command `editor.action.smartSelect.expand` — next27
+- [x] Command `editor.action.smartSelect.shrink` — next27
+- [x] Command `expandLineSelection` — next27
+- [x] Command `cursorUndo` — next27
 - [x] Command `workbench.action.gotoLine` (Monaco goto-line quick access)
 - [x] Command `workbench.action.gotoSymbol` (Monaco quick outline)
 - [x] Command `workbench.action.showAllSymbols` — 2026-12-28 commands batch 4: server definition search across the workspace as dynamic palette commands; picking one opens the file at the line
@@ -785,3 +1063,151 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.openRecent` (palette, frecency-ordered)
 - [x] Command `workbench.action.newWindow` (new browser window on the app)
 - [x] Command `workbench.action.closeWindow` (closes the app window)
+- [x] Command `editor.action.copyLinesUpAction` — next26
+- [x] Command `editor.action.moveLinesUpAction` — next26
+- [x] Command `editor.action.blockComment` — next26
+- [x] Command `editor.action.insertLineAfter` — next26
+- [x] Command `editor.action.insertLineBefore` — next26
+- [x] Command `editor.fold` — next26
+- [x] Command `editor.unfold` — next26
+- [x] Command `editor.action.indentLines` — next26
+- [x] Command `editor.action.outdentLines` — next26
+- [x] Command `editor.action.trimTrailingWhitespace` — next26
+- [x] Command `editor.action.formatSelection` — next26
+- [x] Command `actions.find` — next26
+- [x] Command `editor.action.startFindReplaceAction` — next26
+- [x] Command `editor.action.toggleWordWrap` — next26
+
+- [x] Command `editor.action.nextMatchFindAction` — next29
+- [x] Command `editor.action.previousMatchFindAction` — next29
+- [x] Command `editor.action.nextSelectionMatchFindAction` — next29
+- [x] Command `editor.action.previousSelectionMatchFindAction` — next29
+- [x] Command `editor.action.refactor` — next29
+- [x] Command `editor.action.toggleTabFocusMode` — next29
+- [x] Command `editor.action.inlineSuggest.trigger` — next29
+- [x] Command `editor.foldAllBlockComments` — next29
+- [x] Command `editor.foldAllMarkerRegions` — next29
+- [x] Command `editor.unfoldAllMarkerRegions` — next29
+- [x] Command `scrollLineUp` — next29
+- [x] Command `scrollLineDown` — next29
+- [x] Command `scrollPageUp` — next29
+- [x] Command `scrollPageDown` — next29
+
+
+- [x] Command `editor.foldAllExcept` — next30
+- [x] Command `editor.unfoldAllExcept` — next30
+- [x] Command `editor.createFoldingRangeFromSelection` — next30
+- [x] Command `editor.removeManualFoldingRanges` — next30
+- [x] Command `cursorHome` — next30
+- [x] Command `cursorEnd` — next30
+- [x] Command `cursorTop` — next30
+- [x] Command `cursorBottom` — next30
+- [x] Command `cursorPageUp` — next30
+- [x] Command `cursorPageDown` — next30
+- [x] Command `cursorWordLeft` — next30
+- [x] Command `cursorWordEndRight` — next30
+- [x] Command `deleteWordLeft` — next30
+- [x] Command `deleteWordRight` — next30
+
+
+- [x] Command `editor.action.selectAll` — next31
+- [x] Command `cursorLeftSelect` — next31
+- [x] Command `cursorRightSelect` — next31
+- [x] Command `cursorUpSelect` — next31
+- [x] Command `cursorDownSelect` — next31
+- [x] Command `cursorHomeSelect` — next31
+- [x] Command `cursorEndSelect` — next31
+- [x] Command `cursorTopSelect` — next31
+- [x] Command `cursorBottomSelect` — next31
+- [x] Command `cursorPageUpSelect` — next31
+- [x] Command `cursorPageDownSelect` — next31
+- [x] Command `cursorWordLeftSelect` — next31
+- [x] Command `cursorWordEndRightSelect` — next31
+
+
+- [x] Command `editor.action.setSelectionAnchor` — next32
+- [x] Command `editor.action.selectFromAnchorToCursor` — next32
+- [x] Command `editor.action.showContextMenu` — next32
+- [x] Command `editor.action.removeBrackets` — next32
+- [x] Command `editor.toggleFoldRecursively` — next32
+- [x] Command `editor.action.linkedEditing` — next32
+- [x] Command `cursorLeft` — next32
+- [x] Command `cursorRight` — next32
+- [x] Command `cursorUp` — next32
+- [x] Command `cursorDown` — next32
+- [x] Command `deleteLeft` — next32
+- [x] Command `deleteRight` — next32
+
+
+- [x] Command `undo` — next33
+- [x] Command `redo` — next33
+- [x] Command `cursorColumnSelectPageUp` — next33
+- [x] Command `cursorColumnSelectPageDown` — next33
+- [x] Command `toggleFindCaseSensitive` — next33
+- [x] Command `toggleFindWholeWord` — next33
+- [x] Command `toggleFindRegex` — next33
+- [x] Command `toggleFindInSelection` — next33
+- [x] Command `togglePreserveCase` — next33
+- [x] Command `editor.action.replaceOne` — next33
+- [x] Command `editor.action.replaceAll` — next33
+- [x] Command `editor.action.selectAllMatches` — next33
+- [x] Command `goToNextReference` — next33
+- [x] Command `goToPreviousReference` — next33
+
+
+- [x] Command `cursorColumnSelectUp` — next34
+- [x] Command `cursorColumnSelectDown` — next34
+- [x] Command `cursorColumnSelectLeft` — next34
+- [x] Command `cursorColumnSelectRight` — next34
+- [x] Command `editor.action.inPlaceReplace.up` — next34
+- [x] Command `editor.action.inPlaceReplace.down` — next34
+- [x] Command `editor.action.wordHighlight.next` — next34
+- [x] Command `editor.action.wordHighlight.prev` — next34
+- [x] Command `editor.action.clipboardCopyAction` — next34
+- [x] Command `editor.action.clipboardCutAction` — next34
+- [x] Command `editor.action.clipboardPasteAction` — next34
+
+
+- [x] Command `editor.foldLevel1` — next35
+- [x] Command `editor.foldLevel2` — next35
+- [x] Command `editor.foldLevel3` — next35
+- [x] Command `editor.foldLevel4` — next35
+- [x] Command `editor.foldLevel5` — next35
+- [x] Command `editor.foldLevel6` — next35
+- [x] Command `editor.foldLevel7` — next35
+- [x] Command `editor.action.peekImplementation` — next35
+- [x] Command `editor.action.inlineSuggest.showNext` — next35
+- [x] Command `editor.action.inlineSuggest.showPrevious` — next35
+
+
+- [x] Command `cursorWordPartLeft` — next36
+- [x] Command `cursorWordPartRight` — next36
+- [x] Command `cursorWordPartLeftSelect` — next36
+- [x] Command `cursorWordPartRightSelect` — next36
+- [x] Command `deleteWordPartRight` — next36
+- [x] Command `editor.action.organizeImports` — next36
+- [x] Command `editor.action.autoFix` — next36
+- [x] Command `toggleSuggestionFocus` — next36
+- [x] Command `actions.findWithSelection` — next36
+- [x] Command `togglePeekWidgetFocus` — next36
+
+
+- [x] Command `tab` — next37
+- [x] Command `outdent` — next37
+- [x] Command `cancelSelection` — next37
+- [x] Command `removeSecondaryCursors` — next37
+- [x] Command `acceptSelectedSuggestion` — next37
+- [x] Command `acceptAlternativeSelectedSuggestion` — next37
+- [x] Command `cursorLineStartSelect` — next37
+- [x] Command `editor.action.quickCommand` — next37
+
+
+- [x] Command `cursorLineEndSelect` — next38
+- [x] Command `lineBreakInsert` — next38
+- [x] Command `editor.action.joinLines` — next38
+- [x] Command `editor.action.transposeLetters` — next38
+
+
+- [x] Command `editor.action.gotoLine` — next39
+- [x] Command `editor.action.quickOutline` — next39
+

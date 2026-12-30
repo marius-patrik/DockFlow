@@ -371,6 +371,11 @@ sections:
         description: Do not show recommended-extension notifications.
         type: boolean
         default: false
+      - key: extensions.customEditors
+        label: Extension custom editors
+        description: Let extensions open matching files in their contributed custom editors; off always uses the default editor.
+        type: boolean
+        default: true
   - id: plugins
     title: Plugins
     description: How the Preferences Plugins view lists install and per-account plugin enable choices, load order and diagnostics.

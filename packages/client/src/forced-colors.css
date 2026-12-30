@@ -42,6 +42,13 @@
     --highlight-color: Highlight;
     --highlight-foreground: HighlightText;
     --selection-background: Highlight;
+    --text-blockquote-background: Canvas;
+    --text-blockquote-border: CanvasText;
+    --text-code-block-background: Canvas;
+    --text-link-active-foreground: LinkText;
+    --text-preformat-foreground: CanvasText;
+    --text-preformat-background: Canvas;
+    --text-separator-foreground: CanvasText;
     --overlay: Canvas;
     --shell-background: Canvas;
     --shell-foreground: CanvasText;
@@ -112,6 +119,14 @@
     --breadcrumb-hover-foreground: ButtonText;
     --button-hover-background: ButtonFace;
     --input-option-active-background: Highlight;
+    --dropdown-background: Field;
+    --dropdown-foreground: CanvasText;
+    --dropdown-border: CanvasText;
+    --dropdown-list-background: Canvas;
+    --checkbox-background: Field;
+    --checkbox-foreground: CanvasText;
+    --checkbox-border: CanvasText;
+    --progress-bar-background: Highlight;
     --scrollbar-thumb: GrayText;
     --scrollbar-thumb-hover: CanvasText;
     --scrollbar-thumb-active: CanvasText;

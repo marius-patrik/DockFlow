@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { type Conversation, loadMirror, saveMirror } from '@/components/agent/api';
 import { FeatureTipLine } from '@/components/FeatureTipLine';
@@ -17,6 +17,7 @@ import { resolveSeasonalEgg } from '@/lib/delight/resolve-seasonal-egg';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { buildLaunchpad } from '@/lib/launchpad/build-launchpad';
+import { resolveWelcomeWatermarkHints } from '@/lib/launchpad/resolve-welcome-watermark-hints';
 import {
   openFileInEditor,
   openPanel,
@@ -77,9 +78,10 @@ function SectionHeading({ children }: { children: string }) {
 export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { t, i18n } = useTranslation();
   const paletteBinding = useBindingLabel('palette.open');
-  const sidebarBinding = useBindingLabel('view.toggle-sidebar');
-  const terminalBinding = useBindingLabel('view.toggle-secondary-panel');
-  const zenBinding = useBindingLabel('view.toggle-zen');
+  // Watermark hints prefer a profile-bound alias id over the
+  // canonical command (VS Code keymap: mod+shift+p vs mod+p);
+  // useBindingLabel above subscribes to binding changes.
+  const watermarkHints = resolveWelcomeWatermarkHints(bindingLabel);
   const location = useAppStore((state) => state.secondaryLocation);
   const sidebarVisible = useAppStore((state) => !isShellRegionHidden(state.shellLayout, 'sidebar'));
   const hintVariant = emptyHintVariant({
@@ -299,16 +301,12 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
         data-empty-watermark
         className="grid shrink-0 grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-start text-xs text-muted-foreground/70 [@media(max-height:900px)]:hidden"
       >
-        <span>{t('launchpad.watermarkCommands')}</span>
-        <ShortcutChips label={paletteBinding} />
-        <span>{t('launchpad.watermarkFile')}</span>
-        <ShortcutChips label={paletteBinding} />
-        <span>{t('launchpad.watermarkTerminal')}</span>
-        <ShortcutChips label={terminalBinding} />
-        <span>{t('launchpad.watermarkSidebar')}</span>
-        <ShortcutChips label={sidebarBinding} />
-        <span>{t('launchpad.watermarkZen')}</span>
-        <ShortcutChips label={zenBinding} />
+        {watermarkHints.map((hint) => (
+          <Fragment key={hint.labelKey}>
+            <span>{t(hint.labelKey)}</span>
+            <ShortcutChips label={hint.bindingLabel} />
+          </Fragment>
+        ))}
       </div>
     </div>
   );

@@ -28,10 +28,10 @@ describe('vscode next22 keymap (§16)', () => {
       'workbench.action.gotoLine': 'mod+g',
       'workbench.action.gotoSymbol': 'mod+shift+o',
       'workbench.action.replaceInFiles': 'mod+shift+h',
-      'workbench.action.navigateBack': 'alt+left',
-      'workbench.action.navigateForward': 'alt+right',
+      'workbench.action.navigateBack': 'alt+arrowleft',
+      'workbench.action.navigateForward': 'alt+arrowright',
       'workbench.action.toggleFullScreen': 'f11',
-      'editor.action.formatDocument': 'shift+alt+f',
+      'editor.action.formatDocument': 'alt+shift+f',
       'editor.action.rename': 'f2',
       'editor.action.revealDefinition': 'f12',
       'editor.action.peekDefinition': 'alt+f12',
@@ -49,17 +49,32 @@ describe('vscode next22 keymap (§16)', () => {
     expect(Object.keys(keymap).some((id) => id.includes('debug'))).toBe(false);
   });
 
-  test('every bound id resolves and no binding is claimed twice', () => {
+  test('every bound id resolves and no binding is claimed twice under one when-clause', () => {
     const keymap = overrides(YAML_PATH);
+    const doc = parseYaml(readFileSync(YAML_PATH, 'utf8')) as {
+      settings: Record<string, Record<string, string>>;
+    };
+    const whenClauses = doc.settings['keybindings.whenClauses'] ?? {};
     const catalogue = new Set(VSCODE_COMMAND_ALIASES.map((alias) => alias.id));
     const editor = new Set(EDITOR_ACTION_COMMANDS.map(([id]) => id));
-    const seen = new Map<string, string>();
+    // Registered separately in shell-view-commands (flips the persisted
+    // editor.wordWrap setting instead of running a Monaco action).
+    editor.add('editor.action.toggleWordWrap');
+    const claims = new Map<string, string[]>();
     for (const [id, binding] of Object.entries(keymap)) {
       if (id.startsWith('workbench.')) expect(catalogue.has(id)).toBe(true);
       if (id.startsWith('editor.')) expect(editor.has(id)).toBe(true);
       if (!binding) continue;
-      expect(seen.has(binding)).toBe(false);
-      seen.set(binding, id);
+      claims.set(binding, [...(claims.get(binding) ?? []), id]);
+    }
+    for (const claimants of claims.values()) {
+      if (claimants.length === 1) continue;
+      // A key may repeat only across disjoint scopes: one claimant
+      // gated on editorTextFocus, the other ungated (scoped wins in
+      // the editor, the ungated command keeps the key off-editor).
+      expect(claimants).toHaveLength(2);
+      const clauses = claimants.map((id) => whenClauses[id] ?? '').sort();
+      expect(clauses).toEqual(['', 'editorTextFocus']);
     }
   });
 

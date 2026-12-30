@@ -32,6 +32,7 @@ import {
 } from '@/lib/brand-icons';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { monacoLanguageForPath } from '@/lib/github-code';
+import { iconVariantPrefix } from '@/lib/icon-pack/icon-variant-prefix';
 import { legibleIconColour } from '@/lib/icon-pack/legible-icon-colour';
 import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';
 import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-mapping';
@@ -250,8 +251,7 @@ export function FileTypeIcon({
   // Generic `file` mapping (VS Code file themes) is the fallback for
   // types nothing more specific claimed.
   const generic =
-    (theme.variant ? theme.fileMappings[`${theme.variant}:file`] : undefined) ??
-    theme.fileMappings.file;
+    theme.fileMappings[`${iconVariantPrefix(theme.variant)}file`] ?? theme.fileMappings.file;
   if (generic?.icon.startsWith('custom:')) {
     const custom = theme.customIcons.find((entry) => entry.id === generic.icon.slice(7));
     if (custom) {
@@ -307,7 +307,7 @@ export function FolderTypeIcon({
   className?: string | undefined;
 }) {
   const theme = useIconTheme();
-  const mapping = resolveFolderIconMapping(theme.fileMappings, name, open);
+  const mapping = resolveFolderIconMapping(theme.fileMappings, name, open, theme.variant);
   if (mapping?.icon.startsWith('custom:')) {
     const custom = theme.customIcons.find((entry) => entry.id === mapping.icon.slice(7));
     if (custom) {

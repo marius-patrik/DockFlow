@@ -195,12 +195,14 @@ describe('command aliases', () => {
     // resolve to the canonical editor-action commands.
     const catalogue = new Set(VSCODE_COMMAND_ALIASES.map((alias) => alias.id));
     const editorCommands = new Set(EDITOR_ACTION_COMMANDS.map(([id]) => id));
+    // Registered separately in shell-view-commands (setting flip).
+    editorCommands.add('editor.action.toggleWordWrap');
     for (const id of Object.keys(keymap)) {
       if (id.startsWith('workbench.')) expect(catalogue.has(id)).toBe(true);
       if (id.startsWith('editor.')) expect(editorCommands.has(id)).toBe(true);
     }
     expect(keymap['workbench.view.search']).toBe('mod+shift+f');
-    expect(keymap['editor.action.formatDocument']).toBe('shift+alt+f');
+    expect(keymap['editor.action.formatDocument']).toBe('alt+shift+f');
     expect(keymap['editor.action.marker.next']).toBe('f8');
   });
 });

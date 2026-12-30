@@ -278,6 +278,10 @@
       "types": "./src/vscode-color-map.ts",
       "default": "./src/vscode-color-map.ts"
     },
+    "./vscode-extensions/*": {
+      "types": "./src/vscode-extensions/*.ts",
+      "default": "./src/vscode-extensions/*.ts"
+    },
     "./wallpaper/*": {
       "types": "./src/wallpaper/*.ts",
       "default": "./src/wallpaper/*.ts"

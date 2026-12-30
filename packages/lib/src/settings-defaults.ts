@@ -408,6 +408,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'update.channel': 'stable',
   'extensions.autoUpdate': 'true',
   'extensions.ignoreRecommendations': false,
+  'extensions.customEditors': true,
   'git.openRepositoryInParentFolders': 'never',
   'debug.toolBarLocation': 'floating',
   'diagram.exportScale': '2',
