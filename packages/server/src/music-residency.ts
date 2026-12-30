@@ -18,6 +18,7 @@ import {
   unifyLibraryRows,
   withStoredLocations,
 } from '@dockflow/client/lib/music-residency';
+import { planTransientTranscode } from '@dockflow/client/lib/music-transient-transcode';
 import { planChunkedUpload, uploadProgress } from '@dockflow/client/lib/music-upload';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
@@ -272,4 +273,28 @@ export const musicResidencyProcedures = {
       }),
     )
     .query(({ input }) => planRelayStream({ ...input, nowMs: Date.now() })),
+  transientTranscodePlan: protectedProcedure
+    .input(
+      z.object({
+        format: z.string().max(64).nullable().optional(),
+        fileName: z.string().max(1024).nullable().optional(),
+        codec: z.string().max(64).nullable().optional(),
+        sizeBytes: z.number().int().positive().max(10_000_000_000_000),
+        durationMs: z.number().int().min(0).nullable().optional(),
+        bitrateKbps: z.number().int().min(1).max(10000).nullable().optional(),
+        isSafari: z.boolean().optional(),
+        serverReachable: z.boolean(),
+        consent: z.enum(['granted', 'denied', 'prompt']),
+        keepTranscode: z.enum(['offer', 'keep', 'discard']).optional(),
+        hasServerCopy: z.boolean().optional(),
+        hasOtherPlayableCopy: z.boolean().optional(),
+        maxUploadBytes: z.number().int().positive().max(10_000_000_000_000).optional(),
+        quotaHeadroomBytes: z.number().int().min(0).max(10_000_000_000_000).nullable().optional(),
+        preferredProfileId: z.string().max(64).optional(),
+        effectiveType: z.string().max(32).nullable().optional(),
+        saveData: z.boolean().nullable().optional(),
+        downlinkMbps: z.number().min(0).max(100000).nullable().optional(),
+      }),
+    )
+    .query(({ input }) => planTransientTranscode(input)),
 };
