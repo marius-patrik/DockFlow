@@ -70,7 +70,7 @@ function crossTenantCheck(entry: (typeof TENANT_FK_INVENTORY)[number]): TenantAu
     sql:
       `select (c.ctid)::text as detail, 1 as violations ` +
       `from ${q(entry.child)} c join ${q(entry.parent)} p ` +
-      `on p."id" = c.${q(entry.column)} ` +
+      `on p.${q(entry.parentColumn ?? 'id')} = c.${q(entry.column)} ` +
       `where c.${q(entry.column)} is not null ` +
       `and c."workspace_id" is distinct from p."workspace_id"`,
   };
@@ -84,8 +84,8 @@ function orphanCheck(entry: (typeof TENANT_FK_INVENTORY)[number]): TenantAuditCh
     sql:
       `select (c.ctid)::text as detail, 1 as violations ` +
       `from ${q(entry.child)} c left join ${q(entry.parent)} p ` +
-      `on p."id" = c.${q(entry.column)} ` +
-      `where c.${q(entry.column)} is not null and p."id" is null`,
+      `on p.${q(entry.parentColumn ?? 'id')} = c.${q(entry.column)} ` +
+      `where c.${q(entry.column)} is not null and p.${q(entry.parentColumn ?? 'id')} is null`,
   };
 }
 

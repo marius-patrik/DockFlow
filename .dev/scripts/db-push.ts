@@ -279,6 +279,12 @@ if (import.meta.main) {
       await pool.query(SHARE_RLS_SQL);
       await pool.query(CONVERSATION_PARTICIPANT_BACKFILL_SQL);
       await pool.query(NODE_SHARING_RLS_SQL);
+      // Node subtypes/satellites (rows 12–13): tenant RLS converges
+      // the same way; idempotent.
+      const { NODE_SUBTYPES_RLS_SQL } = await import(
+        '../../packages/server/src/db/node-subtypes-rls-sql'
+      );
+      await pool.query(NODE_SUBTYPES_RLS_SQL);
       // updated_at triggers (database.md §13): the registry in
       // updated-at-trigger-sql.ts is the same list migrations carry,
       // so a push-only host gets triggers for tables added since

@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (79 tables incl. Better Auth, 49 carrying `workspace_id`):
+ * schema (82 tables incl. Better Auth, 54 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -95,12 +95,12 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'search_chunks',
-    name: 'search_chunks_entity_chunk_idx',
-    columns: ['user_id', 'entity_type', 'entity_id', 'chunk_index'],
+    name: 'search_chunks_node_chunk_idx',
+    columns: ['user_id', 'node_id', 'chunk_index'],
     disposition: 'rekey-workspace',
     reason: REKEY,
-    newName: 'search_chunks_workspace_entity_chunk_idx',
-    newColumns: ['workspace_id', 'entity_type', 'entity_id', 'chunk_index'],
+    newName: 'search_chunks_workspace_node_chunk_idx',
+    newColumns: ['workspace_id', 'node_id', 'chunk_index'],
   },
   // --- promote-to-unique: live sibling names (§1) ---
   {
@@ -699,6 +699,78 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'composite-pk',
     reason: PARENT,
   },
+  // --- node subtypes/satellites, rows 12-13 (migration 0053) ---
+  {
+    table: 'documents',
+    name: 'documents_document_state_idx',
+    columns: ['document_state_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheets',
+    name: 'sheets_sheet_workbook_idx',
+    columns: ['sheet_workbook_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheet_tabs',
+    name: 'sheet_tabs_sheet_tab_key_idx',
+    columns: ['sheet_node_id', 'tab_key'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheet_tabs',
+    name: 'sheet_tabs_sheet_position_idx',
+    columns: ['sheet_node_id', 'position'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'node_comments',
+    name: 'node_comments_source_key_idx',
+    columns: ['node_id', 'source', 'source_key'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+    partialWhere: 'source_key is not null',
+  },
+  {
+    table: 'node_tags',
+    name: 'node_tags_workspace_lower_name_idx',
+    columns: ['workspace_id', 'lower(name)'],
+    disposition: 'parent-scoped',
+    reason: 'already tenant-leading: workspace-scoped tag name',
+  },
+  {
+    table: 'document_states',
+    name: 'document_states_node_idx',
+    columns: ['node_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheet_workbooks',
+    name: 'sheet_workbooks_node_idx',
+    columns: ['node_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'sheet_cells',
+    name: 'sheet_cells:pk(tab_id,row_key,col_key)',
+    columns: ['tab_id', 'row_key', 'col_key'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
+  {
+    table: 'node_tag_assignments',
+    name: 'node_tag_assignments:pk(node_id,tag_id)',
+    columns: ['node_id', 'tag_id'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
 ];
 
 /**
@@ -725,6 +797,8 @@ export interface TenantFkInventoryEntry {
   child: string;
   column: string;
   parent: string;
+  /** Parent key column; subtype parents key by node_id, not id. */
+  parentColumn?: string;
   disposition: TenantFkDisposition;
   /** Existing single-column FK name; null when no FK exists yet. */
   currentFkName: string | null;
@@ -799,24 +873,24 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason: READY,
   },
-  // --- missing-fk: plain reference columns on tenant tables (4) ---
+  // --- missing-fk: plain reference columns on tenant tables (2) ---
   {
     child: 'file_versions',
     column: 'node_id',
     parent: 'nodes',
-    disposition: 'missing-fk',
-    currentFkName: null,
+    disposition: 'composite-ready',
+    currentFkName: 'file_versions_node_id_nodes_id_fk',
     onDelete: 'cascade',
-    reason: 'plain uuid, no FK yet; composite FK + workspace FK added at the flip',
+    reason: READY,
   },
   {
     child: 'media_derivatives',
     column: 'node_id',
     parent: 'nodes',
-    disposition: 'missing-fk',
-    currentFkName: null,
+    disposition: 'composite-ready',
+    currentFkName: 'media_derivatives_node_id_nodes_id_fk',
     onDelete: 'cascade',
-    reason: 'plain uuid, no FK yet; composite FK + workspace FK added at the flip',
+    reason: READY,
   },
   {
     child: 'music_history',
@@ -940,6 +1014,16 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason: READY,
   },
+  // --- composite-ready: node subtypes/satellites, rows 12-13 (15) ---
+  {
+    child: 'documents',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'documents_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
   {
     child: 'mcp_tokens',
     column: 'oauth_grant_id',
@@ -949,6 +1033,116 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason:
       'workspace binding is optional on mcp_tokens (null = account-wide token, oauth_grant_id null with it); MATCH SIMPLE composite FK plus retained single-column grant FK, OAuth-minted tokens always carry the grant workspace',
+  },
+  {
+    child: 'documents',
+    column: 'document_state_id',
+    parent: 'document_states',
+    disposition: 'composite-ready',
+    currentFkName: 'documents_document_state_id_document_states_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheets',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'sheets_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheets',
+    column: 'sheet_workbook_id',
+    parent: 'sheet_workbooks',
+    disposition: 'composite-ready',
+    currentFkName: 'sheets_sheet_workbook_id_sheet_workbooks_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheet_tabs',
+    column: 'sheet_node_id',
+    parent: 'sheets',
+    parentColumn: 'node_id',
+    disposition: 'composite-ready',
+    currentFkName: 'sheet_tabs_sheet_node_id_sheets_node_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheet_cells',
+    column: 'tab_id',
+    parent: 'sheet_tabs',
+    disposition: 'composite-ready',
+    currentFkName: 'sheet_cells_tab_id_sheet_tabs_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheet_cells',
+    column: 'sheet_node_id',
+    parent: 'sheets',
+    parentColumn: 'node_id',
+    disposition: 'composite-ready',
+    currentFkName: 'sheet_cells_sheet_node_id_sheets_node_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_comments',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_comments_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_tag_assignments',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'node_tag_assignments_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'node_tag_assignments',
+    column: 'tag_id',
+    parent: 'node_tags',
+    disposition: 'composite-ready',
+    currentFkName: 'node_tag_assignments_tag_id_node_tags_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'document_states',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'document_states_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'sheet_workbooks',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'sheet_workbooks_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'pdf_annotations',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'pdf_annotations_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
   },
   // --- blocked-child-no-workspace: outbox MATCH undecided (1) ---
   // --- composite-ready-system-nullable: ADR-0039 (1) ---
