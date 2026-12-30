@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
-import { summarizeCopilotSeats } from '@/lib/github-codespaces-copilot';
+import { summarizeCopilotSeats } from '@/lib/summarize-copilot-seats';
 import { useTRPC } from '@/lib/trpc';
 import { copilotPlanLabel } from './copilot-plan-label';
 import { copilotPolicyLabel } from './copilot-policy-label';

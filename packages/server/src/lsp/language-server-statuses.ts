@@ -1,5 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { activeRepoRoot } from '../active-repo';
+import { activeRepoRoot } from '../active-repo-root';
 import { effectiveHost } from '../hosts/effective-host';
 import { type LanguageServerStatus, sessions } from './host';
 import { probeRemoteServer } from './probe-remote-server';

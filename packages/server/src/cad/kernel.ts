@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
-import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
+import { cadKernelInstalled } from '../cad-kernel-installed';
+import { callCadKernel } from '../call-cad-kernel';
 
 export async function kernel<T>(request: Record<string, unknown>): Promise<T> {
   if (!cadKernelInstalled()) {

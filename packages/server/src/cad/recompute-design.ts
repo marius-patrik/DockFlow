@@ -1,6 +1,8 @@
 import type { CadDesign, CadRecomputeResult } from '@dockflow/client/lib/cad-types';
-import { assemblyRequest, hasAssembly } from '../cad-assembly';
-import { cadKernelInstalled, kernelUnavailableResult } from '../cad-kernel';
+import { assemblyRequest } from '../assembly-request';
+import { cadKernelInstalled } from '../cad-kernel-installed';
+import { hasAssembly } from '../has-assembly';
+import { kernelUnavailableResult } from '../kernel-unavailable-result';
 import { kernel } from './kernel';
 import { prepareDesign } from './prepare-design';
 import type { PreparedDesign } from './shared';

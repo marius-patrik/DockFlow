@@ -8,14 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
-import {
-  codespaceCanStart,
-  codespaceCanStop,
-  machineLabel,
-  parseOwnerRepo,
-  validateCodespaceSecretName,
-} from '@/lib/github-codespaces-copilot';
+import { codespaceCanStart } from '@/lib/codespace-can-start';
+import { codespaceCanStop } from '@/lib/codespace-can-stop';
+import { machineLabel } from '@/lib/machine-label';
+import { parseOwnerRepo } from '@/lib/parse-owner-repo';
 import { useTRPC } from '@/lib/trpc';
+import { validateCodespaceSecretName } from '@/lib/validate-codespace-secret-name';
 import { codespaceSecretErrorLabel } from './codespace-secret-error-label';
 import { codespaceStateLabel } from './codespace-state-label';
 import { githubErrorToast } from './github-error-toast';

@@ -51,11 +51,8 @@ import type { GitDiffSelection } from '@/lib/git-diff-request';
 import { applyOptimisticStage } from '@/lib/git-status/apply-optimistic-stage';
 import { openPanel } from '@/lib/layout';
 
-export {
-  consumePendingGitDiff,
-  GIT_DIFF_EVENT,
-  type GitDiffSelection,
-} from '@/lib/git-diff-request';
+export { consumePendingGitDiff } from '@/lib/consume-pending-git-diff';
+export { GIT_DIFF_EVENT, type GitDiffSelection } from '@/lib/git-diff-request';
 
 import { FileTypeIcon } from '@/lib/file-icons';
 import { useKeyCommand } from '@/lib/keybindings';

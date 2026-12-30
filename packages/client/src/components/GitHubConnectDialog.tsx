@@ -22,12 +22,12 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { writeClipboardText } from '@/lib/clipboard';
 import { BrandIcon } from '@/lib/file-icons';
-import { normalizeGithubHostname } from '@/lib/github-enterprise';
 import { githubPatCreateUrl } from '@/lib/github-pat/github-pat-create-url';
 import { normalizeGithubPat } from '@/lib/github-pat/normalize-github-pat';
 import { flowProgress } from '@/lib/multi-step-flow/flow-progress';
 import { githubConnectStepId } from '@/lib/multi-step-flow/github-connect-step-id';
 import { previousStepId } from '@/lib/multi-step-flow/previous-step-id';
+import { normalizeGithubHostname } from '@/lib/normalize-github-hostname';
 import { useTRPC } from '@/lib/trpc';
 
 /**

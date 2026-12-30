@@ -20,8 +20,7 @@ import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { appendDocUpdate } from '../append-doc-update';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
-import { compactDocNode } from '../doc-snapshot';
-import { documentKeysetPage } from '../document-keyset-page';
+import { compactDocNode } from '../compact-doc-node';
 import {
   docSnapshotPolicyForUser,
   documentSnapshotProcedures,

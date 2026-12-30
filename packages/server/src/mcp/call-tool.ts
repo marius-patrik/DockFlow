@@ -1,17 +1,14 @@
 import { getDb } from '@dockflow/client/db/index';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { writeAuditAndOutbox } from '../audit-outbox';
+import { createIdempotencyStore } from '../create-idempotency-store';
 import { createRateLimiter } from '../create-rate-limiter';
 import { hasHostAccess } from '../has-host-access';
-import {
-  createIdempotencyStore,
-  hashIdempotentProcedureRequest,
-  idempotencyRefusalReason,
-  runIdempotent,
-} from '../idempotency';
-import { ensurePersonalWorkspaceId } from '../personal-workspace';
+import { hashIdempotentProcedureRequest } from '../hash-idempotent-procedure-request';
+import { idempotencyRefusalReason } from '../idempotency-refusal-reason';
 import type { Context } from '../procedure';
 import { resolveRequestId } from '../request-id';
+import { runIdempotent } from '../run-idempotent';
 import { confirmationGate } from './confirmation-gate';
 import { liveWorkspaceRole } from './live-workspace-role';
 import { mcpActor } from './mcp-actor';

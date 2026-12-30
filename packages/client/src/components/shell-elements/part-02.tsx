@@ -10,23 +10,22 @@ import {
 } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardButton';
+import { CommandCentre } from '@/components/command-centre';
+import { GitStatusElement } from '@/components/git-status-element';
 import { HostSwitcher } from '@/components/host-switcher';
 import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { MusicStatusElement } from '@/components/MusicStatusElement';
-import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
-import { RemoteServerSwitcher } from '@/components/RemoteServerSwitcher';
+import { NotificationsStatusElement } from '@/components/notifications-status-element';
+import { PanelStatusElement } from '@/components/panel-status-element';
+import { ProblemsStatusElement } from '@/components/problems-status-element';
 import { RepoSelector } from '@/components/RepoSelector';
+import { RemoteServerSwitcher } from '@/components/remote-server-switcher';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
 import { ShellLanguageMenu } from '@/components/shell-language-menu';
+import { ShellOmnibar } from '@/components/shell-omnibar';
 import { ShellSettingsButton } from '@/components/shell-settings-button';
-import {
-  GitStatusElement,
-  NotificationsStatusElement,
-  PanelStatusElement,
-  ProblemsStatusElement,
-} from '@/components/status-elements';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';

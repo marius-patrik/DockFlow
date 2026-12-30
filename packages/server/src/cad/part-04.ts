@@ -23,7 +23,7 @@ import type {
   CadRecomputeResult,
 } from '@dockflow/client/lib/cad-types';
 import { z } from 'zod';
-import { assemblyRequest } from '../cad-assembly';
+import { assemblyRequest } from '../assembly-request';
 import { cadBodiesRouter } from '../cad-bodies';
 import { cadCollaborationRouter } from '../cad-collaboration';
 import { cadContactSetsRouter } from '../cad-contact-sets';
@@ -36,7 +36,7 @@ import { cadHistoryRouter } from '../cad-history';
 import { cadHoleThreadRouter } from '../cad-hole-thread';
 import { cadImportRouter } from '../cad-import';
 import { num } from '../cad-input';
-import { cadKernelInstalled } from '../cad-kernel';
+import { cadKernelInstalled } from '../cad-kernel-installed';
 import { cadModifyRouter } from '../cad-modify';
 import { cadPatternRouter } from '../cad-pattern';
 import { cadSketchRouter } from '../cad-sketch';

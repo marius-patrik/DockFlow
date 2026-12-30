@@ -1,10 +1,7 @@
 import { z } from 'zod';
+import { degradedGithubProjectsResult } from './degraded-github-projects-result';
 import { githubClient, ownerRepoInput, runGithub } from './github';
-import {
-  degradedGithubProjectsResult,
-  GithubProjectsFailureCache,
-  type GithubProjectsResult,
-} from './github-projects-errors';
+import { GithubProjectsFailureCache, type GithubProjectsResult } from './github-projects-errors';
 import {
   PROJECT_FIELD_FRAGMENT as FIELD_FRAGMENT,
   mapField,

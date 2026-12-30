@@ -11,24 +11,12 @@ import {
   workspaceMembers,
 } from '@dockflow/client/db/schema';
 import { and, eq, isNull, sql } from 'drizzle-orm';
+import { assertWithinQuota } from './assert-within-quota';
 import { writeAuditAndOutbox } from './audit-outbox';
-import {
-  assertWithinQuota,
-  BLOB_GC_GRACE_MS,
-  type BlobMultipartPart,
-  type BlobStore,
-  blobGcCandidates,
-  isSha256,
-  sha256Hex,
-} from './blob-store';
-import { type DerivativeKind, derivativeKindsForUpload } from './jobs/derivative-plan';
-import { enqueueMediaDerivative } from './jobs/enqueue-media-derivative';
-import {
-  allocateNodeSiblingName,
-  liveSiblingNamesLower,
-  lockNodeSiblingScope,
-} from './node-sibling-name';
+import { blobGcCandidates } from './blob-gc-candidates';
+import { BLOB_GC_GRACE_MS, type BlobStore } from './blob-store';
 import type { requireDb } from './procedure';
+import { sha256Hex } from './sha256-hex';
 
 /**
  * Blob upload wiring + GC job (DB-8, database-contracts §10).

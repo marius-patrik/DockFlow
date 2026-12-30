@@ -15,7 +15,6 @@
 import { existsSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
-import { isBlockedHostname, isBlockedUrl } from '../../packages/client/src/lib/browser-blocklist';
 import {
   browserCodecDecode,
   browserCodecEncode,
@@ -23,6 +22,8 @@ import {
   proxiedUrl,
   unproxiedUrl,
 } from '../../packages/client/src/lib/browser-url';
+import { isBlockedHostname } from '../../packages/client/src/lib/is-blocked-hostname';
+import { isBlockedUrl } from '../../packages/client/src/lib/is-blocked-url';
 import {
   assertUpstreamAllowed,
   type BrowserSocketData,

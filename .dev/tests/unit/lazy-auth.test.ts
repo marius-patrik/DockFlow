@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { configuredProviders } from '../../../packages/server/src/auth';
+import { getAuth } from '../../../packages/server/src/get-auth';
+import { getServerConfig } from '../../../packages/server/src/get-server-config';
 
 // Regression: CI has no DATABASE_URL/.env, and smoke tests import the
 // tRPC router (which imports auth) just to enumerate procedures.
@@ -54,15 +56,19 @@ describe('lazy auth construction', () => {
     delete env.DATABASE_URL;
     delete env.BETTER_AUTH_SECRET;
     const authPath = `${import.meta.dir}/../../../packages/server/src/auth.ts`;
+    const configPath = `${import.meta.dir}/../../../packages/server/src/get-server-config.ts`;
+    const getAuthPath = `${import.meta.dir}/../../../packages/server/src/get-auth.ts`;
     const proc = Bun.spawnSync(
       [
         process.execPath,
         '-e',
-        `const m = await import(${JSON.stringify(authPath)});` +
+        `await import(${JSON.stringify(authPath)});` +
+          `const { getServerConfig } = await import(${JSON.stringify(configPath)});` +
+          `const { getAuth } = await import(${JSON.stringify(getAuthPath)});` +
           "console.log('import ok');" +
-          'try { m.getServerConfig(); console.log("config ok"); }' +
+          'try { getServerConfig(); console.log("config ok"); }' +
           'catch (e) { console.log("config throws:", e.message); }' +
-          'try { m.getAuth(); console.log("auth ok"); }' +
+          'try { getAuth(); console.log("auth ok"); }' +
           'catch (e) { console.log("auth throws:", e.message); }',
       ],
       { cwd: '/tmp', env },

@@ -7,7 +7,7 @@ import {
 } from '@dockflow/client/lib/context-bus-core';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
-import { activeRepoRoot } from '../active-repo';
+import { activeRepoRoot } from '../active-repo-root';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import { languageForContextFile } from './language-for-context-file';
 

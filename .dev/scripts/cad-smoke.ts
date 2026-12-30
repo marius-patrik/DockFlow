@@ -159,13 +159,12 @@ import {
   defaultCadDesign,
 } from '../../packages/client/src/lib/cad-types';
 import { emptyBoard } from '../../packages/client/src/lib/kicad/board';
-import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
-import {
-  publishStoryboard,
-  renderDesignPng,
-  renderTurntable,
-} from '../../packages/server/src/cad-render';
+import { cadKernelInstalled } from '../../packages/server/src/cad-kernel-installed';
+import { callCadKernel } from '../../packages/server/src/call-cad-kernel';
 import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
+import { publishStoryboard } from '../../packages/server/src/publish-storyboard';
+import { renderDesignPng } from '../../packages/server/src/render-design-png';
+import { renderTurntable } from '../../packages/server/src/render-turntable';
 import { appRouter } from '../../packages/server/src/trpc';
 
 let failures = 0;

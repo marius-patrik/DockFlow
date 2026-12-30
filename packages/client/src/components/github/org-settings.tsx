@@ -10,11 +10,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import {
-  isValidActionsName,
   ORG_BASE_PERMISSIONS,
   ORG_CREATION_TYPES,
   ORG_PRIVILEGE_FIELDS,
 } from '@/lib/github-org-settings';
+import { isValidActionsName } from '@/lib/is-valid-actions-name';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from './github-error-toast';
 import { relativeTime } from './relative-time';

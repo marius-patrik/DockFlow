@@ -14,13 +14,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
-import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { makeContextItem } from '@/lib/context-bus';
 import { useContextActions } from '@/lib/context-target';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { issueBranchName } from '@/lib/issue-branch-name';
 import { openPanel } from '@/lib/layout';
 import { githubCreatePrefill } from '@/lib/panel-ux/github-create-prefill';
+import { sendItemsToComposer } from '@/lib/send-items-to-composer';
 import { useTRPC } from '@/lib/trpc';
 
 /**

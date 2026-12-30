@@ -3,7 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { activeRepoRoot } from '../active-repo';
+import { activeRepoRoot } from '../active-repo-root';
 import { decodeFileBuffer } from '../decode-file-buffer';
 import { detectFileEncoding } from '../detect-file-encoding';
 import { FILE_ENCODINGS } from '../file-encoding';

@@ -1,7 +1,7 @@
 import { musicTracks } from '@dockflow/client/db/schema';
 import { classifyAudioFormat, transcodeProfile } from '@dockflow/client/lib/music-formats';
 import { and, eq } from 'drizzle-orm';
-import { getAuth } from '../auth';
+import { getAuth } from '../get-auth';
 import { transcodeProfileFile } from '../music-formats';
 import { isOfflineQuality, transcodeCacheFile } from '../music-offline';
 import { requireDb } from '../procedure';

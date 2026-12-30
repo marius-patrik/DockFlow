@@ -4,8 +4,8 @@ import { BrowserIconButton } from '@/components/browser/browser-icon-button';
 import { BrowserIcons } from '@/components/browser/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { sendBrowserCommand } from '@/lib/browser-bridge';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { sendBrowserCommand } from '@/lib/send-browser-command';
 
 interface BrowserFindBarProps {
   findQuery: string;

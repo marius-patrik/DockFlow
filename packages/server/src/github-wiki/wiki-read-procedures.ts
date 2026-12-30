@@ -1,4 +1,3 @@
-import { githubWikiCloneUrl } from '@dockflow/client/lib/github-enterprise';
 import {
   classifyWikiPage,
   listWikiPages,
@@ -6,6 +5,7 @@ import {
   searchWikiPages,
   wikiTitleFromPath,
 } from '@dockflow/client/lib/github-wiki';
+import { githubWikiCloneUrl } from '@dockflow/client/lib/github-wiki-clone-url';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

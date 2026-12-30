@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { getAuth } from '../auth';
+import { getAuth } from '../get-auth';
 import { fetchRemotePdf } from './fetch-remote-pdf';
 import { pdfResponse } from './pdf-response';
 import { readWorkspacePdf } from './read-workspace-pdf';

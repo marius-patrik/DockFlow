@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  launchPickerEntries,
-  parseLaunchFile,
-  resolveLaunch,
-  substituteLaunchVariables,
-} from '../../../packages/client/src/lib/debug-launch';
+import { launchPickerEntries } from '../../../packages/client/src/lib/launch-picker-entries';
+import { parseLaunchFile } from '../../../packages/client/src/lib/parse-launch-file';
+import { resolveLaunch } from '../../../packages/client/src/lib/resolve-launch';
+import { substituteLaunchVariables } from '../../../packages/client/src/lib/substitute-launch-variables';
 
 const launchJson = {
   version: '0.2.0',

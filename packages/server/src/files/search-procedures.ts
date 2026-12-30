@@ -3,7 +3,7 @@ import { applyReplacement } from '@dockflow/client/lib/workspace-search/apply-re
 import { applyReplacementOnLine } from '@dockflow/client/lib/workspace-search/apply-replacement-on-line';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { activeRepoRoot } from '../active-repo';
+import { activeRepoRoot } from '../active-repo-root';
 import { decodeFileBuffer } from '../decode-file-buffer';
 import { detectFileEncoding } from '../detect-file-encoding';
 import { encodeFileContent } from '../encode-file-content';

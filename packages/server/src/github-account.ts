@@ -1,4 +1,5 @@
-import { githubSecurityLogUrl, githubSessionsUrl } from '@dockflow/client/lib/github-enterprise';
+import { githubSecurityLogUrl } from '@dockflow/client/lib/github-security-log-url';
+import { githubSessionsUrl } from '@dockflow/client/lib/github-sessions-url';
 import { isArmoredGpgPublicKey } from '@dockflow/client/lib/is-armored-gpg-public-key';
 import { isValidEmail } from '@dockflow/client/lib/is-valid-email';
 import { parseSshPublicKey } from '@dockflow/client/lib/parse-ssh-public-key';

@@ -6,8 +6,9 @@
  */
 
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
+import { GITHUB_DOTCOM } from './github-enterprise';
 import { type GitHubRepoTab, type GitHubRoute, parseGitHubUrl } from './github-route';
+import { normalizeGithubHostname } from './normalize-github-hostname';
 
 export interface GitHubRouteHistory {
   entries: GitHubRoute[];

@@ -15,8 +15,8 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { getAuth } from './auth';
-import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
+import { fetchUpstream } from './fetch-upstream';
+import { getAuth } from './get-auth';
 import { protectedProcedure, requireDb } from './procedure';
 import { requireTupleCursor } from './require-keyset-cursor';
 import { sortedKeysetPage } from './sorted-keyset-page';

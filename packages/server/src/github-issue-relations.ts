@@ -1,10 +1,8 @@
-import {
-  convertedDiscussionBody,
-  normaliseLinkedPullRequests,
-  planIssueToDiscussionConversion,
-  subIssueProgress,
-} from '@dockflow/client/lib/github-issue-relations';
+import { convertedDiscussionBody } from '@dockflow/client/lib/converted-discussion-body';
+import { normaliseLinkedPullRequests } from '@dockflow/client/lib/normalise-linked-pull-requests';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { planIssueToDiscussionConversion } from '@dockflow/client/lib/plan-issue-to-discussion-conversion';
+import { subIssueProgress } from '@dockflow/client/lib/sub-issue-progress';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

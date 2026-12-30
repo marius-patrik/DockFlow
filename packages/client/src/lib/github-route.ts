@@ -9,13 +9,9 @@
  */
 
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  GITHUB_DOTCOM,
-  githubSecurityLogUrl,
-  githubSessionsUrl,
-  githubWebOrigin,
-  normalizeGithubHostname,
-} from './github-enterprise';
+import { GITHUB_DOTCOM } from './github-enterprise';
+import { githubWebOrigin } from './github-web-origin';
+import { normalizeGithubHostname } from './normalize-github-hostname';
 
 export type GitHubRepoTab =
   | 'overview'

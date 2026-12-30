@@ -1,4 +1,4 @@
-import { activeRepoRoot } from '../active-repo';
+import { activeRepoRoot } from '../active-repo-root';
 import { effectiveHost } from '../hosts/effective-host';
 import { activeLspWorkspace } from './active-lsp-workspace';
 import { languageIdForPath } from './language-id-for-path';

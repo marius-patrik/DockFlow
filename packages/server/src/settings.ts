@@ -3,17 +3,9 @@ import {
   assertReadableSchemaVersion,
   CURRENT_PAYLOAD_SCHEMA_VERSION,
 } from '@dockflow/client/db/schema-version';
-import {
-  launchPickerEntries,
-  parseLaunchFile,
-  resolveLaunch,
-} from '@dockflow/client/lib/debug-launch';
-import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
-import {
-  clearIgnoredExtensionUpdate,
-  ignoreExtensionUpdate,
-  planExtensionUpdates,
-} from '@dockflow/client/lib/vscode-extension-updates';
+import { launchPickerEntries } from '@dockflow/client/lib/launch-picker-entries';
+import { parseLaunchFile } from '@dockflow/client/lib/parse-launch-file';
+import { resolveLaunch } from '@dockflow/client/lib/resolve-launch';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
 import { TRPCError } from '@trpc/server';
@@ -21,10 +13,10 @@ import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertRecordVersionCurrent } from './assert-record-version-current';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { isMachineOwner } from './assistant';
 import { jsonObjectInput } from './bounded-json';
 import { readValidatedPayload } from './db/read-validated-payload';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
+import { isMachineOwner } from './machine-owner';
 import { notifyPayload } from './notify-payload';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
 import { protectedProcedure, requireDb, t } from './procedure';

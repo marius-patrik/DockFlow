@@ -6,17 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  buildDiffTree,
-  type DiffLine,
-  type DiffTreeNode,
-  filterWhitespaceOnly,
-  parsePatch,
-  splitRows,
-  type ViewedState,
-  viewedProgress,
-} from '@/lib/github-diff';
+import { buildDiffTree } from '@/lib/build-diff-tree';
+import { filterWhitespaceOnly } from '@/lib/filter-whitespace-only';
+import type { DiffLine, DiffTreeNode, ViewedState } from '@/lib/github-diff';
+import { parsePatch } from '@/lib/parse-patch';
+import { splitRows } from '@/lib/split-rows';
 import { useTRPC } from '@/lib/trpc';
+import { viewedProgress } from '@/lib/viewed-progress';
 import { githubErrorToast } from './github-error-toast';
 import { prFileStatusLabel } from './pr-file-status-label';
 import { lineClass } from './pr-files-line-class';

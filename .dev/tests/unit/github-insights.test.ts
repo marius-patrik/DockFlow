@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  barHeights,
-  filterPackages,
-  summariseCodeFrequency,
-  summariseCommitActivity,
-  summarisePackages,
-  summariseParticipation,
-  summarisePunchCard,
-  summariseTraffic,
-} from '../../../packages/client/src/lib/github-insights';
+import { barHeights } from '../../../packages/client/src/lib/bar-heights';
+import { filterPackages } from '../../../packages/client/src/lib/filter-packages';
+import { summariseCodeFrequency } from '../../../packages/client/src/lib/summarise-code-frequency';
+import { summariseCommitActivity } from '../../../packages/client/src/lib/summarise-commit-activity';
+import { summarisePackages } from '../../../packages/client/src/lib/summarise-packages';
+import { summariseParticipation } from '../../../packages/client/src/lib/summarise-participation';
+import { summarisePunchCard } from '../../../packages/client/src/lib/summarise-punch-card';
+import { summariseTraffic } from '../../../packages/client/src/lib/summarise-traffic';
 
 describe('commit activity', () => {
   test('totals, busiest and recent windows, unsorted input', () => {

@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  convertedDiscussionBody,
-  normaliseLinkedPullRequests,
-  parseIssueReference,
-  parseSavedReplies,
-  planIssueToDiscussionConversion,
-  removeSavedReply,
-  subIssueProgress,
-  upsertSavedReply,
-} from '../../../packages/client/src/lib/github-issue-relations';
+import { convertedDiscussionBody } from '../../../packages/client/src/lib/converted-discussion-body';
+import { normaliseLinkedPullRequests } from '../../../packages/client/src/lib/normalise-linked-pull-requests';
+import { parseIssueReference } from '../../../packages/client/src/lib/parse-issue-reference';
+import { parseSavedReplies } from '../../../packages/client/src/lib/parse-saved-replies';
+import { planIssueToDiscussionConversion } from '../../../packages/client/src/lib/plan-issue-to-discussion-conversion';
+import { removeSavedReply } from '../../../packages/client/src/lib/remove-saved-reply';
+import { subIssueProgress } from '../../../packages/client/src/lib/sub-issue-progress';
+import { upsertSavedReply } from '../../../packages/client/src/lib/upsert-saved-reply';
 
 const current = { owner: 'acme', repo: 'app' };
 

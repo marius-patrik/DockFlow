@@ -3,7 +3,7 @@ import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { resolveRangeRequest } from '@dockflow/client/lib/video-pipeline';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { getAuth } from '../auth';
+import { getAuth } from '../get-auth';
 import { hasHostAccess } from '../has-host-access';
 import { handleDlnaRequest } from '../video-cast';
 import { handleSoutRequest } from '../video-convert';

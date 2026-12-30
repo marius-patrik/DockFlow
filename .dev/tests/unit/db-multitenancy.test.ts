@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { planAccountErasure } from '../../../packages/server/src/account-erasure';
+import { evaluateNodeAncestry } from '../../../packages/server/src/evaluate-node-ancestry';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 import {
-  evaluateNodeAncestry,
   type NodeAncestorRow,
   NodePermissionCache,
 } from '../../../packages/server/src/node-permissions';
+import { planAccountErasure } from '../../../packages/server/src/plan-account-erasure';
 import {
   assertWorkspaceDataTable,
   redactExportRow,

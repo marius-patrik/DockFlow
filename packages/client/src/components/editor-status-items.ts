@@ -1,14 +1,10 @@
-import {
-  convertEol,
-  convertIndentation,
-  detectEol,
-  EDITOR_ENCODINGS,
-  EDITOR_LANGUAGES,
-  type EditorEncoding,
-  encodingLabel,
-  indentationLabel,
-  languageDisplayName,
-} from '@/lib/editor-status';
+import { convertEol } from '@/lib/convert-eol';
+import { convertIndentation } from '@/lib/convert-indentation';
+import { detectEol } from '@/lib/detect-eol';
+import { EDITOR_ENCODINGS, EDITOR_LANGUAGES, type EditorEncoding } from '@/lib/editor-status';
+import { encodingLabel } from '@/lib/encoding-label';
+import { indentationLabel } from '@/lib/indentation-label';
+import { languageDisplayName } from '@/lib/language-display-name';
 import { updateSettingsValues } from '@/lib/settings';
 import type { ToolbarStatusItem } from '@/lib/toolbar';
 

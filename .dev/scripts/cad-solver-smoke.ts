@@ -12,7 +12,8 @@ import type {
   CadSketchEntity,
 } from '../../packages/client/src/lib/cad-types';
 import { defaultCadDesign } from '../../packages/client/src/lib/cad-types';
-import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
+import { cadKernelInstalled } from '../../packages/server/src/cad-kernel-installed';
+import { callCadKernel } from '../../packages/server/src/call-cad-kernel';
 import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
 import { appRouter } from '../../packages/server/src/trpc';
 

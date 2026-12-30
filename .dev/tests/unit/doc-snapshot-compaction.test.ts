@@ -5,15 +5,13 @@ import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { docSnapshots } from '../../../packages/client/src/db/doc-log-schema';
 import { APPEND_ONLY_TABLES } from '../../../packages/server/src/db/append-only-sql';
-import {
-  DOC_SNAPSHOT_DEFAULT_POLICY,
-  docPlaintextProjection,
-  resolveDocSnapshotPolicy,
-  shouldCompactDoc,
-} from '../../../packages/server/src/doc-snapshot';
+import { docPlaintextProjection } from '../../../packages/server/src/doc-plaintext-projection';
+import { DOC_SNAPSHOT_DEFAULT_POLICY } from '../../../packages/server/src/doc-snapshot';
 import { documentSnapshotProcedures } from '../../../packages/server/src/document-snapshot-procedures';
 import { buildToolRegistry } from '../../../packages/server/src/mcp/build-tool-registry';
 import { t } from '../../../packages/server/src/procedure';
+import { resolveDocSnapshotPolicy } from '../../../packages/server/src/resolve-doc-snapshot-policy';
+import { shouldCompactDoc } from '../../../packages/server/src/should-compact-doc';
 
 /**
  * CRDT persistence remainder (database.md §22, PLAN row 19):

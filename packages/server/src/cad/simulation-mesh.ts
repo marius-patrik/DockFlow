@@ -3,7 +3,8 @@ import type {
   CadRecomputeResult,
   CadSimulationStudy,
 } from '@dockflow/client/lib/cad-types';
-import { assemblyRequest, hasAssembly } from '../cad-assembly';
+import { assemblyRequest } from '../assembly-request';
+import { hasAssembly } from '../has-assembly';
 import { kernel } from './kernel';
 import { prepareDesign } from './prepare-design';
 import { prepareDesignWithReport } from './prepare-design-with-report';

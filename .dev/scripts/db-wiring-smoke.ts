@@ -54,49 +54,11 @@ import { allocateAgentSeqs } from '../../packages/server/src/agent/allocate-agen
 import { ensureAgentSeq } from '../../packages/server/src/agent/ensure-agent-seq';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
-import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
-import {
-  type BlobStore,
-  blobStorageKey,
-  LocalBlobStore,
-  sha256Hex,
-} from '../../packages/server/src/blob-store';
-import {
-  completeMultipartBlobUpload,
-  initiateMultipartBlobUpload,
-  runBlobGc,
-  uploadBlob,
-} from '../../packages/server/src/blob-upload';
-import {
-  advanceParticipantReadCursor,
-  ensureConversationParticipant,
-  listConversationParticipants,
-  setParticipantMuted,
-} from '../../packages/server/src/conversation-participants';
-import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
-import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
-import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
-import { stagedBulkInsert } from '../../packages/server/src/db/staged-bulk-insert';
-import { appendDocUpdate } from '../../packages/server/src/doc-log';
-import {
-  compactDocNode,
-  docSnapshotStatus,
-  loadDocSnapshotTail,
-  resolveDocSnapshotPolicy,
-} from '../../packages/server/src/doc-snapshot';
-import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
-import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
-import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
-import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';
-import { completeJob } from '../../packages/server/src/jobs/complete-job';
-import { createJobsStore } from '../../packages/server/src/jobs/create-jobs-store';
-import { enqueueAccountErasure } from '../../packages/server/src/jobs/enqueue-account-erasure';
-import { enqueueJob } from '../../packages/server/src/jobs/enqueue-job';
-import { enqueueMediaDerivative } from '../../packages/server/src/jobs/enqueue-media-derivative';
-import { enqueueWorkspaceErasure } from '../../packages/server/src/jobs/enqueue-workspace-erasure';
-import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-workspace-export';
-import { failJob } from '../../packages/server/src/jobs/fail-job';
-import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
+import { LocalBlobStore } from '../../packages/server/src/blob-store';
+import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
+import { listNodeAncestors } from '../../packages/server/src/list-node-ancestors';
+import { listNodeSubtree } from '../../packages/server/src/list-node-subtree';
+import { moveNode } from '../../packages/server/src/move-node';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
 import {
   createShareLink,
@@ -109,20 +71,9 @@ import {
 } from '../../packages/server/src/node-sharing';
 import { restoreNode } from '../../packages/server/src/node-trash';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
-import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
-import { syncNodeIdentity } from '../../packages/server/src/nodes-writer';
-import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
-import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
-import {
-  replaceSearchChunks,
-  SEARCH_EMBEDDING_DIMENSIONS,
-  searchProjection,
-} from '../../packages/server/src/search-projection';
-import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
-import { listNodeVersions } from '../../packages/server/src/version-history/list-node-versions';
-import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
-import { restoreDocVersion } from '../../packages/server/src/version-history/restore-doc-version';
-import { restoreFileVersion } from '../../packages/server/src/version-history/restore-file-version';
+import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
+import { sha256Hex } from '../../packages/server/src/sha256-hex';
+import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/sweep-expired-idempotency-keys';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

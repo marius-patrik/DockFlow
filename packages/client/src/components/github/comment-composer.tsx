@@ -9,12 +9,10 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import {
-  parseSavedReplies,
-  removeSavedReply,
-  type SavedReply,
-  upsertSavedReply,
-} from '@/lib/github-issue-relations';
+import type { SavedReply } from '@/lib/github-issue-relations';
+import { parseSavedReplies } from '@/lib/parse-saved-replies';
+import { removeSavedReply } from '@/lib/remove-saved-reply';
+import { upsertSavedReply } from '@/lib/upsert-saved-reply';
 import { SAVED_REPLIES_KEY, selectClassName } from './shared';
 
 export function CommentComposer({

@@ -17,7 +17,7 @@ import { relayWindowSegments } from '@dockflow/client/lib/video-streaming';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { getAuth } from './auth';
+import { getAuth } from './get-auth';
 import { hasHostAccess } from './has-host-access';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { PayloadTooLargeError } from './read-body-with-cap';

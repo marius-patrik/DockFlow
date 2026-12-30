@@ -32,7 +32,8 @@ import { and, eq } from 'drizzle-orm';
 import JSZip from 'jszip';
 import { z } from 'zod';
 import { designInput } from './cad-input';
-import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { cadKernelInstalled } from './cad-kernel-installed';
+import { callCadKernel } from './call-cad-kernel';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**

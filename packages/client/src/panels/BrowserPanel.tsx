@@ -29,12 +29,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import {
-  detectDockflowExtension,
-  dispatchOpenPdf,
-  sendBrowserCommand,
-  syncBrowserKeybindings,
-} from '@/lib/browser-bridge';
-import {
   type BrowserTabState,
   browserPanelId,
   clearBrowserSiteData,
@@ -79,6 +73,8 @@ import { recordSiteZoom } from '@/lib/browser-zoom/record-site-zoom';
 import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { detectDockflowExtension } from '@/lib/detect-dockflow-extension';
+import { dispatchOpenPdf } from '@/lib/dispatch-open-pdf';
 import { isDocumentPath } from '@/lib/document';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
@@ -88,7 +84,9 @@ import { promptText } from '@/lib/prompt/prompt-text';
 import { registerBrowserFrame } from '@/lib/register-browser-frame';
 import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
+import { sendBrowserCommand } from '@/lib/send-browser-command';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
+import { syncBrowserKeybindings } from '@/lib/sync-browser-keybindings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';

@@ -1,5 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { activeRepoRoot } from '../active-repo';
+import { activeRepoRoot } from '../active-repo-root';
 import { effectiveHost } from '../hosts/effective-host';
 import { probeRemoteServer } from './probe-remote-server';
 import type { LanguageServerDefinition } from './registry';

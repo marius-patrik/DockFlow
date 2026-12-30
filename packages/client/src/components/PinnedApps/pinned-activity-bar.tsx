@@ -1,5 +1,5 @@
 import { AccountMenu } from '@/components/AuthControls';
-import { ActivityBarOmnibar } from '@/components/Omnibar';
+import { ActivityBarOmnibar } from '@/components/activity-bar-omnibar';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { partitionRailOverflow } from '@/lib/dock-rail/partition-rail-overflow';
 import { resolveRailOverflow } from '@/lib/dock-rail/resolve-rail-overflow';

@@ -10,7 +10,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { respondToCredentialsRequest, sendBrowserCommand } from '@/lib/browser-bridge';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { findBrowserFrameByIframe } from '@/lib/find-browser-frame-by-iframe';
 import { findBrowserFrameBySource } from '@/lib/find-browser-frame-by-source';
@@ -38,6 +37,8 @@ import {
 } from '@/lib/keychain-passkey';
 import type { DecryptedItem, LoginPayload, PasskeyPayload } from '@/lib/keychain-types';
 import { useVaultStore } from '@/lib/keychain-vault';
+import { respondToCredentialsRequest } from '@/lib/respond-to-credentials-request';
+import { sendBrowserCommand } from '@/lib/send-browser-command';
 import { useTRPCClient } from '@/lib/trpc';
 import { PasskeyConfirmDialog, type PasskeyConfirmRequest } from './passkey-confirm';
 import { SaveLoginPrompt } from './save-login-prompt';

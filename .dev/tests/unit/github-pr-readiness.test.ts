@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  actionsRunIdFromDetailsUrl,
-  codeownersPatternMatches,
-  distinctOwners,
-  mergeGuidance,
-  ownersForFiles,
-  parseClosingReferences,
-  parseCodeowners,
-  reviewState,
-  summariseAnnotations,
-} from '../../../packages/client/src/lib/github-pr-readiness';
+import { actionsRunIdFromDetailsUrl } from '../../../packages/client/src/lib/actions-run-id-from-details-url';
+import { codeownersPatternMatches } from '../../../packages/client/src/lib/codeowners-pattern-matches';
+import { distinctOwners } from '../../../packages/client/src/lib/distinct-owners';
+import { mergeGuidance } from '../../../packages/client/src/lib/merge-guidance';
+import { ownersForFiles } from '../../../packages/client/src/lib/owners-for-files';
+import { parseClosingReferences } from '../../../packages/client/src/lib/parse-closing-references';
+import { parseCodeowners } from '../../../packages/client/src/lib/parse-codeowners';
+import { reviewState } from '../../../packages/client/src/lib/review-state';
+import { summariseAnnotations } from '../../../packages/client/src/lib/summarise-annotations';
 
 describe('parseCodeowners', () => {
   test('drops comments and blanks, keeps users teams and emails', () => {

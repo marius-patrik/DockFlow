@@ -1,11 +1,7 @@
 import { TRPCError } from '@trpc/server';
-import {
-  type NodeAccess,
-  type NodePermissionCache,
-  resolveNodeAccess,
-  type SqlExecutor,
-} from './node-permissions';
+import type { NodeAccess, NodePermissionCache, SqlExecutor } from './node-permissions';
 import { nodeReadAllowed } from './node-read-allowed';
+import { resolveNodeAccess } from './resolve-node-access';
 
 export async function requireNodeReadAccess(
   tx: SqlExecutor,

@@ -33,8 +33,7 @@
  * Invalid values throw with the offending variable named; callers
  * surface that as the flow's error state (fail-closed).
  */
-import { normalizeGithubHostname } from '@dockflow/client/lib/github-enterprise';
-import { DEFAULT_GITHUB_OAUTH_CLIENT_ID, DEFAULT_GITHUB_OAUTH_HOSTNAME } from './default-client-id';
+import { normalizeGithubHostname } from '@dockflow/client/lib/normalize-github-hostname';
 
 export interface GithubOauthConfig {
   /** Public client_id, or null when the option is not configured. */

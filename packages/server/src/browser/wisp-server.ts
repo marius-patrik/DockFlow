@@ -1,4 +1,4 @@
-import { blocklistRegexes } from '@dockflow/client/lib/browser-blocklist';
+import { blocklistRegexes } from '@dockflow/client/lib/blocklist-regexes';
 import { server as wispServer } from '@mercuryworkshop/wisp-js/server';
 
 interface WispServerModule {

@@ -1,7 +1,8 @@
 import type { CadCamBounds, CadDesign, CadRecomputeResult } from '@dockflow/client/lib/cad-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { assemblyRequest, hasAssembly } from '../cad-assembly';
-import { cadKernelInstalled } from '../cad-kernel';
+import { assemblyRequest } from '../assembly-request';
+import { cadKernelInstalled } from '../cad-kernel-installed';
+import { hasAssembly } from '../has-assembly';
 import { kernel } from './kernel';
 import { prepareDesign } from './prepare-design';
 import { prepareDesignWithReport } from './prepare-design-with-report';

@@ -1,8 +1,6 @@
-import {
-  bumpManifestDependency,
-  dependabotFixBranchName,
-  dependabotFixPrText,
-} from '@dockflow/client/lib/github-dependabot-fix';
+import { bumpManifestDependency } from '@dockflow/client/lib/bump-manifest-dependency';
+import { dependabotFixBranchName } from '@dockflow/client/lib/dependabot-fix-branch-name';
+import { dependabotFixPrText } from '@dockflow/client/lib/dependabot-fix-pr-text';
 import {
   DEPENDABOT_CONFIG_PATH,
   mapBypassRequest,

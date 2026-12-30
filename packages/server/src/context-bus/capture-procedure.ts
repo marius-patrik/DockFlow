@@ -7,7 +7,7 @@ import {
 } from '@dockflow/client/lib/context-bus-core';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
-import { activeRepoRoot } from '../active-repo';
+import { activeRepoRoot } from '../active-repo-root';
 import { filterEnvFileDiffSections, gitForUser, runGit } from '../git';
 import { hostProcedure } from '../procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';

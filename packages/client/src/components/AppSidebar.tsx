@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { PinnedActivityBar } from '@/components/PinnedApps';
-import { ShellRegion } from '@/components/ShellLayout';
+import { ShellRegion } from '@/components/shell-region';
 import { Sidebar, SidebarRail, useSidebar } from '@/components/ui/sidebar';
 import { useKeyCommand } from '@/lib/keybindings';
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';

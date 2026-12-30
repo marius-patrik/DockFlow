@@ -2,13 +2,6 @@ import type { TFunction } from 'i18next';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useEffect, useRef } from 'react';
 import { toast } from '@/components/ui/toast';
-import {
-  dispatchOpenPdf,
-  installCredentialsOverride,
-  onBrowserPageEvent,
-  sendBrowserCommand,
-  syncBrowserKeybindings,
-} from '@/lib/browser-bridge';
 import { openBrowserTab } from '@/lib/browser-engine';
 import type { SitePermissions } from '@/lib/browser-permissions/site-permission-keys';
 import { faviconUrlFor, hostnameOf } from '@/lib/browser-url';
@@ -19,7 +12,12 @@ import {
   readClipboardText,
   writeClipboardText,
 } from '@/lib/clipboard';
+import { dispatchOpenPdf } from '@/lib/dispatch-open-pdf';
+import { installCredentialsOverride } from '@/lib/install-credentials-override';
 import { handleBinding, listActiveBindings } from '@/lib/keybindings';
+import { onBrowserPageEvent } from '@/lib/on-browser-page-event';
+import { sendBrowserCommand } from '@/lib/send-browser-command';
+import { syncBrowserKeybindings } from '@/lib/sync-browser-keybindings';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { BrowserPanelProps } from './browser-panel-props';
 

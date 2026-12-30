@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShellRegion } from '@/components/ShellLayout';
+import { ShellRegion } from '@/components/shell-region';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { resolveCustomTitleBarVisibility } from '@/lib/workbench-options/resolve-custom-title-bar-visibility';

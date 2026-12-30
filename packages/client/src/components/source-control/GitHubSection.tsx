@@ -20,12 +20,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { makeContextItem } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { parseGithubRemote } from '@/lib/parse-github-remote';
 import { pullRequestPrefill } from '@/lib/pull-request-prefill';
+import { sendItemsToComposer } from '@/lib/send-items-to-composer';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**

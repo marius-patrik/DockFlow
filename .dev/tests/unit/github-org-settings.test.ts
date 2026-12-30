@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildAuditPhrase,
-  isValidActionsName,
-  normaliseOrgActionsPermissions,
-  normaliseSecretVisibility,
-  ORG_PRIVILEGE_FIELDS,
-  parseActionPatterns,
-  readOrgPrivileges,
-  sanitiseOrgPrivilegePatch,
-  summariseAuditEntry,
-  summariseSamlState,
-} from '../../../packages/client/src/lib/github-org-settings';
+import { buildAuditPhrase } from '../../../packages/client/src/lib/build-audit-phrase';
+import { ORG_PRIVILEGE_FIELDS } from '../../../packages/client/src/lib/github-org-settings';
+import { isValidActionsName } from '../../../packages/client/src/lib/is-valid-actions-name';
+import { normaliseOrgActionsPermissions } from '../../../packages/client/src/lib/normalise-org-actions-permissions';
+import { normaliseSecretVisibility } from '../../../packages/client/src/lib/normalise-secret-visibility';
+import { parseActionPatterns } from '../../../packages/client/src/lib/parse-action-patterns';
+import { readOrgPrivileges } from '../../../packages/client/src/lib/read-org-privileges';
+import { sanitiseOrgPrivilegePatch } from '../../../packages/client/src/lib/sanitise-org-privilege-patch';
+import { summariseAuditEntry } from '../../../packages/client/src/lib/summarise-audit-entry';
+import { summariseSamlState } from '../../../packages/client/src/lib/summarise-saml-state';
 
 describe('org privileges', () => {
   test('catalogue keys are unique', () => {

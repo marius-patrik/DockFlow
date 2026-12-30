@@ -1,5 +1,5 @@
 import { TRPCError } from '@trpc/server';
-import { isValidOwnerRepo } from '../active-repo';
+import { isValidOwnerRepo } from '../is-valid-owner-repo';
 
 export function assertOwnerRepo(owner: string, repo: string): void {
   if (!isValidOwnerRepo(owner, repo)) {

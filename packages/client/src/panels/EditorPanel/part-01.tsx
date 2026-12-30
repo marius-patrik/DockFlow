@@ -16,14 +16,9 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { externalChangeState } from '@/lib/editor/external-change-state';
 import { dispatchEditorAction, registerEditorActions } from '@/lib/editor-actions';
 import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
-import {
-  type CursorState,
-  type EditorEncoding,
-  formatCursor,
-  parseLanguageOverrides,
-  resolveEditorLanguage,
-} from '@/lib/editor-status';
+import type { CursorState, EditorEncoding } from '@/lib/editor-status';
 import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
+import { formatCursor } from '@/lib/format-cursor';
 import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { editorPanelId } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
@@ -35,6 +30,8 @@ import {
   type RevealLineRequest,
   scanSymbols,
 } from '@/lib/outline';
+import { parseLanguageOverrides } from '@/lib/parse-language-overrides';
+import { resolveEditorLanguage } from '@/lib/resolve-editor-language';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
 import { registerSnippetCompletions } from '@/lib/snippets/register-snippet-completions';

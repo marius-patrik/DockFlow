@@ -1,13 +1,3 @@
-/**
- * Pure organisation-settings logic (Repository parity slice 21,
- * .agents/notes/requirements/github.md §12): the member-privilege catalogue GitHub
- * exposes on PATCH /orgs/{org}, Actions-permissions normalisation,
- * secret/variable name + visibility rules, audit-log phrase building
- * and SAML/SSO state summarising. No I/O — the server procedures in
- * packages/server/src/github-org-settings.ts feed it Octokit payloads, the
- * panel renders from the same catalogue so labels never drift.
- */
-
 export type OrgPrivilegeKind = 'boolean' | 'permission' | 'creation-type';
 
 export interface OrgPrivilegeField {
@@ -113,48 +103,17 @@ export const ORG_PRIVILEGE_FIELDS: OrgPrivilegeField[] = [
 ];
 
 export const ORG_BASE_PERMISSIONS = ['none', 'read', 'write', 'admin'] as const;
+
 export type OrgBasePermission = (typeof ORG_BASE_PERMISSIONS)[number];
 
 export const ORG_CREATION_TYPES = ['all', 'public', 'private', 'none'] as const;
+
 export type OrgCreationType = (typeof ORG_CREATION_TYPES)[number];
 
 export type OrgPrivilegeValue = boolean | OrgBasePermission | OrgCreationType;
 
-/**
- * Read the privilege values out of a GET /orgs/{org} payload. Fields
- * GitHub omits for non-owners (or on plans without them) come back
- * absent rather than defaulted, so the UI can say "not visible"
- * instead of inventing a value.
- */
-export function readOrgPrivileges(org: Record<string, unknown>): Record<string, OrgPrivilegeValue> {
-  const values: Record<string, OrgPrivilegeValue> = {};
-  for (const field of ORG_PRIVILEGE_FIELDS) {
-    const raw = org[field.key];
-    if (field.kind === 'boolean' && typeof raw === 'boolean') values[field.key] = raw;
-    if (
-      field.kind === 'permission' &&
-      typeof raw === 'string' &&
-      (ORG_BASE_PERMISSIONS as readonly string[]).includes(raw)
-    )
-      values[field.key] = raw as OrgBasePermission;
-    if (
-      field.kind === 'creation-type' &&
-      typeof raw === 'string' &&
-      (ORG_CREATION_TYPES as readonly string[]).includes(raw)
-    )
-      values[field.key] = raw as OrgCreationType;
-  }
-  return values;
-}
-
-/** Validate a privilege patch; returns only known, well-typed fields. */
-export function sanitiseOrgPrivilegePatch(
-  patch: Record<string, unknown>,
-): Record<string, OrgPrivilegeValue> {
-  return readOrgPrivileges(patch);
-}
-
 export type OrgActionsEnabled = 'all' | 'none' | 'selected';
+
 export type OrgAllowedActions = 'all' | 'local_only' | 'selected';
 
 export interface OrgActionsPermissions {
@@ -163,70 +122,7 @@ export interface OrgActionsPermissions {
   shaPinningRequired: boolean;
 }
 
-export function normaliseOrgActionsPermissions(raw: {
-  enabled_repositories?: string;
-  allowed_actions?: string | undefined;
-  sha_pinning_required?: boolean | undefined;
-}): OrgActionsPermissions {
-  const enabled = raw.enabled_repositories;
-  const allowed = raw.allowed_actions;
-  return {
-    enabledRepositories: enabled === 'none' || enabled === 'selected' ? enabled : 'all',
-    allowedActions:
-      allowed === 'local_only' || allowed === 'selected' || allowed === 'all' ? allowed : null,
-    shaPinningRequired: raw.sha_pinning_required === true,
-  };
-}
-
-/** One pattern per line in the UI; blank lines and duplicates dropped. */
-export function parseActionPatterns(text: string): string[] {
-  const seen = new Set<string>();
-  const patterns: string[] = [];
-  for (const line of text.split(/\r?\n/)) {
-    const pattern = line.trim();
-    if (!pattern || pattern.length > 200 || seen.has(pattern)) continue;
-    seen.add(pattern);
-    patterns.push(pattern);
-    if (patterns.length >= 100) break;
-  }
-  return patterns;
-}
-
-/** GitHub Actions secret/variable name rule (shared with repo scope). */
-export function isValidActionsName(name: string): boolean {
-  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !/^GITHUB_/i.test(name) && name.length <= 100;
-}
-
 export type OrgSecretVisibility = 'all' | 'private' | 'selected';
-
-export function normaliseSecretVisibility(raw: string | undefined): OrgSecretVisibility {
-  return raw === 'private' || raw === 'selected' ? raw : 'all';
-}
-
-/**
- * Audit-log search phrase: GitHub's audit API takes a `phrase` of
- * space-separated qualifiers (actor:, action:, repo:, created:).
- * Build it from structured filters, dropping empties; free text is
- * passed through with qualifier-looking tokens kept verbatim.
- */
-export function buildAuditPhrase(filters: {
-  actor?: string | undefined;
-  action?: string | undefined;
-  repo?: string | undefined;
-  text?: string | undefined;
-}): string {
-  const parts: string[] = [];
-  const clean = (value: string | undefined) => value?.trim().replace(/\s+/g, ' ') ?? '';
-  const actor = clean(filters.actor);
-  const action = clean(filters.action);
-  const repo = clean(filters.repo);
-  const text = clean(filters.text);
-  if (actor) parts.push(`actor:${actor.replace(/\s/g, '')}`);
-  if (action) parts.push(`action:${action.replace(/\s/g, '')}`);
-  if (repo) parts.push(`repo:${repo.replace(/\s/g, '')}`);
-  if (text) parts.push(text);
-  return parts.join(' ').slice(0, 500);
-}
 
 export interface AuditEntrySummary {
   action: string;
@@ -234,30 +130,6 @@ export interface AuditEntrySummary {
   createdAt: string;
   repo: string;
   detail: string;
-}
-
-/** Flatten one audit-log entry (shape varies by action) for display. */
-export function summariseAuditEntry(entry: Record<string, unknown>): AuditEntrySummary {
-  const text = (value: unknown) => (typeof value === 'string' ? value : '');
-  const created = entry['@timestamp'] ?? entry.created_at;
-  const detailParts = [
-    text(entry.op_type),
-    text(entry.old_value) && text(entry.new_value)
-      ? `${text(entry.old_value)} \u2192 ${text(entry.new_value)}`
-      : '',
-    text(entry.user) && text(entry.user) !== text(entry.actor) ? `user ${text(entry.user)}` : '',
-    text(entry.team),
-  ].filter(Boolean);
-  return {
-    action: text(entry.action) || 'unknown',
-    actor: text(entry.actor) || text(entry.user) || 'system',
-    createdAt:
-      typeof created === 'number'
-        ? new Date(created).toISOString()
-        : text(created) || new Date(0).toISOString(),
-    repo: text(entry.repo),
-    detail: detailParts.join(' \u00b7 '),
-  };
 }
 
 export interface SamlState {
@@ -269,35 +141,4 @@ export interface SamlState {
   externalIdentities: number;
   /** Human summary for the settings header. */
   summary: string;
-}
-
-/**
- * Summarise the GraphQL samlIdentityProvider + externalIdentities
- * payload. GitHub exposes no SAML write API for user tokens, so this
- * is display state only — stated in the UI, never faked as editable.
- */
-export function summariseSamlState(input: {
-  provider: {
-    ssoUrl?: string | null;
-    issuer?: string | null;
-    digestMethod?: string | null;
-    signatureMethod?: string | null;
-  } | null;
-  externalIdentities: number;
-}): SamlState {
-  const provider = input.provider;
-  const configured = Boolean(provider?.ssoUrl);
-  return {
-    configured,
-    ssoUrl: provider?.ssoUrl ?? '',
-    issuer: provider?.issuer ?? '',
-    digestMethod: provider?.digestMethod ?? '',
-    signatureMethod: provider?.signatureMethod ?? '',
-    externalIdentities: Math.max(0, input.externalIdentities),
-    summary: configured
-      ? `SAML SSO is configured (${input.externalIdentities} linked external ${
-          input.externalIdentities === 1 ? 'identity' : 'identities'
-        }).`
-      : 'SAML SSO is not configured for this organisation.',
-  };
 }

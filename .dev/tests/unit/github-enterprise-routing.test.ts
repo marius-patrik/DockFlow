@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cloneCommands,
-  filePermalink,
-  rawFileUrl,
-} from '../../../packages/client/src/lib/github-code';
+import { cloneCommands } from '../../../packages/client/src/lib/clone-commands';
+import { filePermalink } from '../../../packages/client/src/lib/file-permalink';
 import { gitHubRouteUrl, parseGitHubUrl } from '../../../packages/client/src/lib/github-route';
 import { extractGitHubRouteFromText } from '../../../packages/client/src/lib/github-shell';
+import { rawFileUrl } from '../../../packages/client/src/lib/raw-file-url';
 
 const GHES = 'github.example.com';
 const GHES_PORT = 'github.corp.example:8443';

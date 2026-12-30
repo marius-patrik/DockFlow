@@ -1,4 +1,4 @@
-import { ShellRegion } from '@/components/ShellLayout';
+import { ShellRegion } from '@/components/shell-region';
 import { useChromePlan } from '@/hooks/use-breakpoint';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';

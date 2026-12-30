@@ -4,22 +4,24 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, ne, or } from 'drizzle-orm';
 import { z } from 'zod';
-import {
-  type AccountErasureWorkspace,
-  eraseAccountData,
-  planAccountErasure,
-} from './account-erasure';
-import { accountRoleFor, accountsOldestFirst, configuredOwnerEmail } from './assistant';
+import type { AccountErasureWorkspace } from './account-erasure';
+import { accountRoleFor } from './account-role-for';
+import { accountsOldestFirst } from './accounts-oldest-first';
 import { writeAuditAndOutbox } from './audit-outbox';
 import { canAdministerAccounts } from './can-administer-accounts';
+import { configuredOwnerEmail } from './configured-owner-email';
 import { effectiveAccountRole } from './effective-account-role';
+import { eraseAccountData } from './erase-account-data';
+import { grantHostCapability } from './grant-host-capability';
 import { hasHostAccess } from './has-host-access';
 import { hostAccessChangeAllowed } from './host-access-change-allowed';
-import { grantHostCapability, listCapabilityGrants, revokeHostCapability } from './host-capability';
+import { listCapabilityGrants } from './list-capability-grants';
 import { nodePermissionCache } from './node-permissions';
 import type { AccountTransferPlan } from './ownership-transfer';
+import { planAccountErasure } from './plan-account-erasure';
 import { planAccountOwnershipTransfer } from './plan-account-ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { revokeHostCapability } from './revoke-host-capability';
 import { roleAssignmentEffects } from './role-assignment-effects';
 import { roleChangeAllowed } from './role-change-allowed';
 import { userWorkspaceRoot } from './user-workspace-data';

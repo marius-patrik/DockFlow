@@ -1,4 +1,4 @@
-import { activeRepoRoot } from '../active-repo';
+import { activeRepoRoot } from '../active-repo-root';
 import { type InstallResult, installLanguageServer } from './install-server';
 import { languageServerById } from './language-server-by-id';
 

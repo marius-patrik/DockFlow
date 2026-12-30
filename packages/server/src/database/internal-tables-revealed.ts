@@ -1,6 +1,6 @@
 import { userSettings } from '@dockflow/client/db/schema';
 import { eq } from 'drizzle-orm';
-import { isMachineOwner } from '../assistant';
+import { isMachineOwner } from '../machine-owner';
 import { requireDb } from '../procedure';
 import type { SessionUser } from './session-user';
 

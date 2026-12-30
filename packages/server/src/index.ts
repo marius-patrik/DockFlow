@@ -7,13 +7,11 @@ import { DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS } from '@dockflow/plugin-diagram/
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { acpEventsResponse } from './acp';
-import { activeRepoRoot } from './active-repo';
+import { activeRepoRoot } from './active-repo-root';
 import { handleAgentRequest } from './agent';
-import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
-import { resolveCollabRoute } from './collab-routing/resolve-collab-route';
-import { corsGate, withCorsHeaders } from './cors';
+import { corsGate } from './cors-gate';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startExportScheduleRunner } from './database/export-schedules/export-schedule-runner';
 import { startDbMaintenance } from './db-maintenance';
@@ -27,6 +25,8 @@ import {
   collaborationSocketData,
   documentCollaborationHandlers,
 } from './document-collaboration/room-hub';
+import { getAuth } from './get-auth';
+import { getServerConfig } from './get-server-config';
 import { hasHostAccess } from './has-host-access';
 import { diffWatchSnapshots } from './hosts/diff-watch-snapshots';
 import { effectiveHost } from './hosts/effective-host';
@@ -65,6 +65,7 @@ import { appRouter } from './trpc';
 import { trpcErrorLogLine } from './trpc-error-log';
 import { handleVideoRequest } from './video';
 import { handleWallpaperRequest } from './wallpaper/handle-wallpaper-request';
+import { withCorsHeaders } from './with-cors-headers';
 
 const _port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL/env is unconfigured; auth and

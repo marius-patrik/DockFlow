@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  listNodeAncestors,
-  listNodeSubtree,
-  moveNode,
-  nodeTreeRowFromDb,
-} from '../../../packages/server/src/nodes-tree';
+import { listNodeAncestors } from '../../../packages/server/src/list-node-ancestors';
+import { listNodeSubtree } from '../../../packages/server/src/list-node-subtree';
+import { moveNode } from '../../../packages/server/src/move-node';
+import { nodeTreeRowFromDb } from '../../../packages/server/src/node-tree-row-from-db';
 
 /**
  * Folder tree over `nodes` (database.md §1): adjacency list +

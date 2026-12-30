@@ -4,7 +4,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { activeRepoRoot } from '../active-repo';
+import { activeRepoRoot } from '../active-repo-root';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { encodeFileContent } from '../encode-file-content';
 import { FILE_ENCODINGS } from '../file-encoding';

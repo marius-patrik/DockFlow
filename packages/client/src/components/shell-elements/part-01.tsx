@@ -30,9 +30,9 @@ import {
   Undo,
   X,
 } from '@/components/AnimatedIcon';
+import { ActivityBarOmnibar } from '@/components/activity-bar-omnibar';
 import { getFileTreeActions } from '@/components/FileTree';
 import { GlobalToolbar } from '@/components/GlobalToolbar';
-import { ActivityBarOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SidebarSection } from '@/components/SidebarSection';

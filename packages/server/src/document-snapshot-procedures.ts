@@ -4,13 +4,11 @@ import { workspaceMembers } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
-import {
-  compactDocNode,
-  docSnapshotStatus,
-  loadDocSnapshotTail,
-  resolveDocSnapshotPolicy,
-} from './doc-snapshot';
+import { compactDocNode } from './compact-doc-node';
+import { docSnapshotStatus } from './doc-snapshot-status';
+import { loadDocSnapshotTail } from './load-doc-snapshot-tail';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { resolveDocSnapshotPolicy } from './resolve-doc-snapshot-policy';
 
 /**
  * Document snapshot/compaction API (database.md §22): status, load

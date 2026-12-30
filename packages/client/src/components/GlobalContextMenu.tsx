@@ -43,7 +43,6 @@ import {
   selectionHtml,
   selectionTextIn,
 } from '@/lib/clipboard';
-import { hasContextProducer, sendTargetToComposer } from '@/lib/context-bus';
 import {
   contextGroupLabel,
   contextGroupOrder,
@@ -58,9 +57,11 @@ import {
   resolveContextTarget,
 } from '@/lib/context-target';
 import { dedupeContributionActions } from '@/lib/dedupe-contribution-actions';
+import { hasContextProducer } from '@/lib/has-context-producer';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { PANEL_IDS, splitPanelById } from '@/lib/layout';
 import { parseHiddenStatusItems } from '@/lib/parse-hidden-status-items';
+import { sendTargetToComposer } from '@/lib/send-target-to-composer';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { getToolbarContributions, groupContextActions, type ToolbarAction } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';

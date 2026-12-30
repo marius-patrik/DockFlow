@@ -29,9 +29,11 @@ import { TRPCError } from '@trpc/server';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { z } from 'zod';
-import { assemblyRequest, hasAssembly } from './cad-assembly';
+import { assemblyRequest } from './assembly-request';
 import { designInput } from './cad-input';
-import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { cadKernelInstalled } from './cad-kernel-installed';
+import { callCadKernel } from './call-cad-kernel';
+import { hasAssembly } from './has-assembly';
 import { protectedProcedure, t } from './procedure';
 
 /**
