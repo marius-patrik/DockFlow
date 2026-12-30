@@ -225,7 +225,11 @@
       "editor.action.joinLines": "mod+j",
       "editor.action.transposeLetters": "mod+t",
       "editor.action.gotoLine": "mod+g",
-      "editor.action.quickOutline": "mod+shift+o"
+      "editor.action.quickOutline": "mod+shift+o",
+      "editor.action.diffReview.next": "f7",
+      "editor.action.diffReview.prev": "shift+f7",
+      "editor.action.accessibleView": "alt+f2",
+      "workbench.action.pinEditor": "mod+k shift+enter"
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -336,7 +340,10 @@
       "editor.action.joinLines": "editorTextFocus",
       "editor.action.transposeLetters": "editorTextFocus",
       "editor.action.gotoLine": "editorTextFocus",
-      "editor.action.quickOutline": "editorTextFocus"
+      "editor.action.quickOutline": "editorTextFocus",
+      "editor.action.diffReview.next": "editorTextFocus",
+      "editor.action.diffReview.prev": "editorTextFocus",
+      "editor.action.accessibleView": "editorTextFocus"
     }
   }
 }

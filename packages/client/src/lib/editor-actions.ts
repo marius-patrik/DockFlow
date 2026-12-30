@@ -185,6 +185,11 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   ['acceptAlternativeSelectedSuggestion', 'Accept Alternative Selected Suggestion'],
   ['cursorLineStartSelect', 'Cursor Line Start Select'],
   ['editor.action.quickCommand', 'Quick Command'],
+  // next28: diff-review/accessible-view long tail (the rest of next28
+  // landed with later batches; these three were still missing).
+  ['editor.action.diffReview.next', 'Next change'],
+  ['editor.action.diffReview.prev', 'Previous change'],
+  ['editor.action.accessibleView', 'Open accessible view'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();
