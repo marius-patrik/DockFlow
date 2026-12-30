@@ -39,9 +39,9 @@ const HOT_PATTERNS: RegExp[] = [
   /^(\.agents\/PLAN\.md|PLAN\.md)$/,
   /^packages\/client\/src\/i18n\//,
   /^\.agents\/PRD\.md$/,
-  /^\.agents\/notes\/requirements\//,
+  /^\.agents\/requirements\//,
   /^\.agents\/AGENTS\.md$/,
-  /^\.agents\/notes\/plans\/autonomy\.md$/,
+  /^\.agents\/plans\/autonomy\.md$/,
 ];
 
 export function isHotFile(path: string): boolean {

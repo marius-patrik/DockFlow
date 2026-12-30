@@ -122,7 +122,7 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
     host === 'localhost' ||
     host.endsWith('.localhost') ||
     isPrivateIpLiteral(host) ||
-    _isNonCanonicalNumericHost(labels)
+    isNonCanonicalNumericHost(labels)
   ) {
     throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
   }

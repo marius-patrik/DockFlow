@@ -74,7 +74,7 @@ export function landingRemote(): string {
  */
 export function isAppendOnlyPath(file: string): boolean {
   return (
-    /^\.agents\/notes\/requests\/\d{4}-\d{2}-\d{2}\.md$/.test(file) ||
+    /^\.agents\/requests\/\d{4}-\d{2}-\d{2}\.md$/.test(file) ||
     /^packages\/client\/src\/lib\/help\/whats-new\/part-\d+\.ts$/.test(file)
   );
 }
