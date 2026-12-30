@@ -95,10 +95,15 @@ describe('workspace_id expand (row 27)', () => {
       [...body.matchAll(/CREATE TABLE "([^"]+)"/g)].map((match) => match[1]),
     );
     expect(created).toEqual(['doc_updates', 'doc_versions']);
-    // db_export_schedules (0032) postdates this migration; scope the
-    // verbatim builder to the tables existing here.
+    // db_export_schedules (0032) and the HLS segment storage term
+    // (row 28) postdate this migration; scope the verbatim builder
+    // to the shape existing here.
     const preExport = (sql: string) =>
       sql
+        .replace(
+          /\n {2}\+ coalesce\(\(select sum\(b\.size_bytes\) from media_derivatives md\n {4}cross join lateral jsonb_array_elements\(coalesce\(md\.metadata->'segments', '\[\]'::jsonb\)\) seg\n {4}join blobs b on b\.sha256 = seg->>'sha256' where md\.workspace_id = w\.id\), 0\)/,
+          '',
+        )
         .split('\n')
         .filter((line) => !line.includes('db_export_schedules'))
         .join('\n');

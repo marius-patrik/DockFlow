@@ -2035,8 +2035,13 @@ try {
     .select()
     .from(mediaDerivatives)
     .where(eq(mediaDerivatives.nodeId, videoUpload.nodeId));
-  const proxy = proxyRows[0];
+  const proxy = proxyRows.find((row) => row.kind === 'proxy');
+  const hls = proxyRows.find((row) => row.kind === 'hls');
   if (proxy) createdShas.push(proxy.blobSha);
+  if (hls) createdShas.push(hls.blobSha);
+  const hlsSegments = ((hls?.metadata ?? {}) as { segments?: { sha256: string }[] }).segments ?? [];
+  for (const segment of hlsSegments) createdShas.push(segment.sha256);
+  const hlsPlaylist = hls ? new TextDecoder().decode(await store.get(hls.blobSha)) : '';
   const proxyBytes = proxy ? await store.get(proxy.blobSha) : new Uint8Array();
   const [proxyBlobRow] = proxy
     ? await db.select().from(blobs).where(eq(blobs.sha256, proxy.blobSha))
@@ -2046,14 +2051,22 @@ try {
     : [];
   check(
     'video upload queues proxy job and worker stores fragmented MP4 derivative',
-    videoUpload.derivativeJobs.length === 1 &&
+    videoUpload.derivativeJobs.length === 2 &&
       videoUpload.derivativeJobs[0]?.kind === 'proxy' &&
+      videoUpload.derivativeJobs[1]?.kind === 'hls' &&
       proxyJobRow?.status === 'completed' &&
-      proxyRows.length === 1 &&
+      proxyRows.length === 2 &&
       proxy?.kind === 'proxy' &&
       proxyBlobRow?.contentType === 'video/mp4' &&
       new TextDecoder().decode(proxyBytes.slice(4, 8)) === 'ftyp',
     `job=${videoUpload.derivativeJobs[0]?.jobId} derivative=${proxy?.blobSha.slice(0, 12)} bytes=${proxyBytes.byteLength}`,
+  );
+  check(
+    'video upload HLS derivative stores playlist plus segment blobs',
+    hlsPlaylist.startsWith('#EXTM3U') &&
+      hlsSegments.length > 0 &&
+      (await store.head(hlsSegments[0]?.sha256 ?? '')) !== null,
+    `segments=${hlsSegments.length}`,
   );
 
   const refusedErasure = await enqueueWorkspaceErasure(db, {
@@ -2361,6 +2374,9 @@ try {
         join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = ${workspace.id}), 0)
       + coalesce((select sum(b.size_bytes) from media_derivatives md
         join blobs b on b.sha256 = md.blob_sha where md.workspace_id = ${workspace.id}), 0)
+      + coalesce((select sum(b.size_bytes) from media_derivatives md
+        cross join lateral jsonb_array_elements(coalesce(md.metadata->'segments', '[]'::jsonb)) seg
+        join blobs b on b.sha256 = seg->>'sha256' where md.workspace_id = ${workspace.id}), 0)
       + coalesce((select sum(b.size_bytes) from doc_versions dv
         join blobs b on b.sha256 = dv.blob_sha where dv.workspace_id = ${workspace.id}), 0)
       as total,
