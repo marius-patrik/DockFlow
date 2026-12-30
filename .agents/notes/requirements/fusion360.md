@@ -394,7 +394,7 @@
 - [x] Scale body: uniform, non-uniform XYZ, about point/origin
 - [x] Move/copy body: translate, rotate, point-to-point, free drag triad — slice 31 point-to-point + rotation point (free-drag triad pending)
 - [x] Align bodies/components (face-to-face, axis alignment) — slice 31 bbox min/max/centre face onto target coordinate per axis (click-picked face pairs pending)
-- [ ] Press-pull direct edit: face offset, fillet radius, hole diameter (slice 5: offsetFace press-pull on planar top/bottom; fillet/hole press-pull pending)
+- [ ] Press-pull direct edit: face offset, fillet radius, hole diameter (slice 5: offsetFace press-pull on planar top/bottom; fillet/hole resolution engine `cad.modify.pressPull` — drag/value, adjacent-face radius limit, edge/counterbore diameter limits, fit-override warning, named refusals; viewport face picking pending)
 - [ ] Remove features: delete feature keeps downstream references healed
 
 ### Patterns and mirror
