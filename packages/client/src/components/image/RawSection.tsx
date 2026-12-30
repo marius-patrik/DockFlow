@@ -86,6 +86,12 @@ export function RawSection({
     'none',
   );
   const [maskExposure, setMaskExposure] = useState(1);
+  const [hdrAlign, setHdrAlign] = useState(true);
+  const [hdrAlignMaxShift, setHdrAlignMaxShift] = useState(24);
+  const [hdrDeghost, setHdrDeghost] = useState(true);
+  const [hdrDeghostAmount, setHdrDeghostAmount] = useState(100);
+  const [hdrDeghostRadius, setHdrDeghostRadius] = useState(4);
+  const [hdrReference, setHdrReference] = useState(-1);
   const [presetName, setPresetName] = useState('');
   const [presetSubmitted, setPresetSubmitted] = useState(false);
   const presetErrors = presetSubmitted
@@ -336,12 +342,94 @@ export function RawSection({
       <div className={labelCls}>
         Merges use the {visibleIds.length} visible layer{visibleIds.length === 1 ? '' : 's'}.
       </div>
+      <div className="grid grid-cols-2 gap-1">
+        <label className={`${labelCls} flex items-center gap-1`}>
+          <input
+            type="checkbox"
+            checked={hdrAlign}
+            onChange={(e) => setHdrAlign(e.target.checked)}
+          />
+          Align HDR brackets
+        </label>
+        <label className={`${labelCls} flex items-center gap-1`}>
+          <input
+            type="checkbox"
+            checked={hdrDeghost}
+            onChange={(e) => setHdrDeghost(e.target.checked)}
+          />
+          Remove ghosts
+        </label>
+        <label className={labelCls}>
+          Max align shift {hdrAlignMaxShift}px
+          <input
+            type="range"
+            min={0}
+            max={128}
+            step={1}
+            value={hdrAlignMaxShift}
+            onChange={(e) => setHdrAlignMaxShift(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+        <label className={labelCls}>
+          Deghost amount {hdrDeghostAmount}%
+          <input
+            type="range"
+            min={0}
+            max={100}
+            step={1}
+            value={hdrDeghostAmount}
+            onChange={(e) => setHdrDeghostAmount(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+        <label className={labelCls}>
+          Deghost feather {hdrDeghostRadius}px
+          <input
+            type="range"
+            min={0}
+            max={32}
+            step={1}
+            value={hdrDeghostRadius}
+            onChange={(e) => setHdrDeghostRadius(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+        <label className={labelCls}>
+          Deghost reference
+          <select
+            className={inputCls}
+            value={hdrReference}
+            onChange={(e) => setHdrReference(Number(e.target.value))}
+          >
+            <option value={-1}>auto (closest to 0 EV)</option>
+            {doc.layers
+              .filter((l) => l.visible)
+              .map((l, i) => (
+                <option key={l.id} value={i}>
+                  {l.name}
+                </option>
+              ))}
+          </select>
+        </label>
+      </div>
       <div className="flex flex-wrap gap-1">
         <Button
           size="sm"
           variant="outline"
           disabled={visibleIds.length < 2}
-          onClick={() => mergeHdr.mutate({ id: doc.id, layerIds: visibleIds })}
+          onClick={() =>
+            mergeHdr.mutate({
+              id: doc.id,
+              layerIds: visibleIds,
+              align: hdrAlign,
+              alignMaxShift: hdrAlignMaxShift,
+              deghost: hdrDeghost,
+              deghostAmount: hdrDeghostAmount,
+              deghostRadius: hdrDeghostRadius,
+              ...(hdrReference >= 0 ? { deghostReferenceIndex: hdrReference } : {}),
+            })
+          }
         >
           Merge to HDR
         </Button>
