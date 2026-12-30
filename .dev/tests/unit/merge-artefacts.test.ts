@@ -575,3 +575,44 @@ describe('scanTodoTable new format', () => {
     expect(scanTodoTable('.agents/TODO.md', text)).toEqual([]);
   });
 });
+
+describe('scanTodoTable PLAN band, Active and header rules', () => {
+  const header = '| Item | Priority | Active | Branch | Files | Status/counts |';
+  const plan = (todo: string[], backlog: string[], decisions: string[]) =>
+    [
+      '## TODO',
+      header,
+      ...todo,
+      '## BACKLOG',
+      header,
+      ...backlog,
+      '## DECISIONS',
+      header,
+      ...decisions,
+    ].join('\n');
+  const backlogRow = (n: number, active = 'no') =>
+    `| ${n}. Parity thing | P1 | ${active} | — | — | open · ${EDITOR_PARITY_MARKER} |`;
+  const decisionRow = (n: number) =>
+    `| ${n}. Decide thing | P1 | no | — | — | Needs maintainer approval — do not implement until approved |`;
+
+  test('band-ordered PLAN with Active: no outside TODO passes', () => {
+    const text = plan(
+      ['| 1. Alpha | P0 | yes | `agent/a` | — | open |', '| 2. Beta | P2 | no | — | — | open |'],
+      [backlogRow(3)],
+      [decisionRow(4)],
+    );
+    expect(scanTodoTable('.agents/PLAN.md', text)).toEqual([]);
+  });
+
+  test('priority band descent, active BACKLOG row and wrong header are findings', () => {
+    const text = plan(
+      ['| 1. Alpha | P2 | no | — | — | open |', '| 2. Beta | P0 | no | — | — | open |'],
+      [backlogRow(3, 'yes')],
+      [decisionRow(4)],
+    ).replace(header, '| Item | Section | Priority | Active | Branch | Files | Status/counts |');
+    const rules = scanTodoTable('.agents/PLAN.md', text).map((f) => f.rule);
+    expect(rules).toContain('plan-table-header');
+    expect(rules).toContain('plan-priority-band-order');
+    expect(rules).toContain('plan-backlog-decisions-active');
+  });
+});

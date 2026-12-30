@@ -4,6 +4,9 @@
  * packages/client/src/ minus vendored hairline/react-bits.
  *
  * Usage: bun .dev/scripts/ratchets.ts
+ * Scope covers client, lib and server source (2026-12-30 row-2
+ * audit: server measured zero on every pattern, so the gate
+ * extends there instead of leaving the server unscanned).
  */
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -143,7 +146,7 @@ export function measureQualityCounts(): Record<string, number> {
   const counts: Record<string, number> = Object.fromEntries(
     Object.keys(PATTERNS).map((k) => [k, 0]),
   );
-  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx}', { cwd: root }).filter(
+  const files = globSync('packages/{client,lib,server}/src/**/*.{ts,tsx}', { cwd: root }).filter(
     (f) => !f.includes('components/hairline/') && !f.includes('components/react-bits/'),
   );
   for (const f of files) {

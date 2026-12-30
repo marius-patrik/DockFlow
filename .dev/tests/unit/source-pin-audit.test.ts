@@ -165,4 +165,24 @@ describe('source-snippet pin audit (PLAN row 34)', () => {
       .filter((file) => file.absenceAssertions > 0);
     expect(offenders).toEqual([]);
   }, 60_000);
+
+  test('absence-assertion gate covers acceptance tests and smokes too', () => {
+    const root = path.resolve(import.meta.dir, '../../..');
+    const files = [
+      ...readdirSync(path.join(root, '.dev/tests/acceptance'))
+        .filter((name) => name.endsWith('.test.ts'))
+        .map((name) => `.dev/tests/acceptance/${name}`),
+      ...readdirSync(path.join(root, '.dev/scripts'))
+        .filter((name) => name.endsWith('-smoke.ts'))
+        .map((name) => `.dev/scripts/${name}`),
+    ].sort();
+    expect(files.length).toBeGreaterThan(0);
+    const offenders = files
+      .map((file) => ({
+        path: file,
+        absenceAssertions: countAbsenceAssertions(readFileSync(path.join(root, file), 'utf8')),
+      }))
+      .filter((file) => file.absenceAssertions > 0);
+    expect(offenders).toEqual([]);
+  });
 });

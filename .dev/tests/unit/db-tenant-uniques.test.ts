@@ -365,7 +365,6 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
         expect(sql.slice(add, add + 400)).toContain(
           'MATCH SIMPLE ON DELETE CASCADE ON UPDATE CASCADE',
         );
-        expect(sql.split(`DROP CONSTRAINT IF EXISTS "${entry.currentFkName}"`).length - 1).toBe(0);
       } else if (entry.currentFkName) {
         const drop = sql.indexOf(`DROP CONSTRAINT IF EXISTS "${entry.currentFkName}"`);
         expect(drop, entry.currentFkName).toBeGreaterThan(validate);
@@ -380,6 +379,17 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
       'composite-ready-system-nullable': 2,
       'missing-fk': 4,
     });
+    // Exact dropped set: every non-system-nullable FK with a current
+    // name drops; the retained MATCH SIMPLE FK is not in the set.
+    const dropped = [...sql.matchAll(/DROP CONSTRAINT IF EXISTS "([^"]+)"/g)]
+      .map((match) => match[1])
+      .sort();
+    const expectedDropped = TENANT_FK_INVENTORY.filter(
+      (entry) => entry.disposition !== 'composite-ready-system-nullable' && entry.currentFkName,
+    )
+      .map((entry) => entry.currentFkName)
+      .sort();
+    expect(dropped).toEqual(expectedDropped);
     expect(sql).toContain('ON DELETE SET NULL ("track_id")');
     expect(sql).toContain('"file_versions_workspace_id_workspaces_id_fk"');
     expect(sql).toContain('"media_derivatives_workspace_id_workspaces_id_fk"');
