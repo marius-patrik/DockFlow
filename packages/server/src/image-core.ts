@@ -21,7 +21,6 @@ export {
 } from './image-core/part-02';
 export {
   adjustmentLayer,
-  compositeFloatLayers,
   compositeRaw,
   convertToSmartObject,
   exportPng,

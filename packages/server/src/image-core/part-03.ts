@@ -94,7 +94,7 @@ function smartFilteredMasterRgba(
         `${width}x${height} — refusing to render smart filters from a desynced layer.`,
     );
   const original = encodedToolPixels(master.rgba);
-  let data = new Float32Array(original);
+  let data: Float32Array = new Float32Array(original);
   for (const filter of filters)
     data = applyFilterRaw(data, width, height, filter.filter, filter.params, null, filter.opacity);
   const rgba = linearFromToolPixels(data);

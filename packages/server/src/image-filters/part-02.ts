@@ -1,5 +1,4 @@
 /** Part 2 of 3 — split from ../image-filters.ts; entry re-exports all parts. */
-import sharp from 'sharp';
 import type { ImageLayer } from '../image-core';
 import {
   allocPixels,
@@ -13,7 +12,7 @@ import {
   GALLERY_FILTER_IDS,
   type GalleryFilterId,
 } from '../image-filter-gallery';
-import type { FilterId, FilterParams, Raw } from './part-01';
+import type { FilterId, FilterParams } from './part-01';
 import {
   boxKernel,
   cellFilter,
@@ -517,14 +516,6 @@ export function applyFilterRaw(
     for (let c = 0; c < 4; c++) out[i + c] = q(data[i + c]! * (1 - a) + filtered[i + c]! * a);
   }
   return out;
-}
-
-export async function rawOf(pngBase64: string): Promise<Raw> {
-  const { data, info } = await sharp(Buffer.from(pngBase64, 'base64'))
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return { data, width: info.width, height: info.height };
 }
 
 export async function applyFilterToLayer(

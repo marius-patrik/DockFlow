@@ -35,7 +35,7 @@ describe('music_tracks.source CHECK (§14)', () => {
   test('schema carries the closed provenance set', () => {
     const check = getTableConfig(musicTracks).checks.find((c) => c.name === 'music_tracks_source');
     expect(check).toBeDefined();
-    expect([...MUSIC_TRACK_SOURCES].sort()).toEqual(
+    expect([...MUSIC_TRACK_SOURCES].sort() as string[]).toEqual(
       [
         'backup-restore',
         'catalogue',
