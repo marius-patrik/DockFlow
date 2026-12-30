@@ -10,3 +10,4 @@ export interface AccountLocale {
   locale: string;
   timeZone: string;
 }
+export { getAccountLocale } from './get-account-locale';

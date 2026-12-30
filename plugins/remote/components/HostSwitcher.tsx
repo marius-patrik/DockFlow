@@ -14,6 +14,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@dockflow/lib/components/ui/dialog';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import { validateHostDraft } from '@dockflow/lib/validate-host-draft';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,14 +40,6 @@ import { openPanel } from '@/lib/layout';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import { useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
-import { Input } from '@dockflow/lib/components/ui/input';
-import { toast } from '@dockflow/lib/components/ui/toast';
-import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
-import { validateHostDraft } from '@dockflow/lib/validate-host-draft';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { getRemoteHost } from './remote-host/get-remote-host';
 import { SshIdentitySettings } from './SshIdentitySettings';
 
@@ -205,7 +205,7 @@ export function AccountHostMenu() {
   );
 }
 
-const MANAGE_HOSTS_EVENT = 'dockflow:manage-hosts';
+export const MANAGE_HOSTS_EVENT = 'dockflow:manage-hosts';
 
 function openManageHostsDialog(): void {
   window.dispatchEvent(new CustomEvent(MANAGE_HOSTS_EVENT));

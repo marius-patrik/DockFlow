@@ -148,3 +148,7 @@ export interface FlatToolbarAction {
   /** Breadcrumb of submenu labels, e.g. "Tables" for a table entry. */
   path: string[];
 }
+export { flattenToolbarActions } from './flatten-toolbar-actions';
+export { mergeMenuItems } from './merge-menu-items';
+export { runActiveToolbarAction } from './run-active-toolbar-action';
+export { useActiveToolbarContributions } from './use-active-toolbar-contributions';

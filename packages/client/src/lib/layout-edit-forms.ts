@@ -63,3 +63,4 @@ export interface EditModeRegionState {
   /** Why the region would normally be absent, shown as a badge. */
   badge: 'hidden' | 'collapsed' | 'zen' | null;
 }
+export { resolveEditModeRegion } from './resolve-edit-mode-region';

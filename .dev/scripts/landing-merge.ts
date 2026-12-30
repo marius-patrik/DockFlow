@@ -94,7 +94,7 @@ export function isRuleResolvedConflictPath(file: string): boolean {
   );
 }
 
-const PR_LANDING_FLAGS = [
+export const PR_LANDING_FLAGS = [
   '--pr',
   '--create-pr',
   '--open-pr',

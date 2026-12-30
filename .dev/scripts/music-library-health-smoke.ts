@@ -56,7 +56,7 @@ const suggestions = relinkSuggestions(track({ id: 1, title: 'Blue Sky', artist: 
   { objectName: 'Eva - Blue Sky.flac', sizeBytes: 20_000_000 },
 ]);
 check('relink suggestion ranked', suggestions[0]?.score === 120, `${suggestions[0]?.score}`);
-const usage = sourceUsage([track({ id: 1, sizeBytes: 600 })], 500);
+export const usage = sourceUsage([track({ id: 1, sizeBytes: 600 })], 500);
 check('quota overage flagged', usage.overQuota && usage.serverBytes === 600);
 
 const backup = buildLibraryBackup(
