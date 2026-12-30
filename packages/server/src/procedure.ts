@@ -37,6 +37,25 @@ export interface Context {
 
 export const t = initTRPC.context<Context>().meta<{ hostAccess?: boolean }>().create();
 
+/**
+ * Unauthenticated procedures. An idempotency key names one account's
+ * mutation, so a key on a public procedure can never be honoured:
+ * refuse it by name instead of silently ignoring it (fail-closed,
+ * database contracts §8). MCP tool calls carry no header key in
+ * their context — `_idempotencyKey` is claimed in `mcp/call-tool.ts`
+ * and secret-bearing paths are refused there — so this only fires
+ * on the tRPC HTTP surface.
+ */
+export const publicProcedure = t.procedure.use(({ ctx, next, path }) => {
+  if (ctx.idempotencyKey !== undefined && ctx.idempotencyKey !== null) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: `Idempotency-Key is not accepted on ${path}: keys claim a signed-in account's mutation`,
+    });
+  }
+  return next({ ctx });
+});
+
 export const protectedProcedure = t.procedure
   .use(async ({ next }) => {
     // SQLSTATE + constraint-name mapping (database.md §14): known
@@ -75,7 +94,17 @@ export const protectedProcedure = t.procedure
     // without re-executing, and key reuse for a different request is
     // a CONFLICT. No key = ordinary execution, unchanged.
     const key = ctx.idempotencyKey?.trim();
-    if (!key) return next({ ctx });
+    if (!key) {
+      // A present-but-blank header is a caller error, never a
+      // silently unclaimed mutation (fail-closed).
+      if (ctx.idempotencyKey !== undefined && ctx.idempotencyKey !== null) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'Idempotency-Key must not be empty',
+        });
+      }
+      return next({ ctx });
+    }
     if (type !== 'mutation') {
       throw new TRPCError({
         code: 'BAD_REQUEST',

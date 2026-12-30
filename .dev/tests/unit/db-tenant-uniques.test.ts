@@ -187,7 +187,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       (entry) => `${entry.child}.${entry.column}`,
     );
     expect(classified.sort()).toEqual(derived.sort());
-    expect(TENANT_FK_INVENTORY).toHaveLength(16);
+    expect(TENANT_FK_INVENTORY).toHaveLength(17);
   });
 
   test('FK inventory matches schema reality per disposition', () => {
@@ -250,7 +250,7 @@ describe('tenant uniques dedupe audit (row 9)', () => {
       kinds.set(check.kind, (kinds.get(check.kind) ?? 0) + 1);
     }
     expect(Object.fromEntries([...kinds].sort())).toEqual({
-      'cross-tenant': 8,
+      'cross-tenant': 9,
       'null-workspace': 18,
       'orphan-reference': 4,
       'parent-mismatch': 2,

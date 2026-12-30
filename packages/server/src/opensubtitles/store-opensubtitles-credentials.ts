@@ -30,8 +30,8 @@ export async function storeOpenSubtitlesCredentials(
     service: 'opensubtitles',
     valueEncrypted: encryptPassword(
       encodeOpenSubtitlesCredential({
-        apiKey: credentials.apiKey ?? undefined,
-        password: credentials.password ?? undefined,
+        ...(credentials.apiKey ? { apiKey: credentials.apiKey } : {}),
+        ...(credentials.password ? { password: credentials.password } : {}),
       }),
     ),
     hint: credentials.apiKey ? serviceKeyHint(credentials.apiKey) : '',

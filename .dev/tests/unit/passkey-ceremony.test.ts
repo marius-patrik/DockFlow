@@ -23,24 +23,47 @@ describe('passkey ceremony outcome', () => {
     expect(passkeyCeremonyOutcome({ message: 'Credential already registered' }, 'enrol')).toEqual({
       kind: 'failed',
       message: 'That passkey is already registered on this account.',
+      messageKey: 'alreadyRegistered',
     });
+    // Better Auth's client code for the same state.
+    expect(
+      passkeyCeremonyOutcome({ code: 'ERROR_AUTHENTICATOR_PREVIOUSLY_REGISTERED' }, 'enrol'),
+    ).toMatchObject({ kind: 'failed', messageKey: 'alreadyRegistered' });
   });
 
   test('server rejection gives honest retry copy per action', () => {
     expect(passkeyCeremonyOutcome({ status: 500 }, 'enrol')).toEqual({
       kind: 'failed',
       message: 'Passkey was not added. Try again, or use a different authenticator.',
+      messageKey: 'enrolFailed',
     });
     expect(passkeyCeremonyOutcome({ status: 500 }, 'sign-in')).toEqual({
       kind: 'failed',
       message: 'Passkey sign-in was not accepted. Try again or use email.',
+      messageKey: 'signInFailed',
     });
+  });
+
+  test('unregistered credential names the email-then-enrol route', () => {
+    expect(passkeyCeremonyOutcome({ code: 'PASSKEY_NOT_FOUND', status: 401 }, 'sign-in')).toEqual({
+      kind: 'failed',
+      message:
+        'That passkey is not registered on this server. Sign in with email, then add it in Sign-in security.',
+      messageKey: 'notRegistered',
+    });
+  });
+
+  test('expired challenge says to retry the ceremony', () => {
+    expect(
+      passkeyCeremonyOutcome({ code: 'CHALLENGE_NOT_FOUND', status: 400 }, 'sign-in'),
+    ).toMatchObject({ kind: 'failed', messageKey: 'challengeExpired' });
   });
 
   test('rate limit names the wait', () => {
     expect(passkeyCeremonyOutcome({ status: 429 }, 'sign-in')).toEqual({
       kind: 'failed',
       message: 'Too many attempts. Wait a minute, then try again.',
+      messageKey: 'rateLimited',
     });
   });
 });

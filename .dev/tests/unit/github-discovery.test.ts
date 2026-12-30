@@ -4,10 +4,16 @@ import {
   marketplaceQuery,
   normaliseTopic,
   parseImportSource,
+  pinnedItemsProfileUrl,
+  planPinnedItemsChange,
+  sniffSocialPreviewFormat,
+  socialPreviewSettingsUrl,
+  socialPreviewUploadPlan,
   socialPreviewUrl,
   topicSearchQuery,
   trendingQuery,
   validatePinnedSelection,
+  validateSocialPreviewImage,
 } from '../../../packages/client/src/lib/github-discovery';
 
 describe('github discovery', () => {
@@ -37,6 +43,65 @@ describe('github discovery', () => {
     expect(socialPreviewUrl('octo', 'hello world')).toBe(
       'https://opengraph.githubassets.com/1/octo/hello%20world',
     );
+  });
+
+  test('social preview format sniffed from magic bytes, not extension', () => {
+    expect(
+      sniffSocialPreviewFormat(
+        new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]),
+      ),
+    ).toBe('png');
+    expect(sniffSocialPreviewFormat(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))).toBe('jpeg');
+    expect(sniffSocialPreviewFormat(new TextEncoder().encode('GIF89a....'))).toBe('gif');
+    expect(sniffSocialPreviewFormat(new TextEncoder().encode('GIF87a....'))).toBe('gif');
+    expect(sniffSocialPreviewFormat(new TextEncoder().encode('RIFF....WEBP'))).toBeNull();
+    expect(sniffSocialPreviewFormat(new Uint8Array([]))).toBeNull();
+  });
+
+  test('social preview validation accepts a documented-good image', () => {
+    const verdict = validateSocialPreviewImage({
+      format: 'png',
+      byteLength: 240_000,
+      width: 1280,
+      height: 640,
+    });
+    expect(verdict.ok).toBe(true);
+    expect(verdict.errors).toEqual([]);
+    expect(verdict.warnings).toEqual([]);
+  });
+
+  test('social preview validation refuses bad format, size and dimensions by name', () => {
+    const verdict = validateSocialPreviewImage({
+      format: null,
+      byteLength: 1_000_000,
+      width: 320,
+      height: 320,
+    });
+    expect(verdict.ok).toBe(false);
+    expect(verdict.errors.length).toBe(3);
+    expect(verdict.warnings.some((warning) => warning.includes('2:1'))).toBe(true);
+    expect(
+      validateSocialPreviewImage({ format: 'gif', byteLength: 0, width: 1280, height: 640 }).ok,
+    ).toBe(false);
+  });
+
+  test('social preview upload plan is a fail-closed web handoff', () => {
+    expect(socialPreviewSettingsUrl('octo', 'hello world')).toBe(
+      'https://github.com/octo/hello%20world/settings',
+    );
+    const plan = socialPreviewUploadPlan('octo', 'hello', {
+      format: 'jpeg',
+      byteLength: 900_000,
+      width: 640,
+      height: 320,
+    });
+    expect(plan.uploadSupportedViaApi).toBe(false);
+    expect(plan.settingsUrl).toBe('https://github.com/octo/hello/settings');
+    expect(plan.validation?.ok).toBe(true);
+    expect(plan.validation?.warnings.length).toBe(1);
+    expect(plan.steps[0]).toContain('https://github.com/octo/hello/settings');
+    expect(plan.steps.some((step) => step.includes('Upload an image'))).toBe(true);
+    expect(socialPreviewUploadPlan('octo', 'hello').validation).toBeNull();
   });
 
   test('private hostnames refused', () => {
@@ -69,6 +134,71 @@ describe('github discovery', () => {
     expect(parseImportSource('git@gitlab.com:a/b.git')).toBeNull();
     expect(parseImportSource('https://gitlab.com/')).toBeNull();
     expect(parseImportSource('not a url')).toBeNull();
+  });
+
+  test('pin/unpin plan diffs desired set against live state', () => {
+    const pinned = [
+      { id: 'R1', kind: 'repository' as const, label: 'octo/one', private: false },
+      { id: 'R2', kind: 'repository' as const, label: 'octo/two', private: false },
+    ];
+    const pinnable = [
+      { id: 'R3', kind: 'repository' as const, label: 'octo/three', private: false },
+    ];
+    const plan = planPinnedItemsChange({
+      login: 'octo',
+      viewerCanChange: true,
+      pinned,
+      pinnable,
+      desiredIds: ['R1', 'R3'],
+    });
+    expect(plan.ok).toBe(true);
+    expect(plan.changeSupportedViaApi).toBe(false);
+    expect(plan.toPin.map((item) => item.label)).toEqual(['octo/three']);
+    expect(plan.toUnpin.map((item) => item.label)).toEqual(['octo/two']);
+    expect(plan.resultingCount).toBe(2);
+    expect(plan.profileUrl).toBe('https://github.com/octo');
+    expect(pinnedItemsProfileUrl('octo', 'ghe.example.com')).toBe('https://ghe.example.com/octo');
+    expect(plan.steps.some((step) => step.includes('Customize your pins'))).toBe(true);
+    const noop = planPinnedItemsChange({
+      login: 'octo',
+      viewerCanChange: true,
+      pinned,
+      pinnable,
+      desiredIds: ['R1', 'R2'],
+    });
+    expect(noop.ok).toBe(true);
+    expect(noop.toPin).toEqual([]);
+    expect(noop.toUnpin).toEqual([]);
+  });
+
+  test('pin/unpin plan fails closed by name', () => {
+    const base = { login: 'octo', pinned: [], pinnable: [] };
+    const noPermission = planPinnedItemsChange({
+      ...base,
+      viewerCanChange: false,
+      desiredIds: [],
+    });
+    expect(noPermission.ok).toBe(false);
+    expect(noPermission.errors[0]).toContain('cannot change pinned items');
+    const unknown = planPinnedItemsChange({ ...base, viewerCanChange: true, desiredIds: ['Rx'] });
+    expect(unknown.ok).toBe(false);
+    expect(unknown.errors[0]).toContain('not pinned or pinnable');
+    expect(unknown.toPin).toEqual([]);
+    const priv = planPinnedItemsChange({
+      login: 'octo',
+      viewerCanChange: true,
+      pinned: [],
+      pinnable: [{ id: 'Rp', kind: 'repository', label: 'octo/secret', private: true }],
+      desiredIds: ['Rp'],
+    });
+    expect(priv.ok).toBe(false);
+    expect(priv.errors[0]).toContain('Only public items');
+    const tooMany = planPinnedItemsChange({
+      ...base,
+      viewerCanChange: true,
+      desiredIds: ['1', '2', '3', '4', '5', '6', '7'],
+    });
+    expect(tooMany.ok).toBe(false);
   });
 
   test('pinned selection rules', () => {

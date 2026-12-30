@@ -134,3 +134,208 @@ settings:
           flexShrink: 1
           flexBasis: auto
           align: auto
+root:
+  container: stack
+  id: root
+  children:
+    - container: column
+      id: shell
+      children:
+        - split: horizontal
+          id: main-split
+          panes:
+            - node:
+                element: secondary-sidebar-area
+                id: secondary-sidebar
+              size:
+                basis: 280px
+              collapsible: true
+            - node:
+                container: column
+                id: centre-column
+                children:
+                  - container: row
+                    id: titlebar
+                    children:
+                      - element: menubar
+                        id: menubar@titlebar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: repo-selector
+                        id: repo-selector@titlebar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: separator
+                        id: separator@titlebar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: omnibar
+                        id: omnibar@titlebar
+                        size:
+                          basis: auto
+                          grow: 1
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: toolbar-actions
+                        id: toolbar-actions@titlebar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: app-version
+                        id: app-version@titlebar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: layout-controls
+                        id: layout-controls@titlebar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                  - split: vertical
+                    id: window-split
+                    panes:
+                      - node:
+                          windowArea: true
+                          id: window-area
+                      - node:
+                          element: secondary-panel-area
+                          id: secondary-panel
+                        collapsible: true
+                  - container: row
+                    id: statusbar
+                    children:
+                      - element: git-status
+                        id: git-status@statusbar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: setup-status
+                        id: setup-status@statusbar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: sync-status
+                        id: sync-status@statusbar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: clipboard-button
+                        id: clipboard-button@statusbar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: secondary-panel-toggle
+                        id: secondary-panel-toggle@statusbar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: secondary-sidebar-toggle
+                        id: secondary-sidebar-toggle@statusbar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+                      - element: sidebar-toggle
+                        id: sidebar-toggle@statusbar
+                        size:
+                          basis: auto
+                          grow: 0
+                          shrink: 1
+                        style: {}
+                        extra:
+                          align: auto
+            - node:
+                container: column
+                id: sidebar
+                children:
+                  - element: pinned-list
+                    id: pinned-list@sidebar
+                    size:
+                      basis: auto
+                      grow: 0
+                      shrink: 1
+                    style: {}
+                    extra:
+                      align: auto
+                  - element: file-tree
+                    id: file-tree@sidebar
+                    size:
+                      basis: auto
+                      grow: 1
+                      shrink: 1
+                    style: {}
+                    extra:
+                      align: auto
+                  - element: account-menu
+                    id: account-menu@sidebar
+                    size:
+                      basis: auto
+                      grow: 0
+                      shrink: 1
+                    style: {}
+                    extra:
+                      align: auto
+              size:
+                basis: 256px
+              collapsible: true
+    - container: overlay
+      id: overlay-layer
+      children:
+        - element: notifications
+          id: notifications
+        - element: dialog-host
+          id: dialog-host
+        - element: coach-marks
+          id: coach-marks

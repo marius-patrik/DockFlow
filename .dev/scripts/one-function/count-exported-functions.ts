@@ -1,5 +1,5 @@
 /** Count the functions a module exports, for the one-function-per-file
- * convention gate (PLAN row 42). Counts exported function declarations
+ * convention measurement (PLAN row 41). Counts exported function declarations
  * (including async and default) and exported const/let/var bindings
  * whose value is an arrow function or function expression. Types,
  * interfaces, plain consts, classes and re-export lists are not

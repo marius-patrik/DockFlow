@@ -32,6 +32,7 @@ export function definePlugin<Config = void>(
   return {
     name: definition.name,
     ...(definition.inject ? { inject: definition.inject } : {}),
+    // biome-ignore lint/style/useNamingConvention: Cordis Component.Object's own key name
     ...(definition.config ? { Config: definition.config } : {}),
     // A service constructed in `apply` is already tied to the
     // plugin fiber; returning it is the natural provider shape, so

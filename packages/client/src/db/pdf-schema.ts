@@ -1,4 +1,14 @@
-import { index, integer, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import {
+  check,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
@@ -41,6 +51,7 @@ export const pdfAnnotations = pgTable(
   },
   (table) => [
     index('pdf_annotations_user_file_idx').on(table.userId, table.fileKey),
+    check('pdf_annotations_type', sql`${table.type} in ('highlight', 'note')`),
     schemaVersionCheck('pdf_annotations', table.schemaVersion),
     jsonbSizeCheck('pdf_annotations', table.rects, 'auxiliary'),
   ],

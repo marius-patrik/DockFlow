@@ -31,7 +31,7 @@ export function Palette({
   onOpenCode: () => void;
 }) {
   return (
-    <div className="flex w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-border bg-muted/20 p-1">
+    <div className="flex w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto border-e border-border bg-muted/20 p-1">
       {PALETTE_SHAPES.map((entry) => (
         <Tip key={entry.shape} content={`${entry.label} — click or drag onto canvas`} side="right">
           <Button

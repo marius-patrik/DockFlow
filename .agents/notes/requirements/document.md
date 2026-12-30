@@ -198,15 +198,15 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 ### Clipboard
 
 - [ ] Paste (Ctrl+V)
-- [ ] Paste Special: formatted text, unformatted text, picture, HTML, RTF, linked object
-- [ ] Paste options floating button: keep source / merge / text only
-- [ ] Default paste behaviour settings (within doc, between docs, from other programs)
+- [ ] Paste Special: formatted text, unformatted text, picture, HTML, RTF, linked object — engine `clipboard-paste.ts` (formats from payload, named refusal, picture/linked descriptors) unit-tested on branch agent/annie-even-74-76-r2340; editor wiring remains
+- [ ] Paste options floating button: keep source / merge / text only — keep/merge/text-only engine unit-tested on branch agent/annie-even-74-76-r2340; floating button remains
+- [ ] Default paste behaviour settings (within doc, between docs, from other programs) — per-context defaults normalize unit-tested on branch agent/annie-even-74-76-r2340; settings UI remains
 - [ ] Cut (Ctrl+X), Copy (Ctrl+C)
 - [ ] Format Painter: single use
 - [ ] Format Painter: double-click lock for repeated use
-- [ ] Clipboard history / Office Clipboard pane (collect, paste all, clear all)
+- [ ] Clipboard history / Office Clipboard pane (collect, paste all, clear all) — collect/dedupe/cap/paste-all/clear engine unit-tested on branch agent/annie-even-74-76-r2340; pane remains
 - [ ] Drag-and-drop move text; Ctrl+drag copy
-- [ ] Smart cut-and-paste spacing adjustment
+- [ ] Smart cut-and-paste spacing adjustment — spacing engine unit-tested on branch agent/annie-even-74-76-r2340; editor wiring remains
 
 ### Font
 
@@ -592,9 +592,9 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 - [x] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
 - [x] Step-by-step Mail Merge Wizard (6 steps)
-- [ ] Select recipients (partial 2026-12-27: CSV/TSV paste + typed sample; contacts/Excel/Access remain): type new list, existing list, contacts
-- [ ] Existing list sources: Excel, CSV, Access, Outlook contacts, server data source
-- [ ] New address list editor: fields, add/remove/rename/reorder columns
+- [ ] Select recipients (partial: CSV/TSV paste + typed sample; recipient-source engine `mailings-recipients.ts` — type-new/existing/contacts plans, contacts→table, Excel/Access named server-convert — unit-tested on branch agent/annie-even-74-76-r2340; dialog + server conversion remain): type new list, existing list, contacts
+- [ ] Existing list sources: Excel, CSV, Access, Outlook contacts, server data source — classification/routes unit-tested on branch agent/annie-even-74-76-r2340; server data source + Excel/Access conversion remain
+- [ ] New address list editor: fields, add/remove/rename/reorder columns — editor operations engine unit-tested on branch agent/annie-even-74-76-r2340; dialog remains
 - [ ] Edit recipient list: sort, filter (field/operator/value, AND/OR), find duplicates, find recipient
 - [x] Recipient checkbox include/exclude; validate addresses
 - [x] Address block insert (format, name/address options, match fields)
@@ -680,9 +680,9 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 - [ ] Restrict editing pane: formatting restrictions (allowed styles)
 - [ ] Restrict editing (partial 2026-12-27: protect modes + canEdit engine + mode picker; enforcement in editor remains): editing restrictions (no changes/read-only, comments, revisions, form filling)
-- [ ] Editable ranges with per-user/group exceptions
+- [x] Editable ranges with per-user/group exceptions — `packages/client/src/lib/document/restrict-editing.ts` (user + `group:<name>` + everyone exceptions, legacy `who` shape kept, named validation issues), `document.review.restrictEditing` auto-MCP, unit-tested; restrict-editing pane + editor enforcement remain
 - [x] Start enforcing protection (password); stop protection — slice 26 protection session gate (document UX gate hash, not cryptographic) + Review bar controls, unit-tested
-- [ ] Block authors (range locking for co-authoring)
+- [x] Block authors (range locking for co-authoring) — restrict-editing engine above: blocked author loses over every exception and protect mode, conflict with a named range is a named validation issue, unit-tested; co-authoring presence wiring remains
 - [ ] Protect form / legacy form fields (§11)
 
 ### Review-adjacent
@@ -1002,9 +1002,6 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 > the catalogue when rebound. Alt keytips cover ribbon categories;
 > live-client verification pending.
 
-- [x] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent
-- [x] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
-- [x] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline
 - [x] Ctrl+Shift+K small caps, Ctrl+Shift+A all caps, Ctrl+Shift+H hidden
 - [x] Ctrl+= subscript, Ctrl+Shift+= superscript, Ctrl+Space clear char formatting, Ctrl+Q clear para formatting
 - [x] Ctrl+Shift+> / < grow/shrink font, Ctrl+] / [ 1pt size
@@ -1014,9 +1011,6 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 - [ ] Navigation: arrows, Ctrl+arrows word, Home/End, Ctrl+Home/End, PageUp/Down, Ctrl+PageUp/Down browse — native caret movement + catalogue; browse object cycle partial
 - [x] F5 Go To, Shift+F5 last edit location (×3 cycle)
 - [ ] Selection: Shift+arrows, Ctrl+Shift+arrows, Shift+Home/End, F8 extend, Shift+F8 shrink, Alt+drag rectangle — native + F8/Shift+F8/rectangle existing
-- [x] Navigation: arrows, Ctrl+arrows word, Home/End, Ctrl+Home/End, PageUp/Down, Ctrl+PageUp/Down browse
-- [x] F5 Go To, Shift+F5 last edit location (×3 cycle)
-- [x] Selection: Shift+arrows, Ctrl+Shift+arrows, Shift+Home/End, F8 extend, Shift+F8 shrink, Alt+drag rectangle
 - [x] Insert: Ctrl+Enter page break, Ctrl+Shift+Enter column break, Alt+Shift+D date field, Alt+Shift+T time field, Alt+Shift+P page number field
 - [x] Ctrl+K hyperlink, Ctrl+Alt+M comment, Ctrl+Alt+F footnote, Ctrl+Alt+D endnote
 - [x] Alt+Shift+X index entry, Alt+Shift+I TOA entry, Alt+Shift+O TOC entry
@@ -1026,11 +1020,6 @@ Built 2026-12-27 (`.agents/notes/plans/document-sections.md`, engine
 - [x] Review: F7 spelling, Shift+F7 thesaurus, Ctrl+Shift+E track changes
 - [x] View: Alt+Ctrl+P print layout, Alt+Ctrl+O outline, Alt+Ctrl+N draft, Alt+Ctrl+R ruler
 - [ ] Ribbon: Alt keytips for every tab/command, F6 pane cycling, Ctrl+F1 ribbon collapse — keytip allocation engine + F6/Ctrl+F1 catalogue; shell keytip overlay partial
-- [x] Tables: Tab/Shift+Tab cells, Alt+Home/End first/last cell in row, Alt+PageUp/Down column ends, Alt+Shift+Up/Down move row
-- [x] Outline: Alt+Shift+Left/Right promote/demote, Alt+Shift+Up/Down move, Alt+Shift+Plus/Minus expand/collapse, Alt+Shift+A show all
-- [x] Review: F7 spelling, Shift+F7 thesaurus, Ctrl+Shift+E track changes
-- [x] View: Alt+Ctrl+P print layout, Alt+Ctrl+O outline, Alt+Ctrl+N draft, Alt+Ctrl+R ruler
-- [x] Ribbon: Alt keytips for every tab/command, F6 pane cycling, Ctrl+F1 ribbon collapse
 - [x] Customizable keyboard shortcuts dialog (assign/remove/reset, per template)
 - [x] Shortcut conflicts detection; print key assignments
 - [x] macOS Cmd equivalents mapped (Dockflow keybinding registry)

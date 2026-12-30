@@ -24,6 +24,7 @@ import { gzipSync } from 'node:zlib';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { sectionsForShard, type VerifySection } from './verify-shards';
+import { checkVersionManifests } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 const quick = process.argv.includes('--quick');
@@ -50,7 +51,7 @@ function record(name: string, status: Status, detail = '') {
 async function run(
   name: string,
   cmd: string[],
-  opts: { timeoutMs?: number; cwd?: string; echo?: RegExp } = {},
+  opts: { timeoutMs?: number; cwd?: string; echo?: RegExp; allowFail?: boolean } = {},
 ): Promise<boolean> {
   const started = Date.now();
   try {
@@ -79,8 +80,17 @@ async function run(
       }
       return true;
     }
-    record(name, 'fail', `exit ${code}, ${secs}s`);
+    // Report-only gates (measured every run, flip to failing at
+    // their named zero/baseline condition) record warn, not fail,
+    // and still echo their measured lines.
+    record(name, opts.allowFail ? 'warn' : 'fail', `exit ${code}, ${secs}s`);
     const lines = `${out}\n${err}`.trim().split('\n');
+    if (opts.allowFail && opts.echo) {
+      for (const line of lines) {
+        if (opts.echo.test(line)) console.log(`    ${line}`);
+      }
+      return false;
+    }
     // Failure lines first (smoke FAILs / tsc errors sit far above the
     // tail), then the tail for context.
     const failures = lines.filter((l) => /^(FAIL|.*\(fail\))|error TS\d+/.test(l)).slice(0, 40);
@@ -121,6 +131,21 @@ if (inSection('docs')) {
   record('parity: total', 'pass', `${total.done}/${total.total} checked (${total.open} open)`);
 }
 
+// --- Version manifest drift: one scheme, every manifest in
+// version-manifests.ts carries the root version. ------------------
+if (inSection('docs')) {
+  // Version gate: equality + the semver-sum scheme + bun.lock agreement,
+  // so a uniformly legacy-stamped (0.0.<count>) tree also fails.
+  const check = checkVersionManifests(root);
+  record(
+    'version manifests unified',
+    check.problems.length === 0 ? 'pass' : 'fail',
+    check.problems.length === 0
+      ? `${Object.keys(check.versions).length} manifests at ${check.version}`
+      : check.problems.join('; '),
+  );
+}
+
 // --- Code checks ----------------------------------------------------------
 const biome = path.join(root, 'node_modules/.bin/biome');
 if (inSection('code')) {
@@ -147,6 +172,14 @@ if (inSection('tests'))
 if (inSection('docs')) await run('quality zero gates', ['bun', '.dev/scripts/ratchets.ts']);
 if (inSection('static'))
   await run('theme registry/CSS drift', ['bun', '.dev/scripts/theme-drift.ts']);
+// Generated plugin index drift (Cordis plan D4): the checked-in
+// client/server/services modules match the plugins/ folder scan.
+if (inSection('static'))
+  await run('generated plugin index drift', [
+    'bun',
+    '.dev/scripts/generate-plugin-index.ts',
+    '--check',
+  ]);
 if (inSection('static'))
   await run('WCAG contrast audit', ['bun', '.dev/scripts/contrast-audit.ts']);
 // Production-grade bar (TODO row 35): measured criteria report;
@@ -174,6 +207,13 @@ if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-
 // Styling zero gate: hardcoded typography/spacing/icon values that
 // bypass the shared tokens must be zero; no baseline.
 if (inSection('static')) await run('styling zero gate', ['bun', '.dev/scripts/styling-ratchet.ts']);
+// Strict-plus flags (PLAN row 46): all adopted in tsconfig.json, so
+// this is instant and fails if a flag is dropped while its error
+// count is nonzero (then it measures via tsc, heavy-gate locally).
+if (inSection('static'))
+  await run('strict-plus adopted flags', ['bun', '.dev/scripts/strict-plus.ts'], {
+    echo: /^ok strict-plus/,
+  });
 // Settings dead keys: every settings.yaml key must be consumed in packages/client/src/
 // outside definition/defaults/i18n, or allowlisted with a reason in
 // settings-dead-keys.yaml (only shrinks; stale entries fail).
@@ -184,6 +224,25 @@ if (inSection('static'))
 // silent-catch.ts GATED_SCOPES. Bare scanner run measures the remainder.
 if (inSection('static'))
   await run('silent-catch gate', ['bun', '.dev/scripts/silent-catch.ts', '--gate']);
+// Checklist duplicates: one item per title in every requirements
+// checklist; duplicate copies inflate parity counts and hide or
+// overclaim remaining work. Zero duplicates, dependency-free.
+if (inSection('docs'))
+  await run('checklist duplicates', ['bun', '.dev/scripts/checklist-duplicate-titles.ts']);
+// Panel density: fixed-height bypasses density CSS cannot reach must
+// be zero (--strict is the zero condition, not a threshold).
+if (inSection('static'))
+  await run('density audit', ['bun', '.dev/scripts/density-audit.ts', '--strict'], {
+    echo: /^density audit:/,
+  });
+// One-function-per-file convention (PLAN row 41): measured and
+// reported every verify, never gated on a baseline — ratchets and
+// budgets do not exist; the burn-down is ordinary TODO work and
+// new files follow the convention by review.
+if (inSection('static'))
+  await run('one-function report', ['bun', '.dev/scripts/one-function-report.ts'], {
+    echo: /^one-function:/,
+  });
 
 // --- Dead code (knip, zero required) -------------------------------
 // Logic lives in .dev/scripts/dead-code.ts so the CI "Dead code" job and this
@@ -321,6 +380,14 @@ if (inSection('headless') && noHeadless) {
     await run('headless flow tests (e2e)', ['bun', 'run', '.dev/scripts/e2e-flow.ts'], {
       timeoutMs: 600_000,
     });
+    // Passkey enrol + sign-in ceremony with a virtual authenticator
+    // against a spawned localhost API server (PLAN row 63): proves
+    // RP ID/origin derivation and the Better Auth ceremony end to end.
+    await run(
+      'headless passkey ceremony (virtual authenticator)',
+      ['bun', 'run', '.dev/scripts/passkey-ceremony-e2e.ts'],
+      { timeoutMs: 300_000 },
+    );
     // Automated client smoke: every menu, every panel, safe-click
     // every labelled button; console/network blockers fail. The owner
     // hand-tests only what needs their judgement.
@@ -337,7 +404,7 @@ if (inSection('headless') && noHeadless) {
       timeoutMs: 300_000,
       echo: /^(ok\s|FAIL|load shell|latency-check:)/,
     });
-    // Geometry assertions (STYLING-ENGINE §Y) per built-in profile plus
+    // Geometry assertions (STYLING-ENGINE \u00a7Y) per built-in profile plus
     // the signed-in shell: junction spacing, region insets, dock
     // offset = setting, rail pitch = button + surface gap, min target.
     await run(
@@ -346,6 +413,21 @@ if (inSection('headless') && noHeadless) {
       {
         timeoutMs: 300_000,
       },
+    );
+    // Visual regression measurement (report only, no pixel budget:
+    // drift numbers per profile surface echo into the log; missing
+    // baselines, blank frames and capture failures still fail).
+    // Baselines change only via --update --reviewed. Captures go to
+    // a temp dir so verify never dirties the tree.
+    await run(
+      'headless visual regression',
+      [
+        'bun',
+        '.dev/scripts/visual-regression.ts',
+        '--out-dir',
+        path.join(tmpdir(), 'dockflow-visual'),
+      ],
+      { timeoutMs: 600_000, echo: /^visual-regression:/ },
     );
   }
 }

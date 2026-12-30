@@ -451,7 +451,7 @@ const READY = 'child and parent both carry workspace_id; swap to composite FK at
 const BLOCKED = 'child has no workspace_id column; add + backfill from parent first';
 
 export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
-  // --- composite-ready (4) ---
+  // --- composite-ready (5) ---
   {
     child: 'nodes',
     column: 'parent_id',
@@ -485,6 +485,15 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     parent: 'music_podcasts',
     disposition: 'composite-ready',
     currentFkName: 'music_podcast_episodes_podcast_id_music_podcasts_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'search_chunks',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'search_chunks_node_id_nodes_id_fk',
     onDelete: 'cascade',
     reason: READY,
   },

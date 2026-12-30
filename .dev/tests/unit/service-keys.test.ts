@@ -277,10 +277,13 @@ describe('OpenSubtitles service key (row 7)', () => {
   });
   test('connection test proves login, key-only search and unconfigured states', async () => {
     const calls: string[] = [];
-    const okFetch = (async (url: string) => {
-      calls.push(String(url));
-      return new Response('{}', { status: 200 });
-    }) as typeof fetch;
+    const okFetch: typeof fetch = Object.assign(
+      async (url: Parameters<typeof fetch>[0]) => {
+        calls.push(String(url));
+        return new Response('{}', { status: 200 });
+      },
+      { preconnect: () => {} },
+    );
     await expect(
       testOpenSubtitlesConnection(
         { apiKey: 'key-123456', username: 'viewer', password: 'pw' },
@@ -298,7 +301,9 @@ describe('OpenSubtitles service key (row 7)', () => {
     await expect(
       testOpenSubtitlesConnection({ apiKey: null, username: null, password: null }, okFetch),
     ).resolves.toMatchObject({ ok: false, searchReady: false, downloadReady: false });
-    const rejected = (async () => new Response('{}', { status: 403 })) as typeof fetch;
+    const rejected: typeof fetch = Object.assign(async () => new Response('{}', { status: 403 }), {
+      preconnect: () => {},
+    });
     const failed = await testOpenSubtitlesConnection(
       { apiKey: 'key-123456', username: 'viewer', password: 'pw' },
       rejected,

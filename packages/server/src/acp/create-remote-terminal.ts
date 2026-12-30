@@ -4,6 +4,7 @@ import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { clampAcpOutputByteLimit } from '../clamp-acp-output-byte-limit';
 import { remotePathExpr } from '../hosts/remote-workspace';
 import { shellQuote, sshArgs } from '../hosts/ssh-args';
+import { userSshHome } from '../hosts/user-ssh-dir';
 import { TERMINAL_TIMEOUT_MS } from './acp-constants';
 import type { AcpSession, AcpTerminal } from './acp-types';
 import { remoteRel } from './remote-rel';
@@ -28,7 +29,7 @@ export async function createRemoteTerminal(
     `cd ${remotePathExpr({ ...host, defaultPath: session.root }, rel)} && ` +
     `${envPrefix ? `${envPrefix} ` : ''}exec ${[params.command, ...(params.args ?? [])].map(shellQuote).join(' ')}`;
   const terminalProc = spawn('ssh', [...sshArgs(host), command], {
-    env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '' },
+    env: { PATH: process.env.PATH ?? '', HOME: host.ownerId ? userSshHome(host.ownerId) : '' },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const terminalId = randomUUID();

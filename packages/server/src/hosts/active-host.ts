@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 export function hostInfo(row: SshHost): HostInfo {
   return {
     id: row.id,
+    ownerId: row.userId,
     name: row.name,
     kind: 'ssh',
     hostname: row.hostname,

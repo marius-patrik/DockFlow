@@ -10,6 +10,7 @@ import {
   BUILTIN_PROFILES,
   ensureBuiltinProfile,
   PROFILE_EXTRA_DEFAULTS,
+  resolveStack,
   THEME_MANAGED_KEYS,
   userOverrides,
 } from '../../../packages/client/src/lib/theme-stack';
@@ -97,7 +98,7 @@ describe('declarative layout profiles as trees (PLAN 27)', () => {
       settings: {
         ...VSCODE_LIKE.settings,
         'appearance.statusbarVisible': false,
-        'general.pinnedPlacement': 'floating-dock',
+        'general.pinnedPlacement': 'dock-floating',
       },
     });
     expect(findNode(document.root, 'statusbar')).toBeNull();
@@ -192,5 +193,32 @@ describe('builtin profiles as trees', () => {
       expect(findNode(document.root, 'window-area')).not.toBeNull();
       expect(collectLayoutDiagnostics(document, KNOWN)).toEqual([]);
     }
+  });
+  test('builtin layout.yaml ships an explicit root tree (PLAN 27)', () => {
+    for (const profile of BUILTIN_PROFILES) {
+      const layer = profile.layers.layout;
+      if (!layer) throw new Error(`${profile.manifest.id} layout layer`);
+      expect(layer.root).toBeDefined();
+      const explicit = layoutDocumentFromProfileLayer(layer);
+      const derived = layoutDocumentFromProfileLayer({
+        label: layer.label,
+        settings: layer.settings,
+      });
+      expect(explicit.root).toEqual(derived.root);
+    }
+  });
+
+  test('resolveStack resolves the explicit tree into settings (PLAN 27)', () => {
+    const profile = BUILTIN_PROFILES[0];
+    if (!profile) throw new Error('builtin profile');
+    const resolved = resolveStack({
+      activeProfileId: profile.manifest.id,
+      stack: [{ profileId: profile.manifest.id, kind: 'layout', enabled: true }],
+      userProfiles: [],
+      base: {},
+      settingsByProfile: {},
+    });
+    const tree = resolved['general.declarativeLayout'] as { root?: unknown };
+    expect(tree.root).toEqual(layoutDocumentFromProfileLayer(profile.layers.layout as never).root);
   });
 });

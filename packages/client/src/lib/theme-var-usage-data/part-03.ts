@@ -208,6 +208,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       area: 'index.css',
       count: 6,
     },
+    {
+      area: 'client',
+      count: 1,
+    },
   ],
   '--highlight-foreground': [
     {
