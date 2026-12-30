@@ -2,7 +2,7 @@
  * Image slice 30 (§45): server selection engine — live document
  * selection report, refine over the document's actual selection,
  * deterministic verification probes per catalogue case.
- * Pure rules live in packages/client/src/lib/image-selection.ts.
+ * Pure rules live in plugins/image/functions/image-selection.ts.
  */
 
 import {

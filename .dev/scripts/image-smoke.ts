@@ -922,7 +922,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     renderFramePng,
   } = await import('../../packages/server/src/image-timeline');
   const { clampTimeline, DEFAULT_TIMELINE, parseDataSetCsv } = await import(
-    '../../packages/client/src/lib/image-timeline'
+    '@dockflow/plugin-image/functions/image-timeline'
   );
   const doc = await createDocument('timeline', 32, 24, {
     background: 'color',

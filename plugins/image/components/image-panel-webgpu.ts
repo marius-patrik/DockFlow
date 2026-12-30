@@ -1,5 +1,7 @@
 import { imageChecker } from '../functions/image-workspace';
 import type { ImageOutputs } from './image-host/image-host-types';
+import { imageChecker } from '@dockflow/plugin-image/functions/image-workspace';
+import type { RouterOutputs } from '@/lib/trpc';
 
 export type Doc = ImageOutputs['get'];
 export type Layer = Doc['layers'][number];

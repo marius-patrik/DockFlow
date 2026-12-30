@@ -19,6 +19,14 @@ import {
   blenderZoomToMouse,
 } from '@dockflow/plugin-3d/functions/workspaces';
 import {
+  imageCanvasCursor,
+  imageChecker,
+  imageClampPan,
+  imageShowTooltips,
+  imageUiFontScale,
+  imageZoomFactor,
+} from '@dockflow/plugin-image/functions/image-workspace';
+import {
   DEFAULT_PCB_PREFERENCES,
   pcbGridPositions,
 } from '@dockflow/plugin-pcb/functions/customisation';

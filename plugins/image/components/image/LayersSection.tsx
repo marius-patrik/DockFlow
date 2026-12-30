@@ -6,6 +6,14 @@ import { useState } from 'react';
 import { LAYER_BLEND_MODES, type LayerBlendMode } from '../../functions/image-layers';
 import { getImageHost } from '../image-host/get-image-host';
 import type { ImageOutputs } from '../image-host/image-host-types';
+import {
+  LAYER_BLEND_MODES,
+  type LayerBlendMode,
+} from '@dockflow/plugin-image/functions/image-layers';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc';
+import { withContentKeys } from '@/lib/with-content-keys';
 
 type Doc = ImageOutputs['get'];
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';

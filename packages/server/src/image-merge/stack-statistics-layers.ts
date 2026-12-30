@@ -8,7 +8,7 @@ import { clamp255, decodeLayer, encodePng } from '../image-raw';
 
 /** Image-stack statistics: the full Photoshop Stack Mode set (mean, median,
  * maximum, minimum, range, stddev, variance, skewness, kurtosis, entropy,
- * summation) over aligned layers. Moments in packages/client/src/lib/image-analysis.ts. */
+ * summation) over aligned layers. Moments in plugins/image/functions/image-analysis.ts. */
 export async function stackStatisticsLayers(
   layers: ImageLayer[],
   mode: StackMode,

@@ -156,6 +156,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/lib/database/', surfaces: ['database'] },
   { prefix: 'plugins/3d/functions/', surfaces: ['blender'] },
   { prefix: 'plugins/preferences/functions/', surfaces: ['preferences'] },
+  { prefix: 'plugins/image/functions/', surfaces: ['image'] },
   { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'layout'] },
   { prefix: '.data/resourcepacks/', surfaces: ['shell', 'appearance'] },
   { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'appearance'] },

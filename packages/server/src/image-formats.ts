@@ -61,7 +61,7 @@ import {
  * from the document list) and the §26 format engine — export/import for
  * the formats sharp/ag-psd do not cover (BMP/TGA/PNM/ICO/WBMP via the
  * pure codecs) plus routing for the ones they do. All shaping lives in
- * `packages/client/src/lib/image-access-formats.ts`; this file is I/O + rendering.
+ * `plugins/image/functions/image-access-formats.ts`; this file is I/O + rendering.
  */
 
 const root = join(process.cwd(), 'data', 'image-docs');

@@ -5,7 +5,7 @@
  * workspace-path guard (custom folders) or beside the account's
  * documents (default `<doc>-assets`), remembers Quick Export
  * settings + per-document generator state, and runs batches on the
- * slice-15 background job queue. Pure rules: packages/client/src/lib/image-generators.ts.
+ * slice-15 background job queue. Pure rules: plugins/image/functions/image-generators.ts.
  */
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';

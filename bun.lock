@@ -68,6 +68,7 @@
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
+        "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-keychain": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
         "@dockflow/plugin-pcb": "workspace:*",
@@ -199,6 +200,7 @@
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
+        "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-keychain": "workspace:*",
         "@dockflow/plugin-pcb": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
@@ -348,6 +350,13 @@
         "monaco-editor": "^0.58.0",
         "react-diff-view": "^3.3.3",
         "react-i18next": "^18.0.5",
+      },
+    },
+    "plugins/image": {
+      "name": "@dockflow/plugin-image",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
       },
     },
     "plugins/keychain": {
@@ -625,6 +634,8 @@
     "@dockflow/plugin-forge": ["@dockflow/plugin-forge@workspace:plugins/forge"],
 
     "@dockflow/plugin-git": ["@dockflow/plugin-git@workspace:plugins/git"],
+
+    "@dockflow/plugin-image": ["@dockflow/plugin-image@workspace:plugins/image"],
 
     "@dockflow/plugin-keychain": ["@dockflow/plugin-keychain@workspace:plugins/keychain"],
 

@@ -289,7 +289,15 @@ counted, names asserted at registration), active panel, Monaco
 surface and the code-mode editor loader reach the panel through
 the typed document-host registry the client registers before the
 panel loads (loaders and prefetch). Client document inventory
-89 → 0. Issue #319.
+89 → 0. Image functions tranche
+(2026-12-30) moved the lib/image-* functions (97 files, incl.
+HDR/ICC colour code, move-only) into `plugins/image`
+(`@dockflow/plugin-image`) importing `@dockflow/lib/...`
+directly (omit-undefined already lives in `packages/lib`);
+image components (36), ImagePanelIcon and the Image panels (6)
+stay in client importing the plugin functions, and server
+imports the image functions. Client image inventory 140 → 43.
+Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

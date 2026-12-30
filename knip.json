@@ -235,6 +235,10 @@
     "plugins/preferences": {
       "entry": ["components/SettingsPanel.tsx", "components/SettingsButton.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/image": {
+      "entry": ["functions/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

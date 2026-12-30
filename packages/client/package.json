@@ -151,6 +151,7 @@
     "@dockflow/plugin-keychain": "workspace:*",
     "@dockflow/plugin-3d": "workspace:*",
     "@dockflow/plugin-preferences": "workspace:*",
+    "@dockflow/plugin-image": "workspace:*",
     "@dockflow/plugin-vector": "workspace:*"
   },
   "devDependencies": {

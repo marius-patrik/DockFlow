@@ -13,87 +13,68 @@
     "./components/image/*": {
       "types": "./components/image/*.tsx",
       "default": "./components/image/*.tsx"
-    },
     "./components/image-host/get-image-host": {
       "types": "./components/image-host/get-image-host.ts",
       "default": "./components/image-host/get-image-host.ts"
-    },
     "./components/image-host/image-host-state": {
       "types": "./components/image-host/image-host-state.ts",
       "default": "./components/image-host/image-host-state.ts"
-    },
     "./components/image-host/image-host-types": {
       "types": "./components/image-host/image-host-types.ts",
       "default": "./components/image-host/image-host-types.ts"
-    },
     "./components/image-host/image-procedure-types-part-01": {
       "types": "./components/image-host/image-procedure-types-part-01.ts",
       "default": "./components/image-host/image-procedure-types-part-01.ts"
-    },
     "./components/image-host/image-procedure-types-part-02": {
       "types": "./components/image-host/image-procedure-types-part-02.ts",
       "default": "./components/image-host/image-procedure-types-part-02.ts"
-    },
     "./components/image-host/image-procedure-types-part-03": {
       "types": "./components/image-host/image-procedure-types-part-03.ts",
       "default": "./components/image-host/image-procedure-types-part-03.ts"
-    },
     "./components/image-host/image-procedure-types-part-04": {
       "types": "./components/image-host/image-procedure-types-part-04.ts",
       "default": "./components/image-host/image-procedure-types-part-04.ts"
-    },
     "./components/image-host/image-procedure-types-part-05": {
       "types": "./components/image-host/image-procedure-types-part-05.ts",
       "default": "./components/image-host/image-procedure-types-part-05.ts"
-    },
     "./components/image-host/image-procedure-types-part-06": {
       "types": "./components/image-host/image-procedure-types-part-06.ts",
       "default": "./components/image-host/image-procedure-types-part-06.ts"
-    },
     "./components/image-host/image-procedure-types-part-07": {
       "types": "./components/image-host/image-procedure-types-part-07.ts",
       "default": "./components/image-host/image-procedure-types-part-07.ts"
-    },
     "./components/image-host/image-procedure-types-part-08": {
       "types": "./components/image-host/image-procedure-types-part-08.ts",
       "default": "./components/image-host/image-procedure-types-part-08.ts"
-    },
     "./components/image-host/image-procedure-types-part-09": {
       "types": "./components/image-host/image-procedure-types-part-09.ts",
       "default": "./components/image-host/image-procedure-types-part-09.ts"
-    },
     "./components/image-host/image-procedure-types-part-10": {
       "types": "./components/image-host/image-procedure-types-part-10.ts",
       "default": "./components/image-host/image-procedure-types-part-10.ts"
-    },
     "./components/image-host/image-procedure-types-part-11": {
       "types": "./components/image-host/image-procedure-types-part-11.ts",
       "default": "./components/image-host/image-procedure-types-part-11.ts"
-    },
     "./components/image-host/image-server-types": {
       "types": "./components/image-host/image-server-types.ts",
       "default": "./components/image-host/image-server-types.ts"
-    },
     "./components/image-host/register-image-host": {
       "types": "./components/image-host/register-image-host.ts",
       "default": "./components/image-host/register-image-host.ts"
-    },
     "./components/image-panel-webgpu": {
       "types": "./components/image-panel-webgpu.ts",
       "default": "./components/image-panel-webgpu.ts"
-    },
     "./components/plugin-entry": {
       "types": "./components/plugin-entry.ts",
       "default": "./components/plugin-entry.ts"
-    },
     "./components/use-image-panel": {
       "types": "./components/use-image-panel.ts",
       "default": "./components/use-image-panel.ts"
-    },
     "./functions/*": {
       "types": "./functions/*.ts",
       "default": "./functions/*.ts"
     },
+    "./package.json": "./package.json",
     "./functions/image-access-formats/*": {
       "types": "./functions/image-access-formats/*.ts",
       "default": "./functions/image-access-formats/*.ts"
@@ -193,13 +174,14 @@
     "./manifest.json": {
       "types": "./manifest.json",
       "default": "./manifest.json"
-    },
     "./package.json": "./package.json"
   },
   "files": [
     "components",
     "functions",
     "manifest.json"
+    }
+    "functions"
   ],
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -210,5 +192,6 @@
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-i18next": "^18.0.5"
+    "@dockflow/lib": "workspace:*"
   }
 }

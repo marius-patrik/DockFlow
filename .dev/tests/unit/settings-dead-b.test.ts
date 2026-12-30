@@ -8,6 +8,10 @@ import {
   blenderShowGizmos,
 } from '@dockflow/plugin-3d/functions/workspaces';
 import {
+  imageWheelZooms,
+  resolveImageCanvasColour,
+} from '@dockflow/plugin-image/functions/image-workspace';
+import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,
   pcbTouchTargetMinHeightPx,

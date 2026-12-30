@@ -22,7 +22,8 @@
     "plugins/pcb",
     "plugins/keychain",
     "plugins/3d",
-    "plugins/preferences"
+    "plugins/preferences",
+    "plugins/image"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {
