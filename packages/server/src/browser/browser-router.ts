@@ -9,6 +9,7 @@ import { and, desc, eq, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { downloadToWorkspace } from './download-to-workspace';
+import { BROWSER_BOOKMARKS_PAGE_MAX, listBrowserBookmarks } from './list-browser-bookmarks';
 import { BROWSER_DOWNLOADS_PAGE_MAX, listBrowserDownloads } from './list-browser-downloads';
 import { BROWSER_HISTORY_PAGE_MAX, listBrowserHistory } from './list-browser-history';
 
@@ -125,19 +126,22 @@ export const browserRouter = t.router({
   }),
 
   bookmarks: t.router({
-    list: protectedProcedure.query(async ({ ctx }) => {
-      const db = requireDb();
-      const rows = await db
-        .select()
-        .from(browserBookmarks)
-        .where(eq(browserBookmarks.userId, ctx.session.user.id))
-        .orderBy(
-          browserBookmarks.sortOrder,
-          desc(browserBookmarks.createdAt),
-          desc(browserBookmarks.id),
-        );
-      return rows.map(bookmarkRow);
-    }),
+    // Keyset pagination on (sort_order, id) — sort_order asc,
+    // id desc (§22): returns { items, nextCursor } like
+    // history.list. Auto-projects as MCP tool
+    // browser.bookmarks.list with the same shape.
+    list: protectedProcedure
+      .input(
+        z
+          .object({
+            cursor: z.string().min(1).max(512).optional(),
+            limit: z.number().int().min(1).max(BROWSER_BOOKMARKS_PAGE_MAX).optional(),
+          })
+          .optional(),
+      )
+      .query(({ ctx, input }) =>
+        listBrowserBookmarks(requireDb(), ctx.session.user.id, input ?? {}),
+      ),
     add: protectedProcedure
       .input(
         z.object({

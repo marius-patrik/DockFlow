@@ -23,6 +23,7 @@ import {
   agentMessages,
   auditEvents,
   blobs,
+  browserBookmarks,
   browserDownloads,
   browserHistory,
   clipboardItems,
@@ -53,6 +54,7 @@ import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
 import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
+import { listBrowserBookmarks } from '../../packages/server/src/browser/list-browser-bookmarks';
 import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
 import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
@@ -2254,8 +2256,9 @@ try {
     preload.rows[0]?.setting,
   );
   // --- Browser keyset pagination (database.md §22) -------------------
-  // history (last_visited_at, id) and downloads (created_at, id),
-  // desc, limit+1 probe: walking pages covers every row once in
+  // history (last_visited_at, id), downloads (created_at, id) and
+  // bookmarks (sort_order asc, id desc), limit+1 probe: walking
+  // pages covers every row once in
   // stable order (equal timestamps tie-break on id), an exact
   // page-size result and a cursor at the end both close with a
   // null nextCursor, and another user's rows never leak in.
@@ -2334,6 +2337,59 @@ try {
   check(
     'browser downloads empty list returns empty items + null nextCursor',
     emptyDownloads.items.length === 0 && emptyDownloads.nextCursor === null,
+  );
+  // Bookmarks page on (sort_order asc, id desc): equal sort_order
+  // values (default 0 included) tie-break on id desc, walking
+  // covers every row once, exact page size and another user's
+  // empty list both close with a null nextCursor.
+  const seededBookmarks = await db
+    .insert(browserBookmarks)
+    .values(
+      [0, 0, -1, 2, 0, 2, -1].map((sortOrder, i) => ({
+        userId,
+        url: `https://keyset-${suffix}.invalid/bookmark-${i}`,
+        title: `keyset bookmark ${i}`,
+        sortOrder,
+      })),
+    )
+    .returning();
+  await db.insert(browserBookmarks).values({
+    userId: otherId,
+    url: `https://keyset-other-${suffix}.invalid/bookmark`,
+    title: 'other',
+    sortOrder: -5,
+  });
+  const expectedBookmarks = [...seededBookmarks]
+    .sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id)
+    .map((row) => row.id);
+  const walkedBookmarks: number[] = [];
+  let bookmarkCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await listBrowserBookmarks(db, userId, { cursor: bookmarkCursor, limit: 3 });
+    walkedBookmarks.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    bookmarkCursor = page.nextCursor;
+  }
+  check(
+    'browser bookmarks keyset walk: every row once, stable (sort_order,id) order',
+    JSON.stringify(walkedBookmarks) === JSON.stringify(expectedBookmarks),
+    walkedBookmarks.join(','),
+  );
+  const exactBookmarks = await listBrowserBookmarks(db, userId, { limit: seededBookmarks.length });
+  check(
+    'browser bookmarks exact page size closes with null nextCursor',
+    exactBookmarks.items.length === seededBookmarks.length && exactBookmarks.nextCursor === null,
+  );
+  let malformedBookmarkCursor = '';
+  try {
+    await listBrowserBookmarks(db, userId, { cursor: 'not-a-cursor', limit: 3 });
+  } catch (error) {
+    malformedBookmarkCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'browser bookmarks malformed cursor fails closed',
+    malformedBookmarkCursor === 'Invalid pagination cursor',
+    malformedBookmarkCursor,
   );
 } finally {
   await db

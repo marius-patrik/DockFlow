@@ -32,9 +32,11 @@ interface BrowserSidebarProps {
   onRemoveHistory: (id: number) => void;
   onRemoveBookmark: (id: number) => void;
   onRemoveDownload: (id: number) => void;
-  /** Keyset pagination (§22): older history/downloads pages remain. */
+  /** Keyset pagination (§22): more history/bookmarks/downloads pages remain. */
   hasMoreHistory: boolean;
   onLoadMoreHistory: () => void;
+  hasMoreBookmarks: boolean;
+  onLoadMoreBookmarks: () => void;
   hasMoreDownloads: boolean;
   onLoadMoreDownloads: () => void;
   onClearHistory: () => void;
@@ -196,19 +198,22 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
           )
         ) : props.tab === 'bookmarks' ? (
           props.bookmarks.filter((entry) => matches(entry.title, entry.url)).length > 0 ? (
-            props.bookmarks
-              .filter((entry) => matches(entry.title, entry.url))
-              .map((entry) =>
-                row(
-                  `b-${entry.id}`,
-                  entry.title,
-                  entry.url,
-                  entry.faviconUrl,
-                  () => props.onRemoveBookmark(entry.id),
-                  t('browser.removeBookmark'),
-                  entry.folder || undefined,
-                ),
-              )
+            <>
+              {props.bookmarks
+                .filter((entry) => matches(entry.title, entry.url))
+                .map((entry) =>
+                  row(
+                    `b-${entry.id}`,
+                    entry.title,
+                    entry.url,
+                    entry.faviconUrl,
+                    () => props.onRemoveBookmark(entry.id),
+                    t('browser.removeBookmark'),
+                    entry.folder || undefined,
+                  ),
+                )}
+              {props.hasMoreBookmarks ? loadMore(props.onLoadMoreBookmarks) : null}
+            </>
           ) : (
             <p className="px-2.5 pt-2 text-xs text-(--shell-foreground)/50">
               {t('browser.noBookmarks')}

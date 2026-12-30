@@ -195,9 +195,11 @@ export function BrowserPanel(props: BrowserPanelProps) {
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled,
   });
-  const bookmarksQuery = useQuery({
+  const bookmarksQuery = useInfiniteQuery({
     queryKey: ['browser', 'bookmarks'],
-    queryFn: () => api.bookmarks.list.query(),
+    queryFn: ({ pageParam }) => api.bookmarks.list.query({ cursor: pageParam ?? undefined }),
+    initialPageParam: null as string | null,
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
     enabled,
   });
   const downloadsQuery = useInfiniteQuery({
@@ -214,7 +216,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
   });
 
   const history = historyQuery.data?.pages.flatMap((page) => page.items) ?? [];
-  const bookmarks = bookmarksQuery.data ?? [];
+  const bookmarks = bookmarksQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const downloads = downloadsQuery.data?.pages.flatMap((page) => page.items) ?? [];
   const isBookmarked = bookmarks.some((bookmark) => bookmark.url === url);
   const permissions = resolveSitePermissions(permissionOverrides, url);
@@ -866,6 +868,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
             }
             hasMoreHistory={historyQuery.hasNextPage}
             onLoadMoreHistory={() => void historyQuery.fetchNextPage()}
+            hasMoreBookmarks={bookmarksQuery.hasNextPage}
+            onLoadMoreBookmarks={() => void bookmarksQuery.fetchNextPage()}
             hasMoreDownloads={downloadsQuery.hasNextPage}
             onLoadMoreDownloads={() => void downloadsQuery.fetchNextPage()}
             onClearHistory={() => {

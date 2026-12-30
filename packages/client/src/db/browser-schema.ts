@@ -61,7 +61,12 @@ export const browserBookmarks = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('browser_bookmarks_user_idx').on(table.userId, table.sortOrder)],
+  (table) => [
+    // Trailing id desc makes the (sort_order asc, id desc)
+    // keyset page (§22) an index-ordered scan with the
+    // tie-break included, in the order the list already used.
+    index('browser_bookmarks_user_idx').on(table.userId, table.sortOrder, table.id.desc()),
+  ],
 );
 
 export const browserDownloads = pgTable(

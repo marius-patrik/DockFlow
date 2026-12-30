@@ -281,6 +281,13 @@
       "when": 1798608269755,
       "tag": "0039_browser-downloads-keyset-index",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798608369755,
+      "tag": "0042_browser-bookmarks-keyset-index",
+      "breakpoints": true
     }
   ]
 }

@@ -2,9 +2,16 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { browserDownloads, browserHistory } from '../../../packages/client/src/db/browser-schema';
+import {
+  browserBookmarks,
+  browserDownloads,
+  browserHistory,
+} from '../../../packages/client/src/db/browser-schema';
+import { browserBookmarkKeysetPage } from '../../../packages/server/src/browser/browser-bookmark-keyset-page';
 import { browserKeysetPage } from '../../../packages/server/src/browser/browser-keyset-page';
+import { decodeBrowserBookmarkCursor } from '../../../packages/server/src/browser/decode-browser-bookmark-cursor';
 import { decodeBrowserKeysetCursor } from '../../../packages/server/src/browser/decode-browser-keyset-cursor';
+import { encodeBrowserBookmarkCursor } from '../../../packages/server/src/browser/encode-browser-bookmark-cursor';
 import { encodeKeysetCursor } from '../../../packages/server/src/encode-keyset-cursor';
 
 /**
@@ -120,8 +127,8 @@ describe('browser keyset pagination (§22)', () => {
       entries: { idx: number; tag: string }[];
     };
     expect(journal.entries.at(-1)).toMatchObject({
-      idx: 39,
-      tag: '0039_browser-downloads-keyset-index',
+      idx: 42,
+      tag: '0042_browser-bookmarks-keyset-index',
     });
   });
 
@@ -135,5 +142,123 @@ describe('browser keyset pagination (§22)', () => {
     const downloads = read('packages/server/src/browser/list-browser-downloads.ts');
     expect(downloads).toContain('.limit(limit + 1)');
     expect(downloads).toContain('desc(browserDownloads.createdAt), desc(browserDownloads.id)');
+  });
+});
+
+/**
+ * Bookmarks page on `(sort_order, id)` with the directions the
+ * list already used — sort_order ascending (explicit order
+ * first), id descending (newest first inside one sort_order,
+ * where the old created_at-desc tie-break put it). Equal
+ * sort_order values (the default 0 included) pin the id
+ * tie-break; the walk mirrors the SQL predicate
+ * (`sort_order > cursor OR (= AND id < cursor.id)`).
+ */
+interface BookmarkRow {
+  id: number;
+  sortOrder: number;
+}
+
+const bookmarkRows: BookmarkRow[] = [
+  { id: 1, sortOrder: 0 },
+  { id: 2, sortOrder: 0 },
+  { id: 3, sortOrder: -1 },
+  { id: 4, sortOrder: 2 },
+  { id: 5, sortOrder: 0 },
+  { id: 6, sortOrder: 2 },
+  { id: 7, sortOrder: -1 },
+].sort((a, b) => a.sortOrder - b.sortOrder || b.id - a.id);
+
+function fetchBookmarkPage(cursor: string | undefined, limit: number) {
+  const decoded = decodeBrowserBookmarkCursor(cursor);
+  const visible = decoded
+    ? bookmarkRows.filter(
+        (row) =>
+          row.sortOrder > decoded.sortOrder ||
+          (row.sortOrder === decoded.sortOrder && row.id < decoded.id),
+      )
+    : bookmarkRows;
+  return browserBookmarkKeysetPage(visible.slice(0, limit + 1), limit);
+}
+
+describe('browser bookmarks keyset pagination (§22)', () => {
+  test('first page returns lowest sort_order first, newest id inside it', () => {
+    const page = fetchBookmarkPage(undefined, 3);
+    expect(page.items.map((row) => row.id)).toEqual([7, 3, 5]);
+    expect(page.nextCursor).not.toBeNull();
+  });
+
+  test('walking pages covers every row once across equal sort_order', () => {
+    const seen: number[] = [];
+    let cursor: string | undefined;
+    for (let guard = 0; guard < 10; guard += 1) {
+      const page = fetchBookmarkPage(cursor, 3);
+      seen.push(...page.items.map((row) => row.id));
+      if (!page.nextCursor) break;
+      cursor = page.nextCursor;
+    }
+    expect(seen).toEqual([7, 3, 5, 2, 1, 6, 4]);
+    expect(new Set(seen).size).toBe(bookmarkRows.length);
+  });
+
+  test('exact page-size boundary ends with a null cursor', () => {
+    const page = fetchBookmarkPage(undefined, bookmarkRows.length);
+    expect(page.items).toHaveLength(bookmarkRows.length);
+    expect(page.nextCursor).toBeNull();
+    const exact = browserBookmarkKeysetPage(bookmarkRows.slice(0, 3), 3);
+    expect(exact.items).toHaveLength(3);
+    expect(exact.nextCursor).toBeNull();
+  });
+
+  test('empty list and cursor at the end return empty + null', () => {
+    expect(browserBookmarkKeysetPage([], 3)).toEqual({ items: [], nextCursor: null });
+    const end = encodeBrowserBookmarkCursor({ sortOrder: 2, id: 4 });
+    expect(fetchBookmarkPage(end, 3)).toEqual({ items: [], nextCursor: null });
+  });
+
+  test('cursor round-trips negative and zero sort_order', () => {
+    expect(
+      decodeBrowserBookmarkCursor(encodeBrowserBookmarkCursor({ sortOrder: -1, id: 7 })),
+    ).toEqual({ sortOrder: -1, id: 7 });
+    expect(
+      decodeBrowserBookmarkCursor(encodeBrowserBookmarkCursor({ sortOrder: 0, id: 1 })),
+    ).toEqual({ sortOrder: 0, id: 1 });
+    expect(decodeBrowserBookmarkCursor(undefined)).toBeNull();
+  });
+
+  test('malformed cursors fail closed', () => {
+    expect(() => decodeBrowserBookmarkCursor('not-a-cursor')).toThrow('Invalid pagination cursor');
+    const craft = (value: unknown) =>
+      Buffer.from(JSON.stringify(value), 'utf8').toString('base64url');
+    expect(() => decodeBrowserBookmarkCursor(craft({ sortOrder: 0, id: 'x' }))).toThrow(
+      'Invalid pagination cursor',
+    );
+    expect(() => decodeBrowserBookmarkCursor(craft({ sortOrder: 1.5, id: 3 }))).toThrow(
+      'Invalid pagination cursor',
+    );
+    expect(() => decodeBrowserBookmarkCursor(craft({ id: 3 }))).toThrow(
+      'Invalid pagination cursor',
+    );
+    expect(() => decodeBrowserBookmarkCursor(craft({ sortOrder: 0, id: 0 }))).toThrow(
+      'Invalid pagination cursor',
+    );
+  });
+
+  test('bookmarks list is backed by a (user, sort_order, id desc) index', () => {
+    const bookmarks = getTableConfig(browserBookmarks).indexes.find(
+      (index) => index.config.name === 'browser_bookmarks_user_idx',
+    );
+    const columns = (bookmarks?.config.columns ?? []) as {
+      name: string;
+      indexConfig: { order: string };
+    }[];
+    expect(columns.map((column) => column.name)).toEqual(['user_id', 'sort_order', 'id']);
+    expect(columns.map((column) => column.indexConfig.order)).toEqual(['asc', 'asc', 'desc']);
+    const migration = read(
+      'packages/server/src/db/migrations/0042_browser-bookmarks-keyset-index.sql',
+    );
+    expect(migration).toContain(
+      'CREATE INDEX "browser_bookmarks_user_idx" ON "browser_bookmarks" USING btree ("user_id","sort_order","id" DESC)',
+    );
   });
 });
