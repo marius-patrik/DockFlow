@@ -91,3 +91,62 @@ settings:
           align: auto
   agent.composerLayout: stacked
   general.activityBarSide: left
+root:
+  container: stack
+  id: root
+  children:
+    - container: column
+      id: shell
+      children:
+        - container: row
+          id: titlebar
+          children:
+            - element: spacer
+              id: spacer@titlebar
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: toolbar-actions
+              id: toolbar-actions@titlebar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: account-menu
+              id: account-menu@titlebar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+        - split: horizontal
+          id: main-split
+          panes:
+            - node:
+                element: pinned-list
+                id: activity-bar
+                props:
+                  placement: activity-bar
+                  activityBarSide: left
+              collapsible: true
+            - node:
+                windowArea: true
+                id: window-area
+    - container: overlay
+      id: overlay-layer
+      children:
+        - element: notifications
+          id: notifications
+        - element: dialog-host
+          id: dialog-host
+        - element: coach-marks
+          id: coach-marks

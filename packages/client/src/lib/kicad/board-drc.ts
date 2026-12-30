@@ -612,6 +612,312 @@ export function runDrcFull(
           message: `Custom rule "${resolved.rule}": zone ${zone.name ?? netName(board, zone.netId)} connection ${actual}, required ${resolved.value}`,
         });
     }
+
+    // Slice: annular width, hole-to-hole, physical clearance, text size,
+    // zone thermal relief, and disallow constraints.
+    const outside = (
+      value: number,
+      bound?: { min?: number | undefined; max?: number | undefined },
+    ) =>
+      bound !== undefined &&
+      ((bound.min !== undefined && value < bound.min) ||
+        (bound.max !== undefined && value > bound.max));
+    for (const via of board.vias) {
+      const annular = resolveCustomConstraints(
+        rules,
+        itemFor({
+          type: 'via',
+          net: netName(board, via.netId),
+          layer: via.layers[0],
+          holeMm: via.drill,
+          diameterMm: via.size,
+          x: via.x,
+          y: via.y,
+        }),
+        undefined,
+        board,
+      ).constraints.annular_width;
+      const ring = (via.size - via.drill) / 2;
+      if (outside(ring, annular))
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          x: via.x,
+          y: via.y,
+          message: `Custom rule "${annular?.rule}": via annular width ${ring.toFixed(3)}mm outside ${annular?.min ?? 0}–${annular?.max ?? '∞'}mm`,
+        });
+    }
+    const ruleHoles: Array<{ item: RuleItem; label: string; drill: number }> = [];
+    for (const via of board.vias)
+      ruleHoles.push({
+        drill: via.drill,
+        label: `via ${netName(board, via.netId)}`,
+        item: itemFor({
+          type: 'hole',
+          net: netName(board, via.netId),
+          layer: via.layers[0],
+          holeMm: via.drill,
+          diameterMm: via.size,
+          x: via.x,
+          y: via.y,
+        }),
+      });
+    for (const footprint of board.footprints)
+      for (const pad of footprint.pads) {
+        const [x, y] = padPosition(footprint, pad);
+        const item = itemFor({
+          type: pad.drill ? 'hole' : 'pad',
+          net: netName(board, pad.netId),
+          layer: padLayer(footprint, pad),
+          reference: footprint.reference,
+          value: footprint.value,
+          holeMm: pad.drill ?? 0,
+          diameterMm: Math.min(pad.width, pad.height),
+          x,
+          y,
+        });
+        if (pad.drill) {
+          ruleHoles.push({
+            drill: pad.drill,
+            label: `pad ${footprint.reference}.${pad.number}`,
+            item,
+          });
+          const annular = resolveCustomConstraints(rules, item, undefined, board).constraints
+            .annular_width;
+          const ring = (Math.min(pad.width, pad.height) - pad.drill) / 2;
+          if (outside(ring, annular))
+            push({
+              severity: 'error',
+              rule: 'custom_rule',
+              x,
+              y,
+              message: `Custom rule "${annular?.rule}": pad ${footprint.reference}.${pad.number} annular width ${ring.toFixed(3)}mm outside ${annular?.min ?? 0}–${annular?.max ?? '∞'}mm`,
+            });
+        }
+      }
+    for (let i = 0; i < ruleHoles.length; i++)
+      for (let j = i + 1; j < ruleHoles.length; j++) {
+        const a = ruleHoles[i] as (typeof ruleHoles)[number];
+        const b = ruleHoles[j] as (typeof ruleHoles)[number];
+        const resolved = resolveCustomConstraints(rules, a.item, b.item, board).constraints
+          .hole_to_hole;
+        if (resolved?.min === undefined) continue;
+        const gap = Math.hypot(a.item.x - b.item.x, a.item.y - b.item.y) - (a.drill + b.drill) / 2;
+        if (gap < resolved.min)
+          push({
+            severity: 'error',
+            rule: 'custom_rule',
+            x: a.item.x,
+            y: a.item.y,
+            message: `Custom rule "${resolved.rule}": hole-to-hole ${gap.toFixed(3)}mm < ${resolved.min}mm between ${a.label} and ${b.label}`,
+          });
+      }
+    for (let i = 0; i < board.tracks.length; i++)
+      for (let j = i + 1; j < board.tracks.length; j++) {
+        const a = board.tracks[i] as Board['tracks'][number];
+        const b = board.tracks[j] as Board['tracks'][number];
+        if (a.layer !== b.layer) continue;
+        const resolved = resolveCustomConstraints(
+          rules,
+          trackItem(a),
+          trackItem(b),
+          board,
+        ).constraints;
+        const physical = resolved.physical_clearance;
+        if (physical?.min === undefined) continue;
+        const already = Math.max(
+          a.netId === b.netId
+            ? 0
+            : effectiveClearanceMm(setup, netName(board, a.netId), netName(board, b.netId)),
+          resolved.clearance?.min ?? 0,
+          resolved.creepage?.min ?? 0,
+        );
+        const gap = segmentGap(a, b);
+        if (gap < physical.min && physical.min > already)
+          push({
+            severity: 'error',
+            rule: 'custom_rule',
+            net: netName(board, a.netId),
+            x: a.start[0],
+            y: a.start[1],
+            message: `Custom rule "${physical.rule}": physical clearance ${gap.toFixed(3)}mm < ${physical.min}mm between ${netName(board, a.netId)} and ${netName(board, b.netId)} on ${a.layer}`,
+          });
+      }
+    for (const hole of ruleHoles) {
+      const resolved = resolveCustomConstraints(rules, hole.item, undefined, board).constraints
+        .physical_hole_clearance;
+      if (resolved?.min === undefined) continue;
+      for (const track of board.tracks) {
+        const gap =
+          pointSegmentDistance(hole.item.x, hole.item.y, track.start, track.end) -
+          hole.drill / 2 -
+          track.width / 2;
+        if (gap < resolved.min)
+          push({
+            severity: 'error',
+            rule: 'custom_rule',
+            x: hole.item.x,
+            y: hole.item.y,
+            message: `Custom rule "${resolved.rule}": physical hole clearance ${gap.toFixed(3)}mm < ${resolved.min}mm from ${hole.label} to track ${netName(board, track.netId)}`,
+          });
+      }
+    }
+    for (const graphic of board.graphics) {
+      if (graphic.kind !== 'text' && graphic.kind !== 'textbox') continue;
+      const resolved = resolveCustomConstraints(
+        rules,
+        itemFor({
+          type: 'text',
+          layer: graphic.layer,
+          value: graphic.text ?? '',
+          widthMm: graphic.thickness ?? graphic.width,
+          x: graphic.start[0],
+          y: graphic.start[1],
+        }),
+        undefined,
+        board,
+      ).constraints;
+      if (graphic.fontSize !== undefined && outside(graphic.fontSize, resolved.text_height))
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          x: graphic.start[0],
+          y: graphic.start[1],
+          message: `Custom rule "${resolved.text_height?.rule}": text height ${graphic.fontSize}mm outside ${resolved.text_height?.min ?? 0}–${resolved.text_height?.max ?? '∞'}mm on ${graphic.layer}`,
+        });
+      const thickness = graphic.thickness ?? graphic.width;
+      if (outside(thickness, resolved.text_thickness))
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          x: graphic.start[0],
+          y: graphic.start[1],
+          message: `Custom rule "${resolved.text_thickness?.rule}": text thickness ${thickness}mm outside ${resolved.text_thickness?.min ?? 0}–${resolved.text_thickness?.max ?? '∞'}mm on ${graphic.layer}`,
+        });
+    }
+    for (const zone of board.zones) {
+      const resolved = resolveCustomConstraints(
+        rules,
+        itemFor({
+          type: 'zone',
+          net: netName(board, zone.netId),
+          layer: zone.layer,
+          x: zone.polygon[0]?.[0] ?? 0,
+          y: zone.polygon[0]?.[1] ?? 0,
+        }),
+        undefined,
+        board,
+      ).constraints;
+      const label = zone.name ?? netName(board, zone.netId);
+      const gap = zone.thermalGap ?? 0.5;
+      if (outside(gap, resolved.thermal_relief_gap))
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: netName(board, zone.netId),
+          message: `Custom rule "${resolved.thermal_relief_gap?.rule}": zone ${label} thermal relief gap ${gap}mm outside ${resolved.thermal_relief_gap?.min ?? 0}–${resolved.thermal_relief_gap?.max ?? '∞'}mm`,
+        });
+      const spokeWidth = zone.thermalBridgeWidth ?? 0.5;
+      if (outside(spokeWidth, resolved.thermal_spoke_width))
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: netName(board, zone.netId),
+          message: `Custom rule "${resolved.thermal_spoke_width?.rule}": zone ${label} thermal spoke width ${spokeWidth}mm outside ${resolved.thermal_spoke_width?.min ?? 0}–${resolved.thermal_spoke_width?.max ?? '∞'}mm`,
+        });
+      const spokes = zone.thermalSpokes ?? 4;
+      if (
+        resolved.min_resolved_spokes?.min !== undefined &&
+        spokes < resolved.min_resolved_spokes.min
+      )
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: netName(board, zone.netId),
+          message: `Custom rule "${resolved.min_resolved_spokes.rule}": zone ${label} has ${spokes} resolved spokes, minimum ${resolved.min_resolved_spokes.min}`,
+        });
+    }
+    const disallowCheck = (item: RuleItem, kind: string, label: string) => {
+      const resolved = resolveCustomConstraints(rules, item, undefined, board).constraints.disallow;
+      if (resolved?.value && resolved.value.split(' ').includes(kind))
+        push({
+          severity: 'error',
+          rule: 'custom_rule',
+          net: item.net || undefined,
+          x: item.x,
+          y: item.y,
+          message: `Custom rule "${resolved.rule}": ${kind} disallowed here (${label})`,
+        });
+    };
+    for (const track of board.tracks)
+      disallowCheck(trackItem(track), 'track', `track ${netName(board, track.netId)}`);
+    for (const via of board.vias) {
+      const item = itemFor({
+        type: 'via',
+        net: netName(board, via.netId),
+        layer: via.layers[0],
+        holeMm: via.drill,
+        diameterMm: via.size,
+        x: via.x,
+        y: via.y,
+      });
+      disallowCheck(item, 'via', `via ${netName(board, via.netId)}`);
+      disallowCheck({ ...item, type: 'hole' }, 'hole', `via ${netName(board, via.netId)}`);
+    }
+    for (const footprint of board.footprints) {
+      disallowCheck(
+        itemFor({
+          type: 'footprint',
+          layer: footprint.layer,
+          reference: footprint.reference,
+          value: footprint.value,
+          x: footprint.x,
+          y: footprint.y,
+        }),
+        'footprint',
+        `footprint ${footprint.reference}`,
+      );
+      for (const pad of footprint.pads) {
+        const [x, y] = padPosition(footprint, pad);
+        const item = itemFor({
+          type: pad.drill ? 'hole' : 'pad',
+          net: netName(board, pad.netId),
+          layer: padLayer(footprint, pad),
+          reference: footprint.reference,
+          value: footprint.value,
+          holeMm: pad.drill ?? 0,
+          x,
+          y,
+        });
+        disallowCheck(item, 'pad', `pad ${footprint.reference}.${pad.number}`);
+        if (pad.drill) disallowCheck(item, 'hole', `pad ${footprint.reference}.${pad.number}`);
+      }
+    }
+    for (const zone of board.zones)
+      disallowCheck(
+        itemFor({
+          type: 'zone',
+          net: netName(board, zone.netId),
+          layer: zone.layer,
+          x: zone.polygon[0]?.[0] ?? 0,
+          y: zone.polygon[0]?.[1] ?? 0,
+        }),
+        'zone',
+        `zone ${zone.name ?? netName(board, zone.netId)}`,
+      );
+    for (const graphic of board.graphics)
+      disallowCheck(
+        itemFor({
+          type: graphic.kind === 'text' || graphic.kind === 'textbox' ? 'text' : 'graphic',
+          layer: graphic.layer,
+          value: graphic.text ?? '',
+          widthMm: graphic.width,
+          x: graphic.start[0],
+          y: graphic.start[1],
+        }),
+        graphic.kind === 'text' || graphic.kind === 'textbox' ? 'text' : 'graphic',
+        `${graphic.kind} on ${graphic.layer}`,
+      );
   }
 
   const excluded = (marker: DrcMarker) =>
@@ -620,7 +926,17 @@ export function runDrcFull(
         exclusion.rule === marker.rule &&
         (exclusion.message === undefined || marker.message.includes(exclusion.message)),
     );
+  const ruleSeverities = new Map(
+    rules.filter((rule) => rule.severity).map((rule) => [rule.name, rule.severity] as const),
+  );
   return markers
+    .flatMap((marker) => {
+      const name = /[Cc]ustom rule "([^"]+)"/.exec(marker.message)?.[1];
+      const severity = name ? ruleSeverities.get(name) : undefined;
+      if (!severity) return [marker];
+      if (severity === 'ignore') return [];
+      return [{ ...marker, severity }];
+    })
     .filter((marker) => !excluded(marker))
     .flatMap((marker) => {
       const severity = options.severities?.[marker.rule];

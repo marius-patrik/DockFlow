@@ -56,7 +56,7 @@ export function compileCondition(text: string): {
       i += word[0].length;
       continue;
     }
-    const number = /^-?\d+(?:\.\d+)?(?:mm|mil|in)?/.exec(text.slice(i));
+    const number = /^-?\d+(?:\.\d+)?(?:mm|mil|in|um)?/.exec(text.slice(i));
     if (number) {
       tokens.push(number[0]);
       i += number[0].length;
@@ -276,6 +276,7 @@ export function conditionMatches(
 
 export interface ResolvedConstraint extends CustomConstraint {
   rule: string;
+  severity: 'error' | 'warning' | 'ignore';
 }
 
 export interface RuleResolution {
@@ -292,6 +293,10 @@ export function resolveCustomConstraints(
   const matching: string[] = [];
   const constraints: RuleResolution['constraints'] = {};
   for (const rule of rules) {
+    if (rule.layers && rule.layers.length > 0) {
+      if (!rule.layers.includes(a.layer)) continue;
+      if (b && !rule.layers.includes(b.layer)) continue;
+    }
     if (!conditionMatches(rule.condition, a, b, board)) continue;
     matching.push(rule.name);
     for (const constraint of rule.constraints) {
@@ -303,6 +308,7 @@ export function resolveCustomConstraints(
         ),
         kind: constraint.kind,
         rule: rule.name,
+        severity: rule.severity ?? 'error',
       } as ResolvedConstraint;
     }
   }

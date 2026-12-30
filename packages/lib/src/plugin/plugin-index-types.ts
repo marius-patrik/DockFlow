@@ -28,6 +28,25 @@ export interface PluginManifest {
   inject?: readonly string[];
   /** Services this plugin provides; absent means none. */
   provides?: readonly string[];
+  /** Declared capabilities (`db:<tables>`, `fs:<scope>`, `net`, …). */
+  permissions?: readonly string[];
+}
+
+/**
+ * One entry of a generated plugin index module: manifest metadata
+ * plus the lazy import thunk for that side's entry. The client
+ * module carries client thunks only, the server module server
+ * thunks only; loading a thunk is what runs plugin code, and it
+ * happens on enable, never to list.
+ */
+export interface GeneratedPluginEntry {
+  id: string;
+  title: string;
+  version: string;
+  inject: readonly string[];
+  provides: readonly string[];
+  permissions: readonly string[];
+  load: () => Promise<unknown>;
 }
 
 /**

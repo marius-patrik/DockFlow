@@ -56,6 +56,23 @@ export default {
       historyCleared_few: 'História sledovania vymazaná ({{count}} položky).',
       historyCleared_many: 'História sledovania vymazaná ({{count}} položiek).',
       historyCleared_other: 'História sledovania vymazaná ({{count}} položiek).',
+      providerChecking: 'Kontrolujem poskytovateľa titulkov…',
+      providerSourceUser: 'váš kľúč v Keychain',
+      providerReadyDownload:
+        'Poskytovateľ titulkov je pripravený na vyhľadávanie aj sťahovanie ({{source}}).',
+      providerReadySearch:
+        'Poskytovateľ titulkov je pripravený na vyhľadávanie ({{source}}); na sťahovanie pridajte používateľské meno a heslo.',
+      providerNotConfigured:
+        'Poskytovateľ titulkov nie je nastavený: pridajte vlastný API kľúč OpenSubtitles nižšie alebo v Keychain → Kľúče služieb. Miestne titulky fungujú aj bez neho.',
+      providerApiKey: 'API kľúč OpenSubtitles',
+      providerUsername: 'Používateľské meno OpenSubtitles',
+      providerPassword: 'Heslo OpenSubtitles',
+      providerSave: 'Uložiť kľúč poskytovateľa',
+      providerClear: 'Odstrániť kľúč poskytovateľa',
+      providerSaved: 'Kľúč poskytovateľa titulkov bol uložený do vášho Keychain.',
+      providerCleared: 'Kľúč poskytovateľa titulkov bol odstránený.',
+      providerHint:
+        'Ukladá sa šifrovane pre každý účet v Keychain → Kľúče služieb a nikdy sa znova nezobrazí. Vyhľadávanie potrebuje API kľúč; sťahovanie aj používateľské meno a heslo účtu.',
       redactPreview: 'Vložte URL streamu pre náhľad redakcie…',
     },
     hardLimits: {

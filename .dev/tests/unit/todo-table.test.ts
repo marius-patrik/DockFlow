@@ -43,24 +43,33 @@ describe('todo-table merge', () => {
     expect(scanTodoTable('.agents/TODO.md', out)).toEqual([]);
   });
 
-  test('row deleted on one side is not resurrected by base or the other side', () => {
-    const base = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Beta', 'open')}\n${row(3, 'Gamma', 'open')}\n`;
-    const ours = `${header}\n${row(1, 'Alpha', 'open · touched')}\n${row(2, 'Beta', 'open')}\n${row(3, 'Gamma', 'open')}\n`;
-    const theirs = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Gamma', 'open')}\n`;
-    const rows = parseTodoRows(mergeTodoTables(ours, base, theirs));
-    expect(rows.map((r) => todoItemName(r.cells))).toEqual(['Alpha', 'Gamma']);
-    expect(rows[0]!.cells[5]).toContain('touched');
-    // Symmetric: deletion on ours wins over a stale edit on theirs.
-    const edited = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Beta', 'stale edit')}\n${row(3, 'Gamma', 'open')}\n`;
-    const rows2 = parseTodoRows(mergeTodoTables(theirs, base, edited));
-    expect(rows2.map((r) => todoItemName(r.cells))).toEqual(['Alpha', 'Gamma']);
+  test('3-way merge: a deleted row stays deleted against base and a stale side', () => {
+    const base = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Beta', 'open')}\n`;
+    const oursDeleted = `${header}\n${row(1, 'Alpha', 'open')}\n`;
+    // Theirs is the stale branch: Beta unchanged apart from renumbering.
+    const theirsStale = `${header}\n${row(1, 'Alpha', 'open')}\n${row(7, 'Beta', 'open')}\n`;
+    const names = (out: string) => parseTodoRows(out).map((r) => todoItemName(r.cells));
+    expect(names(mergeTodoTables(oursDeleted, base, theirsStale))).toEqual(['Alpha']);
+    expect(names(mergeTodoTables(theirsStale, base, oursDeleted))).toEqual(['Alpha']);
+    expect(names(mergeTodoTables(oursDeleted, base, oursDeleted))).toEqual(['Alpha']);
+    // Deleted on one side, changed on the other: the changed row survives.
+    const theirsChanged = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Beta', 'in progress')}\n`;
+    const kept = parseTodoRows(mergeTodoTables(oursDeleted, base, theirsChanged));
+    expect(kept.map((r) => todoItemName(r.cells))).toEqual(['Alpha', 'Beta']);
+    expect(kept[1]!.cells[5]).toBe('in progress');
   });
 
-  test('empty base deletes nothing (canonicalisation union)', () => {
-    const ours = `${header}\n${row(1, 'Alpha', 'open')}\n`;
-    const theirs = `${header}\n${row(1, 'Alpha', 'open')}\n${row(2, 'Beta', 'open')}\n`;
-    const rows = parseTodoRows(mergeTodoTables(ours, '', theirs));
-    expect(rows.map((r) => todoItemName(r.cells))).toEqual(['Alpha', 'Beta']);
+  test('3-way merge: a cell changed on one side takes that value, no stale union', () => {
+    const base = `${header}\n| 1. Alpha | P1 | yes | \`agent/old\` | — | open |\n`;
+    const ours = `${header}\n| 1. Alpha | P1 | no | — | — | built |\n`;
+    const rows = parseTodoRows(mergeTodoTables(ours, base, base));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.cells.slice(1)).toEqual(['P1', 'no', '—', '—', 'built']);
+    // Both sides changed the status differently: both facts are kept.
+    const theirs = `${header}\n| 1. Alpha | P1 | yes | \`agent/old\` | — | reviewed |\n`;
+    const both = parseTodoRows(mergeTodoTables(ours, base, theirs));
+    expect(both[0]!.cells[5]).toContain('built');
+    expect(both[0]!.cells[5]).toContain('reviewed');
   });
 
   test('fused second table and checklist tail collapse to one table', () => {

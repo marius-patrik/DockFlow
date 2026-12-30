@@ -21,6 +21,13 @@
  * table under the ours header. Used by land-all conflict resolution and
  * the git merge driver (`.dev/scripts/todo-merge-driver.ts`); the
  * merge-artefacts gate fails CI if duplicates ever land anyway.
+ *
+ * The three-text form is a real 3-way merge (ours, base, theirs), never
+ * a union of all three: a row deleted on one side and unchanged on the
+ * other stays deleted (completed rows never resurrect from the base or
+ * a stale branch), a row deleted on one side and changed on the other
+ * keeps the changed variant, and a cell changed on one side only takes
+ * that side's value instead of unioning the stale base value back in.
  */
 export interface TodoRow {
   cells: string[]; // [Item ("88. Name"), Priority, Active, Branch, Files, Status]
@@ -163,87 +170,151 @@ function unionValues(values: string[], sep = '; '): string {
   return out.length ? out.join(sep) : '—';
 }
 
+export interface MergedTodoRow {
+  cells: string[];
+  section: PlanSection;
+  first: number;
+}
+
+/** Status union with issue links collected once at the end. */
+function mergeStatusValues(values: string[]): string {
+  const issues: string[] = [];
+  const statuses = values.map((value) => {
+    for (const m of value.matchAll(/Issue #(\d+)/g))
+      if (!issues.includes(m[1]!)) issues.push(m[1]!);
+    return value.replace(/\s*·?\s*Issue #\d+/g, '').replace(/^[\s·]+|[\s·]+$/g, '');
+  });
+  let status = unionValues(statuses, ' · ');
+  if (issues.length) status += ` · ${issues.map((i) => `Issue #${i}`).join(', ')}`;
+  return status;
+}
+
+/** Collapse duplicate variants of one item (same side) into one row. */
+function mergeVariantCells(cs: string[][]): string[] {
+  const priorities = cs.map((c) => c[1] ?? '').filter((p) => /^P\d$/.test(p));
+  return [
+    cs[0]![0]!,
+    priorities.sort()[0] ?? 'P2',
+    cs.some((c) => c[2] === 'yes') ? 'yes' : 'no',
+    unionValues(cs.map((c) => c[3] ?? '')),
+    unionValues(cs.map((c) => c[4] ?? '')),
+    mergeStatusValues(cs.map((c) => c[5] ?? '')),
+  ];
+}
+
+function finaliseRow(cells: string[], first: number, sectionHint: PlanSection): MergedTodoRow {
+  // Approval/backlog marker rows are never active work.
+  if (todoRowNeedsMaintainerApproval(cells) || todoRowIsBacklog(cells)) cells[2] = 'no';
+  return { first, section: todoSectionForRow(cells, sectionHint), cells };
+}
+
+const byPriorityThenFirst = (a: MergedTodoRow, b: MergedTodoRow) =>
+  a.cells[1]!.localeCompare(b.cells[1]!) || a.first - b.first;
+
 /** Merge every variant of each item across the given texts into unique rows with sections. */
-export function mergeTodoRowsWithSections(
-  texts: string[],
-  excludeKeys: ReadonlySet<string> = new Set(),
-): { cells: string[]; section: PlanSection; first: number }[] {
+export function mergeTodoRowsWithSections(texts: string[]): MergedTodoRow[] {
   const groups = new Map<string, { rows: TodoRow[]; first: number }>();
   let seq = 0;
   for (const text of texts)
     for (const row of parseTodoRows(text)) {
       const key = todoItemKey(row.cells[0]!);
-      if (excludeKeys.has(key)) continue;
       const group = groups.get(key) ?? { rows: [], first: seq++ };
       group.rows.push(row);
       groups.set(key, group);
     }
-  const merged = [...groups.values()].map(({ rows, first }) => {
-    const cs = rows.map((r) => r.cells);
-    const priorities = cs.map((c) => c[1] ?? '').filter((p) => /^P\d$/.test(p));
-    const issues: string[] = [];
-    const statuses = cs.map((c) => {
-      for (const m of c[5]!.matchAll(/Issue #(\d+)/g))
-        if (!issues.includes(m[1]!)) issues.push(m[1]!);
-      return c[5]!.replace(/\s*·?\s*Issue #\d+/g, '').replace(/^[\s·]+|[\s·]+$/g, '');
-    });
-    let status = unionValues(statuses, ' · ');
-    if (issues.length) status += ` · ${issues.map((i) => `Issue #${i}`).join(', ')}`;
-    const cells = [
-      cs[0]![0]!,
-      priorities.sort()[0] ?? 'P2',
-      cs.some((c) => c[2] === 'yes') ? 'yes' : 'no',
-      unionValues(cs.map((c) => c[3] ?? '')),
-      unionValues(cs.map((c) => c[4] ?? '')),
-      status,
-    ];
-    // Approval/backlog marker rows are never active work.
-    if (todoRowNeedsMaintainerApproval(cells) || todoRowIsBacklog(cells)) cells[2] = 'no';
-    return {
-      first,
-      section: todoSectionForRow(cells, rows[0]!.section),
-      cells,
-    };
-  });
-  merged.sort((a, b) => a.cells[1]!.localeCompare(b.cells[1]!) || a.first - b.first);
+  const merged = [...groups.values()].map(({ rows, first }) =>
+    finaliseRow(mergeVariantCells(rows.map((r) => r.cells)), first, rows[0]!.section),
+  );
+  merged.sort(byPriorityThenFirst);
   return merged;
 }
 
-export function mergeTodoRows(texts: string[], excludeKeys?: ReadonlySet<string>): string[][] {
-  return mergeTodoRowsWithSections(texts, excludeKeys).map((m) => m.cells);
+/**
+ * Real 3-way row merge (ours, base, theirs), keyed by item: deletions
+ * win over an unchanged other side, a changed other side survives a
+ * deletion, and each cell takes the side that changed it (both sides
+ * changed differently: field-wise union). The base itself contributes
+ * no rows or cell values to the output.
+ */
+export function mergeTodoRowsThreeWay(
+  oursText: string,
+  baseText: string,
+  theirsTexts: string[],
+): MergedTodoRow[] {
+  const byKey = (texts: string[]) => {
+    const map = new Map<string, TodoRow[]>();
+    for (const text of texts)
+      for (const row of parseTodoRows(text)) {
+        const key = todoItemKey(row.cells[0]!);
+        map.set(key, [...(map.get(key) ?? []), row]);
+      }
+    return map;
+  };
+  const ours = byKey([oursText]);
+  const base = byKey([baseText]);
+  const theirs = byKey(theirsTexts);
+  const collapse = (rows: TodoRow[]) => mergeVariantCells(rows.map((r) => r.cells));
+  // Row identity ignores the sequential number: renumbering alone is
+  // not a change that can resurrect a deleted row.
+  const signature = (cells: string[]) => [todoItemName(cells), ...cells.slice(1)].join('\0');
+  const keys = [...ours.keys(), ...[...theirs.keys()].filter((k) => !ours.has(k))];
+  const merged: MergedTodoRow[] = [];
+  keys.forEach((key, first) => {
+    const o = ours.get(key);
+    const t = theirs.get(key);
+    const b = base.get(key);
+    const hint = (o ?? t)![0]!.section;
+    if (b && (!o || !t)) {
+      const survivor = o ?? t;
+      if (!survivor) return;
+      const cells = collapse(survivor);
+      if (signature(cells) === signature(collapse(b))) return;
+      merged.push(finaliseRow(cells, first, hint));
+      return;
+    }
+    if (!o || !t) {
+      merged.push(finaliseRow(collapse((o ?? t)!), first, hint));
+      return;
+    }
+    const oc = collapse(o);
+    const tc = collapse(t);
+    const bc = b ? collapse(b) : null;
+    const cells = oc.map((value, i) => {
+      const other = tc[i]!;
+      if (i === 0 || value === other) return value;
+      if (bc && value === bc[i]) return other;
+      if (bc && other === bc[i]) return value;
+      if (i === 1) return [value, other].sort()[0]!;
+      if (i === 2) return value === 'yes' || other === 'yes' ? 'yes' : 'no';
+      if (i === 5) return mergeStatusValues([value, other]);
+      return unionValues([value, other]);
+    });
+    merged.push(finaliseRow(cells, first, hint));
+  });
+  merged.sort(byPriorityThenFirst);
+  return merged;
 }
 
-/**
- * 3-way deletion: a row present in base but absent from ours or theirs
- * was removed on that side (done rows are deleted, never archived), so
- * the union must not resurrect it from the other side or from base.
- * Delete wins over a stale status edit on the other side. An empty
- * base (canonicalisation, legacy union) deletes nothing.
- */
-export function deletedTodoKeys(ours: string, base: string, theirs: string): Set<string> {
-  if (!base.trim()) return new Set();
-  const keys = (text: string) => new Set(parseTodoRows(text).map((r) => todoItemKey(r.cells[0]!)));
-  const oursKeys = keys(ours);
-  const theirsKeys = keys(theirs);
-  return new Set([...keys(base)].filter((k) => !oursKeys.has(k) || !theirsKeys.has(k)));
+export function mergeTodoRows(texts: string[]): string[][] {
+  return mergeTodoRowsWithSections(texts).map((m) => m.cells);
 }
 
 /** One canonical table: header (prose above the first table row) from
- * `headerText`, rows merged from every text. Fused older tables and
- * checklist tails below the rows are dropped — their items survive as
- * merged rows. */
+ * `headerText`. With base + theirs texts the rows merge 3-way (see
+ * mergeTodoRowsThreeWay); with at most one extra text the rows are
+ * canonicalised by item. Fused older tables and checklist tails below
+ * the rows are dropped — their items survive as merged rows. */
 export function mergeTodoTables(headerText: string, ...texts: string[]): string {
   const lines = headerText.split('\n');
   const tableHead = '| Item | Priority | Active | Branch | Files | Status/counts |';
   const tableSep = '|---|---|---|---|---|---|';
+  const merged =
+    texts.length >= 2
+      ? mergeTodoRowsThreeWay(headerText, texts[0]!, texts.slice(1))
+      : mergeTodoRowsWithSections([headerText, ...texts]);
   if (/^## TODO\s*$/m.test(headerText)) {
     const frontEnd = lines.findIndex((l) => /^## TODO\s*$/.test(l));
-    const frontmatterRaw = lines.slice(0, frontEnd).join('\n').trimEnd();
-    const merged = mergeTodoRowsWithSections(
-      [headerText, ...texts],
-      texts.length >= 2 ? deletedTodoKeys(headerText, texts[0]!, texts[1]!) : undefined,
-    );
-    const frontmatter = frontmatterRaw.replace(/^rows: \d+$/m, `rows: ${merged.length}`);
+    const frontmatter = lines.slice(0, frontEnd).join('\n').trimEnd();
     const out = [frontmatter, ''];
     for (const section of PLAN_SECTIONS) {
       out.push(`## ${section}`, '', tableHead, tableSep);
@@ -255,10 +326,7 @@ export function mergeTodoTables(headerText: string, ...texts: string[]): string 
   }
   const headerEnd = lines.findIndex((l) => /^\| (?:# \| )?Item \|/.test(l));
   const header = (headerEnd >= 0 ? lines.slice(0, headerEnd) : lines).join('\n').trimEnd();
-  const rows = mergeTodoRows(
-    [headerText, ...texts],
-    texts.length >= 2 ? deletedTodoKeys(headerText, texts[0]!, texts[1]!) : undefined,
-  );
+  const rows = merged.map((m) => m.cells);
   return renumberPlanText(
     [header, '', tableHead, tableSep, ...rows.map((c) => `| ${c.join(' | ')} |`), ''].join('\n'),
   );
