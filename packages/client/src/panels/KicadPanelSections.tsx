@@ -95,6 +95,7 @@ export function KicadPanelSections({ state }: { state: KicadPanelState }) {
           board={board}
           schematic={schematic}
           accountKey={session?.user?.id ?? 'anonymous'}
+          projectKey={hierarchyRoot.uuid}
           onSchematicChange={(next) => commitSchematic('Title block', next)}
           onBoardChange={setBoard}
         />

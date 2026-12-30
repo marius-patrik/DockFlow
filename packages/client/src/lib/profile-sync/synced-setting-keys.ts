@@ -11,6 +11,7 @@
  */
 export const KICAD_CALCULATOR_SETUPS_KEY = 'kicad.calculatorSetups';
 export const KICAD_SIMULATION_SETUPS_KEY = 'kicad.simulationSetups';
+export const KICAD_SIMULATION_SETUPS_IN_PROJECT_FILE_KEY = 'kicad.simulationSetupsInProjectFile';
 export const KICAD_ZONE_REFILL_POLICY_KEY = 'kicad.zoneRefillPolicy';
 export const KICAD_VIEW3D_PRESENTATION_KEY = 'kicad.view3dPresentation';
 export const ILLUSTRATOR_WORKSPACE_SETTINGS_KEY = 'illustrator.workspaceSettings';
@@ -20,6 +21,7 @@ export const BLENDER_WORKSPACE_LAYOUT_KEY = 'blender.workspaceLayout';
 export const SYNCED_SETTING_KEYS = [
   KICAD_CALCULATOR_SETUPS_KEY,
   KICAD_SIMULATION_SETUPS_KEY,
+  KICAD_SIMULATION_SETUPS_IN_PROJECT_FILE_KEY,
   KICAD_ZONE_REFILL_POLICY_KEY,
   KICAD_VIEW3D_PRESENTATION_KEY,
   ILLUSTRATOR_WORKSPACE_SETTINGS_KEY,

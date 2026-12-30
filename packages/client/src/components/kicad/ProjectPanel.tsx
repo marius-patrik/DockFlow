@@ -26,12 +26,15 @@ export function ProjectPanel({
   board,
   schematic,
   accountKey,
+  projectKey,
   onSchematicChange,
   onBoardChange,
 }: {
   board: Board;
   schematic: Schematic;
   accountKey: string;
+  /** Root schematic uuid: the project identity setups scope to. */
+  projectKey: string;
   onSchematicChange: (next: Schematic) => void;
   onBoardChange: (next: Board) => void;
 }) {
@@ -281,7 +284,7 @@ export function ProjectPanel({
           </ul>
         </section>
       ) : null}
-      <ProjectSettingsSection projectName={name} />
+      <ProjectSettingsSection projectName={name} accountKey={accountKey} projectKey={projectKey} />
       {report ? <pre className="whitespace-pre-wrap rounded border p-2">{report}</pre> : null}
     </div>
   );

@@ -8,11 +8,13 @@ import { defaultWorkspaces, restoreLayout, serializeLayout } from '@/lib/blender
 import { parseIllustratorWorkspaceSettings } from '@/lib/illustrator/workspace-settings';
 import { adoptUnscopedSimulationSetups } from '@/lib/kicad/adopt-unscoped-simulation-setups';
 import { parseCalculatorSetups } from '@/lib/kicad/calculator-setups';
+import { mergeSimulationSetups } from '@/lib/kicad/merge-simulation-setups';
 import { parseSimulationSetups } from '@/lib/kicad/simulation-setups';
 import {
   parseSimulationSetupsByProject,
   UNSCOPED_SIMULATION_SETUPS_KEY,
 } from '@/lib/kicad/simulation-setups-by-project';
+import { parseSimulationSetupsInProjectFile } from '@/lib/kicad/simulation-setups-project-file-settings';
 import { parseView3dPresentation } from '@/lib/kicad/view3d-presentation-settings';
 import { withSimulationSetupsForProject } from '@/lib/kicad/with-simulation-setups-for-project';
 import { parseZoneRefillPolicy } from '@/lib/kicad/zone-refill-policy-settings';
@@ -105,6 +107,32 @@ describe('per-account synced panel state', () => {
       'project-b': [setup('B')],
     });
     expect(withSimulationSetupsForProject(saved, 'project-b', [])).toEqual(adopted);
+  });
+
+  test('KiCad project-file setups merge by name and toggle validates', () => {
+    const setup = (name: string, directive: string) => ({
+      name,
+      analysis: { kind: 'op' as const },
+      models: [],
+      probes: [],
+      optionsPreset: 'default' as const,
+      directives: [directive],
+    });
+    // Import adoption: file setups win name collisions in place,
+    // account-only setups survive, new file setups append.
+    expect(
+      mergeSimulationSetups(
+        [setup('Shared', '.temp 25'), setup('Account only', '.temp 40')],
+        [setup('Shared', '.temp 85'), setup('From file', '.temp 60')],
+      ),
+    ).toEqual([
+      setup('Shared', '.temp 85'),
+      setup('Account only', '.temp 40'),
+      setup('From file', '.temp 60'),
+    ]);
+    expect(parseSimulationSetupsInProjectFile(true)).toBe(true);
+    expect(parseSimulationSetupsInProjectFile(false)).toBe(false);
+    expect(parseSimulationSetupsInProjectFile('yes')).toBeNull();
   });
 
   test('Illustrator workspace settings normalise preferences and modes', () => {
