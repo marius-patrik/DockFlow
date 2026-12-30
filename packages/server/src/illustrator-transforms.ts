@@ -5,6 +5,18 @@ import {
   snapToPixelGrid,
 } from '@dockflow/plugin-vector/functions/illustrator/align-system';
 import {
+  convertSpineAnchor,
+  deleteSpineAnchor,
+  hitTestSpine,
+  insertSpineAnchor,
+  insertSpineAnchorAtPoint,
+  materialiseSpine,
+  moveSpineAnchor,
+  moveSpineHandle,
+  nudgeSpineAnchor,
+  spineOverlay,
+} from '@dockflow/plugin-vector/functions/illustrator/blend-spine-edit';
+import {
   nodeBounds,
   normalizeDocument,
   type VectorDocument,
@@ -492,5 +504,89 @@ export const illustratorTransformProcedures = {
                   : ({ kind: 'reset', index: input.index ?? 0 } as const);
       const applied = applyPuppetPinEditToDocument(document, input.nodeId, edit);
       return { ...applied, action: input.mode };
+    }),
+  blendSpineEdit: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeId: id,
+        mode: z.enum([
+          'overlay',
+          'hit',
+          'move-anchor',
+          'move-handle',
+          'insert',
+          'insert-at-point',
+          'delete',
+          'convert',
+          'nudge',
+        ]),
+        index: z.number().int().min(0).max(10000).optional(),
+        side: z.enum(['in', 'out']).optional(),
+        point: vec.optional(),
+        t: num.min(0).max(1).optional(),
+        tolerance: num.min(0).max(100).optional(),
+        convertTo: z.enum(['smooth', 'corner']).optional(),
+        dx: num.optional(),
+        dy: num.optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = doc(input);
+      const node = document.nodes.find((n) => n.id === input.nodeId);
+      if (node?.kind !== 'group' || !node.blend) {
+        return {
+          document,
+          overlay: null,
+          hit: null,
+          refusal: 'node is not a blend container' as string | null,
+        };
+      }
+      const centreOf = (child: (typeof node.children)[number]) => {
+        const b = nodeBounds(child);
+        return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      };
+      const first = node.children[0];
+      const last = node.children.at(-1);
+      const spec =
+        first && last
+          ? materialiseSpine(node.blend, centreOf(first), centreOf(last))
+          : node.blend;
+      if (input.mode === 'overlay') {
+        return { document, overlay: spineOverlay(spec), hit: null, refusal: null };
+      }
+      if (input.mode === 'hit') {
+        return {
+          document,
+          overlay: spineOverlay(spec),
+          hit: input.point ? hitTestSpine(spec, input.point, input.tolerance) : null,
+          refusal: null,
+        };
+      }
+      const index = input.index ?? 0;
+      const result =
+        input.mode === 'move-anchor' && input.point
+          ? moveSpineAnchor(spec, index, input.point)
+          : input.mode === 'move-handle' && input.point
+            ? moveSpineHandle(spec, index, input.side ?? 'out', input.point)
+            : input.mode === 'insert'
+              ? insertSpineAnchor(spec, index, input.t ?? 0.5)
+              : input.mode === 'insert-at-point' && input.point
+                ? insertSpineAnchorAtPoint(spec, input.point, input.tolerance)
+                : input.mode === 'delete'
+                  ? deleteSpineAnchor(spec, index)
+                  : input.mode === 'convert'
+                    ? convertSpineAnchor(spec, index, input.convertTo ?? 'smooth')
+                    : nudgeSpineAnchor(spec, index, input.dx ?? 0, input.dy ?? 0);
+      if (!result.ok) {
+        return { document, overlay: spineOverlay(spec), hit: null, refusal: result.reason };
+      }
+      const next = {
+        ...document,
+        nodes: document.nodes.map((n) =>
+          n.id === node.id && n.kind === 'group' ? { ...n, blend: result.spec } : n,
+        ),
+      };
+      return { document: next, overlay: spineOverlay(result.spec), hit: null, refusal: null };
     }),
 };
