@@ -1,11 +1,12 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { MessageSquareIcon } from 'lucide-animated';
+import { TextLayer } from 'pdfjs-dist';
 import { memo, type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { highlightColorCss } from '@/lib/highlight-color-css';
 import { rotateRect } from '@/lib/rotate-rect';
 import type { PdfAnnotation, PdfRect } from '../../functions/pdf';
-import { type PDFDocumentProxy, TextLayer } from '../../functions/pdf-engine';
+import type { PDFDocumentProxy } from '../../functions/pdf-engine';
 import { HoverAnimatedIcon } from './hover-animated-icon';
 
 export interface PageSearchHighlight {
@@ -187,7 +188,7 @@ export const PdfPage = memo(function PdfPage({
         {annotations
           .filter((annotation) => annotation.type === 'highlight')
           .flatMap((annotation) =>
-            annotation.rects.map((rect) => (
+            annotation.rects.map((rect: PdfRect) => (
               <div
                 key={`${annotation.id}-${rect.x}-${rect.y}-${rect.w}-${rect.h}`}
                 className="absolute rounded-xs mix-blend-multiply"

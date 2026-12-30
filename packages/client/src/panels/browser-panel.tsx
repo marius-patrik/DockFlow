@@ -1,3 +1,4 @@
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
 import { BrowserBookmarksBar } from '@dockflow/plugin-browser/components/browser/BrowserBookmarksBar';
 import { BrowserClearDataDialog } from '@dockflow/plugin-browser/components/browser/BrowserClearDataDialog';
@@ -188,12 +189,14 @@ export function BrowserPanel(props: BrowserPanelProps) {
   });
   const bookmarksQuery = useQuery({
     queryKey: ['browser', 'bookmarks'],
-    queryFn: () => api.bookmarks.list.query(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) => api.bookmarks.list.query(cursor ? { cursor } : undefined)),
     enabled,
   });
   const downloadsQuery = useQuery({
     queryKey: ['browser', 'downloads'],
-    queryFn: () => api.downloads.list.query(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) => api.downloads.list.query(cursor ? { cursor } : undefined)),
     enabled,
   });
   const sessionQuery = useQuery({

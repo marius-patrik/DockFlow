@@ -15,8 +15,8 @@ import { backgroundCss } from '@/lib/background-css';
 import { designIdeas } from '@/lib/design-ideas';
 import { resetSlideBackground } from '@/lib/reset-slide-background';
 import { resizeDeck } from '@/lib/resize-deck';
-import { saveCustomTheme } from '@/lib/save-custom-theme';
-import { themeToXml } from '@/lib/theme-to-xml';
+import { saveCustomTheme } from '@/lib/slide-design-save-custom-theme';
+import { themeToXml } from '@/lib/slide-design-theme-to-xml';
 import { withThemeColors } from '@/lib/with-theme-colors';
 import { backgroundStyleFill } from '../../functions/background-style-fill';
 import {

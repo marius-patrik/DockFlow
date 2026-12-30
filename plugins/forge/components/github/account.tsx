@@ -702,7 +702,7 @@ function SessionsSection({ focused }: { focused: boolean }) {
   // Never cached: re-verify the connected host on mount/focus/reconnect
   // so links never point at a host disconnected or replaced elsewhere.
   const sessions = useQuery(
-    trpc.integrations.githubSessions.queryOptions(undefined, githubSessionsQueryPolicy()),
+    trpc.integrations.githubSessions.queryOptions(githubSessionsQueryPolicy()),
   );
   // A failed or in-flight re-check keeps the last good handoff links
   // on screen; only a first load with nothing to show is an error.

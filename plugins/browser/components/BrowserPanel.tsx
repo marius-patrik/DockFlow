@@ -189,7 +189,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
   });
   const bookmarksQuery = useQuery({
     queryKey: ['browser', 'bookmarks'],
-    queryFn: () => api.bookmarks.list.query(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) => api.bookmarks.list.query(cursor ? { cursor } : undefined)),
     enabled,
   });
   const downloadsQuery = useQuery({

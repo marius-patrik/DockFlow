@@ -1,3 +1,5 @@
+import type { FileSearchClient } from '@dockflow/lib/omnibar';
+import type { UseMutationOptions, UseQueryOptions } from '@tanstack/react-query';
 import type { ComponentType } from 'react';
 import type { CodeDiagnosticsResult } from '../../functions/code-diagnostics-types';
 
@@ -18,6 +20,95 @@ export interface CodeApi {
   fetchDiagnostics: () => Promise<CodeDiagnosticsResult>;
 }
 
+/** One server query procedure (React Query shape, cache keys shared). */
+export interface CodeQueryProcedure<Input, Output> {
+  queryOptions: (
+    input?: Input | undefined,
+    options?: Partial<UseQueryOptions<Output, Error, Output, readonly unknown[]>>,
+  ) => UseQueryOptions<Output, Error, Output, readonly unknown[]> & {
+    queryKey: readonly unknown[];
+  };
+  queryKey: (input?: Partial<Input>) => readonly unknown[];
+  queryFilter: (input?: Partial<Input>) => { queryKey: readonly unknown[] };
+}
+
+/** One server mutation procedure, same registration contract. */
+export interface CodeMutationProcedure<Input, Output> {
+  mutationOptions: (
+    options?: UseMutationOptions<Output, Error, Input>,
+  ) => UseMutationOptions<Output, Error, Input>;
+}
+
+export interface CodeFileRead {
+  content: string;
+  encoding?: string;
+  language: string;
+}
+
+export interface CodeBlameLine {
+  line: number;
+  hash: string;
+  author: string;
+  time: number;
+  summary: string;
+}
+
+export interface CodeSearchMatch {
+  path: string;
+  line: number | null;
+  preview: string;
+}
+
+/** Declared outputs for fields code surfaces read. */
+export interface CodeOutputs {
+  files: {
+    read: CodeFileRead;
+    readOptional: { content: string } | null;
+    list: { entries: Array<{ name: string; path: string; type: string }> };
+    search: { results: CodeSearchMatch[]; truncated: boolean };
+    write: unknown;
+  };
+  git: {
+    blame: { lines: CodeBlameLine[] };
+    status: unknown;
+  };
+  lsp: {
+    servers: {
+      servers: Array<{ id: string; workspaceRoot?: string | null; state: string }>;
+    };
+  };
+}
+
+type Query<Input, Output> = CodeQueryProcedure<Input, Output>;
+type Mutation<Input, Output> = CodeMutationProcedure<Input, Output>;
+
+/** Typed tRPC surface the editor/Testing surfaces call. */
+export interface CodeTrpc {
+  files: {
+    read: Query<{ path: string; encoding?: string }, CodeOutputs['files']['read']>;
+    readOptional: Query<{ path: string }, CodeOutputs['files']['readOptional']>;
+    list: Query<{ path?: string } | undefined, CodeOutputs['files']['list']>;
+    search: Query<
+      {
+        query: string;
+        options?: { regex?: boolean; maxResults?: number; useIgnoreFiles?: boolean };
+      },
+      CodeOutputs['files']['search']
+    >;
+    write: Mutation<
+      { path: string; content: string; encoding?: string },
+      CodeOutputs['files']['write']
+    >;
+  };
+  git: {
+    blame: Query<{ path: string }, CodeOutputs['git']['blame']>;
+    status: Query<void, CodeOutputs['git']['status']>;
+  };
+  lsp: {
+    servers: Query<void, CodeOutputs['lsp']['servers']>;
+  };
+}
+
 /**
  * The client shell's half of the code surfaces, registered by the
  * client before the Problems panel or editor file panel loads
@@ -28,7 +119,18 @@ export interface CodeApi {
  * default, so the surfaces degrade before/without registration.
  */
 export interface CodeHost {
-  useSession: () => { data: CodeSession | null | undefined };
+  useSession: () => { data: CodeSession | null | undefined; isPending: boolean };
+  useTrpc: () => CodeTrpc;
+  useClient: () => FileSearchClient;
+  useOpenFile: () => (path: string, options?: { permanent?: boolean }) => void;
+  useRecentFiles: () => string[];
+  useDirtyFiles: () => Record<string, boolean>;
+  useReadonlyFile: (path: string) => boolean;
+  toggleReadonlyFile: (path: string) => 'dirty' | null;
+  setDirtyFile: (path: string, dirty: boolean) => void;
+  editorPanelId: (path: string) => string;
+  closePanelById: (id: string) => void;
+  openPanel: (id: string) => void;
   useCodeApi: () => CodeApi;
   openFileInEditor: (path: string) => void;
   requestLineReveal: (path: string, line: number) => void;

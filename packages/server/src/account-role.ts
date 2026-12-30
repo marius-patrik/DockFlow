@@ -1,5 +1,3 @@
-import { storedAccountRole } from '@dockflow/server/stored-account-role';
-
 export { effectiveAccountRoleFromFacts } from './effective-account-role-from-facts';
 
 export type AccountRole = 'owner' | 'admin' | 'member';
@@ -23,28 +21,4 @@ export interface RoleAssignmentEffects {
    * one stored owner exists from then on.
    */
   persistActorAs: AccountRole | null;
-}
-
-/**
- * The same effective role from the two aggregate facts it actually
- * needs — whether a stored owner exists and which account is
- * oldest — so paged account lists resolve roles without loading
- * every account (database.md §22 keyset pagination).
- */
-export function effectiveAccountRoleFromFacts(
-  account: RoleAccount,
-  facts: {
-    storedOwnerExists: boolean;
-    oldestAccountId: string | null;
-    configuredOwnerEmail: string | null;
-  },
-): AccountRole {
-  const stored = storedAccountRole(account.role);
-  if (stored !== 'member') return stored;
-  if (facts.storedOwnerExists) return 'member';
-  const configured = facts.configuredOwnerEmail?.trim().toLowerCase();
-  if (configured) {
-    return account.email.trim().toLowerCase() === configured ? 'owner' : 'member';
-  }
-  return facts.oldestAccountId === account.id ? 'owner' : 'member';
 }
