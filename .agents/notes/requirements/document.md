@@ -539,7 +539,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart — engine options + formats verified; bar UI for options pending; endnotes render as Typst footnotes (marker preserves kind)
 - [x] Convert footnotes ↔ endnotes (all / selected); swap — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Custom footnote mark (symbol) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Footnote separator, continuation separator, continuation notice editing
+- [ ] Footnote separator, continuation separator, continuation notice editing — engine `packages/client/src/lib/document/note-separators.ts` (per-kind footnote/endnote separator sets, deliberate empty = deleted separator preserved vs missing = default, set/reset/reset-all edits with named refusals for overlong/control-char/multi-line-notice values, page render plan for fresh/continued/continuing notes, DOCX special-note entries id -1/0/1 round-trip incl. deleted separators, NoteOptions bridge) unit-tested incl. seeded property; References-bar editing UI + export wiring remains
 - [x] Delete footnote/endnote removes reference + note — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Footnote text style, reference style
 

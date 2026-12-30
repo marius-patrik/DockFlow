@@ -50,6 +50,16 @@ document state, mirror, and export paths that already exist:
   optional wrap, named refusals for unknown/duplicate ids and
   malformed paths); notes-pane rows/counts with diacritics-insensitive
   search and selection state. Bar/pane rendering consumes the model.
+- Separator editing (`lib/document/note-separators.ts`): per-kind
+  separator / continuation separator / continuation notice sets where
+  a present-but-empty field is a deleted separator (preserved) and a
+  missing field takes the default; set/reset/reset-all edits with
+  named refusals (overlong, control characters, multi-line notice,
+  unknown field/kind); page render plan (separator above fresh
+  notes, continuation separator above carried-over notes, notice
+  below notes that continue); DOCX special-note entries (id -1/0/1)
+  round-trip including deleted separators; bridge into `NoteOptions`
+  for render/export consumers. Bar editing UI consumes the model.
 - Caption numbering incl. chapter prefix, table-of-figures entries.
 - Cross-reference to caption: `captionCrossReferenceTargets` +
   `collectAllCrossReferenceTargets` (merged with links.ts targets in
