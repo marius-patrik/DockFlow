@@ -2,6 +2,7 @@
  * parity §11 + §14). Server + client share these; the server owns
  * persistence (playlists/bookmarks in Postgres), the client owns the
  * live play queue, both run the same ordering rules. */
+import { stripStreamUrlCredentials } from './video-privacy';
 
 export interface PlaylistRow {
   /** Library item id, or a queue-local id for ad-hoc entries. */
@@ -266,7 +267,12 @@ export interface BookmarkLike {
 /** Bookmarks export/import as portable JSON (per account sync is the
  * Postgres table; this is the file interchange). */
 export function serializeBookmarks(bookmarks: BookmarkLike[]): string {
-  return `${JSON.stringify({ format: 'dockflow-video-bookmarks', version: 1, bookmarks }, null, 2)}\n`;
+  // Portable file: bookmark paths carry no stream credentials.
+  const safe = bookmarks.map((mark) => ({
+    ...mark,
+    path: stripStreamUrlCredentials(mark.path),
+  }));
+  return `${JSON.stringify({ format: 'dockflow-video-bookmarks', version: 1, bookmarks: safe }, null, 2)}\n`;
 }
 
 export function parseBookmarks(text: string): BookmarkLike[] {
@@ -280,7 +286,8 @@ export function parseBookmarks(text: string): BookmarkLike[] {
     const positionSec = Number(record.positionSec);
     if (!path || !Number.isFinite(positionSec) || positionSec < 0) continue;
     out.push({
-      path,
+      // Imported paths persist per account: strip signed/token parts.
+      path: stripStreamUrlCredentials(path),
       positionSec: Math.round(positionSec),
       name: typeof record.name === 'string' ? record.name.slice(0, 256) : '',
     });
@@ -301,7 +308,7 @@ export function serializeXspf(name: string, rows: PlaylistRow[]): string {
   const tracks = rows
     .map((row) => {
       const parts = [
-        `      <location>${escapeXml(row.target)}</location>`,
+        `      <location>${escapeXml(stripStreamUrlCredentials(row.target))}</location>`,
         `      <title>${escapeXml(row.title)}</title>`,
       ];
       if (row.artist) parts.push(`      <creator>${escapeXml(row.artist)}</creator>`);

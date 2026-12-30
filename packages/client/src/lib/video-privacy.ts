@@ -176,6 +176,100 @@ export function redactStreamUrl(input: string): string {
 }
 
 /**
+ * Drop sensitive parameters (and `;key=value` segments embedded in a
+ * value, which some servers also split on) from a parameter list,
+ * preserving order, duplicates and every non-sensitive entry.
+ * Returns true when anything was removed.
+ */
+function dropSensitiveParams(params: URLSearchParams): boolean {
+  let dropped = false;
+  const kept: Array<[string, string]> = [];
+  for (const [key, value] of params.entries()) {
+    if (isSensitiveQueryKey(key)) {
+      dropped = true;
+      continue;
+    }
+    if (value.includes(';')) {
+      const [first, ...segments] = value.split(';');
+      const safe = segments.filter((segment) => {
+        const eq = segment.indexOf('=');
+        const segmentKey = eq > 0 ? segment.slice(0, eq) : '';
+        if (segmentKey && isSensitiveQueryKey(segmentKey)) {
+          dropped = true;
+          return false;
+        }
+        return true;
+      });
+      kept.push([key, [first ?? '', ...safe].join(';')]);
+    } else {
+      kept.push([key, value]);
+    }
+  }
+  if (!dropped) return false;
+  for (const key of [...params.keys()]) params.delete(key);
+  for (const [key, value] of kept) params.append(key, value);
+  return true;
+}
+
+function stripCredentialsFallback(source: string): string {
+  // Scheme-less/relative source: strip any userinfo and drop
+  // sensitive ?/# parameters, keeping the rest byte-identical.
+  let rest = source.replace(/^(\/\/)[^/@\s]+@/, '$1');
+  let changed = rest !== source;
+  const hashAt = rest.indexOf('#');
+  const fragment = hashAt >= 0 ? rest.slice(hashAt + 1) : '';
+  if (fragment.includes('=')) {
+    const params = new URLSearchParams(fragment);
+    if (dropSensitiveParams(params)) {
+      changed = true;
+      const kept = params.toString();
+      rest = rest.slice(0, hashAt) + (kept ? `#${kept}` : '');
+    }
+  }
+  const queryAt = rest.indexOf('?');
+  if (queryAt >= 0) {
+    const end = rest.indexOf('#', queryAt);
+    const query = rest.slice(queryAt + 1, end >= 0 ? end : undefined);
+    const params = new URLSearchParams(query);
+    if (dropSensitiveParams(params)) {
+      changed = true;
+      const kept = params.toString();
+      rest = rest.slice(0, queryAt) + (kept ? `?${kept}` : '') + (end >= 0 ? rest.slice(end) : '');
+    }
+  }
+  return changed ? rest : source;
+}
+
+/**
+ * Remove credentials from a source identity entirely (userinfo plus
+ * sensitive query/fragment parameters, incl. signed-URL `X-Amz-*` /
+ * `X-Goog-*`), for portable interchange: playlist/library/bookmark
+ * export and import. Unlike `redactStreamUrl` (display masking, the
+ * entry stays recognisable), an exported file must not carry a usable
+ * or masked secret, and an imported signed URL must not persist raw.
+ * Credential-free sources return byte-identical (no normalisation),
+ * so local paths and plain URLs round-trip unchanged.
+ */
+export function stripStreamUrlCredentials(source: string): string {
+  const url = parseUrl(source);
+  if (!url) return stripCredentialsFallback(source);
+  let stripped = false;
+  if (url.username || url.password) {
+    url.username = '';
+    url.password = '';
+    stripped = true;
+  }
+  if (dropSensitiveParams(url.searchParams)) stripped = true;
+  const fragment = fragmentParams(url.hash);
+  if (fragment && dropSensitiveParams(fragment)) {
+    stripped = true;
+    const rest = fragment.toString();
+    url.hash = rest ? `#${rest}` : '';
+  }
+  return stripped ? url.toString() : source;
+}
+
+/**
  * Mask credential-shaped substrings inside free text (log lines,
  * errors): userinfo passwords, Bearer/Basic and other Authorization
  * schemes, api-key/cookie headers, JSON `"key": "value"` pairs, and
