@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -419,15 +420,14 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
             </label>
             <label className="flex items-center gap-1">
               Gamma
-              <input
+              <NumericInput
                 aria-label="Custom RGB gamma"
                 className={inputCls}
-                type="number"
-                step="0.1"
-                min="0.5"
-                max="3.5"
+                step={0.1}
+                min={0.5}
+                max={3.5}
                 value={customGamma}
-                onChange={(e) => setCustomGamma(Number(e.target.value))}
+                onChange={setCustomGamma}
               />
             </label>
           </div>
@@ -471,14 +471,13 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
             ).map(([label, value, set]) => (
               <label key={label} className="flex items-center gap-1">
                 {label}
-                <input
+                <NumericInput
                   aria-label={label}
                   className={inputCls}
-                  type="number"
-                  min="0"
-                  max="100"
+                  min={0}
+                  max={100}
                   value={value}
-                  onChange={(e) => set(Number(e.target.value))}
+                  onChange={(next) => set(next)}
                 />
               </label>
             ))}

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
   colourPolicyMode,
@@ -566,14 +567,13 @@ export function AccessFormatsSection({
               {jp2Container !== 'j2k' && (
                 <label className={rowCls}>
                   <span className={labelCls}>Resolution dpi</span>
-                  <input
-                    type="number"
+                  <NumericInput
                     className={inputCls}
                     min={1}
                     max={100000}
                     value={jp2ResolutionDpi}
                     aria-label="JPEG 2000 capture resolution dpi"
-                    onChange={(e) => setJp2ResolutionDpi(Number(e.target.value))}
+                    onChange={setJp2ResolutionDpi}
                   />
                 </label>
               )}
