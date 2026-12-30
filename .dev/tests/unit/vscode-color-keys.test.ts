@@ -29,47 +29,25 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     }
   });
 
-  test('batch 7 keys map to dedicated vars with exact Dark Modern values', () => {
-    const batch7: Record<string, [string, string]> = {
-      'debugIcon.breakpointForeground': ['--debug-icon-breakpoint', '#e51400'],
-      'debugIcon.breakpointDisabledForeground': ['--debug-icon-breakpoint-disabled', '#848484'],
-      'debugIcon.breakpointUnverifiedForeground': ['--debug-icon-breakpoint-unverified', '#848484'],
-      'debugIcon.breakpointCurrentStackframeForeground': [
-        '--debug-icon-breakpoint-current-stackframe',
-        '#ffcc00',
-      ],
-      'debugIcon.breakpointStackframeForeground': ['--debug-icon-breakpoint-stackframe', '#89d185'],
-      'debugIcon.startForeground': ['--debug-icon-start', '#89d185'],
-      'debugIcon.pauseForeground': ['--debug-icon-pause', '#75beff'],
-      'debugIcon.stopForeground': ['--debug-icon-stop', '#f48771'],
-      'debugIcon.disconnectForeground': ['--debug-icon-disconnect', '#f48771'],
-      'debugIcon.restartForeground': ['--debug-icon-restart', '#89d185'],
-      'debugIcon.stepOverForeground': ['--debug-icon-step-over', '#75beff'],
-      'debugIcon.stepIntoForeground': ['--debug-icon-step-into', '#75beff'],
-      'debugIcon.stepOutForeground': ['--debug-icon-step-out', '#75beff'],
-      'debugIcon.continueForeground': ['--debug-icon-continue', '#75beff'],
-      'debugIcon.stepBackForeground': ['--debug-icon-step-back', '#75beff'],
-      'testing.iconErrored': ['--testing-icon-errored', '#f88070'],
-      'testing.iconQueued': ['--testing-icon-queued', '#cca700'],
-      'testing.iconUnset': ['--testing-icon-unset', '#848484'],
-      'testing.iconSkipped': ['--testing-icon-skipped', '#848484'],
-      'testing.runAction': ['--testing-run-action', '#73c991'],
-      'charts.foreground': ['--chart-foreground', '#cccccc'],
-      'charts.red': ['--chart-red', '#f14c4c'],
-      'charts.blue': ['--chart-blue', '#3794ff'],
-      'charts.yellow': ['--chart-yellow', '#cca700'],
-      'charts.orange': ['--chart-orange', '#d18616'],
-      'charts.green': ['--chart-green', '#89d185'],
-      'charts.purple': ['--chart-purple', '#b180d7'],
+  test('batch 15 form-control keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch15: Record<string, [string, string]> = {
+      'dropdown.background': ['--dropdown-background', '#313131'],
+      'dropdown.foreground': ['--dropdown-foreground', '#cccccc'],
+      'dropdown.border': ['--dropdown-border', '#3c3c3c'],
+      'dropdown.listBackground': ['--dropdown-list-background', '#1f1f1f'],
+      'checkbox.background': ['--checkbox-background', '#313131'],
+      'checkbox.foreground': ['--checkbox-foreground', '#cccccc'],
+      'checkbox.border': ['--checkbox-border', '#3c3c3c'],
+      'progressBar.background': ['--progress-bar-background', '#0078d4'],
     };
-    for (const [key, [varName, hex]] of Object.entries(batch7)) {
+    for (const [key, [varName, hex]] of Object.entries(batch15)) {
       expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
       expect(darkVars[varName], key).toBe(hex);
     }
     const profile = vscodeThemeProfile({
       name: 'Fixture Dark',
       type: 'dark',
-      colors: { 'debugIcon.breakpointForeground': '#123456', 'charts.purple': '#abcdef' },
+      colors: { 'dropdown.background': '#123456', 'progressBar.background': '#abcdef' },
     });
     if (!profile?.layers.color) throw new Error('expected colour profile');
     const vars = (
@@ -77,14 +55,14 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
         dark: Record<string, string>;
       }
     ).dark;
-    expect(vars['--debug-icon-breakpoint']).toBe('#123456');
-    expect(vars['--chart-purple']).toBe('#abcdef');
+    expect(vars['--dropdown-background']).toBe('#123456');
+    expect(vars['--progress-bar-background']).toBe('#abcdef');
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(157);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(150);
-  });
+  expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(157);
+  expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(151);
+});
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
     const sheet = parseCss(

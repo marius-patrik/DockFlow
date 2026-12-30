@@ -6328,3 +6328,25 @@ html[data-high-contrast="on"] :focus-visible {
   border-color: var(--merge-border);
 }
 
+
+
+/* VS Code §29 batch 15 consumers: form-control surfaces paint from the
+   dedicated vars when stamped; stock vars alias input/foreground/
+   popover/primary, so unchanged by default. */
+[data-dropdown] {
+  background: var(--dropdown-background);
+  color: var(--dropdown-foreground);
+  border-color: var(--dropdown-border);
+}
+[data-dropdown-list] {
+  background: var(--dropdown-list-background);
+}
+[data-checkbox] {
+  background: var(--checkbox-background);
+  color: var(--checkbox-foreground);
+  border-color: var(--checkbox-border);
+}
+[data-progress-bar] {
+  background: var(--progress-bar-background);
+}
+

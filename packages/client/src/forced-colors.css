@@ -112,6 +112,14 @@
     --breadcrumb-hover-foreground: ButtonText;
     --button-hover-background: ButtonFace;
     --input-option-active-background: Highlight;
+    --dropdown-background: Field;
+    --dropdown-foreground: CanvasText;
+    --dropdown-border: CanvasText;
+    --dropdown-list-background: Canvas;
+    --checkbox-background: Field;
+    --checkbox-foreground: CanvasText;
+    --checkbox-border: CanvasText;
+    --progress-bar-background: Highlight;
     --scrollbar-thumb: GrayText;
     --scrollbar-thumb-hover: CanvasText;
     --scrollbar-thumb-active: CanvasText;

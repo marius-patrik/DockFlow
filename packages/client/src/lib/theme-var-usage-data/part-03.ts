@@ -577,4 +577,28 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
+  '--dropdown-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--dropdown-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--dropdown-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--dropdown-list-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
 };

@@ -26,6 +26,14 @@ settings:
       --info: "#3794ff"
       --border: "#2b2b2b"
       --input: "#3c3c3c"
+      --dropdown-background: "#313131"
+      --dropdown-foreground: "#cccccc"
+      --dropdown-border: "#3c3c3c"
+      --dropdown-list-background: "#1f1f1f"
+      --checkbox-background: "#313131"
+      --checkbox-foreground: "#cccccc"
+      --checkbox-border: "#3c3c3c"
+      --progress-bar-background: "#0078d4"
       --input-padding-x: 0.375rem
       --input-padding-y: 0.125rem
       --form-field-gap: 0.375rem

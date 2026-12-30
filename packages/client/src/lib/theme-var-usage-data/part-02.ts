@@ -149,6 +149,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--checkbox-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--checkbox-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--checkbox-checked-background': [
     {
       area: 'index.css',
@@ -156,6 +168,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--checkbox-checked-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--checkbox-foreground': [
     {
       area: 'index.css',
       count: 1,

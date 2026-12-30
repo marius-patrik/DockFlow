@@ -928,6 +928,14 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `merge.commonHeaderBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
 - [x] Colour key `merge.commonContentBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
 - [x] Colour key `merge.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `dropdown.background` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `dropdown.foreground` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `dropdown.border` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `dropdown.listBackground` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `checkbox.background` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `checkbox.foreground` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `checkbox.border` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `progressBar.background` — colour batch 15 (form controls): dedicated general var + consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 

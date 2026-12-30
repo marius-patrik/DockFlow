@@ -51,6 +51,14 @@
   --list-focus-background: var(--highlight-fill);
   --input-background: transparent;
   --input-placeholder-foreground: var(--muted-foreground);
+  --dropdown-background: var(--input-background);
+  --dropdown-foreground: var(--foreground);
+  --dropdown-border: var(--input);
+  --dropdown-list-background: var(--popover);
+  --checkbox-background: var(--input-background);
+  --checkbox-foreground: var(--foreground);
+  --checkbox-border: var(--input);
+  --progress-bar-background: var(--primary);
   --selection-background: var(--selection);
   --error-foreground: color-mix(in oklch, var(--destructive) 60%, var(--foreground));
   --list-highlight-foreground: color-mix(in oklch, var(--ring) 60%, var(--foreground));
