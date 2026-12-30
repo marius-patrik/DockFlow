@@ -778,6 +778,9 @@ async function checkCi(dir: string): Promise<void> {
     });
     if (transition) log(transition);
   };
+  // Filter to CI server-side: unfiltered lists flood with per-PR
+  // "Update PR branches" runs on the same head, hiding the CI run
+  // past the limit and pinning landing on a superseded red head.
   const runsResult = await ghJson([
     'run',
     'list',
@@ -785,8 +788,10 @@ async function checkCi(dir: string): Promise<void> {
     'dev',
     '--commit',
     sha,
+    '--workflow',
+    'CI',
     '--limit',
-    '20',
+    '5',
     '--json',
     'workflowName,status,conclusion,databaseId',
   ]);
