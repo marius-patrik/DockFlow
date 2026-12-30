@@ -15,7 +15,7 @@ export interface PreferencesSession {
 export interface ServerSettingsRecord {
   data: SettingsValues | null;
   updatedAt: string | null;
-  version: number;
+  version: number | null;
 }
 
 export interface SaveSettingsInput {

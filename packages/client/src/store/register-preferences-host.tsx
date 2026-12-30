@@ -104,13 +104,34 @@ registerPreferencesHost({
   },
   useServerSettings: (enabled) => {
     const trpc = useTRPC();
-    return useQuery({ ...trpc.settings.get.queryOptions(), enabled });
+    const query = useQuery({ ...trpc.settings.get.queryOptions(), enabled });
+    return {
+      data: query.data
+        ? {
+            data: query.data.data as Record<string, unknown> | null,
+            updatedAt: query.data.updatedAt,
+            version: query.data.version,
+          }
+        : undefined,
+    };
   },
   useSettingsApi: () => {
     const client = useTRPCClient();
     return {
-      saveSettings: (input) => client.settings.save.mutate(input),
-      fetchServerSettings: () => client.settings.get.query(),
+      saveSettings: (input) =>
+        client.settings.save.mutate({
+          data: input.data,
+          ...(input.baseUpdatedAt !== undefined ? { baseUpdatedAt: input.baseUpdatedAt } : {}),
+          ...(input.baseVersion !== undefined ? { baseVersion: input.baseVersion } : {}),
+        }),
+      fetchServerSettings: async () => {
+        const record = await client.settings.get.query();
+        return {
+          data: record.data as Record<string, unknown> | null,
+          updatedAt: record.updatedAt,
+          version: record.version,
+        };
+      },
     };
   },
   usePluginsApi: (options) => {
