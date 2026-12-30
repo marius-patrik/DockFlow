@@ -88,6 +88,12 @@ import {
   findRecipientInPreview,
 } from '@dockflow/client/lib/document/mailings-check';
 import { EDIT_FILTER_OPERATORS, editRecipients } from '@dockflow/client/lib/document/mailings-edit';
+import {
+  EMAIL_FORMATS,
+  finishMergeEmailPlan,
+  finishMergePrintPlan,
+  finishMergeToDocument,
+} from '@dockflow/client/lib/document/mailings-finish';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
@@ -241,6 +247,51 @@ export const documentProceduresPart01 = {
           .filter((_, i) => table.included[i])
           .map((r) => addressBlock(r, mapping));
         return { label, sheet: label ? labelSheet(label, addresses) : [] };
+      }),
+    finish: protectedProcedure
+      .input(
+        z.object({
+          template: z.string().max(2_000_000),
+          table: z.unknown(),
+          mode: z.enum(['new-document', 'print', 'email']),
+          selection: z
+            .union([
+              z.object({ kind: z.literal('all') }),
+              z.object({ kind: z.literal('current'), index: z.number().int().min(0).max(4999) }),
+              z.object({
+                kind: z.literal('range'),
+                from: z.number().int().min(-9999).max(9999),
+                to: z.number().int().min(-9999).max(9999),
+              }),
+            ])
+            .optional(),
+          sectionBreak: z.enum(['next-page', 'continuous', 'none']).optional(),
+          copies: z.number().int().min(1).max(99).optional(),
+          toField: z.string().max(200).optional(),
+          subject: z.string().max(2000).optional(),
+          format: z.enum(EMAIL_FORMATS).optional(),
+          attachmentName: z.string().max(200).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        if (input.mode === 'print')
+          return finishMergePrintPlan(input.template, table, {
+            selection: input.selection,
+            copies: input.copies,
+          });
+        if (input.mode === 'email')
+          return finishMergeEmailPlan(input.template, table, {
+            selection: input.selection,
+            toField: input.toField,
+            subject: input.subject,
+            format: input.format,
+            attachmentName: input.attachmentName,
+          });
+        return finishMergeToDocument(input.template, table, {
+          selection: input.selection,
+          sectionBreak: input.sectionBreak,
+        });
       }),
     editRecipients: protectedProcedure
       .input(
