@@ -104,6 +104,30 @@
   --peek-view-editor-match-highlight-border: transparent;
   --merge-current-header-background: color-mix(in oklch, var(--success) 35%, transparent);
   --merge-incoming-header-background: color-mix(in oklch, var(--info) 35%, transparent);
+  /* Diff */
+  --diff-editor-inserted-line-background: var(--diff-code-insert-background-color);
+  --diff-editor-removed-line-background: var(--diff-code-delete-background-color);
+  --diff-editor-inserted-text-border: transparent;
+  --diff-editor-removed-text-border: transparent;
+  --diff-editor-overview-inserted-foreground: var(--success);
+  --diff-editor-overview-removed-foreground: var(--destructive);
+  --diff-editor-border: var(--border);
+  --diff-editor-diagonal-fill: color-mix(in oklch, var(--border) 70%, transparent);
+  --diff-editor-unchanged-region-background: var(--sidebar);
+  --diff-editor-unchanged-region-foreground: var(--foreground);
+  --diff-editor-unchanged-code-background: #74747429;
+  --diff-editor-unchanged-region-shadow: #000000;
+  --diff-editor-move-border: #8b8b8b9c;
+  --diff-editor-move-active-border: #ffa500;
+  --multi-diff-editor-header-background: var(--tab-background);
+  --multi-diff-editor-background: var(--editor-background);
+  --multi-diff-editor-border: var(--border);
+  /* Editor */
+  --merge-current-content-background: color-mix(in oklch, var(--success) 16%, transparent);
+  --merge-incoming-content-background: color-mix(in oklch, var(--info) 16%, transparent);
+  --merge-common-header-background: color-mix(in oklch, var(--muted-foreground) 40%, transparent);
+  --merge-common-content-background: color-mix(in oklch, var(--muted-foreground) 16%, transparent);
+  --merge-border: var(--border);
   /* Shell */
   --titlebar-inactive-background: var(--titlebar-background);
   --sidebar: oklch(0.06 0 0);
@@ -1069,6 +1093,9 @@
   --peek-view-result-line-foreground: #646465;
   --peek-view-result-selection-foreground: #6c6c6c;
   --peek-view-editor-match-highlight-background: #f5d802de;
+  /* Diff */
+  --diff-editor-unchanged-code-background: #b8b8b829;
+  --diff-editor-unchanged-region-shadow: #737373bf;
   /* Shell */
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);

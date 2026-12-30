@@ -897,6 +897,30 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `peekViewEditorStickyScrollGutter.background` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
 - [x] Colour key `peekViewEditor.matchHighlightBackground` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
 - [x] Colour key `peekViewEditor.matchHighlightBorder` — colour keys batch 13: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.insertedLineBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.removedLineBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.insertedTextBorder` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.removedTextBorder` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditorGutter.insertedLineBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditorGutter.removedLineBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditorOverview.insertedForeground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditorOverview.removedForeground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.diagonalFill` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.unchangedRegionBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.unchangedRegionForeground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.unchangedCodeBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.unchangedRegionShadow` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.move.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `diffEditor.moveActive.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `multiDiffEditor.headerBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `multiDiffEditor.background` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `multiDiffEditor.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.currentContentBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.incomingContentBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.commonHeaderBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.commonContentBackground` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
+- [x] Colour key `merge.border` — colour keys batch 14: dedicated general theme var + Monaco/CSS consumer, VS Code profile sets exact Dark Modern/registry value, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 

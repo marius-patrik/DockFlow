@@ -6253,3 +6253,78 @@ html[data-high-contrast="on"] :focus-visible {
   border-color: var(--peek-view-editor-match-highlight-border);
 }
 
+
+
+/* VS Code §29 batch 14 consumers: diff/merge colours paint elements
+   stamped with the matching data attribute; Monaco reads the same
+   vars through monaco-theme-palette. Stock vars alias the existing
+   diff/status/surface colours, so no change by default. */
+[data-diff-editor="inserted-line"] {
+  background-color: var(--diff-editor-inserted-line-background);
+}
+[data-diff-editor="removed-line"] {
+  background-color: var(--diff-editor-removed-line-background);
+}
+[data-diff-editor="inserted-text"] {
+  border-color: var(--diff-editor-inserted-text-border);
+}
+[data-diff-editor="removed-text"] {
+  border-color: var(--diff-editor-removed-text-border);
+}
+[data-diff-editor="gutter-inserted-line"] {
+  background-color: var(--diff-gutter-insert-background-color);
+}
+[data-diff-editor="gutter-removed-line"] {
+  background-color: var(--diff-gutter-delete-background-color);
+}
+[data-diff-editor="overview-inserted"] {
+  color: var(--diff-editor-overview-inserted-foreground);
+}
+[data-diff-editor="overview-removed"] {
+  color: var(--diff-editor-overview-removed-foreground);
+}
+[data-diff-editor="border"] {
+  border-color: var(--diff-editor-border);
+}
+[data-diff-editor="diagonal-fill"] {
+  background-color: var(--diff-editor-diagonal-fill);
+}
+[data-diff-editor="unchanged-region"] {
+  background-color: var(--diff-editor-unchanged-region-background);
+  color: var(--diff-editor-unchanged-region-foreground);
+  box-shadow: inset 0 0 0 1px var(--diff-editor-unchanged-region-shadow);
+}
+[data-diff-editor="unchanged-code"] {
+  background-color: var(--diff-editor-unchanged-code-background);
+}
+[data-diff-editor="move"] {
+  border-color: var(--diff-editor-move-border);
+}
+[data-diff-editor="move-active"] {
+  border-color: var(--diff-editor-move-active-border);
+}
+[data-multi-diff-editor="header"] {
+  background-color: var(--multi-diff-editor-header-background);
+}
+[data-multi-diff-editor="background"] {
+  background-color: var(--multi-diff-editor-background);
+}
+[data-multi-diff-editor="border"] {
+  border-color: var(--multi-diff-editor-border);
+}
+[data-merge="current-content"] {
+  background-color: var(--merge-current-content-background);
+}
+[data-merge="incoming-content"] {
+  background-color: var(--merge-incoming-content-background);
+}
+[data-merge="common-header"] {
+  background-color: var(--merge-common-header-background);
+}
+[data-merge="common-content"] {
+  background-color: var(--merge-common-content-background);
+}
+[data-merge="border"] {
+  border-color: var(--merge-border);
+}
+

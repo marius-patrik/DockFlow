@@ -643,4 +643,52 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--merge-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--merge-common-content-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--merge-common-header-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--merge-current-content-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--merge-incoming-content-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--multi-diff-editor-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--multi-diff-editor-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--multi-diff-editor-header-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
 };

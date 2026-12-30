@@ -629,4 +629,100 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--diff-editor-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-diagonal-fill': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-inserted-line-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-inserted-text-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-move-active-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-move-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-overview-inserted-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-overview-removed-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-removed-line-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-removed-text-border': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-unchanged-code-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-unchanged-region-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-unchanged-region-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-editor-unchanged-region-shadow': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-gutter-delete-background-color': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--diff-gutter-insert-background-color': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
 };

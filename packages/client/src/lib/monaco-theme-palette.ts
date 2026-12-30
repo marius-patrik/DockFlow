@@ -151,6 +151,52 @@ export function monacoThemePalette(dark: boolean) {
     '--diff-code-delete-edit-background-color',
     dark ? '#6e2a2a' : '#fdb8c0',
   );
+  const diffInsertedLineBackground = hexVar('--diff-editor-inserted-line-background', diffInsert);
+  const diffRemovedLineBackground = hexVar('--diff-editor-removed-line-background', diffDelete);
+  const diffInsertedTextBorder = hexVar('--diff-editor-inserted-text-border', '#00000000');
+  const diffRemovedTextBorder = hexVar('--diff-editor-removed-text-border', '#00000000');
+  const diffOverviewInsertedForeground = hexVar(
+    '--diff-editor-overview-inserted-foreground',
+    success,
+  );
+  const diffOverviewRemovedForeground = hexVar(
+    '--diff-editor-overview-removed-foreground',
+    destructive,
+  );
+  const diffEditorBorder = hexVar('--diff-editor-border', border);
+  const diffDiagonalFill = hexVar('--diff-editor-diagonal-fill', withAlpha(border, 0.7));
+  const diffUnchangedRegionBackground = hexVar(
+    '--diff-editor-unchanged-region-background',
+    widgetBg,
+  );
+  const diffUnchangedRegionForeground = hexVar('--diff-editor-unchanged-region-foreground', fg);
+  const diffUnchangedCodeBackground = hexVar(
+    '--diff-editor-unchanged-code-background',
+    withAlpha(mutedFg, 0.16),
+  );
+  const diffUnchangedRegionShadow = hexVar('--diff-editor-unchanged-region-shadow', '#000000');
+  const diffMoveBorder = hexVar('--diff-editor-move-border', mutedFg);
+  const diffMoveActiveBorder = hexVar('--diff-editor-move-active-border', warning);
+  const multiDiffHeaderBackground = hexVar('--multi-diff-editor-header-background', widgetBg);
+  const multiDiffBackground = hexVar('--multi-diff-editor-background', bg);
+  const multiDiffBorder = hexVar('--multi-diff-editor-border', border);
+  const mergeCurrentContentBackground = hexVar(
+    '--merge-current-content-background',
+    withAlpha(success, 0.16),
+  );
+  const mergeIncomingContentBackground = hexVar(
+    '--merge-incoming-content-background',
+    withAlpha(info, 0.16),
+  );
+  const mergeCommonHeaderBackground = hexVar(
+    '--merge-common-header-background',
+    withAlpha(mutedFg, 0.4),
+  );
+  const mergeCommonContentBackground = hexVar(
+    '--merge-common-content-background',
+    withAlpha(mutedFg, 0.16),
+  );
+  const mergeBorder = hexVar('--merge-border', border);
   return {
     bg,
     fg,
@@ -222,6 +268,28 @@ export function monacoThemePalette(dark: boolean) {
     peekViewEditorMatchHighlightBorder,
     mergeCurrentHeaderBackground,
     mergeIncomingHeaderBackground,
+    diffInsertedLineBackground,
+    diffRemovedLineBackground,
+    diffInsertedTextBorder,
+    diffRemovedTextBorder,
+    diffOverviewInsertedForeground,
+    diffOverviewRemovedForeground,
+    diffEditorBorder,
+    diffDiagonalFill,
+    diffUnchangedRegionBackground,
+    diffUnchangedRegionForeground,
+    diffUnchangedCodeBackground,
+    diffUnchangedRegionShadow,
+    diffMoveBorder,
+    diffMoveActiveBorder,
+    multiDiffHeaderBackground,
+    multiDiffBackground,
+    multiDiffBorder,
+    mergeCurrentContentBackground,
+    mergeIncomingContentBackground,
+    mergeCommonHeaderBackground,
+    mergeCommonContentBackground,
+    mergeBorder,
     primary,
     primaryForeground,
     // Minimap foreground opacity var (§T); 0.75 = the previous fixed

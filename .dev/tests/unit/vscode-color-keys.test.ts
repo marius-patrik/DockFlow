@@ -82,8 +82,8 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(163);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(156);
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(174);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(167);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
@@ -269,6 +269,76 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     ).dark;
     expect(vars['--peek-view-border']).toBe('#123456');
     expect(vars['--titlebar-inactive-background']).toBe('#abcdef');
+  });
+
+  test('batch 14 diff/merge keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch14: Record<string, [string, string]> = {
+      'diffEditor.insertedLineBackground': ['--diff-editor-inserted-line-background', '#9bb95533'],
+      'diffEditor.removedLineBackground': ['--diff-editor-removed-line-background', '#ff000033'],
+      'diffEditor.insertedTextBorder': ['--diff-editor-inserted-text-border', 'transparent'],
+      'diffEditor.removedTextBorder': ['--diff-editor-removed-text-border', 'transparent'],
+      'diffEditorGutter.insertedLineBackground': [
+        '--diff-gutter-insert-background-color',
+        '#9bb95533',
+      ],
+      'diffEditorGutter.removedLineBackground': [
+        '--diff-gutter-delete-background-color',
+        '#ff000033',
+      ],
+      'diffEditorOverview.insertedForeground': [
+        '--diff-editor-overview-inserted-foreground',
+        '#9ccc2c66',
+      ],
+      'diffEditorOverview.removedForeground': [
+        '--diff-editor-overview-removed-foreground',
+        '#ff000066',
+      ],
+      'diffEditor.border': ['--diff-editor-border', 'transparent'],
+      'diffEditor.diagonalFill': ['--diff-editor-diagonal-fill', '#cccccc33'],
+      'diffEditor.unchangedRegionBackground': [
+        '--diff-editor-unchanged-region-background',
+        '#181818',
+      ],
+      'diffEditor.unchangedRegionForeground': [
+        '--diff-editor-unchanged-region-foreground',
+        '#cccccc',
+      ],
+      'diffEditor.unchangedCodeBackground': [
+        '--diff-editor-unchanged-code-background',
+        '#74747429',
+      ],
+      'diffEditor.unchangedRegionShadow': ['--diff-editor-unchanged-region-shadow', '#000000'],
+      'diffEditor.move.border': ['--diff-editor-move-border', '#8b8b8b9c'],
+      'diffEditor.moveActive.border': ['--diff-editor-move-active-border', '#ffa500'],
+      'multiDiffEditor.headerBackground': ['--multi-diff-editor-header-background', '#262626'],
+      'multiDiffEditor.background': ['--multi-diff-editor-background', '#1f1f1f'],
+      'multiDiffEditor.border': ['--multi-diff-editor-border', '#2b2b2b'],
+      'merge.currentContentBackground': ['--merge-current-content-background', '#40c8ae33'],
+      'merge.incomingContentBackground': ['--merge-incoming-content-background', '#40a6ff33'],
+      'merge.commonHeaderBackground': ['--merge-common-header-background', '#60606066'],
+      'merge.commonContentBackground': ['--merge-common-content-background', '#60606029'],
+      'merge.border': ['--merge-border', 'transparent'],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch14)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: {
+        'diffEditor.insertedLineBackground': '#123456',
+        'merge.commonHeaderBackground': '#abcdef',
+      },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--diff-editor-inserted-line-background']).toBe('#123456');
+    expect(vars['--merge-common-header-background']).toBe('#abcdef');
   });
 
   test('batch 13 peek view keys map to dedicated vars with exact Dark Modern values', () => {
