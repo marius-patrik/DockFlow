@@ -10,8 +10,8 @@ import {
   pinnedItemFromNode,
   pinnedItemsProfileUrl,
   planPinnedItemsChange,
-  resolveSocialPreviewImageUrl,
   readSocialPreviewImageBytes,
+  resolveSocialPreviewImageUrl,
   sniffSocialPreviewFormat,
   socialPreviewContentType,
   socialPreviewDimensions,
@@ -209,22 +209,22 @@ describe('github discovery', () => {
   });
 
   test('private hostnames refused', () => {
-  for (const host of [
-    'localhost',
-    'x.local',
-    '10.0.0.5',
-    '172.16.1.1',
-    '192.168.1.1',
-    '127.0.0.1',
-    '169.254.1.1',
-    '100.64.0.1',
-    '::1',
-    'fe80::1',
-  ])
-    expect(isPrivateHostname(host)).toBe(true);
-  expect(isPrivateHostname('github.com')).toBe(false);
-  expect(isPrivateHostname('8.8.8.8')).toBe(false);
-});
+    for (const host of [
+      'localhost',
+      'x.local',
+      '10.0.0.5',
+      '172.16.1.1',
+      '192.168.1.1',
+      '127.0.0.1',
+      '169.254.1.1',
+      '100.64.0.1',
+      '::1',
+      'fe80::1',
+    ])
+      expect(isPrivateHostname(host)).toBe(true);
+    expect(isPrivateHostname('github.com')).toBe(false);
+    expect(isPrivateHostname('8.8.8.8')).toBe(false);
+  });
 
   test('import source validation', () => {
     expect(parseImportSource('https://gitlab.com/group/my repo.git')?.suggestedName).toBe(
