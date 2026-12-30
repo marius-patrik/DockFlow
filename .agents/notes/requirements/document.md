@@ -592,7 +592,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 ### Mail Merge workflow
 
 - [x] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
-- [x] Step-by-step Mail Merge Wizard (6 steps)
+- [x] Step-by-step Mail Merge Wizard (6 steps; gated state machine `mailings-wizard.ts` — named blockers, furthest-step revisits, finish readiness, unit-tested)
 - [ ] Select recipients (partial: Mailings bar picker — type new list, existing list file/paste with named Excel/Access server-convert refusal, contacts JSON — over `mailings-select.ts` outcome engine, unit-tested; server conversion + contacts provider remain): type new list, existing list, contacts
 - [ ] Existing list sources: Excel, CSV, Access, Outlook contacts, server data source — classification/routes unit-tested on branch agent/annie-even-74-76-r2340; server data source + Excel/Access conversion remain
 - [x] New address list editor: fields, add/remove/rename/reorder columns, add/remove records, edit cells — Mailings bar editor grid over `mailings-recipients.ts` operations, unit-tested
