@@ -26,8 +26,8 @@
  *   tenant unit for that data (browser, clipboard, keychain, social).
  * - `tenant-defining`: `workspaces` itself; slug is unique per owner.
  * - `owner-pk` / `composite-pk`: primary keys that are owner-scoped or
- *   composite; `layouts`/`music_queue` stay one row per account until
- *   named layouts land (§1), the rest are account state or join rows.
+ *   composite; account state or join rows. Named layouts (§1) carry a
+ *   surrogate id plus the per-account name unique below.
  */
 
 export type UniqueDisposition =
@@ -623,10 +623,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'layouts',
-    name: 'layouts:pk(user_id)',
-    columns: ['user_id'],
-    disposition: 'owner-pk',
-    reason: 'one layout blob per account until named layouts (§1) give it an id',
+    name: 'layouts_user_name_lower_idx',
+    columns: ['user_id', 'lower(name)'],
+    disposition: 'rekey-workspace',
+    reason:
+      'named layout unique per account (§1); flip leads with workspace_id, keeping per-account names inside the workspace',
+    newName: 'layouts_workspace_user_name_lower_idx',
+    newColumns: ['workspace_id', 'user_id', 'lower(name)'],
   },
   {
     table: 'music_queue',
@@ -645,13 +648,6 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   {
     table: 'user_active_host',
     name: 'user_active_host:pk(user_id)',
-    columns: ['user_id'],
-    disposition: 'owner-pk',
-    reason: OWNER_PK,
-  },
-  {
-    table: 'user_settings',
-    name: 'user_settings:pk(user_id)',
     columns: ['user_id'],
     disposition: 'owner-pk',
     reason: OWNER_PK,
@@ -698,6 +694,20 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     columns: ['conversation_id', 'user_id'],
     disposition: 'composite-pk',
     reason: PARENT,
+  },
+  {
+    table: 'user_settings',
+    name: 'user_settings:pk(user_id,key)',
+    columns: ['user_id', 'key'],
+    disposition: 'composite-pk',
+    reason: 'per-key settings rows (§1); the account is the tenant unit for own settings',
+  },
+  {
+    table: 'workspace_settings',
+    name: 'workspace_settings:pk(workspace_id,key)',
+    columns: ['workspace_id', 'key'],
+    disposition: 'composite-pk',
+    reason: 'already tenant-leading: per-key workspace defaults (§1)',
   },
 ];
 

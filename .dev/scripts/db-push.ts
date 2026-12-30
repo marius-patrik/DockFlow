@@ -208,6 +208,24 @@ if (import.meta.main) {
            where table_schema = 'public' and table_name = 'chat_messages'
              and column_name = 'sender_id') as has_sender_id`,
       );
+      // Settings/layouts named rows (database.md §1, migration
+      // 0053): a database still carrying the one-blob-per-user shape
+      // runs the data-preserving transform before drizzle-kit
+      // pushes, so the push diff is empty for these tables instead
+      // of a drop/recreate prompt over live settings/layouts.
+      // Fresh databases skip (push creates the named-row shape);
+      // transformed ones skip (no `data` column left).
+      const settingsShape = await pool.query(
+        `select exists (select 1 from information_schema.columns
+           where table_schema = 'public' and table_name = 'user_settings'
+             and column_name = 'data') as has_blob`,
+      );
+      if (settingsShape.rows[0]?.has_blob) {
+        const { SETTINGS_LAYOUTS_TRANSFORM_SQL } = await import(
+          '../../packages/server/src/db/settings-layouts-rows-sql'
+        );
+        await pool.query(SETTINGS_LAYOUTS_TRANSFORM_SQL.replaceAll('--> statement-breakpoint', ''));
+      }
       if (chatShape.rows[0]?.has_uuid_id && !chatShape.rows[0]?.has_sender_id) {
         const { chatSenderContractSql } = await import(
           '../../packages/server/src/db/chat-sender-contract-sql'
@@ -279,6 +297,12 @@ if (import.meta.main) {
       await pool.query(SHARE_RLS_SQL);
       await pool.query(CONVERSATION_PARTICIPANT_BACKFILL_SQL);
       await pool.query(NODE_SHARING_RLS_SQL);
+      // Workspace-settings defaults RLS (migration 0053) converges
+      // the same way; idempotent.
+      const { WORKSPACE_SETTINGS_RLS_SQL } = await import(
+        '../../packages/server/src/db/settings-layouts-rows-sql'
+      );
+      await pool.query(WORKSPACE_SETTINGS_RLS_SQL);
       // updated_at triggers (database.md §13): the registry in
       // updated-at-trigger-sql.ts is the same list migrations carry,
       // so a push-only host gets triggers for tables added since
