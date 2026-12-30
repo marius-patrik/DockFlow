@@ -301,4 +301,7 @@ export const cadProceduresPart04 = {
 
   /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
   history: cadHistoryRouter,
+  /** Loft depth (§4): guide rails, centreline, end conditions,
+   * closed/ruled section generation. */
+  loft: cadLoftRouter,
 };
