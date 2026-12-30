@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import sharp from 'sharp';
 import { evaluateDbAlerts } from '../../../packages/server/src/database/evaluate-db-alerts';
+import { accountErasureHandler } from '../../../packages/server/src/jobs/account-erasure-handler';
 import { audioWaveformProducer } from '../../../packages/server/src/jobs/audio-waveform-producer';
 import { builtInJobHandlers } from '../../../packages/server/src/jobs/built-in-job-handlers';
 import { derivativeKindsForUpload } from '../../../packages/server/src/jobs/derivative-plan';
@@ -113,8 +114,9 @@ const untouchableContext = {
 };
 
 describe('jobs worker', () => {
-  test('built-in handlers register export, erasure and derivatives exactly once', () => {
+  test('built-in handlers register export, erasures and derivatives exactly once', () => {
     expect(builtInJobHandlers.map((handler) => handler.kind).sort()).toEqual([
+      'account.erase',
       'media.derivative',
       'workspace.erase',
       'workspace.export',
@@ -194,6 +196,23 @@ describe('jobs worker', () => {
         untouchableContext,
       ),
     ).rejects.toThrow('payload.workspaceId must be a uuid');
+    await expect(
+      accountErasureHandler.handle(claimedJob({ payload: {} }), untouchableContext),
+    ).rejects.toThrow('payload.userId must be a non-empty string');
+    await expect(
+      accountErasureHandler.handle(
+        claimedJob({ userId: 'someone-else', payload: { userId: 'user-1' } }),
+        untouchableContext,
+      ),
+    ).rejects.toThrow('does not match the requesting user');
+    await expect(
+      accountErasureHandler.handle(
+        claimedJob({
+          payload: { userId: 'user-1', transfers: [{ workspaceId: 'nope', toUserId: 'user-2' }] },
+        }),
+        untouchableContext,
+      ),
+    ).rejects.toThrow('payload.transfers[0] must carry a workspace uuid');
     const derivative = createMediaDerivativeHandler([imageThumbnailProducer]);
     await expect(
       derivative.handle(

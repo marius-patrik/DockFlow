@@ -73,6 +73,7 @@ export function claimedJobFromRow(row: Record<string, unknown>): ClaimedJob {
 export const JOB_KINDS = {
   workspaceExport: 'workspace.export',
   workspaceErasure: 'workspace.erase',
+  accountErasure: 'account.erase',
   mediaDerivative: 'media.derivative',
 } as const;
 

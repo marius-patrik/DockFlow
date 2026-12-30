@@ -11,7 +11,7 @@
  * Run: DATABASE_URL=postgres://… bun run .dev/scripts/db-wiring-smoke.ts
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
@@ -44,10 +44,12 @@ import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store'
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
+import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
 import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
 import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';
 import { completeJob } from '../../packages/server/src/jobs/complete-job';
 import { createJobsStore } from '../../packages/server/src/jobs/create-jobs-store';
+import { enqueueAccountErasure } from '../../packages/server/src/jobs/enqueue-account-erasure';
 import { enqueueJob } from '../../packages/server/src/jobs/enqueue-job';
 import { enqueueMediaDerivative } from '../../packages/server/src/jobs/enqueue-media-derivative';
 import { enqueueWorkspaceErasure } from '../../packages/server/src/jobs/enqueue-workspace-erasure';
@@ -58,6 +60,7 @@ import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-bac
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
+import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -1388,6 +1391,231 @@ try {
       unregisteredRow?.status === 'pending',
     `poison=${poison.id} unregistered=${unregistered.id}`,
   );
+
+  // --- Async account erasure (database.md §2): recheck + audit -----
+  process.env.DOCKFLOW_USER_WORKSPACE_DIR = path.join(blobRoot, 'user-roots');
+  const neighbourId = `dbwiring-neighbour-${suffix}`;
+  await db.insert(user).values({
+    id: neighbourId,
+    name: 'DB Neighbour',
+    email: `${neighbourId}@test.invalid`,
+    emailVerified: true,
+  });
+
+  // Execution re-check: sole-member at enqueue, neighbour joins
+  // while queued without a transfer — the job must refuse whole.
+  const refusedAccountId = `dbwiring-refused-${suffix}`;
+  await db.insert(user).values({
+    id: refusedAccountId,
+    name: 'DB Refused',
+    email: `${refusedAccountId}@test.invalid`,
+    emailVerified: true,
+  });
+  const [refusedShared] = await db
+    .insert(workspaces)
+    .values({ ownerId: refusedAccountId, name: 'Refused', slug: `refused-${suffix}` })
+    .returning();
+  if (!refusedShared) throw new Error('refused workspace seed failed');
+  await db
+    .insert(workspaceMembers)
+    .values([{ workspaceId: refusedShared.id, userId: refusedAccountId, role: 'owner' }]);
+  const refusedAccountJob = await enqueueAccountErasure(db, { userId: refusedAccountId });
+  await db
+    .insert(workspaceMembers)
+    .values({ workspaceId: refusedShared.id, userId: neighbourId, role: 'member' });
+  await runWorker();
+  const [refusedAccountRow] = await db.select().from(jobs).where(eq(jobs.id, refusedAccountJob.id));
+  const [refusedStillThere] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, refusedAccountId));
+  check(
+    'account erasure handler re-plans at execution and refuses a newly-shared workspace',
+    refusedAccountRow?.status === 'pending' &&
+      (refusedAccountRow.lastError ?? '').includes(
+        'refused at execution: shared-workspace-owner',
+      ) &&
+      refusedStillThere?.id === refusedAccountId,
+    `lastError=${refusedAccountRow?.lastError}`,
+  );
+  await db.delete(jobs).where(eq(jobs.id, refusedAccountJob.id));
+  await db.delete(user).where(eq(user.id, refusedAccountId));
+
+  // Owner re-check: promoted to install owner while queued (here:
+  // enqueued directly as owner) — erasure refuses, account intact.
+  const ownerAccountId = `dbwiring-owner-${suffix}`;
+  await db.insert(user).values({
+    id: ownerAccountId,
+    name: 'DB Owner',
+    email: `${ownerAccountId}@test.invalid`,
+    emailVerified: true,
+    role: 'owner',
+  });
+  const ownerJob = await enqueueAccountErasure(db, { userId: ownerAccountId });
+  await runWorker();
+  const [ownerJobRow] = await db.select().from(jobs).where(eq(jobs.id, ownerJob.id));
+  const [ownerStillThere] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, ownerAccountId));
+  check(
+    'account erasure handler re-checks install ownership at execution',
+    ownerJobRow?.status === 'pending' &&
+      (ownerJobRow.lastError ?? '').includes('refused at execution: install-owner') &&
+      ownerStillThere?.id === ownerAccountId,
+    `lastError=${ownerJobRow?.lastError}`,
+  );
+  await db.delete(jobs).where(eq(jobs.id, ownerJob.id));
+  await db.delete(user).where(eq(user.id, ownerAccountId));
+
+  // Happy path: personal workspace erases, shared transfers to the
+  // named member, neighbour and audit trail survive.
+  const victimId = `dbwiring-victim-${suffix}`;
+  await db.insert(user).values({
+    id: victimId,
+    name: 'DB Victim',
+    email: `${victimId}@test.invalid`,
+    emailVerified: true,
+  });
+  const [victimPersonal] = await db
+    .insert(workspaces)
+    .values({
+      ownerId: victimId,
+      name: 'Personal',
+      slug: `personal-${suffix}`,
+      kind: 'personal',
+    })
+    .returning();
+  const [victimShared] = await db
+    .insert(workspaces)
+    .values({ ownerId: victimId, name: 'Shared', slug: `shared-${suffix}` })
+    .returning();
+  if (!victimPersonal || !victimShared) throw new Error('victim workspace seed failed');
+  await db.insert(workspaceMembers).values([
+    { workspaceId: victimPersonal.id, userId: victimId, role: 'owner' },
+    { workspaceId: victimShared.id, userId: victimId, role: 'owner' },
+    { workspaceId: victimShared.id, userId: neighbourId, role: 'member' },
+  ]);
+  const victimRoot = await ensureUserWorkspace(victimId);
+  await writeFile(path.join(victimRoot.files, 'note.txt'), 'erase me');
+  // Enqueue + queued audit in one transaction, exactly as
+  // admin.eraseMyAccountAsync does after its confirmation gate.
+  const accountJob = await db.transaction(async (tx) => {
+    const queued = await enqueueAccountErasure(tx, {
+      userId: victimId,
+      transfers: [{ workspaceId: victimShared.id, toUserId: neighbourId }],
+    });
+    await writeAuditAndOutbox(tx, {
+      userId: victimId,
+      actorType: 'user',
+      actorId: victimId,
+      action: 'account.erasure.queued',
+      entityType: 'user',
+      entityId: victimId,
+      metadata: { jobId: queued.id, deduped: queued.deduped },
+      topic: 'account.erasure.queued',
+      payload: { userId: victimId, jobId: queued.id },
+    });
+    return queued;
+  });
+  const accountTwin = await enqueueAccountErasure(db, {
+    userId: victimId,
+    transfers: [{ workspaceId: victimShared.id, toUserId: neighbourId }],
+  });
+  await runWorker();
+  const [accountJobRow] = await db.select().from(jobs).where(eq(jobs.id, accountJob.id));
+  const [victimAfter] = await db.select({ id: user.id }).from(user).where(eq(user.id, victimId));
+  const [personalAfter] = await db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(eq(workspaces.id, victimPersonal.id));
+  const [sharedAfter] = await db
+    .select({ ownerId: workspaces.ownerId })
+    .from(workspaces)
+    .where(eq(workspaces.id, victimShared.id));
+  const [neighbourAfter] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, neighbourId));
+  const accountAudits = await db
+    .select()
+    .from(auditEvents)
+    .where(eq(auditEvents.entityId, victimId))
+    .orderBy(asc(auditEvents.id));
+  const queuedAudit = accountAudits.find((row) => row.action === 'account.erasure.queued');
+  const erasedAudit = accountAudits.find((row) => row.action === 'account.erased');
+  const erasedOutbox = await db
+    .select()
+    .from(outboxEvents)
+    .where(eq(outboxEvents.topic, 'account.erased'));
+  const victimRootGone = await access(victimRoot.root).then(
+    () => false,
+    () => true,
+  );
+  check(
+    'worker erases account async: personal gone, shared transferred, neighbour intact, deduped',
+    accountTwin.deduped &&
+      accountTwin.id === accountJob.id &&
+      accountJobRow?.status === 'completed' &&
+      accountJobRow.userId === null &&
+      !victimAfter &&
+      !personalAfter &&
+      sharedAfter?.ownerId === neighbourId &&
+      neighbourAfter?.id === neighbourId &&
+      victimRootGone,
+    `job=${accountJob.id} status=${accountJobRow?.status} sharedOwner=${sharedAfter?.ownerId}`,
+  );
+  check(
+    'account erasure audit survives set-null with no erased identity, outbox trail kept',
+    queuedAudit?.userId === null &&
+      queuedAudit.actorId === null &&
+      erasedAudit?.userId === null &&
+      erasedAudit.actorType === 'system' &&
+      erasedAudit.actorId === `job:${accountJob.id}` &&
+      erasedOutbox.some(
+        (row) =>
+          (row.payload as Record<string, unknown>)?.userId === victimId && row.userId === null,
+      ),
+    `audits=${accountAudits.map((row) => row.action).join(',')}`,
+  );
+  // At-least-once: a re-claim after the erasure commit carries a
+  // set-null user_id; the payload id still finishes file removal
+  // and completes as a no-op.
+  await mkdir(victimRoot.files, { recursive: true });
+  await writeFile(path.join(victimRoot.files, 'leftover.txt'), 'erase me too');
+  await accountErasureHandler.handle(
+    {
+      id: accountJob.id,
+      workspaceId: null,
+      userId: null,
+      kind: 'account.erase',
+      payload: {
+        userId: victimId,
+        transfers: [{ workspaceId: victimShared.id, toUserId: neighbourId }],
+      },
+      priority: 10,
+      attempts: 2,
+      maxAttempts: 5,
+      dedupeKey: null,
+      requestId: null,
+      runAt: new Date(),
+      createdAt: new Date(),
+    },
+    workerContext,
+  );
+  const leftoverGone = await access(victimRoot.root).then(
+    () => false,
+    () => true,
+  );
+  check('re-claimed account erasure job no-ops and finishes file removal', leftoverGone);
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
+    await tx.delete(auditEvents).where(eq(auditEvents.entityId, victimId));
+  });
+  await db.execute(sql`delete from outbox_events where payload->>'userId' = ${victimId}`);
+  await db.delete(jobs).where(eq(jobs.id, accountJob.id));
+  await db.delete(user).where(eq(user.id, neighbourId));
+  delete process.env.DOCKFLOW_USER_WORKSPACE_DIR;
 
   // --- Observability snapshot (database.md §21) against live PG -----
   const snapshot = await collectDbObservability({
