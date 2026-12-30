@@ -132,7 +132,7 @@ export function KicadPanelSections({ state }: { state: KicadPanelState }) {
           }}
         />
       ) : subEditor === 'outputs' ? (
-        <OutputsPanel board={board} schematic={schematic} />
+        <OutputsPanel board={board} schematic={schematic} onBoardChange={setBoard} />
       ) : subEditor === 'transfer' ? (
         <TransferPanel
           board={board}

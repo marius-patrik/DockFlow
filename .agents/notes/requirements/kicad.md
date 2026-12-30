@@ -505,7 +505,7 @@ with simulation and output generation on the server.
 - [x] Zone clearance, min thickness, thermal relief settings — slice 24 (clearance halos, min-thickness opening, thermal gap/spoke width)
 - [x] Thermal relief: gap, spoke width, spoke count/angle — slice 24 engine + panel fields
 - [x] Pad connection styles: thermal, solid, none, THT thermal — slice 24, round-trips `connect_pads`
-- [ ] Zone refill (B) all / selected, refill on save/export option — partial slice 24: B/refill-all + refill-selected via server fill + policy toggles sync per account via `kicad.zoneRefillPolicy` in the Postgres settings record with local mirror (profile-sync tranche 2026-12-30, verified .dev/tests/unit/profile-sync.test.ts); save/export hooks remain
+- [x] Zone refill (B) all / selected, refill on save/export option — slice 24 B/refill-all + refill-selected via server fill; policy toggles sync per account via `kicad.zoneRefillPolicy` in the Postgres settings record with local mirror (profile-sync tranche 2026-12-30, verified .dev/tests/unit/profile-sync.test.ts); save/export hooks wired 2026-12-30: refill-on-save before project archive, Save As and snapshot, refill-on-export before board .kicad_pcb export, fabrication bundle, manufacturing outputs (jobs/fab/variant/assembly) and DXF/STEP/IDF/SVG transfer export, fresh fill merged into the live board and a refill failure aborts the save/export (verified .dev/tests/unit/kicad-zone-refill-hooks.test.ts)
 - [x] Zone fill islands removal policy (always/never/below area) — slice 24 connected-component island removal
 - [x] Zone corner smoothing (chamfer/fillet radius) — slice 24
 - [x] Keepout / rule areas: tracks, vias, pads, copper pour, footprints — slice 24 + violation list

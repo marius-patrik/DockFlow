@@ -6,20 +6,16 @@ import { Input } from '@/components/ui/input';
 import type { Board, Zone } from '@/lib/kicad/board';
 import { netName } from '@/lib/kicad/board';
 import { type BoardDesignSetup, copperLayerNames } from '@/lib/kicad/board-setup';
-import {
-  KICAD_REFILL_POLICY_MIRROR_KEY,
-  parseZoneRefillPolicy,
-} from '@/lib/kicad/zone-refill-policy-settings';
+import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
+import { KICAD_REFILL_POLICY_MIRROR_KEY } from '@/lib/kicad/zone-refill-policy-settings';
 import {
   copyZoneSettings,
   keepoutViolations,
-  normalizeRefillPolicy,
   normalizeZoneSettings,
   reorderZonePriorities,
   zoneLayers,
   zoneManager,
 } from '@/lib/kicad/zones';
-import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
 import { KICAD_ZONE_REFILL_POLICY_KEY } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 import { useTRPC } from '@/lib/trpc';
@@ -45,14 +41,7 @@ export function ZonesSection({
   const [selectedUuid, setSelectedUuid] = useState<string | null>(null);
   const uid = useId();
   const [message, setMessage] = useState('');
-  const [policy, setPolicy] = useState(
-    () =>
-      readSyncedSetting(
-        KICAD_ZONE_REFILL_POLICY_KEY,
-        KICAD_REFILL_POLICY_MIRROR_KEY,
-        parseZoneRefillPolicy,
-      ) ?? normalizeRefillPolicy(null),
-  );
+  const [policy, setPolicy] = useState(readZoneRefillPolicy);
   const updatePolicy = (next: typeof policy) => {
     setPolicy(next);
     writeSyncedSetting(KICAD_ZONE_REFILL_POLICY_KEY, KICAD_REFILL_POLICY_MIRROR_KEY, next);
