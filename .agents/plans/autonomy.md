@@ -41,7 +41,7 @@ main stays green — that is what makes max parallel survivable.)
 | Autonomy metrics (merge/revert/fix/conflict-repair rates, backlog) | `.dev/scripts/autonomy-metrics.ts` |
 | Merge-conflict forecast (clean/low/medium/high + landing order) | `.dev/scripts/merge-forecast.ts` |
 | Smoke for all of the above | `.dev/scripts/autonomy-smoke.ts` (verify glob) |
-| Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
+| Rules in agent instructions | `.agents/AGENTS.md` § Gates |
 | Worktree-by-default dispatch (branch off `dev`) + serial merge queue into `dev` + dev/main-commit guard/hook; `main` = release/promotion via PR dev -> main; GitHub `dev` protected (PR-merge only, no direct/force push, no deletion, admins included) | `.dev/scripts/dispatch.ts`, `.dev/scripts/merge-queue.ts`, `.dev/scripts/worktree-guard.ts`, `.githooks/pre-commit` |
 | AGENTS.md split (rules+gotchas stay; reference just-in-time) | `.agents/requirements/architecture.md` |
 | Strict-plus TS per-flag error ratchet | `.dev/scripts/strict-plus.ts`, `strict-plus-baseline.json` |
