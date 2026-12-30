@@ -14,6 +14,7 @@ export {
   activeWorkspace,
   applyThemePreset,
   defaultPreferences,
+  defaultWorkspaces,
   exportTheme,
   fuzzyScore,
   importTheme,

@@ -19,6 +19,7 @@ import {
   validateProjectSettings,
   writeProjectSettings,
 } from '../../../packages/client/src/lib/kicad/project-settings';
+import { readProjectSimulationSetups } from '../../../packages/client/src/lib/kicad/read-project-simulation-setups';
 
 describe('kicad project settings (slice 39)', () => {
   test('defaults round-trip through .kicad_pro text', () => {
@@ -138,6 +139,77 @@ describe('kicad project settings (slice 39)', () => {
     expect(reread.spiceLibraryPaths).toEqual(['${KIPRJMOD}/spice']);
     expect(reread.modelSearchPaths).toEqual(['${KIPRJMOD}/models']);
     expect(reread.pinnedSymbolLibs).toEqual(['Device']);
+  });
+
+  test('simulation setups round-trip through .kicad_pro, unknown keys preserved', () => {
+    const setup = {
+      name: 'Transient 85C',
+      analysis: { kind: 'tran' as const, step: 1e-6, stop: 0.01 },
+      models: [{ reference: 'D1', modelName: '1N4148', params: 'AREA=2' }],
+      probes: [{ kind: 'voltage' as const, net: 'OUT' }],
+      optionsPreset: 'accurate',
+      directives: ['.temp 85'],
+    };
+    const project = defaultProject('demo');
+    project.raw.future_key = { keep: true };
+    (project.raw.schematic as Record<string, unknown>).future_schematic_key = 'keep';
+    const settings = { ...readProjectSettings(project), simulationSetups: [setup] };
+    const written = writeProjectSettings(project, settings);
+    // Source document untouched; written document carries the setups
+    // under schematic.simulation_setups beside the spice_* keys.
+    expect(readProjectSimulationSetups(project)).toEqual([]);
+    expect((written.raw.schematic as Record<string, unknown>).simulation_setups).toEqual([setup]);
+    expect(written.raw.future_key).toEqual({ keep: true });
+    expect((written.raw.schematic as Record<string, unknown>).future_schematic_key).toBe('keep');
+    // Full text round-trip: serialize, reparse, setups identical.
+    const reparsed = parseProject(serializeProject(written));
+    expect(readProjectSettings(reparsed).simulationSetups).toEqual([setup]);
+    expect(readProjectSimulationSetups(reparsed)).toEqual([setup]);
+    // Clearing the setups removes the key, other keys stay.
+    const cleared = writeProjectSettings(written, {
+      ...readProjectSettings(written),
+      simulationSetups: [],
+    });
+    expect(readProjectSimulationSetups(cleared)).toEqual([]);
+    expect(cleared.raw.future_key).toEqual({ keep: true });
+  });
+
+  test('project-file simulation setups are junk-tolerant and name-unique', () => {
+    const valid = (name: string, directive: string) => ({
+      name,
+      analysis: { kind: 'op' as const },
+      models: [],
+      probes: [],
+      optionsPreset: 'default',
+      directives: [directive],
+    });
+    const project = parseProject(
+      JSON.stringify({
+        meta: { filename: 'junk.kicad_pro', version: 3 },
+        schematic: {
+          simulation_setups: [
+            valid('A', '.temp 25'),
+            { name: '' },
+            'not-a-setup',
+            valid('B', '.temp 40'),
+            valid('A', '.temp 85'),
+          ],
+        },
+      }),
+    );
+    // Invalid entries drop; the repeated name keeps the last entry.
+    expect(readProjectSimulationSetups(project)).toEqual([
+      valid('A', '.temp 85'),
+      valid('B', '.temp 40'),
+    ]);
+    expect(readProjectSimulationSetups(defaultProject('empty'))).toEqual([]);
+    const settings = readProjectSettings(project);
+    expect(
+      validateProjectSettings({
+        ...settings,
+        simulationSetups: [valid('A', '.temp 25'), valid('A', '.temp 85')] as never,
+      }),
+    ).toContain('Duplicate simulation setup "A"');
   });
 
   test('library tables: project shadows global, integrity reported', () => {

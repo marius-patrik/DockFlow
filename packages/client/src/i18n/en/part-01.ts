@@ -254,6 +254,12 @@ export default {
     pinnedSymbolLibs: 'Pinned symbol libraries (one per line)',
     pinnedFootprintLibs: 'Pinned footprint libraries (one per line)',
     spiceCommand: 'Simulation external command',
+    simulationSetupsInProjectFile: 'Store simulation setups in the .kicad_pro project file',
+    simulationSetups: 'Simulation setups in project file: {{names}}',
+    importedSetups_one: 'Adopted {{count}} simulation setup from the project file',
+    importedSetups_few: 'Adopted {{count}} simulation setups from the project file',
+    importedSetups_many: 'Adopted {{count}} simulation setups from the project file',
+    importedSetups_other: 'Adopted {{count}} simulation setups from the project file',
   },
   kicadDesignBlocks: {
     title: 'Design blocks & cleanup',

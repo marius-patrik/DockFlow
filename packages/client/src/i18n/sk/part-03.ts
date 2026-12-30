@@ -31,6 +31,7 @@ export default {
     search: 'Hľadať operátory / menu / uzly',
     searchPlaceholder: 'extrude, principled, save…',
     favourites: 'Rýchle obľúbené',
+    restoreOnOpen: 'Obnoviť rozvrhnutie pri otvorení',
     studioLights: 'štúdiových svetiel',
   },
   blenderInput: {

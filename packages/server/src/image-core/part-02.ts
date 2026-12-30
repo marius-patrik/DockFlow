@@ -237,6 +237,62 @@ export function compositeOver(
  * that define the adjustment itself (levels input range, HSL cube,
  * curve endpoints) stay.
  */
+/**
+ * Radius (px) of the spatial mask an adjustment needs, 0 when the
+ * adjustment is purely per-pixel. Shadows/Highlights blur their
+ * tone masks; HDR local adaptation blurs luminance into the base
+ * layer of a base/detail decomposition.
+ */
+export function adjustmentSpatialRadius(type: AdjustmentType, params: AdjustmentParams): number {
+  if (type === 'shadows-highlights')
+    return Math.max(0, params.shadowRadius ?? 30, params.highlightRadius ?? 30);
+  if (type === 'hdr-toning' && (params.hdrMethod ?? 'local-adaptation') === 'local-adaptation')
+    return Math.max(0, params.hdrRadius ?? 30);
+  return 0;
+}
+
+/**
+ * Separable box blur of a luminance plane (edge-clamped), three
+ * passes approximating a Gaussian of the given radius. Values stay
+ * on the encoded 0..255 scale and may exceed it for HDR masters.
+ */
+export function blurredLuminance(
+  luminance: Float32Array,
+  width: number,
+  height: number,
+  radius: number,
+): Float32Array {
+  const r = Math.max(0, Math.round(radius));
+  if (r === 0 || width === 0 || height === 0) return Float32Array.from(luminance);
+  let src = Float32Array.from(luminance);
+  for (let pass = 0; pass < 3; pass++) {
+    const horiz = new Float32Array(src.length);
+    for (let y = 0; y < height; y++) {
+      let sum = 0;
+      for (let x = -r; x <= r; x++) sum += src[y * width + Math.min(width - 1, Math.max(0, x))]!;
+      for (let x = 0; x < width; x++) {
+        horiz[y * width + x] = sum / (2 * r + 1);
+        const outX = Math.max(0, x - r);
+        const inX = Math.min(width - 1, x + r + 1);
+        sum += src[y * width + inX]! - src[y * width + outX]!;
+      }
+    }
+    const vert = new Float32Array(src.length);
+    for (let x = 0; x < width; x++) {
+      let sum = 0;
+      for (let y = -r; y <= r; y++) sum += horiz[Math.min(height - 1, Math.max(0, y)) * width + x]!;
+      for (let y = 0; y < height; y++) {
+        vert[y * width + x] = sum / (2 * r + 1);
+        const outY = Math.max(0, y - r);
+        const inY = Math.min(height - 1, y + r + 1);
+        sum += horiz[inY * width + x]! - horiz[outY * width + x]!;
+      }
+    }
+    src = vert;
+  }
+  return src;
+}
+
 export function applyAdjustmentPixel(
   type: AdjustmentType,
   params: AdjustmentParams,
@@ -244,6 +300,7 @@ export function applyAdjustmentPixel(
   g: number,
   b: number,
   float = false,
+  localGray?: number,
 ): [number, number, number] {
   const clamp = float ? (v: number) => v : clamp255;
   const gray = 0.299 * r + 0.587 * g + 0.114 * b;
@@ -422,18 +479,155 @@ export function applyAdjustmentPixel(
       ];
     }
     case 'shadows-highlights': {
-      const sh = (params.shadowAmount ?? 0.35) * Math.max(0, 1 - gray / 128) ** 2;
-      const hi = (params.highlightAmount ?? 0.35) * Math.max(0, gray / 128 - 1) ** 2;
-      const f = (v: number) => clamp(v + (255 - v) * sh - v * hi);
-      return [f(r), f(g), f(b)];
+      // Tone masks read the radius-blurred luminance when the
+      // compositor supplies it, so a dark pixel inside a bright
+      // region is not lifted like one inside a dark region (the
+      // radius control); per-pixel callers fall back to own gray.
+      const maskGray = localGray ?? gray;
+      const shadowTone = Math.max(0.01, (params.shadowTone ?? 50) / 100);
+      const highlightTone = Math.max(0.01, (params.highlightTone ?? 50) / 100);
+      const t = maskGray / 255;
+      const shadowMask = Math.max(0, Math.min(1, 1 - t / shadowTone)) ** 2;
+      const highlightMask = Math.max(0, Math.min(1, 1 - (1 - t) / highlightTone)) ** 2;
+      const sh = (params.shadowAmount ?? 0.35) * shadowMask;
+      const hi = (params.highlightAmount ?? 0.35) * highlightMask;
+      let out: [number, number, number] = [r, g, b].map((v) =>
+        clamp(v + (255 - v) * sh * 0.5 - v * hi * 0.5),
+      ) as [number, number, number];
+      const correction = (params.colourCorrection ?? 0) / 100;
+      if (correction !== 0) {
+        const avg = (out[0] + out[1] + out[2]) / 3;
+        const boost = 1 + correction * Math.max(shadowMask, highlightMask);
+        out = out.map((v) => clamp(avg + (v - avg) * boost)) as [number, number, number];
+      }
+      const midtone = (params.midtoneContrast ?? 0) / 100;
+      if (midtone !== 0)
+        out = out.map((v) => {
+          const t = v / 255;
+          return clamp(v + midtone * 255 * (t * t * (3 - 2 * t) - t));
+        }) as [number, number, number];
+      const blackClip = ((params.blackClip ?? 0) / 100) * 255;
+      const whiteClip = 255 - ((params.whiteClip ?? 0) / 100) * 255;
+      if (blackClip > 0 || whiteClip < 255)
+        out = out.map((v) =>
+          clamp(((v - blackClip) / Math.max(1, whiteClip - blackClip)) * 255),
+        ) as [number, number, number];
+      return out;
     }
     case 'hdr-toning': {
-      const amount = params.density ?? 0.5;
-      const detail = params.vibrance ?? 0.5;
-      const local = gray + (gray - 128) * detail * 0.5;
-      const tone = 255 / (1 + Math.exp(-(local - 128) / 64));
-      const mixv = (v: number) => clamp(v + (tone * (v / Math.max(gray, 1)) - v) * amount);
-      return [mixv(r), mixv(g), mixv(b)];
+      const method = params.hdrMethod ?? 'local-adaptation';
+      const scaleTo = (targetGray: number): [number, number, number] => {
+        const ratio = gray > 0.001 ? targetGray / gray : 1;
+        return [clamp(r * ratio), clamp(g * ratio), clamp(b * ratio)];
+      };
+      let out: [number, number, number];
+      switch (method) {
+        case 'exposure-gamma': {
+          const mul = 2 ** (params.exposure ?? 0);
+          const gamma = Math.max(0.01, params.gamma ?? 1);
+          out = [r, g, b].map((v) => clamp(255 * Math.max(0, (v / 255) * mul) ** (1 / gamma))) as [
+            number,
+            number,
+            number,
+          ];
+          break;
+        }
+        case 'highlight-compression': {
+          // Reinhard shoulder on luminance, colour ratios preserved;
+          // HDR highlights roll off instead of clipping.
+          const t = Math.max(0, gray / 255);
+          const shoulder = t <= 0.5 ? t : 0.5 + 0.5 * (1 - Math.exp(-(t - 0.5) * 2));
+          out = scaleTo(shoulder * 255);
+          break;
+        }
+        case 'equalize-histogram': {
+          const cdf = params.equalizeCdf;
+          if (!cdf || cdf.length < 2) {
+            out = [r, g, b];
+            break;
+          }
+          const idx = Math.max(
+            0,
+            Math.min(cdf.length - 1, Math.round((gray / 255) * (cdf.length - 1))),
+          );
+          out = scaleTo((cdf[idx] ?? gray / 255) * 255);
+          break;
+        }
+        case 'curve': {
+          const pts = [
+            ...(params.curvePoints ?? [
+              { x: 0, y: 0 },
+              { x: 255, y: 255 },
+            ]),
+          ].sort((a, b2) => a.x - b2.x);
+          const evalCurve = (x: number): number => {
+            if (pts.length === 0) return x;
+            if (x <= pts[0]!.x) {
+              // Extrapolate below black with the first segment slope.
+              const slope =
+                pts.length > 1 && pts[1]!.x > pts[0]!.x
+                  ? (pts[1]!.y - pts[0]!.y) / (pts[1]!.x - pts[0]!.x)
+                  : 1;
+              return pts[0]!.y + (x - pts[0]!.x) * slope;
+            }
+            for (let i = 0; i < pts.length - 1; i++) {
+              const a = pts[i]!;
+              const b2 = pts[i + 1]!;
+              if (x >= a.x && x <= b2.x)
+                return b2.x === a.x ? a.y : a.y + ((x - a.x) / (b2.x - a.x)) * (b2.y - a.y);
+            }
+            const last = pts[pts.length - 1]!;
+            const prev = pts[pts.length - 2] ?? { x: last.x - 1, y: last.y - 1 };
+            const slope = last.x > prev.x ? (last.y - prev.y) / (last.x - prev.x) : 1;
+            return last.y + (x - last.x) * slope;
+          };
+          out = scaleTo(evalCurve(gray));
+          break;
+        }
+        default: {
+          // Local adaptation: base = radius-blurred luminance,
+          // detail = own luminance minus base. The base is tone
+          // mapped (strength = sigmoid steepness, shadow/highlight
+          // lift/pull the base ends), detail is re-added scaled by
+          // the detail control, so local contrast survives the
+          // global compression. Legacy density/vibrance params map
+          // onto strength/detail when the new controls are absent.
+          const strength = Math.max(
+            0,
+            Math.min(
+              1,
+              params.hdrStrength !== undefined ? params.hdrStrength / 100 : (params.density ?? 0.5),
+            ),
+          );
+          const detailAmt = Math.max(
+            0,
+            Math.min(
+              2,
+              params.hdrDetail !== undefined ? params.hdrDetail / 50 : (params.vibrance ?? 0.5) * 2,
+            ),
+          );
+          const base = localGray ?? gray;
+          const detail = gray - base;
+          const mapped = 255 / (1 + Math.exp(-((base - 128) / Math.max(8, 96 - strength * 72))));
+          let tonedBase = base + (mapped - base) * strength;
+          const shadowAmt = (params.hdrShadow ?? 0) / 100;
+          const highlightAmt = (params.hdrHighlight ?? 0) / 100;
+          tonedBase += shadowAmt * Math.max(0, 1 - tonedBase / 128) * 64;
+          tonedBase -= highlightAmt * Math.max(0, tonedBase / 128 - 1) * 64;
+          out = scaleTo(tonedBase + detail * detailAmt);
+          break;
+        }
+      }
+      const vib =
+        params.vibrance !== undefined && params.hdrDetail !== undefined ? params.vibrance : 0;
+      const sat = params.saturation ?? 0;
+      if (vib !== 0 || sat !== 0) {
+        const avg = (out[0] + out[1] + out[2]) / 3;
+        const max = Math.max(...out);
+        const boost = 1 + sat + vib * (1 - Math.abs(max - avg) / 255);
+        out = out.map((v) => clamp(avg + (v - avg) * boost)) as [number, number, number];
+      }
+      return out;
     }
     case 'match-color': {
       const mean = params.matchMean ?? [128, 128, 128];

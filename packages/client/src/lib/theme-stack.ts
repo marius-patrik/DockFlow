@@ -81,6 +81,7 @@ export {
   parseProfileFolder,
   parseProfileState,
   profileChain,
+  profileStackApplied,
   resolveStack,
   SCHEMA_DEFAULTS,
   THEME_MANAGED_KEYS,

@@ -282,6 +282,12 @@ export default {
     pinnedSymbolLibs: 'Připnuté knihovny symbolů (jedna na řádek)',
     pinnedFootprintLibs: 'Připnuté knihovny pouzder (jedna na řádek)',
     spiceCommand: 'Externí příkaz simulace',
+    simulationSetupsInProjectFile: 'Ukládat nastavení simulace do souboru projektu .kicad_pro',
+    simulationSetups: 'Nastavení simulace v souboru projektu: {{names}}',
+    importedSetups_one: 'Převzato {{count}} nastavení simulace ze souboru projektu',
+    importedSetups_few: 'Převzata {{count}} nastavení simulace ze souboru projektu',
+    importedSetups_many: 'Převzato {{count}} nastavení simulace ze souboru projektu',
+    importedSetups_other: 'Převzato {{count}} nastavení simulace ze souboru projektu',
   },
   kicadDesignBlocks: {
     title: 'Návrhové bloky a úklid',

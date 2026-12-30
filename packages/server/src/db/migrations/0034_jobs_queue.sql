@@ -1,6 +1,6 @@
 -- Background job queue (database.md §1/§19/§21/§23, PLAN rows 7/8/16):
--- the last system table. Numbered 0032 after 0031_mcp-token-workspace-
--- binding landed on dev first; snapshot grafted onto the 0031 snapshot.
+-- the last system table. Numbered 0034 after 0033_rls_enforcement_refresh
+-- landed on dev first; snapshot grafted onto the 0033 snapshot.
 -- The two nodes trash indexes ride along: they are in the Drizzle
 -- schema but were missing from the 0026 snapshot (push-only drift),
 -- IF NOT EXISTS because db:push may have created them already.

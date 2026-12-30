@@ -392,6 +392,12 @@ const EXPORT_EXTRAS: Record<string, Partial<ExportMatrixRow>> = {
   tga: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
   bmp: { transparency: 'flattened', metadata: 'strip', bitDepths: [8] },
   ico: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
+  cineon: { transparency: 'flattened', metadata: 'strip', bitDepths: [8, 10, 12, 16] },
+  dpx: { transparency: 'alpha', metadata: 'strip', bitDepths: [8, 10, 12, 16, 32] },
+  pcx: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
+  sgi: { transparency: 'alpha', metadata: 'strip', bitDepths: [8, 16] },
+  iff: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
+  jp2: { transparency: 'alpha', metadata: 'strip', bitDepths: [8, 16] },
 };
 
 export const EXPORT_MATRIX_FORMATS = [
@@ -413,6 +419,12 @@ export const EXPORT_MATRIX_FORMATS = [
   'tga',
   'bmp',
   'ico',
+  'cineon',
+  'dpx',
+  'pcx',
+  'sgi',
+  'iff',
+  'jp2',
 ];
 
 export function exportMatrix(): ExportMatrixRow[] {

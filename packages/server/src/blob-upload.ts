@@ -1,6 +1,7 @@
 import {
   blobs,
   clipboardItems,
+  dbExportSchedules,
   docVersions,
   fileVersions,
   mediaDerivatives,
@@ -37,8 +38,8 @@ import type { requireDb } from './procedure';
  * never be collected underneath the upload.
  *
  * GC: catalogue rows with zero derived references (file_versions +
- * doc_versions + media_derivatives + registered music/video rows +
- * clipboard image copies)
+ * doc_versions + media_derivatives + scheduled-export downloads +
+ * registered music/video rows + clipboard image copies)
  * past the grace
  * period are deleted first, then
  * their bytes — a crash leaves dangling bytes (cheap, re-collectable
@@ -298,6 +299,11 @@ export async function runBlobGc(
     const rows = await db.selectDistinct({ sha256: table.blobSha }).from(table);
     for (const row of rows) referenced.add(row.sha256);
   }
+  const exportShas = await db
+    .selectDistinct({ sha256: dbExportSchedules.lastBlobSha })
+    .from(dbExportSchedules)
+    .where(sql`${dbExportSchedules.lastBlobSha} is not null`);
+  for (const row of exportShas) if (row.sha256) referenced.add(row.sha256);
   for (const table of [musicTracks, videoLibraryItems] as const) {
     const rows = await db
       .selectDistinct({ sha256: table.blobSha })
@@ -334,6 +340,7 @@ export async function runBlobGc(
             sql`not exists (select 1 from ${musicTracks} where ${musicTracks.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${videoLibraryItems} where ${videoLibraryItems.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${clipboardItems} where ${clipboardItems.imageBlobSha} = ${sha256})`,
+            sql`not exists (select 1 from ${dbExportSchedules} where ${dbExportSchedules.lastBlobSha} = ${sha256})`,
           ),
         )
         .returning({ sha256: blobs.sha256 });

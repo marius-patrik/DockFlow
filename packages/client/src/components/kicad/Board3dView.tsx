@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { Board } from '@/lib/kicad/board';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { ModelMesh, Vec3 } from '@/lib/kicad/model-mesh';
@@ -21,6 +19,10 @@ import {
   type SceneBox,
   type View3dPresentation,
 } from '@/lib/kicad/view3d';
+import { parseView3dPresentation } from '@/lib/kicad/view3d-presentation-settings';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import { KICAD_VIEW3D_PRESENTATION_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 import { useTRPCClient } from '@/lib/trpc';
 
 const shade = (hex: string, factor: number, alpha = 1) => {
@@ -79,19 +81,13 @@ export function Board3dView({
   const [enclosure, setEnclosure] = useState<{ meshes: ModelMesh[]; opacity: number } | null>(null);
   const [diagnostics, setDiagnostics] = useState<string[]>([]);
   const storageKey = `dockflow-kicad-view3d-${accountKey}`;
-  const [presentation, setPresentation] = useState<View3dPresentation>(() => {
-    try {
-      return normalizePresentation(JSON.parse(readScopedMirror(storageKey) ?? 'null'));
-    } catch {
-      return normalizePresentation(null);
-    }
-  });
+  const [presentation, setPresentation] = useState<View3dPresentation>(
+    () =>
+      readSyncedSetting(KICAD_VIEW3D_PRESENTATION_KEY, storageKey, parseView3dPresentation) ??
+      normalizePresentation(null),
+  );
   useEffect(() => {
-    try {
-      writeScopedMirror(storageKey, JSON.stringify(presentation));
-    } catch {
-      // storage full/blocked: presentation stays session-local
-    }
+    writeSyncedSetting(KICAD_VIEW3D_PRESENTATION_KEY, storageKey, presentation);
   }, [presentation, storageKey]);
   const patchPresentation = (patch: Partial<View3dPresentation>) =>
     setPresentation((current) => normalizePresentation({ ...current, ...patch }));

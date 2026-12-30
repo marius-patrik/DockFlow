@@ -603,8 +603,12 @@ export function gradientMap(rgb: Rgb, stops: GradientStop[], reverse = false): R
 export interface ShadowsHighlightsParams {
   shadowsAmount?: number;
   shadowsTone?: number;
+  shadowsRadius?: number;
   highlightsAmount?: number;
   highlightsTone?: number;
+  highlightsRadius?: number;
+  /** Radius-blurred luminance (0..255) the tone masks read. */
+  localLuminance?: number;
   colourCorrection?: number;
   midtoneContrast?: number;
   blackClip?: number;

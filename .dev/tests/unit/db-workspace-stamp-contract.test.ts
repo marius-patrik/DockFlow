@@ -412,6 +412,11 @@ describe('workspace_id registry classification (row 49)', () => {
     // the owner chose (mcp_tokens null = account-wide token), never a
     // tenant stamp — backfilling it would silently bind every token.
     for (const table of ['mcp_tokens']) classified.set(table, false);
+    // Born-contract tables: created after the registry froze, with the
+    // stamp trigger + not-null CHECK in their creating migration and
+    // no pre-existing rows to backfill, so they never join the
+    // backfill registry (0032 db_export_schedules).
+    for (const table of ['db_export_schedules']) classified.set(table, false);
 
     const seen = new Map<string, boolean>();
     for (const value of Object.values(schema)) {
