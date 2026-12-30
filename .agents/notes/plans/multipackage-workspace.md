@@ -54,11 +54,15 @@ sheet-* engines/catalogues plus create-deferred-notice) into
 `plugins/sheet` (`@dockflow/plugin-sheet`) importing
 `@dockflow/lib/...` directly, with is-control-character moved
 into `packages/lib` outright and the remaining form-errors
-helpers moved there behind shims; the Sheet panel/hook stay client
-glue for now (session, Univer mount and the 175-procedure sheet
-tRPC namespace), importing the plugin sections/functions, and the
-server sheet procedures import the plugin functions. Issue
-#319.
+helpers moved there behind shims; sheet panel tranche (2026-12-30)
+moved the Sheet panel/hook/sidebar glue into the plugin importing
+`@dockflow/lib/...` directly, with session and the 175-procedure
+sheet tRPC namespace reaching it through a typed sheet-host registry
+the client registers before the panel loads (procedure input/output
+types derive from the plugin functions the server delegates to; the
+calculation/audit/what-if/forecast/review/view engines stay
+server-side behind declared input shapes), and the server sheet
+procedures import the plugin functions. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

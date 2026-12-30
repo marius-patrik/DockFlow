@@ -6,6 +6,18 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/SheetPanel/*": {
+      "types": "./components/SheetPanel/*.tsx",
+      "default": "./components/SheetPanel/*.tsx"
+    },
+    "./components/sheet-host/*": {
+      "types": "./components/sheet-host/*.ts",
+      "default": "./components/sheet-host/*.ts"
+    },
     "./components/sheet/*": {
       "types": "./components/sheet/*.tsx",
       "default": "./components/sheet/*.tsx"
@@ -41,6 +53,9 @@
   },
   "dependencies": {
     "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "@univerjs/preset-sheets-core": "^1.7.0",
+    "@univerjs/presets": "^1.7.0",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-i18next": "^18.0.5",

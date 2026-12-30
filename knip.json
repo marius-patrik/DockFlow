@@ -137,7 +137,11 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/sheet": {
-      "entry": ["components/sheet/sheet-file-section.tsx", "functions/sheet-model.ts"],
+      "entry": [
+        "components/SheetPanel.tsx",
+        "components/sheet/sheet-file-section.tsx",
+        "functions/sheet-model.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

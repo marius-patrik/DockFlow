@@ -157,7 +157,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   sheet: {
     id: 'sheet',
     titleKey: 'sheet.title',
-    loader: () => import('@/panels/SheetPanel').then((m) => ({ default: m.SheetPanel })),
+    loader: () =>
+      import('@/store/register-sheet-host')
+        .then(() => import('@dockflow/plugin-sheet/components/SheetPanel'))
+        .then((m) => ({ default: m.SheetPanel })),
     loadingLabel: 'Loading Sheet…',
   },
   illustrator: {
@@ -443,7 +446,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   kicad: () => import('@/panels/KicadPanel'),
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),
-  sheet: () => import('@/panels/SheetPanel'),
+  sheet: () =>
+    import('@/store/register-sheet-host').then(
+      () => import('@dockflow/plugin-sheet/components/SheetPanel'),
+    ),
   slide: () => import('@/panels/SlidePanel'),
   music: () => import('@/panels/MusicPanel'),
   video: () => import('@/panels/VideoPanel'),

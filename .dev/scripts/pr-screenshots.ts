@@ -101,7 +101,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/panels/DocumentPanel', surfaces: ['document'] },
   { prefix: 'packages/client/src/panels/ImagePanel', surfaces: ['image'] },
   { prefix: 'packages/client/src/panels/SlidePanel', surfaces: ['slide'] },
-  { prefix: 'packages/client/src/panels/SheetPanel', surfaces: ['sheet'] },
+  { prefix: 'plugins/sheet/components/SheetPanel', surfaces: ['sheet'] },
   { prefix: 'packages/client/src/panels/IllustratorPanel', surfaces: ['vector'] },
   { prefix: 'packages/client/src/panels/TerminalPanel', surfaces: ['terminal'] },
   { prefix: 'packages/client/src/panels/ProblemsPanel', surfaces: ['problems'] },

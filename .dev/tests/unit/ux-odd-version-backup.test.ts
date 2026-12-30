@@ -119,7 +119,7 @@ describe('account mirror scoping (§12)', () => {
       'plugins/diagram/components/flow/diagram-storage.ts',
       'packages/client/src/components/slide/load-local-slide-deck.ts',
       'packages/client/src/components/slide/persist-slide-deck.ts',
-      'packages/client/src/panels/SheetPanel/use-sheet-panel.tsx',
+      'plugins/sheet/components/SheetPanel/use-sheet-panel.tsx',
       'packages/client/src/panels/illustrator-state.ts',
       'packages/client/src/panels/BlenderPanel.tsx',
       'packages/lib/src/settings-history/settings-history-store.ts',
