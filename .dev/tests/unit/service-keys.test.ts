@@ -308,8 +308,11 @@ describe('OpenSubtitles service key (row 7)', () => {
       { apiKey: 'key-123456', username: 'viewer', password: 'pw' },
       rejected,
     );
-    expect(failed.ok).toBe(false);
-    expect(failed.message).not.toContain('key-123456');
-    expect(failed.message).not.toContain('pw');
+    expect(failed).toEqual({
+      ok: false,
+      searchReady: false,
+      downloadReady: false,
+      message: 'OpenSubtitles login failed (403): check the API key, username and password.',
+    });
   });
 });
