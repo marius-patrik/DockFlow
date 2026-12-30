@@ -3,12 +3,12 @@ import {
   colorToRgba01,
   paintColorAt,
   type Rgba01,
-} from '../../../functions/illustrator/appearance';
+} from '../../functions/illustrator/appearance';
 import {
   type EvaluatedNode,
   evaluateDocument,
   type MaskShape,
-} from '../../../functions/illustrator/evaluate';
+} from '../../functions/illustrator/evaluate';
 import {
   type BlendMode,
   flattenSubpath,
@@ -17,9 +17,12 @@ import {
   type StrokeStyle,
   type Vec,
   type VectorDocument,
-} from '../../../functions/illustrator/model';
-import { dashRuns } from '../../../functions/illustrator/stroke-system';
-
+} from '../../functions/illustrator/model';
+import {
+  displayRgbaForVectorBlack,
+  type VectorBlackDisplay,
+} from '../../functions/illustrator/resolve-vector-black-display';
+import { dashRuns } from '../../functions/illustrator/stroke-system';
 /** Index read with fallback: loop bounds guarantee presence, so this
  * file is clean under noUncheckedIndexedAccess. */
 const at = <T>(values: readonly T[], index: number, fallback: T): T => values[index] ?? fallback;
@@ -441,7 +444,11 @@ export interface ViewTransform {
   offsetX: number;
   offsetY: number;
 }
-export function buildVertexBatches(doc: VectorDocument, selectedId: string | null): VertexBatch[] {
+export function buildVertexBatches(
+  doc: VectorDocument,
+  selectedId: string | null,
+  blackDisplay: VectorBlackDisplay = 'rich',
+): VertexBatch[] {
   const batches: VertexBatch[] = [];
   let currentKey = '';
   const identity = new WeakMap<object, number>();
@@ -531,7 +538,10 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
           push(
             item.blendMode,
             pt,
-            paintColorAt(item.paint, pt, bounds, doc.swatches, opacity),
+            displayRgbaForVectorBlack(
+              paintColorAt(item.paint, pt, bounds, doc.swatches, opacity),
+              blackDisplay,
+            ),
             evaluated,
           );
         }
@@ -594,7 +604,10 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
               push(
                 item.blendMode,
                 pt,
-                paintColorAt(item.paint, pt, bounds, doc.swatches, opacity, context),
+                displayRgbaForVectorBlack(
+                  paintColorAt(item.paint, pt, bounds, doc.swatches, opacity, context),
+                  blackDisplay,
+                ),
                 evaluated,
               );
             }

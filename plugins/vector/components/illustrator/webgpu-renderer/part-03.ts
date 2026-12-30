@@ -2,16 +2,16 @@
 import {
   paintBaseColor,
   paintColorAt,
-} from '../../../functions/illustrator/appearance';
+} from '../../functions/illustrator/appearance';
 import {
   type EvaluatedNode,
   evaluateDocument,
-} from '../../../functions/illustrator/evaluate';
+} from '../../functions/illustrator/evaluate';
 import {
   gradientStopColor,
   gradientVector,
   sampleGradientAt,
-} from '../../../functions/illustrator/gradients';
+} from '../../functions/illustrator/gradients';
 import {
   type AppearanceItem,
   BLEND_MODES,
@@ -22,7 +22,12 @@ import {
   type Vec,
   type VectorDocument,
   type VectorNode,
-} from '../../../functions/illustrator/model';
+} from '../../functions/illustrator/model';
+import {
+  displayColorForVectorBlack,
+  displayRgbaForVectorBlack,
+  type VectorBlackDisplay,
+} from '../../functions/illustrator/resolve-vector-black-display';
 import type { ViewTransform } from './part-01';
 import {
   buildVertexBatches,
@@ -108,7 +113,12 @@ export class IllustratorRenderer {
     }
     return new IllustratorRenderer(canvas, 'canvas2d');
   }
-  draw(doc: VectorDocument, view: ViewTransform, selectedId: string | null): void {
+  draw(
+    doc: VectorDocument,
+    view: ViewTransform,
+    selectedId: string | null,
+    blackDisplay: VectorBlackDisplay = 'rich',
+  ): void {
     const { canvas } = this;
     const dpr = window.devicePixelRatio || 1;
     const width = Math.max(1, Math.floor(canvas.clientWidth * dpr));
@@ -119,7 +129,7 @@ export class IllustratorRenderer {
     }
     if (this.backend === 'webgpu' && this.device && this.context) {
       const device = this.device;
-      const batches = buildVertexBatches(doc, selectedId);
+      const batches = buildVertexBatches(doc, selectedId, blackDisplay);
       // Clip/mask edges for the fragment shader, concatenated per batch.
       const edgeData: number[] = [];
       const metaData: number[] = [];
@@ -226,27 +236,34 @@ export class IllustratorRenderer {
       for (const buffer of buffers) buffer.destroy();
       return;
     }
-    this.drawCanvas2d(doc, view, dpr);
+    this.drawCanvas2d(doc, view, dpr, blackDisplay);
   }
   private canvasPaint(
     ctx: CanvasRenderingContext2D,
     doc: VectorDocument,
     node: VectorNode,
     item: AppearanceItem,
+    blackDisplay: VectorBlackDisplay,
   ): string | CanvasGradient | CanvasPattern | null {
     const paint = item.paint;
     if (paint.type === 'none') return null;
-    if (paint.type === 'solid') return paintBaseColor(paint, doc.swatches);
+    if (paint.type === 'solid') {
+      const color = paintBaseColor(paint, doc.swatches);
+      return color === null ? null : displayColorForVectorBlack(color, blackDisplay);
+    }
     const bounds = nodeBounds(node);
     if (paint.type === 'gradient') {
       if (paint.gradientType === 'freeform' || paint.gradientType === 'mesh') {
         // Canvas2D fallback: sampled centre colour (WebGPU path samples
         // per-vertex via paintColorAt, which handles freeform/mesh).
-        const c = sampleGradientAt(
-          paint,
-          { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 },
-          bounds,
-          doc.swatches,
+        const c = displayRgbaForVectorBlack(
+          sampleGradientAt(
+            paint,
+            { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 },
+            bounds,
+            doc.swatches,
+          ),
+          blackDisplay,
         );
         return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${c.a})`;
       }
@@ -273,12 +290,15 @@ export class IllustratorRenderer {
         );
       }
       for (const stop of paint.stops) {
-        const rgba = paintColorAt(
-          { type: 'solid', color: gradientStopColor(stop, doc.swatches) },
-          { x: 0, y: 0 },
-          bounds,
-          doc.swatches,
-          stop.opacity,
+        const rgba = displayRgbaForVectorBlack(
+          paintColorAt(
+            { type: 'solid', color: gradientStopColor(stop, doc.swatches) },
+            { x: 0, y: 0 },
+            bounds,
+            doc.swatches,
+            stop.opacity,
+          ),
+          blackDisplay,
         );
         gradient.addColorStop(
           Math.min(1, Math.max(0, stop.offset)),
@@ -292,12 +312,12 @@ export class IllustratorRenderer {
     tile.width = size;
     tile.height = size;
     const tileCtx = tile.getContext('2d');
-    if (!tileCtx) return paint.foreground;
+    if (!tileCtx) return displayColorForVectorBlack(paint.foreground, blackDisplay);
     if (paint.background) {
-      tileCtx.fillStyle = paint.background;
+      tileCtx.fillStyle = displayColorForVectorBlack(paint.background, blackDisplay);
       tileCtx.fillRect(0, 0, size, size);
     }
-    tileCtx.fillStyle = paint.foreground;
+    tileCtx.fillStyle = displayColorForVectorBlack(paint.foreground, blackDisplay);
     if (paint.motif === 'stripes') tileCtx.fillRect(0, 0, size / 2, size);
     else if (paint.motif === 'checker') {
       tileCtx.fillRect(0, 0, size / 2, size / 2);
@@ -334,7 +354,12 @@ export class IllustratorRenderer {
     }
     return pattern;
   }
-  private drawCanvas2d(doc: VectorDocument, view: ViewTransform, dpr: number): void {
+  private drawCanvas2d(
+    doc: VectorDocument,
+    view: ViewTransform,
+    dpr: number,
+    blackDisplay: VectorBlackDisplay,
+  ): void {
     const { canvas } = this;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -416,7 +441,7 @@ export class IllustratorRenderer {
       const subpaths = nodeSubpaths(node);
       for (const item of [...node.appearance.items].reverse()) {
         if (!item.visible || item.paint.type === 'none') continue;
-        const paint = this.canvasPaint(ctx, doc, node, item);
+        const paint = this.canvasPaint(ctx, doc, node, item, blackDisplay);
         if (!paint) continue;
         ctx.save();
         if (evaluated.clipPolygons) {
@@ -487,7 +512,10 @@ export class IllustratorRenderer {
         }
         ctx.globalAlpha = alphaScale;
         const fill = node.appearance.items.find((i) => i.kind === 'fill' && i.visible);
-        ctx.fillStyle = (fill && paintBaseColor(fill.paint, doc.swatches)) || '#000';
+        ctx.fillStyle = displayColorForVectorBlack(
+          (fill && paintBaseColor(fill.paint, doc.swatches)) || '#000',
+          blackDisplay,
+        );
         ctx.font = `${node.fontSize}px sans-serif`;
         ctx.fillText(node.text, node.x, node.y);
         ctx.restore();

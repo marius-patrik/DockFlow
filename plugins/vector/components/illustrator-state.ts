@@ -59,6 +59,7 @@ import {
   VECTOR_WORKSPACE_STORAGE_KEY,
   vectorPerformance,
 } from '../functions/illustrator/preferences';
+import { resolveVectorBlackDisplay } from '../functions/illustrator/resolve-vector-black-display';
 import type {
   AnchorRef,
   ClipboardPayload,
@@ -483,7 +484,12 @@ export function useIllustratorState() {
           if (cancelled) return;
           rendererRef.current = renderer;
           setBackend(renderer.backend);
-          renderer.draw(docRef.current, viewRef.current, selectedRef.current);
+          renderer.draw(
+            docRef.current,
+            viewRef.current,
+            selectedRef.current,
+            resolveVectorBlackDisplay(loadVectorPreferences()),
+          );
         })
         .catch((error: unknown) => console.error('Illustrator renderer failed', error));
     }
@@ -491,14 +497,15 @@ export function useIllustratorState() {
       cancelled = true;
     };
   }, [gpuPreview]);
+  const blackDisplay = resolveVectorBlackDisplay(vectorPrefs);
   useEffect(() => {
-    rendererRef.current?.draw(doc, view, selectedId);
-  }, [doc, view, selectedId]);
+    rendererRef.current?.draw(doc, view, selectedId, blackDisplay);
+  }, [doc, view, selectedId, blackDisplay]);
   useEffect(() => {
-    const onResize = () => rendererRef.current?.draw(doc, view, selectedId);
+    const onResize = () => rendererRef.current?.draw(doc, view, selectedId, blackDisplay);
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [doc, view, selectedId]);
+  }, [doc, view, selectedId, blackDisplay]);
 
   return {
     trpc,
