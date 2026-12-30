@@ -191,6 +191,9 @@ export function parseGainMapXmp(xmp: string): GainMapMetadata | null {
 
 /** sRGB electro-optical transfer: encoded 0..1 to linear light. */
 export function srgbToLinear(encoded: number): number {
+  // Sign-preserving, the exact inverse of linearToSrgbEncoded, so
+  // negative HDR channels survive an encoded-space round trip.
+  if (encoded < 0) return -srgbToLinear(-encoded);
   return encoded <= 0.04045 ? encoded / 12.92 : ((encoded + 0.055) / 1.055) ** 2.4;
 }
 
@@ -888,38 +891,4 @@ export function renderFloatPlaced(
       for (let channel = 0; channel < 4; channel++) out[at + channel] = sample(u, v, channel);
     }
   return out;
-}
-
-/**
- * Composite canvas-sized linear float layers bottom-up (normal blend,
- * layer opacity, unassociated alpha) into one float TIFF. Layers
- * without a float master contribute nothing here; callers supply a
- * linearised preview for those so no visible layer silently vanishes.
- */
-export function compositeFloatLayers(
-  layers: { rgba: Float32Array; opacity: number }[],
-  width: number,
-  height: number,
-): Buffer {
-  const out = new Float32Array(width * height * 4);
-  for (const layer of layers) {
-    if (layer.rgba.length !== out.length)
-      throw new Error(
-        `float composite needs canvas-sized layers, got ${layer.rgba.length} samples ` +
-          `for ${width}x${height}.`,
-      );
-    const opacity = Math.min(1, Math.max(0, layer.opacity));
-    for (let at = 0; at < out.length; at += 4) {
-      const sourceAlpha = Math.min(1, Math.max(0, layer.rgba[at + 3] ?? 0)) * opacity;
-      const destAlpha = out[at + 3] ?? 0;
-      const alpha = sourceAlpha + destAlpha * (1 - sourceAlpha);
-      for (let channel = 0; channel < 3; channel++) {
-        const source = (layer.rgba[at + channel] ?? 0) * sourceAlpha;
-        const dest = (out[at + channel] ?? 0) * destAlpha * (1 - sourceAlpha);
-        out[at + channel] = alpha > 0 ? (source + dest) / alpha : 0;
-      }
-      out[at + 3] = alpha;
-    }
-  }
-  return floatTiff(width, height, out);
 }

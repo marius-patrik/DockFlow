@@ -33,7 +33,7 @@ import {
  * graphic selected, the text pane (add/remove/move/promote/demote
  * items), layout, colour scheme, style, size, reset graphic and
  * convert to text/shapes. Engine: packages/client/src/lib/document/smartart.ts;
- * contract .agents/notes/plans/document-smartart.md.
+ * contract .agents/notes/requirements/document-smartart.md.
  */
 
 function selectedSmartArt(editor: Editor): DocumentSmartArt | null {

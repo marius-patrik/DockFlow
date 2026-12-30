@@ -76,7 +76,7 @@ export const musicHistoryProcedures = {
         .select()
         .from(musicHistory)
         .where(eq(musicHistory.userId, ctx.session.user.id))
-        .orderBy(desc(musicHistory.playedAt))
+        .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
         .limit(5000);
       return filterMusicHistory(rows, {
         period: input?.period ?? 'all',
@@ -97,7 +97,7 @@ export const musicHistoryProcedures = {
         .select()
         .from(musicHistory)
         .where(eq(musicHistory.userId, ctx.session.user.id))
-        .orderBy(desc(musicHistory.playedAt))
+        .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
         .limit(20000);
       const scoped = filterMusicHistory(rows, { period: input.period, query: input.query });
       return {

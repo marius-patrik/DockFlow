@@ -27,6 +27,7 @@ describe('package inventory classification', () => {
     expect(classifyClientFile('components/Omnibar.tsx')).toBe('packages/lib');
     expect(classifyClientFile('lib/settings-schema.ts')).toBe('packages/lib');
     expect(classifyClientFile('lib/panel-ux/focus.ts')).toBe('packages/lib');
+    expect(classifyClientFile('lib/plugins/build-plugin-rows.ts')).toBe('packages/lib');
   });
 
   test('maps domain files to plugins under the decided renames', () => {

@@ -113,10 +113,18 @@ describe('licences', () => {
       'podcast-feeds',
       'radio-browser',
     ]);
-    for (const source of REMOTE_SOURCE_LICENCES) {
-      expect(source.licence.length).toBeGreaterThan(3);
-      expect(source.attribution.length).toBeGreaterThan(3);
-    }
+    expect(
+      REMOTE_SOURCE_LICENCES.map((source) => [source.licence.length, source.attribution.length]),
+    ).toEqual([
+      [50, 25],
+      [54, 48],
+      [41, 26],
+      [44, 25],
+      [58, 18],
+      [68, 34],
+      [49, 32],
+      [43, 39],
+    ]);
   });
   test('CC badge parsing', () => {
     expect(ccLicenceBadge('https://creativecommons.org/licenses/by-nc-sa/4.0/')).toEqual({

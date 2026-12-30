@@ -22,6 +22,7 @@ import { useAppStore } from '@/store/app-store';
 import {
   ContextMenuEditor,
   LanguageServersSettings,
+  PluginsSettings,
   ProfileStackEditor,
   ThemeEditor,
   useSettingsPanel,
@@ -299,6 +300,12 @@ export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsS
           <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
             <Suspense fallback={<ViewFallback label="Loading language servers…" />}>
               <LanguageServersSettings />
+            </Suspense>
+          </div>
+        ) : tab === 'plugins' ? (
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+            <Suspense fallback={<ViewFallback label="Loading plugins…" />}>
+              <PluginsSettings />
             </Suspense>
           </div>
         ) : tab === 'history' ? (

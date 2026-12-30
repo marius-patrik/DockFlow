@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { parseYaml } from '@/lib/parse-yaml';
 import {
   classifyCompare,
   countOnlineRunners,
@@ -125,12 +126,17 @@ describe('desktopRunner alias', () => {
 describe('stack-child queue guard', () => {
   test('CI and Up-to-date trigger only for base dev/main, retarget re-runs', () => {
     for (const wf of ['ci.yml', 'up-to-date.yml']) {
-      const yml = readFileSync(
-        path.join(import.meta.dir, '../../../.github/workflows', wf),
-        'utf8',
-      );
-      expect(yml).toContain('branches: [dev, main]');
-      expect(yml).toContain('edited');
+      const workflow = parseYaml<{
+        on: Record<string, { branches: string[]; types: string[] }>;
+      }>(readFileSync(path.join(import.meta.dir, '../../../.github/workflows', wf), 'utf8'));
+      expect(workflow.on['pull_request']?.branches).toEqual(['dev', 'main']);
+      expect(workflow.on['pull_request']?.types).toEqual([
+        'opened',
+        'synchronize',
+        'reopened',
+        'ready_for_review',
+        'edited',
+      ]);
     }
   });
 });

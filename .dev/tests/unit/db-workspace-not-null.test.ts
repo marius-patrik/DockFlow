@@ -6,6 +6,7 @@ import * as schema from '../../../packages/client/src/db/schema';
 import {
   WORKSPACE_BACKFILL_TABLES,
   WORKSPACE_CONTRACT_TABLES,
+  WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
 import { WORKSPACE_NOT_NULL_SQL } from '../../../packages/server/src/db/workspace-not-null-sql';
 import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-stamp-sql';
@@ -27,6 +28,7 @@ import { hasContractMarker, migrationGateFailures } from '../../scripts/db-migra
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const contractNames = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table).sort();
+const parentNames = WORKSPACE_PARENT_BACKFILL_TABLES.map(({ table }) => table);
 
 function workspaceIdColumns(): Map<string, { notNull: boolean; hasDefault: boolean }> {
   const byTable = new Map<string, { notNull: boolean; hasDefault: boolean }>();
@@ -51,7 +53,7 @@ describe('workspace_id NOT NULL flip preparation (row 21)', () => {
       .filter(([, column]) => column.hasDefault)
       .map(([table]) => table)
       .sort();
-    expect(withDefault).toEqual(contractNames);
+    expect(withDefault).toEqual([...contractNames, ...parentNames].sort());
     // Still nullable in the schema: the flip waits for the host report.
     for (const table of contractNames) {
       expect(byTable.get(table)?.notNull, table).toBe(false);
@@ -64,7 +66,9 @@ describe('workspace_id NOT NULL flip preparation (row 21)', () => {
     const triggered = [...WORKSPACE_STAMP_SQL.matchAll(/create trigger (\w+)_stamp_workspace_id/g)]
       .map((match) => match[1]!)
       .sort();
-    expect(triggered).toEqual(WORKSPACE_BACKFILL_TABLES.map(({ table }) => table).sort());
+    expect(triggered).toEqual(
+      [...WORKSPACE_BACKFILL_TABLES.map(({ table }) => table), ...parentNames].sort(),
+    );
   });
 
   test('migration 0026 sets only the default, on contract tables exactly', () => {

@@ -117,9 +117,9 @@ describe('image selection & masking (§45)', () => {
 
   test('marching ants contour surrounds rect and inverted rect', () => {
     const a = rect(20, 20, 5, 5, 10, 10);
-    expect(marchingAntsContour(a).length).toBeGreaterThanOrEqual(36);
-    expect(marchingAntsContour(invertMask(a)).length).toBeGreaterThanOrEqual(36);
+    expect(marchingAntsContour(a).length).toBe(40);
+    expect(marchingAntsContour(invertMask(a)).length).toBe(120);
     expect(marchingAntsContour(makeMask(10, 10)).length).toBe(0);
-    expect(marchingAntsContour(makeMask(10, 10, 1)).length).toBeGreaterThanOrEqual(36);
+    expect(marchingAntsContour(makeMask(10, 10, 1)).length).toBe(40);
   });
 });

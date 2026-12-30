@@ -272,8 +272,12 @@ describe('blender rendering & compositor', () => {
       return html.match(/<button[^>]*>Advance job<\/button>/)?.[0] ?? '';
     };
     const document = defaultSceneDocument();
-    expect(advanceButton(document)).toContain('disabled=""');
+    expect(advanceButton(document)).toStartWith(
+      '<button type="button" data-disabled="" tabindex="0" disabled="" data-slot="button"',
+    );
     applyRenderOperator(document, 'queueJob');
-    expect(advanceButton(document)).not.toContain('disabled=""');
+    expect(advanceButton(document)).toStartWith(
+      '<button type="button" tabindex="0" data-slot="button"',
+    );
   });
 });

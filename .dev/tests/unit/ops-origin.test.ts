@@ -8,6 +8,41 @@ import path from 'node:path';
 const root = path.join(import.meta.dir, '../../..');
 const ensureStack = path.join(root, '.dev/ops/ensure-stack.sh');
 
+/** Parsed systemd unit: section -> key -> values in order. */
+function parseUnit(text: string): Record<string, Record<string, string[]>> {
+  const unit: Record<string, Record<string, string[]>> = {};
+  let section = '';
+  for (const line of text.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith(';')) continue;
+    const header = trimmed.match(/^\[(.+)\]$/);
+    if (header) {
+      section = header[1] ?? '';
+      unit[section] ??= {};
+      continue;
+    }
+    const eq = trimmed.indexOf('=');
+    if (eq === -1) continue;
+    const key = trimmed.slice(0, eq);
+    if (!unit[section]) unit[section] = {};
+    const sectionEntries = unit[section] as Record<string, string[]>;
+    if (!sectionEntries[key]) sectionEntries[key] = [];
+    sectionEntries[key]?.push(trimmed.slice(eq + 1));
+  }
+  return unit;
+}
+
+/** Environment= entries of a parsed unit as a name -> value map. */
+function unitEnvironment(unit: Record<string, Record<string, string[]>>): Record<string, string> {
+  const entries = unit.Service?.Environment ?? [];
+  return Object.fromEntries(
+    entries.map((entry) => {
+      const eq = entry.indexOf('=');
+      return [entry.slice(0, eq), entry.slice(eq + 1)];
+    }),
+  );
+}
+
 /** Parameterised ops origin (TODO row 47): defaults derive from the
  * deployment; render + setup check prove it behaviourally. */
 describe('parameterised ops origin (TODO row 47)', () => {
@@ -26,16 +61,17 @@ describe('parameterised ops origin (TODO row 47)', () => {
         },
       });
       expect(result.status).toBe(0);
-      const api = readFileSync(path.join(out, 'dockflow-api.service'), 'utf8');
-      expect(api).toContain('Environment=HOME=/home/alice');
-      expect(api).toContain('Environment=PUBLIC_URL=https://dockflow.example.ts.net:8443');
-      expect(api).toContain('ExecStart=/home/alice/.bun/bin/bun run server');
-      expect(api).toContain('Environment=HTTPS_PROXY=\n');
-      const pitr = readFileSync(path.join(out, 'dockflow-pitr.service'), 'utf8');
-      expect(pitr).toContain(
-        'Environment=DOCKFLOW_PITR_DIR=/home/alice/workspace/backups/dockflow-pitr',
+      const api = parseUnit(readFileSync(path.join(out, 'dockflow-api.service'), 'utf8'));
+      const apiEnv = unitEnvironment(api);
+      expect(apiEnv.HOME).toBe('/home/alice');
+      expect(apiEnv.PUBLIC_URL).toBe('https://dockflow.example.ts.net:8443');
+      expect(apiEnv.HTTPS_PROXY).toBe('');
+      expect(api.Service?.ExecStart).toEqual(['/home/alice/.bun/bin/bun run server']);
+      const pitr = parseUnit(readFileSync(path.join(out, 'dockflow-pitr.service'), 'utf8'));
+      expect(unitEnvironment(pitr).DOCKFLOW_PITR_DIR).toBe(
+        '/home/alice/workspace/backups/dockflow-pitr',
       );
-      expect(pitr).toContain('.dev/scripts/pitr.ts base-backup');
+      expect(pitr.Service?.ExecStart?.[0]).toEndWith('.dev/scripts/pitr.ts base-backup');
     } finally {
       rmSync(out, { recursive: true, force: true });
     }
@@ -131,7 +167,10 @@ describe('parameterised ops origin (TODO row 47)', () => {
  * the setup check fails closed on a bad mode or a production host
  * with no public origin. */
 describe('production serving mode (PLAN row 26)', () => {
-  function render(mode: string): { dev: string | null; api: string } {
+  function render(mode: string): {
+    dev: Record<string, Record<string, string[]>> | null;
+    api: Record<string, Record<string, string[]>>;
+  } {
     const out = mkdtempSync(path.join(tmpdir(), 'ops-render-mode-'));
     try {
       const result = spawnSync('sh', [ensureStack, '--render-only', out], {
@@ -148,8 +187,8 @@ describe('production serving mode (PLAN row 26)', () => {
       expect(result.status).toBe(0);
       const devUnit = path.join(out, 'dockflow-dev.service');
       return {
-        dev: existsSync(devUnit) ? readFileSync(devUnit, 'utf8') : null,
-        api: readFileSync(path.join(out, 'dockflow-api.service'), 'utf8'),
+        dev: existsSync(devUnit) ? parseUnit(readFileSync(devUnit, 'utf8')) : null,
+        api: parseUnit(readFileSync(path.join(out, 'dockflow-api.service'), 'utf8')),
       };
     } finally {
       rmSync(out, { recursive: true, force: true });
@@ -159,13 +198,13 @@ describe('production serving mode (PLAN row 26)', () => {
   test('production renders no dev client unit, API in production mode', () => {
     const { dev, api } = render('production');
     expect(dev).toBeNull();
-    expect(api).toContain('Environment=NODE_ENV=production');
+    expect(unitEnvironment(api).NODE_ENV).toBe('production');
   }, 60_000);
 
   test('dev mode keeps the HMR dev server unit', () => {
     const { dev, api } = render('dev');
-    expect(dev).toContain('ExecStart=/home/alice/.bun/bin/bun run dev');
-    expect(api).toContain('Environment=NODE_ENV=development');
+    expect(dev?.Service?.ExecStart).toEqual(['/home/alice/.bun/bin/bun run dev']);
+    expect(unitEnvironment(api).NODE_ENV).toBe('development');
   }, 60_000);
 
   test('setup check refuses a bad mode and production without a public origin', () => {

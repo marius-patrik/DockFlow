@@ -7,8 +7,9 @@ import { TENANT_FK_INVENTORY, TENANT_FLIP_TABLES, UNIQUE_INVENTORY } from './ten
  * `workspace_id`, every child row whose workspace disagrees with its
  * parent (composite FK would refuse it), every orphan plain reference
  * (missing FK would refuse it), null `workspace_id` on flip tables,
- * and join rows whose two parents sit in different workspaces (the
- * blocked-child phase inherits those). `ready` is the flip gate:
+ * and join rows whose two parents sit in different workspaces.
+ * Child rows are named by `ctid`: the parent-derived join/state
+ * children have no `id` column. `ready` is the flip gate:
  * zero violations across all checks.
  *
  * Run it via `bun run db:audit-tenant-uniques` (`--print-sql` prints
@@ -67,7 +68,7 @@ function crossTenantCheck(entry: (typeof TENANT_FK_INVENTORY)[number]): TenantAu
     kind: 'cross-tenant',
     table: entry.child,
     sql:
-      `select (c."id")::text as detail, 1 as violations ` +
+      `select (c.ctid)::text as detail, 1 as violations ` +
       `from ${q(entry.child)} c join ${q(entry.parent)} p ` +
       `on p."id" = c.${q(entry.column)} ` +
       `where c.${q(entry.column)} is not null ` +
@@ -81,7 +82,7 @@ function orphanCheck(entry: (typeof TENANT_FK_INVENTORY)[number]): TenantAuditCh
     kind: 'orphan-reference',
     table: entry.child,
     sql:
-      `select (c."id")::text as detail, 1 as violations ` +
+      `select (c.ctid)::text as detail, 1 as violations ` +
       `from ${q(entry.child)} c left join ${q(entry.parent)} p ` +
       `on p."id" = c.${q(entry.column)} ` +
       `where c.${q(entry.column)} is not null and p."id" is null`,

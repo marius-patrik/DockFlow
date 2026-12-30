@@ -5,7 +5,9 @@ import path from 'node:path';
 import { EMPTY_PLUGIN_SCOPE_STATE } from '@dockflow/lib/plugin';
 import {
   availablePluginIds,
+  pluginCatalog,
   pluginDiagnostics,
+  reloadPluginsForInstallState,
 } from '../../../packages/server/src/plugin-availability';
 import { startPluginLoader } from '../../../packages/server/src/plugin-loader';
 import { scanPluginFolders } from '../../../packages/server/src/plugin-scan';
@@ -161,6 +163,53 @@ describe('startPluginLoader', () => {
     } finally {
       await loader.dispose();
     }
+  });
+
+  test('catalog lists manifest facts and install reload applies enable edits live', async () => {
+    const { inTreeRoot, dataRoot } = fixture();
+    writePlugin(
+      dataRoot,
+      'hello',
+      { ...dropIn('hello'), provides: ['greeting'], permissions: ['net'] },
+      entryFor('hello'),
+    );
+    const loader = await startPluginLoader({
+      inTreeRoot,
+      dataRoot,
+      installState: EMPTY_PLUGIN_SCOPE_STATE,
+      log: () => {},
+    });
+    try {
+      expect(pluginCatalog()).toEqual([
+        {
+          id: 'hello',
+          title: 'hello',
+          version: '0.1.0',
+          source: 'data',
+          path: path.join(dataRoot, 'hello'),
+          hasClientEntry: false,
+          hasServerEntry: true,
+          serverRunning: true,
+          inject: [],
+          provides: ['greeting'],
+          permissions: ['net'],
+        },
+      ]);
+      // The plugins.* install edit path: persisted state re-composes
+      // the loader without a restart or folder change.
+      expect(
+        await reloadPluginsForInstallState({ enabled: { hello: false }, order: [] }),
+      ).toBeNull();
+      expect(pluginCatalog()[0]?.serverRunning).toBe(false);
+      expect(
+        await reloadPluginsForInstallState({ enabled: { hello: true }, order: [] }),
+      ).toBeNull();
+      expect(pluginCatalog()[0]?.serverRunning).toBe(true);
+    } finally {
+      await loader.dispose();
+    }
+    expect(pluginCatalog()).toEqual([]);
+    expect(await reloadPluginsForInstallState(EMPTY_PLUGIN_SCOPE_STATE)).toBeNull();
   });
 
   test('zero plugin folders boot an empty loader', async () => {
