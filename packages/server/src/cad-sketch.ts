@@ -1,4 +1,5 @@
 import { sketchContinuity } from '@dockflow/client/lib/cad/sketch-continuity';
+import { resolveRevolveExtent } from '@dockflow/client/lib/cad/resolve-revolve-extent';
 import {
   autoDimension,
   constraintGlyphs,
@@ -552,4 +553,40 @@ export const cadSketchRouter = t.router({
         curvatureTolerance: input.curvatureTolerance,
       }),
     })),
+
+  // Revolve extent resolution incl. to-object (fusion360.md §4):
+  // profile in axis-local radius/axial coordinates, target sectors
+  // around the same axis; kernel wiring + target picking remain.
+  revolveExtent: protectedProcedure
+    .input(
+      z.object({
+        profile: z
+          .array(z.object({ radius: num, axial: num }))
+          .min(3)
+          .max(10000),
+        mode: z.enum(['angle', 'full', 'to-object']),
+        angleDeg: num.optional(),
+        angle2Deg: num.optional(),
+        direction: z.enum(['one-side', 'two-sides', 'symmetric']).optional(),
+        flip: z.boolean().optional(),
+        targets: z
+          .array(
+            z.object({
+              id: z.string().max(128),
+              startAngleDeg: num,
+              endAngleDeg: num,
+              minRadius: num,
+              maxRadius: num,
+              minAxial: num,
+              maxAxial: num,
+            }),
+          )
+          .max(1000)
+          .optional(),
+        offsetDeg: num.optional(),
+        maxAngleDeg: num.optional(),
+      }),
+    )
+    .query(({ input }) => resolveRevolveExtent(input)),
+
 });
