@@ -145,22 +145,23 @@ export const cadDocumentsRouter = t.router({
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name: input.name, document: design })
         .returning();
+      if (!row) throw new Error('row write returned no row');
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'cad',
-        sourceId: row?.id,
-        name: row?.name,
+        sourceId: row.id,
+        name: row.name,
       });
       await syncCadProject(db, {
         ownerId: ctx.session.user.id,
-        cadDesignId: row?.id,
-        document: row?.document,
+        cadDesignId: row.id,
+        document: row.document,
       });
       return {
-        id: row?.id,
-        name: row?.name,
+        id: row.id,
+        name: row.name,
         document: design,
-        updatedAt: row?.updatedAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
       };
     }),
 

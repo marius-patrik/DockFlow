@@ -57,7 +57,9 @@ export type KeychainInput = Record<string, unknown>;
 
 /** One imperative server query (client.keychain.<ns>.<name>.query). */
 export interface KeychainClientQuery<Input, Output> {
-  query: (...args: Input extends void ? [] : [input: Input]) => Promise<Output>;
+  query: (
+    ...args: Input extends void ? [] : undefined extends Input ? [input?: Input] : [input: Input]
+  ) => Promise<Output>;
 }
 
 /** One imperative server mutation (client.keychain.<ns>.<name>.mutate). */

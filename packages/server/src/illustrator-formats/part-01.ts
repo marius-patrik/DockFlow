@@ -243,7 +243,7 @@ async function _renderPdf(
         );
         const [r, g, b] = rgb01(color);
         const cmykValue = cmykForVectorExport(color, options.blackExport ?? 'accurate');
-        const operators = [];
+        const operators: PDFOperator[] = [];
         if (item.kind === 'fill') {
           operators.push(
             useCmyk

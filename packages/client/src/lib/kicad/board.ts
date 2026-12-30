@@ -29,19 +29,15 @@ export type {
 } from '@dockflow/plugin-pcb/functions/board/part-01';
 /** Split into declaration parts under ./board/ so no single file is a god-file. */
 export {
-  boardFromSchematic,
   DEFAULT_LAYERS,
   emptyBoard,
   FOOTPRINT_LIBRARY,
-  instantiateFootprint,
   LAYER_COLOURS,
-  netIdFor,
   netName,
   padLayer,
   padPosition,
   pointSegmentDistance,
   ratsnest,
-  updateBoardFromSchematic,
 } from '@dockflow/plugin-pcb/functions/board/part-01';
 export {
   parseBoard,
@@ -49,3 +45,4 @@ export {
   runDrc,
 } from '@dockflow/plugin-pcb/functions/board/part-02';
 export { serializeBoard } from '@dockflow/plugin-pcb/functions/board/part-03';
+export { boardFromSchematic, instantiateFootprint, netIdFor, updateBoardFromSchematic };

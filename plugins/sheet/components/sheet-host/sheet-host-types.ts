@@ -139,9 +139,7 @@ export interface SheetApi {
   listQueryKey: readonly unknown[];
   /** React Query key for the template catalogue. */
   templatesQueryKey: readonly unknown[];
-  accessibility: (input: {
-    workbook: SheetWorkbook;
-  }) => Promise<{
+  accessibility: (input: { workbook: SheetWorkbook }) => Promise<{
     findings: ReturnType<
       typeof import('@dockflow/plugin-document/functions/accessibility/check-accessibility').checkAccessibility
     >;
@@ -246,9 +244,7 @@ export interface SheetApi {
     currentId?: string | undefined;
     direction: 'previous' | 'next';
   }) => Promise<unknown>;
-  compatibility: (input: {
-    workbook: SheetWorkbook;
-  }) => Promise<{
+  compatibility: (input: { workbook: SheetWorkbook }) => Promise<{
     findings: ReturnType<
       typeof import('@dockflow/plugin-document/functions/check-compatibility').checkCompatibility
     >;
@@ -319,13 +315,13 @@ export interface SheetApi {
     typeof import('@dockflow/client/lib/sheet-styles-delete-cell-style').deleteCellStyle
   >;
   deleteCells: SheetWorkbookProcedure<
-    typeof import('@dockflow/plugin-document/functions/delete-cells').deleteCells
+    typeof import('@dockflow/client/lib/delete-cells').deleteCells
   >;
   deleteChart: SheetWorkbookProcedure<
     typeof import('../../functions/sheet-charts/delete-chart').deleteChart
   >;
   deleteColumns: SheetWorkbookProcedure<
-    typeof import('@dockflow/plugin-document/functions/delete-columns').deleteColumns
+    typeof import('@dockflow/client/lib/delete-columns').deleteColumns
   >;
   deleteComment: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
   deleteCustomTheme: SheetWorkbookProcedure<
@@ -418,10 +414,7 @@ export interface SheetApi {
     ref?: string | undefined;
   }) => Promise<unknown>;
   get: (input: { id: number }) => Promise<SheetWorkbookRow>;
-  goTo: (input: {
-    workbook: SheetWorkbook;
-    target: string;
-  }) => Promise<{
+  goTo: (input: { workbook: SheetWorkbook; target: string }) => Promise<{
     target: ReturnType<typeof import('@dockflow/client/lib/resolve-go-to').resolveGoTo>;
   }>;
   goToSpecial: SheetWorkbookProcedure<
@@ -450,10 +443,10 @@ export interface SheetApi {
     save?: boolean | undefined;
   }) => Promise<SheetImportedWorkbook>;
   insertCells: SheetWorkbookProcedure<
-    typeof import('@dockflow/plugin-document/functions/insert-cells').insertCells
+    typeof import('@dockflow/client/lib/insert-cells').insertCells
   >;
   insertColumns: SheetWorkbookProcedure<
-    typeof import('@dockflow/plugin-document/functions/insert-columns').insertColumns
+    typeof import('@dockflow/client/lib/insert-columns').insertColumns
   >;
   insertRows: SheetWorkbookProcedure<typeof import('../../functions/insert-rows').insertRows>;
   insertSheet: SheetWorkbookProcedure<
@@ -462,9 +455,7 @@ export interface SheetApi {
   insertSymbol: SheetWorkbookProcedure<
     typeof import('@dockflow/client/lib/insert-symbol').insertSymbol
   >;
-  inspect: (input: {
-    workbook: SheetWorkbook;
-  }) => Promise<{
+  inspect: (input: { workbook: SheetWorkbook }) => Promise<{
     findings: ReturnType<typeof import('@dockflow/client/lib/inspect-workbook').inspectWorkbook>;
   }>;
   keepSheetView: (input: { workbook: SheetWorkbook; id: string }) => Promise<unknown>;
@@ -472,9 +463,7 @@ export interface SheetApi {
   mergeCellStyles: SheetWorkbookProcedure<
     typeof import('@dockflow/client/lib/sheet-styles-merge-cell-styles').mergeCellStyles
   >;
-  mergeCells: SheetWorkbookProcedure<
-    typeof import('@dockflow/plugin-document/functions/merge-cells').mergeCells
-  >;
+  mergeCells: SheetWorkbookProcedure<typeof import('@dockflow/client/lib/merge-cells').mergeCells>;
   mergeNamedCellStyles: (input: {
     workbook: SheetWorkbook;
     source: SheetWorkbook;
@@ -487,10 +476,7 @@ export interface SheetApi {
   moveSheet: SheetWorkbookProcedure<typeof import('@dockflow/client/lib/move-sheet').moveSheet>;
   navigationPane: (input: { workbook: SheetWorkbook }) => Promise<unknown>;
   newWindow: (input: { workbook: SheetWorkbook; sheetId?: string | undefined }) => Promise<unknown>;
-  numberFormatPreview: (input: {
-    value: number | string;
-    pattern: string;
-  }) => Promise<{
+  numberFormatPreview: (input: { value: number | string; pattern: string }) => Promise<{
     preview: ReturnType<
       typeof import('@dockflow/client/lib/preview-number-format').previewNumberFormat
     >;
@@ -512,9 +498,7 @@ export interface SheetApi {
   removeHyperlinks: SheetWorkbookProcedure<
     typeof import('@dockflow/client/lib/remove-hyperlinks').removeHyperlinks
   >;
-  removePersonalInfo: (input: {
-    workbook: SheetWorkbook;
-  }) => Promise<{
+  removePersonalInfo: (input: { workbook: SheetWorkbook }) => Promise<{
     workbook: ReturnType<
       typeof import('@dockflow/client/lib/remove-personal-info').removePersonalInfo
     >;

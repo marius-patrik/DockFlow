@@ -81,13 +81,14 @@ export const diagramsRouter = t.router({
         .insert(diagrams)
         .values({ userId: ctx.session.user.id, name: input.name, code: input.code })
         .returning();
+      if (!row) throw new Error('row write returned no row');
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'diagram',
-        sourceId: row?.id,
-        name: row?.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   update: protectedProcedure
     .input(

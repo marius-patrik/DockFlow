@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { deletePrintPreset } from '@dockflow/plugin-vector/functions/illustrator/delete-print-preset';
 import { exportPrintPresets } from '@dockflow/plugin-vector/functions/illustrator/export-print-presets';
 import { planFlattenTransparency } from '@dockflow/plugin-vector/functions/illustrator/flatten-transparency-options';
@@ -7,6 +8,7 @@ import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator
 import { normalizePrintPresets } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-presets';
 import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
 import { planPrintPages } from '@dockflow/plugin-vector/functions/illustrator/prepress';
+import { separations } from '@dockflow/plugin-vector/functions/illustrator/prepress/separations';
 import { printSummary } from '@dockflow/plugin-vector/functions/illustrator/print-summary';
 import { MEDIA_PRESETS } from '@dockflow/plugin-vector/functions/illustrator/print-system';
 import { readAttributes } from '@dockflow/plugin-vector/functions/illustrator/read-attributes';
@@ -16,7 +18,6 @@ import { separationsReport } from '@dockflow/plugin-vector/functions/illustrator
 import { setAttributes } from '@dockflow/plugin-vector/functions/illustrator/set-attributes';
 import { upsertPrintPreset } from '@dockflow/plugin-vector/functions/illustrator/upsert-print-preset';
 import { z } from 'zod';
-import { separations } from './image-color';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
 
@@ -158,14 +159,18 @@ export const illustratorPrintProcedures = {
       }),
     )
     .mutation(async ({ input }) =>
-      planFlattenTransparency(normalizeDocument(input.document), input.ids, {
-        preset: input.preset,
-        rasterVectorBalance: input.rasterVectorBalance,
-        lineArtTextPpi: input.lineArtTextPpi,
-        gradientMeshPpi: input.gradientMeshPpi,
-        convertTextToOutlines: input.convertTextToOutlines,
-        convertStrokesToOutlines: input.convertStrokesToOutlines,
-        clipComplexRegions: input.clipComplexRegions,
-      }),
+      planFlattenTransparency(
+        normalizeDocument(input.document),
+        input.ids,
+        omitUndefined({
+          preset: input.preset,
+          rasterVectorBalance: input.rasterVectorBalance,
+          lineArtTextPpi: input.lineArtTextPpi,
+          gradientMeshPpi: input.gradientMeshPpi,
+          convertTextToOutlines: input.convertTextToOutlines,
+          convertStrokesToOutlines: input.convertStrokesToOutlines,
+          clipComplexRegions: input.clipComplexRegions,
+        }),
+      ),
     ),
 };

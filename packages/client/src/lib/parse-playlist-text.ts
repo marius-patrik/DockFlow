@@ -1,4 +1,4 @@
-import type { PlaylistEntry } from '@dockflow/plugin-music/functions/music-playlist-io';
+import type { PlaylistEntry } from './video-open';
 import { decodeXml } from './video-open-decode-xml';
 
 /** Parse M3U/PLS/XSPF/ASX/WPL/CUE playlist text into ordered entries.

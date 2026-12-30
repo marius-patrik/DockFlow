@@ -184,7 +184,10 @@ export function BrowserPanel(props: BrowserPanelProps) {
   const enabled = Boolean(session);
   const historyQuery = useQuery({
     queryKey: ['browser', 'history'],
-    queryFn: () => api.history.list.query({ limit: 200 }),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        api.history.list.query(cursor ? { cursor, limit: 200 } : { limit: 200 }),
+      ),
     enabled,
   });
   const bookmarksQuery = useQuery({
@@ -856,6 +859,12 @@ export function BrowserPanel(props: BrowserPanelProps) {
             onRemoveDownload={(id) =>
               void api.downloads.remove.mutate({ id }).then(() => invalidate('downloads'))
             }
+            hasMoreHistory={false}
+            onLoadMoreHistory={() => {}}
+            hasMoreBookmarks={false}
+            onLoadMoreBookmarks={() => {}}
+            hasMoreDownloads={false}
+            onLoadMoreDownloads={() => {}}
             onClearHistory={() => {
               if (confirmDestructiveEnabled()) setClearHistoryConfirm(true);
               else void api.history.clear.mutate().then(() => invalidate('history'));

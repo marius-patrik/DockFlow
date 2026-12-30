@@ -1,3 +1,4 @@
+import type { EditorEncoding } from '@dockflow/lib/editor-status';
 import type { FileSearchClient } from '@dockflow/lib/omnibar';
 import type { UseMutationOptions, UseQueryOptions } from '@tanstack/react-query';
 import type { ComponentType } from 'react';
@@ -41,7 +42,7 @@ export interface CodeMutationProcedure<Input, Output> {
 
 export interface CodeFileRead {
   content: string;
-  encoding?: string;
+  encoding?: EditorEncoding;
   language: string;
 }
 
@@ -85,7 +86,7 @@ type Mutation<Input, Output> = CodeMutationProcedure<Input, Output>;
 /** Typed tRPC surface the editor/Testing surfaces call. */
 export interface CodeTrpc {
   files: {
-    read: Query<{ path: string; encoding?: string }, CodeOutputs['files']['read']>;
+    read: Query<{ path: string; encoding?: EditorEncoding }, CodeOutputs['files']['read']>;
     readOptional: Query<{ path: string }, CodeOutputs['files']['readOptional']>;
     list: Query<{ path?: string } | undefined, CodeOutputs['files']['list']>;
     search: Query<
@@ -96,7 +97,7 @@ export interface CodeTrpc {
       CodeOutputs['files']['search']
     >;
     write: Mutation<
-      { path: string; content: string; encoding?: string },
+      { path: string; content: string; encoding?: EditorEncoding },
       CodeOutputs['files']['write']
     >;
   };

@@ -856,6 +856,12 @@ export function BrowserPanel(props: BrowserPanelProps) {
             onRemoveDownload={(id) =>
               void api.downloads.remove.mutate({ id }).then(() => invalidate('downloads'))
             }
+            hasMoreHistory={false}
+            onLoadMoreHistory={() => {}}
+            hasMoreBookmarks={false}
+            onLoadMoreBookmarks={() => {}}
+            hasMoreDownloads={false}
+            onLoadMoreDownloads={() => {}}
             onClearHistory={() => {
               if (confirmDestructiveEnabled()) setClearHistoryConfirm(true);
               else void api.history.clear.mutate().then(() => invalidate('history'));

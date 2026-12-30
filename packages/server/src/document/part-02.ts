@@ -73,7 +73,6 @@ import {
   SYMBOL_FONTS,
   SYMBOL_SUBSETS,
   searchEmoji,
-  searchSymbols,
 } from '@dockflow/client/lib/document/symbols';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { chartSvg } from '@dockflow/plugin-document/functions/chart-svg';
@@ -113,6 +112,7 @@ import {
   SHAPE_STYLES,
   searchIcons,
 } from '@dockflow/plugin-document/functions/shapes';
+import { searchSymbols } from '@dockflow/plugin-document/functions/symbols/search-symbols';
 import {
   autoFitColumnWidths,
   deleteCells,

@@ -355,7 +355,7 @@ export function RealFileEditor({ path }: { path: string }) {
     lspServer && workspaceRoot && lspEnabled !== false && lspServerStatus?.state !== 'unavailable',
   );
   useEffect(() => {
-    if (lspActive && lspServer) void ensureLspClient(lspServer, workspaceRoot);
+    if (lspActive && lspServer && workspaceRoot) void ensureLspClient(lspServer, workspaceRoot);
   }, [lspActive, lspServer, workspaceRoot]);
   useUserSnippets(Boolean(session));
   const [draft, setDraft] = useState<string | null>(null);

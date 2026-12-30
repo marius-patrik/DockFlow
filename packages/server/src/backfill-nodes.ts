@@ -17,7 +17,10 @@ import { planNodeBackfill } from './plan-node-backfill';
  * Batched inserts with ON CONFLICT DO NOTHING; safe to run on every
  * maintenance tick and concurrently with itself.
  */
-export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
+export async function backfillNodes(
+  db: Db,
+  options: { ownerId?: string } = {},
+): Promise<NodeBackfillResult> {
   const sources: NodeBackfillSource[] = [
     {
       kind: 'document',
@@ -114,8 +117,14 @@ export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
     },
   ];
 
-  const result: NodeBackfillResult = { scanned: 0, inserted: 0, byKind: {} };
-  for (const source of sources) {
+  const scoped = options.ownerId
+    ? sources.map((source) => ({
+        ...source,
+        rows: source.rows.filter((row) => row.ownerId === options.ownerId),
+      }))
+    : sources;
+  const result: NodeBackfillResult = { scanned: 0, inserted: 0, subtypesSynced: 0, byKind: {} };
+  for (const source of scoped) {
     const planned = planNodeBackfill([source]);
     let inserted = 0;
     for (let offset = 0; offset < planned.length; offset += BATCH) {
