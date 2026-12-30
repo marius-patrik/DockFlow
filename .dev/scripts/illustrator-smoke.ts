@@ -500,7 +500,7 @@ check(
 if (failures) process.exit(1);
 console.log('illustrator slice 2 smoke: all ok');
 
-import { selectionCentre } from '@dockflow/plugin-pcb/functions/schematic-editor/selection-centre';
+import { selectionCentre } from '@dockflow/plugin-vector/functions/illustrator/selection-centre';
 // --- Slice 3: path operations + transforms -------------------------------
 import { triangulateRings } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer';
 import { addAnchorPoints } from '@dockflow/plugin-vector/functions/illustrator/add-anchor-points';

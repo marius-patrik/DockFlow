@@ -182,6 +182,7 @@ try {
   await pool.query(
     `grant select, insert, update, delete on ${[...TENANT_RLS_TABLES, ...AUDIT_OUTBOX_RLS_TABLES].join(', ')} to ${role}`,
   );
+  await pool.query(`grant usage on schema app, auth, system to ${role}`);
   await pool.query(`grant usage, select on all sequences in schema app, auth, system to ${role}`);
 
   async function asPrincipal<T>(
@@ -574,6 +575,7 @@ try {
   await pool.query(
     `grant select, insert, update, delete on ${[...TENANT_RLS_TABLES, ...AUDIT_OUTBOX_RLS_TABLES].join(', ')} to ${appRole}`,
   );
+  await pool.query(`grant usage on schema app, auth, system to ${appRole}`);
   await pool.query(
     `grant usage, select on all sequences in schema app, auth, system to ${appRole}`,
   );

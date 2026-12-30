@@ -118,7 +118,7 @@ try {
     primary key (event_id, consumer))`);
 
   const { getDb, getPool } = await import('../../packages/server/src/db/index');
-  const { writeAuditAndOutbox } = await import('../../packages/server/src/audit-outbox');
+  const { writeAuditAndOutbox } = await import('../../packages/server/src/write-audit-and-outbox');
   const { listOutboxAfter } = await import('../../packages/server/src/list-outbox-after');
   const { startOutboxRelay } = await import('../../packages/server/src/start-outbox-relay');
   const { startCacheInvalidationListener } = await import(

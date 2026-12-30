@@ -667,7 +667,7 @@ check(
 check(
   'slice 19 actions completion wired',
   await readSources([
-    '../../plugins/forge/functions/github-actions.ts',
+    '../../packages/lib/src/github-actions.ts',
     '../../packages/server/src/github-actions-extra.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/workflow-file.tsx',
@@ -695,7 +695,7 @@ check(
 check(
   'slice 20 PR diff completion wired',
   await readSources([
-    '../../plugins/forge/functions/github-diff.ts',
+    '../../packages/lib/src/github-diff.ts',
     '../../packages/server/src/github-pr-files.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/pr-files.tsx',
@@ -723,7 +723,7 @@ check(
 check(
   'slice 21 org settings wired',
   await readSources([
-    '../../plugins/forge/functions/github-org-settings.ts',
+    '../../packages/lib/src/github-org-settings.ts',
     '../../packages/server/src/github-org-settings.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/org-settings.tsx',
@@ -746,7 +746,7 @@ check(
 check(
   'slice 22 wiki wired',
   await readSources([
-    '../../plugins/forge/functions/github-wiki.ts',
+    '../../packages/lib/src/github-wiki.ts',
     '../../packages/server/src/github-wiki.ts',
     '../../packages/server/src/github-wiki/wiki-read-procedures.ts',
     '../../packages/server/src/github-wiki/wiki-write-procedures.ts',
@@ -798,7 +798,7 @@ check(
 check(
   'slice 24 commit ops wired',
   await readSources([
-    '../../plugins/forge/functions/github-commit-ops.ts',
+    '../../packages/lib/src/github-commit-ops.ts',
     '../../packages/server/src/github-commit-ops.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/refs.tsx',

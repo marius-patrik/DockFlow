@@ -915,10 +915,10 @@ try {
   const probeEmbedding = Array.from({ length: SEARCH_EMBEDDING_DIMENSIONS }, (_, i) =>
     i === 3 ? 1 : 0,
   );
+  const semanticNodeId = legacyNodeId(userId, 'document', doc.id);
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `semantic:${suffix}`,
+    nodeId: semanticNodeId,
     title: 'Unrelated heading',
     body: 'words that share nothing with the probe',
     embeddings: [probeEmbedding],
@@ -928,7 +928,7 @@ try {
     queryEmbedding: probeEmbedding,
     embeddingModel: 'db-wiring-probe',
   });
-  const semanticHit = hybridHits.find((hit) => hit.entityId === `semantic:${suffix}`);
+  const semanticHit = hybridHits.find((hit) => hit.nodeId === semanticNodeId);
   check(
     'hybrid RRF search fuses a semantic-only hit with cosine score',
     semanticHit !== undefined &&
@@ -940,8 +940,8 @@ try {
   let dimensionRefused = false;
   try {
     await db.execute(
-      sql`insert into search_chunks (user_id, entity_type, entity_id, chunk_index, title, body, embedding, embedding_model)
-          values (${userId}, 'document', ${`bad-dim:${suffix}`}, 0, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
+      sql`insert into system.search_chunks (user_id, node_id, chunk_index, title, body, embedding, embedding_model)
+          values (${userId}, ${semanticNodeId}, 99, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
     );
   } catch {
     dimensionRefused = true;
@@ -949,8 +949,7 @@ try {
   check('embedding dimension CHECK refuses a short vector', dimensionRefused);
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `semantic:${suffix}`,
+    nodeId: semanticNodeId,
     title: '',
     body: '',
   });
