@@ -3,7 +3,7 @@ import { getDb } from '@dockflow/client/db/index';
 import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import { backfillClipboardImages } from './backfill-clipboard-images';
 import { registerMediaBlobs } from './blob-register-media';
-import { runBlobGc } from './blob-upload';
+import { runBlobGc, sweepStaleMultipartUploads } from './blob-upload';
 import { reconcileWorkspaceStorage } from './db/reconcile-workspace-storage';
 import { sweepExpiredIdempotencyKeys } from './idempotency';
 import { NODE_TRASH_DEFAULT_RETENTION_DAYS, purgeExpiredTrashedNodes } from './node-trash';
@@ -37,6 +37,7 @@ interface DbMaintenanceResult {
   clipboardImagesMoved: number;
   storageCorrected: number;
   blobsDeleted: number;
+  multipartAborted: number;
   idempotencyDeleted: number;
   nodesPurged: number;
 }
@@ -52,6 +53,7 @@ async function runDbMaintenance(
     clipboardImagesMoved: 0,
     storageCorrected: 0,
     blobsDeleted: 0,
+    multipartAborted: 0,
     idempotencyDeleted: 0,
     nodesPurged: 0,
   };
@@ -135,6 +137,30 @@ async function runDbMaintenance(
     }
   } catch (error) {
     console.error('[db-maintenance] blob GC failed:', error);
+  }
+  try {
+    // Incomplete-multipart lifecycle (row 28): abort uploads older
+    // than the grace period (default 7 days) so abandoned parts do
+    // not accumulate in the bucket. Local store: no-op.
+    const rawDays = process.env.DOCKFLOW_MULTIPART_ABORT_DAYS;
+    const abortDays = rawDays === undefined ? 7 : Number.parseInt(rawDays, 10);
+    if (!Number.isSafeInteger(abortDays) || abortDays <= 0) {
+      console.error(
+        `[db-maintenance] multipart sweep skipped: bad retention ${JSON.stringify(rawDays)}`,
+      );
+    } else {
+      const multipart = await sweepStaleMultipartUploads(resolveBlobStore(), {
+        graceMs: abortDays * 24 * 60 * 60 * 1000,
+      });
+      result.multipartAborted = multipart.aborted;
+      if (multipart.aborted > 0) {
+        log(
+          `[db-maintenance] aborted ${multipart.aborted} stale multipart uploads of ${multipart.listed} listed`,
+        );
+      }
+    }
+  } catch (error) {
+    console.error('[db-maintenance] multipart sweep failed:', error);
   }
   try {
     const sweep = await runWithRlsContext({ systemActor: true }, () =>

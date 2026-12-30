@@ -55,8 +55,18 @@ import { assertRecordVersionCurrent } from '../../packages/server/src/assert-rec
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
-import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
-import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
+import {
+  type BlobStore,
+  blobStorageKey,
+  LocalBlobStore,
+  sha256Hex,
+} from '../../packages/server/src/blob-store';
+import {
+  completeMultipartBlobUpload,
+  initiateMultipartBlobUpload,
+  runBlobGc,
+  uploadBlob,
+} from '../../packages/server/src/blob-upload';
 import {
   advanceParticipantReadCursor,
   ensureConversationParticipant,
@@ -482,6 +492,84 @@ try {
     mismatch = true;
   }
   check('declared digest mismatch is refused before storing', mismatch);
+
+  // --- Presigned multipart upload (row 27): initiate -> parts ->
+  // complete verifies hash/size and commits version + outbox. The
+  // fake object store assembles parts into the local store; the S3
+  // wire shape is unit-tested in db-s3-blob-store.test.ts.
+  const multipartBytes = new TextEncoder().encode(`multipart payload ${suffix} `.repeat(64));
+  const multipartSha = sha256Hex(multipartBytes);
+  createdShas.push(multipartSha);
+  const partBytes = new Map<number, Uint8Array>();
+  const multipartStore: BlobStore = {
+    put: (b) => store.put(b),
+    putFile: (path) => store.putFile(path),
+    get: (sha) => store.get(sha),
+    head: (sha) => store.head(sha),
+    delete: (sha) => store.delete(sha),
+    hashObject: (sha) => store.hashObject(sha),
+    createMultipartUpload: async (sha) => ({
+      uploadId: 'smoke-upload',
+      sha256: sha,
+      storageKey: blobStorageKey(sha),
+    }),
+    presignUploadPart: async (_sha, _uploadId, partNumber) => ({
+      url: `https://bucket.invalid/part/${partNumber}`,
+      expiresAt: new Date(Date.now() + 900_000).toISOString(),
+    }),
+    completeMultipartUpload: async (_sha, _uploadId, parts) => {
+      const assembled = Buffer.concat(
+        parts.map((part) => Buffer.from(partBytes.get(part.partNumber) ?? new Uint8Array())),
+      );
+      await store.put(new Uint8Array(assembled));
+    },
+    abortMultipartUpload: async () => {},
+  };
+  const initiated = await initiateMultipartBlobUpload(db, multipartStore, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'multipart.txt',
+    contentType: 'text/plain',
+    sha256: multipartSha,
+    sizeBytes: multipartBytes.byteLength,
+    partSizeBytes: 5 * 1024 * 1024,
+  });
+  check(
+    'multipart initiate mints one presigned part URL',
+    !initiated.deduped && initiated.uploadId === 'smoke-upload' && initiated.parts.length === 1,
+    JSON.stringify(initiated.parts.length),
+  );
+  partBytes.set(1, multipartBytes);
+  const multipartDone = await completeMultipartBlobUpload(db, multipartStore, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'multipart.txt',
+    contentType: 'text/plain',
+    sha256: multipartSha,
+    sizeBytes: multipartBytes.byteLength,
+    uploadId: initiated.uploadId,
+    parts: [{ partNumber: 1, etag: '"smoke-etag"' }],
+  });
+  check(
+    'multipart complete verifies and versions the node',
+    multipartDone.versionNo === 1 && multipartDone.sha256 === multipartSha,
+  );
+  const multipartOutbox = await db
+    .select({ topic: outboxEvents.topic })
+    .from(outboxEvents)
+    .where(and(eq(outboxEvents.userId, userId), eq(outboxEvents.topic, 'blob.uploaded')));
+  check(
+    'multipart completion writes the blob.uploaded outbox event',
+    multipartOutbox.length === 3,
+    `${multipartOutbox.length}`,
+  );
+  const reinitiated = await initiateMultipartBlobUpload(db, multipartStore, {
+    userId,
+    workspaceId: workspace.id,
+    sha256: multipartSha,
+    sizeBytes: multipartBytes.byteLength,
+  });
+  check('multipart initiate dedupes an existing object', reinitiated.deduped);
 
   // --- Blob GC (37): orphan past grace goes, referenced stays --------
   const orphanBytes = new TextEncoder().encode(`orphan ${suffix}`);
