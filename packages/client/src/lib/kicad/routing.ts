@@ -37,14 +37,18 @@ export {
   widthChoices,
 } from './routing/part-01';
 
+export type { RoutingDragOptions, RoutingDragResult } from './routing/part-02';
 export {
   breakTrack,
   delayPs,
   deleteRoutingItems,
   diffPairSkewReport,
   dragCorner,
+  dragCornerDetailed,
   dragTrackSegment,
+  dragTrackSegmentDetailed,
   dragVia,
+  dragViaDetailed,
   editTracks,
   healTracks,
   meanderPath,

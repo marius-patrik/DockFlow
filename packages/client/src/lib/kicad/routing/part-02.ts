@@ -527,52 +527,280 @@ export function editTracks(
 }
 
 /**
- * Drag a segment sideways: both endpoints move by `delta`, and connected
- * neighbours keep their far ends (their shared ends follow), preserving
- * connectivity. Dragging a corner moves every segment end at that point.
+ * Segment / corner / via dragging (row 34). Only electrically connected
+ * ends follow: same net, and same layer unless a via at the point joins
+ * the layers in its span. Coincident ends of another net or an unjoined
+ * layer are untouched. A locked drag target refuses; locked neighbours
+ * stay put and are reported (the drag disconnects from them). In `45`
+ * (default) and `90` angle modes a neighbour whose shared end moves is
+ * re-routed to its far end with a jog, so every leg stays on the angle
+ * grid instead of stretching to an arbitrary angle; `free` stretches.
  */
-export function dragTrackSegment(board: Board, uuid: string, delta: Point): Board {
+export interface RoutingDragOptions {
+  angleMode?: CornerMode | undefined;
+}
+
+export interface RoutingDragResult {
+  board: Board;
+  movedTrackUuids: string[];
+  insertedTrackUuids: string[];
+  removedTrackUuids: string[];
+  movedViaUuids: string[];
+  skippedLockedTrackUuids: string[];
+  skippedLockedViaUuids: string[];
+}
+
+interface MovedEnd {
+  track: Track;
+  end: 'start' | 'end';
+  to: Point;
+}
+
+const round6 = (value: number) => Math.round(value * 1e6) / 1e6;
+const shifted = (point: Point, delta: Point): Point => [
+  round6(point[0] + delta[0]),
+  round6(point[1] + delta[1]),
+];
+
+function assertFiniteDelta(delta: Point): void {
+  if (!Number.isFinite(delta[0]) || !Number.isFinite(delta[1]))
+    throw new Error('drag delta must be finite');
+}
+
+function applyDrag(
+  board: Board,
+  delta: Point,
+  angleMode: CornerMode,
+  seedEnds: MovedEnd[],
+  seedVias: Via[],
+): RoutingDragResult {
+  const empty: RoutingDragResult = {
+    board,
+    movedTrackUuids: [],
+    insertedTrackUuids: [],
+    removedTrackUuids: [],
+    movedViaUuids: [],
+    skippedLockedTrackUuids: [],
+    skippedLockedViaUuids: [],
+  };
+  if (delta[0] === 0 && delta[1] === 0) return empty;
+
+  const movedEnds = new Map<string, MovedEnd>();
+  const addEnd = (track: Track, end: 'start' | 'end') => {
+    const key = `${track.uuid}:${end}`;
+    if (!movedEnds.has(key))
+      movedEnds.set(key, { track, end, to: shifted(track[end], delta) });
+  };
+  for (const seed of seedEnds) addEnd(seed.track, seed.end);
+
+  const movedVias: Via[] = [];
+  const skippedLockedViaUuids: string[] = [];
+  for (const via of seedVias) {
+    if (via.locked) {
+      if (!skippedLockedViaUuids.includes(via.uuid)) skippedLockedViaUuids.push(via.uuid);
+      continue;
+    }
+    if (movedVias.some((entry) => entry.uuid === via.uuid)) continue;
+    movedVias.push(via);
+    // A moving via carries same-net ends on every layer in its span.
+    for (const track of board.tracks) {
+      if (track.netId !== via.netId || !via.layers.includes(track.layer)) continue;
+      for (const end of ['start', 'end'] as const)
+        if (samePoint(track[end], [via.x, via.y])) addEnd(track, end);
+    }
+  }
+
+  const movedTrackUuids: string[] = [];
+  const insertedTrackUuids: string[] = [];
+  const removedTrackUuids: string[] = [];
+  const skippedLockedTrackUuids: string[] = [];
+  const tracks: Track[] = [];
+  for (const track of board.tracks) {
+    const startMove = movedEnds.get(`${track.uuid}:start`);
+    const endMove = movedEnds.get(`${track.uuid}:end`);
+    if (!startMove && !endMove) {
+      tracks.push(track);
+      continue;
+    }
+    if (track.locked) {
+      skippedLockedTrackUuids.push(track.uuid);
+      tracks.push(track);
+      continue;
+    }
+    movedTrackUuids.push(track.uuid);
+    if (startMove && endMove) {
+      tracks.push({ ...track, start: startMove.to, end: endMove.to });
+      continue;
+    }
+    const move = (startMove ?? endMove) as MovedEnd;
+    const far = move.end === 'start' ? track.end : track.start;
+    const path = routePath(move.to, far, angleMode, false).filter(
+      (point, i, all) => i === 0 || !samePoint(point, all[i - 1] as Point),
+    );
+    if (path.length < 2) {
+      removedTrackUuids.push(track.uuid);
+      continue;
+    }
+    // The original track keeps the leg touching the dragged point, so its
+    // identity (and the dragged end) survives; jog legs are new segments.
+    for (let i = 0; i < path.length - 1; i++) {
+      const a = path[i] as Point;
+      const b = path[i + 1] as Point;
+      if (i === 0) {
+        tracks.push(
+          move.end === 'start'
+            ? { ...track, start: a, end: b }
+            : { ...track, start: b, end: a },
+        );
+      } else {
+        const leg: Track = { ...track, uuid: newUuid(), start: a, end: b };
+        insertedTrackUuids.push(leg.uuid);
+        tracks.push(leg);
+      }
+    }
+  }
+
+  const movedViaUuids = movedVias.map((via) => via.uuid);
+  return {
+    board: {
+      ...board,
+      tracks,
+      vias: board.vias.map((via) =>
+        movedViaUuids.includes(via.uuid)
+          ? { ...via, x: round6(via.x + delta[0]), y: round6(via.y + delta[1]) }
+          : via,
+      ),
+    },
+    movedTrackUuids,
+    insertedTrackUuids,
+    removedTrackUuids,
+    movedViaUuids,
+    skippedLockedTrackUuids,
+    skippedLockedViaUuids,
+  };
+}
+
+/** Same-net vias sitting on any of `points`. */
+const viasAt = (board: Board, points: Point[], netId: number, layer: string): Via[] =>
+  board.vias.filter(
+    (via) =>
+      via.netId === netId &&
+      via.layers.includes(layer) &&
+      points.some((point) => samePoint([via.x, via.y], point)),
+  );
+
+export function dragTrackSegmentDetailed(
+  board: Board,
+  uuid: string,
+  delta: Point,
+  options: RoutingDragOptions = {},
+): RoutingDragResult {
+  assertFiniteDelta(delta);
   const track = board.tracks.find((entry) => entry.uuid === uuid);
-  if (!track) return board;
-  const movedEnds = [track.start, track.end];
-  return {
-    ...board,
-    tracks: board.tracks.map((entry) => {
-      if (entry.uuid === uuid)
-        return {
-          ...entry,
-          start: [entry.start[0] + delta[0], entry.start[1] + delta[1]] as Point,
-          end: [entry.end[0] + delta[0], entry.end[1] + delta[1]] as Point,
-        };
-      const shift = (point: Point): Point =>
-        movedEnds.some((end) => samePoint(end, point))
-          ? [point[0] + delta[0], point[1] + delta[1]]
-          : point;
-      return { ...entry, start: shift(entry.start), end: shift(entry.end) };
-    }),
-  };
+  if (!track) throw new Error(`track ${uuid} not found`);
+  if (track.locked) throw new Error(`track ${uuid} is locked`);
+  const seedEnds: MovedEnd[] = [
+    { track, end: 'start', to: shifted(track.start, delta) },
+    { track, end: 'end', to: shifted(track.end, delta) },
+  ];
+  for (const entry of board.tracks) {
+    if (entry.uuid === uuid || entry.netId !== track.netId || entry.layer !== track.layer)
+      continue;
+    for (const end of ['start', 'end'] as const)
+      if (samePoint(entry[end], track.start) || samePoint(entry[end], track.end))
+        seedEnds.push({ track: entry, end, to: shifted(entry[end], delta) });
+  }
+  return applyDrag(
+    board,
+    delta,
+    options.angleMode ?? '45',
+    seedEnds,
+    viasAt(board, [track.start, track.end], track.netId, track.layer),
+  );
 }
 
-export function dragCorner(board: Board, at: Point, delta: Point): Board {
-  const target: Point = [at[0] + delta[0], at[1] + delta[1]];
-  return {
-    ...board,
-    tracks: board.tracks.map((track) => ({
-      ...track,
-      start: samePoint(track.start, at) ? target : track.start,
-      end: samePoint(track.end, at) ? target : track.end,
-    })),
-    vias: board.vias.map((via) =>
-      samePoint([via.x, via.y], at) ? { ...via, x: target[0], y: target[1] } : via,
-    ),
-  };
+export function dragTrackSegment(
+  board: Board,
+  uuid: string,
+  delta: Point,
+  options: RoutingDragOptions = {},
+): Board {
+  return dragTrackSegmentDetailed(board, uuid, delta, options).board;
 }
 
-/** Drag a via; connected track ends follow. */
-export function dragVia(board: Board, uuid: string, to: Point): Board {
+export function dragCornerDetailed(
+  board: Board,
+  at: Point,
+  delta: Point,
+  options: RoutingDragOptions & { netId?: number | undefined; layer?: string | undefined } = {},
+): RoutingDragResult {
+  assertFiniteDelta(delta);
+  const incident = board.tracks.filter(
+    (track) => samePoint(track.start, at) || samePoint(track.end, at),
+  );
+  const viasHere = board.vias.filter((via) => samePoint([via.x, via.y], at));
+  const netIds = [...new Set([...incident.map((t) => t.netId), ...viasHere.map((v) => v.netId)])];
+  const netId = options.netId ?? (netIds.length === 1 ? netIds[0] : undefined);
+  if (netId === undefined)
+    throw new Error(
+      netIds.length === 0
+        ? 'no track or via at the drag corner'
+        : `drag corner is ambiguous across nets ${netIds.join(', ')}; pass netId`,
+    );
+  const scopedVias = viasHere.filter((via) => via.netId === netId);
+  const scoped = incident.filter((track) => track.netId === netId);
+  const layers = [...new Set(scoped.map((track) => track.layer))];
+  // Without a via joining them, same-net ends on different layers at one
+  // point are not connected; refuse to guess which layer's corner it is.
+  if (!options.layer && scopedVias.length === 0 && layers.length > 1)
+    throw new Error(
+      `drag corner is ambiguous across layers ${layers.join(', ')} with no via; pass layer`,
+    );
+  const seedEnds: MovedEnd[] = [];
+  const joinedLayers = scopedVias.flatMap((via) => via.layers);
+  for (const track of scoped) {
+    if (joinedLayers.length > 0 && !joinedLayers.includes(track.layer)) continue;
+    if (options.layer && track.layer !== options.layer && joinedLayers.length === 0) continue;
+    for (const end of ['start', 'end'] as const)
+      if (samePoint(track[end], at))
+        seedEnds.push({ track, end, to: shifted(track[end], delta) });
+  }
+  if (seedEnds.length === 0 && scopedVias.length === 0)
+    throw new Error('no track or via at the drag corner for that net/layer');
+  return applyDrag(board, delta, options.angleMode ?? '45', seedEnds, scopedVias);
+}
+
+export function dragCorner(
+  board: Board,
+  at: Point,
+  delta: Point,
+  options: RoutingDragOptions & { netId?: number | undefined; layer?: string | undefined } = {},
+): Board {
+  return dragCornerDetailed(board, at, delta, options).board;
+}
+
+/** Drag a via; same-net track ends on its span layers follow. */
+export function dragViaDetailed(
+  board: Board,
+  uuid: string,
+  to: Point,
+  options: RoutingDragOptions = {},
+): RoutingDragResult {
+  if (!Number.isFinite(to[0]) || !Number.isFinite(to[1]))
+    throw new Error('drag target must be finite');
   const via = board.vias.find((entry) => entry.uuid === uuid);
-  if (!via) return board;
-  return dragCorner(board, [via.x, via.y], [to[0] - via.x, to[1] - via.y]);
+  if (!via) throw new Error(`via ${uuid} not found`);
+  if (via.locked) throw new Error(`via ${uuid} is locked`);
+  return applyDrag(board, [to[0] - via.x, to[1] - via.y], options.angleMode ?? '45', [], [via]);
+}
+
+export function dragVia(
+  board: Board,
+  uuid: string,
+  to: Point,
+  options: RoutingDragOptions = {},
+): Board {
+  return dragViaDetailed(board, uuid, to, options).board;
 }
 
 /** Break a track at the nearest point on it into two segments. */
