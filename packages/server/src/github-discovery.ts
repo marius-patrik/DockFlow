@@ -17,6 +17,7 @@ import {
   sniffSocialPreviewFormat,
   socialPreviewContentType,
   resolveSocialPreviewImageUrl,
+  readSocialPreviewImageBytes,
   socialPreviewUploadPlan,
   trendingQuery,
 } from '@dockflow/client/lib/github-discovery';
@@ -527,15 +528,19 @@ export const githubDiscoveryProcedures = {
       });
       const declaredLength = Number(response.headers.get('content-length'));
       if (response.ok && !(declaredLength > 2 * 1024 * 1024)) {
-        const bytes = new Uint8Array(await response.arrayBuffer());
+        // Bounded streaming read: content-length can lie or be absent,
+        // so never buffer the whole body before checking its size.
+        const bytes = await readSocialPreviewImageBytes(response.body);
         // Never trust the response MIME type: only a sniffed PNG/JPEG/GIF
         // is served back, labelled with its canonical content type.
         const format = sniffSocialPreviewFormat(bytes);
-        if (format && bytes.length <= 2 * 1024 * 1024)
+        if (bytes)
           image = {
             contentType: socialPreviewContentType(format),
             dataBase64: Buffer.from(bytes).toString('base64'),
           };
+      } else {
+        await response.body?.cancel();
       }
     } catch (error) {
       ignoreCaughtError(

@@ -153,73 +153,62 @@ export function sniffSocialPreviewFormat(bytes: Uint8Array): SocialPreviewFormat
   return null;
 }
 
-export interface SocialPreviewDimensions {
-  width: number;
-  height: number;
-}
-
-const JPEG_SOF_MARKERS = new Set([
-  0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
-]);
-
-function jpegDimensions(bytes: Uint8Array): SocialPreviewDimensions | null {
-  // Walk marker segments until a start-of-frame (SOF types above;
-  // DHT/JPG/DAC are not frames) or start-of-scan.
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  let offset = 2;
-  while (offset + 3 < bytes.length && bytes[offset] === 0xff) {
-    let markerAt = offset + 1;
-    while (bytes[markerAt] === 0xff) markerAt += 1;
-    const marker = bytes[markerAt] ?? 0;
-    offset = markerAt - 1;
-    if (offset + 3 >= bytes.length) return null;
-    if (marker === 0xda || marker === 0xd9) return null;
-    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) {
-      offset += 2;
-      continue;
-    }
-    const segmentLength = view.getUint16(offset + 2);
-    if (segmentLength < 2 || offset + 2 + segmentLength > bytes.length) return null;
-    if (JPEG_SOF_MARKERS.has(marker)) {
-      if (segmentLength < 7) return null;
-      const height = view.getUint16(offset + 5);
-      const width = view.getUint16(offset + 7);
-      return width > 0 && height > 0 ? { width, height } : null;
-    }
-    offset += 2 + segmentLength;
-  }
-  return null;
-}
+/** Hard cap for a fetched preview image body (custom uploads are <1 MB). */
+export const SOCIAL_PREVIEW_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 
 /**
- * Read pixel dimensions from the image header itself (PNG IHDR, GIF
- * logical screen descriptor, JPEG start-of-frame), bounds-checked.
- * Returns null for truncated/corrupt headers so callers fail closed
- * instead of trusting a file name, extension or MIME type.
+ * Read a fetched social-preview body with a hard byte cap (PLAN row
+ * 60). A declared content-length can lie or be absent (chunked), so
+ * the cap is enforced while streaming: the moment the running total
+ * passes `maxBytes` the stream is cancelled and null is returned,
+ * instead of buffering an unbounded body and checking afterwards.
+ * Null/empty bodies and read errors also resolve to null (no image).
  */
-export function socialPreviewDimensions(
-  bytes: Uint8Array,
-  format: SocialPreviewFormat | null = sniffSocialPreviewFormat(bytes),
-): SocialPreviewDimensions | null {
-  if (format === 'png') {
-    // Signature (8) + IHDR length (4) + "IHDR" (4) + width/height (4+4).
-    if (bytes.length < 24) return null;
-    if (String.fromCharCode(...bytes.slice(12, 16)) !== 'IHDR') return null;
-    if (bytes[11] !== 13) return null;
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const width = view.getUint32(16);
-    const height = view.getUint32(20);
-    return width > 0 && height > 0 ? { width, height } : null;
+export async function readSocialPreviewImageBytes(
+  body: ReadableStream<Uint8Array> | null,
+  maxBytes: number = SOCIAL_PREVIEW_IMAGE_MAX_BYTES,
+): Promise<Uint8Array | null> {
+  if (!body || !Number.isInteger(maxBytes) || maxBytes <= 0) {
+    await body
+      ?.cancel()
+      .catch((error: unknown) =>
+        ignoreCaughtError('cancel social preview body', error, 'body already discarded'),
+      );
+    return null;
   }
-  if (format === 'gif') {
-    if (bytes.length < 10) return null;
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    const width = view.getUint16(6, true);
-    const height = view.getUint16(8, true);
-    return width > 0 && height > 0 ? { width, height } : null;
+  const reader = body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.length === 0) continue;
+      total += value.length;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    ignoreCaughtError(
+      'read social preview body',
+      error,
+      'a failed image read resolves to no image',
+    );
+    return null;
+  } finally {
+    reader.releaseLock();
   }
-  if (format === 'jpeg') return jpegDimensions(bytes);
-  return null;
+  if (total === 0) return null;
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return bytes;
 }
 
 export interface SocialPreviewCandidate {

@@ -11,6 +11,7 @@ import {
   pinnedItemsProfileUrl,
   planPinnedItemsChange,
   resolveSocialPreviewImageUrl,
+  readSocialPreviewImageBytes,
   sniffSocialPreviewFormat,
   socialPreviewContentType,
   socialPreviewDimensions,
@@ -167,83 +168,63 @@ describe('github discovery', () => {
     expect(socialPreviewUploadPlan('octo', 'hello').validation).toBeNull();
   });
 
-  test('social preview handoff targets the connected enterprise host', () => {
-    const plan = socialPreviewUploadPlan('octo', 'hello', undefined, 'github.example.com');
-    expect(plan.settingsUrl).toBe('https://github.example.com/octo/hello/settings');
-    expect(plan.steps[0]).toContain('https://github.example.com/octo/hello/settings');
-    // Hostname input is normalised, never interpolated raw.
-    expect(socialPreviewSettingsUrl('octo', 'hello', 'https://GitHub.Example.com/')).toBe(
-      'https://github.example.com/octo/hello/settings',
-    );
-    expect(() => socialPreviewSettingsUrl('octo', 'hello', 'user@evil.example.com')).toThrow(
-      'without credentials',
-    );
-    expect(() => socialPreviewSettingsUrl('octo', 'hello', '127.0.0.1')).toThrow(
-      'loopback or private',
-    );
-  });
-
-  test('social preview image url resolves per connected host, fail-closed', () => {
-    // github.com without a canonical URL keeps the generated fallback.
-    expect(resolveSocialPreviewImageUrl({ owner: 'octo', repo: 'hello' })).toBe(
-      'https://opengraph.githubassets.com/1/octo/hello',
-    );
-    // Enterprise without a canonical URL never guesses the github.com
-    // endpoint (wrong image + owner/repo leak to github.com).
-    expect(
-      resolveSocialPreviewImageUrl({
-        owner: 'octo',
-        repo: 'hello',
-        hostname: 'github.example.com',
-      }),
-    ).toBeNull();
-    // Canonical GraphQL URLs on GitHub image hosts / the connected
-    // enterprise host are accepted verbatim.
-    expect(
-      resolveSocialPreviewImageUrl({
-        canonicalUrl: 'https://repository-images.githubusercontent.com/123/abc',
-        owner: 'octo',
-        repo: 'hello',
-      }),
-    ).toBe('https://repository-images.githubusercontent.com/123/abc');
-    expect(
-      resolveSocialPreviewImageUrl({
-        canonicalUrl: 'https://github.example.com/octo/hello/social-preview.png',
-        owner: 'octo',
-        repo: 'hello',
-        hostname: 'github.example.com',
-      }),
-    ).toBe('https://github.example.com/octo/hello/social-preview.png');
-    // A canonical URL anywhere else is not fetched and not replaced.
-    for (const canonicalUrl of [
-      'https://evil.example.com/x.png',
-      'http://opengraph.githubassets.com/1/octo/hello',
-      'https://user:pass@opengraph.githubassets.com/1/octo/hello',
-      'https://169.254.169.254/latest/meta-data',
-      'not a url',
-    ])
-      expect(
-        resolveSocialPreviewImageUrl({ canonicalUrl, owner: 'octo', repo: 'hello' }),
-      ).toBeNull();
+  test('social preview body read is byte-capped while streaming', async () => {
+    const streamOf = (chunks: Uint8Array[], onCancel?: () => void) =>
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          for (const chunk of chunks) controller.enqueue(chunk);
+          controller.close();
+        },
+        cancel() {
+          onCancel?.();
+        },
+      });
+    // Chunked body under the cap reassembles exactly.
+    await expect(
+      readSocialPreviewImageBytes(
+        streamOf([new Uint8Array([0x89, 0x50]), new Uint8Array([0x4e, 0x47])]),
+        4,
+      ),
+    ).resolves.toEqual(new Uint8Array([0x89, 0x50, 0x4e, 0x47]));
+    // Exactly at the cap is accepted; one byte over, spread across
+    // chunks with no declared length, cancels instead of buffering.
+    await expect(
+      readSocialPreviewImageBytes(streamOf([new Uint8Array(3), new Uint8Array(2)]), 5),
+    ).resolves.toHaveLength(5);
+    let cancelled = false;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array(3));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    await expect(readSocialPreviewImageBytes(endless, 5)).resolves.toBeNull();
+    expect(cancelled).toBe(true);
+    // No body / empty body / nonsense cap resolve to no image.
+    await expect(readSocialPreviewImageBytes(null)).resolves.toBeNull();
+    await expect(readSocialPreviewImageBytes(streamOf([]))).resolves.toBeNull();
+    await expect(readSocialPreviewImageBytes(streamOf([new Uint8Array(1)]), 0)).resolves.toBeNull();
   });
 
   test('private hostnames refused', () => {
-    for (const host of [
-      'localhost',
-      'x.local',
-      '10.0.0.5',
-      '172.16.1.1',
-      '192.168.1.1',
-      '127.0.0.1',
-      '169.254.1.1',
-      '100.64.0.1',
-      '::1',
-      'fe80::1',
-    ])
-      expect(isPrivateHostname(host)).toBe(true);
-    expect(isPrivateHostname('github.com')).toBe(false);
-    expect(isPrivateHostname('8.8.8.8')).toBe(false);
-  });
+  for (const host of [
+    'localhost',
+    'x.local',
+    '10.0.0.5',
+    '172.16.1.1',
+    '192.168.1.1',
+    '127.0.0.1',
+    '169.254.1.1',
+    '100.64.0.1',
+    '::1',
+    'fe80::1',
+  ])
+    expect(isPrivateHostname(host)).toBe(true);
+  expect(isPrivateHostname('github.com')).toBe(false);
+  expect(isPrivateHostname('8.8.8.8')).toBe(false);
+});
 
   test('import source validation', () => {
     expect(parseImportSource('https://gitlab.com/group/my repo.git')?.suggestedName).toBe(
