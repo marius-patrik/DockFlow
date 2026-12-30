@@ -29,10 +29,7 @@
  * as a list of untested behaviours and fixed by adding tests.
  */
 export type MutationState =
-  | 'not-declared'
-  | 'declared-not-installed'
-  | 'declared-unverified'
-  | 'ready';
+  'not-declared' | 'declared-not-installed' | 'declared-unverified' | 'ready';
 
 export interface MutationStatus {
   /**
@@ -130,10 +127,7 @@ export function mutationDependencyDeclared(packageJson: unknown): string | null 
   return null;
 }
 
-export function mutationTestingStatus(
-  packageJson: unknown,
-  probe?: MutationProbe,
-): MutationStatus {
+export function mutationTestingStatus(packageJson: unknown, probe?: MutationProbe): MutationStatus {
   const declaredVersion = mutationDependencyDeclared(packageJson);
   const declared = declaredVersion !== null;
   const state: MutationState = !declared

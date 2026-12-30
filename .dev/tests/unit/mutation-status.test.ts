@@ -116,9 +116,7 @@ describe('mutation testing adapter (PLAN row 17)', () => {
     // server planegcs wrapper). Dropping it would leave every CAD
     // mutant surviving untested while the score still reports.
     expect(mutationConfig().mutate).toContain('packages/client/src/lib/cad/solve-sketch.ts');
-    expect(mutationConfig().mutate).toContain(
-      'packages/client/src/lib/cad/planegcs-primitives.ts',
-    );
+    expect(mutationConfig().mutate).toContain('packages/client/src/lib/cad/planegcs-primitives.ts');
     expect(MUTATION_TEST_FILES).toContain('./.dev/tests/unit/planegcs-primitives.test.ts');
     const cadTest = await Bun.file(
       new URL('.dev/tests/unit/planegcs-primitives.test.ts', root),
