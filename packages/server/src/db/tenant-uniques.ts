@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (82 tables incl. Better Auth, 54 carrying `workspace_id`):
+ * schema (86 tables incl. Better Auth, 57 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -206,6 +206,20 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     partialWhere: 'revoked_at is null and subject_workspace_id is not null',
   },
   // --- global-identity ---
+  {
+    table: 'oauth_authorization_codes',
+    name: 'oauth_codes_hash_idx',
+    columns: ['code_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'oauth_refresh_tokens',
+    name: 'oauth_refresh_hash_idx',
+    columns: ['token_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
   {
     table: 'user',
     name: 'user_email_unique',
@@ -459,20 +473,6 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: GLOBAL,
   },
   {
-    table: 'oauth_authorization_codes',
-    name: 'oauth_codes_hash_idx',
-    columns: ['code_hash'],
-    disposition: 'global-identity',
-    reason: GLOBAL,
-  },
-  {
-    table: 'oauth_refresh_tokens',
-    name: 'oauth_refresh_hash_idx',
-    columns: ['token_hash'],
-    disposition: 'global-identity',
-    reason: GLOBAL,
-  },
-  {
     table: 'mcp_tokens',
     name: 'mcp_tokens_hash_idx',
     columns: ['token_hash'],
@@ -699,7 +699,7 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'composite-pk',
     reason: PARENT,
   },
-  // --- node subtypes/satellites, rows 12-13 (migration 0053) ---
+  // --- node subtypes/satellites, rows 12-13 (migration 0057) ---
   {
     table: 'documents',
     name: 'documents_document_state_idx',

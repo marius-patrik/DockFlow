@@ -23,7 +23,7 @@ import { fileNodeId, legacyNodeId } from '../../../packages/server/src/nodes-bac
 
 const root = path.resolve(import.meta.dir, '../../..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0053_node-subtypes-polymorphic.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0057_node-subtypes-polymorphic.sql'),
   'utf8',
 );
 
@@ -148,7 +148,7 @@ describe('subtype planners', () => {
   });
 });
 
-describe('migration 0053', () => {
+describe('migration 0057', () => {
   test('carries contract + data-migration markers and RLS verbatim', () => {
     expect(migration).toContain('-- contract:');
     expect(migration).toContain('-- data-migration:');

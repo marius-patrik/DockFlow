@@ -2758,7 +2758,7 @@ try {
     policyRows.rows[0]?.count === 7,
     `${policyRows.rows[0]?.count} policies`,
   );
-  // --- Node subtypes + polymorphic removal (rows 12-13, migration 0053) --
+  // --- Node subtypes + polymorphic removal (rows 12-13, migration 0057) --
   const [subtypeDoc] = await db
     .insert(documentStates)
     .values({

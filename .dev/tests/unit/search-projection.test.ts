@@ -250,8 +250,7 @@ describe('hybrid search fusion (row 26)', () => {
     };
     await replaceSearchChunks(tx, {
       userId: 'u1',
-      entityType: 'document',
-      entityId: 'd1',
+      nodeId: 'node-1',
       title: 'Notes',
       body: 'semantic body',
       embeddings: [embedding(7)],
@@ -262,8 +261,7 @@ describe('hybrid search fusion (row 26)', () => {
     await expect(
       replaceSearchChunks(tx, {
         userId: 'u1',
-        entityType: 'document',
-        entityId: 'd1',
+        nodeId: 'node-1',
         title: 'Notes',
         body: 'semantic body',
         embeddings: [embedding(7), null],
@@ -273,8 +271,7 @@ describe('hybrid search fusion (row 26)', () => {
     await expect(
       replaceSearchChunks(tx, {
         userId: 'u1',
-        entityType: 'document',
-        entityId: 'd1',
+        nodeId: 'node-1',
         title: 'Notes',
         body: 'semantic body',
         embeddings: [embedding(7)],
