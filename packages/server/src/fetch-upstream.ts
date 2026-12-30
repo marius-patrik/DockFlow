@@ -28,6 +28,12 @@ export interface UpstreamFetchOptions {
   maxRedirects?: number | undefined;
   timeoutMs?: number | undefined;
   signal?: AbortSignal | undefined;
+  /**
+   * Follow redirects (default), or return the redirect response
+   * itself — for callers resolving a `latest` Location without
+   * downloading the target. The SSRF guard and body cap still apply.
+   */
+  followRedirects?: boolean | undefined;
   /** Explicit egress proxy (Bun fetch option), when env has none. */
   proxy?: string | undefined;
   /** Return a synthetic response instead of fetching (ad blocklist). */
@@ -185,7 +191,11 @@ export async function fetchUpstream(
       ...(options.proxy ? { proxy: options.proxy } : {}),
     } as RequestInit);
     const location = response.headers.get('location');
-    if ([301, 302, 303, 307, 308].includes(response.status) && location) {
+    if (
+      options.followRedirects !== false &&
+      [301, 302, 303, 307, 308].includes(response.status) &&
+      location
+    ) {
       await response.body?.cancel().catch((error: unknown) => {
         ignoreCaughtError(
           'fetch upstream',
