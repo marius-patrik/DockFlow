@@ -272,7 +272,7 @@
 - [ ] Extension detail page: readme, changelog, dependencies, contribution points, settings link, disable/uninstall, version picker
 - [ ] Install/uninstall/enable/disable per workspace, workspace recommendations (.vscode/extensions.json)
 - [ ] Extension updates: auto-update options, update all, ignore update
-- [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters)
+- [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters) (contributes.viewsContainers pure engine `packages/client/src/lib/vscode-views-containers/`: activitybar/panel/secondarySidebar parse fail-closed with named issues, codicon/path icon rules, reserved built-in ids, cross-extension merge first-wins, empty-container/unknown-view-target audit, focus command id; unit-tested, shell rendering remains)
 - [ ] Custom editors contribution (`contributes.customEditors`) — partial: engine `packages/client/src/lib/vscode-extension-custom-editors.ts` (parse/validate with named issues, duplicate viewType first-wins, selector glob matching `*`/`**`/`?`/`{a,b}`, priority vs user-association resolution, Reopen With options, unit-tested), gated by switch `extensions.customEditors` (default on, `extensionCustomEditorsEnabled()`); rendering a custom editor and the reopen picker UI remain
 - [ ] Webview panels framework with theme variables
 - [ ] Extension settings UI integration, extension badges/notifications
