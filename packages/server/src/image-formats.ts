@@ -20,6 +20,7 @@ import {
 } from '@dockflow/client/lib/image-access-formats';
 import sharp from 'sharp';
 import {
+  compositeFloatLayers,
   compositeRaw,
   exportImage,
   exportPng,
@@ -32,7 +33,12 @@ import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from 
 import { previewPngBase64 } from './image-depth';
 import { decodeRadianceHdr } from './image-exr-hdr';
 import { floatTiff, floatTiffPixels } from './image-hdr';
-import { decodeLegacyFormat, isLegacyFormat } from './image-legacy-formats';
+import {
+  decodeLegacyFormat,
+  encodeLegacyFormat,
+  isLegacyFormat,
+  type LegacyWriteOptions,
+} from './image-legacy-formats';
 
 /**
  * Slice 14 server side: accessibility preferences persistence (§25,
@@ -84,6 +90,11 @@ export const EXPORT_FORMATS = [
   'wbmp',
   'exr',
   'hdr',
+  'cineon',
+  'dpx',
+  'pcx',
+  'sgi',
+  'iff',
 ] as const;
 export type ExportFormatId = (typeof EXPORT_FORMATS)[number];
 
@@ -106,6 +117,11 @@ const MIME: Record<string, string> = {
   wbmp: 'image/vnd.wap.wbmp',
   exr: 'image/x-exr',
   hdr: 'image/vnd.radiance',
+  cineon: 'image/x-cineon',
+  dpx: 'image/x-dpx',
+  pcx: 'image/x-pcx',
+  sgi: 'image/x-rgb',
+  iff: 'image/x-ilbm',
 };
 
 async function compositeImage(doc: ImageDocument): Promise<RawImage> {
@@ -118,9 +134,23 @@ export async function exportDocumentFormat(
   format: ExportFormatId,
   quality = 90,
   hdr: HdrExportOptions = {},
+  legacy: LegacyWriteOptions = {},
 ): Promise<{ name: string; mimeType: string; dataBase64: string; bytes: number }> {
   let buffer: Buffer;
-  if (format === 'psd' || format === 'psb') buffer = await savePsd(doc, { psb: format === 'psb' });
+  if (isLegacyFormat(format)) {
+    // Legacy/film formats export from the float composite, like
+    // EXR/HDR: density/16-bit forms keep the master headroom.
+    const rgba = await compositeFloatLayers(doc.layers, doc.width, doc.height);
+    buffer = encodeLegacyFormat(format, doc.width, doc.height, rgba, {
+      bitDepth:
+        legacy.bitDepth ?? (format === 'sgi' ? ((doc.bitDepth ?? 8) >= 16 ? 16 : 8) : undefined),
+      alpha: legacy.alpha,
+      compression: legacy.compression,
+      cineonMode: legacy.cineonMode,
+      dpxTransfer: legacy.dpxTransfer,
+    });
+  } else if (format === 'psd' || format === 'psb')
+    buffer = await savePsd(doc, { psb: format === 'psb' });
   else if (['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif', 'exr', 'hdr'].includes(format)) {
     buffer = await exportImage(doc, format as 'png', quality, 1, hdr);
   } else {
@@ -148,7 +178,7 @@ export async function exportDocumentFormat(
               : encodePnm(img, format as 'ppm' | 'pgm' | 'pbm' | 'pam');
     buffer = Buffer.from(encoded);
   }
-  const ext = format === 'jpeg' ? 'jpg' : format;
+  const ext = format === 'jpeg' ? 'jpg' : format === 'cineon' ? 'cin' : format;
   return {
     name: `${doc.name.replace(/\.[^.]+$/, '')}.${ext}`,
     mimeType: MIME[format] ?? '',

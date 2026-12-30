@@ -62,10 +62,12 @@ describe('image verification matrices (§34)', () => {
     expect(adjustmentExpectationMet('brighter', [100, 100, 100], [90, 90, 90])).toBe(false);
   });
 
-  test('export matrix has all 18 formats with honest status rows', () => {
+  test('export matrix has all 23 formats with honest status rows', () => {
     const rows = exportMatrix();
-    expect(rows.length).toBe(18);
+    expect(rows.length).toBe(23);
     const byId = new Map(rows.map((r) => [r.format, r]));
+    expect(byId.get('dpx')!.bitDepths).toEqual([8, 10, 12, 16, 32]);
+    expect(byId.get('cineon')!.transparency).toBe('flattened');
     expect(byId.get('png')!.transparency).toBe('alpha');
     expect(byId.get('jpeg')!.transparency).toBe('flattened');
     expect(byId.get('heic')!.transparency).toBe('status');

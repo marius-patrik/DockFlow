@@ -860,8 +860,11 @@ describe('legacy format registry and document flow', () => {
     expect(byId('pcx')?.read).toBe('full');
     expect(byId('sgi')?.read).toBe('partial');
     expect(byId('iff')?.read).toBe('partial');
-    for (const id of ['cineon', 'dpx', 'pcx', 'sgi', 'iff'])
-      expect(byId(id)?.write).toBe('unsupported');
+    expect(byId('cineon')?.write).toBe('partial');
+    expect(byId('dpx')?.write).toBe('partial');
+    expect(byId('pcx')?.write).toBe('full');
+    expect(byId('sgi')?.write).toBe('partial');
+    expect(byId('iff')?.write).toBe('partial');
     expect(
       detectFormat(
         dpxFile({

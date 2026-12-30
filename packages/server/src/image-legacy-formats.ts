@@ -1,7 +1,7 @@
 /**
- * Legacy/film format readers (Cineon, DPX, PCX, SGI, IFF ILBM),
- * re-exported as one surface with a by-id dispatcher for the
- * open/import/place routes. All decode server-side; sources that
+ * Legacy/film format readers and writers (Cineon, DPX, PCX, SGI,
+ * IFF ILBM), re-exported as one surface with by-id dispatchers for
+ * the open/import/place and export routes. All decode server-side; sources that
  * carry more than 8-bit sRGB land as a float master beside the
  * preview cache (see `image-legacy-shared.ts`).
  */
@@ -13,6 +13,15 @@ import { decodeIff, decodePcx, decodeSgi } from './image-pcx-sgi-iff';
 export { decodeCineon } from './image-cineon';
 export { decodeDpx } from './image-dpx';
 export type { LegacyFormatId, LegacyImage } from './image-legacy-shared';
+export {
+  encodeCineon,
+  encodeDpx,
+  encodeIff,
+  encodeLegacyFormat,
+  encodePcx,
+  encodeSgi,
+  type LegacyWriteOptions,
+} from './image-legacy-write';
 export { decodeIff, decodePcx, decodeSgi } from './image-pcx-sgi-iff';
 
 export const LEGACY_FORMAT_IDS: readonly LegacyFormatId[] = ['cineon', 'dpx', 'pcx', 'sgi', 'iff'];

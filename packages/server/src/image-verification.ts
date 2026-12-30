@@ -153,6 +153,11 @@ const MAGIC: Record<string, (b: Buffer) => boolean> = {
   bmp: (b) => b.subarray(0, 2).toString() === 'BM',
   exr: (b) => b.length >= 4 && b.readUInt32LE(0) === 20000630,
   hdr: (b) => b.subarray(0, 10).toString() === '#?RADIANCE',
+  cineon: (b) => b.subarray(0, 4).equals(Buffer.from([0x80, 0x2a, 0x5f, 0xd7])),
+  dpx: (b) => b.subarray(0, 4).toString() === 'SDPX',
+  pcx: (b) => b[0] === 0x0a,
+  sgi: (b) => b.length >= 2 && b.readUInt16BE(0) === 474,
+  iff: (b) => b.subarray(0, 4).toString() === 'FORM',
 };
 
 export async function verifyExportMatrix() {

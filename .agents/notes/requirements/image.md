@@ -73,8 +73,15 @@ processing on the server.
   sources land as a 16/32-bit float master beside the preview
   cache, plain 8-bit sources as 8-bit documents. ADX, ICtCp,
   composite/depth/user DPX descriptors, SGI colour-map modes and
-  RGB8/RGBN/DEEP IFF forms refuse by name; write for all five
-  remains, stated in the format registry.
+  RGB8/RGBN/DEEP IFF forms refuse by name. All five write from the
+  float composite (`image-legacy-write.ts`, export options in the
+  formats section): Cineon printing-density RGB (premultiplied over
+  black) or Rec.709 RGB(A) at 8/10/12/16-bit in 32-bit cells; DPX
+  RGB(A) at 8/10/12/16-bit integer (filled method A at 10/12) or
+  32-bit float with density/sRGB/BT.709/linear transfer; PCX 8-bit
+  RGB(A) planes, SGI RGB(A) at 8/16-bit (16-bit for 16/32-bit
+  documents) and IFF 24/32-plane direct-colour ILBM, each with
+  compression (RLE/ByteRun1) and alpha configurable.
 - 16-bit and 32-bit documents share one linear float layer master
   (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
   and place) land at full uint16 precision with document bitDepth 16,
