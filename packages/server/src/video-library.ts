@@ -19,6 +19,8 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { requireTupleCursor } from './require-keyset-cursor';
+import { sortedKeysetPage } from './sorted-keyset-page';
 import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
@@ -163,6 +165,8 @@ export const videoLibraryProcedures = {
           kind: z.enum(['movie', 'show', 'other']).optional(),
           unwatchedOnly: z.boolean().default(false),
           sort: z.enum(['title', 'recent', 'rating', 'duration']).default('title'),
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(500).optional(),
         })
         .prefault({}),
     )
@@ -179,12 +183,31 @@ export const videoLibraryProcedures = {
         rows = rows.filter((r) =>
           `${r.title} ${r.path}`.toLowerCase().includes(input.search?.toLowerCase() ?? ''),
         );
+      rows.sort((a, b) => (input.sort === 'title' ? a.id - b.id : b.id - a.id));
+      if (input.sort === 'title') rows.sort((a, b) => a.title.localeCompare(b.title));
       if (input.sort === 'recent')
         rows.sort((a, b) => (b.lastPlayedAt?.getTime() ?? 0) - (a.lastPlayedAt?.getTime() ?? 0));
       if (input.sort === 'rating') rows.sort((a, b) => b.rating - a.rating);
       if (input.sort === 'duration')
         rows.sort((a, b) => (b.durationSec ?? 0) - (a.durationSec ?? 0));
-      return rows;
+      // Keyset pagination over the filtered/sorted set (§22); the
+      // cursor key is the active sort value, id breaks ties.
+      return sortedKeysetPage(rows, {
+        cursor: requireTupleCursor(input.cursor),
+        limit: input.limit ?? 200,
+        direction: input.sort === 'title' ? 'asc' : 'desc',
+        keyOf: (row) => ({
+          key:
+            input.sort === 'title'
+              ? row.title
+              : input.sort === 'recent'
+                ? String(row.lastPlayedAt?.getTime() ?? 0).padStart(20, '0')
+                : input.sort === 'rating'
+                  ? String(row.rating).padStart(20, '0')
+                  : String(row.durationSec ?? 0).padStart(20, '0'),
+          id: String(row.id).padStart(20, '0'),
+        }),
+      });
     }),
   libraryStats: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
@@ -203,15 +226,33 @@ export const videoLibraryProcedures = {
       codecs: [...new Set(rows.map((r) => r.videoCodec).filter(Boolean))],
     };
   }),
-  continueWatching: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(videoLibraryItems)
-      .where(eq(videoLibraryItems.userId, ctx.session.user.id))
-      .orderBy(desc(videoLibraryItems.lastPlayedAt), desc(videoLibraryItems.id));
-    return rows.filter((r) => r.positionSec > 30 && !r.watched && !r.missing).slice(0, 24);
-  }),
+  continueWatching: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(videoLibraryItems)
+        .where(eq(videoLibraryItems.userId, ctx.session.user.id))
+        .orderBy(desc(videoLibraryItems.lastPlayedAt), desc(videoLibraryItems.id));
+      const watching = rows.filter((r) => r.positionSec > 30 && !r.watched && !r.missing);
+      return sortedKeysetPage(watching, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 24,
+        direction: 'desc',
+        keyOf: (row) => ({
+          key: String(row.lastPlayedAt?.getTime() ?? 0).padStart(20, '0'),
+          id: String(row.id).padStart(20, '0'),
+        }),
+      });
+    }),
   libraryUpdate: protectedProcedure
     .input(
       z.object({
@@ -294,24 +335,42 @@ export const videoLibraryProcedures = {
         .where(eq(videoLibraryItems.id, row.id));
       return { tracked: true, watched };
     }),
-  playlists: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const [lists, items] = await Promise.all([
-      db
-        .select()
-        .from(videoPlaylists)
-        .where(eq(videoPlaylists.userId, ctx.session.user.id))
-        .orderBy(asc(videoPlaylists.name)),
-      db.select().from(videoLibraryItems).where(eq(videoLibraryItems.userId, ctx.session.user.id)),
-    ]);
-    const byId = new Map(items.map((item) => [item.id, item]));
-    return lists.map((list) => ({
-      ...list,
-      items: list.smartRules
-        ? items.filter((item) => matchesSmartRules(item, list.smartRules as SmartRules))
-        : ((list.itemIds as number[]).map((id) => byId.get(id)).filter(Boolean) as typeof items),
-    }));
-  }),
+  playlists: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [lists, items] = await Promise.all([
+        db
+          .select()
+          .from(videoPlaylists)
+          .where(eq(videoPlaylists.userId, ctx.session.user.id))
+          .orderBy(asc(videoPlaylists.name), asc(videoPlaylists.id)),
+        db
+          .select()
+          .from(videoLibraryItems)
+          .where(eq(videoLibraryItems.userId, ctx.session.user.id)),
+      ]);
+      const byId = new Map(items.map((item) => [item.id, item]));
+      const playlists = lists.map((list) => ({
+        ...list,
+        items: list.smartRules
+          ? items.filter((item) => matchesSmartRules(item, list.smartRules as SmartRules))
+          : ((list.itemIds as number[]).map((id) => byId.get(id)).filter(Boolean) as typeof items),
+      }));
+      return sortedKeysetPage(playlists, {
+        cursor: requireTupleCursor(input?.cursor),
+        limit: input?.limit ?? 50,
+        direction: 'asc',
+        keyOf: (list) => ({ key: list.name, id: String(list.id).padStart(20, '0') }),
+      });
+    }),
   playlistCreate: protectedProcedure
     .input(
       z.object({ name: z.string().min(1).max(256), smartRules: smartRulesInput.default(null) }),
@@ -496,16 +555,31 @@ export const videoLibraryProcedures = {
       return row;
     }),
   bookmarks: protectedProcedure
-    .input(z.object({ path: z.string().min(1).max(1024) }))
+    .input(
+      z.object({
+        path: z.string().min(1).max(1024),
+        cursor: z.string().min(1).max(512).optional(),
+        limit: z.number().int().min(1).max(200).optional(),
+      }),
+    )
     .query(async ({ ctx, input }) => {
       const db = requireDb();
-      return db
+      const rows = await db
         .select()
         .from(videoBookmarks)
         .where(
           and(eq(videoBookmarks.userId, ctx.session.user.id), eq(videoBookmarks.path, input.path)),
         )
-        .orderBy(asc(videoBookmarks.positionSec));
+        .orderBy(asc(videoBookmarks.positionSec), asc(videoBookmarks.id));
+      return sortedKeysetPage(rows, {
+        cursor: requireTupleCursor(input.cursor),
+        limit: input.limit ?? 50,
+        direction: 'asc',
+        keyOf: (row) => ({
+          key: String(row.positionSec).padStart(20, '0'),
+          id: String(row.id).padStart(20, '0'),
+        }),
+      });
     }),
   bookmarkAdd: protectedProcedure
     .input(

@@ -32,9 +32,10 @@ import { VideoPlaybackDepthSection } from '@/components/video/VideoPlaybackDepth
 import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
 import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
 import { VideoSessionSection } from '@/components/video/VideoSessionSection';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useSetting } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { RemoteCommand } from '@/lib/video-extensions';
 import { parseIdList, VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
 
@@ -84,6 +85,7 @@ export function VideoLibrarySidebar({
 }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const dockedSpec = useSetting<string>('video.dockedSections');
   const docked = parseIdList(dockedSpec ?? '', VIDEO_DOCKED_SECTIONS).visible;
   const show = (id: (typeof VIDEO_DOCKED_SECTIONS)[number]) => docked.includes(id);
@@ -101,13 +103,44 @@ export function VideoLibrarySidebar({
         },
       ])
     : [];
-  const library = useQuery(trpc.video.library.queryOptions({ search: search || undefined }));
-  const continueWatching = useQuery(trpc.video.continueWatching.queryOptions());
-  const playlists = useQuery(trpc.video.playlists.queryOptions());
+  const library = useQuery({
+    queryKey: trpc.video.library.queryKey({ search: search || undefined }),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.library.query({
+          search: search || undefined,
+          limit: 200,
+          ...(cursor ? { cursor } : {}),
+        }),
+      ),
+  });
+  const continueWatching = useQuery({
+    queryKey: trpc.video.continueWatching.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.continueWatching.query({ limit: 24, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
+  const playlists = useQuery({
+    queryKey: trpc.video.playlists.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.playlists.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const stats = useQuery(trpc.video.libraryStats.queryOptions());
-  const bookmarks = useQuery(
-    trpc.video.bookmarks.queryOptions({ path: currentPath }, { enabled: currentPath.length > 0 }),
-  );
+  const bookmarks = useQuery({
+    queryKey: trpc.video.bookmarks.queryKey({ path: currentPath }),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.bookmarks.query({
+          path: currentPath,
+          limit: 50,
+          ...(cursor ? { cursor } : {}),
+        }),
+      ),
+    enabled: currentPath.length > 0,
+  });
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video']] });
   const scan = useMutation(
     trpc.video.libraryScan.mutationOptions({

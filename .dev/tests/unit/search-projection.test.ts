@@ -316,10 +316,10 @@ describe('hybrid search fusion (row 26)', () => {
     ).toEqual([]);
   });
 
-  test('migration 0053 carries the pgvector HNSW block verbatim', async () => {
+  test('migration 0054 carries the pgvector HNSW block verbatim', async () => {
     const migration = await Bun.file(
       new URL(
-        '../../../packages/server/src/db/migrations/0053_search_embedding_rrf.sql',
+        '../../../packages/server/src/db/migrations/0054_search_embedding_rrf.sql',
         import.meta.url,
       ),
     ).text();

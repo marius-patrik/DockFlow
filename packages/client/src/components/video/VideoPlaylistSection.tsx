@@ -19,11 +19,12 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { virtualWindow } from '@/lib/perf/virtual-window';
 import { promptText } from '@/lib/prompt/prompt-text';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { QueueItem } from '@/lib/video-open';
 import {
   chapterIndexAt,
@@ -82,6 +83,7 @@ export function VideoPlaylistSection(props: {
 }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video']] });
   const [playlistId, setPlaylistId] = useState<number | null>(null);
@@ -99,7 +101,13 @@ export function VideoPlaylistSection(props: {
   const importRef = useRef<HTMLInputElement>(null);
   const bookmarkImportRef = useRef<HTMLInputElement>(null);
 
-  const playlists = useQuery(trpc.video.playlists.queryOptions());
+  const playlists = useQuery({
+    queryKey: trpc.video.playlists.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.playlists.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const activeId = playlistId ?? playlists.data?.[0]?.id ?? null;
   const table = useQuery(
     trpc.video.playlistTable.queryOptions(
@@ -107,12 +115,18 @@ export function VideoPlaylistSection(props: {
       { enabled: activeId !== null },
     ),
   );
-  const bookmarks = useQuery(
-    trpc.video.bookmarks.queryOptions(
-      { path: props.currentPath },
-      { enabled: props.currentPath.length > 0 },
-    ),
-  );
+  const bookmarks = useQuery({
+    queryKey: trpc.video.bookmarks.queryKey({ path: props.currentPath }),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.bookmarks.query({
+          path: props.currentPath,
+          limit: 50,
+          ...(cursor ? { cursor } : {}),
+        }),
+      ),
+    enabled: props.currentPath.length > 0,
+  });
   const reorder = useMutation(
     trpc.video.playlistReorder.mutationOptions({ onSuccess: invalidate }),
   );

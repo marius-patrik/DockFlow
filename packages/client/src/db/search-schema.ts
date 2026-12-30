@@ -31,7 +31,7 @@ import { workspaceIdColumn } from './workspace-id-column';
  * a model change is a new column/migration, never mixed dimensions in
  * one column. The array shape keeps the core schema bootable on a
  * stock Postgres with no pgvector extension; where pgvector is
- * available, migration 0053 / `db:push` additionally create the HNSW
+ * available, migration 0054 / `db:push` additionally create the HNSW
  * `vector_cosine_ops` expression index over the same values
  * (`packages/server/src/db/search-embedding-sql.ts`), and the query
  * sets `hnsw.iterative_scan` for permission-filtered scans.

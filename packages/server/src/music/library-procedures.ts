@@ -19,12 +19,14 @@ import {
 import { validateClientRelPath, validateMusicUpload } from '@dockflow/client/lib/music-privacy';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteList } from '../hosts/remote-files';
 import { fetchRemoteToCache, remoteStat } from '../hosts/remote-source';
+import { keysetPage } from '../keyset-page';
 import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
+import { requireKeysetCursor } from '../require-keyset-cursor';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import { findAudioFiles } from './find-audio-files';
 import { importAudioFile } from './import-audio-file';
@@ -35,15 +37,44 @@ import { trackInput } from './track-input';
 
 /** Library residency, host import/upload, metadata and facets procedures. */
 export const musicLibraryProcedures = {
-  library: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    return db
-      .select()
-      .from(musicTracks)
-      .where(eq(musicTracks.userId, ctx.session.user.id))
-      .orderBy(desc(musicTracks.createdAt), desc(musicTracks.id))
-      .limit(1000);
-  }),
+  library: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(500).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (created_at, id) desc (database.md §22).
+      const limit = input?.limit ?? 200;
+      const cursor = requireKeysetCursor(input?.cursor);
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(musicTracks)
+        .where(
+          and(
+            eq(musicTracks.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  lt(musicTracks.createdAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(musicTracks.createdAt, new Date(cursor.createdAt)),
+                    lt(musicTracks.id, Number(cursor.id)),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(musicTracks.createdAt), desc(musicTracks.id))
+        .limit(limit + 1);
+      return keysetPage(rows, limit, (row) => ({
+        createdAt: row.createdAt.toISOString(),
+        id: String(row.id),
+      }));
+    }),
   addToLibrary: protectedProcedure.input(trackInput).mutation(async ({ ctx, input }) => {
     const db = requireDb();
     const [row] = await db

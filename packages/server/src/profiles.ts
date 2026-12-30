@@ -7,7 +7,10 @@ import { z } from 'zod';
 import { parseYaml } from '@/lib/parse-yaml';
 import { stringifyYaml } from '@/lib/stringify-yaml';
 import { jsonObjectInput } from './bounded-json';
+import { encodeTupleCursor } from './encode-tuple-cursor';
+import { keysetPage } from './keyset-page';
 import { protectedProcedure, t } from './procedure';
+import { requireTupleCursor } from './require-keyset-cursor';
 
 /**
  * User profile folders on disk: .data/user-profiles/<userId>/<profileId>/
@@ -101,40 +104,64 @@ export const profilesRouter = t.router({
       return { synced: input.profiles.length };
     }),
   /** Read profile folders from disk (hand-dropped folders included). */
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const base = userDir(ctx.session.user.id);
-    const profiles: unknown[] = [];
-    for (const entry of await readdir(base).catch((error: unknown) => {
-      ignoreCaughtError(
-        'list in profiles',
-        error,
-        'absent or unreadable path is the expected probe outcome',
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on folder name asc (database.md §22): only
+      // the page's folders are read from disk.
+      const limit = input?.limit ?? 50;
+      const cursor = requireTupleCursor(input?.cursor);
+      const base = userDir(ctx.session.user.id);
+      const entries = (
+        await readdir(base).catch((error: unknown) => {
+          ignoreCaughtError(
+            'list in profiles',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return [] as string[];
+        })
+      )
+        .sort((a, b) => a.localeCompare(b))
+        .filter((entry) => !cursor || entry > cursor.key);
+      const page = keysetPage(
+        entries.slice(0, limit + 1).map((entry) => ({ entry })),
+        limit,
+        (row) => ({ key: row.entry, id: row.entry }),
+        encodeTupleCursor,
       );
-      return [];
-    })) {
-      try {
-        const manifest = parseYaml(
-          await readFile(path.join(base, entry, 'profile.yaml'), 'utf8').catch(() =>
-            readFile(path.join(base, entry, 'profile.json'), 'utf8'),
-          ),
-        );
-        const layers: Record<string, unknown> = {};
-        for (const kind of LAYER_KINDS) {
-          try {
-            layers[kind] = parseYaml(
-              await readFile(path.join(base, entry, `${kind}.yaml`), 'utf8').catch(() =>
-                readFile(path.join(base, entry, `${kind}.json`), 'utf8'),
-              ),
-            );
-          } catch {
-            // missing layer file is fine
+      const profiles: unknown[] = [];
+      for (const { entry } of page.items) {
+        try {
+          const manifest = parseYaml(
+            await readFile(path.join(base, entry, 'profile.yaml'), 'utf8').catch(() =>
+              readFile(path.join(base, entry, 'profile.json'), 'utf8'),
+            ),
+          );
+          const layers: Record<string, unknown> = {};
+          for (const kind of LAYER_KINDS) {
+            try {
+              layers[kind] = parseYaml(
+                await readFile(path.join(base, entry, `${kind}.yaml`), 'utf8').catch(() =>
+                  readFile(path.join(base, entry, `${kind}.json`), 'utf8'),
+                ),
+              );
+            } catch {
+              // missing layer file is fine
+            }
           }
+          profiles.push({ manifest, layers });
+        } catch {
+          // not a profile folder; skip
         }
-        profiles.push({ manifest, layers });
-      } catch {
-        // not a profile folder; skip
       }
-    }
-    return { profiles };
-  }),
+      return { profiles, nextCursor: page.nextCursor };
+    }),
 });

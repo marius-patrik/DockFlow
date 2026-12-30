@@ -20,7 +20,7 @@
  * is a no-op and semantic ranking runs as exact cosine over the
  * permission-scoped rows in the same RRF query; when pgvector is
  * available the extension + HNSW index land here. Carried verbatim
- * by migration 0053 and re-applied by `db:push` convergence.
+ * by migration 0054 and re-applied by `db:push` convergence.
  */
 export const SEARCH_EMBEDDING_DIMENSIONS = 384;
 

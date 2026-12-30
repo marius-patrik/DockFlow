@@ -2,6 +2,7 @@ import { nodes } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
+import { keysetPage } from './keyset-page';
 import {
   createShareLink,
   effectiveNodeShareRole,
@@ -21,6 +22,7 @@ import {
   trashNode,
 } from './node-trash';
 import { protectedProcedure, publicProcedure, requireDb, t } from './procedure';
+import { requireKeysetCursor } from './require-keyset-cursor';
 
 /**
  * Node trash API (database.md §11): the trash bin every file-like
@@ -50,22 +52,42 @@ async function ownedNode(userId: string, nodeId: string) {
   return row;
 }
 export const nodesRouter = t.router({
-  trashList: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const items = await listTrashedNodes(db, { ownerId: ctx.session.user.id });
-    return {
-      retentionDays: nodeTrashRetentionDays(),
-      items: items.map((item) => ({
+  trashList: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const limit = input?.limit ?? 50;
+      const cursor = requireKeysetCursor(input?.cursor);
+      const probed = await listTrashedNodes(db, {
+        ownerId: ctx.session.user.id,
+        limit: limit + 1,
+        cursor: cursor ? { deletedAt: new Date(cursor.createdAt), id: cursor.id } : null,
+      });
+      const page = keysetPage(probed, limit, (item) => ({
+        createdAt: item.deletedAt.toISOString(),
         id: item.id,
-        kind: item.kind,
-        name: item.name,
-        parentId: item.parentId,
-        version: item.version,
-        deletedAt: item.deletedAt.toISOString(),
-        updatedAt: item.updatedAt.toISOString(),
-      })),
-    };
-  }),
+      }));
+      return {
+        retentionDays: nodeTrashRetentionDays(),
+        nextCursor: page.nextCursor,
+        items: page.items.map((item) => ({
+          id: item.id,
+          kind: item.kind,
+          name: item.name,
+          parentId: item.parentId,
+          version: item.version,
+          deletedAt: item.deletedAt.toISOString(),
+          updatedAt: item.updatedAt.toISOString(),
+        })),
+      };
+    }),
   trash: protectedProcedure
     .input(z.object({ nodeId: z.string().uuid() }))
     .mutation(async ({ ctx, input }) => {

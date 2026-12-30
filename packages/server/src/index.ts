@@ -3,6 +3,7 @@ import { checkDatabase } from '@dockflow/client/db/index';
 import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { acpEventsResponse } from './acp';
@@ -41,6 +42,7 @@ import { handleMcpRequest } from './mcp/http';
 import { handleMusicArtwork, handleMusicStream } from './music';
 import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
+import { handleOauthRequest, oauthMetadata } from './oauth/handle-oauth-request';
 import { builtInOutboxConsumers } from './outbox-consumers';
 import { startOutboxRelay } from './outbox-relay';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
@@ -225,6 +227,26 @@ const server = Bun.serve<SocketData>({
     const cors = (response: Response | null | undefined) =>
       response ? withCorsHeaders(request, response, serverConfig.trustedOrigins) : undefined;
 
+    // OAuth discovery (RFC 8414/9728, database.md §22): public
+    // metadata, readable cross-origin without credentials.
+    if (
+      url.pathname === '/.well-known/oauth-authorization-server' ||
+      url.pathname === '/.well-known/oauth-protected-resource'
+    ) {
+      const metadata = oauthMetadata(
+        request,
+        url.pathname.endsWith('authorization-server') ? 'server' : 'resource',
+      );
+      const headers = new Headers(metadata.headers);
+      headers.set('access-control-allow-origin', '*');
+      return new Response(metadata.body, { status: metadata.status, headers });
+    }
+
+    if (url.pathname.startsWith('/api/oauth/')) {
+      const capped = await capRequestBody(request, 64 * 1024);
+      return cors(capped instanceof Response ? capped : await handleOauthRequest(capped));
+    }
+
     if (url.pathname.startsWith('/api/auth')) {
       const capped = await capRequestBody(request, 2 * 1024 * 1024);
       return cors(capped instanceof Response ? capped : await getAuth().handler(capped));
@@ -265,8 +287,13 @@ const server = Bun.serve<SocketData>({
     if (url.pathname === '/api/diagram/cursors/ws') {
       const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) return cors(new Response('Sign in required', { status: 401 }));
-      const documentKey = url.searchParams.get('documentKey')?.trim();
+      // No trim/truncate: the room key must byte-match the documentKey
+      // in client frames, or every frame drops on mismatch. Reject
+      // overlong keys explicitly instead of silently shortening them.
+      const documentKey = url.searchParams.get('documentKey');
       if (!documentKey) return cors(new Response('documentKey required', { status: 400 }));
+      if (documentKey.length > DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS)
+        return cors(new Response('documentKey too long', { status: 400 }));
       const upgraded = bunServer.upgrade(request, {
         data: diagramCursorSocketData(
           documentKey,
