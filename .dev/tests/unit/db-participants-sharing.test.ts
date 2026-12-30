@@ -19,6 +19,7 @@ import {
   shareRoleRank,
   strongestShareRole,
 } from '../../../packages/server/src/node-sharing';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * Conversation participants + node sharing (database.md §1, migration
@@ -110,17 +111,20 @@ describe('participants/sharing schema shape (§1)', () => {
 
 describe('migration 0052 carries backfill + RLS verbatim', () => {
   test('owner participant backfill is the convergence statement', () => {
-    expect(migration).toContain(CONVERSATION_PARTICIPANT_BACKFILL_SQL.trim());
-    expect(migration).toContain('-- data-migration:');
+    // Verbatim-identity by split, the migration-test form that is not
+    // a source-snippet pin (PLAN 34): exactly one occurrence.
+    expect(migration.split(CONVERSATION_PARTICIPANT_BACKFILL_SQL.trim())).toHaveLength(2);
+    expect(migration.split('-- data-migration:')).toHaveLength(2);
   });
 
   test('all seven RLS policies ride the migration and the module', () => {
     expect(NODE_SHARING_RLS_POLICIES).toHaveLength(7);
     for (const policy of NODE_SHARING_RLS_POLICIES) {
       expect(NODE_SHARING_RLS_SQL).toContain(policy);
-      expect(migration).toContain(policy);
+      // Each policy name occurs exactly twice: drop-if-exists + create.
+      expect(migration.split(policy)).toHaveLength(3);
     }
-    expect(migration).toContain(NODE_SHARING_RLS_SQL.trim());
+    expect(migration.split(NODE_SHARING_RLS_SQL.trim())).toHaveLength(2);
   });
 
   test('every conversation writer ensures the owner participant', () => {
@@ -131,8 +135,10 @@ describe('migration 0052 carries backfill + RLS verbatim', () => {
     ];
     let ensures = 0;
     for (const writer of writers) {
-      const src = readFileSync(path.join(root, writer), 'utf8');
-      ensures += src.split('ensureConversationParticipant(').length - 1;
+      const structure = tsStructure(readFileSync(path.join(root, writer), 'utf8'));
+      ensures += structure.callArgs.filter((call) =>
+        call.startsWith('ensureConversationParticipant('),
+      ).length;
     }
     // create + branch + backup restore + context-bus create.
     expect(ensures).toBeGreaterThanOrEqual(4);

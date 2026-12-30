@@ -67,7 +67,7 @@ describe('migration 0051 carries dedupe before the unique index', () => {
   );
 
   test('dedupe text is verbatim the shared db:push SQL', () => {
-    expect(sql).toContain(NODE_SIBLING_DEDUPE_SQL);
+    expect(sql.split(NODE_SIBLING_DEDUPE_SQL)).toHaveLength(2);
   });
 
   test('statement order: dedupe, drop lookup index, create partial unique', () => {
@@ -77,10 +77,15 @@ describe('migration 0051 carries dedupe before the unique index', () => {
     expect(dedupeAt).toBeGreaterThan(-1);
     expect(dropAt).toBeGreaterThan(dedupeAt);
     expect(createAt).toBeGreaterThan(dropAt);
-    expect(sql).toContain(
-      `coalesce("parent_id", '00000000-0000-0000-0000-000000000000'::uuid), lower("name")`,
-    );
-    expect(sql).toContain('WHERE "nodes"."deleted_at" is null');
+    const createStatement = sql
+      .split('--> statement-breakpoint')
+      .find((statement) => statement.includes('CREATE UNIQUE INDEX'));
+    expect(
+      createStatement?.includes(
+        `coalesce("parent_id", '00000000-0000-0000-0000-000000000000'::uuid), lower("name")`,
+      ),
+    ).toBe(true);
+    expect(createStatement?.includes('WHERE "nodes"."deleted_at" is null')).toBe(true);
   });
 
   test('journal registers 0051 after 0050', () => {
