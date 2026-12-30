@@ -14,6 +14,7 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { createDeferredNotice } from '@/lib/sheet/create-deferred-notice';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -383,7 +384,8 @@ export function useSheetPanel() {
     try {
       const saved = univerRef.current?.save();
       return saved ? withTables({ ...saved, ...extrasRef.current }) : null;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError('peek sheet workbook', error, 'an unsaveable workbook peeks as null');
       return null;
     }
   }, [withTables]);

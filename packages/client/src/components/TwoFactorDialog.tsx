@@ -25,6 +25,8 @@ import {
   type ChangePasswordError,
   validateChangePassword,
 } from '@/lib/auth-form/validate-change-password';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { flowProgress } from '@/lib/multi-step-flow/flow-progress';
 import { previousStepId } from '@/lib/multi-step-flow/previous-step-id';
 import { useTRPC } from '@/lib/trpc';
@@ -180,7 +182,12 @@ export function TwoFactorDialog({
   const secret = (() => {
     try {
       return new URL(totpUri).searchParams.get('secret') ?? '';
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse two-factor secret',
+        error,
+        'a malformed totp uri reads as no secret',
+      );
       return '';
     }
   })();
@@ -654,7 +661,10 @@ export function TwoFactorDialog({
                 type="button"
                 variant="outline"
                 onClick={() => {
-                  void navigator.clipboard.writeText(backupCodes.join('\n'));
+                  fireAndForget(
+                    'copy two-factor backup codes',
+                    navigator.clipboard.writeText(backupCodes.join('\n')),
+                  );
                   setCopied(true);
                 }}
               >

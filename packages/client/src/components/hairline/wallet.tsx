@@ -525,7 +525,7 @@ export function Wallet({
                     if (hiddenProp === undefined) setOwnHidden(!hidden);
                     onHiddenChange?.(!hidden);
                   }}
-                  className={`-mr-1.5 relative flex size-8 items-center justify-center rounded-full text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground ${onCard}`}
+                  className={`-me-1.5 relative flex size-8 items-center justify-center rounded-full text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground ${onCard}`}
                 >
                   <Eye
                     aria-hidden="true"
@@ -608,7 +608,7 @@ export function Wallet({
                   type="button"
                   aria-label="Cancel"
                   onClick={() => close()}
-                  className={`-mr-1.5 flex size-8 items-center justify-center rounded-full text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground ${onCard}`}
+                  className={`-me-1.5 flex size-8 items-center justify-center rounded-full text-primary-foreground/80 hover:bg-primary-foreground/10 hover:text-primary-foreground ${onCard}`}
                 >
                   <X aria-hidden="true" className="size-[17px]" />
                 </button>
@@ -748,7 +748,7 @@ export function Wallet({
                   type="button"
                   aria-expanded={expanded}
                   onClick={() => setExpanded((v) => !v)}
-                  className={`-mr-2 cursor-pointer rounded-full px-2 py-1 text-[12.5px] text-foreground hover:bg-accent ${INTERACTION_FOCUS}`}
+                  className={`-me-2 cursor-pointer rounded-full px-2 py-1 text-[12.5px] text-foreground hover:bg-accent ${INTERACTION_FOCUS}`}
                 >
                   <TextMorph>{expanded ? 'Show less' : 'See all'}</TextMorph>
                 </button>

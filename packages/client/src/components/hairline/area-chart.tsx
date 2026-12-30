@@ -609,7 +609,7 @@ export function AreaChart({
                 type="button"
                 aria-pressed={shown}
                 onClick={() => toggle(s.id)}
-                className={`cursor-pointer -mx-1.5 flex min-w-0 flex-col items-start rounded-lg px-1.5 py-1 text-left transition-[opacity,background-color] duration-300 hover:bg-accent ${FOCUS} ${
+                className={`cursor-pointer -mx-1.5 flex min-w-0 flex-col items-start rounded-lg px-1.5 py-1 text-start transition-[opacity,background-color] duration-300 hover:bg-accent ${FOCUS} ${
                   shown ? '' : 'opacity-45'
                 }`}
               >

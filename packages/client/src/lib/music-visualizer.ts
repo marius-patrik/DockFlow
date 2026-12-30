@@ -4,6 +4,7 @@
  * waveform peaks, and per-track lyrics offset. No DOM/WebAudio here so
  * the panel canvas and the server waveform procedure share one engine.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export type VisualizerMode = 'spectrum' | 'waveform' | 'oscilloscope' | 'aurora' | 'ambient';
 export const VISUALIZER_MODES: VisualizerMode[] = [
@@ -252,7 +253,12 @@ export function parseLyricsOffsets(raw: string | null | undefined): Record<strin
         out[key] = Math.min(30_000, Math.max(-30_000, Math.round(value)));
     }
     return out;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse lyrics offsets',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return {};
   }
 }

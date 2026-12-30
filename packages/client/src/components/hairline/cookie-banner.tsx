@@ -523,7 +523,7 @@ export function CookieBanner({
           ref={askRef}
           inert={phase !== 'ask'}
           aria-hidden={phase !== 'ask' || undefined}
-          className="absolute bottom-0 left-0 p-4"
+          className="absolute bottom-0 start-0 p-4"
           style={{
             width: Math.min(400, room - 32),
             opacity: phase === 'ask' ? 1 : 0,
@@ -565,11 +565,11 @@ export function CookieBanner({
               type="button"
               onClick={openPrefs}
               aria-disabled={locked || undefined}
-              className={`cursor-pointer disabled:cursor-default aria-disabled:cursor-default -ml-1.5 h-8 shrink-0 rounded-full px-2.5 text-[12.5px] font-medium ${FOCUS} ${TONES.ghost}`}
+              className={`cursor-pointer disabled:cursor-default aria-disabled:cursor-default -ms-1.5 h-8 shrink-0 rounded-full px-2.5 text-[12.5px] font-medium ${FOCUS} ${TONES.ghost}`}
             >
               Customise
             </button>
-            <div className="ml-auto flex min-w-[200px] max-w-[248px] flex-1 gap-2">
+            <div className="ms-auto flex min-w-[200px] max-w-[248px] flex-1 gap-2">
               <ActionButton
                 label="Reject all"
                 doneLabel="Rejected"
@@ -601,7 +601,7 @@ export function CookieBanner({
           aria-labelledby={`${id}-title`}
           inert={!prefs}
           aria-hidden={!prefs || undefined}
-          className="absolute bottom-0 left-0 p-4"
+          className="absolute bottom-0 start-0 p-4"
           style={{
             width: Math.min(420, room - 32),
             opacity: prefs ? 1 : 0,
@@ -625,7 +625,7 @@ export function CookieBanner({
               type="button"
               aria-label="Close"
               onClick={close}
-              className={`cursor-pointer -mr-1.5 -mt-1 grid size-7 shrink-0 place-items-center rounded-full ${FOCUS} ${TONES.ghost}`}
+              className={`cursor-pointer -me-1.5 -mt-1 grid size-7 shrink-0 place-items-center rounded-full ${FOCUS} ${TONES.ghost}`}
             >
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" className="size-3.5">
                 <path
@@ -639,7 +639,7 @@ export function CookieBanner({
           </div>
           <ul className="mt-3 max-h-[min(55vh,360px)] divide-y divide-border overflow-y-auto overscroll-contain border-y border-border">
             {categories.map((c) => (
-              <li key={c.id} className="flex items-start gap-4 py-3 pr-1">
+              <li key={c.id} className="flex items-start gap-4 py-3 pe-1">
                 <div className="min-w-0 flex-1">
                   {c.required ? (
                     <p className="text-[13px] font-medium text-foreground">{c.label}</p>

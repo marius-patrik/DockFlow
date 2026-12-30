@@ -282,7 +282,7 @@ export function ExpandingButtonGroup({
               >
                 <span className="min-w-0 overflow-hidden [clip-path:inset(-4px_0)]">
                   <span
-                    className="block w-max whitespace-nowrap pl-1.5 pr-1"
+                    className="block w-max whitespace-nowrap ps-1.5 pe-1"
                     style={{
                       opacity: open ? 1 : 0,
                       filter: open ? 'blur(0px)' : 'blur(4px)',

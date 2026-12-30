@@ -183,7 +183,7 @@ export function UsageLimits({
               aria-expanded={open}
               aria-controls={`${id}-parts`}
               onClick={() => setOpen((o) => !o)}
-              className={`cursor-pointer -mx-1.5 flex w-[calc(100%+12px)] items-baseline justify-between gap-3 rounded-lg px-1.5 py-0.5 text-left ${FOCUS}`}
+              className={`cursor-pointer -mx-1.5 flex w-[calc(100%+12px)] items-baseline justify-between gap-3 rounded-lg px-1.5 py-0.5 text-start ${FOCUS}`}
             >
               <span
                 id={`${id}-context`}
@@ -231,7 +231,7 @@ export function UsageLimits({
                 <span
                   key={p.id}
                   onPointerEnter={() => setFocus(p.id)}
-                  className="h-full first:rounded-l-full"
+                  className="h-full first:rounded-s-full"
                   style={{
                     width: `${visible ? shareOf(p.tokens) * 100 : 0}%`,
                     background: COLORS[i % COLORS.length],
@@ -273,7 +273,7 @@ export function UsageLimits({
                     <span className="tabular-nums text-foreground">
                       {compact(p.tokens, locales)}
                     </span>
-                    <span className="w-9 text-right tabular-nums text-muted-foreground">
+                    <span className="w-9 text-end tabular-nums text-muted-foreground">
                       {Math.round(shareOf(p.tokens) * 100)}%
                     </span>
                   </li>
@@ -295,7 +295,7 @@ export function UsageLimits({
               <button
                 type="button"
                 onClick={onPlanClick}
-                className={`cursor-pointer -mx-1.5 flex w-[calc(100%+12px)] items-center justify-between rounded-lg px-1.5 py-0.5 text-left hover:text-foreground ${FOCUS}`}
+                className={`cursor-pointer -mx-1.5 flex w-[calc(100%+12px)] items-center justify-between rounded-lg px-1.5 py-0.5 text-start hover:text-foreground ${FOCUS}`}
               >
                 <span>Plan limits{plan ? ` · ${plan}` : ''}</span>
                 <ChevronRight aria-hidden="true" className="size-3.5" />
@@ -312,7 +312,7 @@ export function UsageLimits({
                 <li key={l.id} className="pt-2.5 first:pt-1.5">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-[12.5px] @[22rem]:flex-nowrap @md:text-[13px]">
                     <span className="min-w-0 max-w-full truncate text-foreground">{l.label}</span>
-                    <span className="ml-auto flex max-w-full shrink-0 flex-wrap items-baseline justify-end gap-x-2.5 text-[11.5px] text-muted-foreground @md:text-[12px]">
+                    <span className="ms-auto flex max-w-full shrink-0 flex-wrap items-baseline justify-end gap-x-2.5 text-[11.5px] text-muted-foreground @md:text-[12px]">
                       {l.resetsAt !== undefined && (
                         <Resets at={+new Date(l.resetsAt)} now={now} locales={locales} />
                       )}
@@ -328,12 +328,12 @@ export function UsageLimits({
                               : `grid-template-columns 420ms ${EASE}, opacity 260ms ${EASE}`,
                           }}
                         >
-                          <span className="min-w-0 overflow-hidden whitespace-nowrap pr-1.5 font-medium text-red-600 dark:text-red-400 [clip-path:inset(-4px_0)]">
+                          <span className="min-w-0 overflow-hidden whitespace-nowrap pe-1.5 font-medium text-red-600 dark:text-red-400 [clip-path:inset(-4px_0)]">
                             Limit reached
                           </span>
                         </span>
                         <span
-                          className={`min-w-[2.6em] text-right font-medium tabular-nums ${reached ? 'text-red-600 dark:text-red-400' : share >= 0.8 ? 'text-amber-600' : 'text-foreground'}`}
+                          className={`min-w-[2.6em] text-end font-medium tabular-nums ${reached ? 'text-red-600 dark:text-red-400' : share >= 0.8 ? 'text-amber-600' : 'text-foreground'}`}
                         >
                           <NumberRoll
                             value={visible ? Math.min(share, 1) : 0}

@@ -492,7 +492,7 @@ export function FileIntake({
                     <div key={row.startPage} className="flex items-center gap-2.5" role="row">
                       <span
                         aria-hidden="true"
-                        className="w-6 shrink-0 text-right font-mono text-[10px] text-muted-foreground/70 tabular-nums"
+                        className="w-6 shrink-0 text-end font-mono text-[10px] text-muted-foreground/70 tabular-nums"
                       >
                         {row.startPage}
                       </span>

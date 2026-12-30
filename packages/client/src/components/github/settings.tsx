@@ -547,6 +547,7 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
             key={rule}
             type="button"
             aria-pressed={selected.includes(rule)}
+            data-highlight-active={selected.includes(rule) || undefined}
             onClick={() =>
               setSelected((current) =>
                 current.includes(rule)
@@ -556,7 +557,7 @@ function RulesetsSettings({ fullName }: { fullName: string }) {
             }
             className={
               selected.includes(rule)
-                ? 'rounded-md bg-accent px-2 py-1 text-xs font-medium text-accent-foreground'
+                ? 'rounded-md px-2 py-1 text-xs font-medium'
                 : 'rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent'
             }
           >

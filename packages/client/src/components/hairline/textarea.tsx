@@ -235,14 +235,14 @@ export function Textarea({
               height: height ?? undefined,
               transition: reduced ? 'none' : `height 260ms ${EASE_OUT}`,
             }}
-            className={`block w-full resize-none bg-transparent outline-none placeholder:text-muted-foreground/70 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${overflows ? 'pr-6' : ''} ${TYPE} ${textareaClassName}`}
+            className={`block w-full resize-none bg-transparent outline-none placeholder:text-muted-foreground/70 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${overflows ? 'pe-6' : ''} ${TYPE} ${textareaClassName}`}
             {...props}
           />
           {/* Our scroll thumb: 3px, inside the padding, shown while scrolling; a wider strip takes the drag. */}
           {overflows && (
             <span
               aria-hidden="true"
-              className="absolute right-0 top-0 h-full w-4 touch-none"
+              className="absolute end-0 top-0 h-full w-4 touch-none"
               onPointerDown={(e) => {
                 const el = area.current;
                 if (!el) return;
@@ -271,7 +271,7 @@ export function Textarea({
             >
               <span
                 ref={thumb}
-                className="absolute right-1.5 top-0 w-[3px] rounded-full bg-foreground/25 transition-[opacity,width] duration-300 hover:w-[5px] hover:bg-foreground/35"
+                className="absolute end-1.5 top-0 w-[3px] rounded-full bg-foreground/25 transition-[opacity,width] duration-300 hover:w-[5px] hover:bg-foreground/35"
                 style={{ opacity: 0 }}
               />
             </span>

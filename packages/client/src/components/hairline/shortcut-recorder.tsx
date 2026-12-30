@@ -1198,7 +1198,7 @@ export function ShortcutRecorder({
           }
           aria-pressed={recording}
           onClick={() => (recording ? cancelRecording() : armRecording())}
-          className={`relative z-10 flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[12px] pl-3 pr-2 text-left ${
+          className={`relative z-10 flex h-full min-w-0 flex-1 items-center justify-between gap-2 rounded-[12px] ps-3 pe-2 text-start ${
             disabled ? 'cursor-not-allowed' : 'cursor-pointer'
           } ${INTERACTION_FOCUS}`}
         >
@@ -1253,7 +1253,7 @@ export function ShortcutRecorder({
 
         {/* Quiet inline utility actions (Reset to default & Clear) */}
         {(showReset || showClear) && (
-          <div className="relative z-10 flex shrink-0 items-center gap-0.5 pr-1.5">
+          <div className="relative z-10 flex shrink-0 items-center gap-0.5 pe-1.5">
             {showReset && (
               <button
                 type="button"

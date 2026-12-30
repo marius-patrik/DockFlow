@@ -397,7 +397,7 @@ export function DatePicker({
                 openCalendar();
               }
             }}
-            className="h-full min-w-0 flex-1 bg-transparent pl-4 pr-1 outline-none placeholder:text-muted-foreground/70"
+            className="h-full min-w-0 flex-1 bg-transparent ps-4 pe-1 outline-none placeholder:text-muted-foreground/70"
           />
           <button
             type="button"
@@ -406,7 +406,7 @@ export function DatePicker({
             aria-expanded={open}
             disabled={disabled}
             onClick={() => (open ? close(false) : openCalendar())}
-            className={`mr-1 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+            className={`me-1 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
           >
             <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="size-3.5">
               <rect
@@ -443,7 +443,7 @@ export function DatePicker({
               ...enterStyle(shown, place.side, reduced),
             }}
           >
-            <div className="mb-2 flex items-center justify-between pl-2">
+            <div className="mb-2 flex items-center justify-between ps-2">
               <span className="text-[13.5px] font-medium text-foreground" aria-live="polite">
                 <TextMorph>{monthFmt.format(fromISO(`${view}-01`))}</TextMorph>
               </span>

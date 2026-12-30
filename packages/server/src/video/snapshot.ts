@@ -16,6 +16,7 @@ import {
   snapshotDimensions,
   snapshotExtension,
 } from '@dockflow/client/lib/video-snapshot';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import { videoFilterGraph } from './filter-chain';
@@ -214,7 +215,14 @@ export async function saveSnapshotToFolder(
   await assertWorkspacePathAllowed(resolved.abs);
   await mkdir(resolved.abs, { recursive: true });
   await assertWorkspacePathAllowed(resolved.abs);
-  const existing = await readdir(resolved.abs).catch(() => [] as string[]);
+  const existing = await readdir(resolved.abs).catch((error: unknown) => {
+    ignoreCaughtError(
+      'save snapshot to folder in snapshot',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return [] as string[];
+  });
   const fileName = sequentialSnapshotName(
     input.pattern || '{title}-{time}s',
     { title: input.title, positionSec: input.positionSec },
@@ -314,7 +322,16 @@ export async function extractFrames(
     .digest('hex')
     .slice(0, 8);
   const prefix = `scene-${hash}-`;
-  const existing = (await readdir(dir).catch(() => [] as string[]))
+  const existing = (
+    await readdir(dir).catch((error: unknown) => {
+      ignoreCaughtError(
+        'extract frames in snapshot',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return [] as string[];
+    })
+  )
     .filter((name) => name.startsWith(prefix))
     .sort();
   let positions: Array<number | null> = existing.map(() => null);
@@ -363,7 +380,16 @@ export async function extractFrames(
       (match) => start + Number(match[1]),
     );
   }
-  const names = (await readdir(dir).catch(() => [] as string[]))
+  const names = (
+    await readdir(dir).catch((error: unknown) => {
+      ignoreCaughtError(
+        'existing in snapshot',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return [] as string[];
+    })
+  )
     .filter((name) => name.startsWith(prefix))
     .sort()
     .slice(0, plan.maxFrames);

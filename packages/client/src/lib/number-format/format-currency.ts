@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Localised currency (UX §19): Intl currency style in the app
  * locale — symbol placement, grouping and decimal separator follow
@@ -12,7 +13,12 @@ export function formatCurrency(amount: number, currency: string, locale: string)
       style: 'currency',
       currency: currency.toUpperCase(),
     }).format(amount);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'format currency',
+      error,
+      'an unknown currency or locale renders an em dash instead of throwing',
+    );
     return '—';
   }
 }

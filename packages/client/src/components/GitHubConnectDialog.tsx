@@ -18,6 +18,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { siGithub } from '@/lib/brand-icons';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { writeClipboardText } from '@/lib/clipboard';
 import { BrandIcon } from '@/lib/file-icons';
 import { normalizeGithubHostname } from '@/lib/github-enterprise';
@@ -43,7 +45,8 @@ function oauthHostMismatch(hostname: string, oauthHostname: string | null): bool
   if (!oauthHostname) return false;
   try {
     return normalizeGithubHostname(hostname) !== oauthHostname;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse github oauth host', error, 'an unparseable host counts as a mismatch');
     return true;
   }
 }
@@ -69,8 +72,14 @@ export function GitHubConnectDialog({
   const toastedLoginRef = useRef<string | null>(null);
 
   const invalidate = useCallback(() => {
-    void queryClient.invalidateQueries(trpc.githubAuth.pathFilter());
-    void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+    fireAndForget(
+      'invalidate github auth queries',
+      queryClient.invalidateQueries(trpc.githubAuth.pathFilter()),
+    );
+    fireAndForget(
+      'invalidate integrations queries',
+      queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+    );
   }, [queryClient, trpc]);
 
   const status = useQuery({

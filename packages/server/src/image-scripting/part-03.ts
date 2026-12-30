@@ -9,6 +9,7 @@ import {
   SCRIPT_API_AREAS,
   SCRIPT_API_VERSION,
 } from '@dockflow/client/lib/image-scripting';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { ImageDocument } from '../image-core';
 import type { ScriptApiProbeResult } from './part-02';
 import { fixtureDocument, runImageScript, runPlugin } from './part-02';
@@ -234,7 +235,8 @@ export const PROBES: {
         let refused = false;
         try {
           await runImageScript(doc, escapeAttempt);
-        } catch {
+        } catch (error) {
+          ignoreCaughtError('image scripting', error, 'refusal is the asserted probe outcome');
           refused = true;
         }
         if (!refused) throw new Error(`sandbox escape succeeded: ${escapeAttempt}`);

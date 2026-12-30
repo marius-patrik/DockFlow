@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { diagramExportBackground } from '@/lib/diagram/diagram-export-background';
 import { svgWithBackground } from '@/lib/diagram/svg-with-background';
@@ -85,7 +86,10 @@ export function useDiagramExport(options: {
   const copyCode = () => {
     if (!current) return;
     visualFlushRef.current?.();
-    void writeClipboardText(latestCodeRef.current || current.code, { source: 'Diagram code' });
+    fireAndForget(
+      'copy diagram code',
+      writeClipboardText(latestCodeRef.current || current.code, { source: 'Diagram code' }),
+    );
     toast.add({ title: 'Code copied' });
   };
 

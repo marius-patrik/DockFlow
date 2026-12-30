@@ -1,5 +1,6 @@
 import { parseWorkflowDispatchInputs } from '@dockflow/client/lib/github-workflow-inputs';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { bodyInput, githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
@@ -328,7 +329,14 @@ export const githubActionsProcedures = {
             per_page: input.perPage,
           }),
         ),
-        runGithub(() => octokit.rest.actions.getActionsCacheUsage(base)).catch(() => null),
+        runGithub(() => octokit.rest.actions.getActionsCacheUsage(base)).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github actions caches in github actions',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        }),
       ]);
       return {
         total: list.total_count,

@@ -9,6 +9,7 @@ import {
   VIDEO_WORKER_CAPS,
   videoContextPayload,
 } from '@dockflow/client/lib/video-pipeline';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 
@@ -45,7 +46,12 @@ export function verifyStreamToken(
   let parsed: { a?: unknown; s?: unknown; e?: unknown };
   try {
     parsed = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')) as typeof parsed;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'verify stream token in video pipeline',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return { valid: false, sessionId: null, reason: 'malformed payload' };
   }
   if (parsed.a !== accountId) return { valid: false, sessionId: null, reason: 'account mismatch' };

@@ -586,7 +586,7 @@ export function TimeRangePicker({
                 : rel(r.end.getTime() - r.start.getTime()),
             );
           }}
-          className={`cursor-pointer gap-1.5 pl-2.5 pr-3 font-medium max-[480px]:px-2.5 ${segment} ${live ? 'text-foreground' : ''}`}
+          className={`cursor-pointer gap-1.5 ps-2.5 pe-3 font-medium max-[480px]:px-2.5 ${segment} ${live ? 'text-foreground' : ''}`}
         >
           <span aria-hidden="true" className="relative flex size-2 items-center justify-center">
             <span
@@ -724,7 +724,7 @@ export function TimeRangePicker({
                     tabIndex={-1}
                     onPointerMove={() => active !== i && setActive(i)}
                     onClick={() => choose(i)}
-                    className={`relative flex h-8 cursor-pointer items-center justify-between gap-2 rounded-[9px] px-2 text-left text-[12.5px] ${on ? 'font-medium text-foreground' : 'text-muted-foreground'}`}
+                    className={`relative flex h-8 cursor-pointer items-center justify-between gap-2 rounded-[9px] px-2 text-start text-[12.5px] ${on ? 'font-medium text-foreground' : 'text-muted-foreground'}`}
                   >
                     <span className="truncate">{p.label}</span>
                     <svg

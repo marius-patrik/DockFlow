@@ -1,5 +1,6 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { extractProfileBase } from './extract-profile-base';
 import { parseSettingsHistory } from './parse-settings-history';
@@ -17,7 +18,12 @@ export function loadSettingsHistory(storage?: StorageLike | null): SettingsChang
   if (storage === undefined) return parseSettingsHistory(readScopedMirror(STORAGE_KEY));
   try {
     return parseSettingsHistory(storage?.getItem(STORAGE_KEY) ?? null);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load settings history',
+      error,
+      'unreadable storage reads as an empty history',
+    );
     return [];
   }
 }

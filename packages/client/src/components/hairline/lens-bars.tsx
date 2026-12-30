@@ -747,7 +747,7 @@ export function LensBars({
                 sticky.current = true;
                 aim(best);
               }}
-              className={`min-w-0 cursor-pointer rounded-md text-left ${FOCUS}`}
+              className={`min-w-0 cursor-pointer rounded-md text-start ${FOCUS}`}
             >
               <span className="block truncate text-[11px] text-muted-foreground @md:text-[12px]">
                 Best day · {data[best]?.label}

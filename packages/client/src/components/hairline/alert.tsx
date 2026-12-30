@@ -183,7 +183,7 @@ export function Alert({
               type="button"
               aria-label="Dismiss"
               onClick={() => setDismissed(true)}
-              className={`-mr-1 -mt-1 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+              className={`-me-1 -mt-1 flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
             >
               <svg viewBox="0 0 16 16" fill="none" className="size-3.5">
                 <path

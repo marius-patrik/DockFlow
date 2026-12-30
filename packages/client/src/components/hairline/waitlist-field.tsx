@@ -161,7 +161,7 @@ export function WaitlistField({
             if (invalid) setInvalid(false);
           }}
           placeholder={placeholder}
-          className="h-full min-w-0 flex-1 bg-transparent pl-4 text-[14px] text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-0"
+          className="h-full min-w-0 flex-1 bg-transparent ps-4 text-[14px] text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-0"
           style={{
             paddingRight: restWidth + 12,
             transition: reduced ? 'none' : 'opacity 200ms ease-out',
@@ -172,7 +172,7 @@ export function WaitlistField({
         <button
           type="submit"
           aria-disabled={covering || undefined}
-          className="cursor-pointer disabled:cursor-default aria-disabled:cursor-default absolute bottom-1 right-1 top-1 flex items-center justify-center overflow-hidden rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]"
+          className="cursor-pointer disabled:cursor-default aria-disabled:cursor-default absolute bottom-1 end-1 top-1 flex items-center justify-center overflow-hidden rounded-full bg-primary px-4 text-[13px] font-medium text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]"
           style={{ width: covering ? 'calc(100% - 8px)' : restWidth || undefined, transition }}
         >
           {status === 'pending' && (
@@ -243,7 +243,7 @@ export function WaitlistField({
 
       <p
         id={`${id}-hint`}
-        className="mt-2 h-4 pl-4 text-[12px] text-red-600 transition-[opacity,transform] duration-300 dark:text-red-400"
+        className="mt-2 h-4 ps-4 text-[12px] text-red-600 transition-[opacity,transform] duration-300 dark:text-red-400"
         style={{ opacity: invalid ? 1 : 0, transform: invalid ? 'none' : 'translateY(-3px)' }}
       >
         {invalid ? text.invalid : ''}

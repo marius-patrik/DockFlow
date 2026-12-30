@@ -337,7 +337,7 @@ export function MagnifyingDock({
                 {item.badge !== undefined && (
                   <span
                     aria-hidden="true"
-                    className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] font-medium tabular-nums text-primary-foreground"
+                    className="absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9.5px] font-medium tabular-nums text-primary-foreground"
                     style={{
                       opacity: badge ? 1 : 0,
                       transform: badge ? 'none' : 'scale(0.4)',

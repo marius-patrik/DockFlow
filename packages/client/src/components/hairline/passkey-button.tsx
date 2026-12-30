@@ -775,7 +775,7 @@ export function PasskeyButton({
         onPointerEnter={() => setHovered(true)}
         onPointerLeave={() => setHovered(false)}
         className={`group relative isolate inline-flex cursor-pointer items-center overflow-clip rounded-full border font-medium select-none disabled:cursor-default disabled:opacity-45 ${
-          isLg ? 'h-[54px] gap-3.5 pl-2.5 pr-6 text-[15px]' : 'h-[46px] gap-3 pl-2 pr-5 text-[14px]'
+          isLg ? 'h-[54px] gap-3.5 ps-2.5 pe-6 text-[15px]' : 'h-[46px] gap-3 ps-2 pe-5 text-[14px]'
         } ${fullWidth ? 'w-full justify-center' : ''} ${surfaceClasses} ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
         {...props}
       >

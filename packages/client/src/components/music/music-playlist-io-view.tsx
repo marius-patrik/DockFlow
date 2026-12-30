@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { PLAYLIST_SORT_FIELDS, type PlaylistSortField } from '@/lib/music-playlist-tools';
 import { useTRPC } from '@/lib/trpc';
@@ -74,8 +75,14 @@ export function MusicPlaylistIoView() {
   });
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.playlistStats.queryKey() });
+    fireAndForget(
+      'invalidate music playlists queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music playlist stats queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.playlistStats.queryKey() }),
+    );
   };
   const onError = (error: { message: string }) =>
     toast.add({ type: 'error', title: error.message || t('music.playlistToolsFailed') });
@@ -188,11 +195,14 @@ export function MusicPlaylistIoView() {
             onChange={(event) => {
               const file = event.target.files?.[0];
               if (!file) return;
-              void file.text().then((text) => {
-                setContent(text);
-                setFilename(file.name);
-                preview.reset();
-              });
+              fireAndForget(
+                'read music playlist import file',
+                file.text().then((text) => {
+                  setContent(text);
+                  setFilename(file.name);
+                  preview.reset();
+                }),
+              );
             }}
           />
         </div>

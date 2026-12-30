@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 import { ARTWORK_DIR } from './music-store-constants';
 
@@ -30,7 +31,14 @@ export async function storeArtworkBytes(bytes: Uint8Array): Promise<StoredArtwor
   }
   const metadata = await sharp(Buffer.from(bytes), { limitInputPixels: 64_000_000 })
     .metadata()
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'store artwork bytes in artwork store',
+        error,
+        'unreadable media is an expected probe outcome',
+      );
+      return null;
+    });
   const extension = metadata?.format ? EXTENSION_BY_FORMAT[metadata.format] : undefined;
   if (!metadata || !extension || !metadata.width || !metadata.height) {
     throw new Error('Artwork is not a supported image (JPEG, PNG, WebP, GIF or AVIF)');
@@ -82,5 +90,12 @@ export async function extractEmbeddedArtwork(
   );
   const [bytes, code] = await Promise.all([new Response(proc.stdout).arrayBuffer(), proc.exited]);
   if (code !== 0 || !bytes.byteLength) return null;
-  return storeArtworkBytes(new Uint8Array(bytes)).catch(() => null);
+  return storeArtworkBytes(new Uint8Array(bytes)).catch((error: unknown) => {
+    ignoreCaughtError(
+      'extract embedded artwork in artwork store',
+      error,
+      'unreadable response body is an expected probe outcome',
+    );
+    return null;
+  });
 }

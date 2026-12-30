@@ -41,6 +41,7 @@ import {
   removePersonalInfo,
   validateCustomProperties,
 } from '@dockflow/client/lib/sheet-workbook-file';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -742,7 +743,14 @@ export const sheetRouter = t.router({
       const { abs, rel } = resolveWorkspacePath(input.path);
       assertXlsxPath(rel);
       await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-      const info = await stat(abs).catch(() => null);
+      const info = await stat(abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'open file in sheet',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!info?.isFile()) throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${rel}` });
       if (info.size > MAX_XLSX_BYTES) {
         throw new TRPCError({

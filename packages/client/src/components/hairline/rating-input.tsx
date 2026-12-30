@@ -66,7 +66,7 @@ const Star = React.forwardRef<
         />
       </svg>
       <span
-        className="absolute inset-y-0 left-0 overflow-hidden"
+        className="absolute inset-y-0 start-0 overflow-hidden"
         style={{
           width: `${fill * 100}%`,
           opacity: preview ? 0.5 : 1,
@@ -204,7 +204,7 @@ export function RatingInput({
                     return (
                       <label
                         key={option}
-                        className={`absolute inset-y-0 z-10 ${half ? 'left-0 w-1/2' : allowHalf ? 'right-0 w-1/2' : 'inset-x-0'} ${disabled || readOnly ? 'cursor-default' : 'cursor-pointer'}`}
+                        className={`absolute inset-y-0 z-10 ${half ? 'start-0 w-1/2' : allowHalf ? 'end-0 w-1/2' : 'inset-x-0'} ${disabled || readOnly ? 'cursor-default' : 'cursor-pointer'}`}
                         onPointerEnter={() => {
                           if (!disabled && !readOnly) setPreview(option);
                         }}

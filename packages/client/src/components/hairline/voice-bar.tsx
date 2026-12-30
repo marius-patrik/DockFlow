@@ -381,7 +381,7 @@ function MitosisControls({
       {/* Left circle (Mic / Mute): rides out of the right circle during liquid mitosis. */}
       <div
         ref={micWrapRef}
-        className="absolute left-[1px] top-[1px] size-[36px]"
+        className="absolute start-[1px] top-[1px] size-[36px]"
         style={{
           transform: active
             ? 'translate3d(0px, 0, 0) scale(1)'
@@ -426,7 +426,7 @@ function MitosisControls({
         disabled={disabled}
         aria-label={rightLabel}
         onClick={onPrimaryClick}
-        className={`absolute right-[1px] top-[1px] flex size-[36px] cursor-pointer items-center justify-center rounded-full disabled:cursor-default disabled:opacity-45 ${
+        className={`absolute end-[1px] top-[1px] flex size-[36px] cursor-pointer items-center justify-center rounded-full disabled:cursor-default disabled:opacity-45 ${
           sendVisual
             ? 'text-primary-foreground hover:bg-white/10'
             : 'text-foreground hover:bg-foreground/[0.06]'

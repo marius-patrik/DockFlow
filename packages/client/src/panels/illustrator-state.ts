@@ -7,6 +7,7 @@ import { IllustratorRenderer, type ViewTransform } from '@/components/illustrato
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import type { selectionBoundsOf } from '@/lib/illustrator/direct-selection';
 import {
@@ -368,16 +369,19 @@ export function useIllustratorState() {
         Number(readScopedMirror('dockflow:illustrator:last-saved') ?? 0),
       );
       if (offer) {
-        void requestConfirm({
-          title: i18n.t('confirmDialog.restoreSnapshotTitle', { name: offer.name }),
-          actionLabel: i18n.t('confirmDialog.restoreSnapshot'),
-          cancelLabel: i18n.t('confirmDialog.skipSnapshot'),
-        }).then((restore) => {
-          if (!restore) return;
-          setDoc(offer.document);
-          setSessionFlags({ readOnly: false, isCopy: false, dirty: true });
-          setStatus('Recovery snapshot restored');
-        });
+        fireAndForget(
+          'confirm illustrator action',
+          requestConfirm({
+            title: i18n.t('confirmDialog.restoreSnapshotTitle', { name: offer.name }),
+            actionLabel: i18n.t('confirmDialog.restoreSnapshot'),
+            cancelLabel: i18n.t('confirmDialog.skipSnapshot'),
+          }).then((restore) => {
+            if (!restore) return;
+            setDoc(offer.document);
+            setSessionFlags({ readOnly: false, isCopy: false, dirty: true });
+            setStatus('Recovery snapshot restored');
+          }),
+        );
       }
     } catch {
       /* no recovery snapshot */

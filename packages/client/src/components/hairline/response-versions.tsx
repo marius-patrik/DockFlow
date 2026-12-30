@@ -193,7 +193,7 @@ export function ResponseVersions({
             aria-label={regenerating ? 'Regenerating' : 'Regenerate'}
             disabled={regenerating}
             onClick={onRegenerate}
-            className={`cursor-pointer disabled:cursor-default ${ICON} ml-1`}
+            className={`cursor-pointer disabled:cursor-default ${ICON} ms-1`}
           >
             <span
               aria-hidden="true"

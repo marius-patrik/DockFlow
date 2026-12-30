@@ -1,5 +1,4 @@
 /** Part 2 of 2 — split from ../SchematicSymbolsSection.tsx; entry re-exports all parts. */
-import { cn } from 'cn';
 import { useEffect, useMemo, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
@@ -134,12 +133,11 @@ export function SchematicSymbolsSection(props: Props) {
           size="default"
           type="button"
           {...ctxAttrs('kicad-symbol', { label: def.libId, 'lib-id': def.libId })}
+          aria-pressed={placing?.def.libId === def.libId}
+          data-highlight-active={placing?.def.libId === def.libId || undefined}
           onClick={() => arm(def)}
           onMouseEnter={() => setPreviewLibId(def.libId)}
-          className={cn(
-            'flex min-w-0 flex-1 flex-col items-start rounded-md px-2 py-1.5 text-left hover:bg-accent',
-            placing?.def.libId === def.libId && 'bg-accent',
-          )}
+          className="flex min-w-0 flex-1 flex-col items-start rounded-md px-2 py-1.5 text-left hover:bg-accent"
         >
           <span className="text-sm font-medium">
             {def.libId}

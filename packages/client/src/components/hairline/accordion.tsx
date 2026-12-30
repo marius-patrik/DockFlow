@@ -180,7 +180,7 @@ export function Accordion({
                 aria-controls={panel}
                 disabled={item.disabled}
                 onClick={() => toggle(item.value)}
-                className={`flex w-full items-center gap-3 text-left cursor-pointer disabled:cursor-default disabled:opacity-40 ${cards ? 'rounded-[16px] px-4 py-3.5' : 'py-3.5'} ${INTERACTION_FOCUS} focus-visible:ring-offset-0`}
+                className={`flex w-full items-center gap-3 text-start cursor-pointer disabled:cursor-default disabled:opacity-40 ${cards ? 'rounded-[16px] px-4 py-3.5' : 'py-3.5'} ${INTERACTION_FOCUS} focus-visible:ring-offset-0`}
               >
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-[14px] font-medium text-foreground">{item.title}</span>

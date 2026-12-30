@@ -327,7 +327,7 @@ export function MetricBento({
                           onPointerLeave={() => setHoveredChannel(null)}
                           onFocus={() => setHoveredChannel(i)}
                           onBlur={() => setHoveredChannel(null)}
-                          className={`flex min-w-0 cursor-pointer flex-col rounded-[10px] px-2.5 py-2 text-left transition-colors ${INTERACTION_FOCUS} ${
+                          className={`flex min-w-0 cursor-pointer flex-col rounded-[10px] px-2.5 py-2 text-start transition-colors ${INTERACTION_FOCUS} ${
                             focused ? "bg-muted" : "hover:bg-muted/60"
                           }`}
                         >

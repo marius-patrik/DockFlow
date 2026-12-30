@@ -1,4 +1,5 @@
 import { getDb } from '@dockflow/client/db/index';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { writeAuditAndOutbox } from '../audit-outbox';
 import { createRateLimiter } from '../create-rate-limiter';
 import { hasHostAccess } from '../host-access';
@@ -35,7 +36,12 @@ function truncateResult(result: unknown): unknown {
   let text: string;
   try {
     text = JSON.stringify(result ?? null) ?? 'null';
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'truncate result in call tool',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return { truncated: true, note: 'Result was not JSON-serialisable' };
   }
   if (text.length <= MAX_RESULT_BYTES) return result;

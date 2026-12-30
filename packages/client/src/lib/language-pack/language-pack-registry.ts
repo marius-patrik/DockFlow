@@ -8,6 +8,7 @@
  * empty rather than breaking the shell. Form follows function.
  */
 
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { LanguagePack } from './language-pack-types';
 
 export const LANGUAGE_PACK_REGISTRY_KEY = 'dockflow-language-packs';
@@ -17,7 +18,12 @@ type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 function defaultStorage(): StorageLike | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'open language pack storage',
+      error,
+      'private-mode storage refusal leaves packs unpersisted',
+    );
     return null;
   }
 }
@@ -38,7 +44,12 @@ export function loadLanguagePacks(storage: StorageLike | null = defaultStorage()
   try {
     const parsed = JSON.parse(storage?.getItem(LANGUAGE_PACK_REGISTRY_KEY) ?? '[]') as unknown;
     return Array.isArray(parsed) ? parsed.filter(isPack) : [];
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load language packs',
+      error,
+      'a corrupt registry reads as no installed packs',
+    );
     return [];
   }
 }
