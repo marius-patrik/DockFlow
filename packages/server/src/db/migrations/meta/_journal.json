@@ -302,6 +302,13 @@
       "when": 1798608569755,
       "tag": "0044_creator-keyset-indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798608669755,
+      "tag": "0045_db-connections-keyset-index",
+      "breakpoints": true
     }
   ]
 }

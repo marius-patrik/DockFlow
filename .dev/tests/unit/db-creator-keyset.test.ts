@@ -257,7 +257,10 @@ describe('creator keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.at(-1)).toMatchObject({ idx: 44, tag: '0044_creator-keyset-indexes' });
+    expect(journal.entries.find((entry) => entry.idx === 44)).toMatchObject({
+      idx: 44,
+      tag: '0044_creator-keyset-indexes',
+    });
     const snapshot = JSON.parse(
       read('packages/server/src/db/migrations/meta/0044_snapshot.json'),
     ) as { prevId: string };

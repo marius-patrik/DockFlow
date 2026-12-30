@@ -37,7 +37,8 @@ export const dbConnections = pgTable(
   (table) => [
     index('db_connections_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('db_connections', table.workspaceId),
-    index('db_connections_user_idx').on(table.userId),
+    // Keyset list order (database.md §22): (name, id) asc per user.
+    index('db_connections_user_idx').on(table.userId, table.name, table.id),
     check('db_connections_engine', sql`${table.engine} in ('postgres', 'mysql', 'sqlite')`),
   ],
 );

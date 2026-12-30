@@ -49,19 +49,21 @@ import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { formatCount } from '@/lib/number-format/format-count';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 export function DatabasePanel() {
   const { t } = useTranslation();
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const invalidate = useInvalidateDb();
   // §10 intent prefetch: dwelling on a table row warms its schema
@@ -118,11 +120,14 @@ export function DatabasePanel() {
       return !open;
     });
 
+  // Keyset list (§22): walk every page, same query key.
   const connections = useQuery({
-    ...trpc.db.connections.list.queryOptions(),
+    queryKey: trpc.db.connections.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.db.connections.list.query({ limit: 500, cursor })),
     enabled: Boolean(session),
   });
-  const savedConnections = (connections.data?.connections ?? []) as SavedConnection[];
+  const savedConnections = (connections.data ?? []) as SavedConnection[];
   const activeConnection = savedConnections.find((entry) => entry.id === connectionId) ?? null;
   const engine: Engine = activeConnection?.engine ?? 'postgres';
 

@@ -30,6 +30,7 @@ import {
   cadDesigns,
   clipboardItems,
   conversations,
+  dbConnections,
   diagrams,
   documentStates,
   fileVersions,
@@ -64,6 +65,7 @@ import { listBrowserBookmarks } from '../../packages/server/src/browser/list-bro
 import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
 import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
 import { cadRouter } from '../../packages/server/src/cad';
+import { databaseRouter } from '../../packages/server/src/database';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import { diagramsRouter } from '../../packages/server/src/diagrams';
@@ -96,6 +98,7 @@ import { trashNodeIdentity } from '../../packages/server/src/nodes-writer';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
 import { presentationsRouter } from '../../packages/server/src/presentations';
+import { profilesRouter } from '../../packages/server/src/profiles';
 import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
 import { sheetRouter } from '../../packages/server/src/sheet';
 import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
@@ -2768,6 +2771,111 @@ try {
     JSON.stringify(walkedScenes) === JSON.stringify([seededScenes[0]!.id, seededScenes[1]!.id]),
     walkedScenes.join(','),
   );
+  // Profiles + database connections (§22): name-ordered keysets.
+  // Connections page (name, id) asc — equal names tie-break on
+  // id, the other account's row never enters a page.
+  const seededConnections = await db
+    .insert(dbConnections)
+    .values(
+      ['beta', 'alpha', 'alpha', 'gamma', 'alpha'].map((name) => ({
+        userId,
+        name,
+        engine: 'postgres',
+      })),
+    )
+    .returning();
+  await db.insert(dbConnections).values({ userId: otherId, name: 'alpha', engine: 'postgres' });
+  const expectedConnections = [...seededConnections]
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.id - b.id))
+    .map((row) => row.id);
+  const walkedConnections: number[] = [];
+  let connectionCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await databaseRouter
+      .createCaller(creatorCtx)
+      .connections.list({ cursor: connectionCursor, limit: 2 });
+    walkedConnections.push(...page.items.map((row) => row.id));
+    if (!page.nextCursor) break;
+    connectionCursor = page.nextCursor;
+  }
+  check(
+    'db connections keyset walk: every row once, (name,id) asc, owner-scoped',
+    JSON.stringify(walkedConnections) === JSON.stringify(expectedConnections),
+    walkedConnections.join(','),
+  );
+  const exactConnections = await databaseRouter
+    .createCaller(creatorCtx)
+    .connections.list({ limit: seededConnections.length });
+  check(
+    'db connections exact page size closes with null nextCursor',
+    exactConnections.items.length === seededConnections.length &&
+      exactConnections.nextCursor === null,
+  );
+  let malformedConnectionCursor = '';
+  try {
+    await databaseRouter.createCaller(creatorCtx).connections.list({ cursor: 'not-a-cursor' });
+  } catch (error) {
+    malformedConnectionCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'db connections malformed cursor fails closed',
+    malformedConnectionCursor === 'Invalid pagination cursor',
+    malformedConnectionCursor,
+  );
+  // Profiles page in folder-name order; a hand-dropped invalid
+  // folder between valid ones is excluded before paging.
+  const profileIds = ['delta', 'alpha', 'charlie', 'bravo', 'echo'];
+  await profilesRouter.createCaller(creatorCtx).sync({
+    profiles: profileIds.map((id) => ({
+      manifest: { id, label: id, stack: [] },
+      layers: {
+        layout: {},
+        color: {},
+        'ui-icons': {},
+        'file-icons': {},
+        'context-menu': {},
+        keybindings: {},
+        video: {},
+      },
+    })),
+  });
+  const profileBase = path.join(process.cwd(), '.data', 'user-profiles', userId);
+  await mkdir(path.join(profileBase, 'bravo-invalid'), { recursive: true });
+  const walkedProfiles: string[] = [];
+  let profileCursor: string | undefined;
+  for (let guard = 0; guard < 10; guard += 1) {
+    const page = await profilesRouter
+      .createCaller(creatorCtx)
+      .list({ cursor: profileCursor, limit: 2 });
+    walkedProfiles.push(...page.items.map((item) => (item.manifest as { id: string }).id));
+    if (!page.nextCursor) break;
+    profileCursor = page.nextCursor;
+  }
+  check(
+    'profiles keyset walk: every profile once, folder-name order, invalid excluded',
+    JSON.stringify(walkedProfiles) ===
+      JSON.stringify(['alpha', 'bravo', 'charlie', 'delta', 'echo']),
+    walkedProfiles.join(','),
+  );
+  const exactProfiles = await profilesRouter
+    .createCaller(creatorCtx)
+    .list({ limit: profileIds.length });
+  check(
+    'profiles exact page size closes with null nextCursor',
+    exactProfiles.items.length === profileIds.length && exactProfiles.nextCursor === null,
+  );
+  let malformedProfileCursor = '';
+  try {
+    await profilesRouter.createCaller(creatorCtx).list({ cursor: 'not-a-cursor' });
+  } catch (error) {
+    malformedProfileCursor = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'profiles malformed cursor fails closed',
+    malformedProfileCursor === 'Invalid pagination cursor',
+    malformedProfileCursor,
+  );
+  await rm(profileBase, { recursive: true, force: true });
 } finally {
   await db
     .delete(idempotencyKeys)

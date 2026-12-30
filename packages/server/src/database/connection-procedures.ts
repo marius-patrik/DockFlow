@@ -1,8 +1,11 @@
 import { dbConnections } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { dbConnectionKeysetPage } from '../db-connection-keyset-page';
 import { createDriver, encryptPassword, evictDriver } from '../db-drivers';
+import { decodeDbConnectionCursor } from '../decode-db-connection-cursor';
+import { KEYSET_PAGE_DEFAULT, keysetListInput } from '../keyset-list-input';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
 import { connectionDraft } from './database-inputs';
 import { ownedConnection } from './owned-connection';
@@ -11,14 +14,34 @@ import { resolveDatabaseDriver } from './resolve-database-driver';
 import { routeConnectionConfig } from './route-connection-config';
 
 export const databaseConnectionProcedures = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
+  /**
+   * Keyset-paged in `(name, id)` asc (database.md §22): the name
+   * order this list already used, id breaking equal-name ties.
+   * The owner filter and tuple resume predicate are in the SQL
+   * WHERE before the `limit + 1` probe, so pages stay full.
+   */
+  list: protectedProcedure.input(keysetListInput).query(async ({ ctx, input }) => {
+    const cursor = decodeDbConnectionCursor(input?.cursor);
+    const limit = input?.limit ?? KEYSET_PAGE_DEFAULT;
     const db = requireDb();
     const rows = await db
       .select()
       .from(dbConnections)
-      .where(eq(dbConnections.userId, ctx.session.user.id))
-      .orderBy(dbConnections.name);
-    return { connections: rows.map(publicConnection) };
+      .where(
+        and(
+          eq(dbConnections.userId, ctx.session.user.id),
+          cursor
+            ? or(
+                gt(dbConnections.name, cursor.name),
+                and(eq(dbConnections.name, cursor.name), gt(dbConnections.id, cursor.id)),
+              )
+            : undefined,
+        ),
+      )
+      .orderBy(asc(dbConnections.name), asc(dbConnections.id))
+      .limit(limit + 1);
+    const page = dbConnectionKeysetPage(rows, limit);
+    return { items: page.items.map(publicConnection), nextCursor: page.nextCursor };
   }),
 
   create: hostProcedure.input(connectionDraft).mutation(async ({ ctx, input }) => {
