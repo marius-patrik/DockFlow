@@ -62,19 +62,6 @@ import {
   smartArtToShapes,
   smartArtToText,
 } from '@dockflow/client/lib/document/smartart';
-import {
-  EMOJI_CATEGORIES,
-  EQUATION_GALLERY,
-  equationPreview,
-  equationTypst,
-  normalizeEquation,
-  recognizeInkEquation,
-  SPECIAL_CHARACTERS,
-  SYMBOL_FONTS,
-  SYMBOL_SUBSETS,
-  searchEmoji,
-  searchSymbols,
-} from '@dockflow/client/lib/document/symbols';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { chartSvg } from '@dockflow/plugin-document/functions/chart-svg';
 import {
@@ -113,6 +100,19 @@ import {
   SHAPE_STYLES,
   searchIcons,
 } from '@dockflow/plugin-document/functions/shapes';
+import {
+  EMOJI_CATEGORIES,
+  EQUATION_GALLERY,
+  equationPreview,
+  equationTypst,
+  normalizeEquation,
+  recognizeInkEquation,
+  SPECIAL_CHARACTERS,
+  SYMBOL_FONTS,
+  SYMBOL_SUBSETS,
+  searchEmoji,
+  searchSymbols,
+} from '@dockflow/plugin-document/functions/symbols';
 import {
   autoFitColumnWidths,
   deleteCells,

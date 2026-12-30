@@ -49,5 +49,6 @@ export async function exportWorkspaceData(
     rowCapPerTable: cap,
     tables,
     blobs: blobResult.rows.slice(0, cap),
+    blobsTruncated: blobResult.rows.length > cap,
   };
 }

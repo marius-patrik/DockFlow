@@ -158,21 +158,22 @@ export const cadProceduresPart01 = {
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name: input.name, document: input.document })
         .returning();
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'cad',
-        sourceId: row?.id,
-        name: row?.name,
+        sourceId: row.id,
+        name: row.name,
       });
       await syncCadProject(db, {
         ownerId: ctx.session.user.id,
-        cadDesignId: row?.id,
-        document: row?.document,
+        cadDesignId: row.id,
+        document: row.document,
       });
-      await snapshotCadVersion(ctx.session.user, row?.id, input.document as CadDesign, {
+      await snapshotCadVersion(ctx.session.user, row.id, input.document as CadDesign, {
         source: 'save',
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   save: protectedProcedure
     .input(

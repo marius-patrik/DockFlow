@@ -22,7 +22,6 @@ export interface NodeBackfillSource {
 export interface NodeBackfillResult {
   scanned: number;
   inserted: number;
-  subtypesSynced: number;
   byKind: Record<string, { scanned: number; inserted: number }>;
 }
 
