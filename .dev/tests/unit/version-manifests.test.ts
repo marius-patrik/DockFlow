@@ -136,11 +136,7 @@ describe('one version scheme across every manifest', () => {
       'packages/client/package.json',
       '{"name":"@dockflow/client","version":"0.1.6115"}\n',
     );
-    write(
-      root,
-      'apps/native/Cargo.toml',
-      '[package]\nname = "dockflow"\nversion = "0.0.4121"\n',
-    );
+    write(root, 'apps/native/Cargo.toml', '[package]\nname = "dockflow"\nversion = "0.0.4121"\n');
     write(
       root,
       'bun.lock',
@@ -160,11 +156,7 @@ describe('one version scheme across every manifest', () => {
   test('gate rejects a uniformly legacy 0.0.<count> tree and junk versions', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
     write(root, 'package.json', '{"name":"dockflow","version":"0.0.4121"}\n');
-    write(
-      root,
-      'apps/cli/Cargo.toml',
-      '[package]\nname = "dockflow-cli"\nversion = "0.0.4121"\n',
-    );
+    write(root, 'apps/cli/Cargo.toml', '[package]\nname = "dockflow-cli"\nversion = "0.0.4121"\n');
     const legacy = checkVersionManifests(root);
     expect(legacy.version).toBeNull();
     expect(legacy.problems).toHaveLength(1);

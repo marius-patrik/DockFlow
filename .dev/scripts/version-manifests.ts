@@ -138,7 +138,9 @@ export function checkVersionManifests(root: string): VersionManifestCheck {
   }
   const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(rootVersion);
   if (!match) {
-    problems.push(`version ${rootVersion} is not semver x.y.z (parts must sum to the commit count)`);
+    problems.push(
+      `version ${rootVersion} is not semver x.y.z (parts must sum to the commit count)`,
+    );
   } else if (match[1] === '0' && match[2] === '0') {
     problems.push(
       `version ${rootVersion} is the pre-unification 0.0.<count> release scheme; ` +
