@@ -6,6 +6,7 @@ import { agentMessages } from '../../../packages/client/src/db/tables/agent-mess
 import { isUuidv7 } from '../../../packages/client/src/lib/is-uuidv7';
 import { uuidv7 } from '../../../packages/client/src/lib/uuidv7';
 import { chatSenderContractSql } from '../../../packages/server/src/db/chat-sender-contract-sql';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * Chat sender identity contract (database.md §12): UUIDv7 message PK,
@@ -50,7 +51,9 @@ describe('chat sender contract (§12)', () => {
       ),
       'utf8',
     );
-    expect(migration).toContain('-- contract:');
+    expect(migration.split('\n')[0]).toBe(
+      '-- contract: chat_messages UUIDv7 PK + sender_id (database.md §12).',
+    );
     const statements = migration
       .split(/--> statement-breakpoint|;/)
       .map((s) =>
@@ -70,8 +73,8 @@ describe('chat sender contract (§12)', () => {
     expect(joined.indexOf('WHERE "uuid_id" IS NULL')).toBeLessThan(
       joined.indexOf('RENAME COLUMN "uuid_id" TO "id"'),
     );
-    expect(joined).toContain(
-      'CREATE UNIQUE INDEX "chat_messages_sender_client_idx" ON "chat_messages" ("sender_id", "client_id")',
+    expect(statements).toContain(
+      'CREATE UNIQUE INDEX "chat_messages_sender_client_idx" ON "chat_messages" ("sender_id", "client_id") WHERE "chat_messages"."client_id" is not null',
     );
   });
 
@@ -85,7 +88,7 @@ describe('chat sender contract (§12)', () => {
     expect(duplicateCheck).toBeGreaterThan(-1);
     expect(allocate).toBeGreaterThan(duplicateCheck);
     // Sender comes from the session, never from client input.
-    expect(source).toContain('const senderId = ctx.session.user.id;');
+    expect(tsStructure(source).memberChains).toContain('ctx.session.user.id');
   });
 
   test('every client append site mints a clientId', () => {

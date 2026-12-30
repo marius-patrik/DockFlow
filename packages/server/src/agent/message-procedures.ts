@@ -1,8 +1,9 @@
-import { agentMessages, conversations } from '@dockflow/client/db/schema';
+import { agentMessages } from '@dockflow/client/db/schema';
 import { isUuidv7 } from '@dockflow/client/lib/is-uuidv7';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 import { z } from 'zod';
+import { advanceParticipantReadCursor } from '../conversation-participants';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { partsInput, roleInput } from './agent-inputs';
 import {
@@ -117,17 +118,19 @@ export const messagesRouter = t.router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      await ownedConversation(ctx.session.user.id, input.conversationId);
+      const owned = await ownedConversation(ctx.session.user.id, input.conversationId);
       const db = requireDb();
       return db.transaction(async (tx) => {
         const cursors = await ensureAgentSeq(tx, input.conversationId);
-        const lastReadSeq = clampReadSeq(input.seq ?? cursors.lastSeq, cursors);
-        if (lastReadSeq !== cursors.lastReadSeq) {
-          await tx
-            .update(conversations)
-            .set({ lastReadSeq })
-            .where(eq(conversations.id, input.conversationId));
-        }
+        const requested = clampReadSeq(input.seq ?? cursors.lastSeq, cursors);
+        // Participant row is the per-user cursor truth; the
+        // conversation projection syncs inside the helper.
+        const lastReadSeq = await advanceParticipantReadCursor(tx, {
+          conversationId: input.conversationId,
+          userId: ctx.session.user.id,
+          workspaceId: owned.workspaceId,
+          seq: requested,
+        });
         return {
           lastSeq: cursors.lastSeq,
           lastReadSeq,
@@ -236,10 +239,12 @@ export const messagesRouter = t.router({
             }),
           );
         }
-        await tx
-          .update(conversations)
-          .set({ lastReadSeq: seqs[seqs.length - 1] ?? cursors.lastSeq })
-          .where(eq(conversations.id, input.conversationId));
+        await advanceParticipantReadCursor(tx, {
+          conversationId: input.conversationId,
+          userId: ctx.session.user.id,
+          workspaceId: conversation.workspaceId,
+          seq: seqs[seqs.length - 1] ?? cursors.lastSeq,
+        });
       });
       const firstUser = input.messages.find((message) => message.role === 'user');
       await touchConversation(conversation, firstUser ? 'user' : '', firstUser?.parts);

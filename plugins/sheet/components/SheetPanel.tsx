@@ -122,7 +122,7 @@ export function SheetPanel() {
 
   return (
     <div className="flex h-full min-h-0">
-      <aside className="flex w-52 shrink-0 flex-col gap-1 overflow-y-auto border-r p-2">
+      <aside className="flex w-52 shrink-0 flex-col gap-1 overflow-y-auto border-e p-2">
         <input
           aria-label="Workbook name"
           className="rounded-md border bg-transparent px-2 py-1 text-sm"
@@ -141,7 +141,7 @@ export function SheetPanel() {
               variant="secondary"
               size="default"
               type="button"
-              className={`flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent ${
+              className={`flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent ${
                 row.id === workbookId ? 'bg-accent' : ''
               }`}
               onClick={() => void openSaved(row.id)}
@@ -175,7 +175,7 @@ export function SheetPanel() {
               variant="ghost"
               size="default"
               type="button"
-              className="rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+              className="rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
               onClick={() =>
                 void createFromTemplate({ templateId: tpl.id })
                   .then(async (row) => {

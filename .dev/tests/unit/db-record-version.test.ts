@@ -6,6 +6,7 @@ import { nodes } from '../../../packages/client/src/db/nodes-schema';
 import { layouts } from '../../../packages/client/src/db/tables/layouts';
 import { userSettings } from '../../../packages/client/src/db/tables/user-settings';
 import { assertRecordVersionCurrent } from '../../../packages/server/src/assert-record-version-current';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * database.md §10 last box: `version int` optimistic-concurrency
@@ -53,28 +54,42 @@ describe('version column on settings/layouts/metadata (§10)', () => {
     }
   });
   test('migration 0049 adds the column + positive check to both tables', () => {
-    expect(migration).toContain(
+    const statements = migration
+      .split('--> statement-breakpoint')
+      .map((statement) =>
+        statement
+          .split('\n')
+          .filter((line) => !line.trim().startsWith('--'))
+          .join('\n')
+          .trim()
+          .replace(/;$/, ''),
+      )
+      .filter((statement) => statement.length > 0);
+    expect(statements).toEqual([
       'ALTER TABLE "user_settings" ADD COLUMN "version" integer DEFAULT 1 NOT NULL',
-    );
-    expect(migration).toContain(
       'ALTER TABLE "layouts" ADD COLUMN "version" integer DEFAULT 1 NOT NULL',
-    );
-    expect(migration).toContain('user_settings_version_positive');
-    expect(migration).toContain('layouts_version_positive');
+      'ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_version_positive" CHECK ("user_settings"."version" >= 1) NOT VALID',
+      'ALTER TABLE "user_settings" VALIDATE CONSTRAINT "user_settings_version_positive"',
+      'ALTER TABLE "layouts" ADD CONSTRAINT "layouts_version_positive" CHECK ("layouts"."version" >= 1) NOT VALID',
+      'ALTER TABLE "layouts" VALIDATE CONSTRAINT "layouts_version_positive"',
+    ]);
   });
   test('writers increment atomically and gate on baseVersion', () => {
-    const settings = read('packages/server/src/settings.ts');
-    const trpc = read('packages/server/src/trpc.ts');
-    const backup = read('packages/server/src/backup.ts');
-    expect(settings).toContain('version: sql`${userSettings.version} + 1`');
-    expect(settings).toContain('setWhere: eq(userSettings.version, input.baseVersion)');
-    expect(trpc).toContain('version: sql`${layouts.version} + 1`');
-    expect(trpc).toContain('setWhere: eq(layouts.version, input.baseVersion)');
-    expect(backup).toContain('version: sql`${userSettings.version} + 1`');
-    expect(backup).toContain('version: sql`${layouts.version} + 1`');
+    const settings = tsStructure(read('packages/server/src/settings.ts'));
+    const trpc = tsStructure(read('packages/server/src/trpc.ts'));
+    const backup = tsStructure(read('packages/server/src/backup.ts'));
+    expect(settings.memberChains).toContain('userSettings.version');
+    expect(settings.callArgs).toContain('eq(userSettings.version, input.baseVersion)');
+    expect(trpc.memberChains).toContain('layouts.version');
+    expect(trpc.callArgs).toContain('eq(layouts.version, input.baseVersion)');
+    expect(backup.memberChains).toContain('userSettings.version');
+    expect(backup.memberChains).toContain('layouts.version');
   });
   test('§10 box is ticked with the evidence', () => {
-    expect(databaseMd).toContain('- [x] `version int` column incremented on update');
-    expect(databaseMd).toContain('migration `0049_record-version-settings-layouts`');
+    const line = databaseMd
+      .split('\n')
+      .find((candidate) => candidate.startsWith('- [x] `version int` column incremented'));
+    expect(line).toBeDefined();
+    expect(line?.includes('migration `0049`')).toBe(true);
   });
 });

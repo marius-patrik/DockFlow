@@ -258,7 +258,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                 <p className="truncate text-sm font-medium">
                   {track.title}
                   {track.explicitness && (
-                    <span className="ml-2 rounded border px-1 text-mini uppercase text-muted-foreground">
+                    <span className="ms-2 rounded border px-1 text-mini uppercase text-muted-foreground">
                       {track.explicitness === 'explicit'
                         ? t('music.enrichExplicit')
                         : t('music.enrichClean')}
@@ -407,7 +407,7 @@ export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {
                   size="none"
                   key={`${line.atMs}-${line.text}`}
                   type="button"
-                  className={`text-left text-sm ${index === activeLyricIndex(lines, positionMs) ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
+                  className={`text-start text-sm ${index === activeLyricIndex(lines, positionMs) ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
                   onClick={() => {
                     if (audioRef.current) audioRef.current.currentTime = line.atMs / 1000;
                   }}

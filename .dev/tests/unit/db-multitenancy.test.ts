@@ -45,6 +45,9 @@ describe('workspace export/erasure registry', () => {
       'media_derivatives',
       'doc_updates',
       'doc_versions',
+      'conversation_participants',
+      'node_shares',
+      'share_links',
       'outbox_events',
     ]);
   });

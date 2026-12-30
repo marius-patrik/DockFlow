@@ -109,7 +109,7 @@ export function StructurePanel({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 justify-start truncate text-left"
+                className="min-w-0 flex-1 justify-start truncate text-start"
                 onClick={() => onDoc({ ...doc, activeArtboardId: b.id })}
               >
                 {index + 1}. {b.name} · {Math.round(b.width)}×{Math.round(b.height)}
@@ -386,7 +386,7 @@ export function StructurePanel({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 justify-start truncate text-left"
+                className="min-w-0 flex-1 justify-start truncate text-start"
                 aria-pressed={layer.id === doc.activeLayerId}
                 onClick={() => onDoc({ ...doc, activeLayerId: layer.id })}
               >
@@ -610,7 +610,7 @@ export function StructurePanel({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 justify-start truncate text-left"
+                className="min-w-0 flex-1 justify-start truncate text-start"
                 onClick={(e) => onSelect(node.id, e.shiftKey)}
               >
                 {node.name} · {node.kind}

@@ -228,7 +228,7 @@ describe('creator keyset pagination (§22)', () => {
     }
   });
 
-  test('lists are backed by (user, updated_at, id) indexes, migration 0054', () => {
+  test('lists are backed by (user, updated_at, id) indexes, migration 0056', () => {
     const tables: [Parameters<typeof getTableConfig>[0], string][] = [
       [diagrams, 'diagrams_user_updated_idx'],
       [sheetWorkbooks, 'sheet_workbooks_user_updated_idx'],
@@ -238,7 +238,7 @@ describe('creator keyset pagination (§22)', () => {
       [cadDesigns, 'cad_designs_user_updated_idx'],
       [documentStates, 'document_states_user_idx'],
     ];
-    const migration = read('packages/server/src/db/migrations/0054_creator-keyset-indexes.sql');
+    const migration = read('packages/server/src/db/migrations/0056_creator-keyset-indexes.sql');
     for (const [table, name] of tables) {
       const index = getTableConfig(table).indexes.find((entry) => entry.config.name === name);
       expect(index?.config.columns.map((column) => (column as { name: string }).name)).toEqual([
@@ -257,15 +257,15 @@ describe('creator keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.find((entry) => entry.idx === 54)).toMatchObject({
-      idx: 54,
-      tag: '0054_creator-keyset-indexes',
+    expect(journal.entries.find((entry) => entry.idx === 56)).toMatchObject({
+      idx: 56,
+      tag: '0056_creator-keyset-indexes',
     });
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0054_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0056_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0053_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0055_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });

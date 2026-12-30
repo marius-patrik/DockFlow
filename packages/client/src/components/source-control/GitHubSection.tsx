@@ -164,7 +164,7 @@ export function GitHubSection({
               variant="plain"
               size="none"
               type="button"
-              className="min-w-0 truncate text-left font-medium hover:underline"
+              className="min-w-0 truncate text-start font-medium hover:underline"
               onClick={() => openBrowserTab({ url: pr.url })}
             >
               #{pr.number} {pr.title}
@@ -409,7 +409,7 @@ function CreatePullRequestDialog({
               : ''}
           </DialogDescription>
         </DialogHeader>
-        <div className="grid max-h-[60vh] gap-2 overflow-y-auto pr-1">
+        <div className="grid max-h-[60vh] gap-2 overflow-y-auto pe-1">
           <FormErrorSummary errors={formErrors} />
           <div className="flex items-center gap-2 text-xs">
             <Label htmlFor="pr-base">Base</Label>
@@ -536,7 +536,7 @@ function CreatePullRequestDialog({
               defaultValue: 'Send the branch diff to an agent to draft title + body',
             })}
           >
-            <Button variant="outline" className="mr-auto" onClick={() => void draftWithAgent()}>
+            <Button variant="outline" className="me-auto" onClick={() => void draftWithAgent()}>
               {t('contextBus.draftWithAgent', { defaultValue: 'Draft with agent' })}
             </Button>
           </Tip>

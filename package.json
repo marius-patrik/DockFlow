@@ -63,7 +63,6 @@
     "theme:css": "bun .dev/scripts/generate-theme-css.ts",
     "plugins:index": "bun .dev/scripts/generate-plugin-index.ts",
     "lint:type-aware": "biome lint --config-path biome.type-aware.json --only=lint/nursery/noFloatingPromises packages .dev/scripts .dev/tests",
-    "stacks": "bun run .dev/scripts/pr-stack.ts",
     "screenshots:pr": "bun run .dev/scripts/pr-screenshots.ts",
     "client:ready": "bun run .dev/scripts/client-readiness-check.ts",
     "capacity": "bun run .dev/scripts/capacity-watchdog.ts",

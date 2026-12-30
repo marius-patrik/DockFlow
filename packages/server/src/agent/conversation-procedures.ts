@@ -3,6 +3,11 @@ import { branchTitle } from '@dockflow/client/lib/panel-ux/branch-title';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, isNotNull, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import {
+  ensureConversationParticipant,
+  listConversationParticipants,
+  setParticipantMuted,
+} from '../conversation-participants';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { trashRetentionDaysForUser } from '../file-trash/trash-retention-days-for-user';
 import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
@@ -78,18 +83,26 @@ export const conversationsRouter = t.router({
     )
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const [row] = await db
-        .insert(conversations)
-        .values({
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .insert(conversations)
+          .values({
+            userId: ctx.session.user.id,
+            title: input?.title ?? '',
+            model: input?.model ?? null,
+            kind: input?.kind ?? 'agent',
+            agentId: input?.agentId ?? null,
+          })
+          .returning();
+        if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+        await ensureConversationParticipant(tx, {
+          conversationId: row.id,
           userId: ctx.session.user.id,
-          title: input?.title ?? '',
-          model: input?.model ?? null,
-          kind: input?.kind ?? 'agent',
-          agentId: input?.agentId ?? null,
-        })
-        .returning();
-      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
-      return serializeConversation(row);
+          workspaceId: row.workspaceId,
+          role: 'owner',
+        });
+        return serializeConversation(row);
+      });
     }),
 
   rename: protectedProcedure
@@ -162,6 +175,13 @@ export const conversationsRouter = t.router({
           })
           .returning();
         if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+        await ensureConversationParticipant(tx, {
+          conversationId: row.id,
+          userId: ctx.session.user.id,
+          workspaceId: row.workspaceId,
+          role: 'owner',
+          lastReadSeq: copied.length,
+        });
         await tx.insert(agentMessages).values(
           copied.map((message, index) => ({
             conversationId: row.id,
@@ -301,5 +321,42 @@ export const conversationsRouter = t.router({
       const db = requireDb();
       await db.delete(conversations).where(eq(conversations.id, input.id));
       return { id: input.id };
+    }),
+
+  /** Participants with per-user role/read-cursor/mute (database.md §1). */
+  participants: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .query(async ({ ctx, input }) => {
+      const owned = await ownedConversation(ctx.session.user.id, input.id);
+      const db = requireDb();
+      await ensureConversationParticipant(db, {
+        conversationId: owned.id,
+        userId: ctx.session.user.id,
+        workspaceId: owned.workspaceId,
+        role: 'owner',
+        lastReadSeq: owned.lastReadSeq,
+      });
+      const rows = await listConversationParticipants(db, input.id);
+      return rows.map((row) => ({
+        userId: row.userId,
+        role: row.role,
+        lastReadSeq: row.lastReadSeq,
+        muted: row.muted,
+        joinedAt: row.joinedAt.toISOString(),
+      }));
+    }),
+
+  setMuted: protectedProcedure
+    .input(z.object({ id: z.number().int(), muted: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const owned = await ownedConversation(ctx.session.user.id, input.id);
+      const db = requireDb();
+      const muted = await setParticipantMuted(db, {
+        conversationId: input.id,
+        userId: ctx.session.user.id,
+        workspaceId: owned.workspaceId,
+        muted: input.muted,
+      });
+      return { id: input.id, muted: input.muted, updated: muted };
     }),
 });

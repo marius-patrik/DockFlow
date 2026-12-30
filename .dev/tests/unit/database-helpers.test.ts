@@ -14,6 +14,7 @@ describe('database helpers', () => {
   test('public connection never exposes the encrypted password', () => {
     const row = {
       id: 7,
+      uuidId: null,
       userId: 'u1',
       workspaceId: '00000000-0000-7000-8000-000000000001',
       name: 'analytics',

@@ -47,7 +47,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
       id="music"
       side="left"
       defaultWidth={288}
-      className="flex flex-col gap-3 overflow-y-auto border-r p-3"
+      className="flex flex-col gap-3 overflow-y-auto border-e p-3"
     >
       <form
         onSubmit={(event) => {
@@ -168,7 +168,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
               key={section}
               type="button"
               onClick={() => setView(section)}
-              className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
+              className={`rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
             >
               {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
             </Button>
@@ -247,7 +247,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
                   trackIds: ids,
                 });
               }}
-              className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === playlist.id ? 'bg-muted font-medium' : ''}`}
+              className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted ${view === playlist.id ? 'bg-muted font-medium' : ''}`}
             >
               {playlist.kind === 'smart' ? (
                 <Sparkles className="size-4 shrink-0" />
@@ -267,7 +267,7 @@ export function MusicPanelSidebar({ ctx }: { ctx: MusicPanelContext }) {
           size="default"
           type="button"
           onClick={() => setSmartBuilder('new')}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
+          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted"
         >
           <Sparkles className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{t('music.smartPlaylist')}</span>

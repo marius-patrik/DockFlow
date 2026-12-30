@@ -184,7 +184,7 @@ export function SheetAuditSection(props: Props) {
               size="default"
               key={`${finding.sheet}!${finding.ref}-${finding.kind}-${finding.detail}`}
               type="button"
-              className="truncate text-left hover:bg-accent"
+              className="truncate text-start hover:bg-accent"
               onClick={() => setRef(`${finding.sheet}!${finding.ref}`)}
             >
               {finding.sheet}!{finding.ref} [{finding.kind}] {finding.detail}

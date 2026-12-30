@@ -1,0 +1,140 @@
+import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { getTableConfig } from 'drizzle-orm/pg-core';
+import {
+  conversationParticipants,
+  nodeShares,
+  shareLinks,
+} from '../../../packages/client/src/db/schema';
+import {
+  CONVERSATION_PARTICIPANT_BACKFILL_SQL,
+  NODE_SHARING_RLS_POLICIES,
+  NODE_SHARING_RLS_SQL,
+} from '../../../packages/server/src/db/node-sharing-rls-sql';
+import {
+  hashShareToken,
+  isNodeShareRole,
+  isShareLinkRole,
+  shareRoleRank,
+  strongestShareRole,
+} from '../../../packages/server/src/node-sharing';
+
+/**
+ * Conversation participants + node sharing (database.md §1, migration
+ * 0044): schema shape (exclusive subject arc, live-grant uniques,
+ * hashed-token link), role resolution helpers, and the migration
+ * carrying the owner-participant backfill + RLS verbatim from the
+ * convergence module. Live-Postgres proof (cursor monotonicity,
+ * subtree inheritance, link resolve/revoke, CHECK refusals) is in
+ * `.dev/scripts/db-wiring-smoke.ts`.
+ */
+
+const root = path.join(import.meta.dir, '..', '..', '..');
+const migration = readFileSync(
+  path.join(root, 'packages/server/src/db/migrations/0052_participants-node-sharing.sql'),
+  'utf8',
+);
+
+describe('share role resolution (§1)', () => {
+  test('roles rank viewer < commenter < editor < owner', () => {
+    expect([
+      shareRoleRank('viewer'),
+      shareRoleRank('commenter'),
+      shareRoleRank('editor'),
+      shareRoleRank('owner'),
+    ]).toEqual([1, 2, 3, 4]);
+  });
+
+  test('strongest live role wins; empty resolves to no access', () => {
+    expect(strongestShareRole([])).toBeNull();
+    expect(strongestShareRole([null, undefined])).toBeNull();
+    expect(strongestShareRole(['viewer', 'editor', 'commenter'])).toBe('editor');
+    expect(strongestShareRole(['owner', 'viewer'])).toBe('owner');
+  });
+
+  test('link roles never include owner', () => {
+    expect(isShareLinkRole('viewer')).toBe(true);
+    expect(isShareLinkRole('editor')).toBe(true);
+    expect(isShareLinkRole('owner')).toBe(false);
+    expect(isNodeShareRole('owner')).toBe(true);
+    expect(isNodeShareRole('admin')).toBe(false);
+  });
+
+  test('token hash is sha256 hex, stable and token-sensitive', () => {
+    const hash = hashShareToken('secret-token');
+    expect(hash).toMatch(/^[0-9a-f]{64}$/);
+    expect(hashShareToken('secret-token')).toBe(hash);
+    expect(hashShareToken('other-token')).not.toBe(hash);
+  });
+});
+
+describe('participants/sharing schema shape (§1)', () => {
+  test('conversation_participants: composite PK, role/cursor checks, workspace FK', () => {
+    const config = getTableConfig(conversationParticipants);
+    expect(config.primaryKeys[0]?.columns.map((c) => c.name)).toEqual([
+      'conversation_id',
+      'user_id',
+    ]);
+    expect(config.checks.map((c) => c.name).sort()).toEqual([
+      'conversation_participants_read_seq_nonnegative',
+      'conversation_participants_role',
+    ]);
+    const workspace = config.columns.find((c) => c.name === 'workspace_id');
+    expect(workspace?.notNull).toBe(true);
+    expect(config.foreignKeys).toHaveLength(3);
+  });
+
+  test('node_shares: exclusive arc check + two live-subject partial uniques', () => {
+    const config = getTableConfig(nodeShares);
+    expect(config.checks.map((c) => c.name)).toContain('node_shares_exclusive_subject');
+    const uniques = config.indexes.filter((i) => i.config.unique);
+    expect(uniques.map((i) => i.config.name).sort()).toEqual([
+      'node_shares_live_user_idx',
+      'node_shares_live_workspace_idx',
+    ]);
+    for (const unique of uniques) expect(unique.config.where).toBeDefined();
+  });
+
+  test('share_links: token hash unique, role check excludes owner', () => {
+    const config = getTableConfig(shareLinks);
+    const uniques = config.indexes.filter((i) => i.config.unique);
+    expect(uniques.map((i) => i.config.name)).toEqual(['share_links_token_hash_idx']);
+    expect(config.checks.map((c) => c.name).sort()).toEqual([
+      'share_links_expiry',
+      'share_links_role',
+      'share_links_token_hash',
+    ]);
+  });
+});
+
+describe('migration 0052 carries backfill + RLS verbatim', () => {
+  test('owner participant backfill is the convergence statement', () => {
+    expect(migration).toContain(CONVERSATION_PARTICIPANT_BACKFILL_SQL.trim());
+    expect(migration).toContain('-- data-migration:');
+  });
+
+  test('all seven RLS policies ride the migration and the module', () => {
+    expect(NODE_SHARING_RLS_POLICIES).toHaveLength(7);
+    for (const policy of NODE_SHARING_RLS_POLICIES) {
+      expect(NODE_SHARING_RLS_SQL).toContain(policy);
+      expect(migration).toContain(policy);
+    }
+    expect(migration).toContain(NODE_SHARING_RLS_SQL.trim());
+  });
+
+  test('every conversation writer ensures the owner participant', () => {
+    const writers = [
+      'packages/server/src/agent/conversation-procedures.ts',
+      'packages/server/src/backup.ts',
+      'packages/server/src/context-bus/send-procedure.ts',
+    ];
+    let ensures = 0;
+    for (const writer of writers) {
+      const src = readFileSync(path.join(root, writer), 'utf8');
+      ensures += src.split('ensureConversationParticipant(').length - 1;
+    }
+    // create + branch + backup restore + context-bus create.
+    expect(ensures).toBeGreaterThanOrEqual(4);
+  });
+});

@@ -87,7 +87,7 @@ export function SheetFunctionsSection({ snapshot, apply }: Props) {
             type="button"
             aria-pressed={info?.name === f.name}
             data-highlight-active={info?.name === f.name || undefined}
-            className="block w-full rounded-md px-2 py-1 text-left text-xs hover:bg-accent"
+            className="block w-full rounded-md px-2 py-1 text-start text-xs hover:bg-accent"
             onClick={() => setSelected(f.name)}
           >
             <span className="font-medium">{f.name}</span>{' '}

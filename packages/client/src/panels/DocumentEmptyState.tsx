@@ -39,7 +39,7 @@ function TemplatePreview({ doc }: { doc: unknown }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-black/10 bg-white px-2.5 py-2 text-left text-black/80 shadow-sm"
+      className="pointer-events-none block aspect-[3/4] w-full overflow-hidden rounded-sm border border-black/10 bg-white px-2.5 py-2 text-start text-black/80 shadow-sm"
     >
       {withContentKeys(blocks, (block) => JSON.stringify(block)).map(({ key, item: block }) => (
         <span
@@ -254,7 +254,7 @@ export function DocumentEmptyState({
                 <Button
                   key={template}
                   variant="secondary"
-                  className="h-auto w-full min-w-0 shrink flex-col items-stretch justify-start gap-1.5 overflow-hidden px-2.5 py-2.5 text-left whitespace-normal"
+                  className="h-auto w-full min-w-0 shrink flex-col items-stretch justify-start gap-1.5 overflow-hidden px-2.5 py-2.5 text-start whitespace-normal"
                   onClick={() =>
                     onOpenSource({ kind: 'untitled', id: crypto.randomUUID(), template })
                   }
@@ -294,7 +294,7 @@ export function DocumentEmptyState({
               <FormErrorSummary errors={pathErrors} />
             </div>
             <div className="mx-auto flex w-full max-w-md min-w-0 items-end gap-2">
-              <div className="grid min-w-0 flex-1 gap-1 text-left">
+              <div className="grid min-w-0 flex-1 gap-1 text-start">
                 <label htmlFor="document-open-path" className="text-xs font-medium">
                   {t('document.pathPlaceholder', 'Workspace path, e.g. docs/report.md')}
                   <RequiredMark />
@@ -331,7 +331,7 @@ export function DocumentEmptyState({
               <FormErrorSummary errors={urlErrors} />
             </div>
             <div className="mx-auto flex w-full max-w-md min-w-0 items-end gap-2">
-              <div className="grid min-w-0 flex-1 gap-1 text-left">
+              <div className="grid min-w-0 flex-1 gap-1 text-start">
                 <label htmlFor="document-open-url" className="text-xs font-medium">
                   {t('document.openUrl', 'Document URL')}
                   <RequiredMark />

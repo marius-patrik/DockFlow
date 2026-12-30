@@ -17,6 +17,7 @@ import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
 import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, like, lt, ne, sql } from 'drizzle-orm';
 import { nodePermissionCache } from './node-permissions';
+import { lockNodeSiblingScope } from './node-sibling-name';
 import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';
 import type { requireDb } from './procedure';
 
@@ -29,7 +30,8 @@ import type { requireDb } from './procedure';
  * with a named conflict when a live sibling already reused the name
  * (case-insensitive, same owner + parent) instead of silently
  * creating two live rows with one name; the partial unique index
- * that makes that check race-proof is the remaining §11 box.
+ * (§1/§11, migration 0051) plus the per-owner sibling lock make
+ * that check race-proof.
  *
  * Hard delete is the purge below (retention job, or the owner's
  * explicit delete-forever): one transaction removes the whole
@@ -113,40 +115,61 @@ export async function restoreNode(
   input: { ownerId: string; nodeId: string; now?: Date },
 ): Promise<RestoreNodeResult> {
   requireOwnerNode(input.ownerId, input.nodeId);
-  const [trashed] = await db
-    .select({ id: nodes.id, parentId: nodes.parentId, name: nodes.name })
-    .from(nodes)
-    .where(
-      and(eq(nodes.id, input.nodeId), eq(nodes.ownerId, input.ownerId), isNotNull(nodes.deletedAt)),
-    )
-    .limit(1);
-  if (!trashed) return { restored: false, reason: 'not-trashed' };
-  const parentMatch =
-    trashed.parentId === null ? isNull(nodes.parentId) : eq(nodes.parentId, trashed.parentId);
-  const [conflict] = await db
-    .select({ id: nodes.id })
-    .from(nodes)
-    .where(
-      and(
-        eq(nodes.ownerId, input.ownerId),
-        parentMatch,
-        ne(nodes.id, input.nodeId),
-        isNull(nodes.deletedAt),
-        sql`lower(${nodes.name}) = lower(${trashed.name})`,
-      ),
-    )
-    .limit(1);
-  if (conflict) return { restored: false, reason: 'name-conflict', conflictId: conflict.id };
-  const now = input.now ?? new Date();
-  const restored = await db
-    .update(nodes)
-    .set({ deletedAt: null, updatedAt: now, version: sql`${nodes.version} + 1` })
-    .where(
-      and(eq(nodes.id, input.nodeId), eq(nodes.ownerId, input.ownerId), isNotNull(nodes.deletedAt)),
-    )
-    .returning({ id: nodes.id, workspaceId: nodes.workspaceId });
-  if (restored[0]?.workspaceId) nodePermissionCache.invalidateWorkspace(restored[0].workspaceId);
-  return restored.length > 0 ? { restored: true } : { restored: false, reason: 'not-trashed' };
+  const result = await db.transaction(async (tx) => {
+    // Same lock order as the sibling-name writers: the conflict
+    // check and the un-trash are atomic against allocations.
+    await lockNodeSiblingScope(tx, input.ownerId);
+    const [trashed] = await tx
+      .select({ id: nodes.id, parentId: nodes.parentId, name: nodes.name })
+      .from(nodes)
+      .where(
+        and(
+          eq(nodes.id, input.nodeId),
+          eq(nodes.ownerId, input.ownerId),
+          isNotNull(nodes.deletedAt),
+        ),
+      )
+      .limit(1);
+    if (!trashed) return { restored: false, reason: 'not-trashed' } as const;
+    const parentMatch =
+      trashed.parentId === null ? isNull(nodes.parentId) : eq(nodes.parentId, trashed.parentId);
+    const [conflict] = await tx
+      .select({ id: nodes.id })
+      .from(nodes)
+      .where(
+        and(
+          eq(nodes.ownerId, input.ownerId),
+          parentMatch,
+          ne(nodes.id, input.nodeId),
+          isNull(nodes.deletedAt),
+          sql`lower(${nodes.name}) = lower(${trashed.name})`,
+        ),
+      )
+      .limit(1);
+    if (conflict) {
+      return { restored: false, reason: 'name-conflict', conflictId: conflict.id } as const;
+    }
+    const now = input.now ?? new Date();
+    const restored = await tx
+      .update(nodes)
+      .set({ deletedAt: null, updatedAt: now, version: sql`${nodes.version} + 1` })
+      .where(
+        and(
+          eq(nodes.id, input.nodeId),
+          eq(nodes.ownerId, input.ownerId),
+          isNotNull(nodes.deletedAt),
+        ),
+      )
+      .returning({ id: nodes.id, workspaceId: nodes.workspaceId });
+    return restored.length > 0
+      ? ({ restored: true, workspaceId: restored[0]?.workspaceId ?? null } as const)
+      : ({ restored: false, reason: 'not-trashed' } as const);
+  });
+  if (result.restored) {
+    if (result.workspaceId) nodePermissionCache.invalidateWorkspace(result.workspaceId);
+    return { restored: true };
+  }
+  return result;
 }
 
 export interface TrashedNode {

@@ -124,7 +124,8 @@ try {
       status text not null default 'pending', claimed_by text);
     create table outbox_deliveries (
       event_id bigint not null references outbox_events(id) on delete cascade,
-      consumer text not null, primary key (event_id, consumer));
+      consumer text not null, workspace_id uuid,
+      primary key (event_id, consumer));
   `);
   await pool.query(RLS_HELPERS_SQL);
   await pool.query(TENANT_RLS_SQL);

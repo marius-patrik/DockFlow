@@ -15,7 +15,7 @@ import type { RouterInputs, RouterOutputs } from './trpc';
 /** Vault/item rows derive from the inferred keychain router
  * (.agents/notes/requirements/typed-trpc-boundaries.md). */
 export type VaultRecord = NonNullable<RouterOutputs['keychain']['vault']['get']>;
-export type VaultItemRecord = RouterOutputs['keychain']['items']['list'][number];
+export type VaultItemRecord = RouterOutputs['keychain']['items']['list']['items'][number];
 /** Argon2id parameters, stored with the vault so they can be raised later. */
 export type KdfParams = RouterInputs['keychain']['vault']['create']['kdfParams'];
 

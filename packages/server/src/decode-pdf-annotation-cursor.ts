@@ -18,7 +18,7 @@ export function decodePdfAnnotationCursor(value: string | undefined): PdfAnnotat
     !cursor ||
     typeof cursor.page !== 'number' ||
     !Number.isInteger(cursor.page) ||
-    cursor.page < 1 ||
+    cursor.page < 0 ||
     typeof cursor.createdAt !== 'string' ||
     Number.isNaN(Date.parse(cursor.createdAt)) ||
     typeof cursor.id !== 'number' ||

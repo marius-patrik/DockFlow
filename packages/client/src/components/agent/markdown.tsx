@@ -403,7 +403,7 @@ function MarkdownBlock({
                 {withContentKeys(header, (cell) => cell).map(({ key, item: cell }, cellIndex) => (
                   <th
                     key={key}
-                    className={`border-b border-border px-2.5 py-1.5 font-medium ${aligns[cellIndex] ?? 'text-left'}`}
+                    className={`border-b border-border px-2.5 py-1.5 font-medium ${aligns[cellIndex] ?? 'text-start'}`}
                   >
                     {renderInline(cell, `${tableKey}-h-${cellIndex}`)}
                   </th>
@@ -417,7 +417,7 @@ function MarkdownBlock({
                     {withContentKeys(header, (cell) => cell).map(({ key }, cellIndex) => (
                       <td
                         key={key}
-                        className={`px-2.5 py-1.5 align-top ${aligns[cellIndex] ?? 'text-left'}`}
+                        className={`px-2.5 py-1.5 align-top ${aligns[cellIndex] ?? 'text-start'}`}
                       >
                         {renderInline(row[cellIndex] ?? '', `${tableKey}-${rowIndex}-${cellIndex}`)}
                       </td>

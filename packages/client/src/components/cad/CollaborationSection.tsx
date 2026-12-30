@@ -279,7 +279,7 @@ export function CollaborationSection({
     <div className="space-y-3">
       <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
         <Users className="size-3.5" /> {t('cadCollab.title')}
-        {data && <span className="ml-auto">{t('cadCollab.yourRole', { role: data.role })}</span>}
+        {data && <span className="ms-auto">{t('cadCollab.yourRole', { role: data.role })}</span>}
       </div>
       <p className="text-xs text-muted-foreground">{t('cadCollab.hint')}</p>
       {!enabled && <p className="text-xs text-muted-foreground">{t('cadCollab.saveFirst')}</p>}
@@ -371,7 +371,7 @@ export function CollaborationSection({
               <select
                 value={s.role}
                 aria-label={t('cadCollab.role')}
-                className="ml-auto rounded-md border bg-transparent px-1"
+                className="ms-auto rounded-md border bg-transparent px-1"
                 onChange={(e) =>
                   void run(() =>
                     setShareRoleMutation.mutateAsync({
@@ -470,7 +470,7 @@ export function CollaborationSection({
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="ml-auto"
+                  className="ms-auto"
                   onClick={() =>
                     void run(() => revokeLink.mutateAsync({ id: designId, linkId: l.id }))
                   }
@@ -499,7 +499,7 @@ export function CollaborationSection({
               <Button
                 size="sm"
                 variant="outline"
-                className="ml-auto"
+                className="ms-auto"
                 onClick={() => void run(() => lockRelease.mutateAsync({ id: designId }))}
               >
                 <Unlock className="size-3.5" /> {t('cadCollab.releaseLock')}
@@ -608,7 +608,7 @@ export function CollaborationSection({
                 {t('cadCollab.clearMarkup')}
               </Button>
             )}
-            <Button size="sm" variant="outline" className="ml-auto" onClick={submitQueue}>
+            <Button size="sm" variant="outline" className="ms-auto" onClick={submitQueue}>
               {t('cadCollab.queueOffline')}
             </Button>
           </div>
@@ -622,7 +622,7 @@ export function CollaborationSection({
         >
           <div className="font-medium">
             {comment.authorName}
-            <span className="ml-1 font-normal text-muted-foreground">
+            <span className="ms-1 font-normal text-muted-foreground">
               {t(`cadCollab.targets.${comment.target.kind}`)}
               {comment.target.label && `: ${comment.target.label}`}
               {comment.markup.length > 0 && ` · ${t('cadCollab.markup')}`}
@@ -630,7 +630,7 @@ export function CollaborationSection({
           </div>
           <div>{comment.body}</div>
           {comment.replies.map((reply) => (
-            <div key={reply.id} className="mt-1 pl-3 text-muted-foreground">
+            <div key={reply.id} className="mt-1 ps-3 text-muted-foreground">
               <span className="font-medium text-foreground">{reply.authorName}</span> {reply.body}
             </div>
           ))}
@@ -704,7 +704,7 @@ export function CollaborationSection({
           <Button
             size="sm"
             variant="outline"
-            className="ml-auto"
+            className="ms-auto"
             onClick={() =>
               void run(async () => {
                 const result = await offlineSync.mutateAsync({
@@ -741,7 +741,7 @@ export function CollaborationSection({
               size="sm"
               key={entry.id}
               type="button"
-              className="block w-full truncate rounded-md px-2 py-1 text-left text-xs hover:bg-muted"
+              className="block w-full truncate rounded-md px-2 py-1 text-start text-xs hover:bg-muted"
               onClick={() =>
                 void run(async () => {
                   const opened = await queryClient.fetchQuery(

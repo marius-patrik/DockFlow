@@ -4,6 +4,7 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { promptAcpSession, startAcpSession } from '../acp';
 import { isAssistantOwner, sendAssistantMessage } from '../assistant';
+import { ensureConversationParticipant } from '../conversation-participants';
 import { protectedProcedure, requireDb } from '../procedure';
 import { appendContextUserMessage } from './append-context-user-message';
 import { contextItemsInput } from './context-item-input';
@@ -51,8 +52,14 @@ export const sendContextProcedure = protectedProcedure
           agentId: kind === 'acp' ? (input.destination.agentId ?? null) : null,
           model: kind === 'agent' ? (input.destination.model ?? null) : null,
         })
-        .returning({ id: conversations.id });
+        .returning({ id: conversations.id, workspaceId: conversations.workspaceId });
       if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+      await ensureConversationParticipant(db, {
+        conversationId: row.id,
+        userId: user.id,
+        workspaceId: row.workspaceId,
+        role: 'owner',
+      });
       conversationId = row.id;
     }
 

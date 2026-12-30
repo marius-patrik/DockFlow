@@ -30,7 +30,7 @@ export function CommandBlocksDrawer({
   const { t } = useTranslation();
   const actionClass = 'flex size-6 shrink-0 items-center justify-center rounded-md hover:bg-accent';
   return (
-    <div className="absolute top-0 right-0 z-10 flex h-full w-[min(22rem,88%)] flex-col border-l bg-background/95 shadow-(--sheet-shadow) backdrop-blur">
+    <div className="absolute top-0 end-0 z-10 flex h-full w-[min(22rem,88%)] flex-col border-s bg-background/95 shadow-(--sheet-shadow) backdrop-blur">
       <div className="flex items-center gap-1 border-b px-2.5 py-1.5">
         <span className="min-w-0 flex-1 truncate text-xs font-medium">
           {t('terminalPanel.blocks')}

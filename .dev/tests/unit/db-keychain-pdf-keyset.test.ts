@@ -174,7 +174,7 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     }
     for (const cursor of [
       'not-a-cursor!!',
-      bad({ page: 0, createdAt: '2026-12-30T10:00:00.000Z', id: 1 }),
+      bad({ page: -1, createdAt: '2026-12-30T10:00:00.000Z', id: 1 }),
       bad({ page: 1, createdAt: 'nope', id: 1 }),
       bad({ page: 1, createdAt: '2026-12-30T10:00:00.000Z', id: 0 }),
       bad({ page: 1.5, createdAt: '2026-12-30T10:00:00.000Z', id: 1 }),
@@ -225,7 +225,7 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     expect(classifyTool('pdf.annotations.list', 'query')).toBe('read');
   });
 
-  test('keyset indexes in schema, migration 0056, journal and snapshot chain', () => {
+  test('keyset indexes in schema, migration 0058, journal and snapshot chain', () => {
     const columnsOf = (table: never, name: string) =>
       getTableConfig(table)
         .indexes.find((entry) => entry.config.name === name)
@@ -248,7 +248,7 @@ describe('keychain + pdf keyset pagination (§22)', () => {
       'id',
     ]);
     const migration = read(
-      'packages/server/src/db/migrations/0056_keychain-pdf-keyset-indexes.sql',
+      'packages/server/src/db/migrations/0058_keychain-pdf-keyset-indexes.sql',
     );
     expect(migration).toContain(
       'CREATE INDEX "keychain_items_user_idx" ON "keychain_items" USING btree ("user_id","title","id")',
@@ -262,15 +262,15 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.find((entry) => entry.idx === 56)).toMatchObject({
-      idx: 56,
-      tag: '0056_keychain-pdf-keyset-indexes',
+    expect(journal.entries.find((entry) => entry.idx === 58)).toMatchObject({
+      idx: 58,
+      tag: '0058_keychain-pdf-keyset-indexes',
     });
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0056_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0058_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0055_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0057_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });

@@ -268,6 +268,7 @@ export const documentProceduresPart03 = {
             }),
             name: input.versionName,
             now: updatedAt,
+            coalesceMs: snapshotPolicy.docUpdateCoalesceMs,
           });
           // §22 compaction: thresholds are the account's settings;
           // below them this is a counted no-op in the same tx.

@@ -28,6 +28,11 @@ import { hasContractMarker, migrationGateFailures } from '../../scripts/db-migra
 const root = path.join(import.meta.dir, '..', '..', '..');
 const contractNames = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table).sort();
 const parentNames = WORKSPACE_PARENT_BACKFILL_TABLES.map(({ table }) => table);
+// System-nullable parents (outbox_deliveries, ADR-0039) carry no
+// DEFAULT NULL: their workspace is null exactly for system events.
+const defaultParentNames = WORKSPACE_PARENT_BACKFILL_TABLES.filter(
+  ({ systemNullable }) => !systemNullable,
+).map(({ table }) => table);
 
 function workspaceIdColumns(): Map<string, { notNull: boolean; hasDefault: boolean }> {
   const byTable = new Map<string, { notNull: boolean; hasDefault: boolean }>();
@@ -55,7 +60,9 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
     // idempotency_keys is a post-registry contract column carrying
     // the same DEFAULT NULL (literal NOT NULL, writer supplies it);
     // db_export_schedules joined the contract registry with the flip.
-    expect(withDefault).toEqual([...contractNames, ...parentNames, 'idempotency_keys'].sort());
+    expect(withDefault).toEqual(
+      [...contractNames, ...defaultParentNames, 'idempotency_keys'].sort(),
+    );
     for (const table of contractNames) {
       expect(byTable.get(table)?.notNull, table).toBe(true);
     }

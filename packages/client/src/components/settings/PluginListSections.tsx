@@ -197,7 +197,7 @@ function PluginRowItem({
           </Badge>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-2 pl-8">
+      <div className="flex flex-wrap items-center gap-2 ps-8">
         <fieldset
           aria-label={t('plugins.enableLabel', {
             title: row.catalog.title,
@@ -270,7 +270,7 @@ function PluginRowItem({
       {row.catalog.inject.length > 0 ||
       row.catalog.provides.length > 0 ||
       row.catalog.permissions.length > 0 ? (
-        <p className="pl-8 text-xs text-muted-foreground">
+        <p className="ps-8 text-xs text-muted-foreground">
           {row.catalog.provides.length > 0
             ? `${t('plugins.provides', { defaultValue: 'Provides' })}: ${row.catalog.provides.join(', ')}`
             : ''}
@@ -283,7 +283,7 @@ function PluginRowItem({
         </p>
       ) : null}
       {showDiagnostics && row.diagnostics.length > 0 ? (
-        <ul className="space-y-1 pl-8">
+        <ul className="space-y-1 ps-8">
           {row.diagnostics.map((diagnostic) => (
             <li
               key={`${diagnostic.reason}-${diagnostic.paths.join(',')}`}

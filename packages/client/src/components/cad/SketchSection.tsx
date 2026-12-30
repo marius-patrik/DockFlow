@@ -543,7 +543,7 @@ export function SketchSection({
           <input
             type="file"
             accept=".dxf,.svg"
-            className="ml-1 max-w-36 text-xs"
+            className="ms-1 max-w-36 text-xs"
             disabled={!sketch}
             onChange={async (event) => {
               const file = event.target.files?.[0];

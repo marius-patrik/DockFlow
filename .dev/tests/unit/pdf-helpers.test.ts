@@ -25,6 +25,7 @@ describe('pdf helpers', () => {
     const createdAt = new Date('2026-12-27T10:00:00.000Z');
     const client = annotationToClient({
       id: 7,
+      uuidId: null,
       userId: 'user-1',
       fileKey: 'doc.pdf',
       page: 3,

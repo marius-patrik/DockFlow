@@ -1210,12 +1210,6 @@
               "isExpression": false,
               "asc": true,
               "nulls": "last"
-            },
-            {
-              "expression": "id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
             }
           ],
           "isUnique": false,
@@ -3808,9 +3802,9 @@
               "nulls": "last"
             },
             {
-              "expression": "parent_id",
-              "isExpression": false,
+              "expression": "coalesce(\"parent_id\", '00000000-0000-0000-0000-000000000000'::uuid)",
               "asc": true,
+              "isExpression": true,
               "nulls": "last"
             },
             {
@@ -3820,7 +3814,7 @@
               "nulls": "last"
             }
           ],
-          "isUnique": false,
+          "isUnique": true,
           "where": "\"nodes\".\"deleted_at\" is null",
           "concurrently": false,
           "method": "btree",
@@ -11977,6 +11971,6 @@
     "schemas": {},
     "tables": {}
   },
-  "id": "f174982a-7f9e-42b0-9bec-0b3238d24e6e",
+  "id": "36e3d9ea-8aed-49eb-bb81-479c7da97cbd",
   "prevId": "2cccf396-2aa5-4195-ac28-f1334c9a9d26"
 }

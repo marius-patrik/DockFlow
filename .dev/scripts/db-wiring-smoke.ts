@@ -29,6 +29,7 @@ import {
   browserHistory,
   cadDesigns,
   clipboardItems,
+  conversationParticipants,
   conversations,
   dbConnections,
   diagrams,
@@ -49,11 +50,13 @@ import {
   musicPlaylistItems,
   musicPlaylists,
   musicTracks,
+  nodeShares,
   nodes,
   outboxEvents,
   pdfAnnotations,
   presentations,
   searchChunks,
+  shareLinks,
   sheetWorkbooks,
   userSettings,
   videoBookmarks,
@@ -74,10 +77,17 @@ import { listBrowserBookmarks } from '../../packages/server/src/browser/list-bro
 import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
 import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
 import { cadRouter } from '../../packages/server/src/cad';
+import {
+  advanceParticipantReadCursor,
+  ensureConversationParticipant,
+  listConversationParticipants,
+  setParticipantMuted,
+} from '../../packages/server/src/conversation-participants';
 import { databaseRouter } from '../../packages/server/src/database';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
+import { stagedBulkInsert } from '../../packages/server/src/db/staged-bulk-insert';
 import { diagramsRouter } from '../../packages/server/src/diagrams';
 import { appendDocUpdate } from '../../packages/server/src/doc-log';
 import {
@@ -104,9 +114,19 @@ import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
 import { keychainRouter } from '../../packages/server/src/keychain';
 import { listClipboardItems } from '../../packages/server/src/list-clipboard-items';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
+import {
+  createShareLink,
+  effectiveNodeShareRole,
+  grantNodeShare,
+  hashShareToken,
+  resolveShareLink,
+  revokeNodeShare,
+  revokeShareLink,
+} from '../../packages/server/src/node-sharing';
+import { restoreNode } from '../../packages/server/src/node-trash';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
-import { trashNodeIdentity } from '../../packages/server/src/nodes-writer';
+import { syncNodeIdentity, trashNodeIdentity } from '../../packages/server/src/nodes-writer';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { pdfRouter } from '../../packages/server/src/pdf';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
@@ -1003,6 +1023,108 @@ try {
       leafMove.version === 2 &&
       subtreeAfterMove.map((row) => row.id).join(',') === `${treeRootId},${treeChildId}`,
   );
+  // --- Unique live sibling names (database.md §1/§11, 0039) -------
+  const siblingBase = `Sibling-${suffix}`;
+  const [siblingRoot] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: siblingBase })
+    .returning({ id: nodes.id });
+  let duplicateCode = '';
+  try {
+    await db.insert(nodes).values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: siblingBase.toLowerCase(),
+    });
+  } catch (error) {
+    duplicateCode =
+      (error as { code?: string }).code ??
+      (error as { cause?: { code?: string } }).cause?.code ??
+      '';
+  }
+  check(
+    'duplicate live root sibling name refused by the partial unique index',
+    duplicateCode === '23505',
+    duplicateCode,
+  );
+  const [trashedTwin] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: siblingBase,
+      deletedAt: new Date(),
+    })
+    .returning({ id: nodes.id });
+  check('trashed twin keeps the reused name storable', Boolean(trashedTwin?.id));
+  const restoreConflict = trashedTwin
+    ? await restoreNode(db, { ownerId: userId, nodeId: trashedTwin.id })
+    : null;
+  check(
+    'restore over a live sibling is a named name-conflict',
+    restoreConflict?.restored === false &&
+      restoreConflict.reason === 'name-conflict' &&
+      restoreConflict.conflictId === siblingRoot?.id,
+  );
+  const syncName = `SyncDup-${suffix}`;
+  const syncFirstId = await syncNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'diagram',
+    sourceId: 910001,
+    name: syncName,
+    workspaceId: workspace.id,
+  });
+  const syncSecondId = await syncNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'diagram',
+    sourceId: 910002,
+    name: syncName,
+    workspaceId: workspace.id,
+  });
+  await syncNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'diagram',
+    sourceId: 910002,
+    name: syncName,
+    workspaceId: workspace.id,
+  });
+  const syncRows = await db
+    .select({ id: nodes.id, name: nodes.name })
+    .from(nodes)
+    .where(eq(nodes.ownerId, userId));
+  const syncNames = new Map(syncRows.map((row) => [row.id, row.name]));
+  check(
+    'writer sync allocates suffixed sibling names and re-sync is stable',
+    syncNames.get(syncFirstId) === syncName && syncNames.get(syncSecondId) === `${syncName} (2)`,
+    `${syncNames.get(syncFirstId)} / ${syncNames.get(syncSecondId)}`,
+  );
+  const [moveDest] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'folder',
+      name: `MoveDest-${suffix}`,
+    })
+    .returning({ id: nodes.id });
+  if (!moveDest) throw new Error('move destination seed failed');
+  await db.insert(nodes).values({
+    ownerId: userId,
+    workspaceId: workspace.id,
+    parentId: moveDest.id,
+    kind: 'document',
+    name: siblingBase,
+  });
+  const conflictMove = siblingRoot
+    ? await moveNode(db, { ownerId: userId, nodeId: siblingRoot.id, newParentId: moveDest.id })
+    : null;
+  check(
+    'move into a folder holding the same live name is a named name-conflict',
+    conflictMove?.moved === false && conflictMove.reason === 'name-conflict',
+  );
+
   // --- Search projection shape (database.md §1/§23): node FK, trgm --
   // search_chunks carries a real node_id FK (cascade on purge), the
   // pg_trgm title index and the generated weighted tsvector; the
@@ -2325,6 +2447,189 @@ try {
     .where(eq(mcpTokens.id, `tok-${suffix}`));
   check('deleting a workspace cascades its bound api tokens', boundTokensLeft.length === 0);
 
+  // --- Participants + node sharing (database.md §1, migration 0052) --
+  const [shareConversation] = await db
+    .insert(conversations)
+    .values({
+      userId,
+      workspaceId: workspace.id,
+      title: 'Participants',
+      kind: 'chat',
+      lastSeq: 5,
+      lastReadSeq: 2,
+    })
+    .returning();
+  if (!shareConversation) throw new Error('participant conversation seed failed');
+  await ensureConversationParticipant(db, {
+    conversationId: shareConversation.id,
+    userId,
+    workspaceId: workspace.id,
+    role: 'owner',
+    lastReadSeq: 2,
+  });
+  await ensureConversationParticipant(db, {
+    conversationId: shareConversation.id,
+    userId: otherId,
+    workspaceId: workspace.id,
+    role: 'member',
+  });
+  const advanced = await advanceParticipantReadCursor(db, {
+    conversationId: shareConversation.id,
+    userId,
+    workspaceId: workspace.id,
+    seq: 4,
+  });
+  const rewound = await advanceParticipantReadCursor(db, {
+    conversationId: shareConversation.id,
+    userId,
+    workspaceId: workspace.id,
+    seq: 3,
+  });
+  const [projected] = await db
+    .select({ lastReadSeq: conversations.lastReadSeq })
+    .from(conversations)
+    .where(eq(conversations.id, shareConversation.id));
+  check(
+    'participant cursor advances monotonically and syncs the owner projection',
+    advanced === 4 && rewound === 4 && projected?.lastReadSeq === 4,
+    `${advanced}/${rewound}/${projected?.lastReadSeq}`,
+  );
+  await setParticipantMuted(db, {
+    conversationId: shareConversation.id,
+    userId: otherId,
+    workspaceId: workspace.id,
+    muted: true,
+  });
+  const participants = await listConversationParticipants(db, shareConversation.id);
+  check(
+    'participants carry per-user role, cursor and mute',
+    participants.length === 2 &&
+      participants.find((row) => row.userId === userId)?.role === 'owner' &&
+      participants.find((row) => row.userId === otherId)?.muted === true &&
+      participants.find((row) => row.userId === otherId)?.lastReadSeq === 0,
+    `${participants.length} participants`,
+  );
+  await refused('participant role outside owner|member is refused', () =>
+    db.insert(conversationParticipants).values({
+      conversationId: shareConversation.id,
+      userId: `nobody-${suffix}`,
+      workspaceId: workspace.id,
+      role: 'root',
+    }),
+  );
+
+  const [shareFolder] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'folder',
+      name: `Shared ${suffix}`,
+    })
+    .returning();
+  if (!shareFolder) throw new Error('share folder seed failed');
+  const [shareChild] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      parentId: shareFolder.id,
+      kind: 'document',
+      name: `Shared child ${suffix}`,
+    })
+    .returning();
+  if (!shareChild) throw new Error('share child seed failed');
+  const viewerGrant = await grantNodeShare(db, {
+    nodeId: shareFolder.id,
+    workspaceId: workspace.id,
+    subjectUserId: otherId,
+    role: 'viewer',
+    grantedBy: userId,
+  });
+  const inherited = await effectiveNodeShareRole(db, { nodeId: shareChild.id, userId: otherId });
+  check('folder share inherits to descendants', inherited === 'viewer', `${inherited}`);
+  const [otherWorkspace] = await db
+    .insert(workspaces)
+    .values({ ownerId: otherId, name: 'Other', slug: `other-${suffix}` })
+    .returning();
+  if (!otherWorkspace) throw new Error('other workspace seed failed');
+  await db.insert(workspaceMembers).values({
+    workspaceId: otherWorkspace.id,
+    userId: otherId,
+    role: 'owner',
+  });
+  const commenterGrant = await grantNodeShare(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    subjectWorkspaceId: otherWorkspace.id,
+    role: 'commenter',
+    grantedBy: userId,
+  });
+  const strongest = await effectiveNodeShareRole(db, { nodeId: shareChild.id, userId: otherId });
+  check(
+    'workspace-subject share resolves and strongest role wins',
+    strongest === 'commenter',
+    `${strongest}`,
+  );
+  if (viewerGrant) {
+    await revokeNodeShare(db, { shareId: viewerGrant.id, workspaceId: workspace.id });
+  }
+  if (commenterGrant) {
+    await revokeNodeShare(db, { shareId: commenterGrant.id, workspaceId: workspace.id });
+  }
+  const afterRevoke = await effectiveNodeShareRole(db, {
+    nodeId: shareChild.id,
+    userId: otherId,
+  });
+  check('revoked shares resolve to no access', afterRevoke === null, `${afterRevoke}`);
+  await refused('share with both subjects is refused by the exclusive arc', () =>
+    db.insert(nodeShares).values({
+      nodeId: shareChild.id,
+      workspaceId: workspace.id,
+      subjectUserId: otherId,
+      subjectWorkspaceId: otherWorkspace.id,
+      role: 'viewer',
+      grantedBy: userId,
+    }),
+  );
+  await refused('share with no subject is refused by the exclusive arc', () =>
+    db.insert(nodeShares).values({
+      nodeId: shareChild.id,
+      workspaceId: workspace.id,
+      role: 'viewer',
+      grantedBy: userId,
+    }),
+  );
+  const { link, token } = await createShareLink(db, {
+    nodeId: shareChild.id,
+    workspaceId: workspace.id,
+    role: 'editor',
+    createdBy: userId,
+    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+  });
+  const [storedLink] = await db.select().from(shareLinks).where(eq(shareLinks.id, link.id));
+  const resolved = await resolveShareLink(db, token);
+  const wrongToken = await resolveShareLink(db, `${token}x`);
+  check(
+    'share link stores only the hash and resolves token to node + role',
+    storedLink?.tokenHash === hashShareToken(token) &&
+      storedLink?.tokenHash !== token &&
+      resolved?.nodeId === shareChild.id &&
+      resolved?.role === 'editor' &&
+      wrongToken === null,
+  );
+  await revokeShareLink(db, { linkId: link.id, workspaceId: workspace.id });
+  const revokedLink = await resolveShareLink(db, token);
+  check('revoked share link resolves to nothing', revokedLink === null);
+  const policyRows = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from pg_policies where schemaname = 'public'
+      and tablename in ('conversation_participants', 'node_shares', 'share_links')`,
+  );
+  check(
+    'participants/sharing RLS policies installed (7)',
+    policyRows.rows[0]?.count === 7,
+    `${policyRows.rows[0]?.count} policies`,
+  );
   // --- CRDT compaction + version history (§22/§10) against live PG --
   const vhNodeId = crypto.randomUUID();
   await db.insert(nodes).values({
@@ -2390,12 +2695,59 @@ try {
       vhPage2.versions[0]?.name === 'milestone' &&
       vhPage2.nextCursor === null,
   );
+  // --- Write scaling (§19): coalesced append + unlogged staging ---
+  const vhCoalesced = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: vhNodeId,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: vhPayload('epsilon'),
+      coalesceMs: 60 * 60 * 1000,
+    }),
+  );
+  check(
+    'doc-update coalescing folds an unnamed save inside the window',
+    vhCoalesced.appended === false && vhCoalesced.coalesced === true,
+  );
+  const stagedCount = await stagedBulkInsert(
+    db as never,
+    {
+      table: 'diagrams',
+      columns: ['user_id', 'name', 'code'],
+      rows: [1, 2, 3].map((n) => ({
+        user_id: userId,
+        name: `Staged-${suffix}-${n}`,
+        code: `graph TD; A${n}-->B`,
+      })),
+      threshold: 2,
+      chunkSize: 2,
+    },
+    async () => 0,
+  );
+  const stagedRows = await db
+    .select({ name: diagrams.name })
+    .from(diagrams)
+    .where(eq(diagrams.userId, userId));
+  const stageLeft = await db.execute(
+    sql`select to_regclass('pg_temp.dockflow_stage_diagrams') as reg`,
+  );
+  check(
+    'unlogged staging lands every row and drops the staging table',
+    stagedCount === 3 &&
+      [1, 2, 3].every((n) => stagedRows.some((row) => row.name === `Staged-${suffix}-${n}`)) &&
+      (stageLeft.rows[0] as { reg: string | null }).reg === null,
+  );
   const vhCompact = await db.transaction((tx) =>
     compactDocNode(tx, {
       nodeId: vhNodeId,
       workspaceId: workspace.id,
       actorId: userId,
-      policy: { updateThreshold: 2, byteThreshold: 1_048_576, pruneUpdates: false },
+      policy: {
+        updateThreshold: 2,
+        byteThreshold: 1_048_576,
+        pruneUpdates: false,
+        docUpdateCoalesceMs: 0,
+      },
     }),
   );
   const vhLoad = await db.transaction((tx) =>
@@ -2436,7 +2788,12 @@ try {
       nodeId: vhNodeId,
       workspaceId: workspace.id,
       actorId: userId,
-      policy: { updateThreshold: 1, byteThreshold: 1_048_576, pruneUpdates: true },
+      policy: {
+        updateThreshold: 1,
+        byteThreshold: 1_048_576,
+        pruneUpdates: true,
+        docUpdateCoalesceMs: 0,
+      },
       force: true,
     }),
   );

@@ -231,7 +231,7 @@ export function DocumentsSection({
               size="sm"
               type="button"
               className={cn(
-                'min-w-0 flex-1 truncate rounded-md px-1 py-0.5 text-left text-xs hover:bg-muted',
+                'min-w-0 flex-1 truncate rounded-md px-1 py-0.5 text-start text-xs hover:bg-muted',
                 entry.id === designId && 'bg-muted font-medium',
               )}
               onClick={() => openDesign(entry.id)}
@@ -281,7 +281,7 @@ export function DocumentsSection({
               variant="plain"
               size="none"
               type="button"
-              className="min-w-0 flex-1 truncate text-left hover:underline"
+              className="min-w-0 flex-1 truncate text-start hover:underline"
               onClick={() => openDesign(entry.id)}
             >
               {[entry.meta.project, entry.meta.folder, entry.name].filter(Boolean).join(' / ')}
