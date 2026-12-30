@@ -59,7 +59,7 @@ function scratchUrl(name: string): string {
 
 async function applyMigrations(client: Client, subset: string[]): Promise<void> {
   // Through the real migrator path: transactional migrations commit
-  // whole, non-transactional concurrent-index migrations (0058)
+  // whole, non-transactional concurrent-index migrations (0059)
   // run outside a transaction — a whole-file query would wrap them
   // in an implicit transaction and Postgres would refuse.
   await client.query('create schema if not exists drizzle');

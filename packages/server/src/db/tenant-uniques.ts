@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (79 tables incl. Better Auth, 49 carrying `workspace_id`):
+ * schema (80 tables incl. Better Auth, 50 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -26,8 +26,8 @@
  *   tenant unit for that data (browser, clipboard, keychain, social).
  * - `tenant-defining`: `workspaces` itself; slug is unique per owner.
  * - `owner-pk` / `composite-pk`: primary keys that are owner-scoped or
- *   composite; `layouts`/`music_queue` stay one row per account until
- *   named layouts land (§1), the rest are account state or join rows.
+ *   composite; account state or join rows. Named layouts (§1) carry a
+ *   surrogate id plus the per-account name unique below.
  */
 
 export type UniqueDisposition =
@@ -210,14 +210,14 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     name: 'nodes_workspace_id_id_idx',
     columns: ['workspace_id', 'id'],
     disposition: 'parent-scoped',
-    reason: 'composite parent key for child composite FKs (§19, migration 0058 concurrent)',
+    reason: 'composite parent key for child composite FKs (§19, migration 0059 concurrent)',
   },
   {
     table: 'oauth_grants',
     name: 'oauth_grants_workspace_id_idx',
     columns: ['workspace_id', 'id'],
     disposition: 'parent-scoped',
-    reason: 'composite parent key for refresh-token composite FK (§19, migration 0057)',
+    reason: 'composite parent key for refresh-token composite FK (§19, migration 0058)',
   },
   // --- global-identity ---
   {
@@ -637,10 +637,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   },
   {
     table: 'layouts',
-    name: 'layouts:pk(user_id)',
-    columns: ['user_id'],
-    disposition: 'owner-pk',
-    reason: 'one layout blob per account until named layouts (§1) give it an id',
+    name: 'layouts_user_name_lower_idx',
+    columns: ['user_id', 'lower(name)'],
+    disposition: 'rekey-workspace',
+    reason:
+      'named layout unique per account (§1); flip leads with workspace_id, keeping per-account names inside the workspace',
+    newName: 'layouts_workspace_user_name_lower_idx',
+    newColumns: ['workspace_id', 'user_id', 'lower(name)'],
   },
   {
     table: 'music_queue',
@@ -659,13 +662,6 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
   {
     table: 'user_active_host',
     name: 'user_active_host:pk(user_id)',
-    columns: ['user_id'],
-    disposition: 'owner-pk',
-    reason: OWNER_PK,
-  },
-  {
-    table: 'user_settings',
-    name: 'user_settings:pk(user_id)',
     columns: ['user_id'],
     disposition: 'owner-pk',
     reason: OWNER_PK,
@@ -712,6 +708,20 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     columns: ['conversation_id', 'user_id'],
     disposition: 'composite-pk',
     reason: PARENT,
+  },
+  {
+    table: 'user_settings',
+    name: 'user_settings:pk(user_id,key)',
+    columns: ['user_id', 'key'],
+    disposition: 'composite-pk',
+    reason: 'per-key settings rows (§1); the account is the tenant unit for own settings',
+  },
+  {
+    table: 'workspace_settings',
+    name: 'workspace_settings:pk(workspace_id,key)',
+    columns: ['workspace_id', 'key'],
+    disposition: 'composite-pk',
+    reason: 'already tenant-leading: per-key workspace defaults (§1)',
   },
 ];
 

@@ -48,10 +48,10 @@ import {
   sheetWorkbooks,
   userSettings,
   workspaceMembers,
+  workspaceSettings,
   workspaces,
 } from '../../packages/client/src/db/schema';
 import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
-import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
@@ -76,6 +76,7 @@ import {
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
+import { SETTINGS_LAYOUTS_TRANSFORM_SQL } from '../../packages/server/src/db/settings-layouts-rows-sql';
 import { stagedBulkInsert } from '../../packages/server/src/db/staged-bulk-insert';
 import { appendDocUpdate } from '../../packages/server/src/doc-log';
 import {
@@ -118,6 +119,10 @@ import {
   SEARCH_EMBEDDING_DIMENSIONS,
   searchProjection,
 } from '../../packages/server/src/search-projection';
+import { readUserSettings } from '../../packages/server/src/settings-rows/read-user-settings';
+import { readWorkspaceSettings } from '../../packages/server/src/settings-rows/read-workspace-settings';
+import { writeUserSettings } from '../../packages/server/src/settings-rows/write-user-settings';
+import { writeWorkspaceSettings } from '../../packages/server/src/settings-rows/write-workspace-settings';
 import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
 import { listNodeVersions } from '../../packages/server/src/version-history/list-node-versions';
 import { pruneNodeVersions } from '../../packages/server/src/version-history/prune-node-versions';
@@ -976,80 +981,151 @@ try {
   }
   check('fresh and omitted write bases are accepted', freshAccepted);
 
-  // --- Record version (§10): settings/layouts version counter -------
-  // Insert starts at 1, each save increments atomically, a stale
-  // baseVersion gates the upsert itself (setWhere) so the newer row
-  // survives, and the positive CHECK refuses version 0.
-  const [settingsV1] = await db
-    .insert(userSettings)
-    .values({ userId, data: { 'smoke.version': 1 } })
-    .returning({ version: userSettings.version });
-  const [layoutV1] = await db
-    .insert(layouts)
-    .values({ userId, workspaceId: workspace.id, data: { smoke: 1 } })
-    .returning({ version: layouts.version });
-  check(
-    'settings/layouts rows start at version 1',
-    settingsV1?.version === 1 && layoutV1?.version === 1,
-    `settings=${settingsV1?.version} layouts=${layoutV1?.version}`,
+  // --- Settings/layouts named rows (§1, migration 0057) -------------
+  // Per-key settings: a whole-object save diffs to per-key rows,
+  // unchanged keys keep their version, the sentinel aggregate moves
+  // once per effective save, a stale baseVersion conflicts, and an
+  // identical re-save writes nothing. Workspace defaults resolve
+  // under own keys. Named layouts: several rows per account, name
+  // unique case-insensitively, version 0 refused by CHECK.
+  const settingsV1 = await writeUserSettings(db as never, userId, {
+    'smoke.version': 1,
+    'smoke.keep': 'a',
+  });
+  const settingsV2 = await writeUserSettings(
+    db as never,
+    userId,
+    { 'smoke.version': 2, 'smoke.keep': 'a' },
+    { baseVersion: settingsV1.version },
   );
-  const [settingsV2] = await db
-    .insert(userSettings)
-    .values({ userId, data: { 'smoke.version': 2 } })
-    .onConflictDoUpdate({
-      target: userSettings.userId,
-      set: { data: { 'smoke.version': 2 }, version: sql`${userSettings.version} + 1` },
-      setWhere: eq(userSettings.version, 1),
-    })
-    .returning({ version: userSettings.version });
-  const staleSave = await db
-    .insert(userSettings)
-    .values({ userId, data: { 'smoke.version': 99 } })
-    .onConflictDoUpdate({
-      target: userSettings.userId,
-      set: { data: { 'smoke.version': 99 }, version: sql`${userSettings.version} + 1` },
-      setWhere: eq(userSettings.version, 1),
-    })
-    .returning({ version: userSettings.version });
-  const [settingsAfterStale] = await db
-    .select({ data: userSettings.data, version: userSettings.version })
+  const keyRows = await db
+    .select({ key: userSettings.key, version: userSettings.version })
     .from(userSettings)
     .where(eq(userSettings.userId, userId));
-  let versionConflictCode = '';
+  const keepRow = keyRows.find((row) => row.key === 'smoke.keep');
+  const changedRow = keyRows.find((row) => row.key === 'smoke.version');
+  let staleSettingsCode = '';
   try {
-    assertRecordVersionCurrent(1, settingsAfterStale?.version);
+    await writeUserSettings(db as never, userId, { 'smoke.version': 99 }, { baseVersion: 1 });
   } catch (error) {
-    versionConflictCode = (error as { code?: string }).code ?? '';
+    staleSettingsCode = (error as { code?: string }).code ?? '';
   }
+  const settingsIdempotent = await writeUserSettings(db as never, userId, {
+    'smoke.version': 2,
+    'smoke.keep': 'a',
+  });
+  const assembled = await readUserSettings(db as never, userId);
   check(
-    'save increments version; stale baseVersion upsert writes nothing and conflicts',
-    settingsV2?.version === 2 &&
-      staleSave.length === 0 &&
-      settingsAfterStale?.version === 2 &&
-      (settingsAfterStale.data as Record<string, unknown>)['smoke.version'] === 2 &&
-      versionConflictCode === 'CONFLICT',
-    `v2=${settingsV2?.version} staleRows=${staleSave.length} current=${settingsAfterStale?.version} code=${versionConflictCode}`,
+    'per-key settings diff: changed key bumps, unchanged keeps version, stale base conflicts',
+    settingsV1.version === 1 &&
+      settingsV2.version === 2 &&
+      changedRow?.version === 2 &&
+      keepRow?.version === 1 &&
+      staleSettingsCode === 'CONFLICT' &&
+      settingsIdempotent.version === 2 &&
+      assembled?.data['smoke.version'] === 2,
+    `v1=${settingsV1.version} v2=${settingsV2.version} changed=${changedRow?.version} keep=${keepRow?.version} stale=${staleSettingsCode}`,
   );
-  const [layoutV2] = await db
+  const workspaceDefaults = await writeWorkspaceSettings(db as never, workspace.id, userId, {
+    'smoke.keep': 'workspace',
+    'smoke.only': true,
+  });
+  const readDefaults = await readWorkspaceSettings(db as never, workspace.id);
+  check(
+    'workspace_settings defaults store per-key rows for the workspace',
+    workspaceDefaults.version === 1 && readDefaults?.data['smoke.only'] === true,
+    `version=${workspaceDefaults.version}`,
+  );
+  await db.delete(workspaceSettings).where(eq(workspaceSettings.workspaceId, workspace.id));
+
+  const [layoutV1] = await db
     .insert(layouts)
-    .values({ userId, workspaceId: workspace.id, data: { smoke: 2 } })
-    .onConflictDoUpdate({
-      target: layouts.userId,
-      set: { data: { smoke: 2 }, version: sql`${layouts.version} + 1` },
-      setWhere: eq(layouts.version, 1),
-    })
+    .values({ userId, workspaceId: workspace.id, name: 'Default', state: { smoke: 1 } })
+    .returning({ id: layouts.id, version: layouts.version });
+  const [namedLayout] = await db
+    .insert(layouts)
+    .values({ userId, workspaceId: workspace.id, name: 'Focus', state: { smoke: 'focus' } })
+    .returning({ id: layouts.id });
+  let duplicateNameRefused = false;
+  try {
+    await db
+      .insert(layouts)
+      .values({ userId, workspaceId: workspace.id, name: 'focus', state: { smoke: 3 } });
+  } catch {
+    duplicateNameRefused = true;
+  }
+  const [layoutV2] = await db
+    .update(layouts)
+    .set({ state: { smoke: 2 }, version: sql`${layouts.version} + 1` })
+    .where(eq(layouts.id, layoutV1?.id ?? ''))
     .returning({ version: layouts.version });
   let zeroVersionRefused = false;
   try {
-    await db.update(layouts).set({ version: 0 }).where(eq(layouts.userId, userId));
+    await db
+      .update(layouts)
+      .set({ version: 0 })
+      .where(eq(layouts.id, layoutV1?.id ?? ''));
   } catch {
     zeroVersionRefused = true;
   }
   check(
-    'layout save increments version and version 0 is refused by CHECK',
-    layoutV2?.version === 2 && zeroVersionRefused,
-    `layoutV2=${layoutV2?.version} zeroRefused=${zeroVersionRefused}`,
+    'named layouts: Default + Focus coexist, duplicate name and version 0 refused',
+    layoutV1?.version === 1 &&
+      Boolean(namedLayout?.id) &&
+      duplicateNameRefused &&
+      layoutV2?.version === 2 &&
+      zeroVersionRefused,
+    `v1=${layoutV1?.version} v2=${layoutV2?.version} dup=${duplicateNameRefused} zero=${zeroVersionRefused}`,
   );
+
+  // Transform proof: old blob shape in a scratch schema explodes to
+  // per-key rows (sentinel carries the blob version) and the layout
+  // blob becomes the Default named row with a UUIDv7 id.
+  const scratch = `settings_rows_${suffix.replaceAll('-', '_')}`;
+  const transformClient = new Client({ connectionString: process.env.DATABASE_URL });
+  await transformClient.connect();
+  try {
+    await transformClient.query(`create schema "${scratch}"`);
+    await transformClient.query(
+      `create table "${scratch}".user_settings (user_id text primary key references public."user"(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now())`,
+    );
+    await transformClient.query(
+      `create table "${scratch}".layouts (user_id text primary key references public."user"(id) on delete cascade, workspace_id uuid not null references public.workspaces(id) on delete cascade, data jsonb not null, schema_version integer not null default 1, version integer not null default 1, updated_at timestamptz not null default now(), constraint layouts_data_size_cap check (pg_column_size(data) <= 4194304))`,
+    );
+    await transformClient.query(
+      `insert into "${scratch}".user_settings (user_id, data, version) values ($1, '{"general.language":"cs","smoke.n":3}', 5)`,
+      [userId],
+    );
+    await transformClient.query(
+      `insert into "${scratch}".layouts (user_id, workspace_id, data, version) values ($1, $2, '{"dock":true}', 4)`,
+      [userId, workspace.id],
+    );
+    await transformClient.query(`set search_path to "${scratch}", public`);
+    await transformClient.query(
+      SETTINGS_LAYOUTS_TRANSFORM_SQL.replaceAll('--> statement-breakpoint', ''),
+    );
+    const exploded = await transformClient.query(
+      `select key, value, version from "${scratch}".user_settings order by key`,
+    );
+    const named = await transformClient.query(
+      `select name, state, version, id::text as id from "${scratch}".layouts`,
+    );
+    const sentinel = exploded.rows.find(
+      (row: { key: string }) => row.key === '__dockflow.settingsVersion',
+    );
+    check(
+      '0057 transform explodes settings blob and names the Default layout',
+      exploded.rows.length === 3 &&
+        sentinel?.version === 5 &&
+        named.rows[0]?.name === 'Default' &&
+        named.rows[0]?.version === 4 &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-7/.test(named.rows[0]?.id ?? ''),
+      `rows=${exploded.rows.length} sentinel=${sentinel?.version} layout=${named.rows[0]?.name}/${named.rows[0]?.version}`,
+    );
+  } finally {
+    await transformClient.query(`drop schema if exists "${scratch}" cascade`).catch(() => {});
+    await transformClient.end();
+  }
 
   // --- Folder tree (database.md §1): recursive CTE + cycle guard -----
   const treeRootId = crypto.randomUUID();

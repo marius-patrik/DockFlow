@@ -405,14 +405,21 @@
       "idx": 57,
       "version": "7",
       "when": 1798614763978,
-      "tag": "0057_oauth-grants-workspace-unique",
+      "tag": "0057_settings-layouts-named-rows",
       "breakpoints": true
     },
     {
       "idx": 58,
       "version": "7",
       "when": 1798614763979,
-      "tag": "0058_nodes-workspace-composite-unique",
+      "tag": "0058_oauth-grants-workspace-unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798614763980,
+      "tag": "0059_nodes-workspace-composite-unique",
       "breakpoints": true
     }
   ]

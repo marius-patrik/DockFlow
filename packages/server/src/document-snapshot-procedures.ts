@@ -1,5 +1,4 @@
 import { nodes } from '@dockflow/client/db/nodes-schema';
-import { userSettings } from '@dockflow/client/db/schema';
 import { workspaceMembers } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
@@ -11,6 +10,7 @@ import {
   resolveDocSnapshotPolicy,
 } from './doc-snapshot';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { readUserSettings } from './settings-rows/read-user-settings';
 
 /**
  * Document snapshot/compaction API (database.md §22): status, load
@@ -47,12 +47,8 @@ async function authorizeDocNode(db: Db, userId: string, nodeId: string) {
 }
 
 export async function docSnapshotPolicyForUser(db: Db, userId: string) {
-  const [row] = await db
-    .select({ data: userSettings.data })
-    .from(userSettings)
-    .where(eq(userSettings.userId, userId))
-    .limit(1);
-  return resolveDocSnapshotPolicy(row?.data as Record<string, unknown> | undefined);
+  const assembled = await readUserSettings(db, userId);
+  return resolveDocSnapshotPolicy(assembled?.data);
 }
 
 export const documentSnapshotProcedures = t.router({
