@@ -1,7 +1,7 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { conversations } from '@dockflow/client/db/schema';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,

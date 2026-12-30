@@ -1,9 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  cloneCommands,
-  filePermalink,
-  rawFileUrl,
-} from '@dockflow/lib/github-code';
+import { cloneCommands, filePermalink, rawFileUrl } from '@dockflow/lib/github-code';
 import { gitHubRouteUrl, parseGitHubUrl } from '@dockflow/lib/github-route';
 import { extractGitHubRouteFromText } from '@dockflow/lib/github-shell';
 

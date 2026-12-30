@@ -1,5 +1,6 @@
 /** Extracted from ../SlidePanel.tsx (ratchet split): slide deck state, persistence and show-mode hook (part 1). Behavior preserved verbatim. */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +13,6 @@ import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { fetchAllPresentationPages } from '@/lib/fetch-all-presentation-pages';
 import { clickStepCount } from '@/lib/slide-animations';

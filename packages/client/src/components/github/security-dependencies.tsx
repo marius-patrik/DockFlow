@@ -1,3 +1,4 @@
+import { defaultDependabotConfig, validateDependabotConfig } from '@dockflow/lib/github-security';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ShieldCheck } from 'lucide-react';
@@ -13,7 +14,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { defaultDependabotConfig, validateDependabotConfig } from '@dockflow/lib/github-security';
 import { useTRPC } from '@/lib/trpc';
 import {
   SecuritySectionScroll as SectionScroll,

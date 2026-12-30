@@ -1,3 +1,5 @@
+import { issueBranchName } from '@dockflow/lib/github-remote';
+import { githubCreatePrefill } from '@dockflow/lib/panel-ux/github-create-prefill';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -18,9 +20,7 @@ import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { useContextActions } from '@/lib/context-target';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { issueBranchName } from '@dockflow/lib/github-remote';
 import { openPanel } from '@/lib/layout';
-import { githubCreatePrefill } from '@dockflow/lib/panel-ux/github-create-prefill';
 import { useTRPC } from '@/lib/trpc';
 
 /**

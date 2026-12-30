@@ -1,4 +1,6 @@
 import { useChat } from '@ai-sdk/react';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DefaultChatTransport, type UIMessage } from 'ai';
 import { CircleAlert } from 'lucide-react';
@@ -27,11 +29,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
-import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
 import { endpointCredentials, endpointUrl } from '@/lib/remote-servers/active-endpoint';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';

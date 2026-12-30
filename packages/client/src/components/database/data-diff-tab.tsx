@@ -1,3 +1,4 @@
+import { diffRows, type RowsDiff } from '@dockflow/lib/panel-ux/diff-rows';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -11,7 +12,6 @@ import {
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
-import { diffRows, type RowsDiff } from '@dockflow/lib/panel-ux/diff-rows';
 import { useTRPC } from '@/lib/trpc';
 import type { Row, SavedConnection } from './database-types';
 import { formatValue } from './format-value';

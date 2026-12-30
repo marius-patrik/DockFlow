@@ -1,10 +1,10 @@
-import type { HostInfo } from '@dockflow/lib/host-types';
 import { parseGlobList } from '@dockflow/client/lib/workspace-search/parse-glob-list';
 import { parseRemoteSearchOutput } from '@dockflow/client/lib/workspace-search/parse-remote-search-output';
 import type {
   SearchMatchResult,
   WorkspaceSearchOptions,
 } from '@dockflow/client/lib/workspace-search/search-options';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import {
   decodeFileBuffer,

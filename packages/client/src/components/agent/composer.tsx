@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { FileUIPart } from 'ai';
 import { File as FileIcon, Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
@@ -15,7 +16,6 @@ import {
   writePersistedAttachments,
 } from '@/lib/agent-attachments/persisted-attachments-storage';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   captureContext,
   makeContextItem,

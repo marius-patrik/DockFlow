@@ -1,4 +1,25 @@
 /** Extracted from ../GitHubBrowser.tsx (ratchet split): GitHub browser routing, session and navigation hook. Behavior preserved verbatim. */
+
+import {
+  type GitHubRepoTab,
+  type GitHubRoute,
+  gitHubRouteUrl,
+  parseGitHubUrl,
+} from '@dockflow/lib/github-route';
+import {
+  canMoveRouteHistory,
+  extractGitHubRouteFromText,
+  type GitHubRouteHistory,
+  initialRouteHistory,
+  moveRouteHistory,
+  PERSISTED_ROUTE_STORAGE_KEY,
+  parsePersistedRoute,
+  pushRouteHistory,
+  routeLabel,
+  routeRepo,
+} from '@dockflow/lib/github-shell';
+import { classifyGitHubState } from '@dockflow/lib/panel-ux/classify-github-state';
+import { githubQuotaNotice } from '@dockflow/lib/panel-ux/github-quota-notice';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowLeft,
@@ -38,28 +59,8 @@ import { openBrowserTab } from '@/lib/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
-import {
-  type GitHubRepoTab,
-  type GitHubRoute,
-  gitHubRouteUrl,
-  parseGitHubUrl,
-} from '@dockflow/lib/github-route';
-import {
-  canMoveRouteHistory,
-  extractGitHubRouteFromText,
-  type GitHubRouteHistory,
-  initialRouteHistory,
-  moveRouteHistory,
-  PERSISTED_ROUTE_STORAGE_KEY,
-  parsePersistedRoute,
-  pushRouteHistory,
-  routeLabel,
-  routeRepo,
-} from '@dockflow/lib/github-shell';
 import { useKeyCommand } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
-import { classifyGitHubState } from '@dockflow/lib/panel-ux/classify-github-state';
-import { githubQuotaNotice } from '@dockflow/lib/panel-ux/github-quota-notice';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';

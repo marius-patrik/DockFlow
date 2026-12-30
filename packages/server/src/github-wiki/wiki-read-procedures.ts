@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { githubWikiCloneUrl } from '@dockflow/lib/github-enterprise';
 import {
   classifyWikiPage,
@@ -6,7 +7,6 @@ import {
   searchWikiPages,
   wikiTitleFromPath,
 } from '@dockflow/lib/github-wiki';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { ownerRepoInput } from '../github';

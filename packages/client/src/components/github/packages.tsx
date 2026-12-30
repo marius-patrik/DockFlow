@@ -1,3 +1,8 @@
+import {
+  filterPackages,
+  type GitHubPackageType,
+  PACKAGE_TYPES,
+} from '@dockflow/lib/github-insights';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Package, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -9,7 +14,6 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
-import { filterPackages, type GitHubPackageType, PACKAGE_TYPES } from '@dockflow/lib/github-insights';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,

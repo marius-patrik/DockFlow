@@ -1,7 +1,6 @@
 /** presentations router procedures, part 1 of 4 — merged by ../presentations.ts. */
 
 import { presentations } from '@dockflow/client/db/schema';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   clipboardPreview,
   PASTE_MODES,
@@ -39,6 +38,7 @@ import {
   smartArtConversionPreview,
 } from '@dockflow/client/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '@dockflow/client/lib/slide-templates';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

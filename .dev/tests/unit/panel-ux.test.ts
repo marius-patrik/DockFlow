@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { nextDiagramSelection } from '@dockflow/plugin-diagram/functions/diagram/next-diagram-selection';
 import { appendDictation } from '@dockflow/lib/panel-ux/append-dictation';
 import { branchTitle } from '@dockflow/lib/panel-ux/branch-title';
 import { buildErDiagram } from '@dockflow/lib/panel-ux/build-er-diagram';
@@ -18,10 +17,7 @@ import { exportScheduleDue } from '@dockflow/lib/panel-ux/export-schedule-due';
 import { exportScheduleNextRun } from '@dockflow/lib/panel-ux/export-schedule-next-run';
 import { filterSchemaEntries } from '@dockflow/lib/panel-ux/filter-schema-entries';
 import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
-import {
-  formatRowCopy,
-  ROW_COPY_FORMATS,
-} from '@dockflow/lib/panel-ux/format-row-copy';
+import { formatRowCopy, ROW_COPY_FORMATS } from '@dockflow/lib/panel-ux/format-row-copy';
 import { formatRowsExport } from '@dockflow/lib/panel-ux/format-rows-export';
 import { githubCreatePrefill } from '@dockflow/lib/panel-ux/github-create-prefill';
 import { githubQuotaNotice } from '@dockflow/lib/panel-ux/github-quota-notice';
@@ -51,12 +47,13 @@ import { savedQueryName } from '@dockflow/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '@dockflow/lib/panel-ux/sql-row-count-preview';
 import { suggestedPrompts } from '@dockflow/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '@dockflow/lib/panel-ux/tab-hover-preview';
-import { terminalFindMatches } from '@dockflow/plugin-terminal/functions/terminal-find-matches';
-import { terminalLinkRanges } from '@dockflow/plugin-terminal/functions/terminal-link-ranges';
 import { upsertExportSchedule } from '@dockflow/lib/panel-ux/upsert-export-schedule';
 import { upsertSavedQuery } from '@dockflow/lib/panel-ux/upsert-saved-query';
 import { upsertSavedThreadFilter } from '@dockflow/lib/panel-ux/upsert-saved-thread-filter';
 import { wholeTableExportFileName } from '@dockflow/lib/panel-ux/whole-table-export-file-name';
+import { nextDiagramSelection } from '@dockflow/plugin-diagram/functions/diagram/next-diagram-selection';
+import { terminalFindMatches } from '@dockflow/plugin-terminal/functions/terminal-find-matches';
+import { terminalLinkRanges } from '@dockflow/plugin-terminal/functions/terminal-link-ranges';
 import { diagramSnapGuides } from '../../../plugins/diagram/functions/diagram-snap-guides';
 
 describe('panel UX helpers (§20)', () => {

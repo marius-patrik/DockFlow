@@ -3,19 +3,19 @@ import { createHash } from 'node:crypto';
 import { access, chmod, constants, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { githubConnections } from '@dockflow/client/db/github-auth-schema';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   GITHUB_DOTCOM,
   githubApiBaseUrl,
   githubDeviceUrl,
   normalizeGithubHostname,
 } from '@dockflow/lib/github-enterprise';
-import { assessGithubPatScopes} from '@dockflow/lib/github-pat/assess-github-pat-scopes';
-import { assessGithubPatExpiration} from '@dockflow/lib/github-pat/github-pat-expiration';
-import { normalizeGithubPat} from '@dockflow/lib/github-pat/normalize-github-pat';
-import { omitUndefined} from '@dockflow/lib/omit-undefined';
-import { resolveGithubStoredHostname} from '@dockflow/client/lib/resolve-github-stored-hostname';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { assessGithubPatScopes } from '@dockflow/lib/github-pat/assess-github-pat-scopes';
+import { assessGithubPatExpiration } from '@dockflow/lib/github-pat/github-pat-expiration';
+import { normalizeGithubPat } from '@dockflow/lib/github-pat/normalize-github-pat';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import { resolveGithubStoredHostname } from '@dockflow/client/lib/resolve-github-stored-hostname';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { decryptPassword, encryptPassword } from './db-drivers';

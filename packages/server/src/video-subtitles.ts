@@ -1,6 +1,5 @@
 import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { validateOpenSubtitlesCredentials } from '@dockflow/lib/service-keys/validate-opensubtitles-credentials';
 import {
   captionStatus,
   cuesToFormat,
@@ -18,6 +17,7 @@ import {
   validateCues,
 } from '@dockflow/client/lib/video-subtitles';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { validateOpenSubtitlesCredentials } from '@dockflow/lib/service-keys/validate-opensubtitles-credentials';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { downloadOpenSubtitles } from './opensubtitles/download-opensubtitles';

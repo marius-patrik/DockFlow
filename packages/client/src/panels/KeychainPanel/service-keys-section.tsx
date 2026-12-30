@@ -1,3 +1,17 @@
+import { encodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/encode-opensubtitles-credential';
+import { encodeScrobbleCredential } from '@dockflow/lib/service-keys/encode-scrobble-credential';
+import { normalizeServiceKeyValue } from '@dockflow/lib/service-keys/normalize-service-key-value';
+import { resolveAiProviderConfig } from '@dockflow/lib/service-keys/resolve-ai-provider-config';
+import { resolveOpenSubtitlesConfig } from '@dockflow/lib/service-keys/resolve-opensubtitles-config';
+import { resolveScrobbleConfig } from '@dockflow/lib/service-keys/resolve-scrobble-config';
+import {
+  isScrobbleService,
+  SCROBBLE_SERVICE_INFO,
+} from '@dockflow/lib/service-keys/scrobble-service';
+import {
+  AI_PROVIDER_PRESETS,
+  type ServiceKeyService,
+} from '@dockflow/lib/service-keys/service-key-types';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, KeyRound, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -14,14 +28,6 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
-import { encodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/encode-opensubtitles-credential';
-import { encodeScrobbleCredential } from '@dockflow/lib/service-keys/encode-scrobble-credential';
-import { normalizeServiceKeyValue } from '@dockflow/lib/service-keys/normalize-service-key-value';
-import { resolveAiProviderConfig } from '@dockflow/lib/service-keys/resolve-ai-provider-config';
-import { resolveOpenSubtitlesConfig } from '@dockflow/lib/service-keys/resolve-opensubtitles-config';
-import { resolveScrobbleConfig } from '@dockflow/lib/service-keys/resolve-scrobble-config';
-import { isScrobbleService, SCROBBLE_SERVICE_INFO } from '@dockflow/lib/service-keys/scrobble-service';
-import { AI_PROVIDER_PRESETS, type ServiceKeyService } from '@dockflow/lib/service-keys/service-key-types';
 import { useTRPC } from '@/lib/trpc';
 
 interface ServiceKeyStatus {

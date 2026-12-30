@@ -1,3 +1,4 @@
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { KanbanSquare, Plus, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -11,7 +12,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, relativeTime, ToggleChips, useInvalidateGitHub } from './shared';
 

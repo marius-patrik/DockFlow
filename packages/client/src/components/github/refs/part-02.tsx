@@ -1,4 +1,12 @@
 /** Part 2 of 2 — split from ../refs.tsx; entry re-exports all parts. */
+
+import {
+  type CommitOpTarget,
+  cherryPickGuidance,
+  commitSubject,
+  revertGuidance,
+} from '@dockflow/lib/github-commit-ops';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { BadgeCheck, Plus, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -15,13 +23,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import {
-  type CommitOpTarget,
-  cherryPickGuidance,
-  commitSubject,
-  revertGuidance,
-} from '@dockflow/lib/github-commit-ops';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { prFileStatusLabel } from '../pr-files';
 import { MarkdownBody, relativeTime, selectClassName, splitRepo, UserChip } from '../shared';

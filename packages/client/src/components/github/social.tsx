@@ -1,3 +1,4 @@
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
@@ -40,7 +41,6 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { PinnedItemsNote } from './explore';

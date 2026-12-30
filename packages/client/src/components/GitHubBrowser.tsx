@@ -1,3 +1,4 @@
+import { canMoveRouteHistory } from '@dockflow/lib/github-shell';
 import { cn } from 'cn';
 import {
   ArrowLeft,
@@ -22,7 +23,6 @@ import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { siGithub } from '@/lib/brand-icons';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { BrandIcon } from '@/lib/file-icons';
-import { canMoveRouteHistory } from '@dockflow/lib/github-shell';
 import type { GitHubTab } from './GitHubBrowser/use-github-browser';
 import { useGitHubBrowser } from './GitHubBrowser/use-github-browser';
 import { AccountSettings } from './github/account';

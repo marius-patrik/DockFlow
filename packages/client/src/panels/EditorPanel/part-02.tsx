@@ -1,5 +1,6 @@
 /** Part 2 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import Editor from '@monaco-editor/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
@@ -28,7 +29,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { closePanelById, openFileInEditor } from '@/lib/layout';

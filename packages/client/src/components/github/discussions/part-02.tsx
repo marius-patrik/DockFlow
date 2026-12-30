@@ -1,4 +1,7 @@
 /** Part 2 of 2 — split from ../discussions.tsx; entry re-exports all parts. */
+
+import { normalizeReactionGroups, pollPercent } from '@dockflow/lib/github-discussion';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ArrowLeft, ArrowUp, CheckCircle2 } from 'lucide-react';
@@ -15,8 +18,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { normalizeReactionGroups, pollPercent } from '@dockflow/lib/github-discussion';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { CommentMinimize } from '../comment-minimize';
 import {

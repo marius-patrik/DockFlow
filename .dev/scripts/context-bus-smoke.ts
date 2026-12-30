@@ -4,12 +4,12 @@ import {
   makeContextItem,
   renderContextItems,
 } from '@dockflow/lib/context-bus-core';
-import { singleHunkPatch, splitFileDiff } from '../../packages/client/src/lib/diff-hunks';
 import {
   issueBranchName,
   parseGithubRemote,
   pullRequestPrefill,
 } from '@dockflow/lib/github-remote';
+import { singleHunkPatch, splitFileDiff } from '../../packages/client/src/lib/diff-hunks';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {

@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   branchNameForCommitOp,
   type CommitOpKind,
@@ -15,7 +16,6 @@ import {
   parseConflictedFiles,
 } from '@dockflow/lib/github-commit-ops';
 import { githubCloneUrl } from '@dockflow/lib/github-enterprise';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';

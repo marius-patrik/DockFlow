@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShortcutChips } from '@/components/ShortcutChips';
@@ -6,7 +7,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { parseFeatureTipState } from '@/lib/feature-tips/parse-feature-tip-state';
 import { pickFeatureTip } from '@/lib/feature-tips/pick-feature-tip';
 import {

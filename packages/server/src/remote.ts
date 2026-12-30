@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sshHosts } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { isTailscaleVersionOutput } from '@dockflow/lib/tailscale/is-tailscale-version-output';
 import { keyExpiryState } from '@dockflow/lib/tailscale/key-expiry-state';
 import { parseBugReport } from '@dockflow/lib/tailscale/parse-bug-report';
@@ -17,7 +18,6 @@ import { parseWhois } from '@dockflow/lib/tailscale/parse-whois';
 import { resolveTailscaleUpdateAction } from '@dockflow/lib/tailscale/resolve-update-action';
 import { tailscaleShareUrl } from '@dockflow/lib/tailscale/tailscale-share-url';
 import { EMPTY_TAILSCALE_STATUS, type TailscaleStatus } from '@dockflow/lib/tailscale-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

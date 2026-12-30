@@ -1,3 +1,11 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  isArmoredGpgPublicKey,
+  isValidEmail,
+  parseSshPublicKey,
+  shortenKeyBlob,
+} from '@dockflow/lib/github-account';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Heart, KeyRound, Mail, Plus, RefreshCw, ShieldBan, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -12,17 +20,9 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import {
-  isArmoredGpgPublicKey,
-  isValidEmail,
-  parseSshPublicKey,
-  shortenKeyBlob,
-} from '@dockflow/lib/github-account';
-import type { GitHubRoute} from '@dockflow/lib/github-route';
-import { githubSessionsQueryPolicy} from '@/lib/github-sessions-query-policy';
-import { githubSessionsViewState} from '@/lib/github-sessions-view-state';
+import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
+import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
 import { useTRPC } from '@/lib/trpc';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {

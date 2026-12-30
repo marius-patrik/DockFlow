@@ -1,4 +1,6 @@
 /** Part 2 of 2 — split from ../thread-detail.tsx; entry re-exports all parts. */
+
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Check, GitMerge, GitPullRequest, Trash2, UserPlus, X } from 'lucide-react';
@@ -14,7 +16,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { CommentMinimize } from '../comment-minimize';
 import { PrFiles } from '../pr-files';

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useId, useMemo, useRef, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
@@ -10,7 +11,6 @@ import {
   normalizeGreasePencils,
 } from '@/lib/blender/grease-pencil';
 import type { BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 /** Grease Pencil section (slice 32, §14): preset add, draw pad
  * (pointer capture → server stroke), brushes, layers, materials,

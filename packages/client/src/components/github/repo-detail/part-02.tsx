@@ -1,4 +1,11 @@
 /** Part 2 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
+
+import type { GitHubRoute } from '@dockflow/lib/github-route';
+import {
+  type GitHubTemplate,
+  missingRequiredFields,
+  renderIssueFormBody,
+} from '@dockflow/lib/github-thread-discovery';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type File, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -18,12 +25,6 @@ import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
-import {
-  type GitHubTemplate,
-  missingRequiredFields,
-  renderIssueFormBody,
-} from '@dockflow/lib/github-thread-discovery';
 import { useTRPC } from '@/lib/trpc';
 import { useFormRecovery } from '../../use-form-recovery';
 import { selectClassName, splitRepo } from '../shared';

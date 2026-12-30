@@ -1,4 +1,5 @@
 import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { aiProviderConfigRecord } from '@dockflow/lib/service-keys/ai-provider-config-record';
 import { decodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/decode-opensubtitles-credential';
 import { decodeScrobbleCredential } from '@dockflow/lib/service-keys/decode-scrobble-credential';
@@ -19,7 +20,6 @@ import {
   SERVICE_KEY_SERVICES,
   type ServiceKeyService,
 } from '@dockflow/lib/service-keys/service-key-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

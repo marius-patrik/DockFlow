@@ -1,4 +1,16 @@
 /** Part 1 of 2 — split from ../search-notifications.tsx; entry re-exports all parts. */
+
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
+import {
+  GITHUB_SEARCH_TYPES,
+  type GitHubSearchType,
+  parseSavedSearches,
+  qualifiersForType,
+  type SavedGitHubSearch,
+  upsertSavedSearch,
+} from '@dockflow/lib/github-search';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bookmark,
@@ -22,18 +34,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
-import {
-  GITHUB_SEARCH_TYPES,
-  type GitHubSearchType,
-  parseSavedSearches,
-  qualifiersForType,
-  type SavedGitHubSearch,
-  upsertSavedSearch,
-} from '@dockflow/lib/github-search';
-import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { useTRPC } from '@/lib/trpc';
 import { LabelChips, relativeTime, selectClassName, ToggleChips } from '../shared';
 

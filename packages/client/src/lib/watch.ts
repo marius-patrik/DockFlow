@@ -1,8 +1,8 @@
+import { closeSocketQuietly } from '@dockflow/lib/close-socket-quietly';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { closeSocketQuietly } from '@dockflow/lib/close-socket-quietly';
 import { endpointWsUrl } from '@/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@/lib/remote-servers/use-active-remote-server';
 import { getSettingsValues, useSetting } from '@/lib/settings';

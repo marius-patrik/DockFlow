@@ -1,3 +1,18 @@
+import {
+  filePermalink,
+  filePreviewKind,
+  monacoLanguageForPath,
+  parseDelimited,
+  parseNotebook,
+  rawFileUrl,
+} from '@dockflow/lib/github-code';
+import {
+  extractSymbols,
+  findHighlightLine,
+  parseGeoJson,
+  parseStl,
+} from '@dockflow/lib/github-repo-home';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Copy, Download, FilePen, History, Link2, Pencil, Trash2 } from 'lucide-react';
 import { lazy, Suspense, useMemo, useState } from 'react';
@@ -18,16 +33,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import {
-  filePermalink,
-  filePreviewKind,
-  monacoLanguageForPath,
-  parseDelimited,
-  parseNotebook,
-  rawFileUrl,
-} from '@dockflow/lib/github-code';
-import { extractSymbols, findHighlightLine, parseGeoJson, parseStl } from '@dockflow/lib/github-repo-home';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import {
   GITHUB_GEOJSON_PREVIEW_STROKE_WIDTH,
   GITHUB_STL_PREVIEW_STROKE_WIDTH,

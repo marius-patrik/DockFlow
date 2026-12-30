@@ -1,11 +1,3 @@
-import { KanbanSquare, Plus } from 'lucide-react';
-import { PanelError } from '@/components/PanelStates';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
 import {
   boardGroupField,
   groupItemsBySingleSelect,
@@ -14,6 +6,14 @@ import {
   roadmapBuckets,
   roadmapField,
 } from '@dockflow/lib/github-projects';
+import { KanbanSquare, Plus } from 'lucide-react';
+import { PanelError } from '@/components/PanelStates';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
 import { ProjectFieldEditor, ProjectItemCard } from './project-items';
 import type { Navigate } from './projects/use-project-detail';
 import { useProjectDetail } from './projects/use-project-detail';

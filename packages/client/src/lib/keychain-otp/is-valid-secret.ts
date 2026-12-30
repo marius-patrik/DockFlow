@@ -1,5 +1,5 @@
-import * as OTPAuth from 'otpauth';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import * as OTPAuth from 'otpauth';
 import { normalizeSecret } from './normalize-secret';
 
 export function isValidSecret(secret: string): boolean {

@@ -1,5 +1,5 @@
-import type { HostInfo } from '@dockflow/lib/host-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { listPortForwards, startPortForward } from './port-forwards';
 
 /**

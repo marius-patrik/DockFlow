@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { NodeSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
@@ -10,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   applyTextBoxGallery,
   BUILDING_BLOCKS,

@@ -1,5 +1,5 @@
-import { useTranslation } from 'react-i18next';
 import type { ExplainPlanNode } from '@dockflow/lib/panel-ux/parse-explain-plan';
+import { useTranslation } from 'react-i18next';
 
 function PlanNode({ node, depth }: { node: ExplainPlanNode; depth: number }) {
   const { t } = useTranslation();

@@ -1,4 +1,6 @@
 /** Extracted from ../SettingsPanel.tsx (ratchet split): settings navigation, values and contributions hook. Behavior preserved verbatim. */
+
+import { currentAccountEpoch, isCurrentAccount } from '@dockflow/lib/account-epoch';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -6,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { RotateCcw, Search, Settings } from '@/components/AnimatedIcon';
 import type { PendingDangerousSetting } from '@/components/settings/SettingsDialogs';
 import { toast } from '@/components/ui/toast';
-import { currentAccountEpoch, isCurrentAccount } from '@dockflow/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { APP_VERSION } from '@/lib/help/app-version';

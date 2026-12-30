@@ -12,15 +12,15 @@ import {
   SquarePen,
 } from '@/components/AnimatedIcon';
 import 'react-diff-view/style/index.css';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { formatUsageLabel } from '@dockflow/lib/panel-ux/format-usage-label';
 import { StreamingText } from '@/components/hairline/streaming-answer';
 import { ToolCall, type ToolCallStatus } from '@/components/hairline/tool-call';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { formatUsageLabel } from '@dockflow/lib/panel-ux/format-usage-label';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { partsArray, type StoredMessage, textOfParts } from './api';
 import { Markdown } from './markdown';

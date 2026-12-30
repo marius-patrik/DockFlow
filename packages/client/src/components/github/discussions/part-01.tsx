@@ -1,4 +1,6 @@
 /** Part 1 of 2 — split from ../discussions.tsx; entry re-exports all parts. */
+
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ArrowUp, CheckCircle2, MessageSquare, Plus } from 'lucide-react';
@@ -21,7 +23,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,

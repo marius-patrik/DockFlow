@@ -2,11 +2,11 @@
  * Workspaces, minimize/restore, scratchpad, window rules, layout presets, display zones. Split from layout.ts.
  */
 
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { PANEL_IDS, type PanelId, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { DOCUMENT_APP_MODE_KEY } from '@/lib/resolve-document-app-mode';
 import { getSettingsValues } from '@/lib/settings';
 import {

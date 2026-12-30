@@ -1,5 +1,5 @@
-import type { HostInfo } from '@dockflow/lib/host-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { activeRepoRoot } from '../active-repo';
 import { effectiveHost } from '../hosts/effective-host';
 import { type InstallResult, installLanguageServer } from './install-server';

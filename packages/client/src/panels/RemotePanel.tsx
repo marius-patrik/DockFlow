@@ -1,4 +1,8 @@
 import {
+  type RemoteVerificationStepId,
+  remoteLoginServeVerification,
+} from '@dockflow/lib/tailscale/remote-login-serve-verification';
+import {
   Check,
   Circle,
   Copy,
@@ -16,10 +20,6 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import {
-  type RemoteVerificationStepId,
-  remoteLoginServeVerification,
-} from '@dockflow/lib/tailscale/remote-login-serve-verification';
 import { RemoteHostForm } from './RemotePanel/remote-host-form';
 import { useRemotePanel } from './RemotePanel/use-remote-panel';
 

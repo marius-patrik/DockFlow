@@ -1,8 +1,12 @@
+import {
+  type ContextItem,
+  capContextItems,
+  isSensitiveContextItem,
+} from '@dockflow/lib/context-bus-core';
 import { useEffect, useId, useRef } from 'react';
 import { create } from 'zustand';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { type ContextItem, capContextItems, isSensitiveContextItem } from '@dockflow/lib/context-bus-core';
 import {
   loadPersistedChips,
   persistedChipsKey,

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   convertedDiscussionBody,
   normaliseLinkedPullRequests,
@@ -5,7 +6,6 @@ import {
   subIssueProgress,
 } from '@dockflow/lib/github-issue-relations';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { bodyInput, githubClient, mapUser, ownerRepoInput, runGithub } from './github';

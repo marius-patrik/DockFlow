@@ -1,5 +1,5 @@
-import { Node } from '@tiptap/react';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { Node } from '@tiptap/react';
 import { normalizeSectionProperties, normalizeStartType } from '@/lib/document/sections';
 
 /**

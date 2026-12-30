@@ -1,5 +1,5 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { BROWSER_SW_PATH, BROWSER_SW_SCOPE } from '../browser-url';
 import type { BrowserEngineConfig } from './browser-engine-config';
 import { browserEngineState } from './browser-engine-state';

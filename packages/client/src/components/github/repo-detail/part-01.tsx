@@ -1,4 +1,8 @@
 /** Part 1 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
+
+import type { GitHubRepoTab, GitHubRoute } from '@dockflow/lib/github-route';
+import { hasThreadFilters } from '@dockflow/lib/github-thread-discovery';
+import { nextTriageIndex } from '@dockflow/lib/panel-ux/next-triage-index';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
@@ -21,9 +25,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ctxAttrs } from '@/lib/context-target';
-import type { GitHubRepoTab, GitHubRoute } from '@dockflow/lib/github-route';
-import { hasThreadFilters } from '@dockflow/lib/github-thread-discovery';
-import { nextTriageIndex } from '@dockflow/lib/panel-ux/next-triage-index';
 import { useTRPC } from '@/lib/trpc';
 import { ActionsTab } from '../actions';
 import { BranchFromIssueHost } from '../branch-from-issue';

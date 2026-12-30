@@ -1,10 +1,3 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { GitHubTemplate, TemplateField } from '@dockflow/lib/github-thread-discovery';
 import {
   parseSavedThreadFilters,
@@ -14,6 +7,13 @@ import {
 } from '@dockflow/lib/panel-ux/parse-saved-thread-filters';
 import { removeSavedThreadFilter } from '@dockflow/lib/panel-ux/remove-saved-thread-filter';
 import { upsertSavedThreadFilter } from '@dockflow/lib/panel-ux/upsert-saved-thread-filter';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { selectClassName } from './shared';
 
 /**

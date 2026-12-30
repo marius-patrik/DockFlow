@@ -1,3 +1,15 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  MARKETPLACE_CATEGORIES,
+  parseImportSource,
+  type SocialPreviewValidation,
+  sniffSocialPreviewFormat,
+  TRENDING_WINDOWS,
+  type TrendingWindow,
+  topicSearchQuery,
+  validateSocialPreviewImage,
+} from '@dockflow/lib/github-discovery';
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Compass,
@@ -30,21 +42,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import {
-  inspectSocialPreviewCandidate,
-  MARKETPLACE_CATEGORIES,
-  parseImportSource,
-  type SocialPreviewValidation,
-  socialPreviewDownloadExtension,
-  TRENDING_WINDOWS,
-  type TrendingWindow,
-  topicSearchQuery,
-  validateSocialPreviewImage,
-} from '@dockflow/lib/github-discovery';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { selectClassName, splitRepo } from './shared';
 

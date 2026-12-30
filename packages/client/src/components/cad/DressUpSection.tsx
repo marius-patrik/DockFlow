@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
@@ -16,7 +17,6 @@ import type {
   CadFaceSet,
   CadFilletMode,
 } from '@/lib/cad-types';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 /**
  * Fillet & chamfer sidebar section (Fusion parity §4, slice 29):

@@ -1,4 +1,6 @@
 /** Part 1 of 2 — split from ../refs.tsx; entry re-exports all parts. */
+
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BadgeCheck,
@@ -27,7 +29,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { useTRPC } from '@/lib/trpc';
 import { prFileStatusLabel } from '../pr-files';

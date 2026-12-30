@@ -1,6 +1,5 @@
 /** presentations router procedures, part 2 of 4 — merged by ../presentations.ts. */
 
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addComment,
   applyWordArt,
@@ -81,6 +80,7 @@ import {
 import { slideDeckSchema, slideSchema, slideShapeSchema } from '@dockflow/client/lib/slide-model';
 import { convertSmartArtToParagraphs } from '@dockflow/client/lib/slide-paragraph';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchUpstream } from '../fetch-upstream';
