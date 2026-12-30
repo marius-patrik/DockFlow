@@ -62,6 +62,7 @@ export const docUpdates = pgTable(
     uniqueIndex('doc_updates_node_seq_idx').on(table.nodeId, table.seq),
     index('doc_updates_workspace_idx').on(table.workspaceId, table.createdAt),
     index('doc_updates_actor_idx').on(table.actorId),
+    index('doc_updates_created_brin_idx').using('brin', table.createdAt),
     check('doc_updates_content_hash', sql`${table.contentHash} ~ '^[0-9a-f]{64}$'`),
     check('doc_updates_size_cap', sql`pg_column_size(${table.update}) <= 8388608`),
   ],

@@ -182,6 +182,8 @@ export const documentProceduresPart03 = {
           fileKey: fileKeyInput,
           state: stateInput,
           baseUpdatedAt: z.string().max(64).optional(),
+          /** Named snapshot label (§10); forces a doc_versions row. */
+          versionName: z.string().trim().min(1).max(255).optional(),
         }),
       )
       .mutation(async ({ ctx, input }) => {
@@ -260,6 +262,7 @@ export const documentProceduresPart03 = {
               sourceText: values.sourceText,
               settings: values.settings,
             }),
+            name: input.versionName,
             now: updatedAt,
           });
           // §22 compaction: thresholds are the account's settings;

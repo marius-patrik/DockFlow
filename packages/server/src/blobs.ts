@@ -42,6 +42,8 @@ export const blobsRouter = t.router({
         workspaceId: z.string().uuid(),
         nodeId: z.string().uuid().optional(),
         name: z.string().min(1).max(255).optional(),
+        /** Named version label (§10), stored on the file_versions row. */
+        versionName: z.string().trim().min(1).max(255).optional(),
         contentType: z.string().min(1).max(255).nullish(),
         dataBase64: z.string().max(14_000_000),
         expectedSha256: z
@@ -63,6 +65,7 @@ export const blobsRouter = t.router({
           workspaceId: input.workspaceId,
           nodeId: input.nodeId,
           name: input.name,
+          versionName: input.versionName,
           contentType: input.contentType ?? null,
           bytes,
           expectedSha256: input.expectedSha256,
@@ -89,6 +92,7 @@ export const blobsRouter = t.router({
       return db
         .select({
           versionNo: fileVersions.versionNo,
+          name: fileVersions.name,
           sha256: fileVersions.blobSha,
           sizeBytes: blobs.sizeBytes,
           contentType: blobs.contentType,

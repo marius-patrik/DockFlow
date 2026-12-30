@@ -78,6 +78,7 @@ import { searchRouter } from './search-router';
 import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
 import { sheetRouter } from './sheet';
+import { versionHistoryProcedures } from './version-history/version-history-procedures';
 import { videoRouter } from './video';
 import { wallpaperRouter } from './wallpaper/wallpaper-router';
 import { workspacesRouter } from './workspaces';
@@ -103,6 +104,8 @@ export const appRouter = t.router({
   backup: backupRouter,
   workspaces: workspacesRouter,
   blobs: blobsRouter,
+  /** Version history list/restore/prune (database.md §10); auto-MCP. */
+  versionHistory: versionHistoryProcedures,
   db: databaseRouter,
   settings: settingsRouter,
   search: searchRouter,
