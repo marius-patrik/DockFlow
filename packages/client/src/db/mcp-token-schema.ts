@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { oauthGrants } from './oauth-grant-schema';
 import { workspaces } from './workspace-schema';
 
 /**
@@ -43,6 +44,14 @@ export const mcpTokens = pgTable(
     workspaceId: uuid('workspace_id').references(() => workspaces.id, { onDelete: 'cascade' }),
     /** Membership role at mint time; bound tokens require it or higher live. */
     workspaceRole: text('workspace_role'),
+    /**
+     * OAuth grant that issued this access token (database.md §22),
+     * null for directly minted tokens. Revoking the grant revokes
+     * every token carrying it; deleting the grant deletes them.
+     */
+    oauthGrantId: uuid('oauth_grant_id').references(() => oauthGrants.id, {
+      onDelete: 'cascade',
+    }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     lastUsedAt: timestamp('last_used_at', { withTimezone: true }),
     expiresAt: timestamp('expires_at', { withTimezone: true }),
@@ -51,6 +60,7 @@ export const mcpTokens = pgTable(
   (table) => [
     index('mcp_tokens_user_idx').on(table.userId),
     index('mcp_tokens_workspace_idx').on(table.workspaceId),
+    index('mcp_tokens_oauth_grant_idx').on(table.oauthGrantId),
     uniqueIndex('mcp_tokens_hash_idx').on(table.tokenHash),
     check('mcp_tokens_name_nonempty', sql`length(trim(${table.name})) > 0`),
     check('mcp_tokens_hash_sha256', sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),

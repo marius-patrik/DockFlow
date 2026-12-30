@@ -13,6 +13,7 @@ export * from './keychain-schema';
 export * from './mcp-token-schema';
 export * from './node-sharing-schema';
 export * from './nodes-schema';
+export * from './oauth-grant-schema';
 export * from './pdf-schema';
 export * from './search-schema';
 export * from './tables/agent-messages';

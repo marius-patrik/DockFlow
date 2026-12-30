@@ -41,6 +41,7 @@ import { handleMcpRequest } from './mcp/http';
 import { handleMusicArtwork, handleMusicStream } from './music';
 import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
+import { handleOauthRequest, oauthMetadata } from './oauth/handle-oauth-request';
 import { builtInOutboxConsumers } from './outbox-consumers';
 import { startOutboxRelay } from './outbox-relay';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
@@ -224,6 +225,26 @@ const server = Bun.serve<SocketData>({
     if (gate) return gate;
     const cors = (response: Response | null | undefined) =>
       response ? withCorsHeaders(request, response, serverConfig.trustedOrigins) : undefined;
+
+    // OAuth discovery (RFC 8414/9728, database.md §22): public
+    // metadata, readable cross-origin without credentials.
+    if (
+      url.pathname === '/.well-known/oauth-authorization-server' ||
+      url.pathname === '/.well-known/oauth-protected-resource'
+    ) {
+      const metadata = oauthMetadata(
+        request,
+        url.pathname.endsWith('authorization-server') ? 'server' : 'resource',
+      );
+      const headers = new Headers(metadata.headers);
+      headers.set('access-control-allow-origin', '*');
+      return new Response(metadata.body, { status: metadata.status, headers });
+    }
+
+    if (url.pathname.startsWith('/api/oauth/')) {
+      const capped = await capRequestBody(request, 64 * 1024);
+      return cors(capped instanceof Response ? capped : await handleOauthRequest(capped));
+    }
 
     if (url.pathname.startsWith('/api/auth')) {
       const capped = await capRequestBody(request, 2 * 1024 * 1024);
