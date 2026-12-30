@@ -43,9 +43,7 @@ function resolveImport(fromFile: string, specifier: string): string | null {
 function importsOf(file: string): string[] {
   const text = readFileSync(file, 'utf8');
   const resolved: string[] = [];
-  for (const match of text.matchAll(
-    /(?:\bfrom\s*|\bimport\s*\(?\s*)['"]([^'"]+)['"]/g,
-  )) {
+  for (const match of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)['"]([^'"]+)['"]/g)) {
     const target = match[1] ? resolveImport(file, match[1]) : null;
     if (target) resolved.push(target);
   }
@@ -54,9 +52,7 @@ function importsOf(file: string): string[] {
 
 function isVendor(file: string): boolean {
   const relative = path.relative(clientSrc, file);
-  return vendorDirs.some(
-    (dir) => relative === dir || relative.startsWith(`${dir}${path.sep}`),
-  );
+  return vendorDirs.some((dir) => relative === dir || relative.startsWith(`${dir}${path.sep}`));
 }
 
 /** Vendor files app code reaches, following vendor-to-vendor imports. */
@@ -123,10 +119,7 @@ describe('tailwind vendor @source gate', () => {
     const { explicit } = sourcedFiles();
     const reachable = reachableVendorFiles();
     const stale = explicit
-      .filter(
-        (file) =>
-          !existsSync(file) || !reachable.has(file) || !carriesClassName(file),
-      )
+      .filter((file) => !existsSync(file) || !reachable.has(file) || !carriesClassName(file))
       .map(relative)
       .sort();
     expect(stale).toEqual([]);
