@@ -80,30 +80,9 @@ import {
   validateRecipients,
 } from '@dockflow/client/lib/document/mailings';
 import {
-  collectMergePrompts,
-  runMergeWithRules,
-} from '@dockflow/client/lib/document/mailings-rules';
-import {
   checkMergeErrors,
   findRecipientInPreview,
 } from '@dockflow/client/lib/document/mailings-check';
-import { EDIT_FILTER_OPERATORS, editRecipients } from '@dockflow/client/lib/document/mailings-edit';
-import {
-  EMAIL_FORMATS,
-  finishMergeEmailPlan,
-  finishMergePrintPlan,
-  finishMergeToDocument,
-} from '@dockflow/client/lib/document/mailings-finish';
-import {
-  renderLabelGrid,
-  updateLabels,
-} from '@dockflow/client/lib/document/mailings-update-labels';
-import {
-  addEnvelopeSection,
-  envelopePlan,
-  envelopesLabelsCatalogue,
-  labelsDocumentPlan,
-} from '@dockflow/client/lib/document/mailings-envelopes-labels';
 import {
   type CreateMergeLinkInput,
   createMergeDataSourceLink,
@@ -119,6 +98,27 @@ import {
   mailingsDocxRoundTrip,
   templateToDocxXml,
 } from '@dockflow/client/lib/document/mailings-docx-fields';
+import { EDIT_FILTER_OPERATORS, editRecipients } from '@dockflow/client/lib/document/mailings-edit';
+import {
+  addEnvelopeSection,
+  envelopePlan,
+  envelopesLabelsCatalogue,
+  labelsDocumentPlan,
+} from '@dockflow/client/lib/document/mailings-envelopes-labels';
+import {
+  EMAIL_FORMATS,
+  finishMergeEmailPlan,
+  finishMergePrintPlan,
+  finishMergeToDocument,
+} from '@dockflow/client/lib/document/mailings-finish';
+import {
+  collectMergePrompts,
+  runMergeWithRules,
+} from '@dockflow/client/lib/document/mailings-rules';
+import {
+  renderLabelGrid,
+  updateLabels,
+} from '@dockflow/client/lib/document/mailings-update-labels';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
 import {
   canEditRestricted,
