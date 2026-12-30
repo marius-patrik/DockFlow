@@ -21,7 +21,10 @@ import {
  * way: every child row derives exactly one workspace (the nullable
  * `user_active_host` parent falls back to the owner's personal
  * workspace), so zero nulls is reachable and required before the
- * composite FK flip.
+ * composite FK flip. The system-nullable child (`outbox_deliveries`,
+ * ADR-0039) gates on exempt-only nulls instead: deliveries of
+ * system events stay null by design, deliveries of tenant events
+ * must have been filled.
  *
  * Run it via `bun run db:backfill-workspaces` (`--check` counts only,
  * writes nothing). Idempotent: a second run updates zero rows.
@@ -56,6 +59,8 @@ const CONTRACT_TABLE_NAMES = new Set(WORKSPACE_CONTRACT_TABLES.map(({ table }) =
 interface BackfillEntry {
   table: string;
   contract: boolean;
+  /** Nulls matching exempt system rows do not block readiness. */
+  systemNullable?: boolean;
   countSql: string;
   /** Chunked fill statements, each taking the batch size as $1. */
   updateSqls: string[];
@@ -106,6 +111,7 @@ function parentEntry(entry: WorkspaceParentBackfillTable): BackfillEntry {
   return {
     table,
     contract: true,
+    systemNullable: entry.systemNullable,
     countSql:
       `select count(*)::int as nulls, ` +
       `count(*) filter (where not (${fillable}))::int as exempt ` +
@@ -170,7 +176,12 @@ export async function runWorkspaceBackfill(
 
   return {
     checkOnly,
-    ready: tables.every(({ contract, nullsAfter }) => !contract || nullsAfter === 0),
+    ready: tables.every(
+      ({ contract, nullsAfter, exemptNulls }, index) =>
+        !contract ||
+        nullsAfter === 0 ||
+        (entries[index]?.systemNullable === true && nullsAfter === exemptNulls),
+    ),
     tables,
   };
 }

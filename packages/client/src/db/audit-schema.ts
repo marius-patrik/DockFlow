@@ -125,7 +125,11 @@ export type OutboxStatus = 'pending' | 'claimed' | 'delivered' | 'dead_letter';
  * transaction as the consumer's database effects, so a redelivery
  * after a crash finds the row and skips the consumer — effects are
  * exactly-once in the database, at-least-once for anything outside
- * it. Scoped through the outbox_events FK (cascade with the event).
+ * it. `workspace_id` is parent-derived from the event (ADR-0039):
+ * stamped exactly by trigger, null exactly for system events,
+ * set-null on workspace erasure with the event; the composite
+ * tenant FK at the flip is MATCH SIMPLE plus the retained
+ * single-column event FK.
  */
 export const outboxDeliveries = pgTable(
   'outbox_deliveries',
@@ -134,10 +138,12 @@ export const outboxDeliveries = pgTable(
       .notNull()
       .references(() => outboxEvents.id, { onDelete: 'cascade' }),
     consumer: text('consumer').notNull(),
+    workspaceId: workspaceIdColumn('set null'),
     deliveredAt: timestamp('delivered_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     primaryKey({ columns: [table.eventId, table.consumer] }),
+    index('outbox_deliveries_workspace_idx').on(table.workspaceId, table.eventId),
     index('outbox_deliveries_consumer_idx').on(table.consumer, table.deliveredAt),
     check('outbox_deliveries_consumer_nonempty', sql`length(trim(${table.consumer})) > 0`),
   ],

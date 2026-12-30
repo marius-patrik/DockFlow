@@ -82,14 +82,19 @@ export const WORKSPACE_CONTRACT_TABLES = WORKSPACE_BACKFILL_TABLES.filter(
  * swap the FK shape. `user_active_host` is the one nullable-parent
  * case: `host_id` null means Local, and the row then belongs to the
  * owner's personal workspace (`fallbackOwnerColumn`).
- * `outbox_deliveries` stays out: its parent workspace is nullable for
- * system rows and the MATCH semantics are undecided.
+ * `outbox_deliveries` is the system-nullable case (ADR-0039): its
+ * parent `outbox_events.workspace_id` is legitimately null for
+ * system rows, so the child workspace is null exactly when the
+ * event's is — stamped exactly (null forced), propagated on parent
+ * workspace transitions, and exempt from null-free readiness.
  */
 export interface WorkspaceParentBackfillTable {
   table: string;
   parentColumn: string;
   parentTable: string;
   fallbackOwnerColumn?: string;
+  /** Parent workspace is legitimately null for system rows (ADR-0039). */
+  systemNullable?: boolean;
 }
 
 export const WORKSPACE_PARENT_BACKFILL_TABLES: ReadonlyArray<WorkspaceParentBackfillTable> = [
@@ -106,6 +111,12 @@ export const WORKSPACE_PARENT_BACKFILL_TABLES: ReadonlyArray<WorkspaceParentBack
     parentColumn: 'host_id',
     parentTable: 'ssh_hosts',
     fallbackOwnerColumn: 'user_id',
+  },
+  {
+    table: 'outbox_deliveries',
+    parentColumn: 'event_id',
+    parentTable: 'outbox_events',
+    systemNullable: true,
   },
 ];
 

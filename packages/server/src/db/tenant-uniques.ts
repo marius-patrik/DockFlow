@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (69 tables incl. Better Auth, 37 carrying `workspace_id`):
+ * schema (70 tables incl. Better Auth, 39 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -439,13 +439,16 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
  * parent-derived `workspace_id` in the row 9 expand phase
  * (backfilled + trigger-stamped from the defining parent,
  * `workspace-backfill-sql.ts` / `workspace-stamp-sql.ts`), so their
- * FKs are `composite-ready` like the rest. The one remaining
- * `blocked-child-no-workspace` row is `outbox_deliveries.event_id`:
- * it parents on `outbox_events`, whose `workspace_id` stays nullable
- * for system rows by design, so its MATCH semantics are still to
- * decide.
+ * FKs are `composite-ready` like the rest. `outbox_deliveries`
+ * parents on `outbox_events`, whose `workspace_id` stays nullable
+ * for system rows by design; ADR-0039 settles its semantics as
+ * `composite-ready-system-nullable`: parent-derived workspace
+ * (null exactly for system events), MATCH SIMPLE composite FK plus
+ * the retained single-column event FK at the flip. No candidate is
+ * blocked.
  */
-export type TenantFkDisposition = 'composite-ready' | 'missing-fk' | 'blocked-child-no-workspace';
+export type TenantFkDisposition =
+  'composite-ready' | 'missing-fk' | 'composite-ready-system-nullable';
 
 export interface TenantFkInventoryEntry {
   child: string;
@@ -619,26 +622,22 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'set null',
     reason: READY,
   },
-  // --- blocked-child-no-workspace: outbox MATCH undecided (1) ---
+  // --- composite-ready-system-nullable: ADR-0039 (1) ---
   {
     child: 'outbox_deliveries',
     column: 'event_id',
     parent: 'outbox_events',
-    disposition: 'blocked-child-no-workspace',
+    disposition: 'composite-ready-system-nullable',
     currentFkName: 'outbox_deliveries_event_id_outbox_events_id_fk',
     onDelete: 'cascade',
     reason:
-      'child has no workspace_id and parent workspace_id is nullable for system rows; composite FK would need MATCH FULL semantics decided first',
+      'parent workspace_id is nullable for system rows; MATCH SIMPLE composite FK plus retained single-column event FK, workspace parent-derived and null exactly for system events (ADR-0039)',
   },
 ];
 
 /** Parent tables needing `UNIQUE(workspace_id, id)` for composite FKs. */
 export const TENANT_FK_PARENTS: string[] = [
-  ...new Set(
-    TENANT_FK_INVENTORY.filter((entry) => entry.parent !== 'outbox_events').map(
-      (entry) => entry.parent,
-    ),
-  ),
+  ...new Set(TENANT_FK_INVENTORY.map((entry) => entry.parent)),
 ].sort();
 
 /** Tables whose workspace_id must be null-free before the flip SQL runs. */
@@ -648,9 +647,11 @@ export const TENANT_FLIP_TABLES: string[] = [
       (entry) =>
         entry.disposition === 'rekey-workspace' || entry.disposition === 'promote-to-unique',
     ).map((entry) => entry.table),
+    // System-nullable child/parent stay out: their null workspaces
+    // are legitimate system rows, never null-free (ADR-0039). The
+    // parent unique still lands via the flip SQL parent set.
     ...TENANT_FK_INVENTORY.filter(
-      (entry) => entry.disposition !== 'blocked-child-no-workspace',
+      (entry) => entry.disposition !== 'composite-ready-system-nullable',
     ).flatMap((entry) => [entry.child, entry.parent]),
-    ...TENANT_FK_PARENTS,
   ]),
 ].sort();

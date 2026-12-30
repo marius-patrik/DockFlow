@@ -34,11 +34,13 @@ import { workspaces } from './workspace-schema';
  *
  * Audit/outbox pass `'set null'` and carry no default or check:
  * system actors have no workspace and erasure never deletes the
- * trail.
+ * trail. `outbox_deliveries` passes `'set null'` too (ADR-0039): its
+ * workspace is derived from its event, null exactly for system
+ * events, and erasure set-nulls it with the event.
  * Parent-derived children (row 9 expand: `chat_messages`, playlist
- * joins, `music_podcast_bookmarks`, `user_active_host`) use the same
- * column with no check yet; their value is stamped from the defining
- * parent by trigger, not from an owner.
+ * joins, `music_podcast_bookmarks`, `user_active_host`,
+ * `outbox_deliveries`) carry no check yet; their value is stamped
+ * from the defining parent by trigger, not from an owner.
  */
 function contractWorkspaceIdColumn() {
   return uuid('workspace_id')
