@@ -33,6 +33,7 @@ import { planExtensionSettingsSurface } from '@dockflow/client/lib/vscode-extens
 import { planBuiltinExtensionsSurface } from '@dockflow/client/lib/vscode-builtin-extensions';
 import { planExtensionStatusBarSurface } from '@dockflow/client/lib/vscode-extension-statusbar';
 import { planExtensionTreeView } from '@dockflow/client/lib/vscode-extension-tree-view';
+import { planInputBox } from '@dockflow/client/lib/vscode-input-box';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
@@ -262,61 +263,34 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension Tree View (parity §3/§14, PLAN row 49):
-   * normalise a raw createTreeView TreeItem tree, apply
-   * expand/select/checkbox/reveal/focus/refresh operations, and
-   * project visible rows with events. Pure computation; nothing
-   * is rendered or persisted.
+   * VS Code extension Input Box (parity §1/§14, PLAN row 49):
+   * normalise raw showInputBox options, apply value/selection/
+   * button/focus/accept/hide operations, and project the surface
+   * with validation state. Pure computation; nothing is rendered
+   * or persisted.
    */
-  extensionsTreeView: protectedProcedure
+  extensionsInputBox: protectedProcedure
     .input(
       z.object({
-        viewId: z.string().max(500),
-        nodes: z.array(z.unknown()).max(10000),
         options: z.unknown().optional(),
         operations: z
           .array(
             z.object({
               type: z.enum([
-                'expand',
-                'collapse',
-                'toggle',
-                'expandAll',
-                'collapseAll',
-                'select',
-                'toggleSelect',
-                'setCheckbox',
-                'reveal',
-                'activate',
-                'moveFocus',
-                'focusFirst',
-                'focusLast',
-                'setTitle',
-                'setDescription',
-                'setMessage',
-                'setBadge',
-                'setVisible',
-                'refresh',
+                'setValue',
+                'setSelection',
+                'setEnabled',
+                'setBusy',
+                'triggerButton',
+                'focusOut',
+                'accept',
+                'hide',
               ]),
+              value: z.string().max(10000).optional(),
+              selection: z.tuple([z.number().int(), z.number().int()]).optional(),
+              enabled: z.boolean().optional(),
+              busy: z.boolean().optional(),
               id: z.string().max(500).optional(),
-              ids: z.array(z.string().max(500)).max(10000).optional(),
-              checked: z.boolean().optional(),
-              select: z.boolean().optional(),
-              focus: z.boolean().optional(),
-              expand: z.union([z.boolean(), z.number().int().min(0).max(100)]).optional(),
-              delta: z.number().int().min(-10000).max(10000).optional(),
-              title: z.string().max(500).optional(),
-              description: z.string().max(2000).optional(),
-              message: z.string().max(2000).optional(),
-              badge: z
-                .object({
-                  value: z.number().int().min(0).max(1000000),
-                  tooltip: z.string().max(500).optional(),
-                })
-                .nullable()
-                .optional(),
-              visible: z.boolean().optional(),
-              nodes: z.array(z.unknown()).max(10000).optional(),
             }),
           )
           .max(10000)
@@ -324,11 +298,9 @@ export const settingsRouter = t.router({
       }),
     )
     .mutation(({ input }) =>
-      planExtensionTreeView({
-        viewId: input.viewId,
-        nodes: input.nodes,
+      planInputBox({
         options: input.options,
-        operations: input.operations as Parameters<typeof planExtensionTreeView>[0]['operations'],
+        operations: input.operations as Parameters<typeof planInputBox>[0]['operations'],
       }),
     ),
 });
