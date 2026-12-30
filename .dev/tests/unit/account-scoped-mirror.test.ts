@@ -1,4 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
+import { getCookieConsent } from '../../../packages/client/src/components/hairline/cookie-banner';
+import {
+  fetchSchematicClipboard,
+  stashSchematicClipboard,
+} from '../../../packages/client/src/components/kicad/schematic-clipboard-store';
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';
@@ -108,6 +113,56 @@ describe('account-scoped mirror (rows 39/63)', () => {
     expect([...store.keys()]).toEqual(['dockflow-setup-checklist:alice']);
     setCurrentAccount('bob');
     expect(readScopedMirror('dockflow-setup-checklist')).toBeNull();
+  });
+
+  test('hairline storageKey props are scoped-mirror base keys', () => {
+    setCurrentAccount('alice');
+    writeScopedMirror(
+      'cookie-consent',
+      JSON.stringify({ choices: { necessary: true, analytics: true }, savedAt: 1 }),
+    );
+    expect(getCookieConsent()).toEqual({ necessary: true, analytics: true });
+    setCurrentAccount('bob');
+    expect(getCookieConsent()).toBeNull();
+    setCurrentAccount(null);
+    expect(getCookieConsent()).toBeNull();
+    expect([...store.keys()]).toEqual(['cookie-consent:alice']);
+  });
+
+  test('kicad clipboard slot is scoped per server+account, legacy adopted', async () => {
+    const payload = JSON.stringify({
+      format: 'dockflow.kicad.schematic-clipboard',
+      version: 1,
+      origin: [0, 0],
+      symbols: [],
+      wires: [],
+      labels: [],
+      junctions: [{ uuid: 'j1', x: 1, y: 2 }],
+      noConnects: [],
+      symbolDefs: [],
+    });
+    const previousNavigator = globalRef.navigator;
+    globalRef.navigator = {
+      clipboard: {
+        writeText: () => Promise.resolve(),
+        readText: () => Promise.reject(new Error('refused')),
+      },
+    };
+    try {
+      // Legacy raw slot for alice is adopted into her scoped key.
+      store.set('dockflow-kicad-clipboard-alice', payload);
+      setCurrentAccount('alice');
+      expect(await fetchSchematicClipboard('alice')).toBe(payload);
+      expect([...store.keys()]).toEqual(['dockflow-kicad-clipboard-alice:alice']);
+      setCurrentAccount('bob');
+      expect(await fetchSchematicClipboard('bob')).toBeNull();
+      stashSchematicClipboard('bob', payload);
+      expect(store.get('dockflow-kicad-clipboard-bob:bob')).toBe(payload);
+      setCurrentAccount('alice');
+      expect(await fetchSchematicClipboard('alice')).toBe(payload);
+    } finally {
+      globalRef.navigator = previousNavigator;
+    }
   });
 
   test('signed-in write and remove retire the legacy copy', () => {

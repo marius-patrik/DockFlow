@@ -26,55 +26,19 @@ import { join, relative } from 'node:path';
  *   native-update seed/rollback/snapshot).
  * - session: sessionStorage only — transient per-tab state (palette
  *   requests, pending invite token, terminal host hand-off).
- * - vendor: hairline components taking a caller-supplied storageKey
- *   prop; no app surface imports them today, so scoping would be the
- *   caller's contract if one ever does.
+ * Hairline components taking a caller-supplied storageKey prop use
+ * that prop as the scoped-mirror base key, so they need no entry.
  * - backup: export enumeration filtered by isCurrentAccountBackupKey;
  *   restore writes only entries verifyBackupRestore accepted under
  *   the same current-account check.
- * - injected: settings-history honours an explicitly injected
- *   storage (tests); the production path uses the scoped mirror.
  * - non-web: the keychain record store, not web storage.
  */
 const CLIENT_SRC = join(import.meta.dir, '../../../packages/client/src');
 
-type Category =
-  | 'scoped'
-  | 'mechanism'
-  | 'legacy'
-  | 'device'
-  | 'session'
-  | 'vendor'
-  | 'backup'
-  | 'injected'
-  | 'non-web';
+type Category = 'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'non-web';
 
 /** [file :: receiver.op(keyExpression), category] — the audited calls. */
 const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
-  [
-    'components/GitHubBrowser/use-github-browser.tsx :: localStorage.getItem(persistedRouteKey(userId))',
-    'scoped',
-  ],
-  [
-    'components/GitHubBrowser/use-github-browser.tsx :: localStorage.setItem(persistedRouteKey(userId))',
-    'scoped',
-  ],
-  ['components/hairline/cookie-banner.tsx :: localStorage.getItem(storageKey)', 'vendor'],
-  ['components/hairline/cookie-banner.tsx :: localStorage.getItem(storageKey)', 'vendor'],
-  ['components/hairline/cookie-banner.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  ['components/hairline/float.tsx :: localStorage.getItem(key)', 'vendor'],
-  ['components/hairline/float.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  ['components/hairline/float.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  ['components/hairline/theme-toggle.tsx :: localStorage.getItem(key)', 'vendor'],
-  ['components/hairline/theme-toggle.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  [
-    'components/kicad/schematic-clipboard-store.ts :: localStorage.setItem(storageKey(accountKey))',
-    'scoped',
-  ],
-  [
-    'components/kicad/schematic-clipboard-store.ts :: localStorage.getItem(storageKey(accountKey))',
-    'scoped',
-  ],
   ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.getItem(key)', 'mechanism'],
   ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.getItem(adoptable)', 'mechanism'],
   ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.setItem(key)', 'mechanism'],
@@ -203,8 +167,6 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'lib/remote-servers/ssh-login/known-host-keys.ts :: storage.setItem(KNOWN_HOST_KEYS_KEY)',
     'device',
   ],
-  ['lib/settings-history/settings-history-store.ts :: storage.getItem(STORAGE_KEY)', 'injected'],
-  ['lib/settings-history/settings-history-store.ts :: storage.setItem(STORAGE_KEY)', 'injected'],
   ['lib/settings-values.ts :: localStorage.getItem(key)', 'scoped'],
   ['lib/settings-values.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
   ['lib/settings-values.ts :: localStorage.setItem(key)', 'scoped'],
