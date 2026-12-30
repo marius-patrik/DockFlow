@@ -58,7 +58,10 @@ if (!signUp.ok && signUp.status !== 422 && !signupClosed) {
   process.exit(1);
 }
 
-const client = new Client({ connectionString: process.env.DATABASE_URL });
+const client = new Client({
+  connectionString: process.env.DATABASE_URL,
+  options: '-c search_path=app,auth,system,public,pg_temp',
+});
 await client.connect();
 try {
   const hashed = await hashPassword(password);
