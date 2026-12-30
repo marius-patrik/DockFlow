@@ -228,6 +228,39 @@ export function cadSolidToolbarAction(ctx: CadToolbarContext): ToolbarAction {
           }),
       },
       {
+        id: 'cad.solid.loftGuided',
+        label: 'Loft sketch (guide rail + centreline)',
+        disabled: !sketch,
+        onSelect: () =>
+          sketch &&
+          addSolidFeature({
+            id: nextFeatureId('loft'),
+            kind: 'loft',
+            name: 'Loft (guided)',
+            sections: [
+              { sketchId: sketch.id, z: 0, scale: 1 },
+              { sketchId: sketch.id, z: 30, scale: 1 },
+            ],
+            centreline: [
+              [0, 0, 0],
+              [6, 0, 15],
+              [0, 0, 30],
+            ],
+            guideRails: [
+              {
+                points: [
+                  [15, 0, 0],
+                  [27, 0, 15],
+                  [15, 0, 30],
+                ],
+              },
+            ],
+            startCondition: 'tangent',
+            endCondition: 'smooth',
+            operation: 'join',
+          }),
+      },
+      {
         id: 'cad.solid.coil',
         label: 'Coil',
         onSelect: () =>

@@ -1602,8 +1602,9 @@ def sweep_tool(feature, sketches, planes=None):
     return fuse_all(solids)
 
 
-def sketch_wire_at(sketch, z, scale):
-    """Closed profile wire(s) of a sketch, scaled about origin, at height z."""
+def sketch_wire_at(sketch, z, scale, offset=(0.0, 0.0)):
+    """Closed profile wire(s) of a sketch, scaled about origin, at
+    height z, profile origin shifted by offset in XY."""
     wires = []
     builder = BRepBuilderAPI_MakeWire()
     has_wire = False
@@ -1612,21 +1613,24 @@ def sketch_wire_at(sketch, z, scale):
         if kind == "line":
             builder.Add(
                 BRepBuilderAPI_MakeEdge(
-                    pnt(e["x1"] * scale, e["y1"] * scale, z),
-                    pnt(e["x2"] * scale, e["y2"] * scale, z),
+                    pnt(e["x1"] * scale + offset[0], e["y1"] * scale + offset[1], z),
+                    pnt(e["x2"] * scale + offset[0], e["y2"] * scale + offset[1], z),
                 ).Edge()
             )
             has_wire = True
         elif kind == "arc":
             arc = GC_MakeArcOfCircle(
-                pnt(e["x1"] * scale, e["y1"] * scale, z),
-                pnt(e["xm"] * scale, e["ym"] * scale, z),
-                pnt(e["x2"] * scale, e["y2"] * scale, z),
+                pnt(e["x1"] * scale + offset[0], e["y1"] * scale + offset[1], z),
+                pnt(e["xm"] * scale + offset[0], e["ym"] * scale + offset[1], z),
+                pnt(e["x2"] * scale + offset[0], e["y2"] * scale + offset[1], z),
             ).Value()
             builder.Add(BRepBuilderAPI_MakeEdge(arc).Edge())
             has_wire = True
         elif kind == "circle":
-            axis = gp_Ax2(pnt(e["cx"] * scale, e["cy"] * scale, z), gp_Dir(0, 0, 1))
+            axis = gp_Ax2(
+                pnt(e["cx"] * scale + offset[0], e["cy"] * scale + offset[1], z),
+                gp_Dir(0, 0, 1),
+            )
             circ = gp_Circ(axis, float(e["r"]) * scale)
             wires.append(BRepBuilderAPI_MakeWire(BRepBuilderAPI_MakeEdge(circ).Edge()).Wire())
         else:
@@ -1638,19 +1642,172 @@ def sketch_wire_at(sketch, z, scale):
     return wires
 
 
-def loft_tool(feature, sketches):
+def _point_at_z(points, z):
+    """Polyline point interpolated at height z (clamped to the ends)."""
+    first, last = points[0], points[-1]
+    if len(points) == 1:
+        return first
+    ascending = last[2] >= first[2]
+    if (z <= first[2]) if ascending else (z >= first[2]):
+        return first
+    if (z >= last[2]) if ascending else (z <= last[2]):
+        return last
+    for a, b in zip(points, points[1:]):
+        if (z - a[2]) * (z - b[2]) <= 0 and a[2] != b[2]:
+            t = (z - a[2]) / (b[2] - a[2])
+            return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z)
+    return last
+
+
+def loft_stations(feature):
+    """Resolved loft stations (parity §4 guide rails / centreline /
+    end conditions), mirroring lib/cad/solid-loft.ts resolveLoft:
+    centreline carries the profile origin, guide rails scale the
+    profile by their centreline distance relative to the first
+    section (averaged), rail/centreline vertices between same-sketch
+    sections become intermediate stations, and tangent/smooth end
+    conditions add ghost stations just inside the end profiles."""
     sections = feature.get("sections", [])
     if len(sections) < 2:
         raise ValueError("loft needs at least two sections")
+    secs = [
+        {
+            "sketchId": section.get("sketchId"),
+            "z": float(section.get("z", 0)),
+            "scale": positive(section.get("scale", 1), "loft section scale"),
+        }
+        for section in sections
+    ]
+    centreline = [
+        tuple(float(v) for v in point) for point in feature.get("centreline") or []
+    ]
+    if len(centreline) < 2:
+        centreline = []
+    rails = []
+    for rail in (feature.get("guideRails") or [])[:16]:
+        points = [tuple(float(v) for v in point) for point in rail.get("points") or []]
+        if len(points) >= 2:
+            rails.append(points)
+
+    def centre_at(z):
+        if not centreline:
+            return (0.0, 0.0)
+        point = _point_at_z(centreline, z)
+        return (point[0], point[1])
+
+    z_first = secs[0]["z"]
+    rail_base = []
+    for rail in rails:
+        point, centre = _point_at_z(rail, z_first), centre_at(z_first)
+        rail_base.append(math.hypot(point[0] - centre[0], point[1] - centre[1]))
+
+    def rail_factor_at(z):
+        factors = []
+        for rail, base in zip(rails, rail_base):
+            if base < 1e-9:
+                continue
+            point, centre = _point_at_z(rail, z), centre_at(z)
+            factors.append(math.hypot(point[0] - centre[0], point[1] - centre[1]) / base)
+        return sum(factors) / len(factors) if factors else 1.0
+
+    def base_scale_at(z):
+        for a, b in zip(secs, secs[1:]):
+            if (z - a["z"]) * (z - b["z"]) <= 0 and a["z"] != b["z"]:
+                return a["scale"] + (b["scale"] - a["scale"]) * (z - a["z"]) / (b["z"] - a["z"])
+        return secs[0]["scale"] if z < z_first else secs[-1]["scale"]
+
+    def station_at(sketch_id, z):
+        return {
+            "sketchId": sketch_id,
+            "z": z,
+            "scale": base_scale_at(z) * rail_factor_at(z),
+            "offset": centre_at(z),
+        }
+
+    resolved = [station_at(sec["sketchId"], sec["z"]) for sec in secs]
+
+    def ghosts(condition, magnitude, end):
+        if condition not in ("tangent", "smooth") or len(end) < 2:
+            return []
+        magnitude = float(magnitude or 1)
+        if magnitude <= 0 or magnitude > 10:
+            magnitude = 1.0
+        a, b = end[0], end[1]
+        dz = b["z"] - a["z"]
+        if dz == 0:
+            return []
+
+        def value(pick, z):
+            if condition == "smooth" and len(end) >= 3:
+                c = end[2]
+
+                def lagrange(s, o1, o2):
+                    denom = (s["z"] - o1["z"]) * (s["z"] - o2["z"]) or 1
+                    return (z - o1["z"]) * (z - o2["z"]) / denom
+
+                quad = (
+                    pick(a) * lagrange(a, b, c)
+                    + pick(b) * lagrange(b, a, c)
+                    + pick(c) * lagrange(c, a, b)
+                )
+                return pick(a) + magnitude * (quad - pick(a))
+            return pick(a) + magnitude * (pick(b) - pick(a)) * (z - a["z"]) / dz
+
+        count = 2 if condition == "smooth" and len(end) >= 3 else 1
+        out = []
+        for k in range(1, count + 1):
+            z = a["z"] + dz * 0.1 * k
+            out.append(
+                {
+                    "sketchId": a["sketchId"],
+                    "z": z,
+                    "scale": max(value(lambda s: s["scale"], z), 1e-6),
+                    "offset": (
+                        value(lambda s: s["offset"][0], z),
+                        value(lambda s: s["offset"][1], z),
+                    ),
+                }
+            )
+        return out
+
+    stations = [resolved[0]]
+    stations += ghosts(
+        feature.get("startCondition"), feature.get("startMagnitude"), resolved[:3]
+    )
+    end_ghosts = ghosts(
+        feature.get("endCondition"), feature.get("endMagnitude"), resolved[-3:][::-1]
+    )[::-1]
+    for i, (a, b) in enumerate(zip(secs, secs[1:])):
+        if a["sketchId"] == b["sketchId"] and a["z"] != b["z"]:
+            lo, hi = min(a["z"], b["z"]), max(a["z"], b["z"])
+            vertex_z = sorted(
+                {
+                    point[2]
+                    for points in rails + [centreline]
+                    for point in points
+                    if lo < point[2] < hi
+                },
+                reverse=a["z"] > b["z"],
+            )
+            stations += [station_at(a["sketchId"], z) for z in vertex_z]
+        if i + 2 == len(secs):
+            stations += end_ghosts
+        stations.append(resolved[i + 1])
+    return stations
+
+
+def loft_tool(feature, sketches):
+    stations = loft_stations(feature)
     # One ThruSections per profile wire index (multi-profile sketches loft
     # each closed loop and fuse the results).
     per_section = []
-    for section in sections:
-        sketch = sketches.get(section.get("sketchId"))
+    for station in stations:
+        sketch = sketches.get(station["sketchId"])
         if sketch is None:
             raise ValueError(f"{feature.get('name')} references a missing sketch")
-        scale = positive(section.get("scale", 1), "loft section scale")
-        per_section.append(sketch_wire_at(sketch, float(section.get("z", 0)), scale))
+        per_section.append(
+            sketch_wire_at(sketch, station["z"], station["scale"], station["offset"])
+        )
     count = min(len(wires) for wires in per_section)
     solids = []
     for index in range(count):

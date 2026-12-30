@@ -264,6 +264,15 @@ export const featureInput = z.discriminatedUnion('kind', [
       .min(2)
       .max(100),
     ruled: z.boolean().optional(),
+    guideRails: z
+      .array(z.object({ points: z.array(vec3).min(2).max(1000) }))
+      .max(16)
+      .optional(),
+    centreline: z.array(vec3).min(2).max(1000).optional(),
+    startCondition: z.enum(['free', 'tangent', 'smooth']).optional(),
+    endCondition: z.enum(['free', 'tangent', 'smooth']).optional(),
+    startMagnitude: num.optional(),
+    endMagnitude: num.optional(),
     operation,
   }),
   z.object({

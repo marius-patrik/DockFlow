@@ -492,13 +492,32 @@ export interface CadSweepFeature extends CadSolidFeatureBase {
   operation: CadBooleanOperation;
 }
 
+export type CadLoftEndCondition = 'free' | 'tangent' | 'smooth';
+
+/** Guide rail for a loft: 3D polyline beside the loft (parity §4). */
+export interface CadLoftGuideRail {
+  points: Array<[number, number, number]>;
+}
+
 /** Loft through sketch-profile sections placed at heights along Z,
- * each optionally scaled about the origin. */
+ * each optionally scaled about the origin. Guide rails scale the
+ * profile by their distance from the centreline relative to the
+ * first section; the centreline polyline carries the profile
+ * origin; tangent/smooth end conditions pin the surface derivative
+ * at the end profiles (engine: lib/cad/solid-loft.ts). */
 export interface CadLoftFeature extends CadSolidFeatureBase {
   kind: 'loft';
   sections: Array<{ sketchId: string; z: number; scale?: number | undefined }>;
   /** Ruled (straight) surface between sections instead of smooth. */
   ruled?: boolean | undefined;
+  guideRails?: CadLoftGuideRail[] | undefined;
+  /** Spine polyline the profile origin rides (interpolated by z). */
+  centreline?: Array<[number, number, number]> | undefined;
+  startCondition?: CadLoftEndCondition | undefined;
+  endCondition?: CadLoftEndCondition | undefined;
+  /** End-derivative multiplier for tangent/smooth (default 1). */
+  startMagnitude?: number | undefined;
+  endMagnitude?: number | undefined;
   operation: CadBooleanOperation;
 }
 

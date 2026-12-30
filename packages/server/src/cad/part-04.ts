@@ -37,6 +37,7 @@ import { cadHoleThreadRouter } from '../cad-hole-thread';
 import { cadImportRouter } from '../cad-import';
 import { num } from '../cad-input';
 import { cadKernelInstalled } from '../cad-kernel';
+import { cadLoftRouter } from '../cad-loft';
 import { cadModifyRouter } from '../cad-modify';
 import { cadPatternRouter } from '../cad-pattern';
 import { cadSketchRouter } from '../cad-sketch';
@@ -257,6 +258,8 @@ export const cadProceduresPart04 = {
   dressUp: cadDressUpRouter,
   /** Patterns & mirror depth (§4): catalogue, resolution. */
   pattern: cadPatternRouter,
+  /** Solid loft guide rails/centreline/end conditions (§4). */
+  loft: cadLoftRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({
