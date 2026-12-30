@@ -169,6 +169,13 @@ export const VSCODE_COLOR_MAP: Record<string, string> = {
   focusBorder: '--ring',
   'selection.background': '--selection-background',
   'textLink.foreground': '--link-color',
+  'textBlockQuote.background': '--text-blockquote-background',
+  'textBlockQuote.border': '--text-blockquote-border',
+  'textCodeBlock.background': '--text-code-block-background',
+  'textLink.activeForeground': '--text-link-active-foreground',
+  'textPreformat.foreground': '--text-preformat-foreground',
+  'textPreformat.background': '--text-preformat-background',
+  'textSeparator.foreground': '--text-separator-foreground',
   errorForeground: '--error-foreground',
   descriptionForeground: '--muted-foreground',
 };

@@ -684,6 +684,13 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `textLink.foreground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `errorForeground` — 2026-12-27 colour keys batch 2: dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `descriptionForeground` — 2026-12-27 mapped in `packages/client/src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
+- [x] Colour key `textBlockQuote.background` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textBlockQuote.border` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textCodeBlock.background` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textLink.activeForeground` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textPreformat.foreground` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textPreformat.background` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
+- [x] Colour key `textSeparator.foreground` — colour batch 16 (text surfaces): dedicated general var + consumer, VS Code profile exact Dark Modern value, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 

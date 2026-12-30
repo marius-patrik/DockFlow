@@ -26,6 +26,13 @@ settings:
       --info: "#3794ff"
       --border: "#2b2b2b"
       --input: "#3c3c3c"
+      --text-blockquote-background: "#2b2b2b"
+      --text-blockquote-border: "#616161"
+      --text-code-block-background: "#2b2b2b"
+      --text-link-active-foreground: "#4daafc"
+      --text-preformat-foreground: "#d0d0d0"
+      --text-preformat-background: "#3c3c3c"
+      --text-separator-foreground: "#21262d"
       --input-padding-x: 0.375rem
       --input-padding-y: 0.125rem
       --form-field-gap: 0.375rem
