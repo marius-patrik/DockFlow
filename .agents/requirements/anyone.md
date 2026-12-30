@@ -4,7 +4,10 @@ Dockflow is for anyone: no person, machine, account, host, locale, or
 profile is special-cased in product code, defaults, ops, or fixtures.
 Remaining work is tracked as individual PLAN rows (issue #275).
 Host login is the gate; invite links also admit sign-up + join
-workspace (PLAN row 92).
+workspace (PLAN row 92). Per-user SSH identity and the invite flow
+below are the converted contract from
+`.agents/plans/anyone-ssh-and-invites.md` (rows 25 + 61; issues
+#1092, #1093); signed share links stay deferred.
 
 - Workspace invite links (`packages/server/src/workspaces.ts`,
   `workspace-invites.ts`, `invite-signup-grant.ts`): owner/admin issue

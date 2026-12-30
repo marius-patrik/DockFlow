@@ -117,3 +117,61 @@ flows. Health is `GET /api/health` locally and on the serving host.
 - Requirements: [database.md](database.md)
 - Sibling contracts: [auth.md](auth.md), [security.md](security.md),
   [shell.md](shell.md)
+
+## Plan-converted requirements (2026-12-30)
+
+Converted from `.agents/plans/data-folder.md` (implemented) and the
+MCP projection residue of `.agents/plans/mcp-app-api.md` (full
+contract in [agent.md](agent.md)).
+
+### `.data/` folder and resource packs
+
+Decision: a `.data` folder holds resource packs — subfolders
+languages/layouts/profiles/icons (file + ui)/themes, files named per
+pack, multiple options each.
+
+- [x] `.data/resourcepacks/<pack>/` — one built-in resource pack per
+  profile (dockflow, vscode, claude, chatgpt, macos, windows,
+  windows-xp, zed), tracked in git:
+  - `languages/` — the pack's translations (translations belong in
+    resource packs; empty today, `.gitkeep`; EN/CS/SK stay in
+    `packages/client/src/i18n/` until the language-pack migration in
+    [i18n-help.md](i18n-help.md) moves them here).
+  - `layouts/<pack>.json` — layout layer (`kind:'layout'`).
+  - `profiles/<pack>.json` — profile manifest
+    `{id,label,description,stack}`; context-menu, keybindings and
+    video layers beside it as `profiles/<pack>-context-menu.json`,
+    `profiles/<pack>-keybindings.json`, `profiles/<pack>-video.json`.
+    The YAML profile layers (`profiles/profile.yaml`, `layout.yaml`,
+    `color.yaml`, `context-menu.yaml`, `keybindings.yaml`,
+    `file-icons.yaml`, `ui-icons.yaml`, `video.yaml`) ship beside
+    them per [yaml.md](yaml.md).
+  - `icons/file/<pack>.json` — file-icon layer (`kind:'file-icons'`).
+  - `icons/ui/<pack>.json` — UI-icon layer (`kind:'ui-icons'`).
+  - `themes/<pack>.json` — colour layer (`kind:'color'`).
+  - Files are named per pack. `<pack>.json` is the default option in
+    each subfolder; a pack ships further options as
+    `<pack>-<option>.json` beside it (multiple options each), wired
+    in `packages/client/src/lib/theme-stack.ts` when a surface offers
+    the choice.
+- [x] `.data/user-profiles/<userId>/<id>/` — server mirror of an
+  account's user profiles (`packages/server/src/profiles.ts`),
+  gitignored runtime data, kept apart from the shipped packs so a
+  user id can never collide with or overwrite a built-in pack; the
+  settings record (Postgres, per account) stays the sync source of
+  truth.
+- [x] Layer kinds, manifest shape, resolution order, lazy loading of
+  non-default packs and settings semantics are unchanged by the
+  on-disk layout; every code, script, test and current-doc reference
+  points at the current paths; historical changelog entries keep the
+  path that was true then.
+- [ ] One canonical on-disk form per layer: the per-kind JSON layer
+  files and the YAML profile layers currently coexist in each pack
+  (code check 2026-12-30); which form survives, and whether packs
+  move to root `resourcepacks/` packages
+  ([multipackage.md](multipackage.md)), is the open remainder —
+  recorded, not decided here.
+- `.data/plugins/` holds runtime drop-in plugins
+  ([cordis.md](cordis.md)); `.data/plugin-runtime/<id>/` holds their
+  per-fingerprint import snapshots. Durable plugin data lives
+  outside the plugin folder.

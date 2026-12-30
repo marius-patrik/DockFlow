@@ -58,6 +58,11 @@ change. Coverage is gate-tested against the panel registry
 - [Internationalisation and help](i18n-help.md)
 - [Native shell and updates](native-updates.md)
 - [Quality and CI](quality-ci.md)
+- [Autonomy](autonomy.md)
+- [Cordis plugin system](cordis.md)
+- [Multipackage workspace](multipackage.md)
+- [Custom links](custom-links.md)
+- [YAML data format](yaml.md)
 
 ## Checklists and reference
 

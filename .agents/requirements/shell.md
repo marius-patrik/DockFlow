@@ -144,3 +144,48 @@ console.
 - Sibling contracts: [settings-theme.md](settings-theme.md),
   [data-server-api.md](data-server-api.md),
   [quality-ci.md](quality-ci.md)
+
+## Plan-converted requirements (2026-12-30)
+
+Converted from the diagram-cursor half of
+`.agents/plans/cursors-deeplinks-verification.md` (#1088 two-window,
+#1091 cursor relay; deep links are in
+[custom-links.md](custom-links.md)).
+
+### Diagram cursor presence
+
+Contracts: `plugins/diagram/functions/diagram-cursors/` +
+`packages/server/src/diagram-cursors/relay-hub.ts`.
+
+- [x] Two windows on the real `BroadcastChannel` transport
+  (`DIAGRAM_CURSOR_CHANNEL`), each applying frames with the exact
+  `DiagramCursorLayer` rules (parse, leave-filter / upsert with
+  self + document + stale filtering): presence both ways, name and
+  flow position intact, self never rendered, colour stable per peer,
+  initials from the name, move updates in place, a peer on another
+  document stays invisible, leave removes the peer, a vanished peer
+  is stale-pruned.
+- [x] The same presence through the real server relay hub: delivered
+  to the room peer with the session display name restamped (a frame
+  cannot impersonate), never echoed to the sender, socket close
+  broadcasts leave, empty room dropped.
+- [x] Agent-closable evidence runs anywhere in the unit gate:
+  `bun run verify:cursors-deeplinks`
+  (`.dev/scripts/verify-cursors-deeplinks.ts`, core
+  `.dev/scripts/cursors-deeplinks-harness.ts`, gate
+  `.dev/tests/unit/verify-cursors-deeplinks.test.ts`) proves the
+  above through the real modules.
+- [ ] Live two-window verification (#1088): same diagram in two real
+  signed-in browser windows on the serving host (second window a
+  second account or browser profile for a distinct name/colour);
+  window B shows one peer cursor chip
+  (`data-testid="diagram-peer-cursor"`) tracking A in flow space
+  through pan/zoom, label = name (initials with
+  `diagram.cursorLabel=initials`), colour stable across moves, A
+  never shows its own cursor; a different diagram in a third window
+  shows no cursor in A/B; closing A removes its cursor promptly
+  (pagehide leave), never a ghost beyond
+  `diagram.cursorStaleSeconds`; `diagram.shareCursor` off in A stops
+  B seeing A, `diagram.realtimeCursors` off in B renders no peers.
+  Screenshot evidence of the rendered peer cursor in the maintainer
+  view is the pass condition.
