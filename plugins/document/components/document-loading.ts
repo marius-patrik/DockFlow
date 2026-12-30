@@ -1,3 +1,4 @@
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 /**
  * Document loading effect, extracted from DocumentPanel (god-file
  * ratchet split, TODO row 28); behaviour unchanged. Loads mirror +
@@ -22,7 +23,7 @@ import {
   pandocFormatForExtension,
 } from '../functions/document';
 import { normalizePageSetup } from '../functions/page-setup';
-import { bytesToBase64 } from '../functions/pdf';
+
 import { sourceFallbackMode } from '../functions/source-fallback-mode';
 import { normalizeStyleSets } from '../functions/style-sets/normalize-style-sets';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';

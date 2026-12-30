@@ -1,3 +1,4 @@
+import { GitCommitHorizontal, GitPullRequest } from '@dockflow/lib/components/AnimatedIcon';
 /** Part 1 of 2 — split from ../search-notifications.tsx; entry re-exports all parts. */
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
@@ -19,13 +20,15 @@ import { validateRequiredText } from '@dockflow/lib/form-errors/validate-require
 import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark, Search } from 'lucide-react';
+import { Bookmark, CircleDot, MessagesSquare, Search, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GitHubRoute } from '../../../functions/github-route';
 import {
   GITHUB_SEARCH_TYPES,
   type GitHubSearchType,
+  parseSavedSearches,
+  qualifiersForType,
   type SavedGitHubSearch,
   upsertSavedSearch,
 } from '../../../functions/github-search';

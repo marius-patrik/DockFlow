@@ -5,25 +5,22 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { ImagePlus } from 'lucide-react';
+import { alignShapeToSlide } from '@/lib/align-shape-to-slide';
+import { applyLayoutToSlide } from '@/lib/apply-layout-to-slide';
+import { arrangeShape } from '@/lib/arrange-shape';
+import { autoFormatLine } from '@/lib/auto-format-line';
+import { autoFormatText } from '@/lib/auto-format-text';
+import { detectHyperlink } from '@/lib/detect-hyperlink';
+import { duplicateSlide } from '@/lib/duplicate-slide';
+import { formatShowClock } from '@/lib/format-show-clock';
+import { autoCorrectText } from '../functions/auto-correct-text';
 import { captureFormat, moveSlides } from '../functions/slide-clipboard';
-import {
-  autoCorrectText,
-  autoFormatLine,
-  autoFormatText,
-  detectHyperlink,
-  type SlideTextMatch,
-} from '../functions/slide-editing';
+import type { SlideTextMatch } from '../functions/slide-editing';
 import { drawnTableShape } from '../functions/slide-insert';
-import { applyLayoutToSlide } from '../functions/slide-layouts';
+
 import { makeSlideShape, type Slide, type SlideShape } from '../functions/slide-model';
-import {
-  type AlignMode,
-  type ArrangeMode,
-  alignShapeToSlide,
-  arrangeShape,
-  duplicateSlide,
-} from '../functions/slide-operations';
-import { formatShowClock, type ShowInkStroke } from '../functions/slide-show';
+import type { AlignMode, ArrangeMode } from '../functions/slide-operations';
+import type { ShowInkStroke } from '../functions/slide-show';
 import { useSlidePanel } from './SlidePanel/use-slide-panel';
 import { RECOVERY_KEY, useSlidePanelCore } from './SlidePanel/use-slide-panel-core';
 import { SlideCanvas } from './slide/SlideCanvas';

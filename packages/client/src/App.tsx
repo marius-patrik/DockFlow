@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { endpointFetch, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useEndpointEpoch } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -42,10 +43,13 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
+import { currentAccountEpoch } from '@/lib/current-account-epoch';
 import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declarative-shell';
 import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-layout-document';
+import { isCurrentAccount } from '@/lib/is-current-account';
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
+import { setCurrentAccount } from '@/lib/set-current-account';
 
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).

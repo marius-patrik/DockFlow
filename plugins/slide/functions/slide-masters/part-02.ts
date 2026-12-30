@@ -10,14 +10,11 @@ import {
   slideNotesMasterSchema,
   slidePlaceholderSchema,
 } from '../slide-model';
-import {
-  backgroundStyle12,
-  ensureMasters,
-  mapMaster,
-  PLACEHOLDER_TYPES,
-  PROMPTS,
-  propagateMaster,
-} from './part-01';
+import { backgroundStyle12 } from './background-style12';
+import { ensureMasters } from './ensure-masters';
+import { mapMaster } from './map-master';
+import { PLACEHOLDER_TYPES, PROMPTS } from './part-01';
+import { propagateMaster } from './propagate-master';
 
 export function applyMasterTheme(deck: SlideDeck, masterId: string, theme: SlideTheme): SlideDeck {
   const next = mapMaster(deck, masterId, (master) => ({

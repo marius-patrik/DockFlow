@@ -2,16 +2,14 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clearTimings } from '@/lib/clear-timings';
+import { copyCustomShow } from '@/lib/copy-custom-show';
+import { createCustomShow } from '@/lib/create-custom-show';
+import { normalizeShowSettings } from '@/lib/normalize-show-settings';
+import { removeCustomShow } from '@/lib/remove-custom-show';
+import { showSequence } from '@/lib/show-sequence';
+import { showSummary } from '@/lib/show-summary';
 import type { Slide, SlideDeck, SlideShowSettings } from '../../functions/slide-model';
-import {
-  clearTimings,
-  copyCustomShow,
-  createCustomShow,
-  normalizeShowSettings,
-  removeCustomShow,
-  showSequence,
-  showSummary,
-} from '../../functions/slide-show';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

@@ -1,12 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ensureBridgeDirs } from '@dockflow/server/send-assistant-message';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { assistantName } from './assistant-name';
 import { isAssistantOwner } from './is-assistant-owner';
 import { pollAssistantMessage } from './poll-assistant-message';
 import { protectedProcedure, t } from './procedure';
+
+export interface BridgeUser {
+  id: string;
+  email: string;
+  name: string;
+}
 
 async function requireOwner(candidate: BridgeUser): Promise<void> {
   if (!(await isAssistantOwner(candidate))) {

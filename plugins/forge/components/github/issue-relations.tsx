@@ -22,8 +22,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { issueBranchName } from '@/lib/issue-branch-name';
 import { parseIssueReference } from '../../functions/github-issue-relations';
-import { issueBranchName } from '../../functions/github-remote';
+
 import type { GitHubRoute } from '../../functions/github-route';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {

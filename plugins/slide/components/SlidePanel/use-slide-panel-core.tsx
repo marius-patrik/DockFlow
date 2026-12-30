@@ -1,3 +1,9 @@
+import { captionText } from '@/lib/caption-text';
+import { keepShowInk } from '@/lib/keep-show-ink';
+import { normalizeShowSettings } from '@/lib/normalize-show-settings';
+import { rehearseKeep } from '@/lib/rehearse-keep';
+import { showSequence } from '@/lib/show-sequence';
+import { createSlideFromLayout } from '../../functions/create-slide-from-layout';
 /** Extracted from ../SlidePanel.tsx (ratchet split): slide deck state, persistence and show-mode hook (part 1). Behavior preserved verbatim. */
 
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
@@ -5,14 +11,7 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
-import {
-  captionText,
-  keepShowInk,
-  normalizeShowSettings,
-  rehearseKeep,
-  type ShowInkStroke,
-  showSequence,
-} from '@dockflow/plugin-slide/functions/slide-show';
+import type { ShowInkStroke } from '@dockflow/plugin-slide/functions/slide-show';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,7 +21,7 @@ import { useTRPCClient } from '@/lib/trpc';
 import { clickStepCount } from '../../functions/slide-animations';
 import { actionVerdict, resolveLink } from '../../functions/slide-illustrations';
 import type { InkPoint } from '../../functions/slide-ink';
-import { createSlideFromLayout } from '../../functions/slide-layouts';
+
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '../../functions/slide-model';
 import { loadLocalSlideDeck } from '../slide/load-local-slide-deck';
 import { persistSlideDeck } from '../slide/persist-slide-deck';

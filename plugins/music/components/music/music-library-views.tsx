@@ -1,7 +1,12 @@
+import { Button } from '@dockflow/lib/components/ui/button';
+import { formatAbsoluteDateTime } from '@dockflow/lib/date-time/format-absolute-date-time';
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ctxAttrs } from '@/lib/ctx-attrs';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
+import { groupMusicFacet } from '@/lib/group-music-facet';
 import {
   groupAlbums,
   groupArtists,
@@ -12,12 +17,16 @@ import {
 } from '@/lib/music-library';
 import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
 import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
+import { nextListIndex } from '@/lib/next-list-index';
+import { parseTrackColumns } from '@/lib/parse-track-columns';
 import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@/lib/perf/virtual-window';
 import { useSetting } from '@/lib/settings';
-import { nextListIndex, typeaheadIndex } from '../../functions/music-accessibility';
-import { groupMusicFacet, type MusicFacet } from '../../functions/music-metadata';
-import { parseTrackColumns, trackColumnLine } from '../../functions/music-settings-depth';
+import { trackColumnLine } from '@/lib/track-column-line';
+import { typeaheadIndex } from '@/lib/typeahead-index';
+
+import type { MusicFacet } from '../../functions/music-metadata';
+
 import { formatMusicDuration } from './music-queue-playlist-views';
 
 export type MusicLibrarySection =

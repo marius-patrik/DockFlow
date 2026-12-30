@@ -185,7 +185,7 @@ export function normalizeNoteOptions(value: unknown): NoteOptions {
   };
 }
 
-const NOTE_SYMBOLS = ['*', '†', '‡', '§', '¶', '#', '‖', '**', '††', '‡‡'];
+export const NOTE_SYMBOLS = ['*', '†', '‡', '§', '¶', '#', '‖', '**', '††', '‡‡'];
 
 export function noteMark(index: number, format: NoteFormat, customMark?: string): string {
   if (customMark) return customMark;

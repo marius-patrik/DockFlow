@@ -1,3 +1,9 @@
+import { PanelLoading } from '@/components/panel-loading';
+import { SignInRequired } from '@/components/sign-in-required';
+import { registerMonacoClipboard } from '@/lib/register-monaco-clipboard';
+import { useMonacoOptions } from '@/lib/use-monaco-options';
+import { useMonacoTheme } from '@/lib/use-monaco-theme';
+import { getCodeHost } from '../code-host/get-code-host';
 /** Part 2 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
 import {
@@ -28,11 +34,7 @@ import {
   useUserSnippets,
 } from '@dockflow/plugin-code/components/EditorPanel/part-01';
 import { registerFallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/register-fallback-document-symbols';
-import {
-  registerMonacoClipboard,
-  useMonacoOptions,
-  useMonacoTheme,
-} from '@dockflow/plugin-code/functions/monaco';
+
 import { registerSnippetCompletions } from '@dockflow/plugin-code/functions/snippets/register-snippet-completions';
 import Editor from '@monaco-editor/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -40,7 +42,7 @@ import { Save, SaveAll } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, FolderOpen, Redo, Undo } from '@/components/AnimatedIcon';
-import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+
 import { Button } from '@/components/ui/button';
 import {
   Empty,

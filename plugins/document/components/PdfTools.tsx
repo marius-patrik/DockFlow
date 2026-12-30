@@ -29,6 +29,7 @@ import { useTranslation } from 'react-i18next';
 import { base64ToBytes } from '@/lib/base64-to-bytes';
 import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import type { PDFDocumentProxy } from '../functions/pdf-engine';
+import { getDocumentHost } from './document-host/get-document-host';
 import { HoverAnimatedIcon } from './pdf/hover-animated-icon';
 
 /**

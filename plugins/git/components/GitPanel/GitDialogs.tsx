@@ -126,7 +126,7 @@ export function StashListDialog({
   );
 }
 
-interface RebaseRow {
+export interface RebaseRow {
   hash: string;
   shortHash: string;
   message: string;

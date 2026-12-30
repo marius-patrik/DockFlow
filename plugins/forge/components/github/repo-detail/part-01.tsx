@@ -1,3 +1,4 @@
+import { hasThreadFilters } from '@/lib/has-thread-filters';
 /** Part 1 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
 
 import { PanelError } from '@dockflow/lib/components/PanelStates';
@@ -24,7 +25,7 @@ import {
 import { type KeyboardEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GitHubRepoTab, GitHubRoute } from '../../../functions/github-route';
-import { hasThreadFilters } from '../../../functions/github-thread-discovery';
+
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { ActionsTab } from '../actions';
 import { BranchFromIssueHost } from '../branch-from-issue';

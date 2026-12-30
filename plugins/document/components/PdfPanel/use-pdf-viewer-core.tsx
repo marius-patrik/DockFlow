@@ -1,3 +1,4 @@
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import { endpointUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-url';
 import { FileTextIcon } from 'lucide-animated';
 import { type ReactNode, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
@@ -20,6 +21,8 @@ import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
 import { useSetting } from '@/lib/use-setting';
 import type { PdfAnnotation, PdfRect, PdfSource } from '../../functions/pdf';
 import type { PDFDocumentProxy, PdfOutlineItem, PdfSearchMatch } from '../../functions/pdf-engine';
+import type { PdfApi } from '../document-host/document-host-types';
+import { getDocumentHost } from '../document-host/get-document-host';
 import type { PdfSidebarTab } from '../pdf/PdfSidebar';
 import { wrappedAnimatedIcon } from '../pdf/wrapped-animated-icon';
 import { clampScale } from './clamp-scale';

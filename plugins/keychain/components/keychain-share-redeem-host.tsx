@@ -13,15 +13,13 @@ import { Label } from '@dockflow/lib/components/ui/label';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import {
-  openKeychainShare,
-  parseKeychainShareLink,
-} from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share';
-import {
   type SharedItemView,
   sharedItemView,
 } from '@dockflow/plugin-keychain/functions/keychain-sharing/shared-item-view';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { openKeychainShare } from '../functions/keychain-sharing/open-keychain-share';
+import { parseKeychainShareLink } from '../functions/keychain-sharing/parse-keychain-share-link';
 import { getKeychainHost } from './keychain-host/get-keychain-host';
 
 interface RedeemedShare {

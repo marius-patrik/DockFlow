@@ -15,6 +15,7 @@ import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
 export function useRemotePanel() {
   const { t } = useTranslation();
   const trpc = getRemoteHost().useRemoteApi();
+  const client = getRemoteHost().useClient();
   const queryClient = useQueryClient();
   const { data: session } = getRemoteHost().useSession();
   const [authKey, setAuthKey] = useState('');

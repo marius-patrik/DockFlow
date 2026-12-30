@@ -32,6 +32,7 @@ import {
 import type { RecoveryAction, ResidencyDepthPrefs } from '@/lib/music-residency-depth';
 import { normalizeResidencyDepthPrefs } from '@/lib/normalize-residency-depth-prefs';
 import { recoveryActionsFor } from '@/lib/recovery-actions-for';
+import { getMusicHost } from '../music-host/get-music-host';
 
 const DEVICE_KEY = 'dockflow.music.deviceId';
 const PREFS_KEY = 'dockflow.music.residencyPrefs';

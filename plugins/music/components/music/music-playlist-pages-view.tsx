@@ -10,6 +10,7 @@ import { filterPlaylistTracks } from '@/lib/filter-playlist-tracks';
 import type { PlaylistFolderNode } from '@/lib/music-playlist-depth';
 import { requestMusicPlayback } from '@/lib/request-music-playback';
 import { PLAYLIST_SORT_FIELDS } from '../../functions/music-playlist-tools';
+import { getMusicHost } from '../music-host/get-music-host';
 import { formatMusicDuration } from './format-music-duration';
 
 function FolderRows({

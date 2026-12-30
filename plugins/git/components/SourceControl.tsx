@@ -45,6 +45,7 @@ import { cn } from 'cn';
 import { Minus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { consumePendingGitDiff } from '@/lib/consume-pending-git-diff';
 import { commitGraphLanes } from '../functions/git/commit-graph-lanes';
 import { validateCommitMessage } from '../functions/git/validate-commit-message';
 import type { GitDiffSelection } from '../functions/git-diff-request';

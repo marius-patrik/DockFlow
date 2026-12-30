@@ -1,3 +1,4 @@
+import type { statusStats } from '../../functions/status-stats';
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 
 import { NumericInput, OptionalNumericInput } from '@dockflow/lib/components/NumericInput';
@@ -12,7 +13,7 @@ import { isEmptyCharacterFormat, normalizeCharacterFormat } from '../../function
 import type { PageSetup } from '../../functions/document';
 import { keytipsFor, SHORTCUT_CATEGORIES } from '../../functions/keyboard-shortcuts';
 import { customStyleCssRules, type DocumentStyle } from '../../functions/styles';
-import type { statusStats, ViewSettings } from '../../functions/view';
+import type { ViewSettings } from '../../functions/view';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 import { DocumentAccessibilityBar } from './DocumentAccessibilityBar';
 import { DocumentBackstageBar } from './DocumentBackstageBar';

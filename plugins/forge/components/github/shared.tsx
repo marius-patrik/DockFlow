@@ -144,7 +144,7 @@ export function CommentCard({
 }
 
 /** Saved replies persist locally; GitHub exposes no saved-replies API. */
-const SAVED_REPLIES_KEY = 'dockflow-github-saved-replies-v1';
+export const SAVED_REPLIES_KEY = 'dockflow-github-saved-replies-v1';
 
 export function CommentComposer({
   pending,

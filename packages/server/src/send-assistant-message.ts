@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { BridgeUser } from './assistant';
 import { bridgePaths } from './assistant-bridge-paths';
 
-async function ensureBridgeDirs(): Promise<ReturnType<typeof bridgePaths>> {
+export async function ensureBridgeDirs(): Promise<ReturnType<typeof bridgePaths>> {
   const dirs = bridgePaths();
   await mkdir(dirs.inbox, { recursive: true });
   await mkdir(dirs.outbox, { recursive: true });

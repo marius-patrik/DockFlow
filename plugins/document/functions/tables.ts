@@ -47,7 +47,7 @@ export interface TableProperties {
   allowRowBreakAcrossPages: boolean;
 }
 
-const DEFAULT_PROPERTIES: TableProperties = {
+export const DEFAULT_PROPERTIES: TableProperties = {
   alignment: 'left',
   indentCm: 0,
   textWrapping: 'none',
@@ -415,7 +415,7 @@ export interface FormulaResult {
   error: string | null;
 }
 
-const FORMULA_FUNCTIONS = [
+export const FORMULA_FUNCTIONS = [
   'SUM',
   'AVERAGE',
   'COUNT',

@@ -1,4 +1,6 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
+import { useMemo, useState } from 'react';
 import {
   Select,
   SelectContent,
@@ -23,6 +25,7 @@ import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useSetting } from '@/lib/use-setting';
 import { collectLayoutDiagnostics } from '../../functions/declarative-layout/collect-layout-diagnostics';
 import { layoutElementCatalogue } from '../../functions/declarative-layout/layout-element-catalogue';
+import { LayoutNodeView } from './LayoutNodeView';
 
 /**
  * Declarative layout edit mode: the whole-shell tree rendered by

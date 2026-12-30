@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
 import { captureMigrationSnapshot } from '@dockflow/plugin-remote/functions/native-update/capture-migration-snapshot';
 import { checkNativeUpdate } from '@dockflow/plugin-remote/functions/native-update/check-native-update';

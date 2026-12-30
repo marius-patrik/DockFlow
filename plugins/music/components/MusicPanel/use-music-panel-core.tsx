@@ -1,3 +1,19 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
+import { dspSpec } from '@/lib/dsp-spec';
+import { effectiveStreamQuality } from '@/lib/effective-stream-quality';
+import { lyricsSourcePlan } from '@/lib/lyrics-source-plan';
+import { musicStreamUrl } from '@/lib/music-stream-url';
+import { parseAccessibilityPrefs } from '@/lib/parse-accessibility-prefs';
+import { parseLibraryRoots } from '@/lib/parse-library-roots';
+import { parsePlaybackPrefs } from '@/lib/parse-playback-prefs';
+import { resolveMusicSettings } from '@/lib/resolve-music-settings';
+import { resolvePlaybackGain } from '@/lib/resolve-playback-gain';
+import { scanDue } from '@/lib/scan-due';
+import { sleepTimerExpired } from '@/lib/sleep-timer-expired';
+import type { MusicLibrarySection, MusicLibraryTrack } from '../music/music-library-views';
 import { getMusicHost } from '../music-host/get-music-host';
 
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */
@@ -9,28 +25,17 @@ import { useTranslation } from 'react-i18next';
 import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
 import { getSettingsValues } from '@/lib/settings';
 import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
-import {
-  type MusicAccessibilityPrefs,
-  parseAccessibilityPrefs,
-} from '../../functions/music-accessibility';
+import type { MusicAccessibilityPrefs } from '../../functions/music-accessibility';
 import { normalizeExtendedMetadata } from '../../functions/music-metadata-depth/normalize-extended-metadata';
 import {
   type AbLoop,
   EQ_FREQUENCIES,
   type PlaybackPrefs,
-  parsePlaybackPrefs,
   type SleepTimer,
-  sleepTimerExpired,
 } from '../../functions/music-playback';
-import { dspSpec, resolvePlaybackGain } from '../../functions/music-playback-engine';
+
 import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '../../functions/music-queue';
-import {
-  effectiveStreamQuality,
-  lyricsSourcePlan,
-  musicStreamUrl,
-  resolveMusicSettings,
-} from '../../functions/music-settings';
-import { parseLibraryRoots, scanDue } from '../../functions/music-settings-depth';
+
 import type { MusicStatsPeriod } from '../../functions/music-stats';
 import type { Playable } from './shared';
 

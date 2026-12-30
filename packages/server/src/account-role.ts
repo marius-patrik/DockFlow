@@ -1,3 +1,5 @@
+import { storedAccountRole } from '@dockflow/server/stored-account-role';
+
 export { effectiveAccountRoleFromFacts } from './effective-account-role-from-facts';
 
 export type AccountRole = 'owner' | 'admin' | 'member';

@@ -11,19 +11,19 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { applyMathAutoCorrect } from '../../functions/apply-math-auto-correct';
 import type { AutoCorrectOptions } from '../../functions/autocorrect';
 import { normalizeCharacterFormat } from '../../functions/character-format';
+import { convertEquationFormat } from '../../functions/convert-equation-format';
+import { equationNumberLabel } from '../../functions/equation-number-label';
+import { equationToNormalText } from '../../functions/equation-to-normal-text';
 import {
-  applyMathAutoCorrect,
-  convertEquationFormat,
   EQUATION_STRUCTURES,
-  equationNumberLabel,
-  equationToNormalText,
   MATH_SYMBOL_GALLERIES,
   NOTATION_PRESETS,
-  normalizeEquationGallery,
-  saveEquationToGallery,
 } from '../../functions/equations';
+import { normalizeEquationGallery } from '../../functions/normalize-equation-gallery';
+import { saveEquationToGallery } from '../../functions/save-equation-to-gallery';
 import {
   assignSymbolAutoCorrect,
   EMOJI_CATEGORIES,

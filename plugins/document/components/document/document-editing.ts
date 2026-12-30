@@ -5,13 +5,11 @@ import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, Extension } from '@tiptap/react';
-import {
-  type AutoCorrectOptions,
-  autoCorrectText,
-  autoFormatBlock,
-  formattingSignature,
-  normalizeAutoCorrectOptions,
-} from '../../functions/autocorrect';
+import { autoCorrectText } from '../../functions/auto-correct-text';
+import { autoFormatBlock } from '../../functions/auto-format-block';
+import type { AutoCorrectOptions } from '../../functions/autocorrect';
+import { formattingSignature } from '../../functions/formatting-signature';
+import { normalizeAutoCorrectOptions } from '../../functions/normalize-auto-correct-options';
 
 /**
  * Editor-side Editing helpers (parity §2): selection highlights

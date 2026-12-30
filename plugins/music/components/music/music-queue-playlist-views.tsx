@@ -1,3 +1,6 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { Button } from '@dockflow/lib/components/ui/button';
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import {
   ChevronDown,
@@ -13,25 +16,19 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  dedupeQueue,
-  emptyQueue,
-  type MusicQueueItem,
-  type MusicQueueState,
-  moveQueueItem,
-  queueDurationMs,
-  queueItemOrigin,
-  queueTiming,
-  removeQueueItem,
-  shuffleQueue,
-} from '../../functions/music-queue';
-import {
-  clearQueuedItems,
-  type MusicQueueDepthPrefs,
-  parseQueueDepthPrefs,
-  queueSummary,
-  returnToContextIndex,
-} from '../../functions/music-queue-depth';
+import { clearQueuedItems } from '@/lib/clear-queued-items';
+import { dedupeQueue } from '@/lib/dedupe-queue';
+import { moveQueueItem } from '@/lib/move-queue-item';
+import { queueTiming } from '@/lib/music-queue-depth-queue-timing';
+import { parseQueueDepthPrefs } from '@/lib/parse-queue-depth-prefs';
+import { queueDurationMs } from '@/lib/queue-duration-ms';
+import { queueItemOrigin } from '@/lib/queue-item-origin';
+import { queueSummary } from '@/lib/queue-summary';
+import { removeQueueItem } from '@/lib/remove-queue-item';
+import { returnToContextIndex } from '@/lib/return-to-context-index';
+import { shuffleQueue } from '@/lib/shuffle-queue';
+import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '../../functions/music-queue';
+import type { MusicQueueDepthPrefs } from '../../functions/music-queue-depth';
 
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';
@@ -39,7 +36,7 @@ export function formatMusicDuration(ms: number | null | undefined): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-interface QueueViewProps {
+export interface QueueViewProps {
   queue: MusicQueueState;
   /** Playhead inside the current item, for remaining/end-time (slice 43). */
   positionMs?: number;
@@ -304,7 +301,7 @@ export interface MusicPlaylistTrack {
   durationMs: number | null;
 }
 
-interface PlaylistViewProps {
+export interface PlaylistViewProps {
   name: string;
   trackIds: number[];
   tracks: MusicPlaylistTrack[];

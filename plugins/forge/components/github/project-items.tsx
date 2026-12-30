@@ -6,7 +6,8 @@ import { useMutation } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fieldValueOf, type ProjectField, type ProjectItem } from '../../functions/github-projects';
+import { fieldValueOf } from '@/lib/field-value-of';
+import type { ProjectField, ProjectItem } from '../../functions/github-projects';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {
   githubErrorToast,
@@ -18,7 +19,7 @@ import {
 
 /** Project item card + inline field editor (parity slice 11). */
 
-type Navigate = (route: import('../../functions/github-route').GitHubRoute) => void;
+export type Navigate = (route: import('../../functions/github-route').GitHubRoute) => void;
 
 function splitFullName(fullName: string): { owner: string; repo: string } | null {
   const [owner, repo] = fullName.trim().split('/');

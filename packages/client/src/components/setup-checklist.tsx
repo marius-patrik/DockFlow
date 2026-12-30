@@ -1,3 +1,4 @@
+import { STORAGE_KEY } from '@dockflow/lib/panel-ux/query-history-storage';
 import { useState } from 'react';
 import {
   Check,
@@ -14,7 +15,7 @@ import { useSession } from '@/lib/auth-client';
 import { openPanel } from '@/lib/layout';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { useAppStore } from '@/store/app-store';
-import { type ChecklistState, SETUP_CHECKLIST_CHANGED_EVENT, STORAGE_KEY } from './SetupChecklist';
+import { type ChecklistState, SETUP_CHECKLIST_CHANGED_EVENT } from './SetupChecklist';
 import { loadState } from './SetupChecklist-load-state';
 import { useSetupStatus } from './use-setup-status';
 

@@ -27,7 +27,7 @@ export function newRemoteServerSession(serverId: string, now: number): RemoteSer
   return { serverId, status: 'disconnected', verifiedUsername: null, error: null, updatedAt: now };
 }
 
-const TRANSITIONS: Record<RemoteServerSessionStatus, RemoteServerSessionStatus[]> = {
+export const TRANSITIONS: Record<RemoteServerSessionStatus, RemoteServerSessionStatus[]> = {
   disconnected: ['connecting'],
   connecting: ['authenticating', 'error', 'disconnected'],
   authenticating: ['connected', 'error', 'disconnected'],

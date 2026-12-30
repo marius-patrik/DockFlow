@@ -1,3 +1,6 @@
+import { applyUpdate } from './apply-update';
+import { asRecord } from './as-record';
+import { blocksToParts } from './blocks-to-parts';
 /** Part 2 of 2 — split from ../acp-view.tsx; entry re-exports all parts. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -38,7 +41,6 @@ import { MessageView, TypingIndicator } from '../message-view';
 import { SuggestedPrompts } from '../suggested-prompts';
 import { useAgentDraft } from '../use-agent-draft';
 import type { AcpViewProps, Block, PermissionRequest, Phase } from './part-01';
-import { applyUpdate, asRecord, blocksToParts } from './part-01';
 
 export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const { t } = useTranslation();

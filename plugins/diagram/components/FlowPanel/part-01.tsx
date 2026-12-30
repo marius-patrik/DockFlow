@@ -1,3 +1,4 @@
+import { getDiagramHost } from '../diagram-host/get-diagram-host';
 /** Part 1 of 1 — split from ../FlowPanel.tsx; entry re-exports all parts. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';

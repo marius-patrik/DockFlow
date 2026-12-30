@@ -3,6 +3,7 @@ import { AudioLines, Download } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { adaptiveProfile } from '@/lib/adaptive-profile';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 28: Formats & codecs view — catalogue with playback

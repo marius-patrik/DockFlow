@@ -1,3 +1,4 @@
+import type { tiptapStatistics } from '../functions/tiptap-statistics';
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
 
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
@@ -25,11 +26,7 @@ import {
   PAPER_SIZES,
   type PaperSizeId,
 } from '../functions/document';
-import {
-  DOCUMENT_TEMPLATES,
-  type DocumentTemplateId,
-  type tiptapStatistics,
-} from '../functions/templates';
+import { DOCUMENT_TEMPLATES, type DocumentTemplateId } from '../functions/templates';
 import type { SaveStatus } from './DocumentPanel';
 import type { DocumentSidebarTab } from './document/DocumentSidebar';
 import { toolbarAnimatedIcon } from './pdf/animated-icon';

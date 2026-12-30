@@ -49,9 +49,9 @@ import {
   useInvalidateGitHub,
 } from './shared';
 
-type GistFilter = 'own' | 'starred';
+export type GistFilter = 'own' | 'starred';
 
-interface FileDraft {
+export interface FileDraft {
   key: string;
   filename: string;
   content: string;

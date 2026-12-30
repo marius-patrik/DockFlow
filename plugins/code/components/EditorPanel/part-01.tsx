@@ -1,3 +1,14 @@
+import { resolveFileSaveOptions } from '@dockflow/plugin-preferences/functions/resolve-file-save-options';
+import { consumePendingReveal } from '@/lib/consume-pending-reveal';
+import { fileSearchSuggestions } from '@/lib/file-search-suggestions';
+import { formatCursor } from '@/lib/format-cursor';
+import { registerMonacoClipboard } from '@/lib/register-monaco-clipboard';
+import { useMonacoOptions } from '@/lib/use-monaco-options';
+import { useMonacoTheme } from '@/lib/use-monaco-theme';
+import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
+import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
+import { setUserSnippets } from '../../functions/snippets/set-user-snippets';
+import { getCodeHost } from '../code-host/get-code-host';
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
 import { FilePenLine, FileText, Lock, Redo, Undo } from '@dockflow/lib/components/AnimatedIcon';
@@ -11,7 +22,6 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import {
   type CursorState,
   type EditorEncoding,
-  formatCursor,
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@dockflow/lib/editor-status';
@@ -19,10 +29,7 @@ import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadc
 import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
 import { findMatchRanges } from '@dockflow/plugin-explorer/functions/workspace-search/find-match-ranges';
 import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
-import {
-  applyFileSaveOptions,
-  resolveFileSaveOptions,
-} from '@dockflow/plugin-preferences/functions/apply-file-save-options';
+import { applyFileSaveOptions } from '@dockflow/plugin-preferences/functions/apply-file-save-options';
 import { associatedLanguage as associatedLanguageGlob } from '@dockflow/plugin-preferences/functions/associated-language';
 import {
   hotExitEnabled,
@@ -42,9 +49,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
+
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
+
 import { externalChangeState } from '../../functions/editor/external-change-state';
 import { registerEditorActions } from '../../functions/editor-actions';
 import { editorScrollSync } from '../../functions/editor-scroll-sync/editor-scroll-sync';
@@ -54,18 +61,10 @@ import {
   lspServerForLanguage,
   workspaceFileUri,
 } from '../../functions/lsp-client';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '../../functions/monaco';
-import {
-  consumePendingReveal,
-  REVEAL_LINE_EVENT,
-  type RevealLineRequest,
-  scanSymbols,
-} from '../../functions/outline';
+
+import { REVEAL_LINE_EVENT, type RevealLineRequest, scanSymbols } from '../../functions/outline';
 import { parseCodeSnippets, SNIPPETS_PATH } from '../../functions/snippets/parse-code-snippets';
-import {
-  registerSnippetCompletions,
-  setUserSnippets,
-} from '../../functions/snippets/register-snippet-completions';
+import { registerSnippetCompletions } from '../../functions/snippets/register-snippet-completions';
 import { buildEditorStatusItems } from '../editor-status-items';
 
 export type RevealableEditor = {

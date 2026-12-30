@@ -202,7 +202,7 @@ export function AccountHostMenu() {
   );
 }
 
-const MANAGE_HOSTS_EVENT = 'dockflow:manage-hosts';
+export const MANAGE_HOSTS_EVENT = 'dockflow:manage-hosts';
 
 function openManageHostsDialog(): void {
   window.dispatchEvent(new CustomEvent(MANAGE_HOSTS_EVENT));

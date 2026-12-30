@@ -30,7 +30,7 @@ import { virtualWindow } from '@/lib/perf/virtual-window';
 import { playlistTotals } from '@/lib/playlist-totals';
 import { promptText } from '@/lib/prompt/prompt-text';
 import { sortPlaylistRows } from '@/lib/sort-playlist-rows';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useContextActions } from '@/lib/use-context-actions';
 import type { QueueItem } from '@/lib/video-open';
 import {

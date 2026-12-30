@@ -8,12 +8,11 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { parseRecentSearches, pushRecentSearch } from '@/lib/music-discovery';
+import { normaliseSections } from '@/lib/normalise-sections';
+import { orderHomeSections } from '@/lib/order-home-sections';
 import { useSetting } from '@/lib/settings';
-import {
-  MUSIC_HOME_SECTIONS,
-  normaliseSections,
-  orderHomeSections,
-} from '../../functions/music-settings';
+import { MUSIC_HOME_SECTIONS } from '../../functions/music-settings';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 15: Discover view — instant typo-tolerant global search

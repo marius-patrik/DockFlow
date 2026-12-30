@@ -11,6 +11,7 @@ import { getMusicNowPlaying } from '@/lib/get-music-now-playing';
 import { requestMusicPlayback } from '@/lib/request-music-playback';
 import { runMusicShellCommand } from '@/lib/run-music-shell-command';
 import { subscribeMusicNowPlaying } from '@/lib/subscribe-music-now-playing';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Compact Music view for the sidebar lower section (slice 22): the

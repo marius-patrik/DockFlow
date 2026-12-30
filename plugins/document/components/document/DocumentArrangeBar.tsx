@@ -4,28 +4,28 @@ import type { PageSetup } from '@dockflow/lib/document-types';
 import type { Editor } from '@tiptap/react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { alignRects } from '../../functions/align-rects';
+import { applyPositionPreset } from '../../functions/apply-position-preset';
 import {
   type AlignMode,
   type AlignTarget,
   ARRANGE_NODE_KINDS,
   ARRANGE_WRAPS,
-  alignRects,
-  applyPositionPreset,
-  collectDocumentObjects,
-  distributeRects,
-  flipArrange,
-  groupObjects,
-  isDefaultArrange,
-  moveZOrder,
-  normalizeObjectArrange,
   type ObjectArrange,
   type ObjectRect,
   POSITION_PRESETS,
-  rotateArrange,
   WRAP_SIDES,
   type ZOrderMove,
 } from '../../functions/arrange';
+import { collectDocumentObjects } from '../../functions/collect-document-objects';
+import { distributeRects } from '../../functions/distribute-rects';
+import { flipArrange } from '../../functions/flip-arrange';
+import { groupObjects } from '../../functions/group-objects';
+import { isDefaultArrange } from '../../functions/is-default-arrange';
 import { resolveLayout } from '../../functions/layout';
+import { moveZOrder } from '../../functions/move-z-order';
+import { normalizeObjectArrange } from '../../functions/normalize-object-arrange';
+import { rotateArrange } from '../../functions/rotate-arrange';
 
 /**
  * Arrange section of the Layout bar (.agents/requirements/document-arrange.md):

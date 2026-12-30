@@ -1,3 +1,6 @@
+import { cherryPickGuidance } from '@/lib/cherry-pick-guidance';
+import { commitSubject } from '@/lib/commit-subject';
+import { revertGuidance } from '@/lib/revert-guidance';
 /** Part 2 of 2 — split from ../refs.tsx; entry re-exports all parts. */
 
 import {
@@ -25,12 +28,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { BadgeCheck, Plus, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  type CommitOpTarget,
-  cherryPickGuidance,
-  commitSubject,
-  revertGuidance,
-} from '../../../functions/github-commit-ops';
+import type { CommitOpTarget } from '../../../functions/github-commit-ops';
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { prFileStatusLabel } from '../pr-files';

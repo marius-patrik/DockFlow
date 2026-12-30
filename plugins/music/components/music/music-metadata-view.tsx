@@ -11,6 +11,7 @@ import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { deriveSortName, splitArtists } from '../../functions/music-metadata-depth';
+import { getMusicHost } from '../music-host/get-music-host';
 
 type UndoEntries = Array<Record<string, unknown>>;
 

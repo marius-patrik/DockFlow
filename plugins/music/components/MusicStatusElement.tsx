@@ -12,6 +12,7 @@ import { formatNowPlaying } from '@/lib/format-now-playing';
 import { getMusicNowPlaying } from '@/lib/get-music-now-playing';
 import { runMusicShellCommand } from '@/lib/run-music-shell-command';
 import { subscribeMusicNowPlaying } from '@/lib/subscribe-music-now-playing';
+import { getMusicHost } from './music-host/get-music-host';
 
 export function MusicStatusElement() {
   const { t } = useTranslation();

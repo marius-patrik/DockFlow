@@ -11,6 +11,7 @@ import {
   type MarginPreset,
   PAPER_SIZES,
   type PageSetupPatch,
+  type SheetBackgroundPicture,
 } from '../../functions/sheet-page-setup';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';

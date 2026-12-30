@@ -5,6 +5,7 @@ import {
   nodeSubpaths,
   normalizeDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
+import type { VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model/model-entities';
 import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
 import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/paint-base-color';
 import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
@@ -27,6 +28,25 @@ import {
   PDFString,
   rgb,
   StandardFonts,
+,
+  appendBezierCurve,
+  closePath,
+  cmyk,
+  lineTo,
+  LineCapStyle,
+  LineJoinStyle,
+  PDFOperator,
+  PDFOperatorNames,
+  popGraphicsState,
+  pushGraphicsState,
+  setDashPattern,
+  setFillingCmykColor,
+  setFillingRgbColor,
+  setLineCap,
+  setLineJoin,
+  setLineWidth,
+  setStrokingCmykColor,
+  setStrokingRgbColor,
 } from 'pdf-lib';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from '../json-object-within-bytes';

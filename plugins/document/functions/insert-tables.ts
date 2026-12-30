@@ -31,9 +31,9 @@ export interface TableBlock {
   }>;
 }
 
-const PX_PER_CM = 96 / 2.54;
+export const PX_PER_CM = 96 / 2.54;
 /** Text width the fit-to-window behaviour shares out (A4, default margins). */
-const WINDOW_WIDTH_CM = 16;
+export const WINDOW_WIDTH_CM = 16;
 
 function clampInt(value: unknown, min: number, max: number, fallback: number): number {
   const n = typeof value === 'number' ? value : Number(value);
@@ -165,7 +165,7 @@ export function textToTableRows(
   return rows.map((row) => [...row, ...Array(columns - row.length).fill('')]);
 }
 
-interface AnyNode {
+export interface AnyNode {
   type?: string | undefined;
   text?: string | undefined;
   content?: AnyNode[] | undefined;
@@ -223,7 +223,7 @@ export interface QuickTableParams {
   monthLabel?: string | undefined;
 }
 
-const DEFAULT_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const DEFAULT_WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 /** Monday-first month grid: weekday header + week rows of day numbers. */
 export function calendarRows(

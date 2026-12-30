@@ -1,15 +1,15 @@
 import {
-  convertEol,
-  convertIndentation,
-  detectEol,
   EDITOR_ENCODINGS,
   EDITOR_LANGUAGES,
   type EditorEncoding,
   encodingLabel,
-  indentationLabel,
   languageDisplayName,
 } from '@dockflow/lib/editor-status';
 import type { ToolbarStatusItem } from '@dockflow/lib/toolbar';
+import { convertEol } from '@/lib/convert-eol';
+import { convertIndentation } from '@/lib/convert-indentation';
+import { detectEol } from '@/lib/detect-eol';
+import { indentationLabel } from '@/lib/indentation-label';
 import { updateSettingsValues } from '@/lib/settings';
 
 /**

@@ -9,8 +9,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isValidActionsName } from '@/lib/is-valid-actions-name';
 import {
-  isValidActionsName,
   ORG_BASE_PERMISSIONS,
   ORG_CREATION_TYPES,
   ORG_PRIVILEGE_FIELDS,

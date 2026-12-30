@@ -22,6 +22,7 @@ import { toggleLibraryRoot } from '@/lib/toggle-library-root';
 import { toggleSection } from '@/lib/toggle-section';
 import { toggleTrackColumn } from '@/lib/toggle-track-column';
 import { OFFLINE_QUALITIES } from '../../functions/music-offline';
+import { getMusicHost } from '../music-host/get-music-host';
 
 /**
  * Music slice 20: Settings & customisation view. Every control writes

@@ -1,3 +1,4 @@
+import { sortIndices } from '../../functions/sort-indices';
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 
 import { bindingFromEvent, getBindingOverrides, registerCommand } from '@dockflow/lib/keybindings';
@@ -16,7 +17,7 @@ import {
   SHORTCUT_CATEGORIES,
   shortcutById,
 } from '../../functions/keyboard-shortcuts';
-import { type SortDirection, type SortKeyType, sortIndices } from '../../functions/sort-paragraphs';
+import type { SortDirection, SortKeyType } from '../../functions/sort-paragraphs';
 import { linkedStyleForSelection } from '../../functions/style-sets/linked-style-for-selection';
 import { nextStyleId } from '../../functions/style-sets/next-style-id';
 import {

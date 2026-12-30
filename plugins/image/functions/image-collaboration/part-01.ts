@@ -70,6 +70,13 @@ export interface MentionNotification {
   readAt: string | null;
 }
 
+export interface PresenceRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface PresenceEntry {
   userId: string;
   name: string;

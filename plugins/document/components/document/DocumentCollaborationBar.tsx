@@ -10,30 +10,30 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  type ActivityEvent,
-  acquireLock,
-  activityFor,
-  appendActivity,
-  type Checkout,
-  canEditDocument,
-  defaultShareLink,
-  joinPresence,
-  lockKey,
-  makeAuthor,
-  type PresenceSession,
-  type RangeLock,
-  releaseLock,
-  remoteCaretFlags,
-  type ShareLink,
-  type ShareRole,
-  shareLinkStatus,
+import { acquireLock } from '../../functions/acquire-lock';
+import { activityFor } from '../../functions/activity-for';
+import { appendActivity } from '../../functions/append-activity';
+import { canEditDocument } from '../../functions/can-edit-document';
+import type {
+  ActivityEvent,
+  Checkout,
+  PresenceSession,
+  RangeLock,
+  ShareLink,
+  ShareRole,
 } from '../../functions/collaboration';
-import { diffTextOps } from '../../functions/collaboration-transport';
 import {
   connectDocumentCollaboration,
   type DocumentCollaborationConnection,
 } from '../../functions/connect-document-collaboration';
+import { defaultShareLink } from '../../functions/default-share-link';
+import { diffTextOps } from '../../functions/diff-text-ops';
+import { joinPresence } from '../../functions/join-presence';
+import { lockKey } from '../../functions/lock-key';
+import { makeAuthor } from '../../functions/make-author';
+import { releaseLock } from '../../functions/release-lock';
+import { remoteCaretFlags } from '../../functions/remote-caret-flags';
+import { shareLinkStatus } from '../../functions/share-link-status';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 export const COLLABORATION_SETTINGS_KEY = 'dockflow-document-collaboration';

@@ -1,5 +1,6 @@
+import { STORAGE_KEY } from '@dockflow/lib/panel-ux/query-history-storage';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { type ChecklistState, STORAGE_KEY } from './SetupChecklist';
+import type { ChecklistState } from './SetupChecklist';
 
 export function loadState(): ChecklistState {
   try {

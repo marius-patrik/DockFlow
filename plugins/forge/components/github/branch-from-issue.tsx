@@ -21,8 +21,9 @@ import { validateRequiredText } from '@dockflow/lib/form-errors/validate-require
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { issueBranchName } from '@/lib/issue-branch-name';
 import { githubCreatePrefill } from '../../functions/github-create-prefill';
-import { issueBranchName } from '../../functions/github-remote';
+
 import { getForgeHost } from '../forge-host/get-forge-host';
 
 /**

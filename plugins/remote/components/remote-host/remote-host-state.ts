@@ -94,6 +94,7 @@ export const remoteHostState: { host: RemoteHost } = {
   host: {
     useSession: () => ({ data: null, isPending: false }),
     useRemoteApi: () => unregisteredApi,
+    useClient: () => unregisteredHelper('useClient'),
     openPanel: () => unregisteredHelper('openPanel'),
     useHostSwitcherPlaced: () => false,
     setAuthDialogOpen: () => unregisteredHelper('setAuthDialogOpen'),

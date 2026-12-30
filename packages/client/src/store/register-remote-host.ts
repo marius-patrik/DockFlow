@@ -11,7 +11,7 @@ import type {
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { openPanel, type PanelId } from '@/lib/layout';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
+import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 import './register-shell-host';
 
@@ -118,6 +118,16 @@ registerRemoteHost({
       }),
       [trpc],
     );
+  },
+  useClient: () => {
+    const client = useTRPCClient();
+    return {
+      hosts: {
+        list: {
+          query: (input) => client.hosts.list.query(input),
+        },
+      },
+    };
   },
   openPanel: (id) => openPanel(id as PanelId),
   useHostSwitcherPlaced: () =>

@@ -15,10 +15,17 @@ import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { blankDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { syncCadProject } from '@dockflow/server/cad-project-metadata';
+import { ensureConversationParticipant, listConversationParticipants } from '@dockflow/server/conversation-participants';
+import { pdfAnnotations } from '@dockflow/server/db/pdf-schema';
+import { assignNodeTag } from '@dockflow/server/node-comments-tags';
+import { revokeShareLink } from '@dockflow/server/node-sharing';
+import { syncDocumentSubtype, syncSheetSubtype } from '@dockflow/server/node-subtypes';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import sharp from 'sharp';
 import { agentRouter } from '../../packages/server/src/agent';
+import { allocateAgentSeq } from '../../packages/server/src/agent/allocate-agent-seq';
 import { ensureAgentSeq } from '../../packages/server/src/agent/ensure-agent-seq';
 import { appendDocUpdate } from '../../packages/server/src/append-doc-update';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
@@ -27,10 +34,6 @@ import { backfillNodes } from '../../packages/server/src/backfill-nodes';
 import { blenderRouter } from '../../packages/server/src/blender';
 import { blobStorageKey } from '../../packages/server/src/blob-storage-key';
 import { type BlobStore, LocalBlobStore } from '../../packages/server/src/blob-store';
-import {
-  completeMultipartBlobUpload,
-  initiateMultipartBlobUpload,
-} from '../../packages/server/src/blob-upload';
 import { listBrowserBookmarks } from '../../packages/server/src/browser/list-browser-bookmarks';
 import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
 import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
@@ -61,7 +64,7 @@ import {
   nodeTags,
   tags,
 } from '../../packages/server/src/db/node-comments-tags-schema';
-import { sheetCells, sheetTabs } from '../../packages/server/src/db/node-subtypes-schema';
+import { documents, sheetCells, sheets, sheetTabs } from '../../packages/server/src/db/node-subtypes-schema';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import {
   agentMessages,
@@ -113,7 +116,7 @@ import { ensureUserWorkspace } from '../../packages/server/src/ensure-user-works
 import { fileNodeId } from '../../packages/server/src/file-node-id';
 import { syncGitRepoMirror } from '../../packages/server/src/git-repo-mirror';
 import { illustratorRouter } from '../../packages/server/src/illustrator';
-import { initiateMultipartBlobUpload } from '../../packages/server/src/initiate-multipart-blob-upload';
+import { initiateMultipartBlobUpload, initiateMultipartBlobUpload } from '../../packages/server/src/initiate-multipart-blob-upload';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
 import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
 import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';

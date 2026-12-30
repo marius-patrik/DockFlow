@@ -1,11 +1,9 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Node } from '@tiptap/react';
-import {
-  type DocumentShape,
-  normalizeDocumentShape,
-  shapeBoxStyle,
-  shapeSvg,
-} from '../../functions/shapes';
+import { normalizeDocumentShape } from '../../functions/normalize-document-shape';
+import { shapeBoxStyle } from '../../functions/shape-box-style';
+import { shapeSvg } from '../../functions/shape-svg';
+import type { DocumentShape } from '../../functions/shapes';
 import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**

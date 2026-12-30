@@ -1,10 +1,5 @@
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
-import { useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
 import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
-import {
-  parseGithubRemote,
-  pullRequestPrefill,
-} from '@dockflow/plugin-forge/functions/github-remote';
 import type {
   GitApi,
   GitMutationProcedure,
@@ -13,12 +8,17 @@ import type {
 import { registerGitHost } from '@dockflow/plugin-git/components/git-host/register-git-host';
 import { useMemo } from 'react';
 import { InlineAiAssist } from '@/components/InlineAiAssist';
-import { PanelEmpty } from '@/components/PanelStates';
+import { PanelEmpty } from '@/components/panel-empty';
 import { useSession } from '@/lib/auth-client';
-import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { makeContextItem } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout';
 import type { PanelId } from '@/lib/layout/panel-ids';
+import { parseGithubRemote } from '@/lib/parse-github-remote';
+import { pullRequestPrefill } from '@/lib/pull-request-prefill';
+import { sendItemsToComposer } from '@/lib/send-items-to-composer';
 import { type RouterInputs, type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useMonacoOptions } from '@/lib/use-monaco-options';
+import { useMonacoTheme } from '@/lib/use-monaco-theme';
 import { useAppStore } from './app-store';
 import './register-shell-host';
 

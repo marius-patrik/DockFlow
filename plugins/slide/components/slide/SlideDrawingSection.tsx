@@ -5,23 +5,19 @@ import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  alignShapes,
-  distributeShapes,
-  EFFECT_PRESETS,
-  galleryShape,
-  groupMemberIds,
-  groupShapes,
-  moveShapeInZOrder,
-  pushRecentShape,
-  QUICK_STYLES,
-  quickStylePatch,
-  rotateShapes,
-  SHAPE_CATEGORIES,
-  searchShapeGallery,
-  selectionPaneRows,
-  ungroupShapes,
-} from '../../functions/slide-drawing';
+import { alignShapes } from '@/lib/align-shapes';
+import { distributeShapes } from '@/lib/distribute-shapes';
+import { galleryShape } from '@/lib/gallery-shape';
+import { groupMemberIds } from '@/lib/group-member-ids';
+import { groupShapes } from '@/lib/group-shapes';
+import { moveShapeInZOrder } from '@/lib/move-shape-in-z-order';
+import { pushRecentShape } from '@/lib/push-recent-shape';
+import { quickStylePatch } from '@/lib/quick-style-patch';
+import { rotateShapes } from '@/lib/rotate-shapes';
+import { searchShapeGallery } from '@/lib/search-shape-gallery';
+import { selectionPaneRows } from '@/lib/selection-pane-rows';
+import { ungroupShapes } from '@/lib/ungroup-shapes';
+import { EFFECT_PRESETS, QUICK_STYLES, SHAPE_CATEGORIES } from '../../functions/slide-drawing';
 import type { Slide, SlideDeck, SlideShape } from '../../functions/slide-model';
 import type { AlignMode, ArrangeMode } from '../../functions/slide-operations';
 

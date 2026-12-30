@@ -2,13 +2,11 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TextSelection } from '@tiptap/pm/state';
 import { type Editor, useEditor } from '@tiptap/react';
-import {
-  type AutoCorrectOptions,
-  autoCorrectBeforeCursor,
-  paragraphRangeAt,
-  sentenceRangeAt,
-  wordRangeAt,
-} from '../../functions/autocorrect';
+import { autoCorrectBeforeCursor } from '../../functions/auto-correct-before-cursor';
+import type { AutoCorrectOptions } from '../../functions/autocorrect';
+import { paragraphRangeAt } from '../../functions/paragraph-range-at';
+import { sentenceRangeAt } from '../../functions/sentence-range-at';
+import { wordRangeAt } from '../../functions/word-range-at';
 import type { DocumentApi } from '../document-host/document-host-types';
 import { followDocumentLink } from './DocumentLinksBar';
 import { preparePictureNode } from './DocumentPictureBar';

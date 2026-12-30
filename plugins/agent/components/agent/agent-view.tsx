@@ -157,7 +157,7 @@ export function GatewayAlert({ gateway }: { gateway: GatewayModels | undefined }
   return null;
 }
 
-interface AgentErrorState {
+export interface AgentErrorState {
   code?: string | undefined;
   message: string;
 }

@@ -1,4 +1,5 @@
 import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { exportProgress as exportProgressCalc } from '@dockflow/lib/panel-ux/export-progress';
 import { exportScheduleNextRun } from '@dockflow/lib/panel-ux/export-schedule-next-run';
 import {
   formatRowCopy,
@@ -6,7 +7,7 @@ import {
   type RowCopyFormat,
 } from '@dockflow/lib/panel-ux/format-row-copy';
 import { formatRowsExport, type RowsExportFormat } from '@dockflow/lib/panel-ux/format-rows-export';
-import { gridCellTarget } from '@dockflow/lib/panel-ux/grid-cell-target';
+import { type GridCellPosition, gridCellTarget } from '@dockflow/lib/panel-ux/grid-cell-target';
 import { parseExportSchedules } from '@dockflow/lib/panel-ux/parse-export-schedules';
 import type { RowFilterCondition } from '@dockflow/lib/panel-ux/row-filter-condition';
 import { rowsExportFileName } from '@dockflow/lib/panel-ux/rows-export-file-name';
@@ -67,7 +68,7 @@ import { readClipboardText, registerClipboardProvider, writeClipboardText } from
 import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { virtualWindow } from '@/lib/perf/virtual-window';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useContextActions } from '@/lib/use-context-actions';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useToolbarFocus } from '@/lib/use-toolbar-focus';

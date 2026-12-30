@@ -50,7 +50,7 @@ import { getForgeHost } from '../forge-host/get-forge-host';
 import { PinnedItemsNote } from './explore';
 import { relativeTime, splitRepo } from './shared';
 
-type Navigate = (route: GitHubRoute) => void;
+export type Navigate = (route: GitHubRoute) => void;
 
 function RepoRows({
   items,

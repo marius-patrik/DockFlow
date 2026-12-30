@@ -1,23 +1,31 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import { endpointCredentials } from '@dockflow/lib/remote-servers/active-endpoint';
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, HardDrive, QrCode, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/numeric-input';
+import { collectionRef } from '@/lib/collection-ref';
+import { connectionAllowsDownload } from '@/lib/connection-allows-download';
+import { formatOfflineBytes } from '@/lib/format-offline-bytes';
+import { isOfflineQuality } from '@/lib/is-offline-quality';
+import { planEviction } from '@/lib/plan-eviction';
+import { resolveMusicSettings } from '@/lib/resolve-music-settings';
 import { getSettingsValues } from '@/lib/settings';
+import { summarizeCachedDownloads } from '@/lib/summarize-cached-downloads';
 import {
   type CachedDownload,
-  collectionRef,
-  connectionAllowsDownload,
-  formatOfflineBytes,
-  isOfflineQuality,
   OFFLINE_QUALITIES,
   type OfflineQuality,
   type OfflineScopeKind,
-  planEviction,
-  summarizeCachedDownloads,
 } from '../../functions/music-offline';
-import { resolveMusicSettings } from '../../functions/music-settings';
+import { getMusicHost } from '../music-host/get-music-host';
+
 import {
   clearOfflineCache,
   downloadToOfflineCache,

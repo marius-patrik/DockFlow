@@ -17,7 +17,9 @@ import { cn } from 'cn';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { defaultDependabotConfig, validateDependabotConfig } from '../../functions/github-security';
+import { defaultDependabotConfig } from '@/lib/default-dependabot-config';
+import { validateDependabotConfig } from '@/lib/validate-dependabot-config';
+
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {
   SecuritySectionScroll as SectionScroll,
@@ -522,7 +524,7 @@ export function CodeqlSection({ fullName }: { fullName: string }) {
   );
 }
 
-type BypassStatusFilter = 'all' | 'open' | 'approved' | 'denied' | 'expired';
+export type BypassStatusFilter = 'all' | 'open' | 'approved' | 'denied' | 'expired';
 
 export function BypassRequestsSection({ fullName }: { fullName: string }) {
   const { t } = useTranslation();

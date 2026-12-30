@@ -1,3 +1,4 @@
+import { Palette } from './diagram/diagram-palette';
 import '@xyflow/react/dist/style.css';
 import { X } from '@dockflow/lib/components/AnimatedIcon';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -23,7 +24,6 @@ import { type DEdge, type DNode, EditorContext } from './diagram/diagram-types';
 import { DIAGRAM_VISUAL_CSS } from './diagram/diagram-visual-css';
 import { Inspector } from './diagram/Inspector';
 import { marker } from './diagram/marker';
-import { Palette } from './diagram/Palette';
 
 export type { DiagramVisualEditorProps } from './DiagramVisualEditor/use-diagram-visual-editor';
 

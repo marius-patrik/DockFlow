@@ -7,6 +7,10 @@
  * work across regions wherever the tab is docked or floating.
  */
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { setSelectedShellInstance } from '@dockflow/lib/shell-host/set-selected-shell-instance';
+import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
+import { useSelectedShellInstance } from '@dockflow/lib/shell-host/use-selected-shell-instance';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';

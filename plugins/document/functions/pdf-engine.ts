@@ -1,4 +1,4 @@
-import type { PDFDocumentProxy } from 'pdfjs-dist';
+import type { PDFDocumentProxy, TextLayer } from 'pdfjs-dist';
 import type { PdfRect } from './pdf';
 
 export type { PDFDocumentProxy, TextLayer };

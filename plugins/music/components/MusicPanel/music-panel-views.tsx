@@ -1,3 +1,6 @@
+import { filterExplicit } from '@/lib/filter-explicit';
+import { MusicSmartPlaylistBuilder } from '../music/music-smart-playlist-builder';
+import { formatDuration } from './format-duration';
 /** Music panel queue, playlist, browse and lyrics views (split from ../MusicPanel.tsx). */
 
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
@@ -8,10 +11,9 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import { promptText } from '@/lib/prompt/prompt-text';
-import { filterExplicit } from '../../functions/music-settings';
+
 import { MusicPlaylistView, MusicQueueView } from '../music/music-queue-playlist-views';
-import { MusicSmartPlaylistBuilder } from '../music/music-smart-playlist';
-import { formatDuration } from './shared';
+
 import type { MusicPanelContext } from './use-music-panel';
 
 export function MusicPanelViews({ ctx }: { ctx: MusicPanelContext }) {

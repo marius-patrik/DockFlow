@@ -7,7 +7,18 @@ import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Ban, ChevronDown, Download, Play, RotateCcw, Trash2 } from 'lucide-react';
+import {
+  Ban,
+  CheckCircle2,
+  ChevronDown,
+  Download,
+  LoaderCircle,
+  Play,
+  PlayCircle,
+  RotateCcw,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getForgeHost } from '../../forge-host/get-forge-host';

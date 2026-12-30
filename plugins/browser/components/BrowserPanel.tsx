@@ -26,6 +26,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { registerBrowserFrame } from '@/lib/register-browser-frame';
 import {
   detectDockflowExtension,
   dispatchOpenPdf,
@@ -44,7 +45,7 @@ import {
   openBrowserTab,
   recordLocalBrowserTab,
 } from '../functions/browser-engine';
-import { registerBrowserFrame } from '../functions/browser-frame-registry';
+
 import { iframeAllow } from '../functions/browser-permissions/iframe-allow';
 import { parseSitePermissions } from '../functions/browser-permissions/parse-site-permissions';
 import { recordSitePermission } from '../functions/browser-permissions/record-site-permission';
