@@ -47,7 +47,7 @@ describe('import boundaries: plugin zone', () => {
     expect(zoneOf(file)).toBe('plugin');
     expect(
       targetZone(
-        'packages/client/src/panels/FlowPanel/part-01.tsx',
+        'plugins/diagram/components/FlowPanel/part-01.tsx',
         '@dockflow/plugin-diagram/functions/diagram-model',
       ),
     ).toBe('plugin');
@@ -72,7 +72,7 @@ describe('import boundaries: plugin zone', () => {
     ).toEqual([]);
     expect(
       checkFile(
-        'packages/client/src/panels/FlowPanel/part-01.tsx',
+        'plugins/diagram/components/FlowPanel/part-01.tsx',
         "import { generateMermaid } from '@dockflow/plugin-diagram/functions/diagram-model';",
       ),
     ).toEqual([]);

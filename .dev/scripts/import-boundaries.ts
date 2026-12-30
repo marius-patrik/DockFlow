@@ -179,7 +179,7 @@ export function violationKey(v: Violation): string {
 function scan(): Violation[] {
   const files = [
     ...globSync('packages/{client,server,lib}/src/**/*.{ts,tsx}', { cwd: root }),
-    ...globSync('plugins/*/functions/**/*.{ts,tsx}', { cwd: root }),
+    ...globSync('plugins/*/{components,functions}/**/*.{ts,tsx}', { cwd: root }),
   ]
     .filter(
       (f) =>

@@ -13,6 +13,8 @@ export const shellHostState: {
     activeFilePath: () => null,
     dirtyFileCount: () => 0,
     setResolvedTheme: () => {},
+    resolvedTheme: () => 'dark',
+    subscribeResolvedTheme: () => () => {},
     setOmnibarLocation: () => {},
     setTabDisplay: () => {},
     setPinnedPanels: () => {},

@@ -1,10 +1,4 @@
-export function selectionTextIn(element?: HTMLElement | null): string {
-  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
-    const { selectionStart, selectionEnd, value } = element;
-    if (selectionStart !== null && selectionEnd !== null && selectionEnd > selectionStart) {
-      return value.slice(selectionStart, selectionEnd);
-    }
-    return '';
-  }
-  return window.getSelection()?.toString() ?? '';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/selection-text-in' in new code. */
+export * from '@dockflow/lib/clipboard/selection-text-in';

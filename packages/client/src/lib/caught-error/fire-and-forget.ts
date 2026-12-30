@@ -1,13 +1,4 @@
-import { reportCaughtError } from './report-caught-error';
-
-/**
- * Fire-and-forget with a safety net (PLAN row 65): the caller does
- * not await `promise`, and a rejection is reported with context
- * instead of surfacing as an unhandled rejection or being swallowed
- * by `.catch(() => undefined)`. The work itself is unchanged.
- */
-export function fireAndForget(context: string, promise: PromiseLike<unknown>): void {
-  void Promise.resolve(promise).catch((error: unknown) => {
-    reportCaughtError(context, error);
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/caught-error/fire-and-forget' in new code. */
+export * from '@dockflow/lib/caught-error/fire-and-forget';

@@ -71,9 +71,12 @@ describe('desktop console errors', () => {
   });
 
   test('diagram autosave recovers from a stale-base 409 instead of re-sending it', () => {
-    const flow = read('packages/client/src/panels/FlowPanel/part-01.tsx');
+    const flow = read('plugins/diagram/components/FlowPanel/part-01.tsx');
     expect(flow).toContain('saveWithConflictRetry(');
-    expect(flow).toContain('client.diagrams.get.query({ id: serverId })');
+    expect(flow).toContain('diagramsApi.get(serverId)');
+    expect(read('packages/client/src/store/register-diagram-host.ts')).toContain(
+      'client.diagrams.get.query({ id })',
+    );
     expect(flow).toContain('advanceSaveBase(');
   });
 

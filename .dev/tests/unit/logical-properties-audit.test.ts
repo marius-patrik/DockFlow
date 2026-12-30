@@ -13,7 +13,7 @@ import path from 'node:path';
  */
 const CONVERTED_SURFACES = [
   'packages/client/src/components/LanguageMenu.tsx',
-  'packages/client/src/components/diagram/Palette.tsx',
+  'plugins/diagram/components/diagram/Palette.tsx',
 ];
 
 const PHYSICAL =

@@ -44,10 +44,10 @@ describe('version history ring (§12)', () => {
       "recordVersion('document'",
     );
     expect(read('packages/client/src/panels/DocumentPanel.tsx')).toContain('VersionHistoryDialog');
-    expect(read('packages/client/src/panels/FlowPanel/part-01.tsx')).toContain(
+    expect(read('plugins/diagram/components/FlowPanel/part-01.tsx')).toContain(
       "recordVersion('diagram'",
     );
-    expect(read('packages/client/src/components/flow/use-flow-contributions.ts')).toContain(
+    expect(read('plugins/diagram/components/flow/use-flow-contributions.ts')).toContain(
       'mermaid.version-history',
     );
     expect(read('packages/client/src/components/profile-patch-undo.ts')).toContain(
@@ -56,7 +56,7 @@ describe('version history ring (§12)', () => {
     expect(read('packages/client/src/components/ProfileStackEditor/part-02.tsx')).toContain(
       'VersionHistoryDialog',
     );
-    expect(read('packages/client/src/lib/version-history/version-history-store.ts')).toContain(
+    expect(read('packages/lib/src/version-history/version-history-store.ts')).toContain(
       'accountMirrorKey',
     );
   });
@@ -116,7 +116,7 @@ describe('workspace backup (§12)', () => {
 describe('account mirror scoping (§12)', () => {
   test('content mirrors are account-scoped; UI prefs stay global', () => {
     for (const path of [
-      'packages/client/src/components/flow/diagram-storage.ts',
+      'plugins/diagram/components/flow/diagram-storage.ts',
       'packages/client/src/components/slide/load-local-slide-deck.ts',
       'packages/client/src/components/slide/persist-slide-deck.ts',
       'packages/client/src/panels/SheetPanel/use-sheet-panel.tsx',

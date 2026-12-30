@@ -283,7 +283,7 @@ describe('UX foundations §§5/6/8/9 (TODO row 42)', () => {
     for (const file of [
       'packages/client/src/panels/TerminalPanel.tsx',
       'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx',
-      'packages/client/src/panels/DiagramVisualEditor.tsx',
+      'plugins/diagram/components/DiagramVisualEditor.tsx',
     ]) {
       expect(read(file)).toContain('rounded-(--popover-radius)');
       expect(read(file)).toContain('shadow-(--popover-shadow)');

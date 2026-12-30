@@ -16,6 +16,9 @@ registerShellHost({
   dirtyFileCount: () =>
     Object.values(useAppStore.getState().dirtyFiles ?? {}).filter(Boolean).length,
   setResolvedTheme: (theme) => useAppStore.getState().setResolvedTheme(theme),
+  resolvedTheme: () => useAppStore.getState().resolvedTheme,
+  subscribeResolvedTheme: (listener) =>
+    useAppStore.subscribe((state) => listener(state.resolvedTheme)),
   setOmnibarLocation: (location) => useAppStore.getState().setOmnibarLocation(location),
   setTabDisplay: (display) => useAppStore.getState().setTabDisplay(display),
   setPinnedPanels: (ids) => useAppStore.getState().setPinnedPanels(ids),

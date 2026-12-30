@@ -16,8 +16,17 @@ shell tranche 2 (2026-12-30) moved settings/theme/toolbar/toast/
 Tip/AnimatedIcon/ColorPicker plus their helper closure (153 files)
 the same way, with the app store + i18n registered into lib as the
 shell host (`packages/lib/src/shell-host/`) so lib imports neither;
-diagram components/panel follow, importing `@dockflow/lib/...`
-directly). Issue #319.
+diagram tranche (2026-12-30) moved the diagram components/panel
+(components/diagram + components/flow + FlowPanel +
+DiagramVisual/CodeEditor) into `plugins/diagram/components/`
+importing `@dockflow/lib/...` directly, with the remaining shell
+closure (clipboard, omnibar, context-target, save-queue/state,
+version-history + dialog, switcher recents, FormErrorSummary)
+moved into `packages/lib` the same way; session, the server
+diagrams API, open-diagram requests and lazy Monaco reach the
+panel through a diagram-host registry the client registers before
+the panel loads, and the shell host gained resolvedTheme). Issue
+#319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

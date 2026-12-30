@@ -56,7 +56,7 @@ export const GATED_SCOPES: string[] = [
   'packages/client/src/lib/agent-attachments/',
   'packages/client/src/lib/agent-drafts/',
   'packages/lib/src/caught-error/',
-  'packages/client/src/lib/clipboard/',
+  'packages/lib/src/clipboard/',
   'packages/client/src/lib/document/',
   'packages/client/src/lib/palette/',
   'packages/lib/src/palette/',

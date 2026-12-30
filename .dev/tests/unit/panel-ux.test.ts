@@ -10,7 +10,6 @@ import {
   conversationMarkdown,
 } from '../../../packages/client/src/lib/panel-ux/conversation-markdown';
 import { countdownSeconds } from '../../../packages/client/src/lib/panel-ux/countdown-seconds';
-import { diagramSnapGuides } from '../../../packages/client/src/lib/panel-ux/diagram-snap-guides';
 import { dictationLocale } from '../../../packages/client/src/lib/panel-ux/dictation-locale';
 import { diffRows } from '../../../packages/client/src/lib/panel-ux/diff-rows';
 import { erEdges } from '../../../packages/client/src/lib/panel-ux/er-edges';
@@ -58,6 +57,7 @@ import { upsertExportSchedule } from '../../../packages/client/src/lib/panel-ux/
 import { upsertSavedQuery } from '../../../packages/client/src/lib/panel-ux/upsert-saved-query';
 import { upsertSavedThreadFilter } from '../../../packages/client/src/lib/panel-ux/upsert-saved-thread-filter';
 import { wholeTableExportFileName } from '../../../packages/client/src/lib/panel-ux/whole-table-export-file-name';
+import { diagramSnapGuides } from '../../../plugins/diagram/functions/diagram-snap-guides';
 
 describe('panel UX helpers (§20)', () => {
   test('triage keys move, clamp at ends, jump Home/End', () => {

@@ -21,6 +21,8 @@ export interface ShellHost {
   activeFilePath: (panelId: string | null | undefined) => string | null;
   dirtyFileCount: () => number;
   setResolvedTheme: (theme: 'dark' | 'light') => void;
+  resolvedTheme: () => 'dark' | 'light';
+  subscribeResolvedTheme: (listener: (theme: 'dark' | 'light') => void) => () => void;
   setOmnibarLocation: (location: OmnibarLocation) => void;
   setTabDisplay: (display: TabDisplay) => void;
   setPinnedPanels: (ids: string[]) => void;

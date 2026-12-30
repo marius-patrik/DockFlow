@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { nextSaveState } from '../../../packages/client/src/lib/save-state/next-save-state';
 import { pendingSyncConflict } from '../../../packages/client/src/lib/sync-conflict/pending-sync-conflict';
 import { saveLayoutWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-layout-with-conflict-choice';
 import { isUndoShortcut } from '../../../packages/client/src/lib/undo/is-undo-shortcut';
 import { restorePatch } from '../../../packages/client/src/lib/undo/restore-patch';
+import { nextSaveState } from '../../../packages/lib/src/save-state/next-save-state';
 
 const root = path.resolve(import.meta.dir, '../../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -21,7 +21,7 @@ describe('nextSaveState (per-surface saved state, UX §12)', () => {
 
   test('document, diagram and settings each show their own state', () => {
     expect(read('packages/client/src/panels/document-panel-toolbar.ts')).toContain('saveStatus');
-    expect(read('packages/client/src/components/flow/use-flow-contributions.ts')).toContain(
+    expect(read('plugins/diagram/components/flow/use-flow-contributions.ts')).toContain(
       'saveState',
     );
     expect(read('packages/client/src/panels/SettingsPanel/use-settings-panel.tsx')).toContain(

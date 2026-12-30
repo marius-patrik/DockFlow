@@ -290,6 +290,38 @@
       "types": "./src/workbench-options/*.ts",
       "default": "./src/workbench-options/*.ts"
     },
+    "./clipboard": {
+      "types": "./src/clipboard.ts",
+      "default": "./src/clipboard.ts"
+    },
+    "./clipboard/*": {
+      "types": "./src/clipboard/*.ts",
+      "default": "./src/clipboard/*.ts"
+    },
+    "./context-target": {
+      "types": "./src/context-target.ts",
+      "default": "./src/context-target.ts"
+    },
+    "./omnibar": {
+      "types": "./src/omnibar.ts",
+      "default": "./src/omnibar.ts"
+    },
+    "./save-queue/*": {
+      "types": "./src/save-queue/*.ts",
+      "default": "./src/save-queue/*.ts"
+    },
+    "./save-state/*": {
+      "types": "./src/save-state/*.ts",
+      "default": "./src/save-state/*.ts"
+    },
+    "./switcher/*": {
+      "types": "./src/switcher/*.ts",
+      "default": "./src/switcher/*.ts"
+    },
+    "./version-history/*": {
+      "types": "./src/version-history/*.ts",
+      "default": "./src/version-history/*.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -308,6 +340,7 @@
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-colorful": "^5.9.0",
+    "react-i18next": "^18.0.5",
     "react-resizable-panels": "^4.28.1",
     "yaml": "2.9.1"
   }

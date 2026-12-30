@@ -103,7 +103,7 @@ describe('live regions + canvas alternatives (UX §8)', () => {
   });
 
   test('diagram, PDF, image and UV canvases expose text alternatives', () => {
-    const diagram = read('packages/client/src/panels/DiagramVisualEditor.tsx');
+    const diagram = read('plugins/diagram/components/DiagramVisualEditor.tsx');
     expect(diagram).toContain('aria-describedby="diagram-canvas-summary"');
     expect(diagram).toContain("t('a11y.diagramSummary'");
     const pdf = read('packages/client/src/components/pdf/PdfPage.tsx');

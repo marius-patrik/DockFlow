@@ -102,7 +102,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     // Panel id stays 'flow' for saved-layout / pinned / start-panel compat;
     // only the user-visible title is Diagram.
     titleKey: 'diagram',
-    loader: () => import('@/panels/FlowPanel').then((module) => ({ default: module.FlowPanel })),
+    loader: () =>
+      import('@/store/register-diagram-host')
+        .then(() => import('@dockflow/plugin-diagram/components/FlowPanel'))
+        .then((module) => ({ default: module.FlowPanel })),
     loadingLabel: 'Loading Diagram…',
   },
   data: {
@@ -418,7 +421,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   remote: () => import('@/panels/RemotePanel'),
   data: () => import('@/panels/DatabasePanel'),
   agent: () => import('@/panels/AgentPanel'),
-  flow: () => import('@/panels/FlowPanel'),
+  flow: () =>
+    import('@/store/register-diagram-host').then(
+      () => import('@dockflow/plugin-diagram/components/FlowPanel'),
+    ),
   document: () => import('@/panels/DocumentPanel'),
   browser: () => import('@/panels/BrowserPanel'),
   keychain: () => import('@/panels/KeychainPanel'),

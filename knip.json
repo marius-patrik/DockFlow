@@ -26,11 +26,14 @@
         "src/account-mirror/*.ts",
         "src/brand-icons.ts",
         "src/caught-error/*.ts",
+        "src/clipboard.ts",
+        "src/clipboard/*.ts",
         "src/color/*.ts",
         "src/components/*.tsx",
         "src/components/animated-icon-set.ts",
         "src/components/ui/*.tsx",
         "src/context-menu-config.ts",
+        "src/context-target.ts",
         "src/contrast/*.ts",
         "src/dangerous-setting/*.ts",
         "src/date-time/*.ts",
@@ -56,6 +59,7 @@
         "src/notification-preferences/*.ts",
         "src/notifications.ts",
         "src/omit-undefined.ts",
+        "src/omnibar.ts",
         "src/optical-icon-stroke.ts",
         "src/os-notifications/*.ts",
         "src/palette/*.ts",
@@ -63,6 +67,8 @@
         "src/plugin/index.ts",
         "src/remote-servers/*.ts",
         "src/resolve-preferred-language.ts",
+        "src/save-queue/*.ts",
+        "src/save-state/*.ts",
         "src/setting-key-aliases.ts",
         "src/settings-defaults.ts",
         "src/settings-history/*.ts",
@@ -75,6 +81,7 @@
         "src/sound-cues/*.ts",
         "src/stringify-yaml.ts",
         "src/svg-preview-stroke-widths.ts",
+        "src/switcher/*.ts",
         "src/tab-bar-visibility/*.ts",
         "src/tab-sizing.ts",
         "src/theme-import/*.ts",
@@ -88,6 +95,7 @@
         "src/toolbar.ts",
         "src/transient-motion.ts",
         "src/ui-scale/*.ts",
+        "src/version-history/*.ts",
         "src/vscode-color-map.ts",
         "src/wallpaper/*.ts",
         "src/with-content-keys.ts",
@@ -96,8 +104,8 @@
       "project": ["src/**/*.{ts,tsx}"]
     },
     "plugins/diagram": {
-      "entry": ["functions/diagram-model.ts"],
-      "project": ["functions/**/*.ts"]
+      "entry": ["components/FlowPanel.tsx", "functions/diagram-model.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "packages/server": {
       "entry": ["src/index.ts", "src/acp/mock-agent.ts", "src/db/migrate.ts"],

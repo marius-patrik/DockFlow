@@ -20,6 +20,7 @@
 @source "./components/hairline/tool-call.tsx";
 /* Shell components extracted to @dockflow/lib: scan their classes. */
 @source "../../lib/src/components";
+@source "../../../plugins/diagram/components";
 
 @custom-variant dark (&:is(.dark *));
 /* shadcn Base UI components style orientation via data-horizontal:/data-vertical:

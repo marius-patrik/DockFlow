@@ -73,7 +73,7 @@ describe('package inventory classification', () => {
 });
 
 describe('package inventory over the real client tree', () => {
-  test('every file is mapped and every target carries files', () => {
+  test('every file is mapped and every unextracted target carries files', () => {
     const inventory = inventoryClientTree(root);
     expect(inventory.unmapped).toEqual([]);
     expect(inventory.total).toBeGreaterThan(3000);
@@ -82,7 +82,9 @@ describe('package inventory over the real client tree', () => {
       'packages/lib',
       'packages/server',
       'resourcepacks/dockflow',
-      ...PLUGIN_NAMES.map((name) => `plugins/${name}`),
+      // diagram is fully extracted into plugins/diagram: no client
+      // file maps to it any more (the first plugin to reach zero).
+      ...PLUGIN_NAMES.filter((name) => name !== 'diagram').map((name) => `plugins/${name}`),
     ].sort();
     expect(Object.keys(inventory.counts).sort()).toEqual(expectedTargets);
     for (const target of expectedTargets) {
