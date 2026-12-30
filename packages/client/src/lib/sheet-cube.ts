@@ -183,11 +183,7 @@ function sameValue(left: DaxValue, right: string): boolean {
  * A dimension member must exist in the data — Excel returns #N/A
  * for a member the cube does not contain, and guessing a filter
  * value the data never held would silently zero a CUBEVALUE. */
-export function resolveCubeMember(
-  text: string,
-  model: DataModel,
-  data: DataModelData,
-): CubeMember {
+export function resolveCubeMember(text: string, model: DataModel, data: DataModelData): CubeMember {
   const trimmed = text.trim();
   // A nested CUBEMEMBER/CUBERANKEDMEMBER call, as Excel allows a
   // member cell reference to be inlined.
@@ -204,9 +200,7 @@ export function resolveCubeMember(
   if (!parts) throw new CubeError(`cube-member-malformed:${trimmed}`);
 
   const measureByName = (name: string): CubeMember | null => {
-    const measure = model.measures.find(
-      (entry) => entry.name.toLowerCase() === name.toLowerCase(),
-    );
+    const measure = model.measures.find((entry) => entry.name.toLowerCase() === name.toLowerCase());
     return measure
       ? {
           kind: 'measure',
@@ -232,13 +226,9 @@ export function resolveCubeMember(
   }
   if (parts.length !== 3) throw new CubeError(`cube-member-malformed:${trimmed}`);
   const [tableName, columnName, rawValue] = parts as [string, string, string];
-  const table = model.tables.find(
-    (entry) => entry.name.toLowerCase() === tableName.toLowerCase(),
-  );
+  const table = model.tables.find((entry) => entry.name.toLowerCase() === tableName.toLowerCase());
   if (!table) throw new CubeError(`cube-table-unknown:${tableName}`);
-  const column = table.columns.find(
-    (entry) => entry.toLowerCase() === columnName.toLowerCase(),
-  );
+  const column = table.columns.find((entry) => entry.toLowerCase() === columnName.toLowerCase());
   if (!column) throw new CubeError(`cube-column-unknown:${table.name}.${columnName}`);
   const wanted = rawValue.startsWith('&') ? rawValue.slice(1) : rawValue;
   const rows = data[table.name] ?? data[tableName] ?? [];
@@ -262,11 +252,7 @@ export function resolveCubeMember(
  * member throughout, as Excel requires), `[Table].[Column].Children`
  * / `.Members` for the distinct values in the data, or
  * `[Measures].Children` / `.Members` for every measure. */
-export function resolveCubeSet(
-  text: string,
-  model: DataModel,
-  data: DataModelData,
-): CubeMember[] {
+export function resolveCubeSet(text: string, model: DataModel, data: DataModelData): CubeMember[] {
   const trimmed = requireString(text, 'set').trim();
   if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
     const inner = trimmed.slice(1, -1).trim();
@@ -345,9 +331,7 @@ function cubeValue(members: CubeMember[], model: DataModel, data: DataModelData)
   const measures = members.filter((member) => member.kind === 'measure');
   if (measures.length === 0) throw new CubeError('cubevalue-no-measure');
   if (measures.length > 1) {
-    throw new CubeError(
-      `cubevalue-multiple-measures:${measures.map((m) => m.caption).join(',')}`,
-    );
+    throw new CubeError(`cubevalue-multiple-measures:${measures.map((m) => m.caption).join(',')}`);
   }
   const filters: DaxFilter[] = [];
   const filtered = new Set<string>();
@@ -379,7 +363,11 @@ function sortCubeSet(
   const natural = (left: string, right: string): number =>
     left.localeCompare(right, undefined, { numeric: true, sensitivity: 'base' });
   const alpha = (left: string, right: string): number =>
-    left.toLowerCase() < right.toLowerCase() ? -1 : left.toLowerCase() > right.toLowerCase() ? 1 : 0;
+    left.toLowerCase() < right.toLowerCase()
+      ? -1
+      : left.toLowerCase() > right.toLowerCase()
+        ? 1
+        : 0;
   const sorted = [...members];
   if (sortOrder === 3 || sortOrder === 4) {
     sorted.sort((a, b) => alpha(a.caption, b.caption) * (sortOrder === 3 ? 1 : -1));

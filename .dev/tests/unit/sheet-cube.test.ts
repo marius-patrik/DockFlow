@@ -1,9 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { evaluateCubeCall } from '../../../packages/client/src/lib/sheet-cube';
-import type {
-  DataModel,
-  DataModelData,
-} from '../../../packages/client/src/lib/sheet-data-model';
+import type { DataModel, DataModelData } from '../../../packages/client/src/lib/sheet-data-model';
 
 const model: DataModel = {
   tables: [
@@ -101,26 +98,23 @@ describe('sheet CUBE execution against the data model', () => {
     expect(run('CUBEMEMBER("Model", "[Measures].[Profit]")')?.error).toBe(
       'cube-measure-unknown:Profit',
     );
-    expect(run('CUBEMEMBER("Model", "North")')?.error).toBe(
-      'cube-member-malformed:"North"',
-    );
+    expect(run('CUBEMEMBER("Model", "North")')?.error).toBe('cube-member-malformed:"North"');
   });
 
   test('CUBESET builds explicit and Children sets, deduplicated', () => {
     expect(
-      run('CUBESET("Model", "{[Region].[Name].&[South],[Region].[Name].&[North],[Region].[Name].&[South]}")'),
+      run(
+        'CUBESET("Model", "{[Region].[Name].&[South],[Region].[Name].&[North],[Region].[Name].&[South]}")',
+      ),
     ).toMatchObject({ value: ['South', 'North'], error: null });
-    expect(run('CUBESET("Model", "[Region].[Name].Children")')?.value).toEqual([
-      'North',
-      'South',
-    ]);
+    expect(run('CUBESET("Model", "[Region].[Name].Children")')?.value).toEqual(['North', 'South']);
     expect(run('CUBESET("Model", "[Measures].Members", "All measures")')).toMatchObject({
       value: ['Total Sales', 'Orders'],
       caption: 'All measures',
     });
-    expect(
-      run('CUBESET("Model", "{[Region].[Name].&[North],[Measures].[Orders]}")')?.error,
-    ).toBe('cube-set-mixed-kinds');
+    expect(run('CUBESET("Model", "{[Region].[Name].&[North],[Measures].[Orders]}")')?.error).toBe(
+      'cube-set-mixed-kinds',
+    );
   });
 
   test('CUBESET sort orders: alphabetical, natural and by measure', () => {
@@ -130,14 +124,12 @@ describe('sheet CUBE execution against the data model', () => {
     ]);
     // Sort by Total Sales descending puts North (150) before South (30).
     expect(
-      run(
-        'CUBESET("Model", "[Region].[Name].Children", "Regions", 2, "[Measures].[Total Sales]")',
-      )?.value,
+      run('CUBESET("Model", "[Region].[Name].Children", "Regions", 2, "[Measures].[Total Sales]")')
+        ?.value,
     ).toEqual(['North', 'South']);
     expect(
-      run(
-        'CUBESET("Model", "[Region].[Name].Children", "Regions", 1, "[Measures].[Total Sales]")',
-      )?.value,
+      run('CUBESET("Model", "[Region].[Name].Children", "Regions", 1, "[Measures].[Total Sales]")')
+        ?.value,
     ).toEqual(['South', 'North']);
     expect(run('CUBESET("Model", "[Region].[Name].Children", "Regions", 9)')?.error).toBe(
       'cubeset-sort-order-unknown:9',
@@ -149,33 +141,29 @@ describe('sheet CUBE execution against the data model', () => {
 
   test('CUBESETCOUNT counts a nested CUBESET or a set expression', () => {
     expect(run('CUBESETCOUNT(CUBESET("Model", "[Region].[Name].Children"))')?.value).toBe(2);
-    expect(run('CUBESETCOUNT("{[Measures].[Total Sales],[Measures].[Orders]}")')?.value).toBe(
-      2,
-    );
+    expect(run('CUBESETCOUNT("{[Measures].[Total Sales],[Measures].[Orders]}")')?.value).toBe(2);
   });
 
   test('CUBERANKEDMEMBER picks by 1-based rank and refuses out of range', () => {
-    expect(
-      run('CUBERANKEDMEMBER("Model", "[Region].[Name].Children", 2)')?.value,
-    ).toBe('South');
-    expect(
-      run('CUBERANKEDMEMBER("Model", "[Region].[Name].Children", 3)')?.error,
-    ).toBe('cuberankedmember-rank-out-of-range:3:2');
-    expect(
-      run('CUBERANKEDMEMBER("Model", "[Region].[Name].Children", 0)')?.error,
-    ).toBe('cuberankedmember-rank-out-of-range:0:2');
+    expect(run('CUBERANKEDMEMBER("Model", "[Region].[Name].Children", 2)')?.value).toBe('South');
+    expect(run('CUBERANKEDMEMBER("Model", "[Region].[Name].Children", 3)')?.error).toBe(
+      'cuberankedmember-rank-out-of-range:3:2',
+    );
+    expect(run('CUBERANKEDMEMBER("Model", "[Region].[Name].Children", 0)')?.error).toBe(
+      'cuberankedmember-rank-out-of-range:0:2',
+    );
   });
 
   test('CUBEMEMBERPROPERTY reads a sibling column and Caption', () => {
-    expect(
-      run('CUBEMEMBERPROPERTY("Model", "[Region].[Name].&[North]", "Manager")')?.value,
-    ).toBe('Ada');
-    expect(
-      run('CUBEMEMBERPROPERTY("Model", "[Region].[Name].&[North]", "Caption")')?.value,
-    ).toBe('North');
-    expect(
-      run('CUBEMEMBERPROPERTY("Model", "[Region].[Name].&[North]", "Colour")')?.error,
-    ).toBe('cubememberproperty-unknown:Region.Colour');
+    expect(run('CUBEMEMBERPROPERTY("Model", "[Region].[Name].&[North]", "Manager")')?.value).toBe(
+      'Ada',
+    );
+    expect(run('CUBEMEMBERPROPERTY("Model", "[Region].[Name].&[North]", "Caption")')?.value).toBe(
+      'North',
+    );
+    expect(run('CUBEMEMBERPROPERTY("Model", "[Region].[Name].&[North]", "Colour")')?.error).toBe(
+      'cubememberproperty-unknown:Region.Colour',
+    );
   });
 
   test('CUBEKPIMEMBER value is the measure; other KPI properties refuse by name', () => {
@@ -183,9 +171,7 @@ describe('sheet CUBE execution against the data model', () => {
     expect(run('CUBEKPIMEMBER("Model", "Total Sales", 3)')?.error).toBe(
       'cubekpimember-property-unsupported:Total Sales:3',
     );
-    expect(run('CUBEKPIMEMBER("Model", "Profit", 1)')?.error).toBe(
-      'cube-measure-unknown:Profit',
-    );
+    expect(run('CUBEKPIMEMBER("Model", "Profit", 1)')?.error).toBe('cube-measure-unknown:Profit');
   });
 
   test('connection routing, non-CUBE and malformed calls', () => {
