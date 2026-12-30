@@ -32,6 +32,7 @@ import {
   planPitrRestore,
   resolvePitrConfig,
 } from './pitr-core';
+import { buildDrillStatus, writeDrillStatus } from './recovery-core';
 
 const failures: string[] = [];
 function check(name: string, ok: boolean, detail = ''): void {
@@ -244,6 +245,12 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   rmSync(root, { recursive: true, force: true });
+  if (process.env.DOCKFLOW_RESTORE_DRILL_STATUS) {
+    writeDrillStatus(
+      process.env.DOCKFLOW_RESTORE_DRILL_STATUS,
+      buildDrillStatus({ drill: 'pitr', ok: true, detail: 'drill ok' }),
+    );
+  }
   console.log('pitr drill ok: base backup -> WAL archive -> restore to target time');
 }
 
