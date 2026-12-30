@@ -161,9 +161,7 @@ unknown keys); `serialize-vscode-file-icon-theme.ts` exports the
 VS Code document + `icons/*.svg` assets as a zip bundle, Dockflow-only
 mappings in the `dockflow` object, round-trip tested (unit + seeded
 property). Resolution follows VS Code order with variant fallthrough
-(`resolve-file-icon-mapping.ts`). Remaining: font-glyph rendering via
-`@font-face`, hidesExplorerArrows in the tree, mapping UI editing the
-document directly.
+(`resolve-file-icon-mapping.ts`). Font-glyph rendering via `@font-face` and `hidesExplorerArrows` in the tree are built. Remaining: mapping UI editing the document directly.
 
 ## 2. Product (UI) icon themes
 
@@ -198,17 +196,19 @@ so the extension carries the rich form and export derives the font:
   or another Dockflow export) render as SVG. Codicons import as-is.
 - Export to VS Code: generate the WOFF from `svgDefinitions`
   (deterministic PUA codepoints from U+E000) so the exported theme is
-  valid in VS Code — needs an SVG→font step (dependency decision D2;
-  alternatives: ship prebuilt font for built-ins only and export
-  user themes glyph-less with a named warning — worse).
+  valid in VS Code — built with no dependency (`svg-glyph-contours.ts`
+  + `build-woff-font.ts`, decision D2): paths/shapes/transforms and
+  stroke-to-outline convert to glyph contours; an SVG a
+  single-colour glyph cannot express (gradient, text, `<use>`, dash,
+  clip) keeps its `iconPath` definition and is named in export
+  warnings.
 - Selection pointer: `workbench.productIconTheme` (already a setting).
 
 Product icon import/export is built on the same document core:
 panel mappings ride in `dockflow.panelMappings`, preserved
 font-glyph definitions and `fonts` re-export verbatim so Codicons
 stay valid in VS Code, and SVG definitions travel inline for
-lossless Dockflow re-import. Remaining: glyph rendering and
-SVG→WOFF generation on export (decision D2).
+lossless Dockflow re-import. Glyph rendering and SVG→WOFF generation on export are built (D2, no dependency).
 
 ## 3. Settings (`settings.json`)
 
@@ -392,9 +392,9 @@ Canonical document = VS Code profile export + extension:
 
 - **D1 Namespace:** extension object key `dockflow` + settings prefix
   `dockflow.*` (recommended) vs `$dockflow` / `dockflow.*` only.
-- **D2 Product-icon font generation:** add an SVG→WOFF dependency
-  (fantasticon-class) so exports are valid VS Code themes
-  (recommended) vs glyph-less export with warning.
+- **D2 Product-icon font generation:** built without a dependency —
+  in-repo SVG→contours→WOFF generation, exports valid in VS Code,
+  named warnings for SVGs a glyph cannot express.
 - **D3 Extensions in profiles:** preserve+report only (recommended
   until an extension host exists) vs Open VSX install now.
 - **D4 Settings keys:** file keys canonical + one migration
