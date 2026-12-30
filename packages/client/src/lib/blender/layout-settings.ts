@@ -1,20 +1,31 @@
 /**
  * Blender layout settings, closable subset for per-account sync:
  * the viewport/tool layout choices that restore safely on any
- * device (gizmo mode, edit select mode, renderer kind). Scene,
- * selection, brushes and modal operator state stay session/scene
- * state. Sidebar width already syncs via PanelSidebar.
+ * device (gizmo mode, edit select mode, renderer kind, knife tool
+ * settings). Scene, selection, brushes and modal operator state
+ * stay session/scene state. Sidebar width already syncs via
+ * PanelSidebar.
  */
 export interface BlenderLayoutSettings {
   gizmoMode: 'translate' | 'rotate' | 'scale';
   editSelectMode: 'vertex' | 'edge' | 'face';
   rendererKind: 'webgpu' | 'webgl';
+  knifeCutThrough: boolean;
+  knifeSnap: 'none' | 'vertex' | 'midpoint';
+  knifeAngleSnap: boolean;
 }
 
 export const BLENDER_LAYOUT_MIRROR_KEY = 'dockflow:blender:layout';
 
 export function defaultBlenderLayoutSettings(): BlenderLayoutSettings {
-  return { gizmoMode: 'translate', editSelectMode: 'face', rendererKind: 'webgpu' };
+  return {
+    gizmoMode: 'translate',
+    editSelectMode: 'face',
+    rendererKind: 'webgpu',
+    knifeCutThrough: false,
+    knifeSnap: 'none',
+    knifeAngleSnap: false,
+  };
 }
 
 /** Validate an unknown synced/mirrored value; null when unusable. */
@@ -32,5 +43,11 @@ export function parseBlenderLayoutSettings(value: unknown): BlenderLayoutSetting
         ? record.editSelectMode
         : defaults.editSelectMode,
     rendererKind: record.rendererKind === 'webgl' ? 'webgl' : defaults.rendererKind,
+    knifeCutThrough: record.knifeCutThrough === true,
+    knifeSnap:
+      record.knifeSnap === 'vertex' || record.knifeSnap === 'midpoint'
+        ? record.knifeSnap
+        : defaults.knifeSnap,
+    knifeAngleSnap: record.knifeAngleSnap === true,
   };
 }

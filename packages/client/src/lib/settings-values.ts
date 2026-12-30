@@ -157,8 +157,8 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       // from import for lossless re-export (unknown keys, font
       // glyphs, variants — vscode-format-extended.md §1–§2).
       'appearance.vscodeIconThemeDocuments',
-      // Per-account synced panel state (KiCad calculator/sim setups,
-      // Illustrator workspace settings, Blender layout subset).
+      // Per-account synced panel state (KiCad setups/policy/3D
+      // presentation, Illustrator workspace, Blender layout subset).
       ...SYNCED_SETTING_KEYS,
     ]) {
       if (extra in values) merged[extra] = values[extra];

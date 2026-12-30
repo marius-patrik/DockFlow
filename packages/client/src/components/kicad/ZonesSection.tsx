@@ -3,11 +3,13 @@ import { useId, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { Board, Zone } from '@/lib/kicad/board';
 import { netName } from '@/lib/kicad/board';
 import { type BoardDesignSetup, copperLayerNames } from '@/lib/kicad/board-setup';
+import {
+  KICAD_REFILL_POLICY_MIRROR_KEY,
+  parseZoneRefillPolicy,
+} from '@/lib/kicad/zone-refill-policy-settings';
 import {
   copyZoneSettings,
   keepoutViolations,
@@ -17,6 +19,9 @@ import {
   zoneLayers,
   zoneManager,
 } from '@/lib/kicad/zones';
+import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import { KICAD_ZONE_REFILL_POLICY_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -40,9 +45,18 @@ export function ZonesSection({
   const [selectedUuid, setSelectedUuid] = useState<string | null>(null);
   const uid = useId();
   const [message, setMessage] = useState('');
-  const [policy, setPolicy] = useState(() =>
-    normalizeRefillPolicy(JSON.parse(readScopedMirror('dockflow-kicad-refill-policy') ?? 'null')),
+  const [policy, setPolicy] = useState(
+    () =>
+      readSyncedSetting(
+        KICAD_ZONE_REFILL_POLICY_KEY,
+        KICAD_REFILL_POLICY_MIRROR_KEY,
+        parseZoneRefillPolicy,
+      ) ?? normalizeRefillPolicy(null),
   );
+  const updatePolicy = (next: typeof policy) => {
+    setPolicy(next);
+    writeSyncedSetting(KICAD_ZONE_REFILL_POLICY_KEY, KICAD_REFILL_POLICY_MIRROR_KEY, next);
+  };
   const manager = zoneManager(board);
   const zone = board.zones.find((candidate) => candidate.uuid === selectedUuid) ?? board.zones[0];
   const settings = zone ? normalizeZoneSettings(zone) : null;
@@ -378,16 +392,12 @@ export function ZonesSection({
           </div>
         </div>
       ) : null}
-      {toggle('Refill on save', policy.refillOnSave, (value) => {
-        const next = { ...policy, refillOnSave: value };
-        setPolicy(next);
-        writeScopedMirror('dockflow-kicad-refill-policy', JSON.stringify(next));
-      })}
-      {toggle('Refill on export', policy.refillOnExport, (value) => {
-        const next = { ...policy, refillOnExport: value };
-        setPolicy(next);
-        writeScopedMirror('dockflow-kicad-refill-policy', JSON.stringify(next));
-      })}
+      {toggle('Refill on save', policy.refillOnSave, (value) =>
+        updatePolicy({ ...policy, refillOnSave: value }),
+      )}
+      {toggle('Refill on export', policy.refillOnExport, (value) =>
+        updatePolicy({ ...policy, refillOnExport: value }),
+      )}
       {violations.length ? (
         <ul className="text-xs text-destructive">
           {violations.slice(0, 6).map((violation) => (

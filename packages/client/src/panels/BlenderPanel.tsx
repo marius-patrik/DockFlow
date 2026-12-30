@@ -105,9 +105,11 @@ export function BlenderPanel() {
   const [knifeActive, setKnifeActive] = useState(false);
   const [knifePoints, setKnifePoints] = useState<Vec3[]>([]);
   const [knifeViewDirection, setKnifeViewDirection] = useState<Vec3 | null>(null);
-  const [knifeCutThrough, setKnifeCutThrough] = useState(false);
-  const [knifeSnap, setKnifeSnap] = useState<'none' | 'vertex' | 'midpoint'>('none');
-  const [knifeAngleSnap, setKnifeAngleSnap] = useState(false);
+  const [knifeCutThrough, setKnifeCutThrough] = useState(initialLayout.knifeCutThrough);
+  const [knifeSnap, setKnifeSnap] = useState<'none' | 'vertex' | 'midpoint'>(
+    initialLayout.knifeSnap,
+  );
+  const [knifeAngleSnap, setKnifeAngleSnap] = useState(initialLayout.knifeAngleSnap);
   const [knifeAxis, setKnifeAxis] = useState<0 | 1 | 2 | null>(null);
   const [rendererKind, setRendererKind] = useState<'webgpu' | 'webgl'>(initialLayout.rendererKind);
   const [error, setError] = useState<string | null>(null);
@@ -136,8 +138,11 @@ export function BlenderPanel() {
       gizmoMode,
       editSelectMode,
       rendererKind,
+      knifeCutThrough,
+      knifeSnap,
+      knifeAngleSnap,
     });
-  }, [gizmoMode, editSelectMode, rendererKind]);
+  }, [gizmoMode, editSelectMode, rendererKind, knifeCutThrough, knifeSnap, knifeAngleSnap]);
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.

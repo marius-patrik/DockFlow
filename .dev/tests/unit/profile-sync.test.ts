@@ -3,6 +3,8 @@ import { parseBlenderLayoutSettings } from '@/lib/blender/layout-settings';
 import { parseIllustratorWorkspaceSettings } from '@/lib/illustrator/workspace-settings';
 import { parseCalculatorSetups } from '@/lib/kicad/calculator-setups';
 import { parseSimulationSetups } from '@/lib/kicad/simulation-setups';
+import { parseView3dPresentation } from '@/lib/kicad/view3d-presentation-settings';
+import { parseZoneRefillPolicy } from '@/lib/kicad/zone-refill-policy-settings';
 import { resolveSyncedValue } from '@/lib/profile-sync/resolve-synced-value';
 import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
 import { mergeWithDefaults } from '@/lib/settings-values';
@@ -78,13 +80,52 @@ describe('per-account synced panel state', () => {
         gizmoMode: 'rotate',
         editSelectMode: 'edge',
         rendererKind: 'webgl',
+        knifeCutThrough: true,
+        knifeSnap: 'midpoint',
+        knifeAngleSnap: true,
       }),
-    ).toEqual({ gizmoMode: 'rotate', editSelectMode: 'edge', rendererKind: 'webgl' });
-    expect(parseBlenderLayoutSettings({ gizmoMode: 'spin' })).toEqual({
+    ).toEqual({
+      gizmoMode: 'rotate',
+      editSelectMode: 'edge',
+      rendererKind: 'webgl',
+      knifeCutThrough: true,
+      knifeSnap: 'midpoint',
+      knifeAngleSnap: true,
+    });
+    // Values synced before the knife settings existed keep defaults.
+    expect(parseBlenderLayoutSettings({ gizmoMode: 'spin', knifeSnap: 'grid' })).toEqual({
       gizmoMode: 'translate',
       editSelectMode: 'face',
       rendererKind: 'webgpu',
+      knifeCutThrough: false,
+      knifeSnap: 'none',
+      knifeAngleSnap: false,
     });
     expect(parseBlenderLayoutSettings(null)).toBeNull();
+  });
+
+  test('KiCad zone refill policy validates shape and defaults', () => {
+    expect(parseZoneRefillPolicy({ refillOnSave: true, refillOnExport: false })).toEqual({
+      refillOnSave: true,
+      refillOnExport: false,
+    });
+    expect(parseZoneRefillPolicy({})).toEqual({ refillOnSave: false, refillOnExport: true });
+    expect(parseZoneRefillPolicy('always')).toBeNull();
+    expect(parseZoneRefillPolicy(null)).toBeNull();
+  });
+
+  test('KiCad 3D presentation clamps synced values and rejects junk', () => {
+    const parsed = parseView3dPresentation({
+      mode: 'fast',
+      lightIntensity: 99,
+      background: '#112233',
+      shadows: false,
+    });
+    expect(parsed?.mode).toBe('fast');
+    expect(parsed?.lightIntensity).toBe(3);
+    expect(parsed?.background).toBe('#112233');
+    expect(parsed?.shadows).toBe(false);
+    expect(parseView3dPresentation([1, 2])).toBeNull();
+    expect(parseView3dPresentation(null)).toBeNull();
   });
 });
