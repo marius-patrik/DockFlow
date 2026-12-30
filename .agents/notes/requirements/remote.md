@@ -8,9 +8,9 @@ updated: 2026-12-30
 
 Status: partial (PRD §5.22). Slices 1–6 of the plan are merged —
 managed per-account Tailscale client plus SSH host management in one
-tab. Open gap: live login verification is a PLAN TODO row, and a
-Dockflow host-update mechanism is under review
-(PRD §10). Userspace networking limits are stated in the panel:
+tab. Open gap: live login verification is a PLAN TODO row. Host update:
+manifest signing implemented, auto-update defaults approval in
+DECISIONS (PRD §10). Userspace networking limits are stated in the panel:
 host-wide exit-node/subnet routing needs a kernel TUN daemon (system
 mode).
 
@@ -103,7 +103,7 @@ gates unit tests, format, and UI screenshots. Live login against a real tailnet 
 ## Links
 
 - Product: [PRD §5.22](../../PRD.md), [PRD §2](../../PRD.md) (host login as
-  the access gate), [PRD §10](../../PRD.md) (host update under review)
+  the access gate), [PRD §10](../../PRD.md) (host update direction)
 - Decisions: [ADR-0032 managed tailscaled](../decisions/0032-managed-tailscaled-remote-tab.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
 - Plans: [remote-tailscale](../plans/remote-tailscale.md)

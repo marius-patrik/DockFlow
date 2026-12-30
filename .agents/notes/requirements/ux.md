@@ -16,35 +16,6 @@
 > and depth. Ultracustomizable stays: every improvement works across all
 > profiles/themes/placements, never by removing customisation.
 
-## Evidence: screenshot audit 2026-12-27
-
-Headless Chrome (`~/workspace/tools/pwtest/ux-programme.mjs`, signed-out,
-1600×1000 + 800×600 + 480×800; screenshots in
-`~/workspace/tools/pwtest/ux-programme/`), plus the same-day profile and
-UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
-`pinned-*.png`).
-
-- First run is a near-black void: "Nothing open. Pick a panel from the
-  sidebar…" with three small buttons; no welcome, no value proposition,
-  no guided setup, no sign-in prompt with a reason, no sample content.
-  The Claude profile shows the same emptiness in cream — the empty state
-  carries the whole first impression and it is a placeholder.
-- The dev build-failed overlay covered the app during the audit
-  (parallel-agent churn): production UX includes never showing a raw
-  compiler overlay to a user — a designed recovery surface instead.
-- DOM metrics, signed-out shell: 39 interactive elements, 5 targets under
-  24 px, 0 without an accessible name (good), font sizes
-  10.5/11/11.2/12.25/13/14/21 px (fractional, unscaled type ramp),
-  `html lang=""` (empty), two `<main>` landmarks, no skip link,
-  title is bare "Dockflow".
-- 480×800: sidebar vanishes with no obvious way back except a tiny
-  titlebar toggle; omnibar truncates to "Search files and com…";
-  "sign in for git" status text crowds the bar; empty-state copy still
-  says "pick a panel from the sidebar" when there is no sidebar.
-- Strengths to keep: uniform 4 px spacing token, equal tab-pill gaps,
-  highlight-style consistency, collapsed-rail centring, one account
-  control, target-aware context menus, profile switching live.
-
 ## Definition of production grade (the bar)
 
 Measured by `bun .dev/scripts/production-bar.ts` (verify static report;
