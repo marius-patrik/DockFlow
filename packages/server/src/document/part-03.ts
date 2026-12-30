@@ -19,11 +19,13 @@ import { normalizeStyleSets } from '@dockflow/client/lib/document/style-sets/nor
 import { normalizeCustomStyles } from '@dockflow/client/lib/document/styles';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { appendDocUpdate } from '../doc-log';
 import { compactDocNode } from '../doc-snapshot';
+import { documentKeysetPage } from '../document-keyset-page';
 import {
   docSnapshotPolicyForUser,
   documentSnapshotProcedures,
@@ -298,34 +300,66 @@ export const documentProceduresPart03 = {
         });
         return { deleted: true, trashed: true };
       }),
-    list: protectedProcedure.query(async ({ ctx }) => {
-      const db = requireDb();
-      const rows = await db
-        .select({
-          id: documentStates.id,
-          fileKey: documentStates.fileKey,
-          title: documentStates.title,
-          mode: documentStates.mode,
-          updatedAt: documentStates.updatedAt,
-        })
-        .from(documentStates)
-        .where(eq(documentStates.userId, ctx.session.user.id))
-        .orderBy(desc(documentStates.updatedAt), desc(documentStates.id))
-        .limit(100);
-      const trashed = await trashedNodeSourceIds(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'document',
-        sourceIds: rows.map((row) => row.id),
-      });
-      return rows
-        .filter((row) => !trashed.has(row.id))
-        .map((row) => ({
-          fileKey: row.fileKey,
-          title: row.title,
-          mode: row.mode as z.infer<typeof stateInput>['mode'],
-          updatedAt: row.updatedAt.toISOString(),
-        }));
-    }),
+    list: protectedProcedure
+      .input(
+        z
+          .object({
+            cursor: z.string().min(1).max(512).optional(),
+            limit: z.number().int().min(1).max(200).optional(),
+          })
+          .optional(),
+      )
+      .query(async ({ ctx, input }) => {
+        // Keyset pagination on (updated_at, id) desc (database.md
+        // §22): no OFFSET, so concurrent saves cannot shift a page.
+        const limit = input?.limit ?? 100;
+        const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
+        const cursorId = cursor ? Number(cursor.id) : null;
+        if (cursor && !Number.isInteger(cursorId)) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+        }
+        const db = requireDb();
+        const rows = await db
+          .select({
+            id: documentStates.id,
+            fileKey: documentStates.fileKey,
+            title: documentStates.title,
+            mode: documentStates.mode,
+            updatedAt: documentStates.updatedAt,
+          })
+          .from(documentStates)
+          .where(
+            and(
+              eq(documentStates.userId, ctx.session.user.id),
+              cursor
+                ? or(
+                    lt(documentStates.updatedAt, new Date(cursor.createdAt)),
+                    and(
+                      eq(documentStates.updatedAt, new Date(cursor.createdAt)),
+                      lt(documentStates.id, cursorId as number),
+                    ),
+                  )
+                : undefined,
+            ),
+          )
+          .orderBy(desc(documentStates.updatedAt), desc(documentStates.id))
+          .limit(limit + 1);
+        const trashed = await trashedNodeSourceIds(db, {
+          ownerId: ctx.session.user.id,
+          kind: 'document',
+          sourceIds: rows.map((row) => row.id),
+        });
+        const page = documentKeysetPage(rows, limit, trashed);
+        return {
+          items: page.items.map((row) => ({
+            fileKey: row.fileKey,
+            title: row.title,
+            mode: row.mode as z.infer<typeof stateInput>['mode'],
+            updatedAt: row.updatedAt.toISOString(),
+          })),
+          nextCursor: page.nextCursor,
+        };
+      }),
   }),
 
   convert: protectedProcedure

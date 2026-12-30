@@ -12,6 +12,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
 import { type MusicAccessibilityPrefs, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
 import {
@@ -215,7 +216,11 @@ export function useMusicPanelCore() {
   const undoMetadata = useMutation(trpc.music.undoMetadataEdit.mutationOptions());
   const [metadataUndo, setMetadataUndo] = useState<Array<Record<string, unknown>>>([]);
   const playlists = useQuery({
-    ...trpc.music.playlists.queryOptions(),
+    queryKey: trpc.music.playlists.queryKey(),
+    queryFn: () =>
+      fetchAllMusicPlaylistPages((cursor) =>
+        trpcClient.music.playlists.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
     enabled: Boolean(session),
   });
   const savedQueue = useQuery({ ...trpc.music.queue.queryOptions(), enabled: Boolean(session) });
