@@ -9,18 +9,23 @@
  * naming the tool — never a silently blank or faked image. All
  * processing stays server-side.
  *
- * HDR fidelity (PLAN 30): JXL and EXR decode to 16-bit PNG
+ * HDR fidelity (PLAN 27/30): JXL decodes to 16-bit PNG
  * (`-pix_fmt rgba64be`; ffmpeg otherwise writes 8-bit PNG for JXL,
- * discarding HDR bit depth before sharp ever sees it), RAW to
- * 16-bit TIFF, and the produced PNG depth is verified fail-closed
- * where the plan forces it. Remaining losses are named per format
- * in `decoderFidelity` — never silently dropped.
+ * discarding HDR bit depth before sharp ever sees it), EXR to
+ * 32-bit float TIFF via planar `gbrapf32le` rawvideo (float values
+ * outside 0..1 survive; ffmpeg's TIFF encoder has no float format,
+ * so `image-hdr.ts` writes the TIFF), RAW to 16-bit TIFF, and HEIC
+ * gain-map auxiliary images compose into linear float TIFF when
+ * ISO 21496-1 `hdrgm` metadata accompanies them. Forced output
+ * depth is verified fail-closed. Remaining losses are named per
+ * format in `decoderFidelity` — never silently dropped.
  */
 import { execFile } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
+import { composeHeicGainMap, floatTiff, floatTiffInfo, parseGainMapXmp } from './image-hdr';
 import { resolveTool, type ToolPathEnv } from './tool-path';
 
 const run = promisify(execFile);
@@ -41,7 +46,7 @@ export interface DecoderPlan {
    * decode for PNG outputs). Null where the tool owns the depth
    * (libheif PNG writer).
    */
-  outputBitDepth: 16 | null;
+  outputBitDepth: 16 | 32 | null;
 }
 
 const PLANS: Record<ExternalDecoderFormat, DecoderPlan> = {
@@ -50,7 +55,9 @@ const PLANS: Record<ExternalDecoderFormat, DecoderPlan> = {
     tool: 'heif-convert',
     managedDir: 'libheif',
     envVar: 'DOCKFLOW_HEIF_CONVERT',
-    args: (input, output) => [input, output],
+    // --with-aux also writes auxiliary images (HDR gain map),
+    // --with-xmp the XMP carrying hdrgm gain-map metadata.
+    args: (input, output) => ['--with-aux', '--with-xmp', '--no-colons', input, output],
     outputName: 'decoded.png',
     outputBitDepth: null,
   },
@@ -61,6 +68,7 @@ const PLANS: Record<ExternalDecoderFormat, DecoderPlan> = {
     envVar: 'DOCKFLOW_FFMPEG',
     args: (input, output) => [
       '-hide_banner',
+      '-nostdin',
       '-loglevel',
       'error',
       '-y',
@@ -81,22 +89,28 @@ const PLANS: Record<ExternalDecoderFormat, DecoderPlan> = {
     tool: 'ffmpeg',
     managedDir: 'ffmpeg',
     envVar: 'DOCKFLOW_FFMPEG',
+    // Planar float rawvideo (G,B,R,A planes): the only ffmpeg route
+    // that keeps EXR float headroom — PNG/TIFF encoders clip to
+    // 0..1. No -loglevel error: dimensions are read from the Stream
+    // line on stderr and cross-checked against the raw byte count.
     args: (input, output) => [
       '-hide_banner',
+      '-nostdin',
       '-loglevel',
-      'error',
+      'info',
       '-y',
       '-i',
       input,
       '-frames:v',
       '1',
-      // 16-bit PNG: the default 8-bit PNG discards JXL/EXR HDR depth.
       '-pix_fmt',
-      'rgba64be',
+      'gbrapf32le',
+      '-f',
+      'rawvideo',
       output,
     ],
-    outputName: 'decoded.png',
-    outputBitDepth: 16,
+    outputName: 'decoded.raw',
+    outputBitDepth: 32,
   },
   raw: {
     format: 'raw',
@@ -140,7 +154,7 @@ export interface DecoderFidelity {
   /** The source format can carry HDR (PQ/HLG, gain map, float). */
   hdrCapable: boolean;
   /** Forced decoded-output bit depth; null = the tool decides. */
-  outputBitDepth: 16 | null;
+  outputBitDepth: 16 | 32 | null;
   /** Named remaining losses, in the open. */
   losses: string[];
 }
@@ -155,8 +169,11 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     hdrCapable: true,
     outputBitDepth: null,
     losses: [
-      'gain-map auxiliary image is not composed into the decoded PNG',
-      'output depth follows the libheif PNG writer (no depth flag exists)',
+      'gain-map auxiliary images compose to linear float TIFF when ISO 21496-1 ' +
+        'hdrgm metadata accompanies them; gain maps without that metadata ' +
+        '(Apple MakerNote headroom, tmap-only) decode as the SDR base image',
+      'output depth follows the libheif PNG writer when no gain map composes ' +
+        '(no depth flag exists)',
       DOWNSTREAM_8BIT,
     ],
   },
@@ -169,8 +186,12 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
   exr: {
     format: 'exr',
     hdrCapable: true,
-    outputBitDepth: 16,
-    losses: ['float values outside 0..1 have no representation in 16-bit PNG', DOWNSTREAM_8BIT],
+    outputBitDepth: 32,
+    losses: [
+      'EXR float values outside 0..1 are preserved in the 32-bit float TIFF; ' +
+        'source chromaticities are carried as linear sRGB (scrgb), not converted',
+      DOWNSTREAM_8BIT,
+    ],
   },
   raw: {
     format: 'raw',
@@ -203,7 +224,79 @@ const INPUT_EXT: Record<ExternalDecoderFormat, string> = {
   raw: 'dng',
 };
 
-/** Decode HEIC/JXL/EXR/RAW bytes to PNG (TIFF for RAW, sharp reads it). */
+/** Dimensions from ffmpeg's input Stream line; null when absent. */
+export function ffmpegStreamDimensions(stderr: string): { width: number; height: number } | null {
+  const match = /Stream #\d+:\d+.*Video: [^,]+, [^,]+, (\d+)x(\d+)/.exec(stderr);
+  if (!match) return null;
+  return { width: Number(match[1]), height: Number(match[2]) };
+}
+
+/**
+ * EXR planar float rawvideo (G,B,R,A planes) to linear float TIFF.
+ * Byte count must match the Stream dimensions exactly — a mismatch
+ * refuses rather than guessing a shape for HDR pixels.
+ */
+export function exrRawToFloatTiff(raw: Buffer, stderr: string): Buffer {
+  const dimensions = ffmpegStreamDimensions(stderr);
+  if (!dimensions)
+    throw new Error('EXR decode via ffmpeg reported no stream dimensions — refusing to guess.');
+  const { width, height } = dimensions;
+  const pixels = width * height;
+  if (raw.length !== pixels * 16)
+    throw new Error(
+      `EXR decode via ffmpeg produced ${raw.length} raw float bytes for ` +
+        `${width}x${height} (expected ${pixels * 16}) — refusing the mismatched image.`,
+    );
+  const planes = new Float32Array(raw.buffer, raw.byteOffset, pixels * 4);
+  const rgba = new Float32Array(pixels * 4);
+  // gbrapf32le plane order is G, B, R, A.
+  for (let pixel = 0; pixel < pixels; pixel++) {
+    rgba[pixel * 4] = planes[pixels * 2 + pixel] ?? 0;
+    rgba[pixel * 4 + 1] = planes[pixel] ?? 0;
+    rgba[pixel * 4 + 2] = planes[pixels + pixel] ?? 0;
+    rgba[pixel * 4 + 3] = planes[pixels * 3 + pixel] ?? 1;
+  }
+  const tiff = floatTiff(width, height, rgba);
+  const info = floatTiffInfo(tiff);
+  if (info?.bitsPerSample !== 32 || info?.sampleFormat !== 3)
+    throw new Error('EXR float TIFF verification failed — refusing the unverified image.');
+  return tiff;
+}
+
+/**
+ * HEIC gain-map composition: when libheif wrote a gain-map auxiliary
+ * PNG and the XMP carries hdrgm metadata for an SDR base, compose to
+ * linear float TIFF. Without that metadata the SDR base PNG is the
+ * decode (named loss in the fidelity contract).
+ */
+async function composeHeicIfGainMap(dir: string, basePng: Buffer): Promise<Buffer> {
+  const files = await readdir(dir);
+  const xmpName = files.find((f) => f.endsWith('.xmp'));
+  if (!xmpName) return basePng;
+  const metadata = parseGainMapXmp(await readFile(join(dir, xmpName), 'utf8'));
+  if (!metadata || metadata.baseRenditionIsHdr) return basePng;
+  const aux = files.filter((f) => f.endsWith('.png') && f !== 'decoded.png');
+  const gainName =
+    aux.find((f) => f.toLowerCase().includes('gain')) ?? (aux.length === 1 ? aux[0] : undefined);
+  if (!gainName)
+    throw new Error(
+      'HEIC carries hdrgm gain-map metadata but heif-convert wrote no gain-map ' +
+        'auxiliary image — refusing to silently drop the HDR rendition.',
+    );
+  const composed = await composeHeicGainMap(basePng, await readFile(join(dir, gainName)), metadata);
+  const info = floatTiffInfo(composed);
+  if (info?.bitsPerSample !== 32 || info?.sampleFormat !== 3)
+    throw new Error(
+      'HEIC gain-map float TIFF verification failed — refusing the unverified image.',
+    );
+  return composed;
+}
+
+/**
+ * Decode HEIC/JXL/EXR/RAW bytes to the HDR-preserving intermediate:
+ * 16-bit PNG (JXL), 32-bit float TIFF (EXR, composed HEIC gain map),
+ * PNG (HEIC base), 16-bit TIFF (RAW). Sharp reads all of them.
+ */
 export async function decodeExternalImage(
   format: ExternalDecoderFormat,
   buffer: Buffer,
@@ -216,8 +309,12 @@ export async function decodeExternalImage(
     const input = join(dir, `input.${INPUT_EXT[format]}`);
     const output = join(dir, plan.outputName);
     await writeFile(input, buffer);
+    let stderr = '';
     try {
-      await run(bin, plan.args(input, output), { timeout: 120_000 });
+      ({ stderr } = await run(bin, plan.args(input, output), {
+        timeout: 120_000,
+        maxBuffer: 16 * 1024 * 1024,
+      }));
     } catch (e) {
       const err = e as NodeJS.ErrnoException;
       if (err.code === 'ENOENT')
@@ -226,7 +323,9 @@ export async function decodeExternalImage(
             `(set ${plan.envVar}, or run bun .dev/scripts/provision-tools.ts --install); ` +
             'it is not installed — stated plainly, not faked.',
         );
-      throw new Error(`${format.toUpperCase()} decode via ${plan.tool} failed: ${err.message}`);
+      throw new Error(
+        `${format.toUpperCase()} decode via ${plan.tool} failed: ${err.message.slice(0, 500)}`,
+      );
     }
     if (format === 'raw') {
       // dcraw_emu writes <input>.tiff beside the input.
@@ -234,7 +333,9 @@ export async function decodeExternalImage(
       if (!produced) throw new Error('RAW decode via dcraw_emu produced no TIFF output.');
       return await readFile(join(dir, produced));
     }
+    if (format === 'exr') return exrRawToFloatTiff(await readFile(output), stderr);
     const decoded = await readFile(output);
+    if (format === 'heic') return await composeHeicIfGainMap(dir, decoded);
     if (plan.outputBitDepth !== null && pngBitDepth(decoded) !== plan.outputBitDepth)
       throw new Error(
         `${format.toUpperCase()} decode via ${plan.tool} produced ` +

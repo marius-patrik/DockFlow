@@ -31,11 +31,14 @@ processing on the server.
   sniffing winning over extension. New documents are created
   server-side immediately and gain a file association on Save As.
 - External decoders (HEIC/JXL/EXR/RAW, server-side) preserve HDR
-  bit depth into the decoded intermediate: JXL/EXR force 16-bit PNG
-  with fail-closed depth verification, RAW decodes to 16-bit TIFF,
-  and each format's remaining losses (HEIC gain-map composition,
-  EXR float headroom, the 8-bit document model) are named in the
-  decoder fidelity contract.
+  into the decoded intermediate: JXL forces 16-bit PNG, EXR decodes
+  to 32-bit float TIFF (values outside 0..1 preserved), HEIC
+  gain-map auxiliary images compose to linear float TIFF when ISO
+  21496-1 `hdrgm` metadata accompanies them, RAW decodes to 16-bit
+  TIFF, forced depth is verified fail-closed, and each format's
+  remaining losses (gain maps without `hdrgm` metadata, EXR
+  chromaticities carried as linear sRGB, the 8-bit document model)
+  are named in the decoder fidelity contract.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
   layer styles; brush and retouch tools; selections; destructive and
   smart filters; colour modes and proofing; type/shapes/paths; Camera
