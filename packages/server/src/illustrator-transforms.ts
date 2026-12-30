@@ -10,6 +10,12 @@ import {
   type VectorDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
+  envelopeHandleDrag,
+  envelopeHandles,
+  resizeEnvelopeMesh,
+  resolveEnvelopeEdit,
+} from '@dockflow/plugin-vector/functions/illustrator/envelope-edit';
+import {
   recordTransform,
   transformAgain,
 } from '@dockflow/plugin-vector/functions/illustrator/transform-again';
@@ -31,7 +37,6 @@ import {
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
-
 /** Illustrator slice-26 procedures (parity §14 Transforms), auto-MCP. */
 const documentInput = jsonObjectWithinBytes(16 * 1024 * 1024);
 const doc = (input: { document: unknown }): VectorDocument => normalizeDocument(input.document);
@@ -201,7 +206,14 @@ export const illustratorTransformProcedures = {
           'repeat-handles',
           'repeat-drag',
           'puppet-order',
+          'envelope-handles',
+          'envelope-drag',
+          'envelope-mesh-resize',
+          'envelope-edit-contents',
+          'envelope-edit-envelope',
         ]),
+        rows: z.number().int().min(1).max(50).optional(),
+        columns: z.number().int().min(1).max(50).optional(),
         index: z.number().int().min(0).max(10000).optional(),
         point: vec.optional(),
         handleId: z.string().max(50).optional(),
@@ -213,6 +225,9 @@ export const illustratorTransformProcedures = {
       let next = document;
       let handles: ReturnType<typeof repeatHandles> = [];
       let order: number[] = [];
+      let envHandles: ReturnType<typeof envelopeHandles> = [];
+      let contentNodeIds: string[] = [];
+      let refusal: string | null = null;
       if (node?.kind === 'group' && node.blend && input.mode.startsWith('spine')) {
         const blend =
           input.mode === 'spine-move' && input.point
@@ -252,7 +267,59 @@ export const illustratorTransformProcedures = {
         const effect = node.appearance.effects?.find((e) => e.kind === 'puppet-warp');
         if (effect?.kind === 'puppet-warp') order = puppetPinOrder(effect.pins);
       }
-      return { document: next, handles, order };
+      if (node?.kind === 'group' && node.envelope && input.mode.startsWith('envelope')) {
+        const bounds = nodeBounds(node);
+        const applyEnvelope = (envelope: typeof node.envelope) => {
+          next = {
+            ...document,
+            nodes: document.nodes.map((n) =>
+              n.id === node.id && n.kind === 'group' ? { ...n, envelope } : n,
+            ),
+          };
+        };
+        if (input.mode === 'envelope-handles') envHandles = envelopeHandles(node.envelope, bounds);
+        if (input.mode === 'envelope-drag') {
+          if (input.point && input.handleId) {
+            const result = envelopeHandleDrag(node.envelope, bounds, input.handleId, input.point);
+            refusal = result.refusal;
+            envHandles = result.handles;
+            if (!result.refusal) applyEnvelope(result.envelope);
+          } else refusal = 'envelope-drag needs handleId and point';
+        }
+        if (input.mode === 'envelope-mesh-resize') {
+          const result = resizeEnvelopeMesh(
+            node.envelope,
+            input.rows ?? node.envelope.rows,
+            input.columns ?? node.envelope.columns,
+          );
+          refusal = result.refusal;
+          if (!result.refusal) {
+            applyEnvelope(result.envelope);
+            envHandles = envelopeHandles(result.envelope, bounds);
+          }
+        }
+        if (input.mode === 'envelope-edit-contents' || input.mode === 'envelope-edit-envelope') {
+          const result = resolveEnvelopeEdit(
+            document,
+            node.id,
+            input.mode === 'envelope-edit-contents' ? 'contents' : 'envelope',
+            bounds,
+          );
+          refusal = result.refusal;
+          contentNodeIds = result.contentNodeIds;
+          envHandles = result.handles;
+        }
+      } else if (input.mode.startsWith('envelope')) {
+        refusal = `node is not an envelope: ${input.nodeId}`;
+      }
+      return {
+        document: next,
+        handles,
+        order,
+        envelopeHandles: envHandles,
+        contentNodeIds,
+        refusal,
+      };
     }),
   transformAgain: protectedProcedure
     .input(
