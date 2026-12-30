@@ -371,7 +371,7 @@ verification (ADR-0022).
 - [ ] Envelope distort make/release/expand (§14)
 - [ ] Rasterize object command with resolution/colour/background options (§17)
 - [ ] Flatten Transparency command (§16/§21)
-- [ ] Expand Appearance; Expand (fill/stroke/gradient/mesh toggles)
+- [ ] Expand Appearance; Expand (fill/stroke/gradient/mesh toggles) — Expand dialog engine on branch `agent/annie-refill0921-row40n-vector14`: toggle availability/defaults from the selection, preview plan with per-object actions/result counts, ignored-field warnings and named refusals (locked/missing/symbol/placed/live-container/live-effect/brush-stroke/no-glyphs), all-or-nothing apply separating fill/stroke items in stacking order (stroke outlined full, residual items kept together, object opacity/blend wrapped once), gradient to specified band objects or gradient mesh, mesh to cell objects, plain groups expand contents in place; `illustrator.expandDialog` auto-MCP; dialog rendering remains
 - [x] Expand gradient to mesh / to specified number of objects (slice 19: linear bands / radial rings as clip groups with interpolated solid fills, count 2–256)
 - [ ] Expand pattern, brush stroke, symbol, live effect each to editable paths
 - [x] Boolean robustness: self-intersecting, coincident edges, tiny slivers, holes, open paths (slice 19: ring sanitising before Clipper2 + unit tests for bowtie/coincident/sliver/hole)
