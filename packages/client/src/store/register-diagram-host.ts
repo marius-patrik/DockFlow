@@ -1,6 +1,7 @@
 import { registerDiagramHost } from '@dockflow/plugin-diagram/components/diagram-host/register-diagram-host';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { fetchAllDiagramPages } from '@/lib/fetch-all-diagram-pages';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from './app-store';
 import './register-shell-host';
@@ -25,7 +26,12 @@ registerDiagramHost({
     return useMemo(
       () => ({
         listQueryKey: trpc.diagrams.list.queryKey(),
-        list: () => client.diagrams.list.query(),
+        // Page through every diagram (keyset cursor, database.md §22)
+        // so the merge is never capped at the first page.
+        list: () =>
+          fetchAllDiagramPages((cursor) =>
+            client.diagrams.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
+          ),
         create: (input: { name: string; code: string }) => client.diagrams.create.mutate(input),
         update: (input: {
           id: number;
