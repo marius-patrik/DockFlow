@@ -472,6 +472,85 @@ export function heifBrands(bytes: Uint8Array): string[] {
   return brands;
 }
 
+/** HEIF `colr`/`nclx` colour coding (ITU-T H.273 code points). */
+export interface HeifNclx {
+  primaries: number;
+  transfer: number;
+  matrix: number;
+  fullRange: boolean;
+}
+
+const HEIF_CONTAINERS = new Set(['meta', 'iprp', 'ipco', 'iinf', 'iloc', 'iref', 'grpl']);
+
+/** First box of `type` under the HEIF container tree; never scans mdat. */
+function findHeifBox(bytes: Uint8Array, type: string): HeifBox | null {
+  const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const walk = (start: number, end: number): HeifBox | null => {
+    for (const box of heifBoxes(view, start, end)) {
+      if (box.type === type) return box;
+      if (HEIF_CONTAINERS.has(box.type)) {
+        const found = walk(box.payload + (box.type === 'meta' ? 4 : 0), box.end);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  return walk(0, view.length);
+}
+
+/** The `nclx` coding of the first HEIF `colr` box; null when absent/ICC. */
+export function heifNclx(bytes: Uint8Array): HeifNclx | null {
+  const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const colr = findHeifBox(bytes, 'colr');
+  if (!colr || colr.payload + 11 > colr.end) return null;
+  if (view.toString('ascii', colr.payload, colr.payload + 4) !== 'nclx') return null;
+  return {
+    primaries: view.readUInt16BE(colr.payload + 4),
+    transfer: view.readUInt16BE(colr.payload + 6),
+    matrix: view.readUInt16BE(colr.payload + 8),
+    fullRange: ((view[colr.payload + 10] ?? 0) & 0x80) !== 0,
+  };
+}
+
+/**
+ * Source luma bit depth from the `hvcC` HEVC decoder configuration
+ * (bitDepthLumaMinus8); null when the box is absent or truncated.
+ */
+export function heifSourceBitDepth(bytes: Uint8Array): number | null {
+  const view = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const hvcC = findHeifBox(bytes, 'hvcC');
+  if (!hvcC || hvcC.payload + 21 > hvcC.end) return null;
+  return 8 + ((view[hvcC.payload + 19] ?? 0) & 0x07);
+}
+
+/**
+ * Fail-closed guard for a HEIC base that decodes without gain-map
+ * composition (PLAN row 15): a PQ (transfer 16) / HLG (18) base
+ * returned as a plain PNG would linearise as sRGB downstream and
+ * crush its HDR headroom to SDR, and a >8-bit source the libheif
+ * PNG writer emitted at 8 bits has already lost its depth — both
+ * refuse by name instead of landing silently degraded. A composed
+ * gain map and an SDR base at preserved depth pass.
+ */
+export function assertHeicBasePreserved(source: Uint8Array, basePngBitDepth: number | null): void {
+  const nclx = heifNclx(source);
+  if (nclx && (nclx.transfer === 16 || nclx.transfer === 18))
+    throw new Error(
+      `HEIC ${nclx.transfer === 16 ? 'PQ' : 'HLG'} HDR base without a composable ` +
+        'gain map is not opened yet: the decoded PNG carries no HDR transfer ' +
+        'signalling Dockflow can honour, so its values would linearise as sRGB ' +
+        'and crush the HDR headroom to SDR — refusing rather than silently ' +
+        'degrading it. Gain-map HEIC (ISO 21496-1 / Apple) opens as a float master.',
+    );
+  const sourceDepth = heifSourceBitDepth(source);
+  if (sourceDepth !== null && sourceDepth > 8 && basePngBitDepth !== null && basePngBitDepth < 16)
+    throw new Error(
+      `HEIC ${sourceDepth}-bit source decoded to a ${basePngBitDepth}-bit PNG by ` +
+        'the libheif writer — refusing the silently downconverted image instead ' +
+        'of landing it at lost depth.',
+    );
+}
+
 /**
  * Extract the item data of the first HEIF item of the given type
  * (`tmap`, `Exif`, ...) from the `meta` box: `iinf` names item types,
