@@ -192,7 +192,7 @@ function PluginRowItem({
           <Badge variant="destructive">
             {t('plugins.diagnosticCount', {
               count: row.diagnostics.length,
-              defaultValue: '{{count}} diagnostic(s)',
+              defaultValue: '{{count}} diagnostics',
             })}
           </Badge>
         ) : null}

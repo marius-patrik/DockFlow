@@ -48,7 +48,7 @@ export function PluginsSettings() {
   const applyResult = (result: PluginStateFact) => {
     queryClient.setQueryData(trpc.plugins.state.queryKey(), result);
   };
-  const onError = (error: Error) =>
+  const onError = (error: { message: string }) =>
     toast.add({
       title: t('plugins.changeFailed', { defaultValue: 'Plugin change failed' }),
       description: error.message,
