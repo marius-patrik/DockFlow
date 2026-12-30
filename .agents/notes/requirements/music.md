@@ -175,7 +175,7 @@ discovery and listening history, for anyone.
 - [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept (slice 44: FSA scan + `music.clientSourceSync` register/update/mark-missing live; transient analysis upload remains)
 - [ ] Client-device playback with server unreachable (catalogued tracks) (slice 44: granted folder handles play straight from the device file; catalogue/queue still server-backed)
 - [ ] Exotic codec on client file via transient server transcode (keep-transcode offered)
-- [ ] Owner-device relay: other devices stream from the owning client while it is online (consent, caps)
+- [ ] Owner-device relay: other devices stream from the owning client while it is online (consent, caps) — engine on branch `agent/annie-refill0921-row36-musicres`: `planRelayStream` (same-device/offline/stale, consent denied/needed/expired, concurrency + period caps, bitrate-cap transcode estimate, metered/battery warnings), session request/approve/stream/suspend-resume/end/expire/cap machine + byte accounting, `music.relayPlan`; byte-relay transport + panel consent UI remain
 - [x] Device-offline / permission-needed states with one-click recovery actions — `recoveryActionsFor` + `music.residencyRecovery`: re-grant, rescan, pick again, play another copy, remove copy (slice 44)
 - [ ] Copy/move client -> server ("make available everywhere") with hash verify (slice 44: validated `music.copyMovePlan` with quota/hash-verify steps in Residency view; chunk transport remains)
 - [ ] Copy/move server -> client folder (FSA/Tauri write, queued until device online) (slice 44: queue-for-device plan validated; write execution remains)

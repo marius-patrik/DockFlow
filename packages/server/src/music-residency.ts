@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { musicTracks } from '@dockflow/client/db/schema';
+import { planRelayStream } from '@dockflow/client/lib/music-relay';
 import {
   diffClientManifest,
   LOCATION_KINDS,
@@ -240,4 +241,35 @@ export const musicResidencyProcedures = {
       }),
     )
     .query(({ input }) => uploadProgress(planChunkedUpload(input), input.ackedIndexes)),
+  relayPlan: protectedProcedure
+    .input(
+      z.object({
+        owner: z.object({
+          deviceId: z.string().min(1).max(128),
+          online: z.boolean(),
+          lastSeenAtMs: z.number().int().min(0).nullable().optional(),
+          consent: z.enum(['granted', 'denied', 'prompt']),
+          consentGrantedAtMs: z.number().int().min(0).nullable().optional(),
+          metered: z.boolean().optional(),
+          batterySaver: z.boolean().optional(),
+        }),
+        requestingDeviceId: z.string().max(128),
+        track: z.object({
+          sizeBytes: z.number().int().positive().max(10_000_000_000_000),
+          bitrateKbps: z.number().int().min(1).max(10000).nullable().optional(),
+          durationSec: z.number().int().min(0).nullable().optional(),
+        }),
+        caps: z
+          .object({
+            maxConcurrentStreams: z.number().int().min(1).max(16).optional(),
+            activeStreams: z.number().int().min(0).max(1000).optional(),
+            maxBitrateKbps: z.number().int().min(32).max(10000).nullable().optional(),
+            periodCapBytes: z.number().int().min(0).max(10_000_000_000_000).nullable().optional(),
+            periodUsedBytes: z.number().int().min(0).max(10_000_000_000_000).optional(),
+            sessionCapBytes: z.number().int().min(0).max(10_000_000_000_000).nullable().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .query(({ input }) => planRelayStream({ ...input, nowMs: Date.now() })),
 };
