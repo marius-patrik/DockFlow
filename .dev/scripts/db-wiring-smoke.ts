@@ -2,8 +2,9 @@
  * DB wiring integration suite (issues #296/#297/#298/#323): nodes
  * backfill, blob upload + GC, idempotency expiry sweep, chat seq
  * legacy backfill, same-transaction audit, JSONB-inside queries,
- * outbox rollback atomicity, concurrent-edit conflict and seq
- * ordering under equal timestamps (database.md §13/§20) — against
+ * outbox rollback atomicity, concurrent-edit conflict, seq
+ * ordering under equal timestamps, partial-unique restore conflict
+ * and EXPLAIN plan assertions on the hot reads (database.md §13/§20) — against
  * real Postgres (DATABASE_URL; CI build shard provides it and `db:push` creates the
  * schema). Every job runs twice where idempotence is the contract.
  *
@@ -753,6 +754,171 @@ try {
   } finally {
     await listener.end().catch(() => undefined);
   }
+
+  // --- Constraint suite (§20): partial-unique restore conflict -----
+  // One live personal workspace per owner is a partial unique index
+  // (kind='personal' and deleted_at is null): trashing frees the
+  // slot, a second personal takes it, and restoring the first must
+  // be refused by Postgres instead of leaving two live personals.
+  const restoreOwnerId = `dbwiring-restore-${suffix}`;
+  await db.insert(user).values({
+    id: restoreOwnerId,
+    name: 'DB Restore',
+    email: `${restoreOwnerId}@test.invalid`,
+    emailVerified: true,
+  });
+  const [personalA] = await db
+    .insert(workspaces)
+    .values({
+      ownerId: restoreOwnerId,
+      name: 'Personal A',
+      slug: `personal-a-${suffix}`,
+      kind: 'personal',
+    })
+    .returning();
+  if (!personalA) throw new Error('personal workspace seed failed');
+  await db.update(workspaces).set({ deletedAt: new Date() }).where(eq(workspaces.id, personalA.id));
+  const [personalB] = await db
+    .insert(workspaces)
+    .values({
+      ownerId: restoreOwnerId,
+      name: 'Personal B',
+      slug: `personal-b-${suffix}`,
+      kind: 'personal',
+    })
+    .returning();
+  if (!personalB) throw new Error('replacement personal workspace seed failed');
+  await refused('restoring a trashed personal workspace over a live one is refused', () =>
+    db.update(workspaces).set({ deletedAt: null }).where(eq(workspaces.id, personalA.id)),
+  );
+  const livePersonals = await db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(
+      and(
+        eq(workspaces.ownerId, restoreOwnerId),
+        eq(workspaces.kind, 'personal'),
+        isNull(workspaces.deletedAt),
+      ),
+    );
+  check(
+    'exactly one live personal workspace survives the refused restore',
+    livePersonals.length === 1 && livePersonals[0]?.id === personalB.id,
+  );
+  await db.delete(workspaces).where(eq(workspaces.id, personalA.id));
+  await db.delete(workspaces).where(eq(workspaces.id, personalB.id));
+  await db.delete(user).where(eq(user.id, restoreOwnerId));
+
+  // --- Query-plan assertions (§20): hot paths stay indexed ----------
+  // Seed decoy volume across 40 owners so the planner has a real
+  // choice, ANALYZE, then EXPLAIN the four hot reads exactly as the
+  // server issues them (folder list, chat history keyset page,
+  // conversation sidebar, ranked search). Each must come back as an
+  // index scan with no sequential scan on its table; each read is a
+  // single statement returning one page, so there is no N+1 shape
+  // to regress into. This smoke runs in verify's build shard, so a
+  // dropped index or a predicate change that defeats one fails CI.
+  const decoyPrefix = `plan-${suffix}-`;
+  await db.execute(sql`
+    insert into "user" (id, name, email, email_verified)
+    select ${decoyPrefix} || g, 'Plan decoy', ${decoyPrefix} || g || '@test.invalid', true
+      from generate_series(1, 40) g`);
+  const [planFolder] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'folder', name: 'PlanFolder' })
+    .returning();
+  if (!planFolder) throw new Error('plan folder seed failed');
+  await db.execute(sql`
+    insert into nodes (id, owner_id, workspace_id, parent_id, kind, name, updated_at)
+    select md5(${suffix} || '-node-' || g)::uuid,
+           case when g <= 100 then ${userId} else ${decoyPrefix} || (1 + g % 40) end,
+           ${workspace.id}::uuid,
+           case when g <= 100 then ${planFolder.id}::uuid else null end,
+           'document', 'plan-node-' || g, now() - (g || ' seconds')::interval
+      from generate_series(1, 30000) g`);
+  await db.execute(sql`
+    with convs as (
+      insert into conversations (user_id, workspace_id, title, kind, updated_at)
+      select case when g <= 100 then ${userId} else ${decoyPrefix} || (1 + g % 40) end,
+             ${workspace.id}::uuid, 'plan-conv-' || g, 'chat',
+             now() - (g || ' seconds')::interval
+        from generate_series(1, 20000) g
+      returning id
+    )
+    insert into chat_messages (conversation_id, seq, role, parts)
+    select id, s, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+      from convs cross join generate_series(1, 2) s`);
+  await db.execute(sql`
+    insert into chat_messages (conversation_id, seq, role, parts)
+    select ${conversation.id}, 1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+      from generate_series(1, 2000) g`);
+  await db.execute(sql`
+    insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)
+    select case when g <= 5 then ${userId} else ${decoyPrefix} || (1 + g % 40) end,
+           ${workspace.id}::uuid, 'document', ${suffix} || '-chunk-' || g, 0,
+           'plan chunk ' || g,
+           case when g <= 5 then 'planprobe rare term' else 'ordinary filler words' end
+      from generate_series(1, 30000) g`);
+  await db.execute(sql`analyze nodes, conversations, chat_messages, search_chunks`);
+
+  type PlanNode = {
+    'Node Type': string;
+    'Relation Name'?: string;
+    'Index Name'?: string;
+    Plans?: PlanNode[];
+  };
+  const flattenPlan = (node: PlanNode, out: PlanNode[] = []): PlanNode[] => {
+    out.push(node);
+    for (const child of node.Plans ?? []) flattenPlan(child, out);
+    return out;
+  };
+  const explainIndexed = async (name: string, relation: string, query: ReturnType<typeof sql>) => {
+    const result = await db.execute<{ 'QUERY PLAN': Array<{ Plan: PlanNode }> }>(
+      sql`explain (format json) ${query}`,
+    );
+    const plan = result.rows[0]?.['QUERY PLAN']?.[0]?.Plan;
+    const flat = plan ? flattenPlan(plan) : [];
+    const seqScan = flat.some(
+      (node) => node['Node Type'] === 'Seq Scan' && node['Relation Name'] === relation,
+    );
+    const indexes = flat
+      .filter((node) => node['Node Type'].includes('Index Scan'))
+      .map((node) => node['Index Name'] ?? node['Node Type']);
+    check(name, !seqScan && indexes.length > 0, indexes.join(',') || 'no index scan');
+  };
+  await explainIndexed(
+    'folder list plan is an index scan, no seq scan on nodes',
+    'nodes',
+    sql`select id, name, updated_at from nodes
+         where owner_id = ${userId} and parent_id = ${planFolder.id}::uuid
+           and deleted_at is null
+         order by updated_at desc limit 50`,
+  );
+  await explainIndexed(
+    'chat history keyset page plan is an index scan, no seq scan on chat_messages',
+    'chat_messages',
+    sql`select id, seq, role, parts from chat_messages
+         where conversation_id = ${conversation.id} and seq < 3000
+         order by seq desc limit 50`,
+  );
+  await explainIndexed(
+    'conversation sidebar plan is an index scan, no seq scan on conversations',
+    'conversations',
+    sql`select id, title, updated_at from conversations
+         where user_id = ${userId} and deleted_at is null
+         order by updated_at desc, id desc limit 50`,
+  );
+  await explainIndexed(
+    'ranked search plan is an index scan, no seq scan on search_chunks',
+    'search_chunks',
+    sql`select entity_id,
+               ts_rank(search_vector, websearch_to_tsquery('simple', 'planprobe')) as rank
+          from search_chunks
+         where user_id = ${userId}
+           and search_vector @@ websearch_to_tsquery('simple', 'planprobe')
+         order by rank desc limit 20`,
+  );
+  await db.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
 
   // --- Observability snapshot (database.md §21) against live PG -----
   const snapshot = await collectDbObservability({
