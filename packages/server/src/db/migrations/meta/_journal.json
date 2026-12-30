@@ -276,10 +276,38 @@
       "breakpoints": true
     },
     {
+      "idx": 39,
+      "version": "7",
+      "when": 1798614363965,
+      "tag": "0039_workspace_id_not_null",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798614363966,
+      "tag": "0040_tenant_rls_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798614363967,
+      "tag": "0041_audit_outbox_rls_system_path",
+      "breakpoints": true
+    },
+    {
       "idx": 42,
       "version": "7",
+      "when": 1798614363968,
+      "tag": "0042_share_rls_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
       "when": 1798614763964,
-      "tag": "0042_drop_prefix_redundant_indexes",
+      "tag": "0043_drop_prefix_redundant_indexes",
       "breakpoints": true
     }
   ]

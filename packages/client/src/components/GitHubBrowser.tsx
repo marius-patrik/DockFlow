@@ -171,7 +171,7 @@ export function GitHubBrowser({
       {/* Non-compact: navigation lives in the global toolbar; the
           compact sidebar variant keeps its row as sidebar content. */}
       {compact ? (
-        <span className="ml-auto flex shrink-0 items-center gap-1">
+        <span className="ms-auto flex shrink-0 items-center gap-1">
           <Button
             size="sm"
             variant="ghost"
@@ -375,7 +375,7 @@ export function GitHubBrowser({
       {identity}
       {connectionBanner}
       <div className="flex min-h-0 min-w-0 flex-1">
-        <div className="flex w-80 shrink-0 flex-col border-r border-border">
+        <div className="flex w-80 shrink-0 flex-col border-e border-border">
           <RepoList compact={false} selectedRepo={selectedRepo} navigate={navigate} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">

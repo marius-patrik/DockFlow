@@ -974,7 +974,15 @@ describe('legacy format registry and document flow', () => {
     expect(masterPixels(cineonDoc.layers[0]!)?.rgba[0]).toBeCloseTo(1, 6);
   }, 60_000);
 
-  test('ffmpeg-written DPX/PCX/SGI decode here; crafted DPX/IFF decode in ffmpeg', async () => {
+  // ffmpeg cross-checks, one named test per format so a failure
+  // names the exact leg (encoder/decoder behaviour varies by
+  // ffmpeg build: distro 6.1 in CI, newer on dev hosts).
+  const withLegacyCrossDir = async (
+    body: (
+      dir: string,
+      generate: (name: string, pixFmt: string) => Promise<Buffer>,
+    ) => Promise<void>,
+  ) => {
     if (!(await hasFfmpeg())) return;
     const dir = await mkdtemp(join(tmpdir(), 'dockflow-legacy-cross-'));
     try {
@@ -1006,16 +1014,48 @@ describe('legacy format registry and document flow', () => {
         ]);
         return readFile(path);
       };
+      await body(dir, generate);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  };
+
+  test('ffmpeg-written DPX decodes here', async () => {
+    await withLegacyCrossDir(async (_dir, generate) => {
       const dpx = decodeDpx(await generate('ours.dpx', 'gbrp10le'));
       expect(dpx.data[0]).toBeGreaterThan(110);
       expect(dpx.data[0]).toBeLessThan(145);
+    });
+  }, 60_000);
+
+  test('ffmpeg-written PCX decodes here', async () => {
+    await withLegacyCrossDir(async (_dir, generate) => {
       const pcx = decodePcx(await generate('ours.pcx', 'rgb24'));
       expect([...pcx.data.slice(0, 3)]).toEqual([128, 64, 32]);
-      const sgi = decodeSgi(await generate('ours.sgi', 'rgb48be'));
-      expect(sgi.masterBitDepth).toBe(16);
-      // 16-bit sample 128<<8 previews at 127 (32768/65535 in sRGB).
-      expect([...sgi.data.slice(0, 3)]).toEqual([127, 64, 32]);
+    });
+  }, 60_000);
 
+  test('ffmpeg-written SGI decodes here', async () => {
+    await withLegacyCrossDir(async (_dir, generate) => {
+      // The SGI encoder gained 16-bit pixel formats in newer ffmpeg;
+      // older builds (distro 6.1 in CI) write 8-bit only. Cross-decode
+      // whichever depth the installed encoder actually supports.
+      const { stdout: sgiEncoder } = await run('ffmpeg', ['-hide_banner', '-h', 'encoder=sgi']);
+      if (sgiEncoder.includes('rgb48be')) {
+        const sgi = decodeSgi(await generate('ours.sgi', 'rgb48be'));
+        expect(sgi.masterBitDepth).toBe(16);
+        // 16-bit sample 128<<8 previews at 127 (32768/65535 in sRGB).
+        expect([...sgi.data.slice(0, 3)]).toEqual([127, 64, 32]);
+      } else {
+        const sgi = decodeSgi(await generate('ours.sgi', 'rgb24'));
+        expect(sgi.masterBitDepth).toBeUndefined();
+        expect([...sgi.data.slice(0, 3)]).toEqual([128, 64, 32]);
+      }
+    });
+  }, 60_000);
+
+  test('crafted DPX decodes in ffmpeg', async () => {
+    await withLegacyCrossDir(async (dir) => {
       const craftedDpx = join(dir, 'crafted.dpx');
       await writeFile(
         craftedDpx,
@@ -1046,7 +1086,11 @@ describe('legacy format registry and document flow', () => {
         { encoding: 'buffer' },
       );
       expect([...(dpxRaw as Buffer).subarray(0, 6)]).toEqual([255, 128, 0, 0, 0, 255]);
+    });
+  }, 60_000);
 
+  test('crafted IFF decodes in ffmpeg', async () => {
+    await withLegacyCrossDir(async (dir) => {
       const craftedIff = join(dir, 'crafted.iff');
       await writeFile(
         craftedIff,
@@ -1081,8 +1125,6 @@ describe('legacy format registry and document flow', () => {
         { encoding: 'buffer' },
       );
       expect([...(iffRaw as Buffer).subarray(0, 6)]).toEqual([255, 0, 0, 0, 255, 0]);
-    } finally {
-      await rm(dir, { recursive: true, force: true });
-    }
+    });
   }, 60_000);
 });

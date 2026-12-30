@@ -1,6 +1,6 @@
 import { index, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
-import { workspaceIdColumn } from '../workspace-id-column';
+import { parentWorkspaceIdColumn } from '../workspace-id-column';
 import { sshHosts } from './ssh-hosts';
 
 /** Selected host per user; hostId null = Local (the default). */
@@ -14,7 +14,7 @@ export const userActiveHost = pgTable(
     // Expand phase (row 9): parent-derived workspace, stamped from the
     // host by trigger (the owner's personal workspace while hostId is
     // null = Local); composite FK rides the NOT NULL flip.
-    workspaceId: workspaceIdColumn(),
+    workspaceId: parentWorkspaceIdColumn(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
