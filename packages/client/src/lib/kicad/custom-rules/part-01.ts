@@ -14,23 +14,50 @@ export type CustomConstraintKind =
   | 'diff_pair_gap'
   | 'length'
   | 'skew'
-  | 'zone_connection';
+  | 'zone_connection'
+  | 'annular_width'
+  | 'hole_to_hole'
+  | 'physical_clearance'
+  | 'physical_hole_clearance'
+  | 'text_height'
+  | 'text_thickness'
+  | 'thermal_relief_gap'
+  | 'thermal_spoke_width'
+  | 'min_resolved_spokes'
+  | 'disallow';
 
 export interface CustomConstraint {
   kind: CustomConstraintKind;
   min?: number | undefined;
   opt?: number | undefined;
   max?: number | undefined;
-  /** Enum value for `zone_connection`. */
+  /** Enum value for `zone_connection`; space-joined item kinds for `disallow`. */
   value?: string | undefined;
 }
+
+export type CustomRuleSeverity = 'error' | 'warning' | 'ignore';
 
 export interface CustomRule {
   name: string;
   condition: string;
   constraints: CustomConstraint[];
   line: number;
+  /** `(layer "F.Cu" …)` scope: rule only applies on these layers. */
+  layers?: string[] | undefined;
+  /** `(severity error|warning|ignore)`; default error. */
+  severity?: CustomRuleSeverity | undefined;
 }
+
+export const DISALLOW_KINDS = [
+  'track',
+  'via',
+  'pad',
+  'zone',
+  'text',
+  'graphic',
+  'hole',
+  'footprint',
+] as const;
 
 export interface CustomRuleError {
   line: number;
@@ -46,7 +73,7 @@ export interface ParsedCustomRules {
 
 export interface ConstraintSpec {
   kind: CustomConstraintKind;
-  shape: 'length' | 'count' | 'enum';
+  shape: 'length' | 'count' | 'enum' | 'disallow';
   description: string;
   enumValues?: string[] | undefined;
 }
@@ -65,6 +92,37 @@ export const CUSTOM_RULE_CONSTRAINTS: ConstraintSpec[] = [
   { kind: 'diff_pair_gap', shape: 'length', description: 'Differential pair gap min/opt/max' },
   { kind: 'length', shape: 'length', description: 'Net length min/opt/max' },
   { kind: 'skew', shape: 'length', description: 'Maximum differential pair skew' },
+  { kind: 'annular_width', shape: 'length', description: 'Via/pad annular ring width min/max' },
+  { kind: 'hole_to_hole', shape: 'length', description: 'Drill edge to drill edge clearance' },
+  {
+    kind: 'physical_clearance',
+    shape: 'length',
+    description: 'Copper clearance regardless of net (same-net included)',
+  },
+  {
+    kind: 'physical_hole_clearance',
+    shape: 'length',
+    description: 'Hole-to-copper clearance regardless of net',
+  },
+  { kind: 'text_height', shape: 'length', description: 'Board text height min/max' },
+  { kind: 'text_thickness', shape: 'length', description: 'Board text stroke thickness min/max' },
+  { kind: 'thermal_relief_gap', shape: 'length', description: 'Zone thermal relief gap min/max' },
+  {
+    kind: 'thermal_spoke_width',
+    shape: 'length',
+    description: 'Zone thermal spoke (bridge) width min/max',
+  },
+  {
+    kind: 'min_resolved_spokes',
+    shape: 'count',
+    description: 'Minimum resolved thermal spokes on a zone connection',
+  },
+  {
+    kind: 'disallow',
+    shape: 'disallow',
+    description: 'Item kinds forbidden where the condition matches',
+    enumValues: [...DISALLOW_KINDS],
+  },
   {
     kind: 'zone_connection',
     shape: 'enum',
@@ -277,7 +335,7 @@ export function parseDruNodes(tokens: Token[], errors: CustomRuleError[]): DruNo
   return nodes;
 }
 
-export const LENGTH_RE = /^(-?\d+(?:\.\d+)?)(mm|mil|in)?$/i;
+export const LENGTH_RE = /^(-?\d+(?:\.\d+)?)(mm|mil|in|um)?$/i;
 
 export function parseRuleLength(text: string): number | null {
   const match = LENGTH_RE.exec(text.trim());
@@ -286,6 +344,7 @@ export function parseRuleLength(text: string): number | null {
   const unit = (match[2] ?? 'mm').toLowerCase();
   if (unit === 'mil') return value * 0.0254;
   if (unit === 'in') return value * 25.4;
+  if (unit === 'um') return value / 1000;
   return value;
 }
 
@@ -303,7 +362,10 @@ export function parseConstraint(node: DruNode, errors: CustomRuleError[]): Custo
   const constraint: CustomConstraint = { kind: spec.kind };
   for (const arg of node.args) {
     if (typeof arg === 'string') {
+      if (arg === spec.kind) continue;
       if (spec.shape === 'enum') constraint.value = arg;
+      if (spec.shape === 'disallow')
+        constraint.value = constraint.value ? `${constraint.value} ${arg}` : arg;
       continue;
     }
     if (!['min', 'opt', 'max'].includes(arg.head)) {
@@ -327,7 +389,19 @@ export function parseConstraint(node: DruNode, errors: CustomRuleError[]): Custo
     constraint[arg.head as 'min' | 'opt' | 'max'] =
       spec.shape === 'count' ? Math.round(value) : value;
   }
-  if (spec.shape === 'enum') {
+  if (spec.shape === 'disallow') {
+    const kinds = (constraint.value ?? '').split(' ').filter(Boolean);
+    const bad = kinds.filter((kind) => !(spec.enumValues ?? []).includes(kind));
+    if (kinds.length === 0 || bad.length > 0) {
+      errors.push({
+        line: node.line,
+        column: node.column,
+        message: `disallow needs item kinds from ${(spec.enumValues ?? []).join('/')} (got "${constraint.value ?? ''}")`,
+      });
+      return null;
+    }
+    constraint.value = [...new Set(kinds)].join(' ');
+  } else if (spec.shape === 'enum') {
     if (!constraint.value || !(spec.enumValues ?? []).includes(constraint.value)) {
       errors.push({
         line: node.line,
@@ -397,6 +471,8 @@ export function parseCustomRules(text: string): ParsedCustomRules {
     names.add(name);
     let condition = '';
     const constraints: CustomConstraint[] = [];
+    let layers: string[] | undefined;
+    let severity: CustomRuleSeverity | undefined;
     for (const arg of node.args) {
       if (typeof arg === 'string') continue;
       if (arg.head === 'condition') {
@@ -408,6 +484,23 @@ export function parseCustomRules(text: string): ParsedCustomRules {
             column: arg.column,
             message: `Rule "${name}": ${message}`,
           });
+      } else if (arg.head === 'layer') {
+        layers = arg.args.filter((entry): entry is string => typeof entry === 'string');
+        if (layers.length === 0)
+          errors.push({
+            line: arg.line,
+            column: arg.column,
+            message: `Rule "${name}": (layer …) needs at least one quoted layer name`,
+          });
+      } else if (arg.head === 'severity') {
+        const raw = arg.args.find((entry): entry is string => typeof entry === 'string');
+        if (raw === 'error' || raw === 'warning' || raw === 'ignore') severity = raw;
+        else
+          errors.push({
+            line: arg.line,
+            column: arg.column,
+            message: `Rule "${name}": unknown severity "${raw ?? ''}" (use error/warning/ignore)`,
+          });
       } else if (arg.head === 'constraint') {
         const constraint = parseConstraint(arg, errors);
         if (constraint) constraints.push(constraint);
@@ -415,7 +508,7 @@ export function parseCustomRules(text: string): ParsedCustomRules {
         errors.push({
           line: arg.line,
           column: arg.column,
-          message: `Unknown rule form "${arg.head}" (expected condition or constraint)`,
+          message: `Unknown rule form "${arg.head}" (expected condition, constraint, layer or severity)`,
         });
       }
     }
@@ -432,7 +525,14 @@ export function parseCustomRules(text: string): ParsedCustomRules {
         message: `Rule "${name}" needs at least one (constraint …)`,
       });
     if (name && condition && constraints.length > 0)
-      rules.push({ name, condition, constraints, line: node.line });
+      rules.push({
+        name,
+        condition,
+        constraints,
+        line: node.line,
+        ...(layers && layers.length > 0 ? { layers } : {}),
+        ...(severity ? { severity } : {}),
+      });
   }
   return { version, rules, errors };
 }
@@ -444,6 +544,9 @@ export function serializeCustomRules(rules: CustomRule[]): string {
   for (const rule of rules) {
     lines.push(`(rule "${rule.name.replace(/"/g, '\\"')}"`);
     lines.push(`  (condition "${rule.condition.replace(/"/g, '\\"')}")`);
+    if (rule.layers && rule.layers.length > 0)
+      lines.push(`  (layer ${rule.layers.map((layer) => `"${layer}"`).join(' ')})`);
+    if (rule.severity) lines.push(`  (severity ${rule.severity})`);
     for (const constraint of rule.constraints) {
       if (constraint.value !== undefined) {
         lines.push(`  (constraint ${constraint.kind} ${constraint.value})`);
@@ -453,7 +556,7 @@ export function serializeCustomRules(rules: CustomRule[]): string {
         .filter((bound) => constraint[bound] !== undefined)
         .map(
           (bound) =>
-            `(${bound} ${constraint.kind === 'via_count' ? constraint[bound] : formatMm(constraint[bound] as number)})`,
+            `(${bound} ${CUSTOM_RULE_CONSTRAINTS.find((entry) => entry.kind === constraint.kind)?.shape === 'count' ? constraint[bound] : formatMm(constraint[bound] as number)})`,
         )
         .join(' ');
       lines.push(`  (constraint ${constraint.kind} ${bounds})`);

@@ -165,3 +165,131 @@ describe('kicad custom rules (slice 35)', () => {
     expect(plain.some((marker) => marker.message.includes('HV_BUS'))).toBe(false);
   });
 });
+
+describe('kicad custom rules depth: layer, severity, extended constraints', () => {
+  const Depth = `(version 1)
+(rule "front annular"
+  (layer "F.Cu")
+  (severity warning)
+  (condition "A.Type == 'via'")
+  (constraint annular_width (min 200um)))
+(rule "no vias in keepout net"
+  (condition "A.Net == 'KEEPOUT'")
+  (constraint disallow via hole))
+(rule "text and thermal"
+  (condition "A.Type == 'text' || A.Type == 'zone'")
+  (constraint text_height (min 1mm))
+  (constraint text_thickness (min 0.15mm))
+  (constraint thermal_relief_gap (min 0.6mm))
+  (constraint thermal_spoke_width (min 0.6mm))
+  (constraint min_resolved_spokes (min 6)))
+(rule "holes apart"
+  (condition "A.Type == 'hole'")
+  (constraint hole_to_hole (min 1mm))
+  (constraint physical_hole_clearance (min 2mm)))
+(rule "same net spacing"
+  (condition "A.Net == 'GND'")
+  (constraint physical_clearance (min 1mm)))
+(rule "ignored width"
+  (severity ignore)
+  (condition "A.Net == 'GND'")
+  (constraint track_width (min 5mm)))
+`;
+
+  test('layer/severity/disallow parse + serialize round-trip, um units', () => {
+    const parsed = parseCustomRules(Depth);
+    expect(parsed.errors).toEqual([]);
+    expect(parsed.rules[0]?.layers).toEqual(['F.Cu']);
+    expect(parsed.rules[0]?.severity).toBe('warning');
+    expect(parsed.rules[0]?.constraints[0]?.min).toBeCloseTo(0.2);
+    expect(parsed.rules[1]?.constraints[0]?.value).toBe('via hole');
+    const again = parseCustomRules(serializeCustomRules(parsed.rules));
+    expect(again.errors).toEqual([]);
+    expect(again.rules.map((rule) => [rule.layers, rule.severity])).toEqual(
+      parsed.rules.map((rule) => [rule.layers, rule.severity]),
+    );
+    expect(again.rules[4]?.constraints[0]?.kind).toBe('physical_clearance');
+    const bad = parseCustomRules(
+      `(version 1)\n(rule "x" (severity fatal) (condition "A.Net == 'GND'") (constraint disallow banana))`,
+    );
+    expect(bad.errors.map((error) => error.message).join('\n')).toContain('unknown severity');
+    expect(bad.errors.map((error) => error.message).join('\n')).toContain('disallow needs');
+  });
+
+  test('layer scope gates resolution; severity rides the constraint', () => {
+    const { rules } = parseCustomRules(Depth);
+    const front = resolveCustomConstraints(
+      rules,
+      emptyRuleItem({ type: 'via', layer: 'F.Cu', net: 'GND' }),
+    );
+    expect(front.constraints.annular_width?.severity).toBe('warning');
+    const back = resolveCustomConstraints(
+      rules,
+      emptyRuleItem({ type: 'via', layer: 'B.Cu', net: 'GND' }),
+    );
+    expect(back.matching).not.toContain('front annular');
+    expect(back.constraints.annular_width).toBeUndefined();
+  });
+
+  test('DRC enforces annular, disallow, text, thermal, hole and physical rules', () => {
+    const board = emptyBoard();
+    const gnd = netIdFor(board, 'GND');
+    const keepout = netIdFor(board, 'KEEPOUT');
+    board.tracks.push(
+      { uuid: 'g1', start: [10, 10], end: [30, 10], width: 0.25, layer: 'F.Cu', netId: gnd },
+      { uuid: 'g2', start: [10, 10.6], end: [30, 10.6], width: 0.25, layer: 'F.Cu', netId: gnd },
+      { uuid: 'g3', start: [10, 21.5], end: [30, 21.5], width: 0.25, layer: 'F.Cu', netId: gnd },
+    );
+    board.vias.push(
+      { uuid: 'v1', x: 12, y: 20, size: 0.6, drill: 0.4, layers: ['F.Cu', 'B.Cu'], netId: gnd },
+      { uuid: 'v2', x: 12.8, y: 20, size: 0.6, drill: 0.3, layers: ['F.Cu', 'B.Cu'], netId: gnd },
+      { uuid: 'v3', x: 20, y: 20, size: 0.8, drill: 0.3, layers: ['F.Cu', 'B.Cu'], netId: keepout },
+    );
+    board.zones.push({
+      uuid: 'z1',
+      netId: gnd,
+      layer: 'F.Cu',
+      priority: 0,
+      clearance: 0.2,
+      polygon: [
+        [5, 15],
+        [35, 15],
+        [35, 25],
+        [5, 25],
+      ],
+      name: 'GND pour',
+      thermalGap: 0.5,
+      thermalBridgeWidth: 0.4,
+      thermalSpokes: 4,
+    });
+    board.graphics.push({
+      uuid: 't1',
+      kind: 'text',
+      layer: 'F.SilkS',
+      start: [10, 5],
+      end: [20, 5],
+      width: 0.1,
+      text: 'REV A',
+      fontSize: 0.8,
+      thickness: 0.1,
+    });
+    const setup = defaultBoardDesignSetup();
+    setup.customRules = Depth;
+    const markers = runDrcFull(board, setup);
+    const messages = markers.map((marker) => marker.message).join('\n');
+    expect(messages).toContain('via annular width 0.100mm');
+    expect(messages).toContain('via disallowed here (via KEEPOUT)');
+    expect(messages).toContain('text height 0.8mm');
+    expect(messages).toContain('text thickness 0.1mm');
+    expect(messages).toContain('thermal relief gap 0.5mm');
+    expect(messages).toContain('thermal spoke width 0.4mm');
+    expect(messages).toContain('has 4 resolved spokes, minimum 6');
+    expect(messages).toContain('hole-to-hole');
+    expect(messages).toContain('physical clearance');
+    expect(messages).toContain('physical hole clearance');
+    // Severity: annular rule is warning, ignored track-width rule is silent.
+    const annular = markers.find((marker) => marker.message.includes('annular width'));
+    expect(annular?.severity).toBe('warning');
+    expect(messages).not.toContain('ignored width');
+  });
+});
