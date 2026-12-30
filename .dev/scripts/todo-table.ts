@@ -60,6 +60,17 @@ export const isPlanPath = (p: string) =>
 export const NEEDS_MAINTAINER_APPROVAL_MARKER =
   'Needs maintainer approval — do not implement until approved';
 
+/**
+ * Not-agent-closable marker (2026-12-30): anything that is not
+ * agent-closable is a decision. A row whose remaining step is a
+ * maintainer judgement or ceremony, a host flip or live-host run, a
+ * live key or auth, or another exact blocker an agent cannot close
+ * carries this marker, names the blocker in Status/counts, and lives
+ * in DECISIONS. A partially closable row keeps its agent part in
+ * TODO and its gated remainder as a DECISIONS row with this marker.
+ */
+export const NOT_AGENT_CLOSABLE_MARKER = 'Not agent-closable — DECISIONS';
+
 export const EDITOR_PARITY_MARKER = 'Editor parity checklist — BACKLOG';
 export const BACKLOG_LATER_MARKER = 'Later — BACKLOG';
 
@@ -79,6 +90,10 @@ export function todoRowIsBacklog(cells: string[]): boolean {
   return todoRowIsEditorParity(cells) || todoRowIsBacklogLater(cells);
 }
 
+export function todoRowNotAgentClosable(cells: string[]): boolean {
+  return (cells[5] ?? '').includes(NOT_AGENT_CLOSABLE_MARKER);
+}
+
 export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
   const status = cells[5] ?? '';
   return (
@@ -88,18 +103,30 @@ export function todoRowNeedsMaintainerApproval(cells: string[]): boolean {
 }
 
 /**
- * Section rule (2026-12-29): TODO holds everything that is not editor
- * parity checklist work, explicitly later work, or approval-gated,
+ * Section rule (2026-12-30): TODO holds agent-closable work that is
+ * not editor parity checklist work or explicitly later work,
  * whatever its priority. BACKLOG holds editor parity checklist rows
  * and explicitly later rows (marker rows).
- * DECISIONS holds decisions awaiting the owner (every approval-marker
- * row, whatever its priority). Numbers are sequential position 1..N in
+ * DECISIONS holds decisions awaiting the owner plus anything that is
+ * not agent-closable (every approval-marker and
+ * not-agent-closable-marker row, whatever its priority). One row is
+ * one task: checklist work explodes by section group with at most
+ * PLAN_OPEN_BOX_CAP open boxes per row, stated in Status/counts; the
+ * merge-artefacts gate refuses umbrella markers, larger open-box
+ * counts and rows without an issue link. Numbers are sequential
+ * position 1..N in
  * file order across all sections (2026-12-28): every
  * add/remove/move/reorder renumbers in the same change
  * (`bun run plan:renumber`); the merge-artefacts gate enforces it.
  */
+export const PLAN_OPEN_BOX_CAP = 12;
+
+/** Umbrella/programme title markers a one-task row never carries. */
+export const PLAN_UMBRELLA_TITLE =
+  /\b(remaining checklist|remaining sections|full parity|programme|program|checklist sections|compound clauses|long-tail)\b/i;
+
 export function todoSectionForRow(cells: string[], _current: PlanSection = 'TODO'): PlanSection {
-  if (todoRowNeedsMaintainerApproval(cells)) return 'DECISIONS';
+  if (todoRowNeedsMaintainerApproval(cells) || todoRowNotAgentClosable(cells)) return 'DECISIONS';
   if (todoRowIsBacklog(cells)) return 'BACKLOG';
   return 'TODO';
 }
@@ -203,8 +230,13 @@ function mergeVariantCells(cs: string[][]): string[] {
 }
 
 function finaliseRow(cells: string[], first: number, sectionHint: PlanSection): MergedTodoRow {
-  // Approval/backlog marker rows are never active work.
-  if (todoRowNeedsMaintainerApproval(cells) || todoRowIsBacklog(cells)) cells[2] = 'no';
+  // Approval/gated/backlog marker rows are never active work.
+  if (
+    todoRowNeedsMaintainerApproval(cells) ||
+    todoRowNotAgentClosable(cells) ||
+    todoRowIsBacklog(cells)
+  )
+    cells[2] = 'no';
   return { first, section: todoSectionForRow(cells, sectionHint), cells };
 }
 

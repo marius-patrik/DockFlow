@@ -7,6 +7,7 @@ import {
   EDITOR_PARITY_MARKER,
   mergeTodoTables,
   NEEDS_MAINTAINER_APPROVAL_MARKER,
+  NOT_AGENT_CLOSABLE_MARKER,
   parseTodoRows,
   todoFileForRow,
   todoItemName,
@@ -14,6 +15,7 @@ import {
   todoRowIsBacklogLater,
   todoRowIsEditorParity,
   todoRowNeedsMaintainerApproval,
+  todoRowNotAgentClosable,
   todoRowNumber,
   todoSectionForRow,
 } from '../../scripts/todo-table';
@@ -147,6 +149,78 @@ describe('todo-table merge', () => {
     expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
   });
 
+  test('not-agent-closable rows live in DECISIONS, inactive, whatever the priority', () => {
+    const gated = [
+      '1. Host flip',
+      'P1',
+      'yes',
+      '—',
+      '—',
+      `Blocker: live-host flip · ${NOT_AGENT_CLOSABLE_MARKER} · Issue #1`,
+    ];
+    expect(todoRowNotAgentClosable(gated)).toBe(true);
+    expect(todoSectionForRow(gated, 'TODO')).toBe('DECISIONS');
+    expect(todoSectionForRow(gated, 'BACKLOG')).toBe('DECISIONS');
+    const plan = [
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      `| 1. Host flip | P1 | yes | — | — | Blocker: live-host flip · ${NOT_AGENT_CLOSABLE_MARKER} · Issue #1 |`,
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+    ].join('\n');
+    expect(scanTodoTable('.agents/PLAN.md', plan).map((f) => f.rule)).toContain(
+      'todo-gated-not-in-decisions',
+    );
+    const merged = parseTodoRows(mergeTodoTables(plan, '', plan));
+    expect(merged[0]?.section).toBe('DECISIONS');
+    expect(merged[0]?.cells[2]).toBe('no');
+    expect(scanTodoTable('.agents/PLAN.md', mergeTodoTables(plan, '', plan))).toEqual([]);
+  });
+
+  test('programme rows are refused: umbrella markers, open-box cap, missing issue', () => {
+    const plan = [
+      '## TODO',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '| 1. Sheet remaining checklist sections | P2 | no | — | — | open · Issue #1 |',
+      '',
+      '## BACKLOG',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      `| 2. Sheet: Charts parity | P2 | no | — | — | 0 checked 40 open · ${EDITOR_PARITY_MARKER} · Issue #1 |`,
+      `| 3. Sheet: Tables parity | P2 | no | — | — | 0 checked 12 open · ${EDITOR_PARITY_MARKER} |`,
+      '',
+      '## DECISIONS',
+      '',
+      '| Item | Priority | Active | Branch | Files | Status/counts |',
+      '|---|---|---|---|---|---|',
+      '',
+    ].join('\n');
+    const rules = scanTodoTable('.agents/PLAN.md', plan).map((f) => f.rule);
+    expect(rules).toContain('todo-umbrella-marker');
+    expect(rules).toContain('todo-open-box-cap');
+    expect(rules).toContain('todo-missing-issue');
+    // A constituent row at the cap with an issue link passes clean.
+    const clean = plan
+      .replace('Sheet remaining checklist sections', 'Sheet: Sort parity')
+      .replace('40 open', '12 open')
+      .replace(`${EDITOR_PARITY_MARKER} |`, `${EDITOR_PARITY_MARKER} · Issue #1 |`);
+    expect(scanTodoTable('.agents/PLAN.md', clean)).toEqual([]);
+  });
+
   test('editor-parity marker rows live in BACKLOG, inactive, whatever the priority', () => {
     const row = ['1. Build', 'P0', 'yes', '—', '—', `planned · ${EDITOR_PARITY_MARKER}`];
     expect(todoRowIsEditorParity(row)).toBe(true);
@@ -268,20 +342,20 @@ describe('todo-table merge', () => {
       '',
       '| Item | Priority | Active | Branch | Files | Status/counts |',
       '|---|---|---|---|---|---|',
-      row(194, 'Alpha', 'a'),
-      row(88, 'Beta', 'b'),
+      row(194, 'Alpha', 'a · Issue #1'),
+      row(88, 'Beta', 'b · Issue #1'),
       '',
       '## BACKLOG',
       '',
       '| Item | Priority | Active | Branch | Files | Status/counts |',
       '|---|---|---|---|---|---|',
-      `| 27. Gamma | P2 | no | — | — | open · ${EDITOR_PARITY_MARKER} |`,
+      `| 27. Gamma | P2 | no | — | — | open · ${EDITOR_PARITY_MARKER} · Issue #1 |`,
       '',
       '## DECISIONS',
       '',
       '| Item | Priority | Active | Branch | Files | Status/counts |',
       '|---|---|---|---|---|---|',
-      row(91, 'Delta', 'd'),
+      `| 91. Delta | P1 | no | — | — | d · ${NEEDS_MAINTAINER_APPROVAL_MARKER} · Issue #1 |`,
       '',
     ].join('\n');
     expect(scanTodoTable('.agents/PLAN.md', gapped).map((f) => f.rule)).toContain(
