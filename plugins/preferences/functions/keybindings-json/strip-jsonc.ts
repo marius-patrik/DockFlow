@@ -6,6 +6,7 @@ import { jsoncCommentEnd } from './jsonc-comment-end';
  * keybindings.json, so pasted documents parse unchanged. A leading
  * BOM (some editors write one) is dropped too.
  */
+// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: single-pass scanner, moved verbatim in row 63 extraction
 export function stripJsonc(input: string): string {
   const source = input.startsWith('\uFEFF') ? input.slice(1) : input;
   let out = '';
