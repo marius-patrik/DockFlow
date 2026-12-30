@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /** Stored per-site zoom map, keeping only sane origin → factor entries. */
 export function parseSiteZoom(raw: string | null): Record<string, number> {
   if (!raw) return {};
@@ -9,7 +10,12 @@ export function parseSiteZoom(raw: string | null): Record<string, number> {
         typeof entry[1] === 'number' && entry[1] >= 0.25 && entry[1] <= 3,
     );
     return Object.fromEntries(entries);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse site zoom',
+      error,
+      'junk persisted zoom overrides read as no overrides',
+    );
     return {};
   }
 }

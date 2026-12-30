@@ -83,6 +83,9 @@ describe('silent-catch scanner (row 41)', () => {
     expect(isGated('packages/client/src/lib/save-queue/create-revisioned-save-queue.ts')).toBe(
       true,
     );
+    expect(isGated('packages/client/src/lib/browser-url/site-origin.ts')).toBe(true);
+    expect(isGated('packages/client/src/lib/diagram/parse-mermaid.ts')).toBe(true);
+    expect(isGated('packages/client/src/lib/keybinding-when/evaluate-when-clause.ts')).toBe(true);
     expect(isGated('packages/server/src/index.ts')).toBe(false);
   });
 });

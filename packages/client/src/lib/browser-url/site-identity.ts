@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 export type SiteIdentityKind = 'secure' | 'insecure' | 'local' | 'internal' | 'unknown';
 
 export interface SiteIdentity {
@@ -33,7 +34,12 @@ export function siteIdentity(url: string): SiteIdentity {
     if (parsed.protocol === 'https:') return { kind: 'secure', host, origin: parsed.origin };
     if (parsed.protocol === 'http:') return { kind: 'insecure', host, origin: parsed.origin };
     return { kind: 'unknown', host, origin: parsed.origin };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse site identity',
+      error,
+      'an unparseable address reads as unknown identity',
+    );
     return { kind: 'unknown', host: '', origin: '' };
   }
 }

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /** Tokenizer for when-clause expressions (.agents/notes/plans/vscode-when-clauses.md). */
 
 export type WhenClauseToken =
@@ -73,7 +74,12 @@ export function tokenizeWhenClause(source: string): WhenClauseToken[] | string {
       }
       try {
         new RegExp(pattern, flags);
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'validate when-clause regex',
+          error,
+          'an invalid user regex is reported to the caller as a parse error',
+        );
         return `Invalid regex /${pattern}/${flags}`;
       }
       tokens.push({ kind: 'regex', pattern, flags });

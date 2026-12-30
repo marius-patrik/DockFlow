@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Pending workspace invite token (PLAN row 61): captured from an
  * invite link into session storage, accepted after sign-in or
@@ -17,7 +18,12 @@ export interface InviteStorage {
 function defaultStorage(): InviteStorage | null {
   try {
     return window.sessionStorage;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'open invite storage',
+      error,
+      'private-mode session storage refusal drops the pending invite',
+    );
     return null;
   }
 }
