@@ -242,7 +242,7 @@
 - [x] Text on path (curve-following text) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Text explodes to profile geometry for extrude/engrave — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Project geometry: edges/faces/points from other bodies into sketch (orthogonal projection of included 3D points/segments as reference geometry) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Project to surface (curve projected onto face) — slice 26 projects onto the sketch plane; onto-face projection pending
+- [ ] Project to surface (curve projected onto face) — slice 26 projects onto the sketch plane; engine `cad.surface.projectToSurface`/`projectToSurfaceCatalogue` — closest-point and along-vector (nearest/farthest hit) projection of a curve polyline onto plane/cylinder/sphere faces with normals, travel distances, projected length and named per-point refusals; canvas face picking, trimmed-face bounds, torus/freeform faces and wrap projection pending
 - [x] Intersect geometry: section curves of body with sketch plane — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Include 3D geometry (reference edges in 3D sketch) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Construction geometry toggle per entity — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27

@@ -1,4 +1,8 @@
 import {
+  projectToSurface,
+  projectToSurfaceCatalogue,
+} from '@dockflow/client/lib/cad/project-to-surface';
+import {
   continuityReport,
   projectCurve,
   resolveSurface,
@@ -58,6 +62,38 @@ export const cadSurfaceRouter = t.router({
   wrap: protectedProcedure
     .input(z.object({ points, radius: num.optional() }))
     .query(({ input }) => wrapCurve(input)),
+  /** Project to surface (§3): curve onto a plane/cylinder/sphere face,
+   * closest-point or along-vector, named per-point refusals. */
+  projectToSurfaceCatalogue: protectedProcedure.query(() => projectToSurfaceCatalogue()),
+  projectToSurface: protectedProcedure
+    .input(
+      z.object({
+        points,
+        face: z.discriminatedUnion('kind', [
+          z.object({ kind: z.literal('plane'), point: vec3, normal: vec3 }),
+          z.object({
+            kind: z.literal('cylinder'),
+            axisPoint: vec3,
+            axisDirection: vec3,
+            radiusMm: num,
+          }),
+          z.object({ kind: z.literal('sphere'), center: vec3, radiusMm: num }),
+        ]),
+        mode: z
+          .discriminatedUnion('kind', [
+            z.object({ kind: z.literal('closest') }),
+            z.object({
+              kind: z.literal('along-vector'),
+              direction: vec3,
+              hit: z.enum(['nearest', 'farthest']).optional(),
+            }),
+          ])
+          .optional(),
+        maxDistanceMm: num.optional(),
+        closed: z.boolean().optional(),
+      }),
+    )
+    .query(({ input }) => projectToSurface(input)),
   silhouette: protectedProcedure
     .input(
       z.object({
