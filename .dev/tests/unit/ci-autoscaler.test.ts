@@ -51,4 +51,23 @@ describe('ci autoscaler capacity', () => {
     // At capacity nothing spawns.
     expect(budget('7, 0, 2, 2, 20, 1, 4')).toBe(0);
   });
+
+  test('reap kills only a runner proven idle, never unknown state', () => {
+    // Regression (PR #1576, 2026-12-30): docs/static/Typecheck on
+    // annie-vm ephemerals failed "runner lost communication",
+    // declared exactly 10m after job start with no step done. The
+    // old reap treated a runner absent from the list (e.g. the
+    // list call itself failed) as not busy and killed it mid-job.
+    const reap = (args: string) => evaluate(`mod.should_reap(${args})`);
+    const idle = "{'status': 'online', 'busy': False}";
+    const busy = "{'status': 'online', 'busy': True}";
+    // Proven idle past the timeout reaps; young runners stay.
+    expect(reap(`10000, ${idle}`)).toBe(true);
+    expect(reap(`10, ${idle}`)).toBe(false);
+    // Busy, absent, offline, and busy-unknown all survive.
+    expect(reap(`10000, ${busy}`)).toBe(false);
+    expect(reap('10000, None')).toBe(false);
+    expect(reap("10000, {'status': 'offline', 'busy': False}")).toBe(false);
+    expect(reap("10000, {'status': 'online'}")).toBe(false);
+  });
 });
