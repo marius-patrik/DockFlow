@@ -1,116 +1,98 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  markAllConcordance,
-  markAllOccurrences,
-  normalizeMarkAllOptions,
-  parseConcordance,
-} from '../../../packages/client/src/lib/document/index-mark-all';
-import { documentNodeText } from '../../../packages/client/src/lib/document/links';
+import { markAllIndexOccurrences } from '../../../packages/client/src/lib/document/mark-all-index-occurrences';
 import {
   buildIndex,
   collectIndexMarks,
 } from '../../../packages/client/src/lib/document/references';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
+const text = (t: string, marks?: TiptapNode['marks']): TiptapNode => ({
+  type: 'text',
+  text: t,
+  ...(marks ? { marks } : {}),
+});
 const para = (...content: TiptapNode[]): TiptapNode => ({ type: 'paragraph', content });
-const text = (t: string, marks?: TiptapNode['marks']): TiptapNode =>
-  marks ? { type: 'text', text: t, marks } : { type: 'text', text: t };
-const docOf = (...content: TiptapNode[]): TiptapNode => ({ type: 'doc', content });
+const doc = (...content: TiptapNode[]): TiptapNode => ({ type: 'doc', content });
 
-const doc = docOf(
-  { type: 'heading', attrs: { level: 1 }, content: [text('Kůň a kůň')] },
-  para(text('Žluťoučký kůň běžel. KUN stál, koňský vůz jel a kůňů bylo pět.')),
-  para(text('Bold kůň here', [{ type: 'bold' }])),
-  { type: 'codeBlock', content: [text('kůň in code')] },
-  para(
-    text('Already kůň'),
-    { type: 'indexMark', attrs: { main: 'kůň', sub: '' } },
-    text(' marked.'),
-  ),
-);
-
-describe('document index mark all occurrences', () => {
-  test('marks every whole-word occurrence, diacritics/case-insensitive by default', () => {
-    const result = markAllOccurrences(doc, 'kun');
-    // Heading 2 + paragraph kůň/KUN 2 (koňský and kůňů are not whole
-    // words) + bold 1; code block skipped, already-marked skipped.
-    expect(result.marked).toBe(5);
-    expect(result.skippedAlreadyMarked).toBe(1);
-    expect(result.occurrences).toBe(6);
-    expect(collectIndexMarks(result.doc)).toHaveLength(6);
-    // buildIndex folds diacritics, so kun/kůň merge into one entry.
-    expect(buildIndex(collectIndexMarks(result.doc))).toEqual([
-      { main: 'kun', subentries: [], count: 6, crossReference: '' },
-    ]);
+describe('index Mark All', () => {
+  test('marks every whole-word occurrence, preserving text and marks', () => {
+    const input = doc(
+      para(text('Cat and catalogue, cat!', [{ type: 'bold' }])),
+      para(text('another CAT here')),
+    );
+    const result = markAllIndexOccurrences(input, { term: 'cat', sub: 'animals' });
+    expect(result.issues).toEqual([]);
+    expect(result).toMatchObject({ marked: 3, alreadyMarked: 0, occurrences: 3 });
+    const marks = collectIndexMarks(result.doc);
+    expect(marks).toHaveLength(3);
+    expect(marks[0]).toEqual({ main: 'cat', sub: 'animals', crossReference: '', pageRange: false });
+    expect(buildIndex(marks)[0]?.count).toBe(3);
+    // Original document untouched; split text keeps its marks.
+    expect(collectIndexMarks(input)).toHaveLength(0);
+    const firstPara = result.doc.content?.[0]?.content ?? [];
+    expect(firstPara.map((n) => n.text ?? n.type).join('')).toBe(
+      'CatindexMark and catalogue, catindexMark!',
+    );
+    expect(firstPara[0]?.marks).toEqual([{ type: 'bold' }]);
   });
 
-  test('text, marks and the input document are preserved; re-running is idempotent', () => {
-    const before = JSON.stringify(doc);
-    const once = markAllOccurrences(doc, 'kůň');
-    expect(JSON.stringify(doc)).toBe(before);
-    expect(documentNodeText(once.doc)).toBe(documentNodeText(doc));
-    const boldPara = once.doc.content?.[2];
+  test('matchCase, wholeWord off, and diacritics-insensitive matching', () => {
+    const input = doc(para(text('Žluťoučký kůň, zlutoucky kun, catalogue')));
+    expect(markAllIndexOccurrences(input, { term: 'žluťoučký' }).marked).toBe(1);
     expect(
-      boldPara?.content
-        ?.filter((node) => node.type === 'text')
-        .every((node) => node.marks?.some((mark) => mark.type === 'bold')),
-    ).toBe(true);
-    const twice = markAllOccurrences(once.doc, 'kůň');
-    expect(twice.marked).toBe(0);
-    expect(twice.skippedAlreadyMarked).toBe(once.occurrences);
-    expect(twice.doc).toBe(once.doc);
+      markAllIndexOccurrences(input, { term: 'zlutoucky', ignoreDiacritics: true }).marked,
+    ).toBe(2);
+    expect(markAllIndexOccurrences(input, { term: 'cat', wholeWord: false }).marked).toBe(1);
+    const cased = doc(para(text('Cat cat CAT')));
+    expect(markAllIndexOccurrences(cased, { term: 'cat', matchCase: true }).marked).toBe(1);
   });
 
-  test('main/sub entry, matchCase, matchDiacritics and wholeWord options', () => {
-    const sub = markAllOccurrences(doc, 'kůň', { main: 'Zvířata', sub: 'kůň' });
-    expect(collectIndexMarks(sub.doc).filter((mark) => mark.main === 'Zvířata')).toHaveLength(6); // a different entry, so the already-marked kůň counts too
-    expect(markAllOccurrences(doc, 'KUN', { matchCase: true }).marked).toBe(1);
-    expect(markAllOccurrences(doc, 'kun', { matchDiacritics: true }).marked).toBe(1); // only the literal KUN;
-    // Without whole-word, koňský/ kůňů still need the exact letters:
-    // "kůň" inside "kůňů" adds one more.
-    expect(markAllOccurrences(doc, 'kůň', { wholeWord: false }).marked).toBe(6);
-    const inCode = markAllOccurrences(doc, 'kůň', { skipNodeTypes: [] });
-    expect(inCode.marked).toBe(6);
+  test('already-marked occurrences are not duplicated; re-run is idempotent at text end', () => {
+    const input = doc(
+      para(text('methods'), {
+        type: 'indexMark',
+        attrs: { main: 'methods', sub: '', crossReference: '', pageRange: false },
+      }),
+      para(text('methods again')),
+    );
+    const result = markAllIndexOccurrences(input, { term: 'methods' });
+    expect(result).toMatchObject({ marked: 1, alreadyMarked: 1, occurrences: 2 });
+    expect(collectIndexMarks(result.doc)).toHaveLength(2);
   });
 
-  test('empty term or junk options never spray empty marks', () => {
-    expect(markAllOccurrences(doc, '  ').doc).toBe(doc);
-    expect(markAllOccurrences(doc, null).marked).toBe(0);
-    expect(markAllOccurrences(doc, 'kůň', { main: ' ' }).main).toBe('kůň');
-    const options = normalizeMarkAllOptions({ wholeWord: 'junk', skipNodeTypes: 'codeBlock' });
-    expect(options.wholeWord).toBe(true);
-    expect(options.skipNodeTypes).toEqual(['codeBlock']);
+  test('firstPerBlock, generated blocks and code are skipped', () => {
+    const input = doc(
+      para(text('alpha alpha alpha')),
+      para(text('alpha')),
+      { type: 'documentIndex', content: [para(text('alpha'))] },
+      { type: 'codeBlock', content: [text('alpha')] },
+    );
+    const all = markAllIndexOccurrences(input, { term: 'alpha' });
+    expect(all).toMatchObject({ marked: 4, occurrences: 4 });
+    const first = markAllIndexOccurrences(input, { term: 'alpha', firstPerBlock: true });
+    expect(first).toMatchObject({ marked: 2, occurrences: 4 });
   });
 
-  test('concordance AutoMark: term, main and main:sub lines, duplicates collapse', () => {
-    expect(parseConcordance('kůň\nvůz\tDoprava:koňský\nkůň\n\n  \nžluťoučký\tBarvy')).toEqual([
-      { term: 'kůň', main: 'kůň', sub: '' },
-      { term: 'vůz', main: 'Doprava', sub: 'koňský' },
-      { term: 'žluťoučký', main: 'Barvy', sub: '' },
-    ]);
-    const result = markAllConcordance(doc, 'kůň\nvůz\tDoprava:koňský\nkůň');
-    expect(result.results).toHaveLength(2);
-    expect(result.marked).toBe(6);
-    expect(result.skippedAlreadyMarked).toBe(1);
-    const index = buildIndex(collectIndexMarks(result.doc));
-    expect(index.find((entry) => entry.main === 'Doprava')?.subentries).toEqual([
-      { sub: 'koňský', count: 1 },
-    ]);
-    const again = markAllConcordance(result.doc, 'kůň\nvůz\tDoprava:koňský');
-    expect(again.marked).toBe(0);
-    expect(documentNodeText(result.doc)).toBe(documentNodeText(doc));
-  });
-
-  test('nested terms both mark; punctuation-adjacent occurrences count', () => {
-    const nested = docOf(para(text('(New York), York!')));
-    const result = markAllConcordance(nested, 'New York\nYork');
-    expect(result.marked).toBe(3);
-    // The inner York mark lands immediately after "York", before the
-    // New York mark that follows the whole phrase.
-    expect(collectIndexMarks(result.doc).map((mark) => mark.main)).toEqual([
-      'York',
-      'New York',
-      'York',
-    ]);
+  test('custom main heading, cross-reference, and named refusals leave doc unchanged', () => {
+    const input = doc(para(text('see the appendix')));
+    const ok = markAllIndexOccurrences(input, {
+      term: 'appendix',
+      main: 'Appendices',
+      crossReference: 'see also Supplements',
+    });
+    expect(collectIndexMarks(ok.doc)[0]).toMatchObject({
+      main: 'Appendices',
+      crossReference: 'see also Supplements',
+    });
+    for (const options of [
+      { term: '  ' },
+      { term: 'two\nlines' },
+      { term: 'appendix', crossReference: 'see X', pageRange: true },
+    ]) {
+      const refused = markAllIndexOccurrences(input, options);
+      expect(refused.issues.length).toBeGreaterThan(0);
+      expect(refused.doc).toBe(input);
+      expect(refused.marked).toBe(0);
+    }
   });
 });

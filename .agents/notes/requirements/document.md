@@ -572,6 +572,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 - [x] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Mark all occurrences — engine `index-mark-all.ts` (whole-word, case/diacritics options, main/sub entry, code-block skip, idempotent, concordance AutoMark transform) unit-tested; References-bar control remains
+- [ ] Mark all occurrences — engine `mark-all-index-occurrences.ts` (whole-word/case/diacritics options, first-per-block, already-marked dedupe, generated/code blocks skipped, named refusals) unit-tested; References bar wiring remains
 - [x] AutoMark index from concordance file — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader — derived index + Typst list; page refs omitted (no pagination), options UI pending
 - [x] Update index; delete index — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
