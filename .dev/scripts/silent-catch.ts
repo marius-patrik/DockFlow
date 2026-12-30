@@ -54,6 +54,7 @@ export const GATED_SCOPES: string[] = [
   'packages/client/src/',
   'packages/lib/src/',
   'packages/server/src/',
+  'plugins/',
 ];
 
 const EXCLUDED = [

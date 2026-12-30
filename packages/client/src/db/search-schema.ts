@@ -69,7 +69,6 @@ export const searchChunks = pgTable(
     // the extension ships in the same migration as this index.
     index('search_chunks_title_trgm_gin_idx').using('gin', table.title.op('gin_trgm_ops')),
     index('search_chunks_node_idx').on(table.nodeId),
-    index('search_chunks_user_entity_idx').on(table.userId, table.entityType),
     check('search_chunks_chunk_index_nonnegative', sql`${table.chunkIndex} >= 0`),
     check('search_chunks_body_nonempty', sql`length(${table.body}) > 0`),
   ],

@@ -1,14 +1,4 @@
-import { useSyncExternalStore } from 'react';
-import { clipboardManagerState } from './clipboard-manager-state';
-
-export function useClipboardManagerOpen(): boolean {
-  useSyncExternalStore(
-    (listener) => {
-      clipboardManagerState.listeners.add(listener);
-      return () => clipboardManagerState.listeners.delete(listener);
-    },
-    () => clipboardManagerState.open,
-    () => clipboardManagerState.open,
-  );
-  return clipboardManagerState.open;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/use-clipboard-manager-open' in new code. */
+export * from '@dockflow/lib/clipboard/use-clipboard-manager-open';

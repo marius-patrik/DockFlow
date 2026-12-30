@@ -1,4 +1,6 @@
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
+
+import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import {
   BookTextIcon,
   DownloadIcon,
@@ -12,7 +14,6 @@ import {
 } from 'lucide-animated';
 import { FilePlus2, Save } from 'lucide-react';
 import type { DocumentSidebarTab } from '@/components/document/DocumentSidebar';
-import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   applyMarginPreset,

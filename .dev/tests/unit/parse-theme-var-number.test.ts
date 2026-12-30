@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
+import { parseThemeVarNumber } from '@dockflow/lib/parse-theme-var-number';
 
 describe('parseThemeVarNumber', () => {
   test('parses unitless and px values', () => {

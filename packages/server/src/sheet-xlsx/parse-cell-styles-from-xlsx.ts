@@ -1,9 +1,9 @@
-import { SHEET_BUILT_IN_CELL_STYLES } from '@dockflow/client/lib/sheet-cell-style-catalogue';
+import { SHEET_BUILT_IN_CELL_STYLES } from '@dockflow/plugin-sheet/functions/sheet-cell-style-catalogue';
 import {
   columnIndex,
   type SheetCellStyle,
   type SheetCellStyleFormat,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import JSZip from 'jszip';
 import {
   attr,

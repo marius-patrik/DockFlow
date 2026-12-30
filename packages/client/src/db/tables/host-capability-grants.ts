@@ -34,7 +34,6 @@ export const hostCapabilityGrants = pgTable(
   },
   (table) => [
     uniqueIndex('host_capability_grants_unique_idx').on(table.userId, table.host, table.pathPrefix),
-    index('host_capability_grants_user_idx').on(table.userId),
     index('host_capability_grants_granted_by_idx').on(table.grantedBy),
     check('host_capability_grants_access', sql`${table.access} in ('read', 'write')`),
     check('host_capability_grants_host', sql`length(btrim(${table.host})) > 0`),

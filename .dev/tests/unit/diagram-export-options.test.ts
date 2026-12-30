@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { diagramExportBackground } from '../../../packages/client/src/lib/diagram/diagram-export-background';
-import { svgWithBackground } from '../../../packages/client/src/lib/diagram/svg-with-background';
+import { diagramExportBackground } from '@dockflow/plugin-diagram/functions/diagram/diagram-export-background';
+import { svgWithBackground } from '@dockflow/plugin-diagram/functions/diagram/svg-with-background';
 
 describe('diagram export options', () => {
   test('background choices resolve to paint colours', () => {

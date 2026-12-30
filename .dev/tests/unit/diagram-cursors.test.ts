@@ -3,13 +3,13 @@ import {
   type DiagramCursor,
   diagramCursorColor,
   diagramCursorInitials,
-} from '../../../packages/client/src/lib/diagram-cursors/diagram-cursor';
-import { leaveDiagramCursorMessage } from '../../../packages/client/src/lib/diagram-cursors/leave-diagram-cursor-message';
-import { parseDiagramCursorMessage } from '../../../packages/client/src/lib/diagram-cursors/parse-diagram-cursor-message';
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
+import { leaveDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/leave-diagram-cursor-message';
+import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
 import {
   pruneDiagramCursors,
   upsertDiagramCursor,
-} from '../../../packages/client/src/lib/diagram-cursors/upsert-diagram-cursor';
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
 
 function cursor(overrides: Partial<DiagramCursor> = {}): DiagramCursor {
   return {
@@ -157,7 +157,7 @@ describe('diagram cursor server relay (PLAN 56)', () => {
 
   test('client relay transport sends when open and parses inbound frames', async () => {
     const { connectDiagramCursorRelay } = await import(
-      '../../../packages/client/src/lib/diagram-cursors/connect-diagram-cursor-relay'
+      '@dockflow/plugin-diagram/functions/diagram-cursors/connect-diagram-cursor-relay'
     );
     const sent: string[] = [];
     const received: Array<[string, DiagramCursor]> = [];

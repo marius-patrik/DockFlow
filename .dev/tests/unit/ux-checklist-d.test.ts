@@ -10,7 +10,6 @@ import { advanceChordCapture } from '../../../packages/client/src/lib/keybinding
 import { compareLocaleText } from '../../../packages/client/src/lib/locale-text/compare-locale-text';
 import { layoutKeyLabel } from '../../../packages/client/src/lib/locale-text/layout-key-label';
 import { formatCurrency } from '../../../packages/client/src/lib/number-format/format-currency';
-import { explainNumericCommit } from '../../../packages/client/src/lib/numeric-input/explain-numeric-commit';
 import { buildProfileImportReport } from '../../../packages/client/src/lib/profile-import/build-profile-import-report';
 import {
   appendSettingsHistory,
@@ -23,6 +22,7 @@ import {
   redoThemeEdit,
   undoThemeEdit,
 } from '../../../packages/client/src/lib/theme-var-editor/theme-edit-history';
+import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
 
 describe('numeric commit explanation (§15 never silent clamp)', () => {
   test('clamp to max is explained with entered and landed values', () => {

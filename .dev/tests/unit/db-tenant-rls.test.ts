@@ -21,6 +21,9 @@ import { WORKSPACE_CONTRACT_TABLES } from '../../../packages/server/src/db/works
  */
 
 const root = path.join(import.meta.dir, '..', '..', '..');
+const poolQueryConstants = (source: string): string[] =>
+  [...source.matchAll(/pool\.query\(([A-Z][A-Z0-9_]+)\)/g)].map((match) => match[1]!);
+
 const migration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0040_tenant_rls_policies.sql'),
   'utf8',
@@ -51,16 +54,23 @@ describe('tenant RLS policies (rows 9/47)', () => {
   });
 
   test('migration 0039 carries the builder SQL verbatim and journals cleanly', () => {
-    expect(migration).toContain(TENANT_RLS_SQL.trim());
+    expect(migration.split(TENANT_RLS_SQL.trim())).toHaveLength(2);
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
-    expect(journal.map((entry) => entry.tag)).toContain('0040_tenant_rls_policies');
+    expect(journal.map((entry) => entry.tag).filter((tag) => tag.startsWith('0040_'))).toEqual([
+      '0040_tenant_rls_policies',
+    ]);
   });
 
   test('db:push converges the same policies after drizzle-kit', () => {
     const push = readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8');
-    expect(push).toContain('TENANT_RLS_SQL');
-    expect(push.indexOf('TENANT_RLS_SQL')).toBeGreaterThan(push.indexOf('APPEND_ONLY_SQL'));
+    const calls = poolQueryConstants(push);
+    expect(calls.slice(calls.indexOf('APPEND_ONLY_SQL'))).toEqual([
+      'APPEND_ONLY_SQL',
+      'TENANT_RLS_SQL',
+      'AUDIT_OUTBOX_RLS_SQL',
+      'SHARE_RLS_SQL',
+    ]);
   });
 });

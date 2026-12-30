@@ -2,6 +2,8 @@
  * Document export/upload, extracted from DocumentPanel (god-file
  * ratchet split, TODO row 28); behaviour unchanged.
  */
+
+import { base64ToBytes, bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
 import { useCallback } from 'react';
 import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
@@ -25,7 +27,6 @@ import {
 } from '@/lib/document/file-formats';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import type { DocumentStyle } from '@/lib/document/styles';
-import { base64ToBytes, bytesToBase64 } from '@/lib/pdf';
 import { useSetting } from '@/lib/settings';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SourceMode } from './DocumentPanel';

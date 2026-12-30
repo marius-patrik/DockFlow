@@ -1,6 +1,4 @@
-import { clipboardManagerState } from './clipboard-manager-state';
-
-export function closeClipboardManager() {
-  clipboardManagerState.open = false;
-  for (const listener of clipboardManagerState.listeners) listener();
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/close-clipboard-manager' in new code. */
+export * from '@dockflow/lib/clipboard/close-clipboard-manager';

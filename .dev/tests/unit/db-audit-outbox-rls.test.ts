@@ -19,6 +19,13 @@ import { parseMigrationJournal } from '../../../packages/server/src/db/migrate';
  */
 
 const root = path.join(import.meta.dir, '..', '..', '..');
+const poolQueryConstants = (source: string): string[] =>
+  [...source.matchAll(/pool\.query\(([A-Z][A-Z0-9_]+)\)/g)].map((match) => match[1]!);
+const contextArgs = (source: string, fn: string): string[] =>
+  [...source.matchAll(new RegExp(`${fn}\\((?:db, )?\\{ ([^}]+) \\}`, 'g'))].map(
+    (match) => match[1]!,
+  );
+
 const migration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0041_audit_outbox_rls_system_path.sql'),
   'utf8',
@@ -61,26 +68,54 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
   });
 
   test('migration 0040 carries the builder SQL verbatim and journals cleanly', () => {
-    expect(migration).toContain(AUDIT_OUTBOX_RLS_SQL.trim());
+    expect(migration.split(AUDIT_OUTBOX_RLS_SQL.trim())).toHaveLength(2);
     const journal = parseMigrationJournal(
       readFileSync(path.join(root, 'packages/server/src/db/migrations/meta/_journal.json'), 'utf8'),
     );
-    expect(journal.map((entry) => entry.tag)).toContain('0041_audit_outbox_rls_system_path');
+    expect(journal.map((entry) => entry.tag).filter((tag) => tag.startsWith('0041_'))).toEqual([
+      '0041_audit_outbox_rls_system_path',
+    ]);
   });
 
   test('db:push converges the same policies after the tenant policies', () => {
     const push = readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8');
-    expect(push).toContain('AUDIT_OUTBOX_RLS_SQL');
-    expect(push.indexOf('AUDIT_OUTBOX_RLS_SQL')).toBeGreaterThan(push.indexOf('TENANT_RLS_SQL'));
+    expect(poolQueryConstants(push)).toEqual([
+      'RLS_HELPERS_SQL',
+      'DB_PUSH_PRE_PUSH_EXTENSION_SQL',
+      'WORKSPACE_OWNER_STAMP_SQL',
+      'WORKSPACE_OWNER_BACKFILL_SQL',
+      'DB_PUSH_CHAT_SEQ_BACKFILL_SQL',
+      'WORKSPACE_STAMP_SQL',
+      'WORKSPACE_BACKFILL_SQL',
+      'APPEND_ONLY_SQL',
+      'TENANT_RLS_SQL',
+      'AUDIT_OUTBOX_RLS_SQL',
+      'SHARE_RLS_SQL',
+    ]);
   });
 
   test('writer and relay stamp the RLS context their rows need', () => {
     const writer = readFileSync(path.join(root, 'packages/server/src/audit-outbox.ts'), 'utf8');
-    expect(writer).toContain('setRlsContext(tx, {');
-    expect(writer).toContain("input.actorType === 'system' || !input.userId");
+    expect(
+      [...writer.matchAll(/setRlsContext\(tx, \{([\s\S]*?)\}\);/g)].map((match) =>
+        match[1]!
+          .trim()
+          .split('\n')
+          .map((line) => line.trim()),
+      ),
+    ).toEqual([
+      [
+        'userId: input.userId ?? null,',
+        'workspaceId: input.workspaceId ?? null,',
+        "systemActor: input.actorType === 'system' || !input.userId,",
+      ],
+    ]);
     const relay = readFileSync(path.join(root, 'packages/server/src/outbox-relay.ts'), 'utf8');
-    expect(relay).toContain('withSystemActor(db, (tx) =>');
-    expect(relay).toContain('{ userId: event.userId, workspaceId: event.workspaceId }');
-    expect(relay).toContain('withWorkspace(db, { userId: input.userId }, read)');
+    expect(contextArgs(relay, 'withWorkspace')).toEqual(['userId: input.userId']);
+    expect([...relay.matchAll(/withSystemActor\(\s*db,/g)]).toHaveLength(5);
+    expect([...relay.matchAll(/\{ userId: ([^}]+) \}/g)].map((match) => match[1])).toEqual([
+      'event.userId, workspaceId: event.workspaceId',
+      'input.userId',
+    ]);
   });
 });

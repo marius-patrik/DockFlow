@@ -44,7 +44,6 @@ export const documentStates = pgTable(
   (table) => [
     index('document_states_workspace_idx').on(table.workspaceId, table.userId),
     uniqueIndex('document_states_user_file_idx').on(table.userId, table.fileKey),
-    index('document_states_user_idx').on(table.userId),
     schemaVersionCheck('document_states', table.schemaVersion),
     jsonbSizeCheck('document_states', table.content, 'document'),
     jsonbSizeCheck('document_states', table.settings, 'metadata'),
