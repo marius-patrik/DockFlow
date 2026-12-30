@@ -69,6 +69,7 @@ const DOMAIN_PLUGIN: Record<string, string> = {
   'debug-breakpoints': 'code',
   'debug-commands': 'code',
   'debug-console': 'code',
+  'debug-inline-values': 'code',
   'debug-launch': 'code',
   'debug-watch': 'code',
   'debug-variables': 'code',
