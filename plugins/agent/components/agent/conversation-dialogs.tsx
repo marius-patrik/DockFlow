@@ -1,6 +1,8 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -10,8 +12,8 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
+} from '@dockflow/lib/components/ui/alert-dialog';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -19,11 +21,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+} from '@dockflow/lib/components/ui/dialog';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { type Conversation, conversationTitle } from './api';
 
 export interface ConversationDialogsProps {

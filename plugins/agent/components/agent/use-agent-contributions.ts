@@ -1,6 +1,3 @@
-import { Archive, ArchiveRestore, Download, Trash2 } from 'lucide-react';
-import type { MutableRefObject } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   Bot,
   Bot as BotAnimated,
@@ -12,10 +9,13 @@ import {
   Sparkles,
   Sparkles as SparklesAnimated,
   SquarePen,
-} from '@/components/AnimatedIcon';
-import { useContextActions } from '@/lib/context-target';
-import { runOmnibarSubmitBridge, useOmnibarContribution } from '@/lib/omnibar';
-import { useToolbarContributions } from '@/lib/toolbar';
+} from '@dockflow/lib/components/AnimatedIcon';
+import { useContextActions } from '@dockflow/lib/context-target';
+import { runOmnibarSubmitBridge, useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { Archive, ArchiveRestore, Download, Trash2 } from 'lucide-react';
+import type { MutableRefObject } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { GatewayModels } from './agent-view';
 import { type AcpAgent, type Conversation, conversationTitle, saveMirror } from './api';
 

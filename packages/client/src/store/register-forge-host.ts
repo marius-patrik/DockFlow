@@ -1,3 +1,4 @@
+import { Markdown } from '@dockflow/plugin-agent/components/agent/markdown';
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { BrandIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import type {
@@ -7,7 +8,6 @@ import type {
 } from '@dockflow/plugin-forge/components/forge-host/forge-host-types';
 import { registerForgeHost } from '@dockflow/plugin-forge/components/forge-host/register-forge-host';
 import { useMemo } from 'react';
-import { Markdown } from '@/components/agent/markdown';
 import { PanelEmpty } from '@/components/PanelStates';
 import { useSession } from '@/lib/auth-client';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
@@ -16,6 +16,7 @@ import type { PanelId } from '@/lib/layout/panel-ids';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { type RouterInputs, type RouterOutputs, useTRPC } from '@/lib/trpc';
 import { useAppStore } from './app-store';
+import './register-agent-host';
 import './register-shell-host';
 
 /**

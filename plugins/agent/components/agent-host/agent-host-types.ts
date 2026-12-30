@@ -328,12 +328,12 @@ export interface AgentHairline {
   voiceInput: ComponentType<
     HTMLAttributes<HTMLDivElement> & {
       status: AgentVoiceStatus;
-      transcript?: string | undefined;
-      startedAt?: number | undefined;
-      onStart?: (() => void) | undefined;
-      onStop?: (() => void) | undefined;
-      onCancel?: (() => void) | undefined;
-      errorText?: string | undefined;
+      transcript?: string;
+      startedAt?: number;
+      onStart?: () => void;
+      onStop?: () => void;
+      onCancel?: () => void;
+      errorText?: string;
     }
   >;
   codeBlock: ComponentType<
@@ -348,8 +348,8 @@ export interface AgentHairline {
   >;
   streamingText: ComponentType<
     Omit<HTMLAttributes<HTMLDivElement>, 'content'> & {
-      status?: 'streaming' | 'done' | 'stopped' | 'error' | undefined;
-      children?: ReactNode | undefined;
+      status?: 'streaming' | 'done' | 'stopped' | 'error';
+      children?: ReactNode;
     }
   >;
   toolCall: ComponentType<

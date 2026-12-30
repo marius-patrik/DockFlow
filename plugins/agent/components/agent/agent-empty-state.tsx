@@ -1,6 +1,5 @@
-import { useTranslation } from 'react-i18next';
-import { Bot, MessageSquare, Sparkles, SquarePen } from '@/components/AnimatedIcon';
-import { Button } from '@/components/ui/button';
+import { Bot, MessageSquare, Sparkles, SquarePen } from '@dockflow/lib/components/AnimatedIcon';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Empty,
   EmptyContent,
@@ -8,9 +7,10 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from '@/components/ui/empty';
-import { personalityDay } from '@/lib/microcopy/personality-day';
-import { personalityLineKey } from '@/lib/microcopy/personality-line-key';
+} from '@dockflow/lib/components/ui/empty';
+import { personalityDay } from '@dockflow/lib/microcopy/personality-day';
+import { personalityLineKey } from '@dockflow/lib/microcopy/personality-line-key';
+import { useTranslation } from 'react-i18next';
 import { GatewayAlert, type GatewayModels } from './agent-view';
 import type { AcpAgent, Conversation } from './api';
 

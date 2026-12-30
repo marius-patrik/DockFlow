@@ -1,35 +1,30 @@
-import {
-  type AgentAttachment,
-  PERSISTED_ATTACHMENT_MAX_CHARS,
-} from '@dockflow/plugin-agent/functions/agent-attachments/agent-attachment-types';
-import {
-  readPersistedAttachments,
-  writePersistedAttachments,
-} from '@dockflow/plugin-agent/functions/agent-attachments/persisted-attachments-storage';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { X } from '@dockflow/lib/components/AnimatedIcon';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { makeContextItem, renderContextItems } from '@dockflow/lib/context-bus-core';
+import type { ContextTargetType } from '@dockflow/lib/context-target';
+import { useOmnibarSubmitBridge } from '@dockflow/lib/omnibar';
+import { decideComposerEnter } from '@dockflow/lib/send-key/decide-composer-enter';
+import { resolveSendKeyMode } from '@dockflow/lib/send-key/resolve-send-key-mode';
+import { useSetting } from '@dockflow/lib/settings';
+import { getToolbarFocus } from '@dockflow/lib/toolbar-focus';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import type { FileUIPart } from 'ai';
 import { File as FileIcon, Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X } from '@/components/AnimatedIcon';
-import { type ComposerStatus, PromptComposer } from '@/components/hairline/prompt-composer';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
-  captureContext,
-  makeContextItem,
-  renderContextItems,
-  useContextBus,
-} from '@/lib/context-bus';
-import type { ContextTargetType } from '@/lib/context-target';
-import { useOmnibarSubmitBridge } from '@/lib/omnibar';
-import { decideComposerEnter } from '@/lib/send-key/decide-composer-enter';
-import { resolveSendKeyMode } from '@/lib/send-key/resolve-send-key-mode';
-import { useSetting } from '@/lib/settings';
-import { getToolbarFocus } from '@/lib/toolbar-focus';
-import { useTRPCClient } from '@/lib/trpc';
-import { withContentKeys } from '@/lib/with-content-keys';
+  type AgentAttachment,
+  PERSISTED_ATTACHMENT_MAX_CHARS,
+} from '../../functions/agent-attachments/agent-attachment-types';
+import {
+  readPersistedAttachments,
+  writePersistedAttachments,
+} from '../../functions/agent-attachments/persisted-attachments-storage';
+import type { AgentComposerStatus } from '../agent-host/agent-host-types';
+import { getAgentHost } from '../agent-host/get-agent-host';
 import { VoiceDictation } from './voice-dictation';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
@@ -175,9 +170,9 @@ export function AttachmentChips({
 
 /** Context-bus chips: label, kind, remove, expand exact rendered preview. */
 export function ContextChips() {
-  const chips = useContextBus((state) => state.chips);
-  const removeChip = useContextBus((state) => state.removeChip);
-  const hydrateChips = useContextBus((state) => state.hydrateChips);
+  const chips = getAgentHost().contextBus((state) => state.chips);
+  const removeChip = getAgentHost().contextBus((state) => state.removeChip);
+  const hydrateChips = getAgentHost().contextBus((state) => state.hydrateChips);
   const [expanded, setExpanded] = useState<string | null>(null);
   // Chips persist per account like the draft text: restore on mount
   // so panel close / reload never silently drops attached context.
@@ -224,9 +219,9 @@ export function ContextChips() {
 
 /** Destination picker: Agent / Assistant / Agent (last used persists). */
 export function ContextDestinationPicker() {
-  const destination = useContextBus((state) => state.destination);
-  const setDestination = useContextBus((state) => state.setDestination);
-  const chips = useContextBus((state) => state.chips);
+  const destination = getAgentHost().contextBus((state) => state.destination);
+  const setDestination = getAgentHost().contextBus((state) => state.setDestination);
+  const chips = getAgentHost().contextBus((state) => state.chips);
   if (chips.length === 0) return null;
   return (
     <select
@@ -249,7 +244,7 @@ export interface AgentComposerProps {
   onValueChange: (value: string) => void;
   onSubmit: (value: string) => void;
   onStop?: () => void;
-  status?: ComposerStatus;
+  status?: AgentComposerStatus;
   placeholder?: string;
   disabled?: boolean;
   disabledReason?: ReactNode;
@@ -272,14 +267,15 @@ export function AgentComposer({
   toolbar,
   autoFocus,
 }: AgentComposerProps) {
+  const PromptComposer = getAgentHost().hairline.promptComposer;
   // The omnibar agent input submits through this composer (active view wins).
   useOmnibarSubmitBridge('agent', disabled ? null : onSubmit);
-  const client = useTRPCClient();
+  const client = getAgentHost().useAgentClient();
   const composerLayout = useSetting<string>('agent.composerLayout');
   const sendKeyMode = resolveSendKeyMode(useSetting<string>('agent.sendKey'));
-  const addChips = useContextBus((state) => state.addChips);
-  const pendingMessage = useContextBus((state) => state.pendingMessage);
-  const setPendingMessage = useContextBus((state) => state.setPendingMessage);
+  const addChips = getAgentHost().contextBus((state) => state.addChips);
+  const pendingMessage = getAgentHost().contextBus((state) => state.pendingMessage);
+  const setPendingMessage = getAgentHost().contextBus((state) => state.setPendingMessage);
   // Send actions (create-PR draft, failing checks, branch-from-issue)
   // prefill the instruction alongside their chips.
   useEffect(() => {
@@ -337,7 +333,7 @@ export function AgentComposer({
         toast.add({ title: `No current @${kind} — focus it in its panel first` });
         return;
       }
-      const items = await captureContext({
+      const items = await getAgentHost().captureContext({
         type: focus.type as ContextTargetType,
         label: focus.label,
         panelId: focus.panelId,
@@ -446,7 +442,8 @@ export function AgentComposer({
             </span>
           }
           allowEmpty={
-            (attachments?.attachments.length ?? 0) > 0 || useContextBus.getState().chips.length > 0
+            (attachments?.attachments.length ?? 0) > 0 ||
+            getAgentHost().contextBus.getState().chips.length > 0
           }
           autoFocus={autoFocus}
         />

@@ -127,7 +127,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   agent: {
     id: 'agent',
     titleKey: 'agent',
-    loader: () => import('@/panels/AgentPanel').then((module) => ({ default: module.AgentPanel })),
+    loader: () =>
+      import('@/store/register-agent-host')
+        .then(() => import('@dockflow/plugin-agent/components/AgentPanel'))
+        .then((module) => ({ default: module.AgentPanel })),
     loadingLabel: 'Loading agent…',
   },
   browser: {
@@ -506,7 +509,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-remote/components/RemotePanel'),
     ),
   data: () => import('@/panels/DatabasePanel'),
-  agent: () => import('@/panels/AgentPanel'),
+  agent: () =>
+    import('@/store/register-agent-host').then(
+      () => import('@dockflow/plugin-agent/components/AgentPanel'),
+    ),
   flow: () =>
     import('@/store/register-diagram-host').then(
       () => import('@dockflow/plugin-diagram/components/FlowPanel'),

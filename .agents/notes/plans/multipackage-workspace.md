@@ -460,6 +460,20 @@ the AgentPanel file stay in client importing the plugin
 functions, and the shell background-notifications resolver
 imports the agent notification rule. Client agent inventory
 28 → 19.
+Agent components/panel tranche (2026-12-30) moved the
+AgentPanel file, McpUiCommandHost and the agent components
+(19 files) into `plugins/agent` importing `@dockflow/lib/...`
+directly, with the shell closure (panel-ux agent subset,
+perf remove-optimistic-message, send-key) moved into
+`packages/lib` outright; session, the typed
+agent/acp/assistant/context/files/chat/mcp tRPC surfaces,
+context bus + capture, layout openers, the app-store slice,
+i18n, undo toast, Hairline vendor components and
+plugin-document's splitMarkdownBlocks reach the surfaces
+through a typed agent-host registry the client registers
+before they load (panel loaders and prefetch, App MCP host
+loader, forge host glue for the shared Markdown renderer).
+Client agent inventory 19 → 0: agent is fully extracted.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

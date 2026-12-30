@@ -1,10 +1,22 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { isUnauthorized, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import { downloadText } from '@dockflow/lib/download';
+import {
+  conversationExportFilename,
+  conversationMarkdown,
+} from '@dockflow/lib/panel-ux/conversation-markdown';
+import { groupConversations } from '@dockflow/lib/panel-ux/group-conversations';
+import { confirmDestructiveEnabled, useSetting } from '@dockflow/lib/settings';
+import { recordRecentEntity } from '@dockflow/lib/switcher/record-recent-entity';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AcpView } from '@/components/agent/acp-view';
-import { AgentEmptyState } from '@/components/agent/agent-empty-state';
-import { AgentView } from '@/components/agent/agent-view';
+import { AcpView } from './agent/acp-view';
+import { AgentEmptyState } from './agent/agent-empty-state';
+import { AgentView } from './agent/agent-view';
 import {
   type AcpAgent,
   type Conversation,
@@ -34,6 +46,12 @@ import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
+} from './agent/api';
+import { AssistantView } from './agent/assistant-view';
+import { ConversationDialogs } from './agent/conversation-dialogs';
+import { ConversationSidebar } from './agent/conversation-sidebar';
+import { useAgentContributions } from './agent/use-agent-contributions';
+import { getAgentHost } from './agent-host/get-agent-host';
 
 /**
  * Agent panel: model agents (LiteLLM gateway via /api/agent), ACP coding
@@ -44,9 +62,9 @@ import { useAppStore } from '@/store/app-store';
 
 export function AgentPanel() {
   const { t } = useTranslation();
-  const { data: session, isPending: sessionPending } = useSession();
-  const trpc = useTRPC();
-  const client = useTRPCClient();
+  const { data: session, isPending: sessionPending } = getAgentHost().useSession();
+  const trpc = getAgentHost().useAgentApi();
+  const client = getAgentHost().useAgentClient();
   const queryClient = useQueryClient();
 
   const defaultModelSetting = useSetting<unknown>('agent.defaultModel');
@@ -152,7 +170,7 @@ export function AgentPanel() {
   }, []);
 
   // Agent notification deep link: select the conversation it names.
-  const conversationRequest = useAppStore((state) => state.conversationRequest);
+  const conversationRequest = getAgentHost().useConversationRequest();
   const handledConversationRequest = useRef<number | null>(null);
   useEffect(() => {
     if (!conversationRequest || handledConversationRequest.current === conversationRequest.nonce) {
@@ -282,7 +300,7 @@ export function AgentPanel() {
         select(next);
       }
       invalidateConversations();
-      showUndoToast(t('dataLoss.conversationTrashed'), () => {
+      getAgentHost().showUndoToast(t('dataLoss.conversationTrashed'), () => {
         fireAndForget(
           'restore agent conversation',
           client.agent.conversations.restore

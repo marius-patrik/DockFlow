@@ -1,8 +1,9 @@
+import { appendDictation } from '@dockflow/lib/panel-ux/append-dictation';
+import { dictationLocale } from '@dockflow/lib/panel-ux/dictation-locale';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { VoiceInput, type VoiceStatus } from '@/components/hairline/voice-input';
-import { appendDictation } from '@/lib/panel-ux/append-dictation';
-import { dictationLocale } from '@/lib/panel-ux/dictation-locale';
+import type { AgentVoiceStatus } from '../agent-host/agent-host-types';
+import { getAgentHost } from '../agent-host/get-agent-host';
 
 /**
  * Voice input for the Agent composer (UX §20, TODO row 63): Web
@@ -50,7 +51,8 @@ export function VoiceDictation({
   disabled?: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  const [status, setStatus] = useState<VoiceStatus>('idle');
+  const VoiceInput = getAgentHost().hairline.voiceInput;
+  const [status, setStatus] = useState<AgentVoiceStatus>('idle');
   const [interim, setInterim] = useState('');
   const [startedAt, setStartedAt] = useState<number | undefined>(undefined);
   const recognitionRef = useRef<Recognition | null>(null);

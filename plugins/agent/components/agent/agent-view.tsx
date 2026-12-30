@@ -1,14 +1,9 @@
 import { useChat } from '@ai-sdk/react';
-import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
-import { resolveAgentNotification } from '@dockflow/plugin-agent/functions/agent-notifications/resolve-agent-notification';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { DefaultChatTransport, type UIMessage } from 'ai';
-import { CircleAlert } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { MessageSquare, SquarePen, X } from '@/components/AnimatedIcon';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { MessageSquare, SquarePen, X } from '@dockflow/lib/components/AnimatedIcon';
+import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Empty,
   EmptyContent,
@@ -16,8 +11,8 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from '@/components/ui/empty';
-import { Input } from '@/components/ui/input';
+} from '@dockflow/lib/components/ui/empty';
+import { Input } from '@dockflow/lib/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -36,6 +31,19 @@ import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/components/ui/select';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
+import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
+import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { DefaultChatTransport, type UIMessage } from 'ai';
+import { CircleAlert } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { resolveAgentNotification } from '../../functions/agent-notifications/resolve-agent-notification';
+import { getAgentHost } from '../agent-host/get-agent-host';
 import {
   type Conversation,
   mirroredMessages,
@@ -203,8 +211,8 @@ function AgentConversation({
   attachments: ReturnType<typeof useAttachments>;
 }) {
   const { t } = useTranslation();
-  const client = useTRPCClient();
-  const trpc = useTRPC();
+  const client = getAgentHost().useAgentClient();
+  const trpc = getAgentHost().useAgentApi();
   const queryClient = useQueryClient();
   const [error, setError] = useState<AgentErrorState | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -321,7 +329,7 @@ function AgentConversation({
       const decision = resolveAgentNotification({
         kind: 'complete',
         documentHidden: typeof document !== 'undefined' && document.hidden,
-        panelActive: useAppStore.getState().activePanelId === 'agent',
+        panelActive: getAgentHost().isAgentPanelActive(),
         enabled: backgroundNotificationSettings().enabled,
       });
       if (!decision) return;
@@ -334,8 +342,8 @@ function AgentConversation({
         actionProps: {
           children: t('panelUx.agentNotificationOpen'),
           onClick: () => {
-            useAppStore.getState().requestConversation(conversation.id, conversation.title);
-            openPanel('agent');
+            getAgentHost().requestConversation(conversation.id, conversation.title);
+            getAgentHost().openPanel('agent');
           },
         },
       });
@@ -381,7 +389,7 @@ function AgentConversation({
 
   const submit = async (text: string) => {
     const trimmed = text.trim();
-    const chips = useContextBus.getState().chips;
+    const chips = getAgentHost().contextBus.getState().chips;
     if (!trimmed && attachments.attachments.length === 0 && chips.length === 0) return;
     let contextText = '';
     let contextPart: Record<string, unknown> | null = null;
@@ -390,7 +398,7 @@ function AgentConversation({
         const prepared = await client.context.prepare.mutate({ items: chips });
         contextText = prepared.rendered;
         contextPart = { type: 'data-context', data: { items: prepared.items } };
-        useContextBus.getState().clearChips();
+        getAgentHost().contextBus.getState().clearChips();
       } catch (prepareError) {
         toast.add({
           title: 'Context could not be prepared',
@@ -603,7 +611,7 @@ function AgentConversation({
 }
 
 export function AgentView(props: AgentViewProps) {
-  const trpc = useTRPC();
+  const trpc = getAgentHost().useAgentApi();
   const { draft, setDraft, appendDraft, restored } = useAgentDraft(
     `agent:${props.conversation.id}`,
   );

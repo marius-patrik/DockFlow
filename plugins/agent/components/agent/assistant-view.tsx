@@ -1,11 +1,8 @@
-import { resolveAgentNotification } from '@dockflow/plugin-agent/functions/agent-notifications/resolve-agent-notification';
-import { CircleAlert } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Clock, Sparkles } from '@/components/AnimatedIcon';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { Clock, Sparkles } from '@dockflow/lib/components/AnimatedIcon';
+import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Empty,
   EmptyContent,
@@ -24,6 +21,16 @@ import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/components/ui/empty';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
+import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
+import { removeOptimisticMessage } from '@dockflow/lib/perf/remove-optimistic-message';
+import { CircleAlert } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { resolveAgentNotification } from '../../functions/agent-notifications/resolve-agent-notification';
+import { getAgentHost } from '../agent-host/get-agent-host';
 import { type Conversation, useConversationHistory } from './api';
 import { AgentComposer, ContextDestinationPicker, MessageScroll } from './composer';
 import { DraftRestoredNotice } from './draft-restored-notice';
@@ -60,7 +67,7 @@ export function AssistantView({
   onPersisted,
 }: AssistantViewProps) {
   const { t } = useTranslation();
-  const client = useTRPCClient();
+  const client = getAgentHost().useAgentClient();
   const { messages, setMessages, query } = useConversationHistory(conversation.id, true);
   const { draft, setDraft, appendDraft, restored } = useAgentDraft(`assistant:${conversation.id}`);
   const [poll, setPoll] = useState<PollState>({ kind: 'idle' });
@@ -126,7 +133,7 @@ export function AssistantView({
           const decision = resolveAgentNotification({
             kind: 'complete',
             documentHidden: typeof document !== 'undefined' && document.hidden,
-            panelActive: useAppStore.getState().activePanelId === 'agent',
+            panelActive: getAgentHost().isAgentPanelActive(),
             enabled: backgroundNotificationSettings().enabled,
           });
           if (decision) {
@@ -139,8 +146,8 @@ export function AssistantView({
               actionProps: {
                 children: t('panelUx.agentNotificationOpen'),
                 onClick: () => {
-                  useAppStore.getState().requestConversation(conversation.id, conversation.title);
-                  openPanel('agent');
+                  getAgentHost().requestConversation(conversation.id, conversation.title);
+                  getAgentHost().openPanel('agent');
                 },
               },
             });
@@ -197,7 +204,7 @@ export function AssistantView({
 
   const submit = async (text: string) => {
     const trimmed = text.trim();
-    const chips = useContextBus.getState().chips;
+    const chips = getAgentHost().contextBus.getState().chips;
     if ((!trimmed && chips.length === 0) || poll.kind === 'polling' || !available) return;
     if (chips.length > 0) {
       // Optimistic echo (§10): the message shows instantly; the
@@ -223,7 +230,7 @@ export function AssistantView({
           message: trimmed,
           items: chips,
         });
-        useContextBus.getState().clearChips();
+        getAgentHost().contextBus.getState().clearChips();
         setMessages((current) =>
           current.map((message) =>
             message.id === optimisticId

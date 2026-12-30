@@ -28,8 +28,8 @@ describe('reserved space (CLS, UX §10)', () => {
 
   test('chat markdown images reserve an aspect box before load', () => {
     expect(
-      structure('packages/client/src/components/agent/markdown.tsx').stringLiterals.filter(
-        (literal) => literal.includes('aspect-['),
+      structure('plugins/agent/components/agent/markdown.tsx').stringLiterals.filter((literal) =>
+        literal.includes('aspect-['),
       ),
     ).toEqual([
       'my-1 aspect-[4/3] max-h-80 w-full max-w-xl rounded-md border border-border object-contain',
@@ -71,7 +71,7 @@ describe('reserved space (CLS, UX §10)', () => {
   });
 
   test('failed Assistant send rolls back echo and restores the draft', () => {
-    const view = structure('packages/client/src/components/agent/assistant-view.tsx');
+    const view = structure('plugins/agent/components/agent/assistant-view.tsx');
     expect(view.calls).toContain('removeOptimisticMessage');
     expect(view.callArgs).toContain('setDraft(trimmed)');
   });

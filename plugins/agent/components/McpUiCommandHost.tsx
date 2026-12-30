@@ -1,11 +1,9 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { runCommandById } from '@dockflow/lib/keybindings';
+import { runActiveToolbarAction } from '@dockflow/lib/toolbar';
 import { useEffect, useRef } from 'react';
-import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { runCommandById } from '@/lib/keybindings';
-import { openPanel, type PanelId } from '@/lib/layout';
-import { runActiveToolbarAction } from '@/lib/toolbar';
-import { useTRPCClient } from '@/lib/trpc';
+import { getAgentHost } from './agent-host/get-agent-host';
 
 /**
  * Executes MCP UI-intent commands queued by agents
@@ -13,8 +11,8 @@ import { useTRPCClient } from '@/lib/trpc';
  * uses: open panel, keybinding command, toolbar/context action.
  */
 export function McpUiCommandHost() {
-  const client = useTRPCClient();
-  const { data: session } = useSession();
+  const client = getAgentHost().useAgentClient();
+  const { data: session } = getAgentHost().useSession();
   const userId = session?.user.id ?? null;
   const running = useRef(false);
 
@@ -44,7 +42,7 @@ export function McpUiCommandHost() {
           let result = 'unknown-kind';
           try {
             if (command.kind === 'open-panel') {
-              openPanel(command.target as PanelId);
+              getAgentHost().openPanel(command.target);
               result = 'opened';
             } else if (command.kind === 'run-command') {
               result = runCommandById(command.target) ? 'ran' : 'unknown-command';

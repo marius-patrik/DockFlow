@@ -16,7 +16,6 @@ import { DeclarativeShell } from '@/components/declarative-layout/DeclarativeShe
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
 import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
-import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
 import { NativeUpdateCheck } from '@/components/NativeUpdateCheck';
 import { FloatingOmnibar } from '@/components/Omnibar';
@@ -96,6 +95,15 @@ const KeychainBridgeHost = lazy(() =>
     .then(() => import('@dockflow/plugin-keychain/components/KeychainBridgeHost'))
     .then((m) => ({
       default: m.KeychainBridgeHost,
+    })),
+);
+// MCP UI-command host: executes agent-queued UI intents; lazy so the
+// agent plugin stays out of the shell chunk until first paint settles.
+const McpUiCommandHost = lazy(() =>
+  import('@/store/register-agent-host')
+    .then(() => import('@dockflow/plugin-agent/components/McpUiCommandHost'))
+    .then((m) => ({
+      default: m.McpUiCommandHost,
     })),
 );
 // Keychain share recipient: `#keychain-share=…` links open signed out.
@@ -829,7 +837,9 @@ function DockflowShell() {
       <MruSwitcher />
       <WindowOverview />
       <WindowModeIndicator />
-      <McpUiCommandHost />
+      <Suspense fallback={null}>
+        <McpUiCommandHost />
+      </Suspense>
       <ContextProducers />
       <Suspense fallback={null}>
         <KeychainBridgeHost />

@@ -1,8 +1,12 @@
 import { welcomeExtrasVisible } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+import {
+  type Conversation,
+  loadMirror,
+  saveMirror,
+} from '@dockflow/plugin-agent/components/agent/api';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type Conversation, loadMirror, saveMirror } from '@/components/agent/api';
 import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { ImportMigrateCard } from '@/components/ImportMigrateCard';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';

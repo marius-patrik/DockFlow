@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import {
   Bot,
   ChevronDown,
@@ -9,9 +9,9 @@ import {
   Search,
   Sparkles,
   SquarePen,
-} from '@/components/AnimatedIcon';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
+} from '@dockflow/lib/components/AnimatedIcon';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,12 +20,12 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ctxAttrs } from '@/lib/context-target';
-import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
+} from '@dockflow/lib/components/ui/dropdown-menu';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { ctxAttrs } from '@dockflow/lib/context-target';
+import { beginPointerDrag } from '@dockflow/lib/drag/begin-pointer-drag';
+import { useTranslation } from 'react-i18next';
 import type { GatewayModels } from './agent-view';
 import { type AcpAgent, type Conversation, conversationTitle } from './api';
 

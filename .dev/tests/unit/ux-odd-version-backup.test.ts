@@ -180,7 +180,7 @@ describe('chat trash (§12)', () => {
   });
 
   test('agent panel wires trash query, restore, delete-forever and the undo toast', () => {
-    const panel = structure('packages/client/src/panels/AgentPanel.tsx');
+    const panel = structure('plugins/agent/components/AgentPanel.tsx');
     expect(
       panel.calls.filter((call) =>
         /conversations\.(trash|restore|deleteForever|delete)\b/.test(call),
@@ -196,7 +196,7 @@ describe('chat trash (§12)', () => {
     expect(
       panel.stringLiterals.filter((literal) => literal.includes('conversationTrashed')),
     ).toEqual(['dataLoss.conversationTrashed']);
-    const sidebar = structure('packages/client/src/components/agent/conversation-sidebar.tsx');
+    const sidebar = structure('plugins/agent/components/agent/conversation-sidebar.tsx');
     expect(sidebar.calls.filter((call) => call.startsWith('trashedConversations'))).toEqual([
       'trashedConversations.map',
     ]);

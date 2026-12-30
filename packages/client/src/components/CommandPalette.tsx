@@ -1,3 +1,4 @@
+import { saveMirror } from '@dockflow/plugin-agent/components/agent/api';
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,7 +13,6 @@ import {
   RefreshCw,
   Search,
 } from '@/components/AnimatedIcon';
-import { saveMirror } from '@/components/agent/api';
 import { paletteLayoutActions } from '@/components/command-palette/layout-actions';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { applyProfilePatchWithUndo } from '@/components/profile-patch-undo';

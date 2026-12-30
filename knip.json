@@ -140,7 +140,10 @@
         "src/smart-defaults/*.ts",
         "src/clipper-boolean.ts",
         "src/number-format/*.ts",
-        "src/components/panel-states/*.tsx"
+        "src/components/panel-states/*.tsx",
+        "src/panel-ux/*.ts",
+        "src/perf/*.ts",
+        "src/send-key/*.ts"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -274,8 +277,14 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/agent": {
-      "entry": ["functions/**/*.ts"],
-      "project": ["functions/**/*.ts"]
+      "entry": [
+        "components/AgentPanel.tsx",
+        "components/McpUiCommandHost.tsx",
+        "components/agent/api.ts",
+        "components/agent/markdown.tsx",
+        "functions/**/*.ts"
+      ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

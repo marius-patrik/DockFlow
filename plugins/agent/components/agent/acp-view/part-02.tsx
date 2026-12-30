@@ -1,17 +1,11 @@
 /** Part 2 of 2 — split from ../acp-view.tsx; entry re-exports all parts. */
 
-import { endpointUrl, getActiveRemoteServer } from '@dockflow/lib/remote-servers/active-endpoint';
-import {
-  type AgentNotificationKind,
-  resolveAgentNotification,
-} from '@dockflow/plugin-agent/functions/agent-notifications/resolve-agent-notification';
-import { CircleAlert, ShieldAlert, Square } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Bot, Play, RotateCcw } from '@/components/AnimatedIcon';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { Bot, Play, RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
+import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Empty,
   EmptyContent,
@@ -35,6 +29,23 @@ import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/components/ui/empty';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { permissionDecisionRecord } from '@dockflow/lib/panel-ux/permission-decision-record';
+import { permissionOptionScope } from '@dockflow/lib/panel-ux/permission-option-scope';
+import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';
+import { removeOptimisticMessage } from '@dockflow/lib/perf/remove-optimistic-message';
+import { endpointUrl, getActiveRemoteServer } from '@dockflow/lib/remote-servers/active-endpoint';
+import { CircleAlert, ShieldAlert, Square } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  type AgentNotificationKind,
+  resolveAgentNotification,
+} from '../../../functions/agent-notifications/resolve-agent-notification';
+import { getAgentHost } from '../../agent-host/get-agent-host';
 import { type StoredMessage, useConversationHistory } from '../api';
 import { AgentComposer, MessageScroll } from '../composer';
 import { DraftRestoredNotice } from '../draft-restored-notice';
@@ -46,7 +57,7 @@ import { applyUpdate, asRecord, blocksToParts } from './part-01';
 
 export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const { t } = useTranslation();
-  const client = useTRPCClient();
+  const client = getAgentHost().useAgentClient();
   const { messages, setMessages, query } = useConversationHistory(conversation.id, true);
   const { draft, setDraft, appendDraft, restored } = useAgentDraft(`acp:${conversation.id}`);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -82,7 +93,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
     const decision = resolveAgentNotification({
       kind,
       documentHidden: typeof document !== 'undefined' && document.hidden,
-      panelActive: useAppStore.getState().activePanelId === 'agent',
+      panelActive: getAgentHost().isAgentPanelActive(),
       enabled: backgroundNotificationSettings().enabled,
     });
     if (!decision) return;
@@ -98,8 +109,8 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
       actionProps: {
         children: t('panelUx.agentNotificationOpen'),
         onClick: () => {
-          useAppStore.getState().requestConversation(conversation.id, conversation.title);
-          openPanel('agent');
+          getAgentHost().requestConversation(conversation.id, conversation.title);
+          getAgentHost().openPanel('agent');
         },
       },
     });
@@ -363,7 +374,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
 
   const submit = async (text: string, skipUserAppend = false) => {
     let trimmed = text.trim();
-    const chips = useContextBus.getState().chips;
+    const chips = getAgentHost().contextBus.getState().chips;
     if ((!trimmed && chips.length === 0) || phase === 'running' || phase === 'starting') return;
     let contextPart: Record<string, unknown> | null = null;
     if (chips.length > 0) {
@@ -371,7 +382,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
         const prepared = await client.context.prepare.mutate({ items: chips });
         trimmed = prepared.rendered ? `${trimmed}\n\n${prepared.rendered}` : trimmed;
         contextPart = { type: 'data-context', data: { items: prepared.items } };
-        useContextBus.getState().clearChips();
+        getAgentHost().contextBus.getState().clearChips();
       } catch (prepareError) {
         toast.add({
           title: 'Context could not be prepared',
@@ -401,7 +412,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
         if (!skipUserAppend) {
           setMessages((current) => removeOptimisticMessage(current, optimisticId));
           setDraft(text);
-          if (chips.length > 0) useContextBus.getState().addChips(chips);
+          if (chips.length > 0) getAgentHost().contextBus.getState().addChips(chips);
         }
         return;
       }
@@ -418,7 +429,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
       } catch (persistError) {
         setMessages((current) => removeOptimisticMessage(current, optimisticId));
         setDraft(text);
-        if (chips.length > 0) useContextBus.getState().addChips(chips);
+        if (chips.length > 0) getAgentHost().contextBus.getState().addChips(chips);
         toast.add({
           title: 'Could not save your message',
           description: persistError instanceof Error ? persistError.message : undefined,
@@ -728,8 +739,8 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
             </Badge>
             {usage ? (
               <span>
-                {formatCount(usage.used, i18n.language)} / {formatCount(usage.size, i18n.language)}{' '}
-                tokens
+                {formatCount(usage.used, getAgentHost().language())} /{' '}
+                {formatCount(usage.size, getAgentHost().language())} tokens
               </span>
             ) : null}
             {sessionId && phase !== 'running' ? (

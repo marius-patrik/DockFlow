@@ -1,6 +1,3 @@
-import { Circle, File as FileIcon, ListTodo, LoaderCircle } from 'lucide-react';
-import { memo, useMemo, useState } from 'react';
-import { Diff, Hunk, parseDiff } from 'react-diff-view';
 import {
   Brain,
   Check,
@@ -10,18 +7,20 @@ import {
   GitBranch,
   RotateCcw,
   SquarePen,
-} from '@/components/AnimatedIcon';
+} from '@dockflow/lib/components/AnimatedIcon';
+import { Circle, File as FileIcon, ListTodo, LoaderCircle } from 'lucide-react';
+import { memo, useMemo, useState } from 'react';
+import { Diff, Hunk, parseDiff } from 'react-diff-view';
+import type { AgentToolCallStatus } from '../agent-host/agent-host-types';
+import { getAgentHost } from '../agent-host/get-agent-host';
 import 'react-diff-view/style/index.css';
-import { StreamingText } from '@/components/hairline/streaming-answer';
-import { ToolCall, type ToolCallStatus } from '@/components/hairline/tool-call';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import i18n from '@/i18n';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { writeClipboardText } from '@/lib/clipboard';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { formatUsageLabel } from '@/lib/panel-ux/format-usage-label';
-import { withContentKeys } from '@/lib/with-content-keys';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { writeClipboardText } from '@dockflow/lib/clipboard';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { ctxAttrs, useContextActions } from '@dockflow/lib/context-target';
+import { formatUsageLabel } from '@dockflow/lib/panel-ux/format-usage-label';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { partsArray, type StoredMessage, textOfParts } from './api';
 import { Markdown } from './markdown';
 
@@ -179,7 +178,7 @@ function AcpContentBlock({ block }: { block: Record<string, unknown> }) {
   return <JsonDetails label={`Content (${String(block.type ?? 'unknown')})`} value={block} />;
 }
 
-function acpToolStatus(status: unknown): ToolCallStatus {
+function acpToolStatus(status: unknown): AgentToolCallStatus {
   switch (status) {
     case 'completed':
       return 'done';
@@ -193,6 +192,7 @@ function acpToolStatus(status: unknown): ToolCallStatus {
 }
 
 function AcpToolPart({ tool }: { tool: Record<string, unknown> }) {
+  const ToolCall = getAgentHost().hairline.toolCall;
   const content = Array.isArray(tool.content) ? tool.content.map(asRecord) : [];
   const locations = Array.isArray(tool.locations) ? tool.locations.map(asRecord) : [];
   const status = acpToolStatus(tool.status);
@@ -270,7 +270,7 @@ function AcpPlanPart({ entries }: { entries: unknown }) {
 
 // --- generic parts -------------------------------------------------------------
 
-function toolPartStatus(state: unknown): ToolCallStatus {
+function toolPartStatus(state: unknown): AgentToolCallStatus {
   switch (state) {
     case 'input-streaming':
       return 'preparing';
@@ -351,12 +351,14 @@ function MessageViewInner({
   onQuote,
   onBranch,
 }: MessageViewProps) {
+  const StreamingText = getAgentHost().hairline.streamingText;
+  const ToolCall = getAgentHost().hairline.toolCall;
   const [copied, setCopied] = useState(false);
   const parts = partsArray(message.parts);
   const isUser = message.role === 'user';
   const copyText = textOfParts(message.parts);
   const usagePart = parts.find((part) => part.type === 'data-usage');
-  const usage = formatUsageLabel(message.metadata ?? usagePart?.data, i18n.language);
+  const usage = formatUsageLabel(message.metadata ?? usagePart?.data, getAgentHost().language());
 
   const copy = async () => {
     try {
@@ -383,7 +385,13 @@ function MessageViewInner({
           ]
         : []),
       ...(onBranch
-        ? [{ id: 'agent.message.branch', label: i18n.t('branchFromHere'), onSelect: onBranch }]
+        ? [
+            {
+              id: 'agent.message.branch',
+              label: getAgentHost().translate('branchFromHere'),
+              onSelect: onBranch,
+            },
+          ]
         : []),
       ...(onEdit ? [{ id: 'agent.message.edit', label: 'Edit message', onSelect: onEdit }] : []),
       ...(onRegenerate
@@ -516,16 +524,17 @@ function MessageViewInner({
           className="flex flex-col gap-0.5 rounded-md border border-border/70 bg-muted/30 px-2.5 py-1.5 text-xs"
         >
           <span className="font-medium">
-            {i18n.t('panelUx.permissionAuditTitle')}: {asString(decision.title) ?? ''}
+            {getAgentHost().translate('panelUx.permissionAuditTitle')}:{' '}
+            {asString(decision.title) ?? ''}
           </span>
           <span className="text-muted-foreground">
             {decision.cancelled === true
-              ? i18n.t('panelUx.permissionCancel')
+              ? getAgentHost().translate('panelUx.permissionCancel')
               : (asString(decision.choice) ?? '')}
             {' · '}
-            {i18n.t(`panelUx.${scopeKey}`)}
+            {getAgentHost().translate(`panelUx.${scopeKey}`)}
             {decidedAt
-              ? ` · ${new Intl.DateTimeFormat(i18n.language, {
+              ? ` · ${new Intl.DateTimeFormat(getAgentHost().language(), {
                   dateStyle: 'medium',
                   timeStyle: 'short',
                 }).format(new Date(decidedAt))}`
@@ -589,7 +598,7 @@ function MessageViewInner({
                 variant="ghost"
                 className="size-6"
                 onClick={onBranch}
-                aria-label={i18n.t('branchFromHere')}
+                aria-label={getAgentHost().translate('branchFromHere')}
               >
                 <GitBranch className="size-3.5" />
               </Button>
@@ -654,7 +663,7 @@ function MessageViewInner({
               variant="ghost"
               className="size-6 opacity-0 transition-opacity group-hover/message:opacity-100"
               onClick={onBranch}
-              aria-label={i18n.t('branchFromHere')}
+              aria-label={getAgentHost().translate('branchFromHere')}
             >
               <GitBranch className="size-3.5" />
             </Button>

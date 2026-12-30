@@ -1,9 +1,9 @@
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UIMessage } from 'ai';
 import { useEffect, useRef, useState } from 'react';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { useTRPC } from '@/lib/trpc';
+import { getAgentHost } from '../agent-host/get-agent-host';
 
 /**
  * Agent panel data layer.
@@ -180,7 +180,7 @@ export function mirroredMessages(conversationId: number): StoredMessage[] {
  * on every change after that.
  */
 export function useConversationHistory(conversationId: number, enabled: boolean) {
-  const trpc = useTRPC();
+  const trpc = getAgentHost().useAgentApi();
   const queryClient = useQueryClient();
   const query = useQuery({
     ...trpc.agent.messages.list.queryOptions({ conversationId }),

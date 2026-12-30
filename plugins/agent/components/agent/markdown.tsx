@@ -1,16 +1,12 @@
-import { splitMarkdownBlocks } from '@dockflow/plugin-document/functions/split-markdown-blocks';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { codeBlockRunCommand } from '@dockflow/lib/panel-ux/code-block-run-command';
+import { codeBlockScratchPaths } from '@dockflow/lib/panel-ux/code-block-scratch-paths';
+import { confirmDestructiveEnabled } from '@dockflow/lib/settings';
+import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { memo, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CodeBlock } from '@/components/hairline/code-block';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { openFileInEditor } from '@/lib/layout';
-import { openPanel } from '@/lib/layout/panels';
-import { codeBlockRunCommand } from '@/lib/panel-ux/code-block-run-command';
-import { codeBlockScratchPaths } from '@/lib/panel-ux/code-block-scratch-paths';
-import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useTRPCClient } from '@/lib/trpc';
-import { withContentKeys } from '@/lib/with-content-keys';
+import { getAgentHost } from '../agent-host/get-agent-host';
 
 /**
  * Small, dependency-free Markdown renderer (no markdown lib in the stack).
@@ -223,7 +219,8 @@ function MarkdownBlock({
   streaming?: boolean | undefined;
 }) {
   const { t } = useTranslation();
-  const client = useTRPCClient();
+  const CodeBlock = getAgentHost().hairline.codeBlock;
+  const client = getAgentHost().useAgentClient();
   // Open a code block in the editor as a scratch snippet: first free
   // candidate path wins, an identical existing snippet is reused, and
   // an earlier snippet is never overwritten (UX §20 Agent, row 63).
@@ -244,7 +241,7 @@ function MarkdownBlock({
   };
   const openCodeInEditor = async (code: string, language: string | undefined) => {
     try {
-      openFileInEditor(await writeSnippet(code, language), { permanent: true });
+      getAgentHost().openFileInEditor(await writeSnippet(code, language), { permanent: true });
     } catch (error) {
       toast.add({
         title: t('panelUx.openCodeFailed'),
@@ -271,7 +268,7 @@ function MarkdownBlock({
   };
   const dispatchRun = (command: string) => {
     setPendingRun(null);
-    openPanel('terminal');
+    getAgentHost().openPanel('terminal');
     window.dispatchEvent(new CustomEvent('dockflow:terminal-run', { detail: { command } }));
   };
   const lines = text.replace(/\r\n/g, '\n').split('\n');
@@ -516,7 +513,7 @@ export function Markdown({
   text: string;
   streaming?: boolean | undefined;
 }) {
-  const blocks = splitMarkdownBlocks(text);
+  const blocks = getAgentHost().splitMarkdownBlocks(text);
   // Key each block by its start offset in the source: earlier blocks keep
   // their identity while streaming appends tokens, and the tail block's
   // start offset is stable as it grows, so it stays mounted across tokens
