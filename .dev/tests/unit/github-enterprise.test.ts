@@ -46,6 +46,31 @@ describe('normalizeGithubHostname', () => {
     expect(normalizeGithubHostname('github.example.com:8443')).toBe('github.example.com:8443');
     expect(normalizeGithubHostname('fc-github.example.com')).toBe('fc-github.example.com');
   });
+  test('FQDN root dot before a port canonicalises like the bare host', () => {
+    expect(normalizeGithubHostname('github.example.com.:8443')).toBe('github.example.com:8443');
+    expect(normalizeGithubHostname('https://github.example.com.:8443/settings/sessions')).toBe(
+      'github.example.com:8443',
+    );
+    expect(normalizeGithubHostname('github.com.:443')).toBe('github.com');
+    expect(normalizeGithubHostname('api.github.com.:443')).toBe('github.com');
+    expect(githubSessionsUrl('github.example.com.:8443')).toBe(
+      'https://github.example.com:8443/settings/sessions',
+    );
+    expect(githubSecurityLogUrl('github.example.com.:8443')).toBe(
+      'https://github.example.com:8443/settings/security-log',
+    );
+    expect(isEnterpriseHostname('github.example.com.:8443')).toBe(true);
+    expect(isEnterpriseHostname('github.com.:443')).toBe(false);
+    for (const bad of [
+      'github.example.com..:8443',
+      '.:8443',
+      'github.example.com.:99999',
+      'localhost.:8443',
+      '127.0.0.1.:8443',
+    ]) {
+      expect(() => normalizeGithubHostname(bad)).toThrow();
+    }
+  });
   test('rejects credentials, loopback, private IPs and junk', () => {
     for (const bad of [
       'user@github.example.com',
