@@ -1,187 +1,203 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  citationDisplayText,
-  citationOptionsFromAttrs,
-  convertCitationsToStaticText,
-  editCitations,
+  applyCitationEdit,
+  collectCitationInstances,
+  convertCitationToStaticText,
   normalizeCitationOptions,
-  normalizeCitationStyle,
-} from '../../../packages/client/src/lib/document/citation-edit';
-import {
-  collectSources,
-  formatCitation,
-  normalizeSource,
-} from '../../../packages/client/src/lib/document/references';
-import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
+  validateCitationOptions,
+} from '@/lib/document/citation-edit';
+import type { TiptapNode } from '@/lib/document-types';
 
 const smith = {
-  id: 'smith2020',
+  id: 'smith-2020',
   type: 'book',
   authors: ['Smith, John', 'Doe, Jane'],
-  title: 'On Things',
+  title: 'Systems',
   year: '2020',
 };
-const jones = {
-  id: 'jones2021',
-  type: 'journal',
-  authors: ['Jones, Amy'],
-  title: 'More',
-  year: '2021',
-};
+const lee = { id: 'lee-2021', type: 'journal', authors: ['Lee, Kim'], title: 'Nets', year: '2021' };
 
-const citation = (source: unknown, attrs: Record<string, unknown> = {}): TiptapNode => ({
-  type: 'citation',
-  attrs: { source, style: 'apa', ...attrs },
-});
-const para = (...content: TiptapNode[]): TiptapNode => ({ type: 'paragraph', content });
-const text = (t: string): TiptapNode => ({ type: 'text', text: t });
-
-const doc: TiptapNode = {
+const doc = (): TiptapNode => ({
   type: 'doc',
   content: [
-    para(text('First '), citation(smith), text(' then '), citation(jones, { pages: '4' })),
-    para(
-      citation(smith, {
-        suppressAuthor: true,
-        pages: '12',
-        prefix: 'see',
-        suffix: 'emphasis added',
-      }),
-    ),
+    {
+      type: 'paragraph',
+      content: [
+        { type: 'text', text: 'First ' },
+        { type: 'citation', attrs: { style: 'apa', source: smith } },
+        { type: 'text', text: ' then ' },
+        {
+          type: 'citation',
+          attrs: { style: 'ieee', source: lee },
+          marks: [{ type: 'italic' }],
+        },
+        { type: 'text', text: ' and again ' },
+        { type: 'citation', attrs: { style: 'apa', source: smith, pages: '4' } },
+      ],
+    },
   ],
-};
+});
 
-describe('document citation edit + static text (row 45 §7)', () => {
-  test('normalize options/style: junk dropped, caps and trims honoured', () => {
-    expect(normalizeCitationOptions(null)).toEqual({
-      pages: '',
-      suppressAuthor: false,
-      suppressYear: false,
-      suppressTitle: false,
-      prefix: '',
-      suffix: '',
-    });
-    const junk = normalizeCitationOptions({
-      pages: ' 12–14 ',
-      suppressAuthor: 'yes',
-      suppressYear: true,
-      prefix: 'x'.repeat(500),
-      bogus: 1,
-    });
-    expect(junk.pages).toBe('12–14');
-    expect(junk.suppressAuthor).toBe(false);
-    expect(junk.suppressYear).toBe(true);
-    expect(junk.prefix).toHaveLength(200);
-    expect(normalizeCitationStyle('ieee')).toBe('ieee');
-    expect(normalizeCitationStyle('junk')).toBe('apa');
-    expect(normalizeCitationStyle(undefined)).toBe('apa');
-    expect(citationOptionsFromAttrs(undefined).pages).toBe('');
-  });
-
-  test('display text applies pages/suppress/prefix/suffix and style fallback', () => {
-    expect(citationDisplayText({ source: smith, style: 'apa' })).toBe('(Smith & Doe, 2020)');
-    expect(
-      citationDisplayText({
-        source: smith,
-        style: 'apa',
-        suppressAuthor: true,
-        pages: '12',
-        prefix: 'see',
-        suffix: 'emphasis added',
-      }),
-    ).toBe('see (2020, p. 12) emphasis added');
-    expect(citationDisplayText({ source: smith, style: 'not-a-style' })).toBe(
-      '(Smith & Doe, 2020)',
-    );
-    expect(
-      citationDisplayText({ source: smith, style: 'mla', suppressAuthor: true, pages: '9' }),
-    ).toBe('(9)');
-  });
-
-  test('formatCitation: fully suppressed core is empty, pages-only has no stray comma', () => {
-    const source = normalizeSource(smith);
-    expect(formatCitation(source, 'apa', { suppressAuthor: true, suppressYear: true })).toBe('');
-    expect(
-      formatCitation(source, 'apa', { suppressAuthor: true, suppressYear: true, pages: '7' }),
-    ).toBe('(p. 7)');
-    expect(formatCitation(source, 'mla', { suppressAuthor: true })).toBe('');
-    expect(formatCitation(source, 'chicago', { suppressAuthor: true, suppressYear: true })).toBe(
-      '',
-    );
-    expect(formatCitation(source, 'apa', { suppressAuthor: true, pages: '12' })).toBe(
-      '(2020, p. 12)',
-    );
-  });
-
-  test('edit by index, by source id, and all; input not mutated; empty clears', () => {
-    const byIndex = editCitations(doc, { pages: '30', suppressYear: true }, { indexes: [1] });
-    expect(byIndex.edited).toBe(1);
-    expect(byIndex.doc.content?.[0]?.content?.[3]?.attrs?.pages).toBe('30');
-    expect(byIndex.doc.content?.[0]?.content?.[3]?.attrs?.suppressYear).toBe(true);
-    expect(byIndex.doc.content?.[0]?.content?.[1]?.attrs?.pages).toBeUndefined();
-
-    const bySource = editCitations(doc, { style: 'mla' }, { sourceIds: ['smith2020'] });
-    expect(bySource.edited).toBe(2);
-    expect(bySource.doc.content?.[1]?.content?.[0]?.attrs?.style).toBe('mla');
-    expect(bySource.doc.content?.[0]?.content?.[3]?.attrs?.style).toBe('apa');
-
-    const cleared = editCitations(doc, { pages: '', prefix: '', suffix: '' });
-    expect(cleared.edited).toBe(3);
-    expect(cleared.doc.content?.[1]?.content?.[0]?.attrs?.pages).toBe('');
-    expect(cleared.doc.content?.[1]?.content?.[0]?.attrs?.suppressAuthor).toBe(true);
-
-    // Original untouched.
-    expect(doc.content?.[0]?.content?.[3]?.attrs?.pages).toBe('4');
-    expect(doc.content?.[1]?.content?.[0]?.attrs?.prefix).toBe('see');
-  });
-
-  test('convert all to static text: options applied, sources no longer collected', () => {
-    const result = convertCitationsToStaticText(doc);
-    expect(result.converted).toBe(3);
-    expect(result.texts).toEqual([
-      '(Smith & Doe, 2020)',
-      '(Jones, 2021, p. 4)',
-      'see (2020, p. 12) emphasis added',
+describe('citation-edit collect', () => {
+  test('instances render in document order with IEEE numbering by distinct source', () => {
+    const instances = collectCitationInstances(doc());
+    expect(instances.map((c) => [c.index, c.source.id, c.number, c.text])).toEqual([
+      [0, 'smith-2020', 1, '(Smith & Doe, 2020)'],
+      [1, 'lee-2021', 2, '[2]'],
+      [2, 'smith-2020', 1, '(Smith & Doe, 2020, p. 4)'],
     ]);
-    expect(result.doc.content?.[0]?.content?.[1]).toEqual({
-      type: 'text',
-      text: '(Smith & Doe, 2020)',
-    });
-    expect(result.doc.content?.[0]?.content?.[0]).toEqual({ type: 'text', text: 'First ' });
-    expect(collectSources(result.doc)).toEqual([]);
-    // Input not mutated.
-    expect(doc.content?.[0]?.content?.[1]?.type).toBe('citation');
   });
 
-  test('convert selected only; IEEE numbers by first-citation order, repeats share', () => {
-    const ieee: TiptapNode = {
+  test('junk options normalize defensively', () => {
+    expect(normalizeCitationOptions({ pages: ' 12 ', suppressAuthor: 'true', prefix: 42 })).toEqual(
+      {
+        pages: '12',
+        suppressAuthor: true,
+        suppressYear: false,
+        suppressTitle: false,
+        prefix: '',
+        suffix: '',
+      },
+    );
+    expect(normalizeCitationOptions(null).pages).toBe('');
+  });
+});
+
+describe('citation-edit apply', () => {
+  test('pages, suppress, prefix, and suffix edit one instance only', () => {
+    const original = doc();
+    const result = applyCitationEdit(
+      original,
+      { index: 0 },
+      {
+        pages: '12-15',
+        suppressAuthor: true,
+        prefix: 'see',
+        suffix: 'for detail',
+      },
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.citation.text).toBe('see (2020, p. 12-15) for detail');
+    const after = collectCitationInstances(result.doc);
+    expect(after[2]?.text).toBe('(Smith & Doe, 2020, p. 4)');
+    // Input document is never mutated.
+    expect(collectCitationInstances(original)[0]?.text).toBe('(Smith & Doe, 2020)');
+  });
+
+  test('select by sourceId occurrence; null clears text fields', () => {
+    const result = applyCitationEdit(
+      doc(),
+      { sourceId: 'smith-2020', occurrence: 1 },
+      {
+        pages: null,
+        suppressYear: true,
+      },
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.citation.index).toBe(2);
+    expect(result.citation.text).toBe('(Smith & Doe)');
+    expect(result.citation.options.pages).toBe('');
+  });
+
+  test('invalid pages and empty citation refuse with the document unchanged', () => {
+    const original = doc();
+    const badPages = applyCitationEdit(original, { index: 0 }, { pages: '15-12' });
+    expect(badPages.ok).toBe(false);
+    expect(badPages.doc).toBe(original);
+    expect(badPages.issues.map((i) => i.code)).toContain('reversed-page-range');
+
+    const junk = applyCitationEdit(original, { index: 0 }, { pages: 'p. !!' });
+    expect(junk.ok).toBe(false);
+    expect(junk.issues.map((i) => i.code)).toContain('invalid-pages');
+
+    const empty = applyCitationEdit(
+      original,
+      { index: 0 },
+      {
+        suppressAuthor: true,
+        suppressYear: true,
+        suppressTitle: true,
+      },
+    );
+    expect(empty.ok).toBe(false);
+    expect(empty.doc).toBe(original);
+    expect(empty.issues.map((i) => i.code)).toContain('empty-citation');
+  });
+
+  test('unknown selector is a named refusal; IEEE options warn but apply', () => {
+    const missing = applyCitationEdit(doc(), { sourceId: 'nope' }, { pages: '1' });
+    expect(missing.ok).toBe(false);
+    expect(missing.issues[0]?.code).toBe('citation-not-found');
+
+    const ieee = applyCitationEdit(doc(), { index: 1 }, { pages: '9', suppressAuthor: true });
+    expect(ieee.ok).toBe(true);
+    expect(ieee.issues.map((i) => i.code)).toContain('ieee-options-ignored');
+    if (ieee.ok) expect(ieee.citation.text).toBe('[2]');
+  });
+
+  test('page lists and roman numerals validate', () => {
+    const base = normalizeCitationOptions({});
+    expect(validateCitationOptions({ ...base, pages: 'xii, 12, 18-20' }, 'apa')).toEqual([]);
+    expect(validateCitationOptions({ ...base, pages: '12,' }, 'apa').map((i) => i.code)).toContain(
+      'invalid-pages',
+    );
+  });
+});
+
+describe('citation-edit convert to static text', () => {
+  test('replaces the node with rendered text, keeping marks and neighbours', () => {
+    const result = convertCitationToStaticText(doc(), { index: 1 });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.text).toBe('[2]');
+    const paragraph = result.doc.content?.[0];
+    expect(paragraph?.content?.[3]).toEqual({
+      type: 'text',
+      text: '[2]',
+      marks: [{ type: 'italic' }],
+    });
+    expect(collectCitationInstances(result.doc)).toHaveLength(2);
+  });
+
+  test('edited options are baked into the static text', () => {
+    const edited = applyCitationEdit(doc(), { index: 0 }, { pages: '7', suppressYear: true });
+    expect(edited.ok).toBe(true);
+    if (!edited.ok) return;
+    const converted = convertCitationToStaticText(edited.doc, { index: 0 });
+    expect(converted.ok).toBe(true);
+    if (converted.ok) expect(converted.text).toBe('(Smith & Doe, p. 7)');
+  });
+
+  test('empty-rendering citation and unknown selector refuse unchanged', () => {
+    const empty: TiptapNode = {
       type: 'doc',
       content: [
-        para(
-          citation(smith, { style: 'ieee' }),
-          citation(jones, { style: 'ieee' }),
-          citation(smith, { style: 'ieee' }),
-        ),
+        {
+          type: 'paragraph',
+          content: [
+            {
+              type: 'citation',
+              attrs: {
+                style: 'apa',
+                source: smith,
+                suppressAuthor: true,
+                suppressYear: true,
+                suppressTitle: true,
+              },
+            },
+          ],
+        },
       ],
     };
-    const all = convertCitationsToStaticText(ieee);
-    expect(all.texts).toEqual(['[1]', '[2]', '[1]']);
+    const refused = convertCitationToStaticText(empty, { index: 0 });
+    expect(refused.ok).toBe(false);
+    expect(refused.doc).toBe(empty);
+    expect(refused.issues.map((i) => i.code)).toContain('empty-citation');
 
-    const selected = convertCitationsToStaticText(ieee, { indexes: [2] });
-    expect(selected.converted).toBe(1);
-    expect(selected.texts).toEqual(['[1]']);
-    expect(selected.doc.content?.[0]?.content?.[0]?.type).toBe('citation');
-    expect(collectSources(selected.doc).map((s) => s.id)).toEqual(['smith2020', 'jones2021']);
-
-    const restyled = convertCitationsToStaticText(doc, { sourceIds: ['jones2021'] }, 'mla');
-    expect(restyled.texts).toEqual(['(Jones 4)']);
-  });
-
-  test('no citations: edit/convert are exact no-ops', () => {
-    const plain: TiptapNode = { type: 'doc', content: [para(text('plain'))] };
-    expect(editCitations(plain, { pages: '1' }).edited).toBe(0);
-    const converted = convertCitationsToStaticText(plain);
-    expect(converted.converted).toBe(0);
-    expect(converted.doc).toEqual(plain);
+    const missing = convertCitationToStaticText(doc(), { index: 99 });
+    expect(missing.ok).toBe(false);
+    expect(missing.issues[0]?.code).toBe('citation-not-found');
   });
 });

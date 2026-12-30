@@ -4,6 +4,11 @@ import {
   DEFAULT_AUTO_CAPTION_SETTINGS,
 } from '@dockflow/client/lib/document/auto-caption';
 import {
+  applyCitationEdit,
+  collectCitationInstances,
+  convertCitationToStaticText,
+} from '@dockflow/client/lib/document/citation-edit';
+import {
   BACKGROUND_PATTERNS,
   BACKGROUND_TEXTURES,
   BORDER_ART,
@@ -362,6 +367,43 @@ export const referencesProcedures = t.router({
       }),
     )
     .mutation(({ input }) => convertNotes(asTiptapNode(input.doc), input.to, input.ids)),
+  /** Edit Citation + Convert to Static Text (§7); pure, auto-MCP. */
+  citationEdit: protectedProcedure
+    .input(
+      z.object({
+        doc: z.unknown(),
+        selector: z.union([
+          z.object({ index: z.number().int().min(0).max(100_000) }),
+          z.object({
+            sourceId: z.string().max(200),
+            occurrence: z.number().int().min(0).max(100_000).optional(),
+          }),
+        ]),
+        op: z.enum(['list', 'edit', 'convert-static']),
+        patch: z
+          .object({
+            pages: z.string().max(100).nullable().optional(),
+            suppressAuthor: z.boolean().optional(),
+            suppressYear: z.boolean().optional(),
+            suppressTitle: z.boolean().optional(),
+            prefix: z.string().max(200).nullable().optional(),
+            suffix: z.string().max(200).nullable().optional(),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const doc = asTiptapNode(input.doc);
+      if (input.op === 'list') return { citations: collectCitationInstances(doc) };
+      if (input.op === 'convert-static') {
+        return convertCitationToStaticText(doc, omitUndefined(input.selector));
+      }
+      return applyCitationEdit(
+        doc,
+        omitUndefined(input.selector),
+        omitUndefined(input.patch ?? {}),
+      );
+    }),
   concordance: protectedProcedure
     .input(z.object({ doc: z.unknown(), concordance: z.string().max(100000) }))
     .mutation(({ input }) => ({

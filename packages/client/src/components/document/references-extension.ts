@@ -1,5 +1,6 @@
 import { Node } from '@tiptap/react';
 import { citationDisplayText } from '@/lib/document/citation-edit';
+import { normalizeCitationOptions } from '@/lib/document/citation-edit';
 import { collectCaptions, collectNotes, normalizeTocOptions } from '@/lib/document/references';
 import type { TiptapNode } from '@/lib/document-types';
 
@@ -169,6 +170,12 @@ export const FootnoteReferenceNode = inlineAtom(
   },
 );
 
+const boolAttr = (name: string, dataName: string) => ({
+  default: false,
+  parseHTML: (el: HTMLElement) => el.getAttribute(`data-${dataName}`) === 'true',
+  renderHTML: (a: Record<string, unknown>) => (a[name] ? { [`data-${dataName}`]: 'true' } : {}),
+});
+
 export const CitationNode = inlineAtom(
   'citation',
   'dockflow-citation',
@@ -182,7 +189,21 @@ export const CitationNode = inlineAtom(
     suppressTitle: boolAttr('suppressTitle', 'suppress-title'),
     style: textAttr('style'),
   }),
-  (attrs) => citationDisplayText(attrs),
+  (attrs) => {
+    const options = normalizeCitationOptions(attrs);
+    return formatCitation(
+      normalizeSource(attrs.source),
+      (attrs.style as never) ?? 'apa',
+      omitUndefined({
+        pages: options.pages || undefined,
+        suppressAuthor: options.suppressAuthor || undefined,
+        suppressYear: options.suppressYear || undefined,
+        suppressTitle: options.suppressTitle || undefined,
+        prefix: options.prefix || undefined,
+        suffix: options.suffix || undefined,
+      }),
+    );
+  },
 );
 
 export const TocEntryMarkNode = inlineAtom(
