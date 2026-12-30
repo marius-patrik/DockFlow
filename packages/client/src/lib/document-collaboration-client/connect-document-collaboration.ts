@@ -21,11 +21,7 @@ import type {
   CollaborationClientMessage,
   CollaborationServerMessage,
 } from '../document/collaboration-transport';
-import {
-  endpointCredentials,
-  endpointUrl,
-  endpointWsUrl,
-} from '../remote-servers/active-endpoint';
+import { endpointCredentials, endpointUrl, endpointWsUrl } from '../remote-servers/active-endpoint';
 import { collaborationWsUrl } from './collaboration-ws-url';
 
 export interface DocumentCollaborationConnection {
@@ -47,9 +43,7 @@ export interface ConnectDocumentCollaborationOptions {
   /** Injectable for tests. */
   socketFactory?: (url: string) => WebSocket;
   /** Injectable for tests: sticky owner lookup (database.md §22). */
-  routeFetcher?: (
-    documentId: string,
-  ) => Promise<{ isLocal: boolean; ownerUrl: string } | null>;
+  routeFetcher?: (documentId: string) => Promise<{ isLocal: boolean; ownerUrl: string } | null>;
 }
 
 export function connectDocumentCollaboration(

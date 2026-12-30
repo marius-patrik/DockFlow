@@ -23,7 +23,12 @@ export function resolveCollabRoute(
 ): CollabRoute {
   const instances = parseCollabInstances(env.DOCKFLOW_COLLAB_INSTANCES);
   if (instances.length === 0) {
-    return { ownerId: env.DOCKFLOW_INSTANCE_ID ?? 'local', ownerUrl: '', isLocal: true, instanceCount: 1 };
+    return {
+      ownerId: env.DOCKFLOW_INSTANCE_ID ?? 'local',
+      ownerUrl: '',
+      isLocal: true,
+      instanceCount: 1,
+    };
   }
   const selfId = env.DOCKFLOW_INSTANCE_ID?.trim();
   if (!selfId || !instances.some((instance) => instance.id === selfId)) {

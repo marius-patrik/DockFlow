@@ -248,10 +248,7 @@ const server = Bun.serve<SocketData>({
       const route = resolveCollabRoute(documentId, process.env);
       if (!route.isLocal) {
         return cors(
-          Response.json(
-            { error: 'document owned by another instance', ...route },
-            { status: 409 },
-          ),
+          Response.json({ error: 'document owned by another instance', ...route }, { status: 409 }),
         );
       }
       const upgraded = bunServer.upgrade(request, {

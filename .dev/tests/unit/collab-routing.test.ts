@@ -101,14 +101,22 @@ describe('multi-instance collaboration routing (database.md §22)', () => {
   test('client websocket targets the owner origin, local stays local', () => {
     const local = 'ws://localhost:5173/api/document/collaboration/ws?documentId=node%201';
     expect(collaborationWsUrl('node 1', null, local)).toBe(local);
-    expect(collaborationWsUrl('node 1', { isLocal: true, ownerUrl: 'https://a.example.com' }, local)).toBe(local);
     expect(
-      collaborationWsUrl('node 1', { isLocal: false, ownerUrl: 'https://beta.example.com:8443' }, local),
+      collaborationWsUrl('node 1', { isLocal: true, ownerUrl: 'https://a.example.com' }, local),
+    ).toBe(local);
+    expect(
+      collaborationWsUrl(
+        'node 1',
+        { isLocal: false, ownerUrl: 'https://beta.example.com:8443' },
+        local,
+      ),
     ).toBe('wss://beta.example.com:8443/api/document/collaboration/ws?documentId=node%201');
     expect(
       collaborationWsUrl('node 1', { isLocal: false, ownerUrl: 'http://beta.example.com' }, local),
     ).toBe('ws://beta.example.com/api/document/collaboration/ws?documentId=node%201');
-    expect(collaborationWsUrl('node 1', { isLocal: false, ownerUrl: 'not a url' }, local)).toBe(local);
+    expect(collaborationWsUrl('node 1', { isLocal: false, ownerUrl: 'not a url' }, local)).toBe(
+      local,
+    );
   });
 
   test('origins normalise and default weight is one', () => {
