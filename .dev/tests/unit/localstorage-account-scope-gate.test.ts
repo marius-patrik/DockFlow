@@ -43,14 +43,6 @@ type Category =
 /** [file :: receiver.op(keyExpression), category] — the audited calls. */
 const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   [
-    'components/GitHubBrowser/use-github-browser.tsx :: localStorage.getItem(persistedRouteKey(userId))',
-    'scoped',
-  ],
-  [
-    'components/GitHubBrowser/use-github-browser.tsx :: localStorage.setItem(persistedRouteKey(userId))',
-    'scoped',
-  ],
-  [
     'components/kicad/schematic-clipboard-store.ts :: localStorage.setItem(storageKey(accountKey))',
     'scoped',
   ],
