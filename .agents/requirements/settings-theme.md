@@ -123,7 +123,8 @@ surface it governs.
 - Plans: [settings-per-profile](../plans/settings-per-profile.md),
   [settings-cleanup](../plans/settings-cleanup.md),
   [styling-theme-import](../plans/styling-theme-import.md),
-  [vscode-theme-format](../plans/vscode-theme-format.md),
+  [vscode.md §31.8](vscode.md#318-document-formats-built-cores)
+  (theme-format remainder: issue #1590),
   [declarative-layout](../plans/declarative-layout.md)
 - Sibling contracts: [shell.md](shell.md),
   [i18n-help.md](i18n-help.md), [quality-ci.md](quality-ci.md)

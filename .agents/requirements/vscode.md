@@ -1193,7 +1193,8 @@ for such a key is not a finished feature), and **excluded** means
 future remainder listed in §31.11 for step 3, not a current
 requirement. The parity freeze in the header and the checkbox state
 in §1–§30 are unchanged by this section, which carries no boxes.
-Batch completion does not close the broad sections: at this base
+Batch completion does not close the broad sections: the checklist
+total at this base is 763 checked / 265 open, and at this base
 §28 is 143 checked / 0 open (including 3 duplicate rows, so 140
 unique keys), §29 is 341/0, §30 is 236 checked / 7 open (the debug
 commands), while §15 Settings is 0/14, §16 Keybindings 3/14 (the 14

@@ -50,6 +50,7 @@ change. Coverage is gate-tested against the panel registry
 ## Dynamic tabs and systems
 
 - [Code editor and search tabs](editor.md)
+- [Language servers (LSP)](lsp.md)
 - [Shell](shell.md)
 - [Settings and theme](settings-theme.md)
 - [Authentication](auth.md)
