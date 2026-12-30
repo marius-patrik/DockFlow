@@ -397,6 +397,7 @@ const EXPORT_EXTRAS: Record<string, Partial<ExportMatrixRow>> = {
   pcx: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
   sgi: { transparency: 'alpha', metadata: 'strip', bitDepths: [8, 16] },
   iff: { transparency: 'alpha', metadata: 'strip', bitDepths: [8] },
+  jp2: { transparency: 'alpha', metadata: 'strip', bitDepths: [8, 16] },
 };
 
 export const EXPORT_MATRIX_FORMATS = [
@@ -423,6 +424,7 @@ export const EXPORT_MATRIX_FORMATS = [
   'pcx',
   'sgi',
   'iff',
+  'jp2',
 ];
 
 export function exportMatrix(): ExportMatrixRow[] {

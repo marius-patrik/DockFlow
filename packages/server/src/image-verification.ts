@@ -158,6 +158,12 @@ const MAGIC: Record<string, (b: Buffer) => boolean> = {
   pcx: (b) => b[0] === 0x0a,
   sgi: (b) => b.length >= 2 && b.readUInt16BE(0) === 474,
   iff: (b) => b.subarray(0, 4).toString() === 'FORM',
+  jp2: (b) =>
+    b
+      .subarray(0, 12)
+      .equals(
+        Buffer.from([0x00, 0x00, 0x00, 0x0c, 0x6a, 0x50, 0x20, 0x20, 0x0d, 0x0a, 0x87, 0x0a]),
+      ),
 };
 
 export async function verifyExportMatrix() {

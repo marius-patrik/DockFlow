@@ -258,9 +258,9 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
     'jp2',
     ['jp2', 'j2k'],
     'JPEG 2000',
-    'unsupported',
-    'unsupported',
-    'No codec in the current stack.',
+    'partial',
+    'partial',
+    'JP2 container and raw J2K codestream read server-side via ffmpeg (jpeg2000 decoder) to a verified 16-bit intermediate, so grey/RGB(A) sources up to 16-bit land as a 16-bit float master; missing ffmpeg fails plainly. Write server-side from the float composite via ffmpeg/libopenjpeg: JP2 or J2K, RGB(A) at 8/16-bit (16-bit for 16/32-bit documents), reversible lossless by default or irreversible lossy at a configurable compression ratio, alpha configurable (premultiplied over black without it). JPX/JPM containers, CMYK/YCC authoring, >16-bit samples and ICC/profile authoring remain.',
   ),
   F(
     'raw',
@@ -481,6 +481,9 @@ export function detectFormat(bytes: Uint8Array): string | null {
     ascii(0, 'P7')
   )
     return 'pnm';
+  if (has(0, [0x00, 0x00, 0x00, 0x0c, 0x6a, 0x50, 0x20, 0x20, 0x0d, 0x0a, 0x87, 0x0a]))
+    return 'jp2';
+  if (has(0, [0xff, 0x4f, 0xff, 0x51])) return 'jp2'; // raw J2K codestream
   if (has(0, [0x80, 0x2a, 0x5f, 0xd7]) || has(0, [0xd7, 0x5f, 0x2a, 0x80])) return 'cineon';
   if (ascii(0, 'SDPX') || ascii(0, 'XPDS')) return 'dpx';
   if (has(0, [0x0a]) && [0, 2, 3, 5].includes(bytes[1] ?? 0)) return 'pcx';

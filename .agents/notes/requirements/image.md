@@ -27,13 +27,15 @@ processing on the server.
 
 - One panel instance per open document (`image:<docId>` tab params);
   raster file types (PSD/PSB/PNG/JPEG/WebP/TIFF/GIF/BMP/TGA/ICO/AVIF,
-  Cineon/DPX/PCX/SGI/IFF, camera RAW, SVG/EPS/PDF by
+  Cineon/DPX/PCX/SGI/IFF, JPEG 2000, camera RAW, SVG/EPS/PDF by
   rasterise-or-place choice) route here
   from Explorer, omnibar, drag-drop, and paste, with magic-byte
   sniffing winning over extension. New documents are created
   server-side immediately and gain a file association on Save As.
-- External decoders (HEIC/JXL/EXR/RAW, server-side) preserve HDR
-  into the decoded intermediate: JXL forces 16-bit PNG, EXR decodes
+- External decoders (HEIC/JXL/JPEG 2000/EXR/RAW, server-side)
+  preserve depth into the decoded intermediate: JXL and JPEG 2000
+  (JP2 container and raw J2K codestream, ffmpeg jpeg2000 decoder)
+  force 16-bit PNG, EXR decodes
   to 32-bit float TIFF (values outside 0..1 preserved, source
   chromaticities converted to linear sRGB with Bradford white
   adaptation), HEIC gain-map auxiliary images compose to linear
@@ -82,6 +84,16 @@ processing on the server.
   RGB(A) planes, SGI RGB(A) at 8/16-bit (16-bit for 16/32-bit
   documents) and IFF 24/32-plane direct-colour ILBM, each with
   compression (RLE/ByteRun1) and alpha configurable.
+- JPEG 2000 writes from the float composite (`image-jpeg2000.ts`,
+  export options in the formats section) through the provisioned
+  ffmpeg/libopenjpeg encoder — no new dependency, and a missing
+  tool or encoder refuses by name: JP2 container or raw J2K
+  codestream, RGB(A) at 8/16-bit (16-bit for 16/32-bit documents),
+  reversible lossless by default or irreversible lossy at a
+  configurable compression ratio, alpha configurable
+  (premultiplied over black without it), resolution levels derived
+  from the image size. JPX/JPM containers, CMYK/YCC authoring,
+  >16-bit samples and ICC/profile authoring remain.
 - 16-bit and 32-bit documents share one linear float layer master
   (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
   and place) land at full uint16 precision with document bitDepth 16,

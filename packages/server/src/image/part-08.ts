@@ -432,6 +432,11 @@ export const imageProceduresPart08 = {
         legacyCompression: z.boolean().optional(),
         cineonMode: z.enum(['density', 'rec709']).optional(),
         dpxTransfer: z.enum(['density', 'srgb', 'bt709', 'linear']).optional(),
+        jp2BitDepth: z.union([z.literal(8), z.literal(16)]).optional(),
+        jp2Alpha: z.boolean().optional(),
+        jp2Lossless: z.boolean().optional(),
+        jp2CompressionRatio: z.number().gt(1).max(1000).optional(),
+        jp2Container: z.enum(['jp2', 'j2k']).optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
@@ -452,6 +457,13 @@ export const imageProceduresPart08 = {
           compression: input.legacyCompression,
           cineonMode: input.cineonMode,
           dpxTransfer: input.dpxTransfer,
+        },
+        {
+          bitDepth: input.jp2BitDepth,
+          alpha: input.jp2Alpha,
+          lossless: input.jp2Lossless,
+          compressionRatio: input.jp2CompressionRatio,
+          container: input.jp2Container,
         },
       );
     }),

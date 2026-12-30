@@ -92,7 +92,7 @@
 - [ ] New: artboards toggle + count at creation; advanced colour profile + pixel aspect ratio
 - [ ] New from clipboard size detection; recent/custom preset save, delete, search
 - [ ] Open: PSD, PSB (large document >30,000 px / >2 GB semantics)
-- [ ] Open: PNG, JPEG, WebP, TIFF, GIF, BMP, TGA, ICO, PCX, PBM/PGM/PPM, SGI, IFF, Cineon, OpenEXR, Radiance HDR, JPEG 2000, JPEG XL, AVIF, HEIC/HEIF — PLAN 27 evidence: EXR (32-bit float, chromaticities to linear sRGB), JXL (16-bit), HEIC/HEIF (gain-map compose) open at full depth fail-closed; Radiance HDR (RGBE/XYZE, orientations, PRIMARIES/EXPOSURE) opens as a 32-bit float master; remains: PCX, SGI, IFF, Cineon, JPEG 2000 open
+- [ ] Open: PNG, JPEG, WebP, TIFF, GIF, BMP, TGA, ICO, PCX, PBM/PGM/PPM, SGI, IFF, Cineon, OpenEXR, Radiance HDR, JPEG 2000, JPEG XL, AVIF, HEIC/HEIF — PLAN 27 evidence: EXR (32-bit float, chromaticities to linear sRGB), JXL (16-bit), HEIC/HEIF (gain-map compose) open at full depth fail-closed; Radiance HDR (RGBE/XYZE, orientations, PRIMARIES/EXPOSURE) opens as a 32-bit float master; PCX/SGI/IFF/Cineon/DPX open through built-in readers and JPEG 2000 (JP2/J2K) opens via ffmpeg to a 16-bit master; remains: JPX/JPM containers
 - [ ] Open: camera RAW (DNG, CR2/CR3, NEF, ARW, ORF, RW2, RAF, PEF, SRW, etc.) via Camera Raw (§16)
 - [ ] Open: PDF (page select, crop box, resolution, mode, anti-alias, suppress warnings)
 - [ ] Open: SVG / EPS / AI as rasterised smart object with size dialog
@@ -557,7 +557,7 @@
 - [ ] GIF read/write: indexed, transparency, animation frames/delays/disposal, dither
 - [ ] PDF read (rasterise, §1) + PDF write (Photoshop PDF with layers/editing preservation, PDF/X presets, security, compression/downsample, output intent)
 - [ ] SVG read (smart object) + write (shape layers, export-as SVG with styling options); EPS read/write (preview, encoding, halftone, transfer function); DCS 1.0/2.0 status
-- [ ] OpenEXR read/write: half/float, channels, compression, alpha; Radiance HDR; Cineon/DPX; JPEG 2000 — PLAN 27 evidence: EXR scanline read/write (half/float/uint arbitrary channels with sampling, none/RLE/ZIPS/ZIP compression, associated alpha, chromaticities to linear sRGB, export depth/compression/alpha configurable, ffmpeg cross-verified; tiled/deep/PIZ/B44/DWA read via ffmpeg fallback) and Radiance HDR read/write (RGBE RLE/flat, XYZE read, orientations, PRIMARIES/EXPOSURE, alpha premultiplied over black on export); remains: EXR tiled/deep and PIZ/B44/DWA write, Cineon/DPX, JPEG 2000
+- [ ] OpenEXR read/write: half/float, channels, compression, alpha; Radiance HDR; Cineon/DPX; JPEG 2000 — PLAN 27 evidence: EXR scanline read/write (half/float/uint arbitrary channels with sampling, none/RLE/ZIPS/ZIP compression, associated alpha, chromaticities to linear sRGB, export depth/compression/alpha configurable, ffmpeg cross-verified; tiled/deep/PIZ/B44/DWA read via ffmpeg fallback) and Radiance HDR read/write (RGBE RLE/flat, XYZE read, orientations, PRIMARIES/EXPOSURE, alpha premultiplied over black on export); Cineon/DPX write from the float composite and JPEG 2000 writes JP2/J2K at 8/16-bit, lossless or lossy-ratio, via ffmpeg/libopenjpeg; remains: EXR tiled/deep and PIZ/B44/DWA write, JPX/JPM and CMYK/YCC JPEG 2000 authoring
 - [ ] RAW read via Camera Raw (§16) incl. DNG write/convert, XMP sidecars
 - [ ] BMP, TGA (alpha, RLE), ICO, PCX, PBM/PGM/PPM/PAM, SGI, IFF, WBMP read/write status per format
 - [ ] DICOM, FITS read/write status; video formats import/export (§20); 3D formats (§20)

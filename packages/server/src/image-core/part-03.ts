@@ -1,7 +1,7 @@
 import { detectFormat, formatByExtension } from '@dockflow/client/lib/image-access-formats';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import sharp from 'sharp';
-import { decodeExrToFloatTiff } from '../image-decoders';
+import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from '../image-decoders';
 import {
   depth16MasterTiff,
   encodedToolPixels,
@@ -914,6 +914,80 @@ export async function importImage(name: string, buffer: Buffer): Promise<ImageDo
           opacity: 1,
           blendMode: 'normal',
           pngBase64: await blankPng(image.width, image.height),
+        },
+      ],
+    };
+  }
+  // HEIC/JXL/JPEG 2000/RAW open through the external decoders:
+  // the depth-carrying intermediate lands as a float master at
+  // its depth, the preview PNG is its clamped cache. A missing
+  // tool refuses by name instead of falling through to sharp.
+  const externalFormat =
+    detectFormat(buffer) ?? formatByExtension(name.split('.').pop() ?? '')?.id ?? null;
+  if (needsExternalDecoder(externalFormat)) {
+    const decoded = await decodeExternalImage(externalFormat, buffer);
+    const float = floatTiffInfo(decoded);
+    const isFloat = float?.bitsPerSample === 32 && float?.sampleFormat === 3;
+    const master = isFloat ? decoded : await depth16MasterTiff(decoded);
+    if (master) {
+      const pixels = floatTiffPixels(master);
+      if (!pixels)
+        throw new Error(`${name}: ${externalFormat.toUpperCase()} decode produced no master.`);
+      const masterBitDepth = isFloat ? (32 as const) : (16 as const);
+      return {
+        id: newId(),
+        name,
+        width: pixels.width,
+        height: pixels.height,
+        updatedAt: new Date().toISOString(),
+        bitDepth: masterBitDepth,
+        layers: [
+          {
+            id: newId(),
+            name: 'Background',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await previewPngBase64(pixels.rgba, pixels.width, pixels.height),
+            floatTiffBase64: master.toString('base64'),
+            floatMasterBitDepth: masterBitDepth,
+          },
+          {
+            id: newId(),
+            name: 'Layer 1',
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await blankPng(pixels.width, pixels.height),
+          },
+        ],
+      };
+    }
+    const meta = await sharp(decoded).metadata();
+    const width = meta.width ?? 1;
+    const height = meta.height ?? 1;
+    return {
+      id: newId(),
+      name,
+      width,
+      height,
+      updatedAt: new Date().toISOString(),
+      layers: [
+        {
+          id: newId(),
+          name: 'Background',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: (await sharp(decoded).ensureAlpha().png().toBuffer()).toString('base64'),
+        },
+        {
+          id: newId(),
+          name: 'Layer 1',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await blankPng(width, height),
         },
       ],
     };
