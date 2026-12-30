@@ -38,7 +38,7 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-30, 125 plans retained); PLAN is canonical when
+(2026-12-30, 126 plans retained); PLAN is canonical when
 they move. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -119,6 +119,10 @@ only by leaving the directory (retention rule above).
 ### cordis (1)
 
 [cordis-plugin-system.md](cordis-plugin-system.md)
+
+### cursors (1)
+
+[cursors-deeplinks-verification.md](cursors-deeplinks-verification.md)
 
 ### custom (1)
 
