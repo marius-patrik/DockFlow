@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * CAD customisation engine (Fusion parity §17): the command catalogue
  * with Fusion-default bindings (L line, C circle, E extrude, Q
@@ -220,7 +221,12 @@ export function parseAddInManifest(text: string): { addIn: CadAddIn | null; erro
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse add-in manifest',
+      error,
+      'a non-JSON manifest is reported to the caller as an error entry',
+    );
     return { addIn: null, errors: ['manifest is not valid JSON'] };
   }
   const manifest = parsed as Partial<CadAddIn>;

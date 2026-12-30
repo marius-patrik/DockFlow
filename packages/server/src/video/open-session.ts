@@ -4,6 +4,7 @@ import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { normalizeAudioEffects } from '@dockflow/client/lib/video-audio';
 import { normalizeDisplay, normalizeEffects } from '@dockflow/client/lib/video-display';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { effectiveHost } from '../hosts/effective-host';
 import { fetchRemoteToCache } from '../hosts/remote-source';
@@ -95,7 +96,14 @@ export async function resolveVideoSource(
   }
   const { abs, rel } = resolveWorkspacePath(relPath);
   await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-  const info = await stat(abs).catch(() => null);
+  const info = await stat(abs).catch((error: unknown) => {
+    ignoreCaughtError(
+      'resolve video source in open session',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
   if (!info?.isFile())
     throw new TRPCError({ code: 'NOT_FOUND', message: `Not a file: ${relPath}` });
   return { abs, rel, mtimeMs: info.mtimeMs, size: info.size };
@@ -119,7 +127,14 @@ export async function openSession(
   if (options.effects.overlay.logoPath) {
     const logo = resolveWorkspacePath(options.effects.overlay.logoPath);
     await assertWorkspacePathAllowed(logo.abs, { forbidInternalDirs: true });
-    const logoInfo = await stat(logo.abs).catch(() => null);
+    const logoInfo = await stat(logo.abs).catch((error: unknown) => {
+      ignoreCaughtError(
+        'open session',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    });
     if (!logoInfo?.isFile())
       throw new TRPCError({
         code: 'NOT_FOUND',

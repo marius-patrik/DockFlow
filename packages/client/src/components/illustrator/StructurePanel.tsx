@@ -102,7 +102,8 @@ export function StructurePanel({
           {doc.artboards.map((b, index) => (
             <div
               key={b.id}
-              className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs ${b.id === board.id ? 'bg-accent' : ''}`}
+              data-highlight-active={b.id === board.id || undefined}
+              className="flex items-center gap-1 rounded px-1 py-0.5 text-xs"
             >
               <Button
                 variant="plain"
@@ -343,7 +344,8 @@ export function StructurePanel({
           {rows.map(({ layer, depth, nodeCount, selectedCount }) => (
             <div
               key={layer.id}
-              className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs ${layer.id === doc.activeLayerId ? 'bg-accent' : ''}`}
+              data-highlight-active={layer.id === doc.activeLayerId || undefined}
+              className="flex items-center gap-1 rounded px-1 py-0.5 text-xs"
               style={{ marginLeft: depth * 14 }}
             >
               <Button
@@ -594,7 +596,8 @@ export function StructurePanel({
           {[...doc.nodes].reverse().map((node) => (
             <div
               key={node.id}
-              className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs ${selectedIds.includes(node.id) ? 'bg-accent' : ''}`}
+              data-highlight-active={selectedIds.includes(node.id) || undefined}
+              className="flex items-center gap-1 rounded px-1 py-0.5 text-xs"
             >
               <span
                 aria-hidden="true"

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Settings change history/audit (UX §15): what changed, when, and
  * by which layer, with one-click revert to the previous value.
@@ -46,7 +47,12 @@ export function parseSettingsHistory(raw: string | null): SettingsHistoryEntry[]
           ['user', 'profile', 'import'].includes((entry as SettingsHistoryEntry).layer),
       )
       .slice(0, SETTINGS_HISTORY_LIMIT);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse settings history',
+      error,
+      'junk persisted history reads as an empty list',
+    );
     return [];
   }
 }

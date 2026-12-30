@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   chartBoxStyle,
   chartToText,
@@ -31,7 +32,12 @@ export const DocumentChartNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeChart(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document chart attribute',
+              error,
+              'a malformed chart attribute reads as no chart',
+            );
             return null;
           }
         },

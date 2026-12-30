@@ -223,7 +223,7 @@
 ## 12. Run and Debug
 
 - [ ] Run and Debug view: launch config picker, run/debug buttons, variables, watch, call stack, breakpoints, loaded scripts sections
-- [ ] Breakpoints: line, conditional, hit count, logpoints, exception breakpoints, function breakpoints, data breakpoints
+- [ ] Breakpoints: line, conditional, hit count, logpoints, exception breakpoints, function breakpoints, data breakpoints — partial 2026-12-29: breakpoints engine `packages/client/src/lib/debug-breakpoints.ts` (line/conditional/hit-count/logpoint/function/exception/data model, named validation, hit-count parse/eval, logpoint interpolation, fail-closed hit decision, unit-tested); debug adapter and Run and Debug view remain
 - [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position
 - [ ] Inline values in editor while debugging, hover evaluation, debug console REPL
 - [ ] launch.json schema + IntelliSense, compound configs, preLaunchTask — engine on branch `agent/annie-even-80-82`: `debug-launch.ts` parse/validate (named issues, duplicate names, compound references), compound resolution with preLaunchTask order + stopAll, variable substitution with unresolved refusal, `settings.debugLaunch`; IntelliSense + adapter start remain
@@ -277,7 +277,7 @@
 
 ## 17. Themes & icons
 
-- [ ] Colour themes: Dark Modern (default), Dark+, Light Modern, Light+, Dark High Contrast, Light High Contrast, plus bundled others — Light Modern headless suite on branch `agent/annie-even-80-82`: `vscode-light-modern-suite.ts` audits resolved vars for 8 Light Modern surfaces (light background, contrast floors, exact editor hex), `settings.lightModernAudit`, plus screenshot pixel-diff engine `diffScreenshots` on branch `agent/annie-even-82-86` (tolerance/threshold parameters, changed bounds, tile worst-region, mismatched/truncated frames refused by name); theme catalogue + reference-frame capture remain
+- [ ] Colour themes: Dark Modern (default), Dark+, Light Modern, Light+, Dark High Contrast, Light High Contrast, plus bundled others — Light Modern headless suite on branch `agent/annie-even-80-82`: `vscode-light-modern-suite.ts` audits resolved vars for 8 Light Modern surfaces (light background, contrast floors, exact editor hex), `settings.lightModernAudit`, plus screenshot pixel-diff engine `diffScreenshots` on branch `agent/annie-even-82-86` (tolerance/threshold parameters, changed bounds, tile worst-region, mismatched/truncated frames refused by name); theme catalogue + reference-frame capture remain — catalogue partial 2026-12-29: `packages/client/src/lib/vscode-theme-catalogue.ts` (six bundled themes as data, catalogue validation, picker groups, colour-key audit vs VSCODE_COLOR_MAP, unit-tested); shipping each theme colour set as a selectable profile remains
 - [ ] Theme token colours: TextMate scopes + semantic tokens per theme, exact hex values
 - [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.)
 - [ ] workbench.colorCustomizations overrides per theme, editor.tokenColorCustomizations
@@ -467,6 +467,8 @@
 - [x] Setting `files.autoSave` — 2026-12-27 slice 9 as general `files.autoSave` off/afterDelay/onFocusChange/onWindowChange (theme-managed); editor panel saves dirty files accordingly
 - [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
 - [x] Setting `files.exclude` — 2026-12-27 slice 9 long tail as general `files.exclude` comma-separated globs (theme-managed, VS Code profile ships **/.git,**/.DS_Store,**/node_modules); Explorer tree filter, pure `match-files-exclude` unit-tested
+- [x] Setting `files.associations` — 2026-12-27 slice 9 long tail 2 as general `files.associations` comma-separated pattern=language pairs (theme-managed); Code panel language resolution, per-file status-bar override wins, pure engines unit-tested
+- [x] Setting `files.encoding` — 2026-12-27 slice 9 long tail 3 as general `files.encoding` (theme-managed, codec set utf8/utf8bom/utf16le/be/windows1250/1252/iso88591/2); non-UTF-8 default reads/writes with it until the encoding picker overrides
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
 - [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
@@ -474,8 +476,6 @@
 - [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
 - [x] Setting `explorer.fileNesting.enabled` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.enabled` (theme-managed, VS Code profile ships true); Explorer parent file rows with collapsible nested children, auto-reveal expands
 - [x] Setting `explorer.fileNesting.patterns` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.patterns` semicolon-separated parent = child globs with ${capture} (theme-managed, VS Code default table); nesting chains a.ts > a.js > a.js.map, pure engine unit-tested
-- [x] Setting `files.associations` — 2026-12-27 settings batch 2 as general `files.associations` glob->language text/JSON (theme-managed); pure `match-file-associations`, editor resolution picker override > association > detected
-- [x] Setting `files.encoding` — 2026-12-27 settings batch 2 as general `files.encoding` picker ids (theme-managed; VS Code profile ships utf8); utf8 keeps server detection, other values force default decoding
 - [x] Setting `files.watcherExclude` — 2026-12-27 settings batch 4 (.agents/notes/plans/vscode-settings-batch4.md): comma-glob text setting (theme-managed; VS Code profile ships VS Code's default list); live-watch client drops matching change paths before invalidating Explorer/Source Control
 - [x] Setting `explorer.sortOrder` — 2026-12-27 slice 9 as general `explorer.sortOrder` default/filesFirst/type/modified/foldersNestsFiles (theme-managed); Explorer sorts client-side, numeric name order
 - [x] Setting `explorer.autoReveal` — 2026-12-27 slice 9 as general `explorer.autoReveal` (theme-managed); Explorer expands ancestors and scrolls to the active file
@@ -498,8 +498,8 @@
 - [x] Setting `terminal.integrated.scrollback` — 2026-12-27 slice 9 as general `terminal.scrollback` (capped 100-50000); applied live to xterm
 - [x] Setting `terminal.integrated.copyOnSelection` — 2026-12-27 slice 9 as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system
 - [x] Setting `terminal.integrated.shellIntegration.enabled` — 2026-12-27 slice 9 long tail 4 as general `terminal.shellIntegration` (theme-managed, VS Code profile ships true); server prompt-hook injection for local bash/zsh/fish (OSC 633), client OSC 633/7 parsing with cwd + last-exit readout
-- [x] Setting `terminal.integrated.tabs.enabled` (settings batch 3, .agents/notes/plans/vscode-settings-batch3.md)
-- [x] Setting `git.autofetch` — 2026-12-27 settings batch 2 as general `git.autofetch` + `git.autofetchPeriod` (theme-managed; VS Code profile ships true/180s); silent interval fetch while Source Control panel mounted, errors silent
+- [x] Setting `terminal.integrated.tabs.enabled` — already implemented (settings batch 3); duplicate row ticked next21
+- [x] Setting `git.autofetch` — 2026-12-27 slice 9 long tail 2 as general `git.autofetch` + `git.autofetchPeriod` minutes (theme-managed, VS Code profile ships true/180); Source Control silent fetch on mount + period, manual fetch keeps its toast
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
@@ -507,6 +507,9 @@
 - [x] Setting `git.openRepositoryInParentFolders` (never/always/prompt, stock never; no parent-folder repo discovery surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
 - [x] Setting `debug.toolBarLocation` (floating/docked/commandCenter/hidden, stock floating; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
 - [x] Setting `debug.openDebug` (never/openOnDebugBreak/openOnFirstSessionStart/openOnSessionStart, stock openOnDebugBreak; no debug session surface yet) — settings batch 5: general theme-managed key in settings.yaml + defaults + VS Code profile layout value, resolver junk-to-stock, resolved value published as html data-* contract for the surface that does not exist yet; batch5 test reads settings.yaml (settings.json deleted)
+- [x] Setting `git.openRepositoryInParentFolders` — next21 settings batch 5 (.agents/notes/plans/vscode-settings-batch5.md)
+- [x] Setting `debug.toolBarLocation` — next21 settings batch 5
+- [x] Setting `debug.openDebug` — next21 settings batch 5
 - [x] Setting `extensions.autoUpdate` — 2026-12-27 settings batch 4: true/false/onlyEnabledExtensions (theme-managed; VS Code profile ships true), resolved + published as `data-extensions-auto-update`; no extension host yet, so nothing updates from it
 - [x] Setting `extensions.ignoreRecommendations` — 2026-12-27 settings batch 4: boolean (theme-managed; VS Code profile ships false), published as `data-extensions-ignore-recommendations`; no recommendations surface yet
 - [x] Setting `telemetry.telemetryLevel` — 2026-12-27 settings batch 4: off/error/crash/all (theme-managed; stock off, VS Code profile ships all), `telemetryAllows` predicate + `data-telemetry-level`; Dockflow sends no telemetry at any level yet

@@ -1,10 +1,12 @@
 /** Extracted from ../SlidePanel.tsx (ratchet split): slide editing, clipboard and canvas actions hook (part 2). Behavior preserved verbatim. */
+
 import { useEffect } from 'react';
 import { persistSlideDeck } from '@/components/slide/persist-slide-deck';
 import { useSlideClipboard } from '@/components/slide/use-slide-clipboard';
 import { useSlideContributions } from '@/components/slide/use-slide-contributions';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { paragraphAlignForKeyEvent } from '@/lib/paragraph-align-for-key-event';
 import { applyFormat } from '@/lib/slide-clipboard';
 import { groupMemberIds, makeGalleryShape } from '@/lib/slide-drawing';
@@ -140,7 +142,7 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
         target instanceof HTMLSelectElement;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        void save();
+        fireAndForget('save slide deck', save());
         return;
       }
       if (e.key === 'F5') {
@@ -452,9 +454,12 @@ export function useSlidePanel(core: ReturnType<typeof useSlidePanelCore>) {
       void duplicateDeck
         .mutateAsync({ deck: deckRef.current })
         .then((row) => {
-          void queryClient.invalidateQueries({
-            queryKey: trpc.presentations.list.queryKey(),
-          });
+          fireAndForget(
+            'invalidate presentations list queries',
+            queryClient.invalidateQueries({
+              queryKey: trpc.presentations.list.queryKey(),
+            }),
+          );
           toast.add({ title: `Saved copy \u201c${row.name}\u201d` });
         })
         .catch((error) => toast.add({ title: 'Save a copy failed', description: String(error) }));

@@ -1,5 +1,6 @@
 import { lstat, readlink } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 /**
  * Resolve symlinks component by component, lexically for the parts that
@@ -27,7 +28,14 @@ export async function lexicallyResolveSymlinks(absPath: string): Promise<string>
       continue;
     }
     const candidate = path.join(root, ...resolved, part);
-    const info = await lstat(candidate).catch(() => null);
+    const info = await lstat(candidate).catch((error: unknown) => {
+      ignoreCaughtError(
+        'split in lexically resolve symlinks',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    });
     if (!info?.isSymbolicLink()) {
       resolved.push(part);
       continue;
@@ -36,7 +44,14 @@ export async function lexicallyResolveSymlinks(absPath: string): Promise<string>
     if (hops > 40) {
       throw new Error(`Too many levels of symbolic links: ${absPath}`);
     }
-    const target = await readlink(candidate).catch(() => null);
+    const target = await readlink(candidate).catch((error: unknown) => {
+      ignoreCaughtError(
+        'info in lexically resolve symlinks',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    });
     if (target === null) {
       resolved.push(part);
       continue;

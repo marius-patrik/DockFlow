@@ -10,6 +10,7 @@ import {
 } from '@/components/AnimatedIcon';
 import { GitHubBrowser, type GitHubTab } from '@/components/GitHubBrowser';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { extractGitHubRouteFromText } from '@/lib/github-shell';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -195,9 +196,9 @@ export function GitHubPanel() {
             disabled: !linked,
             separatorBefore: true,
             onSelect: () => {
-              void repos.refetch();
-              void issues.refetch();
-              void pullRequests.refetch();
+              fireAndForget('refetch repos', repos.refetch());
+              fireAndForget('refetch issues', issues.refetch());
+              fireAndForget('refetch pull requests', pullRequests.refetch());
             },
           },
         ],
@@ -210,9 +211,9 @@ export function GitHubPanel() {
         icon: RefreshCw,
         disabled: !linked,
         onSelect: () => {
-          void repos.refetch();
-          void issues.refetch();
-          void pullRequests.refetch();
+          fireAndForget('refetch repos', repos.refetch());
+          fireAndForget('refetch issues', issues.refetch());
+          fireAndForget('refetch pull requests', pullRequests.refetch());
         },
       },
     ],
@@ -223,9 +224,9 @@ export function GitHubPanel() {
         icon: RefreshCw,
         disabled: !linked,
         onSelect: () => {
-          void repos.refetch();
-          void issues.refetch();
-          void pullRequests.refetch();
+          fireAndForget('refetch repos', repos.refetch());
+          fireAndForget('refetch issues', issues.refetch());
+          fireAndForget('refetch pull requests', pullRequests.refetch());
         },
       },
     ],

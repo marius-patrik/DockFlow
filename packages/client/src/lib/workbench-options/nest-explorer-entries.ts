@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * `explorer.fileNesting.*`: related files nest under a parent file in
  * Explorer (e.g. `app.js` + `app.d.ts` under `app.ts`). Pure engine:
@@ -64,7 +65,12 @@ export function parseFileNestingPatterns(value: unknown): FileNestingPattern[] {
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
         return cleanPatterns(Object.entries(parsed as Record<string, unknown>));
       }
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse file nesting patterns',
+        error,
+        'a non-JSON nesting setting reads as no patterns',
+      );
       return [];
     }
     return [];

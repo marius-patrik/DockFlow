@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { PayloadTooLargeError, readBodyWithCap } from './read-body-with-cap';
 import { assertUpstreamUrlAllowed, type UpstreamPolicy } from './upstream-url';
 
@@ -56,8 +57,12 @@ const HOP_BY_HOP = new Set([
   'content-length',
 ]);
 
-/** Headers that must never cross an origin boundary on redirect. */
-const CREDENTIAL_HEADERS = new Set(['authorization', 'cookie']);
+/**
+ * Headers that must never cross an origin boundary on redirect:
+ * session credentials plus per-user API keys (`Api-Key` /
+ * `X-Api-Key`, e.g. the OpenSubtitles Keychain key).
+ */
+const CREDENTIAL_HEADERS = new Set(['authorization', 'cookie', 'api-key', 'x-api-key']);
 
 function isCredentialDowngrade(from: URL, to: URL): boolean {
   return from.origin !== to.origin || (from.protocol === 'https:' && to.protocol === 'http:');
@@ -116,7 +121,13 @@ async function readFinalResponse(
 ): Promise<UpstreamFetchResult> {
   const declared = Number(response.headers.get('content-length') ?? 0);
   if (declared > maxBytes) {
-    await response.body?.cancel().catch(() => undefined);
+    await response.body?.cancel().catch((error: unknown) => {
+      ignoreCaughtError(
+        'read final response in fetch upstream',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
     throw new PayloadTooLargeError(maxBytes);
   }
   return {
@@ -141,8 +152,9 @@ export async function fetchUpstream(
   // Mutable across hops: credential headers are deleted in place when a
   // hop leaves the origin they were issued for, and never come back.
   const headers = initialHeaders(options);
-  let credentialOrigin: string | null =
-    headers.has('authorization') || headers.has('cookie') ? url.origin : null;
+  let credentialOrigin: string | null = [...CREDENTIAL_HEADERS].some((name) => headers.has(name))
+    ? url.origin
+    : null;
 
   for (let hop = 0; hop <= maxRedirects; hop += 1) {
     if (url.username || url.password) credentialOrigin = url.origin;
@@ -174,7 +186,13 @@ export async function fetchUpstream(
     } as RequestInit);
     const location = response.headers.get('location');
     if ([301, 302, 303, 307, 308].includes(response.status) && location) {
-      await response.body?.cancel().catch(() => undefined);
+      await response.body?.cancel().catch((error: unknown) => {
+        ignoreCaughtError(
+          'fetch upstream',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      });
       const next = new URL(location, url);
       if (isCredentialDowngrade(url, next)) {
         stripCredentialHeaders(headers);

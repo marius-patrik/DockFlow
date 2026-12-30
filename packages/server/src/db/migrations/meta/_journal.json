@@ -183,6 +183,27 @@
       "when": 1798584058448,
       "tag": "0025_search_projection_trgm",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798585209730,
+      "tag": "0026_workspace-id-default-null",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798594300000,
+      "tag": "0027_mcp-token-scopes",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798594400000,
+      "tag": "0028_doc_snapshots",
+      "breakpoints": true
     }
   ]
 }

@@ -352,7 +352,7 @@ export function SandboxBoot({
                       <span className="font-medium text-foreground">
                         {formatBootDuration(metrics.savedSec)} faster
                       </span>
-                      <span className="ml-1.5 tabular-nums text-muted-foreground/80">
+                      <span className="ms-1.5 tabular-nums text-muted-foreground/80">
                         −{metrics.savedPct}%
                       </span>
                     </>
@@ -474,7 +474,7 @@ export function SandboxBoot({
                           if (!hasLogPanel) return;
                           setSelectedStageId((prev) => (prev === stage.id ? null : stage.id));
                         }}
-                        className={`flex w-full items-center justify-between gap-3 text-left rounded-[6px] ${
+                        className={`flex w-full items-center justify-between gap-3 text-start rounded-[6px] ${
                           hasLogPanel ? 'cursor-pointer' : 'cursor-default'
                         } ${INTERACTION_FOCUS}`}
                       >
@@ -517,7 +517,7 @@ export function SandboxBoot({
                           </div>
                         </div>
 
-                        <div className="shrink-0 text-right text-[11.5px] tabular-nums">
+                        <div className="shrink-0 text-end text-[11.5px] tabular-nums">
                           {stage.status === 'skipped' ? (
                             <span className="text-muted-foreground">Skipped · cached</span>
                           ) : stage.status === 'failed' ? (
@@ -545,7 +545,7 @@ export function SandboxBoot({
                           the barrier and the chips change tone. */}
                       {stage.kind === 'network' && network && network.allowedDomains.length > 0 ? (
                         <div
-                          className={`mt-2 pl-[26px] transition-opacity duration-300 motion-reduce:transition-none ${isNetworkSealed ? 'opacity-100' : 'opacity-45'}`}
+                          className={`mt-2 ps-[26px] transition-opacity duration-300 motion-reduce:transition-none ${isNetworkSealed ? 'opacity-100' : 'opacity-45'}`}
                         >
                           <div
                             aria-hidden="true"
@@ -577,7 +577,7 @@ export function SandboxBoot({
                           <div
                             className={`min-h-0 min-w-0 overflow-clip ${isOpen ? '' : 'pointer-events-none'}`}
                           >
-                            <div className="mt-2.5 pl-[26px]">
+                            <div className="mt-2.5 ps-[26px]">
                               <div className="rounded-[10px] bg-muted/55 px-3 py-2.5">
                                 {stage.logs && stage.logs.length > 0 ? (
                                   // A log that opened by itself shows its last four lines in a fixed window, so lines arriving (or the

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
@@ -63,13 +64,16 @@ export function SheetAuditSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Promise<void>) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        await action(wb);
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet audit action',
+      (async () => {
+        try {
+          await action(wb);
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const fmt = (row: AuditRow) =>
     `${row.sheet}!${row.ref}${row.level ? ` (L${row.level})` : ''} = ${row.error ?? String(row.value ?? '')}${row.formula ? `  ${row.formula}` : ''}`;

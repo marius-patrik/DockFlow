@@ -1,4 +1,5 @@
 import { getDb } from '@dockflow/client/db/index';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { writeAuditAndOutbox } from '../audit-outbox';
 import { createRateLimiter } from '../create-rate-limiter';
 import { hasHostAccess } from '../host-access';
@@ -12,6 +13,7 @@ import type { Context } from '../procedure';
 import { resolveRequestId } from '../request-id';
 import { confirmationGate } from './confirmation-gate';
 import { mcpActor } from './mcp-actor';
+import { mcpScopeDenial } from './mcp-scope-denial';
 import { findTool } from './registry';
 import type { McpCallResult, McpToolDefinition } from './types';
 
@@ -34,7 +36,12 @@ function truncateResult(result: unknown): unknown {
   let text: string;
   try {
     text = JSON.stringify(result ?? null) ?? 'null';
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'truncate result in call tool',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return { truncated: true, note: 'Result was not JSON-serialisable' };
   }
   if (text.length <= MAX_RESULT_BYTES) return result;
@@ -70,6 +77,11 @@ export async function callDockflowTool(
       error: `MCP rate limit exceeded; retry after ${Math.ceil(rate.retryAfterMs / 1000)}s`,
     };
   }
+  const scopeDenial = mcpScopeDenial(
+    ctx.session as { session?: { id: string }; mcpScopes?: unknown } | null,
+    tool.toolClass,
+  );
+  if (scopeDenial) return { ok: false, error: scopeDenial };
   const { _confirm, _idempotencyKey, ...rest } = args ?? {};
   const input =
     tool.inputKind === 'none' ? undefined : tool.inputKind === 'value' ? rest.value : rest;

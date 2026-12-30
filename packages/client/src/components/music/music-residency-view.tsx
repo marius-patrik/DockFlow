@@ -17,6 +17,9 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   LOCATION_KINDS,
@@ -189,8 +192,14 @@ export function MusicResidencyView({
   );
   const deviceSources = useQuery(trpc.music.deviceSources.queryOptions());
   const invalidate = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: trpc.music.residencySummary.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.deviceSources.queryKey() });
+    fireAndForget(
+      'invalidate music residency summary queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.residencySummary.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music device sources queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.deviceSources.queryKey() }),
+    );
   }, [queryClient, trpc]);
   const setPreferred = useMutation({
     ...trpc.music.setPreferredLocation.mutationOptions(),
@@ -235,7 +244,10 @@ export function MusicResidencyView({
         permission: 'granted',
       };
       setFolders((current) => current.map((entry) => (entry.id === folder.id ? next : entry)));
-      if (next.handle) await idbFolders('put', next).catch(() => {});
+      if (next.handle)
+        await idbFolders('put', next).catch((error) => {
+          reportCaughtError('persist music residency folder', error);
+        });
       toast.add({
         type: 'success',
         title: t('music.residencySyncResult', {
@@ -283,7 +295,13 @@ export function MusicResidencyView({
         if (estimate.quota)
           setClientEstimate(`${formatBytes(estimate.usage ?? 0)} / ${formatBytes(estimate.quota)}`);
       })
-      .catch(() => {});
+      .catch((error) => {
+        ignoreCaughtError(
+          'estimate music client storage',
+          error,
+          'the storage estimate is display-only',
+        );
+      });
     if (!capability.canPersistHandles) return;
     void idbFolders('getAll')
       .then(async (saved) => {
@@ -291,8 +309,14 @@ export function MusicResidencyView({
           saved.map(async (folder) => ({
             ...folder,
             permission:
-              (await folder.handle?.queryPermission?.({ mode: 'read' }).catch(() => 'unknown')) ??
-              'unknown',
+              (await folder.handle?.queryPermission?.({ mode: 'read' }).catch((error) => {
+                ignoreCaughtError(
+                  'query music residency folder permission',
+                  error,
+                  'an unqueryable folder permission reads as unknown',
+                );
+                return 'unknown';
+              })) ?? 'unknown',
           })),
         );
         setFolders(withPermission);
@@ -300,7 +324,9 @@ export function MusicResidencyView({
           for (const folder of withPermission)
             if (folder.permission === 'granted') void rescanFolder(folder, false);
       })
-      .catch(() => {});
+      .catch((error) => {
+        reportCaughtError('load persisted music residency folders', error);
+      });
   }, [capability.canPersistHandles, prefs.autoRescanOnOpen, rescanFolder]);
 
   const addFolder = async () => {
@@ -326,7 +352,9 @@ export function MusicResidencyView({
         handle,
       };
       setFolders((current) => [...current.filter((entry) => entry.name !== folder.name), folder]);
-      await idbFolders('put', folder).catch(() => {});
+      await idbFolders('put', folder).catch((error) => {
+        reportCaughtError('persist music residency folder', error);
+      });
       setBusyFolder(folder.id);
       await syncFolder(folder, await scanFolder(handle, prefs));
     } catch {
@@ -494,7 +522,9 @@ export function MusicResidencyView({
                 aria-label={t('music.residencyRemoveFolder')}
                 onClick={() => {
                   setFolders((current) => current.filter((entry) => entry.id !== folder.id));
-                  void idbFolders('delete', folder).catch(() => {});
+                  void idbFolders('delete', folder).catch((error) => {
+                    reportCaughtError('remove persisted music residency folder', error);
+                  });
                 }}
                 className="shrink-0 rounded-sm p-1 hover:bg-accent"
               >

@@ -115,3 +115,117 @@ settings:
   general.soundEnabled: true
   general.soundVolume: 35
   editor.fontFamily: "'Lucida Console', 'Courier New', monospace"
+root:
+  container: stack
+  id: root
+  children:
+    - container: column
+      id: shell
+      children:
+        - container: row
+          id: titlebar
+          children:
+            - element: sidebar-toggle
+              id: titlebar-sidebar-toggle
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: menubar
+              id: titlebar-menubar
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: window-title
+              id: titlebar-window-title
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: spacer
+              id: titlebar-spacer
+              size:
+                basis: auto
+                grow: 1
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+            - element: toolbar-actions
+              id: titlebar-toolbar-actions
+              size:
+                basis: auto
+                grow: 0
+                shrink: 1
+              style: {}
+              extra:
+                align: auto
+        - split: horizontal
+          id: main-split
+          panes:
+            - node:
+                container: column
+                id: sidebar
+                children:
+                  - element: file-tree
+                    id: sidebar-file-tree
+                    size:
+                      basis: auto
+                      grow: 1
+                      shrink: 1
+                    style: {}
+                    extra:
+                      align: auto
+                  - element: account-menu
+                    id: sidebar-account-menu
+                    size:
+                      basis: auto
+                      grow: 0
+                      shrink: 1
+                    style:
+                      marginAuto: true
+                    extra:
+                      align: auto
+              size:
+                basis: 232px
+              collapsible: true
+            - node:
+                element: secondary-sidebar-area
+                id: secondary-sidebar
+              size:
+                basis: 280px
+              collapsible: true
+            - node:
+                split: vertical
+                id: window-split
+                panes:
+                  - node:
+                      windowArea: true
+                      id: window-area
+                  - node:
+                      element: secondary-panel-area
+                      id: secondary-panel
+                    collapsible: true
+        - element: pinned-list
+          id: activity-bar
+          props:
+            placement: activity-bar-bottom
+    - container: overlay
+      id: overlay-layer
+      children:
+        - element: notifications
+          id: notifications
+        - element: dialog-host
+          id: dialog-host
+        - element: coach-marks
+          id: coach-marks

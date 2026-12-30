@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type DocumentTextObject,
   normalizeTextObject,
@@ -30,7 +31,12 @@ export const DocumentTextBoxNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeTextObject(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document text object attribute',
+              error,
+              'a malformed text-object attribute reads as no object',
+            );
             return null;
           }
         },

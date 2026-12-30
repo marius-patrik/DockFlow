@@ -17,6 +17,7 @@ import {
   flattenerDecision,
   normalizePrintSettings,
 } from '@dockflow/client/lib/illustrator/print-system';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   appendBezierCurve,
   closePath,
@@ -415,7 +416,12 @@ export async function extractPrivateData(pdf: PDFDocument): Promise<VectorDocume
     try {
       const decoded = decodePDFRawStream(object).decode();
       return normalizeDocument(JSON.parse(new TextDecoder().decode(decoded)));
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'extract private data in illustrator formats',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
       return null;
     }
   }

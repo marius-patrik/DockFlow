@@ -254,7 +254,7 @@ export function StepsChart({
         {/* The title and the week share a row; the figures sit under both. */}
         <div className="flex items-center justify-between gap-3">
           <p className="truncate text-[12px] text-muted-foreground @md:text-[13px]">{title}</p>
-          <div className="-my-1 -mr-1.5 flex shrink-0 items-center">
+          <div className="-my-1 -me-1.5 flex shrink-0 items-center">
             <Arrow dir={-1} disabled={index === 0} onClick={() => go(-1)} />
             <span
               className="min-w-[78px] px-0.5 text-center text-[11.5px] font-medium text-foreground @md:min-w-[92px] @md:text-[12.5px]"

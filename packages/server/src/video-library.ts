@@ -1,6 +1,11 @@
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoBookmarks, videoLibraryItems, videoPlaylists } from '@dockflow/client/db/schema';
+import {
+  videoBookmarks,
+  videoLibraryItems,
+  videoPlaylistItems,
+  videoPlaylists,
+} from '@dockflow/client/db/schema';
 import {
   matchesSmartRules,
   parseM3u,
@@ -9,10 +14,12 @@ import {
   serializeM3u,
   VIDEO_EXTENSIONS,
 } from '@dockflow/client/lib/video-library';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
+import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /** Video slice 3: library scan, playlists (manual + smart + M3U),
@@ -46,7 +53,14 @@ export async function scanVideoLibraryFolder(
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) await walk(full, depth + 1);
       else if (VIDEO_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
-        const info = await stat(full).catch(() => null);
+        const info = await stat(full).catch((error: unknown) => {
+          ignoreCaughtError(
+            'walk in video library',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return null;
+        });
         if (info)
           found.push({
             abs: full,
@@ -69,7 +83,14 @@ export async function scanVideoLibraryFolder(
     let meta: Partial<typeof videoLibraryItems.$inferInsert> = {};
     if (probe) {
       const { probeFile } = await import('./video');
-      const probed = await probeFile(file.abs).catch(() => null);
+      const probed = await probeFile(file.abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'by path in video library',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (probed) {
         const video = probed.streams.find((s) => s.kind === 'video');
         meta = {
@@ -334,6 +355,7 @@ export const videoLibraryProcedures = {
         .where(and(eq(videoPlaylists.id, id), eq(videoPlaylists.userId, ctx.session.user.id)))
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown playlist' });
+      await syncVideoPlaylistItems(db as never, row.id, row.itemIds);
       return row;
     }),
   playlistDelete: protectedProcedure
@@ -346,6 +368,68 @@ export const videoLibraryProcedures = {
           and(eq(videoPlaylists.id, input.id), eq(videoPlaylists.userId, ctx.session.user.id)),
         );
       return { deleted: true };
+    }),
+  /**
+   * Playlists containing a library item, read from the promoted
+   * `video_playlist_items` join rows (database.md §3). Playlists are
+   * reconciled first (only mismatched ones rewrite), so rows written
+   * by any path answer correctly.
+   */
+  playlistsContainingItem: protectedProcedure
+    .input(z.object({ itemId: z.number().int().positive() }))
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const lists = await db
+        .select({
+          id: videoPlaylists.id,
+          name: videoPlaylists.name,
+          itemIds: videoPlaylists.itemIds,
+        })
+        .from(videoPlaylists)
+        .where(eq(videoPlaylists.userId, ctx.session.user.id));
+      if (lists.length > 0) {
+        const items = await db
+          .select({ playlistId: videoPlaylistItems.playlistId, itemId: videoPlaylistItems.itemId })
+          .from(videoPlaylistItems)
+          .where(
+            inArray(
+              videoPlaylistItems.playlistId,
+              lists.map((row) => row.id),
+            ),
+          )
+          .orderBy(asc(videoPlaylistItems.position));
+        const projected = new Map<number, number[]>();
+        for (const item of items) {
+          const list = projected.get(item.playlistId) ?? [];
+          list.push(item.itemId);
+          projected.set(item.playlistId, list);
+        }
+        for (const playlist of lists) {
+          const stored = Array.isArray(playlist.itemIds)
+            ? [...new Set(playlist.itemIds as number[])]
+            : [];
+          const current = projected.get(playlist.id) ?? [];
+          const matches =
+            stored.length === current.length && stored.every((id, index) => id === current[index]);
+          if (!matches) await syncVideoPlaylistItems(db as never, playlist.id, playlist.itemIds);
+        }
+      }
+      const containing = await db
+        .select({
+          playlistId: videoPlaylistItems.playlistId,
+          position: videoPlaylistItems.position,
+        })
+        .from(videoPlaylistItems)
+        .where(eq(videoPlaylistItems.itemId, input.itemId));
+      const names = new Map(lists.map((row) => [row.id, row.name]));
+      return containing
+        .filter((row) => names.has(row.playlistId))
+        .map((row) => ({
+          playlistId: row.playlistId,
+          name: names.get(row.playlistId) as string,
+          position: row.position,
+        }))
+        .sort((a, b) => a.playlistId - b.playlistId);
     }),
   playlistExportM3u: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -408,6 +492,7 @@ export const videoLibraryProcedures = {
         .insert(videoPlaylists)
         .values({ userId: ctx.session.user.id, name: input.name, itemIds })
         .returning();
+      if (row) await syncVideoPlaylistItems(db as never, row.id, itemIds);
       return row;
     }),
   bookmarks: protectedProcedure

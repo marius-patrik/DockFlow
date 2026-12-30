@@ -1,5 +1,6 @@
 import { metadataFromProbeTags } from '@dockflow/client/lib/music-metadata';
 import { extendedMetadataFromProbeTags } from '@dockflow/client/lib/music-metadata-depth/index';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { runCommand } from './run-command';
 
 export interface EmbeddedPicture {
@@ -72,7 +73,12 @@ export async function probeAudio(file: string) {
         : undefined,
       format: parsed.format?.format_name,
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'has audio in probe audio',
+      error,
+      'unreadable media is an expected probe outcome',
+    );
     return null;
   }
 }

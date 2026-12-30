@@ -219,7 +219,7 @@ function RailSegment({
     <span
       ref={ref}
       aria-hidden="true"
-      className="pointer-events-none absolute -bottom-[7px] left-[13px] top-[21px] z-[1] w-px origin-top bg-border"
+      className="pointer-events-none absolute -bottom-[7px] start-[13px] top-[21px] z-[1] w-px origin-top bg-border"
     />
   );
 }
@@ -306,7 +306,7 @@ export function ReasoningBand({ reasoning, open, onToggle, meta, reduced }: Reas
           aria-expanded={open}
           aria-controls={panelId}
           onClick={onToggle}
-          className={`cursor-pointer -ml-1.5 inline-flex min-w-0 max-w-full items-center gap-2 rounded-lg px-1.5 py-1 text-[12.5px] font-medium transition-colors duration-150 hover:bg-accent ${INTERACTION_FOCUS}`}
+          className={`cursor-pointer -ms-1.5 inline-flex min-w-0 max-w-full items-center gap-2 rounded-lg px-1.5 py-1 text-[12.5px] font-medium transition-colors duration-150 hover:bg-accent ${INTERACTION_FOCUS}`}
         >
           <span
             aria-hidden="true"
@@ -338,18 +338,18 @@ export function ReasoningBand({ reasoning, open, onToggle, meta, reduced }: Reas
             </span>
             {(reasoning.startedAt !== undefined || reasoning.durationMs !== undefined) && (
               <InlineReveal show={showTime} reduced={reduced} className="shrink-0">
-                <span className="pl-1 text-[12px] font-normal text-muted-foreground">
+                <span className="ps-1 text-[12px] font-normal text-muted-foreground">
                   <ElapsedSeconds ms={elapsedMs} reduced={reduced} />
                 </span>
               </InlineReveal>
             )}
             {reasoning.steps.length > 0 && (
-              <span className="hidden shrink-0 items-baseline pl-1.5 text-[11.5px] font-normal text-muted-foreground @[22rem]:inline-flex">
-                <span aria-hidden="true" className="pr-1.5 text-muted-foreground/50">
+              <span className="hidden shrink-0 items-baseline ps-1.5 text-[11.5px] font-normal text-muted-foreground @[22rem]:inline-flex">
+                <span aria-hidden="true" className="pe-1.5 text-muted-foreground/50">
                   ·
                 </span>
                 <NumberRoll value={reasoning.steps.length} duration={480} />
-                <span className="pl-[0.3em]">
+                <span className="ps-[0.3em]">
                   {reasoning.steps.length === 1 ? 'step' : 'steps'}
                 </span>
               </span>
@@ -444,7 +444,7 @@ export function ReasoningBand({ reasoning, open, onToggle, meta, reduced }: Reas
                 </>
               );
 
-              const rowClass = `relative flex w-full items-start gap-2.5 rounded-md px-1.5 py-[5px] text-left ${INTERACTION_FOCUS}`;
+              const rowClass = `relative flex w-full items-start gap-2.5 rounded-md px-1.5 py-[5px] text-start ${INTERACTION_FOCUS}`;
 
               return (
                 <li
@@ -590,7 +590,7 @@ export function SourcesDrawer({
                     rel="noreferrer"
                     aria-current={active || undefined}
                     onClick={() => onSelectSource?.(source, i)}
-                    className={`group flex min-w-0 items-start gap-2.5 rounded-[10px] px-2 py-2 text-left transition-colors duration-150 ${
+                    className={`group flex min-w-0 items-start gap-2.5 rounded-[10px] px-2 py-2 text-start transition-colors duration-150 ${
                       active ? 'bg-muted' : 'hover:bg-accent'
                     } ${INTERACTION_FOCUS}`}
                   >
@@ -950,7 +950,7 @@ export function FollowUpList({ items, label, show, onSelect, reduced }: FollowUp
                 <button
                   type="button"
                   onClick={() => onSelect?.(item)}
-                  className={`group cursor-pointer -mx-1.5 flex w-[calc(100%_+_0.75rem)] items-start gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] leading-snug text-foreground transition-colors duration-150 hover:bg-accent ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                  className={`group cursor-pointer -mx-1.5 flex w-[calc(100%_+_0.75rem)] items-start gap-2 rounded-lg px-2 py-1.5 text-start text-[13px] leading-snug text-foreground transition-colors duration-150 hover:bg-accent ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                 >
                   <CornerDownRight
                     aria-hidden="true"

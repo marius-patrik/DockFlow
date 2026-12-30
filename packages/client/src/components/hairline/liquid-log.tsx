@@ -701,7 +701,7 @@ export function LiquidLog({
   const words = (light: boolean) => (
     <div className="flex h-full flex-col p-4 @[17rem]:p-5">
       <p
-        className="flex h-7 min-w-0 items-center gap-1.5 pr-28 text-[12.5px]"
+        className="flex h-7 min-w-0 items-center gap-1.5 pe-28 text-[12.5px]"
         style={{ color: light ? onLiquid : 'var(--muted-foreground)' }}
       >
         {icon && (
@@ -720,7 +720,7 @@ export function LiquidLog({
       >
         <NumberRoll value={visible ? shown : 0} format={format} locales={locale} duration={900} />
         {unit && (
-          <span className="ml-1 text-[15px] font-normal tracking-normal" style={{ opacity: 0.7 }}>
+          <span className="ms-1 text-[15px] font-normal tracking-normal" style={{ opacity: 0.7 }}>
             {unit}
           </span>
         )}
@@ -787,7 +787,7 @@ export function LiquidLog({
         </div>
 
         <div
-          className="absolute right-4 top-4 grid transition-[grid-template-columns,opacity] duration-[420ms] @[17rem]:right-5 @[17rem]:top-5"
+          className="absolute end-4 top-4 grid transition-[grid-template-columns,opacity] duration-[420ms] @[17rem]:end-5 @[17rem]:top-5"
           style={{
             gridTemplateColumns: canUndo ? '1fr' : '0fr',
             opacity: canUndo ? 1 : 0,
@@ -800,7 +800,7 @@ export function LiquidLog({
               tabIndex={canUndo ? 0 : -1}
               aria-hidden={!canUndo}
               onClick={undo}
-              className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-background pl-2.5 pr-3 text-[12px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[color,scale] duration-200 hover:text-foreground active:scale-[0.97] ${FOCUS}`}
+              className={`inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-background ps-2.5 pe-3 text-[12px] text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[color,scale] duration-200 hover:text-foreground active:scale-[0.97] ${FOCUS}`}
               style={{ transitionTimingFunction: EASE }}
             >
               <Undo2 aria-hidden="true" className="size-3.5" />
@@ -832,7 +832,7 @@ export function LiquidLog({
             setSaid(`Logged ${fmt(step)}${unitText}.`);
           }}
           onContextMenu={(e) => e.preventDefault()}
-          className={`absolute bottom-4 right-4 flex cursor-pointer touch-manipulation select-none items-center justify-center rounded-full bg-background shadow-[inset_0_0_0_1px_var(--border)] transition-[scale] duration-200 active:scale-[0.9] ${MATERIAL_LIFT} ${FOCUS}`}
+          className={`absolute bottom-4 end-4 flex cursor-pointer touch-manipulation select-none items-center justify-center rounded-full bg-background shadow-[inset_0_0_0_1px_var(--border)] transition-[scale] duration-200 active:scale-[0.9] ${MATERIAL_LIFT} ${FOCUS}`}
           style={{
             width: BUTTON,
             height: BUTTON,

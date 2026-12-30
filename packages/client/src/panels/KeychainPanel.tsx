@@ -29,6 +29,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ctxAttrs } from '@/lib/context-target';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
@@ -162,7 +163,10 @@ export function KeychainPanel() {
                     onSelect: () =>
                       confirmDestructiveEnabled()
                         ? setDeleteTarget(selectedRecord)
-                        : void deleteForever(selectedRecord),
+                        : fireAndForget(
+                            'delete keychain item forever',
+                            deleteForever(selectedRecord),
+                          ),
                   },
                 ]
               : [
@@ -351,7 +355,10 @@ export function KeychainPanel() {
               variant="destructive"
               className="w-full"
               onClick={() => {
-                void client.keychain.items.emptyTrash.mutate().then(() => refresh());
+                fireAndForget(
+                  'empty keychain trash',
+                  client.keychain.items.emptyTrash.mutate().then(() => refresh()),
+                );
               }}
             >
               <Trash2 className="size-3.5" />

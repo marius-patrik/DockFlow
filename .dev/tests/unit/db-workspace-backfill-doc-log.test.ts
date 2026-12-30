@@ -85,7 +85,20 @@ describe('workspace_id expand (row 27)', () => {
     );
     expect(created).toEqual(['doc_updates', 'doc_versions']);
     expect(segments.at(-2)).toBe(WORKSPACE_BACKFILL_SQL.trim());
-    expect(segments.at(-1)).toBe(APPEND_ONLY_SQL.trim());
+    // 0016 carries the guards for the tables that existed then; the
+    // doc_snapshots guard arrived with its table in 0028.
+    const triggers = (sql: string) =>
+      [...sql.matchAll(/create trigger (\w+)/g)].map((match) => match[1]);
+    expect(triggers(migration)).toEqual(
+      APPEND_ONLY_TABLES.filter((t) => t.table !== 'doc_snapshots').map(
+        (t) => `${t.table}_append_only`,
+      ),
+    );
+    const snapshots = readFileSync(
+      path.join(root, 'packages/server/src/db/migrations/0028_doc_snapshots.sql'),
+      'utf8',
+    );
+    expect(triggers(snapshots)).toEqual(['doc_snapshots_append_only']);
   });
 });
 

@@ -1,12 +1,23 @@
 import {
+  blenderScenes,
+  cadDesigns,
+  diagrams,
   docUpdates,
+  documentStates,
   docVersions,
   fileVersions,
+  illustratorDocuments,
   mediaDerivatives,
   nodes,
+  presentations,
   searchChunks,
+  sheetWorkbooks,
 } from '@dockflow/client/db/schema';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, sql } from 'drizzle-orm';
+import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
+import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, like, lt, ne, sql } from 'drizzle-orm';
+import { nodePermissionCache } from './node-permissions';
+import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';
 import type { requireDb } from './procedure';
 
 /**
@@ -22,9 +33,12 @@ import type { requireDb } from './procedure';
  *
  * Hard delete is the purge below (retention job, or the owner's
  * explicit delete-forever): one transaction removes the whole
- * subtree identity rows plus everything keyed by node id — search
- * chunks, file versions, media derivatives, doc versions and doc
- * updates — so no projection or history row outlives its node.
+ * subtree identity rows, the kind source rows those identities
+ * stand for (matched by the deterministic `legacyNodeId`, so a
+ * purged document cannot be resurrected by the nodes backfill),
+ * plus everything keyed by node id — search chunks, file versions,
+ * media derivatives, doc versions and doc updates — so no
+ * projection or history row outlives its node.
  * Doc/file history is append-only by trigger; the purge sets the
  * transaction-local `app.append_only_purge` GUC the trigger honours
  * for exactly this audited path. Blob bytes are reference-counted:
@@ -78,7 +92,9 @@ export async function trashNode(
     .where(
       and(eq(nodes.id, input.nodeId), eq(nodes.ownerId, input.ownerId), isNull(nodes.deletedAt)),
     )
-    .returning({ id: nodes.id });
+    .returning({ id: nodes.id, workspaceId: nodes.workspaceId });
+  // A cached pre-trash role must not keep granting reads.
+  if (trashed[0]?.workspaceId) nodePermissionCache.invalidateWorkspace(trashed[0].workspaceId);
   return trashed.length > 0;
 }
 
@@ -128,7 +144,8 @@ export async function restoreNode(
     .where(
       and(eq(nodes.id, input.nodeId), eq(nodes.ownerId, input.ownerId), isNotNull(nodes.deletedAt)),
     )
-    .returning({ id: nodes.id });
+    .returning({ id: nodes.id, workspaceId: nodes.workspaceId });
+  if (restored[0]?.workspaceId) nodePermissionCache.invalidateWorkspace(restored[0].workspaceId);
   return restored.length > 0 ? { restored: true } : { restored: false, reason: 'not-trashed' };
 }
 
@@ -173,6 +190,8 @@ export async function listTrashedNodes(
 
 export interface NodePurgeCascade {
   nodes: number;
+  /** Kind source rows (document/diagram/slide/…) deleted with the node. */
+  sourceRows: number;
   searchChunks: number;
   fileVersions: number;
   mediaDerivatives: number;
@@ -182,6 +201,7 @@ export interface NodePurgeCascade {
 
 const EMPTY_CASCADE: NodePurgeCascade = {
   nodes: 0,
+  sourceRows: 0,
   searchChunks: 0,
   fileVersions: 0,
   mediaDerivatives: 0,
@@ -215,10 +235,84 @@ async function collectSubtreeIds(db: Db, rootIds: readonly string[]): Promise<st
  * referencing rows deleted here drop their refcount to zero and the
  * maintenance blob GC collects the bytes after its grace period.
  */
+/** Kind source tables: every one is owner-keyed by `user_id` + serial `id`. */
+const SOURCE_TABLES = {
+  document: documentStates,
+  diagram: diagrams,
+  slide: presentations,
+  sheet: sheetWorkbooks,
+  vector: illustratorDocuments,
+  cad: cadDesigns,
+  blender: blenderScenes,
+} as const;
+
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
+interface SourceGroup {
+  ownerId: string;
+  kind: NodeBackfillKind;
+  nodeIds: Set<string>;
+}
+
+/**
+ * Hard-delete the source rows behind one owner+kind group of purged
+ * identities, matched by recomputing each row's deterministic
+ * `legacyNodeId`. CAD recovery/version snapshot rows keyed by the
+ * design id go with it, as in the CAD panel's own purge.
+ */
+async function purgeKindSourceRows(tx: Tx, group: SourceGroup): Promise<number> {
+  const table = SOURCE_TABLES[group.kind];
+  const rows = await tx.select({ id: table.id }).from(table).where(eq(table.userId, group.ownerId));
+  const hit = rows
+    .filter((row) => group.nodeIds.has(legacyNodeId(group.ownerId, group.kind, row.id)))
+    .map((row) => row.id);
+  if (hit.length === 0) return 0;
+  const deleted = await tx.delete(table).where(inArray(table.id, hit)).returning({ id: table.id });
+  if (group.kind === 'cad') {
+    for (const sourceId of hit) {
+      await tx
+        .delete(cadDesigns)
+        .where(
+          and(
+            eq(cadDesigns.userId, group.ownerId),
+            eq(cadDesigns.name, `${CAD_RECOVERY_PREFIX}${sourceId}`),
+          ),
+        );
+      await tx
+        .delete(cadDesigns)
+        .where(
+          and(
+            eq(cadDesigns.userId, group.ownerId),
+            like(cadDesigns.name, `${CAD_VERSION_PREFIX}${sourceId}:%`),
+          ),
+        );
+    }
+  }
+  return deleted.length;
+}
+
 async function purgeNodeIds(db: Db, rootIds: readonly string[]): Promise<NodePurgeCascade> {
   if (rootIds.length === 0) return { ...EMPTY_CASCADE };
   const ids = await collectSubtreeIds(db, rootIds);
+  // Identity rows being purged, grouped owner+kind for source purge.
+  const identityRows = await db
+    .select({ id: nodes.id, ownerId: nodes.ownerId, kind: nodes.kind })
+    .from(nodes)
+    .where(inArray(nodes.id, ids));
+  const sourceGroups = new Map<string, SourceGroup>();
+  for (const row of identityRows) {
+    if (!(row.kind in SOURCE_TABLES)) continue;
+    const kind = row.kind as NodeBackfillKind;
+    const key = `${row.ownerId}\0${kind}`;
+    const group = sourceGroups.get(key) ?? { ownerId: row.ownerId, kind, nodeIds: new Set() };
+    group.nodeIds.add(row.id);
+    sourceGroups.set(key, group);
+  }
   return db.transaction(async (tx) => {
+    let sourceRows = 0;
+    for (const group of sourceGroups.values()) {
+      sourceRows += await purgeKindSourceRows(tx, group);
+    }
     // Audited-purge exception to the append-only history trigger.
     await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
     const chunks = await tx
@@ -247,6 +341,7 @@ async function purgeNodeIds(db: Db, rootIds: readonly string[]): Promise<NodePur
       .returning({ id: nodes.id });
     return {
       nodes: deleted.length,
+      sourceRows,
       searchChunks: chunks.length,
       fileVersions: files.length,
       mediaDerivatives: derivatives.length,

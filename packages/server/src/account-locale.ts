@@ -1,6 +1,7 @@
 import { userSettings } from '@dockflow/client/db/schema';
 import { resolveAccountLocale } from '@dockflow/client/lib/date-time/resolve-account-locale';
 import { resolveTimeZone } from '@dockflow/client/lib/date-time/resolve-time-zone';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { requireDb } from './procedure';
 
@@ -26,7 +27,12 @@ export async function accountLocaleFor(
       locale: resolveAccountLocale(data['general.language'], data['general.region']),
       timeZone: resolveTimeZone(data['general.timeZone'], 'UTC'),
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'account locale for in account locale',
+      error,
+      'optional status query; the fallback reports unknown',
+    );
     return { locale: 'en', timeZone: 'UTC' };
   }
 }

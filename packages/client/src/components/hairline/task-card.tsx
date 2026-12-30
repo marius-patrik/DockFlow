@@ -474,7 +474,7 @@ export function TaskCard({
                     role="checkbox"
                     aria-checked={t.done}
                     onClick={() => toggle(t)}
-                    className={`group flex h-full w-full cursor-pointer items-center gap-3 rounded-[8px] text-left ${FOCUS}`}
+                    className={`group flex h-full w-full cursor-pointer items-center gap-3 rounded-[8px] text-start ${FOCUS}`}
                   >
                     <span
                       aria-hidden="true"
@@ -536,7 +536,7 @@ export function TaskCard({
                       </span>
                       <span
                         aria-hidden="true"
-                        className="absolute left-0 right-0 top-1/2 h-px origin-left rounded-full"
+                        className="absolute start-0 end-0 top-1/2 h-px origin-left rounded-full"
                         style={{
                           background: strikeLine,
                           transform: t.done ? 'none' : 'scaleX(0)',
@@ -617,7 +617,7 @@ export function TaskCard({
                       setAdding(true);
                       requestAnimationFrame(() => inputRef.current?.focus());
                     }}
-                    className={`h-full min-w-0 flex-1 cursor-pointer rounded-[6px] text-left text-[16px] text-muted-foreground transition-colors duration-200 hover:text-foreground sm:text-[13.5px] ${FOCUS}`}
+                    className={`h-full min-w-0 flex-1 cursor-pointer rounded-[6px] text-start text-[16px] text-muted-foreground transition-colors duration-200 hover:text-foreground sm:text-[13.5px] ${FOCUS}`}
                   >
                     Add a task
                   </button>
@@ -629,7 +629,7 @@ export function TaskCard({
       </div>
 
       <div
-        className="relative flex h-11 items-center justify-between gap-2 pl-4 pr-1.5"
+        className="relative flex h-11 items-center justify-between gap-2 ps-4 pe-1.5"
         style={{ color: ink }}
       >
         {current?.href ? (

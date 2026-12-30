@@ -189,13 +189,13 @@ export function Plan({
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={toggle}
-        className={`cursor-pointer -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors hover:bg-accent ${FOCUS}`}
+        className={`cursor-pointer -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-2 rounded-lg px-1.5 py-1 text-start transition-colors hover:bg-accent ${FOCUS}`}
       >
         <ListChecks aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         <span className="text-[13px] font-medium text-foreground">{title}</span>
         <span
           aria-hidden="true"
-          className="ml-auto flex items-baseline font-mono text-[11.5px] tabular-nums text-muted-foreground"
+          className="ms-auto flex items-baseline font-mono text-[11.5px] tabular-nums text-muted-foreground"
         >
           <NumberRoll value={done} duration={600} />
           &nbsp;of&nbsp;

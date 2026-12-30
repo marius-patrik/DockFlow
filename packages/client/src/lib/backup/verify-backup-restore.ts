@@ -1,3 +1,5 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { isCurrentAccountBackupKey } from './is-current-account-backup-key';
 import { isSecretBackupKey } from './is-secret-backup-key';
 
 export type BackupRestoreVerification =
@@ -19,14 +21,22 @@ export type BackupRestoreVerification =
 /**
  * Restore verification (§12): a backup file is checked before anything
  * is written — it must be a Dockflow local-backup manifest with entries,
- * and even a hand-crafted file cannot restore secret-looking or foreign
- * keys; those are refused and counted so the report is explicit.
+ * and even a hand-crafted file cannot restore secret-looking, foreign
+ * or another account's scoped keys; those are refused and counted so
+ * the report is explicit. Accepted keys are exactly what an export
+ * carries: the current account's scoped entries plus the device-level
+ * remote-server registry (`isCurrentAccountBackupKey`).
  */
 export function verifyBackupRestore(text: string): BackupRestoreVerification {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text) as unknown;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse backup file',
+      error,
+      'a non-JSON file is reported to the caller as not-json',
+    );
     return { ok: false, reason: 'not-json' };
   }
   if (typeof parsed !== 'object' || parsed === null) {
@@ -52,6 +62,10 @@ export function verifyBackupRestore(text: string): BackupRestoreVerification {
     }
     if (isSecretBackupKey(key)) {
       skippedSecretKeys += 1;
+      continue;
+    }
+    if (!isCurrentAccountBackupKey(key)) {
+      skippedForeignKeys += 1;
       continue;
     }
     entries.push([key, typeof value === 'string' ? value : JSON.stringify(value)]);

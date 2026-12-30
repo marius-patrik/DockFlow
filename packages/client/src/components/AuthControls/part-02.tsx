@@ -1,3 +1,4 @@
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 /** Part 2 of 2 — split from ../AuthControls.tsx; entry re-exports all parts. */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -156,7 +157,8 @@ export function AuthDialog() {
       // Cancelled ceremony / no credential for autofill: silent.
       if (!autoFill) {
         const outcome = passkeyCeremonyOutcome(result.error, 'sign-in');
-        if (outcome.kind === 'failed') setError(outcome.message);
+        if (outcome.kind === 'failed')
+          setError(t(`accountSecurity.passkeyError.${outcome.messageKey}`));
       }
       return;
     }
@@ -169,7 +171,7 @@ export function AuthDialog() {
   // Conditional UI: offer passkeys from the email field on open.
   useEffect(() => {
     if (open && mode === 'sign-in' && passkeyUi.enabled && passkeyUi.conditionalUi) {
-      void signInWithPasskeyRef.current(true);
+      fireAndForget('offer conditional passkey sign-in', signInWithPasskeyRef.current(true));
     }
   }, [open, mode, passkeyUi.enabled, passkeyUi.conditionalUi]);
 
@@ -355,6 +357,15 @@ export function AuthDialog() {
             </div>
           </div>
         ) : null}
+        {!twoFactorStep && mode === 'sign-in' && passkeyUi.diagnostic ? (
+          <p className="rounded-lg border border-border px-3 py-2 text-xs text-muted-foreground">
+            {passkeyUi.diagnostic.kind === 'origin-mismatch'
+              ? t('accountSecurity.passkeyElsewhere', {
+                  origins: passkeyUi.diagnostic.origins.join(', '),
+                })
+              : t('accountSecurity.passkeyUnsupported')}
+          </p>
+        ) : null}
         {!twoFactorStep && availableProviders.length > 0 ? (
           <div className="grid gap-2">
             {availableProviders.map((provider) => (
@@ -384,7 +395,7 @@ export function AuthDialog() {
           className="grid gap-3"
           onSubmit={(event) => {
             event.preventDefault();
-            void submit();
+            fireAndForget('submit auth form', submit());
           }}
         >
           {twoFactorStep ? (
@@ -589,7 +600,7 @@ export function AuthDialog() {
                 disabled={busy}
                 onClick={() => void signInWithPasskey()}
               >
-                Use a passkey instead
+                {t('accountSecurity.passkeyInstead')}
               </Button>
             ) : null}
             {twoFactorStep ? (

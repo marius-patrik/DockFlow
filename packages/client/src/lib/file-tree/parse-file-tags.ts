@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * `explorer.fileTags` setting value (JSON object path -> tag list,
  * stored as text in the general settings system): parse defensively,
@@ -9,7 +10,12 @@ export function parseFileTags(value: unknown): Record<string, string[]> {
     if (!value.trim()) return {};
     try {
       parsed = JSON.parse(value);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse explorer file tags',
+        error,
+        'a hand-edited or legacy setting value yields no tags',
+      );
       return {};
     }
   }

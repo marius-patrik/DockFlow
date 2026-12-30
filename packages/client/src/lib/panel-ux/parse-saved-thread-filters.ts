@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /** Saved GitHub issue/PR thread filters (§20 GitHub, TODO row 59). */
 
 export interface ThreadFilterFields {
@@ -59,7 +60,8 @@ export function parseSavedThreadFilters(
       filters.push({ name: record.name.trim(), kind, value });
     }
     return filters;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse saved thread filters', error, 'junk persisted filters read as none');
     return [];
   }
 }

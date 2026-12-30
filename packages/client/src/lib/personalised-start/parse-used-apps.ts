@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 /**
  * Parse the local-only used-apps record (UX §1 self-check). The
  * record is monotonic — an app once opened stays counted — unlike
@@ -11,7 +12,12 @@ export function parseUsedApps(raw: string | null): string[] {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return [...new Set(parsed.filter((id): id is string => typeof id === 'string' && id !== ''))];
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse used apps',
+      error,
+      'anything unreadable reads as no apps recorded yet',
+    );
     return [];
   }
 }

@@ -16,6 +16,7 @@ import {
   VIDEO_CONTROL_ACTIONS,
   validateExtensionManifest,
 } from '@dockflow/client/lib/video-extensions';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure, protectedProcedure } from './procedure';
@@ -283,7 +284,14 @@ export async function handleRemoteRequest(request: Request): Promise<Response | 
     });
   }
   if (request.method !== 'POST') return new Response(null, { status: 405 });
-  const body: unknown = await request.json().catch(() => null);
+  const body: unknown = await request.json().catch((error: unknown) => {
+    ignoreCaughtError(
+      'handle remote request in video extensions',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
+    return null;
+  });
   const command = normalizeRemoteCommand(body);
   if (!command) return Response.json({ error: 'unknown command' }, { status: 400 });
   try {

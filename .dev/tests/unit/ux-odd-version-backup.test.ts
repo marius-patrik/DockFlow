@@ -204,9 +204,10 @@ describe('chat trash (§12)', () => {
 
 describe('workspace backup (§12)', () => {
   test('export carries the server section; verify surfaces it for restore', () => {
+    setCurrentAccount('alice');
     const backup = buildBackupExport(
       [
-        ['dockflow-settings', '{"a":1}'],
+        ['dockflow-settings:alice', '{"a":1}'],
         ['dockflow-token', 'secret'],
       ],
       new Date('2026-12-29T00:00:00Z'),
@@ -219,6 +220,7 @@ describe('workspace backup (§12)', () => {
       expect(verified.server?.diagrams).toHaveLength(1);
       expect(verified.entries).toHaveLength(1);
     }
+    setCurrentAccount(null);
   });
 
   test('server export is owner-scoped and excludes credential tables', () => {

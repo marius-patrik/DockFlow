@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { capScrollbackLines, SCROLLBACK_MAX_CHARS } from './cap-scrollback-lines';
 
 /** Scrollback older than a week is stale context, not recovery. */
@@ -13,7 +14,12 @@ export function parseScrollback(raw: unknown, now: number): string[] {
     return capScrollbackLines(
       parsed.lines.filter((line): line is string => typeof line === 'string'),
     );
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse terminal scrollback',
+      error,
+      'corrupt scrollback reads as none to restore',
+    );
     return [];
   }
 }

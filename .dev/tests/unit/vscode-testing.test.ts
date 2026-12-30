@@ -2,10 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import {
   assertionDiff,
   buildTestCommand,
+  buildTestOutputLines,
   countByStatus,
   coverageSummary,
   filterTestTree,
   gutterDecoration,
+  gutterMarkersForFile,
+  inlineResultText,
   isTestFilePath,
   normalizeTestingPrefs,
   parseTestDeclarations,
@@ -117,6 +120,45 @@ describe('vscode testing models', () => {
     expect(shouldContinuousRun({ ...base, now: 500 })).toBe(false);
   });
 
+  test('gutter markers: one per line, worst status wins, sorted', () => {
+    const tree = parseTestDeclarations(MATCHES);
+    const markers = gutterMarkersForFile(tree, '.dev/tests/unit/a.test.ts');
+    expect(markers.map((m) => [m.line, m.label, m.icon])).toEqual([
+      [3, 'alpha', 'run'],
+      [4, 'adds', 'run'],
+      [5, 'later', 'skipped'],
+      [8, 'beta', 'run'],
+      [9, 'works', 'run'],
+    ]);
+    tree[0]!.children[0]!.children[0]!.status = 'failed';
+    tree[0]!.children[0]!.children[0]!.message = 'expected 1 to be 2\n at a.test.ts:4';
+    tree[0]!.children[0]!.children[0]!.durationMs = 12;
+    const after = gutterMarkersForFile(tree, '.dev/tests/unit/a.test.ts');
+    expect(after[0]).toMatchObject({ label: 'alpha', status: 'failed', icon: 'failed' });
+    expect(after[1]!.inlineText).toBe('failed \u00b7 expected 1 to be 2 \u00b7 12ms');
+    expect(gutterMarkersForFile(tree, 'nope.test.ts')).toEqual([]);
+  });
+
+  test('inline result + output panel lines carry command and summary', () => {
+    const tree = parseTestDeclarations(MATCHES);
+    const testNode = tree[1]!.children[0]!;
+    expect(inlineResultText(testNode)).toBe('');
+    testNode.status = 'passed';
+    testNode.durationMs = 3;
+    expect(inlineResultText(testNode)).toBe('passed \u00b7 3ms');
+    expect(inlineResultText(testNode, false)).toBe('passed');
+    const lines = buildTestOutputLines(tree, 'bun test ./.dev/tests/unit/b.spec.tsx');
+    expect(lines[0]).toEqual({
+      id: 'command',
+      level: 'command',
+      text: '$ bun test ./.dev/tests/unit/b.spec.tsx',
+    });
+    expect(lines.some((l) => l.level === 'passed' && l.text.includes('renders'))).toBe(true);
+    expect(lines.some((l) => l.level === 'skipped' && l.text.includes('later'))).toBe(true);
+    expect(lines.at(-1)!.text).toContain('passed 1');
+    expect(buildTestOutputLines(tree)[0]!.level).not.toBe('command');
+  });
+
   test('prefs normalisation clamps and drops junk', () => {
     const prefs = normalizeTestingPrefs({
       runner: 'nope',
@@ -133,5 +175,12 @@ describe('vscode testing models', () => {
       sortBy: 'status',
     });
     expect(normalizeTestingPrefs(null).runner).toBe('bun');
+    expect(normalizeTestingPrefs(null)).toMatchObject({
+      showInlineResults: true,
+      showOutputPanel: true,
+    });
+    expect(
+      normalizeTestingPrefs({ showInlineResults: false, showOutputPanel: false }),
+    ).toMatchObject({ showInlineResults: false, showOutputPanel: false });
   });
 });

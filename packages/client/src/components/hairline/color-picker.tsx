@@ -387,7 +387,7 @@ export function ColorPicker({
           aria-expanded={open}
           aria-describedby={describedBy}
           onClick={() => (open ? close(false) : setOpen(true))}
-          className={`${fieldSurface({ invalid: !!error, disabled })} h-9 cursor-pointer gap-2.5 px-3 text-left text-[16px] sm:text-[13.5px] ${INTERACTION_FOCUS}`}
+          className={`${fieldSurface({ invalid: !!error, disabled })} h-9 cursor-pointer gap-2.5 px-3 text-start text-[16px] sm:text-[13.5px] ${INTERACTION_FOCUS}`}
         >
           <span
             className="relative flex size-5 shrink-0 overflow-hidden rounded-full"
@@ -495,7 +495,7 @@ export function ColorPicker({
                   <span
                     ref={hueThumb}
                     aria-hidden="true"
-                    className="pointer-events-none absolute left-0 top-1/2 size-4 rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_35%,var(--border))]"
+                    className="pointer-events-none absolute start-0 top-1/2 size-4 rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_35%,var(--border))]"
                     style={{ transform: railTransform(color.h / 360, railWidth) }}
                   />
                 </div>
@@ -535,7 +535,7 @@ export function ColorPicker({
                     <span
                       ref={alphaThumb}
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-0 top-1/2 size-4 rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_35%,var(--border))]"
+                      className="pointer-events-none absolute start-0 top-1/2 size-4 rounded-full bg-background shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_35%,var(--border))]"
                       style={{ transform: railTransform(color.a, railWidth) }}
                     />
                   </div>
@@ -564,7 +564,7 @@ export function ColorPicker({
                     settle();
                   }
                 }}
-                className="h-full min-w-0 flex-1 bg-transparent pl-3 font-mono text-[12px] uppercase outline-none placeholder:text-muted-foreground/60"
+                className="h-full min-w-0 flex-1 bg-transparent ps-3 font-mono text-[12px] uppercase outline-none placeholder:text-muted-foreground/60"
               />
               <button
                 type="button"
@@ -578,7 +578,7 @@ export function ColorPicker({
                 onClick={copy}
                 disabled={!text}
                 aria-label={copyLabel}
-                className={`mr-1 flex h-6 min-w-6 shrink-0 items-center justify-center gap-1 rounded-full px-1.5 text-[11px] text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-40 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                className={`me-1 flex h-6 min-w-6 shrink-0 items-center justify-center gap-1 rounded-full px-1.5 text-[11px] text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-40 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
               >
                 <span
                   aria-hidden="true"
@@ -671,7 +671,7 @@ export function ColorPicker({
                       onValueCommit?.(null);
                       setDraft(null);
                     }}
-                    className={`ml-auto h-7 rounded-full px-2 text-[11.5px] text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                    className={`ms-auto h-7 rounded-full px-2 text-[11.5px] text-muted-foreground cursor-pointer hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                   >
                     Clear
                   </button>

@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { blobToDataUrl, getFileClipboard, setFileClipboard } from '@/lib/clipboard';
 import { openPanel } from '@/lib/layout';
 import { requestMusicPlayback } from '@/lib/music-shell';
@@ -178,7 +179,10 @@ export function useFileTreeMutations(deps: {
       if (file.size > 10 * 1024 * 1024) {
         throw new Error('Paste is capped at 10 MB.');
       }
-      const dataUrl = await blobToDataUrl(file).catch(() => null);
+      const dataUrl = await blobToDataUrl(file).catch((error) => {
+        reportCaughtError('read pasted file', error);
+        return null;
+      });
       if (!dataUrl) throw new Error('Could not read the pasted file.');
       const name = file.name || `pasted-${Date.now()}.png`;
       await uploadFile.mutateAsync({

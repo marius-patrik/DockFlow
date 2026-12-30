@@ -19,6 +19,7 @@ import type {
   MetaballElementType,
   PrimitiveKind,
 } from '@/lib/blender/scene-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import type { BlenderAddObject, BlenderApplyScene, BlenderRunOperator } from './BlenderPanelTypes';
@@ -514,14 +515,17 @@ export function useBlenderToolbar(ctx: BlenderToolbarContext) {
         disabled: !selected || sceneId === null,
         onSelect: () => {
           if (sceneId === null || !selected) return;
-          void (async () => {
-            try {
-              applyScene(await deleteObject.mutateAsync({ sceneId, objectId: selected.id }));
-              setSelectedId(null);
-            } catch (e) {
-              setError(e instanceof Error ? e.message : 'Delete failed');
-            }
-          })();
+          fireAndForget(
+            'delete blender object',
+            (async () => {
+              try {
+                applyScene(await deleteObject.mutateAsync({ sceneId, objectId: selected.id }));
+                setSelectedId(null);
+              } catch (e) {
+                setError(e instanceof Error ? e.message : 'Delete failed');
+              }
+            })(),
+          );
         },
       },
       {

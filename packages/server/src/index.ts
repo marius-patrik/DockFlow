@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { checkDatabase } from '@dockflow/client/db/index';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { acpEventsResponse } from './acp';
@@ -34,6 +35,7 @@ import { builtInOutboxConsumers } from './outbox-consumers';
 import { startOutboxRelay } from './outbox-relay';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
+import { startServerPlugins } from './plugin-loader';
 import { resolveRequestId } from './request-id';
 import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
@@ -172,6 +174,12 @@ try {
 } catch (error) {
   console.error('[outbox] relay failed to start:', error);
 }
+// Plugin loader (Cordis plan D4): folder scan composes the index,
+// registers availability for plugins.state, enables server entries;
+// drop-in folder changes re-compose live. Failure logs, core serves.
+void startServerPlugins(ROOT).catch((error: unknown) => {
+  console.error('[plugins] loader failed to start:', error);
+});
 
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server
@@ -473,7 +481,7 @@ const server = Bun.serve<SocketData>({
               // Transient SSH failure: keep polling, next snapshot resyncs.
             }
           };
-          void poll();
+          fireAndForget('poll in index', poll());
           data.watchTimer = setInterval(() => void poll(), 3000);
         } else {
           watchSockets.add(ws);
@@ -562,7 +570,10 @@ const server = Bun.serve<SocketData>({
         return;
       }
       if (ws.data.kind === 'lsp') {
-        void lspWebSocketHandlers.message(ws as never, message as string);
+        fireAndForget(
+          'message in index',
+          lspWebSocketHandlers.message(ws as never, message as string),
+        );
         return;
       }
       if (ws.data.kind === 'browser-wisp' || ws.data.kind === 'browser-ws') {
@@ -611,7 +622,7 @@ const server = Bun.serve<SocketData>({
       ws.data.proc?.kill();
       ws.data.terminal?.close();
       ws.data.shellIntegrationCleanup?.();
-      void ws.data.sshCleanup?.();
+      fireAndForget('ssh cleanup in index', ws.data.sshCleanup?.());
     },
   },
 });

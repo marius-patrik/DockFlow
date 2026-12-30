@@ -32,6 +32,7 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { codeProfileFromProfile } from '@/lib/code-profile/code-profile-from-profile';
 import { parseCodeProfile } from '@/lib/code-profile/parse-code-profile';
 import { profileFromCodeProfile } from '@/lib/code-profile/profile-from-code-profile';
@@ -100,8 +101,11 @@ export function ProfileStackEditor() {
   // complete (stack edits, export), so load them all on mount.
   const [, setBuiltinsLoaded] = useState(0);
   useEffect(() => {
-    void Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id))).then(() =>
-      setBuiltinsLoaded((n) => n + 1),
+    fireAndForget(
+      'load built-in profile layers',
+      Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id))).then(() =>
+        setBuiltinsLoaded((n) => n + 1),
+      ),
     );
   }, []);
 
@@ -164,7 +168,7 @@ export function ProfileStackEditor() {
     if (currentItem === undefined || nextItem === undefined) return;
     stack[index] = nextItem;
     stack[target] = currentItem;
-    void applyStack(stack);
+    fireAndForget('apply reordered profile stack', applyStack(stack));
   };
 
   const saveCurrentAsProfile = () => {
@@ -418,7 +422,21 @@ export function ProfileStackEditor() {
             const entries = await unzipFiles(file);
             return Object.entries(entries).map(([name, text]) => ({ name, text }));
           }
-          return [{ name: file.webkitRelativePath || file.name, text: await file.text() }];
+          const text = /\.(woff2?|ttf|otf)$/i.test(file.name)
+            ? await new Promise<string>((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () =>
+                  resolve(
+                    String(reader.result).replace(
+                      /^data:[^;]*/,
+                      `data:font/${file.name.split('.').pop()?.toLowerCase() === 'woff2' ? 'woff2' : file.name.split('.').pop()?.toLowerCase() === 'woff' ? 'woff' : 'sfnt'}`,
+                    ),
+                  );
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+              })
+            : await file.text();
+          return [{ name: file.webkitRelativePath || file.name, text }];
         }),
       )
     ).flat();
@@ -503,9 +521,11 @@ export function ProfileStackEditor() {
     toast.add({
       title: `Exported VS Code ${kind} icon theme`,
       description:
-        serialized.dockflowOnly.length > 0
-          ? `${serialized.dockflowOnly.length} Dockflow-only mappings kept in the dockflow extension object`
-          : 'Opens in VS Code; re-imports losslessly here',
+        serialized.warnings && serialized.warnings.length > 0
+          ? serialized.warnings.join('; ')
+          : serialized.dockflowOnly.length > 0
+            ? `${serialized.dockflowOnly.length} Dockflow-only mappings kept in the dockflow extension object`
+            : 'Opens in VS Code; re-imports losslessly here',
     });
   };
 

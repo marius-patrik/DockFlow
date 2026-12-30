@@ -112,9 +112,11 @@ describe('ops argument validation fails closed (PLAN row 102)', () => {
       'restart',
       'status',
       'update',
+      'watchdog',
       'supervise',
       'autostart',
       'no-autostart',
+      'seed-e2e',
     ]);
     const defaults = new Map(
       [...hostPs1.matchAll(/\[string\]\$(\w+) = '([^']*)'/g)].map(
@@ -133,6 +135,8 @@ describe('ops argument validation fails closed (PLAN row 102)', () => {
       'restart',
       'supervise',
       'update',
+      'watchdog',
+      'seed-e2e',
       'autostart',
       'no-autostart',
       'status',

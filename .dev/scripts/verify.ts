@@ -21,11 +21,10 @@ import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { checklistDuplicateTitles } from './checklist-duplicate-titles';
 import { resolveChromeBin } from './chrome-bin';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { sectionsForShard, type VerifySection } from './verify-shards';
-import { manifestVersions } from './version-manifests';
+import { checkVersionManifests } from './version-manifests';
 
 const root = path.resolve(import.meta.dir, '../..');
 const quick = process.argv.includes('--quick');
@@ -135,44 +134,15 @@ if (inSection('docs')) {
 // --- Version manifest drift: one scheme, every manifest in
 // version-manifests.ts carries the root version. ------------------
 if (inSection('docs')) {
-  const versions = manifestVersions(root);
-  const entries = Object.entries(versions);
-  const rootVersion = versions['package.json'];
-  const drift = entries.filter(([, version]) => version !== rootVersion);
+  // Version gate: equality + the semver-sum scheme + bun.lock agreement,
+  // so a uniformly legacy-stamped (0.0.<count>) tree also fails.
+  const check = checkVersionManifests(root);
   record(
     'version manifests unified',
-    drift.length === 0 ? 'pass' : 'fail',
-    drift.length === 0
-      ? `${entries.length} manifests at ${rootVersion}`
-      : drift.map(([manifest, version]) => `${manifest}=${version}`).join(', '),
-  );
-}
-
-// --- Checklist duplicate titles (PLAN row 46): measured across
-// every requirements checklist, warn until zero — duplicates hide
-// real remaining work, but the parity files carry known repeats
-// that need editorial dedupe, not a red gate today. ux.md stays
-// hard-gated at zero by its unit test. -----------------------------
-if (inSection('docs')) {
-  const reqDir = path.join(root, '.agents/notes/requirements');
-  const files = existsSync(reqDir)
-    ? globSync('*.md', { cwd: reqDir }).filter((f) => f !== 'README.md')
-    : [];
-  let dupKeys = 0;
-  const dupFiles: string[] = [];
-  for (const file of files) {
-    const dupes = checklistDuplicateTitles(readFileSync(path.join(reqDir, file), 'utf8'));
-    if (dupes.length > 0) {
-      dupKeys += dupes.length;
-      dupFiles.push(`${file}:${dupes.length}`);
-    }
-  }
-  record(
-    'checklist duplicate titles',
-    dupKeys === 0 ? 'pass' : 'warn',
-    dupKeys === 0
-      ? `0 duplicate items across ${files.length} checklists`
-      : `${dupKeys} duplicate item keys in ${dupFiles.join(', ')} (flip to fail at zero)`,
+    check.problems.length === 0 ? 'pass' : 'fail',
+    check.problems.length === 0
+      ? `${Object.keys(check.versions).length} manifests at ${check.version}`
+      : check.problems.join('; '),
   );
 }
 
@@ -202,6 +172,14 @@ if (inSection('tests'))
 if (inSection('docs')) await run('quality zero gates', ['bun', '.dev/scripts/ratchets.ts']);
 if (inSection('static'))
   await run('theme registry/CSS drift', ['bun', '.dev/scripts/theme-drift.ts']);
+// Generated plugin index drift (Cordis plan D4): the checked-in
+// client/server/services modules match the plugins/ folder scan.
+if (inSection('static'))
+  await run('generated plugin index drift', [
+    'bun',
+    '.dev/scripts/generate-plugin-index.ts',
+    '--check',
+  ]);
 if (inSection('static'))
   await run('WCAG contrast audit', ['bun', '.dev/scripts/contrast-audit.ts']);
 // Production-grade bar (TODO row 35): measured criteria report;
@@ -229,13 +207,6 @@ if (inSection('docs')) await run('merge artefacts', ['bun', '.dev/scripts/merge-
 // Styling zero gate: hardcoded typography/spacing/icon values that
 // bypass the shared tokens must be zero; no baseline.
 if (inSection('static')) await run('styling zero gate', ['bun', '.dev/scripts/styling-ratchet.ts']);
-// Panel density audit (PLAN row 46): report mode every verify so
-// the fixed-height bypass count is measured, not folklore;
-// --strict is the flip condition for the per-panel density box.
-if (inSection('static'))
-  await run('density audit (report)', ['bun', '.dev/scripts/density-audit.ts'], {
-    echo: /^density audit:/,
-  });
 // Strict-plus flags (PLAN row 46): all adopted in tsconfig.json, so
 // this is instant and fails if a flag is dropped while its error
 // count is nonzero (then it measures via tsc, heavy-gate locally).
@@ -248,11 +219,16 @@ if (inSection('static'))
 // settings-dead-keys.yaml (only shrinks; stale entries fail).
 if (inSection('static'))
   await run('settings dead keys', ['bun', '.dev/scripts/settings-dead-keys.ts']);
-// Silent-catch gate (PLAN row 41): triaged scopes stay at zero silent
-// catch / fire-and-forget; each tranche adds its scope in
-// silent-catch.ts GATED_SCOPES. Bare scanner run measures the remainder.
+// Silent-catch gate: every package source tree stays at zero silent
+// catch / fire-and-forget (silent-catch.ts GATED_SCOPES).
 if (inSection('static'))
   await run('silent-catch gate', ['bun', '.dev/scripts/silent-catch.ts', '--gate']);
+// Highlight-surfaces gate (PLAN row 39): migrated scopes paint
+// selected/active only through data-highlight-active; each tranche
+// adds its scope in highlight-surfaces.ts GATED_SCOPES. Bare scanner
+// run measures the remainder.
+if (inSection('static'))
+  await run('highlight-surfaces gate', ['bun', '.dev/scripts/highlight-surfaces.ts', '--gate']);
 // Checklist duplicates: one item per title in every requirements
 // checklist; duplicate copies inflate parity counts and hide or
 // overclaim remaining work. Zero duplicates, dependency-free.
@@ -261,7 +237,17 @@ if (inSection('docs'))
 // Panel density: fixed-height bypasses density CSS cannot reach must
 // be zero (--strict is the zero condition, not a threshold).
 if (inSection('static'))
-  await run('density audit', ['bun', '.dev/scripts/density-audit.ts', '--strict']);
+  await run('density audit', ['bun', '.dev/scripts/density-audit.ts', '--strict'], {
+    echo: /^density audit:/,
+  });
+// One-function-per-file convention (PLAN row 41): measured and
+// reported every verify, never gated on a baseline — ratchets and
+// budgets do not exist; the burn-down is ordinary TODO work and
+// new files follow the convention by review.
+if (inSection('static'))
+  await run('one-function report', ['bun', '.dev/scripts/one-function-report.ts'], {
+    echo: /^one-function:/,
+  });
 
 // --- Dead code (knip, zero required) -------------------------------
 // Logic lives in .dev/scripts/dead-code.ts so the CI "Dead code" job and this
@@ -399,6 +385,14 @@ if (inSection('headless') && noHeadless) {
     await run('headless flow tests (e2e)', ['bun', 'run', '.dev/scripts/e2e-flow.ts'], {
       timeoutMs: 600_000,
     });
+    // Passkey enrol + sign-in ceremony with a virtual authenticator
+    // against a spawned localhost API server (PLAN row 63): proves
+    // RP ID/origin derivation and the Better Auth ceremony end to end.
+    await run(
+      'headless passkey ceremony (virtual authenticator)',
+      ['bun', 'run', '.dev/scripts/passkey-ceremony-e2e.ts'],
+      { timeoutMs: 300_000 },
+    );
     // Automated client smoke: every menu, every panel, safe-click
     // every labelled button; console/network blockers fail. The owner
     // hand-tests only what needs their judgement.
@@ -415,21 +409,7 @@ if (inSection('headless') && noHeadless) {
       timeoutMs: 300_000,
       echo: /^(ok\s|FAIL|load shell|latency-check:)/,
     });
-    // Visual regression vs reviewed baselines (PLAN row 46):
-    // measured every headless verify, warn on drift until the
-    // baselines are re-reviewed current, then flip to failing.
-    // Captures go to a temp dir so verify never dirties the tree.
-    await run(
-      'visual regression (report)',
-      [
-        'bun',
-        '.dev/scripts/visual-regression.ts',
-        '--out-dir',
-        path.join(tmpdir(), 'dockflow-visual'),
-      ],
-      { timeoutMs: 600_000, allowFail: true, echo: /^visual-regression:/ },
-    );
-    // Geometry assertions (STYLING-ENGINE §Y) per built-in profile plus
+    // Geometry assertions (STYLING-ENGINE \u00a7Y) per built-in profile plus
     // the signed-in shell: junction spacing, region insets, dock
     // offset = setting, rail pitch = button + surface gap, min target.
     await run(
@@ -442,11 +422,18 @@ if (inSection('headless') && noHeadless) {
     // Visual regression measurement (report only, no pixel budget:
     // drift numbers per profile surface echo into the log; missing
     // baselines, blank frames and capture failures still fail).
-    // Baselines change only via --update --reviewed.
-    await run('headless visual regression', ['bun', 'run', '.dev/scripts/visual-regression.ts'], {
-      timeoutMs: 600_000,
-      echo: /^visual-regression:/,
-    });
+    // Baselines change only via --update --reviewed. Captures go to
+    // a temp dir so verify never dirties the tree.
+    await run(
+      'headless visual regression',
+      [
+        'bun',
+        '.dev/scripts/visual-regression.ts',
+        '--out-dir',
+        path.join(tmpdir(), 'dockflow-visual'),
+      ],
+      { timeoutMs: 600_000, echo: /^visual-regression:/ },
+    );
   }
 }
 

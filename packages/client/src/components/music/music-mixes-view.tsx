@@ -4,6 +4,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { MIX_MOODS, type MixMood } from '@/lib/music-dynamic-mixes';
 import { requestMusicPlayback } from '@/lib/music-shell';
 import { useTRPC } from '@/lib/trpc';
@@ -22,7 +24,12 @@ function followedArtistNames(): string[] {
           : '',
       )
       .filter(Boolean);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read music followed artists',
+      error,
+      'an unreadable followed-artists list reads as empty',
+    );
     return [];
   }
 }
@@ -63,7 +70,10 @@ export function MusicMixesView() {
     trpc.music.saveDynamicMix.mutationOptions({
       onSuccess: (result) => {
         setSaved(result.playlist?.name ?? '');
-        void queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() });
+        fireAndForget(
+          'invalidate music playlists queries',
+          queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() }),
+        );
       },
     }),
   );

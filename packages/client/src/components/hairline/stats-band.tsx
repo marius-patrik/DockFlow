@@ -113,7 +113,7 @@ export function StatsBand({
                 {i > 0 && (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-0 hidden h-full w-px origin-center bg-border @[36rem]:block"
+                    className="absolute start-0 top-0 hidden h-full w-px origin-center bg-border @[36rem]:block"
                     style={{
                       transform: seen || reduced ? 'none' : 'scaleY(0)',
                       transition: reduced ? 'none' : `transform 700ms ${EASE} ${i * 80}ms`,

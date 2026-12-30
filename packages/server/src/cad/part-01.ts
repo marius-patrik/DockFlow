@@ -40,6 +40,7 @@ import type {
   CadSimulationStudy,
 } from '@dockflow/client/lib/cad-types';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -60,7 +61,7 @@ import {
 } from '../cad-input';
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
 import { snapshotCadVersion } from '../cad-versioning';
-import { removeNodeIdentity, syncNodeIdentity } from '../nodes-writer';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';
 import { solveSketchPlanegcs } from './planegcs-solve';
 import {
@@ -82,7 +83,12 @@ export const cadProceduresPart01 = {
     try {
       const health = await callCadKernel<{ kernel: string }>({ op: 'health' });
       return { installed: true, kernel: health.kernel };
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'kernel status in cad',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
       return { installed: false, kernel: null };
     }
   }),
@@ -93,9 +99,15 @@ export const cadProceduresPart01 = {
       .from(cadDesigns)
       .where(eq(cadDesigns.userId, ctx.session.user.id))
       .orderBy(desc(cadDesigns.updatedAt));
+    const trashed = await trashedNodeSourceIds(db, {
+      ownerId: ctx.session.user.id,
+      kind: 'cad',
+      sourceIds: rows.map((row) => row.id),
+    });
     return rows
       .filter(
         (row) =>
+          !trashed.has(row.id) &&
           !row.name.startsWith(CAD_RECOVERY_PREFIX) &&
           !isCadVersionRowName(row.name) &&
           !isCadCollabRowName(row.name) &&
@@ -183,19 +195,22 @@ export const cadProceduresPart01 = {
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      const deleted = await db
-        .delete(cadDesigns)
+      const [row] = await db
+        .select({ id: cadDesigns.id, name: cadDesigns.name })
+        .from(cadDesigns)
         .where(and(eq(cadDesigns.id, input.id), eq(cadDesigns.userId, ctx.session.user.id)))
-        .returning({ id: cadDesigns.id });
-      if (deleted.length === 0) {
+        .limit(1);
+      if (!row) {
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
       }
-      await removeNodeIdentity(db, {
+      // Delete = trash (database.md §11); purge hard-deletes.
+      await trashNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'cad',
-        sourceId: input.id,
+        sourceId: row.id,
+        name: row.name,
       });
-      return { deleted: true };
+      return { deleted: true, trashed: true };
     }),
   solveSketch: protectedProcedure
     .input(

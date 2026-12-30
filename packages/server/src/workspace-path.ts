@@ -1,5 +1,6 @@
 import { lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { lexicallyResolveSymlinks } from './lexically-resolve-symlinks';
 
@@ -135,7 +136,14 @@ export async function assertWorkspacePathAllowed(
   const root = await getRootRealPath(options.root ?? WORKSPACE_ROOT);
   let current = abs;
   if (options.allowFinalSymlink) {
-    const info = await lstat(abs).catch(() => null);
+    const info = await lstat(abs).catch((error: unknown) => {
+      ignoreCaughtError(
+        'assert workspace path allowed in workspace path',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    });
     if (info?.isSymbolicLink()) current = path.dirname(abs);
   }
   // Existing paths resolve through the kernel; a path that does not
@@ -143,7 +151,14 @@ export async function assertWorkspacePathAllowed(
   // into its target even when that target is absent — a dangling link
   // into `.git/` or onto `.env` is refused exactly like a live one.
   const real =
-    (await realpath(current).catch(() => null)) ??
+    (await realpath(current).catch((error: unknown) => {
+      ignoreCaughtError(
+        'info in workspace path',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    })) ??
     (await lexicallyResolveSymlinks(current).catch(() => {
       throw new TRPCError({
         code: 'BAD_REQUEST',
@@ -193,7 +208,12 @@ export async function resolvesToForbiddenWorkspacePath(
       realRel.split('/').some((segment) => isEnvFile(segment)) ||
       isInternalWorkspacePath(realRel, rootDir)
     );
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'real in workspace path',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return true;
   }
 }

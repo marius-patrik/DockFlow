@@ -41,12 +41,13 @@ import {
   removePersonalInfo,
   validateCustomProperties,
 } from '@dockflow/client/lib/sheet-workbook-file';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
-import { removeNodeIdentity, syncNodeIdentity } from './nodes-writer';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { MAX_XLSX_BYTES } from './sheet/sheet-inputs';
 import { sheetAuditProcedures } from './sheet-audit-procedures';
@@ -119,11 +120,18 @@ export const sheetRouter = t.router({
       .from(sheetWorkbooks)
       .where(eq(sheetWorkbooks.userId, ctx.session.user.id))
       .orderBy(desc(sheetWorkbooks.updatedAt));
-    return rows.map((r) => ({
-      ...r,
-      createdAt: r.createdAt.toISOString(),
-      updatedAt: r.updatedAt.toISOString(),
-    }));
+    const trashed = await trashedNodeSourceIds(db, {
+      ownerId: ctx.session.user.id,
+      kind: 'sheet',
+      sourceIds: rows.map((row) => row.id),
+    });
+    return rows
+      .filter((row) => !trashed.has(row.id))
+      .map((r) => ({
+        ...r,
+        createdAt: r.createdAt.toISOString(),
+        updatedAt: r.updatedAt.toISOString(),
+      }));
   }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -190,14 +198,15 @@ export const sheetRouter = t.router({
     .input(z.object({ id: z.number().int() }))
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
-      await ownedWorkbook(ctx.session.user.id, input.id);
-      await db.delete(sheetWorkbooks).where(eq(sheetWorkbooks.id, input.id));
-      await removeNodeIdentity(db, {
+      const row = await ownedWorkbook(ctx.session.user.id, input.id);
+      // Delete = trash (database.md §11); purge hard-deletes.
+      await trashNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'sheet',
-        sourceId: input.id,
+        sourceId: row.id,
+        name: row.name,
       });
-      return { ok: true };
+      return { ok: true, trashed: true };
     }),
   /** Server formula calculation over an ad-hoc workbook snapshot. */
   calculate: protectedProcedure
@@ -734,7 +743,14 @@ export const sheetRouter = t.router({
       const { abs, rel } = resolveWorkspacePath(input.path);
       assertXlsxPath(rel);
       await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-      const info = await stat(abs).catch(() => null);
+      const info = await stat(abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'open file in sheet',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!info?.isFile()) throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${rel}` });
       if (info.size > MAX_XLSX_BYTES) {
         throw new TRPCError({

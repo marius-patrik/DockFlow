@@ -1,5 +1,7 @@
 import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
 import type { ServiceKeyService } from '@dockflow/client/lib/service-keys/service-key-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { and, eq } from 'drizzle-orm';
 import { decryptPassword } from '../db-drivers';
 import { requireDb } from '../procedure';
@@ -27,13 +29,19 @@ export async function getServiceKey(
       .from(serviceKeys)
       .where(and(eq(serviceKeys.userId, userId), eq(serviceKeys.service, service)))
       .limit(1);
-  } catch {
+  } catch (error) {
+    reportCaughtError('get service key', error);
     return null;
   }
   if (!row) return null;
   try {
     return { value: decryptPassword(row.valueEncrypted), config: row.config };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'get service key',
+      error,
+      'optional status query; the fallback reports unknown',
+    );
     return null;
   }
 }

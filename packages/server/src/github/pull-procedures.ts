@@ -1,6 +1,8 @@
 import { NOT_MINIMIZED } from '@dockflow/client/lib/github-comment-minimize';
 import { summariseChecks } from '@dockflow/client/lib/github-remote';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { z } from 'zod';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
@@ -82,7 +84,14 @@ export const githubPullProcedures = {
         ),
         runGithub(() =>
           octokit.rest.checks.listForRef({ ...base, ref: pull.head.sha, per_page: 100 }),
-        ).catch(() => null),
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github pull request in pull procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        }),
       ]);
       const minimized = await fetchCommentMinimizedStates(
         (query, variables) => runGithub(() => octokit.graphql(query, variables)),
@@ -191,7 +200,9 @@ export const githubPullProcedures = {
             issue_number: data.number,
             labels: input.labels,
           }),
-        ).catch(() => undefined);
+        ).catch((error: unknown) => {
+          reportCaughtError('github create pull request in pull procedures', error);
+        });
       }
       if (input.reviewers.length > 0) {
         await runGithub(() =>
@@ -201,7 +212,9 @@ export const githubPullProcedures = {
             pull_number: data.number,
             reviewers: input.reviewers,
           }),
-        ).catch(() => undefined);
+        ).catch((error: unknown) => {
+          reportCaughtError('github create pull request in pull procedures', error);
+        });
       }
       return { number: data.number, url: data.html_url, dryRun: false as const };
     }),
@@ -229,10 +242,24 @@ export const githubPullProcedures = {
       const [checks, reviews] = await Promise.all([
         runGithub(() =>
           octokit.rest.checks.listForRef({ ...base, ref: pull.head.sha, per_page: 100 }),
-        ).catch(() => null),
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github branch pull request in pull procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        }),
         runGithub(() =>
           octokit.rest.pulls.listReviews({ ...base, pull_number: pull.number, per_page: 100 }),
-        ).catch(() => null),
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github branch pull request in pull procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        }),
       ]);
       const checkRuns = (checks?.data.check_runs ?? []).map((check) => ({
         name: check.name,
@@ -280,10 +307,24 @@ export const githubPullProcedures = {
     const [{ data: repo }, labels, collaborators] = await Promise.all([
       runGithub(() => octokit.rest.repos.get(base)),
       runGithub(() => octokit.rest.issues.listLabelsForRepo({ ...base, per_page: 100 })).catch(
-        () => null,
+        (error: unknown) => {
+          ignoreCaughtError(
+            'github repo meta in pull procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        },
       ),
       runGithub(() => octokit.rest.repos.listCollaborators({ ...base, per_page: 100 })).catch(
-        () => null,
+        (error: unknown) => {
+          ignoreCaughtError(
+            'github repo meta in pull procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        },
       ),
     ]);
     return {

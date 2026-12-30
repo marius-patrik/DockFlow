@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { TailscaleStatus } from '../tailscale-types';
 
 /**
@@ -58,7 +59,12 @@ function parseShareUrl(status: TailscaleStatus): URL | null {
   if (!status.shareUrl) return null;
   try {
     return new URL(status.shareUrl);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse tailscale share url',
+      error,
+      'a malformed share url reads as not yet verified',
+    );
     return null;
   }
 }

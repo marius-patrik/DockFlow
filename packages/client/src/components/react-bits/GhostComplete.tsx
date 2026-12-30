@@ -332,10 +332,10 @@ export default function GhostComplete({
         <div className="[margin:0_5px_6px] empty:hidden">
           <FormErrorSummary errors={formErrors} />
         </div>
-        <div className="relative [margin:0_5px] overflow-hidden [font-family:inherit] leading-[var(--gc-row)] text-[15px] tracking-[-.015em] [font-weight:400] [white-space:pre-wrap] [overflow-wrap:break-word] [word-break:normal] [tab-size:4] text-left">
+        <div className="relative [margin:0_5px] overflow-hidden [font-family:inherit] leading-[var(--gc-row)] text-[15px] tracking-[-.015em] [font-weight:400] [white-space:pre-wrap] [overflow-wrap:break-word] [word-break:normal] [tab-size:4] text-start">
           <div
             aria-hidden="true"
-            className="absolute w-[max-content] max-w-full top-0 left-0 invisible pointer-events-none [white-space:pre-wrap] [overflow-wrap:break-word]"
+            className="absolute w-[max-content] max-w-full top-0 start-0 invisible pointer-events-none [white-space:pre-wrap] [overflow-wrap:break-word]"
           >
             {text}
             <span ref={marker} className="[display:inline-block] w-0 h-[1px] [vertical-align:top]" />
@@ -343,7 +343,7 @@ export default function GhostComplete({
           <div
             ref={ghost}
             aria-hidden="true"
-            className="absolute left-0 w-full pointer-events-none [white-space:pre-wrap] [overflow-wrap:break-word] [color:color-mix(in_srgb,currentColor_51%,transparent)]"
+            className="absolute start-0 w-full pointer-events-none [white-space:pre-wrap] [overflow-wrap:break-word] [color:color-mix(in_srgb,currentColor_51%,transparent)]"
           >
             {suffix && (
               <motion.span
@@ -460,7 +460,7 @@ export default function GhostComplete({
                 </button>
               </>
             ) : feedback ? (
-              <span className="text-[12px] opacity-[.7] pl-[6px]">{!sending && feedback}</span>
+              <span className="text-[12px] opacity-[.7] ps-[6px]">{!sending && feedback}</span>
             ) : canUndo ? (
               <button
                 className="flex items-center justify-center gap-[5px] [padding:0_5px] h-[30px] text-[12px] [font-family:inherit] tracking-[inherit] font-medium bg-transparent border-0 rounded-[8px] cursor-pointer [color:color-mix(in_srgb,currentColor_65%,transparent)] hover:[background:color-mix(in_srgb,currentColor_6%,transparent)] hover:text-inherit"

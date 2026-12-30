@@ -4,6 +4,7 @@ import {
   type SheetScenario,
   type SheetWorkbook,
 } from '@dockflow/client/lib/sheet-model';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
 
 /**
@@ -451,7 +452,12 @@ export function consolidate(
   const valueAt = (sheetId: string, row: number, col: number): CellValue => {
     try {
       return calc.cellValue(sheetId, row, col);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'value at in sheet what if',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
       return null;
     }
   };

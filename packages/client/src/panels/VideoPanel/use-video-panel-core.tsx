@@ -1,4 +1,5 @@
 /** Video panel core state, playback engine and mutations (split from ../VideoPanel.tsx). */
+
 import { useMutation } from '@tanstack/react-query';
 import type JASSUB from 'jassub';
 import { useCallback, useRef, useState } from 'react';
@@ -10,6 +11,8 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -167,7 +170,12 @@ export function useVideoPanelCore() {
     }
     try {
       return JSON.parse(readScopedMirror('dockflow.video.recent') ?? '[]') as RecentMedia[];
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read recent video media',
+        error,
+        'unreadable stored recents read as empty',
+      );
       return [];
     }
   });
@@ -301,11 +309,25 @@ export function useVideoPanelCore() {
     playPreviousRef,
     destroyEngines: async () => {
       if (jassubRef.current) {
-        await jassubRef.current.destroy().catch(() => undefined);
+        await jassubRef.current.destroy().catch((error) => {
+          ignoreCaughtError(
+            'destroy video subtitle engine',
+            error,
+            'teardown proceeds whether the engine already stopped',
+          );
+          return undefined;
+        });
         jassubRef.current = null;
       }
       if (playerRef.current) {
-        await playerRef.current.destroy().catch(() => undefined);
+        await playerRef.current.destroy().catch((error) => {
+          ignoreCaughtError(
+            'destroy video player engine',
+            error,
+            'teardown proceeds whether the engine already stopped',
+          );
+          return undefined;
+        });
         playerRef.current = null;
       }
     },
@@ -349,11 +371,25 @@ export function useVideoPanelCore() {
 
   const destroyEngines = useCallback(async () => {
     if (jassubRef.current) {
-      await jassubRef.current.destroy().catch(() => undefined);
+      await jassubRef.current.destroy().catch((error) => {
+        ignoreCaughtError(
+          'destroy video subtitle engine',
+          error,
+          'teardown proceeds whether the engine already stopped',
+        );
+        return undefined;
+      });
       jassubRef.current = null;
     }
     if (playerRef.current) {
-      await playerRef.current.destroy().catch(() => undefined);
+      await playerRef.current.destroy().catch((error) => {
+        ignoreCaughtError(
+          'destroy video player engine',
+          error,
+          'teardown proceeds whether the engine already stopped',
+        );
+        return undefined;
+      });
       playerRef.current = null;
     }
   }, []);
@@ -388,7 +424,14 @@ export function useVideoPanelCore() {
       } else {
         video.src = source;
       }
-      await video.play().catch(() => undefined);
+      await video.play().catch((error) => {
+        ignoreCaughtError(
+          'play video',
+          error,
+          'a blocked autoplay leaves playback paused for the user',
+        );
+        return undefined;
+      });
     },
     [destroyEngines, sourceRef],
   );
@@ -404,13 +447,16 @@ export function useVideoPanelCore() {
     showOsd(`Stream error — retrying in ${Math.round(delay / 1000)}s`);
     if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
     retryTimerRef.current = setTimeout(() => {
-      void loadSource(last.source, last.isManifest).then(() => {
-        if (videoRef.current) {
-          videoRef.current.currentTime = resumeAt;
-          if (wasPaused) videoRef.current.pause();
-        }
-        setError(null);
-      });
+      fireAndForget(
+        'load video source',
+        loadSource(last.source, last.isManifest).then(() => {
+          if (videoRef.current) {
+            videoRef.current.currentTime = resumeAt;
+            if (wasPaused) videoRef.current.pause();
+          }
+          setError(null);
+        }),
+      );
     }, delay);
   }, [
     loadSource,

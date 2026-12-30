@@ -17,6 +17,8 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { downloadBackupExport } from '@/lib/backup/download-backup-export';
 import { restoreBackupEntries } from '@/lib/backup/restore-backup-entries';
 import { verifyBackupRestore } from '@/lib/backup/verify-backup-restore';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
@@ -480,28 +482,32 @@ export function HelpCenterDialog({
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    void (async () => {
-                      let server: unknown;
-                      let serverCount = 0;
-                      try {
-                        const exported = await client.backup.exportWorkspace.query();
-                        server = exported.server;
-                        serverCount = exported.count;
-                      } catch {
-                        server = undefined;
-                      }
-                      const count = downloadBackupExport(server);
-                      toast.add({
-                        title:
-                          serverCount > 0
-                            ? t('dataLoss.backupServerIncluded', { count: serverCount })
-                            : t('help.backupExported', {
-                                defaultValue:
-                                  'Backup exported — {{count}} local entries, secrets excluded',
-                                count,
-                              }),
-                      });
-                    })();
+                    fireAndForget(
+                      'download backup export',
+                      (async () => {
+                        let server: unknown;
+                        let serverCount = 0;
+                        try {
+                          const exported = await client.backup.exportWorkspace.query();
+                          server = exported.server;
+                          serverCount = exported.count;
+                        } catch (error) {
+                          reportCaughtError('export workspace backup section', error);
+                          server = undefined;
+                        }
+                        const count = downloadBackupExport(server);
+                        toast.add({
+                          title:
+                            serverCount > 0
+                              ? t('dataLoss.backupServerIncluded', { count: serverCount })
+                              : t('help.backupExported', {
+                                  defaultValue:
+                                    'Backup exported — {{count}} local entries, secrets excluded',
+                                  count,
+                                }),
+                        });
+                      })(),
+                    );
                   }}
                 >
                   {t('help.exportBackup', { defaultValue: 'Export backup' })}
@@ -516,49 +522,52 @@ export function HelpCenterDialog({
                     const file = event.target.files?.[0];
                     event.target.value = '';
                     if (!file) return;
-                    void file.text().then(async (text) => {
-                      const verified = verifyBackupRestore(text);
-                      if (!verified.ok) {
-                        toast.add({
-                          type: 'error',
-                          title: t('help.backupRestoreInvalid', {
+                    fireAndForget(
+                      'restore backup file',
+                      file.text().then(async (text) => {
+                        const verified = verifyBackupRestore(text);
+                        if (!verified.ok) {
+                          toast.add({
+                            type: 'error',
+                            title: t('help.backupRestoreInvalid', {
+                              defaultValue:
+                                'That file is not a Dockflow backup — nothing was restored',
+                            }),
+                          });
+                          return;
+                        }
+                        const confirmed = await requestConfirm({
+                          title: t('help.backupRestoreConfirmTitle', {
+                            defaultValue: 'Restore this backup?',
+                          }),
+                          description: t('help.backupRestoreConfirmBody', {
                             defaultValue:
-                              'That file is not a Dockflow backup — nothing was restored',
+                              '{{count}} local entries from {{date}} replace the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
+                            count: verified.entries.length,
+                            date: verified.exportedAt.slice(0, 10) || file.name,
+                          }),
+                          actionLabel: t('help.restoreBackup', {
+                            defaultValue: 'Restore backup',
                           }),
                         });
-                        return;
-                      }
-                      const confirmed = await requestConfirm({
-                        title: t('help.backupRestoreConfirmTitle', {
-                          defaultValue: 'Restore this backup?',
-                        }),
-                        description: t('help.backupRestoreConfirmBody', {
-                          defaultValue:
-                            '{{count}} local entries from {{date}} replace the current ones, then Dockflow reloads to apply them. Secret and foreign keys in the file are refused.',
-                          count: verified.entries.length,
-                          date: verified.exportedAt.slice(0, 10) || file.name,
-                        }),
-                        actionLabel: t('help.restoreBackup', {
-                          defaultValue: 'Restore backup',
-                        }),
-                      });
-                      if (!confirmed) return;
-                      if (verified.server) {
-                        await client.backup.importWorkspace.mutate(
-                          verified.server as Parameters<
-                            typeof client.backup.importWorkspace.mutate
-                          >[0],
-                        );
-                      }
-                      const count = restoreBackupEntries(localStorage, verified.entries);
-                      toast.add({
-                        title: t('help.backupRestored', {
-                          defaultValue: 'Backup restored — {{count}} local entries',
-                          count,
-                        }),
-                      });
-                      window.location.reload();
-                    });
+                        if (!confirmed) return;
+                        if (verified.server) {
+                          await client.backup.importWorkspace.mutate(
+                            verified.server as Parameters<
+                              typeof client.backup.importWorkspace.mutate
+                            >[0],
+                          );
+                        }
+                        const count = restoreBackupEntries(localStorage, verified.entries);
+                        toast.add({
+                          title: t('help.backupRestored', {
+                            defaultValue: 'Backup restored — {{count}} local entries',
+                            count,
+                          }),
+                        });
+                        window.location.reload();
+                      }),
+                    );
                   }}
                 />
                 <Button
@@ -571,12 +580,15 @@ export function HelpCenterDialog({
                 <Button
                   size="sm"
                   onClick={() => {
-                    void navigator.clipboard.writeText(bundleText).then(() =>
-                      toast.add({
-                        title: t('help.diagnosticsCopied', {
-                          defaultValue: 'Diagnostics copied',
+                    fireAndForget(
+                      'copy diagnostics bundle',
+                      navigator.clipboard.writeText(bundleText).then(() =>
+                        toast.add({
+                          title: t('help.diagnosticsCopied', {
+                            defaultValue: 'Diagnostics copied',
+                          }),
                         }),
-                      }),
+                      ),
                     );
                   }}
                 >

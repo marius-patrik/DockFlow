@@ -31,11 +31,29 @@ processing on the server.
   sniffing winning over extension. New documents are created
   server-side immediately and gain a file association on Save As.
 - External decoders (HEIC/JXL/EXR/RAW, server-side) preserve HDR
-  bit depth into the decoded intermediate: JXL/EXR force 16-bit PNG
-  with fail-closed depth verification, RAW decodes to 16-bit TIFF,
-  and each format's remaining losses (HEIC gain-map composition,
-  EXR float headroom, the 8-bit document model) are named in the
-  decoder fidelity contract.
+  into the decoded intermediate: JXL forces 16-bit PNG, EXR decodes
+  to 32-bit float TIFF (values outside 0..1 preserved, source
+  chromaticities converted to linear sRGB with Bradford white
+  adaptation), HEIC gain-map auxiliary images compose to linear
+  float TIFF from ISO 21496-1 `hdrgm` XMP, binary `tmap` item
+  metadata, or Apple MakerNote/XMP headroom, RAW decodes to 16-bit
+  TIFF, and forced depth is verified fail-closed. Float decodes
+  land on the layer as a canvas-sized linear float master beside
+  the 8-bit preview cache (document bitDepth 32; placed HDR sources
+  resample in float, and TIFF export composites the masters), and
+  each format's remaining losses are named in the decoder fidelity
+  contract.
+- 16-bit and 32-bit documents share one linear float layer master
+  (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
+  and place) land at full uint16 precision with document bitDepth 16,
+  HDR float at 32, each beside the clamped 8-bit preview cache.
+  Pixel tools (brush, fill, gradient, adjust, mask apply, geometry,
+  transform, merge, eyedropper) edit the master in encoded float
+  space and regenerate the preview; destructive filters/retouch sync
+  their preview edit into the master by encoded-space delta with
+  untouched pixels exact. TIFF export is float at 32-bit and 16-bit
+  integer at 16-bit, PNG export is 16-bit at either depth, and
+  bit-depth conversion clamps/drops/gains masters per layer.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
   layer styles; brush and retouch tools; selections; destructive and
   smart filters; colour modes and proofing; type/shapes/paths; Camera

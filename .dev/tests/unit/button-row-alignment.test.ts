@@ -7,11 +7,11 @@ const rendered = (props: Parameters<typeof buttonVariants>[0]) =>
   cn(buttonVariants(props)).split(' ');
 
 describe('canonical Button row alignment', () => {
-  test('row and plain variants left-align their content', () => {
+  test('row and plain variants start-align their content', () => {
     for (const variant of ['row', 'plain'] as const) {
       const classes = rendered({ variant, size: 'none' });
       expect(classes).toContain('justify-start');
-      expect(classes).toContain('text-left');
+      expect(classes).toContain('text-start');
       expect(classes.filter((c) => c.startsWith('justify-'))).toEqual(['justify-start']);
     }
   });

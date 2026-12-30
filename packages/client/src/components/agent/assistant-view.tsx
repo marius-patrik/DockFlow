@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/empty';
 import { toast } from '@/components/ui/toast';
 import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
@@ -164,7 +165,7 @@ export function AssistantView({
       }
     };
     const timer = setInterval(() => void tick(), POLL_INTERVAL_MS);
-    void tick();
+    fireAndForget('poll assistant run', tick());
     return () => {
       cancelled = true;
       clearInterval(timer);

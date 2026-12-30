@@ -23,3 +23,7 @@ __pycache__/
 .dev/tests/visual/*.diff.png
 .cache/
 .dev/tests/visual/switch-tour/
+
+# Mutation testing output (Stryker, ADR-0038)
+reports/
+.stryker-tmp/

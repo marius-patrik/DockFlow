@@ -1,6 +1,6 @@
 {
   "name": "@dockflow/lib",
-  "version": "0.1.6115",
+  "version": "0.1.6241",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -9,6 +9,10 @@
     "./plugin": {
       "types": "./src/plugin/index.ts",
       "default": "./src/plugin/index.ts"
+    },
+    "./caught-error/*": {
+      "types": "./src/caught-error/*.ts",
+      "default": "./src/caught-error/*.ts"
     },
     "./parse-yaml": {
       "types": "./src/parse-yaml.ts",
