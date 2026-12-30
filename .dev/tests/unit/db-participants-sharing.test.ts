@@ -19,6 +19,7 @@ import {
   shareRoleRank,
   strongestShareRole,
 } from '../../../packages/server/src/node-sharing';
+import { normalizeSql, parseSqlStatements } from './sql-statements';
 
 /**
  * Conversation participants + node sharing (database.md §1, migration
@@ -110,17 +111,28 @@ describe('participants/sharing schema shape (§1)', () => {
 
 describe('migration 0052 carries backfill + RLS verbatim', () => {
   test('owner participant backfill is the convergence statement', () => {
-    expect(migration).toContain(CONVERSATION_PARTICIPANT_BACKFILL_SQL.trim());
-    expect(migration).toContain('-- data-migration:');
+    const statements = parseSqlStatements(migration);
+    const backfill = statements.find((statement) =>
+      statement.startsWith('insert into conversation_participants'),
+    );
+    expect(backfill).toBe(normalizeSql(CONVERSATION_PARTICIPANT_BACKFILL_SQL));
+    const comments = migration
+      .split('\n')
+      .filter((line) => line.trim().startsWith('-- data-migration:'));
+    expect(comments).toHaveLength(1);
   });
 
   test('all seven RLS policies ride the migration and the module', () => {
     expect(NODE_SHARING_RLS_POLICIES).toHaveLength(7);
-    for (const policy of NODE_SHARING_RLS_POLICIES) {
-      expect(NODE_SHARING_RLS_SQL).toContain(policy);
-      expect(migration).toContain(policy);
-    }
-    expect(migration).toContain(NODE_SHARING_RLS_SQL.trim());
+    const migrationStatements = parseSqlStatements(migration);
+    // The RLS block rides the migration verbatim as one DO-block
+    // statement (followed only by the FORCE-RLS privilege block),
+    // normalised exactly.
+    expect(migrationStatements.at(-2)).toBe(normalizeSql(NODE_SHARING_RLS_SQL));
+    const policyNames = [
+      ...normalizeSql(NODE_SHARING_RLS_SQL).matchAll(/create policy (\w+)/g),
+    ].map((match) => match[1]);
+    expect(policyNames.sort()).toEqual([...NODE_SHARING_RLS_POLICIES].sort());
   });
 
   test('every conversation writer ensures the owner participant', () => {

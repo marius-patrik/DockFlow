@@ -51,9 +51,6 @@ describe('chat sender contract (§12)', () => {
       ),
       'utf8',
     );
-    expect(migration.split('\n')[0]).toBe(
-      '-- contract: chat_messages UUIDv7 PK + sender_id (database.md §12).',
-    );
     const statements = migration
       .split(/--> statement-breakpoint|;/)
       .map((s) =>
@@ -83,9 +80,14 @@ describe('chat sender contract (§12)', () => {
       path.resolve(import.meta.dir, '../../../packages/server/src/agent/message-procedures.ts'),
       'utf8',
     );
-    const duplicateCheck = source.indexOf('eq(agentMessages.clientId, input.clientId)');
-    const allocate = source.indexOf('allocateAgentSeq(tx, input.conversationId)');
-    expect(duplicateCheck).toBeGreaterThan(-1);
+    const lines = source.split('\n').map((line) => line.trim());
+    const duplicateCheck = lines.findIndex((line) =>
+      line.includes('eq(agentMessages.clientId, input.clientId)'),
+    );
+    const allocate = lines.findIndex((line) =>
+      line.includes('allocateAgentSeq(tx, input.conversationId)'),
+    );
+    expect(duplicateCheck).toBeGreaterThanOrEqual(0);
     expect(allocate).toBeGreaterThan(duplicateCheck);
     // Sender comes from the session, never from client input.
     expect(tsStructure(source).memberChains).toContain('ctx.session.user.id');

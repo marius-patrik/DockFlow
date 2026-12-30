@@ -6,6 +6,7 @@ import {
   hasContractMarker,
   migrationGateFailures,
 } from '../../scripts/db-migration-safety';
+import { parseSqlStatements } from './sql-statements';
 
 /**
  * Row 121 / issue #337: production migrations. Every pgTable in
@@ -149,11 +150,13 @@ describe('expand-contract migration safety (#337)', () => {
       path.join(root, 'packages/server/src/db/migrations/0037_chat-seq-not-null.sql'),
       'utf8',
     );
-    const backfillAt = sql.indexOf('WHERE m.seq IS NULL');
-    const notValidAt = sql.indexOf('ADD CONSTRAINT "chat_messages_seq_not_null"');
-    const validateAt = sql.indexOf('VALIDATE CONSTRAINT "chat_messages_seq_not_null"');
-    const setNotNullAt = sql.indexOf('ALTER COLUMN "seq" SET NOT NULL');
-    expect(backfillAt).toBeGreaterThan(-1);
+    const statements = parseSqlStatements(sql);
+    const at = (needle: string) => statements.findIndex((statement) => statement.includes(needle));
+    const backfillAt = at('WHERE m.seq IS NULL');
+    const notValidAt = at('ADD CONSTRAINT "chat_messages_seq_not_null"');
+    const validateAt = at('VALIDATE CONSTRAINT "chat_messages_seq_not_null"');
+    const setNotNullAt = at('ALTER COLUMN "seq" SET NOT NULL');
+    expect(backfillAt).toBeGreaterThanOrEqual(0);
     expect(notValidAt).toBeGreaterThan(backfillAt);
     expect(validateAt).toBeGreaterThan(notValidAt);
     expect(setNotNullAt).toBeGreaterThan(validateAt);

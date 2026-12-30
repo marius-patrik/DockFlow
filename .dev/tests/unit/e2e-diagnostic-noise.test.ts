@@ -22,7 +22,9 @@ describe('e2e diagnostic noise', () => {
       `if (!signedIn) for (const line of authDiagnostics) console.log(\`FAIL diagnostic \${line}\`);`,
     );
     expect(
-      source.match(/FAIL diagnostic (sign-in-buttons|auth-filled|auth-after-submit)/g) ?? [],
+      flow.templates.filter((template) =>
+        /FAIL diagnostic (sign-in-buttons|auth-filled|auth-after-submit)/.test(template),
+      ),
     ).toEqual([]);
   });
 

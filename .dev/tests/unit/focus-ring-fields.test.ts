@@ -33,8 +33,14 @@ describe('field focus ring (UX §8, TODO row 42)', () => {
   });
 
   test('loaded after index.css so it wins over outline-none utilities', () => {
-    expect(entry.indexOf("import './focus-ring.css'")).toBeGreaterThan(
-      entry.indexOf("import './index.css'"),
+    // Parsed import statements in order (tsStructure imports are sorted).
+    const importLines = entry
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.startsWith('import '));
+    expect(importLines.indexOf("import './index.css';")).toBeGreaterThanOrEqual(0);
+    expect(importLines.indexOf("import './focus-ring.css';")).toBeGreaterThan(
+      importLines.indexOf("import './index.css';"),
     );
     // The shell rule this complements still covers buttons/links/tabs.
     expect(
