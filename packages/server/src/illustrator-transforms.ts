@@ -16,6 +16,11 @@ import {
   resolveEnvelopeEdit,
 } from '@dockflow/plugin-vector/functions/illustrator/envelope-edit';
 import {
+  applyPuppetPinEditToDocument,
+  puppetPinHandles,
+  resolvePuppetPinClick,
+} from '@dockflow/plugin-vector/functions/illustrator/puppet-pin-edit';
+import {
   recordTransform,
   transformAgain,
 } from '@dockflow/plugin-vector/functions/illustrator/transform-again';
@@ -407,5 +412,85 @@ export const illustratorTransformProcedures = {
       }
       const result = applyTransformToolDrag(doc(input), input.nodeIds, drag);
       return { ...result, click: null };
+    }),
+  puppetPin: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeId: id,
+        mode: z.enum(['handles', 'click', 'add', 'move', 'delete', 'reset', 'depth', 'clear']),
+        /** Document coords for click; normalised bounds coords for add/move. */
+        point: vec.optional(),
+        index: z.number().int().min(0).max(10000).optional(),
+        alt: z.boolean().optional(),
+        shift: z.boolean().optional(),
+        radius: num.min(0).max(200).optional(),
+        direction: z.enum(['forward', 'backward', 'front', 'back']).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = doc(input);
+      const node = document.nodes.find((n) => n.id === input.nodeId);
+      const effect = node?.appearance.effects?.find((e) => e.kind === 'puppet-warp');
+      const pins = effect?.kind === 'puppet-warp' ? effect.pins : [];
+      const bounds = node ? nodeBounds(node) : { x: 0, y: 0, width: 0, height: 0 };
+      if (input.mode === 'handles')
+        return {
+          document,
+          handles: puppetPinHandles(pins, bounds),
+          index: null,
+          action: 'handles',
+          refusal: node ? null : 'node-not-found',
+        };
+      if (input.mode === 'click') {
+        const click = resolvePuppetPinClick(pins, bounds, input.point ?? { x: 0, y: 0 }, {
+          alt: input.alt,
+          radius: input.radius,
+        });
+        if (click.action === 'add' && click.at) {
+          const applied = applyPuppetPinEditToDocument(document, input.nodeId, {
+            kind: 'add',
+            at: click.at,
+          });
+          return { ...applied, action: click.action };
+        }
+        if (click.action === 'delete' && click.index !== null) {
+          const applied = applyPuppetPinEditToDocument(document, input.nodeId, {
+            kind: 'delete',
+            index: click.index,
+          });
+          return { ...applied, action: click.action };
+        }
+        return {
+          document,
+          handles: puppetPinHandles(pins, bounds),
+          index: click.index,
+          action: click.action,
+          refusal: click.refusal,
+        };
+      }
+      const edit =
+        input.mode === 'add'
+          ? ({ kind: 'add', at: input.point ?? { x: 0.5, y: 0.5 } } as const)
+          : input.mode === 'move'
+            ? ({
+                kind: 'move',
+                index: input.index ?? 0,
+                to: input.point ?? { x: 0.5, y: 0.5 },
+                shift: input.shift,
+              } as const)
+            : input.mode === 'depth'
+              ? ({
+                  kind: 'depth',
+                  index: input.index ?? 0,
+                  direction: input.direction ?? 'forward',
+                } as const)
+              : input.mode === 'clear'
+                ? ({ kind: 'clear' } as const)
+                : input.mode === 'delete'
+                  ? ({ kind: 'delete', index: input.index ?? 0 } as const)
+                  : ({ kind: 'reset', index: input.index ?? 0 } as const);
+      const applied = applyPuppetPinEditToDocument(document, input.nodeId, edit);
+      return { ...applied, action: input.mode };
     }),
 };
