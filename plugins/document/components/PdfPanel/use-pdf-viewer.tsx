@@ -39,6 +39,7 @@ import type { PageSearchHighlight } from '../pdf/PdfPage';
 import { toolbarAnimatedIcon } from '../pdf/toolbar-animated-icon';
 import type { usePdfViewerCore } from './use-pdf-viewer-core';
 
+import { getDocumentHost } from '../document-host/get-document-host';
 export function usePdfViewer(core: ReturnType<typeof usePdfViewerCore>) {
   const {
     t,

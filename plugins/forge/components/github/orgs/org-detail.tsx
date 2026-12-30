@@ -36,6 +36,7 @@ import type { OrgTab, TeamSummary } from './org-types';
 import { TeamDialog } from './team-dialog';
 import { TeamPanel } from './team-panel';
 
+import { githubErrorToast } from '../github-error-toast';
 export function OrgDetail({
   org,
   navigate,

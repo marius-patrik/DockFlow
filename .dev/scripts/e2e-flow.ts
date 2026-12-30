@@ -21,6 +21,7 @@ import { pwtestDir } from './pwtest-dir';
 import { resolveChromeBin } from './resolve-chrome-bin';
 import { seedCoachMarksSeen } from './seed-coach-marks-seen';
 
+import { panelRenderVerdict } from './e2e-panels';
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();
 const chrome = resolveChromeBin();

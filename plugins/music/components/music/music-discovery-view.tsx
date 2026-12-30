@@ -13,6 +13,7 @@ import { MUSIC_HOME_SECTIONS } from '../../functions/music-settings';
 import { normaliseSections } from '../../functions/normalise-sections';
 import { orderHomeSections } from '../../functions/order-home-sections';
 
+import { getMusicHost } from '../music-host/get-music-host';
 /**
  * Music slice 15: Discover view — instant typo-tolerant global search
  * over the owned library (tracks/albums/artists/playlists, genre/year/

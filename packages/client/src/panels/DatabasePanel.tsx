@@ -69,6 +69,7 @@ import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { useAppStore } from '@/store/app-store';
 import { fetchAllKeysetItems } from '../lib/fetch-all-keyset-items';
 
+import { useTRPCClient } from '@/lib/trpc';
 export function DatabasePanel() {
   const { t } = useTranslation();
   const { data: session, isPending } = useSession();

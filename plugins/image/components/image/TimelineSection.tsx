@@ -3,6 +3,7 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { getImageHost } from '../image-host/get-image-host';
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
 const inputCls = 'w-full rounded border bg-transparent px-1 py-0.5 text-xs';

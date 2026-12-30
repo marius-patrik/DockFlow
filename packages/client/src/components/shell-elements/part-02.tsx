@@ -55,6 +55,7 @@ import {
   WindowTitleElement,
 } from './part-01';
 
+import { MusicStatusElement } from '@dockflow/plugin-music/components/MusicStatusElement';
 // Repo selector loads with the forge plugin (host registration first),
 // keeping the Repository tree out of the shell's initial bundle.
 const RepoSelector = lazy(() =>

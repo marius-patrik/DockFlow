@@ -9,6 +9,7 @@ import { useTRPCClient } from '@/lib/trpc';
 import type { SlideDeck } from '../../functions/slide-model';
 import { getSlideHost } from '../slide-host/get-slide-host';
 
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =
   'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-start text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';

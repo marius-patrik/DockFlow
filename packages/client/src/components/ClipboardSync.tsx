@@ -8,6 +8,7 @@ import {
 } from '@/lib/clipboard';
 import { useTRPCClient } from '@/lib/trpc';
 
+import { fetchAllClipboardItems } from '../lib/clipboard/fetch-all-clipboard-items';
 /** Account sync wiring for clipboard history. Kept separate from the
  * manager dialog so the dialog chunk lazy-loads on first open. */
 export function ClipboardSync() {

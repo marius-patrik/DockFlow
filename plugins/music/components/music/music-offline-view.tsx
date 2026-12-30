@@ -25,6 +25,13 @@ import {
   removeFromOfflineCache,
 } from './music-offline-cache';
 
+import { getMusicHost } from '../music-host/get-music-host';
+import { NumericInput } from '@/components/numeric-input';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
 /**
  * Music slice 19: Offline & downloads view — download albums,
  * artists, playlists, smart playlists and favourites into the

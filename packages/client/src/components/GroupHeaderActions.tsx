@@ -32,6 +32,8 @@ import {
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
+import { filterTabsByQuery } from '@dockflow/lib/panel-ux/filter-tabs-by-query';
+import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
 /**
  * Where the "+" new-tab button sits in each group tab bar
  * (`appearance.tabPlusAlignment`): 'right' (default) with the layout

@@ -339,9 +339,19 @@ export interface RemoteVaultState {
  * with the plugin absent); unregistered procedures and helpers
  * error typed.
  */
+/** Imperative client half: hosts.list paging for fetchAllHostPages. */
+export interface RemoteClient {
+  hosts: {
+    list: {
+      query: (input: { limit: number; cursor?: string }) => Promise<RemoteHostsList>;
+    };
+  };
+}
+
 export interface RemoteHost {
   useSession: () => { data: RemoteSession | null | undefined; isPending: boolean };
   useRemoteApi: () => RemoteApi;
+  useClient: () => RemoteClient;
   openPanel: (id: string) => void;
   useHostSwitcherPlaced: () => boolean;
   setAuthDialogOpen: (open: boolean) => void;

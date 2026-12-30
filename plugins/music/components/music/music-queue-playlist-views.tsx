@@ -27,6 +27,9 @@ import { removeQueueItem } from '../../functions/remove-queue-item';
 import { returnToContextIndex } from '../../functions/return-to-context-index';
 import { shuffleQueue } from '../../functions/shuffle-queue';
 
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { Button } from '@dockflow/lib/components/ui/button';
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';
   const seconds = Math.round(ms / 1000);

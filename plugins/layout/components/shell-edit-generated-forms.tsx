@@ -34,6 +34,8 @@ import { themeValue } from '@/lib/theme-value';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useSetting } from '@/lib/use-setting';
 
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import { useMemo, useState } from 'react';
 /** One settings-schema field as a form control (all field types). */
 function settingFieldControl(
   field: SettingField,

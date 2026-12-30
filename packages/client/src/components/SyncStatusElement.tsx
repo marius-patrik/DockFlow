@@ -32,6 +32,7 @@ import { useTRPCClient } from '@/lib/trpc';
 import { useSyncState } from '@/lib/use-sync-state';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
+import { noteSettingsServerVersion } from '../lib/settings-save-queue';
 const PRESENTATION: Record<SyncState, { labelKey: string; icon: typeof Cloud }> = {
   saved: { labelKey: 'dataLoss.syncSaved', icon: Cloud },
   syncing: { labelKey: 'dataLoss.syncSyncing', icon: CloudUpload },

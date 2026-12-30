@@ -8,6 +8,7 @@ import { detectDeviceKind } from '@/lib/detect-device-kind';
 import { isMusicDeviceId } from '@/lib/is-music-device-id';
 import type { MusicDeviceCommand, MusicDeviceState } from '../../functions/music-devices';
 
+import { getMusicHost } from '../music-host/get-music-host';
 export interface MusicDeviceHandlers {
   play: () => void;
   pause: () => void;

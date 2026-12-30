@@ -24,6 +24,9 @@ import { useSetting } from '@/lib/use-setting';
 import { collectLayoutDiagnostics } from '../../functions/declarative-layout/collect-layout-diagnostics';
 import { layoutElementCatalogue } from '../../functions/declarative-layout/layout-element-catalogue';
 
+import { LayoutNodeView } from './LayoutNodeView';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
+import { useMemo, useState } from 'react';
 /**
  * Declarative layout edit mode: the whole-shell tree rendered by
  * the declarative renderer, editable as data — select a node,

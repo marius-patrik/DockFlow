@@ -50,6 +50,7 @@ import { registerMonacoClipboard } from '../../functions/register-monaco-clipboa
 import { useMonacoOptions } from '../../functions/use-monaco-options';
 import { useMonacoTheme } from '../../functions/use-monaco-theme';
 
+import { getCodeHost } from '../code-host/get-code-host';
 /**
  * Code mode of the unified Document app: an empty untitled buffer,
  * immediately editable (draft kept in localStorage). Save / Save As

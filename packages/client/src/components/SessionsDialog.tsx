@@ -14,6 +14,7 @@ import { describeSessionDevice } from '@/lib/auth-form/describe-session-device';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 
+import { orderSessions } from '../lib/session/order-sessions';
 interface SessionRow {
   id: string;
   token: string;

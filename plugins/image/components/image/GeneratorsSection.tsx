@@ -5,6 +5,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getImageHost } from '../image-host/get-image-host';
 type Doc = ImageOutputs['get'];
 type Format = 'png' | 'jpeg' | 'gif' | 'svg';
 type Metadata = 'none' | 'copyright' | 'contact' | 'all';

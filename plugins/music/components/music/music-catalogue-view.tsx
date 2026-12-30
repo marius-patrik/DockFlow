@@ -10,6 +10,7 @@ import { addToWishlist } from '@/lib/add-to-wishlist';
 import type { WishlistEntry } from '@/lib/music-catalogue-depth';
 import { parseWishlist } from '@/lib/parse-wishlist';
 
+import { getMusicHost } from '../music-host/get-music-host';
 const WISHLIST_KEY = 'dockflow.music.wishlist';
 
 function loadWishlist(): WishlistEntry[] {

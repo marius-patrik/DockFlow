@@ -21,6 +21,7 @@ import { upsertDiagramCursor } from '@dockflow/plugin-diagram/functions/diagram-
 import { useReactFlow, ViewportPortal } from '@xyflow/react';
 import { useEffect, useRef, useState } from 'react';
 
+import { useCallback } from 'react';
 interface DiagramCursorLayerProps {
   documentKey: string;
   peerName: string;

@@ -11,6 +11,7 @@ import { requestMusicPlayback } from '@/lib/request-music-playback';
 import { MIX_MOODS, type MixMood } from '../../functions/music-dynamic-mixes';
 import { formatMusicDuration } from './format-music-duration';
 
+import { getMusicHost } from '../music-host/get-music-host';
 const FOLLOWED_KEY = 'dockflow.music.followedArtists';
 
 function followedArtistNames(): string[] {

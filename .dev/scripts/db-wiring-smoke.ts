@@ -95,6 +95,16 @@ import {
   workspaceMembers,
   workspaces,
 } from '../../packages/server/src/db/schema';
+import { syncCadProject } from '@dockflow/server/cad-project-metadata';
+import {
+  ensureConversationParticipant,
+  listConversationParticipants,
+} from '@dockflow/server/conversation-participants';
+import { documents, sheets } from '@dockflow/server/db/node-subtypes-schema';
+import { pdfAnnotations } from '@dockflow/server/db/pdf-schema';
+import { assignNodeTag } from '@dockflow/server/node-comments-tags';
+import { revokeShareLink } from '@dockflow/server/node-sharing';
+import { syncDocumentSubtype, syncSheetSubtype } from '@dockflow/server/node-subtypes';
 import { SETTINGS_LAYOUTS_TRANSFORM_SQL } from '../../packages/server/src/db/settings-layouts-rows-sql';
 import { stagedBulkInsert } from '../../packages/server/src/db/staged-bulk-insert';
 import { blenderScenes } from '../../packages/server/src/db/tables/blender-scenes';

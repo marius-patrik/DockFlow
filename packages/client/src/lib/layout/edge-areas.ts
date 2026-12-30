@@ -2,7 +2,7 @@
  * Secondary edge areas (panel + sidebar tab area): area definitions, open-target resolution, dock-area state helpers. Split from layout.ts; public API re-exported there.
  */
 
-import { loadLocalSettings } from '@/lib/settings';
+import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { type SecondaryPanelLocation, useAppStore } from '@/store/app-store';
 import { clampEdgeSize } from './clamp-edge-size';
 import type { EdgeAreaId } from './core';
@@ -83,6 +83,15 @@ export interface EdgeArea {
   }) => void;
   /** Persist a flipped location after a side conflict (see header). */
   persistLocation: (location: SecondaryPanelLocation) => void;
+}
+
+/** Persist a flipped location after a side conflict. Merges into the
+ * stored settings record, NOT updateSettingsValues' in-memory snapshot:
+ * conflict resolution can run during initLayout, before applySettings
+ * has loaded the user's values into that snapshot (it still holds
+ * defaults), and merging into defaults would wipe their settings. */
+function persistSetting(key: string, value: string) {
+  updateSettingsValues({ ...loadLocalSettings().values, [key]: value });
 }
 
 export const panelArea: EdgeArea = {

@@ -47,6 +47,10 @@ import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-l
 import { resolveEditModeRegion } from '@/lib/layout-edit-forms';
 import { installMotionOriginCapture } from '@/lib/motion-origin/install-motion-origin-capture';
 
+import { currentAccountEpoch } from './lib/current-account-epoch';
+import { isCurrentAccount } from './lib/is-current-account';
+import { setCurrentAccount } from './lib/set-current-account';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 // Dialogs/palette lazy-load on first open (perf budget: nothing heavy in
 // the shell chunk that is not visible at first paint).
 const RemoteServerStartupGate = lazy(() =>

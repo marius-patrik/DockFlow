@@ -4,6 +4,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { getImageHost } from '../image-host/get-image-host';
 type Doc = ImageOutputs['get'];
 type LutFormat = 'cube' | '3dl' | 'look' | 'icc';
 type PathsFormat = 'ai' | 'eps';

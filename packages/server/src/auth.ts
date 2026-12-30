@@ -12,6 +12,7 @@ import { getPasskeyConfig } from './get-passkey-config';
 import { getServerConfig } from './get-server-config';
 import { peekInviteSignupGrant } from './peek-invite-signup-grant';
 
+import { APIError } from 'better-auth/api';
 export const githubConfigured = Boolean(
   process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET,
 );

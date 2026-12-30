@@ -28,6 +28,7 @@ import {
 } from '../workflow-file';
 import { DispatchDialog, JobDetail } from './part-02';
 
+import { CheckCircle2, LoaderCircle, PlayCircle, XCircle } from 'lucide-react';
 export function RunIcon({
   status,
   conclusion,

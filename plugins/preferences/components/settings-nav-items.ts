@@ -14,6 +14,7 @@ import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
 import { prefetchPlugins } from './lazy-editors';
 import type { SettingsNavItem } from './SettingsNav';
 
+import { getPreferencesHost } from './preferences-host/get-preferences-host';
 /**
  * Settings/Appearance navigation items (ratchet split from
  * use-settings-panel): schema sections for the surface plus the

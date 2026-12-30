@@ -40,6 +40,11 @@ import { spectrumBars } from '../../functions/spectrum-bars';
 import { visualizerModeForDefault } from '../../functions/visualizer-mode-for-default';
 import { withLyricsOffset } from '../../functions/with-lyrics-offset';
 
+import { useReducedMotion } from '@/lib/use-reduced-motion';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { Button } from '@dockflow/lib/components/ui/button';
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;
   title: string;

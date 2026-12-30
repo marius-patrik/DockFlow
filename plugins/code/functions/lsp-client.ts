@@ -6,6 +6,7 @@ import {
 import { monaco } from './monaco';
 import { requestLineReveal } from './outline';
 
+import { getCodeHost } from '../components/code-host/get-code-host';
 /**
  * Editor side of LSP (.agents/plans/lsp.md): Monaco's native LSP client
  * over a WebSocket to the server-side host (/api/lsp/ws). One client

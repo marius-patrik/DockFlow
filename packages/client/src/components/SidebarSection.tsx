@@ -72,6 +72,7 @@ import { useTRPC } from '@/lib/trpc';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 import '@/store/register-explorer-host';
 
+import { TestingView } from '@dockflow/plugin-code/components/vscode/TestingView';
 // Non-default sidebar views lazy-load on first selection (perf budget:
 // GitHubBrowser pulls the whole Repository component tree).
 const GitHubBrowser = lazy(() =>

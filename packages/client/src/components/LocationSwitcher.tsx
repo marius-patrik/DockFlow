@@ -28,6 +28,8 @@ import { useOmnibarMode } from '@/lib/use-omnibar-mode';
 import { useSetting } from '@/lib/use-setting';
 import { useAppStore } from '@/store/app-store';
 
+import { fetchAllKeysetItems } from '../lib/fetch-all-keyset-items';
+import { useTRPCClient } from '@/lib/trpc';
 interface LocalDiagram {
   key: string;
   name: string;

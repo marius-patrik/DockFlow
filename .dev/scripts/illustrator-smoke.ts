@@ -1332,9 +1332,13 @@ const selection11 = {
   ...(await import('@dockflow/plugin-vector/functions/illustrator/select-inverse')),
   ...(await import('@dockflow/plugin-vector/functions/illustrator/select-same')),
 };
-const selectionTransform11 = await import(
-  '@dockflow/plugin-vector/functions/illustrator/selection-transform'
-);
+const selectionTransform11 = {
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/selection-transform')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/apply-transform-spec')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/find-by-name')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/identity-transform')),
+  ...(await import('@dockflow/plugin-vector/functions/illustrator/selection-transform-hit-test')),
+};
 const { illustratorSelectionProcedures } = await import(
   '../../packages/server/src/illustrator-selection'
 );

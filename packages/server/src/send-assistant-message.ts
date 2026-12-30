@@ -2,15 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { BridgeUser } from './assistant';
-import { bridgePaths } from './assistant-bridge-paths';
-
-async function ensureBridgeDirs(): Promise<ReturnType<typeof bridgePaths>> {
-  const dirs = bridgePaths();
-  await mkdir(dirs.inbox, { recursive: true });
-  await mkdir(dirs.outbox, { recursive: true });
-  await mkdir(dirs.processed, { recursive: true });
-  return dirs;
-}
+import { ensureBridgeDirs } from './ensure-bridge-dirs';
 
 /** Write inbox/<uuid>.json atomically (tmp file + rename in the same dir). */
 export async function sendAssistantMessage(

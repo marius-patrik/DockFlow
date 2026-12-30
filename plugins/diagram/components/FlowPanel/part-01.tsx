@@ -72,6 +72,7 @@ import { storeDiagramMode } from '../flow/store-diagram-mode';
 import { useDiagramExport } from '../flow/use-diagram-export';
 import { useFlowContributions } from '../flow/use-flow-contributions';
 
+import { getDiagramHost } from '../diagram-host/get-diagram-host';
 export function FlowPanel() {
   const { t } = useTranslation();
   const resolvedTheme = useResolvedTheme();

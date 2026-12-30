@@ -31,6 +31,8 @@ import { useInvalidateGitHub } from '../use-invalidate-git-hub';
 import { UserChip } from '../user-chip';
 import { categoryLabel } from './category-label';
 
+import { CommentCard } from '../comment-card';
+import { CommentComposer } from '../comment-composer';
 export function DiscussionDetail({
   fullName,
   number,

@@ -13,7 +13,7 @@ import {
 } from '@dockflow/lib/plugins/build-plugin-rows';
 import { reorderPluginOrder } from '@dockflow/lib/plugins/reorder-plugin-order';
 import { useSetting } from '@dockflow/lib/settings';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PluginListSections } from './PluginListSections';
@@ -32,8 +32,8 @@ import { getPreferencesHost } from './preferences-host/get-preferences-host';
  */
 export function PluginsSettings() {
   const { t } = useTranslation();
-  const _trpc = getPreferencesHost().usePreferencesApi();
-  const _queryClient = useQueryClient();
+  const trpc = getPreferencesHost().usePreferencesApi();
+  const queryClient = useQueryClient();
   const defaultScope = useSetting<string>('plugins.defaultScope');
   const showDiagnostics = useSetting<boolean>('plugins.showDiagnostics') !== false;
   const showDormant = useSetting<boolean>('plugins.showDormantChoices') !== false;
@@ -44,15 +44,24 @@ export function PluginsSettings() {
   const [search, setSearch] = useState('');
   const [accountChanged, setAccountChanged] = useState(false);
 
+  const state = useQuery(trpc.plugins.state.queryOptions());
+  const applyResult = (result: PluginStateFact) => {
+    queryClient.setQueryData(trpc.plugins.state.queryKey(), result);
+  };
   const onError = (error: { message: string }) =>
     toast.add({
       title: t('plugins.changeFailed', { defaultValue: 'Plugin change failed' }),
       description: error.message,
     });
-  const { state, setEnabled, setOrder, reset } = host.usePluginsApi({
-    onSuccess: () => undefined,
-    onError,
-  });
+  const setEnabled = useMutation(
+    trpc.plugins.setEnabled.mutationOptions({ onSuccess: applyResult, onError }),
+  );
+  const setOrder = useMutation(
+    trpc.plugins.setOrder.mutationOptions({ onSuccess: applyResult, onError }),
+  );
+  const reset = useMutation(
+    trpc.plugins.reset.mutationOptions({ onSuccess: applyResult, onError }),
+  );
   const busy = setEnabled.isPending || setOrder.isPending || reset.isPending;
 
   if (state.isPending) {

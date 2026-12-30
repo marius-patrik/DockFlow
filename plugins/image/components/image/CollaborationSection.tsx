@@ -10,6 +10,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CollabRequiredField } from './collab-required-field';
 
+import { getImageHost } from '../image-host/get-image-host';
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';

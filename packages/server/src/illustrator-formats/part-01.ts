@@ -32,6 +32,26 @@ import { z } from 'zod';
 import { jsonObjectWithinBytes } from '../json-object-within-bytes';
 import { rgb01 } from './rgb01';
 
+import {
+  appendBezierCurve,
+  closePath,
+  cmyk,
+  LineCapStyle,
+  LineJoinStyle,
+  lineTo,
+  PDFOperator,
+  PDFOperatorNames,
+  popGraphicsState,
+  pushGraphicsState,
+  setDashPattern,
+  setFillingCmykColor,
+  setFillingRgbColor,
+  setLineCap,
+  setLineJoin,
+  setLineWidth,
+  setStrokingCmykColor,
+  setStrokingRgbColor,
+} from 'pdf-lib';
 export const documentInput = jsonObjectWithinBytes(4 * 1024 * 1024);
 
 export const marksInput = z

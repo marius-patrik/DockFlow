@@ -31,6 +31,7 @@ import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import type { PDFDocumentProxy } from '../functions/pdf-engine';
 import { HoverAnimatedIcon } from './pdf/hover-animated-icon';
 
+import { getDocumentHost } from './document-host/get-document-host';
 /**
  * PDF tools drawer for the Document panel: page management
  * (reorder/delete/rotate/split/merge), AcroForm fill, redaction and

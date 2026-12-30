@@ -21,6 +21,10 @@ import { shouldResume } from '../../functions/should-resume';
 import type { Playable } from './shared';
 import type { MusicPanelCore } from './use-music-panel-core';
 
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { toast } from '@dockflow/lib/components/ui/toast';
 export function useMusicPanelPlayback(ctx: MusicPanelCore) {
   const {
     t,

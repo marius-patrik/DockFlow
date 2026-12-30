@@ -11,6 +11,8 @@ import { formatTimestamp } from '@/lib/music-social-format-timestamp';
 import { parseShareLink } from '@/lib/parse-share-link';
 import { parseTimestamp } from '@/lib/parse-timestamp';
 
+import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
+import { getMusicHost } from '../music-host/get-music-host';
 /**
  * Music slice 17: Share & social view — per-surface privacy profile,
  * share-link creation (track/album/playlist, start-at timestamp,

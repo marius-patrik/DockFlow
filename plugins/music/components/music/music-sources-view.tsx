@@ -8,6 +8,7 @@ import { classifyIngestFiles } from '@/lib/classify-ingest-files';
 import { LIBRARY_SOURCE_KINDS, type LibrarySourceKind } from '@/lib/music-library-sources';
 import { planChunkedUpload } from '@/lib/plan-chunked-upload';
 
+import { getMusicHost } from '../music-host/get-music-host';
 function fileToBase64(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

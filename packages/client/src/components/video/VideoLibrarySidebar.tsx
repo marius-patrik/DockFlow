@@ -42,6 +42,7 @@ import type { RemoteCommand } from '@/lib/video-extensions';
 import { VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
 import { fetchAllKeysetPages } from '../../lib/fetch-all-keyset-pages';
 
+import { useTRPCClient } from '@/lib/trpc';
 /** Video library sidebar (slice 3): scan, continue watching, library
  * grid/list, playlists + smart playlists, bookmarks for current file. */
 

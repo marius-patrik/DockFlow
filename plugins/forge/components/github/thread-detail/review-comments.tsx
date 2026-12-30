@@ -40,6 +40,8 @@ import {
 } from '../shared';
 import { CommentTools, EditThread, ThreadMeta } from '../thread-meta';
 
+import { Plus } from '@dockflow/plugin-keychain/components/icon';
+import { ArrowLeft } from 'lucide-react';
 export function BackBar({
   fullName,
   tab,

@@ -40,6 +40,23 @@ import { useAppStore } from '@/store/app-store';
 import { navigateShellPanelHistory } from '../lib/navigate-shell-panel-history';
 import { runToolbarAction } from '../lib/run-toolbar-action';
 
+import { requestLineReveal } from '../lib/request-line-reveal';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  EDITOR_ACTION_COMMANDS,
+  runEditorAction,
+} from '@dockflow/plugin-code/functions/editor-actions';
+import { EDITOR_GROUP_LAYOUTS } from '@dockflow/plugin-code/functions/editor-group-layout';
+import { toggleEditorViewSetting } from '@dockflow/plugin-code/functions/editor-options/toggle-editor-view-setting';
+import {
+  SNIPPETS_PATH,
+  SNIPPETS_TEMPLATE,
+} from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
+import {
+  WORKSPACE_SYMBOL_QUERY,
+  parseWorkspaceSymbolResults,
+} from '@dockflow/plugin-code/functions/symbols/parse-workspace-symbol-results';
+import { parseWorkspaceTasks } from '@dockflow/plugin-code/functions/tasks/parse-workspace-tasks';
 export type ShellHelpSection =
   'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report' | null;
 

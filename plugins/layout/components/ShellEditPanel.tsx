@@ -55,6 +55,10 @@ import { useSetting } from '@/lib/use-setting';
 import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { DeclarativeLayoutEditor } from './declarative-layout/DeclarativeLayoutEditor';
 
+import { setSelectedShellInstance } from '@dockflow/lib/shell-host/set-selected-shell-instance';
+import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
+import { useSelectedShellInstance } from '@dockflow/lib/shell-host/use-selected-shell-instance';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
 function PaletteItem({ elementId }: { elementId: string }) {
   const def = SHELL_ELEMENT_MAP.get(elementId);
   const config = useShellLayoutConfig();

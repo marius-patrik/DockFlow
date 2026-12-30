@@ -20,6 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { isWirelessOutput } from '@/lib/is-wireless-output';
 import type { MusicDeviceKind } from '../../functions/music-devices';
 
+import { getMusicHost } from '../music-host/get-music-host';
 /**
  * Music slice 18: Devices & remote control view — every signed-in
  * client heartbeating to the Connect registry, remote transport +

@@ -24,6 +24,8 @@ import type { PdfSidebarTab } from '../pdf/PdfSidebar';
 import { wrappedAnimatedIcon } from '../pdf/wrapped-animated-icon';
 import { clampScale } from './clamp-scale';
 
+import { getDocumentHost } from '../document-host/get-document-host';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 export type ZoomMode = 'fit-width' | 'fit-page' | 'custom';
 
 export const DEFAULT_PAGE = { width: 612, height: 792 };

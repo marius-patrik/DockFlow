@@ -32,6 +32,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
 import type { ImagePanelState } from './use-image-panel';
+import { ImagePanelNavigator } from '@/panels/ImagePanelNavigator';
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
   const { t } = useTranslation();
   const [showNavigator, setShowNavigator] = useState(false);

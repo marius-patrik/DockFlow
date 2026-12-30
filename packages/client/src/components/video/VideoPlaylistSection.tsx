@@ -42,6 +42,7 @@ import {
 import { chapterStepTarget } from '@/lib/video-playlist-chapter-step-target';
 import { fetchAllKeysetPages } from '../../lib/fetch-all-keyset-pages';
 
+import { useTRPCClient } from '@/lib/trpc';
 /** Video slice 13 (parity §11 + §14): playlist table (virtualised,
  * column sort, filter, drag-reorder, duplicates, dead-entry clean,
  * metadata edit, M3U/XSPF export + multi-format import), play queue

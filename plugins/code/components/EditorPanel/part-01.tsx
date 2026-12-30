@@ -62,6 +62,7 @@ import { useMonacoOptions } from '../../functions/use-monaco-options';
 import { useMonacoTheme } from '../../functions/use-monaco-theme';
 import { buildEditorStatusItems } from '../editor-status-items';
 
+import { getCodeHost } from '../code-host/get-code-host';
 export type RevealableEditor = {
   revealLineInCenter: (line: number) => void;
   setPosition: (position: { lineNumber: number; column: number }) => void;

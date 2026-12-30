@@ -76,6 +76,8 @@ import { FilterBuilder } from './filter-builder';
 import { RowFormDialog } from './row-form-dialog';
 import { useInvalidateDb } from './use-invalidate-db';
 
+import { exportProgress as exportProgressCalc } from '@dockflow/lib/panel-ux/export-progress';
+import { useTRPCClient } from '@/lib/trpc';
 // Row copy in every format (TSV/CSV/JSON/Markdown), shared by the
 // clipboard menu, context menu and focused-cell toolbar actions.
 function copyRowLabel(format: RowCopyFormat): string {

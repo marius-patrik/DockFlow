@@ -9,6 +9,7 @@ import type { FollowedArtist } from '@/lib/music-enrichment';
 import { parseFollowedArtists } from '@/lib/parse-followed-artists';
 import { toggleFollowedArtist } from '@/lib/toggle-followed-artist';
 
+import { getMusicHost } from '../music-host/get-music-host';
 /**
  * Music slice 16: Enrichment view — artist pages (bio/image from
  * Wikidata/Wikipedia, discography completeness + missing albums vs
