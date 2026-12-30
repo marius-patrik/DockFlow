@@ -94,6 +94,7 @@
         "src/tab-sizing.ts",
         "src/theme-import/*.ts",
         "src/theme-registry.ts",
+        "src/theme-var-usage-data.ts",
         "src/theme-registry/*.ts",
         "src/theme-schedule/*.ts",
         "src/theme-stack.ts",
@@ -178,6 +179,10 @@
     },
     "plugins/terminal": {
       "entry": ["components/TerminalPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/appearance": {
+      "entry": ["components/AppearancePanel.tsx", "components/ThemeEditor.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

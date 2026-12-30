@@ -60,6 +60,7 @@
         "@dnd-kit/sortable": "^10.0.0",
         "@dnd-kit/utilities": "^3.2.2",
         "@dockflow/lib": "workspace:*",
+        "@dockflow/plugin-appearance": "workspace:*",
         "@dockflow/plugin-code": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
@@ -220,6 +221,15 @@
       },
       "devDependencies": {
         "@types/qrcode": "^1.5.6",
+      },
+    },
+    "plugins/appearance": {
+      "name": "@dockflow/plugin-appearance",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "cn": "^0.5.2",
+        "react": "^19.3.1",
       },
     },
     "plugins/code": {
@@ -485,6 +495,8 @@
     "@dockflow/client": ["@dockflow/client@workspace:packages/client"],
 
     "@dockflow/lib": ["@dockflow/lib@workspace:packages/lib"],
+
+    "@dockflow/plugin-appearance": ["@dockflow/plugin-appearance@workspace:plugins/appearance"],
 
     "@dockflow/plugin-code": ["@dockflow/plugin-code@workspace:plugins/code"],
 

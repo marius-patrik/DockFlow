@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { accentInk } from '../../../packages/client/src/lib/contrast/accent-ink';
-import { checkContrast } from '../../../packages/client/src/lib/contrast/check-contrast';
-import { contrastPairs } from '../../../packages/client/src/lib/contrast/contrast-pairs';
 import { contrastRatio } from '../../../packages/client/src/lib/contrast/contrast-ratio';
-import { fixContrast } from '../../../packages/client/src/lib/contrast/fix-contrast';
-import { resolveVarColor } from '../../../packages/client/src/lib/contrast/resolve-var-color';
+import { checkContrast } from '../../../packages/lib/src/contrast/check-contrast';
+import { contrastPairs } from '../../../packages/lib/src/contrast/contrast-pairs';
+import { fixContrast } from '../../../packages/lib/src/contrast/fix-contrast';
+import { resolveVarColor } from '../../../packages/lib/src/contrast/resolve-var-color';
 
 const vars = (entries: Record<string, string>) => new Map(Object.entries(entries));
 

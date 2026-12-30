@@ -25,7 +25,7 @@ const EXCLUDED = [
   'packages/client/src/components/react-bits/',
   'packages/client/src/i18n/',
   'packages/lib/src/theme-registry.ts',
-  'packages/client/src/lib/theme-var-usage-data.ts',
+  'packages/lib/src/theme-var-usage-data.ts',
 ];
 
 /** Count metrics: occurrences of a hardcoded form. */

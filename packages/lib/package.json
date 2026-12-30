@@ -402,6 +402,10 @@
       "types": "./src/terminal-sessions/*.ts",
       "default": "./src/terminal-sessions/*.ts"
     },
+    "./theme-var-usage-data": {
+      "types": "./src/theme-var-usage-data.ts",
+      "default": "./src/theme-var-usage-data.ts"
+    },
     "./package.json": "./package.json",
     "./progress/*": {
       "types": "./src/progress/*.ts",

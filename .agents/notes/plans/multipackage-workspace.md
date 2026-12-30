@@ -113,7 +113,17 @@ session, imperative translation, background-task notification,
 browser-tab opening and new-session tabs reach the panel through
 a typed terminal-host registry the client registers before the
 panel loads, and resolved theme/active panel come from the lib
-shell host. Issue #319.
+shell host; appearance tranche (2026-12-30) moved the Appearance
+panel, theme editor + structured var editor and the theme-var
+functions (classify/parse/serialize/history) into
+`plugins/appearance` (`@dockflow/plugin-appearance`) importing
+`@dockflow/lib/...` directly, with the shell closure (contrast
+check/fix/pairs/resolve, normalize-search-text, the generated
+theme-var usage index, ui switch/separator) moved into
+`packages/lib` outright; the shell-owned settings surface reaches
+the panel through a typed appearance-host registry the client
+registers before the panel loads, and the resolved theme comes
+from the lib shell host. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

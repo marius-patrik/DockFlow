@@ -1,4 +1,4 @@
-import type { ThemeVariable } from '@/lib/theme';
+import type { ThemeVariable } from '@dockflow/lib/theme';
 import type { ThemeVarClassification } from './types';
 
 const ENUM_OPTIONS: [suffix: string, options: string[]][] = [

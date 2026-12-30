@@ -9,7 +9,9 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
  * Nav hover/focus prefetches them so the click still feels instant.
  */
 export const ThemeEditor = lazy(() =>
-  import('@/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
+  import('@dockflow/plugin-appearance/components/ThemeEditor').then((module) => ({
+    default: module.ThemeEditor,
+  })),
 );
 export const ProfileStackEditor = lazy(() =>
   import('@/components/ProfileStackEditor').then((module) => ({
@@ -33,7 +35,8 @@ export const PluginsSettings = lazy(() =>
 );
 export const prefetchPlugins = () => void import('@/components/settings/PluginsSettings');
 export const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
-export const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
+export const prefetchThemeEditor = () =>
+  void import('@dockflow/plugin-appearance/components/ThemeEditor');
 export const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
 export const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
 export const prefetchJsonView = () => {

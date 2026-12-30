@@ -633,7 +633,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   offers one-click fix; profile stack preview before apply. (Live
   per-var + summary warnings over the declared pairs; each failing
   pair carries a Fix button writing the smallest foreground blend
-  that reaches AA — `packages/client/src/lib/contrast/fix-contrast.ts`, undoable
+  that reaches AA — `packages/lib/src/contrast/fix-contrast.ts`, undoable
   through the editor history. Profile cards preview their colour
   layer as a swatch strip before Apply —
   `packages/client/src/lib/profile-preview/profile-preview-swatches.ts`, unset vars
@@ -1265,7 +1265,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   apply live to the shell with per-var + summary WCAG contrast
   warnings; edits land in the user override layer, built-in profiles
   duplicate before editing; undo/redo history over theme edits incl.
-  presets (`packages/client/src/lib/theme-var-editor/theme-edit-history.ts`);
+  presets (`plugins/appearance/functions/theme-edit-history.ts`);
   unit tests ux-checklist-d.)
 - [x] **P2** Settings history/audit: what changed, when, by which layer;
   one-click revert. (Preferences → History records every change at

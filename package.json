@@ -12,9 +12,9 @@
     "plugins/sheet",
     "plugins/image",
     "plugins/vector",
-    "plugins/code"
     "plugins/code",
-    "plugins/terminal"
+    "plugins/terminal",
+    "plugins/appearance"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

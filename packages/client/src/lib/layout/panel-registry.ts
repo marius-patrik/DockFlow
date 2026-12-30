@@ -241,9 +241,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'appearance',
     titleKey: 'appearance',
     loader: () =>
-      import('@/panels/AppearancePanel').then((module) => ({
-        default: module.AppearancePanel,
-      })),
+      import('@/store/register-appearance-host')
+        .then(() => import('@dockflow/plugin-appearance/components/AppearancePanel'))
+        .then((module) => ({ default: module.AppearancePanel })),
     loadingLabel: 'Loading appearance…',
   },
   layout: {
@@ -443,7 +443,10 @@ export type { PrefetchStrategy };
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
   settings: () => import('@/panels/SettingsPanel'),
-  appearance: () => import('@/panels/AppearancePanel'),
+  appearance: () =>
+    import('@/store/register-appearance-host').then(
+      () => import('@dockflow/plugin-appearance/components/AppearancePanel'),
+    ),
   git: () => import('@/panels/GitPanel'),
   terminal: () =>
     import('@/store/register-terminal-host').then(

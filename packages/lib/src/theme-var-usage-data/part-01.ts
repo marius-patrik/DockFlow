@@ -337,8 +337,16 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 3,
     },
     {
+      area: 'diagram',
+      count: 2,
+    },
+    {
       area: 'lib',
       count: 2,
+    },
+    {
+      area: 'sheet',
+      count: 1,
     },
   ],
   '--badge-font-size': [
@@ -379,6 +387,10 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 6,
+    },
+    {
+      area: 'diagram',
+      count: 3,
     },
     {
       area: 'lib',

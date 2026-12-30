@@ -1,4 +1,4 @@
-import { normalizeSearchText } from '../palette/normalize-search-text';
+import { normalizeSearchText } from '@dockflow/lib/palette/normalize-search-text';
 
 /**
  * Letters NFD does not decompose into base + combining mark, folded by

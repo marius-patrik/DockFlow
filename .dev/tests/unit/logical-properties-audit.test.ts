@@ -43,7 +43,7 @@ const CONVERTED_SURFACES = [
   'packages/client/src/components/ui/progress.tsx',
   'packages/client/src/components/ui/scroll-area.tsx',
   'packages/lib/src/components/ui/select.tsx',
-  'packages/client/src/components/ui/switch.tsx',
+  'packages/lib/src/components/ui/switch.tsx',
   'packages/client/src/components/ui/table.tsx',
   'packages/client/src/components/ui/tabs.tsx',
   'packages/lib/src/components/ui/toast.tsx',
@@ -811,7 +811,7 @@ describe('logical properties audit (PLAN 54)', () => {
     // Parsed class-token sets: exact utility tokens, not substrings.
     const tokens = (surface: string) =>
       new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
-    expect(tokens('packages/client/src/components/ui/switch.tsx')).toContain(
+    expect(tokens('packages/lib/src/components/ui/switch.tsx')).toContain(
       'rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]',
     );
     const toast = tokens('packages/lib/src/components/ui/toast.tsx');
