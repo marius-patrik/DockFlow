@@ -1,7 +1,7 @@
 # Keep PR branches rebased onto their base + formatted, bot-pushed
 # ( auto-rebase dev branches if no conflicts,
 # via bot push, formatting also bot push).
-# Contract: .agents/plans/ci-up-to-date-branches.md
+# Contract: .agents/requirements/ci-up-to-date-branches.md
 # Automatic on push to dev/main: every open non-draft same-repo PR
 # targeting the pushed base whose head is behind is rebased onto the
 # base tip when conflict-free (conflicts abort, label needs-rebase).
