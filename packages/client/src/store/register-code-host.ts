@@ -1,4 +1,7 @@
-import type { CodeClient, CodeTrpc } from '@dockflow/plugin-code/components/code-host/code-host-types';
+import type {
+  CodeClient,
+  CodeTrpc,
+} from '@dockflow/plugin-code/components/code-host/code-host-types';
 import { registerCodeHost } from '@dockflow/plugin-code/components/code-host/register-code-host';
 import type { AppRouter } from '@dockflow/server/trpc';
 import { useSession } from '@/lib/auth-client';
@@ -33,9 +36,7 @@ type _FilesProceduresExist =
   ? true
   : never;
 type _GitProceduresExist = 'blame' | 'status' extends keyof AppRouter['git'] ? true : never;
-type _LspProceduresExist = 'servers' | 'diagnostics' extends keyof AppRouter['lsp']
-  ? true
-  : never;
+type _LspProceduresExist = 'servers' | 'diagnostics' extends keyof AppRouter['lsp'] ? true : never;
 const _proceduresExist: [_FilesProceduresExist, _GitProceduresExist, _LspProceduresExist] = [
   true,
   true,

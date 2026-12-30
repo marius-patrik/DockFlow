@@ -1,7 +1,11 @@
+import {
+  registerMonacoClipboard,
+  useMonacoOptions,
+  useMonacoTheme,
+} from '@dockflow/plugin-code/functions/monaco';
 import Editor from '@monaco-editor/react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
 
 /**
  * Monaco half of the GitHub file view, in its own module so code.tsx

@@ -1,12 +1,18 @@
 /** Part 2 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
-import Editor from '@monaco-editor/react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Save, SaveAll } from 'lucide-react';
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FilePenLine, FileText, FolderOpen, Redo, Undo } from '@dockflow/lib/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  FilePenLine,
+  FileText,
+  FolderOpen,
+  Redo,
+  Undo,
+} from '@dockflow/lib/components/AnimatedIcon';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
 import { PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {
@@ -27,14 +33,9 @@ import {
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { registerFallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/register-fallback-document-symbols';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
-import { getCodeHost } from '../code-host/get-code-host';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
 import { focusOmnibar } from '@dockflow/lib/omnibar';
 import { useSetting } from '@dockflow/lib/settings';
-import { registerSnippetCompletions } from '@dockflow/plugin-code/functions/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { untitledStorageKey } from '@dockflow/lib/workbench-options/untitled-storage-key';
 import {
@@ -44,6 +45,19 @@ import {
   useEditorOmnibar,
   useUserSnippets,
 } from '@dockflow/plugin-code/components/EditorPanel/part-01';
+import { registerFallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/register-fallback-document-symbols';
+import {
+  registerMonacoClipboard,
+  useMonacoOptions,
+  useMonacoTheme,
+} from '@dockflow/plugin-code/functions/monaco';
+import { registerSnippetCompletions } from '@dockflow/plugin-code/functions/snippets/register-snippet-completions';
+import Editor from '@monaco-editor/react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { Save, SaveAll } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getCodeHost } from '../code-host/get-code-host';
 
 /**
  * Code mode of the unified Document app: an empty untitled buffer,

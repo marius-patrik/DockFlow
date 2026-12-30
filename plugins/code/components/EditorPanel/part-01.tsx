@@ -1,23 +1,14 @@
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
-import Editor, { DiffEditor } from '@monaco-editor/react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Save } from 'lucide-react';
-import { type RefObject, useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FilePenLine, FileText, Lock, Redo, Undo } from '@dockflow/lib/components/AnimatedIcon';
-import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
-import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/editor-external-change-banner';
-import { buildEditorStatusItems } from '@dockflow/plugin-code/components/editor-status-items';
-import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
-import { toast } from '@dockflow/lib/components/ui/toast';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { externalChangeState } from '@dockflow/plugin-code/functions/editor/external-change-state';
+import { FilePenLine, FileText, Lock, Redo, Undo } from '@dockflow/lib/components/AnimatedIcon';
 import {
-  dispatchEditorAction,
-  registerEditorActions,
-} from '@dockflow/plugin-code/functions/editor-actions';
-import { editorScrollSync } from '@dockflow/plugin-code/functions/editor-scroll-sync/editor-scroll-sync';
+  isUnauthorized,
+  PanelError,
+  PanelLoading,
+  SignInRequired,
+} from '@dockflow/lib/components/PanelStates';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import {
   type CursorState,
   type EditorEncoding,
@@ -25,25 +16,10 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@dockflow/lib/editor-status';
-import { registerFallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/register-fallback-document-symbols';
 import { formatBlameDecoration } from '@dockflow/lib/git-blame/format-blame-decoration';
-import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@dockflow/plugin-code/functions/lsp-client';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
 import { fileSearchSuggestions, useOmnibarContribution } from '@dockflow/lib/omnibar';
-import {
-  consumePendingReveal,
-  REVEAL_LINE_EVENT,
-  type RevealLineRequest,
-  scanSymbols,
-} from '@dockflow/plugin-code/functions/outline';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
-import { parseCodeSnippets, SNIPPETS_PATH } from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
-import {
-  registerSnippetCompletions,
-  setUserSnippets,
-} from '@dockflow/plugin-code/functions/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
-import { getCodeHost } from '../code-host/get-code-host';
 import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
@@ -63,6 +39,46 @@ import {
 import { parseFileAssociations } from '@dockflow/lib/workbench-options/parse-file-associations';
 import { resolveFilesEncoding } from '@dockflow/lib/workbench-options/resolve-files-encoding';
 import { findMatchRanges } from '@dockflow/lib/workspace-search/find-match-ranges';
+import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
+import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/editor-external-change-banner';
+import { buildEditorStatusItems } from '@dockflow/plugin-code/components/editor-status-items';
+import { externalChangeState } from '@dockflow/plugin-code/functions/editor/external-change-state';
+import {
+  dispatchEditorAction,
+  registerEditorActions,
+} from '@dockflow/plugin-code/functions/editor-actions';
+import { editorScrollSync } from '@dockflow/plugin-code/functions/editor-scroll-sync/editor-scroll-sync';
+import { registerFallbackDocumentSymbols } from '@dockflow/plugin-code/functions/editor-symbols/register-fallback-document-symbols';
+import {
+  ensureLspClient,
+  lspServerForLanguage,
+  workspaceFileUri,
+} from '@dockflow/plugin-code/functions/lsp-client';
+import {
+  registerMonacoClipboard,
+  useMonacoOptions,
+  useMonacoTheme,
+} from '@dockflow/plugin-code/functions/monaco';
+import {
+  consumePendingReveal,
+  REVEAL_LINE_EVENT,
+  type RevealLineRequest,
+  scanSymbols,
+} from '@dockflow/plugin-code/functions/outline';
+import {
+  parseCodeSnippets,
+  SNIPPETS_PATH,
+} from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
+import {
+  registerSnippetCompletions,
+  setUserSnippets,
+} from '@dockflow/plugin-code/functions/snippets/register-snippet-completions';
+import Editor, { DiffEditor } from '@monaco-editor/react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Save } from 'lucide-react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getCodeHost } from '../code-host/get-code-host';
 
 export type RevealableEditor = {
   revealLineInCenter: (line: number) => void;

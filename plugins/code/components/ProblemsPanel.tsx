@@ -1,15 +1,20 @@
+import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
+import {
+  isUnauthorized,
+  PanelError,
+  PanelLoading,
+  SignInRequired,
+} from '@dockflow/lib/components/PanelStates';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
+import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
 import { useQuery } from '@tanstack/react-query';
 import { CircleAlert, CircleCheck, Info, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
-import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
-import { Button } from '@dockflow/lib/components/ui/button';
 import { getCodeHost } from './code-host/get-code-host';
-import { useOmnibarContribution } from '@dockflow/lib/omnibar';
-import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
-import { useToolbarContributions } from '@dockflow/lib/toolbar';
-import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 
 /**
  * Problems panel (.agents/notes/plans/lsp.md slice 2): every diagnostic from the

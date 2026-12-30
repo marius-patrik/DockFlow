@@ -1,10 +1,10 @@
-import { Copy } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
+import { writeClipboardText } from '@dockflow/lib/clipboard';
 import { ChevronRight } from '@dockflow/lib/components/AnimatedIcon';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { writeClipboardText } from '@dockflow/lib/clipboard';
 import { editorBreadcrumbSegments } from '@dockflow/plugin-code/functions/editor-breadcrumb-segments';
+import { Copy } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { getCodeHost } from './code-host/get-code-host';
 
 /**

@@ -1,9 +1,16 @@
-import type { IconPackFile, IconPackIcon, IconPackMapping } from '@dockflow/lib/icon-pack/icon-pack-types';
+import type {
+  IconPackFile,
+  IconPackIcon,
+  IconPackMapping,
+} from '@dockflow/lib/icon-pack/icon-pack-types';
 import { PRODUCT_ICON_PANELS } from '@dockflow/lib/icon-pack/product-icon-panels';
 import { slugifyIconId } from '@dockflow/lib/icon-pack/slugify-icon-id';
 import { sanitizeSvg } from '@dockflow/lib/sanitize-svg';
 import { fontGlyphIcon } from '@dockflow/plugin-code/functions/vscode-format/font-glyph-icon';
-import type { ParsedVsCodeIconTheme, VsCodeIconThemeKind } from '@dockflow/plugin-code/functions/vscode-format/icon-theme-document';
+import type {
+  ParsedVsCodeIconTheme,
+  VsCodeIconThemeKind,
+} from '@dockflow/plugin-code/functions/vscode-format/icon-theme-document';
 
 const MAX_ICONS = 512;
 

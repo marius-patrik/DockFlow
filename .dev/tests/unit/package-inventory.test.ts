@@ -86,7 +86,8 @@ describe('package inventory over the real client tree', () => {
       // diagram, layout, sheet, code and browser are fully extracted into
       // plugins/: no client file maps to them any more.
       ...PLUGIN_NAMES.filter(
-        (name) => name !== 'diagram' &&
+        (name) =>
+          name !== 'diagram' &&
           name !== 'layout' &&
           name !== 'sheet' &&
           name !== 'code' &&

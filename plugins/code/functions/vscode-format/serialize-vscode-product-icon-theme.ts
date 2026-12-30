@@ -1,6 +1,9 @@
 import { parseIconMappings } from '@dockflow/lib/icon-pack/parse-icon-mappings';
 import { buildIconDefinitions } from '@dockflow/plugin-code/functions/vscode-format/build-icon-definitions';
-import { buildWoffFont, type WoffGlyph } from '@dockflow/plugin-code/functions/vscode-format/build-woff-font';
+import {
+  buildWoffFont,
+  type WoffGlyph,
+} from '@dockflow/plugin-code/functions/vscode-format/build-woff-font';
 import type { SerializedVsCodeIconTheme } from '@dockflow/plugin-code/functions/vscode-format/icon-theme-document';
 import { svgGlyphContours } from '@dockflow/plugin-code/functions/vscode-format/svg-glyph-contours';
 

@@ -1,9 +1,9 @@
-import type * as monaco from 'monaco-editor';
-import { buildMonacoTokenRules } from '@dockflow/plugin-code/functions/build-monaco-token-rules';
-import { buildMonacoWidgetColors } from '@dockflow/plugin-code/functions/build-monaco-widget-colors';
 import { mixColors } from '@dockflow/lib/color/mix-colors';
 import { withAlpha } from '@dockflow/lib/color/with-alpha';
+import { buildMonacoTokenRules } from '@dockflow/plugin-code/functions/build-monaco-token-rules';
+import { buildMonacoWidgetColors } from '@dockflow/plugin-code/functions/build-monaco-widget-colors';
 import { monacoThemePalette } from '@dockflow/plugin-code/functions/monaco-theme-palette';
+import type * as monaco from 'monaco-editor';
 
 /**
  * Monaco theme derived from the shell palette. The --editor-* variables

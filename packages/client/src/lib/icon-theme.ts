@@ -10,6 +10,7 @@
  * file/product icon themes), contract .agents/notes/plans/styling-icon-pack.md.
  */
 
+import { ensureIconThemeFonts } from '@dockflow/plugin-code/functions/vscode-format/ensure-icon-theme-fonts';
 import { useEffect } from 'react';
 import { parseIconMappings } from '@/lib/icon-pack/parse-icon-mappings';
 import {
@@ -19,7 +20,6 @@ import {
 import { sanitizeSvg } from '@/lib/sanitize-svg';
 import { useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
-import { ensureIconThemeFonts } from '@dockflow/plugin-code/functions/vscode-format/ensure-icon-theme-fonts';
 
 export { sanitizeSvg };
 

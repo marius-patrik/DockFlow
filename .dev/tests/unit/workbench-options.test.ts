@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { parseYaml } from '@/lib/parse-yaml';
-import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
 } from '@dockflow/lib/workbench-options/apply-file-save-options';
+import { parseYaml } from '@/lib/parse-yaml';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {

@@ -1,7 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import { cn } from 'cn';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import {
   Check,
   ChevronDown,
@@ -16,9 +14,6 @@ import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
-import { getCodeHost } from '../code-host/get-code-host';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
 import {
@@ -40,6 +35,11 @@ import {
   type TestRunMode,
   type TestRunner,
 } from '@dockflow/plugin-code/functions/vscode-testing';
+import { useQuery } from '@tanstack/react-query';
+import { cn } from 'cn';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getCodeHost } from '../code-host/get-code-host';
 
 const PREFS_KEY = 'dockflow-vscode-testing-prefs-v1';
 const RUNNERS: TestRunner[] = ['bun', 'vitest', 'jest', 'node'];
