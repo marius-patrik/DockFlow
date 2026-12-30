@@ -64,8 +64,10 @@ import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-w
 import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
+import { restoreNode } from '../../packages/server/src/node-trash';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
+import { syncNodeIdentity } from '../../packages/server/src/nodes-writer';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
 import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
 import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
@@ -690,6 +692,108 @@ try {
       leafMove.version === 2 &&
       subtreeAfterMove.map((row) => row.id).join(',') === `${treeRootId},${treeChildId}`,
   );
+  // --- Unique live sibling names (database.md §1/§11, 0039) -------
+  const siblingBase = `Sibling-${suffix}`;
+  const [siblingRoot] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: siblingBase })
+    .returning({ id: nodes.id });
+  let duplicateCode = '';
+  try {
+    await db.insert(nodes).values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: siblingBase.toLowerCase(),
+    });
+  } catch (error) {
+    duplicateCode =
+      (error as { code?: string }).code ??
+      (error as { cause?: { code?: string } }).cause?.code ??
+      '';
+  }
+  check(
+    'duplicate live root sibling name refused by the partial unique index',
+    duplicateCode === '23505',
+    duplicateCode,
+  );
+  const [trashedTwin] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: siblingBase,
+      deletedAt: new Date(),
+    })
+    .returning({ id: nodes.id });
+  check('trashed twin keeps the reused name storable', Boolean(trashedTwin?.id));
+  const restoreConflict = trashedTwin
+    ? await restoreNode(db, { ownerId: userId, nodeId: trashedTwin.id })
+    : null;
+  check(
+    'restore over a live sibling is a named name-conflict',
+    restoreConflict?.restored === false &&
+      restoreConflict.reason === 'name-conflict' &&
+      restoreConflict.conflictId === siblingRoot?.id,
+  );
+  const syncName = `SyncDup-${suffix}`;
+  const syncFirstId = await syncNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'diagram',
+    sourceId: 910001,
+    name: syncName,
+    workspaceId: workspace.id,
+  });
+  const syncSecondId = await syncNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'diagram',
+    sourceId: 910002,
+    name: syncName,
+    workspaceId: workspace.id,
+  });
+  await syncNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'diagram',
+    sourceId: 910002,
+    name: syncName,
+    workspaceId: workspace.id,
+  });
+  const syncRows = await db
+    .select({ id: nodes.id, name: nodes.name })
+    .from(nodes)
+    .where(eq(nodes.ownerId, userId));
+  const syncNames = new Map(syncRows.map((row) => [row.id, row.name]));
+  check(
+    'writer sync allocates suffixed sibling names and re-sync is stable',
+    syncNames.get(syncFirstId) === syncName && syncNames.get(syncSecondId) === `${syncName} (2)`,
+    `${syncNames.get(syncFirstId)} / ${syncNames.get(syncSecondId)}`,
+  );
+  const [moveDest] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'folder',
+      name: `MoveDest-${suffix}`,
+    })
+    .returning({ id: nodes.id });
+  if (!moveDest) throw new Error('move destination seed failed');
+  await db.insert(nodes).values({
+    ownerId: userId,
+    workspaceId: workspace.id,
+    parentId: moveDest.id,
+    kind: 'document',
+    name: siblingBase,
+  });
+  const conflictMove = siblingRoot
+    ? await moveNode(db, { ownerId: userId, nodeId: siblingRoot.id, newParentId: moveDest.id })
+    : null;
+  check(
+    'move into a folder holding the same live name is a named name-conflict',
+    conflictMove?.moved === false && conflictMove.reason === 'name-conflict',
+  );
+
   // --- Search projection shape (database.md §1/§23): node FK, trgm --
   // search_chunks carries a real node_id FK (cascade on purge), the
   // pg_trgm title index and the generated weighted tsvector; the

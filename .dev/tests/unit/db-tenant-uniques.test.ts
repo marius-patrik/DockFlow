@@ -130,8 +130,6 @@ describe('tenant uniques inventory completeness (row 9)', () => {
         derived.push(`${table.name}:pk(${pk.join(',')})`);
       }
     }
-    // The promote candidate is a non-unique index today, by design.
-    derived.push('nodes_live_parent_lower_name_idx');
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
     expect(UNIQUE_INVENTORY).toHaveLength(51);
   });
@@ -145,7 +143,16 @@ describe('tenant uniques inventory completeness (row 9)', () => {
         continue;
       }
       if (entry.disposition === 'promote-to-unique') {
-        expect(entry.columns).toEqual(['owner_id', 'parent_id', 'lower(name)']);
+        // Owner-keyed partial unique since migration 0039; the two
+        // expression columns are asserted by name here because the
+        // schema-config walk cannot spell coalesce/lower.
+        expect(entry.columns).toEqual([
+          'owner_id',
+          "coalesce(parent_id, '00000000-0000-0000-0000-000000000000'::uuid)",
+          'lower(name)',
+        ]);
+        const unique = table?.uniques.find((candidate) => candidate.name === entry.name);
+        expect(unique?.partial, entry.name).toBe(true);
         continue;
       }
       const unique = table?.uniques.find((candidate) => candidate.name === entry.name);

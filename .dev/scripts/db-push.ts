@@ -176,6 +176,20 @@ if (import.meta.main) {
       if (seqShape.rows[0]?.has_seq && seqShape.rows[0]?.has_counter) {
         await pool.query(DB_PUSH_CHAT_SEQ_BACKFILL_SQL);
       }
+      // Unique live sibling names (migration 0039): dedupe live
+      // duplicate sibling names before drizzle-kit promotes
+      // nodes_live_parent_lower_name_idx to the partial unique
+      // index, or the push fails creating it over existing data.
+      // Guarded to databases that already carry the nodes table.
+      const nodesShape = await pool.query(
+        `select to_regclass('public.nodes') is not null as has_nodes`,
+      );
+      if (nodesShape.rows[0]?.has_nodes) {
+        const { NODE_SIBLING_DEDUPE_SQL } = await import(
+          '../../packages/server/src/db/node-sibling-dedupe-sql'
+        );
+        await pool.query(NODE_SIBLING_DEDUPE_SQL);
+      }
     }
     const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'push', ...process.argv.slice(2)], {
       stdin: 'inherit',

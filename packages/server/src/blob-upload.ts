@@ -21,6 +21,11 @@ import {
 } from './blob-store';
 import { type DerivativeKind, derivativeKindsForUpload } from './jobs/derivative-plan';
 import { enqueueMediaDerivative } from './jobs/enqueue-media-derivative';
+import {
+  allocateNodeSiblingName,
+  liveSiblingNamesLower,
+  lockNodeSiblingScope,
+} from './node-sibling-name';
 import type { requireDb } from './procedure';
 
 /**
@@ -188,13 +193,18 @@ export async function uploadBlob(
 
     let nodeId = input.nodeId;
     if (!nodeId) {
+      // Unique live sibling names (§1): a second upload of the same
+      // filename gets the next free root name, never an index error.
+      await lockNodeSiblingScope(tx, input.userId);
+      const taken = await liveSiblingNamesLower(tx, { ownerId: input.userId, parentId: null });
+      const name = allocateNodeSiblingName(taken, input.name?.trim() || sha256.slice(0, 12));
       const [node] = await tx
         .insert(nodes)
         .values({
           ownerId: input.userId,
           workspaceId: input.workspaceId,
           kind: 'file',
-          name: input.name?.trim() || sha256.slice(0, 12),
+          name,
         })
         .returning({ id: nodes.id });
       if (!node) throw new BlobUploadError('CONFLICT', 'node creation failed');
