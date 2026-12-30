@@ -237,7 +237,7 @@ export const musicAnalysisProcedures = {
               )
             : and(eq(musicTracks.userId, userId), eq(musicTracks.residency, 'server')),
         )
-        .orderBy(desc(musicTracks.createdAt))
+        .orderBy(desc(musicTracks.createdAt), desc(musicTracks.id))
         .limit(input.limit);
       const job: AnalysisJob = {
         total: rows.length,

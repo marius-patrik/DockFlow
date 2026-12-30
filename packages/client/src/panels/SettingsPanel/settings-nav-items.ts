@@ -16,6 +16,7 @@ import {
   prefetchContextMenuEditor,
   prefetchJsonView,
   prefetchLanguageServers,
+  prefetchPlugins,
   prefetchProfileEditor,
   prefetchThemeEditor,
 } from './lazy-editors';
@@ -158,6 +159,14 @@ export function settingsNavItems({
       active: tab === 'language-servers',
       onSelect: () => setTab('language-servers'),
       prefetch: prefetchLanguageServers,
+    },
+    {
+      id: 'view-plugins',
+      group: 'Advanced',
+      label: 'Plugins',
+      active: tab === 'plugins',
+      onSelect: () => setTab('plugins'),
+      prefetch: prefetchPlugins,
     },
     {
       id: 'view-shell-layout',

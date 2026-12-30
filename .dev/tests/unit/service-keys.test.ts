@@ -2,26 +2,20 @@ import { describe, expect, test } from 'bun:test';
 import { githubPatCreateUrl } from '../../../packages/client/src/lib/github-pat/github-pat-create-url';
 import { normalizeGithubPat } from '../../../packages/client/src/lib/github-pat/normalize-github-pat';
 import { aiProviderConfigRecord } from '../../../packages/client/src/lib/service-keys/ai-provider-config-record';
-import {
-  buildAudioscrobblerParams,
-  buildListenBrainzPayload,
-} from '../../../packages/client/src/lib/service-keys/build-scrobble-payload';
+import { buildAudioscrobblerParams } from '../../../packages/client/src/lib/service-keys/build-audioscrobbler-params';
+import { buildListenBrainzPayload } from '../../../packages/client/src/lib/service-keys/build-listenbrainz-payload';
+import { decodeOpenSubtitlesCredential } from '../../../packages/client/src/lib/service-keys/decode-opensubtitles-credential';
+import { decodeScrobbleCredential } from '../../../packages/client/src/lib/service-keys/decode-scrobble-credential';
+import { encodeOpenSubtitlesCredential } from '../../../packages/client/src/lib/service-keys/encode-opensubtitles-credential';
+import { encodeScrobbleCredential } from '../../../packages/client/src/lib/service-keys/encode-scrobble-credential';
 import { normalizeServiceKeyValue } from '../../../packages/client/src/lib/service-keys/normalize-service-key-value';
 import { openSubtitlesConfigRecord } from '../../../packages/client/src/lib/service-keys/opensubtitles-config-record';
-import {
-  decodeOpenSubtitlesCredential,
-  encodeOpenSubtitlesCredential,
-} from '../../../packages/client/src/lib/service-keys/opensubtitles-credential';
 import { parseAcoustIdResponse } from '../../../packages/client/src/lib/service-keys/parse-acoustid-response';
 import { parseFpcalcOutput } from '../../../packages/client/src/lib/service-keys/parse-fpcalc-output';
 import { resolveAiProviderConfig } from '../../../packages/client/src/lib/service-keys/resolve-ai-provider-config';
 import { resolveOpenSubtitlesConfig } from '../../../packages/client/src/lib/service-keys/resolve-opensubtitles-config';
 import { resolveScrobbleConfig } from '../../../packages/client/src/lib/service-keys/resolve-scrobble-config';
 import { scrobbleConfigRecord } from '../../../packages/client/src/lib/service-keys/scrobble-config-record';
-import {
-  decodeScrobbleCredential,
-  encodeScrobbleCredential,
-} from '../../../packages/client/src/lib/service-keys/scrobble-credential';
 import { isScrobbleService } from '../../../packages/client/src/lib/service-keys/scrobble-service';
 import { serviceKeyHint } from '../../../packages/client/src/lib/service-keys/service-key-hint';
 import { isServiceKeyService } from '../../../packages/client/src/lib/service-keys/service-key-types';
@@ -308,8 +302,11 @@ describe('OpenSubtitles service key (row 7)', () => {
       { apiKey: 'key-123456', username: 'viewer', password: 'pw' },
       rejected,
     );
-    expect(failed.ok).toBe(false);
-    expect(failed.message).not.toContain('key-123456');
-    expect(failed.message).not.toContain('pw');
+    expect(failed).toEqual({
+      ok: false,
+      searchReady: false,
+      downloadReady: false,
+      message: 'OpenSubtitles login failed (403): check the API key, username and password.',
+    });
   });
 });

@@ -219,7 +219,8 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   box checked + verified. KiCad stack Clipper2/custom router/ngspice/three.js/OCCT,
   `kicad.*` auto-MCP, `.dev/scripts/kicad-smoke.ts`; Blender server-side `packages/client/src/lib/blender/`;
   Fusion OCCT worker. Document includes code mode + content
-  controls (contracts `document-code-merge.md`, `document-content-controls.md` in plans/).
+  controls (module requirements `document-code-merge.md`,
+  `document-content-controls.md` in `.agents/notes/requirements/`).
 - **Record the maintainer's Dockflow messages verbatim**:
   every Dockflow-related message from the maintainer appended same-turn to
   `.agents/notes/requests/YYYY-MM-DD.md` (format + redaction rules in its
@@ -336,7 +337,7 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
 - **Tests prove what the app does:** a test asserts a positive
   behaviour/outcome through the real API — the value returned, state
   reached, output produced, error raised for bad input. It never asserts
-  mere absence (`not.toContain` on source/labels, count-0 for a removed
+  mere absence (`not.toContain`/`not.toHaveProperty`, count-0 for a removed
   thing, banned-string/regex pins). Removing a feature deletes its code and
   its tests; the rule + diff review carry "it stays gone". Where absence is
   the behaviour (filtering, redaction, escaping, rejection), assert the
@@ -441,7 +442,12 @@ human only for irreversible risk.
   surfaced via `reportCaughtError`/`fireAndForget` or carries a reason
   comment at the site, and each triage tranche adds its scope to the
   gate. A nonzero count is a TODO item to fix, never a baseline
-  to pin. Arbitrary-number gates (file-size, coverage %, bundle/latency
+  to pin. Source-snippet test pins and catalogue floors are gated
+  at zero (`.dev/tests/unit/source-pin-budget.test.ts`,
+  `.dev/tests/unit/catalogue-floor-budget.test.ts`); absence
+  assertions (`not.toContain`/`not.toMatch`/`not.toHaveProperty`)
+  are gated at zero by `.dev/tests/unit/source-pin-audit.test.ts`.
+  Arbitrary-number gates (file-size, coverage %, bundle/latency
   budgets) do not exist — measure and report, do the best. Size/complexity
   limits warn only; one function per file is the convention, measured
   and reported in verify static (`.dev/scripts/one-function-report.ts`,

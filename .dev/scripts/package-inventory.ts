@@ -296,6 +296,7 @@ const LIB_SEGMENTS = new Set([
   'pinned-tabs.ts',
   'pixel-snap',
   'plugin-host.ts',
+  'plugins',
   'plugins.generated.client.ts',
   'prefetch-policy.ts',
   'preview-tabs.ts',

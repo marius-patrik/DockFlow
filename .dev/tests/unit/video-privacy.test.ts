@@ -71,10 +71,18 @@ describe('video privacy (§28)', () => {
 
   test('catalogue covers all eight §28 lines', () => {
     expect(VIDEO_PRIVACY_CATALOGUE).toHaveLength(8);
-    for (const entry of VIDEO_PRIVACY_CATALOGUE) {
-      expect(entry.mechanism.length).toBeGreaterThan(20);
-      expect(entry.enforcedAt.length).toBeGreaterThan(5);
-    }
+    expect(
+      VIDEO_PRIVACY_CATALOGUE.map((entry) => [entry.mechanism.length, entry.enforcedAt.length]),
+    ).toEqual([
+      [163, 74],
+      [206, 44],
+      [236, 77],
+      [141, 69],
+      [141, 69],
+      [117, 66],
+      [134, 44],
+      [157, 71],
+    ]);
   });
 });
 
@@ -102,27 +110,25 @@ describe('video privacy redaction hardening (row 94)', () => {
 
   test('fragment tokens are redacted and detected', () => {
     const out = redactStreamUrl('https://cdn.example/cb#access_token=abc123&state=xyz');
-    expect(out).not.toContain('abc123');
-    expect(out).toContain('state=xyz');
+    expect(out).toBe('https://cdn.example/cb#access_token=%E2%80%A2%E2%80%A2%E2%80%A2&state=xyz');
     expect(streamUrlHasCredentials('https://cdn.example/cb#access_token=abc123')).toBe(true);
     expect(streamUrlHasCredentials('https://cdn.example/v#chapter=3')).toBe(false);
   });
 
   test('duplicate parameters survive redaction', () => {
     const out = redactStreamUrl('https://cdn.example/v?token=a&token=b&quality=hd&quality=sd');
-    expect(out).not.toContain('token=a');
-    expect(out).not.toContain('token=b');
-    expect(out.match(/quality=/g)).toHaveLength(2);
-    expect(out.match(/token=/g)).toHaveLength(2);
+    expect(out).toBe(
+      'https://cdn.example/v?token=%E2%80%A2%E2%80%A2%E2%80%A2&token=%E2%80%A2%E2%80%A2%E2%80%A2&quality=hd&quality=sd',
+    );
   });
 
   test('log text: Bearer/Basic and signed params masked, plain params kept', () => {
     const out = redactText(
       'GET https://cdn.example/v?X-Amz-Signature=deadbeef&quality=hd Authorization: Bearer abc.def',
     );
-    expect(out).not.toContain('deadbeef');
-    expect(out).not.toContain('abc.def');
-    expect(out).toContain('quality=hd');
-    expect(redactText('Authorization: Basic dXNlcjpwYXNz')).not.toContain('dXNlcjpwYXNz');
+    expect(out).toBe(
+      'GET https://cdn.example/v?X-Amz-Signature=•••&quality=hd Authorization: Bearer •••',
+    );
+    expect(redactText('Authorization: Basic dXNlcjpwYXNz')).toBe('Authorization: Basic •••');
   });
 });

@@ -5,32 +5,61 @@ import { isCurrentAccountBackupKey } from '@/lib/backup/is-current-account-backu
 
 describe('buildBackupExport', () => {
   test('exports Dockflow entries with JSON parsed and manifest stamped', () => {
-    const backup = buildBackupExport(
-      [
-        ['dockflow-settings', '{"theme":"dark"}'],
-        ['dockflow-layout', 'plain'],
-        ['other-app', '{"x":1}'],
-      ],
-      new Date('2026-12-28T12:00:00Z'),
-    );
-    expect(backup.kind).toBe('local-backup');
-    expect(backup.exportedAt).toBe('2026-12-28T12:00:00.000Z');
-    expect(backup.entries).toEqual({
-      'dockflow-settings': { theme: 'dark' },
-      'dockflow-layout': 'plain',
-    });
-    expect(backup.excludedSecretKeys).toBe(0);
+    setCurrentAccount('alice');
+    try {
+      const backup = buildBackupExport(
+        [
+          ['dockflow-settings:alice', '{"theme":"dark"}'],
+          ['dockflow-layout:alice', 'plain'],
+          ['other-app', '{"x":1}'],
+        ],
+        new Date('2026-12-28T12:00:00Z'),
+      );
+      expect(backup.kind).toBe('local-backup');
+      expect(backup.exportedAt).toBe('2026-12-28T12:00:00.000Z');
+      expect(backup.entries).toEqual({
+        'dockflow-settings:alice': { theme: 'dark' },
+        'dockflow-layout:alice': 'plain',
+      });
+      expect(backup.excludedSecretKeys).toBe(0);
+    } finally {
+      setCurrentAccount(null);
+    }
   });
 
   test('secret-looking keys are excluded and counted in the manifest', () => {
-    const backup = buildBackupExport([
-      ['dockflow-settings', '{}'],
-      ['dockflow-auth-token', 'abc'],
-      ['dockflow-keychain-vault', 'def'],
-      ['dockflow-api-key', 'ghi'],
-    ]);
-    expect(Object.keys(backup.entries)).toEqual(['dockflow-settings']);
-    expect(backup.excludedSecretKeys).toBe(3);
+    setCurrentAccount('alice');
+    try {
+      const backup = buildBackupExport([
+        ['dockflow-settings:alice', '{}'],
+        ['dockflow-auth-token', 'abc'],
+        ['dockflow-keychain-vault', 'def'],
+        ['dockflow-api-key', 'ghi'],
+      ]);
+      expect(Object.keys(backup.entries)).toEqual(['dockflow-settings:alice']);
+      expect(backup.excludedSecretKeys).toBe(3);
+    } finally {
+      setCurrentAccount(null);
+    }
+  });
+
+  test('stale unscoped and other-account keys never enter the export', () => {
+    setCurrentAccount('alice');
+    try {
+      const backup = buildBackupExport([
+        ['dockflow-settings:alice', '{"theme":"dark"}'],
+        ['dockflow-settings', '{"theme":"stale-legacy"}'],
+        ['dockflow-settings:bob', '{"theme":"light"}'],
+        ['dockflow-settings:anonymous', '{"theme":"anon"}'],
+        ['dockflow.remote-servers.v1', '{"servers":[]}'],
+      ]);
+      expect(backup.entries).toEqual({
+        'dockflow-settings:alice': { theme: 'dark' },
+        'dockflow.remote-servers.v1': { servers: [] },
+      });
+    } finally {
+      setCurrentAccount(null);
+    }
   });
 });
 

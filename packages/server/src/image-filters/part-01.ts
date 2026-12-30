@@ -1,3 +1,4 @@
+import { clonePixels, type PixelData, quantizer } from '../image-depth';
 import type { GalleryFilterId } from '../image-filter-gallery';
 
 export type ClassicFilterId =
@@ -79,7 +80,6 @@ export interface SmartFilter {
   opacity: number;
 }
 
-export const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 /** Deterministic PRNG (mulberry32) so noise/render filters replay identically. */
@@ -97,7 +97,7 @@ export function rng(seed: number) {
 export type Raw = { data: Buffer; width: number; height: number };
 
 export function sampleBilinear(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   x: number,
@@ -118,10 +118,11 @@ export function sampleBilinear(
 }
 
 /** Separable convolution with a 1-D kernel (edge-clamped), RGB only. */
-export function separable(src: Buffer, w: number, h: number, kernel: number[]): Buffer {
+export function separable(src: PixelData, w: number, h: number, kernel: number[]): PixelData {
+  const q = quantizer(src);
   const r = (kernel.length - 1) / 2;
-  const tmp = Buffer.from(src);
-  const out = Buffer.from(src);
+  const tmp = clonePixels(src);
+  const out = clonePixels(src);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
@@ -131,7 +132,7 @@ export function separable(src: Buffer, w: number, h: number, kernel: number[]): 
           const xx = Math.max(0, Math.min(w - 1, x + k));
           sum += src[(y * w + xx) * 4 + c]! * kernel[k + r]!;
         }
-        tmp[i + c] = clamp(sum);
+        tmp[i + c] = q(sum);
       }
     }
   for (let y = 0; y < h; y++)
@@ -143,7 +144,7 @@ export function separable(src: Buffer, w: number, h: number, kernel: number[]): 
           const yy = Math.max(0, Math.min(h - 1, y + k));
           sum += tmp[(yy * w + x) * 4 + c]! * kernel[k + r]!;
         }
-        out[i + c] = clamp(sum);
+        out[i + c] = q(sum);
       }
     }
   return out;
@@ -168,16 +169,17 @@ export function boxKernel(radius: number): number[] {
 }
 
 export function convolve(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   kernel: number[],
   scale: number,
   offset: number,
-): Buffer {
+): PixelData {
+  const q = quantizer(src);
   const size = Math.round(Math.sqrt(kernel.length));
   const r = (size - 1) / 2;
-  const out = Buffer.from(src);
+  const out = clonePixels(src);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
@@ -189,21 +191,21 @@ export function convolve(
             const yy = Math.max(0, Math.min(h - 1, y + ky));
             sum += src[(yy * w + xx) * 4 + c]! * kernel[(ky + r) * size + (kx + r)]!;
           }
-        out[i + c] = clamp(sum / (scale || 1) + offset);
+        out[i + c] = q(sum / (scale || 1) + offset);
       }
     }
   return out;
 }
 
 export function medianFilter(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   radius: number,
   threshold = 0,
-): Buffer {
+): PixelData {
   const r = Math.max(1, Math.min(10, Math.round(radius)));
-  const out = Buffer.from(src);
+  const out = clonePixels(src);
   const window: number[] = [];
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -223,33 +225,35 @@ export function medianFilter(
 }
 
 export function remap(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   map: (x: number, y: number) => [number, number],
-): Buffer {
-  const out = Buffer.from(src);
+): PixelData {
+  const q = quantizer(src);
+  const out = clonePixels(src);
   const px = [0, 0, 0, 0];
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const [sx, sy] = map(x, y);
       sampleBilinear(src, w, h, sx, sy, px);
       const i = (y * w + x) * 4;
-      for (let c = 0; c < 4; c++) out[i + c] = clamp(px[c]!);
+      for (let c = 0; c < 4; c++) out[i + c] = q(px[c]!);
     }
   return out;
 }
 
 export function cellFilter(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   cell: number,
   mode: 'average' | 'jitter' | 'points',
   seed: number,
-): Buffer {
+): PixelData {
+  const q = quantizer(src);
   const size = Math.max(2, Math.round(cell));
-  const out = Buffer.from(src);
+  const out = clonePixels(src);
   const rand = rng(seed);
   for (let cy = 0; cy < h; cy += size)
     for (let cx = 0; cx < w; cx += size) {
@@ -285,7 +289,7 @@ export function cellFilter(
         for (let x = cx; x < x1; x++) {
           const i = (y * w + x) * 4;
           if (mode === 'points' && Math.hypot(x - px, y - py) > size / 2) continue;
-          for (let c = 0; c < 4; c++) out[i + c] = clamp(avg[c]!);
+          for (let c = 0; c < 4; c++) out[i + c] = q(avg[c]!);
         }
     }
   return out;
@@ -293,12 +297,13 @@ export function cellFilter(
 
 /** Value-noise fBm for Clouds / Difference Clouds (seeded, tileable-ish). */
 export function clouds(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   seed: number,
   difference: boolean,
-): Buffer {
+): PixelData {
+  const q = quantizer(src);
   const rand = rng(seed);
   const grids: { size: number; values: Float32Array }[] = [];
   for (let octave = 0; octave < 5; octave++) {
@@ -307,7 +312,7 @@ export function clouds(
     for (let i = 0; i < values.length; i++) values[i] = rand();
     grids.push({ size, values });
   }
-  const out = Buffer.from(src);
+  const out = clonePixels(src);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       let value = 0;
@@ -328,7 +333,7 @@ export function clouds(
         amp /= 2;
       }
       const i = (y * w + x) * 4;
-      const v = clamp(value * 255);
+      const v = q(value * 255);
       for (let c = 0; c < 3; c++) out[i + c] = difference ? Math.abs(src[i + c]! - v) : v;
       out[i + 3] = 255;
     }

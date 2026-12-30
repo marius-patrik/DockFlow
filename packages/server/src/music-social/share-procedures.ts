@@ -147,7 +147,7 @@ export const musicSocialShareProcedures = {
       .select()
       .from(musicShares)
       .where(eq(musicShares.userId, ctx.session.user.id))
-      .orderBy(desc(musicShares.createdAt))
+      .orderBy(desc(musicShares.createdAt), desc(musicShares.id))
       .limit(200);
     const likes = rows.length
       ? await db

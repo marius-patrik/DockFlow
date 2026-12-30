@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseCss } from '../../scripts/css-rules';
 
 /**
  * Structural standards: no page titles in app surfaces, and legacy icon
@@ -26,7 +27,12 @@ describe('standards audit', () => {
   });
 
   test('legacy icon classes all bucket into the three tokens', () => {
-    const css = read('packages/client/src/index.css');
-    expect(css).toMatch(/\[class\*="size-"\][^{]*\{[^}]*width:\s*var\(--icon-size-lg\)/);
+    const css = parseCss(read('packages/client/src/index.css'));
+    const bucket = css.rules.find(
+      (rule) =>
+        rule.selector.includes('[class*="size-"]') &&
+        !rule.selector.includes(':not([class*="size-"])'),
+    );
+    expect(bucket?.declarations.width).toBe('var(--icon-size-lg)');
   });
 });

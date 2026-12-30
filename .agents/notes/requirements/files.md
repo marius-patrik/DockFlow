@@ -61,7 +61,6 @@ carry PR screenshots of the live client.
 
 - [PRD §5.1](../../PRD.md) · [VS Code requirements](vscode.md)
 - Plans: [repo selector](../plans/repo-selector.md),
-  [file nesting](../plans/vscode-file-nesting.md),
   [global toolbar](../plans/global-toolbar.md)
 - Decisions: [0007 hook/contribution systems](../decisions/0007-hook-contribution-systems.md),
   [0008 omnibar contributions](../decisions/0008-omnibar-contributions.md),

@@ -10,6 +10,7 @@ import {
   diagramCursorColor,
   diagramCursorInitials,
 } from '@/lib/diagram-cursors/diagram-cursor';
+import { leaveDiagramCursorMessage } from '@/lib/diagram-cursors/leave-diagram-cursor-message';
 import { parseDiagramCursorMessage } from '@/lib/diagram-cursors/parse-diagram-cursor-message';
 import {
   pruneDiagramCursors,
@@ -78,18 +79,32 @@ export function DiagramCursorLayer({ documentKey, peerName }: DiagramCursorLayer
       () => setCursors((previous) => pruneDiagramCursors(previous, Date.now(), staleMs)),
       1000,
     );
+    const sendLeave = () =>
+      channel?.postMessage(
+        leaveDiagramCursorMessage({
+          peerId: peerIdRef.current,
+          name: peerName,
+          documentKey,
+          updatedAt: Date.now(),
+        }),
+      );
+    // Closing the window never runs React cleanup; pagehide is the last
+    // chance to drop this peer instead of leaving a ghost cursor behind
+    // until the stale prune. The channel stays open so a bfcache
+    // restore re-announces on the next pointer move.
+    window.addEventListener('pagehide', sendLeave);
     return () => {
+      window.removeEventListener('pagehide', sendLeave);
       window.clearInterval(prune);
-      const leave: DiagramCursor = {
+      sendLeave();
+      relay.send('leave', {
         peerId: peerIdRef.current,
         name: peerName,
         documentKey,
         x: 0,
         y: 0,
         updatedAt: Date.now(),
-      };
-      channel?.postMessage({ kind: 'leave', ...leave });
-      relay.send('leave', leave);
+      });
       channel?.close();
       channelRef.current = null;
       relay.close();

@@ -82,7 +82,23 @@ describe('vector preferences (§23 slice 29)', () => {
 
   test('search folds diacritics and matches labels/keywords', () => {
     expect(searchPreferences('').length).toBe(preferenceFieldCount());
-    expect(searchPreferences('smart guide').length).toBeGreaterThanOrEqual(5);
+    expect(searchPreferences('smart guide').map((f) => f.key)).toEqual([
+      'guideColor',
+      'guideStyle',
+      'gridlineEvery',
+      'subdivisions',
+      'gridsInBack',
+      'smartGuides',
+      'smartGuideLabels',
+      'constructionGuides',
+      'objectHighlighting',
+      'spacingGuides',
+      'smartGuideColor',
+      'transformToolGuides',
+      'anchorPathLabels',
+      'measurementLabels',
+      'glyphGuides',
+    ]);
     expect(searchPreferences('keyboard').map((f) => f.key)).toContain('keyboardIncrement');
     expect(searchPreferences('zzzz')).toEqual([]);
   });

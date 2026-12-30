@@ -140,7 +140,7 @@ describe('live effects', () => {
     const marks = applyGeometryEffect(subpaths, defaultEffect('crop-marks'), bounds);
     expect(marks?.length).toBe(subpaths.length + 8);
     const scribble = applyGeometryEffect(subpaths, defaultEffect('scribble'), bounds);
-    expect((scribble ?? []).length).toBeGreaterThan(3);
+    expect((scribble ?? []).length).toBe(15);
   });
 
   test('puppet warp pins deform toward the moved pin', () => {
@@ -307,7 +307,7 @@ describe('svg export', () => {
     doc = applyEffectToSelection(doc, ['a'], defaultEffect('drop-shadow'));
     doc = makeBlend(doc, ['a', 'b'], { ...defaultBlend(), steps: 2 });
     const svg = exportSvg(doc);
-    expect((svg.match(/<path/g) ?? []).length).toBeGreaterThan(4);
+    expect((svg.match(/<path/g) ?? []).length).toBe(10);
     expect(svg).toContain('rasterEffectsResolution');
   });
 });

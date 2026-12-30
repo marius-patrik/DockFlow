@@ -64,7 +64,7 @@ export const browserRouter = t.router({
                 )
               : eq(browserHistory.userId, ctx.session.user.id),
           )
-          .orderBy(desc(browserHistory.lastVisitedAt))
+          .orderBy(desc(browserHistory.lastVisitedAt), desc(browserHistory.id))
           .limit(input?.limit ?? 100);
         return rows.map(historyRow);
       }),
@@ -111,7 +111,7 @@ export const browserRouter = t.router({
           .select({ id: browserHistory.id, lastVisitedAt: browserHistory.lastVisitedAt })
           .from(browserHistory)
           .where(eq(browserHistory.userId, userId))
-          .orderBy(desc(browserHistory.lastVisitedAt))
+          .orderBy(desc(browserHistory.lastVisitedAt), desc(browserHistory.id))
           .limit(1)
           .offset(5000);
         if (stale[0]) {
@@ -151,7 +151,11 @@ export const browserRouter = t.router({
         .select()
         .from(browserBookmarks)
         .where(eq(browserBookmarks.userId, ctx.session.user.id))
-        .orderBy(browserBookmarks.sortOrder, desc(browserBookmarks.createdAt));
+        .orderBy(
+          browserBookmarks.sortOrder,
+          desc(browserBookmarks.createdAt),
+          desc(browserBookmarks.id),
+        );
       return rows.map(bookmarkRow);
     }),
     add: protectedProcedure
@@ -226,7 +230,7 @@ export const browserRouter = t.router({
         .select()
         .from(browserDownloads)
         .where(eq(browserDownloads.userId, ctx.session.user.id))
-        .orderBy(desc(browserDownloads.createdAt))
+        .orderBy(desc(browserDownloads.createdAt), desc(browserDownloads.id))
         .limit(200);
       return rows.map(downloadRow);
     }),

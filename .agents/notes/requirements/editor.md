@@ -97,7 +97,6 @@ processing on the server.
 - PRD §5.2, §5.21: [`../../PRD.md`](../../PRD.md)
 - Requirements: [`vscode.md`](vscode.md)
 - Plans: [`../plans/lsp.md`](../plans/lsp.md),
-  [`../plans/vscode-search-editor.md`](../plans/vscode-search-editor.md),
   [`../plans/vscode-workbench-behaviour.md`](../plans/vscode-workbench-behaviour.md),
   [`../plans/global-toolbar.md`](../plans/global-toolbar.md)
 - Decisions: [`../decisions/0031-lsp-host-editor-and-agents.md`](../decisions/0031-lsp-host-editor-and-agents.md),

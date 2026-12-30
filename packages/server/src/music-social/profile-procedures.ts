@@ -120,13 +120,13 @@ export const musicSocialProfileProcedures = {
           .select()
           .from(musicHistory)
           .where(eq(musicHistory.userId, target))
-          .orderBy(desc(musicHistory.playedAt))
+          .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
           .limit(500),
         db
           .select()
           .from(musicShares)
           .where(eq(musicShares.userId, target))
-          .orderBy(desc(musicShares.createdAt))
+          .orderBy(desc(musicShares.createdAt), desc(musicShares.id))
           .limit(100),
       ]);
       return {

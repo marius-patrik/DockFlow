@@ -13,7 +13,7 @@ import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
  * normalised DocumentDrawing model; the node view renders the pure
  * engine's SVG at real cm size with wrap/align/rotation, and HTML
  * carries `data-document-drawing` JSON so export agrees with the
- * editor. Contract: .agents/notes/plans/document-draw.md.
+ * editor. Contract: .agents/notes/requirements/document-draw.md.
  */
 export const DocumentDrawingNode = Node.create({
   name: 'documentDrawing',

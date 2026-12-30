@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseCss } from '../../scripts/css-rules';
 
 const root = join(import.meta.dir, '..', '..', '..');
-const css = readFileSync(join(root, 'packages/client/src/index.css'), 'utf8');
+const sheet = parseCss(readFileSync(join(root, 'packages/client/src/index.css'), 'utf8'));
 const bar = readFileSync(
   join(root, 'packages/client/src/components/PinnedApps/part-02.tsx'),
   'utf8',
 );
-const omnibar = readFileSync(join(root, 'packages/client/src/components/Omnibar.tsx'), 'utf8');
 
 /**
  * Regression (2026-12-28 screenshot): typing in the bottom
@@ -21,27 +21,23 @@ const omnibar = readFileSync(join(root, 'packages/client/src/components/Omnibar.
  */
 describe('activity-bar omnibar stacking', () => {
   test('horizontal activity bar never clips the omnibar dropdown', () => {
-    const rule = css.match(
-      /\[data-pinned-surface="activity-bar-horizontal"\]\[data-rail-overflow\] \{([^}]*)\}/,
-    );
-    expect(rule?.[1]).toContain('overflow: visible');
-    // No clipping rule may target the horizontal bar itself.
     expect(
-      css.match(
-        /\[data-pinned-surface="activity-bar-horizontal"\]\[data-rail-overflow="scroll"\]/g,
-      ) ?? [],
-    ).toEqual([]);
+      sheet.declaration(
+        '[data-pinned-surface="activity-bar-horizontal"][data-rail-overflow]',
+        'overflow',
+      ),
+    ).toBe('visible');
+    // No clipping rule may target the horizontal bar itself.
+    const clipping = sheet.rules.filter(
+      (rule) =>
+        rule.selector.includes('[data-pinned-surface="activity-bar-horizontal"]') &&
+        ['hidden', 'auto', 'scroll'].includes(rule.declarations.overflow ?? ''),
+    );
+    expect(clipping).toEqual([]);
   });
 
-  test('rail overflow scrolls/clips on the inner rail, not the bar', () => {
-    expect(bar).toContain("railOverflow === 'scroll'");
-    expect(bar).toContain('overflow-x-auto overflow-y-hidden');
-    expect(bar).toContain("railOverflow === 'menu'");
-  });
-
-  test('dropdown stays at menu layer above floating windows (z-40)', () => {
-    expect(omnibar).toContain("showDropdown && 'z-50'");
-    expect(css).toContain('--dv-overlay-z-index: 40');
+  test('dropdown stays above floating windows (overlay z-40)', () => {
+    expect(sheet.customProperties.get('--dv-overlay-z-index')).toBe('40');
   });
 
   test('command (start) button sits left of the omnibar', () => {

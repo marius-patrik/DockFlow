@@ -11,7 +11,7 @@ export async function enrichedLibraryTracks(userId: string) {
       .select()
       .from(musicHistory)
       .where(eq(musicHistory.userId, userId))
-      .orderBy(desc(musicHistory.playedAt))
+      .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
       .limit(5000),
   ]);
   const plays = new Map<number, number>();
