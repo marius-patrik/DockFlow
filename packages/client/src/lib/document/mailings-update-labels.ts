@@ -24,13 +24,13 @@ export interface LabelCellRef {
 
 export interface UpdateLabelsOptions {
   /** Source label cell, 0-based. Defaults to the top-left label. */
-  source?: LabelCellRef;
+  source?: LabelCellRef | undefined;
   /** Next Record marker prefixed to propagated labels. */
-  nextRecordMarker?: string;
+  nextRecordMarker?: string | undefined;
   /** Text between the marker and the propagated body. */
-  separator?: string;
+  separator?: string | undefined;
   /** False propagates the bare body (same label on the full page). */
-  advanceRecord?: boolean;
+  advanceRecord?: boolean | undefined;
 }
 
 export interface UpdateLabelsResult {

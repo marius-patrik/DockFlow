@@ -342,7 +342,7 @@ export function resolveExtensionColors(
   registry: ExtensionColorRegistry,
   options: {
     kind: ExtensionColorThemeKind;
-    themeName?: string;
+    themeName?: string | undefined;
     customizations?: unknown;
   },
 ): ExtensionColorResolution {
@@ -409,9 +409,9 @@ export function resolveExtensionColors(
 
 /** One-shot plan: build the registry and resolve it for a theme. */
 export function planExtensionColors(input: {
-  extensions?: { extensionId: unknown; colors?: unknown }[];
-  kind?: ExtensionColorThemeKind;
-  themeName?: string;
+  extensions?: { extensionId: unknown; colors?: unknown }[] | undefined;
+  kind?: ExtensionColorThemeKind | undefined;
+  themeName?: string | undefined;
   customizations?: unknown;
 }): ExtensionColorResolution & { registry: ExtensionColorRegistry } {
   const registry = buildExtensionColorRegistry(input.extensions ?? []);

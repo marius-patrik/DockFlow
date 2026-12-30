@@ -23,27 +23,27 @@ export const BOUNDARY_FILL_SIDES = ['inside-negative', 'inside-positive'] as con
 export type BoundaryFillSide = (typeof BOUNDARY_FILL_SIDES)[number];
 
 export interface BoundaryPlaneInput {
-  id?: string;
+  id?: string | undefined;
   /** A point on the plane (mm). Ignored when `offset` is given. */
-  point?: Vec3;
+  point?: Vec3 | undefined;
   /** Plane normal; outward by default (`inside-negative`). */
   normal: Vec3;
   /** Signed offset d with normal·x = d, in the input normal's frame. */
-  offset?: number;
-  side?: BoundaryFillSide;
+  offset?: number | undefined;
+  side?: BoundaryFillSide | undefined;
 }
 
 export interface BoundaryFillInput {
   boundaries: BoundaryPlaneInput[];
   /** Inner enclosed volumes to leave hollow (subtracted when inside). */
-  voids?: BoundaryPlaneInput[][];
-  toleranceMm?: number;
+  voids?: BoundaryPlaneInput[][] | undefined;
+  toleranceMm?: number | undefined;
 }
 
 export interface BoundaryFillCellInput extends BoundaryFillInput {
-  id?: string;
+  id?: string | undefined;
   /** Fusion lets the user pick which enclosed cells fill. Default true. */
-  selected?: boolean;
+  selected?: boolean | undefined;
 }
 
 export interface BoundaryFillFace {

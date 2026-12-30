@@ -65,20 +65,20 @@ const positive = (value: unknown, fallback: number): number => {
 const clamp = (value: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, value));
 
 export interface CadCornerSeamInput {
-  seamType?: CadCornerSeamType;
-  thickness?: number;
-  bendRadius?: number;
+  seamType?: CadCornerSeamType | undefined;
+  thickness?: number | undefined;
+  bendRadius?: number | undefined;
   /** Wall heights from the base outer face, mm. */
-  heightA?: number;
-  heightB?: number;
+  heightA?: number | undefined;
+  heightB?: number | undefined;
   /** Interior plan angle between the walls, degrees (default 90). */
-  cornerAngleDeg?: number;
+  cornerAngleDeg?: number | undefined;
   /** Requested folded gap between wall ends, mm (default 0.2). */
-  gap?: number;
+  gap?: number | undefined;
   /** Lap length for `overlap`, mm (default 10). */
-  overlapLength?: number;
+  overlapLength?: number | undefined;
   /** Slit width for `rip`, mm (default: max(gap, thickness / 2)). */
-  ripWidth?: number;
+  ripWidth?: number | undefined;
 }
 
 export interface CadCornerSeamResolution {

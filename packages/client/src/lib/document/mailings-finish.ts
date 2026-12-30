@@ -142,11 +142,11 @@ function selectRecords(
 }
 
 export interface FinishMergePrintOptions {
-  range?: RecordRangeSelection;
+  range?: RecordRangeSelection | undefined;
   /** 1–99; anything else refuses by name. */
-  copies?: number;
+  copies?: number | undefined;
   /** Collated: whole record set per copy. Uncollated: all copies per record. */
-  collate?: boolean;
+  collate?: boolean | undefined;
 }
 
 export interface PrintMergeJob {
@@ -222,11 +222,11 @@ export const EMAIL_MERGE_FORMATS: EmailMergeFormat[] = ['html', 'attachment', 'p
 
 export interface FinishMergeEmailOptions {
   /** Source field holding the address; defaults to the matched Email field. */
-  toField?: string;
+  toField?: string | undefined;
   /** Subject template; merge fields render per record. */
-  subject?: string;
-  format?: EmailMergeFormat;
-  range?: RecordRangeSelection;
+  subject?: string | undefined;
+  format?: EmailMergeFormat | undefined;
+  range?: RecordRangeSelection | undefined;
 }
 
 export interface EmailMergeMessage {

@@ -29,22 +29,22 @@ export type EditFilterOperator = (typeof EDIT_FILTER_OPERATORS)[number];
 export interface EditFilterCondition {
   field: string;
   operator: EditFilterOperator;
-  value?: string;
+  value?: string | undefined;
   /** How this condition joins the result so far; ignored on the first. */
-  join?: 'and' | 'or';
+  join?: 'and' | 'or' | undefined;
 }
 
 export interface EditSortKey {
   field: string;
-  descending?: boolean;
+  descending?: boolean | undefined;
 }
 
 export interface EditRecipientsOptions {
-  conditions?: EditFilterCondition[];
+  conditions?: EditFilterCondition[] | undefined;
   /** Up to three keys, Word's Sort by / Then by / Then by. */
-  sort?: EditSortKey[];
+  sort?: EditSortKey[] | undefined;
   /** Uncheck every duplicate after the first occurrence. */
-  excludeDuplicates?: boolean;
+  excludeDuplicates?: boolean | undefined;
 }
 
 export interface EditRecipientsResult {
