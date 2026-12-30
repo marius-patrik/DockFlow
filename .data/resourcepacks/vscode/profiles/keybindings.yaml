@@ -29,7 +29,7 @@ settings:
     workbench.action.toggleFullScreen: f11
     workbench.view.search: mod+shift+f
     workbench.action.files.openFile: mod+o
-    editor.action.formatDocument: shift+alt+f
+    editor.action.formatDocument: alt+shift+f
     editor.action.rename: f2
     editor.action.revealDefinition: f12
     editor.action.peekDefinition: alt+f12
@@ -40,7 +40,7 @@ settings:
     editor.action.selectHighlights: mod+shift+l
     editor.action.insertCursorAbove: mod+alt+arrowup
     editor.action.insertCursorBelow: mod+alt+arrowdown
-    editor.action.copyLinesDownAction: shift+alt+arrowdown
+    editor.action.copyLinesDownAction: alt+shift+arrowdown
     editor.action.moveLinesDownAction: alt+arrowdown
     editor.action.deleteLines: mod+shift+k
     editor.action.triggerSuggest: mod+space
@@ -53,8 +53,8 @@ settings:
     workbench.action.replaceInFiles: mod+shift+h
     workbench.action.terminal.new: mod+shift+`
     workbench.action.focusFirstEditorGroup: mod+1
-    workbench.action.navigateBack: alt+left
-    workbench.action.navigateForward: alt+right
+    workbench.action.navigateBack: alt+arrowleft
+    workbench.action.navigateForward: alt+arrowright
     workbench.action.openRecent: mod+r
     workbench.action.newWindow: mod+shift+n
     workbench.action.toggleZenMode: mod+k z
@@ -80,3 +80,21 @@ settings:
     workbench.action.previousEditor: mod+pageup
     window.next-editor: mod+tab
     window.previous-editor: mod+shift+tab
+    editor.action.copyLinesUpAction: alt+shift+arrowup
+    editor.action.moveLinesUpAction: alt+arrowup
+    editor.action.blockComment: alt+shift+a
+    editor.action.insertLineAfter: mod+enter
+    editor.action.insertLineBefore: mod+shift+enter
+    editor.fold: "mod+shift+["
+    editor.unfold: "mod+shift+]"
+    editor.action.indentLines: "mod+]"
+    editor.action.outdentLines: "mod+["
+    editor.action.trimTrailingWhitespace: mod+k mod+x
+    editor.action.formatSelection: mod+k mod+f
+    actions.find: mod+f
+    editor.action.startFindReplaceAction: mod+h
+    editor.action.toggleWordWrap: alt+z
+  keybindings.whenClauses:
+    editor.action.insertLineAfter: editorTextFocus
+    actions.find: editorTextFocus
+    editor.action.startFindReplaceAction: editorTextFocus

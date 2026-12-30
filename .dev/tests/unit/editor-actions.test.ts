@@ -41,10 +41,16 @@ describe('editor-action bus', () => {
   test('command table: unique VS Code editor ids with labels', () => {
     const ids = EDITOR_ACTION_COMMANDS.map(([id]) => id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.length).toBe(23);
+    expect(ids.length).toBe(34);
     for (const [id, label] of EDITOR_ACTION_COMMANDS) {
-      // Monaco's find action id is actions.find, not editor.action.*.
-      expect(id.startsWith('editor.action.') || id === 'actions.find').toBe(true);
+      // Monaco's find action id is actions.find and folding lives under
+      // editor.fold/editor.unfold, not editor.action.*.
+      expect(
+        id.startsWith('editor.action.') ||
+          id === 'actions.find' ||
+          id === 'editor.fold' ||
+          id === 'editor.unfold',
+      ).toBe(true);
       expect(label.length).toBeGreaterThan(0);
     }
     expect(ids).toContain('editor.action.formatDocument');

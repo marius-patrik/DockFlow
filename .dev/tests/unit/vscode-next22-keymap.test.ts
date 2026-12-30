@@ -28,10 +28,10 @@ describe('vscode next22 keymap (§16)', () => {
       'workbench.action.gotoLine': 'mod+g',
       'workbench.action.gotoSymbol': 'mod+shift+o',
       'workbench.action.replaceInFiles': 'mod+shift+h',
-      'workbench.action.navigateBack': 'alt+left',
-      'workbench.action.navigateForward': 'alt+right',
+      'workbench.action.navigateBack': 'alt+arrowleft',
+      'workbench.action.navigateForward': 'alt+arrowright',
       'workbench.action.toggleFullScreen': 'f11',
-      'editor.action.formatDocument': 'shift+alt+f',
+      'editor.action.formatDocument': 'alt+shift+f',
       'editor.action.rename': 'f2',
       'editor.action.revealDefinition': 'f12',
       'editor.action.peekDefinition': 'alt+f12',
@@ -53,6 +53,9 @@ describe('vscode next22 keymap (§16)', () => {
     const keymap = overrides(YAML_PATH);
     const catalogue = new Set(VSCODE_COMMAND_ALIASES.map((alias) => alias.id));
     const editor = new Set(EDITOR_ACTION_COMMANDS.map(([id]) => id));
+    // Registered separately in shell-view-commands (flips the persisted
+    // editor.wordWrap setting instead of running a Monaco action).
+    editor.add('editor.action.toggleWordWrap');
     const seen = new Map<string, string>();
     for (const [id, binding] of Object.entries(keymap)) {
       if (id.startsWith('workbench.')) expect(catalogue.has(id)).toBe(true);

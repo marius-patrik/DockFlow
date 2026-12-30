@@ -270,7 +270,7 @@
 
 - [x] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (search by command/id/key/when-clause, record + conflict replace-swap + reset, when-clause edit with live validation, copy-id button; aliases listed with VS Code ids)
 - [x] keybindings.json with schema, user overrides over defaults, remove binding (Settings → Keybindings JSON view: VS Code-format document, JSONC comments/trailing commas, schema validation with [index].field errors, `-command` removal, when clauses, unknown/args/duplicate warnings, apply replaces user layer over profile stack, download/import/copy-schema; engine `packages/client/src/lib/keybindings-json/`, unit tests 11/11)
-- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; next22: +35 bindings (search/extensions/symbols/goto/replace/nav/fullscreen + editor format/rename/definition/peek/references/quickfix/comment/cursor/marker keys) in yaml+json keymap, unit-tested, yaml=json agreement, no duplicate bindings; debug/F5 remains; next23 groups mod+2..9 (focus second..eighth/last editor group commands + keymap); next24 editor cycling: tab-order next/previous editor commands (mod+pagedown/pageup, wrap, general) + VS Code aliases workbench.action.nextEditor/previousEditor + explicit MRU mod+tab/mod+shift+tab in keymap yaml+json, unit-tested; next26 editor long-tail: copy/move line up, block comment, insert line above/below, fold/unfold, indent/outdent, trim trailing whitespace, format selection, find/replace, word wrap in keymap yaml+json with editorTextFocus when-clauses on shared mod+enter/mod+f/mod+h, canonical alt+shift/arrow-key spelling so shell dispatch matches, unit-tested; debug/F5 + Ctrl+Shift+D + Ctrl+K M remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
 - [x] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords incl. mod+k mod+s/t; when-clauses: !/&&/||/==/!=/=~/in over shell context keys sideBarVisible/panelVisible/auxiliaryBarVisible/statusBarVisible/titleBarVisible/zenMode/activePanelId/openPanelIds/editorTextFocus/inputFocus/terminalFocus, disjoint clauses share a key without conflict)
 - [ ] Keybinding hints in menus, palette, tooltips, welcome watermark
 - [ ] Accessibility: keybinding for every command, no mouse-only actions
@@ -785,3 +785,17 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.openRecent` (palette, frecency-ordered)
 - [x] Command `workbench.action.newWindow` (new browser window on the app)
 - [x] Command `workbench.action.closeWindow` (closes the app window)
+- [x] Command `editor.action.copyLinesUpAction` — next26
+- [x] Command `editor.action.moveLinesUpAction` — next26
+- [x] Command `editor.action.blockComment` — next26
+- [x] Command `editor.action.insertLineAfter` — next26
+- [x] Command `editor.action.insertLineBefore` — next26
+- [x] Command `editor.fold` — next26
+- [x] Command `editor.unfold` — next26
+- [x] Command `editor.action.indentLines` — next26
+- [x] Command `editor.action.outdentLines` — next26
+- [x] Command `editor.action.trimTrailingWhitespace` — next26
+- [x] Command `editor.action.formatSelection` — next26
+- [x] Command `actions.find` — next26
+- [x] Command `editor.action.startFindReplaceAction` — next26
+- [x] Command `editor.action.toggleWordWrap` — next26
