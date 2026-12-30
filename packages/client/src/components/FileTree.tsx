@@ -802,7 +802,7 @@ export function FileTree({
           onDoubleClick={() => openFile(entry.path, { permanent: true })}
           data-compact={compact || undefined}
           className={cn(
-            'flex w-full min-w-0 items-center text-left hover:bg-(--list-inactive-selection-background)',
+            'flex w-full min-w-0 items-center text-start hover:bg-(--list-inactive-selection-background)',
             selectedPaths.size > 1 &&
               selectedPaths.has(entry.path) &&
               'outline outline-(length:--border-width) -outline-offset-1 outline-ring',
@@ -820,7 +820,7 @@ export function FileTree({
           <FileTypeIcon name={entry.name} />
           <span
             className={cn(
-              'min-w-0 flex-1 text-left',
+              'min-w-0 flex-1 text-start',
               listHorizontalScrolling ? 'whitespace-nowrap' : 'truncate',
               decorationsColors &&
                 decorationFor(entry.path) &&
@@ -840,7 +840,7 @@ export function FileTree({
           </span>
           {favourites.includes(entry.path) ? (
             <Star
-              className="ml-auto size-3 shrink-0 fill-current text-warning"
+              className="ms-auto size-3 shrink-0 fill-current text-warning"
               aria-label={t('panelStates.favourites')}
             />
           ) : null}
@@ -855,7 +855,7 @@ export function FileTree({
           {entry.symlink ? (
             <span
               role="img"
-              className="ml-auto shrink-0 text-mini text-muted-foreground"
+              className="ms-auto shrink-0 text-mini text-muted-foreground"
               aria-label="Symbolic link"
             >
               ↗
@@ -863,7 +863,7 @@ export function FileTree({
           ) : null}
           {decorationsBadges && decorationFor(entry.path) ? (
             <span
-              className="ml-auto w-3 shrink-0 text-center font-mono text-mini"
+              className="ms-auto w-3 shrink-0 text-center font-mono text-mini"
               style={{ color: GIT_DECORATION_COLORS[decorationFor(entry.path) ?? 'M'] }}
             >
               {decorationFor(entry.path)}

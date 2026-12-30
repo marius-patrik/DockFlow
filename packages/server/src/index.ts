@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { checkDatabase } from '@dockflow/client/db/index';
+import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import watcher from '@parcel/watcher';
@@ -10,6 +11,7 @@ import { handleAgentRequest } from './agent';
 import { getAuth, getServerConfig } from './auth';
 import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { capRequestBody } from './cap-request-body';
+import { resolveCollabRoute } from './collab-routing/resolve-collab-route';
 import { corsGate, withCorsHeaders } from './cors';
 import { assertRlsEnforcement } from './database/assert-rls-enforcement';
 import { startExportScheduleRunner } from './database/export-schedules/export-schedule-runner';
@@ -67,6 +69,10 @@ getAuth();
 // enforce refuses startup unless the app pool is the non-owner
 // NOBYPASSRLS app role; warn logs the bypass reasons and serves.
 await assertRlsEnforcement();
+// Multi-instance collaboration routing config (database.md §22):
+// malformed DOCKFLOW_COLLAB_INSTANCES refuses startup, never a
+// silently split document room.
+resolveCollabRoute('startup-check', process.env);
 for (const warning of serverConfig.warnings) console.warn(`[dockflow] ${warning}`);
 const ROOT = process.cwd();
 const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);
@@ -203,7 +209,7 @@ void startServerPlugins(ROOT).catch((error: unknown) => {
 
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server
-  // release on the network (.agents/notes/plans/release-assets.md).
+  // release on the network (.agents/notes/requirements/release-assets.md).
   hostname: serverConfig.host,
   port: serverConfig.port,
   // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
@@ -224,11 +230,28 @@ const server = Bun.serve<SocketData>({
       return cors(capped instanceof Response ? capped : await getAuth().handler(capped));
     }
 
+    if (url.pathname === '/api/document/collaboration/route') {
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      if (!session) return cors(new Response('Sign in required', { status: 401 }));
+      const documentId = url.searchParams.get('documentId')?.trim();
+      if (!documentId) return cors(new Response('documentId required', { status: 400 }));
+      return cors(Response.json(resolveCollabRoute(documentId, process.env)));
+    }
+
     if (url.pathname === '/api/document/collaboration/ws') {
       const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) return cors(new Response('Sign in required', { status: 401 }));
       const documentId = url.searchParams.get('documentId')?.trim();
       if (!documentId) return cors(new Response('documentId required', { status: 400 }));
+      // Sticky owner only (database.md §22): a non-owner instance
+      // refuses the room and names the owner, so presence/ops for one
+      // document never split across instances.
+      const route = resolveCollabRoute(documentId, process.env);
+      if (!route.isLocal) {
+        return cors(
+          Response.json({ error: 'document owned by another instance', ...route }, { status: 409 }),
+        );
+      }
       const upgraded = bunServer.upgrade(request, {
         data: collaborationSocketData(
           documentId,
@@ -353,7 +376,9 @@ const server = Bun.serve<SocketData>({
         withRequestIdHeader(
           capped instanceof Response
             ? capped
-            : await handleAgentRequest(capped, { session, headers: request.headers, requestId }),
+            : await runWithRlsContext({ userId: session.user.id }, () =>
+                handleAgentRequest(capped, { session, headers: request.headers, requestId }),
+              ),
           requestId,
         ),
       );
@@ -384,23 +409,24 @@ const server = Bun.serve<SocketData>({
       );
     }
 
-    if (url.pathname.startsWith('/api/music/stream/')) {
-      const response = await handleMusicStream(request);
-      if (response) return cors(response);
-    }
-
-    if (url.pathname.startsWith('/api/music/artwork/')) {
-      const response = await handleMusicArtwork(request);
-      if (response) return cors(response);
-    }
-
-    if (url.pathname.startsWith('/api/music/radio/')) {
-      const response = await handleMusicRadioStream(request);
-      if (response) return cors(response);
-    }
-
-    if (url.pathname.startsWith('/api/music/podcast-episode/')) {
-      const response = await handleMusicPodcastEpisode(request);
+    // Direct-HTTP music surfaces read tenant tables outside tRPC:
+    // establish the verified session's RLS context (database.md
+    // §15) around the handler; handlers still resolve the session
+    // themselves for their 401 contract.
+    const musicHandler = url.pathname.startsWith('/api/music/stream/')
+      ? handleMusicStream
+      : url.pathname.startsWith('/api/music/artwork/')
+        ? handleMusicArtwork
+        : url.pathname.startsWith('/api/music/radio/')
+          ? handleMusicRadioStream
+          : url.pathname.startsWith('/api/music/podcast-episode/')
+            ? handleMusicPodcastEpisode
+            : null;
+    if (musicHandler) {
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const response = session
+        ? await runWithRlsContext({ userId: session.user.id }, () => musicHandler(request))
+        : await musicHandler(request);
       if (response) return cors(response);
     }
 

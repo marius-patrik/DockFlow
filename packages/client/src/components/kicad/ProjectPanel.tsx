@@ -271,7 +271,7 @@ export function ProjectPanel({
       {snapshots.length ? (
         <section>
           <h3 className="font-medium">Version snapshots</h3>
-          <ul className="list-disc pl-5">
+          <ul className="list-disc ps-5">
             {snapshots.map((snap) => (
               <li key={`${snap.id}-${snap.createdAt}`}>
                 {snap.label} —{' '}

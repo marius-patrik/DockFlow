@@ -148,7 +148,7 @@ export function MusicAutomationView() {
             <p className="font-medium">
               {preview.name} · {preview.count} {t('music.automationMatches')}
             </p>
-            <ul className="mt-1 list-disc pl-5 text-muted-foreground">
+            <ul className="mt-1 list-disc ps-5 text-muted-foreground">
               {preview.explanations.map((line) => (
                 <li key={line}>{line}</li>
               ))}

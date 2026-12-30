@@ -25,7 +25,7 @@ import type { Slide, SlideAnimationEntry, SlideDeck, SlideShape } from '@/lib/sl
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =
-  'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-left text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex h-7 w-full items-center justify-start gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-start text-xs font-medium whitespace-normal transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 /**
  * Stable React keys for editable rows whose model items carry no id and
  * are edited by position (a content key would remount the focused input
@@ -219,7 +219,7 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
               setEntryId(row.entry.id);
             }}
           >
-            <span className="mr-1 inline-flex h-5 w-5 items-center justify-center rounded-full border text-xs">
+            <span className="me-1 inline-flex h-5 w-5 items-center justify-center rounded-full border text-xs">
               {row.clickGroup < 0 ? '⚡' : row.clickGroup}
             </span>
             {row.label} — {row.shapeName}

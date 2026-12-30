@@ -1,21 +1,27 @@
 /**
- * JPEG 2000 write (PLAN 27): JP2 container or raw J2K codestream
- * encoded server-side by the same ffmpeg the decoder plans resolve
- * (env override, managed tools copy, PATH — `image-decoders.ts`),
- * through its libopenjpeg encoder. No new dependency: sharp/libvips
- * in the current stack carries no JPEG 2000 codec and
- * GraphicsMagick builds without the delegate, while the provisioned
- * ffmpeg already decodes JXL/EXR and encodes via libopenjpeg
- * (verified by the provisioner). Fail-closed: a missing ffmpeg or
- * an ffmpeg built without libopenjpeg throws naming the tool —
- * never a silently substituted format.
+ * JPEG 2000 write (PLAN 27): JP2 or JPX container, or raw J2K
+ * codestream, encoded server-side by the same ffmpeg the decoder
+ * plans resolve (env override, managed tools copy, PATH —
+ * `image-decoders.ts`), through its libopenjpeg encoder. No new
+ * dependency: sharp/libvips in the current stack carries no JPEG
+ * 2000 codec and GraphicsMagick builds without the delegate, while
+ * the provisioned ffmpeg already decodes JXL/EXR and encodes via
+ * libopenjpeg (verified by the provisioner). Fail-closed: a missing
+ * ffmpeg or an ffmpeg built without libopenjpeg throws naming the
+ * tool — never a silently substituted format.
  *
- * The encoder takes the linear sRGB straight-alpha float composite,
- * like the legacy/film writers: samples clamp to the sRGB cube at
- * 8 or 16 bits (HDR headroom above 1.0 is spent, stated in the
- * format registry), alpha is configurable and premultiplies over
- * black when dropped, and compression is reversible-lossless by
- * default or irreversible-lossy at a configurable ratio.
+ * ffmpeg encodes the codestream components; Dockflow authors the
+ * container boxes itself (`image-jpeg2000-boxes.ts`): JPX brand,
+ * colour specification (enumerated sRGB/sYCC/CMYK, or a
+ * restricted-ICC `colr` box with the authored binary profile for
+ * sRGB/Adobe RGB/ProPhoto/Display P3, pixels converted into that
+ * space), channel definitions and capture resolution. Samples
+ * clamp to the declared space at 8 or 16 bits (HDR headroom above
+ * 1.0 is spent, stated in the format registry), alpha is
+ * configurable and premultiplies over black when dropped, and
+ * compression is reversible-lossless by default or
+ * irreversible-lossy at a configurable ratio. JPM compound
+ * containers and >16-bit samples remain, refused by name.
  */
 import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -23,10 +29,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { decoderBin } from './image-decoders';
-import { encoded16Samples, linearToSrgbEncoded } from './image-depth';
+import {
+  type Jpeg2000ColourSpace,
+  jpeg2000ComponentSamples,
+  parseJpeg2000Container,
+  wrapJpeg2000Container,
+} from './image-jpeg2000-boxes';
 import { checkLegacySize } from './image-legacy-shared';
 
 const run = promisify(execFile);
+
+export type { Jpeg2000ColourSpace };
 
 export interface Jpeg2000WriteOptions {
   /** Sample depth; export defaults to the document depth (8 or 16). */
@@ -37,8 +50,26 @@ export interface Jpeg2000WriteOptions {
   lossless?: boolean | undefined;
   /** Lossy target compression ratio (default 10, above 1). */
   compressionRatio?: number | undefined;
-  /** JP2 container (default) or raw J2K codestream. */
-  container?: 'jp2' | 'j2k' | undefined;
+  /** JP2 container (default), JPX container, or raw J2K codestream. */
+  container?: 'jp2' | 'jpx' | 'j2k' | undefined;
+  /**
+   * Declared colour space (default sRGB enumerated): sYCC or CMYK
+   * enumerated, or an RGB working space carried by an embedded ICC
+   * profile (pixels converted into it).
+   */
+  colourSpace?: Jpeg2000ColourSpace | undefined;
+  /**
+   * Embed the authored binary ICC profile in the `colr` box
+   * (required for non-sRGB RGB spaces; sRGB then encodes with the
+   * profile's gamma TRC instead of the enumerated sRGB curve).
+   */
+  embedProfile?: boolean | undefined;
+  /** Capture resolution written to the JP2/JPX `res` box, in dpi. */
+  resolutionDpi?: number | undefined;
+  /** CMYK grey-component replacement 0..1 (default 1). */
+  cmykGcr?: number | undefined;
+  /** CMYK total ink limit 0..4 (default 3). */
+  cmykInkLimit?: number | undefined;
   /**
    * Wavelet resolution levels; default derives from the smaller
    * side (capped at 6), because libopenjpeg refuses more levels
@@ -47,9 +78,6 @@ export interface Jpeg2000WriteOptions {
   resolutions?: number | undefined;
 }
 
-const clamp01 = (value: number): number =>
-  Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
-
 /** Resolution levels libopenjpeg accepts for this image size. */
 export function jpeg2000Resolutions(width: number, height: number): number {
   return Math.max(1, Math.min(6, Math.floor(Math.log2(Math.min(width, height))) + 1));
@@ -57,11 +85,12 @@ export function jpeg2000Resolutions(width: number, height: number): number {
 
 const JP2_SIGNATURE = [0x00, 0x00, 0x00, 0x0c, 0x6a, 0x50, 0x20, 0x20, 0x0d, 0x0a, 0x87, 0x0a];
 
-/** True when bytes carry the JP2 signature box or a J2K codestream. */
-export function isJpeg2000(bytes: Uint8Array, container: 'jp2' | 'j2k'): boolean {
+/** True when bytes carry the JP2/JPX signature box or a J2K codestream. */
+export function isJpeg2000(bytes: Uint8Array, container: 'jp2' | 'jpx' | 'j2k'): boolean {
   if (container === 'j2k')
     return bytes[0] === 0xff && bytes[1] === 0x4f && bytes[2] === 0xff && bytes[3] === 0x51;
-  return JP2_SIGNATURE.every((byte, index) => bytes[index] === byte);
+  if (!JP2_SIGNATURE.every((byte, index) => bytes[index] === byte)) return false;
+  return parseJpeg2000Container(bytes)?.brand === container;
 }
 
 interface ResolvedOptions {
@@ -69,9 +98,23 @@ interface ResolvedOptions {
   alpha: boolean;
   lossless: boolean;
   ratio: number;
-  container: 'jp2' | 'j2k';
+  container: 'jp2' | 'jpx' | 'j2k';
+  colourSpace: Jpeg2000ColourSpace;
+  embedProfile: boolean;
+  resolutionDpi: number | undefined;
+  cmykGcr: number;
+  cmykInkLimit: number;
   resolutions: number;
 }
+
+const COLOUR_SPACES: Jpeg2000ColourSpace[] = [
+  'srgb',
+  'adobe-rgb',
+  'prophoto',
+  'display-p3',
+  'sycc',
+  'cmyk',
+];
 
 function resolveOptions(
   width: number,
@@ -91,6 +134,56 @@ function resolveOptions(
     throw new Error(
       `JPEG 2000 lossy compression ratio ${ratio} is not written (above 1, at most 1000).`,
     );
+  const container = options.container ?? 'jp2';
+  if (container !== 'jp2' && container !== 'jpx' && container !== 'j2k')
+    throw new Error(
+      `JPEG 2000 container ${container} is not written (jp2/jpx/j2k are; ` +
+        'JPM compound containers remain).',
+    );
+  const colourSpace = options.colourSpace ?? 'srgb';
+  if (!COLOUR_SPACES.includes(colourSpace))
+    throw new Error(`JPEG 2000 colour space ${colourSpace} is not written.`);
+  const rgbSpace = colourSpace !== 'sycc' && colourSpace !== 'cmyk';
+  const embedProfile = options.embedProfile ?? (rgbSpace && colourSpace !== 'srgb');
+  if (embedProfile && !rgbSpace)
+    throw new Error(
+      `JPEG 2000 ${colourSpace.toUpperCase()} writes declare the enumerated ` +
+        'colourspace; an embedded ICC profile for it is not written.',
+    );
+  if (rgbSpace && colourSpace !== 'srgb' && !embedProfile)
+    throw new Error(
+      `JPEG 2000 ${colourSpace} writes need embedProfile (no enumerated ` +
+        'colourspace exists for it; the ICC profile declares the space).',
+    );
+  if (container === 'j2k' && (colourSpace !== 'srgb' || embedProfile || options.resolutionDpi))
+    throw new Error(
+      'JPEG 2000 raw J2K codestreams carry no colour or resolution boxes; ' +
+        'write the JP2 or JPX container for a declared colour space, ' +
+        'embedded profile or capture resolution.',
+    );
+  const alpha = options.alpha ?? true;
+  if (colourSpace === 'cmyk' && alpha)
+    throw new Error(
+      'JPEG 2000 CMYK writes carry no alpha channel (the provisioned ' +
+        'encoder takes at most four components); write alpha: false, ' +
+        'which premultiplies over black.',
+    );
+  const resolutionDpi = options.resolutionDpi;
+  if (
+    resolutionDpi !== undefined &&
+    !(Number.isFinite(resolutionDpi) && resolutionDpi >= 1 && resolutionDpi <= 100_000)
+  )
+    throw new Error(
+      `JPEG 2000 capture resolution ${resolutionDpi} dpi is not written (1..100000 are).`,
+    );
+  const cmykGcr = options.cmykGcr ?? 1;
+  if (!(Number.isFinite(cmykGcr) && cmykGcr >= 0 && cmykGcr <= 1))
+    throw new Error(`JPEG 2000 CMYK grey-component replacement ${cmykGcr} is not written (0..1).`);
+  const cmykInkLimit = options.cmykInkLimit ?? 3;
+  if (!(Number.isFinite(cmykInkLimit) && cmykInkLimit > 0 && cmykInkLimit <= 4))
+    throw new Error(
+      `JPEG 2000 CMYK ink limit ${cmykInkLimit} is not written (above 0, at most 4).`,
+    );
   const maxResolutions = jpeg2000Resolutions(width, height);
   const resolutions = options.resolutions ?? maxResolutions;
   if (!Number.isInteger(resolutions) || resolutions < 1 || resolutions > maxResolutions)
@@ -100,55 +193,80 @@ function resolveOptions(
     );
   return {
     bitDepth,
-    alpha: options.alpha ?? true,
+    alpha,
     lossless,
     ratio,
-    container: options.container ?? 'jp2',
+    container,
+    colourSpace,
+    embedProfile,
+    resolutionDpi,
+    cmykGcr,
+    cmykInkLimit,
     resolutions,
   };
 }
 
 /**
- * Exact sRGB rawvideo samples for the linear composite, straight
- * alpha or premultiplied over black when alpha drops. Rawvideo
- * keeps container alpha handling from rounding samples between
- * the composite and the codec.
+ * Exact rawvideo component samples for the declared colour space.
+ * sYCC rides the planar YUV formats so libopenjpeg treats the
+ * components as YCbCr (no RGB component transform); CMYK rides the
+ * four-channel format, its samples relabelled by the container's
+ * colour specification and channel definitions. Rawvideo keeps
+ * container handling from rounding samples between the composite
+ * and the codec.
  */
-function rawIntermediate(rgba: Float32Array, resolved: ResolvedOptions): Buffer {
-  const pixels = new Float32Array(rgba.length);
-  for (let at = 0; at < rgba.length; at += 4) {
-    const a = clamp01(rgba[at + 3] ?? 1);
-    for (let channel = 0; channel < 3; channel++)
-      pixels[at + channel] = (rgba[at + channel] ?? 0) * (resolved.alpha ? 1 : a);
-    pixels[at + 3] = resolved.alpha ? a : 1;
-  }
-  if (resolved.bitDepth === 16) {
-    const samples = encoded16Samples(pixels);
-    const intermediate = Buffer.alloc(samples.length * 2);
+function rawIntermediate(
+  rgba: Float32Array,
+  width: number,
+  height: number,
+  resolved: ResolvedOptions,
+): { data: Buffer; pixFmt: string; components: number; colourChannels: number } {
+  const { samples, components, colourChannels } = jpeg2000ComponentSamples(rgba, resolved);
+  const deep = resolved.bitDepth === 16;
+  const max = deep ? 65535 : 255;
+  const planar = resolved.colourSpace === 'sycc';
+  const pixels = width * height;
+  const data = Buffer.alloc(samples.length * (deep ? 2 : 1));
+  const write = (value: number, index: number) => {
+    const sample = Math.round(Math.min(1, Math.max(0, value)) * max);
+    if (deep) data.writeUInt16LE(sample, index * 2);
+    else data[index] = sample;
+  };
+  if (planar)
+    for (let component = 0; component < components; component++)
+      for (let pixel = 0; pixel < pixels; pixel++)
+        write(samples[pixel * components + component] ?? 0, component * pixels + pixel);
+  else
     samples.forEach((sample, index) => {
-      intermediate.writeUInt16LE(sample, index * 2);
+      write(sample, index);
     });
-    return intermediate;
-  }
-  const intermediate = Buffer.alloc(pixels.length);
-  for (let at = 0; at < pixels.length; at += 4) {
-    for (let channel = 0; channel < 3; channel++)
-      intermediate[at + channel] = Math.round(
-        clamp01(linearToSrgbEncoded(pixels[at + channel] ?? 0)) * 255,
-      );
-    intermediate[at + 3] = Math.round(clamp01(pixels[at + 3] ?? 1) * 255);
-  }
-  return intermediate;
+  const pixFmt =
+    resolved.colourSpace === 'sycc'
+      ? resolved.alpha
+        ? deep
+          ? 'yuva444p16le'
+          : 'yuva444p'
+        : deep
+          ? 'yuv444p16le'
+          : 'yuv444p'
+      : components === 4
+        ? deep
+          ? 'rgba64le'
+          : 'rgba'
+        : deep
+          ? 'rgb48le'
+          : 'rgb24';
+  return { data, pixFmt, components, colourChannels };
 }
 
 function ffmpegArgs(
   width: number,
   height: number,
   resolved: ResolvedOptions,
+  pixFmt: string,
   input: string,
   output: string,
 ): string[] {
-  const deep = resolved.bitDepth === 16;
   return [
     '-hide_banner',
     '-nostdin',
@@ -158,7 +276,7 @@ function ffmpegArgs(
     '-f',
     'rawvideo',
     '-pix_fmt',
-    deep ? 'rgba64le' : 'rgba',
+    pixFmt,
     '-s',
     `${width}x${height}`,
     '-i',
@@ -166,11 +284,11 @@ function ffmpegArgs(
     '-frames:v',
     '1',
     '-pix_fmt',
-    resolved.alpha ? (deep ? 'rgba64le' : 'rgba') : deep ? 'rgb48le' : 'rgb24',
+    pixFmt,
     '-c:v',
     'libopenjpeg',
     '-format',
-    resolved.container,
+    'j2k',
     '-numresolution',
     String(resolved.resolutions),
     ...(resolved.lossless
@@ -214,16 +332,41 @@ export async function encodeJpeg2000(
   const dir = await mkdtemp(join(tmpdir(), 'dockflow-jp2-'));
   try {
     const input = join(dir, 'input.raw');
-    const output = join(dir, `output.${resolved.container}`);
-    await writeFile(input, rawIntermediate(rgba, resolved));
-    await runEncoder(bin, ffmpegArgs(width, height, resolved, input, output));
-    const encoded = await readFile(output);
-    if (!isJpeg2000(encoded, resolved.container))
+    const output = join(dir, 'output.j2k');
+    const intermediate = rawIntermediate(rgba, width, height, resolved);
+    await writeFile(input, intermediate.data);
+    await runEncoder(bin, ffmpegArgs(width, height, resolved, intermediate.pixFmt, input, output));
+    const codestream = await readFile(output);
+    if (!isJpeg2000(codestream, 'j2k'))
       throw new Error(
-        `JPEG 2000 encode via ffmpeg produced bytes without the ` +
-          `${resolved.container.toUpperCase()} signature — refusing the unverified output.`,
+        'JPEG 2000 encode via ffmpeg produced bytes without the J2K ' +
+          'codestream signature — refusing the unverified output.',
       );
-    return encoded;
+    if (resolved.container === 'j2k') return codestream;
+    const wrapped = wrapJpeg2000Container(codestream, {
+      brand: resolved.container,
+      width,
+      height,
+      components: intermediate.components,
+      bitDepth: resolved.bitDepth,
+      colourChannels: intermediate.colourChannels,
+      alpha: resolved.alpha,
+      colourSpace: resolved.colourSpace,
+      embedProfile: resolved.embedProfile,
+      resolutionDpi: resolved.resolutionDpi,
+    });
+    const parsed = parseJpeg2000Container(wrapped);
+    if (
+      parsed?.brand !== resolved.container ||
+      parsed.width !== width ||
+      parsed.height !== height ||
+      parsed.components !== intermediate.components
+    )
+      throw new Error(
+        `JPEG 2000 ${resolved.container.toUpperCase()} container verification failed — ` +
+          'refusing the unverified output.',
+      );
+    return wrapped;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

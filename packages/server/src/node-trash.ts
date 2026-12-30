@@ -402,7 +402,7 @@ export async function purgeAllTrashedNodes(
  */
 export async function purgeExpiredTrashedNodes(
   db: Db,
-  input: { now?: Date; retentionDays?: number; limit?: number } = {},
+  input: { now?: Date; retentionDays?: number; limit?: number; ownerId?: string } = {},
 ): Promise<{ purged: number; cutoff: Date; cascade: NodePurgeCascade }> {
   const cutoff = nodeTrashCutoff(
     input.now ?? new Date(),
@@ -415,7 +415,13 @@ export async function purgeExpiredTrashedNodes(
   const expired = await db
     .select({ id: nodes.id })
     .from(nodes)
-    .where(and(isNotNull(nodes.deletedAt), lt(nodes.deletedAt, cutoff)))
+    .where(
+      and(
+        input.ownerId ? eq(nodes.ownerId, input.ownerId) : undefined,
+        isNotNull(nodes.deletedAt),
+        lt(nodes.deletedAt, cutoff),
+      ),
+    )
     .orderBy(asc(nodes.deletedAt), asc(nodes.id))
     .limit(limit);
   if (expired.length === 0) return { purged: 0, cutoff, cascade: { ...EMPTY_CASCADE } };

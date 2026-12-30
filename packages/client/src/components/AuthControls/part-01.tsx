@@ -89,7 +89,7 @@ export function useAvailableProviders() {
 }
 
 /** Passkey UI shows only when the server has an RP config covering
- * this origin and the browser supports it (.agents/notes/plans/passkeys.md). */
+ * this origin and the browser supports it (.agents/notes/requirements/passkeys.md). */
 export function usePasskeyEnabled() {
   const trpc = useTRPC();
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());
@@ -335,7 +335,7 @@ export function AccountMenu({
           <LayoutGrid className="size-4" />
           Profile
           {profileState.activeProfileId ? (
-            <span className="ml-auto text-xs text-muted-foreground">
+            <span className="ms-auto text-xs text-muted-foreground">
               {profileState.activeProfileId}
             </span>
           ) : null}
@@ -353,7 +353,7 @@ export function AccountMenu({
             >
               {profile.manifest.label}
               {profileState.activeProfileId === profile.manifest.id ? (
-                <span className="ml-auto text-xs text-muted-foreground">active</span>
+                <span className="ms-auto text-xs text-muted-foreground">active</span>
               ) : null}
             </DropdownMenuItem>
           ))}
@@ -363,7 +363,7 @@ export function AccountMenu({
         <LogIn />
         Sign-in security
         {(session.user as { twoFactorEnabled?: boolean }).twoFactorEnabled ? (
-          <span className="ml-auto text-xs text-muted-foreground">on</span>
+          <span className="ms-auto text-xs text-muted-foreground">on</span>
         ) : null}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={() => setSessionsDialogOpen(true)}>
@@ -462,13 +462,13 @@ export function AccountMenu({
                   {initials}
                 </AvatarFallback>
               </Avatar>
-              <span className="grid flex-1 text-left text-(length:--account-name-font-size) leading-compact">
+              <span className="grid flex-1 text-start text-(length:--account-name-font-size) leading-compact">
                 <span className="truncate font-medium">{session.user.name}</span>
                 <span className="truncate text-(length:--account-detail-font-size) text-muted-foreground">
                   {session.user.email}
                 </span>
               </span>
-              <ChevronsUpDown className="ml-auto size-(--icon-size)" />
+              <ChevronsUpDown className="ms-auto size-(--icon-size)" />
             </DropdownMenuTrigger>
             {menuContent}
           </DropdownMenu>

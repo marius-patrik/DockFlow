@@ -74,7 +74,7 @@ function PreferenceEditor({
           value={Number(value)}
           onChange={(event) => onChange(Number(event.target.value))}
         />
-        <span className="w-10 text-right text-xs tabular-nums">{String(value)}</span>
+        <span className="w-10 text-end text-xs tabular-nums">{String(value)}</span>
       </span>
     );
   }

@@ -385,7 +385,7 @@ export function HelpCenterDialog({
                       <div className="grid gap-0.5">
                         <p className="text-sm font-medium">
                           {unseenDates.has(entry.title) ? (
-                            <span className="mr-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-foreground">
+                            <span className="me-1.5 rounded-full bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-foreground">
                               {t('help.whatsNewNew', { defaultValue: 'New' })}
                             </span>
                           ) : null}

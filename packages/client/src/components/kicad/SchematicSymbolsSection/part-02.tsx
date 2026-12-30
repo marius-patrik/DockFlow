@@ -137,7 +137,7 @@ export function SchematicSymbolsSection(props: Props) {
           data-highlight-active={placing?.def.libId === def.libId || undefined}
           onClick={() => arm(def)}
           onMouseEnter={() => setPreviewLibId(def.libId)}
-          className="flex min-w-0 flex-1 flex-col items-start rounded-md px-2 py-1.5 text-left hover:bg-accent"
+          className="flex min-w-0 flex-1 flex-col items-start rounded-md px-2 py-1.5 text-start hover:bg-accent"
         >
           <span className="text-sm font-medium">
             {def.libId}
@@ -215,7 +215,7 @@ export function SchematicSymbolsSection(props: Props) {
           </p>
           {symbolUnitCount(previewDef) > 1 && (
             <fieldset className="flex flex-wrap items-center gap-1">
-              <legend className="float-left mr-1 text-muted-foreground">Unit</legend>
+              <legend className="float-left me-1 text-muted-foreground">Unit</legend>
               {Array.from({ length: symbolUnitCount(previewDef) }, (_, index) => index + 1).map(
                 (unit) => (
                   <Button
@@ -232,7 +232,7 @@ export function SchematicSymbolsSection(props: Props) {
           )}
           {symbolBodyStyles(previewDef).length > 1 && (
             <fieldset className="flex items-center gap-1">
-              <legend className="float-left mr-1 text-muted-foreground">Body</legend>
+              <legend className="float-left me-1 text-muted-foreground">Body</legend>
               <Button
                 size="sm"
                 variant={previewBody === 1 ? 'default' : 'outline'}
@@ -414,7 +414,7 @@ export function SchematicSymbolsSection(props: Props) {
             </Button>
           </div>
           {rows.length > 0 && (
-            <table className="w-full text-left" aria-label="Pin table">
+            <table className="w-full text-start" aria-label="Pin table">
               <thead>
                 <tr className="text-muted-foreground">
                   <th>Pin</th>

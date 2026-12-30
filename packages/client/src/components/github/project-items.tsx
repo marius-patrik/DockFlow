@@ -171,7 +171,7 @@ export function ProjectItemCard({
         variant="plain"
         size="none"
         type="button"
-        className="min-w-0 text-left text-sm font-medium hover:underline disabled:no-underline"
+        className="min-w-0 text-start text-sm font-medium hover:underline disabled:no-underline"
         disabled={item.content.kind === 'draft' || item.content.kind === 'redacted'}
         onClick={open}
       >

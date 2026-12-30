@@ -443,16 +443,18 @@ describe('drizzle outbox store SQL', () => {
 
   function fakeDb(claimRows: Array<Record<string, unknown>> = []) {
     const executed: Array<{ sql: string; params: unknown[] }> = [];
+    const execute = async (query: unknown) => {
+      const rendered = dialect.sqlToQuery(query as never);
+      executed.push({ sql: rendered.sql, params: rendered.params });
+      return { rows: claimRows };
+    };
     const db = {
-      execute: async (query: unknown) => {
-        const rendered = dialect.sqlToQuery(query as never);
-        executed.push({ sql: rendered.sql, params: rendered.params });
-        return { rows: claimRows };
-      },
+      execute,
       transaction: async (fn: (tx: unknown) => Promise<unknown>) => fn(fakeTx),
     };
     let ledgerRows: Array<{ eventId: number }> = [{ eventId: 1 }];
     const fakeTx = {
+      execute,
       insert: () => ({
         values: () => ({
           onConflictDoNothing: () => ({
@@ -502,14 +504,16 @@ describe('drizzle outbox store SQL', () => {
     });
     expect(claimed).toHaveLength(1);
     expect(claimed[0]).toMatchObject({ id: 9, topic: 'account.role.changed', attempts: 1 });
-    const query = executed[0]?.sql.replace(/\s+/g, ' ') ?? '';
+    // System-path context stamp precedes the claim statement.
+    expect(executed[0]?.params).toContain('app.system_actor');
+    const query = executed[1]?.sql.replace(/\s+/g, ' ') ?? '';
     expect(query).toContain('for update skip locked');
     expect(query).toContain("status = 'pending' and next_attempt_at <=");
     expect(query).toContain("status = 'claimed' and lease_expires_at <=");
     expect(query).toContain('attempts = e.attempts + 1');
     expect(query).toContain('order by created_at, id');
-    expect(executed[0]?.params).toContain('account.role.changed');
-    expect(executed[0]?.params).toContain('w1');
+    expect(executed[1]?.params).toContain('account.role.changed');
+    expect(executed[1]?.params).toContain('w1');
   });
 
   test('completion and failure updates are fenced by claimed_by', async () => {
@@ -519,13 +523,15 @@ describe('drizzle outbox store SQL', () => {
     expect(await store.markFailed(1, 'w1', { now: T0, nextAttemptAt: null, error: 'boom' })).toBe(
       true,
     );
-    for (const entry of executed) {
+    const updates = executed.filter((entry) => entry.sql.includes('update outbox_events'));
+    expect(updates).toHaveLength(2);
+    for (const entry of updates) {
       const query = entry.sql.replace(/\s+/g, ' ');
       expect(query).toContain("status = 'claimed' and claimed_by =");
       expect(entry.params).toContain('w1');
     }
-    expect(executed[1]?.params).toContain('dead_letter');
-    expect(executed[1]?.params).toContain('boom');
+    expect(updates[1]?.params).toContain('dead_letter');
+    expect(updates[1]?.params).toContain('boom');
   });
 
   test('ledger insert gates the consumer: duplicate skips, new row runs it', async () => {

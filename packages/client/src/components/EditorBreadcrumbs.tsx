@@ -65,7 +65,7 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
           type="button"
           aria-label={t('panelStates.copyPath')}
           data-breadcrumb-copy
-          className="ml-1 flex shrink-0 items-center"
+          className="ms-1 flex shrink-0 items-center"
           onClick={() => void writeClipboardText(path, { source: 'File path' })}
         >
           <Copy className="size-3.5" />

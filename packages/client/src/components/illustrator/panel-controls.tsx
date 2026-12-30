@@ -39,7 +39,7 @@ export function Num({
         min={min}
         max={max}
         unit={unit}
-        className="h-7 w-20 shrink-0 rounded-(--inspector-control-radius) border bg-transparent px-1 py-0.5 text-right text-xs"
+        className="h-7 w-20 shrink-0 rounded-(--inspector-control-radius) border bg-transparent px-1 py-0.5 text-end text-xs"
         onChange={onCommit}
       />
     </label>

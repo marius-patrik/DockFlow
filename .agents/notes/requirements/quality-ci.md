@@ -1,7 +1,7 @@
 ---
 title: Quality and CI requirements
 status: implemented
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 # Quality and CI
@@ -23,8 +23,9 @@ numbers are measured, timestamped, and reconciled before quoting.
 - `bun run verify` (`.dev/scripts/verify.ts`; `--quick` skips build and
   headless) runs docs presence, requirements checkbox counts, format,
   lint, typecheck, unit tests, build, dead-code check (knip; zero
-  dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts`, the app
-  run in a container in CI), and headless screenshot/DOM plus flow
+  dead files/deps/exports), smoke tests (`.dev/scripts/*-smoke.ts` on the
+  host locally; in CI exactly once inside the app image, below), and
+  headless screenshot/DOM plus flow
   tests when Chrome and a dev server are available. Exit 1 on any
   failure; failures are reported honestly and skips always carry a
   reason.
@@ -34,8 +35,17 @@ numbers are measured, timestamped, and reconciled before quoting.
   coverage, single-program in CI.
 - CI shards the verify sections across parallel docs/static-tests/
   build/headless jobs plus named Typecheck/Lint/Format/Dead code jobs
-  running the identical package scripts; the `Verify` aggregator
-  needs all of them. Full CI runs on `dev`/`main` push,
+  running the identical package scripts. The smoke suite runs
+  exactly once in CI, inside the app image built from the root
+  `Dockerfile` (the `smoke-container` job,
+  `.dev/scripts/smoke-container.ts`, against a Postgres service;
+  `client-smoke` stays in the headless shard); the build shard only
+  builds and measures the bundle. The `Verify` aggregator
+  (`.dev/scripts/verify-aggregator.ts`, unit-tested) needs every
+  shard, named job and `smoke-container`: a container smoke failure,
+  skip or missing result on a full run fails Verify, while
+  docs-only/behind-base runs accept the heavy jobs skipped by
+  design. Full CI runs on `dev`/`main` push,
   `workflow_dispatch`, promotion PRs, and batch PRs; per-slice PRs
   skip CI, with local preflight and targeted tests proving the slice
   and the `dev` push proving the tree. Docs-only changes run the
@@ -112,10 +122,10 @@ to the total) in every status report.
   [ADR-0035 CI verify environment](../decisions/0035-ci-verify-environment-and-icon-resolution.md),
   [ADR-0036 CI desktop pool](../decisions/0036-ci-desktop-pool-stack-child-queue.md),
   [ADR-0037 DIY batch train](../decisions/0037-merge-queue-diy-batch-train.md)
-- Plans: [test-floor](../plans/test-floor.md),
+- Plans: [test-floor](../requirements/test-floor.md),
   [ci-up-to-date-branches](../plans/ci-up-to-date-branches.md),
   [autonomy](../plans/autonomy.md),
-  [release-assets](../plans/release-assets.md)
+  [release-assets](../requirements/release-assets.md)
 - Requirements: [database.md](database.md),
   [github.md](github.md),
   [vscode.md](vscode.md)

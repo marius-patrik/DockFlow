@@ -62,7 +62,7 @@ describe('per-account synced panel state', () => {
       analysis: { kind: 'op' as const },
       models: [],
       probes: [{ kind: 'voltage' as const, net: 'OUT' }],
-      optionsPreset: 'default',
+      optionsPreset: 'default' as const,
       directives: [],
     };
     expect(parseSimulationSetups([setup])).toEqual([setup]);
@@ -76,7 +76,7 @@ describe('per-account synced panel state', () => {
       analysis: { kind: 'op' as const },
       models: [],
       probes: [],
-      optionsPreset: 'default',
+      optionsPreset: 'default' as const,
       directives: [],
     });
     // Per-project map round-trips; a corrupt bucket rejects the map.

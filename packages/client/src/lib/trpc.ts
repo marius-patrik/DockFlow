@@ -6,7 +6,7 @@ export const { TRPCProvider, useTRPC, useTRPCClient } = createTRPCContext<AppRou
 
 /**
  * Inferred router shapes — the single source of truth for client↔server
- * types (.agents/notes/plans/typed-trpc-boundaries.md). Domain aliases derive from
+ * types (.agents/notes/requirements/typed-trpc-boundaries.md). Domain aliases derive from
  * these; hand-written structural client mirrors stay deleted.
  */
 export type RouterInputs = inferRouterInputs<AppRouter>;

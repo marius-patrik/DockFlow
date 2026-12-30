@@ -58,7 +58,7 @@ export function KeychainSidebar({
         search.setCategory(category);
       }}
       className={cn(
-        'flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
+        'flex h-7 w-full items-center gap-2 rounded-md px-2 text-start text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
         search.category === category &&
           'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)',
       )}
@@ -154,7 +154,7 @@ export function KeychainSidebar({
           type="button"
           onClick={() => onServiceKeys?.()}
           className={cn(
-            'flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
+            'flex h-7 w-full items-center gap-2 rounded-md px-2 text-start text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)',
             serviceKeysActive && 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)',
           )}
         >

@@ -156,7 +156,7 @@ export function AccountHostMenu() {
       <DropdownMenuSubTrigger>
         {active?.kind === 'ssh' ? <Server className="size-4" /> : <Monitor className="size-4" />}
         {t('hosts.switch')}
-        <span className="ml-auto text-xs text-muted-foreground">{active?.name ?? 'Local'}</span>
+        <span className="ms-auto text-xs text-muted-foreground">{active?.name ?? 'Local'}</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         <DropdownMenuRadioGroup
@@ -351,7 +351,7 @@ function ManageHostsDialog({
             {field('defaultPath', t('hosts.defaultPath'), '~/projects')}
           </div>
         </div>
-        <div className="max-h-[50vh] min-w-0 overflow-x-hidden overflow-y-auto pr-1">
+        <div className="max-h-[50vh] min-w-0 overflow-x-hidden overflow-y-auto pe-1">
           <SshIdentitySettings />
         </div>
         <DialogFooter>

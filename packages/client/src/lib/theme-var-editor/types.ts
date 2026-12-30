@@ -1,6 +1,6 @@
 /**
  * Structured theme-var editors (styling §A/§X,
- * .agents/notes/plans/styling-structured-editors.md): pure parse/serialise
+ * .agents/notes/requirements/styling-structured-editors.md): pure parse/serialise
  * contracts for the value shapes the registry's text/font/shadow
  * variables carry. Every shape keeps a raw-text escape in the editor,
  * so nothing CSS accepts becomes inexpressible.

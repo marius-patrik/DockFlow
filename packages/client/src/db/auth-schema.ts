@@ -26,7 +26,7 @@ export const user = pgTable(
     // access, admin administers host access, member uses the app.
     // Bootstrap fallback lives in packages/server/src/account-role.ts.
     role: text('role').default('member').notNull(),
-    // Better Auth two-factor plugin (.agents/notes/plans/login-2fa.md).
+    // Better Auth two-factor plugin (.agents/notes/requirements/login-2fa.md).
     twoFactorEnabled: boolean('two_factor_enabled').default(false).notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true })
@@ -143,7 +143,7 @@ export const twoFactor = pgTable(
   ],
 );
 
-// Better Auth passkey plugin (.agents/notes/plans/passkeys.md). Additive;
+// Better Auth passkey plugin (.agents/notes/requirements/passkeys.md). Additive;
 // created by db:push on merge even when PASSKEY_* env is unset.
 export const passkey = pgTable(
   'passkey',

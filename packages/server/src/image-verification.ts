@@ -158,6 +158,7 @@ const MAGIC: Record<string, (b: Buffer) => boolean> = {
   pcx: (b) => b[0] === 0x0a,
   sgi: (b) => b.length >= 2 && b.readUInt16BE(0) === 474,
   iff: (b) => b.subarray(0, 4).toString() === 'FORM',
+  jxl: (b) => b[0] === 0xff && b[1] === 0x0a,
   jp2: (b) =>
     b
       .subarray(0, 12)

@@ -17,6 +17,17 @@ import path from 'node:path';
  * not mirror when the document direction flips.
  */
 const CONVERTED_SURFACES = [
+  'packages/client/src/components/AppSearchInput.tsx',
+  'packages/client/src/components/EditorBreadcrumbs.tsx',
+  'packages/client/src/components/FormErrorSummary.tsx',
+  'packages/client/src/components/GitHubBrowser.tsx',
+  'packages/client/src/components/NumericInput.tsx',
+  'packages/client/src/components/PanelSidebar.tsx',
+  'packages/client/src/components/ShellEditPanel.tsx',
+  'packages/client/src/components/ThemeEditor.tsx',
+  'packages/client/src/components/WindowOverview.tsx',
+  'packages/client/src/components/WorkspaceInvites.tsx',
+  'packages/client/src/components/shell-edit-generated-forms.tsx',
   'packages/client/src/components/LanguageMenu.tsx',
   'packages/client/src/components/diagram/Palette.tsx',
   'packages/client/src/components/ui/alert.tsx',
@@ -319,6 +330,275 @@ const CLUSTER_POSITIONING_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/react-bits/WarmTooltip.tsx': 5,
 };
 
+/**
+ * GitHub cluster (components/github, recursive) converts cluster-wide:
+ * trailing actions `ml-auto` -> `ms-auto`, row labels `text-left` ->
+ * `text-start`, reply/indent rails `ml-6 border-l pl-3` ->
+ * `ms-6 border-s ps-3`, search icons `left-*` paired with input
+ * `pl-*` -> `start-*`/`ps-*`, aside inner edges `border-l`/`border-r`
+ * -> `border-s`/`border-e`, and the diff line-number gutter
+ * `pr-* text-right` -> `pe-* text-end`, so `dir="rtl"` mirrors the
+ * repository chrome. The exact allowance is the `pr-file-…` DOM id
+ * template in pr-files.tsx (an element id, not a utility) counted
+ * twice by the classifier; the file-tree depth indent stays an
+ * inline `paddingLeft` style keyed to JS tree geometry.
+ */
+const GITHUB_CLUSTER_DIR = 'packages/client/src/components/github';
+const GITHUB_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/github/pr-files.tsx': 2,
+};
+
+/**
+ * Document/music/slide clusters (components/{document,music,slide},
+ * recursive) convert cluster-wide: trailing actions `ml-auto` ->
+ * `ms-auto`, row/table labels `text-left`/`pr-*` -> `text-start`/
+ * `pe-*`, indent rails `border-l-2 pl-2` -> `border-s-2 ps-2`,
+ * aside inner edges `border-l`/`border-r` -> `border-s`/`border-e`,
+ * numeric columns `text-right` -> `text-end`, and chrome corner
+ * anchors (`right-2` page badge, `left-0` shapes popover, `right-3`
+ * floating action) -> `end-2`/`start-0`/`end-3`, so `dir="rtl"`
+ * mirrors the chrome. Panels stay ungated this tranche: the
+ * strangler stacks are actively moving panel files.
+ * The exact allowance is keyed to physical mechanisms: equation
+ * justification and header/footer zones are physical left/right
+ * document APIs (DocumentSymbolsBar, WysiwygEditorPage), the
+ * drawing ruler and slide rotate handle centre with physical
+ * `left-1/2` + translate (DocumentDrawBar, SlideShapeView), the
+ * played-fill anchors to the physical timeline axis beside
+ * `style.left` ranges (music-now-playing), slide footer/table
+ * geometry is percentage canvas coordinates (SlideCanvas), the
+ * ruler tick label anchors to a physical tick (SlideParagraphSection),
+ * and the shape resize handle is the physical south-east corner
+ * (SlideShapeView).
+ */
+const CHROME_CLUSTER_DIRS = [
+  'packages/client/src/components/document',
+  'packages/client/src/components/music',
+  'packages/client/src/components/slide',
+];
+const CHROME_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/document/DocumentDrawBar.tsx': 1,
+  'packages/client/src/components/document/DocumentSymbolsBar.tsx': 2,
+  'packages/client/src/components/document/WysiwygEditorPage.tsx': 2,
+  'packages/client/src/components/music/music-now-playing.tsx': 1,
+  'packages/client/src/components/slide/SlideCanvas.tsx': 4,
+  'packages/client/src/components/slide/SlideParagraphSection.tsx': 1,
+  'packages/client/src/components/slide/SlideShapeView/part-02.tsx': 2,
+};
+
+/**
+ * Components-root (non-recursive), kicad and video clusters convert
+ * cluster-wide: trailing actions `ml-auto` -> `ms-auto`, row labels
+ * `text-left` -> `text-start`, numeric values `text-right` ->
+ * `text-end`, search icons `left-*` paired with input `pl-*` ->
+ * `start-*`/`ps-*`, aside inner edges `border-r` -> `border-e`,
+ * list indents `pl-5` -> `ps-5`, and chrome corner anchors
+ * (`right-1` badge, `right-2` board overlay, `left-0` omnibar
+ * dropdown) -> `end-*`/`start-0`, so `dir="rtl"` mirrors the shell,
+ * KiCad and video chrome. Kicad and video hold zero.
+ * The root exact allowance is keyed to mechanisms: `left-1/2`
+ * centring paired with `-translate-x-1/2` (MruSwitcher,
+ * WindowModeIndicator), prose the classifier counts (`right-click`
+ * and friends in FileTree, GlobalContextMenu{,Host}, ShellLayout,
+ * status-elements). The formerly deferred root chrome files
+ * (AppSearchInput, EditorBreadcrumbs, FormErrorSummary,
+ * GitHubBrowser, NumericInput, PanelSidebar, ShellEditPanel,
+ * ThemeEditor, WindowOverview, WorkspaceInvites,
+ * shell-edit-generated-forms) are converted and listed in
+ * CONVERTED_SURFACES: search icon `start-2`/`ps-7`, unit suffix
+ * `end-2.5`/`pe-10`, aside inner edge `border-e`, panel-sidebar
+ * handle `end-0`/`start-0` with its drag/keyboard resize sign
+ * flipping under rtl (`panelSidebarResizeSign`).
+ */
+const ROOT_CLUSTER_DIR = 'packages/client/src/components';
+const ROOT_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/FileTree.tsx': 1,
+  'packages/client/src/components/GlobalContextMenu.tsx': 3,
+  'packages/client/src/components/GlobalContextMenuHost.tsx': 2,
+  'packages/client/src/components/MruSwitcher.tsx': 1,
+  'packages/client/src/components/ShellLayout.tsx': 1,
+  'packages/client/src/components/WindowModeIndicator.tsx': 1,
+  'packages/client/src/components/status-elements.tsx': 1,
+};
+const ZERO_CLUSTER_DIRS = [
+  'packages/client/src/components/kicad',
+  'packages/client/src/components/video',
+];
+
+/**
+ * Illustrator/source-control/settings/agent/blender/cad clusters
+ * (recursive) convert the files no active stack is touching: row
+ * labels `text-left` -> `text-start`, numeric values `text-right`
+ * -> `text-end`, trailing controls `ml-auto` -> `ms-auto`, search
+ * icon+input `left-2`/`pl-7` -> `start-2`/`ps-7`, list indents
+ * `pl-5` -> `ps-5`, aside inner edge `border-r` -> `border-e`,
+ * editor-preview indent guide/cursor `border-l`/`border-l-2` ->
+ * `border-s`/`border-s-2`, and the swatch corner dot `right-0` ->
+ * `end-0`, so `dir="rtl"` mirrors this chrome.
+ * The exact allowance is keyed to mechanisms: identifiers/prose
+ * the classifier counts (the `pr-base`/`pr-title`/`pr-body` DOM
+ * ids and field ids in GitHubSection, `right-click` and
+ * `left-anchored` prose in SettingsForm), markdown table alignment
+ * the author specified physically with delimiter colons
+ * (`:---`/`---:` in agent/markdown), and files the active
+ * strangler/one-function/colour-book stacks are editing or moving,
+ * left untouched this tranche (illustrator BrushesPanel,
+ * ColourPanel, PrepressPanel, StructurePanel, SymbolsPanel;
+ * source-control GitHubSection; settings PluginListSections;
+ * agent composer, message-view; blender ArmatureProperties,
+ * GeometryNodesProperties, GreasePencilProperties,
+ * PaintProperties; cad CollaborationSection, DocumentsSection,
+ * MaterialsSection, SketchSection, ViewportSection).
+ */
+const PANEL_CLUSTER_DIRS = [
+  'packages/client/src/components/illustrator',
+  'packages/client/src/components/source-control',
+  'packages/client/src/components/settings',
+  'packages/client/src/components/agent',
+  'packages/client/src/components/blender',
+  'packages/client/src/components/cad',
+];
+const PANEL_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/agent/composer.tsx': 5,
+  'packages/client/src/components/agent/markdown.tsx': 4,
+  'packages/client/src/components/agent/message-view.tsx': 3,
+  'packages/client/src/components/blender/ArmatureProperties.tsx': 1,
+  'packages/client/src/components/blender/GeometryNodesProperties.tsx': 9,
+  'packages/client/src/components/blender/GreasePencilProperties.tsx': 1,
+  'packages/client/src/components/blender/PaintProperties.tsx': 1,
+  'packages/client/src/components/cad/CollaborationSection.tsx': 9,
+  'packages/client/src/components/cad/DocumentsSection.tsx': 2,
+  'packages/client/src/components/cad/MaterialsSection.tsx': 1,
+  'packages/client/src/components/cad/SketchSection.tsx': 1,
+  'packages/client/src/components/cad/ViewportSection.tsx': 1,
+  'packages/client/src/components/illustrator/BrushesPanel.tsx': 3,
+  'packages/client/src/components/illustrator/ColourPanel.tsx': 3,
+  'packages/client/src/components/illustrator/PrepressPanel.tsx': 2,
+  'packages/client/src/components/illustrator/StructurePanel.tsx': 3,
+  'packages/client/src/components/illustrator/SymbolsPanel.tsx': 1,
+  'packages/client/src/components/settings/PluginListSections.tsx': 3,
+  'packages/client/src/components/settings/SettingsForm.tsx': 2,
+  'packages/client/src/components/source-control/GitHubSection.tsx': 23,
+};
+
+/**
+ * Panels (src/panels), ui, database, browser, image and sheet
+ * clusters (recursive) convert the files no active stack is
+ * touching: row labels `text-left` -> `text-start`, trailing
+ * controls `ml-auto` -> `ms-auto`, search icon+input
+ * `left-*`/`pl-*` -> `start-*`/`ps-*` with trailing `pr-*` ->
+ * `pe-*`, list/indent `ml-*`/`pl-*` -> `ms-*`/`ps-*`, aside inner
+ * edges `border-r`/`border-l` -> `border-e`/`border-s`, and chrome
+ * corner anchors (`right-*` overlays, `left-*` badges/OSD) ->
+ * `end-*`/`start-*`, so `dir="rtl"` mirrors this chrome. Browser
+ * and image hold zero.
+ * The exact allowance is keyed to mechanisms: ui utilities keyed
+ * to an explicit physical `side=left|right` API (sheet, sidebar,
+ * tooltip arrow) and `left-1/2` centring paired with
+ * `-translate-x-1/2` (dialog, alert-dialog, resizable, Blender and
+ * KiCad panel overlays), the Blender `side="right"` PanelSidebar
+ * inner edge `border-l`, the illustrator canvas rulers anchored
+ * to the physical canvas axes and the fill/stroke swatch pair's
+ * physical corner composition, and `left-anchored` prose the
+ * classifier counts (SettingsPanel). The rest is files the active
+ * strangler/one-function/image/colour-book stacks are editing or
+ * moving, left untouched this tranche (panels CadPanel,
+ * DiagramVisualEditor, DocumentEmptyState,
+ * DocumentWorkspaceDialogs, ImagePanelLayersSection,
+ * MusicPanel sidebar/views, ProblemsPanel, SheetPanel,
+ * TerminalPanel, terminal-panel CommandBlocksDrawer/
+ * CommandHistoryOverlay; database rows-tab; sheet audit/data/
+ * functions/styles/themes sections).
+ */
+const SURFACE_CLUSTER_DIRS = [
+  'packages/client/src/panels',
+  'packages/client/src/components/ui',
+  'packages/client/src/components/database',
+  'packages/client/src/components/browser',
+  'packages/client/src/components/image',
+  'packages/client/src/components/sheet',
+];
+const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/database/rows-tab.tsx': 6,
+  'packages/client/src/components/sheet/sheet-audit-section.tsx': 1,
+  'packages/client/src/components/sheet/sheet-data-section.tsx': 1,
+  'packages/client/src/components/sheet/sheet-functions-section.tsx': 1,
+  'packages/client/src/components/sheet/sheet-styles-section/part-02.tsx': 1,
+  'packages/client/src/components/sheet/sheet-themes-section.tsx': 2,
+  'packages/client/src/components/ui/alert-dialog.tsx': 1,
+  'packages/client/src/components/ui/dialog.tsx': 1,
+  'packages/client/src/components/ui/resizable.tsx': 1,
+  'packages/client/src/components/ui/sheet.tsx': 4,
+  'packages/client/src/components/ui/sidebar.tsx': 9,
+  'packages/client/src/components/ui/tooltip.tsx': 2,
+  'packages/client/src/panels/BlenderPanel.tsx': 2,
+  'packages/client/src/panels/CadPanel.tsx': 3,
+  'packages/client/src/panels/DiagramVisualEditor.tsx': 2,
+  'packages/client/src/panels/DocumentEmptyState.tsx': 4,
+  'packages/client/src/panels/DocumentWorkspaceDialogs.tsx': 6,
+  'packages/client/src/panels/ImagePanelLayersSection.tsx': 2,
+  'packages/client/src/panels/KicadSchematicSection.tsx': 1,
+  'packages/client/src/panels/MusicPanel/music-panel-sidebar.tsx': 4,
+  'packages/client/src/panels/MusicPanel/music-panel-views.tsx': 2,
+  'packages/client/src/panels/ProblemsPanel.tsx': 2,
+  'packages/client/src/panels/SettingsPanel.tsx': 1,
+  'packages/client/src/panels/SheetPanel.tsx': 3,
+  'packages/client/src/panels/TerminalPanel.tsx': 4,
+  'packages/client/src/panels/illustrator-canvas.tsx': 3,
+  'packages/client/src/panels/illustrator-view.tsx': 2,
+  'packages/client/src/panels/terminal-panel/CommandBlocksDrawer.tsx': 2,
+  'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx': 2,
+};
+
+/**
+ * Final clusters (AuthControls, PinnedApps, ProfileStackEditor,
+ * declarative-layout, diagram, flow, keychain, panel-states, pdf,
+ * shell-elements, vscode, plus the zero-token GitHubBrowser,
+ * context-menu, node-trash and lib clusters and the client src
+ * root, all recursive except the root) convert cluster-wide:
+ * trailing controls `ml-auto` -> `ms-auto`, row labels `text-left`
+ * -> `text-start`, search icon+input `left-2`/`pl-8` ->
+ * `start-2`/`ps-8`, password reveal `pr-9`/`right-1` -> `pe-9`/
+ * `end-1`, list indent `pl-4` -> `ps-4`, aside inner edge
+ * `border-l` -> `border-s`, trailing row padding `pr-1` -> `pe-1`,
+ * badge/indicator corner anchors (`right-1`, `-right-0.5`,
+ * `right-0.5`, `left-0`) -> `end-*`/`start-0`, the layout edit
+ * badge `left-0 rounded-br-md` -> `start-0 rounded-ee-md`, and
+ * inline spacing `ml-2` -> `ms-2`, so `dir="rtl"` mirrors this
+ * chrome. With this tranche every `.tsx` cluster in the client
+ * tree is gated (coverage test below).
+ * The exact allowance is keyed to mechanisms: the pinned dock's
+ * physical placement geometry (user-chosen position/align with
+ * `marginLeft`/`marginRight` offsets and `left-1/2` centring
+ * paired with `-translate-x-1/2`, PinnedApps), and the diagram
+ * peer-cursor name label offset from the physical canvas cursor
+ * glyph beside inline `style.left` coordinates
+ * (DiagramCursorLayer). The pdf outline depth indent stays an
+ * inline `paddingLeft` style keyed to JS tree geometry.
+ */
+const FINAL_CLUSTER_DIRS = [
+  'packages/client/src/components/AuthControls',
+  'packages/client/src/components/GitHubBrowser',
+  'packages/client/src/components/PinnedApps',
+  'packages/client/src/components/ProfileStackEditor',
+  'packages/client/src/components/context-menu',
+  'packages/client/src/components/declarative-layout',
+  'packages/client/src/components/diagram',
+  'packages/client/src/components/flow',
+  'packages/client/src/components/keychain',
+  'packages/client/src/components/node-trash',
+  'packages/client/src/components/panel-states',
+  'packages/client/src/components/pdf',
+  'packages/client/src/components/shell-elements',
+  'packages/client/src/components/vscode',
+  'packages/client/src/lib',
+];
+const FINAL_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/PinnedApps/part-01.tsx': 1,
+  'packages/client/src/components/PinnedApps/part-02.tsx': 3,
+  'packages/client/src/components/diagram/DiagramCursorLayer.tsx': 1,
+};
+
 function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
   let count = 0;
   for (const token of source.split(/[\s"'`]+/)) {
@@ -363,7 +643,7 @@ describe('logical properties audit (PLAN 54)', () => {
       }
     }
     expect(actual).toEqual(CLUSTER_ALLOWANCE);
-  });
+  }, 30_000);
 
   test('hairline/react-bits clusters hold the exact physical-positioning allowance', () => {
     expect(
@@ -392,7 +672,175 @@ describe('logical properties audit (PLAN 54)', () => {
       }
     }
     expect(actual).toEqual(CLUSTER_POSITIONING_ALLOWANCE);
-  });
+  }, 30_000);
+
+  test('github cluster holds the exact physical allowance', () => {
+    expect(
+      countPhysicalUtilities('ms-auto text-start start-2 ps-7 border-s border-e pe-1 text-end'),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    const entries = readdirSync(path.join(root, GITHUB_CLUSTER_DIR), {
+      recursive: true,
+    }) as string[];
+    for (const file of entries.sort()) {
+      if (!file.endsWith('.tsx')) continue;
+      const surface = `${GITHUB_CLUSTER_DIR}/${file}`;
+      const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+      if (count > 0) actual[surface] = count;
+    }
+    expect(actual).toEqual(GITHUB_ALLOWANCE);
+  }, 30_000);
+
+  test('document/music/slide clusters hold the exact physical allowance', () => {
+    expect(
+      countPhysicalUtilities(
+        'ms-auto text-start ps-4 border-s border-e pe-2 text-end end-2 start-0',
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of CHROME_CLUSTER_DIRS) {
+      const entries = readdirSync(path.join(root, dir), {
+        recursive: true,
+      }) as string[];
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual(CHROME_CLUSTER_ALLOWANCE);
+  }, 30_000);
+
+  test('components root holds the exact allowance; kicad/video hold zero', () => {
+    expect(
+      countPhysicalUtilities(
+        'ms-auto text-start text-end start-2 ps-7 border-e ps-5 end-1 start-0',
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const file of readdirSync(path.join(root, ROOT_CLUSTER_DIR)).sort()) {
+      if (!file.endsWith('.tsx')) continue;
+      const surface = `${ROOT_CLUSTER_DIR}/${file}`;
+      const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+      if (count > 0) actual[surface] = count;
+    }
+    expect(actual).toEqual(ROOT_CLUSTER_ALLOWANCE);
+    for (const dir of ZERO_CLUSTER_DIRS) {
+      const entries = readdirSync(path.join(root, dir), { recursive: true }) as string[];
+      const zeroActual: Record<string, number> = {};
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+        if (count > 0) zeroActual[surface] = count;
+      }
+      expect(zeroActual).toEqual({});
+    }
+  }, 30_000);
+
+  test('illustrator/source-control/settings/agent/blender/cad clusters hold the exact allowance', () => {
+    expect(
+      countPhysicalUtilities(
+        'text-start text-end ms-auto start-2 ps-7 ps-5 border-e border-s border-s-2 end-0 me-1',
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of PANEL_CLUSTER_DIRS) {
+      const entries = readdirSync(path.join(root, dir), {
+        recursive: true,
+      }) as string[];
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual(PANEL_CLUSTER_ALLOWANCE);
+  }, 30_000);
+
+  test('panels/ui/database/browser/image/sheet clusters hold the exact allowance', () => {
+    expect(
+      countPhysicalUtilities(
+        'text-start ms-auto start-2 ps-7 pe-20 ms-3 ps-4 border-e border-s end-2 start-4',
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of SURFACE_CLUSTER_DIRS) {
+      const entries = readdirSync(path.join(root, dir), {
+        recursive: true,
+      }) as string[];
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual(SURFACE_CLUSTER_ALLOWANCE);
+  }, 30_000);
+
+  test('final clusters and client src root hold the exact allowance', () => {
+    expect(
+      countPhysicalUtilities(
+        'ms-auto text-start start-2 ps-8 pe-9 end-1 ps-4 border-s pe-1 end-0.5 start-0 rounded-ee-md ms-2',
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of FINAL_CLUSTER_DIRS) {
+      const entries = readdirSync(path.join(root, dir), {
+        recursive: true,
+      }) as string[];
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    for (const file of readdirSync(path.join(root, 'packages/client/src')).sort()) {
+      if (!file.endsWith('.tsx')) continue;
+      const surface = `packages/client/src/${file}`;
+      const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+      if (count > 0) actual[surface] = count;
+    }
+    expect(actual).toEqual(FINAL_CLUSTER_ALLOWANCE);
+  }, 30_000);
+
+  test('every client tsx surface sits inside a gated cluster', () => {
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const recursiveDirs = [
+      GITHUB_CLUSTER_DIR,
+      ...CHROME_CLUSTER_DIRS,
+      ...ZERO_CLUSTER_DIRS,
+      ...PANEL_CLUSTER_DIRS,
+      ...SURFACE_CLUSTER_DIRS,
+      ...FINAL_CLUSTER_DIRS,
+    ];
+    const directDirs = [...CLUSTER_DIRS, ROOT_CLUSTER_DIR, 'packages/client/src'];
+    const entries = readdirSync(path.join(root, 'packages/client/src'), {
+      recursive: true,
+    }) as string[];
+    const uncovered = entries
+      .filter((file) => file.endsWith('.tsx'))
+      .map((file) => `packages/client/src/${file}`)
+      .filter(
+        (surface) =>
+          !recursiveDirs.some((dir) => surface.startsWith(`${dir}/`)) &&
+          !directDirs.some(
+            (dir) => surface.startsWith(`${dir}/`) && !surface.slice(dir.length + 1).includes('/'),
+          ),
+      )
+      .sort();
+    expect(uncovered).toEqual([]);
+  }, 30_000);
 
   test('ui primitives mirror under rtl: switch thumb, toast corner, inline slide-in', () => {
     const root = path.join(import.meta.dir, '..', '..', '..');
@@ -410,6 +858,27 @@ describe('logical properties audit (PLAN 54)', () => {
     );
     expect(tokens('packages/client/src/components/ui/tooltip.tsx')).toContain(
       'data-[side=inline-end]:-start-1',
+    );
+  });
+
+  test('root chrome surfaces mirror under rtl: search icon, unit suffix, aside and sidebar handles', () => {
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const tokens = (surface: string) =>
+      new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
+    const search = tokens('packages/client/src/components/AppSearchInput.tsx');
+    expect(search).toContain('start-2');
+    expect(search).toContain('ps-7');
+    const numeric = tokens('packages/client/src/components/NumericInput.tsx');
+    expect(numeric).toContain('end-2.5');
+    expect(numeric).toContain('pe-10');
+    const github = tokens('packages/client/src/components/GitHubBrowser.tsx');
+    expect(github).toContain('border-e');
+    expect(github).toContain('ms-auto');
+    const sidebar = tokens('packages/client/src/components/PanelSidebar.tsx');
+    expect(sidebar).toContain('end-0');
+    expect(sidebar).toContain('start-0');
+    expect(tokens('packages/client/src/components/shell-edit-generated-forms.tsx')).toContain(
+      'text-end',
     );
   });
 });

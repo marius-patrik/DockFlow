@@ -31,7 +31,16 @@ product settings.
   declared `dockflow.localization.direction` first, then derives
   direction from the locale id (script subtag, `Intl.Locale`
   textInfo); `<html dir>` and `lang` follow the active language on
-  switch, pack install and settings apply.
+  switch, pack install and settings apply. Chrome markup uses
+  logical Tailwind utilities (`ms-`/`me-`/`ps-`/`pe-`/`start-`/
+  `end-`/`text-start`/`text-end`/`border-s`/`border-e`) so it
+  mirrors under `dir="rtl"`; the logical-properties audit
+  (`.dev/tests/unit/logical-properties-audit.test.ts`) holds every
+  converted surface and cluster at its exact remaining physical
+  count, with physical utilities remaining only where the mechanism
+  is physical (centring pairs, canvas/editor geometry, explicit
+  physical side APIs). The panel-sidebar resize handle sits on the
+  logical inner edge and its drag/keyboard sign flips under rtl.
 - First run is guided: a dismissible welcome surface, a setup
   checklist (account → profile/theme → GitHub connect → AI provider
   key → first file/chat/document) deep-linking to the exact control,

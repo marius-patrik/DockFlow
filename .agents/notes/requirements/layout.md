@@ -95,10 +95,10 @@ peers — one general layout system for every profile and user.
 
 - PRD §4, §5.23: [`../../PRD.md`](../../PRD.md)
 - Plans: [`../plans/desktop-tiling.md`](../plans/desktop-tiling.md),
-  [`../plans/layout-edit-everything.md`](../plans/layout-edit-everything.md),
+  [`layout-edit-everything.md`](layout-edit-everything.md),
   [`../plans/declarative-layout.md`](../plans/declarative-layout.md),
   [`../plans/one-shell-sidebar.md`](../plans/one-shell-sidebar.md),
-  [`../plans/global-toolbar.md`](../plans/global-toolbar.md)
+  [`../requirements/global-toolbar.md`](../requirements/global-toolbar.md)
 - Decisions: [`../decisions/0003-dockview-layout.md`](../decisions/0003-dockview-layout.md),
   [`../decisions/0023-secondary-sidebar-edge-area.md`](../decisions/0023-secondary-sidebar-edge-area.md),
   [`../decisions/0025-pinned-apps-placement.md`](../decisions/0025-pinned-apps-placement.md),

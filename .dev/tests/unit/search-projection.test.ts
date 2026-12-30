@@ -77,7 +77,6 @@ describe('replaceSearchChunks', () => {
       userId: 'u1',
       chunkIndex: 0,
       title: 'Title',
-      workspaceId: null,
       nodeId: null,
     });
 
@@ -88,6 +87,7 @@ describe('replaceSearchChunks', () => {
       title: '',
       body: ' ',
     });
+    expect(inserted[0]).not.toHaveProperty('workspaceId');
     expect(cleared).toBe(0);
   });
 

@@ -33,6 +33,7 @@ import { z } from 'zod';
 import { designInput } from './cad-input';
 import { snapshotCadVersion } from './cad-versioning';
 import { protectedProcedure, publicProcedure, requireDb, t } from './procedure';
+import { runWithRlsContext } from './workspace-rls';
 
 /**
  * Collaboration procedures (Fusion parity §1): share by email with
@@ -395,48 +396,53 @@ export const cadCollaborationRouter = t.router({
         password: z.string().max(200).optional(),
       }),
     )
-    .query(async ({ input }) => {
-      const row = await designRow(input.id);
-      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
-      const state = await loadState(row, 'Owner');
-      const verdict = cadLinkVerdict(
-        state,
-        hash(input.token),
-        input.password ? (salt) => hash(`${salt}:${input.password}`) : null,
-      );
-      if (!verdict.ok) {
-        throw new TRPCError({
-          code: verdict.reason === 'password' ? 'UNAUTHORIZED' : 'NOT_FOUND',
-          message:
-            verdict.reason === 'password'
-              ? 'This link needs its password'
-              : `Share link is ${verdict.reason}`,
-        });
-      }
-      const design = row.document as CadDesign;
-      return {
-        name: row.name,
-        ownerName: state.ownerName,
-        role: verdict.link.role,
-        isPublic: verdict.link.isPublic,
-        guest: true,
-        updatedAt: row.updatedAt.toISOString(),
-        featureCount: design?.features?.length ?? 0,
-        componentCount: design?.components?.length ?? 0,
-        thumbnailSvg: cadDesignThumbnailSvg(
-          design ?? { version: 1, units: 'mm', features: [] },
-          row.name,
-        ),
-        comments: state.comments.map((c) => ({
-          authorName: c.authorName,
-          body: c.body,
-          target: c.target,
-          resolved: c.resolved,
-          createdAt: c.createdAt,
-        })),
-      };
-    }),
-
+    .query(async ({ input }) =>
+      // Guest RLS principal: only the token hash reaches Postgres;
+      // cad_designs_share_select admits exactly this design's rows
+      // when the link is live. Password verdict below still gates
+      // what the guest surface returns.
+      runWithRlsContext({ shareTokenHash: hash(input.token) }, async () => {
+        const row = await designRow(input.id);
+        if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
+        const state = await loadState(row, 'Owner');
+        const verdict = cadLinkVerdict(
+          state,
+          hash(input.token),
+          input.password ? (salt) => hash(`${salt}:${input.password}`) : null,
+        );
+        if (!verdict.ok) {
+          throw new TRPCError({
+            code: verdict.reason === 'password' ? 'UNAUTHORIZED' : 'NOT_FOUND',
+            message:
+              verdict.reason === 'password'
+                ? 'This link needs its password'
+                : `Share link is ${verdict.reason}`,
+          });
+        }
+        const design = row.document as CadDesign;
+        return {
+          name: row.name,
+          ownerName: state.ownerName,
+          role: verdict.link.role,
+          isPublic: verdict.link.isPublic,
+          guest: true,
+          updatedAt: row.updatedAt.toISOString(),
+          featureCount: design?.features?.length ?? 0,
+          componentCount: design?.components?.length ?? 0,
+          thumbnailSvg: cadDesignThumbnailSvg(
+            design ?? { version: 1, units: 'mm', features: [] },
+            row.name,
+          ),
+          comments: state.comments.map((c) => ({
+            authorName: c.authorName,
+            body: c.body,
+            target: c.target,
+            resolved: c.resolved,
+            createdAt: c.createdAt,
+          })),
+        };
+      }),
+    ),
   presence: protectedProcedure
     .input(
       z.object({

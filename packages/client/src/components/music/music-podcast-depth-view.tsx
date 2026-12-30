@@ -77,7 +77,7 @@ export function MusicPodcastDepthSection({
               variant="row"
               size="sm"
               type="button"
-              className="w-full rounded-md px-2 py-1 text-left text-sm hover:bg-muted"
+              className="w-full rounded-md px-2 py-1 text-start text-sm hover:bg-muted"
               onClick={() => onSeek(hit.startSec)}
             >
               <span className="text-muted-foreground">
@@ -109,7 +109,7 @@ export function MusicPodcastDepthSection({
                 variant="row"
                 size="sm"
                 type="button"
-                className="w-full rounded-md px-2 py-1 text-left text-sm hover:bg-muted"
+                className="w-full rounded-md px-2 py-1 text-start text-sm hover:bg-muted"
                 onClick={() => onSeek(chapter.startSec)}
               >
                 {chapter.title || `${Math.floor(chapter.startSec)}s`}

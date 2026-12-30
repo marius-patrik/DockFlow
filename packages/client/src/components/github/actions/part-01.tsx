@@ -269,7 +269,7 @@ export function ActionsTab({
                     variant="plain"
                     size="none"
                     type="button"
-                    className="flex min-w-0 flex-1 items-start gap-2 text-left"
+                    className="flex min-w-0 flex-1 items-start gap-2 text-start"
                     onClick={() => setRunId(runId === item.id ? null : item.id)}
                   >
                     <span className="mt-0.5 shrink-0">
@@ -342,7 +342,7 @@ export function ActionsTab({
                   </span>
                 </div>
                 {runId === item.id ? (
-                  <div className="ml-8 grid gap-2 border-l border-border py-1 pl-3">
+                  <div className="ms-8 grid gap-2 border-s border-border py-1 ps-3">
                     {run.isPending ? (
                       <Skeleton className="h-10 w-full" />
                     ) : run.isError ? (
@@ -379,7 +379,7 @@ export function ActionsTab({
                           >
                             <span className="min-w-0 flex-1 truncate">
                               {artifact.name}
-                              <span className="ml-2 text-xs text-muted-foreground">
+                              <span className="ms-2 text-xs text-muted-foreground">
                                 {formatBytes(artifact.size)}
                                 {artifact.expired ? ` · ${t('repository.actions.expired')}` : ''}
                               </span>
@@ -427,7 +427,7 @@ export function ActionsTab({
             variant="plain"
             size="none"
             type="button"
-            className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            className="flex items-center gap-1 px-2 text-start text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowStarters(!showStarters)}
           >
             {t('repository.actions.newWorkflow')}
@@ -443,7 +443,7 @@ export function ActionsTab({
             variant="plain"
             size="none"
             type="button"
-            className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            className="flex items-center gap-1 px-2 text-start text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowUsage(!showUsage)}
           >
             {t('repository.actions.usageBilling')}
@@ -459,7 +459,7 @@ export function ActionsTab({
             variant="plain"
             size="none"
             type="button"
-            className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            className="flex items-center gap-1 px-2 text-start text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowCaches(!showCaches)}
           >
             {t('repository.actions.caches')}
@@ -528,7 +528,7 @@ export function ActionsTab({
             variant="plain"
             size="none"
             type="button"
-            className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            className="flex items-center gap-1 px-2 text-start text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowRunners(!showRunners)}
           >
             {t('repository.actions.selfHostedRunners')}
@@ -626,7 +626,7 @@ export function PendingDeployments({ fullName, runId }: { fullName: string; runI
           <span className="min-w-0 flex-1 truncate">
             {item.environmentName}
             {item.waitTimer > 0 ? (
-              <span className="ml-2 text-xs text-muted-foreground">
+              <span className="ms-2 text-xs text-muted-foreground">
                 {t('repository.actions.waitTimer', { minutes: item.waitTimer })}
               </span>
             ) : null}

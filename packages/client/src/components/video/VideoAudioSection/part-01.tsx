@@ -32,7 +32,7 @@ export function Slider({
         aria-label={label}
         onChange={(event) => onChange(Number(event.target.value))}
       />
-      <span className="w-14 text-right tabular-nums">
+      <span className="w-14 text-end tabular-nums">
         {value.toFixed(step < 0.1 ? 2 : step < 1 ? 1 : 0)}
         {unit ?? ''}
       </span>

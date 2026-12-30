@@ -35,7 +35,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Export procedures (Fusion parity §1, slice 23; contract
- * .agents/notes/plans/cad-export.md): one catalogue + unified model export
+ * .agents/notes/requirements/cad-export.md): one catalogue + unified model export
  * (STEP AP203/AP214/AP242 with names/colours, IGES, STL/3MF/OBJ/
  * glTF/USD/PLY meshes with refinement), selected-instance export,
  * batch per-component ZIP, sketch/flat-pattern DXF, BOM CSV/XLSX,
