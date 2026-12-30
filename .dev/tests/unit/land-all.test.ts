@@ -608,6 +608,74 @@ describe('land-all / merge-queue in real git repos', () => {
     }
   });
 
+  repoTest('merge-queue refuses dev/main, unknown flags and missing branches', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/solo', 'solo.txt', 'solo\n');
+      const before = repo.originDev();
+      for (const args of [['dev'], ['main'], ['agent/solo', '--frobnicate'], []]) {
+        const run = repo.run('merge-queue.ts', ...args);
+        expect(run.code).toBe(2);
+      }
+      const missing = repo.run('merge-queue.ts', 'agent/nope', '--skip-gates');
+      expect(missing.code).toBe(1);
+      expect(missing.out).toContain('agent/nope not found');
+      // Nothing landed, branch intact for the integrator.
+      expect(repo.originDev()).toBe(before);
+      expect(repo.git('branch', '--list', 'agent/solo')).toContain('agent/solo');
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  repoTest('merge-queue dry-run and already-integrated change nothing', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/solo', 'solo.txt', 'solo\n');
+      const before = repo.originDev();
+      const dry = repo.run('merge-queue.ts', 'agent/solo', '--dry-run');
+      expect(dry.code).toBe(0);
+      expect(dry.out).toContain('dry run — no merge performed');
+      expect(repo.originDev()).toBe(before);
+      expect(repo.git('branch', '--list', 'agent/solo')).toContain('agent/solo');
+      // A branch with no commits ahead of dev is already integrated.
+      repo.git('branch', 'agent/at-dev', 'dev');
+      const done = repo.run('merge-queue.ts', 'agent/at-dev', '--skip-gates');
+      expect(done.code).toBe(0);
+      expect(done.out).toContain('already integrated into dev');
+      expect(repo.originDev()).toBe(before);
+    } finally {
+      repo.cleanup();
+    }
+  });
+
+  repoTest('merge-queue --no-cleanup keeps branch; dirty worktree is kept', () => {
+    const repo = makeRepo();
+    try {
+      repo.branchWith('agent/kept', 'kept.txt', 'kept\n');
+      const kept = repo.run('merge-queue.ts', 'agent/kept', '--skip-gates', '--no-cleanup');
+      expect(kept.code).toBe(0);
+      expect(readFileSync(path.join(repo.dir, 'kept.txt'), 'utf8')).toBe('kept\n');
+      expect(repo.git('branch', '--list', 'agent/kept')).toContain('agent/kept');
+      expect(repo.git('ls-remote', 'origin', 'agent/kept')).toContain('agent/kept');
+
+      // Dirty slice worktree: landing still happens, cleanup keeps
+      // the worktree and branch so uncommitted work is never lost.
+      repo.branchWith('agent/dirty', 'dirty.txt', 'dirty\n');
+      const wt = path.join(repo.dir, '..', 'dirty-wt');
+      repo.git('worktree', 'add', wt, 'agent/dirty');
+      writeFileSync(path.join(wt, 'wip.txt'), 'uncommitted\n');
+      const run = repo.run('merge-queue.ts', 'agent/dirty', '--skip-gates');
+      expect(run.code).toBe(0);
+      expect(run.out).toContain('keeping dirty worktree');
+      expect(readFileSync(path.join(repo.dir, 'dirty.txt'), 'utf8')).toBe('dirty\n');
+      expect(readFileSync(path.join(wt, 'wip.txt'), 'utf8')).toBe('uncommitted\n');
+      expect(repo.git('branch', '--list', 'agent/dirty')).toContain('agent/dirty');
+    } finally {
+      repo.cleanup();
+    }
+  });
+
   repoTest('cleanup keeps a remote branch that moved after landing', () => {
     const repo = makeRepo();
     try {

@@ -329,7 +329,7 @@ if (inSection('build') && !hostSmokes)
     'CI smoke-container job runs the suite in the app image; Verify requires it',
   );
 if (inSection('build') && hostSmokes && smokes.length === 0)
-  record('smoke tests', 'warn', 'none found');
+  record('smoke tests', 'fail', 'none found — empty smoke suite fails closed, never a green 0/0');
 for (const s of smokes) {
   await run(`smoke: ${path.basename(s)}`, ['bun', 'run', s], { timeoutMs: 300_000 });
 }
