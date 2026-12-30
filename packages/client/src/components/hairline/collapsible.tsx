@@ -57,7 +57,7 @@ export function Collapsible({
         if (controlled === undefined) setOwn(!open);
         onOpenChange?.(!open);
       }}
-      className={`-ml-3 inline-flex h-8 items-center gap-1.5 self-start rounded-full px-3 text-[13px] font-medium text-foreground cursor-pointer hover:bg-accent ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+      className={`-ms-3 inline-flex h-8 items-center gap-1.5 self-start rounded-full px-3 text-[13px] font-medium text-foreground cursor-pointer hover:bg-accent ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
     >
       <TextMorph>{open ? labels.open : labels.closed}</TextMorph>
       <Chevron open={open} reduced={reduced} />

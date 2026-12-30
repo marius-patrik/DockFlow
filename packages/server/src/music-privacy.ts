@@ -36,6 +36,7 @@ import {
   TokenBucket,
   validateMusicUpload,
 } from '@dockflow/client/lib/music-privacy';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { eq, inArray, ne } from 'drizzle-orm';
 import { z } from 'zod';
@@ -237,7 +238,13 @@ export const musicPrivacyProcedures = {
           if (sharedSet.has(location)) continue;
           const resolved = path.resolve(location);
           if (!resolved.startsWith(path.resolve(OBJECTS_DIR) + path.sep)) continue;
-          await rm(resolved, { force: true }).catch(() => {});
+          await rm(resolved, { force: true }).catch((error: unknown) => {
+            ignoreCaughtError(
+              'delete my music data in music privacy',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
           filesRemoved += 1;
         }
       }

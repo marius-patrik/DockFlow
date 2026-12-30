@@ -536,7 +536,7 @@ export function JsonInspector({
             if (container) toggle(n.id);
           }}
           onFocus={() => setFocusId(n.id)}
-          className={`relative flex min-h-[24px] cursor-pointer items-start rounded-[7px] pr-2 font-mono text-[12px] leading-[24px] outline-none transition-colors duration-150 ${tint} ${
+          className={`relative flex min-h-[24px] cursor-pointer items-start rounded-[7px] pe-2 font-mono text-[12px] leading-[24px] outline-none transition-colors duration-150 ${tint} ${
             isFocus
               ? keyed
                 ? 'bg-accent shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ring)_45%,transparent)]'
@@ -566,7 +566,7 @@ export function JsonInspector({
             {container && <Chevron open={open} reduced={reduced} />}
           </span>
           <span
-            className={`flex min-w-0 flex-1 gap-x-1.5 pl-1 ${isFocus && !container ? 'flex-wrap' : ''}`}
+            className={`flex min-w-0 flex-1 gap-x-1.5 ps-1 ${isFocus && !container ? 'flex-wrap' : ''}`}
           >
             {keyText !== null && (
               <span
@@ -584,7 +584,7 @@ export function JsonInspector({
               <span className="min-w-0 truncate text-muted-foreground">
                 {open ? (n.kind === 'array' ? '[' : '{') : preview(n)}
                 {diff && !open && n.change === 'changed' && (
-                  <span className="ml-1.5 text-[11px]">
+                  <span className="ms-1.5 text-[11px]">
                     {n.counts &&
                       [
                         n.counts.added ? `+${n.counts.added}` : '',
@@ -626,7 +626,7 @@ export function JsonInspector({
                 type="button"
                 tabIndex={-1}
                 onClick={() => setChunks((m) => new Map(m).set(n.id, limit + CHUNK))}
-                className="flex h-6 w-full cursor-pointer items-center rounded-[7px] text-left font-sans text-[11.5px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+                className="flex h-6 w-full cursor-pointer items-center rounded-[7px] text-start font-sans text-[11.5px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
                 style={{ paddingLeft: keyStart(n.depth + 1) }}
               >
                 Show {Math.min(CHUNK, total - kids.length)} more ·{' '}
@@ -638,7 +638,7 @@ export function JsonInspector({
                 type="button"
                 tabIndex={-1}
                 onClick={() => setShowSame((s) => new Set(s).add(n.id))}
-                className="flex h-6 w-full cursor-pointer items-center rounded-[7px] text-left font-sans text-[11.5px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
+                className="flex h-6 w-full cursor-pointer items-center rounded-[7px] text-start font-sans text-[11.5px] text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
                 style={{ paddingLeft: keyStart(n.depth + 1) }}
               >
                 {sameHidden} unchanged
@@ -689,10 +689,10 @@ export function JsonInspector({
             return (
               <React.Fragment key={n}>
                 <div className={`flex ${bad ? 'bg-red-500/[0.07]' : ''}`}>
-                  <span className="w-10 shrink-0 select-none pr-3 text-right text-muted-foreground">
+                  <span className="w-10 shrink-0 select-none pe-3 text-end text-muted-foreground">
                     {n}
                   </span>
-                  <span className="whitespace-pre pr-4">{l || ' '}</span>
+                  <span className="whitespace-pre pe-4">{l || ' '}</span>
                 </div>
                 {bad && (
                   <div className="flex text-red-600 dark:text-red-400" aria-hidden="true">
@@ -738,7 +738,7 @@ export function JsonInspector({
             )}
           </div>
         )}
-        <div className="ml-auto flex min-w-0 items-center gap-1 @max-[460px]:w-full">
+        <div className="ms-auto flex min-w-0 items-center gap-1 @max-[460px]:w-full">
           <label className="relative flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-full px-2.5 shadow-[inset_0_0_0_1px_var(--border)] transition-shadow focus-within:shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--ring)_55%,var(--border))] @min-[460px]:w-[190px] @min-[460px]:flex-none">
             <svg
               viewBox="0 0 16 16"
@@ -797,7 +797,7 @@ export function JsonInspector({
             >
               <span className="flex min-w-0 items-center overflow-hidden [clip-path:inset(-4px)]">
                 <span
-                  className={`whitespace-nowrap pl-1 text-[11.5px] tabular-nums ${matches.length ? 'text-muted-foreground' : 'text-red-600 dark:text-red-400'}`}
+                  className={`whitespace-nowrap ps-1 text-[11.5px] tabular-nums ${matches.length ? 'text-muted-foreground' : 'text-red-600 dark:text-red-400'}`}
                 >
                   {matches.length ? (
                     <>
@@ -816,7 +816,7 @@ export function JsonInspector({
                   tabIndex={query ? 0 : -1}
                   aria-label="Previous match"
                   onClick={() => step(-1)}
-                  className={`ml-1 flex size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS}`}
+                  className={`ms-1 flex size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${FOCUS}`}
                 >
                   <svg viewBox="0 0 16 16" fill="none" className="size-3" aria-hidden="true">
                     <path
@@ -923,9 +923,9 @@ export function JsonInspector({
         </div>
       </div>
 
-      <div className="flex h-10 items-center gap-1 border-t border-border pl-3.5 pr-1.5">
+      <div className="flex h-10 items-center gap-1 border-t border-border ps-3.5 pe-1.5">
         <code className="flex min-w-0 flex-1 justify-end overflow-hidden whitespace-nowrap font-mono text-[11.5px] text-muted-foreground [mask-image:linear-gradient(to_right,transparent,black_16px)]">
-          <span className="ml-auto shrink-0">
+          <span className="ms-auto shrink-0">
             <TextMorph duration={360}>{focusPath}</TextMorph>
           </span>
         </code>

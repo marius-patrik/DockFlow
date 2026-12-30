@@ -29,6 +29,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { HostInfo } from '@/lib/host-types';
 import { openPanel } from '@/lib/layout';
@@ -52,12 +53,15 @@ function useHosts() {
   const { data: session } = useSession();
   const list = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
   const invalidate = () => {
-    void queryClient.invalidateQueries(trpc.hosts.pathFilter());
+    fireAndForget(
+      'invalidate hosts queries',
+      queryClient.invalidateQueries(trpc.hosts.pathFilter()),
+    );
   };
   const setActive = useMutation(
     trpc.hosts.setActive.mutationOptions({
       onSuccess: (_data, variables) => {
-        void invalidate();
+        invalidate();
         // Host-bound surfaces refetch against the new host.
         void queryClient.invalidateQueries();
         const host = list.data?.hosts.find((entry) => entry.id === variables.hostId);
@@ -231,7 +235,10 @@ function ManageHostsDialog({
     defaultPath: '',
   });
   const invalidate = () => {
-    void queryClient.invalidateQueries(trpc.hosts.pathFilter());
+    fireAndForget(
+      'invalidate hosts queries',
+      queryClient.invalidateQueries(trpc.hosts.pathFilter()),
+    );
   };
   const [submitted, setSubmitted] = useState(false);
   const validationMessages = {
@@ -245,7 +252,7 @@ function ManageHostsDialog({
   const create = useMutation(
     trpc.hosts.create.mutationOptions({
       onSuccess: () => {
-        void invalidate();
+        invalidate();
         setForm({ name: '', hostname: '', username: '', port: '22', defaultPath: '' });
         setSubmitted(false);
       },

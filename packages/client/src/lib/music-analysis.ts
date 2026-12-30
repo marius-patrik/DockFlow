@@ -8,6 +8,7 @@
  * procedures (auto-MCP) and .dev/scripts/music-analysis-smoke.ts.
  * No new dependencies; estimation is heuristic and labelled as such.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface LoudnessResult {
   integratedLufs: number;
@@ -34,7 +35,12 @@ export function parseLoudnormJson(text: string): LoudnessResult | null {
       thresholdLufs: round2(Number(parsed.input_thresh) || 0),
       normalisationGainDb: round2(gain),
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse loudnorm json',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return null;
   }
 }

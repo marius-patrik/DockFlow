@@ -7,6 +7,7 @@ import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { TruncatedText } from '@/components/TruncatedText';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -141,7 +142,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           if (!shouldCloseOnMiddleClick(event.button, pinned)) return;
           event.preventDefault();
           event.stopPropagation();
-          void closeTab();
+          fireAndForget('close tab', closeTab());
         }}
       >
         {showIcon ? (
@@ -198,7 +199,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
               onPointerDown={(event) => event.stopPropagation()}
               onClick={(event) => {
                 event.stopPropagation();
-                void closeTab();
+                fireAndForget('close tab', closeTab());
               }}
             >
               <X className="size-3" />

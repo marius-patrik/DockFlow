@@ -1,4 +1,6 @@
 /** Part 1 of 4 — split from ../scripting.ts; entry re-exports all parts. */
+
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type {
   BlenderAddon,
   BlenderRegisteredClass,
@@ -572,7 +574,12 @@ export function validateManifest(source: string): ManifestResult {
   let parsed: Record<string, unknown>;
   try {
     parsed = JSON.parse(source) as Record<string, unknown>;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse blender addon manifest',
+      error,
+      'invalid JSON is reported to the user in the errors list',
+    );
     return { ok: false, errors: ['manifest is not valid JSON'], addon: null };
   }
   const errors: string[] = [];

@@ -22,6 +22,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
 import {
@@ -42,7 +43,12 @@ export const SAVED_NOTIFICATIONS_KEY = 'dockflow:github-saved-notifications';
 export function loadSavedSearches(): SavedGitHubSearch[] {
   try {
     return parseSavedSearches(readScopedMirror(SAVED_SEARCHES_KEY));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read saved GitHub searches',
+      error,
+      'an unreadable saved-search list reads as empty',
+    );
     return [];
   }
 }

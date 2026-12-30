@@ -137,6 +137,13 @@ export default {
       split_few: 'Split into {{count}} columns',
       split_many: 'Split into {{count}} columns',
       split_other: 'Split into {{count}} columns',
+      customLists: 'Custom lists',
+      customListName: 'Custom list name',
+      customListEntries: 'Entries (comma separated)',
+      createCustomList: 'Create custom list',
+      deleteCustomList: 'Delete custom list',
+      customListCreated: 'Custom list created',
+      customListDeleted: 'Custom list deleted',
     },
     clipboard: {
       title: 'Clipboard & fill',

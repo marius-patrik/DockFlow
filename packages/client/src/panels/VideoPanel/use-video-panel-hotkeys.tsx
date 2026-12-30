@@ -1,10 +1,12 @@
 /** Video panel hotkeys, omnibar, window and ambient effects (split from ../VideoPanel.tsx). */
+
 import { Clapperboard } from 'lucide-react';
 import { useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { useVideoWindow } from '@/components/video/use-video-window';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { registerCommand } from '@/lib/keybindings';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -190,7 +192,7 @@ export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & Vide
           const current = tracks.findIndex((track) => track.index === subtitleIndex);
           const next = cycleTrackIndex(current === -1 ? null : current, tracks.length);
           const track = next === -1 ? null : (tracks[next] ?? null);
-          void selectSubtitle(track);
+          fireAndForget('select video subtitle', selectSubtitle(track));
           showOsd(
             track ? `Subtitles ${track.title ?? track.language ?? track.index}` : 'Subtitles off',
           );

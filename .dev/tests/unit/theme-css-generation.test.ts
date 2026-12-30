@@ -44,9 +44,11 @@ describe('CSS defaults generated from the registry (styling engine)', () => {
   });
 
   test('the app consumes the generated defaults through index.css', () => {
-    expect(read('packages/client/src/index.tsx')).toContain("import './index.css';");
+    expect(
+      read('packages/client/src/index.tsx').indexOf("import './index.css';"),
+    ).toBeGreaterThanOrEqual(0);
     const indexCss = read('packages/client/src/index.css');
-    expect(indexCss).toContain('@import "./theme-defaults.generated.css";');
+    expect(indexCss.indexOf('@import "./theme-defaults.generated.css";')).toBeGreaterThanOrEqual(0);
     // Imported before any rule that consumes the vars, so conditional
     // mode bundles in index.css layer on top of the defaults.
     expect(indexCss.indexOf('@import "./theme-defaults.generated.css";')).toBeLessThan(

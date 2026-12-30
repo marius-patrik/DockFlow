@@ -350,7 +350,7 @@ export function ClarifyingQuestion({
       >
         <span
           aria-hidden="true"
-          className="relative mr-2 flex size-4 shrink-0 items-center justify-center"
+          className="relative me-2 flex size-4 shrink-0 items-center justify-center"
         >
           <span
             className="absolute inset-0 flex items-center justify-center"
@@ -529,7 +529,7 @@ export function ClarifyingQuestion({
                       {otherError ? (
                         <p
                           id="clarifying-other-error"
-                          className="pb-1.5 pl-10 text-[12px] text-red-600 dark:text-red-400"
+                          className="pb-1.5 ps-10 text-[12px] text-red-600 dark:text-red-400"
                         >
                           {otherError}
                         </p>
@@ -552,7 +552,7 @@ export function ClarifyingQuestion({
                     onClick={() => choose(i)}
                     onPointerMove={() => i !== active && setActive(i)}
                     onFocus={() => setActive(i)}
-                    className="cursor-pointer relative flex min-h-11 w-full items-center gap-3 rounded-[14px] px-2.5 py-2 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/30"
+                    className="cursor-pointer relative flex min-h-11 w-full items-center gap-3 rounded-[14px] px-2.5 py-2 text-start outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/30"
                   >
                     {marker}
                     <span className="min-w-0 flex-1">

@@ -8,6 +8,7 @@ import {
   streamUrlHasCredentials,
   VIDEO_PRIVACY_CATALOGUE,
 } from '@dockflow/client/lib/video-privacy';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb } from './procedure';
@@ -36,7 +37,12 @@ async function readPin(userId: string): Promise<PinRecord | null> {
       return { salt: parsed.salt, hash: parsed.hash };
     }
     return null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read pin in video privacy',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return null;
   }
 }

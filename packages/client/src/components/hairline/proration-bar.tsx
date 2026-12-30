@@ -207,7 +207,7 @@ export function ProrationBar({
                   {summary.kind === 'downgrade' && !isUnchanged ? (
                     <span
                       aria-hidden="true"
-                      className="mr-0.5 text-[20px] font-normal text-muted-foreground"
+                      className="me-0.5 text-[20px] font-normal text-muted-foreground"
                     >
                       +
                     </span>
@@ -410,7 +410,7 @@ export function ProrationBar({
                 <div
                   aria-hidden="true"
                   style={{ width: `${summary.unusedCreditWidthPct}%`, ...HATCH_CREDIT }}
-                  className="relative flex h-full shrink-0 items-center justify-center overflow-hidden rounded-r-[8px] border border-dashed border-foreground/30 bg-muted/55 transition-[width] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                  className="relative flex h-full shrink-0 items-center justify-center overflow-hidden rounded-e-[8px] border border-dashed border-foreground/30 bg-muted/55 transition-[width] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
                   {summary.unusedCreditWidthPct >= 16 ? (
                     <span className="truncate px-1.5 font-mono text-[10.5px] font-medium tabular-nums text-foreground">
@@ -422,10 +422,10 @@ export function ProrationBar({
             </div>
 
             {/* Subtle credit transfer bridge cue */}
-            <div className="flex items-center gap-2 pl-1 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-2 ps-1 text-[11px] text-muted-foreground">
               <span
                 aria-hidden="true"
-                className="inline-block h-3 w-2.5 rounded-bl-[5px] border-b border-l border-border"
+                className="inline-block h-3 w-2.5 rounded-bl-[5px] border-b border-s border-border"
               />
               <span>
                 Unused credit{' '}
@@ -453,7 +453,7 @@ export function ProrationBar({
                 <div
                   aria-hidden="true"
                   style={{ width: `${summary.appliedCreditWidthPct}%`, ...HATCH_CREDIT }}
-                  className="flex h-full shrink-0 items-center justify-center overflow-hidden rounded-l-[8px] border border-dashed border-foreground/30 bg-muted/55 transition-[width] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                  className="flex h-full shrink-0 items-center justify-center overflow-hidden rounded-s-[8px] border border-dashed border-foreground/30 bg-muted/55 transition-[width] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 >
                   {summary.appliedCreditWidthPct >= 16 ? (
                     <span className="truncate px-1.5 font-mono text-[10.5px] tabular-nums text-muted-foreground">
@@ -467,7 +467,7 @@ export function ProrationBar({
                   <div
                     aria-hidden="true"
                     style={{ width: `${summary.dueTodayWidthPct}%` }}
-                    className="flex h-full shrink-0 items-center justify-center overflow-hidden rounded-r-[8px] bg-primary text-primary-foreground transition-[width] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                    className="flex h-full shrink-0 items-center justify-center overflow-hidden rounded-e-[8px] bg-primary text-primary-foreground transition-[width] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                   >
                     {summary.dueTodayWidthPct >= 16 ? (
                       <span className="truncate px-1.5 font-mono text-[10.5px] font-medium tabular-nums">
@@ -482,7 +482,7 @@ export function ProrationBar({
                   <div
                     aria-hidden="true"
                     style={{ width: `${summary.overflowCreditWidthPct}%` }}
-                    className="flex h-full shrink-0 items-center justify-center overflow-hidden rounded-r-[8px] bg-foreground/12 transition-[width] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                    className="flex h-full shrink-0 items-center justify-center overflow-hidden rounded-e-[8px] bg-foreground/12 transition-[width] duration-400 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                   >
                     {summary.overflowCreditWidthPct >= 16 ? (
                       <span className="truncate px-1.5 font-mono text-[10.5px] font-medium tabular-nums text-foreground">

@@ -447,7 +447,7 @@ export function GhostText({
                       { duration: 260, delay: 240, easing: EASE_OUT, fill: 'backwards' },
                     );
                   }}
-                  className={`ml-1.5 inline-flex h-[18px] -translate-y-px items-center gap-1 rounded-[5px] px-1.5 align-middle font-mono text-[10.5px] leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ${
+                  className={`ms-1.5 inline-flex h-[18px] -translate-y-px items-center gap-1 rounded-[5px] px-1.5 align-middle font-mono text-[10.5px] leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ${
                     chipHover ? 'bg-accent text-foreground' : 'bg-muted'
                   }`}
                 >

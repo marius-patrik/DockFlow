@@ -303,7 +303,7 @@ function AssetPill({
       mono
       size="sm"
       width={228}
-      className="h-8! pl-1.5! pr-2.5!"
+      className="h-8! ps-1.5! pe-2.5!"
       renderValue={() => (
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-flex size-5 items-center justify-center rounded-full border border-border/80 bg-muted/60 font-mono text-[10.5px] font-semibold text-foreground">
@@ -896,7 +896,7 @@ export function Convert({
               {fromAsset?.symbol && fromAsset.symbol.length <= 2 && (
                 <span
                   aria-hidden="true"
-                  className={`mr-0.5 select-none font-mono font-semibold leading-none tracking-[-0.03em] transition-colors ${figureSizeClass} ${
+                  className={`me-0.5 select-none font-mono font-semibold leading-none tracking-[-0.03em] transition-colors ${figureSizeClass} ${
                     overBalance
                       ? 'text-red-500'
                       : draft
@@ -928,7 +928,7 @@ export function Convert({
                     setDraft(next);
                     setErrorMsg(null);
                   }}
-                  className={`col-start-1 row-start-1 w-0 min-w-full bg-transparent text-right font-mono font-semibold leading-none tracking-[-0.03em] tabular-nums transition-[font-size,color] duration-150 placeholder:text-muted-foreground/35 focus:outline-none disabled:opacity-90 ${figureSizeClass} ${
+                  className={`col-start-1 row-start-1 w-0 min-w-full bg-transparent text-end font-mono font-semibold leading-none tracking-[-0.03em] tabular-nums transition-[font-size,color] duration-150 placeholder:text-muted-foreground/35 focus:outline-none disabled:opacity-90 ${figureSizeClass} ${
                     overBalance ? 'text-red-600 dark:text-red-400' : 'text-foreground'
                   }`}
                 />
@@ -939,7 +939,7 @@ export function Convert({
           <Fold open={Boolean(overBalance && fromAsset)} reduced={reduced}>
             <p
               role="alert"
-              className="pt-2 text-right text-[11.5px] font-medium text-red-600 dark:text-red-400"
+              className="pt-2 text-end text-[11.5px] font-medium text-red-600 dark:text-red-400"
             >
               <TextMorph animateWidth={false}>{lastShortfall}</TextMorph>
             </p>
@@ -985,7 +985,7 @@ export function Convert({
           />
 
           {/* Left live wing: shrinks from left outer edge inward toward centre (origin-right) */}
-          <div className="relative mr-2 h-[2px] flex-1 overflow-hidden">
+          <div className="relative me-2 h-[2px] flex-1 overflow-hidden">
             <div
               ref={leftWingRef}
               aria-hidden="true"
@@ -1013,7 +1013,7 @@ export function Convert({
             </button>
 
             <span
-              className="pr-1.5 font-mono text-[11px] font-medium tabular-nums text-foreground"
+              className="pe-1.5 font-mono text-[11px] font-medium tabular-nums text-foreground"
               data-rate-pill="true"
             >
               {shown ? (
@@ -1064,7 +1064,7 @@ export function Convert({
           </div>
 
           {/* Right live wing: shrinks from right outer edge inward toward centre (origin-left) */}
-          <div className="relative ml-2 h-[2px] flex-1 overflow-hidden">
+          <div className="relative ms-2 h-[2px] flex-1 overflow-hidden">
             <div
               ref={rightWingRef}
               aria-hidden="true"
@@ -1098,7 +1098,7 @@ export function Convert({
               />
             )}
 
-            <div className="min-w-0 flex-1 text-right">
+            <div className="min-w-0 flex-1 text-end">
               {shown && toAsset ? (
                 <NumberRoll
                   value={shown.toAmount}
@@ -1203,7 +1203,7 @@ export function Convert({
               }}
             >
               <div className="min-w-0 overflow-hidden">
-                <div className="pr-2">
+                <div className="pe-2">
                   <button
                     type="button"
                     disabled={stage === 'converting'}

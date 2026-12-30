@@ -333,7 +333,7 @@ function Switch({
       role="switch"
       aria-checked={on}
       onClick={onToggle}
-      className={`inline-flex cursor-pointer items-center gap-2.5 rounded-full py-1 pr-2 pl-1 text-left text-[12.5px] transition-colors hover:bg-accent/60 ${FOCUS}`}
+      className={`inline-flex cursor-pointer items-center gap-2.5 rounded-full py-1 pe-2 ps-1 text-start text-[12.5px] transition-colors hover:bg-accent/60 ${FOCUS}`}
     >
       <span
         className={`relative h-5 w-9 shrink-0 rounded-full transition-[background-color,box-shadow] duration-300 ${on ? 'bg-primary' : 'bg-muted shadow-[inset_0_0_0_1px_var(--border)]'}`}
@@ -393,7 +393,7 @@ function ProblemRow({
             <span className="min-w-0 truncate">· {context.map((f) => row[f.key]).join(' · ')}</span>
           )}
           <span
-            className={`ml-auto inline-flex shrink-0 items-center gap-1 transition-colors ${fixed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}
+            className={`ms-auto inline-flex shrink-0 items-center gap-1 transition-colors ${fixed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}
           >
             <TextMorph>
               {fixed ? 'Fixed' : keys.length === 1 ? '1 problem' : `${keys.length} problems`}
@@ -795,7 +795,7 @@ export function CsvImport({
           />
           <div className="mt-4 flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
             <p
-              className={`mr-auto min-w-0 text-[11.5px] ${missing.length ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}`}
+              className={`me-auto min-w-0 text-[11.5px] ${missing.length ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground'}`}
             >
               {missing.length
                 ? `Match ${missing.map((f) => f.label).join(' and ')} to continue.`
@@ -825,7 +825,7 @@ export function CsvImport({
         <div className="px-4 pb-4 @md:px-5 @md:pb-5">
           {header}
           <div className="mt-4 flex flex-wrap gap-2 text-[12px] tabular-nums">
-            <span className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-2 text-emerald-700 shadow-[inset_0_0_0_1px_var(--border)] dark:text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 rounded-full py-1 pe-2.5 ps-2 text-emerald-700 shadow-[inset_0_0_0_1px_var(--border)] dark:text-emerald-400">
               <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
               <NumberRoll value={ready} />
               &nbsp;ready
@@ -841,7 +841,7 @@ export function CsvImport({
               }}
             >
               <span className="min-w-0 overflow-clip">
-                <span className="inline-flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-2 whitespace-nowrap text-amber-800 shadow-[inset_0_0_0_1px_var(--border)] dark:text-amber-400">
+                <span className="inline-flex items-center gap-1.5 rounded-full py-1 pe-2.5 ps-2 whitespace-nowrap text-amber-800 shadow-[inset_0_0_0_1px_var(--border)] dark:text-amber-400">
                   <span className="size-1.5 rounded-full bg-amber-500" aria-hidden="true" />
                   <NumberRoll value={bad.length || 1} />
                   &nbsp;need a look
@@ -851,7 +851,7 @@ export function CsvImport({
           </div>
 
           <Fold open={listed.length > 0} reduced={reduced}>
-            <div className="mt-3 max-h-[19rem] overflow-y-auto overscroll-contain pr-1">
+            <div className="mt-3 max-h-[19rem] overflow-y-auto overscroll-contain pe-1">
               {listed.map((i) => (
                 <ProblemRow
                   key={i}
@@ -888,7 +888,7 @@ export function CsvImport({
 
           <div className="mt-4 flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
             {blocked && (
-              <p className="mr-auto text-[11.5px] text-amber-700 dark:text-amber-400">
+              <p className="me-auto text-[11.5px] text-amber-700 dark:text-amber-400">
                 Fix the rows above, or skip them.
               </p>
             )}

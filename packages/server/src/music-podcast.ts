@@ -13,6 +13,7 @@ import {
   parsePodcastDirectoryResult,
   parsePodcastFeed,
 } from '@dockflow/client/lib/music-podcast';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -244,7 +245,12 @@ export const musicPodcastProcedures = {
     for (const podcast of podcasts) {
       try {
         added += (await subscribe(ctx.session.user.id, podcast.feedUrl)).added;
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'podcast refresh all in music podcast',
+          error,
+          'optional status query; the fallback reports unknown',
+        );
         failed += 1;
       }
     }
@@ -364,7 +370,7 @@ export const musicPodcastProcedures = {
               )
             : eq(musicPodcastBookmarks.userId, ctx.session.user.id),
         )
-        .orderBy(desc(musicPodcastBookmarks.createdAt))
+        .orderBy(desc(musicPodcastBookmarks.createdAt), desc(musicPodcastBookmarks.id))
         .limit(500);
       return rows.map((row) => ({
         ...row.bookmark,
@@ -449,7 +455,12 @@ export const musicPodcastProcedures = {
         try {
           await subscribe(ctx.session.user.id, subscription.feedUrl);
           imported += 1;
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'podcast import opml in music podcast',
+            error,
+            'malformed or absent input is an expected validation outcome',
+          );
           failed += 1;
         }
       }
@@ -494,7 +505,13 @@ export async function handleMusicPodcastEpisode(request: Request): Promise<Respo
     });
     const location = response.headers.get('location');
     if ([301, 302, 303, 307, 308].includes(response.status) && location) {
-      await response.body?.cancel().catch(() => undefined);
+      await response.body?.cancel().catch((error: unknown) => {
+        ignoreCaughtError(
+          'handle music podcast episode in music podcast',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      });
       target = new URL(location, target);
       continue;
     }

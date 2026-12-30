@@ -35,6 +35,7 @@ import {
   toggleUndoRedo,
   undoEdit,
 } from '@dockflow/client/lib/image-history';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 import type { ImageDocument } from './image-core';
 
@@ -290,7 +291,12 @@ export function historyProbe(id: string): ProbeResult {
       let missingThrew = false;
       try {
         newDocumentFromSnapshot(machine, 'missing', 'doc-4');
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'history probe in image history verify',
+          error,
+          'refusal is the asserted probe outcome',
+        );
         missingThrew = true;
       }
       return result(

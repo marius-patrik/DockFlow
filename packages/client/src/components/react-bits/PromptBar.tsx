@@ -686,12 +686,12 @@ const PromptBar: React.FC<PromptBarProps> = ({
                   {efforts.map((label, i) => (
                     <span
                       key={label}
-                      className="absolute top-1/2 size-1 -mt-0.5 -ml-0.5 rounded-full [background:color-mix(in_srgb,var(--pb-ink)_30%,transparent)] data-[on]:[background:rgb(255_255_255/62%)]"
+                      className="absolute top-1/2 size-1 -mt-0.5 -ms-0.5 rounded-full [background:color-mix(in_srgb,var(--pb-ink)_30%,transparent)] data-[on]:[background:rgb(255_255_255/62%)]"
                       data-on={i <= effortIndex ? '' : undefined}
                       style={{ left: (100 * i) / Math.max(1, efforts.length - 1) + '%' }}
                     />
                   ))}
-                  <span className="absolute top-1/2 [left:calc(100%*var(--pb-position))] size-[22px] -mt-[11px] -ml-[11px] rounded-full bg-white [box-shadow:0_1px_3px_rgb(0_0_0/14%),0_3px_8px_rgb(0_0_0/12%)] motion-safe:[transition:left_200ms_cubic-bezier(0.23,1,0.32,1)] group-active/track:transition-none" />
+                  <span className="absolute top-1/2 [left:calc(100%*var(--pb-position))] size-[22px] -mt-[11px] -ms-[11px] rounded-full bg-white [box-shadow:0_1px_3px_rgb(0_0_0/14%),0_3px_8px_rgb(0_0_0/12%)] motion-safe:[transition:left_200ms_cubic-bezier(0.23,1,0.32,1)] group-active/track:transition-none" />
                 </span>
               </div>
             </>
@@ -713,7 +713,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
                   tabIndex={-1}
                   id={`${menuId}-${i}`}
                   aria-selected={i === cursor}
-                  className="relative z-[1] flex box-border h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-3 text-left text-inherit outline-none [font:inherit] [-webkit-tap-highlight-color:transparent]"
+                  className="relative z-[1] flex box-border h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-lg border-0 bg-transparent px-3 text-start text-inherit outline-none [font:inherit] [-webkit-tap-highlight-color:transparent]"
                   onMouseDown={e => e.preventDefault()}
                   onPointerMove={e => {
                     if (e.pointerType === 'mouse') setActive(i);
@@ -733,7 +733,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
                   ) : null}
                   {open === 'model' ? (
                     <>
-                      <span className="ml-auto flex-none text-[11px] [color:color-mix(in_srgb,var(--pb-ink)_65%,transparent)]">
+                      <span className="ms-auto flex-none text-[11px] [color:color-mix(in_srgb,var(--pb-ink)_65%,transparent)]">
                         {row.tag}
                       </span>
                       <span
@@ -770,7 +770,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
           ref={lightRef}
           width={896}
           height={200}
-          className="absolute -z-10 w-full h-[100px] left-0 bottom-0 rounded-[inherit] [color:var(--pb-spark)] opacity-0 pointer-events-none motion-safe:[transition:opacity_var(--pb-fade)] data-[on]:opacity-100 [background:linear-gradient(transparent_60%,color-mix(in_srgb,var(--pb-spark)_18%,transparent))]"
+          className="absolute -z-10 w-full h-[100px] start-0 bottom-0 rounded-[inherit] [color:var(--pb-spark)] opacity-0 pointer-events-none motion-safe:[transition:opacity_var(--pb-fade)] data-[on]:opacity-100 [background:linear-gradient(transparent_60%,color-mix(in_srgb,var(--pb-spark)_18%,transparent))]"
           data-on={maxed ? '' : undefined}
           aria-hidden="true"
         />
@@ -779,7 +779,7 @@ const PromptBar: React.FC<PromptBarProps> = ({
             {attachments.map((file, i) => (
               <span
                 key={`${file}-${i}`}
-                className="inline-flex h-[26px] items-center gap-1.5 rounded-lg pr-1 pl-2 text-[12px] [animation:prompt-bar-pop_200ms_cubic-bezier(0.23,1,0.32,1)_both] [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] motion-reduce:[animation:none]"
+                className="inline-flex h-[26px] items-center gap-1.5 rounded-lg pe-1 ps-2 text-[12px] [animation:prompt-bar-pop_200ms_cubic-bezier(0.23,1,0.32,1)_both] [background:color-mix(in_srgb,var(--pb-ink)_8%,transparent)] motion-reduce:[animation:none]"
               >
                 <HugeiconsIcon icon={File02Icon} size={12} strokeWidth={2} />
                 <span className="max-w-[144px] truncate">{file}</span>

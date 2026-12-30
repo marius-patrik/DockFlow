@@ -382,7 +382,7 @@ function Dial({
       <div ref={measureRef} aria-hidden="true" className="invisible absolute flex">
         {labels.map((l) => (
           <span key={l} className="whitespace-nowrap px-3 text-[12.5px] font-medium">
-            <span className="mr-1.5 inline-block size-3" />
+            <span className="me-1.5 inline-block size-3" />
             {l}
           </span>
         ))}
@@ -428,7 +428,7 @@ function Dial({
           }}
         >
           <span className="overflow-hidden">
-            <span className="mr-1.5 block size-3 animate-spin rounded-full border-[1.5px] border-current border-t-transparent motion-reduce:animate-none" />
+            <span className="me-1.5 block size-3 animate-spin rounded-full border-[1.5px] border-current border-t-transparent motion-reduce:animate-none" />
           </span>
         </span>
         <TextMorph>{labels[index] ?? ''}</TextMorph>
@@ -584,7 +584,7 @@ export function InlineRewrite({
             Original
           </span>
         </span>
-        <span className={`ml-auto ${failed ? 'text-red-600 dark:text-red-400' : ''}`}>
+        <span className={`ms-auto ${failed ? 'text-red-600 dark:text-red-400' : ''}`}>
           <TextMorph>{status}</TextMorph>
         </span>
       </div>

@@ -61,7 +61,7 @@ async function loadMixInputs(userId: string) {
       .select({ trackId: musicHistory.trackId, playedAt: musicHistory.playedAt })
       .from(musicHistory)
       .where(eq(musicHistory.userId, userId))
-      .orderBy(desc(musicHistory.playedAt))
+      .orderBy(desc(musicHistory.playedAt), desc(musicHistory.id))
       .limit(10000),
   ]);
   return { tracks, history };

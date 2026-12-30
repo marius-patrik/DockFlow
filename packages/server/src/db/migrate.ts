@@ -18,6 +18,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Client } from 'pg';
 
 export interface MigrationEntry {
@@ -186,7 +187,13 @@ if (import.meta.main) {
           );
           await client.query('commit');
         } catch (error) {
-          await client.query('rollback').catch(() => undefined);
+          await client.query('rollback').catch((error: unknown) => {
+            ignoreCaughtError(
+              'resolve migrations dir in migrate',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
           throw new Error(`migration ${migration.tag} failed: ${String(error)}`);
         }
         console.log(`dockflow-migrate: applied ${migration.tag}`);
@@ -197,9 +204,21 @@ if (import.meta.main) {
     } finally {
       await client
         .query("select pg_advisory_unlock(hashtext('dockflow-migrator'))")
-        .catch(() => undefined);
+        .catch((error: unknown) => {
+          ignoreCaughtError(
+            'resolve migrations dir in migrate',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+        });
     }
   } finally {
-    await client.end().catch(() => undefined);
+    await client.end().catch((error: unknown) => {
+      ignoreCaughtError(
+        'resolve migrations dir in migrate',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   }
 }

@@ -33,6 +33,7 @@ import { toast } from '@/components/ui/toast';
 import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
 import {
@@ -147,8 +148,14 @@ export function useGitHubBrowser({
   const disconnect = useMutation(
     trpc.githubAuth.disconnect.mutationOptions({
       onSuccess: () => {
-        void queryClient.invalidateQueries(trpc.githubAuth.pathFilter());
-        void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+        fireAndForget(
+          'refresh GitHub auth queries after disconnecting',
+          queryClient.invalidateQueries(trpc.githubAuth.pathFilter()),
+        );
+        fireAndForget(
+          'refresh GitHub integration queries after disconnecting',
+          queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+        );
         toast.add({ title: 'GitHub disconnected' });
       },
       onError: (error) =>
@@ -232,16 +239,28 @@ export function useGitHubBrowser({
   );
 
   const refresh = useCallback(() => {
-    void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+    fireAndForget(
+      'refresh GitHub integration queries',
+      queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+    );
   }, [queryClient, trpc]);
 
   const clone = useMutation(
     trpc.repos.clone.mutationOptions({
       onSuccess: (record) => {
         setActiveRepo(record.active);
-        void queryClient.invalidateQueries(trpc.repos.pathFilter());
-        void queryClient.invalidateQueries(trpc.files.pathFilter());
-        void queryClient.invalidateQueries(trpc.git.pathFilter());
+        fireAndForget(
+          'refresh repository queries after cloning',
+          queryClient.invalidateQueries(trpc.repos.pathFilter()),
+        );
+        fireAndForget(
+          'refresh file queries after cloning',
+          queryClient.invalidateQueries(trpc.files.pathFilter()),
+        );
+        fireAndForget(
+          'refresh git queries after cloning',
+          queryClient.invalidateQueries(trpc.git.pathFilter()),
+        );
         toast.add({
           title: t('repository.clonedIntoWorkspace', {
             repo: record.active.fullName ?? record.active.label,

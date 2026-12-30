@@ -1,9 +1,11 @@
 /** Extracted from DocumentTextBar (ratchet split); behaviour unchanged. */
+
 import type { Editor } from '@tiptap/react';
 import { useState } from 'react';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   applyWordArtStyle,
   convertEmbeddedObject,
@@ -523,18 +525,21 @@ export function DocumentTextBarObjects({
                 onChange={(event) => {
                   const file = event.target.files?.[0];
                   if (!file) return;
-                  void file
-                    .slice(0, 50_000)
-                    .text()
-                    .then((content) =>
-                      insertObject(
-                        normalizeTextObject({
-                          ...defaultEmbeddedObject(objectType),
-                          fileName: file.name,
-                          content,
-                        }),
+                  fireAndForget(
+                    'read embedded document object file',
+                    file
+                      .slice(0, 50_000)
+                      .text()
+                      .then((content) =>
+                        insertObject(
+                          normalizeTextObject({
+                            ...defaultEmbeddedObject(objectType),
+                            fileName: file.name,
+                            content,
+                          }),
+                        ),
                       ),
-                    );
+                  );
                 }}
               />
             </label>

@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
@@ -89,7 +90,14 @@ export const gitInspectionProcedures = {
         '--format=%H%x00%P%x00%an%x00%aI%x00%s%x1e',
         ...(input?.path ? ['--', input.path] : []),
       ];
-      const out = await runGit(() => git.raw(args)).catch(() => '');
+      const out = await runGit(() => git.raw(args)).catch((error: unknown) => {
+        ignoreCaughtError(
+          'log in inspection procedures',
+          error,
+          'optional remote data; the fallback renders without it',
+        );
+        return '';
+      });
       return {
         commits: out
           .split('\x1e')
@@ -115,7 +123,16 @@ export const gitInspectionProcedures = {
       return remoteGitBranches(remote);
     }
     const { git } = await gitForUser(ctx.session.user.id);
-    if (!(await git.checkIsRepo().catch(() => false))) {
+    if (
+      !(await git.checkIsRepo().catch((error: unknown) => {
+        ignoreCaughtError(
+          'branches in inspection procedures',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return false;
+      }))
+    ) {
       return { isRepo: false, current: '', branches: [] };
     }
     const summary = await runGit(() => git.branch(['-a']));
@@ -168,7 +185,14 @@ export const gitInspectionProcedures = {
         const filePath = validateRepoPath(input.path);
         const ref = validateGitRef(input.ref ?? 'HEAD');
         const spec = ref === 'index' ? `:${filePath}` : `${ref}:${filePath}`;
-        const content = await remoteGit(remote, ['show', spec]).catch(() => '');
+        const content = await remoteGit(remote, ['show', spec]).catch((error: unknown) => {
+          ignoreCaughtError(
+            'show in inspection procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return '';
+        });
         return { path: filePath, ref, content };
       }
       const { git, root } = await gitForUser(ctx.session.user.id);
@@ -195,7 +219,16 @@ export const gitInspectionProcedures = {
     if (remote) {
       const filePath = validateRepoPath(input.path);
       if (isEnvFile(filePath)) return { lines: [] };
-      const out = await remoteGit(remote, ['blame', '--porcelain', '--', filePath]).catch(() => '');
+      const out = await remoteGit(remote, ['blame', '--porcelain', '--', filePath]).catch(
+        (error: unknown) => {
+          ignoreCaughtError(
+            'blame in inspection procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return '';
+        },
+      );
       return { lines: parseBlamePorcelain(out) };
     }
     const { git, root } = await gitForUser(ctx.session.user.id);
@@ -245,7 +278,14 @@ export const gitInspectionProcedures = {
       const cap = 8 * 1024 * 1024;
       let bytes: Buffer | null = null;
       if (input.ref === 'worktree') {
-        bytes = await readFile(path.join(root, filePath)).catch(() => null);
+        bytes = await readFile(path.join(root, filePath)).catch((error: unknown) => {
+          ignoreCaughtError(
+            'image at in inspection procedures',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return null;
+        });
       } else {
         const spec = input.ref === 'index' ? `:${filePath}` : `HEAD:${filePath}`;
         const bundled = path.join(workspaceRoot, 'node_modules', 'dugite', 'git', 'bin', 'git');

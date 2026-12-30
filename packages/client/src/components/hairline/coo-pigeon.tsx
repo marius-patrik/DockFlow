@@ -610,11 +610,11 @@ export function Coo({
           }}
         >
           <span
-            className="absolute -bottom-[8px] left-[2px] size-[7px] rounded-full"
+            className="absolute -bottom-[8px] start-[2px] size-[7px] rounded-full"
             style={{ background: 'var(--coo-bubble)' }}
           />
           <span
-            className="absolute -bottom-[15px] -left-[4px] size-[4px] rounded-full"
+            className="absolute -bottom-[15px] -start-[4px] size-[4px] rounded-full"
             style={{ background: 'var(--coo-bubble)' }}
           />
           <span

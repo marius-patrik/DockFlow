@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { detectShellKind } from '@/lib/detect-shell-kind';
 import { snapWindowRect } from '@/lib/snap-window-rect';
 import type { WindowResizeDirection } from '@/lib/window-resize-direction';
@@ -108,53 +109,59 @@ export function WindowEdgeResizeHandles() {
     if (!native) return;
     let unlisten: (() => void) | undefined;
     let snapping = false;
-    void (async () => {
-      try {
-        const { getCurrentWindow, currentMonitor, PhysicalPosition } = await import(
-          '@tauri-apps/api/window'
-        );
-        const win = getCurrentWindow();
-        unlisten = await win.onMoved(async () => {
-          if (snapping) return;
-          const distance = themeVarPx('--window-snap-distance', 12);
-          if (distance <= 0) return;
-          const [position, size, monitor] = await Promise.all([
-            win.outerPosition(),
-            win.outerSize(),
-            currentMonitor(),
-          ]);
-          if (!monitor) return;
-          const scale = monitor.scaleFactor || 1;
-          const snapped = snapWindowRect(
-            {
-              x: position.x / scale,
-              y: position.y / scale,
-              width: size.width / scale,
-              height: size.height / scale,
-            },
-            {
-              x: monitor.position.x / scale,
-              y: monitor.position.y / scale,
-              width: monitor.size.width / scale,
-              height: monitor.size.height / scale,
-            },
-            distance,
+    fireAndForget(
+      'install window snap listener',
+      (async () => {
+        try {
+          const { getCurrentWindow, currentMonitor, PhysicalPosition } = await import(
+            '@tauri-apps/api/window'
           );
-          if (snapped.x * scale !== position.x || snapped.y * scale !== position.y) {
-            snapping = true;
-            try {
-              await win.setPosition(
-                new PhysicalPosition(Math.round(snapped.x * scale), Math.round(snapped.y * scale)),
-              );
-            } finally {
-              snapping = false;
+          const win = getCurrentWindow();
+          unlisten = await win.onMoved(async () => {
+            if (snapping) return;
+            const distance = themeVarPx('--window-snap-distance', 12);
+            if (distance <= 0) return;
+            const [position, size, monitor] = await Promise.all([
+              win.outerPosition(),
+              win.outerSize(),
+              currentMonitor(),
+            ]);
+            if (!monitor) return;
+            const scale = monitor.scaleFactor || 1;
+            const snapped = snapWindowRect(
+              {
+                x: position.x / scale,
+                y: position.y / scale,
+                width: size.width / scale,
+                height: size.height / scale,
+              },
+              {
+                x: monitor.position.x / scale,
+                y: monitor.position.y / scale,
+                width: monitor.size.width / scale,
+                height: monitor.size.height / scale,
+              },
+              distance,
+            );
+            if (snapped.x * scale !== position.x || snapped.y * scale !== position.y) {
+              snapping = true;
+              try {
+                await win.setPosition(
+                  new PhysicalPosition(
+                    Math.round(snapped.x * scale),
+                    Math.round(snapped.y * scale),
+                  ),
+                );
+              } finally {
+                snapping = false;
+              }
             }
-          }
-        });
-      } catch {
-        /* native bridge unavailable: handles still resize */
-      }
-    })();
+          });
+        } catch {
+          /* native bridge unavailable: handles still resize */
+        }
+      })(),
+    );
     return () => unlisten?.();
   }, [native]);
 
@@ -170,8 +177,11 @@ export function WindowEdgeResizeHandles() {
           onMouseDown={(event) => {
             if (event.button !== 0) return;
             event.preventDefault();
-            void import('@tauri-apps/api/window').then(({ getCurrentWindow }) =>
-              getCurrentWindow().startResizeDragging(handle.direction),
+            fireAndForget(
+              'start native window resize dragging',
+              import('@tauri-apps/api/window').then(({ getCurrentWindow }) =>
+                getCurrentWindow().startResizeDragging(handle.direction),
+              ),
             );
           }}
         />

@@ -1,5 +1,6 @@
 import { useVectorOps } from '@/components/illustrator/use-vector-ops';
 import { useVectorSlice5 } from '@/components/illustrator/use-vector-slice5';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   blobOutline,
   buildPenSubpath,
@@ -365,7 +366,7 @@ export function useIllustratorFinish(prev: ReturnType<typeof useIllustratorSelec
   };
   const applyText = (nextDoc: VectorDocument, nodeId: string) => {
     commit(nextDoc);
-    void relayoutText(nextDoc, nodeId);
+    fireAndForget('relayout text', relayoutText(nextDoc, nodeId));
   };
   const addText = async (
     text: string,

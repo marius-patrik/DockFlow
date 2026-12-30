@@ -6,6 +6,7 @@
  * transcript JSON/plain). No DOM here so the panel, the server
  * procedures and the tests share one engine.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export type MusicPaletteId = 'artwork' | 'accent' | 'okabe-ito' | 'tol-bright' | 'monochrome';
 export type MusicMotionPref = 'system' | 'reduced' | 'full';
@@ -386,7 +387,12 @@ function parseTranscriptJson(text: string): CaptionCue[] | null {
       cues.push({ startSec, endSec, text: body, speaker: String(segment.speaker ?? '') });
     }
     return cues;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse transcript json',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return null;
   }
 }

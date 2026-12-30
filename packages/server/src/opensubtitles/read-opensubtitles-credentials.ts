@@ -6,6 +6,7 @@ import {
   mergeProviderCredentials,
   type ProviderCredentials,
 } from '@dockflow/client/lib/video-subtitles';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { getServiceKey } from '../keychain/get-service-key';
 import { storeOpenSubtitlesCredentials } from './store-opensubtitles-credentials';
 
@@ -32,7 +33,12 @@ async function readLegacyCredentials(userId: string): Promise<ProviderCredential
       username: typeof parsed.username === 'string' ? parsed.username : undefined,
       password: typeof parsed.password === 'string' ? parsed.password : undefined,
     });
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read legacy credentials in read opensubtitles credentials',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return { apiKey: null, username: null, password: null };
   }
 }
@@ -48,7 +54,12 @@ export async function readOpenSubtitlesUserCredentials(
     let username = '';
     try {
       username = resolveOpenSubtitlesConfig(stored.config).username;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read open subtitles user credentials in read opensubtitles credentials',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
       username = '';
     }
     return {

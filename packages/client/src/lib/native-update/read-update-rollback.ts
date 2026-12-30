@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { commitCountFromVersion } from '@/lib/help/commit-count-from-version';
 import {
   ROLLBACK_RECORD_KEY,
@@ -16,14 +17,24 @@ export function readUpdateRollback(
   let raw: string | null;
   try {
     raw = storage.getItem(ROLLBACK_RECORD_KEY);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read update rollback record',
+      error,
+      'unreadable storage reads as no rollback offer',
+    );
     return null;
   }
   if (!raw) return null;
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse update rollback record',
+      error,
+      'a malformed record reads as no rollback offer',
+    );
     return null;
   }
   if (typeof parsed !== 'object' || parsed === null) return null;

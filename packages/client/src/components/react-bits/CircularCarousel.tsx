@@ -1024,7 +1024,7 @@ const CircularCarousel = ({
         aria-hidden="true"
       >
         <div
-          className="absolute left-0 top-0 w-full overflow-hidden"
+          className="absolute start-0 top-0 w-full overflow-hidden"
           style={{ height: axis === 'x' ? size : cardH, borderRadius: frameRadius }}
         >
           <img

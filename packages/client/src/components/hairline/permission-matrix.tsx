@@ -192,7 +192,7 @@ export function PermissionMatrix({
                 <span>{title}</span>
                 {subtitle ? (
                   <span className="text-xs font-normal text-muted-foreground">
-                    <span aria-hidden="true" className="mr-1.5 hidden @[24rem]:inline">
+                    <span aria-hidden="true" className="me-1.5 hidden @[24rem]:inline">
                       ·
                     </span>
                     {subtitle}
@@ -258,7 +258,7 @@ export function PermissionMatrix({
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             {presets && presets.length > 0 ? (
               <div className="flex flex-wrap items-center gap-1">
-                <span className="mr-1 text-muted-foreground">Preset:</span>
+                <span className="me-1 text-muted-foreground">Preset:</span>
                 {presets.map((preset) => (
                   <button
                     key={preset.id}
@@ -371,7 +371,7 @@ export function PermissionMatrix({
                       type="button"
                       aria-expanded={!isCollapsed}
                       onClick={() => setCollapsed((p) => ({ ...p, [group.id]: !p[group.id] }))}
-                      className={`flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left text-xs font-medium text-foreground ${INTERACTION_FOCUS}`}
+                      className={`flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-start text-xs font-medium text-foreground ${INTERACTION_FOCUS}`}
                     >
                       <ChevronRight
                         aria-hidden="true"
@@ -451,7 +451,7 @@ export function PermissionMatrix({
                                 isRowHovered ? 'bg-muted/40' : ''
                               }`}
                             >
-                              <div role="rowheader" className="min-w-0 flex-1 pl-1 @[26rem]:pl-5">
+                              <div role="rowheader" className="min-w-0 flex-1 ps-1 @[26rem]:ps-5">
                                 <div className="flex items-center gap-1.5">
                                   <span className="text-[12.5px] leading-snug text-foreground @[26rem]:truncate @[26rem]:text-[13px]">
                                     {item.label}
@@ -511,7 +511,7 @@ export function PermissionMatrix({
                                         />
                                         <span
                                           aria-hidden="true"
-                                          className={`pointer-events-none absolute -top-1 -right-1 size-[6px] rounded-full bg-primary ring-2 ring-card transition-[opacity,transform] duration-200 ${
+                                          className={`pointer-events-none absolute -top-1 -end-1 size-[6px] rounded-full bg-primary ring-2 ring-card transition-[opacity,transform] duration-200 ${
                                             dirty ? 'scale-100 opacity-100' : 'scale-0 opacity-0'
                                           }`}
                                         />

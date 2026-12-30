@@ -1,4 +1,5 @@
 /** Music panel shell integration, target actions and imports (split from ../MusicPanel.tsx). */
+
 import { useMutation } from '@tanstack/react-query';
 import {
   Heart,
@@ -19,6 +20,8 @@ import {
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import { useMusicDevices } from '@/components/music/use-music-devices';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { useContextActions } from '@/lib/context-target';
 import type { MusicQueueItem } from '@/lib/music-queue';
@@ -489,7 +492,7 @@ export function useMusicPanelShell(ctx: MusicPanelCore & MusicPanelPlayback) {
     () =>
       registerMusicPlaybackHandler((request) => {
         setPendingPlayback(request);
-        void invalidateLibrary();
+        fireAndForget('invalidate music library queries', invalidateLibrary());
       }),
     [invalidateLibrary, setPendingPlayback],
   );
@@ -528,7 +531,15 @@ export function useMusicPanelShell(ctx: MusicPanelCore & MusicPanelPlayback) {
       pendingGraphCloseRef.current = setTimeout(() => {
         pendingGraphCloseRef.current = null;
         if (graphRef.current === graph) graphRef.current = null;
-        if (graph.ctx.state !== 'closed') void graph.ctx.close().catch(() => undefined);
+        if (graph.ctx.state !== 'closed')
+          void graph.ctx.close().catch((error) => {
+            ignoreCaughtError(
+              'close music audio graph',
+              error,
+              'teardown proceeds whether the context already closed',
+            );
+            return undefined;
+          });
       }, 0);
     };
   }, [graphRef]);

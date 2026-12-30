@@ -9,8 +9,14 @@ import {
   WORKSPACE_BACKFILL_SQL,
   WORKSPACE_BACKFILL_TABLES,
   WORKSPACE_CONTRACT_TABLES,
+  WORKSPACE_OWNER_BACKFILL_SQL,
+  WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
-import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-stamp-sql';
+import {
+  WORKSPACE_OWNER_STAMP_SQL,
+  WORKSPACE_PARENT_STAMP_SQL,
+  WORKSPACE_STAMP_SQL,
+} from '../../../packages/server/src/db/workspace-stamp-sql';
 
 /**
  * DB slice 5 contract phase (PLAN row 21, issue #322): the stamp
@@ -26,6 +32,10 @@ import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-s
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0019_workspace-stamp-contract.sql'),
+  'utf8',
+);
+const expandMigration = readFileSync(
+  path.join(root, 'packages/server/src/db/migrations/0029_tenant_fk_children_workspace.sql'),
   'utf8',
 );
 
@@ -101,8 +111,8 @@ describe('workspace_id contract CHECKs (row 21)', () => {
 
   test('migration 0019 stamps, backfills, then validates each CHECK', () => {
     expect(migration).toContain('-- contract:');
-    expect(migration).toContain(WORKSPACE_STAMP_SQL.trim());
-    expect(migration).toContain(WORKSPACE_BACKFILL_SQL.trim());
+    expect(migration).toContain(WORKSPACE_OWNER_STAMP_SQL.trim());
+    expect(migration).toContain(WORKSPACE_OWNER_BACKFILL_SQL.trim());
     const stampAt = migration.indexOf('stamp_workspace_id()');
     const backfillAt = migration.indexOf('insert into workspaces (id, owner_id, name, slug, kind)');
     const firstCheckAt = migration.indexOf('ADD CONSTRAINT');
@@ -120,11 +130,105 @@ describe('workspace_id contract CHECKs (row 21)', () => {
     }
   });
 
-  test('db:push converges stamp+backfill before and after the push', () => {
+  test('db:push converges owner stamp+backfill before, full set after', () => {
     const dbPush = readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8');
-    const stampUses = dbPush.split('WORKSPACE_STAMP_SQL').length - 1;
-    expect(stampUses).toBeGreaterThanOrEqual(3);
+    // Pre-push runs the owner set (child columns may not exist yet);
+    // post-push runs the full stamp+backfill including the children.
+    expect(dbPush.split('WORKSPACE_OWNER_STAMP_SQL').length - 1).toBeGreaterThanOrEqual(2);
+    expect(dbPush.split('WORKSPACE_OWNER_BACKFILL_SQL').length - 1).toBeGreaterThanOrEqual(2);
+    expect(dbPush.split('WORKSPACE_STAMP_SQL').length - 1).toBeGreaterThanOrEqual(2);
+    expect(dbPush.split('WORKSPACE_BACKFILL_SQL').length - 1).toBeGreaterThanOrEqual(2);
     expect(dbPush).toContain('has_workspace_id');
+  });
+});
+
+describe('parent-derived workspace_id expand (row 9)', () => {
+  test('registry names the five blocked children and their defining parents', () => {
+    expect(WORKSPACE_PARENT_BACKFILL_TABLES).toEqual([
+      { table: 'chat_messages', parentColumn: 'conversation_id', parentTable: 'conversations' },
+      {
+        table: 'music_playlist_items',
+        parentColumn: 'playlist_id',
+        parentTable: 'music_playlists',
+      },
+      {
+        table: 'video_playlist_items',
+        parentColumn: 'playlist_id',
+        parentTable: 'video_playlists',
+      },
+      {
+        table: 'music_podcast_bookmarks',
+        parentColumn: 'episode_id',
+        parentTable: 'music_podcast_episodes',
+      },
+      {
+        table: 'user_active_host',
+        parentColumn: 'host_id',
+        parentTable: 'ssh_hosts',
+        fallbackOwnerColumn: 'user_id',
+      },
+    ]);
+  });
+
+  test('every child gets a parent stamp trigger and a parent backfill update', () => {
+    for (const {
+      table,
+      parentColumn,
+      parentTable,
+      fallbackOwnerColumn,
+    } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+      expect(WORKSPACE_PARENT_STAMP_SQL).toContain(
+        `create trigger ${table}_stamp_workspace_id ` +
+          `before insert or update of workspace_id, ${parentColumn}` +
+          `${fallbackOwnerColumn ? `, ${fallbackOwnerColumn}` : ''} on ${table} ` +
+          `for each row execute function dockflow_private.stamp_workspace_id_from_parent(` +
+          `'${parentTable}', '${parentColumn}', '${fallbackOwnerColumn ?? ''}')`,
+      );
+      expect(WORKSPACE_BACKFILL_SQL).toContain(
+        `update ${table} set workspace_id = p.workspace_id from ${parentTable} p ` +
+          `where p.id = ${table}.${parentColumn}`,
+      );
+    }
+    // The nullable-parent fallback fills Local rows from the owner.
+    expect(WORKSPACE_BACKFILL_SQL).toContain('where w.owner_id = user_active_host.user_id');
+    expect(WORKSPACE_PARENT_STAMP_SQL).toContain('security definer');
+  });
+
+  test('schema carries the column and a workspace-leading index per child', () => {
+    const byTable = new Map<string, { columns: string[]; indexes: string[] }>();
+    for (const value of Object.values(schema)) {
+      try {
+        const config = getTableConfig(value as never);
+        byTable.set(getTableName(value as never), {
+          columns: config.columns.map((column) => column.name),
+          indexes: config.indexes.map((index) => index.config.name),
+        });
+      } catch {
+        // Non-table exports are not tables.
+      }
+    }
+    for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+      expect(byTable.get(table)?.columns, table).toContain('workspace_id');
+      expect(byTable.get(table)?.indexes, table).toContain(`${table}_workspace_idx`);
+    }
+  });
+
+  test('migration 0029 adds the columns, then stamps and backfills verbatim', () => {
+    expect(expandMigration).toContain('-- expand:');
+    expect(expandMigration).toContain(WORKSPACE_STAMP_SQL.trim());
+    expect(expandMigration).toContain(WORKSPACE_BACKFILL_SQL.trim());
+    const firstColumnAt = expandMigration.indexOf('ADD COLUMN IF NOT EXISTS "workspace_id"');
+    const stampAt = expandMigration.indexOf('stamp_workspace_id_from_parent()');
+    const backfillAt = expandMigration.indexOf('update chat_messages set workspace_id');
+    expect(firstColumnAt).toBeGreaterThan(-1);
+    expect(stampAt).toBeGreaterThan(firstColumnAt);
+    expect(backfillAt).toBeGreaterThan(stampAt);
+    for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+      expect(expandMigration).toContain(
+        `ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "workspace_id" uuid`,
+      );
+      expect(expandMigration).toContain(`CREATE INDEX IF NOT EXISTS "${table}_workspace_idx"`);
+    }
   });
 });
 
@@ -159,6 +263,51 @@ describe('workspace backfill job (row 21)', () => {
     expect(audit).toMatchObject({ contract: false, nullsAfter: 3, exemptNulls: 3 });
   });
 
+  test('parent-derived children fill from their parent and gate readiness', async () => {
+    const nulls = new Map<string, number>([
+      ['chat_messages', 4],
+      ['user_active_host', 2],
+    ]);
+    const query = async (text: string, params?: unknown[]) => {
+      if (text.startsWith('select count(*)')) {
+        const table = /from (\w+) where workspace_id is null/.exec(text)?.[1] ?? '';
+        return { rows: [{ nulls: nulls.get(table) ?? 0, exempt: 0 }] };
+      }
+      const update = /^update (\w+) set workspace_id = (p\.workspace_id|w\.id)/.exec(text);
+      if (update) {
+        const table = update[1] ?? '';
+        const batch = Number(params?.[0] ?? 0);
+        // user_active_host rows here are Local (host null): the parent
+        // update fills none, the owner fallback fills them.
+        const fillable =
+          table === 'user_active_host' && update[2] === 'p.workspace_id'
+            ? 0
+            : (nulls.get(table) ?? 0);
+        const changed = Math.min(batch, fillable);
+        nulls.set(table, (nulls.get(table) ?? 0) - changed);
+        return { rows: [], rowCount: changed };
+      }
+      return { rows: [] };
+    };
+    const report = await runWorkspaceBackfill(query, { batchSize: 3 });
+    expect(report.ready).toBe(true);
+    expect(report.tables.find(({ table }) => table === 'chat_messages')).toMatchObject({
+      contract: true,
+      nullsBefore: 4,
+      nullsAfter: 0,
+      updated: 4,
+    });
+    expect(report.tables.find(({ table }) => table === 'user_active_host')).toMatchObject({
+      contract: true,
+      nullsBefore: 2,
+      nullsAfter: 0,
+      updated: 2,
+    });
+    expect(report.tables).toHaveLength(
+      WORKSPACE_BACKFILL_TABLES.length + WORKSPACE_PARENT_BACKFILL_TABLES.length,
+    );
+  });
+
   test('check-only counts without writing and reports not-ready', async () => {
     const writes: string[] = [];
     const query = async (text: string) => {
@@ -182,6 +331,7 @@ describe('workspace_id registry classification (row 49)', () => {
     // otherwise it silently produces nulls the NOT NULL flip would
     // later choke on.
     const alreadyNotNull = [
+      'doc_snapshots',
       'doc_updates',
       'doc_versions',
       'file_versions',
@@ -191,6 +341,8 @@ describe('workspace_id registry classification (row 49)', () => {
     ];
     const classified = new Map<string, boolean>();
     for (const { table } of WORKSPACE_BACKFILL_TABLES) classified.set(table, false);
+    // Parent-derived children (row 9 expand) backfill from their parent.
+    for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) classified.set(table, false);
     for (const table of alreadyNotNull) classified.set(table, true);
 
     const seen = new Map<string, boolean>();

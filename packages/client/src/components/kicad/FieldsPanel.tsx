@@ -382,7 +382,8 @@ export function FieldsPanel({
             {rows.map((row) => (
               <tr
                 key={row.uuid}
-                className={selectedRef === row.reference ? 'bg-accent' : undefined}
+                aria-current={selectedRef === row.reference || undefined}
+                data-highlight-active={selectedRef === row.reference || undefined}
                 onClick={() => setSelectedRef(row.reference)}
               >
                 {columns.map((column) => (

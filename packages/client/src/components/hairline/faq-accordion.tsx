@@ -118,7 +118,7 @@ export function FaqAccordion({
                 aria-controls={`${key}-a`}
                 onClick={() => toggle(i)}
                 onKeyDown={(e) => onKeyDown(e, i)}
-                className={`cursor-pointer group flex w-full items-center justify-between gap-6 rounded-lg py-4 text-left text-[15px] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40 ${
+                className={`cursor-pointer group flex w-full items-center justify-between gap-6 rounded-lg py-4 text-start text-[15px] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40 ${
                   isOpen ? 'text-foreground' : 'text-foreground/80 hover:text-foreground'
                 }`}
               >
@@ -143,7 +143,7 @@ export function FaqAccordion({
             >
               <div className="min-h-0 overflow-hidden">
                 <div
-                  className="pb-5 pr-10 text-[14px] leading-relaxed text-muted-foreground"
+                  className="pb-5 pe-10 text-[14px] leading-relaxed text-muted-foreground"
                   style={{
                     opacity: isOpen ? 1 : 0,
                     filter: isOpen ? 'none' : 'blur(4px)',

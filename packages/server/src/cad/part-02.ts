@@ -40,6 +40,7 @@ import type {
   CadDrawing,
   CadGenerativeStudy,
 } from '@dockflow/client/lib/cad-types';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -122,34 +123,37 @@ export const cadProceduresPart02 = {
         cancelRequested: false,
       };
       generativeJobs.set(job.id, job);
-      void (async () => {
-        try {
-          const mesh = await generativeMesh(job.userId, document);
-          for (const combo of combos) {
-            if (job.cancelRequested) {
-              job.status = 'cancelled';
-              return;
+      fireAndForget(
+        'generative start in cad',
+        (async () => {
+          try {
+            const mesh = await generativeMesh(job.userId, document);
+            for (const combo of combos) {
+              if (job.cancelRequested) {
+                job.status = 'cancelled';
+                return;
+              }
+              job.outcomes.push(
+                ...solveGenerative({
+                  mesh,
+                  design: document,
+                  study: {
+                    ...study,
+                    materialCandidates: [combo.candidate],
+                    manufacturing: [combo.method],
+                  },
+                }),
+              );
+              job.done++;
+              await new Promise((resolve) => setImmediate(resolve));
             }
-            job.outcomes.push(
-              ...solveGenerative({
-                mesh,
-                design: document,
-                study: {
-                  ...study,
-                  materialCandidates: [combo.candidate],
-                  manufacturing: [combo.method],
-                },
-              }),
-            );
-            job.done++;
-            await new Promise((resolve) => setImmediate(resolve));
+            job.status = job.cancelRequested ? 'cancelled' : 'done';
+          } catch (error) {
+            job.status = 'failed';
+            job.error = error instanceof Error ? error.message : 'generative solve failed';
           }
-          job.status = job.cancelRequested ? 'cancelled' : 'done';
-        } catch (error) {
-          job.status = 'failed';
-          job.error = error instanceof Error ? error.message : 'generative solve failed';
-        }
-      })();
+        })(),
+      );
       return { jobId: job.id, total: job.total };
     }),
   /** Generative job status + outcomes so far. */
@@ -428,31 +432,34 @@ export const cadProceduresPart02 = {
         cancelRequested: false,
       };
       camJobs.set(job.id, job);
-      void (async () => {
-        try {
-          const modelBounds = await camModelBounds(job.userId, document);
-          for (let i = 1; i <= active.length; i++) {
-            if (job.cancelRequested) {
-              job.status = 'cancelled';
-              return;
+      fireAndForget(
+        'cam start in cad',
+        (async () => {
+          try {
+            const modelBounds = await camModelBounds(job.userId, document);
+            for (let i = 1; i <= active.length; i++) {
+              if (job.cancelRequested) {
+                job.status = 'cancelled';
+                return;
+              }
+              job.result = generateCamToolpaths({
+                design: document,
+                setup: { ...setup, operations: active.slice(0, i) },
+                modelBounds,
+              });
+              job.done = i;
+              await new Promise((resolve) => setImmediate(resolve));
             }
-            job.result = generateCamToolpaths({
-              design: document,
-              setup: { ...setup, operations: active.slice(0, i) },
-              modelBounds,
-            });
-            job.done = i;
-            await new Promise((resolve) => setImmediate(resolve));
+            if (!job.result)
+              job.result = generateCamToolpaths({ design: document, setup, modelBounds });
+            job.done = job.total;
+            job.status = job.cancelRequested ? 'cancelled' : 'done';
+          } catch (error) {
+            job.status = 'failed';
+            job.error = error instanceof Error ? error.message : 'CAM generation failed';
           }
-          if (!job.result)
-            job.result = generateCamToolpaths({ design: document, setup, modelBounds });
-          job.done = job.total;
-          job.status = job.cancelRequested ? 'cancelled' : 'done';
-        } catch (error) {
-          job.status = 'failed';
-          job.error = error instanceof Error ? error.message : 'CAM generation failed';
-        }
-      })();
+        })(),
+      );
       return { jobId: job.id, total: job.total };
     }),
   camJob: protectedProcedure

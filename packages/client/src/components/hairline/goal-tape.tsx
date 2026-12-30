@@ -769,7 +769,7 @@ export function GoalTape({
                 }}
               >
                 <span className="min-w-0">
-                  <Check className="mr-0.5 size-3.5 text-emerald-600 dark:text-emerald-400" />
+                  <Check className="me-0.5 size-3.5 text-emerald-600 dark:text-emerald-400" />
                 </span>
               </span>
               <span className="tabular-nums">

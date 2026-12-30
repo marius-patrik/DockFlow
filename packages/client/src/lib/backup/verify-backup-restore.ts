@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { isCurrentAccountBackupKey } from './is-current-account-backup-key';
 import { isSecretBackupKey } from './is-secret-backup-key';
 
@@ -30,7 +31,12 @@ export function verifyBackupRestore(text: string): BackupRestoreVerification {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text) as unknown;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse backup file',
+      error,
+      'a non-JSON file is reported to the caller as not-json',
+    );
     return { ok: false, reason: 'not-json' };
   }
   if (typeof parsed !== 'object' || parsed === null) {

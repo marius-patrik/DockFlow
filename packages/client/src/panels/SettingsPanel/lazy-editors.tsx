@@ -1,4 +1,5 @@
 import { lazy } from 'react';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 
 /**
  * Heavy sub-views are code-split out of the Settings chunk so opening the
@@ -30,6 +31,6 @@ export const prefetchThemeEditor = () => void import('@/components/ThemeEditor')
 export const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
 export const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
 export const prefetchJsonView = () => {
-  void import('@monaco-editor/react');
-  void import('@/lib/monaco');
+  fireAndForget('preload monaco editor module', import('@monaco-editor/react'));
+  fireAndForget('preload monaco module', import('@/lib/monaco'));
 };

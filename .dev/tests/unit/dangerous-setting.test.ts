@@ -46,6 +46,7 @@ describe('dangerousSettingChange', () => {
     expect(dangerous.map((f) => f.key).sort()).toEqual([
       'browser.allowLocalNetwork',
       'clipboard.persist',
+      'database.docSnapshotPruneUpdates',
       'database.showInternalTables',
       'general.confirmCloseDirty',
       'general.confirmDestructive',

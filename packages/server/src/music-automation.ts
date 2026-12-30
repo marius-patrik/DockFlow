@@ -12,6 +12,9 @@ import {
   validateWebhookUrl,
 } from '@dockflow/client/lib/music-automation';
 import { evaluateSmartPlaylist } from '@dockflow/client/lib/music-smart-playlist';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -72,7 +75,12 @@ async function loadState(userId: string): Promise<AutomationState> {
       events: Array.isArray(parsed.events) ? parsed.events.slice(0, MAX_EVENTS) : [],
       deliveries: Array.isArray(parsed.deliveries) ? parsed.deliveries.slice(0, MAX_EVENTS) : [],
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load state in music automation',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return { hooks: [], events: [], deliveries: [] };
   }
 }
@@ -141,7 +149,9 @@ async function deliver(
   }
   const state = await loadState(userId);
   state.deliveries = [record, ...state.deliveries].slice(0, MAX_EVENTS);
-  await saveState(userId, state).catch(() => undefined);
+  await saveState(userId, state).catch((error: unknown) => {
+    reportCaughtError('deliver in music automation', error);
+  });
   if (record.status === 'failed' && attempt < RETRY_DELAYS_MS.length) {
     const timer = setTimeout(
       () => void deliver(userId, hook, event, attempt + 1),
@@ -163,9 +173,11 @@ export function emitMusicAutomationEvent(
     state.events = [event, ...state.events].slice(0, MAX_EVENTS);
     await saveState(userId, state);
     for (const hook of state.hooks.filter((entry) => entry.events.includes(type))) {
-      void deliver(userId, hook, event, 0);
+      fireAndForget('deliver in music automation', deliver(userId, hook, event, 0));
     }
-  })().catch(() => undefined);
+  })().catch((error: unknown) => {
+    reportCaughtError('emit music automation event in music automation', error);
+  });
 }
 
 async function queueRow(userId: string) {

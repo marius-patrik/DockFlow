@@ -216,7 +216,7 @@ function EventChip({
         }}
       >
         <span className="min-w-0 overflow-clip">
-          <span className="mr-1 block">
+          <span className="me-1 block">
             <Check drawn={on} reduced={reduced} />
           </span>
         </span>
@@ -368,7 +368,7 @@ function Switch({
       aria-checked={on}
       aria-busy={busy || undefined}
       onClick={onToggle}
-      className={`inline-flex h-7 cursor-pointer items-center gap-2 rounded-full pr-2.5 pl-1 text-[12px] font-medium transition-colors hover:bg-accent aria-busy:cursor-default ${FOCUS}`}
+      className={`inline-flex h-7 cursor-pointer items-center gap-2 rounded-full pe-2.5 ps-1 text-[12px] font-medium transition-colors hover:bg-accent aria-busy:cursor-default ${FOCUS}`}
     >
       <span
         className={`relative h-5 w-9 shrink-0 rounded-full transition-[background-color,box-shadow] duration-300 ${on ? 'bg-primary' : 'bg-muted shadow-[inset_0_0_0_1px_var(--border)]'}`}
@@ -456,7 +456,7 @@ const Endpoint = React.memo(function Endpoint({
           type="button"
           aria-expanded={open}
           onClick={() => act.current.open(ep.id)}
-          className={`flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/40 @md:px-5 ${FOCUS} focus-visible:ring-inset`}
+          className={`flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-accent/40 @md:px-5 ${FOCUS} focus-visible:ring-inset`}
         >
           <span
             aria-hidden="true"
@@ -868,7 +868,7 @@ export function Webhooks({
           <div className="mt-3.5 flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
             <p
               id={`${id}-line`}
-              className={`mr-auto min-w-0 text-[11.5px] ${draft?.error ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}
+              className={`me-auto min-w-0 text-[11.5px] ${draft?.error ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}
             >
               {draft?.error ?? 'We sign every request so your server can check it came from us.'}
             </p>

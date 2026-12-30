@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { singleHunkPatch, splitFileDiff } from '@dockflow/client/lib/diff-hunks';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { remoteGit } from '../hosts/remote-git';
@@ -108,7 +109,9 @@ export const gitHunkProcedures = {
             stdin: patch,
           });
           await remoteGit(remote, ['apply', '--reverse', '--unidiff-zero'], { stdin: patch }).catch(
-            () => undefined,
+            (error: unknown) => {
+              reportCaughtError('apply hunk in hunk procedures', error);
+            },
           );
         }
         return { ok: true as const };
@@ -149,7 +152,9 @@ export const gitHunkProcedures = {
           await applyPatch(['--cached', '--reverse', '--unidiff-zero']);
         } else if (input.action === 'reject' && input.staged) {
           await applyPatch(['--cached', '--reverse', '--unidiff-zero']);
-          await applyPatch(['--reverse', '--unidiff-zero']).catch(() => undefined);
+          await applyPatch(['--reverse', '--unidiff-zero']).catch((error: unknown) => {
+            reportCaughtError('apply hunk in hunk procedures', error);
+          });
         }
         // accept + staged: already accepted into the index; no-op.
       });

@@ -382,7 +382,7 @@ export function CodeInput({
             <span className="flex min-w-0 items-center overflow-hidden">
               <svg
                 viewBox="0 0 16 16"
-                className="ml-1 mr-3 size-4 shrink-0 text-emerald-600"
+                className="ms-1 me-3 size-4 shrink-0 text-emerald-600"
                 fill="none"
               >
                 <path
@@ -450,7 +450,7 @@ export function CodeInput({
                   error: 'Try again',
                 }}
                 onClick={doResend}
-                className="-ml-2"
+                className="-ms-2"
               />
             </span>
           </span>

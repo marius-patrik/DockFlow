@@ -29,6 +29,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -411,13 +412,14 @@ export function CommandPalette({
                 key={chip}
                 type="button"
                 aria-pressed={scope === chip}
+                data-highlight-active={scope === chip || undefined}
                 onClick={() => {
                   setScope(chip);
                   document.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus();
                 }}
                 className={
                   scope === chip
-                    ? 'flex h-5 items-center gap-1 rounded-full bg-accent px-1.5 text-caption font-medium text-accent-foreground'
+                    ? 'flex h-5 items-center gap-1 rounded-full px-1.5 text-caption font-medium'
                     : 'flex h-5 items-center gap-1 rounded-full px-1.5 text-caption text-muted-foreground hover:bg-accent/60 hover:text-accent-foreground'
                 }
               >
@@ -590,10 +592,13 @@ export function CommandPalette({
                   value="sign-out"
                   onSelect={() =>
                     run('sign-out', () => {
-                      void requestSignOut(t, async () => {
-                        await signOut();
-                        await queryClient.invalidateQueries();
-                      });
+                      fireAndForget(
+                        'request sign out',
+                        requestSignOut(t, async () => {
+                          await signOut();
+                          await queryClient.invalidateQueries();
+                        }),
+                      );
                     })
                   }
                 >

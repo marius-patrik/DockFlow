@@ -276,11 +276,11 @@ export function PaintProperties({
                 variant="secondary"
                 size="default"
                 type="button"
-                className={
-                  group.name === brush.group
-                    ? 'min-w-0 flex-1 truncate rounded-md bg-accent px-2 py-1 text-left text-sm'
-                    : 'min-w-0 flex-1 truncate rounded-md px-2 py-1 text-left text-sm hover:bg-accent/50'
-                }
+                aria-pressed={group.name === brush.group}
+                data-highlight-active={group.name === brush.group || undefined}
+                className={`min-w-0 flex-1 truncate rounded-md px-2 py-1 text-left text-sm ${
+                  group.name === brush.group ? 'font-medium' : 'hover:bg-accent/50'
+                }`}
                 onClick={() => {
                   set({ group: group.name });
                   onGroupOperator('setActive', group.name);

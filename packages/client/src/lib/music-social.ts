@@ -6,6 +6,7 @@
  * share-card SVG generation. No I/O: the server owns persistence and
  * rasterises the card; the panel renders the same shapes.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export type ShareKind = 'track' | 'album' | 'playlist';
 export type ShareVisibility = 'link' | 'public';
@@ -106,7 +107,8 @@ export function parseShareLink(value: string): { token: string; startSec: number
     if (!isShareToken(token)) return null;
     const t = url.searchParams.get('t');
     return { token, startSec: t ? (parseTimestamp(t) ?? 0) : 0 };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse share link', error, 'an unparseable URL is the invalid-input outcome');
     return null;
   }
 }

@@ -9,10 +9,15 @@ describe('e2e diagnostic noise', () => {
   const source = readFileSync(path.join(import.meta.dir, '../../scripts/e2e-flow.ts'), 'utf8');
 
   test('auth diagnostics are buffered and flushed only on sign-in failure', () => {
-    expect(source).toContain('const authDiagnostics: string[]');
-    expect(source).toContain(
-      'if (!signedIn) for (const line of authDiagnostics) console.log(`FAIL diagnostic ${line}`);',
-    );
+    const offenders: string[] = [];
+    if (!source.includes('const authDiagnostics: string[]')) offenders.push('buffer');
+    if (
+      !source.includes(
+        'if (!signedIn) for (const line of authDiagnostics) console.log(`FAIL diagnostic ${line}`);',
+      )
+    )
+      offenders.push('failure-gated flush');
+    expect(offenders).toEqual([]);
     expect(
       source.match(/FAIL diagnostic (sign-in-buttons|auth-filled|auth-after-submit)/g) ?? [],
     ).toEqual([]);

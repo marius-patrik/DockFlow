@@ -292,7 +292,7 @@ export function PrivacyMask({
       {...rest}
     >
       {/* Content value */}
-      <div className="relative min-w-0 flex-1 overflow-hidden pr-1">
+      <div className="relative min-w-0 flex-1 overflow-hidden pe-1">
         <span
           className={`block truncate font-mono text-[12.5px] tabular-nums transition-[filter,opacity] duration-200 ${
             isBlurred
@@ -309,7 +309,7 @@ export function PrivacyMask({
 
       {/* Action Buttons */}
       <div
-        className="flex shrink-0 items-center gap-1 border-l border-border/60 pl-1.5 text-muted-foreground"
+        className="flex shrink-0 items-center gap-1 border-s border-border/60 ps-1.5 text-muted-foreground"
         onClick={(e) => {
           // If clicking container toggles, let eye click toggle without double trigger
           if (trigger === 'click') {

@@ -808,8 +808,8 @@ export function Float({
           onKeyDown={handleKeyDown}
           className={`group/tab absolute flex h-11 touch-none select-none items-center gap-2 overflow-hidden border border-border bg-card text-card-foreground ${MATERIAL_LIFT} ${INTERACTION_FOCUS} ${
             edge === 'left'
-              ? 'left-0 rounded-r-[13px] border-l-0 pl-2.5 pr-2.5'
-              : 'right-0 rounded-l-[13px] border-r-0 pl-2.5 pr-2.5'
+              ? 'left-0 rounded-r-[13px] border-l-0 ps-2.5 pe-2.5'
+              : 'right-0 rounded-l-[13px] border-r-0 ps-2.5 pe-2.5'
           } ${tucked ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'}`}
           style={{
             ...tabTopStyle,

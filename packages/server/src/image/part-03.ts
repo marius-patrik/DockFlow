@@ -233,6 +233,8 @@ export const imageProceduresPart03 = {
           opacity: 1,
           blendMode: 'normal',
           pngBase64: merged.pngBase64,
+          floatTiffBase64: merged.floatTiffBase64,
+          floatMasterBitDepth: 32,
         });
         return doc;
       }),

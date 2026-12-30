@@ -40,6 +40,7 @@ import type {
   CadSimulationStudy,
 } from '@dockflow/client/lib/cad-types';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -82,7 +83,12 @@ export const cadProceduresPart01 = {
     try {
       const health = await callCadKernel<{ kernel: string }>({ op: 'health' });
       return { installed: true, kernel: health.kernel };
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'kernel status in cad',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
       return { installed: false, kernel: null };
     }
   }),
@@ -92,7 +98,7 @@ export const cadProceduresPart01 = {
       .select()
       .from(cadDesigns)
       .where(eq(cadDesigns.userId, ctx.session.user.id))
-      .orderBy(desc(cadDesigns.updatedAt));
+      .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id));
     const trashed = await trashedNodeSourceIds(db, {
       ownerId: ctx.session.user.id,
       kind: 'cad',

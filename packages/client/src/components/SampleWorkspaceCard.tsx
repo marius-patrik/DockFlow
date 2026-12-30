@@ -6,6 +6,7 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { openFileInEditor } from '@/lib/layout';
 import {
   buildSampleFiles,
@@ -24,7 +25,12 @@ const MARKER_KEY = 'dockflow-sample-workspace-v1';
 function readMarker(): SampleMarker | null {
   try {
     return parseSampleMarker(readScopedMirror(MARKER_KEY));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read sample workspace marker',
+      error,
+      'an unreadable sample marker reads as none',
+    );
     return null;
   }
 }

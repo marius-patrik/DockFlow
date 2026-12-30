@@ -2,6 +2,8 @@ import { hostname } from 'node:os';
 import { type OutboxEvent, outboxDeliveries, outboxEvents } from '@dockflow/client/db/audit-schema';
 import { createDirectClient } from '@dockflow/client/db/create-direct-client';
 import { getDb } from '@dockflow/client/db/index';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
 
@@ -499,7 +501,13 @@ export function startOutboxRelay(
         void drain();
       } catch (error) {
         scheduleReconnect(error instanceof Error ? error : new Error(String(error)));
-        await client.end().catch(() => {});
+        await client.end().catch((error: unknown) => {
+          ignoreCaughtError(
+            'schedule reconnect in outbox relay',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+        });
       }
     })();
   }
@@ -507,7 +515,7 @@ export function startOutboxRelay(
   const pollTimer = setInterval(() => void drain(), config.pollMs);
   pollTimer.unref?.();
   connectListener();
-  void drain();
+  fireAndForget('drain in outbox relay', drain());
 
   const handle: OutboxRelayHandle = {
     wake: () => void drain(),
@@ -527,7 +535,13 @@ export function startOutboxRelay(
       listener = null;
       listenerConnected = false;
       if (activeRelay === handle) activeRelay = null;
-      await client?.end().catch(() => {});
+      await client?.end().catch((error: unknown) => {
+        ignoreCaughtError(
+          'poll timer in outbox relay',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      });
     },
   };
   activeRelay = handle;

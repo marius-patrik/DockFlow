@@ -186,7 +186,7 @@ export function ExperimentBar({
                         : 'text-muted-foreground'
                   }`}
                 >
-                  <span aria-hidden="true" className="mr-0.5 text-[21px] font-normal">
+                  <span aria-hidden="true" className="me-0.5 text-[21px] font-normal">
                     {heroNeg ? '−' : '+'}
                   </span>
                   <NumberRoll
@@ -194,7 +194,7 @@ export function ExperimentBar({
                     duration={320}
                     format={LIFT_FMT}
                   />
-                  <span className="ml-0.5 text-[18px] font-normal text-muted-foreground">%</span>
+                  <span className="ms-0.5 text-[18px] font-normal text-muted-foreground">%</span>
                 </div>
 
                 <span
@@ -344,7 +344,7 @@ export function ExperimentBar({
                     left: `${analysis.control.centerXPct}%`,
                     transition: reduced ? 'none' : 'left 460ms cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
-                  className="absolute inset-y-0 w-px border-l border-dashed border-foreground/30"
+                  className="absolute inset-y-0 w-px border-s border-dashed border-foreground/30"
                 />
               </div>
 
@@ -368,7 +368,7 @@ export function ExperimentBar({
                     type="button"
                     aria-pressed={isFocused}
                     onClick={() => setFocusedId(arm.id)}
-                    className={`block w-full cursor-pointer rounded-[12px] px-2.5 py-2 text-left transition-colors ${
+                    className={`block w-full cursor-pointer rounded-[12px] px-2.5 py-2 text-start transition-colors ${
                       isFocused ? 'bg-muted/55' : 'hover:bg-muted/35'
                     } ${INTERACTION_FOCUS}`}
                   >

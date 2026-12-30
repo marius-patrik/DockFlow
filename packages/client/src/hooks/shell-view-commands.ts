@@ -6,6 +6,9 @@ import type React from 'react';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { collectAuditedElements } from '@/lib/accessibility/collect-audited-elements';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { toggleEditorViewSetting } from '@/lib/editor-options/toggle-editor-view-setting';
@@ -198,7 +201,9 @@ export function registerShellViewCommands(deps: {
         const report = findings
           .map((finding) => `${finding.rule} ${finding.id}: ${finding.detail}`)
           .join('\n');
-        void navigator.clipboard?.writeText(report).catch(() => undefined);
+        void navigator.clipboard?.writeText(report).catch((error: unknown) => {
+          reportCaughtError('copy a11y audit report in shell view commands', error);
+        });
         toast.add({
           title: i18n.t('workbenchCommands.a11yAuditFindings', {
             count: findings.length,
@@ -369,8 +374,22 @@ export function registerShellViewCommands(deps: {
       category: 'View',
       defaultBinding: '',
       handler: () => {
-        if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-        else void document.documentElement.requestFullscreen().catch(() => undefined);
+        if (document.fullscreenElement)
+          void document.exitFullscreen().catch((error: unknown) => {
+            ignoreCaughtError(
+              'toggle fullscreen in shell view commands',
+              error,
+              'browser may deny fullscreen transitions',
+            );
+          });
+        else
+          void document.documentElement.requestFullscreen().catch((error: unknown) => {
+            ignoreCaughtError(
+              'toggle fullscreen in shell view commands',
+              error,
+              'browser may deny fullscreen transitions',
+            );
+          });
       },
     }),
     registerCommand({
@@ -554,46 +573,54 @@ export function registerShellViewCommands(deps: {
       category: 'Tasks',
       defaultBinding: '',
       handler: () => {
-        void (async () => {
-          const read = async (path: string) => {
-            try {
-              return (await client.files.read.query({ path })).content;
-            } catch {
-              return null;
-            }
-          };
-          const tasks = parseWorkspaceTasks(
-            await read('package.json'),
-            await read('.vscode/tasks.json'),
-          );
-          if (tasks.length === 0) {
-            toast.add({
-              title: i18n.t('workbenchCommands.noTasks'),
-              description: i18n.t('workbenchCommands.noTasksHint'),
-            });
-            return;
-          }
-          replaceDynamicCommands(
-            'workspace-tasks',
-            tasks.map((task) => ({
-              id: `tasks.run.${task.id}`,
-              label: i18n.t('workbenchCommands.runTask', { label: task.label }),
-              category: 'Tasks',
-              defaultBinding: '',
-              handler: () => {
-                openPanel('terminal');
-                requestAnimationFrame(() =>
-                  window.dispatchEvent(
-                    new CustomEvent('dockflow:terminal-run', {
-                      detail: { command: task.command },
-                    }),
-                  ),
+        fireAndForget(
+          'run task in shell view commands',
+          (async () => {
+            const read = async (path: string) => {
+              try {
+                return (await client.files.read.query({ path })).content;
+              } catch (error) {
+                ignoreCaughtError(
+                  'read task file in shell view commands',
+                  error,
+                  'absent or unreadable path is the expected probe outcome',
                 );
-              },
-            })),
-          );
-          requestPaletteOpen(i18n.t('workbenchCommands.runTask', { label: '' }).trim());
-        })();
+                return null;
+              }
+            };
+            const tasks = parseWorkspaceTasks(
+              await read('package.json'),
+              await read('.vscode/tasks.json'),
+            );
+            if (tasks.length === 0) {
+              toast.add({
+                title: i18n.t('workbenchCommands.noTasks'),
+                description: i18n.t('workbenchCommands.noTasksHint'),
+              });
+              return;
+            }
+            replaceDynamicCommands(
+              'workspace-tasks',
+              tasks.map((task) => ({
+                id: `tasks.run.${task.id}`,
+                label: i18n.t('workbenchCommands.runTask', { label: task.label }),
+                category: 'Tasks',
+                defaultBinding: '',
+                handler: () => {
+                  openPanel('terminal');
+                  requestAnimationFrame(() =>
+                    window.dispatchEvent(
+                      new CustomEvent('dockflow:terminal-run', {
+                        detail: { command: task.command },
+                      }),
+                    ),
+                  );
+                },
+              })),
+            );
+            requestPaletteOpen(i18n.t('workbenchCommands.runTask', { label: '' }).trim());
+          })(),
+        );
       },
     }),
     registerCommand({

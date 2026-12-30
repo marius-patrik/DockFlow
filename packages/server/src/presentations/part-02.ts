@@ -80,6 +80,7 @@ import {
 } from '@dockflow/client/lib/slide-media';
 import { slideDeckSchema, slideSchema, slideShapeSchema } from '@dockflow/client/lib/slide-model';
 import { convertSmartArtToParagraphs } from '@dockflow/client/lib/slide-paragraph';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchUpstream } from '../fetch-upstream';
@@ -464,7 +465,12 @@ export const presentationsProceduresPart02 = {
         }
         const json: unknown = JSON.parse(new TextDecoder().decode(result.body));
         return { provider: 'openverse', status: 'ok', results: parseOnlinePictureResults(json) };
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'online pictures in presentations',
+          error,
+          'malformed or absent input is an expected validation outcome',
+        );
         return { provider: 'openverse', status: 'unreachable', results: [] };
       }
     }),

@@ -529,7 +529,7 @@ export function PromptEnhance({
             }}
           >
             <span className="min-w-0 overflow-hidden whitespace-nowrap text-[12px] tabular-nums text-muted-foreground [clip-path:inset(-4px_-2px)]">
-              <span className="pr-1.5">+{Math.max(0, keptAdded)} words</span>
+              <span className="pe-1.5">+{Math.max(0, keptAdded)} words</span>
             </span>
           </span>
           <button
@@ -560,7 +560,7 @@ export function PromptEnhance({
               </span>
             </span>
             {/* As wide as its longest label, so Enhance, Enhancing and Undo all fill the same pill. */}
-            <span className="grid text-left">
+            <span className="grid text-start">
               {Object.values(copy).map((word) => (
                 <span key={word} aria-hidden="true" className="invisible [grid-area:1/1]">
                   {word}
