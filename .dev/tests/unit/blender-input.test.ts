@@ -25,7 +25,25 @@ describe('blender input', () => {
     const document = defaultSceneDocument();
     const state = normalizeInput(document);
     expect(state.preset).toBe('blender');
-    expect(state.bindings.length).toBeGreaterThan(80);
+    expect(state.bindings.length).toBe(87);
+    expect(new Set(state.bindings.map((binding) => binding.operator)).size).toBe(87);
+    expect([...new Set(state.bindings.map((binding) => binding.context))].sort()).toEqual([
+      'animation',
+      'curve',
+      'global',
+      'greasePencil',
+      'mesh',
+      'node',
+      'object',
+      'paint',
+      'scripting',
+      'sculpt',
+      'sequencer',
+      'shader',
+      'tracking',
+      'uv',
+      'viewport',
+    ]);
     expect(state.modalKeymaps.length).toBe(7);
     expect(state.palette.length).toBe(6);
 

@@ -13,8 +13,10 @@ import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import type { Context } from '../procedure';
 import { resolveRequestId } from '../request-id';
 import { confirmationGate } from './confirmation-gate';
+import { liveWorkspaceRole } from './live-workspace-role';
 import { mcpActor } from './mcp-actor';
 import { mcpScopeDenial } from './mcp-scope-denial';
+import { type McpWorkspaceSession, mcpWorkspaceDenial } from './mcp-workspace-denial';
 import { findTool } from './registry';
 import type { McpCallResult, McpToolDefinition } from './types';
 
@@ -86,6 +88,17 @@ export async function callDockflowTool(
   const { _confirm, _idempotencyKey, ...rest } = args ?? {};
   const input =
     tool.inputKind === 'none' ? undefined : tool.inputKind === 'value' ? rest.value : rest;
+  // Workspace binding (database.md §22): a bound token only reaches
+  // its workspace, membership re-checked live so removal/role loss
+  // denies this call — before idempotency claims, confirmation
+  // tokens or execution can touch anything.
+  const workspaceSession = ctx.session as McpWorkspaceSession | null;
+  const workspaceDenial = await mcpWorkspaceDenial(workspaceSession, input, liveWorkspaceRole);
+  if (workspaceDenial) return { ok: false, error: workspaceDenial };
+  const boundWorkspaceId =
+    typeof workspaceSession?.mcpWorkspaceId === 'string'
+      ? workspaceSession.mcpWorkspaceId
+      : undefined;
 
   // Idempotency (database contracts §8): mutations accept
   // `_idempotencyKey`; the claim happens after the confirmation gate
@@ -171,7 +184,11 @@ export async function callDockflowTool(
               action: `mcp.${tool.path}`,
               entityType: 'mcp_tool',
               entityId: tool.name,
-              metadata: { toolClass: tool.toolClass },
+              workspaceId: boundWorkspaceId ?? null,
+              metadata: {
+                toolClass: tool.toolClass,
+                ...(boundWorkspaceId ? { workspaceId: boundWorkspaceId } : {}),
+              },
               // Always present (database.md §21): the boundary
               // resolves/mints it; the fallback covers contexts
               // built outside the HTTP handler.

@@ -1,6 +1,6 @@
 {
-  "id": "952f80fa-5dce-4a01-8e74-ddb4bca052db",
-  "prevId": "a9002329-a70c-48c7-a118-c4ad1f200690",
+  "id": "a9002329-a70c-48c7-a118-c4ad1f200690",
+  "prevId": "9029074c-0a03-44ca-8ea7-d6a40dc0cc7c",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -1512,6 +1512,185 @@
       },
       "isRLSEnabled": false
     },
+    "public.doc_snapshots": {
+      "name": "doc_snapshots",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "node_id": {
+          "name": "node_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "upto_seq": {
+          "name": "upto_seq",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "content_hash": {
+          "name": "content_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "plaintext": {
+          "name": "plaintext",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "compacted_updates": {
+          "name": "compacted_updates",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "doc_snapshots_node_upto_idx": {
+          "name": "doc_snapshots_node_upto_idx",
+          "columns": [
+            {
+              "expression": "node_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "upto_seq",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "doc_snapshots_workspace_idx": {
+          "name": "doc_snapshots_workspace_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "doc_snapshots_created_by_idx": {
+          "name": "doc_snapshots_created_by_idx",
+          "columns": [
+            {
+              "expression": "created_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "doc_snapshots_node_id_nodes_id_fk": {
+          "name": "doc_snapshots_node_id_nodes_id_fk",
+          "tableFrom": "doc_snapshots",
+          "tableTo": "nodes",
+          "columnsFrom": ["node_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "doc_snapshots_workspace_id_workspaces_id_fk": {
+          "name": "doc_snapshots_workspace_id_workspaces_id_fk",
+          "tableFrom": "doc_snapshots",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "doc_snapshots_created_by_user_id_fk": {
+          "name": "doc_snapshots_created_by_user_id_fk",
+          "tableFrom": "doc_snapshots",
+          "tableTo": "user",
+          "columnsFrom": ["created_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "doc_snapshots_content_hash": {
+          "name": "doc_snapshots_content_hash",
+          "value": "\"doc_snapshots\".\"content_hash\" ~ '^[0-9a-f]{64}$'"
+        },
+        "doc_snapshots_upto_positive": {
+          "name": "doc_snapshots_upto_positive",
+          "value": "\"doc_snapshots\".\"upto_seq\" >= 1"
+        },
+        "doc_snapshots_compacted_nonnegative": {
+          "name": "doc_snapshots_compacted_nonnegative",
+          "value": "\"doc_snapshots\".\"compacted_updates\" >= 0"
+        },
+        "doc_snapshots_size_cap": {
+          "name": "doc_snapshots_size_cap",
+          "value": "pg_column_size(\"doc_snapshots\".\"state\") <= 8388608"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.doc_updates": {
       "name": "doc_updates",
       "schema": "",
@@ -2149,13 +2328,6 @@
       "name": "idempotency_keys",
       "schema": "",
       "columns": {
-        "workspace_id": {
-          "name": "workspace_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "null"
-        },
         "actor_id": {
           "name": "actor_id",
           "type": "text",
@@ -2209,27 +2381,6 @@
         }
       },
       "indexes": {
-        "idempotency_keys_workspace_idx": {
-          "name": "idempotency_keys_workspace_idx",
-          "columns": [
-            {
-              "expression": "workspace_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "actor_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "idempotency_keys_expires_idx": {
           "name": "idempotency_keys_expires_idx",
           "columns": [
@@ -2246,21 +2397,11 @@
           "with": {}
         }
       },
-      "foreignKeys": {
-        "idempotency_keys_workspace_id_workspaces_id_fk": {
-          "name": "idempotency_keys_workspace_id_workspaces_id_fk",
-          "tableFrom": "idempotency_keys",
-          "tableTo": "workspaces",
-          "columnsFrom": ["workspace_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {
-        "idempotency_keys_workspace_id_actor_id_key_pk": {
-          "name": "idempotency_keys_workspace_id_actor_id_key_pk",
-          "columns": ["workspace_id", "actor_id", "key"]
+        "idempotency_keys_actor_id_key_pk": {
+          "name": "idempotency_keys_actor_id_key_pk",
+          "columns": ["actor_id", "key"]
         }
       },
       "uniqueConstraints": {},
@@ -3130,6 +3271,25 @@
           "primaryKey": false,
           "notNull": true
         },
+        "scopes": {
+          "name": "scopes",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{\"read\",\"write\",\"delete\"}'::text[]"
+        },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "workspace_role": {
+          "name": "workspace_role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -3172,6 +3332,21 @@
           "method": "btree",
           "with": {}
         },
+        "mcp_tokens_workspace_idx": {
+          "name": "mcp_tokens_workspace_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "mcp_tokens_hash_idx": {
           "name": "mcp_tokens_hash_idx",
           "columns": [
@@ -3197,6 +3372,15 @@
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "mcp_tokens_workspace_id_workspaces_id_fk": {
+          "name": "mcp_tokens_workspace_id_workspaces_id_fk",
+          "tableFrom": "mcp_tokens",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
@@ -3210,6 +3394,14 @@
         "mcp_tokens_hash_sha256": {
           "name": "mcp_tokens_hash_sha256",
           "value": "\"mcp_tokens\".\"token_hash\" ~ '^[0-9a-f]{64}$'"
+        },
+        "mcp_tokens_scopes_subset": {
+          "name": "mcp_tokens_scopes_subset",
+          "value": "cardinality(\"mcp_tokens\".\"scopes\") > 0 and \"mcp_tokens\".\"scopes\" <@ array['read','write','delete']::text[]"
+        },
+        "mcp_tokens_workspace_binding_pair": {
+          "name": "mcp_tokens_workspace_binding_pair",
+          "value": "(\"mcp_tokens\".\"workspace_id\" is null and \"mcp_tokens\".\"workspace_role\" is null) or (\"mcp_tokens\".\"workspace_id\" is not null and \"mcp_tokens\".\"workspace_role\" in ('owner','admin','member'))"
         }
       },
       "isRLSEnabled": false
@@ -3934,6 +4126,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "null"
+        },
         "seq": {
           "name": "seq",
           "type": "bigint",
@@ -3974,6 +4173,27 @@
         }
       },
       "indexes": {
+        "chat_messages_workspace_idx": {
+          "name": "chat_messages_workspace_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "conversation_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "chat_messages_conversation_seq_idx": {
           "name": "chat_messages_conversation_seq_idx",
           "columns": [
@@ -4039,6 +4259,15 @@
           "tableFrom": "chat_messages",
           "tableTo": "conversations",
           "columnsFrom": ["conversation_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "chat_messages_workspace_id_workspaces_id_fk": {
+          "name": "chat_messages_workspace_id_workspaces_id_fk",
+          "tableFrom": "chat_messages",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -5780,6 +6009,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "null"
+        },
         "position": {
           "name": "position",
           "type": "integer",
@@ -5795,6 +6031,27 @@
         }
       },
       "indexes": {
+        "music_playlist_items_workspace_idx": {
+          "name": "music_playlist_items_workspace_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "playlist_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "music_playlist_items_playlist_track_idx": {
           "name": "music_playlist_items_playlist_track_idx",
           "columns": [
@@ -5847,6 +6104,15 @@
           "tableFrom": "music_playlist_items",
           "tableTo": "music_tracks",
           "columnsFrom": ["track_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "music_playlist_items_workspace_id_workspaces_id_fk": {
+          "name": "music_playlist_items_workspace_id_workspaces_id_fk",
+          "tableFrom": "music_playlist_items",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -6106,6 +6372,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "null"
+        },
         "position_sec": {
           "name": "position_sec",
           "type": "integer",
@@ -6129,6 +6402,27 @@
         }
       },
       "indexes": {
+        "music_podcast_bookmarks_workspace_idx": {
+          "name": "music_podcast_bookmarks_workspace_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "music_podcast_bookmarks_episode_idx": {
           "name": "music_podcast_bookmarks_episode_idx",
           "columns": [
@@ -6175,6 +6469,15 @@
           "tableFrom": "music_podcast_bookmarks",
           "tableTo": "music_podcast_episodes",
           "columnsFrom": ["episode_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "music_podcast_bookmarks_workspace_id_workspaces_id_fk": {
+          "name": "music_podcast_bookmarks_workspace_id_workspaces_id_fk",
+          "tableFrom": "music_podcast_bookmarks",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
@@ -7946,6 +8249,10 @@
           "name": "music_tracks_residency",
           "value": "\"music_tracks\".\"residency\" in ('client', 'server', 'remote')"
         },
+        "music_tracks_source": {
+          "name": "music_tracks_source",
+          "value": "\"music_tracks\".\"source\" in ('catalogue', 'upload', 'scan', 'workspace', 'ssh-host', 'client-device', 'creation', 'shared', 'backup-restore', 'magnet', 'youtube', 'http')"
+        },
         "music_tracks_size_bytes_nonneg": {
           "name": "music_tracks_size_bytes_nonneg",
           "value": "\"music_tracks\".\"size_bytes\" is null or \"music_tracks\".\"size_bytes\" >= 0"
@@ -8688,6 +8995,13 @@
           "primaryKey": false,
           "notNull": false
         },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "null"
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",
@@ -8697,6 +9011,27 @@
         }
       },
       "indexes": {
+        "user_active_host_workspace_idx": {
+          "name": "user_active_host_workspace_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "user_active_host_host_idx": {
           "name": "user_active_host_host_idx",
           "columns": [
@@ -8730,6 +9065,15 @@
           "columnsFrom": ["host_id"],
           "columnsTo": ["id"],
           "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "user_active_host_workspace_id_workspaces_id_fk": {
+          "name": "user_active_host_workspace_id_workspaces_id_fk",
+          "tableFrom": "user_active_host",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },
@@ -9300,6 +9644,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "workspace_id": {
+          "name": "workspace_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "null"
+        },
         "position": {
           "name": "position",
           "type": "integer",
@@ -9315,6 +9666,27 @@
         }
       },
       "indexes": {
+        "video_playlist_items_workspace_idx": {
+          "name": "video_playlist_items_workspace_idx",
+          "columns": [
+            {
+              "expression": "workspace_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "playlist_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
         "video_playlist_items_playlist_item_idx": {
           "name": "video_playlist_items_playlist_item_idx",
           "columns": [
@@ -9367,6 +9739,15 @@
           "tableFrom": "video_playlist_items",
           "tableTo": "video_library_items",
           "columnsFrom": ["item_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "video_playlist_items_workspace_id_workspaces_id_fk": {
+          "name": "video_playlist_items_workspace_id_workspaces_id_fk",
+          "tableFrom": "video_playlist_items",
+          "tableTo": "workspaces",
+          "columnsFrom": ["workspace_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"

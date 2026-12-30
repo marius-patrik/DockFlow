@@ -371,6 +371,35 @@ sections:
         description: Do not show recommended-extension notifications.
         type: boolean
         default: false
+  - id: plugins
+    title: Plugins
+    description: How the Preferences Plugins view lists install and per-account plugin enable choices, load order and diagnostics.
+    fields:
+      - key: plugins.defaultScope
+        label: Plugins view opens on
+        description: Which enable scope the Plugins view shows first — your account overrides, or the install defaults every account starts from.
+        type: select
+        default: account
+        options:
+          - label: My account
+            value: account
+          - label: Install defaults
+            value: install
+      - key: plugins.showDiagnostics
+        label: Show plugin diagnostics
+        description: List per-plugin composition and load failures in the Plugins view, with the folder paths that caused them.
+        type: boolean
+        default: true
+      - key: plugins.showDormantChoices
+        label: Show remembered choices for absent plugins
+        description: List enable and load-order choices kept for plugin folders that are currently absent, so they can be cleared before the folder returns.
+        type: boolean
+        default: true
+      - key: plugins.confirmInstallChanges
+        label: Confirm install-level plugin changes
+        description: Ask before changing install plugin defaults, which set the starting enable state and load order for every account.
+        type: boolean
+        default: true
   - id: labs
     title: Labs
     description: Experimental features. Each toggle is a feature flag with its own feedback link; turning one off restores the stable behaviour.

@@ -17,6 +17,7 @@ import {
   WORKSPACE_PARENT_STAMP_SQL,
   WORKSPACE_STAMP_SQL,
 } from '../../../packages/server/src/db/workspace-stamp-sql';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * DB slice 5 contract phase (PLAN row 21, issue #322): the stamp
@@ -38,6 +39,20 @@ const expandMigration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0029_tenant_fk_children_workspace.sql'),
   'utf8',
 );
+
+/** Migration split into statement-breakpoint segments, each with
+ * its leading `--` comments separated from the SQL body. */
+function migrationSegments(text: string): { comments: string[]; body: string }[] {
+  return text.split('--> statement-breakpoint').map((chunk) => {
+    const lines = chunk.split('\n');
+    const comments = lines.filter((line) => line.startsWith('--'));
+    const body = lines
+      .filter((line) => !line.startsWith('--'))
+      .join('\n')
+      .trim();
+    return { comments, body };
+  });
+}
 
 function checkNamesByTable(): Map<string, string[]> {
   const byTable = new Map<string, string[]>();
@@ -110,35 +125,38 @@ describe('workspace_id contract CHECKs (row 21)', () => {
   });
 
   test('migration 0019 stamps, backfills, then validates each CHECK', () => {
-    expect(migration).toContain('-- contract:');
-    expect(migration).toContain(WORKSPACE_OWNER_STAMP_SQL.trim());
-    expect(migration).toContain(WORKSPACE_OWNER_BACKFILL_SQL.trim());
-    const stampAt = migration.indexOf('stamp_workspace_id()');
-    const backfillAt = migration.indexOf('insert into workspaces (id, owner_id, name, slug, kind)');
-    const firstCheckAt = migration.indexOf('ADD CONSTRAINT');
-    expect(stampAt).toBeGreaterThan(-1);
-    expect(backfillAt).toBeGreaterThan(stampAt);
-    expect(firstCheckAt).toBeGreaterThan(backfillAt);
-    for (const { table } of WORKSPACE_CONTRACT_TABLES) {
-      expect(migration).toContain(
+    const segments = migrationSegments(migration);
+    expect(segments[0]?.comments[0]).toBe(
+      '-- contract: workspace_id stamp trigger + validated not-null CHECKs (row 21).',
+    );
+    // Owner stamp segment first, owner backfill second, then exactly
+    // the ADD + VALIDATE pair per contract table, in registry order.
+    expect(segments[0]?.body).toBe(WORKSPACE_OWNER_STAMP_SQL.trim());
+    expect(segments[1]?.body).toBe(WORKSPACE_OWNER_BACKFILL_SQL.trim());
+    expect(segments.slice(2).map((segment) => segment.body)).toEqual(
+      WORKSPACE_CONTRACT_TABLES.flatMap(({ table }) => [
         `ALTER TABLE "${table}" ADD CONSTRAINT "${table}_workspace_id_not_null" ` +
-          `CHECK ("${table}"."workspace_id" is not null) NOT VALID`,
-      );
-      expect(migration).toContain(
-        `ALTER TABLE "${table}" VALIDATE CONSTRAINT "${table}_workspace_id_not_null"`,
-      );
-    }
+          `CHECK ("${table}"."workspace_id" is not null) NOT VALID;`,
+        `ALTER TABLE "${table}" VALIDATE CONSTRAINT "${table}_workspace_id_not_null";`,
+      ]),
+    );
   });
 
   test('db:push converges owner stamp+backfill before, full set after', () => {
-    const dbPush = readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8');
+    const dbPush = tsStructure(readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8'));
     // Pre-push runs the owner set (child columns may not exist yet);
     // post-push runs the full stamp+backfill including the children.
-    expect(dbPush.split('WORKSPACE_OWNER_STAMP_SQL').length - 1).toBeGreaterThanOrEqual(2);
-    expect(dbPush.split('WORKSPACE_OWNER_BACKFILL_SQL').length - 1).toBeGreaterThanOrEqual(2);
-    expect(dbPush.split('WORKSPACE_STAMP_SQL').length - 1).toBeGreaterThanOrEqual(2);
-    expect(dbPush.split('WORKSPACE_BACKFILL_SQL').length - 1).toBeGreaterThanOrEqual(2);
-    expect(dbPush).toContain('has_workspace_id');
+    expect(dbPush.callArgs).toContain("import('../../packages/server/src/db/workspace-stamp-sql')");
+    expect(dbPush.callArgs).toContain(
+      "import('../../packages/server/src/db/workspace-backfill-sql')",
+    );
+    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_OWNER_STAMP_SQL)');
+    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_OWNER_BACKFILL_SQL)');
+    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_STAMP_SQL)');
+    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_BACKFILL_SQL)');
+    expect(dbPush.stringLiterals).toContain(
+      "and column_name = 'workspace_id') as has_workspace_id",
+    );
   });
 });
 
@@ -214,21 +232,59 @@ describe('parent-derived workspace_id expand (row 9)', () => {
   });
 
   test('migration 0029 adds the columns, then stamps and backfills verbatim', () => {
-    expect(expandMigration).toContain('-- expand:');
-    expect(expandMigration).toContain(WORKSPACE_STAMP_SQL.trim());
-    expect(expandMigration).toContain(WORKSPACE_BACKFILL_SQL.trim());
-    const firstColumnAt = expandMigration.indexOf('ADD COLUMN IF NOT EXISTS "workspace_id"');
-    const stampAt = expandMigration.indexOf('stamp_workspace_id_from_parent()');
-    const backfillAt = expandMigration.indexOf('update chat_messages set workspace_id');
-    expect(firstColumnAt).toBeGreaterThan(-1);
-    expect(stampAt).toBeGreaterThan(firstColumnAt);
-    expect(backfillAt).toBeGreaterThan(stampAt);
-    for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) {
-      expect(expandMigration).toContain(
-        `ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "workspace_id" uuid`,
-      );
-      expect(expandMigration).toContain(`CREATE INDEX IF NOT EXISTS "${table}_workspace_idx"`);
-    }
+    const segments = migrationSegments(expandMigration);
+    expect(segments[0]?.comments[0]).toBe(
+      '-- expand: parent-derived workspace_id on the composite-FK children',
+    );
+    // Exact segment sequence: add-column per child, FK guard per
+    // child, workspace index per child, then stamp, backfill and
+    // the RLS refresh verbatim.
+    const addColumns = segments.slice(0, 5).map((segment) => segment.body);
+    expect(addColumns).toEqual(
+      [
+        'chat_messages',
+        'music_playlist_items',
+        'music_podcast_bookmarks',
+        'user_active_host',
+        'video_playlist_items',
+      ].map((table) => `ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "workspace_id" uuid;`),
+    );
+    const fkNames = segments
+      .slice(5, 10)
+      .map((segment) => segment.body.match(/conname = '([^']+)'/)?.[1]);
+    expect(fkNames).toEqual(
+      WORKSPACE_PARENT_BACKFILL_TABLES.map(
+        ({ table }) => `${table}_workspace_id_workspaces_id_fk`,
+      ).sort((a, b) => {
+        const order = [
+          'chat_messages',
+          'music_playlist_items',
+          'music_podcast_bookmarks',
+          'user_active_host',
+          'video_playlist_items',
+        ];
+        return (
+          order.indexOf(a.split('_workspace_id')[0] ?? '') -
+          order.indexOf(b.split('_workspace_id')[0] ?? '')
+        );
+      }),
+    );
+    const indexNames = segments
+      .slice(10, 15)
+      .map((segment) => segment.body.match(/CREATE INDEX IF NOT EXISTS "([^"]+)"/)?.[1]);
+    expect(indexNames).toEqual([
+      'chat_messages_workspace_idx',
+      'music_playlist_items_workspace_idx',
+      'music_podcast_bookmarks_workspace_idx',
+      'user_active_host_workspace_idx',
+      'video_playlist_items_workspace_idx',
+    ]);
+    expect(segments[15]?.body).toBe(WORKSPACE_STAMP_SQL.trim());
+    expect(segments[16]?.body).toBe(WORKSPACE_BACKFILL_SQL.trim());
+    expect(segments[17]?.comments[0]).toBe(
+      '-- RLS enforcement refresh: re-apply the canonical enforcement SQL',
+    );
+    expect(segments).toHaveLength(18);
   });
 });
 
@@ -341,9 +397,11 @@ describe('workspace_id registry classification (row 49)', () => {
       'workspace_members',
     ];
     // System tables with a nullable workspace_id by design (jobs:
-    // system jobs belong to no tenant, FK set-null on erasure) are
-    // neither backfilled nor stamped; writers supply it or leave null.
-    const systemNullable = ['jobs'];
+    // system jobs belong to no tenant, FK set-null on erasure;
+    // mcp_tokens: null binding = account-wide token, cascade on
+    // workspace delete) are neither backfilled nor stamped; writers
+    // supply it or leave null.
+    const systemNullable = ['jobs', 'mcp_tokens'];
     const classified = new Map<string, boolean>();
     for (const table of systemNullable) classified.set(table, false);
     for (const { table } of WORKSPACE_BACKFILL_TABLES) classified.set(table, false);

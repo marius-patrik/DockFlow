@@ -33,7 +33,78 @@ describe('image options catalogue (§30)', () => {
   test('covers every §30 tool group with unique tools and valid defaults', () => {
     const tools = TOOL_OPTIONS_CATALOGUE.map((d) => d.tool);
     expect(new Set(tools).size).toBe(tools.length);
-    expect(tools.length).toBeGreaterThanOrEqual(60);
+    expect(tools).toEqual([
+      'Move',
+      'Artboard',
+      'Rectangle Marquee',
+      'Elliptical Marquee',
+      'Single Row Marquee',
+      'Single Column Marquee',
+      'Lasso',
+      'Polygonal Lasso',
+      'Magnetic Lasso',
+      'Object Selection',
+      'Quick Selection',
+      'Magic Wand',
+      'Crop',
+      'Perspective Crop',
+      'Slice',
+      'Slice Select',
+      'Frame',
+      'Eyedropper',
+      'Colour Sampler',
+      'Ruler',
+      'Note',
+      'Count',
+      'Spot Healing Brush',
+      'Healing Brush',
+      'Patch',
+      'Content-Aware Move',
+      'Red Eye',
+      'Remove',
+      'Brush',
+      'Pencil',
+      'Colour Replacement',
+      'Mixer Brush',
+      'Clone Stamp',
+      'Pattern Stamp',
+      'History Brush',
+      'Art History Brush',
+      'Eraser',
+      'Background Eraser',
+      'Magic Eraser',
+      'Gradient',
+      'Paint Bucket',
+      'Blur',
+      'Sharpen',
+      'Smudge',
+      'Dodge',
+      'Burn',
+      'Sponge',
+      'Pen',
+      'Freeform Pen',
+      'Curvature Pen',
+      'Add Anchor Point',
+      'Delete Anchor Point',
+      'Convert Point',
+      'Horizontal Type',
+      'Vertical Type',
+      'Horizontal Type Mask',
+      'Vertical Type Mask',
+      'Path Selection',
+      'Direct Selection',
+      'Rectangle',
+      'Rounded Rectangle',
+      'Ellipse',
+      'Polygon',
+      'Line',
+      'Custom Shape',
+      'Hand',
+      'Rotate View',
+      'Zoom',
+      '3D Material Eyedropper',
+      '3D Material Drop',
+    ]);
     for (const required of [
       'Move',
       'Magic Wand',
@@ -85,7 +156,14 @@ describe('image options catalogue (§30)', () => {
 
   test('search finds tools by name, group and field label', () => {
     expect(searchToolOptions('wand').map((d) => d.tool)).toContain('Magic Wand');
-    expect(searchToolOptions('tolerance').length).toBeGreaterThan(3);
+    expect(searchToolOptions('tolerance').map((d) => d.tool)).toEqual([
+      'Magic Wand',
+      'Colour Replacement',
+      'Art History Brush',
+      'Background Eraser',
+      'Magic Eraser',
+      'Paint Bucket',
+    ]);
     expect(searchToolOptions('').length).toBe(TOOL_OPTIONS_CATALOGUE.length);
   });
 });
@@ -233,9 +311,22 @@ describe('dialogs (§31)', () => {
       'vanishing-point',
       'variables',
     ]);
-    expect(DIALOG_CATALOGUE.filter((d) => d.kind === 'workspace').length).toBeGreaterThanOrEqual(
-      14,
-    );
+    expect(DIALOG_CATALOGUE.filter((d) => d.kind === 'workspace').map((d) => d.id)).toEqual([
+      'select-and-mask',
+      'content-aware-fill',
+      'liquify',
+      'vanishing-point',
+      'lens-correction',
+      'adaptive-wide-angle',
+      'perspective-warp',
+      'puppet-warp',
+      'camera-raw',
+      'neural-filters',
+      'filter-gallery',
+      'blur-gallery',
+      'lighting-effects',
+      'sky-replacement',
+    ]);
     for (const id of [
       'image-size',
       'preset-manager',

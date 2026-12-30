@@ -1,18 +1,26 @@
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import sharp from 'sharp';
+import { decodeExrToFloatTiff } from '../image-decoders';
 import {
   depth16MasterTiff,
+  encodedToolPixels,
+  linearFromToolPixels,
+  linearToSrgbEncoded,
   loadLayerPixels,
   masterFields,
   masterPixels,
   type PixelData,
+  previewPngBase64,
+  previewRgba,
   resampleFloatRgba,
 } from '../image-depth';
+import { decodeRadianceHdr } from '../image-exr-hdr';
 import { applyFilterRaw } from '../image-filters';
-import { floatTiffInfo } from '../image-hdr';
+import { floatTiff, floatTiffInfo, floatTiffPixels, srgbToLinear } from '../image-hdr';
 import type {
   AdjustmentParams,
   AdjustmentType,
+  BlendMode,
   ImageDocument,
   ImageLayer,
   ImageSelection,
@@ -21,6 +29,7 @@ import { blankPng, newId } from './part-01';
 import type { Raw } from './part-02';
 import {
   applyAdjustmentPixel,
+  blendPixelMode,
   blurredSilhouette,
   clamp255,
   compositeOver,
@@ -28,70 +37,148 @@ import {
 } from './part-02';
 import { addLayerMask } from './part-04';
 
-export async function renderLayerWithStyles(
-  doc: ImageDocument,
-  layer: ImageLayer,
-  clipAlpha?: Buffer,
-): Promise<Raw> {
-  const width = doc.width,
-    height = doc.height;
-  const out: Raw = { data: Buffer.alloc(width * height * 4), width, height };
-  let pixels: Raw;
-  if (layer.kind === 'fill' && layer.fill) {
-    const data = Buffer.alloc(width * height * 4);
-    const angle = ((layer.fill.angle ?? 0) * Math.PI) / 180;
-    const dx = Math.cos(angle),
-      dy = Math.sin(angle);
-    const extent = Math.abs(width * dx) + Math.abs(height * dy) || 1;
-    for (let y = 0; y < height; y++)
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-        let color = layer.fill.color;
-        if (layer.fill.type === 'gradient' && layer.fill.colorB) {
-          let t =
-            layer.fill.style === 'radial'
-              ? Math.hypot(x - width / 2, y - height / 2) / (Math.max(width, height) / 2)
-              : (x * dx + y * dy) / extent;
-          t = Math.max(0, Math.min(1, layer.fill.reverse ? 1 - t : t));
-          color = {
-            r: clamp255(layer.fill.color.r + (layer.fill.colorB.r - layer.fill.color.r) * t),
-            g: clamp255(layer.fill.color.g + (layer.fill.colorB.g - layer.fill.color.g) * t),
-            b: clamp255(layer.fill.color.b + (layer.fill.colorB.b - layer.fill.color.b) * t),
-          };
-        }
-        data[i] = color.r;
-        data[i + 1] = color.g;
-        data[i + 2] = color.b;
-        data[i + 3] = 255;
+/** Generated solid/gradient pixels of a fill layer (8-bit by definition). */
+function fillPixels(layer: ImageLayer, width: number, height: number): Buffer {
+  const fill = layer.fill;
+  if (!fill) throw new Error('fillPixels needs a fill layer');
+  const data = Buffer.alloc(width * height * 4);
+  const angle = ((fill.angle ?? 0) * Math.PI) / 180;
+  const dx = Math.cos(angle),
+    dy = Math.sin(angle);
+  const extent = Math.abs(width * dx) + Math.abs(height * dy) || 1;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      let color = fill.color;
+      if (fill.type === 'gradient' && fill.colorB) {
+        let t =
+          fill.style === 'radial'
+            ? Math.hypot(x - width / 2, y - height / 2) / (Math.max(width, height) / 2)
+            : (x * dx + y * dy) / extent;
+        t = Math.max(0, Math.min(1, fill.reverse ? 1 - t : t));
+        color = {
+          r: clamp255(fill.color.r + (fill.colorB.r - fill.color.r) * t),
+          g: clamp255(fill.color.g + (fill.colorB.g - fill.color.g) * t),
+          b: clamp255(fill.color.b + (fill.colorB.b - fill.color.b) * t),
+        };
       }
-    pixels = { data, width, height };
-  } else {
-    pixels = await rawPng(layer.pngBase64);
-  }
-  // Smart filters run on the layer pixels before mask/styles (slice 4).
-  for (const smartFilter of layer.smartFilters ?? []) {
-    if (!smartFilter.enabled) continue;
-    pixels = {
-      ...pixels,
-      data: applyFilterRaw(
-        pixels.data,
-        width,
-        height,
-        smartFilter.filter,
-        smartFilter.params,
-        null,
-        smartFilter.opacity,
-      ),
-    };
-  }
-  // Mask multiplies layer alpha (styles follow masked alpha, Photoshop default).
-  if (layer.maskPngBase64 && layer.maskEnabled !== false) {
-    const mask = await rawPng(layer.maskPngBase64);
-    for (let i = 0; i < pixels.data.length; i += 4)
-      pixels.data[i + 3] = Math.round((pixels.data[i + 3]! * mask.data[i]!) / 255);
-  }
-  const alpha = Buffer.alloc(width * height);
-  for (let p = 0; p < width * height; p++) alpha[p] = pixels.data[p * 4 + 3]!;
+      data[i] = color.r;
+      data[i + 1] = color.g;
+      data[i + 2] = color.b;
+      data[i + 3] = 255;
+    }
+  return data;
+}
+
+/**
+ * Smart-filter stack rendered on a layer's float master, in stack
+ * order, in encoded float space unclamped — the same kernels and
+ * opacity blending as the destructive path, so an HDR highlight
+ * spreads its exact value into neighbours instead of the clamped
+ * preview's 255. Channels the stack did not move keep their exact
+ * master values. Null when the layer has no enabled stack or no
+ * master (its 8-bit source renders through the preview path).
+ */
+function smartFilteredMasterRgba(
+  layer: ImageLayer,
+  width: number,
+  height: number,
+): Float32Array | null {
+  const filters = (layer.smartFilters ?? []).filter((filter) => filter.enabled);
+  if (filters.length === 0) return null;
+  const master = masterPixels(layer);
+  if (!master) return null;
+  if (master.width !== width || master.height !== height)
+    throw new Error(
+      `Layer float master is ${master.width}x${master.height} but the document is ` +
+        `${width}x${height} — refusing to render smart filters from a desynced layer.`,
+    );
+  const original = encodedToolPixels(master.rgba);
+  let data = new Float32Array(original);
+  for (const filter of filters)
+    data = applyFilterRaw(data, width, height, filter.filter, filter.params, null, filter.opacity);
+  const rgba = linearFromToolPixels(data);
+  for (let at = 0; at < rgba.length; at++)
+    if (data[at] === original[at]) rgba[at] = master.rgba[at] ?? 0;
+  return rgba;
+}
+
+/**
+ * Layers with their smart-filter stacks rendered into the layer
+ * source, for the float compositor (merge, depth export): a master
+ * layer's stack runs exact-float and the rendered master replaces
+ * the source, an 8-bit layer's stack renders its preview (or fill)
+ * pixels exactly as the 8-bit compositor does. The stack clears on
+ * the rendered copy so nothing filters twice; the document's layers
+ * keep their non-destructive stack. Hidden and adjustment layers
+ * pass through — the compositors skip both stacks.
+ */
+export async function layersWithSmartFiltersRendered(
+  layers: ImageLayer[],
+  width: number,
+  height: number,
+): Promise<ImageLayer[]> {
+  return Promise.all(
+    layers.map(async (layer) => {
+      const filters = (layer.smartFilters ?? []).filter((filter) => filter.enabled);
+      if (filters.length === 0 || !layer.visible || layer.kind === 'adjustment') return layer;
+      const masterRgba =
+        layer.kind === 'fill' ? null : smartFilteredMasterRgba(layer, width, height);
+      if (masterRgba)
+        return omitUndefined({
+          ...layer,
+          smartFilters: undefined,
+          pngBase64: await previewPngBase64(masterRgba, width, height),
+          floatTiffBase64: floatTiff(width, height, masterRgba).toString('base64'),
+        });
+      let data =
+        layer.kind === 'fill' && layer.fill
+          ? fillPixels(layer, width, height)
+          : (await rawPng(layer.pngBase64)).data;
+      for (const filter of filters)
+        data = applyFilterRaw(
+          data,
+          width,
+          height,
+          filter.filter,
+          filter.params,
+          null,
+          filter.opacity,
+        );
+      return omitUndefined({
+        ...layer,
+        smartFilters: undefined,
+        pngBase64: await pngOf(data, width, height),
+        floatTiffBase64: undefined,
+        floatMasterBitDepth: undefined,
+      });
+    }),
+  );
+}
+
+/**
+ * One rendered piece of a layer, in paint order: a style silhouette
+ * or overlay (`raw`, 8-bit by definition — its colour is a style
+ * parameter and its alpha derives from the masked layer alpha), or
+ * the layer pixels themselves (`raw: null`). Both compositors walk
+ * the same sequence: the preview composites the pieces in 8-bit,
+ * the float compositor linearises them and composites the layer
+ * source from its float master, so styles, fill opacity and paint
+ * order cannot drift between preview and float export.
+ */
+interface LayerStyleElement {
+  raw: Raw | null;
+  mode: BlendMode;
+  alphaScale: number;
+}
+
+async function layerStyleElements(
+  layer: ImageLayer,
+  alpha: Buffer,
+  width: number,
+  height: number,
+): Promise<LayerStyleElement[]> {
+  const elements: LayerStyleElement[] = [];
   const styles = layer.styles;
   const offset = (angleDeg: number, distance: number) => {
     const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -100,23 +187,19 @@ export async function renderLayerWithStyles(
   if (styles?.dropShadow?.enabled) {
     const s = styles.dropShadow;
     const { dx, dy } = offset(s.angle, s.distance);
-    compositeOver(
-      out,
-      await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2, s.spread),
-      'normal',
-      s.opacity * layer.opacity,
-      clipAlpha,
-    );
+    elements.push({
+      raw: await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2, s.spread),
+      mode: 'normal',
+      alphaScale: s.opacity * layer.opacity,
+    });
   }
   if (styles?.outerGlow?.enabled) {
     const s = styles.outerGlow;
-    compositeOver(
-      out,
-      await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2, s.spread),
-      'screen',
-      s.opacity * layer.opacity,
-      clipAlpha,
-    );
+    elements.push({
+      raw: await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2, s.spread),
+      mode: 'screen',
+      alphaScale: s.opacity * layer.opacity,
+    });
   }
   if (styles?.stroke?.enabled && styles.stroke.position !== 'inside') {
     const s = styles.stroke;
@@ -124,14 +207,22 @@ export async function renderLayerWithStyles(
     for (let p = 0; p < width * height; p++)
       if (s.position === 'outside')
         ring.data[p * 4 + 3] = Math.max(0, ring.data[p * 4 + 3]! - alpha[p]!);
-    compositeOver(out, ring, 'normal', s.opacity * layer.opacity, clipAlpha);
+    elements.push({ raw: ring, mode: 'normal', alphaScale: s.opacity * layer.opacity });
   }
   // Layer pixels at fill opacity; styles above/below use full opacity.
-  compositeOver(out, pixels, 'normal', layer.opacity * (layer.fillOpacity ?? 1), clipAlpha);
+  elements.push({
+    raw: null,
+    mode: 'normal',
+    alphaScale: layer.opacity * (layer.fillOpacity ?? 1),
+  });
   if (styles?.colorOverlay?.enabled) {
     const s = styles.colorOverlay;
     const overlay = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0);
-    compositeOver(out, overlay, s.blendMode ?? 'normal', s.opacity * layer.opacity, clipAlpha);
+    elements.push({
+      raw: overlay,
+      mode: s.blendMode ?? 'normal',
+      alphaScale: s.opacity * layer.opacity,
+    });
   }
   if (styles?.gradientOverlay?.enabled) {
     const s = styles.gradientOverlay;
@@ -151,7 +242,11 @@ export async function renderLayerWithStyles(
         data[i + 2] = clamp255(s.colorA.b + (s.colorB.b - s.colorA.b) * t);
         data[i + 3] = alpha[y * width + x]!;
       }
-    compositeOver(out, { data, width, height }, 'normal', s.opacity * layer.opacity, clipAlpha);
+    elements.push({
+      raw: { data, width, height },
+      mode: 'normal',
+      alphaScale: s.opacity * layer.opacity,
+    });
   }
   if (styles?.innerShadow?.enabled) {
     const s = styles.innerShadow;
@@ -164,14 +259,14 @@ export async function renderLayerWithStyles(
           ? alpha[p]! - Math.min(alpha[p]!, shadow.data[p * 4 + 3]!)
           : 0,
       );
-    compositeOver(out, shadow, 'multiply', s.opacity * layer.opacity, clipAlpha);
+    elements.push({ raw: shadow, mode: 'multiply', alphaScale: s.opacity * layer.opacity });
   }
   if (styles?.innerGlow?.enabled) {
     const s = styles.innerGlow;
     const glow = await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2);
     for (let p = 0; p < width * height; p++)
       glow.data[p * 4 + 3] = Math.max(0, alpha[p]! - glow.data[p * 4 + 3]!);
-    compositeOver(out, glow, 'screen', s.opacity * layer.opacity, clipAlpha);
+    elements.push({ raw: glow, mode: 'screen', alphaScale: s.opacity * layer.opacity });
   }
   if (styles?.satin?.enabled) {
     const s = styles.satin;
@@ -182,7 +277,7 @@ export async function renderLayerWithStyles(
       const v = Math.abs(a1.data[p * 4 + 3]! - a2.data[p * 4 + 3]!);
       a1.data[p * 4 + 3] = Math.min(alpha[p]!, s.invert ? 255 - v : v);
     }
-    compositeOver(out, a1, 'multiply', s.opacity * layer.opacity, clipAlpha);
+    elements.push({ raw: a1, mode: 'multiply', alphaScale: s.opacity * layer.opacity });
   }
   if (styles?.bevel?.enabled) {
     const s = styles.bevel;
@@ -209,20 +304,16 @@ export async function renderLayerWithStyles(
       hi.data[p * 4 + 3] = Math.max(0, alpha[p]! - hi.data[p * 4 + 3]!);
       lo.data[p * 4 + 3] = Math.max(0, alpha[p]! - lo.data[p * 4 + 3]!);
     }
-    compositeOver(
-      out,
-      hi,
-      'screen',
-      s.highlightOpacity * layer.opacity * Math.min(1, s.depth),
-      clipAlpha,
-    );
-    compositeOver(
-      out,
-      lo,
-      'multiply',
-      s.shadowOpacity * layer.opacity * Math.min(1, s.depth),
-      clipAlpha,
-    );
+    elements.push({
+      raw: hi,
+      mode: 'screen',
+      alphaScale: s.highlightOpacity * layer.opacity * Math.min(1, s.depth),
+    });
+    elements.push({
+      raw: lo,
+      mode: 'multiply',
+      alphaScale: s.shadowOpacity * layer.opacity * Math.min(1, s.depth),
+    });
   }
   if (styles?.stroke?.enabled && styles.stroke.position === 'inside') {
     const s = styles.stroke;
@@ -230,7 +321,261 @@ export async function renderLayerWithStyles(
     const shrunk = await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2);
     for (let p = 0; p < width * height; p++)
       inner.data[p * 4 + 3] = Math.max(0, alpha[p]! - shrunk.data[p * 4 + 3]!);
-    compositeOver(out, inner, 'normal', s.opacity * layer.opacity, clipAlpha);
+    elements.push({ raw: inner, mode: 'normal', alphaScale: s.opacity * layer.opacity });
+  }
+  return elements;
+}
+
+export async function renderLayerWithStyles(
+  doc: ImageDocument,
+  layer: ImageLayer,
+  clipAlpha?: Buffer,
+): Promise<Raw> {
+  const width = doc.width,
+    height = doc.height;
+  const out: Raw = { data: Buffer.alloc(width * height * 4), width, height };
+  let pixels: Raw;
+  // A master layer's smart stack renders exact-float, then clamps to
+  // the preview composite — never filters the clamped preview cache.
+  const masterRgba = layer.kind === 'fill' ? null : smartFilteredMasterRgba(layer, width, height);
+  if (masterRgba) {
+    pixels = { data: previewRgba(masterRgba), width, height };
+  } else if (layer.kind === 'fill' && layer.fill) {
+    pixels = { data: fillPixels(layer, width, height), width, height };
+  } else {
+    pixels = await rawPng(layer.pngBase64);
+  }
+  // Smart filters run on the layer pixels before mask/styles (slice 4).
+  if (!masterRgba)
+    for (const smartFilter of layer.smartFilters ?? []) {
+      if (!smartFilter.enabled) continue;
+      pixels = {
+        ...pixels,
+        data: applyFilterRaw(
+          pixels.data,
+          width,
+          height,
+          smartFilter.filter,
+          smartFilter.params,
+          null,
+          smartFilter.opacity,
+        ),
+      };
+    }
+  // Mask multiplies layer alpha (styles follow masked alpha, Photoshop default).
+  if (layer.maskPngBase64 && layer.maskEnabled !== false) {
+    const mask = await rawPng(layer.maskPngBase64);
+    for (let i = 0; i < pixels.data.length; i += 4)
+      pixels.data[i + 3] = Math.round((pixels.data[i + 3]! * mask.data[i]!) / 255);
+  }
+  const alpha = Buffer.alloc(width * height);
+  for (let p = 0; p < width * height; p++) alpha[p] = pixels.data[p * 4 + 3]!;
+  for (const element of await layerStyleElements(layer, alpha, width, height))
+    compositeOver(out, element.raw ?? pixels, element.mode, element.alphaScale, clipAlpha);
+  return out;
+}
+
+/** 8-bit raw pixels as linear float RGBA (style pieces, previews). */
+function linearRgbaOfRaw(raw: Raw): Float32Array {
+  const rgba = new Float32Array(raw.width * raw.height * 4);
+  for (let at = 0; at < rgba.length; at += 4) {
+    for (let channel = 0; channel < 3; channel++)
+      rgba[at + channel] = srgbToLinear((raw.data[at + channel] ?? 0) / 255);
+    rgba[at + 3] = (raw.data[at + 3] ?? 0) / 255;
+  }
+  return rgba;
+}
+
+/**
+ * Composite linear float src over dst, honouring blend mode, alpha
+ * scale, clipping and mask. Alpha compositing is linear-light;
+ * blend maths runs in encoded float space through the same
+ * formulas as the preview (`blendPixelMode` float variant), so an
+ * in-range stack exports what the preview shows and HDR values
+ * extrapolate instead of clamping at white.
+ */
+function compositeFloatOver(
+  dst: Float32Array,
+  src: Float32Array,
+  mode: BlendMode,
+  alphaScale: number,
+  clipAlpha?: Float32Array,
+  maskAlpha?: Float32Array,
+): void {
+  for (let i = 0, p = 0; i < dst.length; i += 4, p++) {
+    let sa = Math.min(1, Math.max(0, src[i + 3] ?? 0)) * alphaScale;
+    if (clipAlpha) sa *= clipAlpha[p] ?? 0;
+    if (maskAlpha) sa *= maskAlpha[p] ?? 0;
+    if (mode === 'dissolve') {
+      // Deterministic hash dither so exports are reproducible.
+      const hash = ((p * 2654435761) >>> 0) / 4294967296;
+      sa = hash < sa ? 1 : 0;
+    }
+    if (sa <= 0) continue;
+    const da = dst[i + 3] ?? 0;
+    if (mode === 'clear') {
+      dst[i + 3] = da * (1 - sa);
+      continue;
+    }
+    if (mode === 'behind') {
+      const outA = da + sa * (1 - da);
+      if (outA <= 0) continue;
+      for (let c = 0; c < 3; c++)
+        dst[i + c] = ((dst[i + c] ?? 0) * da + (src[i + c] ?? 0) * sa * (1 - da)) / outA;
+      dst[i + 3] = outA;
+      continue;
+    }
+    const outA = sa + da * (1 - sa);
+    let blended: number[];
+    if (mode === 'normal' || mode === 'dissolve' || da <= 0) {
+      blended = [src[i] ?? 0, src[i + 1] ?? 0, src[i + 2] ?? 0];
+    } else {
+      const encoded = blendPixelMode(
+        mode,
+        [0, 1, 2].map((c) => linearToSrgbEncoded(dst[i + c] ?? 0) * 255),
+        [0, 1, 2].map((c) => linearToSrgbEncoded(src[i + c] ?? 0) * 255),
+        true,
+      );
+      blended = encoded.map((value) => srgbToLinear(value / 255));
+    }
+    for (let c = 0; c < 3; c++)
+      dst[i + c] = ((blended[c] ?? 0) * sa + (dst[i + c] ?? 0) * da * (1 - sa)) / outA;
+    dst[i + 3] = outA;
+  }
+}
+
+/** Enabled layer mask as per-pixel alpha multipliers; null if none. */
+async function maskAlphaOf(
+  layer: ImageLayer,
+  width: number,
+  height: number,
+): Promise<Float32Array | null> {
+  if (!layer.maskPngBase64 || layer.maskEnabled === false) return null;
+  const mask = await rawPng(layer.maskPngBase64);
+  const alpha = new Float32Array(width * height);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++)
+      alpha[y * width + x] =
+        x < mask.width && y < mask.height ? (mask.data[(y * mask.width + x) * 4] ?? 0) / 255 : 0;
+  return alpha;
+}
+
+/**
+ * A layer's float source pixels: its master (smart stack rendered
+ * exact-float) when it carries one, generated fill pixels for a
+ * fill layer, otherwise its preview linearised — smart stacks on
+ * 8-bit sources render exactly as the preview composite renders
+ * them. Mask, opacity, styles and blend apply in the compositor,
+ * never baked into the source.
+ */
+async function floatLayerSource(
+  layer: ImageLayer,
+  width: number,
+  height: number,
+): Promise<Float32Array> {
+  if (layer.kind !== 'fill') {
+    const masterRgba = smartFilteredMasterRgba(layer, width, height);
+    if (masterRgba) return masterRgba;
+    const master = masterPixels(layer);
+    if (master) {
+      if (master.width !== width || master.height !== height)
+        throw new Error(
+          `Layer float master is ${master.width}x${master.height} but the document is ` +
+            `${width}x${height} — refusing to composite a desynced layer.`,
+        );
+      return master.rgba;
+    }
+  }
+  let pixels: Raw =
+    layer.kind === 'fill' && layer.fill
+      ? { data: fillPixels(layer, width, height), width, height }
+      : await rawPng(layer.pngBase64);
+  if (pixels.width !== width || pixels.height !== height)
+    return new Float32Array(width * height * 4);
+  for (const smartFilter of layer.smartFilters ?? []) {
+    if (!smartFilter.enabled) continue;
+    pixels = {
+      ...pixels,
+      data: applyFilterRaw(
+        pixels.data,
+        width,
+        height,
+        smartFilter.filter,
+        smartFilter.params,
+        null,
+        smartFilter.opacity,
+      ),
+    };
+  }
+  return linearRgbaOfRaw(pixels);
+}
+
+/**
+ * Float stack composite of record (merge/stamp, depth export): the
+ * same stack semantics as the preview composite — blend modes,
+ * masks, clipping, layer styles, fill opacity, adjustment and
+ * fill layers, smart-filter stacks — with layer sources taken
+ * from their float masters and alpha compositing in linear light,
+ * so HDR values survive the whole stack instead of only normal
+ * blend at full opacity.
+ */
+export async function compositeFloatLayers(
+  layers: ImageLayer[],
+  width: number,
+  height: number,
+): Promise<Float32Array> {
+  const out = new Float32Array(width * height * 4);
+  let clipBaseAlpha: Float32Array | undefined;
+  for (const layer of layers) {
+    if (!layer.visible) continue;
+    const clip = layer.clipped ? clipBaseAlpha : undefined;
+    const mask = await maskAlphaOf(layer, width, height);
+    if (layer.kind === 'adjustment' && layer.adjustment) {
+      for (let p = 0, i = 0; i < out.length; i += 4, p++) {
+        if (!out[i + 3]) continue;
+        let a = layer.opacity;
+        if (mask) a *= mask[p] ?? 0;
+        if (clip) a *= clip[p] ?? 0;
+        if (a <= 0) continue;
+        const encoded = [0, 1, 2].map((c) => linearToSrgbEncoded(out[i + c] ?? 0) * 255);
+        const adjusted = applyAdjustmentPixel(
+          layer.adjustment.type,
+          layer.adjustment.params,
+          encoded[0] ?? 0,
+          encoded[1] ?? 0,
+          encoded[2] ?? 0,
+          true,
+        );
+        for (let c = 0; c < 3; c++)
+          out[i + c] = srgbToLinear(((encoded[c] ?? 0) * (1 - a) + (adjusted[c] ?? 0) * a) / 255);
+      }
+      continue;
+    }
+    const source = await floatLayerSource(layer, width, height);
+    // Styles follow masked alpha, as in the preview composite.
+    const alpha = Buffer.alloc(width * height);
+    for (let p = 0; p < width * height; p++)
+      alpha[p] = Math.round(
+        Math.min(1, Math.max(0, source[p * 4 + 3] ?? 0)) * (mask ? (mask[p] ?? 0) : 1) * 255,
+      );
+    const rendered = new Float32Array(width * height * 4);
+    for (const element of await layerStyleElements(layer, alpha, width, height))
+      compositeFloatOver(
+        rendered,
+        element.raw ? linearRgbaOfRaw(element.raw) : source,
+        element.mode,
+        element.alphaScale,
+        clip,
+        element.raw ? undefined : (mask ?? undefined),
+      );
+    compositeFloatOver(out, rendered, layer.blendMode, 1);
+    if (!layer.clipped) {
+      // Nearest unclipped layer becomes the clipping base above it.
+      clipBaseAlpha = new Float32Array(width * height);
+      for (let p = 0; p < width * height; p++)
+        clipBaseAlpha[p] =
+          Math.min(1, Math.max(0, source[p * 4 + 3] ?? 0)) * (mask ? (mask[p] ?? 0) : 1);
+    }
   }
   return out;
 }
@@ -481,6 +826,50 @@ export function rasterizeLayer(layer: ImageLayer): ImageLayer {
 }
 
 export async function importImage(name: string, buffer: Buffer): Promise<ImageDocument> {
+  // OpenEXR and Radiance HDR open as 32-bit documents: the float
+  // master carries values outside 0..1, the PNG is its preview cache.
+  const isExr = buffer.length >= 4 && buffer.readUInt32LE(0) === 20000630;
+  const isRadiance =
+    buffer.subarray(0, 10).toString('ascii') === '#?RADIANCE' ||
+    buffer.subarray(0, 6).toString('ascii') === '#?RGBE';
+  if (isExr || isRadiance) {
+    const master = isExr
+      ? await decodeExrToFloatTiff(buffer)
+      : (() => {
+          const image = decodeRadianceHdr(buffer);
+          return floatTiff(image.width, image.height, image.rgba);
+        })();
+    const pixels = floatTiffPixels(master);
+    if (!pixels) throw new Error(`${name}: HDR decode produced no float master.`);
+    return {
+      id: newId(),
+      name,
+      width: pixels.width,
+      height: pixels.height,
+      updatedAt: new Date().toISOString(),
+      bitDepth: 32,
+      layers: [
+        {
+          id: newId(),
+          name: 'Background',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await previewPngBase64(pixels.rgba, pixels.width, pixels.height),
+          floatTiffBase64: master.toString('base64'),
+          floatMasterBitDepth: 32,
+        },
+        {
+          id: newId(),
+          name: 'Layer 1',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await blankPng(pixels.width, pixels.height),
+        },
+      ],
+    };
+  }
   const meta = await sharp(buffer).metadata();
   const width = meta.width ?? 1,
     height = meta.height ?? 1;

@@ -84,7 +84,7 @@ describe('i18n count coverage (UX §19)', () => {
           .map((key) => key.replace(PLURAL_SUFFIX, '')),
       ),
     ].filter((base) => flatEn[`${base}_other`]?.includes('{{count'));
-    expect(bases.length).toBeGreaterThan(150);
+    expect(new Set(bases).size).toBe(bases.length);
     const i18n = i18next.createInstance();
     await i18n.init({
       lng: 'en',

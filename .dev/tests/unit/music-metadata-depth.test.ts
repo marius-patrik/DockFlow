@@ -15,7 +15,7 @@ import {
   pickArtworkFilename,
   splitArtists,
 } from '../../../packages/client/src/lib/music-metadata-depth';
-import { mergeExtendedMetadata } from '../../../packages/client/src/lib/music-metadata-depth/normalize-extended-metadata';
+import { mergeExtendedMetadata } from '../../../packages/client/src/lib/music-metadata-depth/merge-extended-metadata';
 import type { ExtendedMusicMetadata } from '../../../packages/client/src/lib/music-metadata-depth/types';
 
 type ExtendedMusicMetadataPatch = Partial<ExtendedMusicMetadata> & { genre?: string };

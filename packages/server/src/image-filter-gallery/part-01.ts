@@ -1,3 +1,5 @@
+import { clonePixels, type PixelData, quantizer } from '../image-depth';
+
 export type GalleryFilterId =
   | 'lens-blur'
   | 'shape-blur'
@@ -139,7 +141,6 @@ export const GALLERY_FILTER_IDS: GalleryFilterId[] = [
   'vanishing-point',
 ];
 
-export const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 export const lum = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b;
 
@@ -190,7 +191,7 @@ export function noiseField(seed: number, octaves = 4) {
   };
 }
 
-export function sample(src: Buffer, w: number, h: number, x: number, y: number, out: number[]) {
+export function sample(src: PixelData, w: number, h: number, x: number, y: number, out: number[]) {
   const x0 = Math.max(0, Math.min(w - 1, Math.floor(x)));
   const y0 = Math.max(0, Math.min(h - 1, Math.floor(y)));
   const x1 = Math.min(w - 1, x0 + 1);
@@ -205,28 +206,30 @@ export function sample(src: Buffer, w: number, h: number, x: number, y: number, 
 }
 
 export function remap(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   map: (x: number, y: number) => [number, number],
-): Buffer {
-  const out = Buffer.from(src);
+): PixelData {
+  const q = quantizer(src);
+  const out = clonePixels(src);
   const px = [0, 0, 0, 0];
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const [sx, sy] = map(x, y);
       sample(src, w, h, sx, sy, px);
       const i = (y * w + x) * 4;
-      for (let c = 0; c < 4; c++) out[i + c] = clamp(px[c]!);
+      for (let c = 0; c < 4; c++) out[i + c] = q(px[c]!);
     }
   return out;
 }
 
 /** Separable box blur, RGB only (alpha preserved). */
-export function boxBlur(src: Buffer, w: number, h: number, radius: number): Buffer {
+export function boxBlur(src: PixelData, w: number, h: number, radius: number): PixelData {
+  const q = quantizer(src);
   const r = Math.max(1, Math.min(64, Math.round(radius)));
-  const tmp = Buffer.from(src);
-  const out = Buffer.from(src);
+  const tmp = clonePixels(src);
+  const out = clonePixels(src);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
@@ -234,7 +237,7 @@ export function boxBlur(src: Buffer, w: number, h: number, radius: number): Buff
         let sum = 0;
         for (let k = -r; k <= r; k++)
           sum += src[(y * w + Math.max(0, Math.min(w - 1, x + k))) * 4 + c]!;
-        tmp[i + c] = clamp(sum / (2 * r + 1));
+        tmp[i + c] = q(sum / (2 * r + 1));
       }
     }
   for (let y = 0; y < h; y++)
@@ -244,7 +247,7 @@ export function boxBlur(src: Buffer, w: number, h: number, radius: number): Buff
         let sum = 0;
         for (let k = -r; k <= r; k++)
           sum += tmp[(Math.max(0, Math.min(h - 1, y + k)) * w + x) * 4 + c]!;
-        out[i + c] = clamp(sum / (2 * r + 1));
+        out[i + c] = q(sum / (2 * r + 1));
       }
     }
   return out;
@@ -252,54 +255,56 @@ export function boxBlur(src: Buffer, w: number, h: number, radius: number): Buff
 
 /** Blend src toward other by a per-pixel weight field (0..1). */
 export function blendField(
-  src: Buffer,
-  other: Buffer,
+  src: PixelData,
+  other: PixelData,
   w: number,
   h: number,
   weight: (x: number, y: number, i: number) => number,
-): Buffer {
-  const out = Buffer.from(src);
+): PixelData {
+  const q = quantizer(src);
+  const out = clonePixels(src);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
       const a = clamp01(weight(x, y, i));
-      for (let c = 0; c < 3; c++) out[i + c] = clamp(src[i + c]! * (1 - a) + other[i + c]! * a);
+      for (let c = 0; c < 3; c++) out[i + c] = q(src[i + c]! * (1 - a) + other[i + c]! * a);
     }
   return out;
 }
 
 export function mapPixels(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   fn: (r: number, g: number, b: number, x: number, y: number) => [number, number, number],
-): Buffer {
-  const out = Buffer.from(src);
+): PixelData {
+  const q = quantizer(src);
+  const out = clonePixels(src);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
       const i = (y * w + x) * 4;
       const [r, g, b] = fn(src[i]!, src[i + 1]!, src[i + 2]!, x, y);
-      out[i] = clamp(r);
-      out[i + 1] = clamp(g);
-      out[i + 2] = clamp(b);
+      out[i] = q(r);
+      out[i + 1] = q(g);
+      out[i + 2] = q(b);
     }
   return out;
 }
 
-export const posterize = (src: Buffer, w: number, h: number, levels: number) =>
+export const posterize = (src: PixelData, w: number, h: number, levels: number) =>
   mapPixels(src, w, h, (r, g, b) => {
     const q = (v: number) => Math.round((v / 255) * (levels - 1)) * (255 / (levels - 1));
     return [q(r), q(g), q(b)];
   });
 
-export const saturate = (src: Buffer, w: number, h: number, factor: number) =>
+export const saturate = (src: PixelData, w: number, h: number, factor: number) =>
   mapPixels(src, w, h, (r, g, b) => {
     const l = lum(r, g, b);
     return [l + (r - l) * factor, l + (g - l) * factor, l + (b - l) * factor];
   });
 
 /** Sobel edge magnitude of luminance, 0..~1 per pixel. */
-export function edgeField(src: Buffer, w: number, h: number): Float32Array {
+export function edgeField(src: PixelData, w: number, h: number): Float32Array {
   const lumAt = (x: number, y: number) => {
     const i = (Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))) * 4;
     return lum(src[i]!, src[i + 1]!, src[i + 2]!);
@@ -324,13 +329,14 @@ export function edgeField(src: Buffer, w: number, h: number): Float32Array {
 
 /** Directional stroke smear along an angle, with optional seeded jitter. */
 export function smear(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   angleDeg: number,
   length: number,
   seed = 0,
-): Buffer {
+): PixelData {
+  const q = quantizer(src);
   const rad = (angleDeg * Math.PI) / 180;
   const dx = Math.cos(rad);
   const dy = Math.sin(rad);
@@ -338,7 +344,7 @@ export function smear(
   const rand = seed ? rng(seed) : null;
   const jitter = new Float32Array(w * h);
   if (rand) for (let i = 0; i < jitter.length; i++) jitter[i] = (rand() * 2 - 1) * length * 0.4;
-  const out = Buffer.from(src);
+  const out = clonePixels(src);
   const px = [0, 0, 0, 0];
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -350,19 +356,19 @@ export function smear(
         for (let c = 0; c < 3; c++) acc[c]! += px[c]!;
       }
       const i = (y * w + x) * 4;
-      for (let c = 0; c < 3; c++) out[i + c] = clamp(acc[c]! / steps);
+      for (let c = 0; c < 3; c++) out[i + c] = q(acc[c]! / steps);
     }
   return out;
 }
 
 /** Paper/canvas grain multiply from a seeded field. */
 export function paperize(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   seed: number,
   strength: number,
-): Buffer {
+): PixelData {
   const field = noiseField(seed, 5);
   return mapPixels(src, w, h, (r, g, b, x, y) => {
     const n =
@@ -376,14 +382,15 @@ export function paperize(
 
 /** Cell-average fill (daubs / stained glass / patchwork base). */
 export function cellAverage(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   cell: number,
   jitterSeed = 0,
-): Buffer {
+): PixelData {
+  const q = quantizer(src);
   const size = Math.max(2, Math.round(cell));
-  const out = Buffer.from(src);
+  const out = clonePixels(src);
   const rand = jitterSeed ? rng(jitterSeed) : null;
   for (let cy = 0; cy < h; cy += size)
     for (let cx = 0; cx < w; cx += size) {
@@ -405,9 +412,9 @@ export function cellAverage(
       for (let y = cy; y < y1; y++)
         for (let x = cx; x < x1; x++) {
           const i = (y * w + x) * 4;
-          out[i] = clamp((r / n) * shade);
-          out[i + 1] = clamp((g / n) * shade);
-          out[i + 2] = clamp((b / n) * shade);
+          out[i] = q((r / n) * shade);
+          out[i + 1] = q((g / n) * shade);
+          out[i + 2] = q((b / n) * shade);
         }
     }
   return out;
@@ -415,14 +422,14 @@ export function cellAverage(
 
 /** Darken/lighten cell borders (leading, grout, cracks, stitching). */
 export function cellBorders(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   cell: number,
   border: [number, number, number],
   widthPx = 1,
   dashed = false,
-): Buffer {
+): PixelData {
   const size = Math.max(2, Math.round(cell));
   return mapPixels(src, w, h, (r, g, b, x, y) => {
     const onEdge = x % size < widthPx || y % size < widthPx;
@@ -433,12 +440,12 @@ export function cellBorders(
 }
 
 export function embossGray(
-  src: Buffer,
+  src: PixelData,
   w: number,
   h: number,
   angleDeg: number,
   strength: number,
-): Buffer {
+): PixelData {
   const rad = (angleDeg * Math.PI) / 180;
   const dx = Math.cos(rad);
   const dy = Math.sin(rad);

@@ -13,7 +13,7 @@ describe('parseSmartPlaylistRequest', () => {
     expect(parsed.rules.limit).toBe(25);
     expect(parsed.rules.rules).toContainEqual({ field: 'energy', operator: 'atMost', value: 0.4 });
     expect(parsed.rules.rules).toContainEqual({ field: 'lossless', operator: 'is', value: true });
-    expect(parsed.explanations.length).toBeGreaterThan(2);
+    expect(parsed.explanations.length).toBe(5);
   });
 
   test('forgotten favourites in Slovak', () => {

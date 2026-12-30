@@ -186,7 +186,13 @@ describe('menus (§28)', () => {
     expect(searchMenus('liquify')[0]!.id).toBe('filter.liquify');
     expect(searchMenus('colour range')[0]!.id).toBe('select.colour-range');
     // Diacritics-folded search.
-    expect(searchMenus('COLOUR').length).toBeGreaterThan(3);
+    expect(searchMenus('COLOUR').map((m) => m.id)).toEqual([
+      'file.export-lut',
+      'edit.colour-settings',
+      'image.auto-colour',
+      'select.colour-range',
+      'view.proof-colours',
+    ]);
   });
 
   test('menu customisation hides and colours', () => {
@@ -204,7 +210,15 @@ describe('shortcuts (§29)', () => {
   test('catalogue, mac mapping, search', () => {
     expect(searchShortcuts('free transform')[0]!.keys).toBe('Ctrl+T');
     expect(macKeys('Ctrl+Shift+Alt+S')).toBe('Cmd+Shift+Option+S');
-    expect(searchShortcuts('brush').length).toBeGreaterThan(3);
+    expect(searchShortcuts('brush').map((s) => s.label)).toEqual([
+      'Brush tool',
+      'History Brush tool',
+      'Brush size',
+      'Brush hardness',
+      'Brush opacity (number keys)',
+      'Brush flow (Shift+number)',
+      'Brush size/hardness HUD',
+    ]);
   });
 
   test('tool cycling, number keys, blend modes', () => {

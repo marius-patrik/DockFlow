@@ -11,7 +11,7 @@ import {
  * object node (picture, shape, drawing, chart, SmartArt, table)
  * carries the same ObjectArrange state; HTML carries
  * `data-arrange` JSON and the engine's CSS so editor and export
- * agree. Contract: .agents/notes/plans/document-arrange.md.
+ * agree. Contract: .agents/notes/requirements/document-arrange.md.
  */
 export function arrangeAttribute() {
   return {

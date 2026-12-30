@@ -8,7 +8,7 @@ const INTENT_GROUPS: readonly { label: string; sections: readonly string[] }[] =
   { label: 'Everyday', sections: ['general'] },
   { label: 'Look & layout', sections: ['layout', 'appearance'] },
   { label: 'Editing & files', sections: ['editor', 'workspace', 'document', 'diagram'] },
-  { label: 'Tools', sections: ['terminal', 'browser', 'agent', 'database'] },
+  { label: 'Tools', sections: ['terminal', 'browser', 'agent', 'database', 'plugins'] },
   { label: 'Media', sections: ['music', 'video'] },
   { label: 'Privacy & data', sections: ['keychain', 'clipboard'] },
   { label: 'Experimental', sections: ['labs'] },

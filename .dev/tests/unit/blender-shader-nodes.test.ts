@@ -128,7 +128,11 @@ describe('shader node catalogue', () => {
       'Vector',
     ]);
     expect(searchShaderNodes('noise').map((n) => n.type)).toContain('noiseTexture');
-    expect(searchShaderNodes('principled').length).toBeGreaterThanOrEqual(3);
+    expect(searchShaderNodes('principled').map((n) => n.type)).toEqual([
+      'principled',
+      'principledHair',
+      'principledVolume',
+    ]);
   });
   test('every node has unique socket names', () => {
     for (const def of SHADER_NODE_CATALOGUE) {

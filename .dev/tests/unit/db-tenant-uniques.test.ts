@@ -116,9 +116,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 71 tables, 40 workspace-carrying', () => {
+  test('measured schema shape: 71 tables, 41 workspace-carrying', () => {
     expect(tables.size).toBe(71);
-    expect(workspaceTables.size).toBe(40);
+    expect(workspaceTables.size).toBe(41);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {

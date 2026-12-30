@@ -39,7 +39,7 @@ export function WorkspaceDataActions({ workspace }: { workspace: WorkspaceDataTa
   const [queued, setQueued] = useState<string | null>(null);
 
   const onError = (error: { message: string }) => toast.add({ title: error.message });
-  const onQueued = (result: { jobId: string; deduped: boolean }, doneKey: string) => {
+  const onQueued = (result: { jobId: number; deduped: boolean }, doneKey: string) => {
     const notice = t(
       queuedJobNotice(result) === 'already-queued' ? 'workspaces.dataJobAlreadyQueued' : doneKey,
       { jobId: result.jobId },

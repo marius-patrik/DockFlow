@@ -227,7 +227,7 @@ describe('kicad custom rules depth: layer, severity, extended constraints', () =
       rules,
       emptyRuleItem({ type: 'via', layer: 'B.Cu', net: 'GND' }),
     );
-    expect(back.matching).not.toContain('front annular');
+    expect(back.matching).toEqual(['same net spacing', 'ignored width']);
     expect(back.constraints.annular_width).toBeUndefined();
   });
 
@@ -290,6 +290,20 @@ describe('kicad custom rules depth: layer, severity, extended constraints', () =
     // Severity: annular rule is warning, ignored track-width rule is silent.
     const annular = markers.find((marker) => marker.message.includes('annular width'));
     expect(annular?.severity).toBe('warning');
-    expect(messages).not.toContain('ignored width');
+    expect(
+      [
+        ...new Set(
+          markers.flatMap((marker) =>
+            [...marker.message.matchAll(/Custom rule "([^"]+)"/g)].map((match) => match[1]),
+          ),
+        ),
+      ].sort(),
+    ).toEqual([
+      'front annular',
+      'holes apart',
+      'no vias in keepout net',
+      'same net spacing',
+      'text and thermal',
+    ]);
   });
 });

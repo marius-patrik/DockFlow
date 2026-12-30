@@ -21,6 +21,7 @@ export {
 } from './image-core/part-02';
 export {
   adjustmentLayer,
+  compositeFloatLayers,
   compositeRaw,
   convertToSmartObject,
   exportPng,
@@ -28,11 +29,13 @@ export {
   fillLayerFromParams,
   gradientFill,
   importImage,
+  layersWithSmartFiltersRendered,
   rasterizeLayer,
   selectionMask,
   transformLayer,
 } from './image-core/part-03';
 
+export type { HdrExportOptions } from './image-core/part-04';
 export {
   addLayerMask,
   adjustLayer,
