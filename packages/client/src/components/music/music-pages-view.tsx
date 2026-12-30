@@ -155,8 +155,10 @@ export function MusicPagesView() {
             size="sm"
             key={value}
             type="button"
+            aria-pressed={mode === value}
+            data-highlight-active={mode === value || undefined}
             onClick={() => setMode(value)}
-            className={`rounded-full border px-2 py-0.5 text-xs ${mode === value ? 'bg-muted font-medium' : ''}`}
+            className={`rounded-full border px-2 py-0.5 text-xs ${mode === value ? 'font-medium' : ''}`}
           >
             {t(value === 'album' ? 'music.pagesAlbumArtists' : 'music.pagesTrackArtists')}
           </Button>
@@ -168,8 +170,10 @@ export function MusicPagesView() {
             size="sm"
             key={chip}
             type="button"
+            aria-pressed={chips.includes(chip)}
+            data-highlight-active={chips.includes(chip) || undefined}
             onClick={() => toggleChip(chip)}
-            className={`rounded-full border px-2 py-0.5 text-xs ${chips.includes(chip) ? 'bg-muted font-medium' : ''}`}
+            className={`rounded-full border px-2 py-0.5 text-xs ${chips.includes(chip) ? 'font-medium' : ''}`}
           >
             {t(`music.pagesChip_${chip}`)}
           </Button>
@@ -180,8 +184,10 @@ export function MusicPagesView() {
             size="sm"
             key={value}
             type="button"
+            aria-pressed={decade === value}
+            data-highlight-active={decade === value || undefined}
             onClick={() => setDecade(decade === value ? null : value)}
-            className={`rounded-full border px-2 py-0.5 text-xs ${decade === value ? 'bg-muted font-medium' : ''}`}
+            className={`rounded-full border px-2 py-0.5 text-xs ${decade === value ? 'font-medium' : ''}`}
           >
             {value}s
           </Button>

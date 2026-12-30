@@ -348,7 +348,9 @@ export function MusicRemoteSourcesView({
               size="sm"
               key={id}
               type="button"
-              className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs ${browseSource === id ? 'bg-muted font-medium' : ''}`}
+              aria-pressed={browseSource === id}
+              data-highlight-active={browseSource === id || undefined}
+              className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-xs"
               onClick={() => setBrowseSource(id)}
             >
               {REMOTE_SOURCES.find((source) => source.id === id)?.name}

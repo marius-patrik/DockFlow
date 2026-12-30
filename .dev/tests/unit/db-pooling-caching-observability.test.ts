@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseYaml } from '@/lib/parse-yaml';
 import { poolBudget } from '../../../packages/client/src/db/pool-budget';
 import { resolveDirectClientConfig } from '../../../packages/client/src/db/resolve-direct-client-config';
 import { resolvePoolConfig } from '../../../packages/client/src/db/resolve-pool-config';
@@ -305,9 +306,29 @@ describe('observability metrics round 2 (§21)', () => {
   });
 
   test('compose deployment preloads pg_stat_statements and sampled auto_explain', async () => {
-    const compose = await Bun.file(new URL('../../../docker-compose.yml', import.meta.url)).text();
-    expect(compose).toContain('shared_preload_libraries=pg_stat_statements,auto_explain');
-    expect(compose).toContain('auto_explain.sample_rate=0.1');
-    expect(compose).toContain('auto_explain.log_parameter_max_length=0');
+    const compose = parseYaml<{ services: { postgres: { command: string[] } } }>(
+      await Bun.file(new URL('../../../docker-compose.yml', import.meta.url)).text(),
+    );
+    expect(compose.services.postgres.command).toEqual([
+      'postgres',
+      '-c',
+      'shared_preload_libraries=pg_stat_statements,auto_explain',
+      '-c',
+      'pg_stat_statements.track=all',
+      '-c',
+      'auto_explain.log_min_duration=1000',
+      '-c',
+      'auto_explain.log_analyze=off',
+      '-c',
+      'auto_explain.log_timing=off',
+      '-c',
+      'auto_explain.log_buffers=off',
+      '-c',
+      'auto_explain.log_parameter_max_length=0',
+      '-c',
+      'auto_explain.sample_rate=0.1',
+      '-c',
+      'log_min_duration_statement=1000',
+    ]);
   });
 });

@@ -19,7 +19,7 @@ import {
   shareRoleRank,
   strongestShareRole,
 } from '../../../packages/server/src/node-sharing';
-import { tsStructure } from '../../scripts/ts-structure';
+import { normalizeSql, parseSqlStatements } from './sql-statements';
 
 /**
  * Conversation participants + node sharing (database.md §1, migration
@@ -111,20 +111,36 @@ describe('participants/sharing schema shape (§1)', () => {
 
 describe('migration 0052 carries backfill + RLS verbatim', () => {
   test('owner participant backfill is the convergence statement', () => {
-    // Verbatim-identity by split, the migration-test form that is not
-    // a source-snippet pin (PLAN 34): exactly one occurrence.
-    expect(migration.split(CONVERSATION_PARTICIPANT_BACKFILL_SQL.trim())).toHaveLength(2);
-    expect(migration.split('-- data-migration:')).toHaveLength(2);
+    const statements = parseSqlStatements(migration);
+    const backfill = statements.find((statement) =>
+      statement.startsWith('insert into conversation_participants'),
+    );
+    expect(backfill).toBe(normalizeSql(CONVERSATION_PARTICIPANT_BACKFILL_SQL));
+    const comments = migration
+      .split('\n')
+      .filter((line) => line.trim().startsWith('-- data-migration:'));
+    expect(comments).toHaveLength(1);
   });
 
   test('all seven RLS policies ride the migration and the module', () => {
-    expect(NODE_SHARING_RLS_POLICIES).toHaveLength(7);
-    for (const policy of NODE_SHARING_RLS_POLICIES) {
-      expect(NODE_SHARING_RLS_SQL).toContain(policy);
-      // Each policy name occurs exactly twice: drop-if-exists + create.
-      expect(migration.split(policy)).toHaveLength(3);
-    }
-    expect(migration.split(NODE_SHARING_RLS_SQL.trim())).toHaveLength(2);
+    expect([...NODE_SHARING_RLS_POLICIES]).toEqual([
+      'conversation_participants_tenant_member_all',
+      'conversation_participants_self_select',
+      'conversation_participants_self_update',
+      'node_shares_tenant_member_all',
+      'node_shares_subject_select',
+      'share_links_tenant_member_all',
+      'share_links_token_select',
+    ]);
+    const migrationStatements = parseSqlStatements(migration);
+    // The RLS block rides the migration verbatim as one DO-block
+    // statement, normalised exactly (position-independent: later
+    // trigger/privilege statements follow it).
+    expect(migrationStatements).toContain(normalizeSql(NODE_SHARING_RLS_SQL));
+    const policyNames = [
+      ...normalizeSql(NODE_SHARING_RLS_SQL).matchAll(/create policy (\w+)/g),
+    ].map((match) => match[1]);
+    expect(policyNames.sort()).toEqual([...NODE_SHARING_RLS_POLICIES].sort());
   });
 
   test('every conversation writer ensures the owner participant', () => {
@@ -133,14 +149,20 @@ describe('migration 0052 carries backfill + RLS verbatim', () => {
       'packages/server/src/backup.ts',
       'packages/server/src/context-bus/send-procedure.ts',
     ];
-    let ensures = 0;
-    for (const writer of writers) {
-      const structure = tsStructure(readFileSync(path.join(root, writer), 'utf8'));
-      ensures += structure.callArgs.filter((call) =>
-        call.startsWith('ensureConversationParticipant('),
-      ).length;
-    }
-    // create + branch + backup restore + context-bus create.
-    expect(ensures).toBeGreaterThanOrEqual(4);
+    // Exact ensure sites per writer (row 4: no count floor):
+    // create + branch + append-heal, backup restore, context-bus create.
+    const ensures = Object.fromEntries(
+      writers.map((writer) => [
+        writer,
+        readFileSync(path.join(root, writer), 'utf8')
+          .split('\n')
+          .filter((line) => line.includes('await ensureConversationParticipant(')).length,
+      ]),
+    );
+    expect(ensures).toEqual({
+      'packages/server/src/agent/conversation-procedures.ts': 3,
+      'packages/server/src/backup.ts': 1,
+      'packages/server/src/context-bus/send-procedure.ts': 1,
+    });
   });
 });

@@ -117,8 +117,10 @@ export function MusicEnrichmentView({
               size="sm"
               key={entry.artist}
               type="button"
+              aria-current={artist === entry.artist || undefined}
+              data-highlight-active={artist === entry.artist || undefined}
               onClick={() => openArtist(entry.artist)}
-              className={`rounded-full border px-2 py-0.5 text-xs hover:bg-muted ${artist === entry.artist ? 'bg-muted font-medium' : ''}`}
+              className={`rounded-full border px-2 py-0.5 text-xs hover:bg-muted ${artist === entry.artist ? 'font-medium' : ''}`}
             >
               {entry.artist}
               <span className="text-muted-foreground"> · {entry.tracks}</span>

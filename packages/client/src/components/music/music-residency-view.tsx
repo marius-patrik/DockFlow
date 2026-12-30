@@ -648,8 +648,10 @@ export function MusicResidencyView({
             size="sm"
             key={value}
             type="button"
+            aria-pressed={filter === value}
+            data-highlight-active={filter === value || undefined}
             onClick={() => setFilter(value)}
-            className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm ${filter === value ? 'bg-muted font-medium' : ''}`}
+            className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
           >
             {t(`music.residencyFilter_${value.replace(/-/g, '_')}`)}
           </Button>

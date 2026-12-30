@@ -288,8 +288,10 @@ export function DocumentDesignBar({
                   size="default"
                   key={field}
                   type="button"
+                  aria-pressed={colourField === field}
+                  data-highlight-active={colourField === field || undefined}
                   onClick={() => setColourField(field)}
-                  className={`flex items-center gap-2 rounded px-2 py-1 text-start text-sm ${colourField === field ? 'bg-muted' : ''}`}
+                  className="flex items-center gap-2 rounded px-2 py-1 text-start text-sm"
                 >
                   <span
                     className="size-4 rounded border"
