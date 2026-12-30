@@ -325,7 +325,7 @@ function psdResources(bytes: Uint8Array): PsdResources | null {
   return { sectionStart, sectionEnd, blocks };
 }
 
-function psdIccBlock(profile: Uint8Array): Uint8Array {
+function psdIccBlock(profile: Uint8Array): Uint8Array<ArrayBuffer> {
   const head: number[] = [...new TextEncoder().encode('8BIM'), 0x04, 0x0f, 0, 0];
   putU32be(head, profile.length);
   return concat([
