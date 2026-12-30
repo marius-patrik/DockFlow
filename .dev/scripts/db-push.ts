@@ -208,24 +208,33 @@ if (import.meta.main) {
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
       // Tenant-table RLS policies (rows 9/47) converge on the push
-      // path too: drizzle-kit does not model them, migration 0039
+      // path too: drizzle-kit does not model them, migration 0040
       // carries the same SQL for production. Idempotent.
       const { TENANT_RLS_SQL } = await import('../../packages/server/src/db/tenant-rls-sql');
-      // Audit/outbox member-or-system policies (migration 0040)
+      // Audit/outbox member-or-system policies (migration 0041)
       // converge the same way; idempotent.
       const { AUDIT_OUTBOX_RLS_SQL } = await import(
         '../../packages/server/src/db/audit-outbox-rls-sql'
       );
-      // Share-path policies (migration 0041: CAD collaboration
+      // Share-path policies (migration 0042: CAD collaboration
       // guest/member) converge the same way; idempotent. The
       // SECURITY DEFINER share helpers ride RLS_HELPERS_SQL above.
       const { SHARE_RLS_SQL } = await import('../../packages/server/src/db/share-rls-sql');
+      // Serial-PK UUIDv7 expand convergence (issue #305): the push adds
+      // the uuid_id columns/indexes, but only migration 0043 backfills
+      // existing rows and installs the mint trigger — a push-only host
+      // must land the same state, or its pre-expand rows stay null and
+      // the contract phase can never verify zero nulls. Idempotent.
+      const { uuidv7ExpandConvergenceSql } = await import(
+        '../../packages/client/src/db/uuidv7-expand-sql'
+      );
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
       await pool.query(TENANT_RLS_SQL);
       await pool.query(AUDIT_OUTBOX_RLS_SQL);
       await pool.query(SHARE_RLS_SQL);
+      await pool.query(uuidv7ExpandConvergenceSql());
       await pool.query(
         rlsEnforcementSql(
           configuredRoleNames(process.env),

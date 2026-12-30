@@ -16,7 +16,7 @@ import { assertRecordVersionCurrent } from '../../../packages/server/src/assert-
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
 const migration = read(
-  'packages/server/src/db/migrations/0047_record-version-settings-layouts.sql',
+  'packages/server/src/db/migrations/0049_record-version-settings-layouts.sql',
 );
 const databaseMd = read('.agents/notes/requirements/database.md');
 
