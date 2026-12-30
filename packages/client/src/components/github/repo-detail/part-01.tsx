@@ -218,7 +218,7 @@ export function RepoDetail({
           {info.archived ? (
             <Badge variant="secondary">{t('repository.archivedBadge')}</Badge>
           ) : null}
-          <span className="ml-auto">
+          <span className="ms-auto">
             <RepoSocialActions fullName={fullName} navigate={navigate} />
           </span>
           <span className="flex items-center gap-3 text-xs text-muted-foreground">
@@ -346,7 +346,7 @@ export function RepoDetail({
                     size="default"
                     key={entry.path}
                     type="button"
-                    className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+                    className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
                     onClick={() =>
                       entry.type === 'dir'
                         ? setPath(entry.path)
@@ -365,7 +365,7 @@ export function RepoDetail({
                     )}
                     <span className="min-w-0 truncate">{entry.name}</span>
                     {entry.type !== 'dir' ? (
-                      <span className="ml-auto shrink-0 text-caption text-muted-foreground">
+                      <span className="ms-auto shrink-0 text-caption text-muted-foreground">
                         {entry.size} B
                       </span>
                     ) : null}
@@ -419,7 +419,7 @@ export function RepoDetail({
             </select>
             <Button
               size="sm"
-              className="ml-auto"
+              className="ms-auto"
               onClick={() => {
                 setCreatePrefill(null);
                 setCreateKind('issue');
@@ -475,7 +475,7 @@ export function RepoDetail({
                     }
                     onFocus={() => setIssueFocus(index)}
                     onKeyDown={triageKeyDown(issueList.data.items.length, setIssueFocus)}
-                    className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                    className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-start hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                     onClick={() =>
                       navigate({ kind: 'issue', repo: fullName, number: issue.number })
                     }
@@ -518,7 +518,7 @@ export function RepoDetail({
             </select>
             <Button
               size="sm"
-              className="ml-auto"
+              className="ms-auto"
               onClick={() => {
                 setCreatePrefill(null);
                 setCreateKind('pull');
@@ -571,7 +571,7 @@ export function RepoDetail({
                     }
                     onFocus={() => setPullFocus(index)}
                     onKeyDown={triageKeyDown(pullList.data.items.length, setPullFocus)}
-                    className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+                    className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-start hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
                     onClick={() => navigate({ kind: 'pull', repo: fullName, number: pull.number })}
                   >
                     <GitPullRequest

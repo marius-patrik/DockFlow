@@ -319,6 +319,24 @@ const CLUSTER_POSITIONING_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/react-bits/WarmTooltip.tsx': 5,
 };
 
+/**
+ * GitHub cluster (components/github, recursive) converts cluster-wide:
+ * trailing actions `ml-auto` -> `ms-auto`, row labels `text-left` ->
+ * `text-start`, reply/indent rails `ml-6 border-l pl-3` ->
+ * `ms-6 border-s ps-3`, search icons `left-*` paired with input
+ * `pl-*` -> `start-*`/`ps-*`, aside inner edges `border-l`/`border-r`
+ * -> `border-s`/`border-e`, and the diff line-number gutter
+ * `pr-* text-right` -> `pe-* text-end`, so `dir="rtl"` mirrors the
+ * repository chrome. The exact allowance is the `pr-file-…` DOM id
+ * template in pr-files.tsx (an element id, not a utility) counted
+ * twice by the classifier; the file-tree depth indent stays an
+ * inline `paddingLeft` style keyed to JS tree geometry.
+ */
+const GITHUB_CLUSTER_DIR = 'packages/client/src/components/github';
+const GITHUB_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/github/pr-files.tsx': 2,
+};
+
 function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
   let count = 0;
   for (const token of source.split(/[\s"'`]+/)) {
@@ -392,6 +410,24 @@ describe('logical properties audit (PLAN 54)', () => {
       }
     }
     expect(actual).toEqual(CLUSTER_POSITIONING_ALLOWANCE);
+  });
+
+  test('github cluster holds the exact physical allowance', () => {
+    expect(
+      countPhysicalUtilities('ms-auto text-start start-2 ps-7 border-s border-e pe-1 text-end'),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    const entries = readdirSync(path.join(root, GITHUB_CLUSTER_DIR), {
+      recursive: true,
+    }) as string[];
+    for (const file of entries.sort()) {
+      if (!file.endsWith('.tsx')) continue;
+      const surface = `${GITHUB_CLUSTER_DIR}/${file}`;
+      const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+      if (count > 0) actual[surface] = count;
+    }
+    expect(actual).toEqual(GITHUB_ALLOWANCE);
   });
 
   test('ui primitives mirror under rtl: switch thumb, toast corner, inline slide-in', () => {

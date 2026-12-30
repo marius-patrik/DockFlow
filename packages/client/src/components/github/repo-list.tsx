@@ -146,7 +146,7 @@ export function RepoList({
               />
               {t('repository.hideArchived')}
             </label>
-            <span className="ml-auto text-xs text-muted-foreground">
+            <span className="ms-auto text-xs text-muted-foreground">
               {repos.data
                 ? t('repository.repositoryCount', {
                     visible: visible.length,
@@ -187,7 +187,7 @@ export function RepoList({
                     data-highlight-active={active || undefined}
                     onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
                     className={cn(
-                      'min-w-0 flex-1 rounded-md px-2 text-left hover:bg-accent',
+                      'min-w-0 flex-1 rounded-md px-2 text-start hover:bg-accent',
                       compact ? 'py-1' : 'py-2',
                     )}
                   >
@@ -222,7 +222,7 @@ export function RepoList({
                       {!compact ? (
                         <RelativeTime
                           value={repo.pushedAt}
-                          className="ml-auto shrink-0 text-caption text-muted-foreground"
+                          className="ms-auto shrink-0 text-caption text-muted-foreground"
                         />
                       ) : null}
                     </span>

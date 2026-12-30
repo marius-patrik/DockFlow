@@ -102,7 +102,7 @@ export function OrgList({ navigate }: { navigate: (route: GitHubRoute) => void }
                 size="default"
                 key={org.login}
                 type="button"
-                className="flex min-w-0 items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-accent"
+                className="flex min-w-0 items-center gap-2.5 rounded-md px-2 py-2 text-start hover:bg-accent"
                 onClick={() => navigate({ kind: 'org', org: org.login })}
               >
                 <Avatar className="size-8 shrink-0 rounded-md">
@@ -398,7 +398,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
   };
 
   return (
-    <div className="ml-6 grid gap-3 border-l border-border py-2 pl-3">
+    <div className="ms-6 grid gap-3 border-s border-border py-2 ps-3">
       <div className="grid gap-1">
         <h4 className="text-xs font-medium text-muted-foreground">
           {t('repository.orgsPage.members')}
@@ -418,7 +418,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
               <UserChip user={member} />
               <select
                 aria-label={t('repository.orgsPage.roleOf', { login: member.login })}
-                className={cn(selectClassName, 'ml-auto')}
+                className={cn(selectClassName, 'ms-auto')}
                 value={member.role === 'maintainer' || member.role === 'member' ? member.role : ''}
                 disabled={addMember.isPending}
                 onChange={(event) =>
@@ -523,7 +523,7 @@ export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
                 ) : null}
                 <select
                   aria-label={t('repository.orgsPage.permissionFor', { name: repo.fullName })}
-                  className={cn(selectClassName, 'ml-auto')}
+                  className={cn(selectClassName, 'ms-auto')}
                   value={permissionLabel(repo.permissions)}
                   disabled={setRepo.isPending}
                   onChange={(event) =>
