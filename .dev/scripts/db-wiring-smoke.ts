@@ -32,7 +32,10 @@ import {
   conversations,
   dbConnections,
   diagrams,
+  docSnapshots,
+  docUpdates,
   documentStates,
+  docVersions,
   fileVersions,
   idempotencyKeys,
   illustratorDocuments,
@@ -81,6 +84,7 @@ import {
   compactDocNode,
   docSnapshotStatus,
   loadDocSnapshotTail,
+  resolveDocSnapshotPolicy,
 } from '../../packages/server/src/doc-snapshot';
 import { documentRouter } from '../../packages/server/src/document';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
@@ -234,6 +238,161 @@ try {
     .from(workspaceMembers)
     .where(eq(workspaceMembers.workspaceId, throwaway.id));
   check('deleting a workspace cascades its members', orphanMembers.length === 0);
+
+  // --- Collab shape (database.md §23): live-DB verification ----------
+  // doc_updates append + hash dedupe, doc_versions named/throttled
+  // snapshots over the blob catalogue, doc_snapshots compaction under
+  // the account-configurable policy, snapshot+tail read, and the
+  // append-only/CHECK/unique refusals — all through the real writers
+  // against real Postgres, so the §23 collab box flips on evidence.
+  const [collabNode] = await db
+    .insert(nodes)
+    .values({
+      ownerId: userId,
+      workspaceId: workspace.id,
+      kind: 'document',
+      name: `collab-${suffix}`,
+    })
+    .returning({ id: nodes.id });
+  if (!collabNode) throw new Error('collab node seed failed');
+  const collabPayload = (label: string) =>
+    JSON.stringify({ sourceText: `Collab ${label} ${suffix}` });
+  const firstAppend = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: collabPayload('one'),
+    }),
+  );
+  check(
+    'collab first save appends an update and records version 1',
+    firstAppend.appended && firstAppend.versionNo === 1,
+    `appended=${firstAppend.appended} version=${firstAppend.versionNo}`,
+  );
+  const dedupedAppend = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: collabPayload('one'),
+    }),
+  );
+  check(
+    'collab unchanged save appends nothing (content-hash dedupe)',
+    !dedupedAppend.appended && dedupedAppend.contentHash === firstAppend.contentHash,
+  );
+  const namedAppend = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: collabPayload('two'),
+      name: 'checkpoint',
+    }),
+  );
+  check(
+    'collab named save appends and always records the next version',
+    namedAppend.appended && namedAppend.versionNo === 2,
+    `appended=${namedAppend.appended} version=${namedAppend.versionNo}`,
+  );
+  const compaction = await db.transaction((tx) =>
+    compactDocNode(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      policy: resolveDocSnapshotPolicy({ 'database.docSnapshotUpdateThreshold': 2 }),
+    }),
+  );
+  check(
+    'collab compaction snapshots both updates at the configured threshold',
+    compaction.compacted &&
+      compaction.compactedUpdates === 2 &&
+      compaction.updatesSinceSnapshot === 0 &&
+      compaction.snapshotId !== null,
+    `compacted=${compaction.compacted} upto=${compaction.uptoSeq}`,
+  );
+  const tailAppend = await db.transaction((tx) =>
+    appendDocUpdate(tx, {
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      actorId: userId,
+      payload: collabPayload('three'),
+    }),
+  );
+  check(
+    'collab throttled save appends without a new version row',
+    tailAppend.appended && tailAppend.versionNo === null,
+  );
+  const snapshotTail = await db.transaction((tx) =>
+    loadDocSnapshotTail(tx, { nodeId: collabNode.id, tailLimit: 10 }),
+  );
+  check(
+    'collab snapshot+tail read returns plaintext projection and one tail update',
+    snapshotTail.snapshot?.plaintext === `Collab two ${suffix}` &&
+      snapshotTail.snapshot?.compactedUpdates === 2 &&
+      snapshotTail.tail.length === 1 &&
+      snapshotTail.tail[0]?.payload === collabPayload('three') &&
+      !snapshotTail.truncated,
+    `plaintext=${snapshotTail.snapshot?.plaintext} tail=${snapshotTail.tail.length}`,
+  );
+  await refused('collab duplicate doc_versions version_no is refused', () =>
+    db.insert(docVersions).values({
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      versionNo: 2,
+      blobSha: namedAppend.contentHash,
+      createdBy: userId,
+    }),
+  );
+  await refused('collab doc_updates non-sha256 content_hash is refused', () =>
+    db.insert(docUpdates).values({
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      update: Buffer.from(collabPayload('bad-hash')),
+      contentHash: 'not-a-hash',
+      actorId: userId,
+    }),
+  );
+  await refused('collab doc_snapshots upto_seq below 1 is refused', () =>
+    db.insert(docSnapshots).values({
+      nodeId: collabNode.id,
+      workspaceId: workspace.id,
+      uptoSeq: 0,
+      state: Buffer.from(collabPayload('zero')),
+      contentHash: firstAppend.contentHash,
+      createdBy: userId,
+    }),
+  );
+  await refused('collab doc_updates rewrite is refused (append-only)', () =>
+    db
+      .update(docUpdates)
+      .set({ contentHash: namedAppend.contentHash })
+      .where(eq(docUpdates.nodeId, collabNode.id)),
+  );
+  await refused('collab doc_snapshots delete is refused (append-only)', () =>
+    db.delete(docSnapshots).where(eq(docSnapshots.nodeId, collabNode.id)),
+  );
+  await refused('collab cross-workspace compaction is refused', () =>
+    db.transaction((tx) =>
+      compactDocNode(tx, {
+        nodeId: collabNode.id,
+        workspaceId: crypto.randomUUID(),
+        actorId: userId,
+        policy: resolveDocSnapshotPolicy(undefined),
+        force: true,
+      }),
+    ),
+  );
+  // Audited purge of the collab fixture, then the node itself.
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
+    await tx.delete(docSnapshots).where(eq(docSnapshots.nodeId, collabNode.id));
+    await tx.delete(docVersions).where(eq(docVersions.nodeId, collabNode.id));
+    await tx.delete(docUpdates).where(eq(docUpdates.nodeId, collabNode.id));
+  });
+  await db.delete(nodes).where(eq(nodes.id, collabNode.id));
+  createdShas.push(firstAppend.contentHash, namedAppend.contentHash, tailAppend.contentHash);
 
   // --- Nodes backfill (33): existing doc types, idempotent -----------
   const [diagram] = await db
@@ -411,12 +570,15 @@ try {
   await db.insert(agentMessages).values([
     {
       conversationId: conversation.id,
+      senderId: userId,
+      clientId: '01900000-0000-7000-8000-000000000001',
       seq: 1,
       role: 'user',
       parts: [{ type: 'text', text: 'one' }],
     },
     {
       conversationId: conversation.id,
+      senderId: userId,
       seq: 2,
       role: 'assistant',
       parts: [{ type: 'text', text: 'two' }],
@@ -427,6 +589,7 @@ try {
     const next = await allocateAgentSeq(tx, conversation.id);
     await tx.insert(agentMessages).values({
       conversationId: conversation.id,
+      senderId: userId,
       seq: next,
       role: 'user',
       parts: [{ type: 'text', text: 'three' }],
@@ -443,6 +606,35 @@ try {
     JSON.stringify(seqs) === '[1,2,3]',
     JSON.stringify(seqs),
   );
+  // Chat identity contract (§12): UUIDv7 PK + sender_id +
+  // UNIQUE(sender_id, client_id) idempotent send, live on Postgres.
+  const [seeded] = await db
+    .select({ id: agentMessages.id, senderId: agentMessages.senderId })
+    .from(agentMessages)
+    .where(eq(agentMessages.conversationId, conversation.id))
+    .orderBy(asc(agentMessages.seq))
+    .limit(1);
+  check(
+    'chat message id is UUIDv7 and sender is the owner',
+    seeded !== undefined &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(seeded.id) &&
+      seeded.senderId === userId,
+    JSON.stringify(seeded),
+  );
+  let duplicateRefused = false;
+  try {
+    await db.insert(agentMessages).values({
+      conversationId: conversation.id,
+      senderId: userId,
+      clientId: '01900000-0000-7000-8000-000000000001',
+      seq: 99,
+      role: 'user',
+      parts: [{ type: 'text', text: 'retry' }],
+    });
+  } catch {
+    duplicateRefused = true;
+  }
+  check('duplicate (sender_id, client_id) send is refused by Postgres', duplicateRefused);
   check(
     'history counts as read, new seq continues the counter',
     cursors.ensured.lastSeq === 2 && cursors.ensured.lastReadSeq === 2 && cursors.next === 3,
@@ -1069,14 +1261,16 @@ try {
              ${workspace.id}::uuid, 'plan-conv-' || g, 'chat',
              now() - (g || ' seconds')::interval
         from generate_series(1, 20000) g
-      returning id
+      returning id, user_id
     )
-    insert into chat_messages (conversation_id, seq, role, parts)
-    select id, s, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+    insert into chat_messages (id, conversation_id, sender_id, seq, role, parts)
+    select md5(${suffix} || '-msg-' || id || '-' || s)::uuid, id, user_id, s, 'user',
+           '[{"type":"text","text":"plan"}]'::jsonb
       from convs cross join generate_series(1, 2) s`);
   await db.execute(sql`
-    insert into chat_messages (conversation_id, seq, role, parts)
-    select ${conversation.id}, 1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+    insert into chat_messages (id, conversation_id, sender_id, seq, role, parts)
+    select md5(${suffix} || '-hot-msg-' || g)::uuid, ${conversation.id}, ${userId},
+           1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
       from generate_series(1, 2000) g`);
   await db.execute(sql`
     insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)

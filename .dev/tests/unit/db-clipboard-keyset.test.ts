@@ -161,7 +161,7 @@ describe('clipboard keyset pagination (§22)', () => {
     expect(stuck).toEqual([1, 1]);
   });
 
-  test('list is backed by the (user, pinned, updated_at, id) index, migration 0049', () => {
+  test('list is backed by the (user, pinned, updated_at, id) index, migration 0053', () => {
     const index = getTableConfig(clipboardItems).indexes.find(
       (entry) => entry.config.name === 'clipboard_items_user_idx',
     );
@@ -171,7 +171,7 @@ describe('clipboard keyset pagination (§22)', () => {
       'updated_at',
       'id',
     ]);
-    const migration = read('packages/server/src/db/migrations/0050_clipboard-keyset-index.sql');
+    const migration = read('packages/server/src/db/migrations/0053_clipboard-keyset-index.sql');
     expect(migration).toContain(
       'CREATE INDEX "clipboard_items_user_idx" ON "clipboard_items" USING btree ("user_id","pinned" DESC,"updated_at" DESC,"id" DESC)',
     );
@@ -179,13 +179,13 @@ describe('clipboard keyset pagination (§22)', () => {
       entries: { idx: number; tag: string }[];
     };
     expect(journal.entries).toContainEqual(
-      expect.objectContaining({ idx: 50, tag: '0050_clipboard-keyset-index' }),
+      expect.objectContaining({ idx: 53, tag: '0053_clipboard-keyset-index' }),
     );
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0050_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0053_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0049_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0052_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });

@@ -6,6 +6,7 @@ import {
   auditEvents,
   blobs,
   conversations,
+  docSnapshots,
   docUpdates,
   docVersions,
   fileVersions,
@@ -69,6 +70,10 @@ describe('db schema sketch landed tables', () => {
     expect(columnNames(fileVersions)).toEqual(
       expect.arrayContaining(['node_id', 'version_no', 'blob_sha']),
     );
+    expect(tableName(docSnapshots)).toBe('doc_snapshots');
+    expect(columnNames(docSnapshots)).toEqual(
+      expect.arrayContaining(['node_id', 'workspace_id', 'upto_seq', 'state', 'plaintext']),
+    );
     expect(tableName(mediaDerivatives)).toBe('media_derivatives');
     expect(columnNames(mediaDerivatives)).toEqual(
       expect.arrayContaining(['node_id', 'kind', 'blob_sha', 'recipe_version']),
@@ -82,7 +87,7 @@ describe('db schema sketch landed tables', () => {
     );
     expect(tableName(agentMessages)).toBe('chat_messages');
     expect(columnNames(agentMessages)).toEqual(
-      expect.arrayContaining(['conversation_id', 'seq', 'client_id']),
+      expect.arrayContaining(['conversation_id', 'sender_id', 'seq', 'client_id']),
     );
     expect(tableName(userSettings)).toBe('user_settings');
     expect(columnNames(userSettings)).toContain('schema_version');

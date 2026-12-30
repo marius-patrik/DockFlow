@@ -1,7 +1,8 @@
-import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** CAD designs, per user. `document` is the feature program
@@ -11,6 +12,7 @@ export const cadDesigns = pgTable(
   'cad_designs',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -22,6 +24,7 @@ export const cadDesigns = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('cad_designs_uuid_id_idx').on(table.uuidId),
     index('cad_designs_workspace_idx').on(table.workspaceId, table.userId),
     // (user, updated_at, id) desc: the keyset page order (§22).
     index('cad_designs_user_updated_idx').on(table.userId, table.updatedAt.desc(), table.id.desc()),

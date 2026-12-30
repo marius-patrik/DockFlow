@@ -328,63 +328,84 @@
       "idx": 46,
       "version": "7",
       "when": 1798614763967,
-      "tag": "0046_file-version-names-brin",
+      "tag": "0046_outbox_deliveries_workspace",
       "breakpoints": true
     },
     {
       "idx": 47,
       "version": "7",
       "when": 1798614763968,
-      "tag": "0047_record-version-settings-layouts",
+      "tag": "0047_serial_pk_uuidv7_expand",
       "breakpoints": true
     },
     {
       "idx": 48,
       "version": "7",
       "when": 1798614763969,
-      "tag": "0048_browser-downloads-keyset-index",
+      "tag": "0048_file-version-names-brin",
       "breakpoints": true
     },
     {
       "idx": 49,
       "version": "7",
       "when": 1798614763970,
-      "tag": "0049_browser-bookmarks-keyset-index",
+      "tag": "0049_record-version-settings-layouts",
       "breakpoints": true
     },
     {
       "idx": 50,
       "version": "7",
       "when": 1798614763971,
-      "tag": "0050_clipboard-keyset-index",
+      "tag": "0050_chat_sender_uuidv7_contract",
       "breakpoints": true
     },
     {
       "idx": 51,
       "version": "7",
       "when": 1798614763972,
-      "tag": "0051_creator-keyset-indexes",
+      "tag": "0051_browser-downloads-keyset-index",
       "breakpoints": true
     },
     {
       "idx": 52,
       "version": "7",
       "when": 1798614763973,
-      "tag": "0052_db-connections-keyset-index",
+      "tag": "0052_browser-bookmarks-keyset-index",
       "breakpoints": true
     },
     {
       "idx": 53,
       "version": "7",
       "when": 1798614763974,
-      "tag": "0053_keychain-pdf-keyset-indexes",
+      "tag": "0053_clipboard-keyset-index",
       "breakpoints": true
     },
     {
       "idx": 54,
       "version": "7",
       "when": 1798614763975,
-      "tag": "0054_video-bookmarks-keyset-index",
+      "tag": "0054_creator-keyset-indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1798614763976,
+      "tag": "0055_db-connections-keyset-index",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1798614763977,
+      "tag": "0056_keychain-pdf-keyset-indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1798614763978,
+      "tag": "0057_video-bookmarks-keyset-index",
       "breakpoints": true
     }
   ]

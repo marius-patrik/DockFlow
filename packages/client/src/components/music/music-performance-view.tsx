@@ -62,13 +62,31 @@ export function MusicPerformanceView() {
   const page = useQuery({
     ...trpc.music.libraryPage.queryOptions({
       query: submitted ?? '',
-      offset: 0,
       limit: 50,
       sort: 'title',
       favouritesOnly: false,
     }),
     enabled: submitted !== null,
   });
+  const [moreTracks, setMoreTracks] = useState<
+    Array<{ id: number; title: string; artist: string }>
+  >([]);
+  const [moreCursor, setMoreCursor] = useState<string | null | undefined>(undefined);
+  const nextCursor = moreCursor === undefined ? (page.data?.nextCursor ?? null) : moreCursor;
+  const loadMore = async () => {
+    if (!nextCursor) return;
+    const result = await queryClient.fetchQuery(
+      trpc.music.libraryPage.queryOptions({
+        query: submitted ?? '',
+        cursor: nextCursor,
+        limit: 50,
+        sort: 'title',
+        favouritesOnly: false,
+      }),
+    );
+    setMoreTracks((tracks) => [...tracks, ...result.tracks]);
+    setMoreCursor(result.nextCursor);
+  };
   const clearCache = useMutation(trpc.music.clearArtworkCache.mutationOptions());
   const scanChunk = useMutation(trpc.music.scanHostFolder.mutationOptions());
 
@@ -161,7 +179,11 @@ export function MusicPerformanceView() {
             size="none"
             type="button"
             className="flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm"
-            onClick={() => setSubmitted(query)}
+            onClick={() => {
+              setMoreTracks([]);
+              setMoreCursor(undefined);
+              setSubmitted(query);
+            }}
           >
             <Search className="size-4" /> {t('music.perfSearchRun')}
           </Button>
@@ -177,12 +199,23 @@ export function MusicPerformanceView() {
         )}
         {page.data && page.data.tracks.length > 0 && (
           <ul className="mt-1 text-sm text-muted-foreground">
-            {page.data.tracks.slice(0, 10).map((track) => (
+            {[...page.data.tracks, ...moreTracks].map((track) => (
               <li key={track.id} className="truncate">
                 {track.title} — {track.artist}
               </li>
             ))}
           </ul>
+        )}
+        {page.data && nextCursor && (
+          <Button
+            variant="plain"
+            size="none"
+            type="button"
+            className="mt-2 flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm"
+            onClick={() => void loadMore()}
+          >
+            {t('music.perfSearchMore')}
+          </Button>
         )}
       </section>
 

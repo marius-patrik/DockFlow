@@ -2,6 +2,7 @@ import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'dri
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
+import { uuidv7ExpandColumn } from './uuidv7';
 import { workspaceIdColumn } from './workspace-id-column';
 
 /**
@@ -23,6 +24,7 @@ export const documentStates = pgTable(
   'document_states',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -42,6 +44,7 @@ export const documentStates = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('document_states_uuid_id_idx').on(table.uuidId),
     index('document_states_workspace_idx').on(table.workspaceId, table.userId),
     uniqueIndex('document_states_user_file_idx').on(table.userId, table.fileKey),
     // (user, updated_at, id) desc: the keyset page order (§22).

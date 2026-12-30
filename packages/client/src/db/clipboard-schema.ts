@@ -10,6 +10,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { uuidv7ExpandColumn } from './uuidv7';
 
 /**
  * Clipboard history, per user (owner-scoped; every query in
@@ -30,6 +31,7 @@ export const clipboardItems = pgTable(
   'clipboard_items',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -49,6 +51,7 @@ export const clipboardItems = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('clipboard_items_uuid_id_idx').on(table.uuidId),
     // Trailing pinned/updated_at/id desc makes the pinned-first
     // keyset page (§22) an index-ordered scan with the tie-break
     // included, in the order the list already used.

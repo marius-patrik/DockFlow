@@ -9,8 +9,8 @@
 -- IF EXISTS: dev migration 0043 already dropped the
 -- prefix-redundant document_states_user_idx; this recreates
 -- it widened to the keyset order.
--- Renumbered 0051 on fix-forward onto dev (dev migrations
--- through 0045); originally 0044 on the keyset stack.
+-- Renumbered 0054 on fix-forward onto dev (dev migrations
+-- through 0050); originally 0044 on the keyset stack.
 create or replace function dockflow_legacy_node_id(owner_id text, kind text, source_id bigint)
 returns uuid
 language sql

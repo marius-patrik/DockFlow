@@ -24,6 +24,7 @@ import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { downloadText } from '@/lib/document';
 import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import {
   conversationExportFilename,
   conversationMarkdown,
@@ -85,7 +86,13 @@ export function AgentPanel() {
 
   const enabled = Boolean(session);
   const conversationsQuery = useQuery({
-    ...trpc.agent.conversations.list.queryOptions(),
+    queryKey: trpc.agent.conversations.list.queryKey(),
+    // Page through every conversation (keyset cursor, database.md
+    // §22) so the sidebar is never capped at the first page.
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.agent.conversations.list.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
     enabled,
     ...(mirror.conversations.length > 0 ? { placeholderData: mirror.conversations } : {}),
   });

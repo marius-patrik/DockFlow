@@ -1,7 +1,8 @@
-import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Slide presentations, per user. `deck` is the SlideDeck model jsonb. */
@@ -9,6 +10,7 @@ export const presentations = pgTable(
   'presentations',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -20,6 +22,7 @@ export const presentations = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('presentations_uuid_id_idx').on(table.uuidId),
     index('presentations_workspace_idx').on(table.workspaceId, table.userId),
     // (user, updated_at, id) desc: the keyset page order (§22);
     // pinned-first sorts on the deck JSON ahead of it.

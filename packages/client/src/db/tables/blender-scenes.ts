@@ -1,7 +1,8 @@
-import { index, jsonb, pgTable, serial, text, timestamp } from 'drizzle-orm/pg-core';
+import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Blender editor scenes, per user. `document` is the authoritative
@@ -10,6 +11,7 @@ export const blenderScenes = pgTable(
   'blender_scenes',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -21,6 +23,7 @@ export const blenderScenes = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('blender_scenes_uuid_id_idx').on(table.uuidId),
     index('blender_scenes_workspace_idx').on(table.workspaceId, table.userId),
     // (user, updated_at, id) desc: the keyset page order (§22).
     index('blender_scenes_user_updated_idx').on(

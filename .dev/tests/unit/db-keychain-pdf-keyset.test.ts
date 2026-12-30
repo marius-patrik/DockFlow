@@ -225,7 +225,7 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     expect(classifyTool('pdf.annotations.list', 'query')).toBe('read');
   });
 
-  test('keyset indexes in schema, migration 0053, journal and snapshot chain', () => {
+  test('keyset indexes in schema, migration 0056, journal and snapshot chain', () => {
     const columnsOf = (table: never, name: string) =>
       getTableConfig(table)
         .indexes.find((entry) => entry.config.name === name)
@@ -248,7 +248,7 @@ describe('keychain + pdf keyset pagination (§22)', () => {
       'id',
     ]);
     const migration = read(
-      'packages/server/src/db/migrations/0053_keychain-pdf-keyset-indexes.sql',
+      'packages/server/src/db/migrations/0056_keychain-pdf-keyset-indexes.sql',
     );
     expect(migration).toContain(
       'CREATE INDEX "keychain_items_user_idx" ON "keychain_items" USING btree ("user_id","title","id")',
@@ -262,15 +262,15 @@ describe('keychain + pdf keyset pagination (§22)', () => {
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
-    expect(journal.entries.find((entry) => entry.idx === 53)).toMatchObject({
-      idx: 53,
-      tag: '0053_keychain-pdf-keyset-indexes',
+    expect(journal.entries.find((entry) => entry.idx === 56)).toMatchObject({
+      idx: 56,
+      tag: '0056_keychain-pdf-keyset-indexes',
     });
     const snapshot = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0053_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0056_snapshot.json'),
     ) as { prevId: string };
     const previous = JSON.parse(
-      read('packages/server/src/db/migrations/meta/0052_snapshot.json'),
+      read('packages/server/src/db/migrations/meta/0055_snapshot.json'),
     ) as { id: string };
     expect(snapshot.prevId).toBe(previous.id);
   });

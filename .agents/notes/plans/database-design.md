@@ -441,7 +441,7 @@ Plain PostgreSQL + Drizzle stays (never Supabase).
 - D2 IDs: UUIDv7 for every new user-visible table via
   `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`); existing serial
   tables migrate only when touched for another reason (no big-bang).
-  Enforced by `.dev/scripts/db-audit.ts` in verify: the 33 legacy serial
+  Enforced by `.dev/scripts/db-audit.ts` in verify: the 32 legacy serial
   tables are an allowlist ratchet that only shrinks (issue #305).
 - D3 Nodes: new document-like types register in a `nodes` identity
   table + 1:1 subtype; existing types backfill opportunistically.

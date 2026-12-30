@@ -34,11 +34,17 @@ import {
  * column the value is (re)stamped from the defining parent row —
  * a writer cannot land a child in a different tenant than its
  * parent, which is exactly the invariant the composite FK will
- * enforce at the flip. The one nullable parent (`user_active_host`,
- * null host = Local) falls back to the owner's personal workspace.
- * A parent whose own `workspace_id` is still null (pre-backfill)
- * leaves the child null for the backfill to fill once the parent
- * converges; the children carry no CHECK yet (expand phase).
+ * enforce at the flip. The stamp is exact: a parent row that exists
+ * stamps its workspace verbatim, including null — a system outbox
+ * event forces a null-workspace delivery (ADR-0039), and a child of
+ * a not-yet-backfilled parent stays null until the backfill fills
+ * it from the converged parent. The one nullable parent
+ * (`user_active_host`, null host = Local) falls back to the owner's
+ * personal workspace. System-nullable parents additionally get a
+ * propagation trigger: their workspace legitimately transitions
+ * after children exist (backfill stamp, erasure set-null), and
+ * existing children follow it. The children carry no CHECK yet
+ * (expand phase).
  *
  * Applied by the checked-in migration and by `bun run db:push`
  * (owner triggers before the push, the full set after it — a
@@ -126,11 +132,12 @@ declare
   fallback_owner_id text := case when tg_argv[2] = '' then null
     else row_json ->> tg_argv[2] end;
   derived_id uuid;
+  parent_found boolean;
 begin
   if parent_id is not null and parent_id <> '' then
-    execute format('select workspace_id from public.%I where id = $1', tg_argv[0])
-      into derived_id using parent_id::bigint;
-    if derived_id is null then
+    execute format('select workspace_id, true from public.%I where id = $1', tg_argv[0])
+      into derived_id, parent_found using parent_id::bigint;
+    if not coalesce(parent_found, false) then
       return new;
     end if;
     return jsonb_populate_record(new, jsonb_build_object('workspace_id', derived_id));
@@ -176,6 +183,32 @@ ${WORKSPACE_PARENT_BACKFILL_TABLES.map(
     `for each row execute function dockflow_private.stamp_workspace_id_from_parent(` +
     `'${parentTable}', '${parentColumn}', '${fallbackOwnerColumn ?? ''}');`,
 ).join('\n')}
+
+create or replace function dockflow_private.propagate_workspace_id_to_children() returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if new.workspace_id is distinct from old.workspace_id then
+    execute format('update public.%I set workspace_id = $1 where %I = $2', tg_argv[0], tg_argv[1])
+      using new.workspace_id, new.id;
+  end if;
+  return new;
+end;
+$$;
+
+grant execute on function dockflow_private.propagate_workspace_id_to_children() to public;
+${WORKSPACE_PARENT_BACKFILL_TABLES.filter(({ systemNullable }) => systemNullable)
+  .map(
+    ({ table, parentColumn, parentTable }) =>
+      `drop trigger if exists ${parentTable}_propagate_workspace_id_to_${table} on ${parentTable};\n` +
+      `create trigger ${parentTable}_propagate_workspace_id_to_${table} ` +
+      `after update of workspace_id on ${parentTable} ` +
+      `for each row execute function dockflow_private.propagate_workspace_id_to_children(` +
+      `'${table}', '${parentColumn}');`,
+  )
+  .join('\n')}
 `;
 
 /** Full stamp convergence: owner triggers + parent-derived triggers. */

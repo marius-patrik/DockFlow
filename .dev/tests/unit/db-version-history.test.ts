@@ -7,13 +7,13 @@ import { selectPrunableVersions } from '../../../packages/server/src/version-his
 
 /**
  * database.md §6/§10/§22 tranche: named file versions + BRIN indexes
- * (migration 0046), explicit prune policy, temporal/history decision
+ * (migration 0048), explicit prune policy, temporal/history decision
  * recorded per domain, version-history API surface.
  */
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
-const migration = read('packages/server/src/db/migrations/0046_file-version-names-brin.sql');
+const migration = read('packages/server/src/db/migrations/0048_file-version-names-brin.sql');
 const databaseMd = read('.agents/notes/requirements/database.md');
 
 describe('prune policy (§10)', () => {
@@ -38,7 +38,7 @@ describe('prune policy (§10)', () => {
   });
 });
 
-describe('migration 0046 (§6 BRIN + §10 named file versions)', () => {
+describe('migration 0048 (§6 BRIN + §10 named file versions)', () => {
   test('file_versions carries a nullable name column', () => {
     expect(getTableColumns(fileVersions).name.notNull).toBe(false);
     expect(migration).toContain('ADD COLUMN "name" text');

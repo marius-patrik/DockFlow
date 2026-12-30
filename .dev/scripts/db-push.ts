@@ -176,6 +176,30 @@ if (import.meta.main) {
       if (seqShape.rows[0]?.has_seq && seqShape.rows[0]?.has_counter) {
         await pool.query(DB_PUSH_CHAT_SEQ_BACKFILL_SQL);
       }
+      // Chat sender/UUIDv7 contract convergence (database.md §12,
+      // migration 0039): a database still carrying the expand shape
+      // (serial id + uuid_id, no sender_id) runs the contract
+      // statements — sender backfill from the conversation owner,
+      // uuid backfill, PK swap — before drizzle-kit pushes, so the
+      // push diff is empty for chat_messages instead of a type-change
+      // prompt over live rows. Fresh databases skip (push creates the
+      // contract shape directly); contracted ones skip (sender_id
+      // already present). The serving host updates schema via
+      // db:push, so this is its migration path for the contract.
+      const chatShape = await pool.query(
+        `select exists (select 1 from information_schema.columns
+           where table_schema = 'public' and table_name = 'chat_messages'
+             and column_name = 'uuid_id') as has_uuid_id,
+          exists (select 1 from information_schema.columns
+           where table_schema = 'public' and table_name = 'chat_messages'
+             and column_name = 'sender_id') as has_sender_id`,
+      );
+      if (chatShape.rows[0]?.has_uuid_id && !chatShape.rows[0]?.has_sender_id) {
+        const { chatSenderContractSql } = await import(
+          '../../packages/server/src/db/chat-sender-contract-sql'
+        );
+        await pool.query(chatSenderContractSql().join(';\n'));
+      }
     }
     const proc = Bun.spawn(['bun', 'x', 'drizzle-kit', 'push', ...process.argv.slice(2)], {
       stdin: 'inherit',
@@ -214,18 +238,26 @@ if (import.meta.main) {
         '../../packages/server/src/db/legacy-node-id-sql'
       );
       // Tenant-table RLS policies (rows 9/47) converge on the push
-      // path too: drizzle-kit does not model them, migration 0039
+      // path too: drizzle-kit does not model them, migration 0040
       // carries the same SQL for production. Idempotent.
       const { TENANT_RLS_SQL } = await import('../../packages/server/src/db/tenant-rls-sql');
-      // Audit/outbox member-or-system policies (migration 0040)
+      // Audit/outbox member-or-system policies (migration 0041)
       // converge the same way; idempotent.
       const { AUDIT_OUTBOX_RLS_SQL } = await import(
         '../../packages/server/src/db/audit-outbox-rls-sql'
       );
-      // Share-path policies (migration 0041: CAD collaboration
+      // Share-path policies (migration 0042: CAD collaboration
       // guest/member) converge the same way; idempotent. The
       // SECURITY DEFINER share helpers ride RLS_HELPERS_SQL above.
       const { SHARE_RLS_SQL } = await import('../../packages/server/src/db/share-rls-sql');
+      // Serial-PK UUIDv7 expand convergence (issue #305): the push adds
+      // the uuid_id columns/indexes, but only migration 0043 backfills
+      // existing rows and installs the mint trigger — a push-only host
+      // must land the same state, or its pre-expand rows stay null and
+      // the contract phase can never verify zero nulls. Idempotent.
+      const { uuidv7ExpandConvergenceSql } = await import(
+        '../../packages/client/src/db/uuidv7-expand-sql'
+      );
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
@@ -233,6 +265,7 @@ if (import.meta.main) {
       await pool.query(TENANT_RLS_SQL);
       await pool.query(AUDIT_OUTBOX_RLS_SQL);
       await pool.query(SHARE_RLS_SQL);
+      await pool.query(uuidv7ExpandConvergenceSql());
       await pool.query(
         rlsEnforcementSql(
           configuredRoleNames(process.env),

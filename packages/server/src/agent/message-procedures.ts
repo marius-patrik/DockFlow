@@ -1,4 +1,5 @@
 import { agentMessages, conversations } from '@dockflow/client/db/schema';
+import { isUuidv7 } from '@dockflow/client/lib/is-uuidv7';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 import { z } from 'zod';
@@ -29,13 +30,19 @@ type MessageRow = typeof agentMessages.$inferSelect;
 
 function serializeMessage(row: MessageRow) {
   return {
+    // UUIDv7 message id (§12 contract) — safe in API/MCP surfaces.
     id: row.id,
     seq: row.seq,
+    senderId: row.senderId,
+    clientId: row.clientId,
     role: row.role,
     parts: row.parts as unknown,
     createdAt: row.createdAt.toISOString(),
   };
 }
+
+/** Client-minted UUIDv7 send id; a retry with the same id is idempotent. */
+const clientIdInput = z.string().refine(isUuidv7, 'clientId must be a UUIDv7').optional();
 
 /**
  * Keyset-paginated history on (conversation_id, seq) — never OFFSET, so
@@ -135,28 +142,63 @@ export const messagesRouter = t.router({
         conversationId: z.number().int(),
         role: roleInput,
         parts: partsInput,
+        clientId: clientIdInput,
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const conversation = await ownedConversation(ctx.session.user.id, input.conversationId);
       const db = requireDb();
+      const senderId = ctx.session.user.id;
       const row = await db.transaction(async (tx) => {
+        // ensureAgentSeq holds the conversation row lock, so the
+        // duplicate check and the seq allocation below serialize
+        // against concurrent appends to this conversation. The
+        // duplicate check runs BEFORE allocating a seq: a retried
+        // send returns the existing row and burns no seq, keeping
+        // the per-conversation sequence gapless (§12).
         await ensureAgentSeq(tx, input.conversationId);
+        if (input.clientId !== undefined) {
+          const [existing] = await tx
+            .select({
+              id: agentMessages.id,
+              seq: agentMessages.seq,
+              conversationId: agentMessages.conversationId,
+            })
+            .from(agentMessages)
+            .where(
+              and(eq(agentMessages.senderId, senderId), eq(agentMessages.clientId, input.clientId)),
+            )
+            .limit(1);
+          if (existing) {
+            // client_id is unique per sender, not per conversation:
+            // reuse in another conversation is a client bug, refused
+            // loudly instead of silently aliasing the first message.
+            if (existing.conversationId !== input.conversationId) {
+              throw new TRPCError({
+                code: 'CONFLICT',
+                message: 'clientId already used in another conversation',
+              });
+            }
+            return { id: existing.id, seq: existing.seq, duplicate: true };
+          }
+        }
         const seq = await allocateAgentSeq(tx, input.conversationId);
         const [inserted] = await tx
           .insert(agentMessages)
           .values({
             conversationId: input.conversationId,
+            senderId,
+            clientId: input.clientId ?? null,
             seq,
             role: input.role,
             parts: input.parts ?? [],
           })
           .returning({ id: agentMessages.id, seq: agentMessages.seq });
-        return inserted;
+        return inserted ? { ...inserted, duplicate: false } : undefined;
       });
       if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
-      await touchConversation(conversation, input.role, input.parts);
-      return { id: row.id, seq: row.seq };
+      if (!row.duplicate) await touchConversation(conversation, input.role, input.parts);
+      return { id: row.id, seq: row.seq, senderId, clientId: input.clientId ?? null };
     }),
 
   /** Replace the whole message list (edit / regenerate sync from the UI). */
@@ -186,6 +228,7 @@ export const messagesRouter = t.router({
               if (seq === undefined) throw new Error('seq allocation returned nothing');
               return {
                 conversationId: input.conversationId,
+                senderId: ctx.session.user.id,
                 seq,
                 role: message.role,
                 parts: message.parts ?? [],

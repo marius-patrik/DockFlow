@@ -11,12 +11,14 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { blobs } from '../blob-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Music library tracks (.agents/notes/plans/music-app.md): one logical recording,
@@ -43,6 +45,7 @@ export const musicTracks = pgTable(
   'music_tracks',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -94,6 +97,7 @@ export const musicTracks = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('music_tracks_uuid_id_idx').on(table.uuidId),
     index('music_tracks_workspace_idx').on(table.workspaceId, table.userId),
     index('music_tracks_user_created_idx').on(table.userId, table.createdAt),
     index('music_tracks_user_title_idx').on(table.userId, table.title),

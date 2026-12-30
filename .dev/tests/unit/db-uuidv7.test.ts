@@ -12,11 +12,15 @@ import {
   uuidv7PrimaryKey,
   uuidv7TimestampMs,
 } from '../../../packages/client/src/db/uuidv7';
-import { uuidv7ExpandSql } from '../../../packages/client/src/db/uuidv7-expand-sql';
+import {
+  UUIDV7_EXPAND_TABLES,
+  uuidv7ExpandConvergenceStatements,
+  uuidv7ExpandSql,
+} from '../../../packages/client/src/db/uuidv7-expand-sql';
 import { auditDbSources, LEGACY_SERIAL_TABLES } from '../../scripts/db-audit';
 
 /**
- * Issue #305: UUIDv7 for new user-visible tables. The 33 existing
+ * Issue #305: UUIDv7 for new user-visible tables. The 32 remaining
  * serial PKs are a ratchet (allowlist in .dev/scripts/db-audit.ts) that
  * only shrinks; new tables use uuidv7PrimaryKey().
  */
@@ -88,9 +92,9 @@ export const ${name} = pgTable(
 });
 
 describe('db-audit UUIDv7 ratchet', () => {
-  test('legacy serial table passes; ratchet is exactly 33', () => {
-    expect(LEGACY_SERIAL_TABLES.length).toBe(33);
-    expect(new Set(LEGACY_SERIAL_TABLES).size).toBe(33);
+  test('legacy serial table passes; ratchet is exactly 32', () => {
+    expect(LEGACY_SERIAL_TABLES.length).toBe(32);
+    expect(new Set(LEGACY_SERIAL_TABLES).size).toBe(32);
     const result = auditDbSources(
       [table('diagrams', "id: serial('id').primaryKey(),")],
       ['diagrams'],
@@ -195,7 +199,26 @@ export const widgets = pgTable(
     ]);
   });
 
-  test('real schema: 33/33 legacy serial PKs, zero errors', () => {
+  test('composite PK / unique constraint first column counts as indexed', () => {
+    const src = `
+export const members = pgTable(
+  'members',
+  {
+    workspaceId: workspaceIdColumn(),
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    service: text('service').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.userId] }),
+    unique('members_user_service_unique').on(table.userId, table.service),
+  ],
+);
+`;
+    expect(auditDbSources([{ file: 'schema.ts', src }], []).errors).toEqual([]);
+  });
+
+  test('real schema: 32/32 legacy serial PKs, zero errors', () => {
     const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
     const sources = [
       ...readdirSync(dir)
@@ -210,8 +233,8 @@ export const widgets = pgTable(
     ];
     const result = auditDbSources(sources);
     expect(result.errors).toEqual([]);
-    expect(result.serialCount).toBe(33);
-    expect(result.tableCount).toBeGreaterThan(33);
+    expect(result.serialCount).toBe(32);
+    expect(result.tableCount).toBeGreaterThan(32);
   });
 });
 
@@ -302,12 +325,14 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
     expect(sqlStatements(migration)).toEqual(sqlStatements(uuidv7ExpandSql('video_bookmarks')));
   });
 
-  test('chat_messages carries the expand column beside its serial PK', () => {
-    expect(agentMessages.id.columnType).toBe('PgSerial');
+  test('chat_messages contract: UUIDv7 PK + sender_id (§12)', () => {
+    expect(agentMessages.id.columnType).toBe('PgUUID');
     expect(agentMessages.id.primary).toBe(true);
-    expect(agentMessages.uuidId.columnType).toBe('PgUUID');
-    expect(agentMessages.uuidId.notNull).toBe(false);
-    expect(isUuidv7(String(agentMessages.uuidId.defaultFn?.()))).toBe(true);
+    expect(agentMessages.id.notNull).toBe(true);
+    expect(isUuidv7(String(agentMessages.id.defaultFn?.()))).toBe(true);
+    expect(agentMessages.senderId.columnType).toBe('PgText');
+    expect(agentMessages.senderId.notNull).toBe(true);
+    // Expand migration 0022 stays the generated expand SQL, verbatim.
     const migration = readFileSync(
       path.resolve(
         import.meta.dir,
@@ -315,11 +340,7 @@ describe('serial -> UUIDv7 expand phase (row 67)', () => {
       ),
       'utf8',
     );
-    // The checked-in migration is exactly the generated expand SQL,
-    // statement for statement.
     expect(sqlStatements(migration)).toEqual(sqlStatements(uuidv7ExpandSql('chat_messages')));
-    const verbs = sqlStatements(migration).map((statement) => statement.split(' ')[0]);
-    expect(verbs).toEqual(['ALTER', 'UPDATE', 'CREATE']);
   });
 
   test('diagrams carries the expand column beside its serial PK', () => {
@@ -397,5 +418,64 @@ export const widgets = pgTable(
 );
 `;
     expect(auditDbSources([{ file: 'schema.ts', src }], []).errors).toEqual([]);
+  });
+});
+
+describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
+  test('expand registry is exactly the 32-table legacy ratchet', () => {
+    expect(UUIDV7_EXPAND_TABLES.map(({ table }) => table).sort()).toEqual(
+      [...LEGACY_SERIAL_TABLES].sort(),
+    );
+    // music_history backfills from played_at (no created_at); every
+    // other table from created_at.
+    expect(
+      UUIDV7_EXPAND_TABLES.filter(({ timestampColumn }) => timestampColumn !== 'created_at'),
+    ).toEqual([{ table: 'music_history', timestampColumn: 'played_at' }]);
+  });
+
+  test('every legacy table schema carries the expand column + unique index', () => {
+    const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
+    const sources = [
+      ...readdirSync(dir)
+        .filter((f) => f.endsWith('-schema.ts'))
+        .map((file) => readFileSync(path.join(dir, file), 'utf8')),
+      ...readdirSync(path.join(dir, 'tables'))
+        .filter((f) => f.endsWith('.ts'))
+        .map((file) => readFileSync(path.join(dir, 'tables', file), 'utf8')),
+    ].join('\n');
+    for (const { table } of UUIDV7_EXPAND_TABLES) {
+      const block = sources.slice(sources.indexOf(`pgTable(\n  '${table}'`));
+      const tableBlock = block.slice(0, block.indexOf('\nexport const', 1));
+      expect(tableBlock, table).toContain('uuidId: uuidv7ExpandColumn()');
+      expect(tableBlock, table).toContain(`uniqueIndex('${table}_uuid_id_idx').on(table.uuidId)`);
+    }
+  });
+
+  test('migration 0043 is exactly the generated convergence, trigger per table', () => {
+    const migration = readFileSync(
+      path.resolve(
+        import.meta.dir,
+        '../../../packages/server/src/db/migrations/0047_serial_pk_uuidv7_expand.sql',
+      ),
+      'utf8',
+    );
+    const strip = (statements: string[]) =>
+      statements.map((statement) => statement.replace(/;$/, ''));
+    // chat_messages contracted to its UUIDv7 PK (migration 0050), so
+    // the live convergence covers the remaining 32 legacy tables;
+    // every generated statement is one the expand migration ran.
+    const migrationStatements = new Set(strip(sqlStatements(migration)));
+    for (const statement of strip(sqlStatements(uuidv7ExpandConvergenceStatements().join(';\n')))) {
+      expect(migrationStatements.has(statement)).toBe(true);
+    }
+    const triggers = uuidv7ExpandConvergenceStatements().filter((statement) =>
+      statement.startsWith('CREATE TRIGGER'),
+    );
+    expect(triggers).toHaveLength(32);
+    for (const { table } of UUIDV7_EXPAND_TABLES) {
+      expect(triggers.some((statement) => statement.includes(`"${table}_mint_uuid_id"`))).toBe(
+        true,
+      );
+    }
   });
 });

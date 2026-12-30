@@ -42,6 +42,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { fetchUpstream } from './fetch-upstream';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 import { assertStreamUrlAllowed, fetchGuardedText } from './video-network';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -106,25 +107,27 @@ async function soapCall(
   args: Record<string, string | number>,
 ): Promise<string> {
   const url = await assertStreamUrlAllowed(controlUrl);
-  const response = await fetch(url, {
+  const response = await fetchUpstream(url.href, {
     method: 'POST',
-    headers: {
-      'content-type': 'text/xml; charset="utf-8"',
-      soapaction: soapActionHeader(serviceType, action),
-      'user-agent': 'Dockflow/1.0',
-    },
-    body: buildSoapEnvelope(serviceType, action, args),
-    redirect: 'manual',
-    signal: AbortSignal.timeout(15_000),
+    headers: [
+      ['content-type', 'text/xml; charset="utf-8"'],
+      ['soapaction', soapActionHeader(serviceType, action)],
+      ['user-agent', 'Dockflow/1.0'],
+    ],
+    body: new TextEncoder().encode(buildSoapEnvelope(serviceType, action, args)),
+    followRedirects: false,
+    timeoutMs: 15_000,
+    maxBytes: 1024 * 1024,
+    policy: { allowPrivateNetwork: true, allowLoopback: true },
   }).catch((cause: unknown) => {
     throw new TRPCError({
       code: 'BAD_GATEWAY',
       message: `Renderer ${action} failed: ${cause instanceof Error ? cause.message : String(cause)}`,
     });
   });
-  const text = (await response.text()).slice(0, 1024 * 1024);
+  const text = new TextDecoder().decode(response.body);
   const fault = parseSoapFault(text);
-  if (!response.ok || fault) {
+  if (response.status < 200 || response.status >= 300 || fault) {
     throw new TRPCError({
       code: 'BAD_GATEWAY',
       message: fault ?? `Renderer ${action} failed: HTTP ${response.status}`,
