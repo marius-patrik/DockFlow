@@ -54,6 +54,7 @@ import {
   openThemePicker,
   themePickerOutcome,
 } from '@dockflow/client/lib/vscode-theme-picker';
+import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -279,40 +280,31 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * Theme picker with live preview (VS Code parity §17): drive one
-   * picker session step over the bundled colour / file-icon /
-   * product-icon entries — highlight previews without persisting,
-   * commit applies, cancel reverts to the theme in effect on open.
+   * TextMate token colours (VS Code parity §17): resolve a theme's
+   * `tokenColors` rules against one token's scope stack —
+   * descendant/exclusion selectors, TextMate ranking, independent
+   * foreground/background/fontStyle cascade, named refusals.
    */
-  themePicker: protectedProcedure
+  tokenStyle: protectedProcedure
     .input(
       z.object({
-        kind: z.enum(['color', 'fileIcon', 'productIcon']),
-        currentId: z.string().max(200),
-        highlightedId: z.string().max(200).optional(),
-        move: z.number().int().min(-100).max(100).optional(),
-        query: z.string().max(200).optional(),
-        action: z.enum(['preview', 'commit', 'cancel']).default('preview'),
+        rules: z
+          .array(
+            z.object({
+              name: z.string().max(200).optional(),
+              scope: z
+                .union([z.string().max(2000), z.array(z.string().max(2000)).max(64)])
+                .optional(),
+              settings: z.object({
+                foreground: z.string().max(64).optional(),
+                background: z.string().max(64).optional(),
+                fontStyle: z.string().max(200).optional(),
+              }),
+            }),
+          )
+          .max(1024),
+        scopeStack: z.array(z.string().max(500)).max(64),
       }),
     )
-    .mutation(({ input }) => {
-      let session = openThemePicker(
-        input.kind,
-        bundledThemePickerEntries(input.kind),
-        input.currentId,
-      );
-      if (input.highlightedId) session = highlightTheme(session, input.highlightedId);
-      if (input.move) session = moveThemeHighlight(session, input.move);
-      if (input.action === 'commit') session = commitThemePicker(session);
-      if (input.action === 'cancel') session = cancelThemePicker(session);
-      return {
-        entries: filterThemePickerEntries(session.entries, input.query ?? ''),
-        originalId: session.originalId,
-        highlightedId: session.highlightedId,
-        committedId: session.committedId,
-        closed: session.closed,
-        issues: session.issues,
-        outcome: themePickerOutcome(session),
-      };
-    }),
+    .mutation(({ input }) => resolveTokenStyle(input.rules, input.scopeStack)),
 });
