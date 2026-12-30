@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import {
   docUpdates,
@@ -303,7 +304,7 @@ describe('outbox catch-up (§22)', () => {
 });
 
 describe('kind-panel delete is trash, not hard delete (§11)', () => {
-  test('kind source tables are hard-deleted only by purge paths', () => {
+  test('kind source tables are hard-deleted only by purge paths', async () => {
     const serverSrc = join(import.meta.dir, '../../../packages/server/src');
     const files = readdirSync(serverSrc, { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.ts'))
@@ -312,11 +313,21 @@ describe('kind-panel delete is trash, not hard delete (§11)', () => {
     // recovery-snapshot discard are the explicit delete-forever
     // paths; every kind panel delete trashes the node instead.
     const purgePaths = new Set(['node-trash-purge-kind-source-rows.ts', 'cad-documents.ts']);
+    const scanned = files.filter((file) => !purgePaths.has(relative(serverSrc, file)));
+    const contents = await Promise.all(scanned.map((file) => readFile(file, 'utf8')));
     const offenders: string[] = [];
-    for (const file of files) {
+    for (const [index, file] of scanned.entries()) {
       const rel = relative(serverSrc, file);
-      if (purgePaths.has(rel)) continue;
-      const content = readFileSync(file, 'utf8');
+      let content = contents[index] ?? '';
+      if (rel === 'node-trash.ts') {
+        // The monolith still carries purgeKindSourceRows beside
+        // trash/restore: exempt only that purge function, so a hard
+        // delete anywhere else in the file still offends. Missing
+        // markers leave the content whole and fail loud below.
+        const start = content.indexOf('async function purgeKindSourceRows');
+        const end = content.indexOf('\nasync function purgeNodeIds', start);
+        if (start >= 0 && end > start) content = content.slice(0, start) + content.slice(end);
+      }
       for (const match of content.matchAll(
         /\.delete\((?:documentStates|diagrams|presentations|sheetWorkbooks|illustratorDocuments|cadDesigns|blenderScenes)\)/g,
       )) {

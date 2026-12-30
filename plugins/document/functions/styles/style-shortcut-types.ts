@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '../../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type { ParagraphFormat } from '../paragraph-format';
 import type { StyleCharacter, StyleTextAlign } from './document-styles';
 

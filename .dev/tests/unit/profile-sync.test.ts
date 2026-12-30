@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { resolveSyncedValue } from '@dockflow/lib/profile-sync/resolve-synced-value';
+import { SYNCED_SETTING_KEYS } from '@dockflow/lib/profile-sync/synced-setting-keys';
+import { mergeWithDefaults } from '@dockflow/lib/settings';
 import { decideWorkspaceLayoutSync } from '@dockflow/plugin-3d/functions/decide-workspace-layout-sync';
 import { extractWorkspaceLayout } from '@dockflow/plugin-3d/functions/extract-workspace-layout';
 import { parseBlenderLayoutSettings } from '@dockflow/plugin-3d/functions/layout-settings';
@@ -19,9 +22,6 @@ import { parseView3dPresentation } from '@dockflow/plugin-pcb/functions/view3d-p
 import { withSimulationSetupsForProject } from '@dockflow/plugin-pcb/functions/with-simulation-setups-for-project';
 import { parseZoneRefillPolicy } from '@dockflow/plugin-pcb/functions/zone-refill-policy-settings';
 import { parseIllustratorWorkspaceSettings } from '@dockflow/plugin-vector/functions/illustrator/workspace-settings';
-import { resolveSyncedValue } from '@/lib/profile-sync/resolve-synced-value';
-import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
-import { mergeWithDefaults } from '@/lib/settings';
 
 describe('per-account synced panel state', () => {
   test('synced keys survive the settings merge (Postgres record round-trip)', () => {

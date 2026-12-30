@@ -1,6 +1,6 @@
-import { browserBookmarks } from '../db/browser-schema';
 import { and, desc, eq, gt, lt, or } from 'drizzle-orm';
-import type { requireDb } from '../procedure';
+import { browserBookmarks } from '../db/browser-schema';
+import type { requireDb } from '../require-db';
 import { browserBookmarkKeysetPage } from './browser-bookmark-keyset-page';
 import { decodeBrowserBookmarkCursor } from './decode-browser-bookmark-cursor';
 

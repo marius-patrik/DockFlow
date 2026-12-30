@@ -86,12 +86,13 @@ describe('compaction policy (settings, not a gate)', () => {
         'database.docSnapshotUpdateThreshold': 5,
         'database.docSnapshotByteThreshold': 2048,
         'database.docSnapshotPruneUpdates': true,
+        'database.docUpdateCoalesceMs': 250,
       }),
     ).toEqual({
       updateThreshold: 5,
       byteThreshold: 2048,
       pruneUpdates: true,
-      docUpdateCoalesceMs: 0,
+      docUpdateCoalesceMs: 250,
     });
     expect(
       resolveDocSnapshotPolicy({ 'database.docSnapshotUpdateThreshold': 0 }).updateThreshold,

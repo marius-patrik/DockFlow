@@ -7,7 +7,7 @@
  */
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { foldDiacritics } from './music-accessibility';
+import { foldDiacritics } from '@dockflow/lib/fold-diacritics';
 
 function safeParse(raw: string): unknown {
   try {

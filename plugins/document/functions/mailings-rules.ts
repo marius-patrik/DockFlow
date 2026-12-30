@@ -32,7 +32,7 @@
  * never silent blanks. Pure: prompt UI and ribbon wiring remain.
  */
 
-import { omitUndefined } from '../omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addressBlock,
   greetingLine,

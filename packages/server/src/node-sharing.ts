@@ -10,7 +10,7 @@ import {
   shareLinks,
   workspaceMembers,
 } from './db/schema';
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 
 /**
  * Node sharing mechanism (database.md §1): grants and hashed-token

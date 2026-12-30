@@ -1,5 +1,3 @@
-import { SHEET_NUMBER_FORMATS } from '@dockflow/plugin-sheet/functions/sheet-format';
-
-export function patternFor(numberFormat: string): string {
-  return SHEET_NUMBER_FORMATS.find((f) => f.id === numberFormat)?.pattern ?? numberFormat;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-sheet
+ * (plugin extraction). Import from '@dockflow/plugin-sheet/functions/sheet-format-pattern-for' in new code. */
+export * from '@dockflow/plugin-sheet/functions/sheet-format-pattern-for';

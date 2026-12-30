@@ -1,4 +1,4 @@
-import { omitUndefined } from '../omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type { SheetWorkbook } from '../sheet-model';
 import { chartInfo } from './chart-info';
 import { clone } from './clone';

@@ -1,4 +1,3 @@
-/** Quote a sheet name for use as a formula prefix when needed. */
-export function quoteSheetName(name: string): string {
-  return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(name) ? name : `'${name.replace(/'/g, "''")}'`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-sheet
+ * (plugin extraction). Import from '@dockflow/plugin-sheet/functions/quote-sheet-name' in new code. */
+export * from '@dockflow/plugin-sheet/functions/quote-sheet-name';

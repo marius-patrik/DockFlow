@@ -10,12 +10,10 @@
  * ffmpeg run and the panel consent/keep UI are the wiring that
  * consumes this plan; nothing here fakes them.
  */
-import {
-  adaptiveProfile,
-  classifyAudioFormat,
-  type TranscodeProfile,
-  transcodePlan,
-} from './music-formats';
+import { adaptiveProfile } from './adaptive-profile';
+import { classifyAudioFormat } from './classify-audio-format';
+import type { TranscodeProfile } from './music-formats';
+import { transcodePlan } from './transcode-plan';
 
 /** Formats Safari plays natively although the catalogue routes them to
  *  server transcode for other browsers, and vice versa. */

@@ -24,5 +24,11 @@ export function resolveDocSnapshotPolicy(
       67_108_864,
     ),
     pruneUpdates: data?.['database.docSnapshotPruneUpdates'] === true,
+    docUpdateCoalesceMs: boundedInt(
+      data?.['database.docUpdateCoalesceMs'],
+      DOC_SNAPSHOT_DEFAULT_POLICY.docUpdateCoalesceMs,
+      0,
+      3_600_000,
+    ),
   };
 }

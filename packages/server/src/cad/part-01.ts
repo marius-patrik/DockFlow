@@ -1,7 +1,16 @@
 /** cad router procedures, part 1 of 4 — merged by ../cad.ts. */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { explodeAssembly } from '@dockflow/plugin-cad/functions/assembly';
 import { enrichBodyResults } from '@dockflow/plugin-cad/functions/bodies';
+import type {
+  CadConstraint,
+  CadDesign,
+  CadMassProperties,
+  CadRecomputeResult,
+  CadSimulationStudy,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import { CAD_COLLAB_PREFIX } from '@dockflow/plugin-cad/functions/collaboration';
 import { splitDecalAcrossChain } from '@dockflow/plugin-cad/functions/decal-chain';
 import { CAD_RECOVERY_PREFIX } from '@dockflow/plugin-cad/functions/documents';
@@ -33,21 +42,11 @@ import {
   SIMULATION_STUDY_TYPES,
 } from '@dockflow/plugin-cad/functions/simulation';
 import { CAD_VERSION_PREFIX } from '@dockflow/plugin-cad/functions/versioning';
-import type {
-  CadConstraint,
-  CadDesign,
-  CadMassProperties,
-  CadRecomputeResult,
-  CadSimulationStudy,
-} from '@dockflow/plugin-cad/functions/cad-types';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { assemblyRequest } from '../assembly-request';
-import { hasAssembly } from '../has-assembly';
+import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import {
   assertCadCanSave,
   recordCadSaveActivity,
@@ -69,8 +68,10 @@ import { CREATOR_PAGE_DEFAULT, creatorListInput } from '../creator-list-input';
 import { creatorListWhere } from '../creator-list-where';
 import { cadDesigns } from '../db/schema';
 import { decodeCreatorCursor } from '../decode-creator-cursor';
+import { hasAssembly } from '../has-assembly';
 import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
-import { protectedProcedure, requireDb } from '../procedure';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { solveSketchPlanegcs } from './planegcs-solve';
 import {
   findStudy,

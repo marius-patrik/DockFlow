@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type { SheetTable, SheetTableColumn } from '../sheet-model';
 
 export type TableTotalFunction = NonNullable<SheetTableColumn['totalFunction']>;

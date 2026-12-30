@@ -15,15 +15,25 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
-import { nodePermissionCache } from './node-permissions';
-import { lockNodeSiblingScope } from './node-sibling-name';
-import { type NodeBackfillKind } from './nodes-backfill';
-import type { requireDb } from './procedure';
 import { docUpdates, docVersions } from './db/doc-log-schema';
 import { documentStates } from './db/document-schema';
-import { blenderScenes, cadDesigns, diagrams, fileVersions, illustratorDocuments, mediaDerivatives, nodes, presentations, sheetWorkbooks } from './db/schema';
+import {
+  blenderScenes,
+  cadDesigns,
+  diagrams,
+  fileVersions,
+  illustratorDocuments,
+  mediaDerivatives,
+  nodes,
+  presentations,
+  sheetWorkbooks,
+} from './db/schema';
 import { searchChunks } from './db/search-schema';
 import { legacyNodeId } from './legacy-node-id';
+import { nodePermissionCache } from './node-permissions';
+import { lockNodeSiblingScope } from './node-sibling-name';
+import type { NodeBackfillKind } from './nodes-backfill';
+import type { requireDb } from './require-db';
 
 /**
  * Node soft delete (database.md §11): `nodes.deleted_at` is the trash

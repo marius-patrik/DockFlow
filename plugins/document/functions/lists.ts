@@ -103,3 +103,9 @@ export const NUMFMT: Record<string, string> = {
   bullet: 'bullet',
   none: 'none',
 };
+
+export {
+  type CaptionNumberStyle,
+  type NumberedBlockResult,
+  numberDocumentBlocks,
+} from './number-document-blocks';

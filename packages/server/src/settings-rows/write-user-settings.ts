@@ -1,12 +1,9 @@
-import { userSettings } from '../db/schema';
-import {
-  assertReadableSchemaVersion,
-  CURRENT_PAYLOAD_SCHEMA_VERSION,
-} from '../db/schema-version';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { assertRecordVersionCurrent } from '../assert-record-version-current';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
-import type { requireDb } from '../procedure';
+import { userSettings } from '../db/schema';
+import { assertReadableSchemaVersion, CURRENT_PAYLOAD_SCHEMA_VERSION } from '../db/schema-version';
+import type { requireDb } from '../require-db';
 import { assembleSettingsObject } from './assemble-settings-object';
 import { diffSettingsObject } from './diff-settings-object';
 import { SETTINGS_VERSION_KEY } from './settings-version-key';

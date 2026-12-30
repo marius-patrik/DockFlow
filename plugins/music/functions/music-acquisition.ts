@@ -12,7 +12,7 @@
  * downloadable flag permits it, anything else (unstated, all rights
  * reserved, stream-only) needs the user's rights attestation.
  */
-import { foldCatalogueText } from './fold-catalogue-text';
+import { foldCatalogueText } from '@dockflow/lib/fold-catalogue-text';
 
 // ------------------------------------------------------------ classify
 

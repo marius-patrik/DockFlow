@@ -22,7 +22,7 @@
  * Extension ids are case-insensitive (`publisher.name`) and
  * normalise to lowercase.
  */
-import { omitUndefined } from './omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 export type ExtensionDetailTab = 'details' | 'contributions' | 'changelog' | 'dependencies';
 

@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type { SheetChart, SheetChartType } from '../sheet-model';
 
 export const CHART_TYPES: SheetChartType[] = [

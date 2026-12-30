@@ -1,5 +1,3 @@
-/** Lowercase + strip diacritics so "yzomandias" matches "Yzomandias" and
- *  Czech/Slovak titles match without accents. */
-export function foldLibraryText(value: string): string {
-  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (plugin extraction). Import from '@dockflow/lib/fold-library-text' in new code. */
+export * from '@dockflow/lib/fold-library-text';

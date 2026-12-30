@@ -6,7 +6,7 @@
  * transcript JSON/plain). No DOM here so the panel, the server
  * procedures and the tests share one engine.
  */
-import { foldDiacritics } from './fold-diacritics';
+import { foldDiacritics } from '@dockflow/lib/fold-diacritics';
 export type MusicPaletteId = 'artwork' | 'accent' | 'okabe-ito' | 'tol-bright' | 'monochrome';
 export type MusicMotionPref = 'system' | 'reduced' | 'full';
 export interface MusicAccessibilityPrefs {

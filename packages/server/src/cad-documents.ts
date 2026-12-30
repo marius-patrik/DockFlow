@@ -1,4 +1,3 @@
-import { cadDesigns } from './db/schema';
 import type { CadDesign, CadDocumentMeta } from '@dockflow/plugin-cad/functions/cad-types';
 import { isCadCollabRowName } from '@dockflow/plugin-cad/functions/collaboration';
 import {
@@ -21,10 +20,12 @@ import { z } from 'zod';
 import { designInput, documentMetaInput } from './cad-input';
 import { syncCadProject } from './cad-project-metadata';
 import { creatorListWhere } from './creator-list-where';
+import { cadDesigns } from './db/schema';
+import { legacyNodeId } from './legacy-node-id';
 import { restoreNode } from './node-trash';
 import { removeNodeIdentity, syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
-import { protectedProcedure, requireDb, t } from './procedure';
-import { legacyNodeId } from './legacy-node-id';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 
 /**
  * Documents & projects procedures (Fusion parity §1): templates,

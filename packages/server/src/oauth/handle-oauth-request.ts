@@ -10,17 +10,17 @@ import {
   oauthRefreshTokens,
 } from '../db/oauth-grant-schema';
 import { workspaceMembers, workspaces } from '../db/workspace-schema';
-import { normalizeMcpTokenScopes } from '../mcp/normalize-mcp-token-scopes';
-import { requireDb } from '../procedure';
-import { workspaceRoleAtLeast } from '../workspace-rls';
-import { parseOauthScopes } from './parse-oauth-scopes';
-import { validateRedirectUri } from './validate-redirect-uri';
-import { verifyPkce } from './verify-pkce';
 import { getServerConfig } from '../get-server-config';
 import { createMcpTokenSecret } from '../mcp/create-mcp-token-secret';
 import { hashMcpToken } from '../mcp/hash-mcp-token';
 import { mcpTokenPrefix } from '../mcp/mcp-token-prefix';
+import { normalizeMcpTokenScopes } from '../mcp/normalize-mcp-token-scopes';
+import { requireDb } from '../require-db';
+import { workspaceRoleAtLeast } from '../workspace-rls';
 import { writeAuditAndOutbox } from '../write-audit-and-outbox';
+import { parseOauthScopes } from './parse-oauth-scopes';
+import { validateRedirectUri } from './validate-redirect-uri';
+import { verifyPkce } from './verify-pkce';
 
 /**
  * OAuth 2.1 authorization server for MCP/API access (database.md

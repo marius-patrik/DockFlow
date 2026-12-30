@@ -12,7 +12,7 @@
  * headers, error/formula cells, dropped binary columns and caps
  * all surface in `issues`.
  */
-import { omitUndefined } from '../omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { normalizeRecipientTable, parseRecipientText, type RecipientTable } from './mailings';
 import {
   classifyExistingList,

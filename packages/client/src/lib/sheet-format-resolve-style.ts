@@ -1,13 +1,3 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-
-export function resolveStyle(
-  workbook: SheetWorkbook,
-  cell: { s?: string | Record<string, unknown> | undefined } | undefined,
-): Record<string, unknown> {
-  if (!cell?.s) return {};
-  if (typeof cell.s === 'string') {
-    const found = workbook.styles[cell.s];
-    return found && typeof found === 'object' ? { ...(found as Record<string, unknown>) } : {};
-  }
-  return { ...cell.s };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-sheet
+ * (plugin extraction). Import from '@dockflow/plugin-sheet/functions/sheet-format-resolve-style' in new code. */
+export * from '@dockflow/plugin-sheet/functions/sheet-format-resolve-style';

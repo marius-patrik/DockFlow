@@ -1,21 +1,19 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { setCurrentAccount } from '@dockflow/lib/account-epoch';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { appendVersion } from '@dockflow/lib/version-history/append-version';
+import { parseVersions } from '@dockflow/lib/version-history/parse-versions';
+import { loadVersions, recordVersion } from '@dockflow/lib/version-history/version-history-store';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 
-import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import { buildBackupExport } from '../../../packages/client/src/lib/backup/build-backup-export';
 import { verifyBackupRestore } from '../../../packages/client/src/lib/backup/verify-backup-restore';
-import { setCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
+import { setCurrentAccount as setClientCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
 import { resolveTrashRetentionDays } from '../../../packages/client/src/lib/trash-retention/resolve-trash-retention-days';
-import { appendVersion } from '../../../packages/client/src/lib/version-history/append-version';
-import { parseVersions } from '../../../packages/client/src/lib/version-history/parse-versions';
-import {
-  loadVersions,
-  recordVersion,
-} from '../../../packages/client/src/lib/version-history/version-history-store';
 import { conversationsRouter } from '../../../packages/server/src/agent/conversation-procedures';
 import { backupRouter } from '../../../packages/server/src/backup';
 import { conversations } from '../../../packages/server/src/db/tables/conversations';
@@ -23,6 +21,13 @@ import { trashRetentionDaysForUser } from '../../../packages/server/src/file-tra
 import { tsStructure } from '../../scripts/ts-structure';
 
 const root = path.join(import.meta.dir, '../../..');
+// The lib mirror/version-history trio and the client backup export
+// read separate account-epoch copies during the strangler split, so
+// the fixture drives both to the same signed-in account.
+const setAccount = (userId: string | null) => {
+  setCurrentAccount(userId);
+  setClientCurrentAccount(userId);
+};
 const structure = (rel: string) => tsStructure(readFileSync(path.join(root, rel), 'utf8'));
 
 /** In-memory localStorage so mirror/version behaviour runs for real. */
@@ -39,10 +44,10 @@ beforeEach(() => {
       return store.size;
     },
   } as Storage;
-  setCurrentAccount('user-a');
+  setAccount('user-a');
 });
 afterEach(() => {
-  setCurrentAccount(null);
+  setAccount(null);
 });
 
 describe('version history ring (§12)', () => {
@@ -87,7 +92,7 @@ describe('version history ring (§12)', () => {
       'dockflow-versions:profile:active:user-a',
     ]);
     expect(loadVersions('document', 'doc-1').map((entry) => entry.label)).toEqual(['first']);
-    setCurrentAccount('user-b');
+    setAccount('user-b');
     expect(loadVersions('document', 'doc-1')).toEqual([]);
     expect(loadVersions('profile', 'active')).toEqual([]);
   });
@@ -95,7 +100,7 @@ describe('version history ring (§12)', () => {
   test('document, diagram and profile surfaces record and restore versions', () => {
     const recordCalls = (rel: string) =>
       structure(rel).calls.filter((call) => call.startsWith('recordVersion'));
-    expect(recordCalls('packages/client/src/panels/document-save.ts')).toEqual([
+    expect(recordCalls('plugins/document/components/document-save.ts')).toEqual([
       "recordVersion('document')",
     ]);
     expect(recordCalls('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([
@@ -106,7 +111,7 @@ describe('version history ring (§12)', () => {
     ]);
     const dialogTags = (rel: string) =>
       structure(rel).jsxTags.filter((tag) => tag === 'VersionHistoryDialog');
-    expect(dialogTags('packages/client/src/panels/DocumentPanel.tsx')).toEqual([
+    expect(dialogTags('plugins/document/components/DocumentPanel.tsx')).toEqual([
       'VersionHistoryDialog',
     ]);
     expect(dialogTags('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([
@@ -181,7 +186,7 @@ describe('chat trash (§12)', () => {
   });
 
   test('agent panel wires trash query, restore, delete-forever and the undo toast', () => {
-    const panel = structure('packages/client/src/panels/AgentPanel.tsx');
+    const panel = structure('plugins/agent/components/AgentPanel.tsx');
     expect(
       panel.calls.filter((call) =>
         /conversations\.(trash|restore|deleteForever|delete)\b/.test(call),
@@ -197,7 +202,7 @@ describe('chat trash (§12)', () => {
     expect(
       panel.stringLiterals.filter((literal) => literal.includes('conversationTrashed')),
     ).toEqual(['dataLoss.conversationTrashed']);
-    const sidebar = structure('packages/client/src/components/agent/conversation-sidebar.tsx');
+    const sidebar = structure('plugins/agent/components/agent/conversation-sidebar.tsx');
     expect(sidebar.calls.filter((call) => call.startsWith('trashedConversations'))).toEqual([
       'trashedConversations.map',
     ]);
@@ -209,7 +214,7 @@ describe('chat trash (§12)', () => {
 
 describe('workspace backup (§12)', () => {
   test('export carries the server section; verify surfaces it for restore', () => {
-    setCurrentAccount('alice');
+    setAccount('alice');
     try {
       const backup = buildBackupExport(
         [
@@ -230,7 +235,7 @@ describe('workspace backup (§12)', () => {
         expect(verified.entries).toEqual([['dockflow-settings:alice', '{"a":1}']]);
       }
     } finally {
-      setCurrentAccount(null);
+      setAccount(null);
     }
   });
 
@@ -258,8 +263,8 @@ describe('workspace backup (§12)', () => {
       './db/schema:userSettings',
       './db/staged-bulk-insert:stagedBulkInsert',
       './procedure:protectedProcedure',
-      './procedure:requireDb',
       './procedure:t',
+      './require-db:requireDb',
       './settings-rows/read-user-setting-values:readUserSettingValues',
       './settings-rows/read-user-settings:readUserSettings',
       './settings-rows/write-user-settings:writeUserSettings',
@@ -267,6 +272,7 @@ describe('workspace backup (§12)', () => {
       'drizzle-orm:asc',
       'drizzle-orm:eq',
       'drizzle-orm:inArray',
+      'drizzle-orm:sql',
       'zod:z',
     ]);
     expect(
@@ -281,10 +287,10 @@ describe('account mirror scoping (§12)', () => {
   test('mirrors isolate accounts, adopt legacy copies once, remove only their own', () => {
     writeScopedMirror('dockflow-diagram', 'a-value');
     expect([...store.entries()]).toEqual([['dockflow-diagram:user-a', 'a-value']]);
-    setCurrentAccount('user-b');
+    setAccount('user-b');
     expect(readScopedMirror('dockflow-diagram')).toBeNull();
     writeScopedMirror('dockflow-diagram', 'b-value');
-    setCurrentAccount('user-a');
+    setAccount('user-a');
     expect(readScopedMirror('dockflow-diagram')).toBe('a-value');
     // Pre-scoping legacy copy is adopted into the first account that
     // reads it and removed, so a later account never sees it.
@@ -304,22 +310,22 @@ describe('account mirror scoping (§12)', () => {
     const write = '@dockflow/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
     const readClient = '@/lib/account-mirror/read-scoped-mirror:readScopedMirror';
     const writeClient = '@/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
-    expect(mirrorImports('plugins/diagram/components/flow/diagram-storage.ts')).toEqual([
-      read,
-      write,
-    ]);
-    expect(mirrorImports('packages/client/src/components/slide/load-local-slide-deck.ts')).toEqual([
+    expect(mirrorImports('plugins/diagram/components/flow/load-local-diagrams.ts')).toEqual([
       readClient,
     ]);
-    expect(mirrorImports('packages/client/src/components/slide/persist-slide-deck.ts')).toEqual([
+    expect(mirrorImports('plugins/diagram/components/flow/save-local-diagrams.ts')).toEqual([
       writeClient,
     ]);
+    expect(mirrorImports('plugins/slide/components/slide/load-local-slide-deck.ts')).toEqual([
+      read,
+    ]);
+    expect(mirrorImports('plugins/slide/components/slide/persist-slide-deck.ts')).toEqual([write]);
     expect(mirrorImports('plugins/sheet/components/SheetPanel/use-sheet-panel.tsx')).toEqual([
       read,
       write,
     ]);
     expect(mirrorImports('plugins/vector/components/illustrator-state.ts')).toEqual([read, write]);
-    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([writeClient]);
+    expect(mirrorImports('plugins/3d/components/BlenderPanel.tsx')).toEqual([write]);
     expect(mirrorImports('packages/lib/src/settings-history/settings-history-store.ts')).toEqual([
       '../account-mirror/read-scoped-mirror:readScopedMirror',
       '../account-mirror/write-scoped-mirror:writeScopedMirror',

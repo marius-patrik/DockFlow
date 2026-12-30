@@ -1,18 +1,35 @@
 /** document router procedures, part 3 of 3 — merged by ../document.ts. */
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { documentStates } from '../db/document-schema';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { BUILTIN_LIST_STYLES, MULTILEVEL_GALLERY, numberDocumentBlocks } from '@dockflow/plugin-document/functions/lists';
+import { abstractNumXml } from '@dockflow/plugin-document/functions/abstract-num-xml';
+import { applyNumberingValue } from '@dockflow/plugin-document/functions/apply-numbering-value';
+import { levelMarker } from '@dockflow/plugin-document/functions/level-marker';
+import {
+  BUILTIN_LIST_STYLES,
+  MULTILEVEL_GALLERY,
+  numberDocumentBlocks,
+} from '@dockflow/plugin-document/functions/lists';
+import { normalizeMultilevel } from '@dockflow/plugin-document/functions/normalize-multilevel';
+import { outlineNumber } from '@dockflow/plugin-document/functions/outline-number';
+import { parseAbstractNumXml } from '@dockflow/plugin-document/functions/parse-abstract-num-xml';
+import { promoteDemote } from '@dockflow/plugin-document/functions/promote-demote';
+import { removeListStyle } from '@dockflow/plugin-document/functions/remove-list-style';
 import { normalizeStyleSets } from '@dockflow/plugin-document/functions/style-sets/normalize-style-sets';
 import { normalizeCustomStyles } from '@dockflow/plugin-document/functions/styles';
+import { upsertListStyle } from '@dockflow/plugin-document/functions/upsert-list-style';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { appendDocUpdate } from '../append-doc-update';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
+import { compactDocNode } from '../compact-doc-node';
+import { convertToPdf } from '../convert-to-pdf';
 import { creatorKeysetPage } from '../creator-keyset-page';
 import { creatorListInput } from '../creator-list-input';
 import { creatorListWhere } from '../creator-list-where';
+import { documentStates } from '../db/document-schema';
 import { decodeCreatorCursor } from '../decode-creator-cursor';
 import {
   docSnapshotPolicyForUser,
@@ -20,12 +37,22 @@ import {
 } from '../document-snapshot-procedures';
 import { PANDOC_FORMATS } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
+import { remoteExists } from '../hosts/remote-exists';
+import { remoteReadBytes } from '../hosts/remote-read-bytes';
+import { remoteWriteBytes } from '../hosts/remote-write-bytes';
+import { isBinaryPandocFormat } from '../is-binary-pandoc-format';
+import { missingToolMessage } from '../missing-tool-message';
 import { syncDocumentSubtype } from '../node-subtypes';
 import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
+import { pandocConvert } from '../pandoc-convert';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
-import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
+import { hostProcedure, protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { replaceSearchChunks } from '../search-projection';
 import { withTypstPreamble } from '../tiptap-typst';
+import { toolVersions } from '../tool-versions';
+import { typstCompile } from '../typst-compile';
 import {
   assertDocumentPath,
   BINARY_EXTENSIONS,
@@ -44,28 +71,6 @@ import {
   stateInput,
   toolError,
 } from './shared';
-import { appendDocUpdate } from '../append-doc-update';
-import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
-import { compactDocNode } from '../compact-doc-node';
-import { convertToPdf } from '../convert-to-pdf';
-import { remoteExists } from '../hosts/remote-exists';
-import { remoteReadBytes } from '../hosts/remote-read-bytes';
-import { remoteWriteBytes } from '../hosts/remote-write-bytes';
-import { isBinaryPandocFormat } from '../is-binary-pandoc-format';
-import { missingToolMessage } from '../missing-tool-message';
-import { pandocConvert } from '../pandoc-convert';
-import { resolveWorkspacePath } from '../resolve-workspace-path';
-import { toolVersions } from '../tool-versions';
-import { typstCompile } from '../typst-compile';
-import { abstractNumXml } from '@dockflow/plugin-document/functions/abstract-num-xml';
-import { applyNumberingValue } from '@dockflow/plugin-document/functions/apply-numbering-value';
-import { levelMarker } from '@dockflow/plugin-document/functions/level-marker';
-import { normalizeMultilevel } from '@dockflow/plugin-document/functions/normalize-multilevel';
-import { outlineNumber } from '@dockflow/plugin-document/functions/outline-number';
-import { parseAbstractNumXml } from '@dockflow/plugin-document/functions/parse-abstract-num-xml';
-import { promoteDemote } from '@dockflow/plugin-document/functions/promote-demote';
-import { removeListStyle } from '@dockflow/plugin-document/functions/remove-list-style';
-import { upsertListStyle } from '@dockflow/plugin-document/functions/upsert-list-style';
 
 export const documentProceduresPart03 = {
   /** Lists & multilevel (.agents/requirements/document-lists.md). */

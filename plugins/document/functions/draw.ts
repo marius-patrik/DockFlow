@@ -119,3 +119,5 @@ export interface InkShapeResult {
   /** Idealised outline points replacing the selected strokes. */
   points: { x: number; y: number }[];
 }
+
+export { strokeBounds } from './stroke-bounds';

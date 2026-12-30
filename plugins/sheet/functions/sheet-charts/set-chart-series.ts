@@ -1,4 +1,4 @@
-import { omitUndefined, type PartialUndefined } from '../omit-undefined';
+import { omitUndefined, type PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type { SheetChartSeries, SheetWorkbook } from '../sheet-model';
 import { chartInfo } from './chart-info';
 import { clone } from './clone';

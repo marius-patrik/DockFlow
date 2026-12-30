@@ -95,3 +95,9 @@ export interface GoToRequest {
   /** +n / -n relative to the current position (Word Go To syntax). */
   relative: number | null;
 }
+
+export { expandReplacement } from './expand-replacement';
+export { findDocumentMatches } from './find-document-matches';
+export { matchSnippet } from './match-snippet';
+export { parseGoTo } from './parse-go-to';
+export { replaceDocumentMatches } from './replace-document-matches';

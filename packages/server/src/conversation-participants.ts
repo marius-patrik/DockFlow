@@ -4,7 +4,7 @@ import {
   conversationParticipants,
   conversations,
 } from './db/schema';
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 
 /**
  * Conversation participants mechanism (database.md §1): every

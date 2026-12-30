@@ -1,16 +1,3 @@
-import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { applyEdit } from './sheet-structure-apply-edit';
-import { requireRange } from './sheet-structure-require-range';
-
-export function deleteRows(
-  workbook: SheetWorkbook,
-  options: { sheetName?: string | undefined; range: string },
-): { workbook: SheetWorkbook; moved: number } {
-  const range = requireRange(options.range);
-  return applyEdit(workbook, options.sheetName, {
-    axis: 'row',
-    kind: 'delete',
-    at: range.startRow,
-    count: range.endRow - range.startRow + 1,
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-sheet
+ * (plugin extraction). Import from '@dockflow/plugin-sheet/functions/delete-rows' in new code. */
+export * from '@dockflow/plugin-sheet/functions/delete-rows';

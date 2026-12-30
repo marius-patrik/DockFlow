@@ -1,5 +1,13 @@
 /** presentations router procedures, part 1 of 4 — merged by ../presentations.ts. */
 
+import { cleanSlideDeck } from '@dockflow/client/lib/clean-slide-deck';
+import { createDeckFromTemplate } from '@dockflow/client/lib/create-deck-from-template';
+import { inspectSlideDeck } from '@dockflow/client/lib/inspect-slide-deck';
+import { searchSlideTemplates } from '@dockflow/client/lib/search-slide-templates';
+import { slideDeckInfo } from '@dockflow/client/lib/slide-deck-info';
+import { slideStatistics } from '@dockflow/client/lib/slide-statistics';
+import { sortRecentPresentations } from '@dockflow/client/lib/sort-recent-presentations';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   clipboardPreview,
   PASTE_MODES,
@@ -41,18 +49,11 @@ import { presentations } from '../db/schema';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { decodeCreatorCursor } from '../decode-creator-cursor';
 import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
-import { protectedProcedure, requireDb } from '../procedure';
+import { protectedProcedure } from '../procedure';
+import { requireDb } from '../require-db';
 import { exportDeckToPdf } from '../slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../slide-pptx';
 import { MAX_PPTX_BYTES, nameInput, toClient } from './shared';
-import { cleanSlideDeck } from '@dockflow/client/lib/clean-slide-deck';
-import { createDeckFromTemplate } from '@dockflow/client/lib/create-deck-from-template';
-import { inspectSlideDeck } from '@dockflow/client/lib/inspect-slide-deck';
-import { searchSlideTemplates } from '@dockflow/client/lib/search-slide-templates';
-import { slideDeckInfo } from '@dockflow/client/lib/slide-deck-info';
-import { slideStatistics } from '@dockflow/client/lib/slide-statistics';
-import { sortRecentPresentations } from '@dockflow/client/lib/sort-recent-presentations';
-import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 export const presentationsProceduresPart01 = {
   // Keyset page (§22): pinned-first (pinned lives in the

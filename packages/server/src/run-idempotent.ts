@@ -43,7 +43,7 @@ function unwrapStoredResponse(key: string, stored: unknown): unknown {
 }
 
 /**
- * Execute `execute` at most once per `(actorId, key)`: claim first,
+ * Execute `execute` at most once per `(workspaceId, actorId, key)`: claim first,
  * replay a completed identical request, refuse a conflicting or
  * in-flight one, take over an expired claim, and release the claim
  * when execution fails so the caller can retry the same key. The
@@ -80,7 +80,7 @@ export async function runIdempotent<T>(
       }
       return { result, replayed: false };
     }
-    const stored = await store.get(claim.actorId, claim.key);
+    const stored = await store.get(claim.workspaceId, claim.actorId, claim.key);
     const decision = decideIdempotency(claim, stored, now);
     if (decision.kind === 'replay') {
       return { result: unwrapStoredResponse(claim.key, decision.response) as T, replayed: true };

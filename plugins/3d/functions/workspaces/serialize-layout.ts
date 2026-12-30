@@ -8,5 +8,6 @@ export function serializeLayout(state: BlenderWorkspaces): string {
     preferences: state.preferences,
     theme: state.theme,
     quickFavourites: state.quickFavourites,
+    favouritesMode: state.favouritesMode,
   });
 }

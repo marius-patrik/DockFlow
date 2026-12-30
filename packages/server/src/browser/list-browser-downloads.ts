@@ -1,6 +1,6 @@
-import { browserDownloads } from '../db/browser-schema';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
-import type { requireDb } from '../procedure';
+import { browserDownloads } from '../db/browser-schema';
+import type { requireDb } from '../require-db';
 import { browserKeysetPage } from './browser-keyset-page';
 import { decodeBrowserKeysetCursor } from './decode-browser-keyset-cursor';
 

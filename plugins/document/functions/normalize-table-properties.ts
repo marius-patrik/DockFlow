@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { DEFAULT_PROPERTIES, TABLE_STYLES, type TableProperties } from './tables';
 import { clamp } from './tables-clamp';
 

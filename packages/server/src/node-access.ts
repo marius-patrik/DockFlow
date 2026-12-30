@@ -1,9 +1,9 @@
+import { eq } from 'drizzle-orm';
 import type { NodeShareRole } from './db/schema';
 import { nodes } from './db/schema';
-import { type WorkspaceRole } from './db/workspace-schema';
-import { eq } from 'drizzle-orm';
+import type { WorkspaceRole } from './db/workspace-schema';
 import { effectiveNodeShareRole, shareRoleRank, strongestShareRole } from './node-sharing';
-import { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 import { resolveNodeAccess } from './resolve-node-access';
 
 /**

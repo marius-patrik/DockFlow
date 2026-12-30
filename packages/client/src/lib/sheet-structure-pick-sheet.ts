@@ -1,9 +1,3 @@
-import type { SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
-
-export function pickSheet(workbook: SheetWorkbook, sheetName?: string): SheetWorksheet {
-  const sheet =
-    (sheetName && Object.values(workbook.sheets).find((s) => s.name === sheetName)) ||
-    workbook.sheets[workbook.sheetOrder[0] as string];
-  if (!sheet) throw new Error('Workbook has no sheets');
-  return sheet;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-sheet
+ * (plugin extraction). Import from '@dockflow/plugin-sheet/functions/sheet-structure-pick-sheet' in new code. */
+export * from '@dockflow/plugin-sheet/functions/sheet-structure-pick-sheet';

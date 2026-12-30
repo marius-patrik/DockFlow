@@ -437,3 +437,6 @@ export const DASH_ARRAYS: Record<ShapeOutlineDash, string> = {
   dot: '1.5 3.5',
   'dash-dot': '8 3.5 1.5 3.5',
 };
+
+export { iconDefinition } from './icon-definition';
+export { searchIcons } from './search-icons';

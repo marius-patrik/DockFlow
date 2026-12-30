@@ -57,3 +57,5 @@ export interface AddressListResult {
   /** Named refusals; empty when the operation applied. */
   issues: string[];
 }
+
+export { planRecipientSource } from './plan-recipient-source';

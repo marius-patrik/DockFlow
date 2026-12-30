@@ -1,7 +1,3 @@
-import { type SlideTheme, slideThemeSchema } from '@dockflow/plugin-slide/functions/slide-model';
-import { themeColors } from './theme-colors';
-
-export function makeTheme(partial: Partial<SlideTheme> & Pick<SlideTheme, 'name'>): SlideTheme {
-  const theme = slideThemeSchema.parse(partial);
-  return { ...theme, colors: themeColors(theme) };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-slide
+ * (plugin extraction). Import from '@dockflow/plugin-slide/functions/slide-design-make-theme' in new code. */
+export * from '@dockflow/plugin-slide/functions/slide-design-make-theme';

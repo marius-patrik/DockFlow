@@ -1,7 +1,7 @@
+import { and, eq, sql } from 'drizzle-orm';
 import { layouts } from './db/schema';
 import { CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
-import { and, eq, sql } from 'drizzle-orm';
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 
 type Db = ReturnType<typeof requireDb>;
 

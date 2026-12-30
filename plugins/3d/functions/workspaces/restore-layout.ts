@@ -20,6 +20,10 @@ export function restoreLayout(
       preferences: parsed.preferences ?? current.preferences,
       theme: parsed.theme ?? current.theme,
       quickFavourites: parsed.quickFavourites ?? current.quickFavourites,
+      favouritesMode:
+        typeof parsed.favouritesMode === 'string' && parsed.favouritesMode
+          ? parsed.favouritesMode
+          : current.favouritesMode,
       revision: current.revision + 1,
     } as BlenderWorkspaces;
     normalizeWorkspaces(document);

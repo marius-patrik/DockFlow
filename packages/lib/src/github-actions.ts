@@ -8,6 +8,15 @@
  * client only renders what these return.
  */
 
+const starter = (
+  id: string,
+  name: string,
+  description: string,
+  category: string,
+  filename: string,
+  yaml: string,
+): StarterWorkflow => ({ id, name, description, category, filename, yaml: `${yaml.trim()}\n` });
+
 export interface StarterWorkflow {
   id: string;
   name: string;

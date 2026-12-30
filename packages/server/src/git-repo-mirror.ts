@@ -6,7 +6,7 @@ import {
   lockNodeSiblingScope,
 } from './node-sibling-name';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 
 /**
  * Git metadata mirror sync (database.md §1, PLAN row 17): the repo

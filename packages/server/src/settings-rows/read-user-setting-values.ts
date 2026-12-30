@@ -1,6 +1,6 @@
-import { userSettings } from '../db/schema';
 import { and, eq, inArray } from 'drizzle-orm';
-import type { requireDb } from '../procedure';
+import { userSettings } from '../db/schema';
+import type { requireDb } from '../require-db';
 
 type Db = ReturnType<typeof requireDb>;
 

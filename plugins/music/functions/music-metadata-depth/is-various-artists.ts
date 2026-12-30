@@ -1,4 +1,4 @@
-import { foldLibraryText } from '../fold-library-text';
+import { foldLibraryText } from '@dockflow/lib/fold-library-text';
 import type { AlbumGroupingTrack } from './album-grouping';
 import { normalizeExtendedMetadata } from './normalize-extended-metadata';
 

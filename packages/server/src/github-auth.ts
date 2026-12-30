@@ -31,7 +31,8 @@ import type { OauthHttpPost } from './github-oauth/oauth-http';
 import { pollAccessToken } from './github-oauth/poll-access-token';
 import { requestDeviceCode } from './github-oauth/request-device-code';
 import { type GithubOauthConfig, resolveOauthConfig } from './github-oauth/resolve-oauth-config';
-import { protectedProcedure, requireDb, t } from './procedure';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 import { stripAnsiEscapes } from './strip-ansi-escapes';
 
 /**

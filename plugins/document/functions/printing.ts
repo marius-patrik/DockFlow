@@ -9,8 +9,10 @@
  */
 import type { PageSetup } from '@dockflow/lib/document-types';
 import { type FieldContext, updateAllFields } from './fields';
-import { CONTRACT_PAPER_CM, resolveLayout } from './layout';
-import { normalizeComment, normalizeRevision } from './review';
+import { CONTRACT_PAPER_CM } from './layout';
+import { normalizeComment } from './normalize-comment';
+import { normalizeRevision } from './normalize-revision';
+import { resolveLayout } from './resolve-layout';
 
 /* ---------------- Printers ---------------- */
 

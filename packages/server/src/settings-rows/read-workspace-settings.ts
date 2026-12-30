@@ -1,7 +1,7 @@
+import { eq } from 'drizzle-orm';
 import { workspaceSettings } from '../db/schema';
 import { assertReadableSchemaVersion } from '../db/schema-version';
-import { eq } from 'drizzle-orm';
-import type { requireDb } from '../procedure';
+import type { requireDb } from '../require-db';
 import { type AssembledSettings, assembleSettingsObject } from './assemble-settings-object';
 
 type Db = ReturnType<typeof requireDb>;

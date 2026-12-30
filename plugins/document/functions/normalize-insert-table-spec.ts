@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type { InsertTableSpec, TableAutoFit } from './insert-tables';
 import { clampInt } from './insert-tables-clamp-int';
 

@@ -83,6 +83,16 @@ export interface LabelSize {
   rows: number;
 }
 
+export { addressBlock } from './address-block';
+export { findDuplicates } from './find-duplicates';
+export { greetingLine } from './greeting-line';
+export { labelSheet } from './label-sheet';
+export { matchFields } from './match-fields';
+export { normalizeRecipientTable } from './normalize-recipient-table';
+export { renderMerge } from './render-merge';
+export { runMerge } from './run-merge';
+export { validateRecipients } from './validate-recipients';
+
 export const LABELS: LabelSize[] = [
   {
     id: 'avery-l7160',

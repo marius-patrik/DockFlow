@@ -88,11 +88,12 @@ import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
 import { illustratorWebDepthProcedures } from './illustrator-web-depth';
-import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
-import { protectedProcedure, requireDb, t } from './procedure';
 import { layoutTextNode } from './layout-text-node';
 import { listFonts } from './list-fonts';
 import { listGlyphs } from './list-glyphs';
+import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
+import { protectedProcedure, t } from './procedure';
+import { requireDb } from './require-db';
 import { shapeTextSimple } from './shape-text-simple';
 
 /**

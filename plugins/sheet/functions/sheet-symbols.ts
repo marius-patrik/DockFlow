@@ -1,4 +1,4 @@
-import { parseA1Range } from './sheet-a1-range';
+import { parseA1Range } from './parse-a1-range';
 import type { SheetWorkbook } from './sheet-model';
 
 /**
@@ -130,6 +130,10 @@ const SUBSETS: Record<string, [string, string][]> = {
     ['❤️', 'Red heart'],
   ],
 };
+
+function codeOf(char: string): string {
+  return `U+${(char.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`;
+}
 
 export const SHEET_SYMBOL_SUBSETS = Object.keys(SUBSETS);
 

@@ -1,5 +1,5 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { insertRows } from '../insert-rows';
-import { omitUndefined } from '../omit-undefined';
 import { parseA1Range } from '../parse-a1-range';
 import { columnLetters, type SheetTable, type SheetWorkbook } from '../sheet-model';
 import { allTables } from './all-tables';

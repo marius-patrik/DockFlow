@@ -1,5 +1,3 @@
-import type { Slide } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function deleteComment(slide: Slide, commentId: string): Slide {
-  return { ...slide, comments: slide.comments.filter((c) => c.id !== commentId) };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-slide
+ * (plugin extraction). Import from '@dockflow/plugin-slide/functions/delete-comment' in new code. */
+export * from '@dockflow/plugin-slide/functions/delete-comment';

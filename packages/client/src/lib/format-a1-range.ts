@@ -1,8 +1,3 @@
-import { columnLetters } from '@dockflow/plugin-sheet/functions/sheet-model';
-import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
-
-export function formatA1Range(range: SheetRange): string {
-  const start = `${columnLetters(range.startColumn)}${range.startRow + 1}`;
-  const end = `${columnLetters(range.endColumn)}${range.endRow + 1}`;
-  return start === end ? start : `${start}:${end}`;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/plugin-sheet
+ * (plugin extraction). Import from '@dockflow/plugin-sheet/functions/format-a1-range' in new code. */
+export * from '@dockflow/plugin-sheet/functions/format-a1-range';

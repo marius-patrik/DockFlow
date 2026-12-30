@@ -1,4 +1,4 @@
-import { foldLibraryText } from '../fold-library-text';
+import { foldLibraryText } from '@dockflow/lib/fold-library-text';
 import type { AutoTagCandidate, AutoTagWanted } from './musicbrainz-autotag';
 
 function similarity(a: string, b: string): number {

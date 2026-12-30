@@ -1,4 +1,4 @@
-import type { PartialUndefined } from './omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 
 /**
  * Home Font / Alignment / Number formatting engine (slice 11,

@@ -4,6 +4,12 @@ import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
 import { parseZedTheme } from '@/lib/theme-import/parse-zed-theme';
+import {
+  normaliseVscodeThemePath,
+  parseVscodeThemeJsonc,
+  resolveVscodeThemeInclude,
+  vscodeThemeIncludeTargets,
+} from '@/lib/vscode-theme-include';
 import { importedThemeProfile } from './imported-theme-profile';
 import { isRecord } from './is-record';
 import { parseProfileFolder } from './parse-profile-folder';
@@ -36,11 +42,24 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
   // `.theme` INI, iTerm2 `.itermcolors` plist.
   const manifest = parse('profile');
   if (!manifest) {
+    // A file another theme `include`s is a base, not an entry: the
+    // including child imports (merged over the base) whichever
+    // order the bundle lists them in.
+    const includeTargets = vscodeThemeIncludeTargets(files);
     for (const [name, text] of Object.entries(files)) {
       try {
-        const doc: unknown = JSON.parse(text);
-        if (isRecord(doc) && isRecord(doc.colors)) {
-          const vscode = vscodeThemeProfile(doc);
+        // Theme documents are JSONC; the other JSON formats accept
+        // the same tolerant parse.
+        const doc: unknown = parseVscodeThemeJsonc(text);
+        if (doc === null) throw new Error('not JSONC');
+        const normalised = normaliseVscodeThemePath(name);
+        if (
+          isRecord(doc) &&
+          (isRecord(doc.colors) || typeof doc.include === 'string') &&
+          !(normalised && includeTargets.has(normalised))
+        ) {
+          const resolved = resolveVscodeThemeInclude(name, files).doc;
+          const vscode = resolved ? vscodeThemeProfile(resolved) : null;
           // A colours document with no mapped vars must not block a
           // recognisable theme in another file of the same import.
           if (vscode) return vscode;

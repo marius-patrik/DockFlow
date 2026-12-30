@@ -87,7 +87,8 @@ import { creatorListWhere } from '../creator-list-where';
 import { blenderScenes } from '../db/schema';
 import { decodeCreatorCursor } from '../decode-creator-cursor';
 import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
-import { protectedProcedure, requireDb, t } from '../procedure';
+import { protectedProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import {
   baseMeshOf,
   constraintInput,

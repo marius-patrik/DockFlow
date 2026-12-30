@@ -3,14 +3,9 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { SLIDE_FONT_SIZE } from '../slide-font';
 import { makeSlideShape, type SlideDeck, type SlideShape } from '../slide-model';
+import { foldText } from './fold-text';
 import type { ChartTypeId, ChartTypeInfo } from './part-01';
-import {
-  foldText,
-  ICON_CATEGORIES,
-  SLIDE_ICONS,
-  SMARTART_LAYOUTS,
-  SMARTART_PALETTE,
-} from './part-01';
+import { ICON_CATEGORIES, SLIDE_ICONS, SMARTART_LAYOUTS, SMARTART_PALETTE } from './part-01';
 
 export const CHART_TYPES: ChartTypeInfo[] = [
   {

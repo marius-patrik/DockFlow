@@ -95,13 +95,13 @@ describe('JPEG XL HDR ICC guard (row 16)', () => {
     const dir = await mkdtemp(join(tmpdir(), 'dockflow-jxl-hdr-icc-'));
     try {
       const profile = buildIccProfile('srgb');
-      for (const [transfer, name] of [
-        ['smpte2084', 'PQ'],
-        ['arib-std-b67', 'HLG'],
-      ] as const) {
+      for (const transfer of ['smpte2084', 'arib-std-b67'] as const) {
         const jxl = await hdrJxl(dir, transfer);
+        // The decoder lands PQ/HLG JPEG XL as a linear float master,
+        // losing which transfer it was, so the refusal names PQ/HLG
+        // jointly rather than guessing one.
         await expect(embedJxlIcc(jxl, profile, 'sRGB')).rejects.toThrow(
-          new RegExp(`ICC embed refused: this is a ${name} HDR image`),
+          /JPEG XL ICC embed refused: this PQ\/HLG HDR image decodes to a linear float master/,
         );
         // No profile rides alongside the cICP coding, so strip is a
         // byte-identical no-op and extract reports no profile.

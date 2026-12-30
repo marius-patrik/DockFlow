@@ -25,7 +25,7 @@ const jsonbTables = tables
 describe('jsonb guards (database.md §3)', () => {
   test('schema enumerates the jsonb tables', () => {
     expect(jsonbTables.length).toBe(28);
-    expect(jsonbTables.reduce((sum, entry) => sum + entry.jsonbColumns.length, 0)).toBe(35);
+    expect(jsonbTables.reduce((sum, entry) => sum + entry.jsonbColumns.length, 0)).toBe(36);
   });
 
   test('every jsonb column has a size-cap CHECK', () => {

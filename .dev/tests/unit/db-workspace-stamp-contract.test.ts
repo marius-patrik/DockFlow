@@ -50,6 +50,29 @@ function withoutSegmentStorage(sql: string): string {
   return kept.join('\n');
 }
 
+/**
+ * Namespaces (0064) qualified app tables and widened the pinned
+ * search_path; migrations before it carry the public-era form, so
+ * verbatim comparisons against them scope the qualification out.
+ */
+function publicEra(sql: string): string {
+  return sql
+    .replaceAll('app.workspaces', 'public.workspaces')
+    .replaceAll('app.workspace_members', 'public.workspace_members')
+    .replaceAll(
+      'set search_path = app, auth, system, public, pg_temp',
+      'set search_path = public, pg_temp',
+    )
+    .replaceAll(
+      "execute format('select workspace_id, true from %I where id = $1'",
+      "execute format('select workspace_id, true from public.%I where id = $1'",
+    )
+    .replaceAll(
+      "execute format('update %I set workspace_id = $1 where %I = $2'",
+      "execute format('update public.%I set workspace_id = $1 where %I = $2'",
+    );
+}
+
 const root = path.join(import.meta.dir, '..', '..', '..');
 // The HLS segment-blob term joined the storage_bytes recompute with
 // media_assets (0066); historical migrations carry the backfill SQL
@@ -186,18 +209,12 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
     // its stamp trigger ships in 0032 and its flip in 0033, so the
     // verbatim builders are scoped to the tables existing here.
     const preExport = (sql: string) =>
-      sql
-        .split('\n')
-        .filter((line) => !line.includes('db_export_schedules') && !line.includes('media_assets'))
-        .join('\n')
-        // Namespaces (0064) qualified app tables and widened the
-        // pinned search_path; 0019 carries the public-era form.
-        .replaceAll('app.workspaces', 'public.workspaces')
-        .replaceAll('app.workspace_members', 'public.workspace_members')
-        .replaceAll(
-          'set search_path = app, auth, system, public, pg_temp',
-          'set search_path = public, pg_temp',
-        );
+      publicEra(
+        sql
+          .split('\n')
+          .filter((line) => !line.includes('db_export_schedules') && !line.includes('media_assets'))
+          .join('\n'),
+      );
     expect(segments[0]?.body).toBe(preExport(WORKSPACE_OWNER_STAMP_SQL).trim());
     expect(segments[1]?.body).toBe(
       withoutSegmentStorage(preExport(WORKSPACE_OWNER_BACKFILL_SQL)).trim(),
@@ -329,10 +346,11 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     );
     expect(flip.split('-- contract:')).toHaveLength(2);
     // 0039 predates outbox_deliveries joining the parent backfill
-    // registry (0046); scope that later line out of the verbatim SQL.
+    // registry (0046) and media_assets (0066); scope those later
+    // lines out of the verbatim SQL.
     const preOutbox = withoutSegmentStorage(WORKSPACE_BACKFILL_SQL)
       .split('\n')
-      .filter((line) => !line.includes('outbox_deliveries'))
+      .filter((line) => !line.includes('outbox_deliveries') && !line.includes('media_assets'))
       .join('\n');
     expect(flip.split(preOutbox.trim())).toHaveLength(2);
     const contractNames = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table)
@@ -501,8 +519,17 @@ describe('parent-derived workspace_id expand (row 9)', () => {
       'CREATE INDEX IF NOT EXISTS "outbox_deliveries_workspace_idx" ON "outbox_deliveries" USING btree ("workspace_id","event_id");',
     );
     // Column + index land before the verbatim stamp and backfill SQL.
-    expect(segments[3]?.body).toBe(WORKSPACE_STAMP_SQL.trim());
-    expect(segments[4]?.body).toBe(withoutSegmentStorage(WORKSPACE_BACKFILL_SQL).trim());
+    // 0046 predates media_assets (0066) and namespaces (0064); scope
+    // those later additions out, the remainder is verbatim.
+    const asOf0046 = (sql: string) =>
+      publicEra(
+        sql
+          .split('\n')
+          .filter((line) => !line.includes('media_assets'))
+          .join('\n'),
+      );
+    expect(segments[3]?.body).toBe(asOf0046(WORKSPACE_STAMP_SQL).trim());
+    expect(segments[4]?.body).toBe(asOf0046(withoutSegmentStorage(WORKSPACE_BACKFILL_SQL)).trim());
   });
 });
 
@@ -640,12 +667,15 @@ describe('workspace_id registry classification (row 49)', () => {
     // must join one side in the same change — otherwise it silently
     // produces nulls outside the stamp/backfill registry.
     const alreadyNotNull = [
+      'cad_projects',
       'conversation_participants',
       'doc_snapshots',
       'doc_updates',
       'doc_versions',
       'documents',
       'file_versions',
+      'git_refs',
+      'git_repos',
       'idempotency_keys',
       'media_derivatives',
       'node_comments',

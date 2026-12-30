@@ -1,8 +1,8 @@
-import { blobs, clipboardItems } from './db/schema';
 import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
 import { clipboardKeysetPage } from './clipboard-keyset-page';
+import { blobs, clipboardItems } from './db/schema';
 import { decodeClipboardCursor } from './decode-clipboard-cursor';
-import type { requireDb } from './procedure';
+import type { requireDb } from './require-db';
 import { serializeClipboardItem } from './serialize-clipboard-item';
 
 /** Default/max clipboard page size; the sync client walks pages. */

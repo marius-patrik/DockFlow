@@ -9,16 +9,17 @@
  */
 
 import { createHash, randomUUID } from 'node:crypto';
+import { keychainShareStatus } from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share-status';
+import { resolveShareLimits } from '@dockflow/plugin-keychain/functions/keychain-sharing/resolve-share-limits';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { keychainItems, keychainShares } from '../db/keychain-schema';
 import { keysetPage } from '../keyset-page';
-import { protectedProcedure, publicProcedure, requireDb, t } from '../procedure';
+import { protectedProcedure, publicProcedure, t } from '../procedure';
+import { requireDb } from '../require-db';
 import { requireKeysetCursor } from '../require-keyset-cursor';
 import { base64Input, idInput, itemTypeInput } from './keychain-inputs';
-import { keychainShareStatus } from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share-status';
-import { resolveShareLimits } from '@dockflow/plugin-keychain/functions/keychain-sharing/resolve-share-limits';
 
 function hashToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');

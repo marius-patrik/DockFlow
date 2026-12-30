@@ -24,7 +24,7 @@
  * owns it — a later duplicate is refused by name, matching VS Code,
  * which keeps the first registration.
  */
-import { omitUndefined } from './omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 export const MAX_COLOR_EXTENSIONS = 1_000;
 export const MAX_COLORS_PER_EXTENSION = 1_000;

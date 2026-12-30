@@ -1,4 +1,3 @@
-import { cadDesigns } from './db/schema';
 import { evaluateAssembly } from '@dockflow/plugin-cad/functions/assembly';
 import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
@@ -7,7 +6,8 @@ import {
 } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { requireDb } from './procedure';
+import { cadDesigns } from './db/schema';
+import { requireDb } from './require-db';
 
 /**
  * Assembly expansion (parity §8): evaluate hierarchy + joints, resolve

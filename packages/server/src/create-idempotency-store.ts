@@ -1,16 +1,21 @@
-import { idempotencyKeys } from './db/idempotency-schema';
 import { and, eq, lte } from 'drizzle-orm';
+import { idempotencyKeys } from './db/idempotency-schema';
 import type { Db, IdempotencyClaim, IdempotencyStore } from './idempotency';
 
 /** Postgres-backed store over `idempotency_keys`. */
 export function createIdempotencyStore(db: Db): IdempotencyStore {
   const whereClaim = (claim: IdempotencyClaim) =>
-    and(eq(idempotencyKeys.actorId, claim.actorId), eq(idempotencyKeys.key, claim.key));
+    and(
+      eq(idempotencyKeys.workspaceId, claim.workspaceId),
+      eq(idempotencyKeys.actorId, claim.actorId),
+      eq(idempotencyKeys.key, claim.key),
+    );
   return {
     async claim(claim, expiresAt) {
       const inserted = await db
         .insert(idempotencyKeys)
         .values({
+          workspaceId: claim.workspaceId,
           actorId: claim.actorId,
           key: claim.key,
           requestHash: claim.requestHash,
@@ -18,11 +23,13 @@ export function createIdempotencyStore(db: Db): IdempotencyStore {
           response: null,
           expiresAt,
         })
-        .onConflictDoNothing({ target: [idempotencyKeys.actorId, idempotencyKeys.key] })
+        .onConflictDoNothing({
+          target: [idempotencyKeys.workspaceId, idempotencyKeys.actorId, idempotencyKeys.key],
+        })
         .returning({ key: idempotencyKeys.key });
       return inserted.length > 0 ? 'claimed' : 'exists';
     },
-    async get(actorId, key) {
+    async get(workspaceId, actorId, key) {
       const [row] = await db
         .select({
           requestHash: idempotencyKeys.requestHash,
@@ -31,7 +38,13 @@ export function createIdempotencyStore(db: Db): IdempotencyStore {
           expiresAt: idempotencyKeys.expiresAt,
         })
         .from(idempotencyKeys)
-        .where(and(eq(idempotencyKeys.actorId, actorId), eq(idempotencyKeys.key, key)))
+        .where(
+          and(
+            eq(idempotencyKeys.workspaceId, workspaceId),
+            eq(idempotencyKeys.actorId, actorId),
+            eq(idempotencyKeys.key, key),
+          ),
+        )
         .limit(1);
       if (!row) return null;
       return {
