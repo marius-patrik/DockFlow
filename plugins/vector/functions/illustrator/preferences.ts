@@ -483,15 +483,12 @@ export function vectorConstrainAngle(prefs: VectorPreferences, drawingAngle: num
   return prefs.general.constrainAngle !== 0 ? prefs.general.constrainAngle : drawingAngle;
 }
 
-/**
- * Corner-radius preference for new shapes. The catalogue default
- * (9pt) differs from the stock new-shape radius, so only a
- * non-default preference wins and stock behaviour is unchanged;
- * values clamp to the catalogue range (0–200pt).
- */
-export function vectorCornerRadius(prefs: VectorPreferences, stock = 16): number {
-  const value = prefs.general.cornerRadius;
-  return value !== 9 && Number.isFinite(value) ? Math.min(200, Math.max(0, value)) : stock;
+/** Ruler unit: non-default general unit wins, else the document unit. */
+export function vectorRulerUnit(
+  prefs: VectorPreferences,
+  docUnit: VectorPreferences['units']['general'],
+): VectorPreferences['units']['general'] {
+  return prefs.units.general !== 'pt' ? prefs.units.general : docUnit;
 }
 
 /** UI brightness filter for the canvas surround (stock dark = none). */
