@@ -545,16 +545,24 @@ export interface ImageProcedureTypesPart07 {
   };
   sharedWithMe: {
     kind: 'query';
-    input: void;
+    input:
+      | {
+          cursor?: string | undefined;
+          limit?: number | undefined;
+        }
+      | undefined;
     output: {
-      documentId: string;
-      name: string;
-      ownerId: string;
-      ownerEmail: string | null;
-      role: 'commenter' | 'editor' | 'owner' | 'viewer';
-      status: import('../../functions/image-collaboration/part-01').InviteStatus;
-      updatedAt: string;
-      unresolvedComments: number;
-    }[];
+      items: {
+        documentId: string;
+        name: string;
+        ownerId: string;
+        ownerEmail: string | null;
+        role: 'commenter' | 'editor' | 'owner' | 'viewer';
+        status: import('../../functions/image-collaboration/part-01').InviteStatus;
+        updatedAt: string;
+        unresolvedComments: number;
+      }[];
+      nextCursor: string | null;
+    };
   };
 }
