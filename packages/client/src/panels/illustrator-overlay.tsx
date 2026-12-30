@@ -17,6 +17,7 @@ import {
   vectorGridSubdivisions,
   vectorGuideColor,
   vectorGuideDash,
+  vectorSelectionAnchorDisplay,
 } from '@/lib/illustrator/preferences';
 import { gridLines } from '@/lib/illustrator/view-system';
 import type { IllustratorCtx } from './illustrator-toolbar';
@@ -61,6 +62,8 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                   a.ref.anchor === hover.anchor,
               )?.point
             : undefined;
+          const anchorDisplay = vectorSelectionAnchorDisplay(vectorPrefs);
+          const anchorStroke = anchorDisplay.anchorColor ?? 'var(--ring)';
           const singleShape = selectedIds.length === 1 && selected?.kind === 'shape';
           return (
             <g pointerEvents="none">
@@ -115,47 +118,74 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
                         />
                       );
                     })}
-                  {overlay.handleLines.map((line, i) => {
-                    const a = px(line.anchor);
-                    const b = px(line.handle);
-                    return (
-                      <g
-                        key={`handle-${line.anchor.x}-${line.anchor.y}-${line.handle.x}-${line.handle.y}`}
-                      >
-                        <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--ring)" />
-                        <circle
-                          cx={b.x}
-                          cy={b.y}
-                          r={3.5}
-                          fill="var(--background)"
-                          stroke="var(--ring)"
-                        />
-                      </g>
-                    );
-                  })}
+                  {anchorDisplay.showHandles &&
+                    overlay.handleLines.map((line) => {
+                      const a = px(line.anchor);
+                      const b = px(line.handle);
+                      const r = anchorDisplay.handleRadius;
+                      return (
+                        <g
+                          key={`handle-${line.anchor.x}-${line.anchor.y}-${line.handle.x}-${line.handle.y}`}
+                        >
+                          <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={anchorStroke} />
+                          {anchorDisplay.handleRound ? (
+                            <circle
+                              cx={b.x}
+                              cy={b.y}
+                              r={r}
+                              fill="var(--background)"
+                              stroke={anchorStroke}
+                            />
+                          ) : (
+                            <rect
+                              x={b.x - r}
+                              y={b.y - r}
+                              width={r * 2}
+                              height={r * 2}
+                              fill="var(--background)"
+                              stroke={anchorStroke}
+                            />
+                          )}
+                        </g>
+                      );
+                    })}
                   {overlay.anchors.map((anchor) => {
                     const c = px(anchor.point);
-                    return (
+                    const half = anchorDisplay.anchorPx / 2;
+                    const fill = anchor.selected ? anchorStroke : 'var(--background)';
+                    const key = `anchor-${anchor.ref.nodeId}-${anchor.ref.subpath}-${anchor.ref.anchor}`;
+                    return anchorDisplay.anchorRound ? (
+                      <circle
+                        key={key}
+                        cx={c.x}
+                        cy={c.y}
+                        r={half}
+                        fill={fill}
+                        stroke={anchorStroke}
+                      />
+                    ) : (
                       <rect
-                        key={`anchor-${anchor.ref.nodeId}-${anchor.ref.subpath}-${anchor.ref.anchor}`}
-                        x={c.x - 3.5}
-                        y={c.y - 3.5}
-                        width={7}
-                        height={7}
-                        fill={anchor.selected ? 'var(--ring)' : 'var(--background)'}
-                        stroke="var(--ring)"
+                        key={key}
+                        x={c.x - half}
+                        y={c.y - half}
+                        width={anchorDisplay.anchorPx}
+                        height={anchorDisplay.anchorPx}
+                        fill={fill}
+                        stroke={anchorStroke}
                       />
                     );
                   })}
-                  {hoverPoint2 &&
+                  {anchorDisplay.highlightOnHover &&
+                    hoverPoint2 &&
                     (() => {
                       const c = px(hoverPoint2);
+                      const hoverPx = anchorDisplay.anchorPx + 4;
                       return (
                         <rect
-                          x={c.x - 5.5}
-                          y={c.y - 5.5}
-                          width={11}
-                          height={11}
+                          x={c.x - hoverPx / 2}
+                          y={c.y - hoverPx / 2}
+                          width={hoverPx}
+                          height={hoverPx}
                           fill="none"
                           stroke="var(--warning)"
                           strokeWidth={ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH}

@@ -480,3 +480,39 @@ export function vectorBrightnessFilter(prefs: VectorPreferences): string | undef
       return undefined;
   }
 }
+
+/* selectionAnchor prefs wired into the direct-selection overlay.
+ * Stock defaults reproduce the previous hardcoded overlay exactly:
+ * 7px square anchors, r=3.5 round handles, handles shown, hover
+ * highlight on, theme ring colour (the catalogue default anchor
+ * colour does not override it, mirroring vectorGuideColor). */
+
+export interface VectorSelectionAnchorDisplay {
+  anchorPx: number;
+  handleRadius: number;
+  showHandles: boolean;
+  highlightOnHover: boolean;
+  anchorRound: boolean;
+  handleRound: boolean;
+  /** Non-default anchor colour; undefined keeps the theme ring. */
+  anchorColor: string | undefined;
+}
+
+const clampAnchorSize = (value: number): number =>
+  Number.isFinite(value) ? Math.min(12, Math.max(1, Math.round(value))) : 3;
+
+export function vectorSelectionAnchorDisplay(
+  prefs: VectorPreferences,
+): VectorSelectionAnchorDisplay {
+  const { selectionAnchor } = prefs;
+  const color = selectionAnchor.anchorColor;
+  return {
+    anchorPx: clampAnchorSize(selectionAnchor.anchorSize) + 4,
+    handleRadius: (clampAnchorSize(selectionAnchor.handleSize) + 4) / 2,
+    showHandles: selectionAnchor.showHandles,
+    highlightOnHover: selectionAnchor.highlightOnHover,
+    anchorRound: selectionAnchor.anchorStyle === 'round',
+    handleRound: selectionAnchor.handleStyle === 'round',
+    anchorColor: color !== '#1971c2' && /^#[0-9a-f]{6}$/i.test(color) ? color : undefined,
+  };
+}
