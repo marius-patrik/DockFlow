@@ -16,9 +16,8 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { getAuth } from './auth';
-import { fetchUpstream } from './fetch-upstream';
+import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
-import { assertUpstreamUrlAllowed } from './upstream-url';
 
 /**
  * Music slice 8: internet radio (.agents/notes/plans/music-app.md). Radio Browser
@@ -309,36 +308,33 @@ export async function handleMusicRadioStream(request: Request): Promise<Response
     .limit(1);
   if (!station) return Response.json({ error: 'station not found' }, { status: 404 });
 
-  let target = new URL(station.streamUrl);
-  for (let hop = 0; hop <= 5; hop += 1) {
-    await assertUpstreamUrlAllowed(target);
-    const response = await fetch(target, {
-      headers: { 'user-agent': 'Dockflow/0.1 (music radio)', 'icy-metadata': '0' },
-      redirect: 'manual',
-      signal: request.signal,
-    });
-    const location = response.headers.get('location');
-    if ([301, 302, 303, 307, 308].includes(response.status) && location) {
-      await response.body?.cancel().catch((error: unknown) => {
-        ignoreCaughtError(
-          'handle music radio stream in music radio',
-          error,
-          'best-effort teardown; the primary outcome is already decided',
-        );
-      });
-      target = new URL(location, target);
-      continue;
-    }
-    if (!response.ok || !response.body) {
-      return Response.json({ error: `upstream ${response.status}` }, { status: 502 });
-    }
-    return new Response(response.body, {
-      headers: {
-        'content-type': response.headers.get('content-type') ?? 'audio/mpeg',
-        'cache-control': 'no-store',
-        'x-content-type-options': 'nosniff',
-      },
-    });
+  const response = await fetchUpstreamStream(station.streamUrl, {
+    headers: [
+      ['user-agent', 'Dockflow/0.1 (music radio)'],
+      ['icy-metadata', '0'],
+    ],
+    maxRedirects: 5,
+    signal: request.signal,
+  }).catch((error: unknown) => {
+    ignoreCaughtError(
+      'handle music radio stream in music radio',
+      error,
+      'upstream unreachable; the 502 below is the outcome',
+    );
+    return null;
+  });
+  if (!response || response.status < 200 || response.status >= 300 || !response.body) {
+    return Response.json(
+      { error: response ? `upstream ${response.status}` : 'upstream unreachable' },
+      { status: 502 },
+    );
   }
-  return Response.json({ error: 'too many redirects' }, { status: 502 });
+  return new Response(response.body, {
+    headers: {
+      'content-type':
+        response.headers.find(([name]) => name === 'content-type')?.[1] ?? 'audio/mpeg',
+      'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+    },
+  });
 }

@@ -57,6 +57,7 @@ export default {
       'Searches the whole library on the server and reports elapsed time; repeats inside 5 seconds come from cache.',
     perfSearchRun: 'Search',
     perfSearchResult: '{{total}} matches in {{ms}} ms ({{cached}})',
+    perfSearchMore: 'Load more',
     perfCached: 'cached',
     perfFresh: 'fresh',
     perfArtworkTitle: 'Artwork thumbnail cache',

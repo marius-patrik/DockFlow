@@ -195,6 +195,25 @@ export const widgets = pgTable(
     ]);
   });
 
+  test('composite PK / unique constraint first column counts as indexed', () => {
+    const src = `
+export const members = pgTable(
+  'members',
+  {
+    workspaceId: workspaceIdColumn(),
+    userId: text('user_id').notNull().references(() => user.id, { onDelete: 'cascade' }),
+    service: text('service').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.workspaceId, table.userId] }),
+    unique('members_user_service_unique').on(table.userId, table.service),
+  ],
+);
+`;
+    expect(auditDbSources([{ file: 'schema.ts', src }], []).errors).toEqual([]);
+  });
+
   test('real schema: 33/33 legacy serial PKs, zero errors', () => {
     const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
     const sources = [

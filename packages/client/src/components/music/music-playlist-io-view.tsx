@@ -6,9 +6,10 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { PLAYLIST_SORT_FIELDS, type PlaylistSortField } from '@/lib/music-playlist-tools';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**
  * Music slice 14: playlist import/export + tools view. Import parses
@@ -39,8 +40,15 @@ function formatDuration(totalMs: number): string {
 export function MusicPlaylistIoView() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
-  const playlists = useQuery(trpc.music.playlists.queryOptions());
+  const playlists = useQuery({
+    queryKey: trpc.music.playlists.queryKey(),
+    queryFn: () =>
+      fetchAllMusicPlaylistPages((cursor) =>
+        client.music.playlists.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   const [content, setContent] = useState('');
