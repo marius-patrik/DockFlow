@@ -354,7 +354,7 @@ verification (ADR-0022).
 - [x] Pathfinder Alt-click creates compound shape (live, editable operands) (slice 19: Alt-click shape mode, group `compoundShape` spec, change-op/expand/release)
 - [x] Compound shape expand/release; compound path make/release (Ctrl+8)
 - [x] Compound path fill rule (even-odd) editing and reversal direction
-- [ ] Offset Path: offset amount, joins (miter/round/bevel), miter limit, as live effect and expanded (slice 3 partial: expanded/menu form landed; see plan)
+- [ ] Offset Path: offset amount, joins (miter/round/bevel), miter limit, as live effect and expanded (slice 3 partial: expanded/menu form landed; see plan) — dialog field engine + join-aware offset geometry in `offset-path.ts` (unit-expression amount, named refusals, miter-limit bevel fallback, concave trim, collapsing-inset refusal, server `offset` field mapping; unit tests 15/15); dialog UI + live-effect evaluation honouring join/miter limit remain
 - [ ] Outline Stroke: stroke to filled outline incl. dashes, caps, joins, variable width (slice 3 partial: expanded/menu form landed; see plan)
 - [ ] Outline Object for text/placed art where applicable
 - [x] Simplify path: curve precision slider, angle threshold, straight lines, show original (slice 19: Path sidebar controls + ghost overlay)
