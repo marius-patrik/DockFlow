@@ -300,9 +300,7 @@ export function BoardEditor(props: BoardEditorProps) {
               const result = dragFootprintTo(board, uuid, point[0] - dx, point[1] - dy);
               onChange(result.board);
               if (result.skippedLockedTracks.length > 0)
-                setAnnouncement(
-                  `${result.skippedLockedTracks.length} locked track(s) left behind`,
-                );
+                setAnnouncement(`${result.skippedLockedTracks.length} locked track(s) left behind`);
             }
           }}
           onPointerDown={(event) => {

@@ -588,8 +588,7 @@ function applyDrag(
   const movedEnds = new Map<string, MovedEnd>();
   const addEnd = (track: Track, end: 'start' | 'end') => {
     const key = `${track.uuid}:${end}`;
-    if (!movedEnds.has(key))
-      movedEnds.set(key, { track, end, to: shifted(track[end], delta) });
+    if (!movedEnds.has(key)) movedEnds.set(key, { track, end, to: shifted(track[end], delta) });
   };
   for (const seed of seedEnds) addEnd(seed.track, seed.end);
 
@@ -648,9 +647,7 @@ function applyDrag(
       const b = path[i + 1] as Point;
       if (i === 0) {
         tracks.push(
-          move.end === 'start'
-            ? { ...track, start: a, end: b }
-            : { ...track, start: b, end: a },
+          move.end === 'start' ? { ...track, start: a, end: b } : { ...track, start: b, end: a },
         );
       } else {
         const leg: Track = { ...track, uuid: newUuid(), start: a, end: b };
@@ -704,8 +701,7 @@ export function dragTrackSegmentDetailed(
     { track, end: 'end', to: shifted(track.end, delta) },
   ];
   for (const entry of board.tracks) {
-    if (entry.uuid === uuid || entry.netId !== track.netId || entry.layer !== track.layer)
-      continue;
+    if (entry.uuid === uuid || entry.netId !== track.netId || entry.layer !== track.layer) continue;
     for (const end of ['start', 'end'] as const)
       if (samePoint(entry[end], track.start) || samePoint(entry[end], track.end))
         seedEnds.push({ track: entry, end, to: shifted(entry[end], delta) });
@@ -762,8 +758,7 @@ export function dragCornerDetailed(
     if (joinedLayers.length > 0 && !joinedLayers.includes(track.layer)) continue;
     if (options.layer && track.layer !== options.layer && joinedLayers.length === 0) continue;
     for (const end of ['start', 'end'] as const)
-      if (samePoint(track[end], at))
-        seedEnds.push({ track, end, to: shifted(track[end], delta) });
+      if (samePoint(track[end], at)) seedEnds.push({ track, end, to: shifted(track[end], delta) });
   }
   if (seedEnds.length === 0 && scopedVias.length === 0)
     throw new Error('no track or via at the drag corner for that net/layer');
