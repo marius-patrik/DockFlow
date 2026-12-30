@@ -26,6 +26,7 @@ import {
   documentStates,
   fileVersions,
   idempotencyKeys,
+  jobs,
   nodes,
   outboxEvents,
   searchChunks,
@@ -40,6 +41,10 @@ import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store'
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
 import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
+import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';
+import { completeJob } from '../../packages/server/src/jobs/complete-job';
+import { enqueueJob } from '../../packages/server/src/jobs/enqueue-job';
+import { failJob } from '../../packages/server/src/jobs/fail-job';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
 import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
@@ -920,6 +925,117 @@ try {
   );
   await db.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
 
+  // --- Job queue (database.md §1/§19/§23): dedupe, claim, settle ----
+  const jobKind = `smoke-job-${suffix}`;
+  const firstJob = await enqueueJob(db, {
+    kind: jobKind,
+    workspaceId: workspace.id,
+    userId,
+    dedupeKey: `smoke-dedupe-${suffix}`,
+    payload: { nodeId: 'n1', apiKey: 'must-not-store' },
+    maxAttempts: 2,
+  });
+  const twin = await enqueueJob(db, {
+    kind: jobKind,
+    workspaceId: workspace.id,
+    userId,
+    dedupeKey: `smoke-dedupe-${suffix}`,
+    payload: { nodeId: 'n2' },
+  });
+  const [storedJob] = await db.select().from(jobs).where(eq(jobs.id, firstJob.id));
+  check(
+    'job enqueue dedupes on the active key and redacts secret payload keys',
+    !firstJob.deduped &&
+      twin.deduped &&
+      twin.id === firstJob.id &&
+      (storedJob?.payload as Record<string, unknown>)?.apiKey === '[redacted]',
+    `id=${firstJob.id} twin=${twin.id}`,
+  );
+  const otherJob = await enqueueJob(db, { kind: jobKind, userId, payload: { nodeId: 'n3' } });
+  const unregistered = await enqueueJob(db, { kind: `${jobKind}-unregistered`, userId });
+  const [claimA, claimB] = await Promise.all([
+    claimJobs(db, { workerId: 'smoke-a', kinds: [jobKind], batchSize: 1 }),
+    claimJobs(db, { workerId: 'smoke-b', kinds: [jobKind], batchSize: 1 }),
+  ]);
+  const claimedIds = [...claimA, ...claimB].map((job) => job.id);
+  check(
+    'concurrent workers partition due jobs and skip unregistered kinds',
+    claimedIds.length === 2 &&
+      new Set(claimedIds).size === 2 &&
+      claimedIds.includes(firstJob.id) &&
+      claimedIds.includes(otherJob.id) &&
+      !claimedIds.includes(unregistered.id),
+    `claimed=${claimedIds.join(',')}`,
+  );
+  const holderOfFirst = claimA.some((job) => job.id === firstJob.id) ? 'smoke-a' : 'smoke-b';
+  const stranger = holderOfFirst === 'smoke-a' ? 'smoke-b' : 'smoke-a';
+  check(
+    'only the lease holder settles a job',
+    !(await completeJob(db, { jobId: firstJob.id, workerId: stranger })),
+  );
+  const failedOnce = await failJob(db, {
+    jobId: firstJob.id,
+    workerId: holderOfFirst,
+    error: 'smoke transient failure',
+  });
+  const [afterFail] = await db.select().from(jobs).where(eq(jobs.id, firstJob.id));
+  check(
+    'failed job retries with backoff while attempts remain',
+    failedOnce === 'pending' &&
+      afterFail?.status === 'pending' &&
+      afterFail.attempts === 1 &&
+      (afterFail.runAt?.getTime() ?? 0) > Date.now(),
+    `runAt=${afterFail?.runAt?.toISOString()}`,
+  );
+  await db
+    .update(jobs)
+    .set({ runAt: new Date(Date.now() - 1000) })
+    .where(eq(jobs.id, firstJob.id));
+  const [reclaimed] = await claimJobs(db, {
+    workerId: 'smoke-c',
+    kinds: [jobKind],
+    batchSize: 1,
+  });
+  const deadStatus = await failJob(db, {
+    jobId: firstJob.id,
+    workerId: 'smoke-c',
+    error: 'smoke final failure',
+  });
+  const [deadJob] = await db.select().from(jobs).where(eq(jobs.id, firstJob.id));
+  check(
+    'job dead-letters when the attempt budget is spent, error kept',
+    reclaimed?.id === firstJob.id &&
+      reclaimed.attempts === 2 &&
+      deadStatus === 'dead_letter' &&
+      deadJob?.status === 'dead_letter' &&
+      deadJob.lastError === 'smoke final failure' &&
+      deadJob.deadLetteredAt !== null,
+  );
+  const reenqueued = await enqueueJob(db, {
+    kind: jobKind,
+    userId,
+    dedupeKey: `smoke-dedupe-${suffix}`,
+  });
+  check(
+    'dedupe key frees after dead-letter so the logical job can re-enqueue',
+    !reenqueued.deduped && reenqueued.id !== firstJob.id,
+    `new=${reenqueued.id}`,
+  );
+  await db
+    .update(jobs)
+    .set({ leaseExpiresAt: new Date(Date.now() - 1000) })
+    .where(eq(jobs.id, otherJob.id));
+  const [leaseReclaim] = await claimJobs(db, {
+    workerId: 'smoke-d',
+    kinds: [jobKind],
+    batchSize: 5,
+  });
+  check(
+    'expired lease reclaims a crashed worker job',
+    leaseReclaim?.id === otherJob.id && leaseReclaim.attempts === 2,
+  );
+  await completeJob(db, { jobId: otherJob.id, workerId: 'smoke-d' });
+
   // --- Observability snapshot (database.md §21) against live PG -----
   const snapshot = await collectDbObservability({
     query: async (text) => {
@@ -938,6 +1054,11 @@ try {
       snapshot.indexBloatEstimated &&
       snapshot.bloatedIndexes >= 0,
     `conn=${snapshot.connections}/${snapshot.maxConnections} cache=${snapshot.cacheHitRatio.toFixed(3)} lagging=${snapshot.autovacuumLaggingTables} bloatedIdx=${snapshot.bloatedIndexes}/${snapshot.indexBloatBytes}B`,
+  );
+  check(
+    'observability reports job queue depth and dead letters',
+    snapshot.jobsPending >= 1 && snapshot.jobsDeadLettered >= 1 && snapshot.jobsRunning >= 0,
+    `pending=${snapshot.jobsPending} running=${snapshot.jobsRunning} dead=${snapshot.jobsDeadLettered} oldestDue=${snapshot.jobsOldestDueSeconds}`,
   );
   const preload = await db.execute<{ setting: string }>(
     sql`select setting from pg_settings where name = 'shared_preload_libraries'`,
@@ -964,6 +1085,10 @@ try {
       await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
       await tx.delete(auditEvents).where(eq(auditEvents.userId, userId));
     })
+    .catch(() => undefined);
+  await db
+    .delete(jobs)
+    .where(eq(jobs.userId, userId))
     .catch(() => undefined);
   await db
     .delete(outboxEvents)

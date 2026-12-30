@@ -13,6 +13,8 @@ export interface DbAlertInput {
   lockWaits: number;
   outboxOldestPendingSeconds: number | null;
   outboxDeadLettered?: number;
+  jobsOldestDueSeconds?: number | null;
+  jobsDeadLettered?: number;
   deadTupleRatio: number;
   autovacuumLaggingTables?: number;
   cacheHitRatio: number;
@@ -36,6 +38,16 @@ export function evaluateDbAlerts(input: DbAlertInput): string[] {
   }
   if ((input.outboxDeadLettered ?? 0) > 0) {
     alerts.push('outbox events dead-lettered (see outbox_events.last_error)');
+  }
+  if (
+    input.jobsOldestDueSeconds !== null &&
+    input.jobsOldestDueSeconds !== undefined &&
+    input.jobsOldestDueSeconds > 300
+  ) {
+    alerts.push('oldest due job pending longer than 5m (no worker claiming its kind?)');
+  }
+  if ((input.jobsDeadLettered ?? 0) > 0) {
+    alerts.push('jobs dead-lettered (see jobs.last_error)');
   }
   if (input.deadTupleRatio > 0.2) alerts.push('dead tuples above 20% of live tuples');
   if ((input.autovacuumLaggingTables ?? 0) > 0) {

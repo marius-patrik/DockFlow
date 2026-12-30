@@ -6,7 +6,9 @@ import { evaluateDbAlerts } from './evaluate-db-alerts';
  * and autovacuum lag (tables carrying dead tuples whose last
  * autovacuum is older than a day, or never ran with 10k+ dead
  * tuples — a fresh install's migration churn stays quiet),
- * buffer cache hit ratio, outbox oldest-pending age, replication
+ * buffer cache hit ratio, outbox oldest-pending age, job queue
+ * depth/age (pending/running/dead-lettered, oldest due pending),
+ * replication
  * lag, WAL archive failures, unused-index count and bytes, estimated
  * index bloat (btree size vs the pages its tuples and average key
  * widths need at the default fillfactor — an estimate from catalog
@@ -70,6 +72,18 @@ export async function collectDbObservability(input: {
        from outbox_events`,
     )
     .catch(() => ({ rows: [{ oldest_seconds: null, pending: 0, claimed: 0, dead_lettered: 0 }] }));
+  const jobQueue = await input
+    .query(
+      `select extract(epoch from now() - min(run_at)
+                filter (where status = 'pending' and run_at <= now())) as oldest_due_seconds,
+            count(*) filter (where status = 'pending') as pending,
+            count(*) filter (where status = 'running') as running,
+            count(*) filter (where status = 'dead_letter') as dead_lettered
+       from jobs`,
+    )
+    .catch(() => ({
+      rows: [{ oldest_due_seconds: null, pending: 0, running: 0, dead_lettered: 0 }],
+    }));
   const replication = await input
     .query(
       `select extract(epoch from max(replay_lag)) as lag_seconds
@@ -177,6 +191,14 @@ export async function collectDbObservability(input: {
     outboxClaimed: num(outbox.rows[0]?.claimed),
     outboxDeadLettered: num(outbox.rows[0]?.dead_lettered),
     outboxOldestPendingSeconds: oldest === null || oldest === undefined ? null : num(oldest),
+    jobsPending: num(jobQueue.rows[0]?.pending),
+    jobsRunning: num(jobQueue.rows[0]?.running),
+    jobsDeadLettered: num(jobQueue.rows[0]?.dead_lettered),
+    jobsOldestDueSeconds:
+      jobQueue.rows[0]?.oldest_due_seconds === null ||
+      jobQueue.rows[0]?.oldest_due_seconds === undefined
+        ? null
+        : num(jobQueue.rows[0].oldest_due_seconds),
     replicationLagSeconds:
       replication?.rows[0]?.lag_seconds === null || replication?.rows[0]?.lag_seconds === undefined
         ? null
@@ -221,6 +243,8 @@ export async function collectDbObservability(input: {
       lockWaits: snapshot.lockWaits,
       outboxOldestPendingSeconds: snapshot.outboxOldestPendingSeconds,
       outboxDeadLettered: snapshot.outboxDeadLettered,
+      jobsOldestDueSeconds: snapshot.jobsOldestDueSeconds,
+      jobsDeadLettered: snapshot.jobsDeadLettered,
       deadTupleRatio: snapshot.deadTupleRatio,
       autovacuumLaggingTables: snapshot.autovacuumLaggingTables,
       cacheHitRatio: snapshot.cacheHitRatio,
