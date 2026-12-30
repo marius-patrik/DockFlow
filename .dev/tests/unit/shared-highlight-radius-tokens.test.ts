@@ -47,7 +47,7 @@ describe('shared highlight/radius tokens', () => {
       'packages/client/src/components/Omnibar.tsx',
       'packages/client/src/components/CoachMarks.tsx',
       'packages/client/src/components/ConnectionBanner.tsx',
-      'packages/client/src/components/ShellEditPanel.tsx',
+      'plugins/layout/components/ShellEditPanel.tsx',
       'packages/client/src/components/browser/NewTabPage.tsx',
     ].flatMap((path) =>
       [...read(path).matchAll(/rounded-(?:full|xl|2xl)\b/g)].map((match) => `${path}: ${match[0]}`),

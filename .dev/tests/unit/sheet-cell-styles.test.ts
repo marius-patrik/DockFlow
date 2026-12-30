@@ -10,13 +10,13 @@ import {
   listCellStyles,
   mergeCellStyles,
   upsertCellStyle,
-} from '../../../packages/client/src/lib/sheet-cell-styles';
-import { applyCellFormat } from '../../../packages/client/src/lib/sheet-format';
+} from '../../../plugins/sheet/functions/sheet-cell-styles';
+import { applyCellFormat } from '../../../plugins/sheet/functions/sheet-format';
 import {
   blankWorkbook,
   type SheetWorkbook,
   sheetWorkbookSchema,
-} from '../../../packages/client/src/lib/sheet-model';
+} from '../../../plugins/sheet/functions/sheet-model';
 
 function seeded(): SheetWorkbook {
   const workbook = blankWorkbook('Styles');

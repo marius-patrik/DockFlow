@@ -63,6 +63,8 @@ export const SHELL_GLOBS = [
   'packages/client/src/App.tsx',
   'packages/client/src/components/*.tsx',
   'packages/client/src/components/ui/*.tsx',
+  'packages/lib/src/components/*.tsx',
+  'packages/lib/src/components/ui/*.tsx',
 ];
 
 // Hex colours and numeric colour functions. Comment and placeholder=
@@ -141,7 +143,7 @@ export function measureQualityCounts(): Record<string, number> {
   const counts: Record<string, number> = Object.fromEntries(
     Object.keys(PATTERNS).map((k) => [k, 0]),
   );
-  const files = globSync('packages/client/src/**/*.{ts,tsx}', { cwd: root }).filter(
+  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx}', { cwd: root }).filter(
     (f) => !f.includes('components/hairline/') && !f.includes('components/react-bits/'),
   );
   for (const f of files) {

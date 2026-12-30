@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
 import { sheetRouter } from '../../../packages/server/src/sheet';
 import { assertXlsxPath } from '../../../packages/server/src/sheet/assert-xlsx-path';
 import { resolveWorkbookInput } from '../../../packages/server/src/sheet/resolve-workbook-input';
 import { nameInput } from '../../../packages/server/src/sheet/sheet-inputs';
 import { workbookToClient } from '../../../packages/server/src/sheet/workbook-to-client';
+import { blankWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 
 describe('sheet helpers', () => {
   test('router procedure names and order include every wired slice', () => {

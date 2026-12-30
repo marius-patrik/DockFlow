@@ -4,7 +4,7 @@ import {
   columnLetters,
   type SheetWorkbook,
   sheetChartSchema,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
 import { parseSheetRef } from './sheet-what-if';
 

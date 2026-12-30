@@ -1,4 +1,4 @@
-import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import { sheetWorkbookSchema } from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   convertTableToRange,
   createTable,
@@ -9,7 +9,7 @@ import {
   setCalculatedColumn,
   setTableOptions,
   setTableTotal,
-} from '@dockflow/client/lib/sheet-tables';
+} from '@dockflow/plugin-sheet/functions/sheet-tables';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

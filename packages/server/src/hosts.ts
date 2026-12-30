@@ -1,8 +1,9 @@
 import { sshHosts, userActiveHost } from '@dockflow/client/db/schema';
 import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
 import { TRPCError } from '@trpc/server';
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { activeHost, hostInfo } from './hosts/active-host';
 import {
   clearHostCredential,
@@ -22,6 +23,7 @@ import {
   SSH_CONFIG_MAX_BYTES,
   writeUserSshConfig,
 } from './hosts/user-ssh-dir';
+import { hostsKeysetPage } from './hosts-keyset-page';
 import { hostProcedure, requireDb, t } from './procedure';
 
 // Host values land in ssh argv: never option-shaped, never whitespace.
@@ -84,12 +86,57 @@ function validateIdentityFile(userId: string, identityFile: string | null | unde
 
 /** SSH host registry + transport (.agents/notes/plans/ssh-hosts.md). */
 export const hostsRouter = t.router({
-  list: hostProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db.select().from(sshHosts).where(eq(sshHosts.userId, ctx.session.user.id));
-    const active = await activeHost(ctx.session.user.id);
-    return { hosts: [LOCAL_HOST, ...rows.map(hostInfo)], activeId: active.id };
-  }),
+  /**
+   * One keyset page of registered hosts (database.md §22),
+   * oldest-first on `(created_at, id)`; pass the returned
+   * `nextCursor` back as `cursor` for the next page. The built-in
+   * local host rides the first page only, so paging through every
+   * page yields each host exactly once.
+   */
+  list: hostProcedure
+    .input(
+      z
+        .object({
+          limit: z.number().int().min(1).max(500).default(200),
+          cursor: z.string().max(512).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const limit = input?.limit ?? 200;
+      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
+      const cursorId = cursor ? Number(cursor.id) : null;
+      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
+        throw new Error('Invalid pagination cursor');
+      }
+      const rows = await db
+        .select()
+        .from(sshHosts)
+        .where(
+          and(
+            eq(sshHosts.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  gt(sshHosts.createdAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(sshHosts.createdAt, new Date(cursor.createdAt)),
+                    gt(sshHosts.id, cursorId as number),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(asc(sshHosts.createdAt), asc(sshHosts.id))
+        .limit(limit + 1);
+      const page = hostsKeysetPage(rows, limit);
+      const active = await activeHost(ctx.session.user.id);
+      return {
+        hosts: [...(cursor ? [] : [LOCAL_HOST]), ...page.items.map(hostInfo)],
+        activeId: active.id,
+        nextCursor: page.nextCursor,
+      };
+    }),
   active: hostProcedure.query(async ({ ctx }) => activeHost(ctx.session.user.id)),
   create: hostProcedure.input(hostInput).mutation(async ({ ctx, input }) => {
     validateIdentityFile(ctx.session.user.id, input.identityFile);

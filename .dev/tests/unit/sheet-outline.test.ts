@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 import {
   applySubtotals,
   autoOutline,
@@ -11,7 +11,7 @@ import {
   setOutlineSettings,
   showOutlineLevel,
   ungroupRange,
-} from '../../../packages/client/src/lib/sheet-outline';
+} from '../../../plugins/sheet/functions/sheet-outline';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Outline');

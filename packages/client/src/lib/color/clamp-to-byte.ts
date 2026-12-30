@@ -1,4 +1,4 @@
-/** Clamp a colour channel to an integer byte (0-255). */
-export function clampToByte(value: number): number {
-  return Math.min(255, Math.max(0, Math.round(value)));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/color/clamp-to-byte' in new code. */
+export * from '@dockflow/lib/color/clamp-to-byte';

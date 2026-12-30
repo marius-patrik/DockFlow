@@ -1,18 +1,4 @@
-/** When-clause expression AST + context value types (.agents/notes/plans/vscode-when-clauses.md). */
-
-export type WhenClauseValue = string | number | boolean;
-
-export type ContextKeyValue = WhenClauseValue | string[] | undefined;
-
-export type ContextKeys = Record<string, ContextKeyValue>;
-
-export type WhenClauseNode =
-  | { kind: 'key'; name: string }
-  | { kind: 'not'; expr: WhenClauseNode }
-  | { kind: 'and' | 'or'; left: WhenClauseNode; right: WhenClauseNode }
-  | { kind: 'equals' | 'not-equals'; name: string; value: WhenClauseValue }
-  | { kind: 'matches'; name: string; pattern: string; flags: string }
-  | { kind: 'in'; value: WhenClauseValue; name: string };
-
-export type ParseWhenClauseResult =
-  { ok: true; node: WhenClauseNode } | { ok: false; error: string };
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/keybinding-when/when-clause-types' in new code. */
+export * from '@dockflow/lib/keybinding-when/when-clause-types';

@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { collectLayoutDiagnostics } from '../../../packages/client/src/lib/declarative-layout/collect-layout-diagnostics';
 import { layoutDocumentFromShellLayout } from '../../../packages/client/src/lib/declarative-layout/layout-document-from-shell-layout';
 import { parseLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/parse-layout-document';
 import {
@@ -7,6 +6,7 @@ import {
   wholeShellLayoutDocument,
 } from '../../../packages/client/src/lib/declarative-layout/whole-shell-layout-document';
 import { defaultShellLayout, SHELL_ELEMENTS } from '../../../packages/client/src/lib/shell-layout';
+import { collectLayoutDiagnostics } from '../../../plugins/layout/functions/declarative-layout/collect-layout-diagnostics';
 
 describe('declarative layout document (row 134 slice 1)', () => {
   test('parses a tree, preserves unknown keys and elements', () => {

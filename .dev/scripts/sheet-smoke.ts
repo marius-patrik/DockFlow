@@ -1,7 +1,7 @@
-import { searchSheetFunctions } from '../../packages/client/src/lib/sheet-function-catalogue';
-import { blankWorkbook } from '../../packages/client/src/lib/sheet-model';
 import { calculateWorkbook } from '../../packages/server/src/sheet-calc';
 import { workbookToXlsx, xlsxToWorkbook } from '../../packages/server/src/sheet-xlsx';
+import { searchSheetFunctions } from '../../plugins/sheet/functions/sheet-function-catalogue';
+import { blankWorkbook } from '../../plugins/sheet/functions/sheet-model';
 
 function assert(condition: unknown, label: string) {
   if (!condition) throw new Error(`FAIL: ${label}`);
@@ -112,12 +112,12 @@ assert(budget.sheets['sheet-1']!.cellData['7']?.['2']?.v === 1056, 'budget templ
 assert(workbookStatistics(budget).formulas >= 6, 'statistics counts formulas');
 console.log('sheet slice2 smoke: all ok');
 
-// Slice 3: defined names, conditional formatting, data validation
-import { isValidDefinedName } from '../../packages/client/src/lib/sheet-model';
 import {
   evaluateConditionalFormats,
   evaluateDataValidations,
 } from '../../packages/server/src/sheet-rules';
+// Slice 3: defined names, conditional formatting, data validation
+import { isValidDefinedName } from '../../plugins/sheet/functions/sheet-model';
 
 const wb3 = blankWorkbook('Slice3');
 const s3 = wb3.sheets['sheet-1']!;
@@ -221,7 +221,7 @@ import {
   checkCompatibility,
   inspectWorkbook,
   removePersonalInfo,
-} from '../../packages/client/src/lib/sheet-workbook-file';
+} from '../../plugins/sheet/functions/sheet-workbook-file';
 
 const wb6 = blankWorkbook('Slice6');
 wb6.properties = { title: 'Budget 2027', author: 'Ada', tags: 'finance', category: 'Reports' };
@@ -253,7 +253,7 @@ import {
   goToSpecial,
   replaceInWorkbook,
   resolveGoTo,
-} from '../../packages/client/src/lib/sheet-find-replace';
+} from '../../plugins/sheet/functions/sheet-find-replace';
 
 const wb7 = blankWorkbook('Slice7');
 const sheet7 = wb7.sheets[wb7.sheetOrder[0]!]!;
@@ -284,7 +284,7 @@ import {
   setAutoFilter,
   sortRange,
   textToColumns,
-} from '../../packages/client/src/lib/sheet-sort-filter';
+} from '../../plugins/sheet/functions/sheet-sort-filter';
 
 const wb8 = blankWorkbook('Slice8');
 const sheet8 = wb8.sheets[wb8.sheetOrder[0]!]!;
@@ -324,7 +324,7 @@ import {
   fillRange,
   pasteCells,
   seriesFill,
-} from '../../packages/client/src/lib/sheet-clipboard';
+} from '../../plugins/sheet/functions/sheet-clipboard';
 
 const wb9 = blankWorkbook('Slice9');
 const sheet9 = wb9.sheets[wb9.sheetOrder[0]!]!;
@@ -365,7 +365,7 @@ import {
   renameSheet,
   setColumnWidth,
   setSheetTabColor,
-} from '../../packages/client/src/lib/sheet-structure';
+} from '../../plugins/sheet/functions/sheet-structure';
 
 const wb10 = blankWorkbook('Slice10');
 const sheet10 = wb10.sheets[wb10.sheetOrder[0]!]!;
@@ -411,7 +411,7 @@ import {
   formatCatalogue,
   mergeCells,
   previewNumberFormat,
-} from '../../packages/client/src/lib/sheet-format';
+} from '../../plugins/sheet/functions/sheet-format';
 
 const wb11 = blankWorkbook('Slice11');
 const sheet11 = wb11.sheets[wb11.sheetOrder[0]!]!;
@@ -461,7 +461,7 @@ import {
   tableStyleCatalogue,
   upsertCellStyle,
   upsertTableStyle,
-} from '../../packages/client/src/lib/sheet-styles';
+} from '../../plugins/sheet/functions/sheet-styles';
 
 const wb12 = blankWorkbook('Slice12');
 const sheet12 = wb12.sheets[wb12.sheetOrder[0]!]!;
@@ -516,7 +516,7 @@ import {
   listTables,
   setCalculatedColumn,
   setTableOptions,
-} from '../../packages/client/src/lib/sheet-tables';
+} from '../../plugins/sheet/functions/sheet-tables';
 
 const wb13 = blankWorkbook('Slice13');
 const sheet13 = wb13.sheets[wb13.sheetOrder[0]!]!;
@@ -547,7 +547,7 @@ import {
   outlineInfo,
   removeSubtotals,
   setGroupCollapsed,
-} from '../../packages/client/src/lib/sheet-outline';
+} from '../../plugins/sheet/functions/sheet-outline';
 
 const wb14 = blankWorkbook('Slice14');
 const sheet14 = wb14.sheets[wb14.sheetOrder[0]!]!;
@@ -593,8 +593,8 @@ import {
   listHyperlinks,
   resolveHyperlink,
   setHyperlink,
-} from '../../packages/client/src/lib/sheet-links';
-import { insertSymbol, searchSymbols } from '../../packages/client/src/lib/sheet-symbols';
+} from '../../plugins/sheet/functions/sheet-links';
+import { insertSymbol, searchSymbols } from '../../plugins/sheet/functions/sheet-symbols';
 
 const wb15 = blankWorkbook('Slice15');
 const sheet15 = wb15.sheets[wb15.sheetOrder[0]!]!;
@@ -650,7 +650,7 @@ import {
   setPageSetup,
   setPrintArea,
   setPrintTitles,
-} from '../../packages/client/src/lib/sheet-page-setup';
+} from '../../plugins/sheet/functions/sheet-page-setup';
 
 const wb16 = blankWorkbook('Slice16');
 const sheet16 = wb16.sheets[wb16.sheetOrder[0]!]!;
@@ -694,14 +694,14 @@ assert(
 assert(copyPageSetup(setup16, {}).copiedTo.length === 0, 'slice16 copy with one sheet');
 console.log('sheet slice16 smoke: all ok');
 
+import { buildThemeFile, parseThemeFile } from '../../packages/server/src/sheet-theme-file';
 // Slice 17: Page Layout > Themes.
 import {
   applyTheme,
   saveCustomTheme,
   setThemeColors,
   themeInfo,
-} from '../../packages/client/src/lib/sheet-themes';
-import { buildThemeFile, parseThemeFile } from '../../packages/server/src/sheet-theme-file';
+} from '../../plugins/sheet/functions/sheet-themes';
 
 const wb17 = blankWorkbook('Slice17');
 const sheet17 = wb17.sheets[wb17.sheetOrder[0]!]!;
@@ -749,7 +749,7 @@ import {
   cellStyleCatalogue as namedCellStyleCatalogue,
   upsertCellStyle as upsertCellStyle15,
   upsertCellStyle as upsertNamedCellStyle,
-} from '../../packages/client/src/lib/sheet-cell-styles';
+} from '../../plugins/sheet/functions/sheet-cell-styles';
 
 {
   const wb15 = blankWorkbook('Slice15');

@@ -1,18 +1,4 @@
-/**
- * Format a numeric setting for display/editing (UX phase 32):
- * locale grouping and decimal separator, decimal places from the
- * field step (trailing zeros trimmed for step >= 1).
- */
-import { stepDecimals } from './step-decimals';
-
-export function formatNumericInput(
-  value: number,
-  options: { locale?: string | undefined; step?: number | undefined } = {},
-): string {
-  const step = options.step ?? 1;
-  const decimals = stepDecimals(step);
-  return new Intl.NumberFormat(options.locale ?? 'en', {
-    minimumFractionDigits: 0,
-    maximumFractionDigits: decimals,
-  }).format(value);
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling layout plugin move). Import from
+ * '@dockflow/lib/numeric-input/format-numeric-input' in new code. */
+export * from '@dockflow/lib/numeric-input/format-numeric-input';
