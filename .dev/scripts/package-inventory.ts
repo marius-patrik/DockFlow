@@ -76,6 +76,7 @@ const DOMAIN_PLUGIN: Record<string, string> = {
   'debug-variables': 'code',
   'debug-view': 'code',
   'debug-process-picker': 'code',
+  'debug-settings': 'code',
   diagram: 'diagram',
   document: 'document',
   editor: 'code',
