@@ -53,7 +53,12 @@ processing on the server.
   gallery), retouch, content-aware fill and patch run the same
   kernels on the encoded float pixels unclamped, so blurred, cloned
   or sharpened HDR highlights keep their exact values and untouched
-  pixels stay exact. TIFF export is float at 32-bit and 16-bit
+  pixels stay exact. Smart-filter stacks render through the same
+  float path at composite time — float export, merge/stamp and
+  rasterise bake the stack exact-float, and the preview composite
+  clamps the float-filtered master rather than filtering the clamped
+  preview cache; disabled entries and per-filter opacity blend in
+  encoded float space. TIFF export is float at 32-bit and 16-bit
   integer at 16-bit, PNG export is 16-bit at either depth, and
   bit-depth conversion clamps/drops/gains masters per layer.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and

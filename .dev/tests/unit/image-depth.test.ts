@@ -7,6 +7,7 @@ import {
   createDocument,
   cropDocument,
   exportImage,
+  exportPng,
   fillLayer,
   importImage,
   mergeLayers,
@@ -244,6 +245,84 @@ describe('float pixel tools (PLAN 27)', () => {
       const dotted = await applyFilterToLayer(doc.layers[0]!, filter, {});
       expect([...(masterPixels(dotted)?.rgba ?? [])].every(Number.isFinite)).toBe(true);
     }
+  });
+
+  test('smart filters render exact-float through the compositor', async () => {
+    const doc = await hdrDoc();
+    const encodedHdr = linearToSrgbEncoded(4) * 255;
+    const [hdrLayer, topLayer] = doc.layers;
+    if (!hdrLayer || !topLayer) throw new Error('hdr document layers missing');
+    hdrLayer.smartFilters = [
+      { id: 'blur', filter: 'box-blur', params: { radius: 1 }, enabled: true, opacity: 1 },
+    ];
+    // Float export filters the master: the centre pixel gains a third
+    // of the HDR highlight's encoded value, not the clamped preview's.
+    const exported = floatTiffPixels(await exportImage(doc, 'tiff'))?.rgba;
+    expect(exported?.[0]).toBeCloseTo(srgbToLinear((encodedHdr * 2) / 3 / 255), 5);
+    expect(exported?.[4]).toBeCloseTo(srgbToLinear((encodedHdr + 255) / 3 / 255), 5);
+    expect(exported?.[4]).toBeGreaterThan(0.8);
+    // Merge bakes the same exact-float stack into the merged master.
+    const merged = await mergeLayers(doc, doc.layers, 'Merged');
+    expect(masterPixels(merged)?.rgba[4]).toBeCloseTo(exported?.[4] ?? 0, 6);
+    expect(merged.smartFilters).toBeUndefined();
+    // The preview composite clamps the float-filtered master: centre
+    // red reads the spread highlight (240), not a preview blur (170).
+    const preview = await sharp(await exportPng(doc))
+      .ensureAlpha()
+      .raw()
+      .toBuffer();
+    expect(preview[4]).toBe(240);
+    // Per-filter opacity blends in encoded float space.
+    const [blurFilter] = hdrLayer.smartFilters ?? [];
+    if (!blurFilter) throw new Error('smart filter missing');
+    blurFilter.opacity = 0.5;
+    const half = floatTiffPixels(await exportImage(doc, 'tiff'))?.rgba;
+    expect(half?.[4]).toBeCloseTo(srgbToLinear((((encodedHdr + 255) / 3) * 0.5) / 255), 5);
+    // Stack order: solarize after the blur inverts the unclamped
+    // blurred highlight below zero instead of clamping at white.
+    hdrLayer.smartFilters = [
+      { id: 'blur', filter: 'box-blur', params: { radius: 1 }, enabled: true, opacity: 1 },
+      { id: 'solar', filter: 'solarize', params: {}, enabled: true, opacity: 1 },
+    ];
+    const stacked = floatTiffPixels(await exportImage(doc, 'tiff'))?.rgba;
+    expect(stacked?.[0]).toBeCloseTo(srgbToLinear((255 - (encodedHdr * 2) / 3) / 255), 5);
+    expect(stacked?.[0]).toBeLessThan(0);
+    // Disabled entries leave the master exact.
+    for (const filter of hdrLayer.smartFilters ?? []) filter.enabled = false;
+    const disabled = floatTiffPixels(await exportImage(doc, 'tiff'))?.rgba;
+    expect(disabled?.[0]).toBe(4);
+    expect(disabled?.[4]).toBe(0);
+    // An 8-bit layer's stack still renders in the float composite.
+    const red = await sharp({
+      create: { width: 3, height: 1, channels: 4, background: { r: 255, g: 0, b: 0, alpha: 1 } },
+    })
+      .png()
+      .toBuffer();
+    doc.layers[1] = {
+      ...topLayer,
+      pngBase64: red.toString('base64'),
+      smartFilters: [{ id: 'solar', filter: 'solarize', params: {}, enabled: true, opacity: 1 }],
+    };
+    const eightBit = floatTiffPixels(await exportImage(doc, 'tiff'))?.rgba;
+    expect(eightBit?.[0]).toBeCloseTo(0, 6);
+    expect(eightBit?.[3]).toBeCloseTo(1, 6);
+    // A fill layer's stack renders its generated pixels, alpha intact.
+    doc.layers = [
+      {
+        id: 'fill',
+        name: 'Fill',
+        visible: true,
+        opacity: 1,
+        blendMode: 'normal',
+        kind: 'fill',
+        fill: { type: 'solid', color: { r: 255, g: 0, b: 0 } },
+        pngBase64: red.toString('base64'),
+        smartFilters: [{ id: 'solar', filter: 'solarize', params: {}, enabled: true, opacity: 1 }],
+      },
+    ];
+    const filled = floatTiffPixels(await exportImage(doc, 'tiff'))?.rgba;
+    expect(filled?.[0]).toBeCloseTo(0, 6);
+    expect(filled?.[3]).toBeCloseTo(1, 6);
   });
 
   test('clone, patch and content-aware fill copy exact HDR values', async () => {

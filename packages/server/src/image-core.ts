@@ -28,6 +28,7 @@ export {
   fillLayerFromParams,
   gradientFill,
   importImage,
+  layersWithSmartFiltersRendered,
   rasterizeLayer,
   selectionMask,
   transformLayer,

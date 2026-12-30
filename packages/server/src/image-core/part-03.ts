@@ -2,14 +2,18 @@ import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import sharp from 'sharp';
 import {
   depth16MasterTiff,
+  encodedToolPixels,
+  linearFromToolPixels,
   loadLayerPixels,
   masterFields,
   masterPixels,
   type PixelData,
+  previewPngBase64,
+  previewRgba,
   resampleFloatRgba,
 } from '../image-depth';
 import { applyFilterRaw } from '../image-filters';
-import { floatTiffInfo } from '../image-hdr';
+import { floatTiff, floatTiffInfo } from '../image-hdr';
 import type {
   AdjustmentParams,
   AdjustmentType,
@@ -28,6 +32,125 @@ import {
 } from './part-02';
 import { addLayerMask } from './part-04';
 
+/** Generated solid/gradient pixels of a fill layer (8-bit by definition). */
+function fillPixels(layer: ImageLayer, width: number, height: number): Buffer {
+  const fill = layer.fill;
+  if (!fill) throw new Error('fillPixels needs a fill layer');
+  const data = Buffer.alloc(width * height * 4);
+  const angle = ((fill.angle ?? 0) * Math.PI) / 180;
+  const dx = Math.cos(angle),
+    dy = Math.sin(angle);
+  const extent = Math.abs(width * dx) + Math.abs(height * dy) || 1;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      let color = fill.color;
+      if (fill.type === 'gradient' && fill.colorB) {
+        let t =
+          fill.style === 'radial'
+            ? Math.hypot(x - width / 2, y - height / 2) / (Math.max(width, height) / 2)
+            : (x * dx + y * dy) / extent;
+        t = Math.max(0, Math.min(1, fill.reverse ? 1 - t : t));
+        color = {
+          r: clamp255(fill.color.r + (fill.colorB.r - fill.color.r) * t),
+          g: clamp255(fill.color.g + (fill.colorB.g - fill.color.g) * t),
+          b: clamp255(fill.color.b + (fill.colorB.b - fill.color.b) * t),
+        };
+      }
+      data[i] = color.r;
+      data[i + 1] = color.g;
+      data[i + 2] = color.b;
+      data[i + 3] = 255;
+    }
+  return data;
+}
+
+/**
+ * Smart-filter stack rendered on a layer's float master, in stack
+ * order, in encoded float space unclamped — the same kernels and
+ * opacity blending as the destructive path, so an HDR highlight
+ * spreads its exact value into neighbours instead of the clamped
+ * preview's 255. Channels the stack did not move keep their exact
+ * master values. Null when the layer has no enabled stack or no
+ * master (its 8-bit source renders through the preview path).
+ */
+function smartFilteredMasterRgba(
+  layer: ImageLayer,
+  width: number,
+  height: number,
+): Float32Array | null {
+  const filters = (layer.smartFilters ?? []).filter((filter) => filter.enabled);
+  if (filters.length === 0) return null;
+  const master = masterPixels(layer);
+  if (!master) return null;
+  if (master.width !== width || master.height !== height)
+    throw new Error(
+      `Layer float master is ${master.width}x${master.height} but the document is ` +
+        `${width}x${height} — refusing to render smart filters from a desynced layer.`,
+    );
+  const original = encodedToolPixels(master.rgba);
+  let data = new Float32Array(original);
+  for (const filter of filters)
+    data = applyFilterRaw(data, width, height, filter.filter, filter.params, null, filter.opacity);
+  const rgba = linearFromToolPixels(data);
+  for (let at = 0; at < rgba.length; at++)
+    if (data[at] === original[at]) rgba[at] = master.rgba[at] ?? 0;
+  return rgba;
+}
+
+/**
+ * Layers with their smart-filter stacks rendered into the layer
+ * source, for the float compositor (merge, depth export): a master
+ * layer's stack runs exact-float and the rendered master replaces
+ * the source, an 8-bit layer's stack renders its preview (or fill)
+ * pixels exactly as the 8-bit compositor does. The stack clears on
+ * the rendered copy so nothing filters twice; the document's layers
+ * keep their non-destructive stack. Hidden and adjustment layers
+ * pass through — the compositors skip both stacks.
+ */
+export async function layersWithSmartFiltersRendered(
+  layers: ImageLayer[],
+  width: number,
+  height: number,
+): Promise<ImageLayer[]> {
+  return Promise.all(
+    layers.map(async (layer) => {
+      const filters = (layer.smartFilters ?? []).filter((filter) => filter.enabled);
+      if (filters.length === 0 || !layer.visible || layer.kind === 'adjustment') return layer;
+      const masterRgba =
+        layer.kind === 'fill' ? null : smartFilteredMasterRgba(layer, width, height);
+      if (masterRgba)
+        return omitUndefined({
+          ...layer,
+          smartFilters: undefined,
+          pngBase64: await previewPngBase64(masterRgba, width, height),
+          floatTiffBase64: floatTiff(width, height, masterRgba).toString('base64'),
+        });
+      let data =
+        layer.kind === 'fill' && layer.fill
+          ? fillPixels(layer, width, height)
+          : (await rawPng(layer.pngBase64)).data;
+      for (const filter of filters)
+        data = applyFilterRaw(
+          data,
+          width,
+          height,
+          filter.filter,
+          filter.params,
+          null,
+          filter.opacity,
+        );
+      return omitUndefined({
+        ...layer,
+        smartFilters: undefined,
+        pngBase64: await pngOf(data, width, height),
+        floatTiffBase64: undefined,
+        floatMasterBitDepth: undefined,
+      });
+    }),
+  );
+}
+
 export async function renderLayerWithStyles(
   doc: ImageDocument,
   layer: ImageLayer,
@@ -37,53 +160,33 @@ export async function renderLayerWithStyles(
     height = doc.height;
   const out: Raw = { data: Buffer.alloc(width * height * 4), width, height };
   let pixels: Raw;
-  if (layer.kind === 'fill' && layer.fill) {
-    const data = Buffer.alloc(width * height * 4);
-    const angle = ((layer.fill.angle ?? 0) * Math.PI) / 180;
-    const dx = Math.cos(angle),
-      dy = Math.sin(angle);
-    const extent = Math.abs(width * dx) + Math.abs(height * dy) || 1;
-    for (let y = 0; y < height; y++)
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-        let color = layer.fill.color;
-        if (layer.fill.type === 'gradient' && layer.fill.colorB) {
-          let t =
-            layer.fill.style === 'radial'
-              ? Math.hypot(x - width / 2, y - height / 2) / (Math.max(width, height) / 2)
-              : (x * dx + y * dy) / extent;
-          t = Math.max(0, Math.min(1, layer.fill.reverse ? 1 - t : t));
-          color = {
-            r: clamp255(layer.fill.color.r + (layer.fill.colorB.r - layer.fill.color.r) * t),
-            g: clamp255(layer.fill.color.g + (layer.fill.colorB.g - layer.fill.color.g) * t),
-            b: clamp255(layer.fill.color.b + (layer.fill.colorB.b - layer.fill.color.b) * t),
-          };
-        }
-        data[i] = color.r;
-        data[i + 1] = color.g;
-        data[i + 2] = color.b;
-        data[i + 3] = 255;
-      }
-    pixels = { data, width, height };
+  // A master layer's smart stack renders exact-float, then clamps to
+  // the preview composite — never filters the clamped preview cache.
+  const masterRgba = layer.kind === 'fill' ? null : smartFilteredMasterRgba(layer, width, height);
+  if (masterRgba) {
+    pixels = { data: previewRgba(masterRgba), width, height };
+  } else if (layer.kind === 'fill' && layer.fill) {
+    pixels = { data: fillPixels(layer, width, height), width, height };
   } else {
     pixels = await rawPng(layer.pngBase64);
   }
   // Smart filters run on the layer pixels before mask/styles (slice 4).
-  for (const smartFilter of layer.smartFilters ?? []) {
-    if (!smartFilter.enabled) continue;
-    pixels = {
-      ...pixels,
-      data: applyFilterRaw(
-        pixels.data,
-        width,
-        height,
-        smartFilter.filter,
-        smartFilter.params,
-        null,
-        smartFilter.opacity,
-      ),
-    };
-  }
+  if (!masterRgba)
+    for (const smartFilter of layer.smartFilters ?? []) {
+      if (!smartFilter.enabled) continue;
+      pixels = {
+        ...pixels,
+        data: applyFilterRaw(
+          pixels.data,
+          width,
+          height,
+          smartFilter.filter,
+          smartFilter.params,
+          null,
+          smartFilter.opacity,
+        ),
+      };
+    }
   // Mask multiplies layer alpha (styles follow masked alpha, Photoshop default).
   if (layer.maskPngBase64 && layer.maskEnabled !== false) {
     const mask = await rawPng(layer.maskPngBase64);
