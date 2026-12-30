@@ -389,15 +389,42 @@ function interpolateAppearance(
   return { items, opacity: a.opacity + (b.opacity - a.opacity) * t };
 }
 
+/**
+ * Rotate a closed subpath so `anchor` becomes its start point (Blend-tool
+ * anchor correspondence). Open subpaths and out-of-range anchors return
+ * the subpath unchanged; handles travel with their anchor objects.
+ */
+export function rotateSubpathStart(subpath: Subpath, anchor: number): Subpath {
+  const count = subpath.anchors.length;
+  if (!subpath.closed || count < 2) return subpath;
+  const start = ((Math.trunc(anchor) % count) + count) % count;
+  if (start === 0) return subpath;
+  return {
+    closed: true,
+    anchors: [...subpath.anchors.slice(start), ...subpath.anchors.slice(0, start)],
+  };
+}
+
+const withAnchorStart = (
+  paths: Subpath[],
+  start: { subpath: number; anchor: number } | undefined,
+): Subpath[] =>
+  start
+    ? paths.map((path, index) =>
+        index === start.subpath ? rotateSubpathStart(path, start.anchor) : path,
+      )
+    : paths;
+
 /** One interpolated blend intermediate at t (0 = first, 1 = second). */
 export function blendIntermediate(
   doc: VectorDocument,
   first: VectorNode,
   second: VectorNode,
   t: number,
+  spec?: BlendSpec,
 ): VectorNode {
-  const aPaths = nodeSubpaths(first);
-  const bPaths = nodeSubpaths(second);
+  const aPaths = withAnchorStart(nodeSubpaths(first), spec?.anchorStart?.first);
+  const bPaths = withAnchorStart(nodeSubpaths(second), spec?.anchorStart?.second);
   const count = Math.max(aPaths.length, bPaths.length);
   const subpaths: Subpath[] = [];
   for (let i = 0; i < count; i++) {

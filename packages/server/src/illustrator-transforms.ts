@@ -22,6 +22,11 @@ import {
   type FreeTransformZone,
 } from '@dockflow/plugin-vector/functions/illustrator/free-transform-box';
 import {
+  blendAnchorHandles,
+  resolveBlendToolClick,
+  setBlendCorrespondence,
+} from '@dockflow/plugin-vector/functions/illustrator/blend-tool';
+import {
   nodeBounds,
   normalizeDocument,
   type VectorDocument,
@@ -386,6 +391,144 @@ export const illustratorTransformProcedures = {
         referencePoint: input.referencePoint as ReferencePoint | undefined,
       });
       return transformAgain(doc(input), input.nodeIds, last, input.times ?? 1);
+    }),
+  blendTool: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        mode: z.enum(['click', 'handles', 'set-correspondence']),
+        click: z
+          .object({
+            nodeId: id,
+            anchor: z
+              .object({
+                subpath: z.number().int().min(0).max(10000),
+                anchor: z.number().int().min(0).max(100000),
+              })
+              .nullable()
+              .optional(),
+          })
+          .optional(),
+        pending: z
+          .object({
+            nodeId: id,
+            anchor: z
+              .object({
+                subpath: z.number().int().min(0).max(10000),
+                anchor: z.number().int().min(0).max(100000),
+              })
+              .nullable()
+              .optional(),
+          })
+          .nullable()
+          .optional(),
+        blendId: id.optional(),
+        correspondence: z
+          .object({
+            first: z.object({
+              subpath: z.number().int().min(0).max(10000),
+              anchor: z.number().int().min(0).max(100000),
+            }),
+            second: z.object({
+              subpath: z.number().int().min(0).max(10000),
+              anchor: z.number().int().min(0).max(100000),
+            }),
+          })
+          .nullable()
+          .optional(),
+        spec: z
+          .object({
+            spacing: z.enum(['smooth-color', 'specified-steps', 'specified-distance']).optional(),
+            steps: z.number().int().min(0).max(1000).optional(),
+            distance: num.min(0).max(100000).optional(),
+            orientation: z.enum(['page', 'path']).optional(),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = doc(input);
+      if (input.mode === 'handles')
+        return {
+          document,
+          handles: input.click ? blendAnchorHandles(document, input.click.nodeId) : [],
+          state: 'handles',
+          refusal: null,
+          pending: null,
+          blendId: null,
+          correspondence: null,
+        };
+      if (input.mode === 'set-correspondence') {
+        const result = setBlendCorrespondence(
+          document,
+          input.blendId ?? '',
+          input.correspondence ?? null,
+        );
+        return result.ok
+          ? {
+              document: result.document,
+              handles: [],
+              state: 'correspondence-set',
+              refusal: null,
+              pending: null,
+              blendId: input.blendId ?? null,
+              correspondence: input.correspondence ?? null,
+            }
+          : {
+              document,
+              handles: [],
+              state: 'refused',
+              refusal: result.refusal,
+              pending: null,
+              blendId: input.blendId ?? null,
+              correspondence: null,
+            };
+      }
+      if (!input.click)
+        return {
+          document,
+          handles: [],
+          state: 'refused',
+          refusal: 'blend tool: click is required',
+          pending: input.pending ?? null,
+          blendId: null,
+          correspondence: null,
+        };
+      const result = resolveBlendToolClick(
+        document,
+        input.pending ?? null,
+        input.click,
+        input.spec,
+      );
+      if (!result.ok)
+        return {
+          document,
+          handles: [],
+          state: 'refused',
+          refusal: result.refusal,
+          pending: result.pending,
+          blendId: null,
+          correspondence: null,
+        };
+      return result.state === 'awaiting-second'
+        ? {
+            document,
+            handles: [],
+            state: result.state,
+            refusal: null,
+            pending: result.pending,
+            blendId: null,
+            correspondence: null,
+          }
+        : {
+            document: result.document,
+            handles: [],
+            state: result.state,
+            refusal: null,
+            pending: null,
+            blendId: result.blendId,
+            correspondence: result.correspondence,
+          };
     }),
   freeTransformBox: protectedProcedure
     .input(
