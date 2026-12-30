@@ -11,7 +11,7 @@ import {
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 import { musicPodcasts } from './music-podcasts';
 
 /** Podcast episodes (music slice 9): feed snapshot + per-account resume
@@ -45,7 +45,6 @@ export const musicPodcastEpisodes = pgTable(
   (table) => [
     uniqueIndex('music_podcast_episodes_podcast_guid_unique').on(table.podcastId, table.guid),
     index('music_podcast_episodes_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('music_podcast_episodes', table.workspaceId),
     index('music_podcast_episodes_user_idx').on(table.userId),
     check(
       'music_podcast_episodes_ranges',

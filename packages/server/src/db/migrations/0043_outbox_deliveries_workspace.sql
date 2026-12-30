@@ -11,8 +11,7 @@
 -- after the push. No CHECK / NOT NULL: null workspace is the system
 -- shape. The composite tenant FK (MATCH SIMPLE + retained
 -- single-column event FK, ADR-0039) lands with the flip.
--- Numbering: renumbered to 0039 at land time (0033_rls_enforcement_refresh, 0034_jobs_queue, 0035_idempotency-workspace-scope, 0036_clipboard-image-blobs and 0037_chat-seq-not-null
--- landed on dev first).
+-- Numbering: renumbered to 0043 at land time (dev reached 0042_share_rls_policies first).
 ALTER TABLE "outbox_deliveries" ADD COLUMN IF NOT EXISTS "workspace_id" uuid;--> statement-breakpoint
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'outbox_deliveries_workspace_id_workspaces_id_fk') THEN ALTER TABLE "outbox_deliveries" ADD CONSTRAINT "outbox_deliveries_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE set null ON UPDATE no action; END IF; END $$;--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "outbox_deliveries_workspace_idx" ON "outbox_deliveries" USING btree ("workspace_id","event_id");--> statement-breakpoint
@@ -109,6 +108,8 @@ drop trigger if exists nodes_stamp_workspace_id on nodes;
 create trigger nodes_stamp_workspace_id before insert or update of workspace_id, owner_id on nodes for each row execute function dockflow_private.stamp_workspace_id('owner_id');
 drop trigger if exists search_chunks_stamp_workspace_id on search_chunks;
 create trigger search_chunks_stamp_workspace_id before insert or update of workspace_id, user_id on search_chunks for each row execute function dockflow_private.stamp_workspace_id('user_id');
+drop trigger if exists db_export_schedules_stamp_workspace_id on db_export_schedules;
+create trigger db_export_schedules_stamp_workspace_id before insert or update of workspace_id, user_id on db_export_schedules for each row execute function dockflow_private.stamp_workspace_id('user_id');
 drop trigger if exists audit_events_stamp_workspace_id on audit_events;
 create trigger audit_events_stamp_workspace_id before insert or update of workspace_id, user_id on audit_events for each row execute function dockflow_private.stamp_workspace_id('user_id');
 drop trigger if exists outbox_events_stamp_workspace_id on outbox_events;
@@ -241,6 +242,7 @@ update ssh_hosts set workspace_id = w.id from workspaces w where w.owner_id = ss
 update layouts set workspace_id = w.id from workspaces w where w.owner_id = layouts.user_id and w.kind = 'personal' and w.deleted_at is null and layouts.workspace_id is null;
 update nodes set workspace_id = w.id from workspaces w where w.owner_id = nodes.owner_id and w.kind = 'personal' and w.deleted_at is null and nodes.workspace_id is null;
 update search_chunks set workspace_id = w.id from workspaces w where w.owner_id = search_chunks.user_id and w.kind = 'personal' and w.deleted_at is null and search_chunks.workspace_id is null;
+update db_export_schedules set workspace_id = w.id from workspaces w where w.owner_id = db_export_schedules.user_id and w.kind = 'personal' and w.deleted_at is null and db_export_schedules.workspace_id is null;
 update audit_events set workspace_id = w.id from workspaces w where w.owner_id = audit_events.user_id and w.kind = 'personal' and w.deleted_at is null and audit_events.workspace_id is null;
 update outbox_events set workspace_id = w.id from workspaces w where w.owner_id = outbox_events.user_id and w.kind = 'personal' and w.deleted_at is null and outbox_events.workspace_id is null;
 update chat_messages set workspace_id = p.workspace_id from conversations p where p.id = chat_messages.conversation_id and p.workspace_id is not null and chat_messages.workspace_id is null;
