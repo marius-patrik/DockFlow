@@ -1,7 +1,9 @@
-# Sheet slice 20 — Data Tools: What-If, Consolidate, Flash Fill
+# Sheet requirements — Data Tools: What-If, Consolidate, Flash Fill
 
-Contract (plan first, maintainer rule). Parity: `.agents/notes/requirements/sheet.md`
-Data Tools + Calculation Data Table recalculation integration.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Data > What-If + Data Tools). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 

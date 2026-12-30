@@ -20,15 +20,17 @@ directory.
 - A governing contract (database, toolbar, test floor, autonomy,
   release/version, profile and app master plans) stays while it
   governs, and is updated in the same change when reality moves.
-- A shipped slice plan stays only while code or artefacts link it as
-  the module contract. When that link is retired — or the slice
-  record's behaviour is carried inline by its requirements
-  checklist and nothing links the plan — the plan is removed in
-  the same change, with any dangling references stripped; git
-  history is the record, and current counts live in the parity
-  checklist and PLAN, never in slice-time status lines.
-  Implemented plans that code links as the module contract, and
-  governing contracts, stay and are kept current.
+- A shipped slice plan whose behaviour is carried inline by its
+  requirements checklist and nothing links is removed in the same
+  change, with any dangling references stripped; git history is
+  the record, and current counts live in the parity checklist and
+  PLAN, never in slice-time status lines. An implemented module
+  contract that code links is requirements, not a plan: it lives in
+  `.agents/notes/requirements/` beside the owning checklist (the
+  Sheet family is converted; code links the requirements file),
+  kept current in the same change as behaviour. Governing
+  contracts and app master plans stay here while they govern
+  future work.
 - Superseded plans are removed, with any still-live content merged
   into the governing plan first. Docs state what the system is
   and does now, with current facts and next actions.
@@ -36,7 +38,7 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-30, 218 plans retained); PLAN is canonical when
+(2026-12-30, 197 plans retained); PLAN is canonical when
 they move. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -276,9 +278,9 @@ only by leaving the directory (retention rule above).
 
 [setup-panel-redesign.md](setup-panel-redesign.md), [setup-state.md](setup-state.md)
 
-### sheet (22)
+### sheet (1)
 
-[sheet-app.md](sheet-app.md), [sheet-audit.md](sheet-audit.md), [sheet-calculation.md](sheet-calculation.md), [sheet-cell-styles.md](sheet-cell-styles.md), [sheet-charts.md](sheet-charts.md), [sheet-clipboard.md](sheet-clipboard.md), [sheet-find-replace.md](sheet-find-replace.md), [sheet-forecast.md](sheet-forecast.md), [sheet-format.md](sheet-format.md), [sheet-functions.md](sheet-functions.md), [sheet-links-symbols.md](sheet-links-symbols.md), [sheet-outline.md](sheet-outline.md), [sheet-page-setup.md](sheet-page-setup.md), [sheet-review.md](sheet-review.md), [sheet-sort-filter.md](sheet-sort-filter.md), [sheet-structure.md](sheet-structure.md), [sheet-styles.md](sheet-styles.md), [sheet-tables.md](sheet-tables.md), [sheet-themes.md](sheet-themes.md), [sheet-view.md](sheet-view.md), [sheet-what-if.md](sheet-what-if.md), [sheet-workbook-file.md](sheet-workbook-file.md)
+[sheet-app.md](sheet-app.md)
 
 ### slide (5)
 

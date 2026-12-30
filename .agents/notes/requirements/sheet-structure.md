@@ -1,9 +1,9 @@
-# Sheet slice 10 — Cells structural operations
+# Sheet requirements — Cells structural operations
 
-Status: implemented. Parity: Home → Cells section of
-`.agents/notes/requirements/sheet.md` (insert/delete cells, rows, columns, sheets;
-clear; row height / column width + AutoFit; hide/unhide; rename,
-move/copy sheet; tab colour; reference updating).
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Home > Cells). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract
 

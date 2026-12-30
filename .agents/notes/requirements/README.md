@@ -78,3 +78,9 @@ change. Coverage is gate-tested against the panel registry
 - [Code quality](code-quality.md)
 - [Golden-task eval](golden-tasks.md)
 - [Golden eval runs](golden-eval-runs.md)
+
+## Sheet module requirements
+
+Implemented Sheet module contracts code links to, beside the
+[Sheet parity checklist](sheet.md) that carries parity state and
+open clauses: [sheet-audit](sheet-audit.md), [sheet-calculation](sheet-calculation.md), [sheet-cell-styles](sheet-cell-styles.md), [sheet-charts](sheet-charts.md), [sheet-clipboard](sheet-clipboard.md), [sheet-find-replace](sheet-find-replace.md), [sheet-forecast](sheet-forecast.md), [sheet-format](sheet-format.md), [sheet-functions](sheet-functions.md), [sheet-links-symbols](sheet-links-symbols.md), [sheet-outline](sheet-outline.md), [sheet-page-setup](sheet-page-setup.md), [sheet-review](sheet-review.md), [sheet-sort-filter](sheet-sort-filter.md), [sheet-structure](sheet-structure.md), [sheet-styles](sheet-styles.md), [sheet-tables](sheet-tables.md), [sheet-themes](sheet-themes.md), [sheet-view](sheet-view.md), [sheet-what-if](sheet-what-if.md), [sheet-workbook-file](sheet-workbook-file.md).

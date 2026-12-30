@@ -1,11 +1,9 @@
-# Sheet slice 18 — Formulas > Formula Auditing
+# Sheet requirements — Formulas > Formula Auditing
 
-Status: implemented 2026-12-28. Parity 171 → 180 checked / 681 open
-(9 boxes). Base: `origin/dev` (slice 17 Themes landed). Parity:
-`.agents/notes/requirements/sheet.md` Formulas > Formula Auditing. No new
-dependencies, no profile special cases, all processing server-side,
-no secondary panel header (sidebar section like slices 11–17).
-Form follows function.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Formulas > Formula Auditing). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 
@@ -56,16 +54,10 @@ Watch Window add/remove + rows), EN/CS/SK i18n (`sheet.audit.*`).
 Workbook extras preserve `watches`; per-sheet extras preserve
 `showFormulas` across Univer snapshots.
 
-Also repaired in this slice: the union-corrupted tail of
-`sheet-model.ts` (format-patch schema + slice-15 cell-style fields
-`deletedBuiltInCellStyles`/`cellStyleAssignments` restored), which
-blocked every sheet import on dev.
 
 ## Verification
 
 Unit tests `.dev/tests/unit/sheet-audit.test.ts` (trace levels + defined
 names, dependents, error/number-as-text/empty-reference findings,
 circular + inconsistent detection, evaluate steps, watch/show
-persistence) plus `sheet-cell-styles` regression after the model
-repair; scoped biome on touched files. Full `tsc` OOM caveat noted
-in the slice report.
+persistence).

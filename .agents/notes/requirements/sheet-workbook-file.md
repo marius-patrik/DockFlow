@@ -1,7 +1,9 @@
-# Sheet slice 6 — workbook file / Backstage core
+# Sheet requirements — workbook file / Backstage core
 
-Status: implemented 2026-12-27. Parity: `.agents/notes/requirements/sheet.md` File /
-Backstage. Stacked on slice 5 (`agent/sheet-parity-slice5`).
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(File / Backstage). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope (top-down File / Backstage)
 

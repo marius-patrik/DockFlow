@@ -1,7 +1,9 @@
-# Sheet slice 22 — Review: Comments, Notes, Statistics, Accessibility
+# Sheet requirements — Review: Comments, Notes, Statistics, Accessibility
 
-Parity section: Review (8 of 21 items). Stacked on slice 21 (PR #135);
-PR into dev.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Review). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract
 

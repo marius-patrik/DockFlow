@@ -1,7 +1,9 @@
-# Sheet slice 21 — Data > Forecast
+# Sheet requirements — Data > Forecast
 
-Parity section: Forecast (3 items) + Data Tools "Forecast Sheet" entry.
-Stacked on slice 20 (PR #124) / slice 19 (PR #113); PR into dev.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Data > Forecast). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract
 

@@ -1,9 +1,9 @@
-# Sheet slice 11 — Home Font, Alignment, Number formatting
+# Sheet requirements — Home Font, Alignment, Number formatting
 
-Status: implemented 2026-12-27. Parity: `.agents/notes/requirements/sheet.md` Home >
-Font + Alignment + Number. Stacked on slice 10
-(`agent/sheet-parity-slice10`). No new dependencies, no profile special
-cases.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Home > Font + Alignment + Number). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 
@@ -32,7 +32,7 @@ cases.
   shrink, number format). Fixes the pre-existing nested `al` style
   shape that Univer never read.
 
-Open after this slice (annotated in parity): rich-text runs within a
+Open in the parity checklist ([sheet.md](sheet.md)): rich-text runs within a
 cell, theme-colour resolution on theme change, draw-borders pointer
 modes, Format Cells dialog tabs as a dialog surface (engine + sidebar
 cover the options), recent/theme colour galleries in the picker,

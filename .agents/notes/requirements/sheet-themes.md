@@ -1,14 +1,9 @@
-# Sheet slice 17 — Page Layout > Themes
+# Sheet requirements — Page Layout > Themes
 
-Status: implemented 2026-12-28. Parity 161 → 167 checked / 687 open
-(6 boxes). Base: slice 16 tip
-(`agent/sheet-parity-slice16`, Page Setup & Scale to Fit, unmerged —
-this slice stacks on it). Parity: `.agents/notes/requirements/sheet.md` Page Layout >
-Themes (6 open boxes), the first untouched Page Layout group; slice 16
-deferred it because it needs the workbook theme model this slice adds.
-No new dependencies, no profile special cases, all processing
-server-side, no secondary panel header (sidebar section like slices
-11–16).
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Page Layout > Themes). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 

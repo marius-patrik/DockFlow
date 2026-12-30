@@ -1,8 +1,9 @@
-# Sheet slice 14 — Data > Outline & Subtotal
+# Sheet requirements — Data > Outline & Subtotal
 
-Status: implemented 2026-12-27. Parity 126 → 134 checked / 720 open (8 boxes incl. SUBTOTAL filtered-rows). Parity: `.agents/notes/requirements/sheet.md` Data >
-Outline (7 open boxes). No new dependencies, no profile special
-cases. Stacks on slice 13 (Tables).
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Data > Outline). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 
@@ -32,7 +33,7 @@ cases. Stacks on slice 13 (Tables).
   outline properties (summaryBelow/summaryRight), row page breaks,
   via ExcelJS.
 
-Open after this slice (annotated in parity): +/- margin buttons and
+Open in the parity checklist ([sheet.md](sheet.md)): +/- margin buttons and
 level buttons rendered in the grid gutter (Univer surface; sidebar
 section + MCP procedures are the entry points), SUBTOTAL ignoring
 filtered rows in calc (separate Sort & Filter box).

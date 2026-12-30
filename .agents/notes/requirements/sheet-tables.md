@@ -1,9 +1,9 @@
-# Sheet slice 13 — Insert > Tables (bound Table objects)
+# Sheet requirements — Insert > Tables (bound Table objects)
 
-Status: implemented 2026-12-27. Parity: `.agents/notes/requirements/sheet.md` Insert >
-Tables. No new dependencies, no profile special cases. Stacks on
-slice 12 (Styles): the table-style gallery/options engine there now
-binds to a real Table object.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Insert > Tables). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 
@@ -44,7 +44,7 @@ binds to a real Table object.
   header/totals rows, style name, per-column totals function/label/
   formula) and import from `getTables()`.
 
-Open after this slice (annotated in parity): auto-expansion while
+Open in the parity checklist ([sheet.md](sheet.md)): auto-expansion while
 typing, insert/delete table rows/columns from context menu,
 PivotTable/slicer from table, SharePoint publish, contextual Table
 Design ribbon tab (sidebar section is the surface), Ctrl+T/L grid

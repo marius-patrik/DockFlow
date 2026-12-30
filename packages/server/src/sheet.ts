@@ -356,7 +356,7 @@ export const sheetRouter = t.router({
       conditionalMatches: evaluateConditionalFormats(input.workbook),
       invalidCells: evaluateDataValidations(input.workbook),
     })),
-  /** Function catalogue for Insert Function (.agents/notes/plans/sheet-functions.md). */
+  /** Function catalogue for Insert Function (.agents/notes/requirements/sheet-functions.md). */
   functionCatalogue: protectedProcedure
     .input(
       z.object({
@@ -368,7 +368,7 @@ export const sheetRouter = t.router({
       categories: [...SHEET_FUNCTION_CATEGORIES],
       functions: searchSheetFunctions(input.query ?? '', input.category),
     })),
-  /** Find all (.agents/notes/plans/sheet-find-replace.md). */
+  /** Find all (.agents/notes/requirements/sheet-find-replace.md). */
   find: protectedProcedure
     .input(
       z.object({
@@ -425,7 +425,7 @@ export const sheetRouter = t.router({
       }),
     )
     .mutation(({ input }) => goToSpecial(input.workbook, input)),
-  /** Sort & Filter + Data Tools (.agents/notes/plans/sheet-sort-filter.md). */
+  /** Sort & Filter + Data Tools (.agents/notes/requirements/sheet-sort-filter.md). */
   sort: protectedProcedure
     .input(
       z.object({
@@ -553,7 +553,7 @@ export const sheetRouter = t.router({
       }),
     )
     .mutation(({ input }) => textToColumns(input.workbook, input)),
-  /** Clipboard, fill, series, AutoSum (.agents/notes/plans/sheet-clipboard.md). */
+  /** Clipboard, fill, series, AutoSum (.agents/notes/requirements/sheet-clipboard.md). */
   copy: protectedProcedure
     .input(
       z.object({
@@ -676,7 +676,7 @@ export const sheetRouter = t.router({
   ...sheetForecastProcedures,
   ...sheetReviewProcedures,
   ...sheetViewProcedures,
-  /** Inspect Document report (.agents/notes/plans/sheet-workbook-file.md). */
+  /** Inspect Document report (.agents/notes/requirements/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
     .mutation(({ input }) => ({ findings: inspectWorkbook(input.workbook) })),

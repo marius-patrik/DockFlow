@@ -1,8 +1,9 @@
-# Sheet slice 7 — Find & Replace, Go To, Go To Special
+# Sheet requirements — Find & Replace, Go To, Go To Special
 
-Status: implemented 2026-12-27. Parity: `.agents/notes/requirements/sheet.md` Home >
-Editing. Stacked on slice 6 (`agent/sheet-parity-slice6`). No new
-dependencies, no profile special cases.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Home > Editing). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 

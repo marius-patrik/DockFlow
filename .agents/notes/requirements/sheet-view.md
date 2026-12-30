@@ -1,7 +1,9 @@
-# Sheet slice 23 — View: Workbook Views, Show, Zoom, Window
+# Sheet requirements — View: Workbook Views, Show, Zoom, Window
 
-Parity section: View (Workbook Views, Show, Zoom, Window). Stacked on
-slice 22 (PR #141); PR into dev.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(View). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract
 

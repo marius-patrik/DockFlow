@@ -1,13 +1,9 @@
-# Sheet slice 18 — Insert > Charts core
+# Sheet requirements — Insert > Charts core
 
-Status: implemented 2026-12-28. Parity: `.agents/notes/requirements/sheet.md` Insert >
-Charts (largest remaining Insert backlog). No new dependencies.
-
-Note: origin/dev carried union-merge artefacts from the cell-styles
-land batch that made `sheet-model.ts` and both `sheet-xlsx` files
-unparseable; this slice repairs those fragments in place (integrating
-the already-merged cell-styles fields) so sheet tests can run at all.
-No cell-styles feature work (PR #64) is duplicated.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Insert > Charts). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 
@@ -41,7 +37,7 @@ No cell-styles feature work (PR #64) is duplicated.
   gridlines/anchor size, series add/remove, switch row/column,
   delete. EN/CS/SK `sheet.charts.*`.
 
-Open after this slice (annotated in parity): 3-D variants, pie-of-pie/
+Open in the parity checklist ([sheet.md](sheet.md)): 3-D variants, pie-of-pie/
 bar-of-pie, bubble/stock/surface/radar/treemap/sunburst/histogram/
 box/waterfall/funnel/map/combo/PivotChart, chart-sheet move, .crtx
 templates, xlsx chart round-trip (ExcelJS has no chart writer),

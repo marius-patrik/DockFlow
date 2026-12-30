@@ -1,7 +1,9 @@
-# Sheet slice 12 — Home Styles (cell styles + table styles)
+# Sheet requirements — Home Styles (cell styles + table styles)
 
-Status: implemented 2026-12-27. Parity: `.agents/notes/requirements/sheet.md` Home >
-Styles. No new dependencies, no profile special cases.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Home > Styles). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 
@@ -32,7 +34,7 @@ Styles. No new dependencies, no profile special cases.
   workbook (`tableStyles`: header/band/total colours + header text
   colour), applied by name with the same options.
 
-Open after this slice (annotated in parity): PivotTable / slicer /
+Open in the parity checklist ([sheet.md](sheet.md)): PivotTable / slicer /
 timeline / chart style galleries (need those object models first);
 table style bound to a real Table object with structured references
 (Insert > Tables slice — formatting + options land here); named-style

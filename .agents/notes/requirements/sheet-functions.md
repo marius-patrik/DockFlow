@@ -1,6 +1,9 @@
-# Sheet slice 5 — Function library breadth + Insert Function
+# Sheet requirements — Function library breadth + Insert Function
 
-Status: implemented 2026-12-27 (stacked on slice 4).
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Formulas > Function Library). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Contract
 

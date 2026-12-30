@@ -1,9 +1,9 @@
-# Sheet slice 9 — Home Clipboard, Fill, AutoSum
+# Sheet requirements — Home Clipboard, Fill, AutoSum
 
-Status: implemented 2026-12-27. Parity 45 -> 58 checked / 796 open. Parity: `.agents/notes/requirements/sheet.md` Home >
-Clipboard + Editing (fill/AutoSum/series). Stacked on slice 8
-(`agent/sheet-parity-slice8`). No new dependencies, no profile special
-cases.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Home > Clipboard + Editing). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 
@@ -26,7 +26,7 @@ cases.
   left) for SUM / AVERAGE / COUNT / MAX / MIN; writes the formula at
   the target cell and reports the detected range.
 
-Open after this slice (annotated in parity): paste comments/validation/
+Open in the parity checklist ([sheet.md](sheet.md)): paste comments/validation/
 theme/column-widths modes, paste options floating toolbar, paste as
 picture/linked picture, clipboard history pane, marching-ants marquee,
 cross-app HTML/RTF paste, insert cut cells shifting, Format Painter

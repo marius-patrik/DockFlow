@@ -114,7 +114,7 @@ export interface Props {
   /** Slice-15 operations; see SheetStylesActions. */
   actions?: SheetStylesActions;
   /**
-   * Named-style gallery operations (.agents/notes/plans/sheet-cell-styles.md):
+   * Named-style gallery operations (.agents/notes/requirements/sheet-cell-styles.md):
    * when `catalogue` is supplied the categorised gallery with density
    * toggle renders below, driven by these server commands.
    */

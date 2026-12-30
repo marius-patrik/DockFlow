@@ -1,9 +1,9 @@
-# Sheet slice 8 — Sort & Filter, Data Tools core
+# Sheet requirements — Sort & Filter, Data Tools core
 
-Status: implemented 2026-12-27. Parity 35 -> 45 checked / 809 open. Parity: `.agents/notes/requirements/sheet.md` Data >
-Sort & Filter + Data Tools. Stacked on slice 7
-(`agent/sheet-parity-slice7`). No new dependencies, no profile special
-cases.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Data > Sort & Filter + Data Tools). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 

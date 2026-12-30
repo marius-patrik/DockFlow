@@ -1,11 +1,9 @@
-# Sheet slice 19 — Formulas > Calculation
+# Sheet requirements — Formulas > Calculation
 
-Status: implemented 2026-12-28. Parity 180 → 189 checked / 672 open
-(9 boxes). Base: `origin/dev` (slice 18 Formula Auditing landed,
-PR #104). Parity: `.agents/notes/requirements/sheet.md` Formulas >
-Calculation. No new dependencies, no profile special cases, all
-processing server-side, sidebar section like slices 11–18.
-Form follows function.
+Status: implemented. This file is the module contract code links to;
+parity state and open clauses live in [sheet.md](sheet.md)
+(Formulas > Calculation). No profile special cases; processing runs server-side
+through the sheet procedures (auto-MCP), the panel renders.
 
 ## Scope
 
