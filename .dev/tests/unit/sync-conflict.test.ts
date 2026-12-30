@@ -1,9 +1,15 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  clearSettingsServerUpdatedAt,
+  noteSettingsServerVersion,
+  settingsServerVersion,
+} from '../../../packages/client/src/lib/settings-save-queue';
 import { diffSettingsRecords } from '../../../packages/client/src/lib/sync-conflict/diff-settings-records';
 import {
   clearPendingSyncConflict,
   pendingSyncConflict,
 } from '../../../packages/client/src/lib/sync-conflict/pending-sync-conflict';
+import { saveLayoutWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-layout-with-conflict-choice';
 import { saveSettingsWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-settings-with-conflict-choice';
 import { summariseSettingValue } from '../../../packages/client/src/lib/sync-conflict/summarise-setting-value';
 
@@ -47,7 +53,7 @@ describe('saveSettingsWithConflictChoice', () => {
       { a: 1 },
       't1',
     );
-    expect(outcome).toEqual({ updatedAt: 't2', outcome: 'saved' });
+    expect(outcome).toEqual({ updatedAt: 't2', version: null, outcome: 'saved' });
   });
 
   test('conflict with identical server copy adopts its base as already-synced', async () => {
@@ -60,7 +66,7 @@ describe('saveSettingsWithConflictChoice', () => {
       { a: 1 },
       't1',
     );
-    expect(outcome).toEqual({ updatedAt: 't9', outcome: 'already-synced' });
+    expect(outcome).toEqual({ updatedAt: 't9', version: null, outcome: 'already-synced' });
     expect(pendingSyncConflict()).toBeNull();
   });
 
@@ -97,6 +103,126 @@ describe('saveSettingsWithConflictChoice', () => {
         't1',
       ),
     ).rejects.toThrow('offline');
+    expect(pendingSyncConflict()).toBeNull();
+  });
+});
+
+describe('record-version baseVersion adoption (§10)', () => {
+  test('settings save sends baseVersion; returned version is stored and sent on the next save', async () => {
+    clearSettingsServerUpdatedAt();
+    noteSettingsServerVersion(3);
+    const sent: (number | undefined)[] = [];
+    let serverVersion = 3;
+    const save = async (_baseUpdatedAt: string | undefined, baseVersion: number | undefined) => {
+      sent.push(baseVersion);
+      serverVersion += 1;
+      return { updatedAt: `t${serverVersion}`, version: serverVersion };
+    };
+    const fetchServer = async () => ({ data: {}, updatedAt: 't3', version: serverVersion });
+    const first = await saveSettingsWithConflictChoice(
+      save,
+      fetchServer,
+      { a: 1 },
+      't3',
+      settingsServerVersion(),
+    );
+    noteSettingsServerVersion(first.version);
+    expect(settingsServerVersion()).toBe(4);
+    const second = await saveSettingsWithConflictChoice(
+      save,
+      fetchServer,
+      { a: 2 },
+      first.updatedAt,
+      settingsServerVersion(),
+    );
+    noteSettingsServerVersion(second.version);
+    expect(sent).toEqual([3, 4]);
+    expect(settingsServerVersion()).toBe(5);
+    clearSettingsServerUpdatedAt();
+  });
+
+  test('unknown version sends no baseVersion, keeping the timestamp-base fallback', async () => {
+    const sent: [string | undefined, number | undefined][] = [];
+    const outcome = await saveSettingsWithConflictChoice(
+      async (baseUpdatedAt, baseVersion) => {
+        sent.push([baseUpdatedAt, baseVersion]);
+        return { updatedAt: 't2', version: 1 };
+      },
+      async () => ({ data: {}, updatedAt: 't1', version: null }),
+      { a: 1 },
+      't1',
+      undefined,
+    );
+    expect(sent).toEqual([['t1', undefined]]);
+    expect(outcome.version).toBe(1);
+  });
+
+  test('stale settings baseVersion conflicts, refetch carries server version into the choice', async () => {
+    clearPendingSyncConflict();
+    await expect(
+      saveSettingsWithConflictChoice(
+        async () => {
+          throw conflictError();
+        },
+        async () => ({ data: { a: 2 }, updatedAt: 't9', version: 7 }),
+        { a: 1 },
+        't1',
+        2,
+      ),
+    ).rejects.toThrow('Record changed');
+    expect(pendingSyncConflict()?.serverVersion).toBe(7);
+    expect(pendingSyncConflict()?.serverUpdatedAt).toBe('t9');
+    clearPendingSyncConflict();
+  });
+
+  test('layout save sends baseVersion and stores the returned version for the next save', async () => {
+    const sent: (number | undefined)[] = [];
+    let known: number | undefined = 5;
+    const save = async (_baseUpdatedAt: string | undefined, baseVersion: number | undefined) => {
+      sent.push(baseVersion);
+      return { updatedAt: 't6', version: (baseVersion ?? 0) + 1, conflict: null };
+    };
+    const fetchServer = async () => ({ data: {}, updatedAt: 't5', version: known ?? null });
+    const first = await saveLayoutWithConflictChoice(save, fetchServer, { x: 1 }, 't5', known);
+    known = first.version ?? known;
+    await saveLayoutWithConflictChoice(save, fetchServer, { x: 2 }, first.updatedAt, known);
+    expect(sent).toEqual([5, 6]);
+  });
+
+  test('stale layout baseVersion returns merge conflict; server version reaches the choice', async () => {
+    clearPendingSyncConflict();
+    await expect(
+      saveLayoutWithConflictChoice(
+        async () => ({
+          updatedAt: 't9',
+          version: 8,
+          conflict: { data: { x: 2 }, updatedAt: 't9', version: 8 },
+        }),
+        async () => ({ data: { x: 2 }, updatedAt: 't9', version: 8 }),
+        { x: 1 },
+        't1',
+        3,
+      ),
+    ).rejects.toThrow('Layout sync conflict');
+    expect(pendingSyncConflict()?.kind).toBe('layout');
+    expect(pendingSyncConflict()?.serverVersion).toBe(8);
+    clearPendingSyncConflict();
+  });
+
+  test('layout conflict with identical server copy adopts its version as already-synced', async () => {
+    clearPendingSyncConflict();
+    const outcome = await saveLayoutWithConflictChoice(
+      async () => ({
+        updatedAt: 't9',
+        version: 8,
+        conflict: { data: { x: 1 }, updatedAt: 't9', version: 8 },
+      }),
+      async () => ({ data: { x: 1 }, updatedAt: 't9', version: 8 }),
+      { x: 1 },
+      't1',
+      3,
+    );
+    expect(outcome).toEqual({ updatedAt: 't9', version: 8, outcome: 'already-synced' });
     expect(pendingSyncConflict()).toBeNull();
   });
 });

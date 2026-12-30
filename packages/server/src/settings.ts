@@ -12,6 +12,7 @@ import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-mode
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { assertRecordVersionCurrent } from './assert-record-version-current';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { isMachineOwner } from './assistant';
 import { jsonObjectInput, jsonObjectWithinBytes } from './bounded-json';
@@ -42,10 +43,11 @@ export const settingsRouter = t.router({
         .from(userSettings)
         .where(eq(userSettings.userId, ctx.session.user.id))
         .limit(1);
-      if (!row) return { data: null, updatedAt: null };
+      if (!row) return { data: null, updatedAt: null, version: null };
       return {
         data: readValidatedPayload('user_settings', row.schemaVersion, row.data, jsonObjectInput),
         updatedAt: row.updatedAt.toISOString(),
+        version: row.version,
       };
     });
   }),
@@ -54,6 +56,8 @@ export const settingsRouter = t.router({
       z.object({
         data: jsonObjectWithinBytes(MAX_SETTINGS_BYTES),
         baseUpdatedAt: z.string().max(64).optional(),
+        /** §10 optimistic-concurrency base; conflicts when stale. */
+        baseVersion: z.number().int().min(1).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -65,13 +69,18 @@ export const settingsRouter = t.router({
       }
       const db = requireDb();
       const [stored] = await db
-        .select({ schemaVersion: userSettings.schemaVersion, updatedAt: userSettings.updatedAt })
+        .select({
+          schemaVersion: userSettings.schemaVersion,
+          updatedAt: userSettings.updatedAt,
+          version: userSettings.version,
+        })
         .from(userSettings)
         .where(eq(userSettings.userId, ctx.session.user.id))
         .limit(1);
       if (input.baseUpdatedAt) {
         assertWriteBaseCurrent(input.baseUpdatedAt, stored?.updatedAt);
       }
+      assertRecordVersionCurrent(input.baseVersion, stored?.version);
       // Settings written by a newer build are never overwritten by
       // this one (schema_version read contract, #295).
       if (stored) assertReadableSchemaVersion('user_settings', stored.schemaVersion);
@@ -86,7 +95,11 @@ export const settingsRouter = t.router({
         delete data['database.showInternalTables'];
       }
       const updatedAt = new Date();
-      await db
+      // §10: version increments atomically with the write; a named
+      // baseVersion also gates the upsert itself (setWhere), so a
+      // save landing after the pre-check still conflicts instead of
+      // being clobbered.
+      const [saved] = await db
         .insert(userSettings)
         .values({
           userId: ctx.session.user.id,
@@ -96,8 +109,26 @@ export const settingsRouter = t.router({
         })
         .onConflictDoUpdate({
           target: userSettings.userId,
-          set: { data, schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION, updatedAt },
-        });
+          set: {
+            data,
+            schemaVersion: CURRENT_PAYLOAD_SCHEMA_VERSION,
+            updatedAt,
+            version: sql`${userSettings.version} + 1`,
+          },
+          ...(input.baseVersion !== undefined
+            ? { setWhere: eq(userSettings.version, input.baseVersion) }
+            : {}),
+        })
+        .returning({ version: userSettings.version });
+      if (!saved) {
+        const [current] = await db
+          .select({ version: userSettings.version })
+          .from(userSettings)
+          .where(eq(userSettings.userId, ctx.session.user.id))
+          .limit(1);
+        assertRecordVersionCurrent(input.baseVersion, current?.version);
+        throw new TRPCError({ code: 'CONFLICT', message: 'Settings changed concurrently' });
+      }
       const workspaceId = await ensurePersonalWorkspaceId(db, ctx.session.user.id);
       const key = settingsCacheKey(ctx.session.user.id, workspaceId);
       settingsCache.invalidate(key);
@@ -108,7 +139,7 @@ export const settingsRouter = t.router({
         .catch((error: unknown) => {
           console.error('[cache] invalidation notify failed:', error);
         });
-      return { updatedAt: updatedAt.toISOString() };
+      return { updatedAt: updatedAt.toISOString(), version: saved.version };
     }),
   /**
    * Debug launch configurations (VS Code parity §12, PLAN 80):

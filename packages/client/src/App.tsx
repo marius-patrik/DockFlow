@@ -133,8 +133,10 @@ import {
 } from '@/lib/settings';
 import {
   noteSettingsServerUpdatedAt,
+  noteSettingsServerVersion,
   settingsSaveQueue,
   settingsServerUpdatedAt,
+  settingsServerVersion,
 } from '@/lib/settings-save-queue';
 import { saveSettingsWithConflictChoice } from '@/lib/sync-conflict/save-settings-with-conflict-choice';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
@@ -418,13 +420,16 @@ function DockflowShell() {
           if (!isCurrentAccount(epoch)) return;
           reportSyncStart();
           const result = await saveSettingsWithConflictChoice(
-            (baseUpdatedAt) => client.settings.save.mutate({ data, baseUpdatedAt }),
+            (baseUpdatedAt, baseVersion) =>
+              client.settings.save.mutate({ data, baseUpdatedAt, baseVersion }),
             () => client.settings.get.query(),
             data,
             settingsServerUpdatedAt() ?? undefined,
+            settingsServerVersion(),
           );
           reportSyncSuccess();
           noteSettingsServerUpdatedAt(result.updatedAt);
+          noteSettingsServerVersion(result.version);
         });
         void settingsSaveQueue.flush().catch((error: unknown) => {
           // Local copy stands; next change retries. Sync-status shows it.

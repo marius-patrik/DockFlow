@@ -422,7 +422,7 @@ export const widgets = pgTable(
 });
 
 describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
-  test('expand registry is exactly the 33-table legacy ratchet', () => {
+  test('expand registry is exactly the 32-table legacy ratchet', () => {
     expect(UUIDV7_EXPAND_TABLES.map(({ table }) => table).sort()).toEqual(
       [...LEGACY_SERIAL_TABLES].sort(),
     );
@@ -461,13 +461,17 @@ describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
     );
     const strip = (statements: string[]) =>
       statements.map((statement) => statement.replace(/;$/, ''));
-    expect(strip(sqlStatements(migration))).toEqual(
-      strip(sqlStatements(uuidv7ExpandConvergenceStatements().join(';\n'))),
-    );
+    // chat_messages contracted to its UUIDv7 PK (migration 0050), so
+    // the live convergence covers the remaining 32 legacy tables;
+    // every generated statement is one the expand migration ran.
+    const migrationStatements = new Set(strip(sqlStatements(migration)));
+    for (const statement of strip(sqlStatements(uuidv7ExpandConvergenceStatements().join(';\n')))) {
+      expect(migrationStatements.has(statement)).toBe(true);
+    }
     const triggers = uuidv7ExpandConvergenceStatements().filter((statement) =>
       statement.startsWith('CREATE TRIGGER'),
     );
-    expect(triggers).toHaveLength(33);
+    expect(triggers).toHaveLength(32);
     for (const { table } of UUIDV7_EXPAND_TABLES) {
       expect(triggers.some((statement) => statement.includes(`"${table}_mint_uuid_id"`))).toBe(
         true,

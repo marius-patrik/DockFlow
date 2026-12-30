@@ -34,8 +34,10 @@ import { recordSettingsHistory } from '@/lib/settings-history/settings-history-s
 import { resolveSettingsNavGrouping } from '@/lib/settings-intent-group';
 import {
   noteSettingsServerUpdatedAt,
+  noteSettingsServerVersion,
   settingsSaveQueue,
   settingsServerUpdatedAt,
+  settingsServerVersion,
 } from '@/lib/settings-save-queue';
 import { ALL_FIELDS, SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query';
@@ -207,12 +209,15 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
         settingsSaveQueue.enqueue(async () => {
           if (!isCurrentAccount(epoch)) return;
           const result = await saveSettingsWithConflictChoice(
-            (baseUpdatedAt) => saveMutation.mutateAsync({ data: next, baseUpdatedAt }),
+            (baseUpdatedAt, baseVersion) =>
+              saveMutation.mutateAsync({ data: next, baseUpdatedAt, baseVersion }),
             () => client.settings.get.query(),
             next,
             settingsServerUpdatedAt() ?? undefined,
+            settingsServerVersion(),
           );
           noteSettingsServerUpdatedAt(result.updatedAt);
+          noteSettingsServerVersion(result.version);
           if (!isCurrentAccount(epoch)) return;
           saveLocalSettings(next, result.updatedAt, userId);
           setLocalUpdatedAt(result.updatedAt);
@@ -256,8 +261,9 @@ export function useSettingsPanel(surface: SettingsSurface = 'preferences') {
     if (!session || !serverSettings.data) return;
     if (serverAppliedFor.current === session.user.id) return;
     serverAppliedFor.current = session.user.id;
-    const { data, updatedAt } = serverSettings.data;
+    const { data, updatedAt, version } = serverSettings.data;
     noteSettingsServerUpdatedAt(updatedAt);
+    noteSettingsServerVersion(version);
     if (data && updatedAt && (!localUpdatedAt || updatedAt > localUpdatedAt)) {
       const merged = mergeWithDefaults(data);
       setValues(merged);

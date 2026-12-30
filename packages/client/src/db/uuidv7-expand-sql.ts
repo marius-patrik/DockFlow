@@ -60,7 +60,6 @@ export const UUIDV7_EXPAND_TABLES: readonly { table: string; timestampColumn: st
   'browser_downloads',
   'browser_history',
   'cad_designs',
-  'chat_messages',
   'clipboard_items',
   'conversations',
   'db_connections',
