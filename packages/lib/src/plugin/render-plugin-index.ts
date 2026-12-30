@@ -94,7 +94,13 @@ function renderModule(
       `    inject: ${JSON.stringify(entry.inject)},`,
       `    provides: ${JSON.stringify(entry.provides)},`,
       `    permissions: ${JSON.stringify(entry.permissions)},`,
-      `    load: () => import(${JSON.stringify(`${importBase}/${entry.id}/${entryPath}`)}),`,
+      // Entry paths name files on disk (manifest contract); the import
+      // specifier drops the extension so the generated module
+      // typechecks under bundler resolution without
+      // allowImportingTsExtensions.
+      `    load: () => import(${JSON.stringify(
+        `${importBase}/${entry.id}/${entryPath.replace(/\.tsx?$/, '')}`,
+      )}),`,
       '  },',
     );
   }

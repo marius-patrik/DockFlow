@@ -19,7 +19,7 @@ import {
   type OpenDiagnosis,
   offlineQueuePlan,
   saveFailurePlan,
-} from '@dockflow/client/lib/image-edge-states';
+} from '@dockflow/plugin-image/functions/image-edge-states';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { readPsd } from 'ag-psd';
 import sharp from 'sharp';

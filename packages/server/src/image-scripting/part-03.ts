@@ -3,12 +3,12 @@ import {
   bindingsForEvent,
   SCRIPT_EVENTS,
   validatePluginManifest,
-} from '@dockflow/client/lib/image-automation';
+} from '@dockflow/plugin-image/functions/image-automation';
 import {
   pluginLifecycle,
   SCRIPT_API_AREAS,
   SCRIPT_API_VERSION,
-} from '@dockflow/client/lib/image-scripting';
+} from '@dockflow/plugin-image/functions/image-scripting';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { ImageDocument } from '../image-core';
 import type { ScriptApiProbeResult } from './part-02';

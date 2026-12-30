@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { validatePluginManifest } from '../../../packages/client/src/lib/image-automation';
+import { validatePluginManifest } from '@dockflow/plugin-image/functions/image-automation';
 import {
   compareVersions,
   missingPermissions,
@@ -7,7 +7,7 @@ import {
   SCRIPT_API_AREAS,
   scriptApiSummary,
   searchScriptApi,
-} from '../../../packages/client/src/lib/image-scripting';
+} from '@dockflow/plugin-image/functions/image-scripting';
 import { blankLayer, createDocument } from '../../../packages/server/src/image-core';
 import {
   runImageScript,

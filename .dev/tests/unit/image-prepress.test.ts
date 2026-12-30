@@ -14,7 +14,7 @@ import {
   totalInkPct,
   trapPlan,
   validatePressPdf,
-} from '../../../packages/client/src/lib/image-prepress';
+} from '@dockflow/plugin-image/functions/image-prepress';
 import { verifyPrepress } from '../../../packages/server/src/image-prepress';
 
 describe('image prepress catalogue', () => {

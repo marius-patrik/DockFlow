@@ -3,7 +3,7 @@ import {
   RAW_PANELS,
   rawPanelSummary,
   searchRawPanels,
-} from '@dockflow/client/lib/image-raw-panels';
+} from '@dockflow/plugin-image/functions/image-raw-panels';
 import { developRaw, luma, type RawMask, type RawSettings, rawMaskAlpha } from './image-raw';
 import { BUILTIN_RAW_PRESETS, parseXmpSettings, settingsToXmp } from './image-raw-presets';
 

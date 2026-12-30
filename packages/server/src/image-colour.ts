@@ -48,7 +48,7 @@ import {
   stripPngIcc,
   WORKING_SPACES,
   workingSpace,
-} from '@dockflow/client/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import { exportImage, type ImageDocument, savePsd } from './image-core';
 import {
   convertDocForIccExport,

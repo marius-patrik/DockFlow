@@ -14,7 +14,7 @@ import {
   parseIccProfile,
   planProfileOnOpen,
   recognisedIccProfile,
-} from '../../../packages/client/src/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import { exportWithProfile, parseProfileFile } from '../../../packages/server/src/image-colour';
 import { createDocument } from '../../../packages/server/src/image-core';
 import { importDocumentFormat } from '../../../packages/server/src/image-formats';

@@ -28,7 +28,7 @@ import {
   tipAlpha,
   toleranceMatch,
   transferAlpha,
-} from '@dockflow/client/lib/image-painting';
+} from '@dockflow/plugin-image/functions/image-painting';
 import sharp from 'sharp';
 import type { ImageDocument } from './image-core';
 

@@ -5,13 +5,13 @@ import {
   normalizeAutomationState,
   sampleActionSets,
   validatePluginManifest,
-} from '@dockflow/client/lib/image-automation';
+} from '@dockflow/plugin-image/functions/image-automation';
 import {
   clampTimeline,
   DEFAULT_TIMELINE,
   parseDataSetCsv,
   validateDataSets,
-} from '@dockflow/client/lib/image-timeline';
+} from '@dockflow/plugin-image/functions/image-timeline';
 import {
   activeWorkspace,
   allWorkspaces,
@@ -24,7 +24,7 @@ import {
   saveCustomWorkspace,
   shortcutConflicts,
   toggleWorkspacePanel,
-} from '@dockflow/client/lib/image-workspace';
+} from '@dockflow/plugin-image/functions/image-workspace';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';

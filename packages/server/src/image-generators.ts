@@ -19,7 +19,7 @@ import {
   stripJpegIcc,
   stripPngIcc,
   workingSpace,
-} from '@dockflow/client/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import {
   applyGeneratorHooks,
   assetRelativePath,
@@ -33,14 +33,14 @@ import {
   planGeneratorAssets,
   sanitizeExportBase,
   staleAssets,
-} from '@dockflow/client/lib/image-generators';
+} from '@dockflow/plugin-image/functions/image-generators';
 import {
   applyMetadataPolicy,
   embedJpegMetadata,
   embedPngMetadata,
   stripJpegMetadata,
   stripPngMetadata,
-} from '@dockflow/client/lib/image-metadata';
+} from '@dockflow/plugin-image/functions/image-metadata';
 import { PDFDocument } from 'pdf-lib';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument } from './image-core';

@@ -145,7 +145,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   image: {
     id: 'image',
     titleKey: 'image.title',
-    loader: () => import('@/panels/ImagePanel').then((m) => ({ default: m.ImagePanel })),
+    loader: () =>
+      import('@/store/register-image-host')
+        .then(() => import('@dockflow/plugin-image/components/ImagePanel'))
+        .then((m) => ({ default: m.ImagePanel })),
     loadingLabel: 'Loading Image…',
   },
   slide: {
@@ -442,7 +445,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   keychain: () => import('@/panels/KeychainPanel'),
   github: () => import('@/panels/GitHubPanel'),
   illustrator: () => import('@/panels/IllustratorPanel'),
-  image: () => import('@/panels/ImagePanel'),
+  image: () => import('@dockflow/plugin-image/components/ImagePanel'),
   kicad: () => import('@/panels/KicadPanel'),
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),

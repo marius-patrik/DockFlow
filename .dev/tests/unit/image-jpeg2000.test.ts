@@ -5,9 +5,9 @@ import {
   detectFormat,
   FORMAT_REGISTRY,
   formatByExtension,
-} from '../../../packages/client/src/lib/image-access-formats';
-import { parseIccProfile } from '../../../packages/client/src/lib/image-colour';
-import { classifyBytes } from '../../../packages/client/src/lib/image-import';
+} from '@dockflow/plugin-image/functions/image-access-formats';
+import { parseIccProfile } from '@dockflow/plugin-image/functions/image-colour';
+import { classifyBytes } from '@dockflow/plugin-image/functions/image-import';
 import { importImage } from '../../../packages/server/src/image-core';
 import {
   decodeExternalImage,

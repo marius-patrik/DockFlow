@@ -34,7 +34,7 @@ import {
   stepHistory,
   toggleUndoRedo,
   undoEdit,
-} from '@dockflow/client/lib/image-history';
+} from '@dockflow/plugin-image/functions/image-history';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 import type { ImageDocument } from './image-core';

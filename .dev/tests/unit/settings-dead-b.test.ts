@@ -19,7 +19,7 @@ import { defaultVectorPreferences } from '../../../packages/client/src/lib/illus
 import {
   imageWheelZooms,
   resolveImageCanvasColour,
-} from '../../../packages/client/src/lib/image-workspace';
+} from '@dockflow/plugin-image/functions/image-workspace';
 import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,

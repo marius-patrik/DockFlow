@@ -9,7 +9,8 @@
     "plugins/diagram",
     "plugins/layout",
     "plugins/document",
-    "plugins/sheet"
+    "plugins/sheet",
+    "plugins/image"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

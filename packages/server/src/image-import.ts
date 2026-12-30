@@ -15,7 +15,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { detectFormat } from '@dockflow/client/lib/image-access-formats';
+import { detectFormat } from '@dockflow/plugin-image/functions/image-access-formats';
 import {
   type ColourPolicy,
   colourPolicyMode,
@@ -25,7 +25,7 @@ import {
   resolveMismatch,
   type WorkingSpaceId,
   workingSpace,
-} from '@dockflow/client/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import {
   classifyBytes,
   classifyDrop,
@@ -38,7 +38,7 @@ import {
   type RasteriseOptions,
   rasterisePlan,
   scannerStatus,
-} from '@dockflow/client/lib/image-import';
+} from '@dockflow/plugin-image/functions/image-import';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 import { fetchUpstream } from './fetch-upstream';

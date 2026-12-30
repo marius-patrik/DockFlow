@@ -34,7 +34,7 @@ import {
   thresholdValue,
   variationsStep,
   vibrance,
-} from '../../../packages/client/src/lib/image-adjustments';
+} from '@dockflow/plugin-image/functions/image-adjustments';
 
 describe('image adjustments & tone verification (§50)', () => {
   test('catalogue search folds diacritics', () => {

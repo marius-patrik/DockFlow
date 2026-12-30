@@ -5,7 +5,7 @@ import {
   type PresetContentState,
   SAMPLE_IMAGES,
   sampleSvg,
-} from '@dockflow/client/lib/image-presets';
+} from '@dockflow/plugin-image/functions/image-presets';
 import sharp from 'sharp';
 
 /**

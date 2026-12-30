@@ -1,7 +1,7 @@
 /** Image router procedures, part 1 of 11 — merged by ../image.ts. */
 import { readdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
-import { effectiveRole } from '@dockflow/client/lib/image-collaboration';
+import { effectiveRole } from '@dockflow/plugin-image/functions/image-collaboration';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';

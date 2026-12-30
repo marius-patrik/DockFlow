@@ -14,7 +14,7 @@ import {
   sampleSvg,
   searchPresets,
   TUTORIALS,
-} from '../../../packages/client/src/lib/image-presets';
+} from '@dockflow/plugin-image/functions/image-presets';
 
 describe('built-in preset catalogue (§32)', () => {
   test('every preset type has sets and items with unique ids', () => {

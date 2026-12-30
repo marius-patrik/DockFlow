@@ -2,14 +2,14 @@ import {
   exportExtrasSummary,
   lutFormatStatus,
   searchExportExtrasCases,
-} from '@dockflow/client/lib/image-export-extras';
-import { filtersSummary, searchFiltersCases } from '@dockflow/client/lib/image-filters/catalogue';
+} from '@dockflow/plugin-image/functions/image-export-extras';
+import { filtersSummary, searchFiltersCases } from '@dockflow/plugin-image/functions/image-filters/catalogue';
 import {
   generatorSummary,
   normalizeGeneratorHook,
   searchGeneratorCases,
-} from '@dockflow/client/lib/image-generators';
-import { historySummary, searchHistoryCases } from '@dockflow/client/lib/image-history';
+} from '@dockflow/plugin-image/functions/image-generators';
+import { historySummary, searchHistoryCases } from '@dockflow/plugin-image/functions/image-history';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

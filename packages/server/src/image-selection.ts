@@ -26,7 +26,7 @@ import {
   SELECTION_CASES,
   SKIN_TONE_SAMPLES,
   smoothMask,
-} from '@dockflow/client/lib/image-selection';
+} from '@dockflow/plugin-image/functions/image-selection';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument, selectionMask } from './image-core';
 

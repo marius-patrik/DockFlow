@@ -4,8 +4,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { FORMAT_REGISTRY } from '../../../packages/client/src/lib/image-access-formats';
-import { exportMatrix } from '../../../packages/client/src/lib/image-verification';
+import { FORMAT_REGISTRY } from '@dockflow/plugin-image/functions/image-access-formats';
+import { exportMatrix } from '@dockflow/plugin-image/functions/image-verification';
 import { createDocument, exportImage, importImage } from '../../../packages/server/src/image-core';
 import { masterPixels } from '../../../packages/server/src/image-depth';
 import {

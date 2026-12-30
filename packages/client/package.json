@@ -56,6 +56,7 @@
     "@dockflow/lib": "workspace:*",
     "@dockflow/plugin-diagram": "workspace:*",
     "@dockflow/plugin-document": "workspace:*",
+    "@dockflow/plugin-image": "workspace:*",
     "@dockflow/plugin-layout": "workspace:*",
     "@dockflow/plugin-sheet": "workspace:*",
     "@gsap/react": "^2.1.2",

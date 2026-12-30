@@ -1,4 +1,4 @@
-import { type AnalysisPoint, toLogical } from '@dockflow/client/lib/image-analysis';
+import { type AnalysisPoint, toLogical } from '@dockflow/plugin-image/functions/image-analysis';
 import sharp from 'sharp';
 import { colorReadout } from './image-color';
 import { compositeRaw, type ImageDocument, type ImageLayer, selectionMask } from './image-core';

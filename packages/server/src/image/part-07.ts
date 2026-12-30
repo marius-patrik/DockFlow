@@ -23,7 +23,7 @@ import {
   syncStatus,
   upsertInvite,
   upsertPresence,
-} from '@dockflow/client/lib/image-collaboration';
+} from '@dockflow/plugin-image/functions/image-collaboration';
 import {
   BUILTIN_WORKSPACES,
   convertUnit,
@@ -37,7 +37,7 @@ import {
   rulerTicks,
   shortcutConflicts,
   simulateColourVision,
-} from '@dockflow/client/lib/image-workspace';
+} from '@dockflow/plugin-image/functions/image-workspace';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

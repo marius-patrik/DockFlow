@@ -43,7 +43,7 @@ import {
   stripPngIcc,
   type WorkingSpaceId,
   workingSpace,
-} from '@dockflow/client/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { convertDocPixels, convertToProfile, type WorkingProfile } from './image-color';
 import type { ImageDocument } from './image-core';

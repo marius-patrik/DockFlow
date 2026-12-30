@@ -20,7 +20,7 @@ import {
   shortcutConflicts,
   simulateColourVision,
   toggleWorkspacePanel,
-} from '../../../packages/client/src/lib/image-workspace';
+} from '@dockflow/plugin-image/functions/image-workspace';
 
 describe('image workspace (§22)', () => {
   test('seven built-in workspaces over the panel catalogue', () => {

@@ -5,7 +5,7 @@ import {
   normalizeWorkspaceState,
   performanceEstimate,
   type WorkspaceState,
-} from '@dockflow/client/lib/image-workspace';
+} from '@dockflow/plugin-image/functions/image-workspace';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 /**

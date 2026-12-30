@@ -27,7 +27,7 @@ import {
   symmetryPoints,
   TOOL_OPTIONS_CATALOGUE,
   zoomScale,
-} from '../../../packages/client/src/lib/image-options';
+} from '@dockflow/plugin-image/functions/image-options';
 
 describe('image options catalogue (§30)', () => {
   test('covers every §30 tool group with unique tools and valid defaults', () => {

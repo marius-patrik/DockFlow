@@ -41,7 +41,7 @@ import {
   rtlPlan,
   serializeCubeLut,
   toolTooltip,
-} from '../../../packages/client/src/lib/image-access-formats';
+} from '@dockflow/plugin-image/functions/image-access-formats';
 
 const img = (
   w: number,

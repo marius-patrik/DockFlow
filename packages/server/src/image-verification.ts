@@ -18,8 +18,8 @@ import {
   referenceBlend,
   sizeTiers,
   verificationCatalogue,
-} from '@dockflow/client/lib/image-verification';
-import { normalizeWorkspaceState } from '@dockflow/client/lib/image-workspace';
+} from '@dockflow/plugin-image/functions/image-verification';
+import { normalizeWorkspaceState } from '@dockflow/plugin-image/functions/image-workspace';
 import {
   ADJUSTMENT_TYPES,
   applyAdjustmentPixel,

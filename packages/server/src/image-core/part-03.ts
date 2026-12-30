@@ -1,4 +1,4 @@
-import { detectFormat, formatByExtension } from '@dockflow/client/lib/image-access-formats';
+import { detectFormat, formatByExtension } from '@dockflow/plugin-image/functions/image-access-formats';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import sharp from 'sharp';
 import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from '../image-decoders';

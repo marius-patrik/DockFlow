@@ -19,7 +19,7 @@ import {
   type RgbaImage,
   rgbaStats,
   type StackLayer,
-} from '@dockflow/client/lib/image-layers';
+} from '@dockflow/plugin-image/functions/image-layers';
 import sharp from 'sharp';
 import { compositeRaw, type ImageDocument } from './image-core';
 

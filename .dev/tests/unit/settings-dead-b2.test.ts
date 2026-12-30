@@ -39,7 +39,7 @@ import {
   imageShowTooltips,
   imageUiFontScale,
   imageZoomFactor,
-} from '../../../packages/client/src/lib/image-workspace';
+} from '@dockflow/plugin-image/functions/image-workspace';
 import {
   DEFAULT_PCB_PREFERENCES,
   pcbGridPositions,

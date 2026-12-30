@@ -6,7 +6,7 @@ import { serializeCodeProfile } from '../../../packages/client/src/lib/code-prof
 import {
   detectFormat,
   formatByExtension,
-} from '../../../packages/client/src/lib/image-access-formats';
+} from '@dockflow/plugin-image/functions/image-access-formats';
 import {
   generateImageWithProvider,
   imageAiProviderStatus,

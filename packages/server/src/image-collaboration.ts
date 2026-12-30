@@ -6,7 +6,7 @@ import {
   emptyCollaborationState,
   normalizeCollaborationState,
   type StockAsset,
-} from '@dockflow/client/lib/image-collaboration';
+} from '@dockflow/plugin-image/functions/image-collaboration';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 import type { ImageDocument } from './image-core';

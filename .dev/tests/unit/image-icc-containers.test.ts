@@ -17,7 +17,7 @@ import {
   sniffIccContainer,
   stripHeicIcc,
   stripIccFromContainer,
-} from '../../../packages/client/src/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import {
   exportWithProfile,
   parseProfileFile,

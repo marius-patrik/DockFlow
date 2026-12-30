@@ -11,7 +11,7 @@ import {
   rasterisePlan,
   scannerStatus,
   searchImportSources,
-} from '../../../packages/client/src/lib/image-import';
+} from '@dockflow/plugin-image/functions/image-import';
 import { createDocument } from '../../../packages/server/src/image-core';
 import {
   decodeImportSource,

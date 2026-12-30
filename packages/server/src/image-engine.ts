@@ -17,7 +17,7 @@ import {
   tileRect,
   tilesForRect,
   validateCanvasSize,
-} from '@dockflow/client/lib/image-engine';
+} from '@dockflow/plugin-image/functions/image-engine';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import sharp from 'sharp';
 import { compositeRaw, exportImage, type ImageDocument } from './image-core';

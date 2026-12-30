@@ -116,7 +116,12 @@
         "src/panel-sidebar/*.ts",
         "src/parse-theme-var-number.ts",
         "src/zoom-steps.ts",
-        "src/is-control-character.ts"
+        "src/is-control-character.ts",
+        "src/progress/*.ts",
+        "src/panel-states/*.ts",
+        "src/fetch-all-keyset-pages.ts",
+        "src/number-format/*.ts",
+        "src/components/panel-states/*.tsx"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -142,6 +147,10 @@
         "components/sheet/sheet-file-section.tsx",
         "functions/sheet-model.ts"
       ],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/image": {
+      "entry": ["components/ImagePanel.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

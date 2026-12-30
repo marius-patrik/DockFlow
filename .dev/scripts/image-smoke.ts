@@ -1036,7 +1036,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 // Slice 11: actions / batch / scripts / plugins / contact sheet.
 {
   const { sampleActionSets, exportActionSetFile, importActionSetFile, validatePluginManifest } =
-    await import('../../packages/client/src/lib/image-automation');
+    await import('@dockflow/plugin-image/functions/image-automation');
   const { playAction, imageProcessor, contactSheet, picturePackage, pdfPresentation } =
     await import('../../packages/server/src/image-automation');
   const { runImageScript, runPlugin } = await import('../../packages/server/src/image-scripting');
@@ -1112,7 +1112,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 
 // Slice 12: workspace / preferences / performance / home.
 {
-  const lib = await import('../../packages/client/src/lib/image-workspace');
+  const lib = await import('@dockflow/plugin-image/functions/image-workspace');
   const server = await import('../../packages/server/src/image-workspace');
   assert(lib.BUILTIN_WORKSPACES.length === 7, 'seven builtin workspaces');
   assert(lib.IMAGE_PANELS.length >= 33, 'panel catalogue');

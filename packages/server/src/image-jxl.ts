@@ -22,7 +22,7 @@ import {
   extractPngIccCompressed,
   sniffIccContainer,
   stripPngIcc,
-} from '@dockflow/client/lib/image-colour';
+} from '@dockflow/plugin-image/functions/image-colour';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { decodeExternalImage, decoderBin, pngBitDepth } from './image-decoders';
 

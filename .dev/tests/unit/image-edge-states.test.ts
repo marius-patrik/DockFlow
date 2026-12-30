@@ -15,7 +15,7 @@ import {
   parsePsdHeader,
   saveFailurePlan,
   searchEdgeCases,
-} from '../../../packages/client/src/lib/image-edge-states';
+} from '@dockflow/plugin-image/functions/image-edge-states';
 import { createDocument, savePsd } from '../../../packages/server/src/image-core';
 import {
   conflictPlanForDocs,

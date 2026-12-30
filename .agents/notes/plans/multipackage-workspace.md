@@ -62,7 +62,18 @@ the client registers before the panel loads (procedure input/output
 types derive from the plugin functions the server delegates to; the
 calculation/audit/what-if/forecast/review/view engines stay
 server-side behind declared input shapes), and the server sheet
-procedures import the plugin functions. Issue #319.
+procedures import the plugin functions; image tranche (2026-12-30)
+moved the Image panel/sections and the image-* domain functions
+into `plugins/image` (`@dockflow/plugin-image`, manifest + client/
+server entries in the generated plugin index) importing
+`@dockflow/lib/...` directly, with its shell closure (ui/progress +
+progress resolvers, TeachEmptyState + empty-state model,
+fetch-all-keyset-pages, format-percent-points) moved into
+`packages/lib` behind shims; session, the server image API (331
+procedures the panel calls, input/output types projected from the
+router) and i18n language reach the panel through an image-host
+registry the client registers before the panel loads, and the
+server image procedures import the plugin functions. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

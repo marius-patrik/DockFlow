@@ -32,7 +32,7 @@ import {
   teamWorkspaceSummary,
   upsertInvite,
   upsertPresence,
-} from '../../../packages/client/src/lib/image-collaboration';
+} from '@dockflow/plugin-image/functions/image-collaboration';
 
 const now = new Date('2026-12-27T12:00:00.000Z');
 const base = () =>

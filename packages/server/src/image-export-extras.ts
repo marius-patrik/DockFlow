@@ -23,7 +23,7 @@ import {
   pathsToEps,
   planPackage,
   sanitizePackageName,
-} from '@dockflow/client/lib/image-export-extras';
+} from '@dockflow/plugin-image/functions/image-export-extras';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { applyAdjustmentPixel, type ImageDocument } from './image-core';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';

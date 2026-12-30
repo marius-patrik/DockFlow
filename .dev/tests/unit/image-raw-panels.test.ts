@@ -6,7 +6,7 @@ import {
   RAW_PANELS,
   rawPanelSummary,
   searchRawPanels,
-} from '../../../packages/client/src/lib/image-raw-panels';
+} from '@dockflow/plugin-image/functions/image-raw-panels';
 import { developLayer, developRaw, rawMaskAlpha } from '../../../packages/server/src/image-raw';
 import {
   RAW_PANEL_PROBES,
