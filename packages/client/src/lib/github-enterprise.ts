@@ -61,7 +61,12 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   value = value.split(/[/?#]/)[0] ?? '';
   if (value.includes('@')) throw new Error('Enter a hostname only, without credentials.');
   if (value.endsWith('.')) value = value.slice(0, -1);
-  if (!value) return GITHUB_DOTCOM;
+  // Non-empty input that strips to nothing ("https://", "/",
+  // "//github.example.com", ".") is junk, not an empty field:
+  // refuse it instead of silently defaulting the sessions/
+  // security-log handoff (and every other derived URL) to
+  // github.com, which could be the wrong account's host.
+  if (!value) throw new Error(`"${input}" is not a valid hostname.`);
 
   let host = value;
   let port: number | null = null;
@@ -74,6 +79,10 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   } else if (value.includes(':')) {
     throw new Error(`"${input}" is not a valid hostname.`);
   }
+  // FQDN root dot before a port ("github.example.com.:8443") is the
+  // same host; strip it here so the loopback/private checks below
+  // see the real host ("localhost.:8443", "127.0.0.1.:8443").
+  if (host.endsWith('.')) host = host.slice(0, -1);
 
   const labels = host.split('.');
   if (isNonCanonicalNumericHost(labels)) {
