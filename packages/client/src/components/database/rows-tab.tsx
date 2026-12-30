@@ -969,7 +969,7 @@ export function RowsTab({
             disabledReason: exportProgress ? 'Export already running' : 'Table is empty',
             onSelect: () => void exportWholeTable('json'),
           },
-          ...([1, 24, 24 * 7] as const).map((intervalHours) => ({
+          ...([1, 24, 168] as const).map((intervalHours) => ({
             id: `db.export-schedule-${intervalHours}`,
             label: i18n.t(
               intervalHours === 1

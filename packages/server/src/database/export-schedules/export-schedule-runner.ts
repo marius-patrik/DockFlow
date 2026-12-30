@@ -1,5 +1,6 @@
 import { getDb } from '@dockflow/client/db/index';
-import { blobs, dbExportSchedules, user } from '@dockflow/client/db/schema';
+import { user } from '@dockflow/client/db/auth-schema';
+import { blobs, dbExportSchedules } from '@dockflow/client/db/schema';
 import type { RowsExportFormat } from '@dockflow/client/lib/panel-ux/format-rows-export';
 import { and, eq } from 'drizzle-orm';
 import { LocalBlobStore } from '../../blob-store';
