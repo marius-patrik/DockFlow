@@ -53,7 +53,7 @@ describe('nodes_live_parent_lower_name_idx schema shape (§1)', () => {
     expect(idx?.config.unique).toBe(true);
     expect(idx?.config.where).toBeDefined();
     expect(idx?.config.columns).toHaveLength(3);
-    expect((idx?.config.columns[0] as { name?: string }).name).toBe('owner_id');
+    expect((idx?.config.columns[0] as { name?: string } | undefined)?.name).toBe('owner_id');
   });
 });
 
