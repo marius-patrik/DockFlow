@@ -3,8 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { packResourceBundle } from '@/lib/language-pack/format-pack-message';
 import { loadLanguagePacks } from '@/lib/language-pack/language-pack-registry';
-import { resolvePackDirection } from '@/lib/language-pack/resolve-pack-direction';
-import { resolveLayoutDirection } from '@/lib/layout-direction/resolve-layout-direction';
+import { applyHtmlDirection } from '@/lib/layout-direction/apply-html-direction';
 import { createLocaleBundleLoader } from './locale-bundle-loader';
 import { createMissingKeyReloader } from './missing-key-reloader';
 
@@ -112,14 +111,7 @@ import.meta.webpackHot?.accept(['./en', './cs', './sk'], () => {
 // until settings apply the user's override (§19).
 function syncHtmlLang(language: string): void {
   if (typeof document === 'undefined') return;
-  document.documentElement.lang = language;
-  if (!document.documentElement.dataset.layoutDirectionOverride) {
-    document.documentElement.dir = resolveLayoutDirection(
-      'auto',
-      language,
-      resolvePackDirection(loadLanguagePacks(), language),
-    );
-  }
+  applyHtmlDirection(document.documentElement, language, loadLanguagePacks());
 }
 syncHtmlLang(i18n.language);
 i18n.on('languageChanged', syncHtmlLang);

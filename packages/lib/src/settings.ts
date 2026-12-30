@@ -21,8 +21,7 @@ import { resolveTouchMode } from './density/resolve-touch-mode';
 import { setBindingOverrides, setWhenClauseOverrides } from './keybindings';
 import { setIcuMissingValue } from './language-pack/format-pack-message';
 import { loadLanguagePacks } from './language-pack/language-pack-registry';
-import { resolvePackDirection } from './language-pack/resolve-pack-direction';
-import { resolveLayoutDirection } from './layout-direction/resolve-layout-direction';
+import { applyHtmlDirection } from './layout-direction/apply-html-direction';
 import { migratePinnedPanels } from './migrate-pinned-panels';
 import { migrateSettingKeys } from './migrate-setting-keys';
 import {
@@ -335,18 +334,13 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   // Mirrored chrome (UX §19): html dir follows the layout-direction
   // setting, auto = the interface locale's script direction.
   if (typeof document !== 'undefined') {
-    const directionSetting = merged['general.layoutDirection'];
-    if (directionSetting === 'ltr' || directionSetting === 'rtl') {
-      document.documentElement.dataset.layoutDirectionOverride = directionSetting;
-    } else {
-      delete document.documentElement.dataset.layoutDirectionOverride;
-    }
     const activeLanguage =
       typeof language === 'string' && language ? language : (store.language() ?? 'en');
-    document.documentElement.dir = resolveLayoutDirection(
-      directionSetting,
+    applyHtmlDirection(
+      document.documentElement,
       activeLanguage,
-      resolvePackDirection(loadLanguagePacks(), activeLanguage),
+      loadLanguagePacks(),
+      merged['general.layoutDirection'],
     );
   }
 
