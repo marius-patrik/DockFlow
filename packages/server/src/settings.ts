@@ -8,6 +8,7 @@ import {
   parseLaunchFile,
   resolveLaunch,
 } from '@dockflow/client/lib/debug-launch';
+import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
 import {
   clearIgnoredExtensionUpdate,
   ignoreExtensionUpdate,
@@ -267,4 +268,29 @@ export const settingsRouter = t.router({
       }),
     )
     .mutation(({ input }) => resolveTokenStyle(input.rules, input.scopeStack)),
+  /**
+   * VS Code extension colour contributions (parity §14, PLAN row 46):
+   * build the `contributes.colors` registry from extension manifests
+   * and resolve it for a theme kind plus user
+   * `workbench.colorCustomizations`. Pure computation; nothing is
+   * registered, painted or persisted.
+   */
+  extensionsColors: protectedProcedure
+    .input(
+      z.object({
+        extensions: z
+          .array(
+            z.object({
+              extensionId: z.string().max(300),
+              colors: z.array(z.unknown()).max(1000).optional(),
+            }),
+          )
+          .max(1000)
+          .optional(),
+        kind: z.enum(['dark', 'light', 'highContrast', 'highContrastLight']).optional(),
+        themeName: z.string().max(200).optional(),
+        customizations: z.record(z.string().max(300), z.unknown()).optional(),
+      }),
+    )
+    .mutation(({ input }) => planExtensionColors(input)),
 });
