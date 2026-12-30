@@ -1,345 +1,277 @@
 /**
- * Debug toolbar (VS Code parity §12, PLAN 48): the engine behind the
- * floating debug toolbar — which buttons exist, which are enabled for
- * the session state, what DAP request a press dispatches, and where a
- * dragged toolbar may sit. Pure, shared client/server; rendering the
- * toolbar, its theme colours and speaking DAP remain.
+ * Debug toolbar (VS Code parity §12, PLAN 45): the floating debug
+ * toolbar's action model — continue/pause, step over/into/out,
+ * step back, restart, stop, disconnect — plus which actions are
+ * enabled for a session state and adapter capabilities, the adapter
+ * request each action maps to, and drag-position clamping.
+ * Pure, shared client/server; rendering the floating toolbar and
+ * sending requests to a debug adapter remain.
  *
- * Fail-closed with named refusals: stepping while running, continuing
- * while not paused, restarting an adapter without restart support and
- * acting with no session are refused by name, never sent to the
- * adapter to fail there. A persisted drag position that no longer fits
- * the viewport is clamped back inside, never left off-screen.
+ * Fail-closed: an action that is not valid for the current session
+ * state (stepping while running, continuing while inactive, restart
+ * when the adapter cannot restart) is reported with a named refusal,
+ * never silently sent. Stop means terminate when the adapter
+ * supports it and the session was launched, otherwise disconnect —
+ * VS Code's stop button semantics.
  */
 
-export type DebugSessionState = 'starting' | 'running' | 'paused' | 'stopped';
+export type DebugSessionState =
+  'inactive' | 'starting' | 'running' | 'paused' | 'stopping' | 'terminated';
 
-export type ToolbarAction =
-  'continue' | 'pause' | 'stepOver' | 'stepInto' | 'stepOut' | 'restart' | 'stop' | 'disconnect';
+export type DebugToolbarActionId =
+  | 'continue'
+  | 'pause'
+  | 'step-over'
+  | 'step-into'
+  | 'step-out'
+  | 'step-back'
+  | 'reverse-continue'
+  | 'restart'
+  | 'stop'
+  | 'disconnect';
 
-/** Where the toolbar is placed; mirrors the `debug.toolBarLocation` values. */
-export type ToolbarLocation = 'floating' | 'docked' | 'commandCenter' | 'hidden';
+export interface DebugAdapterCapabilities {
+  supportsStepBack?: boolean | undefined;
+  supportsRestartRequest?: boolean | undefined;
+  supportsTerminateRequest?: boolean | undefined;
+  supportsPauseRequest?: boolean | undefined;
+  /** Restart via relaunching the launch config when no restart request. */
+  canRelaunch?: boolean | undefined;
+}
 
-export interface ToolbarSession {
-  id: string;
+export interface DebugToolbarContext {
   state: DebugSessionState;
-  /** Attach sessions disconnect; launch sessions stop (terminate). */
-  request: 'launch' | 'attach';
-  /** Adapter capability: DAP `supportsRestartRequest`. */
-  supportsRestart?: boolean | undefined;
-  /** Adapter capability: DAP `supportsTerminateRequest`. */
-  supportsTerminate?: boolean | undefined;
-  /** Thread the stepping/continue requests target, when known. */
+  capabilities?: DebugAdapterCapabilities | undefined;
+  /** 'launch' sessions can be terminated; 'attach' disconnects. */
+  request?: 'launch' | 'attach' | undefined;
+  /** Focused thread for stepping/continue; required while paused. */
   threadId?: number | undefined;
+  /** Show reverse-debug actions (step back / reverse continue). */
+  showReverse?: boolean | undefined;
 }
 
-export interface ToolbarButton {
-  action: ToolbarAction;
+export interface DebugToolbarAction {
+  id: DebugToolbarActionId;
+  title: string;
+  /** Codicon name VS Code uses for the action. */
+  icon: string;
+  keybinding?: string | undefined;
   enabled: boolean;
-  /** Why the button is disabled; absent when enabled. */
-  disabledReason?: ToolbarRefusal | undefined;
+  /** Why disabled, when disabled; absent when enabled. */
+  disabledReason?: string | undefined;
 }
 
-export type ToolbarRefusal =
-  | 'no-session'
-  | 'session-stopped'
-  | 'not-paused'
-  | 'not-running'
-  | 'restart-unsupported'
-  | 'missing-thread';
+const ACTION_META: Record<
+  DebugToolbarActionId,
+  { title: string; icon: string; keybinding?: string }
+> = {
+  continue: { title: 'Continue', icon: 'debug-continue', keybinding: 'F5' },
+  pause: { title: 'Pause', icon: 'debug-pause', keybinding: 'F6' },
+  'step-over': { title: 'Step Over', icon: 'debug-step-over', keybinding: 'F10' },
+  'step-into': { title: 'Step Into', icon: 'debug-step-into', keybinding: 'F11' },
+  'step-out': { title: 'Step Out', icon: 'debug-step-out', keybinding: 'Shift+F11' },
+  'step-back': { title: 'Step Back', icon: 'debug-step-back' },
+  'reverse-continue': { title: 'Reverse Continue', icon: 'debug-reverse-continue' },
+  restart: { title: 'Restart', icon: 'debug-restart', keybinding: 'Ctrl+Shift+F5' },
+  stop: { title: 'Stop', icon: 'debug-stop', keybinding: 'Shift+F5' },
+  disconnect: { title: 'Disconnect', icon: 'debug-disconnect', keybinding: 'Shift+F5' },
+};
 
-export interface ToolbarPlan {
-  visible: boolean;
-  location: ToolbarLocation;
-  sessionId: string | null;
-  buttons: ToolbarButton[];
-}
-
-/**
- * Pick the session the toolbar controls when several run: a paused
- * session wins (it is the one waiting on the user), then a running
- * one, then a starting one; stopped sessions never own the toolbar.
- * Ties keep input order, so the earliest-started session wins.
- */
-export function chooseToolbarSession(sessions: readonly ToolbarSession[]): ToolbarSession | null {
-  const rank: Record<DebugSessionState, number> = {
-    paused: 0,
-    running: 1,
-    starting: 2,
-    stopped: 3,
-  };
-  let best: ToolbarSession | null = null;
-  for (const session of sessions) {
-    if (session.state === 'stopped') continue;
-    if (best === null || rank[session.state] < rank[best.state]) best = session;
-  }
-  return best;
-}
-
-function refusalFor(action: ToolbarAction, session: ToolbarSession): ToolbarRefusal | null {
-  if (session.state === 'stopped') return 'session-stopped';
-  switch (action) {
+function disabledReason(
+  id: DebugToolbarActionId,
+  context: DebugToolbarContext,
+): string | undefined {
+  const caps = context.capabilities ?? {};
+  const { state } = context;
+  if (state === 'inactive' || state === 'terminated') return 'No active debug session';
+  if (state === 'starting') return 'Debug session is still starting';
+  if (state === 'stopping') return 'Debug session is stopping';
+  switch (id) {
     case 'continue':
-    case 'stepOver':
-    case 'stepInto':
-    case 'stepOut':
-      return session.state === 'paused' ? null : 'not-paused';
+      return state === 'paused' ? undefined : 'Session is not paused';
     case 'pause':
-      return session.state === 'running' ? null : 'not-running';
+      if (state !== 'running') return 'Session is not running';
+      return caps.supportsPauseRequest === false ? 'Adapter does not support pause' : undefined;
+    case 'step-over':
+    case 'step-into':
+    case 'step-out':
+      return state === 'paused' ? undefined : 'Session is not paused';
+    case 'step-back':
+    case 'reverse-continue':
+      if (!caps.supportsStepBack) return 'Adapter does not support step back';
+      return state === 'paused' ? undefined : 'Session is not paused';
     case 'restart':
-      return session.supportsRestart === true ? null : 'restart-unsupported';
+      return caps.supportsRestartRequest || caps.canRelaunch
+        ? undefined
+        : 'Adapter cannot restart and relaunch is unavailable';
     case 'stop':
     case 'disconnect':
-      return null;
+      return undefined;
   }
 }
 
 /**
- * Plan the toolbar for a session (or none). The primary slot swaps
- * Continue/Pause with the state, as VS Code does; the end slot is
- * Stop for launch sessions and Disconnect for attach sessions.
- * Stepping buttons stay visible but disabled while running, so the
- * toolbar does not change width as the debuggee pauses and resumes.
+ * Toolbar actions in VS Code order for a session context. Continue
+ * and pause share one slot (pause while running, continue while
+ * paused); stop and disconnect share one slot (disconnect for
+ * attach sessions). Reverse actions appear only when requested.
  */
-export function planToolbar(
-  session: ToolbarSession | null,
-  location: ToolbarLocation = 'floating',
-): ToolbarPlan {
-  if (session === null || session.state === 'stopped') {
-    return { visible: false, location, sessionId: null, buttons: [] };
-  }
-  const actions: ToolbarAction[] = [
-    session.state === 'paused' ? 'continue' : 'pause',
-    'stepOver',
-    'stepInto',
-    'stepOut',
-    'restart',
-    session.request === 'attach' ? 'disconnect' : 'stop',
+export function debugToolbarActions(context: DebugToolbarContext): DebugToolbarAction[] {
+  const ids: DebugToolbarActionId[] = [
+    context.state === 'running' ? 'pause' : 'continue',
+    'step-over',
+    'step-into',
+    'step-out',
   ];
-  return {
-    visible: location !== 'hidden',
-    location,
-    sessionId: session.id,
-    buttons: actions.map((action) => {
-      const reason = refusalFor(action, session);
-      return reason === null
-        ? { action, enabled: true }
-        : { action, enabled: false, disabledReason: reason };
-    }),
-  };
+  if (context.showReverse) ids.push('step-back', 'reverse-continue');
+  ids.push('restart', context.request === 'attach' ? 'disconnect' : 'stop');
+  return ids.map((id) => {
+    const reason = disabledReason(id, context);
+    const meta = ACTION_META[id];
+    return {
+      id,
+      title: meta.title,
+      icon: meta.icon,
+      ...(meta.keybinding ? { keybinding: meta.keybinding } : {}),
+      enabled: reason === undefined,
+      ...(reason ? { disabledReason: reason } : {}),
+    };
+  });
 }
 
-export interface ToolbarDispatch {
-  /** DAP request name to send. */
-  request: string;
-  arguments: Record<string, unknown>;
-}
+export type DebugRequestPlan =
+  | {
+      ok: true;
+      /** Debug Adapter Protocol request command. */
+      command: string;
+      arguments: Record<string, unknown>;
+      /** Session state expected once the request is acknowledged. */
+      nextState: DebugSessionState;
+    }
+  | { ok: false; code: string; message: string };
 
-export type ToolbarActionPlan =
-  { ok: true; dispatch: ToolbarDispatch } | { ok: false; reason: ToolbarRefusal };
-
-const THREAD_REQUESTS: Partial<Record<ToolbarAction, string>> = {
+const THREAD_COMMANDS: Partial<Record<DebugToolbarActionId, string>> = {
   continue: 'continue',
   pause: 'pause',
-  stepOver: 'next',
-  stepInto: 'stepIn',
-  stepOut: 'stepOut',
+  'step-over': 'next',
+  'step-into': 'stepIn',
+  'step-out': 'stepOut',
+  'step-back': 'stepBack',
+  'reverse-continue': 'reverseContinue',
 };
 
 /**
- * Plan one toolbar press as a DAP request. Thread-targeted requests
- * refuse without a thread id rather than guessing thread 1. Stop
- * prefers `terminate` when the adapter supports it and falls back to
- * `disconnect` (which ends the session either way); disconnect always
- * leaves the debuggee running.
+ * Plan the adapter request for a toolbar action, fail-closed:
+ * disabled actions and thread actions without a focused thread
+ * refuse by name instead of producing a request.
  */
-export function planToolbarAction(
-  action: ToolbarAction,
-  session: ToolbarSession | null,
-): ToolbarActionPlan {
-  if (session === null) return { ok: false, reason: 'no-session' };
-  const refusal = refusalFor(action, session);
-  if (refusal !== null) return { ok: false, reason: refusal };
-
-  const threadRequest = THREAD_REQUESTS[action];
-  if (threadRequest !== undefined) {
-    if (session.threadId === undefined || !Number.isInteger(session.threadId)) {
-      return { ok: false, reason: 'missing-thread' };
+export function planDebugToolbarAction(
+  id: DebugToolbarActionId,
+  context: DebugToolbarContext,
+): DebugRequestPlan {
+  const reason = disabledReason(id, context);
+  if (reason) {
+    return { ok: false, code: 'action-disabled', message: `${ACTION_META[id].title}: ${reason}` };
+  }
+  const threadCommand = THREAD_COMMANDS[id];
+  if (threadCommand) {
+    if (context.threadId === undefined || !Number.isInteger(context.threadId)) {
+      return {
+        ok: false,
+        code: 'missing-thread',
+        message: `${ACTION_META[id].title} needs a focused thread`,
+      };
     }
     return {
       ok: true,
-      dispatch: { request: threadRequest, arguments: { threadId: session.threadId } },
+      command: threadCommand,
+      arguments: { threadId: context.threadId },
+      nextState: id === 'pause' ? 'paused' : 'running',
     };
   }
-  switch (action) {
+  const caps = context.capabilities ?? {};
+  switch (id) {
     case 'restart':
-      return { ok: true, dispatch: { request: 'restart', arguments: {} } };
+      return caps.supportsRestartRequest
+        ? { ok: true, command: 'restart', arguments: {}, nextState: 'starting' }
+        : { ok: true, command: 'relaunch', arguments: {}, nextState: 'starting' };
+    case 'stop':
+      return caps.supportsTerminateRequest
+        ? {
+            ok: true,
+            command: 'terminate',
+            arguments: { restart: false },
+            nextState: 'stopping',
+          }
+        : {
+            ok: true,
+            command: 'disconnect',
+            arguments: { terminateDebuggee: true },
+            nextState: 'stopping',
+          };
     case 'disconnect':
       return {
         ok: true,
-        dispatch: { request: 'disconnect', arguments: { terminateDebuggee: false } },
+        command: 'disconnect',
+        arguments: { terminateDebuggee: false },
+        nextState: 'stopping',
       };
-    case 'stop':
-      return session.supportsTerminate === true
-        ? { ok: true, dispatch: { request: 'terminate', arguments: {} } }
-        : {
-            ok: true,
-            dispatch: { request: 'disconnect', arguments: { terminateDebuggee: true } },
-          };
     default:
-      return { ok: false, reason: 'no-session' };
+      return { ok: false, code: 'unknown-action', message: `Unknown action: ${id}` };
   }
 }
 
-/** Toolbar top-left corner, in CSS pixels within the workbench. */
 export interface ToolbarPosition {
   x: number;
   y: number;
 }
 
-export interface ToolbarViewport {
+export interface ToolbarBounds {
   width: number;
   height: number;
   toolbarWidth: number;
   toolbarHeight: number;
-  /** Minimum gap kept between the toolbar and every viewport edge. */
+  /** Minimum distance kept from each edge. Default 4. */
   margin?: number | undefined;
 }
 
-const DEFAULT_MARGIN = 8;
-
-/** VS Code's resting spot: centred horizontally, just below the title bar. */
-export function defaultToolbarPosition(viewport: ToolbarViewport): ToolbarPosition {
+/** Default floating position: horizontally centred near the top. */
+export function defaultToolbarPosition(bounds: ToolbarBounds): ToolbarPosition {
   return clampToolbarPosition(
-    { x: (viewport.width - viewport.toolbarWidth) / 2, y: DEFAULT_MARGIN },
-    viewport,
+    { x: (bounds.width - bounds.toolbarWidth) / 2, y: bounds.margin ?? 4 },
+    bounds,
   );
 }
 
 /**
- * Clamp a position so the whole toolbar stays inside the viewport
- * (with margin). A viewport smaller than the toolbar pins it to the
- * margin corner instead of producing a negative range. Non-finite
- * coordinates fall back to the default position.
+ * Clamp a dragged/persisted toolbar position inside the workbench.
+ * Non-finite coordinates fall back to the default position; a
+ * toolbar larger than the bounds pins to the margin edge.
  */
 export function clampToolbarPosition(
   position: ToolbarPosition,
-  viewport: ToolbarViewport,
+  bounds: ToolbarBounds,
 ): ToolbarPosition {
-  const margin = viewport.margin ?? DEFAULT_MARGIN;
+  const margin = Math.max(0, bounds.margin ?? 4);
   if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) {
     return {
-      x: Math.max(margin, (viewport.width - viewport.toolbarWidth) / 2),
+      x: Math.max(margin, (bounds.width - bounds.toolbarWidth) / 2),
       y: margin,
     };
   }
-  const maxX = Math.max(margin, viewport.width - viewport.toolbarWidth - margin);
-  const maxY = Math.max(margin, viewport.height - viewport.toolbarHeight - margin);
+  const maxX = Math.max(margin, bounds.width - bounds.toolbarWidth - margin);
+  const maxY = Math.max(margin, bounds.height - bounds.toolbarHeight - margin);
   return {
     x: Math.min(Math.max(position.x, margin), maxX),
     y: Math.min(Math.max(position.y, margin), maxY),
   };
 }
 
-/**
- * Snap a dragged position to the horizontal centre or a viewport edge
- * when within `threshold` pixels, so the toolbar can be parked neatly
- * without pixel-hunting. Snapping never moves it out of the viewport.
- */
-export function snapToolbarPosition(
-  position: ToolbarPosition,
-  viewport: ToolbarViewport,
-  threshold = 12,
-): ToolbarPosition {
-  const margin = viewport.margin ?? DEFAULT_MARGIN;
-  const clamped = clampToolbarPosition(position, viewport);
-  const centreX = (viewport.width - viewport.toolbarWidth) / 2;
-  const snapX = (value: number, target: number) =>
-    Math.abs(value - target) <= threshold ? target : value;
-  return clampToolbarPosition(
-    {
-      x: snapX(snapX(clamped.x, centreX), margin),
-      y: snapX(clamped.y, margin),
-    },
-    viewport,
-  );
-}
-
-export interface ToolbarDrag {
-  /** Position when the drag began; cancelling restores it. */
-  origin: ToolbarPosition;
-  /** Pointer offset inside the toolbar, kept fixed while dragging. */
-  grabOffset: ToolbarPosition;
-  current: ToolbarPosition;
-}
-
-/** Begin a drag; null when the grab point is outside the toolbar. */
-export function beginToolbarDrag(
-  position: ToolbarPosition,
-  pointer: ToolbarPosition,
-  viewport: ToolbarViewport,
-): ToolbarDrag | null {
-  const grabOffset = { x: pointer.x - position.x, y: pointer.y - position.y };
-  if (
-    grabOffset.x < 0 ||
-    grabOffset.y < 0 ||
-    grabOffset.x > viewport.toolbarWidth ||
-    grabOffset.y > viewport.toolbarHeight
-  ) {
-    return null;
-  }
-  return { origin: position, grabOffset, current: position };
-}
-
-/** Move a drag to a new pointer location, clamped and snapped. */
-export function moveToolbarDrag(
-  drag: ToolbarDrag,
-  pointer: ToolbarPosition,
-  viewport: ToolbarViewport,
-): ToolbarDrag {
-  return {
-    ...drag,
-    current: snapToolbarPosition(
-      { x: pointer.x - drag.grabOffset.x, y: pointer.y - drag.grabOffset.y },
-      viewport,
-    ),
-  };
-}
-
-/** End a drag: the dropped position, or the origin when cancelled. */
-export function endToolbarDrag(drag: ToolbarDrag, cancelled = false): ToolbarPosition {
-  return cancelled ? drag.origin : drag.current;
-}
-
-/** Serialise a position for persistence across sessions. */
-export function serializeToolbarPosition(position: ToolbarPosition): string {
-  return JSON.stringify({ x: Math.round(position.x), y: Math.round(position.y) });
-}
-
-/**
- * Parse a persisted position, clamped into the current viewport (the
- * window may have shrunk since it was saved). Anything unparseable
- * yields the default position, never a guess.
- */
-export function parseToolbarPosition(
-  text: string | null | undefined,
-  viewport: ToolbarViewport,
-): ToolbarPosition {
-  if (!text) return defaultToolbarPosition(viewport);
-  try {
-    const value: unknown = JSON.parse(text);
-    if (
-      typeof value === 'object' &&
-      value !== null &&
-      'x' in value &&
-      'y' in value &&
-      typeof value.x === 'number' &&
-      typeof value.y === 'number'
-    ) {
-      return clampToolbarPosition({ x: value.x, y: value.y }, viewport);
-    }
-  } catch {
-    // Fall through to the default position.
-  }
-  return defaultToolbarPosition(viewport);
+/** Normalise a persisted position value; null when unusable. */
+export function normalizeToolbarPosition(raw: unknown): ToolbarPosition | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const { x, y } = raw as Record<string, unknown>;
+  if (typeof x !== 'number' || typeof y !== 'number') return null;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  return { x, y };
 }

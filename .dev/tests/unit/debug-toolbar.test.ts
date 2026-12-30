@@ -1,218 +1,153 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  beginToolbarDrag,
-  chooseToolbarSession,
   clampToolbarPosition,
+  debugToolbarActions,
   defaultToolbarPosition,
-  endToolbarDrag,
-  moveToolbarDrag,
-  parseToolbarPosition,
-  planToolbar,
-  planToolbarAction,
-  serializeToolbarPosition,
-  snapToolbarPosition,
-  type ToolbarSession,
-  type ToolbarViewport,
-} from '../../../packages/client/src/lib/debug-toolbar';
+  normalizeToolbarPosition,
+  planDebugToolbarAction,
+} from '@/lib/debug-toolbar';
 
-const paused: ToolbarSession = {
-  id: 's1',
-  state: 'paused',
-  request: 'launch',
-  supportsRestart: true,
-  supportsTerminate: true,
-  threadId: 7,
-};
-const running: ToolbarSession = { ...paused, state: 'running' };
-const viewport: ToolbarViewport = {
-  width: 1200,
-  height: 800,
-  toolbarWidth: 300,
-  toolbarHeight: 36,
-};
+const BOUNDS = { width: 1200, height: 800, toolbarWidth: 300, toolbarHeight: 40 };
 
-describe('debug toolbar session choice (PLAN 48)', () => {
-  test('paused beats running beats starting; stopped never owns it', () => {
-    const starting: ToolbarSession = { ...paused, id: 'a', state: 'starting' };
-    const run: ToolbarSession = { ...paused, id: 'b', state: 'running' };
-    const pause: ToolbarSession = { ...paused, id: 'c', state: 'paused' };
-    const stopped: ToolbarSession = { ...paused, id: 'd', state: 'stopped' };
-    expect(chooseToolbarSession([starting, run, pause, stopped])?.id).toBe('c');
-    expect(chooseToolbarSession([starting, run])?.id).toBe('b');
-    expect(chooseToolbarSession([stopped])).toBeNull();
-    expect(chooseToolbarSession([])).toBeNull();
-    // Ties keep input order.
-    expect(chooseToolbarSession([run, { ...run, id: 'e' }])?.id).toBe('b');
-  });
-});
-
-describe('debug toolbar plan (PLAN 48)', () => {
-  test('paused: continue primary, stepping enabled, stop for launch', () => {
-    const plan = planToolbar(paused);
-    expect(plan.visible).toBe(true);
-    expect(plan.sessionId).toBe('s1');
-    expect(plan.buttons.map((b) => b.action)).toEqual([
+describe('debug toolbar actions', () => {
+  test('paused: continue slot, stepping enabled, VS Code order', () => {
+    const actions = debugToolbarActions({ state: 'paused', threadId: 1 });
+    expect(actions.map((a) => a.id)).toEqual([
       'continue',
-      'stepOver',
-      'stepInto',
-      'stepOut',
+      'step-over',
+      'step-into',
+      'step-out',
       'restart',
       'stop',
     ]);
-    expect(plan.buttons.every((b) => b.enabled)).toBe(true);
+    expect(actions.filter((a) => a.enabled).map((a) => a.id)).toEqual([
+      'continue',
+      'step-over',
+      'step-into',
+      'step-out',
+      'stop',
+    ]);
+    // Restart needs a capability; disabled with a named reason.
+    expect(actions.find((a) => a.id === 'restart')?.disabledReason).toContain('cannot restart');
+    expect(actions[0]).toMatchObject({ icon: 'debug-continue', keybinding: 'F5' });
   });
 
-  test('running: pause primary, stepping visible but disabled by name', () => {
-    const plan = planToolbar(running);
-    expect(plan.buttons[0]).toEqual({ action: 'pause', enabled: true });
-    for (const button of plan.buttons.slice(1, 4)) {
-      expect(button).toEqual({
-        action: button.action,
-        enabled: false,
-        disabledReason: 'not-paused',
-      });
+  test('running: pause slot, stepping disabled', () => {
+    const actions = debugToolbarActions({ state: 'running', threadId: 1 });
+    expect(actions[0]?.id).toBe('pause');
+    expect(actions[0]?.enabled).toBe(true);
+    expect(actions.find((a) => a.id === 'step-over')?.enabled).toBe(false);
+  });
+
+  test('inactive/starting/stopping: everything disabled with reason', () => {
+    for (const state of ['inactive', 'starting', 'stopping', 'terminated'] as const) {
+      const actions = debugToolbarActions({ state });
+      expect(actions.every((a) => !a.enabled && a.disabledReason)).toBe(true);
     }
   });
 
-  test('attach ends with disconnect; unsupported restart disabled by name', () => {
-    const plan = planToolbar({ ...paused, request: 'attach', supportsRestart: false });
-    expect(plan.buttons.at(-1)?.action).toBe('disconnect');
-    expect(plan.buttons.find((b) => b.action === 'restart')).toEqual({
-      action: 'restart',
-      enabled: false,
-      disabledReason: 'restart-unsupported',
+  test('attach shows disconnect; reverse only when requested + supported', () => {
+    const attach = debugToolbarActions({ state: 'paused', request: 'attach', threadId: 2 });
+    expect(attach.at(-1)?.id).toBe('disconnect');
+    const reverse = debugToolbarActions({
+      state: 'paused',
+      threadId: 2,
+      showReverse: true,
+      capabilities: { supportsStepBack: true },
     });
-  });
-
-  test('starting: only stop/disconnect enabled', () => {
-    const plan = planToolbar({ ...paused, state: 'starting', supportsRestart: false });
-    expect(plan.buttons.filter((b) => b.enabled).map((b) => b.action)).toEqual(['stop']);
-  });
-
-  test('no session or stopped: hidden, no buttons; hidden location hides live plan', () => {
-    expect(planToolbar(null)).toEqual({
-      visible: false,
-      location: 'floating',
-      sessionId: null,
-      buttons: [],
-    });
-    expect(planToolbar({ ...paused, state: 'stopped' }).visible).toBe(false);
-    const hidden = planToolbar(paused, 'hidden');
-    expect(hidden.visible).toBe(false);
-    expect(hidden.buttons).toHaveLength(6);
-    expect(planToolbar(paused, 'docked').visible).toBe(true);
+    expect(reverse.map((a) => a.id)).toContain('step-back');
+    expect(reverse.find((a) => a.id === 'step-back')?.enabled).toBe(true);
+    const unsupported = debugToolbarActions({ state: 'paused', threadId: 2, showReverse: true });
+    expect(unsupported.find((a) => a.id === 'reverse-continue')?.disabledReason).toContain(
+      'step back',
+    );
   });
 });
 
-describe('debug toolbar dispatch (PLAN 48)', () => {
-  test('thread requests map to DAP names with the session thread', () => {
-    expect(planToolbarAction('continue', paused)).toEqual({
+describe('debug toolbar request plans', () => {
+  test('thread actions map to DAP commands with threadId', () => {
+    const ctx = { state: 'paused', threadId: 7 } as const;
+    expect(planDebugToolbarAction('step-over', ctx)).toMatchObject({
       ok: true,
-      dispatch: { request: 'continue', arguments: { threadId: 7 } },
+      command: 'next',
+      arguments: { threadId: 7 },
+      nextState: 'running',
     });
-    expect(planToolbarAction('stepOver', paused)).toMatchObject({
-      ok: true,
-      dispatch: { request: 'next' },
-    });
-    expect(planToolbarAction('stepInto', paused)).toMatchObject({
-      dispatch: { request: 'stepIn' },
-    });
-    expect(planToolbarAction('stepOut', paused)).toMatchObject({
-      dispatch: { request: 'stepOut' },
-    });
-    expect(planToolbarAction('pause', running)).toMatchObject({
-      dispatch: { request: 'pause' },
+    expect(planDebugToolbarAction('step-into', ctx)).toMatchObject({ command: 'stepIn' });
+    expect(planDebugToolbarAction('step-out', ctx)).toMatchObject({ command: 'stepOut' });
+    expect(planDebugToolbarAction('continue', ctx)).toMatchObject({ command: 'continue' });
+    expect(planDebugToolbarAction('pause', { state: 'running', threadId: 7 })).toMatchObject({
+      command: 'pause',
+      nextState: 'paused',
     });
   });
 
-  test('state mismatches refuse by name, never dispatch', () => {
-    expect(planToolbarAction('stepOver', running)).toEqual({
+  test('fail-closed: disabled action and missing thread refuse by name', () => {
+    expect(planDebugToolbarAction('step-over', { state: 'running', threadId: 1 })).toMatchObject({
       ok: false,
-      reason: 'not-paused',
+      code: 'action-disabled',
     });
-    expect(planToolbarAction('pause', paused)).toEqual({ ok: false, reason: 'not-running' });
-    expect(planToolbarAction('continue', null)).toEqual({ ok: false, reason: 'no-session' });
-    expect(planToolbarAction('stop', { ...paused, state: 'stopped' })).toEqual({
+    expect(planDebugToolbarAction('continue', { state: 'paused' })).toMatchObject({
       ok: false,
-      reason: 'session-stopped',
+      code: 'missing-thread',
     });
-    expect(planToolbarAction('restart', { ...paused, supportsRestart: undefined })).toEqual({
+    expect(planDebugToolbarAction('stop', { state: 'inactive' })).toMatchObject({
       ok: false,
-      reason: 'restart-unsupported',
+      code: 'action-disabled',
     });
   });
 
-  test('missing thread refuses instead of guessing thread 1', () => {
-    expect(planToolbarAction('continue', { ...paused, threadId: undefined })).toEqual({
-      ok: false,
-      reason: 'missing-thread',
+  test('stop: terminate when supported, else disconnect terminating debuggee', () => {
+    expect(
+      planDebugToolbarAction('stop', {
+        state: 'running',
+        capabilities: { supportsTerminateRequest: true },
+      }),
+    ).toMatchObject({ command: 'terminate', nextState: 'stopping' });
+    expect(planDebugToolbarAction('stop', { state: 'running' })).toMatchObject({
+      command: 'disconnect',
+      arguments: { terminateDebuggee: true },
     });
-    expect(planToolbarAction('continue', { ...paused, threadId: 1.5 })).toEqual({
-      ok: false,
-      reason: 'missing-thread',
-    });
+    expect(
+      planDebugToolbarAction('disconnect', { state: 'paused', request: 'attach' }),
+    ).toMatchObject({ command: 'disconnect', arguments: { terminateDebuggee: false } });
   });
 
-  test('stop prefers terminate, falls back to disconnect; disconnect keeps debuggee', () => {
-    expect(planToolbarAction('stop', paused)).toMatchObject({
-      dispatch: { request: 'terminate' },
-    });
-    expect(planToolbarAction('stop', { ...paused, supportsTerminate: false })).toEqual({
-      ok: true,
-      dispatch: { request: 'disconnect', arguments: { terminateDebuggee: true } },
-    });
-    expect(planToolbarAction('disconnect', { ...paused, request: 'attach' })).toEqual({
-      ok: true,
-      dispatch: { request: 'disconnect', arguments: { terminateDebuggee: false } },
-    });
-    expect(planToolbarAction('restart', paused)).toMatchObject({
-      dispatch: { request: 'restart' },
+  test('restart: request when supported, relaunch otherwise', () => {
+    expect(
+      planDebugToolbarAction('restart', {
+        state: 'paused',
+        capabilities: { supportsRestartRequest: true },
+      }),
+    ).toMatchObject({ command: 'restart', nextState: 'starting' });
+    expect(
+      planDebugToolbarAction('restart', { state: 'paused', capabilities: { canRelaunch: true } }),
+    ).toMatchObject({ command: 'relaunch' });
+    expect(planDebugToolbarAction('restart', { state: 'paused' })).toMatchObject({
+      ok: false,
+      code: 'action-disabled',
     });
   });
 });
 
-describe('debug toolbar position (PLAN 48)', () => {
-  test('default is top-centre; clamp keeps the whole toolbar inside', () => {
-    expect(defaultToolbarPosition(viewport)).toEqual({ x: 450, y: 8 });
-    expect(clampToolbarPosition({ x: -50, y: 9999 }, viewport)).toEqual({ x: 8, y: 756 });
-    expect(clampToolbarPosition({ x: 9999, y: -1 }, viewport)).toEqual({ x: 892, y: 8 });
-    expect(clampToolbarPosition({ x: Number.NaN, y: 10 }, viewport)).toEqual({ x: 450, y: 8 });
+describe('debug toolbar position', () => {
+  test('default is centred near the top', () => {
+    expect(defaultToolbarPosition(BOUNDS)).toEqual({ x: 450, y: 4 });
   });
 
-  test('viewport smaller than the toolbar pins to the margin corner', () => {
-    const tiny: ToolbarViewport = { width: 200, height: 30, toolbarWidth: 300, toolbarHeight: 36 };
-    expect(clampToolbarPosition({ x: 100, y: 100 }, tiny)).toEqual({ x: 8, y: 8 });
+  test('clamp keeps the toolbar inside bounds with margin', () => {
+    expect(clampToolbarPosition({ x: -50, y: 9999 }, BOUNDS)).toEqual({ x: 4, y: 756 });
+    expect(clampToolbarPosition({ x: 100, y: 100 }, BOUNDS)).toEqual({ x: 100, y: 100 });
+    expect(clampToolbarPosition({ x: 500, y: 500 }, { ...BOUNDS, width: 200, height: 30 })).toEqual(
+      { x: 4, y: 4 },
+    );
   });
 
-  test('snap pulls near-centre and near-edge positions in, leaves others', () => {
-    expect(snapToolbarPosition({ x: 458, y: 14 }, viewport)).toEqual({ x: 450, y: 8 });
-    expect(snapToolbarPosition({ x: 15, y: 400 }, viewport)).toEqual({ x: 8, y: 400 });
-    expect(snapToolbarPosition({ x: 600, y: 400 }, viewport)).toEqual({ x: 600, y: 400 });
-  });
-
-  test('drag keeps grab offset, clamps, cancels back to origin', () => {
-    const origin = defaultToolbarPosition(viewport);
-    const drag = beginToolbarDrag(origin, { x: origin.x + 20, y: origin.y + 10 }, viewport);
-    expect(drag).not.toBeNull();
-    if (!drag) return;
-    const moved = moveToolbarDrag(drag, { x: 5000, y: 5000 }, viewport);
-    expect(moved.current).toEqual({ x: 892, y: 756 });
-    expect(endToolbarDrag(moved)).toEqual(moved.current);
-    expect(endToolbarDrag(moved, true)).toEqual(origin);
-    // Grabbing outside the toolbar starts no drag.
-    expect(beginToolbarDrag(origin, { x: 0, y: 0 }, viewport)).toBeNull();
-  });
-
-  test('persisted position round-trips and junk falls back to default', () => {
-    const pos = { x: 123.6, y: 45.2 };
-    expect(parseToolbarPosition(serializeToolbarPosition(pos), viewport)).toEqual({
-      x: 124,
-      y: 45,
-    });
-    for (const junk of [null, undefined, '', 'nope', '{"x":"1","y":2}', '[1,2]']) {
-      expect(parseToolbarPosition(junk, viewport)).toEqual(defaultToolbarPosition(viewport));
-    }
-    // Saved in a bigger window: clamped into the current one.
-    expect(parseToolbarPosition('{"x":4000,"y":4000}', viewport)).toEqual({ x: 892, y: 756 });
+  test('non-finite position falls back to default; normalize is junk-tolerant', () => {
+    expect(clampToolbarPosition({ x: Number.NaN, y: 10 }, BOUNDS)).toEqual({ x: 450, y: 4 });
+    expect(normalizeToolbarPosition({ x: 1, y: 2, junk: true })).toEqual({ x: 1, y: 2 });
+    expect(normalizeToolbarPosition({ x: '1', y: 2 })).toBeNull();
+    expect(normalizeToolbarPosition(null)).toBeNull();
+    expect(normalizeToolbarPosition({ x: Number.POSITIVE_INFINITY, y: 0 })).toBeNull();
   });
 });
