@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
 import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
+import { tsStructure } from '../../scripts/ts-structure';
 import { readSourceWithParts } from './read-source-with-parts';
 
 /**
@@ -11,34 +11,46 @@ import { readSourceWithParts } from './read-source-with-parts';
  */
 // PANEL_IDS lives in the leaf panel-ids module (split out of the
 // registry); the registry re-exports it and carries the definitions.
-const registry =
-  readSourceWithParts('packages/client/src/lib/layout/panel-registry.ts') +
-  readFileSync('packages/lib/src/panel-ids.ts', 'utf8');
-const shellLayout = readSourceWithParts('packages/client/src/components/ShellLayout.tsx');
-const editPanel = readSourceWithParts('plugins/layout/components/ShellEditPanel.tsx');
+const registry = tsStructure(
+  readSourceWithParts('packages/client/src/lib/layout/panel-registry.ts'),
+);
+const shellLayout = tsStructure(
+  readSourceWithParts('packages/client/src/components/ShellLayout.tsx'),
+);
+const editPanel = tsStructure(readSourceWithParts('plugins/layout/components/ShellEditPanel.tsx'));
 
 describe('layout editor tab', () => {
   test('registered as a real Dockview panel', () => {
-    expect(registry).toContain("  'layout',\n");
-    expect(registry).toContain("titleKey: 'layoutEditor.title'");
-    expect(registry).toContain("import('@dockflow/plugin-layout/components/LayoutEditorPanel')");
+    expect(PANEL_IDS).toContain('layout');
+    expect(registry.stringProperties.titleKey).toContain('layoutEditor.title');
+    expect(registry.calls).toContain(
+      "import('@dockflow/plugin-layout/components/LayoutEditorPanel')",
+    );
   });
 
   test('entering edit mode opens it floating, leaving closes it', () => {
-    expect(shellLayout).toContain("openPanel('layout');");
-    expect(shellLayout).toContain("floatPanelById('layout', { width: 400");
-    expect(shellLayout).toContain("closePanelById('layout');");
+    expect(shellLayout.calls).toContain("openPanel('layout')");
+    expect(shellLayout.callArgs).toContain(
+      "floatPanelById('layout', { width : 400, height : window.innerHeight - 24 })",
+    );
+    expect(shellLayout.calls).toContain("closePanelById('layout')");
     // No overlay rendering of the editor by the shell any more.
   });
 
   test('editor content fills its tab, no fixed portal overlay', () => {
-    expect(editPanel).toContain('data-shell-edit-panel=""');
-    expect(editPanel).toContain('flex h-full min-h-0 flex-col');
+    expect(editPanel.jsxUsages.some((usage) => usage.includes('data-shell-edit-panel=""'))).toBe(
+      true,
+    );
+    expect(
+      editPanel.stringLiterals.some((literal) =>
+        literal.startsWith('flex h-full min-h-0 flex-col'),
+      ),
+    ).toBe(true);
   });
 
   test("the editor's own tab bar is not the shell tab bar", () => {
-    expect(shellLayout).toContain(
-      "target.closest('.dv-groupview')?.querySelector('[data-panel-id=\"layout\"]')",
+    expect(shellLayout.callArgs).toContain(
+      "if(target.closest('.dv-groupview')?.querySelector('[data-panel-id=\"layout\"]'))",
     );
   });
 });

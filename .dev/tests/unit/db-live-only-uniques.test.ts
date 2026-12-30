@@ -55,9 +55,15 @@ describe('live-only partial uniques (§11)', () => {
       ),
       'utf8',
     );
-    expect(sql).toContain('DROP INDEX "workspaces_owner_slug_idx"');
-    expect(sql).toContain(
+    const statements = sql
+      .replace(/^--.*$/gm, '')
+      .replaceAll('--> statement-breakpoint', '')
+      .split(';')
+      .map((statement) => statement.trim().replace(/\s+/g, ' '))
+      .filter(Boolean);
+    expect(statements).toEqual([
+      'DROP INDEX "workspaces_owner_slug_idx"',
       'CREATE UNIQUE INDEX "workspaces_owner_slug_idx" ON "workspaces" USING btree ("owner_id","slug") WHERE "workspaces"."deleted_at" is null',
-    );
+    ]);
   });
 });

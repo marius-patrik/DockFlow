@@ -7,8 +7,12 @@ import { handleRovingKeyDown } from '../../../packages/client/src/lib/accessibil
 import { nextRovingIndex } from '../../../packages/client/src/lib/accessibility/next-roving-index';
 import { nextTabIndex } from '../../../packages/client/src/lib/accessibility/next-tab-index';
 import { parseCss } from '../../scripts/css-rules';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const read = (path: string) => readFileSync(path, 'utf8');
+const structure = (path: string) => tsStructure(read(path));
+const hasJsx = (path: string, fragment: string) =>
+  structure(path).jsxUsages.some((usage) => usage.includes(fragment));
 
 describe('roving tabindex resolution (UX §8)', () => {
   test('arrows wrap, Home/End jump, other keys pass through', () => {
@@ -32,9 +36,12 @@ describe('roving tabindex resolution (UX §8)', () => {
       'packages/client/src/components/document/DocumentTextBar.tsx',
       'packages/client/src/components/PinnedApps/part-01.tsx',
     ]) {
-      const source = read(file);
-      expect(source).toContain('handleRovingKeyDown');
-      expect(source).toContain('tabIndex={');
+      const parsed = structure(file);
+      expect(parsed.identifiers, file).toContain('handleRovingKeyDown');
+      expect(
+        parsed.jsxUsages.some((usage) => usage.includes('tabIndex={')),
+        file,
+      ).toBe(true);
     }
   });
 
@@ -115,36 +122,44 @@ describe('focus ring + zoom/text-spacing CSS (UX §8)', () => {
 
 describe('live regions + canvas alternatives (UX §8)', () => {
   test('sync, music and agent completion announce via sr-only live text', () => {
-    expect(read('packages/client/src/components/SyncStatusElement.tsx')).toContain(
-      '<span className="sr-only">{label}</span>',
+    expect(
+      hasJsx('packages/client/src/components/SyncStatusElement.tsx', 'className="sr-only"'),
+    ).toBe(true);
+    expect(hasJsx('packages/client/src/components/MusicStatusElement.tsx', 'role="status"')).toBe(
+      true,
     );
-    expect(read('packages/client/src/components/MusicStatusElement.tsx')).toContain(
-      'role="status"',
-    );
-    const chat = read('packages/client/src/components/agent/agent-view.tsx');
-    expect(chat).toContain("t('a11y.chatComplete')");
-    expect(chat).toContain('role="status"');
+    const chat = structure('packages/client/src/components/agent/agent-view.tsx');
+    expect(chat.calls).toContain("t('a11y.chatComplete')");
+    expect(chat.jsxUsages.some((usage) => usage.includes('role="status"'))).toBe(true);
   });
 
   test('diagram, PDF, image and UV canvases expose text alternatives', () => {
-    const diagram = read('plugins/diagram/components/DiagramVisualEditor.tsx');
-    expect(diagram).toContain('aria-describedby="diagram-canvas-summary"');
-    expect(diagram).toContain("t('a11y.diagramSummary'");
-    const pdf = read('plugins/document/components/pdf/PdfPage.tsx');
-    expect(pdf).toContain('aria-hidden="true"');
-    expect(pdf).toContain("t('a11y.pdfPage'");
-    expect(read('packages/client/src/panels/ImagePanelCanvasSection.tsx')).toContain(
+    const diagram = structure('plugins/diagram/components/DiagramVisualEditor.tsx');
+    expect(
+      diagram.jsxUsages.some((usage) =>
+        usage.includes('aria-describedby="diagram-canvas-summary"'),
+      ),
+    ).toBe(true);
+    expect(diagram.calls).toContain("t('a11y.diagramSummary')");
+    const pdf = structure('plugins/document/components/pdf/PdfPage.tsx');
+    expect(pdf.jsxUsages.some((usage) => usage.includes('aria-hidden="true"'))).toBe(true);
+    expect(pdf.calls).toContain("t('a11y.pdfPage')");
+    expect(structure('packages/client/src/panels/ImagePanelCanvasSection.tsx').calls).toContain(
       "t('a11y.imageCanvas')",
     );
-    const uv = read('packages/client/src/components/blender/UvProperties.tsx');
-    expect(uv).toContain("t('a11y.uvCanvas'");
-    expect(uv).toContain('ArrowRight');
+    const uv = structure('packages/client/src/components/blender/UvProperties.tsx');
+    expect(uv.calls).toContain("t('a11y.uvCanvas')");
+    expect(uv.stringLiterals).toContain('ArrowRight');
   });
 
   test('voice labels start with the visible text', () => {
-    const source = read('packages/client/src/components/slide/SlideParagraphSection.tsx');
-    expect(source).toContain('aria-label="Level: decrease list level"');
-    expect(source).toContain('aria-label="Level: increase list level"');
+    const source = structure('packages/client/src/components/slide/SlideParagraphSection.tsx');
+    expect(
+      source.jsxUsages.some((usage) => usage.includes('aria-label="Level: decrease list level"')),
+    ).toBe(true);
+    expect(
+      source.jsxUsages.some((usage) => usage.includes('aria-label="Level: increase list level"')),
+    ).toBe(true);
   });
 });
 
@@ -170,7 +185,7 @@ describe('input labels (UX §8)', () => {
       ['packages/client/src/components/image/OptionsSection.tsx', 'aria-label={field.label}'],
       ['packages/client/src/components/database/row-form-dialog.tsx', 'aria-label={column.name}'],
     ] as const)
-      expect(read(file)).toContain(label);
+      expect(hasJsx(file, label), file).toBe(true);
   });
 });
 

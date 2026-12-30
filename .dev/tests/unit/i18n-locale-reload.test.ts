@@ -118,7 +118,10 @@ describe('i18n locale bundle reload', () => {
       cs: flattenTranslations(cs as TranslationTree),
       sk: flattenTranslations(sk as TranslationTree),
     };
-    const keys = collectLiteralKeys(path.join(root, 'packages/client/src'));
+    const keys = new Set([
+      ...collectLiteralKeys(path.join(root, 'packages/client/src')),
+      ...collectLiteralKeys(path.join(root, 'plugins')),
+    ]);
     expect(keys.has('accountSecurity.passkeyElsewhere')).toBe(true);
     expect(keys.has('sheet.calculation.title')).toBe(true);
     expect(keys.has('sheet.view.title')).toBe(true);

@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { registerMermaidLanguage } from '@dockflow/plugin-diagram/functions/mermaid-lang';
 import Editor from '@monaco-editor/react';
@@ -60,11 +61,14 @@ export function DiagramCodeEditor({
   const [monaco, setMonaco] = useState<DiagramMonacoHost | null>(null);
   useEffect(() => {
     let cancelled = false;
-    void getDiagramHost()
-      .loadMonaco()
-      .then((loaded) => {
-        if (!cancelled) setMonaco(loaded);
-      });
+    fireAndForget(
+      'load Monaco for diagram code editor',
+      getDiagramHost()
+        .loadMonaco()
+        .then((loaded) => {
+          if (!cancelled) setMonaco(loaded);
+        }),
+    );
     return () => {
       cancelled = true;
     };

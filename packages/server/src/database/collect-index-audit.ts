@@ -26,8 +26,8 @@ const APPEND_TABLES = [
 
 export async function collectIndexAudit(input: {
   query: IndexAuditQuery;
-  minWindowSeconds?: number;
-  brinMinBytes?: number;
+  minWindowSeconds?: number | undefined;
+  brinMinBytes?: number | undefined;
 }): Promise<IndexAuditReport> {
   const indexRows = await input.query(
     `select t.relname as table_name,
