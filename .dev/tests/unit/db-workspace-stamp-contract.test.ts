@@ -247,9 +247,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
         'music_podcast_bookmarks',
         'user_active_host',
         'video_playlist_items',
-      ].map(
-        (table) => `ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "workspace_id" uuid;`,
-      ),
+      ].map((table) => `ALTER TABLE "${table}" ADD COLUMN IF NOT EXISTS "workspace_id" uuid;`),
     );
     const fkNames = segments
       .slice(5, 10)
@@ -265,8 +263,10 @@ describe('parent-derived workspace_id expand (row 9)', () => {
           'user_active_host',
           'video_playlist_items',
         ];
-        return order.indexOf(a.split('_workspace_id')[0] ?? '') -
-          order.indexOf(b.split('_workspace_id')[0] ?? '');
+        return (
+          order.indexOf(a.split('_workspace_id')[0] ?? '') -
+          order.indexOf(b.split('_workspace_id')[0] ?? '')
+        );
       }),
     );
     const indexNames = segments

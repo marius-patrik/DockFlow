@@ -74,10 +74,7 @@ describe('music_tracks.source CHECK (§14)', () => {
     const quotedSources = (statement: string) =>
       [...statement.matchAll(/'([a-z-]+)'/g)].map((match) => match[1]);
     expect(statements[0]?.startsWith('UPDATE "music_tracks"')).toBe(true);
-    expect(quotedSources(statements[0] ?? '')).toEqual([
-      'catalogue',
-      ...MUSIC_TRACK_SOURCES,
-    ]);
+    expect(quotedSources(statements[0] ?? '')).toEqual(['catalogue', ...MUSIC_TRACK_SOURCES]);
     expect(
       statements[1]?.startsWith(
         'ALTER TABLE "music_tracks" ADD CONSTRAINT "music_tracks_source" CHECK',
