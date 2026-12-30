@@ -12,6 +12,7 @@ export * from './jobs-schema';
 export * from './keychain-schema';
 export * from './mcp-token-schema';
 export * from './node-sharing-schema';
+export * from './node-subtypes-schema';
 export * from './nodes-schema';
 export * from './oauth-grant-schema';
 export * from './pdf-schema';

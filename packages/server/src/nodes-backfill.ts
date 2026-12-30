@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { documents, sheets } from '@dockflow/client/db/node-subtypes-schema';
 import {
   blenderScenes,
   cadDesigns,
@@ -11,6 +12,7 @@ import {
 } from '@dockflow/client/db/schema';
 import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
 import { allocateNodeSiblingName, lockNodeSiblingScope } from './node-sibling-name';
+import { syncDocumentSubtype, syncSheetSubtype } from './node-subtypes';
 import type { requireDb } from './procedure';
 
 /**
@@ -54,6 +56,26 @@ export function legacyNodeId(ownerId: string, kind: NodeBackfillKind, sourceId: 
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+/**
+ * Deterministic node id for a file-keyed entity with no source row
+ * id of its own (PDF annotations, row 13): same v8 layout as
+ * `legacyNodeId`, keyed by the external file locator so every
+ * annotation of one file shares one `pdf` node.
+ */
+export function fileNodeId(ownerId: string, kind: string, fileKey: string): string {
+  if (!ownerId.trim() || !kind.trim() || !fileKey.trim()) {
+    throw new Error('nodes-backfill: ownerId, kind and fileKey must not be empty');
+  }
+  const bytes = createHash('sha256')
+    .update(`dockflow-node-file:${ownerId}:${kind}:${fileKey}`)
+    .digest()
+    .subarray(0, 16);
+  bytes[6] = 0x80 | ((bytes[6] ?? 0) & 0x0f);
+  bytes[8] = 0x80 | ((bytes[8] ?? 0) & 0x3f);
+  const hex = bytes.toString('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 interface NodeBackfillSource {
   kind: NodeBackfillKind;
   rows: readonly { id: number; ownerId: string; name: string; createdAt: Date; updatedAt: Date }[];
@@ -84,6 +106,7 @@ export function planNodeBackfill(sources: readonly NodeBackfillSource[]) {
 interface NodeBackfillResult {
   scanned: number;
   inserted: number;
+  subtypesSynced: number;
   byKind: Record<string, { scanned: number; inserted: number }>;
 }
 
@@ -205,7 +228,7 @@ export async function backfillNodes(
     },
   ];
 
-  const result: NodeBackfillResult = { scanned: 0, inserted: 0, byKind: {} };
+  const result: NodeBackfillResult = { scanned: 0, inserted: 0, subtypesSynced: 0, byKind: {} };
   const plannedByKind = sources.map((source) => planNodeBackfill([source]));
   // Unique live sibling names (§1): planned rows land at the root, so
   // allocate each name against the owner's live root siblings (and
@@ -268,5 +291,71 @@ export async function backfillNodes(
       result.inserted += inserted;
     }
   });
+  result.subtypesSynced = await reconcileNodeSubtypes(db, ownerId);
   return result;
+}
+
+/**
+ * Subtype reconciler (rows 12–13): document/sheet rows written
+ * before the subtypes existed (or by a path that skipped the save
+ * transaction) gain their `node_id` link + subtype projection.
+ * Only missing/stale projections sync — a subtype at least as new
+ * as its source row is left alone, so maintenance ticks stay cheap.
+ */
+async function reconcileNodeSubtypes(db: Db, ownerId?: string): Promise<number> {
+  let synced = 0;
+  const documentRows = await db
+    .select()
+    .from(documentStates)
+    .where(ownerId ? eq(documentStates.userId, ownerId) : undefined)
+    .orderBy(asc(documentStates.id));
+  const documentSubtypes = new Map(
+    (await db.select().from(documents)).map((row) => [row.documentStateId, row]),
+  );
+  for (const row of documentRows) {
+    const nodeId = legacyNodeId(row.userId, 'document', row.id);
+    const existing = documentSubtypes.get(row.id);
+    if (existing && existing.updatedAt >= row.updatedAt && row.nodeId === nodeId) continue;
+    const settings = (row.settings ?? {}) as { comments?: unknown };
+    await db.transaction(async (tx) => {
+      await tx.update(documentStates).set({ nodeId }).where(eq(documentStates.id, row.id));
+      await syncDocumentSubtype(tx, {
+        nodeId,
+        workspaceId: row.workspaceId,
+        documentStateId: row.id,
+        mode: row.mode,
+        content: row.content,
+        sourceText: row.sourceText,
+        comments: Array.isArray(settings.comments) ? (settings.comments as never[]) : [],
+        authorId: row.userId,
+        now: row.updatedAt,
+      });
+    });
+    synced += 1;
+  }
+  const sheetRows = await db
+    .select()
+    .from(sheetWorkbooks)
+    .where(ownerId ? eq(sheetWorkbooks.userId, ownerId) : undefined)
+    .orderBy(asc(sheetWorkbooks.id));
+  const sheetSubtypes = new Map(
+    (await db.select().from(sheets)).map((row) => [row.sheetWorkbookId, row]),
+  );
+  for (const row of sheetRows) {
+    const nodeId = legacyNodeId(row.userId, 'sheet', row.id);
+    const existing = sheetSubtypes.get(row.id);
+    if (existing && existing.updatedAt >= row.updatedAt && row.nodeId === nodeId) continue;
+    await db.transaction(async (tx) => {
+      await tx.update(sheetWorkbooks).set({ nodeId }).where(eq(sheetWorkbooks.id, row.id));
+      await syncSheetSubtype(tx, {
+        nodeId,
+        workspaceId: row.workspaceId,
+        sheetWorkbookId: row.id,
+        workbook: row.workbook as never,
+        now: row.updatedAt,
+      });
+    });
+    synced += 1;
+  }
+  return synced;
 }

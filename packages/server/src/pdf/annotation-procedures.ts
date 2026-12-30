@@ -1,9 +1,17 @@
+import { nodes } from '@dockflow/client/db/nodes-schema';
 import { pdfAnnotations } from '@dockflow/client/db/pdf-schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { decodePdfAnnotationCursor } from '../decode-pdf-annotation-cursor';
+import {
+  allocateNodeSiblingName,
+  liveSiblingNamesLower,
+  lockNodeSiblingScope,
+} from '../node-sibling-name';
+import { fileNodeId } from '../nodes-backfill';
 import { pdfAnnotationsKeysetPage } from '../pdf-annotations-keyset-page';
+import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { annotationToClient } from './annotation-to-client';
 import { annotationInput } from './pdf-inputs';
@@ -65,11 +73,40 @@ export const annotationsRouter = t.router({
     }),
   create: protectedProcedure.input(annotationInput).mutation(async ({ ctx, input }) => {
     const db = requireDb();
-    const [row] = await db
-      .insert(pdfAnnotations)
-      .values({ userId: ctx.session.user.id, ...input })
-      .returning();
-    return annotationToClient(row!);
+    const userId = ctx.session.user.id;
+    const workspaceId = await ensurePersonalWorkspaceId(db, userId);
+    // Row 13: annotations FK to the file's `pdf` node, registered
+    // first in the same transaction; fileKey stays the locator.
+    const nodeId = fileNodeId(userId, 'pdf', input.fileKey);
+    const row = await db.transaction(async (tx) => {
+      await lockNodeSiblingScope(tx, userId);
+      const [existing] = await tx
+        .select({ id: nodes.id })
+        .from(nodes)
+        .where(eq(nodes.id, nodeId))
+        .limit(1);
+      if (!existing) {
+        const taken = await liveSiblingNamesLower(tx, { ownerId: userId, parentId: null });
+        await tx.insert(nodes).values({
+          id: nodeId,
+          ownerId: userId,
+          workspaceId,
+          parentId: null,
+          kind: 'pdf',
+          name: allocateNodeSiblingName(
+            taken,
+            input.fileKey.replace(/^(path|url|untitled):/, '') || 'Untitled PDF',
+          ),
+          version: 1,
+        });
+      }
+      const [inserted] = await tx
+        .insert(pdfAnnotations)
+        .values({ userId, workspaceId, nodeId, ...input })
+        .returning();
+      return inserted!;
+    });
+    return annotationToClient(row);
   }),
   update: protectedProcedure
     .input(

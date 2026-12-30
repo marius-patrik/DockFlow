@@ -13,8 +13,10 @@ import {
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { nodes } from './nodes-schema';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { uuidv7PrimaryKey } from './uuidv7';
+import { workspaces } from './workspace-schema';
 
 /**
  * Content-addressed blob catalogue (DB-8, database-contracts §10):
@@ -47,18 +49,21 @@ export const blobs = pgTable(
 export type Blob = typeof blobs.$inferSelect;
 
 /**
- * One version of a node's bytes. `node_id` / `workspace_id` become FKs
- * when the nodes (DB-4) and workspaces (DB-2) tables land on dev;
- * until then they are plain UUID columns validated app-side, matching
- * the foundation-slice pattern of the other DB slices. Quota charges
- * logical size per file version (contracts D9 default).
+ * One version of a node's bytes, FK to `nodes.id` + `workspaces.id`
+ * (row 13: versions reference the node identity with real integrity,
+ * cascade on purge). Quota charges logical size per file version
+ * (contracts D9 default).
  */
 export const fileVersions = pgTable(
   'file_versions',
   {
     id: uuidv7PrimaryKey(),
-    nodeId: uuid('node_id').notNull(),
-    workspaceId: uuid('workspace_id').notNull(),
+    nodeId: uuid('node_id')
+      .notNull()
+      .references(() => nodes.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
     versionNo: integer('version_no').notNull(),
     /** Named snapshot label; null for ordinary upload versions (§10). */
     name: text('name'),
@@ -93,8 +98,12 @@ export const mediaDerivatives = pgTable(
   'media_derivatives',
   {
     id: uuidv7PrimaryKey(),
-    nodeId: uuid('node_id').notNull(),
-    workspaceId: uuid('workspace_id').notNull(),
+    nodeId: uuid('node_id')
+      .notNull()
+      .references(() => nodes.id, { onDelete: 'cascade' }),
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
     kind: text('kind').notNull(),
     blobSha: text('blob_sha')
       .notNull()

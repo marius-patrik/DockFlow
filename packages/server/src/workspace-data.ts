@@ -31,6 +31,13 @@ const WORKSPACE_SATELLITE_TABLES = [
   'conversation_participants',
   'node_shares',
   'share_links',
+  'sheet_cells',
+  'sheet_tabs',
+  'node_tag_assignments',
+  'node_comments',
+  'documents',
+  'sheets',
+  'node_tags',
 ] as const;
 
 /** Every table carrying this workspace's rows, export and erasure alike. */

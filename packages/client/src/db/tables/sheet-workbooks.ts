@@ -1,6 +1,16 @@
-import { index, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import {
+  index,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { nodes } from '../nodes-schema';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
@@ -16,6 +26,9 @@ export const sheetWorkbooks = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     workspaceId: workspaceIdColumn(),
+    /** Unified node identity (rows 12–13); filled in the save
+     * transaction, reconciled by maintenance for older rows. */
+    nodeId: uuid('node_id').references(() => nodes.id, { onDelete: 'cascade' }),
     name: text('name').notNull(),
     workbook: jsonb('workbook').notNull(),
     schemaVersion: schemaVersionColumn(),
@@ -26,6 +39,7 @@ export const sheetWorkbooks = pgTable(
     uniqueIndex('sheet_workbooks_uuid_id_idx').on(table.uuidId),
     index('sheet_workbooks_workspace_idx').on(table.workspaceId, table.userId),
     index('sheet_workbooks_user_updated_idx').on(table.userId, table.updatedAt),
+    uniqueIndex('sheet_workbooks_node_idx').on(table.nodeId),
     schemaVersionCheck('sheet_workbooks', table.schemaVersion),
     jsonbSizeCheck('sheet_workbooks', table.workbook, 'document'),
   ],
