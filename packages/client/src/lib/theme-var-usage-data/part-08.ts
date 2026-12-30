@@ -441,24 +441,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--window-control-maximize-glyph-size': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--window-control-maximize-hover-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--window-control-minimize': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
   '--titlebar-inactive-background': [
     {
       area: 'index.css',
@@ -484,6 +466,24 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--toast-radius': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--titlebar-align': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--titlebar-element-height': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--titlebar-foreground': [
     {
       area: 'index.css',
       count: 1,

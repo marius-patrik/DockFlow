@@ -82,8 +82,8 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(174);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(167);
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(177);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(170);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
@@ -271,59 +271,56 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     expect(vars['--titlebar-inactive-background']).toBe('#abcdef');
   });
 
-  test('batch 8 notebook keys map to dedicated vars with exact registry values', () => {
-    const batch8: Record<string, [string, string]> = {
-      'notebook.cellBorderColor': ['--notebook-cell-border', '#37373d'],
-      'notebook.focusedEditorBorder': ['--notebook-focused-editor-border', '#0078d4'],
-      'notebookStatusSuccessIcon.foreground': ['--notebook-status-success-icon', '#89d185'],
-      'notebookEditorOverviewRuler.runningCellForeground': [
-        '--notebook-overview-ruler-running-cell',
-        '#89d185',
+  test('batch 9 chat keys map to dedicated vars with exact registry values', () => {
+    const batch9: Record<string, [string, string]> = {
+      'agentStatusIndicator.background': ['--agent-status-indicator-background', '#ffffff0d'],
+      'chat.requestBorder': ['--chat-request-border', '#ffffff1a'],
+      'chat.requestBackground': ['--chat-request-background', '#1f1f1f9e'],
+      'chat.statusBackground': ['--chat-status-background', '#cccccc14'],
+      'chat.sessionStateIndicator.inProgressBorder': [
+        '--chat-session-in-progress-border',
+        '#cca700',
       ],
-      'notebookStatusErrorIcon.foreground': ['--notebook-status-error-icon', '#f85149'],
-      'notebookStatusRunningIcon.foreground': ['--notebook-status-running-icon', '#cccccc'],
-      'notebook.outputContainerBorderColor': ['--notebook-output-container-border', 'transparent'],
-      'notebook.outputContainerBackgroundColor': [
-        '--notebook-output-container-background',
-        'transparent',
+      'chat.sessionStateIndicator.unvisitedBorder': ['--chat-session-unvisited-border', '#89d185'],
+      'chat.sessionStateIndicator.needsInputBorder': [
+        '--chat-session-needs-input-border',
+        '#f85149',
       ],
-      'notebook.cellToolbarSeparator': ['--notebook-cell-toolbar-separator', '#80808059'],
-      'notebook.focusedCellBackground': ['--notebook-focused-cell-background', 'transparent'],
-      'notebook.selectedCellBackground': ['--notebook-selected-cell-background', '#37373d'],
-      'notebook.cellHoverBackground': ['--notebook-cell-hover-background', 'transparent'],
-      'notebook.selectedCellBorder': ['--notebook-selected-cell-border', '#37373d'],
-      'notebook.inactiveSelectedCellBorder': [
-        '--notebook-inactive-selected-cell-border',
-        'transparent',
+      'chat.slashCommandBackground': ['--chat-slash-command-background', '#26477866'],
+      'chat.slashCommandForeground': ['--chat-slash-command-foreground', '#85b6ff'],
+      'chat.avatarBackground': ['--chat-avatar-background', '#1f1f1f'],
+      'chat.avatarForeground': ['--chat-avatar-foreground', '#cccccc'],
+      'chat.editedFileForeground': ['--chat-edited-file-foreground', '#e2c08d'],
+      'chat.requestCodeBorder': ['--chat-request-code-border', '#004972b8'],
+      'chat.requestBubbleBackground': ['--chat-request-bubble-background', '#264f784d'],
+      'chat.requestBubbleHoverBackground': ['--chat-request-bubble-hover-background', '#264f7899'],
+      'chat.checkpointSeparator': ['--chat-checkpoint-separator', '#585858'],
+      'chat.linesAddedForeground': ['--chat-lines-added-foreground', '#54b054'],
+      'chat.linesRemovedForeground': ['--chat-lines-removed-foreground', '#fc6a6a'],
+      'chat.findMatchHighlightBackground': ['--chat-find-match-highlight-background', '#ea5c0055'],
+      'chat.findMatchBackground': ['--chat-find-match-background', '#ea5c00aa'],
+      'chat.thinkingShimmer': ['--chat-thinking-shimmer', '#ffffff'],
+      'chat.workingProgressStableIconForeground': [
+        '--chat-working-progress-stable-icon-foreground',
+        '#007acc',
       ],
-      'notebook.focusedCellBorder': ['--notebook-focused-cell-border', '#0078d4'],
-      'notebook.inactiveFocusedCellBorder': ['--notebook-inactive-focused-cell-border', '#37373d'],
-      'notebook.cellStatusBarItemHoverBackground': [
-        '--notebook-cell-statusbar-item-hover-background',
-        '#ffffff26',
+      'chat.workingProgressInsidersIconForeground': [
+        '--chat-working-progress-insiders-icon-foreground',
+        '#24bfa5',
       ],
-      'notebook.cellInsertionIndicator': ['--notebook-cell-insertion-indicator', '#0078d4'],
-      'notebookScrollbarSlider.background': ['--notebook-scrollbar-slider-background', '#79797966'],
-      'notebookScrollbarSlider.hoverBackground': [
-        '--notebook-scrollbar-slider-hover-background',
-        '#646464b3',
-      ],
-      'notebookScrollbarSlider.activeBackground': [
-        '--notebook-scrollbar-slider-active-background',
-        '#bfbfbf66',
-      ],
-      'notebook.symbolHighlightBackground': ['--notebook-symbol-highlight-background', '#ffffff0b'],
-      'notebook.cellEditorBackground': ['--notebook-cell-editor-background', '#181818'],
-      'notebook.editorBackground': ['--notebook-editor-background', '#1f1f1f'],
+      'chat.inputWorkingBorderColor1': ['--chat-input-working-border', '#0078d4'],
+      'chat.voiceGlowBaseColor': ['--chat-voice-glow-base', '#0078d4'],
+      'chat.voiceListeningGlow': ['--chat-voice-listening-glow', 'transparent'],
+      'chat.dictationActiveMicGlow': ['--chat-dictation-active-mic-glow', '#0078d4'],
     };
-    for (const [key, [varName, hex]] of Object.entries(batch8)) {
+    for (const [key, [varName, hex]] of Object.entries(batch9)) {
       expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
       expect(darkVars[varName], key).toBe(hex);
     }
     const profile = vscodeThemeProfile({
       name: 'Fixture Dark',
       type: 'dark',
-      colors: { 'notebook.cellBorderColor': '#123456', 'notebook.editorBackground': '#abcdef' },
+      colors: { 'chat.requestBorder': '#123456', 'chat.avatarBackground': '#abcdef' },
     });
     if (!profile?.layers.color) throw new Error('expected colour profile');
     const vars = (
@@ -331,33 +328,33 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
         dark: Record<string, string>;
       }
     ).dark;
-    expect(vars['--notebook-cell-border']).toBe('#123456');
-    expect(vars['--notebook-editor-background']).toBe('#abcdef');
+    expect(vars['--chat-request-border']).toBe('#123456');
+    expect(vars['--chat-avatar-background']).toBe('#abcdef');
   });
 
   test('theme import converts new keys and ignores junk', () => {
-    const profile = vscodeThemeProfile({
-      name: 'Fixture Dark',
-      type: 'dark',
-      colors: {
-        'activityBar.foreground': '#ffffff',
-        'terminal.ansiGreen': '#0dbc79',
-        'diffEditor.insertedTextBackground': '#9bb95533',
-        'gitDecoration.modifiedResourceForeground': '#e2c08d',
-        'unknown.key': '#123456',
-        'editor.background': 42,
-      },
-    });
-    if (!profile?.layers.color) throw new Error('expected colour profile');
-    const vars = (
-      profile.layers.color.settings['appearance.themeVars'] as {
-        dark: Record<string, string>;
-      }
-    ).dark;
-    expect(vars['--activitybar-foreground']).toBe('#ffffff');
-    expect(vars['--terminal-green']).toBe('#0dbc79');
-    expect(vars['--diff-code-insert-background-color']).toBe('#9bb95533');
-    expect(vars['--git-decoration-modified-foreground']).toBe('#e2c08d');
-    expect(vars['--editor-background']).toBeUndefined();
+  const profile = vscodeThemeProfile({
+    name: 'Fixture Dark',
+    type: 'dark',
+    colors: {
+      'activityBar.foreground': '#ffffff',
+      'terminal.ansiGreen': '#0dbc79',
+      'diffEditor.insertedTextBackground': '#9bb95533',
+      'gitDecoration.modifiedResourceForeground': '#e2c08d',
+      'unknown.key': '#123456',
+      'editor.background': 42,
+    },
   });
+  if (!profile?.layers.color) throw new Error('expected colour profile');
+  const vars = (
+    profile.layers.color.settings['appearance.themeVars'] as {
+      dark: Record<string, string>;
+    }
+  ).dark;
+  expect(vars['--activitybar-foreground']).toBe('#ffffff');
+  expect(vars['--terminal-green']).toBe('#0dbc79');
+  expect(vars['--diff-code-insert-background-color']).toBe('#9bb95533');
+  expect(vars['--git-decoration-modified-foreground']).toBe('#e2c08d');
+  expect(vars['--editor-background']).toBeUndefined();
+});
 });

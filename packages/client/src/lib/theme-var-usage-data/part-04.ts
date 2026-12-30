@@ -473,24 +473,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--palette-row-min-height': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--palette-row-padding-x': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--palette-row-padding-y': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
   '--leading-kbd': [
     {
       area: 'index.css',
@@ -585,20 +567,20 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--material-saturation': [
     {
-      area: 'client',
+      area: 'index.css',
       count: 1,
     },
     {
-      area: 'index.css',
+      area: 'lib',
       count: 1,
     },
   ],
   '--material-tint': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
+  {
+    area: 'index.css',
+    count: 1,
+  },
+],
   '--menu-item-radius': [
     {
       area: 'client',
@@ -613,6 +595,52 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 2,
+    },
+  ],
+  '--input-radius': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--label-fade-width': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--launchpad-max-width': [
+    {
+      area: 'client',
+      count: 1,
+    },
+  ],
+  '--layout-controls-radius': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--layout-controls-size': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--leading-code': [
+    {
+      area: 'client',
+      count: 1,
+    },
+  ],
+  '--leading-flat': [
+    {
+      area: 'index.css',
+      count: 4,
+    },
+    {
+      area: 'client',
+      count: 1,
     },
   ],
 };

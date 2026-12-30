@@ -327,56 +327,16 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--input-radius': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--label-fade-width': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--launchpad-max-width': [
-    {
-      area: 'client',
-      count: 1,
-    },
-  ],
-  '--layout-controls-radius': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--layout-controls-size': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--leading-code': [
-    {
-      area: 'client',
-      count: 1,
-    },
-  ],
-  '--leading-flat': [
+  '--dirty-indicator-size': [
     {
       area: 'index.css',
       count: 4,
     },
+  ],
+  '--dialog-width-scale': [
     {
       area: 'client',
-      count: 1,
-    },
-  ],
-  '--material-saturation': [
-    {
-      area: 'index.css',
-      count: 1,
+      count: 3,
     },
     {
       area: 'lib',
@@ -507,6 +467,36 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 1,
+    },
+  ],
+  '--dirty-indicator-radius': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--dirty-indicator-rotation': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--dock-background': [
+    {
+      area: 'client',
+      count: 2,
+    },
+  ],
+  '--dock-border': [
+    {
+      area: 'client',
+      count: 2,
+    },
+  ],
+  '--dock-border-width': [
+    {
+      area: 'client',
+      count: 2,
     },
   ],
 };

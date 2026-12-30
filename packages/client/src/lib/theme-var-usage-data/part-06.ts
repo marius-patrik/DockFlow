@@ -323,24 +323,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
   ],
-  '--slider-range-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--slider-thumb-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--slider-thumb-border': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
   '--setup-chip-size': [
     {
       area: 'client',
@@ -486,6 +468,28 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--select-padding-y': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--secondary': [
+    {
+      area: 'index.css',
+      count: 3,
+    },
+    {
+      area: 'lib',
+      count: 3,
+    },
+  ],
+  '--secondary-foreground': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--segmented-active-background': [
     {
       area: 'index.css',
       count: 1,

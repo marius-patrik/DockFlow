@@ -322,6 +322,7 @@
 - [ ] Theme token colours: TextMate scopes + semantic tokens per theme, exact hex values — TextMate resolution partial: `packages/client/src/lib/vscode-textmate-scopes.ts` (comma/descendant/exclusion selectors, dotted-prefix atom match, TextMate depth/segment ranking, independent foreground/background/fontStyle cascade with empty-fontStyle reset, global-rule floor, named refusals; `settings.tokenStyle` auto-MCP, unit-tested); per-theme exact hex sets + painting Monaco from resolved rules remain
 - [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.) — batch 7: debugIcon (15) + testing remainder (iconErrored/iconQueued/iconUnset/iconSkipped/runAction) + charts (foreground/red/blue/yellow/orange/green/purple) dedicated vars + consumers, exact registry values verified against microsoft/vscode source, 177 keys mapped; notebook/chat and remaining families stay open
 - [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.) — batch 8: notebook family (24 keys incl. notebookStatus*/notebookScrollbarSlider/notebookEditorOverviewRuler) dedicated vars + consumers, exact Dark Modern/registry values verified against microsoft/vscode notebookEditorWidget registerColor defaults, 174 keys mapped on this branch (batch 7 debugIcon/testing/charts queued separately, not in dev); chat and remaining families stay open
+- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.) — batch 9: chat family (27 keys incl. agentStatusIndicator.background, sessionStateIndicator, voice/dictation glow; deprecated inputWorkingBorderColor2/3 + voiceSpeakingGlow excluded) dedicated vars + consumers, exact Dark Modern/registry values verified against microsoft/vscode chatColors.ts registerColor defaults resolved against Dark Modern, 177 keys mapped on this branch (batches 7 debugIcon/testing/charts + 8 notebook queued separately, not in dev); inlineChat and remaining families stay open
 - [ ] workbench.colorCustomizations overrides per theme, editor.tokenColorCustomizations
 - [ ] File icon themes: Seti (default), Minimal, None; folder/file/extension/language associations, light/high-contrast variants — variant tables apply live: resolved colour mode (incl. system/scheduled) selects `light`, `appearance.increaseContrast` selects `highContrast` over it, folder resolution falls through variant→base per key like files (`resolve-icon-theme-variant.ts`, unit-tested); Seti/Minimal/None picker remains
 - [ ] Product icon themes: Default codicons, customisable via extensions
@@ -783,6 +784,34 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `notebook.symbolHighlightBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `notebook.cellEditorBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 - [x] Colour key `notebook.editorBackground` — colour keys batch 8: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+
+- [x] Colour key `agentStatusIndicator.background` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.statusBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.sessionStateIndicator.inProgressBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.sessionStateIndicator.unvisitedBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.sessionStateIndicator.needsInputBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.slashCommandBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.slashCommandForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.avatarBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.avatarForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.editedFileForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestCodeBorder` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestBubbleBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.requestBubbleHoverBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.checkpointSeparator` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.linesAddedForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.linesRemovedForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.findMatchHighlightBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.findMatchBackground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.thinkingShimmer` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.workingProgressStableIconForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.workingProgressInsidersIconForeground` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.inputWorkingBorderColor1` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.voiceGlowBaseColor` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.voiceListeningGlow` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
+- [x] Colour key `chat.dictationActiveMicGlow` — colour keys batch 9: dedicated general var + CSS consumer, VS Code profile exact Dark Modern/registry value, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 

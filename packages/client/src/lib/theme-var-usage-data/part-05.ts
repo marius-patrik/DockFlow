@@ -335,28 +335,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--secondary': [
-    {
-      area: 'index.css',
-      count: 3,
-    },
-    {
-      area: 'lib',
-      count: 3,
-    },
-  ],
-  '--secondary-foreground': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--segmented-active-background': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
   '--palette-width': [
     {
       area: 'client',
@@ -500,6 +478,24 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--palette-shortcut-radius': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--palette-row-min-height': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--palette-row-padding-x': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--palette-row-padding-y': [
     {
       area: 'index.css',
       count: 1,

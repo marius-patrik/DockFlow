@@ -5896,3 +5896,90 @@ html[data-high-contrast="on"] :focus-visible {
   background: var(--notebook-editor-background);
 }
 
+
+
+/* VS Code §29 batch 9 consumers: chat colours paint elements
+   stamped with the matching data attribute; stock vars alias core
+   surface/status colours, so invisible change by default. */
+[data-chat="agent-status-indicator-background"] {
+  background: var(--agent-status-indicator-background);
+}
+[data-chat="request-border"] {
+  border-color: var(--chat-request-border);
+}
+[data-chat="request-background"] {
+  background: var(--chat-request-background);
+}
+[data-chat="status-background"] {
+  background: var(--chat-status-background);
+}
+[data-chat="session-in-progress-border"] {
+  border-color: var(--chat-session-in-progress-border);
+}
+[data-chat="session-unvisited-border"] {
+  border-color: var(--chat-session-unvisited-border);
+}
+[data-chat="session-needs-input-border"] {
+  border-color: var(--chat-session-needs-input-border);
+}
+[data-chat="slash-command-background"] {
+  background: var(--chat-slash-command-background);
+}
+[data-chat="slash-command-foreground"] {
+  color: var(--chat-slash-command-foreground);
+}
+[data-chat="avatar-background"] {
+  background: var(--chat-avatar-background);
+}
+[data-chat="avatar-foreground"] {
+  color: var(--chat-avatar-foreground);
+}
+[data-chat="edited-file-foreground"] {
+  color: var(--chat-edited-file-foreground);
+}
+[data-chat="request-code-border"] {
+  border-color: var(--chat-request-code-border);
+}
+[data-chat="request-bubble-background"] {
+  background: var(--chat-request-bubble-background);
+}
+[data-chat="request-bubble-hover-background"] {
+  background: var(--chat-request-bubble-hover-background);
+}
+[data-chat="checkpoint-separator"] {
+  background: var(--chat-checkpoint-separator);
+}
+[data-chat="lines-added-foreground"] {
+  color: var(--chat-lines-added-foreground);
+}
+[data-chat="lines-removed-foreground"] {
+  color: var(--chat-lines-removed-foreground);
+}
+[data-chat="find-match-highlight-background"] {
+  background: var(--chat-find-match-highlight-background);
+}
+[data-chat="find-match-background"] {
+  background: var(--chat-find-match-background);
+}
+[data-chat="thinking-shimmer"] {
+  color: var(--chat-thinking-shimmer);
+}
+[data-chat="working-progress-stable-icon-foreground"] {
+  color: var(--chat-working-progress-stable-icon-foreground);
+}
+[data-chat="working-progress-insiders-icon-foreground"] {
+  color: var(--chat-working-progress-insiders-icon-foreground);
+}
+[data-chat="input-working-border"] {
+  border-color: var(--chat-input-working-border);
+}
+[data-chat="voice-glow-base"] {
+  color: var(--chat-voice-glow-base);
+}
+[data-chat="voice-listening-glow"] {
+  color: var(--chat-voice-listening-glow);
+}
+[data-chat="dictation-active-mic-glow"] {
+  color: var(--chat-dictation-active-mic-glow);
+}
+

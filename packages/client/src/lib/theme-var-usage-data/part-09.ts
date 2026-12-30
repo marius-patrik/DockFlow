@@ -133,4 +133,22 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--window-control-maximize-glyph-size': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
+  ],
+  '--window-control-maximize-hover-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--window-control-minimize': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
 };

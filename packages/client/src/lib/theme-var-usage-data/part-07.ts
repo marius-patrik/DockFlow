@@ -349,24 +349,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--titlebar-align': [
-    {
-      area: 'index.css',
-      count: 2,
-    },
-  ],
-  '--titlebar-element-height': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--titlebar-foreground': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
   '--status-info-background': [
     {
       area: 'index.css',
@@ -519,6 +501,24 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     {
       area: 'index.css',
       count: 2,
+    },
+  ],
+  '--slider-range-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--slider-thumb-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--slider-thumb-border': [
+    {
+      area: 'index.css',
+      count: 1,
     },
   ],
 };

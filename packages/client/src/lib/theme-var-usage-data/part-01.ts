@@ -291,6 +291,12 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--agent-status-indicator-background': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--agent-user-bubble-background': [
     {
       area: 'index.css',
@@ -484,12 +490,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--button-font-size': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--button-font-weight': [
     {
       area: 'index.css',
       count: 1,
