@@ -1,6 +1,3 @@
-<<<<<<<< HEAD:plugins/cad/functions/cam/generate-operation.ts
-import type { CadCamMove, CadCamOperation, CadCamOperationResult } from '../../cad-types';
-========
 /** Part 2 of 2 — split from ../cam.ts; entry re-exports all parts. */
 import type {
   CadCamBounds,
@@ -11,7 +8,6 @@ import type {
   CadCamSetup,
   CadDesign,
 } from '../cad-types';
->>>>>>>> origin/agent/strangler-database:plugins/cad/functions/cam/part-02.ts
 import {
   type AdvancedCamOutput,
   generateSurfaceOperation,

@@ -1,5 +1,6 @@
 import { todoRowIsBacklog } from './todo-row-is-backlog';
 import { todoRowNeedsMaintainerApproval } from './todo-row-needs-maintainer-approval';
+import { todoRowNotAgentClosable } from './todo-row-not-agent-closable';
 import { todoSectionForRow } from './todo-section-for-row';
 import type { MergedTodoRow, PlanSection } from './todo-table';
 

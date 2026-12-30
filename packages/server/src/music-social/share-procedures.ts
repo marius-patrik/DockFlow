@@ -1,5 +1,16 @@
 import { randomBytes } from 'node:crypto';
 import {
+  evaluateSmartPlaylist,
+  parseSmartPlaylistRules,
+} from '@dockflow/plugin-music/functions/music-smart-playlist';
+import {
+  clampStartSec,
+  type SharedTrackSnapshot,
+} from '@dockflow/plugin-music/functions/music-social';
+import { TRPCError } from '@trpc/server';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { z } from 'zod';
+import {
   musicPlaylists,
   musicShareComments,
   musicShareLikes,

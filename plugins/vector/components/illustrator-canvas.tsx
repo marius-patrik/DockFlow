@@ -33,7 +33,6 @@ import { vectorSmartGuidesEnabled } from '@/lib/illustrator/vector-smart-guides-
 import { zoomAtPoint } from '@/lib/illustrator/zoom-at-point';
 import { IllustratorOverlayExtras } from './illustrator-overlay';
 import type { IllustratorCtx } from './illustrator-toolbar';
-
 /** Canvas column: isolation banner, canvas, placed images, grid/artboard/perspective/smart-guide overlay and rulers.
  * Split from IllustratorPanel.tsx (ratchet god-file split). */
 export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
@@ -50,6 +49,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
     vectorPrefs,
     commit,
     selected,
+    selectedIds,
     currentAppearance,
     selectionBounds,
     exitIsolation,
@@ -57,6 +57,17 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
     onPointerMove,
     onPointerUp,
   } = ctx;
+  const performancePrefs = vectorPerformance(vectorPrefs);
+  // Animated-zoom preference: wheel zoom eases to its target over
+  // 140 ms; further wheel ticks retarget from the pending target so
+  // fast scrolling still accumulates exactly. Off = instant zoom.
+  const zoomAnimRef = useRef<{ target: typeof view; raf: number } | null>(null);
+  useEffect(
+    () => () => {
+      if (zoomAnimRef.current) cancelAnimationFrame(zoomAnimRef.current.raf);
+    },
+    [],
+  );
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       {isolation && (
@@ -80,7 +91,16 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
             : {}),
         }}
       >
+        <div role="status" aria-live="polite" className="sr-only">
+          {vectorSelectionAnnouncement(
+            vectorPrefs,
+            doc.nodes.filter((n) => selectedIds.includes(n.id)).map((n) => n.name),
+          )}
+        </div>
         <canvas
+          // GPU-preview toggle remounts the canvas: its context type
+          // (webgpu vs 2d) is fixed once created.
+          key={performancePrefs.gpuPreview ? 'gpu-preview' : 'cpu-preview'}
           ref={canvasRef}
           style={{
             cursor: vectorCanvasCursor(
@@ -109,7 +129,26 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
               : event.deltaY < 0
                 ? 1.1
                 : 0.9;
-            setView((v) => zoomAtPoint(v, anchor, factor));
+            if (!performancePrefs.animatedZoom) {
+              if (zoomAnimRef.current) cancelAnimationFrame(zoomAnimRef.current.raf);
+              zoomAnimRef.current = null;
+              setView((v) => zoomAtPoint(v, anchor, factor));
+              return;
+            }
+            const from = view;
+            const target = zoomAtPoint(zoomAnimRef.current?.target ?? view, anchor, factor);
+            if (zoomAnimRef.current) cancelAnimationFrame(zoomAnimRef.current.raf);
+            const start = performance.now();
+            const step = (now: number) => {
+              const progress = Math.min(1, (now - start) / 140);
+              setView(vectorZoomFrame(from, target, progress));
+              if (progress < 1) {
+                zoomAnimRef.current = { target, raf: requestAnimationFrame(step) };
+              } else {
+                zoomAnimRef.current = null;
+              }
+            };
+            zoomAnimRef.current = { target, raf: requestAnimationFrame(step) };
           }}
         />
         {/* Placed-image pixels + perspective grid + guides overlay:
@@ -320,49 +359,73 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                   tool === 'ellipse' ||
                   tool === 'line' ||
                   tool === 'free-transform') &&
-                smartGuidesComplete(doc, hoverPoint, 6 / view.scale).map((guide) =>
-                  guide.from && guide.to ? (
-                    <g key={`sg-${guide.kind}-${guide.label}-${guide.from.x}-${guide.from.y}`}>
-                      <line
-                        x1={guide.from.x * view.scale + view.offsetX}
-                        y1={guide.from.y * view.scale + view.offsetY}
-                        x2={guide.to.x * view.scale + view.offsetX}
-                        y2={guide.to.y * view.scale + view.offsetY}
-                        stroke={vectorSmartGuideColor(vectorPrefs)}
-                        strokeDasharray="4 3"
-                      />
-                      {guide.point && (
-                        <circle
-                          cx={guide.point.x * view.scale + view.offsetX}
-                          cy={guide.point.y * view.scale + view.offsetY}
-                          r={guide.kind === 'intersection' ? 4 : 3}
-                          fill="none"
+                filterVectorSmartGuides(
+                  vectorPrefs,
+                  tool,
+                  smartGuidesComplete(doc, hoverPoint, 6 / view.scale),
+                  hoverPoint,
+                ).map(({ guide, label }) => {
+                  const labelAt = guide.point ?? {
+                    x: guide.orientation === 'vertical' ? guide.position : hoverPoint.x,
+                    y: guide.orientation === 'horizontal' ? guide.position : hoverPoint.y,
+                  };
+                  return (
+                    <g
+                      key={`sg-${guide.kind}-${guide.orientation}-${guide.position}-${guide.label}`}
+                      pointerEvents="none"
+                    >
+                      {guide.from && guide.to ? (
+                        <>
+                          <line
+                            x1={guide.from.x * view.scale + view.offsetX}
+                            y1={guide.from.y * view.scale + view.offsetY}
+                            x2={guide.to.x * view.scale + view.offsetX}
+                            y2={guide.to.y * view.scale + view.offsetY}
+                            stroke={vectorSmartGuideColor(vectorPrefs)}
+                            strokeDasharray="4 3"
+                          />
+                          {guide.point && (
+                            <circle
+                              cx={guide.point.x * view.scale + view.offsetX}
+                              cy={guide.point.y * view.scale + view.offsetY}
+                              r={guide.kind === 'intersection' ? 4 : 3}
+                              fill="none"
+                              stroke={vectorSmartGuideColor(vectorPrefs)}
+                            />
+                          )}
+                        </>
+                      ) : guide.orientation === 'horizontal' ? (
+                        <line
+                          x1={0}
+                          x2="100%"
+                          y1={guide.position * view.scale + view.offsetY}
+                          y2={guide.position * view.scale + view.offsetY}
                           stroke={vectorSmartGuideColor(vectorPrefs)}
+                          strokeDasharray="4 3"
+                        />
+                      ) : (
+                        <line
+                          y1={0}
+                          y2="100%"
+                          x1={guide.position * view.scale + view.offsetX}
+                          x2={guide.position * view.scale + view.offsetX}
+                          stroke={vectorSmartGuideColor(vectorPrefs)}
+                          strokeDasharray="4 3"
                         />
                       )}
+                      {label && (
+                        <text
+                          x={labelAt.x * view.scale + view.offsetX + 6}
+                          y={Math.max(12, labelAt.y * view.scale + view.offsetY - 6)}
+                          fontSize={11}
+                          fill={vectorSmartGuideColor(vectorPrefs)}
+                        >
+                          {truncateCanvasLabel(label, 160, 11)}
+                        </text>
+                      )}
                     </g>
-                  ) : guide.orientation === 'horizontal' ? (
-                    <line
-                      key={`sg-${guide.orientation}-${guide.position}-${guide.label}`}
-                      x1={0}
-                      x2="100%"
-                      y1={guide.position * view.scale + view.offsetY}
-                      y2={guide.position * view.scale + view.offsetY}
-                      stroke={vectorSmartGuideColor(vectorPrefs)}
-                      strokeDasharray="4 3"
-                    />
-                  ) : (
-                    <line
-                      key={`sg-${guide.orientation}-${guide.position}-${guide.label}`}
-                      y1={0}
-                      y2="100%"
-                      x1={guide.position * view.scale + view.offsetX}
-                      x2={guide.position * view.scale + view.offsetX}
-                      stroke={vectorSmartGuideColor(vectorPrefs)}
-                      strokeDasharray="4 3"
-                    />
-                  ),
-                )}
+                  );
+                })}
               {strokePreviewState &&
                 strokePreview(
                   strokePreviewState.kind,
@@ -468,6 +531,27 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                   })}
                 </g>
               )}
+              {doc.nodes
+                .filter(
+                  (n) =>
+                    n.kind === 'text' &&
+                    n.visible &&
+                    isGreekedAtScale(vectorPrefs, n.fontSize, view.scale),
+                )
+                .map((n) => {
+                  const bounds = nodeBounds(n);
+                  return (
+                    <rect
+                      key={`greeked-${n.id}`}
+                      x={bounds.x * view.scale + view.offsetX}
+                      y={bounds.y * view.scale + view.offsetY}
+                      width={Math.max(2, bounds.width * view.scale)}
+                      height={Math.max(2, bounds.height * view.scale)}
+                      fill="#868e96"
+                      opacity={0.85}
+                    />
+                  );
+                })}
               <IllustratorOverlayExtras ctx={ctx} />
             </svg>
           }
@@ -491,7 +575,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                 {rulerTicks(
                   allArtboardsBounds(doc).x - 200,
                   allArtboardsBounds(doc).x + allArtboardsBounds(doc).width + 200,
-                  doc.viewPrefs.rulerUnit,
+                  vectorRulerUnit(vectorPrefs, doc.viewPrefs.rulerUnit),
                   rulerOrigin(doc).x,
                   view.scale,
                 ).map((tick) => (
@@ -536,7 +620,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                 {rulerTicks(
                   allArtboardsBounds(doc).y - 200,
                   allArtboardsBounds(doc).y + allArtboardsBounds(doc).height + 200,
-                  doc.viewPrefs.rulerUnit,
+                  vectorRulerUnit(vectorPrefs, doc.viewPrefs.rulerUnit),
                   rulerOrigin(doc).y,
                   view.scale,
                 ).map((tick) => (

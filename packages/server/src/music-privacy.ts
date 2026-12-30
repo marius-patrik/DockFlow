@@ -1,5 +1,18 @@
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  buildMusicDataExport,
+  MUSIC_RATE_LIMITS,
+  MUSIC_UPLOAD_FORMATS,
+  MUSIC_UPLOAD_MAX_BYTES,
+  REMOTE_SOURCE_LICENCES,
+  TokenBucket,
+  validateMusicUpload,
+} from '@dockflow/plugin-music/functions/music-privacy';
+import { TRPCError } from '@trpc/server';
+import { eq, inArray, ne } from 'drizzle-orm';
+import { z } from 'zod';
 import {
   musicAcquisitions,
   musicBlocks,

@@ -1,7 +1,3 @@
-import { auditEvents } from '@dockflow/client/db/audit-schema';
-import { blobs, fileVersions } from '@dockflow/client/db/blob-schema';
-import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
-import { nodes } from '@dockflow/client/db/nodes-schema';
 import { and, eq, sql } from 'drizzle-orm';
 import { deleteSearchChunks } from './delete-search-chunks';
 import type { OutboxConsumer } from './outbox-relay';
@@ -143,13 +139,7 @@ export const blobUploadedConsumer: OutboxConsumer = {
     }
     if (row.nodeDeletedAt) {
       // Empty body clears the entity's chunks (search-projection contract).
-      await replaceSearchChunks(tx, {
-        userId,
-        entityType: 'node',
-        entityId: nodeId,
-        title: '',
-        body: '',
-      });
+      await replaceSearchChunks(tx, { userId, nodeId, title: '', body: '' });
       return;
     }
     const [latest] = await tx
@@ -160,15 +150,13 @@ export const blobUploadedConsumer: OutboxConsumer = {
       .where(eq(fileVersions.nodeId, nodeId));
     if (Number(latest?.versionNo ?? 0) > versionNo) return;
     await replaceSearchChunks(tx, {
-      userId: userId,
-      entityType: 'node',
-      entityId: nodeId,
+      userId,
+      nodeId,
       title: row.nodeName,
       body: [row.nodeName, row.nodeKind, row.contentType, `version ${versionNo}`]
         .filter((part): part is string => Boolean(part?.trim()))
         .join(' '),
       workspaceId,
-      nodeId,
     });
   },
 };
@@ -188,25 +176,20 @@ export const searchProjectionConsumer: OutboxConsumer = {
   handle: async (event, tx) => {
     const payload = (event.payload ?? {}) as Record<string, unknown>;
     const userId = payloadString(payload, 'userId') ?? event.userId;
-    const entityType = payloadString(payload, 'entityType');
-    const entityId = payloadString(payload, 'entityId');
-    if (!userId || !entityType || !entityId) {
-      throw new Error(
-        `search projection event ${event.id}: userId, entityType and entityId are required`,
-      );
+    const nodeId = payloadString(payload, 'nodeId');
+    if (!userId || !nodeId) {
+      throw new Error(`search projection event ${event.id}: userId and nodeId are required`);
     }
     if (event.topic === 'search.remove') {
-      await deleteSearchChunks(tx, { userId, entityType, entityId });
+      await deleteSearchChunks(tx, { userId, nodeId });
       return;
     }
     await replaceSearchChunks(tx, {
       userId,
-      entityType,
-      entityId,
+      nodeId,
       title: typeof payload.title === 'string' ? payload.title : '',
       body: typeof payload.body === 'string' ? payload.body : '',
       workspaceId: payloadString(payload, 'workspaceId') ?? event.workspaceId,
-      nodeId: payloadString(payload, 'nodeId'),
     });
   },
 };

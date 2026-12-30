@@ -16,7 +16,6 @@ import { ClipboardButton } from '@/components/ClipboardButton';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
-import { MusicStatusElement } from '@/components/MusicStatusElement';
 import { CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import '@/store/register-preferences-host';
 import '@/store/register-remote-host';
@@ -381,7 +380,11 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'db-health': DbHealthElement,
   'panel-status': PanelStatusElement,
   'notifications-status': NotificationsStatusElement,
-  'music-status': () => <MusicStatusElement />,
+  'music-status': () => (
+    <Suspense fallback={null}>
+      <MusicStatusElement />
+    </Suspense>
+  ),
   'active-panel': ActivePanelElement,
   'app-version': AppVersionElement,
   clock: ClockElement,

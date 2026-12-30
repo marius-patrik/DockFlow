@@ -1,6 +1,6 @@
 # packages/client/src/panels — agent notes
 
-Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
+Root rules: [`../../../../.agents/AGENTS.md`](../../../../.agents/AGENTS.md) (binding).
 This file adds only panel-local gotchas; keep it short.
 
 Form follows function.

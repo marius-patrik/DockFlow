@@ -81,7 +81,7 @@ export function settingsNavItems({
       label: 'Profiles & themes',
       active: tab === 'profiles',
       onSelect: () => setTab('profiles'),
-      prefetch: prefetchProfileEditor,
+      prefetch: () => getPreferencesHost().prefetchSubEditors.profileEditor(),
     },
     {
       id: 'view-theme',
@@ -89,7 +89,7 @@ export function settingsNavItems({
       label: 'Theme',
       active: tab === 'theme',
       onSelect: () => setTab('theme'),
-      prefetch: prefetchThemeEditor,
+      prefetch: () => getPreferencesHost().prefetchSubEditors.themeEditor(),
     },
     {
       id: 'view-pinned',
@@ -118,7 +118,7 @@ export function settingsNavItems({
       label: 'Context menu',
       active: tab === 'context-menu',
       onSelect: () => setTab('context-menu'),
-      prefetch: prefetchContextMenuEditor,
+      prefetch: () => getPreferencesHost().prefetchSubEditors.contextMenuEditor(),
     },
     {
       id: 'view-workspaces',
@@ -158,7 +158,7 @@ export function settingsNavItems({
       label: 'Language servers',
       active: tab === 'language-servers',
       onSelect: () => setTab('language-servers'),
-      prefetch: prefetchLanguageServers,
+      prefetch: () => getPreferencesHost().prefetchSubEditors.languageServers(),
     },
     {
       id: 'view-plugins',
@@ -188,7 +188,7 @@ export function settingsNavItems({
       label: 'JSON values',
       active: tab === 'json',
       onSelect: () => setTab('json'),
-      prefetch: prefetchJsonView,
+      prefetch: () => getPreferencesHost().prefetchSubEditors.jsonView(),
     },
   ].filter(
     (item) =>

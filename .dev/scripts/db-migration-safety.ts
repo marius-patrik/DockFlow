@@ -22,11 +22,11 @@ export interface MigrationFinding {
     | 'drop-table'
     | 'drop-column'
     | 'rename'
-    | 'rename-suspect'
     | 'add-column-not-null-no-default'
     | 'set-not-null'
     | 'alter-column-type'
     | 'create-index-nonconcurrent'
+    | 'rename-suspect'
     | 'data-insert';
   /** contract = breaks the previous app version; review = lock risk. */
   severity: 'contract' | 'review';

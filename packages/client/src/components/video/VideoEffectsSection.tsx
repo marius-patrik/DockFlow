@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';

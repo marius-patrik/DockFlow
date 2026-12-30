@@ -5,6 +5,9 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { useSetting } from '@dockflow/lib/settings';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   buildPluginRows,
   type PluginRow,
@@ -44,24 +47,15 @@ export function PluginsSettings() {
   const [search, setSearch] = useState('');
   const [accountChanged, setAccountChanged] = useState(false);
 
-  const state = useQuery(trpc.plugins.state.queryOptions());
-  const applyResult = (result: PluginStateFact) => {
-    queryClient.setQueryData(trpc.plugins.state.queryKey(), result);
-  };
   const onError = (error: { message: string }) =>
     toast.add({
       title: t('plugins.changeFailed', { defaultValue: 'Plugin change failed' }),
       description: error.message,
     });
-  const setEnabled = useMutation(
-    trpc.plugins.setEnabled.mutationOptions({ onSuccess: applyResult, onError }),
-  );
-  const setOrder = useMutation(
-    trpc.plugins.setOrder.mutationOptions({ onSuccess: applyResult, onError }),
-  );
-  const reset = useMutation(
-    trpc.plugins.reset.mutationOptions({ onSuccess: applyResult, onError }),
-  );
+  const { state, setEnabled, setOrder, reset } = host.usePluginsApi({
+    onSuccess: () => undefined,
+    onError,
+  });
   const busy = setEnabled.isPending || setOrder.isPending || reset.isPending;
 
   if (state.isPending) {

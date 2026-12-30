@@ -1,5 +1,4 @@
-import { agentMessages, conversations } from '@dockflow/client/db/schema';
-import { branchTitle } from '@dockflow/client/lib/panel-ux/branch-title';
+import { branchTitle } from '@dockflow/lib/panel-ux/branch-title';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, isNotNull, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
@@ -8,6 +7,7 @@ import {
   listConversationParticipants,
   setParticipantMuted,
 } from '../conversation-participants';
+import { agentMessages, conversations } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { trashRetentionDaysForUser } from '../file-trash/trash-retention-days-for-user';
 import { protectedProcedure, t } from '../procedure';

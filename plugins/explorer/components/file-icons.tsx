@@ -36,7 +36,6 @@ import { setiColor } from '@/lib/icon-pack/seti-color';
 import { setiSvg } from '@/lib/icon-pack/seti-svg';
 import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { sanitizeSvg, useIconTheme } from '@/lib/icon-theme';
-} from '@dockflow/lib/brand-icons';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { CustomSvgIcon } from '@dockflow/lib/components/CustomSvgIcon';
 import { legibleIconColour } from '@dockflow/lib/icon-pack/legible-icon-colour';

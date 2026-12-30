@@ -126,9 +126,9 @@ export const FORMAT_MATRIX: FormatEntry[] = [
     label: 'Photoshop PSD',
     extensions: ['psd'],
     read: 'partial',
-    write: 'status-only',
-    notes: 'Placed/read via image pipeline; layered write with maximum editability pending.',
-    gate: 'PSD layered-write scope decision.',
+    write: 'partial',
+    notes:
+      'Layered write via pure PSD codec: 8-bit RGB/RGBA RLE, one full-canvas layer per top-level layer (name/opacity/visibility) + merged composite, wired into exportRaster + Prepress panel; losses named: sublayers flattened into their top-level layer, blend modes write as normal, text/vector rasterised per layer, no CMYK/16-bit/PSB/masks/effects. Read via image pipeline + 8-bit RGB raw/RLE decode in raster-codecs.',
   },
   {
     id: 'bmp',

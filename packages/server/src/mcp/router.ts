@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
-import { oauthClients, oauthGrants } from '@dockflow/client/db/oauth-grant-schema';
-import { workspaceMembers, workspaces } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { writeAuditAndOutbox } from '../audit-outbox';
+import { mcpTokens } from '../db/mcp-token-schema';
+import { oauthClients, oauthGrants } from '../db/oauth-grant-schema';
+import { workspaceMembers, workspaces } from '../db/workspace-schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { encodeKeysetCursor } from '../encode-keyset-cursor';
 import { protectedProcedure, t } from '../procedure';

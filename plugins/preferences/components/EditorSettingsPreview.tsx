@@ -23,7 +23,7 @@ export function EditorSettingsPreview({ values }: { values: SettingsValues }) {
           : String(index + 1);
   const minimap = model.minimap ? (
     <div aria-hidden className="w-10 shrink-0 space-y-1 overflow-hidden pt-1 opacity-50">
-      {model.lines.map((line, index) => (
+      {model.lines.map((line, _index) => (
         <div
           key={line}
           className="h-1 rounded-sm bg-muted-foreground/60"

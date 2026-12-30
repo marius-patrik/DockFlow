@@ -7,8 +7,8 @@ import {
   unseenWhatsNewSinceDate,
 } from '../../../packages/client/src/lib/help/unseen-whats-new';
 import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
+import { compareLocaleText } from '../../../packages/client/src/lib/locale-text/compare-locale-text';
 import { layoutKeyLabel } from '../../../packages/client/src/lib/locale-text/layout-key-label';
-import { formatCurrency } from '../../../packages/client/src/lib/number-format/format-currency';
 import { buildProfileImportReport } from '../../../packages/client/src/lib/profile-import/build-profile-import-report';
 import { buildPrintableShortcutSheet } from '../../../packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet';
 import { advanceChordCapture } from '../../../packages/lib/src/keybinding-conflict/advance-chord-capture';

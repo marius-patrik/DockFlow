@@ -3,15 +3,6 @@ import {
   type DocumentPageSetup,
   PAPER_SIZES,
   type PageMargins,
-<<<<<<<< HEAD:plugins/document/functions/normalize-page-setup.ts
-} from '@/lib/document';
-import { normalizeDocumentDesign } from '@/lib/document/design';
-import { normalizeColumns } from '@/lib/document/normalize-columns';
-import { normalizeHeaderFooter } from '@/lib/document/normalize-header-footer';
-import { normalizeHyphenation } from '@/lib/document/normalize-hyphenation';
-import { normalizeLineNumbers } from '@/lib/document/normalize-line-numbers';
-import { DEFAULT_PAGE_SETUP } from '@/lib/document-types';
-========
   pageMargins,
 } from '@dockflow/lib/document-page-setup';
 import { DEFAULT_PAGE_SETUP } from '@dockflow/lib/document-types';
@@ -24,7 +15,6 @@ import {
   normalizeHyphenation,
   normalizeLineNumbers,
 } from './layout';
->>>>>>>> origin/agent/strangler-database:plugins/document/functions/page-setup.ts
 
 function clampedNumber(value: unknown, fallback: number, min: number, max: number): number {
   return typeof value === 'number' && Number.isFinite(value)

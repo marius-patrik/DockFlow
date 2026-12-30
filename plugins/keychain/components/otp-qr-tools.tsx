@@ -1,23 +1,11 @@
-<<<<<<<< HEAD:plugins/keychain/components/otp-qr-tools.tsx
-import { Camera, QrCode } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-========
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
->>>>>>>> origin/agent/strangler-database:plugins/keychain/components/otp-code.tsx
 import {
   decodeQrFromImageFile,
   otpQrDataUrl,
   parseOtpInput,
   startQrCameraScan,
-<<<<<<<< HEAD:plugins/keychain/components/otp-qr-tools.tsx
-} from '@/lib/keychain-otp';
-import type { OtpSecretConfig } from '@/lib/keychain-types';
-========
 } from '@dockflow/plugin-keychain/functions/keychain-otp';
 import type { OtpSecretConfig } from '@dockflow/plugin-keychain/functions/keychain-types';
 import { cn } from 'cn';
@@ -116,7 +104,6 @@ export function OtpCodeView({
     </div>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/keychain/components/otp-code.tsx
 
 /**
  * QR enrolment helpers for the editor: render this item's otpauth URI as

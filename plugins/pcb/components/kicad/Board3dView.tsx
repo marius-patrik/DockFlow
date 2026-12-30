@@ -33,7 +33,6 @@ import { parseView3dPresentation } from '@/lib/kicad/view3d-presentation-setting
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
 import { KICAD_VIEW3D_PRESENTATION_KEY } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
-} from '@dockflow/plugin-pcb/functions/view3d';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -41,7 +40,6 @@ import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useTRPCClient } from '@/lib/trpc';
-} from '../../functions/view3d';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 
 const shade = (hex: string, factor: number, alpha = 1) => {

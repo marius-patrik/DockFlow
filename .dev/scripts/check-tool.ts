@@ -59,6 +59,21 @@ export function checkTool(
         };
       }
     }
+    if (tool.requiredEncoders) {
+      const encoders = runCapture(bin, ['-hide_banner', '-encoders']).output;
+      const missing = tool.requiredEncoders.filter(
+        (encoder) => !new RegExp(`\\b${encoder}\\b`).test(encoders),
+      );
+      if (missing.length > 0) {
+        return {
+          id: tool.id,
+          ok: false,
+          source,
+          bin,
+          detail: `ffmpeg lacks required encoder(s): ${missing.join(', ')}`,
+        };
+      }
+    }
     return {
       id: tool.id,
       ok: true,

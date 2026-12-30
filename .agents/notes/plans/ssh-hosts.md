@@ -36,7 +36,7 @@ escaped path arguments).
 
 ## Contract
 
-Shared types `packages/client/src/lib/host-types.ts`: `HostInfo { id: 'local'|number,
+Shared types `packages/lib/src/host-types.ts`: `HostInfo { id: 'local'|number,
 name, kind: 'local'|'ssh', hostname, username, port, defaultPath, … }`.
 
 tRPC `hosts.*` (host-access gated, auto-projected as MCP tools):

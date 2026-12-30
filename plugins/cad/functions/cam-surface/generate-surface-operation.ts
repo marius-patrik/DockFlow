@@ -1,13 +1,6 @@
-<<<<<<<< HEAD:plugins/cad/functions/cam-surface/generate-surface-operation.ts
-import type { CadCamOperation } from '../../cad-types';
-import { axisAngles } from './axis-angles';
-import { boundaryPointAtAngle } from './boundary-point-at-angle';
-import { boundaryPolygon } from './boundary-polygon';
-========
 /** Part 2 of 2 — split from ../cam-surface.ts; entry re-exports all parts. */
 import type { CadCamOperation } from '../cad-types';
 import type { AdvancedCamContext, AdvancedCamOutput, Pt } from './part-01';
->>>>>>>> origin/agent/strangler-database:plugins/cad/functions/cam-surface/part-02.ts
 import {
   type AdvancedCamContext,
   type AdvancedCamOutput,

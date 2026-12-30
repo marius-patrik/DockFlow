@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import type { ContextItem } from '@dockflow/lib/context-bus-core';
 import { parsePersistedChips } from '../../../packages/client/src/lib/context-chips/parse-persisted-chips';
 import {
   type ChipStorage,

@@ -1,3 +1,20 @@
+/**
+ * Styling zero gate: hardcoded styling values that bypass the
+ * shared tokens must be zero in CI (2026-12-29: drop
+ * ratchets, CI requires zero). No baseline — a nonzero count is a
+ * TODO item to fix, not a number to pin.
+ *
+ * Tokenised (legal, uncounted): text-xs..text-display (@theme
+ * --text-*), font-normal/medium/semibold/bold (--font-weight-*),
+ * tracking-* (--tracking-*), leading-ui/prose/code/list
+ * (--leading-*), size-(--icon-size…) / var(--shell-spacing) and
+ * calc()s over them, Tailwind spacing scale values.
+ *
+ * Scope: packages/{client,lib}/src/**.{ts,tsx,css} minus vendored hairline/react-bits,
+ * i18n copy, and the token-definition files. Comment lines exempt.
+ *
+ * Usage: bun .dev/scripts/styling-ratchet.ts
+ */
 import path from 'node:path';
 import { measureRepo } from './measure-repo';
 

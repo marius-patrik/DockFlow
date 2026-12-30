@@ -72,6 +72,12 @@ export const NEEDS_MAINTAINER_APPROVAL_MARKER =
  */
 export const NOT_AGENT_CLOSABLE_MARKER = 'Not agent-closable — DECISIONS';
 
+export const PLAN_OPEN_BOX_CAP = 12;
+
+/** Umbrella/programme title markers a one-task row never carries. */
+export const PLAN_UMBRELLA_TITLE =
+  /\b(remaining checklist|remaining sections|full parity|programme|program|checklist sections|compound clauses|long-tail)\b/i;
+
 export const EDITOR_PARITY_MARKER = 'Editor parity checklist — BACKLOG';
 
 export const BACKLOG_LATER_MARKER = 'Later — BACKLOG';

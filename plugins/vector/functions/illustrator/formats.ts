@@ -1,3 +1,25 @@
+import { paintBaseColor } from './appearance';
+import { evaluateDocument } from './evaluate';
+import {
+  createDocument,
+  defaultAppearance,
+  fillItem,
+  flattenSubpath,
+  newId,
+  nodeSubpaths,
+  type Subpath,
+  solidPaint,
+  strokeItem,
+  type VectorDocument,
+  type VectorNode,
+} from './model';
+import { type PrintSettings, printerMarks } from './prepress';
+import { cmykForVectorExport, type VectorBlackExport } from './resolve-vector-black-export';
+/** EPS + DXF codecs (slice 7, parity §26). Pure string transforms over
+ * the evaluated artwork, so EPS/DXF export matches the renderer, SVG
+ * and PDF output. Import returns an itemised conversion report —
+ * approximations are named, never silent. */
+
 export interface ImportReport {
   format: string;
   objects: number;

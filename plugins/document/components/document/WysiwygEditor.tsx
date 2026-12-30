@@ -56,7 +56,6 @@ import type { PageSetup } from '@/lib/document';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
-} from '../../functions/view';
 import { getDocumentHost } from '../document-host/get-document-host';
 import { toolbarAnimatedIcon } from '../pdf/animated-icon';
 import type { DesignTab } from './DocumentDesignBar';

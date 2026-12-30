@@ -5,6 +5,8 @@ import { recordPendingSyncConflict } from './pending-sync-conflict';
 
 export interface SettingsSaveOutcome {
   updatedAt: string;
+  /** Server record version after the save (§10); null when unknown. */
+  version: number | null;
   /** `already-synced`: the server already held exactly this record. */
   outcome: 'saved' | 'already-synced';
 }
@@ -49,6 +51,7 @@ export async function saveSettingsWithConflictChoice(
       local,
       server: server.data,
       serverUpdatedAt: server.updatedAt,
+      serverVersion: server.version ?? null,
       entries,
     });
     throw error;

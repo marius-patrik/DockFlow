@@ -46,7 +46,6 @@ import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
-} from './agent/api';
 import { AssistantView } from './agent/assistant-view';
 import { ConversationDialogs } from './agent/conversation-dialogs';
 import { ConversationSidebar } from './agent/conversation-sidebar';

@@ -9,7 +9,6 @@
  */
 
 import { createHash, randomUUID } from 'node:crypto';
-import { keychainItems, keychainShares } from '@dockflow/client/db/keychain-schema';
 import {
   keychainShareStatus,
   resolveShareLimits,
@@ -17,6 +16,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { keychainItems, keychainShares } from '../db/keychain-schema';
 import { keysetPage } from '../keyset-page';
 import { protectedProcedure, publicProcedure, requireDb, t } from '../procedure';
 import { requireKeysetCursor } from '../require-keyset-cursor';
@@ -94,6 +94,15 @@ export const shareProcedures = t.router({
       if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Share failed' });
       return shareToClient(row);
     }),
+  /**
+   * Keyset-paged in `(created_at, id)` desc (database.md
+   * §22) — the order this list already used. Owner and
+   * optional item filters plus the tuple resume are in the
+   * SQL WHERE before the `limit + 1` probe; expired/revoked
+   * shares stay listed with their computed status, as before.
+   * `shareToClient` redaction is unchanged: no token hash, no
+   * ciphertext in list rows.
+   */
   list: protectedProcedure
     .input(
       z

@@ -1,4 +1,3 @@
-import { blobs } from '@dockflow/client/db/schema';
 import { eq } from 'drizzle-orm';
 import { LocalBlobStore } from '../blob-store';
 import { getAuth } from '../get-auth';

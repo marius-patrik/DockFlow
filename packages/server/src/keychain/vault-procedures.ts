@@ -1,4 +1,3 @@
-import { keychainVaults } from '@dockflow/client/db/keychain-schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

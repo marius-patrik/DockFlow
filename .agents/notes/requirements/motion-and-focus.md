@@ -2,24 +2,6 @@
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist. Positive contract: what the system does.
 
-## Audit findings (2026-12-27)
-
-- First-party motion is CSS (`tw-animate-css` enter/exit utilities +
-  Tailwind transitions); the `motion` package serves vendor React Bits
-  components. Durations were scattered literals (100/150/200/250/300/500ms,
-  `ease-linear`, `ease-in-out`, one cubic-bezier in toast).
-- Reduced motion was honoured by animated icons and the used Hairline chat
-  components only; menus/dialogs/sheets/sidebar/toast animated regardless.
-- Hover states are consistent (accent fill); `transition-all` on buttons,
-  badges, switches, tabs and progress also transitioned layout properties.
-- Keyboard: Base UI owns menus/dialogs/selects (arrows, Escape, focus
-  return). Tab-through of the shell reaches every control with a visible
-  ring, at three widths (2px sidebar, 3px controls, browser-default 1px on
-  unstyled buttons such as the omnibar and git sign-in). Tab order follows
-  DOM order (sidebar, titlebar, main, status bar).
-- Dockview tab/panel switches are instant by design (geometry never
-  transitions; latency budget).
-
 ## Contract
 
 - **Tokens** (`packages/client/src/index.css` `:root`): `--motion-duration-fast` (120ms,

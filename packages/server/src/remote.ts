@@ -24,6 +24,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { sshHosts } from './db/schema';
 import { decryptPassword } from './db-drivers/decrypt-password';
 import { encryptPassword } from './db-drivers/encrypt-password';
 import { hostProcedure, t } from './procedure';

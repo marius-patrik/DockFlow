@@ -4,7 +4,7 @@ import {
   SITE_PERMISSION_KEYS,
   type SitePermissionKey,
   type SitePermissions,
-} from './site-permission-keys';
+} from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
 
 /** Junk-tolerant parse of the persisted per-origin permission overrides. */
 export function parseSitePermissions(raw: string | null): Record<string, Partial<SitePermissions>> {

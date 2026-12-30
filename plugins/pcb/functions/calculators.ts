@@ -69,3 +69,141 @@ export const COLOUR_TOLERANCES: Record<string, number> = {
   gold: 5,
   silver: 10,
 };
+
+export function resistorColourDecode(bands: string[]) {
+  const names = bands.map((band) => band.toLowerCase());
+  if (names.length !== 4 && names.length !== 5) {
+    throw new RangeError('expected 4 or 5 bands');
+  }
+  const digitCount = names.length - 2;
+  let mantissa = 0;
+  for (let i = 0; i < digitCount; i++) {
+    const digit = COLOUR_DIGITS[names[i] as string];
+    if (digit === undefined) throw new RangeError(`invalid digit band ${names[i]}`);
+    mantissa = mantissa * 10 + digit;
+  }
+  const multiplier = COLOUR_MULTIPLIERS[names[digitCount] as string];
+  const tolerance = COLOUR_TOLERANCES[names[digitCount + 1] as string];
+  if (multiplier === undefined) throw new RangeError('invalid multiplier band');
+  if (tolerance === undefined) throw new RangeError('invalid tolerance band');
+  const resistanceOhm = mantissa * multiplier;
+  return {
+    resistanceOhm,
+    tolerancePercent: tolerance,
+    minOhm: resistanceOhm * (1 - tolerance / 100),
+    maxOhm: resistanceOhm * (1 + tolerance / 100),
+  };
+}
+
+export function resistorColourEncode(input: {
+  resistanceOhm: number;
+  tolerancePercent: number;
+  bands?: 4 | 5 | undefined;
+}) {
+  const resistance = positive('resistanceOhm', input.resistanceOhm);
+  const bandCount = input.bands ?? 4;
+  const digitCount = bandCount - 2;
+  const toleranceName = Object.entries(COLOUR_TOLERANCES).find(
+    ([, value]) => value === input.tolerancePercent,
+  )?.[0];
+  if (!toleranceName) throw new RangeError(`no colour for ${input.tolerancePercent}% tolerance`);
+  const digitNames = Object.entries(COLOUR_DIGITS)
+    .sort((a, b) => a[1] - b[1])
+    .map(([name]) => name);
+  const exponent = Math.floor(Math.log10(resistance)) - (digitCount - 1);
+  const mantissa = Math.round(resistance / 10 ** exponent);
+  const digits = String(mantissa).padStart(digitCount, '0');
+  if (digits.length !== digitCount) throw new RangeError('value not representable in band count');
+  const multiplierName = Object.entries(COLOUR_MULTIPLIERS).find(
+    ([, value]) => value === 10 ** exponent,
+  )?.[0];
+  if (!multiplierName) throw new RangeError('multiplier out of colour range');
+  return {
+    bands: [
+      ...digits.split('').map((digit) => digitNames[Number(digit)] as string),
+      multiplierName,
+      toleranceName,
+    ],
+    encodedOhm: mantissa * 10 ** exponent,
+  };
+}
+
+export function rfConversions(input: {
+  frequencyMhz: number;
+  powerDbm?: number | undefined;
+  dielectricConstant?: number | undefined;
+}) {
+  const freqHz = positive('frequencyMhz', input.frequencyMhz) * 1e6;
+  const er = input.dielectricConstant ?? 1;
+  positive('dielectricConstant', er);
+  const wavelengthMm = (299792458 / freqHz / Math.sqrt(er)) * 1000;
+  const skinDepthUm = Math.sqrt(RHO_CU / (Math.PI * freqHz * 4 * Math.PI * 1e-7)) * 1e6;
+  const dbm = input.powerDbm ?? 0;
+  const watts = 10 ** ((dbm - 30) / 10);
+  return {
+    wavelengthMm,
+    quarterWaveMm: wavelengthMm / 4,
+    skinDepthUm,
+    powerW: watts,
+    powerMw: watts * 1000,
+    voltageRms50Ohm: Math.sqrt(watts * 50),
+  };
+}
+
+export function boardProperties(input: {
+  widthMm: number;
+  heightMm: number;
+  copperThicknessUm: number;
+  coveragePercent?: number | undefined;
+  padDiameterMm?: number | undefined;
+  drillMm?: number | undefined;
+  etchDepthUm?: number | undefined;
+  etchUndercutUm?: number | undefined;
+}) {
+  const width = positive('widthMm', input.widthMm);
+  const height = positive('heightMm', input.heightMm);
+  const thickness = positive('copperThicknessUm', input.copperThicknessUm);
+  const coverage = input.coveragePercent ?? 100;
+  if (coverage < 0 || coverage > 100) throw new RangeError('coveragePercent must be 0-100');
+  const areaMm2 = width * height;
+  const copperVolumeMm3 = areaMm2 * (thickness / 1000) * (coverage / 100);
+  const copperWeightG = copperVolumeMm3 * 0.00896;
+  const annularRingMm =
+    input.padDiameterMm !== undefined && input.drillMm !== undefined
+      ? (positive('padDiameterMm', input.padDiameterMm) - positive('drillMm', input.drillMm)) / 2
+      : null;
+  const etchFactor =
+    input.etchDepthUm !== undefined && input.etchUndercutUm !== undefined
+      ? positive('etchDepthUm', input.etchDepthUm) /
+        positive('etchUndercutUm', input.etchUndercutUm)
+      : null;
+  return { areaMm2, areaCm2: areaMm2 / 100, copperWeightG, annularRingMm, etchFactor };
+}
+
+/** IPC-7351 chip land pattern by density level (A most, C least material). */
+export function chipLandPattern(input: {
+  bodyLengthMm: number;
+  bodyWidthMm: number;
+  terminalLengthMm: number;
+  density: 'A' | 'B' | 'C';
+}) {
+  const length = positive('bodyLengthMm', input.bodyLengthMm);
+  const width = positive('bodyWidthMm', input.bodyWidthMm);
+  const terminal = positive('terminalLengthMm', input.terminalLengthMm);
+  const toe = { A: 0.55, B: 0.35, C: 0.15 }[input.density];
+  const heel = { A: 0.45, B: 0.35, C: 0.25 }[input.density];
+  const side = { A: 0.05, B: 0.0, C: -0.05 }[input.density];
+  const padLengthMm = terminal + toe + heel;
+  const padWidthMm = width + 2 * side;
+  const gapMm = length - 2 * terminal - 2 * heel;
+  const centreSpacingMm = gapMm + padLengthMm;
+  return { padLengthMm, padWidthMm, gapMm, centreSpacingMm, toeMm: toe, heelMm: heel };
+}
+
+/** Human-readable one-line summary, insertable as schematic/board text. */
+export function calculatorSummary(name: string, result: Record<string, unknown>): string {
+  const parts = Object.entries(result)
+    .filter(([, value]) => typeof value === 'number' && Number.isFinite(value))
+    .map(([key, value]) => `${key}=${Number((value as number).toPrecision(4))}`);
+  return `${name}: ${parts.join(' ')}`;
+}

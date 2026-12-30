@@ -1,13 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/actions/dispatch-dialog.tsx
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { PanelError } from '@/components/panel-error';
-import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
-========
 /** Part 2 of 2 — split from ../actions.tsx; entry re-exports all parts. */
 
 import {
@@ -18,25 +8,12 @@ import {
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/actions/part-02.tsx
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-<<<<<<<< HEAD:plugins/forge/components/github/actions/dispatch-dialog.tsx
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast } from '../github-error-toast';
-import { selectClassName } from '../shared';
-import { splitRepo } from '../split-repo';
-import { useInvalidateGitHub } from '../use-invalidate-git-hub';
-========
 } from '@dockflow/lib/components/ui/dialog';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
@@ -197,7 +174,6 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
     </div>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/actions/part-02.tsx
 
 export function DispatchDialog({
   fullName,

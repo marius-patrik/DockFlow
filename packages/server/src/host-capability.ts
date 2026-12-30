@@ -1,8 +1,3 @@
-import { getDb } from '@dockflow/client/db/index';
-import {
-  type HostCapabilityAccess,
-  hostCapabilityGrants,
-} from '@dockflow/client/db/tables/host-capability-grants';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';

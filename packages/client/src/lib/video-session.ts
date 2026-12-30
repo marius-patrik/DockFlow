@@ -4,6 +4,9 @@
  * credential-free source hash, crash recovery, audio-focus/ducking
  * policy, sleep timer, wake status and state export/import.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { isSensitiveQueryKey } from './video-privacy';
+
 export interface SessionPlayer {
   id: string;
   source: string;

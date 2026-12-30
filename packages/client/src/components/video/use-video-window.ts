@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';

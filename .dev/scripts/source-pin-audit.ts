@@ -1,5 +1,7 @@
 import { auditSourcePinFiles } from './audit-source-pin-files';
 
+import { auditSourcePinFiles } from './audit-source-pin-files';
+
 export interface SourcePinFile {
   path: string;
   snippetPins: number;

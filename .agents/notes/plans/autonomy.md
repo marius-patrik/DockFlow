@@ -1,10 +1,9 @@
 # Autonomy plan — agentic coding at maximum, self-maintaining long term
 
 Status: phases 1-2 implemented 2026-12-27. Stryker mutation
-testing readiness is complete (config, adapter, nightly CI gated
-on package presence); the only remainder is maintainer approval
-of the `@stryker-mutator/core` devDependency (PLAN row 17,
-ADR-0038 proposed). fast-check is installed and in use. Current gates require
+testing is installed (`@stryker-mutator/core` devDependency,
+config, adapter, nightly CI; ADR-0038 accepted 2026-12-30).
+fast-check is installed and in use. Current gates require
 zero defects; ratchets and baselines are not the mechanism. Source: three-track deep research
 (orchestration / self-maintenance / context), report in the coordinator's
 research notes 2026-12-27; key evidence: DORA 2025 (AI amplifies,
@@ -152,14 +151,14 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
 1. **Mutation testing (Stryker)** nightly on critical modules
    (keychain crypto, context-bus core, sheet calculation model,
    CAD sketch solver, keybindings/code-profile parsers, server
-   DWG/image-provider validators). Readiness complete:
-   `stryker.config.json` + `.dev/scripts/mutation-status.ts`
-   (`bun run test:mutation`, exit 2 with no score while absent) +
-   `.github/workflows/mutation.yml` gated on package presence.
-   Score reported, never gated (no thresholds/ratchet). Remainder
-   is exactly one approval: add `@stryker-mutator/core` as a
-   devDependency (ADR-0038 proposed, trade-offs recorded there;
-   PLAN row 17). Local runs heavy-gated.
+   DWG/image-provider validators). Installed:
+   `@stryker-mutator/core` devDependency + `stryker.config.json` +
+   `.dev/scripts/mutation-status.ts` (`bun run test:mutation`,
+   extra args forward to Stryker; exit 2 with no score if the
+   dependency is ever removed) + `.github/workflows/mutation.yml`
+   nightly with a package-presence fail-closed guard. Score
+   reported, never gated (no thresholds/ratchet). ADR-0038
+   accepted 2026-12-30. Local runs heavy-gated.
 2. **fast-check** to replace hand-rolled property RNG (shrinking +
    seed replay). Dependency approval.
 3. **Strict-plus TS** — DONE (ratchet form): `.dev/scripts/strict-plus.ts`
@@ -171,7 +170,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    widened to `?: T | undefined` in hairline/react-bits (+ ToolbarAction
    / TooltipOptions), measured 864 → 521 diagnostics on the branch.
    Server-boundary slice 2026-12-27: `omitUndefined`
-   (`packages/client/src/lib/omit-undefined.ts`) strips explicit-undefined keys at
+   (`packages/lib/src/omit-undefined.ts`) strips explicit-undefined keys at
    Octokit/image/kicad/illustrator call boundaries, and the image,
    kicad and illustrator model interfaces accept `?: T | undefined`
    for zod-produced data; measured 648 → 460 on current main (the

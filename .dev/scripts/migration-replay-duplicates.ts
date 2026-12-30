@@ -76,6 +76,13 @@ export function migrationReplayDuplicates(
         index: match.index,
         run: () => seen.delete(`index ${match[1]!.toLowerCase()}`),
       });
+    for (const match of sql.matchAll(
+      /\balter table "?(\w+)"? drop constraint (?:if exists )?"?(\w+)"?/gi,
+    ))
+      events.push({
+        index: match.index,
+        run: () => seen.delete(`constraint ${match[1]!.toLowerCase()}.${match[2]!.toLowerCase()}`),
+      });
     for (const match of sql.matchAll(/\bdrop table (?:if exists )?"?(\w+)"?/gi))
       events.push({
         index: match.index,

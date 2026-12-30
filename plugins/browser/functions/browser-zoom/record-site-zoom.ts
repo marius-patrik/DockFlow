@@ -1,4 +1,4 @@
-import { siteOrigin } from './site-origin';
+import { siteOrigin } from '@dockflow/plugin-browser/functions/browser-zoom/site-origin';
 
 /**
  * Map with a site's zoom remembered; returning to the default forgets the

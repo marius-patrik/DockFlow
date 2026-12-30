@@ -66,7 +66,7 @@ export const ARCHIVE_FILES = [
   ['settings.yaml', 'settings.yaml'],
   ['.env.example', '.env.example'],
   ['README.md', 'README.md'],
-  ['.agents/notes/requirements/release-assets.md', 'RELEASE.md'],
+  ['.agents/notes/plans/release-assets.md', 'RELEASE.md'],
   ['.data/resourcepacks', '.data/resourcepacks'],
 ] as const;
 

@@ -31,7 +31,6 @@ import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
-} from '@dockflow/lib/components/ui/select';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';

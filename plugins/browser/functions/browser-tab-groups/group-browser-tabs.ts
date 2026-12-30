@@ -1,4 +1,7 @@
-import type { BrowserTabGroup, BrowserTabGroupsState } from './browser-tab-group';
+import type {
+  BrowserTabGroup,
+  BrowserTabGroupsState,
+} from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
 
 export interface GroupedBrowserTabs<T extends { id: string }> {
   group: BrowserTabGroup;

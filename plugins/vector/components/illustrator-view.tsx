@@ -24,7 +24,6 @@ import { IllustratorCanvas } from './illustrator-canvas';
 import { IllustratorSidebar } from './illustrator-sidebar';
 import { TOOLS } from './illustrator-state';
 import type { IllustratorCtx } from './illustrator-toolbar';
-
 /** Panel root: keyboard shortcuts and the tool palette column.
  * Split from IllustratorPanel.tsx (ratchet god-file split). */
 export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
@@ -57,6 +56,13 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
     exitIsolation,
     swapFillStroke,
   } = ctx;
+  const touchMetrics = touchWorkspaceMetrics(vectorPrefs);
+  const toolButtonStyle = {
+    width: touchMetrics.toolButtonWidthPx,
+    ...(touchMetrics.toolButtonMinHeightPx
+      ? { minHeight: touchMetrics.toolButtonMinHeightPx }
+      : {}),
+  };
   return (
     // Application region: panel-level tool shortcuts on the root;
     // focusable descendants (canvas, palette) are the tab stops.
@@ -263,16 +269,18 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
       }}
     >
       <div
-        className={`flex ${vectorPrefs.userInterface.touchWorkspace ? 'w-16' : 'w-12'} min-h-0 shrink-0 flex-col items-center gap-1 overflow-x-hidden overflow-y-auto border-e p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+        className={`flex min-h-0 shrink-0 flex-col items-center overflow-x-hidden overflow-y-auto border-e p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+        style={{ width: touchMetrics.railWidthPx, gap: touchMetrics.gapPx }}
         role="toolbar"
         aria-label="Tools"
       >
         {TOOLS.map((t) => (
-          <Tip key={t.id} content={`${t.label} (${t.shortcut})`}>
+          <Tip key={t.id} content={resolveVectorToolTip(vectorPrefs, t.label, t.shortcut)}>
             <Button
               variant={tool === t.id ? 'default' : 'ghost'}
               size="sm"
-              className="w-10 shrink-0 text-xs leading-flat"
+              className="shrink-0 text-xs leading-flat"
+              style={toolButtonStyle}
               onClick={() => setTool(t.id)}
               aria-label={t.label}
               aria-pressed={tool === t.id}
@@ -281,14 +289,22 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
             </Button>
           </Tip>
         ))}
-        <div className="relative mt-3 h-12 w-10 shrink-0">
-          <Tip content="Stroke (Alt-click a swatch applies here)">
+        <div
+          className="relative mt-3 shrink-0"
+          style={{
+            width: touchMetrics.toolButtonWidthPx,
+            height: touchMetrics.enabled ? 64 : 48,
+          }}
+        >
+          <Tip
+            content={resolveVectorToolTip(vectorPrefs, 'Stroke', 'Alt-click a swatch applies here')}
+          >
             <Button
               variant="plain"
               size="none"
               type="button"
               aria-label="Stroke colour"
-              className="absolute right-0 bottom-0 size-7 rounded-sm border-4 bg-transparent"
+              className={`absolute right-0 bottom-0 ${touchMetrics.enabled ? 'size-11' : 'size-7'} rounded-sm border-4 bg-transparent`}
               style={{
                 borderColor: selected
                   ? (paintBaseColor(proxyPaint(selected.appearance, 'stroke'), doc.swatches) ??
@@ -298,13 +314,13 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
               onClick={() => setSidebarTab('appearance')}
             />
           </Tip>
-          <Tip content="Fill">
+          <Tip content={resolveVectorToolTip(vectorPrefs, 'Fill')}>
             <Button
               variant="plain"
               size="none"
               type="button"
               aria-label="Fill colour"
-              className="absolute top-0 left-0 size-7 rounded-sm border"
+              className={`absolute top-0 left-0 ${touchMetrics.enabled ? 'size-11' : 'size-7'} rounded-sm border`}
               style={{
                 background: selected
                   ? (paintBaseColor(proxyPaint(selected.appearance, 'fill'), doc.swatches) ??
@@ -315,21 +331,23 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
             />
           </Tip>
         </div>
-        <Tip content="Swap fill and stroke (X)">
+        <Tip content={resolveVectorToolTip(vectorPrefs, 'Swap fill and stroke', 'X')}>
           <Button
             size="sm"
             variant="ghost"
-            className="w-10 shrink-0 text-xs leading-flat"
+            className="shrink-0 text-xs leading-flat"
+            style={toolButtonStyle}
             onClick={swapFillStroke}
           >
             ⇄
           </Button>
         </Tip>
-        <Tip content="Default fill/stroke (D)">
+        <Tip content={resolveVectorToolTip(vectorPrefs, 'Default fill/stroke', 'D')}>
           <Button
             size="sm"
             variant="ghost"
-            className="w-10 shrink-0 text-xs leading-flat"
+            className="shrink-0 text-xs leading-flat"
+            style={toolButtonStyle}
             onClick={() => selected && applyAppearance(defaultAppearance())}
           >
             D

@@ -1,4 +1,3 @@
-import { musicPodcastEpisodes } from '@dockflow/client/db/schema';
 import {
   COLOURBLIND_PALETTES,
   DEFAULT_ACCESSIBILITY_PREFS,
@@ -10,6 +9,7 @@ import { parseVoiceCommand } from '@dockflow/client/lib/parse-voice-command';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPodcastEpisodes } from './db/schema';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';

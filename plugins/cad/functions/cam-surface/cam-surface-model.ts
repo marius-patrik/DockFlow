@@ -5,14 +5,7 @@ import type {
   CadCamSetup,
   CadCamSurface,
   CadCamTool,
-<<<<<<<< HEAD:plugins/cad/functions/cam-surface/cam-surface-model.ts
-} from '../../cad-types';
-import { clamp } from './clamp';
-import { geometryBounds } from './geometry-bounds';
-import { pointInPolygon } from './point-in-polygon';
-========
 } from '../cad-types';
->>>>>>>> origin/agent/strangler-database:plugins/cad/functions/cam-surface/part-01.ts
 
 export type Pt = [number, number];
 

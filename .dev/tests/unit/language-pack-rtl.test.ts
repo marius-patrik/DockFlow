@@ -202,6 +202,6 @@ describe('rtl logical codemod', () => {
     expect(isExempt('packages/client/src/components/hairline/timeline.tsx')).toBe(true);
     expect(isExempt('packages/client/src/components/agent/markdown.tsx')).toBe(true);
     expect(isExempt('packages/client/src/components/ui/sheet.tsx')).toBe(true);
-    expect(isExempt('packages/client/src/panels/TerminalPanel.tsx')).toBe(false);
+    expect(isExempt('plugins/terminal/components/TerminalPanel.tsx')).toBe(false);
   });
 });

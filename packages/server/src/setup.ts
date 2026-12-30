@@ -8,13 +8,13 @@
  */
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { githubConnections } from '@dockflow/client/db/github-auth-schema';
-import { getDb } from '@dockflow/client/db/index';
-import { keychainVaults } from '@dockflow/client/db/keychain-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { fetchGatewayModels } from './agent';
 import { configuredProviders } from './auth';
+import { githubConnections } from './db/github-auth-schema';
+import { getDb } from './db/index';
+import { keychainVaults } from './db/keychain-schema';
 import { publicProcedure, t } from './procedure';
 
 export type SetupItemState = 'ok' | 'attention' | 'unknown';

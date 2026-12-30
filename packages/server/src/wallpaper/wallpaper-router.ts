@@ -1,6 +1,6 @@
-import { blobs } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { blobs } from '../db/schema';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';

@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { browserFrameName } from '@dockflow/plugin-browser/functions/browser-engine/browser-frame-name';
 import { ASSET_FILES } from '../../../packages/server/src/browser/browser-assets';
 import { fetchErrorStatus } from '../../../packages/server/src/browser/fetch-error-status';
 import { frameFetchResult } from '../../../packages/server/src/browser/frame-fetch-result';

@@ -1,26 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/refs/branches-tab.tsx
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { GitBranch, GitCompareArrows, Plus, ShieldCheck, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { PanelError } from '@/components/panel-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { promptText } from '@/lib/prompt/prompt-text';
-import { useTRPC } from '@/lib/trpc';
-import { prFileStatusLabel } from '../pr-file-status-label';
-import { selectClassName } from '../shared';
-import { splitRepo } from '../split-repo';
-import { compareStatusLabel } from './compare-status-label';
-import { ProtectionDialog } from './protection-dialog';
-import { requestFailed } from './request-failed';
-import { useInvalidate } from './use-invalidate';
-========
 /** Part 1 of 2 — split from ../refs.tsx; entry re-exports all parts. */
 
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
@@ -85,7 +62,6 @@ export function compareStatusLabel(t: Translate, value: string) {
   const key = known[value];
   return key ? t(`repository.refs.compare${key}`) : value;
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/refs/part-01.tsx
 
 export function BranchesTab({
   fullName,
@@ -324,8 +300,6 @@ export function BranchesTab({
     </ScrollArea>
   );
 }
-<<<<<<<< HEAD:plugins/forge/components/github/refs/branches-tab.tsx
-========
 
 export function ProtectionDialog({
   fullName,
@@ -540,4 +514,3 @@ export function CommitsTab({
     </ScrollArea>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/refs/part-01.tsx

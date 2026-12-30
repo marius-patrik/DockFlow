@@ -33,7 +33,6 @@ import {
   setAddressCell,
 } from '@/lib/document/mailings-recipients';
 import { applyRecipientSourceSelection } from '@/lib/document/mailings-select';
-} from '@dockflow/plugin-document/functions/mailings';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
@@ -42,7 +41,6 @@ import { MultiStepProgress } from '@/components/MultiStepProgress';
 import { MultiStepSummary } from '@/components/MultiStepSummary';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-} from '../../functions/mailings';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /** Mailings bar (§8): wizard, recipients, fields, preview, finish, envelopes/labels. */

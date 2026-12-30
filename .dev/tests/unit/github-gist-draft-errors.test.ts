@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { gistDraftErrors } from '@dockflow/lib/github-gist-draft-errors';
 import { suggestFileName } from '../../../packages/client/src/lib/smart-defaults/suggest-file-name';
 import { gistDraftErrors } from '../../../plugins/forge/functions/github-gist-draft-errors';
 

@@ -1,4 +1,4 @@
-import { normalizePresentation, type View3dPresentation } from '@/lib/kicad/view3d';
+import { normalizePresentation, type View3dPresentation } from './view3d';
 
 /** Validate an unknown synced/mirrored 3D presentation; null when unusable. */
 export function parseView3dPresentation(value: unknown): View3dPresentation | null {

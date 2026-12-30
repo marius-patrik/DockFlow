@@ -29,7 +29,6 @@ import {
 import { KICAD_ZONE_REFILL_POLICY_KEY } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 import { useTRPC } from '@/lib/trpc';
-} from '../../functions/zones';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 
 /**

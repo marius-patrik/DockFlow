@@ -6,7 +6,7 @@ Dockflow does what Dependabot would: bump the vulnerable dependency
 in its manifest to the alert's first patched version on a new branch
 and open a PR against the default branch.
 
-- Pure engine `packages/client/src/lib/github-dependabot-fix.ts`:
+- Pure engine `packages/lib/src/github-dependabot-fix.ts`:
   `bumpManifestDependency({ ecosystem, manifestPath, content, packageName, patchedVersion })`
   returns `{ content, from, to }` or a refusal reason. Supported
   manifests: `package.json` (npm; dependencies/dev/peer/optional/

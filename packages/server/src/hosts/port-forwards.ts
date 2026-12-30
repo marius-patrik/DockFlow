@@ -1,3 +1,7 @@
+import type { HostInfo } from '@dockflow/lib/host-types';
+import { sshArgs } from './ssh-args';
+import { sshSpawnEnv } from './user-ssh-dir';
+
 export interface PortForward {
   id: string;
   userId: string;

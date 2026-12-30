@@ -28,7 +28,6 @@ import type { GitHubRoute } from '@/lib/github-route';
 import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
 import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
 import { useTRPC } from '@/lib/trpc';
-} from '../../functions/github-account';
 import type { GitHubRoute } from '../../functions/github-route';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';

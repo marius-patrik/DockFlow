@@ -37,16 +37,6 @@ function downloadZip(zip: { filename: string; base64: string }) {
  * detection against the last plotted fingerprint, assembly drawing
  * preview, and variant DNP filtering.
  */
-export function OutputsPanel({
-  board,
-  schematic,
-  onBoardChange,
-}: {
-  board: Board;
-  schematic: Schematic;
-  onBoardChange: (board: Board) => void;
-}) {
-  const trpc = useTRPC();
 export function OutputsPanel({ board, schematic }: { board: Board; schematic: Schematic }) {
   const trpc = getPcbHost().usePcbApi();
   const runJob = useMutation(trpc.kicad.output.runJob.mutationOptions());

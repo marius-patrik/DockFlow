@@ -40,7 +40,6 @@ import {
   walkAroundPath,
 } from '@/lib/kicad/routing';
 import { newUuid } from '@/lib/kicad/schematic';
-} from '../../functions/routing';
 import { newUuid } from '../../functions/schematic';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 import { BoardNavigationSection } from './BoardNavigationSection';

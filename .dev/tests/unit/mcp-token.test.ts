@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { mcpTokens } from '../../../packages/client/src/db/mcp-token-schema';
+import { mcpTokens } from '../../../packages/server/src/db/mcp-token-schema';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 import { createMcpTokenSecret } from '../../../packages/server/src/mcp/create-mcp-token-secret';
 import { hashMcpToken } from '../../../packages/server/src/mcp/hash-mcp-token';

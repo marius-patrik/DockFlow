@@ -5,12 +5,7 @@ import type {
   DocumentWatermark,
   ThemeColours,
   ThemeEffects,
-<<<<<<<< HEAD:plugins/document/functions/design/design-catalogue.ts
-} from '../../document-types';
-import { colours } from './colours';
-========
 } from '@dockflow/lib/document-types';
->>>>>>>> origin/agent/strangler-database:plugins/document/functions/design/part-01.ts
 
 export interface DocumentTheme {
   id: string;

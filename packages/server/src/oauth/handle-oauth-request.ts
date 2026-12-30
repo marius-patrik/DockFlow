@@ -1,15 +1,16 @@
+// biome-ignore-all lint/style/useNamingConvention: OAuth 2.1 wire format is snake_case (RFC 8414/6749)
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
-import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
+import { and, eq, isNull } from 'drizzle-orm';
+import { writeAuditAndOutbox } from '../audit-outbox';
+import { getAuth, getServerConfig } from '../auth';
+import { mcpTokens } from '../db/mcp-token-schema';
 import {
   oauthAuthorizationCodes,
   oauthClients,
   oauthGrants,
   oauthRefreshTokens,
-} from '@dockflow/client/db/oauth-grant-schema';
-import { workspaceMembers, workspaces } from '@dockflow/client/db/workspace-schema';
-import { and, eq, isNull } from 'drizzle-orm';
-import { writeAuditAndOutbox } from '../audit-outbox';
-import { getAuth, getServerConfig } from '../auth';
+} from '../db/oauth-grant-schema';
+import { workspaceMembers, workspaces } from '../db/workspace-schema';
 import { normalizeMcpTokenScopes } from '../mcp/normalize-mcp-token-scopes';
 import { createMcpTokenSecret, hashMcpToken, mcpTokenPrefix } from '../mcp/token-secret';
 import { requireDb } from '../procedure';

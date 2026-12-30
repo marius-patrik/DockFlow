@@ -1,5 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/thread-meta/thread-meta.tsx
-========
 /** Part 1 of 2 — split from ../thread-meta.tsx; entry re-exports all parts. */
 
 import {
@@ -13,31 +11,11 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/thread-meta/part-01.tsx
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Lock, LockOpen, Pin, PinOff, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<<< HEAD:plugins/forge/components/github/thread-meta/thread-meta.tsx
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
-import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast } from '../github-error-toast';
-import { selectClassName } from '../shared';
-import { useInvalidateGitHub } from '../use-invalidate-git-hub';
-import { UserChip } from '../user-chip';
-import { ReactionsBar } from './reactions-bar';
-import type { ThreadMetaProps } from './thread-meta-types';
-import { ThreadTimeline } from './thread-timeline';
-========
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import {
   type GitHubUserRef,
@@ -71,7 +49,6 @@ export interface ThreadMetaProps {
   draft?: boolean;
   merged?: boolean;
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/thread-meta/part-01.tsx
 
 export function ThreadMeta(props: ThreadMetaProps) {
   const { t } = useTranslation();
@@ -640,8 +617,6 @@ export function ThreadMeta(props: ThreadMetaProps) {
     </section>
   );
 }
-<<<<<<<< HEAD:plugins/forge/components/github/thread-meta/thread-meta.tsx
-========
 
 export function ReactionsBar({
   owner,
@@ -708,4 +683,3 @@ export function ReactionsBar({
     </span>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/thread-meta/part-01.tsx

@@ -2,7 +2,7 @@ import {
   type BrowserTabGroupsState,
   EMPTY_BROWSER_TAB_GROUPS,
   isBrowserTabGroupColor,
-} from './browser-tab-group';
+} from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
 
 /** Parse persisted tab groups; malformed entries drop, valid ones keep. */
 export function parseBrowserTabGroups(raw: string | null): BrowserTabGroupsState {

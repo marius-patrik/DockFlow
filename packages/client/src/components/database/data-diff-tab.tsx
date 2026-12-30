@@ -13,7 +13,6 @@ import {
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
-import { diffRows, type RowsDiff } from '@/lib/panel-ux/diff-rows';
 import { useTRPC } from '@/lib/trpc';
 
 const DIFF_ROW_CAP = 5000;

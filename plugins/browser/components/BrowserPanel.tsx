@@ -108,7 +108,6 @@ import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
-} from '../functions/browser-url';
 import { parseSiteZoom } from '../functions/browser-zoom/parse-site-zoom';
 import { recordSiteZoom } from '../functions/browser-zoom/record-site-zoom';
 import { resolveSiteZoom } from '../functions/browser-zoom/resolve-site-zoom';

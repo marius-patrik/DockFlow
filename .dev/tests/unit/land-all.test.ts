@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { acquireIntegrationLock } from '../../scripts/acquire-integration-lock';
 import { isAppendOnlyPath } from '../../scripts/is-append-only-path';
+import { isRuleResolvedConflictPath } from '../../scripts/is-rule-resolved-conflict-path';
 import { prLandingRefusal } from '../../scripts/pr-landing-refusal';
 import { resolveConflict } from '../../scripts/resolve-conflict';
 

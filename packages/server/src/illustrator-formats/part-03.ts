@@ -40,6 +40,7 @@ export const illustratorFormatsProcedures = {
         marks: marksInput.optional(),
         markOffset: z.number().min(0).max(200).default(18),
         preserveEditing: z.boolean().default(false),
+        blackExport: z.enum(['accurate', 'rich']).default('accurate'),
       }),
     )
     .mutation(async ({ input }) => {
@@ -49,6 +50,7 @@ export const illustratorFormatsProcedures = {
         marks: input.marks,
         markOffset: input.markOffset,
         embedPrivateData: input.preserveEditing,
+        blackExport: input.blackExport,
       });
       return {
         filename: `${doc.name}.pdf`,
@@ -65,6 +67,7 @@ export const illustratorFormatsProcedures = {
         document: documentInput,
         pdfCompatible: z.boolean().default(true),
         template: z.boolean().default(false),
+        blackExport: z.enum(['accurate', 'rich']).default('accurate'),
       }),
     )
     .mutation(async ({ input }) => {
@@ -72,6 +75,7 @@ export const illustratorFormatsProcedures = {
       const { bytes, notes } = await renderPdf(doc, {
         preset: 'illustrator-default',
         embedPrivateData: true,
+        blackExport: input.blackExport,
       });
       return {
         filename: `${doc.name}.${input.template ? 'ait' : 'ai'}`,
@@ -152,10 +156,19 @@ export const illustratorFormatsProcedures = {
       }
     }),
   exportEps: protectedProcedure
-    .input(z.object({ document: documentInput, marks: marksInput.optional() }))
+    .input(
+      z.object({
+        document: documentInput,
+        marks: marksInput.optional(),
+        blackExport: z.enum(['accurate', 'rich']).default('accurate'),
+      }),
+    )
     .mutation(async ({ input }) => {
       const doc = normalizeDocument(input.document);
-      return { filename: `${doc.name}.eps`, text: exportEps(doc, { marks: input.marks }) };
+      return {
+        filename: `${doc.name}.eps`,
+        text: exportEps(doc, { marks: input.marks, blackExport: input.blackExport }),
+      };
     }),
   exportDxf: protectedProcedure
     .input(z.object({ document: documentInput }))
@@ -172,12 +185,12 @@ export const illustratorFormatsProcedures = {
         base64: gzipSync(Buffer.from(exportSvg(doc))).toString('base64'),
       };
     }),
-  /** Raster export (§26): PNG/JPEG/TIFF/WebP/GIF/BMP/TGA at scale or DPI. */
+  /** Raster export (§26): PNG/JPEG/TIFF/WebP/GIF/BMP/TGA/PSD at scale or DPI. */
   exportRaster: protectedProcedure
     .input(
       z.object({
         document: documentInput,
-        format: z.enum(['png', 'jpeg', 'tiff', 'webp', 'gif', 'bmp', 'tga']).default('png'),
+        format: z.enum(['png', 'jpeg', 'tiff', 'webp', 'gif', 'bmp', 'tga', 'psd']).default('png'),
         scale: z.number().min(0.1).max(16).default(2),
         quality: z.number().int().min(1).max(100).default(90),
         transparent: z.boolean().default(true),
@@ -191,6 +204,80 @@ export const illustratorFormatsProcedures = {
         width,
       });
       if (!input.transparent) pipeline = pipeline.flatten({ background: '#ffffff' });
+      if (input.format === 'psd') {
+        // Layered PSD (§26 write layers): render the composite plus one
+        // full-canvas layer per top-level layer through the same SVG path.
+        const renderRaw = async (renderDoc: typeof doc): Promise<RasterImage> => {
+          let renderPipeline = sharp(Buffer.from(exportSvg(renderDoc)), {
+            density: 72 * input.scale,
+          }).resize({ width });
+          if (!input.transparent)
+            renderPipeline = renderPipeline.flatten({ background: '#ffffff' });
+          const { data, info } = await renderPipeline
+            .ensureAlpha()
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+          return { width: info.width, height: info.height, rgba: new Uint8Array(data) };
+        };
+        const composite = await renderRaw(doc);
+        const notes: string[] = [];
+        let layers: PsdLayer[] | undefined;
+        if (input.transparent) {
+          const topLayers = doc.layers.filter((layer) => !layer.parentId && !layer.template);
+          if (topLayers.length > 64)
+            notes.push(
+              `PSD layer cap: ${topLayers.length - 64} top-level layer(s) beyond 64 stay in the composite only`,
+            );
+          if (doc.layers.some((layer) => layer.parentId))
+            notes.push('Sublayers flattened into their top-level PSD layer');
+          layers = [];
+          for (const layer of topLayers.slice(0, 64)) {
+            const subtree = new Set([layer.id]);
+            let grew = true;
+            while (grew) {
+              grew = false;
+              for (const candidate of doc.layers)
+                if (
+                  candidate.parentId &&
+                  subtree.has(candidate.parentId) &&
+                  !subtree.has(candidate.id)
+                ) {
+                  subtree.add(candidate.id);
+                  grew = true;
+                }
+            }
+            // Force the subtree visible (hidden layers keep their pixels,
+            // PSD flag carries visibility) and strip layer appearance so
+            // opacity is not applied twice: PSD layer opacity carries it.
+            const layerDoc = {
+              ...doc,
+              nodes: doc.nodes.filter((node) => node.layerId && subtree.has(node.layerId)),
+              layers: doc.layers.map((candidate) =>
+                subtree.has(candidate.id)
+                  ? { ...candidate, visible: true, appearance: undefined }
+                  : candidate,
+              ),
+            };
+            layers.push({
+              name: layer.name || 'Layer',
+              image: await renderRaw(layerDoc),
+              opacity: layer.appearance?.opacity ?? 1,
+              visible: layer.visible,
+            });
+          }
+          notes.push('Blend modes write as normal; text/vector rasterised per layer');
+        } else {
+          notes.push('Flattened to a single Background layer (transparent off)');
+        }
+        const encoded = encodePsd(composite, { layers, alpha: input.transparent });
+        return {
+          filename: `${doc.name}.psd`,
+          base64: Buffer.from(encoded).toString('base64'),
+          width: composite.width,
+          height: composite.height,
+          notes,
+        };
+      }
       if (input.format === 'bmp' || input.format === 'tga') {
         // sharp has no BMP/TGA encoder: raw RGBA through the pure codec.
         const { data, info } = await pipeline

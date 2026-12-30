@@ -1,4 +1,3 @@
-import { agentMessages } from '@dockflow/client/db/schema';
 import { isUuidv7 } from '@dockflow/client/lib/is-uuidv7';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';

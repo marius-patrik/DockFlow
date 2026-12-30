@@ -24,7 +24,6 @@ import type {
 } from '../document/collaboration-transport';
 import { endpointCredentials, endpointUrl, endpointWsUrl } from '../remote-servers/active-endpoint';
 import { collaborationWsUrl } from './collaboration-ws-url';
-} from './collaboration-transport';
 
 export interface DocumentCollaborationConnection {
   sendPresence(caret: number, selectionFrom: number, selectionTo: number, region?: string): void;

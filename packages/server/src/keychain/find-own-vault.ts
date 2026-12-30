@@ -1,4 +1,3 @@
-import { keychainVaults } from '@dockflow/client/db/keychain-schema';
 import { eq } from 'drizzle-orm';
 import type { requireDb } from '../require-db';
 

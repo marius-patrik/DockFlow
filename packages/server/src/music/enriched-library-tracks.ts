@@ -1,4 +1,3 @@
-import { musicHistory, musicTracks } from '@dockflow/client/db/schema';
 import { desc, eq } from 'drizzle-orm';
 import { requireDb } from '../require-db';
 

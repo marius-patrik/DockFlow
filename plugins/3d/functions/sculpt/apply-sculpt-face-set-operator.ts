@@ -1,12 +1,3 @@
-<<<<<<<< HEAD:plugins/3d/functions/sculpt/apply-sculpt-face-set-operator.ts
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types/object-types';
-import { syncMultiresAfterEdit } from '@/lib/blender/sync-multires-after-edit';
-import { faceNormal } from '../face-normal';
-import { cloneSculptMesh } from './clone-sculpt-mesh';
-import { neighborLists } from './neighbor-lists';
-import type { SculptFaceSetOperator } from './sculpt-filter-types';
-import { clamp, type SculptData } from './sculpt-types';
-========
 /** Part 3 of 3 — split from ../sculpt.ts; entry re-exports all parts. */
 
 import { faceNormal } from '../mesh-geometry';
@@ -15,7 +6,6 @@ import { syncMultiresAfterEdit } from '../sculpt-multires';
 import type { SculptData } from './part-01';
 import { clamp, cloneSculptMesh, neighborLists, sculptDataOf } from './part-01';
 import type { SculptFaceSetOperator } from './part-02';
->>>>>>>> origin/agent/strangler-database:plugins/3d/functions/sculpt/part-03.ts
 
 /** Face-set assignment: by dominant normal axis (6 sets), seeded
  * random sets, clear, and grow/shrink of the active set across

@@ -23,6 +23,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { serviceKeys } from '../db/tables/service-keys';
 import { decryptPassword, encryptPassword } from '../db-drivers';
 import { removeLegacyOpenSubtitlesFile } from '../opensubtitles/remove-legacy-opensubtitles-file';
 import { resolveOpenSubtitlesCredentials } from '../opensubtitles/resolve-opensubtitles-credentials';

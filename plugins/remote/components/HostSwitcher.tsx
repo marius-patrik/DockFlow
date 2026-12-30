@@ -38,7 +38,6 @@ import { isShellElementVisible } from '@/lib/shell-layout';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { validateHostDraft } from '@/lib/validate-host-draft';
 import { useAppStore } from '@/store/app-store';
-} from '@dockflow/lib/components/ui/dropdown-menu';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';

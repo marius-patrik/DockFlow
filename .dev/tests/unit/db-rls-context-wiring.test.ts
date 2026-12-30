@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import { closeSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs';
 import path from 'node:path';
 import type { Pool, PoolClient } from 'pg';
-import { applyRlsContextToPool } from '../../../packages/client/src/db/apply-rls-context-to-pool';
-import { currentRlsContext } from '../../../packages/client/src/db/current-rls-context';
-import { runWithRlsContext } from '../../../packages/client/src/db/run-with-rls-context';
+import { applyRlsContextToPool } from '../../../packages/server/src/db/apply-rls-context-to-pool';
+import { currentRlsContext } from '../../../packages/server/src/db/current-rls-context';
+import { runWithRlsContext } from '../../../packages/server/src/db/run-with-rls-context';
 
 /**
  * Every-tenant-writer GUC wiring (database.md §15, rows 9/18/47):
@@ -22,6 +22,7 @@ import { runWithRlsContext } from '../../../packages/client/src/db/run-with-rls-
 const root = path.join(import.meta.dir, '..', '..', '..');
 
 const TENANT_TABLES = [
+  'agentMessages',
   'diagrams',
   'illustratorDocuments',
   'presentations',
@@ -45,16 +46,28 @@ const TENANT_TABLES = [
   'sshHosts',
   'layouts',
   'nodes',
+  'nodeComments',
+  'nodeShares',
+  'shareLinks',
+  'tags',
+  'nodeTags',
+  'conversationParticipants',
   'searchChunks',
   'auditEvents',
   'outboxEvents',
   'outboxDeliveries',
+  'documents',
+  'sheets',
+  'sheetTabs',
+  'sheetCells',
+  'pdfAnnotations',
 ];
 
 /** Writer file -> entry point that establishes its RLS context. */
 const WRITER_AUDIT: Record<string, string> = {
   'agent/agent-seq.ts': 'helper: conversation/message procedures',
   'agent/conversation-procedures.ts': 'procedure: protected/host middleware context',
+  'agent/message-procedures.ts': 'procedure: protected/host middleware context',
   'agent/touch-conversation.ts': 'helper: message procedures',
   'audit-outbox.ts': 'explicit: setRlsContext in writer',
   'backup.ts': 'procedure: protected/host middleware context',
@@ -71,6 +84,7 @@ const WRITER_AUDIT: Record<string, string> = {
   'conversation-participants.ts': 'helper: conversation/backup/context-bus procedures',
   'database/connection-procedures.ts': 'procedure: protected/host middleware context',
   'diagrams.ts': 'procedure: protected/host middleware context',
+  'git-repo-mirror.ts': 'helper: repos.local host procedure',
   'document/part-03.ts': 'procedure: protected/host middleware context',
   'hosts.ts': 'procedure: protected/host middleware context',
   'illustrator.ts': 'procedure: protected/host middleware context',
@@ -95,16 +109,21 @@ const WRITER_AUDIT: Record<string, string> = {
   'music-residency-depth.ts': 'procedure: protected/host middleware context',
   'music-residency.ts': 'procedure: protected/host middleware context',
   'music-social/share-interaction-procedures.ts': 'procedure: protected/host middleware context',
+  'node-comments-tags.ts': 'helper: nodes procedures',
+  'node-subtypes.ts': 'helper: document/sheet save procedures; maintenance reconciler',
+  'node-sharing.ts': 'helper: nodes procedures',
   'node-trash.ts': 'helper: nodes procedures; retention purge per-owner maintenance',
   'nodes-backfill.ts': 'maintenance: per-owner context',
   'nodes-tree.ts': 'helper: no router caller yet; caller establishes context',
   'nodes-writer.ts': 'helper: document writer procedures',
   'outbox-relay.ts': 'explicit: withSystemActor/withWorkspace',
+  'pdf/annotation-procedures.ts': 'procedure: protected/host middleware context',
   'presentations/part-01.ts': 'procedure: protected/host middleware context',
   'remote.ts': 'procedure: protected/host middleware context',
   'search-projection.ts': 'helper: search procedure + relay consumer tx',
   'sheet.ts': 'procedure: protected/host middleware context',
-  'trpc.ts': 'procedure: protected/host middleware context',
+  'layouts-router.ts': 'procedure: protected/host middleware context',
+  'upsert-named-layout.ts': 'helper: backup restore procedure context',
   'video-home.ts': 'procedure: protected/host middleware context',
   'video-library.ts': 'procedure: protected/host middleware context',
   'video-metadata.ts': 'procedure: protected/host middleware context',
@@ -125,14 +144,14 @@ describe('tenant writer audit', () => {
     const pattern = new RegExp(`\\.(insert|update|delete)\\(\\s*(${TENANT_TABLES.join('|')})\\b`);
     const base = path.join(root, 'packages/server/src');
     // Head-filter first: tenant writers import their tables from
-    // the client db schema modules, so only those files need a
-    // full read (the scan stays fast under parallel load).
+    // the server db schema modules (relative ./db/ or ../db/), so
+    // only those files need a full read (scan stays fast).
     const importsTenantSchema = (file: string): boolean => {
       const fd = openSync(file, 'r');
       try {
         const buffer = Buffer.alloc(8192);
         const bytes = readSync(fd, buffer, 0, buffer.length, 0);
-        return buffer.subarray(0, bytes).toString('utf8').includes('@dockflow/client/db/');
+        return /from '(?:\.\.?\/)+db\//.test(buffer.subarray(0, bytes).toString('utf8'));
       } finally {
         closeSync(fd);
       }
@@ -163,7 +182,7 @@ describe('tenant writer audit', () => {
     ]);
     expect(
       [
-        ...read('packages/client/src/db/index.ts').matchAll(/applyRlsContextToPool\(([^)]+)\)/g),
+        ...read('packages/server/src/db/index.ts').matchAll(/applyRlsContextToPool\(([^)]+)\)/g),
       ].map((match) => match[1]),
     ).toEqual(['makePool(connectionString', "makePool(connectionString, 'dockflow-read'"]);
   });

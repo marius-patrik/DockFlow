@@ -2,6 +2,10 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import {
+  isDatabaseRequirementsPath,
+  mergeDatabaseRequirements,
+} from './database-requirements-merge';
 import { isAppendOnlyPath } from './is-append-only-path';
 import { isTodoPath } from './is-todo-path';
 import { type JsonMerge, MISSING, type ResolveResult } from './landing-merge';
@@ -135,6 +139,12 @@ export function resolveConflict(
   if (ours === base) return resolved(theirs, 'only theirs changed');
   if (theirs === base) return resolved(ours, 'only ours changed');
   if (isTodoPath(file)) return resolved(mergeTodoTables(ours, base, theirs), 'PLAN table merge');
+  if (isDatabaseRequirementsPath(file)) {
+    const merged = mergeDatabaseRequirements(base, ours, theirs);
+    return merged.kind === 'resolved'
+      ? resolved(merged.text, 'database checklist semantic merge')
+      : conflict(merged.reason);
+  }
   if (isAppendOnlyPath(file)) {
     if (base === '') {
       if (!file.endsWith('.md')) {

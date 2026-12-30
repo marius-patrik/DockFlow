@@ -59,7 +59,6 @@ import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { fetchAllCadPages } from '@/lib/fetch-all-cad-pages';
 
 import { useTRPC } from '@/lib/trpc';
-} from '../functions/customisation';
 import { normalizeCadDocumentMeta } from '../functions/documents';
 import { deleteFeatureWithHealing } from '../functions/history';
 import { nextConstraintId } from './CadToolbarContext';

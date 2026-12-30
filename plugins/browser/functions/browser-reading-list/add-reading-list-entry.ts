@@ -1,4 +1,4 @@
-import type { ReadingListEntry } from './reading-list-entry';
+import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
 
 /** Add (or refresh) a page at the top of the reading list, unread. */
 export function addReadingListEntry(

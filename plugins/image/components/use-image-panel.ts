@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
@@ -15,11 +16,6 @@ import { useTRPC } from '@/lib/trpc';
 import { download, hexToRgb, renderWebGpu } from './image-panel-webgpu';
 
 export function useImagePanel() {
-  const trpc = getImageHost().useTrpc();
-  const client = getImageHost().useClient();
-  const queryClient = useQueryClient();
-  const { data: session } = getImageHost().useSession();
-import { useTranslation } from 'react-i18next';
   const trpc = getImageHost().useImageApi();
   const { i18n } = useTranslation();
   const [docId, setDocId] = useState<string | null>(null);

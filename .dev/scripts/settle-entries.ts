@@ -17,6 +17,7 @@ export function settleEntries(
       delete next.claimId;
       delete next.claimPid;
       delete next.reason;
+      delete next.heldAtDevSha;
       return next;
     }
     const reason = heldMap.get(e.branch);
@@ -28,6 +29,7 @@ export function settleEntries(
         heldCount: (e.heldCount ?? 0) + 1,
         settledAt: now,
       };
+      if (devSha) next.heldAtDevSha = devSha;
       delete next.claimId;
       delete next.claimPid;
       return next;

@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { extractImports } from './extract-imports';
 import { ANY_FORBIDDEN, RUNTIME_FORBIDDEN, type Violation } from './import-boundaries';
 import { targetZone } from './target-zone';

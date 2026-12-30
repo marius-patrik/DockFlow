@@ -12,7 +12,7 @@ import './forced-colors.css';
 import './scrollbars.css';
 import './text-flow.css';
 import './ux-foundations.css';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 // Hairlines snap to the physical pixel grid at fractional scaling
 // (125%/150%) before first paint, and re-snap on display change.

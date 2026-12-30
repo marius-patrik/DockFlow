@@ -37,12 +37,10 @@ import { registerShellViewCommands, type ShellHelpSection } from '@/hooks/shell-
 import { registerShellWindowCommands } from '@/hooks/shell-window-commands';
 import { useLayoutSync } from '@/hooks/use-layout-sync';
 import { useWhatsNewPrompt } from '@/hooks/use-whats-new-prompt';
-import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
 import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declarative-shell';
 import { wholeShellLayoutDocument } from '@/lib/declarative-layout/whole-shell-layout-document';

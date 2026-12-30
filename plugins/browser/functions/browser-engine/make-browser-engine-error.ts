@@ -1,5 +1,5 @@
-import { BROWSER_SW_PATH, BROWSER_SW_SCOPE } from '../browser-url';
-import { BrowserEngineError } from './browser-engine-error';
+import { BrowserEngineError } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-error';
+import { BROWSER_SW_PATH, BROWSER_SW_SCOPE } from '@dockflow/plugin-browser/functions/browser-url';
 
 export function makeBrowserEngineError(causeName: string, cause: string): BrowserEngineError {
   return new BrowserEngineError({

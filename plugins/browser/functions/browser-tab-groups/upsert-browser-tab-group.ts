@@ -2,7 +2,7 @@ import {
   type BrowserTabGroupColor,
   type BrowserTabGroupsState,
   isBrowserTabGroupColor,
-} from './browser-tab-group';
+} from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
 
 /**
  * Create a group by name (or return the existing same-named group,

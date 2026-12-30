@@ -22,6 +22,7 @@ import * as authSchema from '../../packages/client/src/db/auth-schema';
 import * as appSchema from '../../packages/client/src/db/schema';
 import { LocalBlobStore } from '../../packages/server/src/blob-store';
 import { configuredRoleNames } from '../../packages/server/src/database/configured-role-names';
+import * as authSchema from '../../packages/server/src/db/auth-schema';
 import { rlsEnforcementSql } from '../../packages/server/src/db/rls-enforcement-sql';
 import { eraseAccountData } from '../../packages/server/src/erase-account-data';
 import { eraseWorkspaceData } from '../../packages/server/src/erase-workspace-data';
@@ -100,7 +101,7 @@ try {
   await pool.query(rlsEnforcementSql(roleNames));
   const forced = await pool.query<{ relname: string; relforcerowsecurity: boolean }>(
     `select relname, relforcerowsecurity from pg_class
-      where relnamespace = 'public'::regnamespace
+      where relnamespace in (select oid from pg_namespace where nspname in ('app','auth','system'))
         and relname in ('workspaces', 'workspace_members', 'workspace_invites')`,
   );
   check(
@@ -426,8 +427,8 @@ try {
     [nodeErase, userA, wsErase],
   );
   await pool.query(
-    `insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)
-     values ($1, $2, 'document', $3, 0, 'erase', 'erase body')`,
+    `insert into search_chunks (user_id, workspace_id, node_id, chunk_index, title, body)
+     values ($1, $2, $3, 0, 'erase', 'erase body')`,
     [userA, wsErase, nodeErase],
   );
   await pool.query(

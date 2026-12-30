@@ -4,6 +4,7 @@ import type { PullRequestSummary } from './update-pr-branches';
 import { biomeFormat } from './update-pr-branches-biome-format';
 import { git } from './update-pr-branches-git';
 import { gitOk } from './update-pr-branches-git-ok';
+import { resetWorktree } from './update-pr-branches-reset-worktree';
 import { setNeedsRebaseLabel } from './update-pr-branches-set-needs-rebase-label';
 
 /** Rebase (when behind) + format + bot push one PR. Returns a report line. */

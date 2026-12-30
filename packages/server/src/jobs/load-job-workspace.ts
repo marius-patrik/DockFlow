@@ -1,6 +1,6 @@
-import { workspaceMembers, workspaces } from '@dockflow/client/db/workspace-schema';
 import { and, eq } from 'drizzle-orm';
 import type { AuditOutboxTx } from '../audit-outbox';
+import { workspaceMembers, workspaces } from '../db/workspace-schema';
 
 export interface JobWorkspace {
   id: string;

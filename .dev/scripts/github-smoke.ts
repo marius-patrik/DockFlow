@@ -1,6 +1,7 @@
 import { generateKeyPairSync } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { gitHubRouteUrl, parseGitHubUrl } from '@dockflow/lib/github-route';
 import {
   openSealedGitHubSecret,
   sealGitHubSecret,
@@ -617,7 +618,7 @@ check(
 check(
   'slice 17 shell integration wired',
   await readSources([
-    '../../packages/client/src/lib/github-shell.ts',
+    '../../packages/lib/src/github-shell.ts',
     '../../packages/client/src/components/GitHubBrowser.tsx',
     '../../packages/client/src/components/GitHubBrowser/use-github-browser.tsx',
     '../../plugins/forge/functions/github-shell.ts',

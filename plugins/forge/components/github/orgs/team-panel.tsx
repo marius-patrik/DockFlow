@@ -1,5 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/orgs/team-panel.tsx
-========
 /** Part 1 of 2 — split from ../orgs.tsx; entry re-exports all parts. */
 
 import {
@@ -24,32 +22,11 @@ import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/orgs/part-01.tsx
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Lock, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<<< HEAD:plugins/forge/components/github/orgs/team-panel.tsx
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { PanelError } from '@/components/panel-error';
-import { RequiredMark } from '@/components/required-mark';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast } from '../github-error-toast';
-import { selectClassName } from '../shared';
-import { splitRepo } from '../split-repo';
-import { useInvalidateGitHub } from '../use-invalidate-git-hub';
-import { UserChip } from '../user-chip';
-import { REPO_PERMISSIONS, type RepoPermission, type TeamSummary } from './org-types';
-import { permissionLabel } from './permission-label';
-========
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import {
@@ -339,7 +316,6 @@ export function permissionLabel(permissions: unknown): string {
   }
   return 'pull';
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/orgs/part-01.tsx
 
 export function TeamPanel({ org, team }: { org: string; team: TeamSummary }) {
   const { t } = useTranslation();

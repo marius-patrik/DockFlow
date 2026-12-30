@@ -1,5 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/repo-detail/repo-detail.tsx
-========
 /** Part 1 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
 
 import { PanelError } from '@dockflow/lib/components/PanelStates';
@@ -10,7 +8,6 @@ import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@dockflow/lib/components/ui/tabs';
 import { ctxAttrs } from '@dockflow/lib/context-target';
 import { nextTriageIndex } from '@dockflow/lib/panel-ux/next-triage-index';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/repo-detail/part-01.tsx
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
@@ -26,22 +23,9 @@ import {
 } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<<< HEAD:plugins/forge/components/github/repo-detail/repo-detail.tsx
-import { PanelError } from '@/components/panel-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ctxAttrs } from '@/lib/ctx-attrs';
-import type { GitHubRepoTab, GitHubRoute } from '@/lib/github-route';
-import { hasThreadFilters } from '@/lib/has-thread-filters';
-import { nextTriageIndex } from '@/lib/panel-ux/next-triage-index';
-import { useTRPC } from '@/lib/trpc';
-========
 import type { GitHubRepoTab, GitHubRoute } from '../../../functions/github-route';
 import { hasThreadFilters } from '../../../functions/github-thread-discovery';
 import { getForgeHost } from '../../forge-host/get-forge-host';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/repo-detail/part-01.tsx
 import { ActionsTab } from '../actions';
 import { BranchFromIssueHost } from '../branch-from-issue';
 import { CodeSearchBox } from '../code-search-box';

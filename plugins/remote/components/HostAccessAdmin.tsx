@@ -14,7 +14,6 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-} from '@dockflow/lib/components/ui/select';
 import { Switch } from '@dockflow/lib/components/ui/switch';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';

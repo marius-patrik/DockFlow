@@ -1,5 +1,6 @@
 /** Video panel core state, playback engine and mutations (split from ../VideoPanel.tsx). */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useMutation } from '@tanstack/react-query';
 import type JASSUB from 'jassub';
 import { useCallback, useRef, useState } from 'react';

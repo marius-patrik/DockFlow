@@ -1,3 +1,19 @@
+/**
+ * Schematic annotation, expanded ERC and netlist export (slice 5).
+ * Pure functions over the schematic model: the panel, the server API
+ * (auto-MCP) and tests all call the same code.
+ */
+import {
+  compileNets,
+  duplicateReferences,
+  type ErcMarker,
+  type PlacedSymbol,
+  placedPins,
+  type Schematic,
+  symbolDefFor,
+} from './schematic';
+import { symbolUnitCount } from './symbol-library';
+
 export interface AnnotateOptions {
   /** Annotate every symbol, or only these uuids. */
   scope?: 'all' | 'selected' | undefined;

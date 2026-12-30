@@ -5,6 +5,7 @@ export function enqueueEntries(
   state: QueueState,
   incoming: { branch: string; sha: string; explicit: boolean }[],
   now = new Date().toISOString(),
+  ancestry?: ReadonlyMap<string, readonly string[]>,
 ): QueueState {
   const entries = state.entries.map((e) => ({ ...e }));
   for (const item of incoming) {
@@ -26,6 +27,7 @@ export function enqueueEntries(
         explicit: existing.explicit || item.explicit,
       });
       delete existing.reason;
+      delete existing.heldAtDevSha;
       delete existing.claimId;
       delete existing.claimPid;
       delete existing.settledAt;

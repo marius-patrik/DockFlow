@@ -203,6 +203,15 @@ export function WorkspacePanel({
   };
 
   const prefs = state.preferences;
+  const hyphenationSample = vectorHyphenation(prefs, {
+    hyphenate: true,
+    language: docLocale,
+  });
+  const hyphenationLocale = (['en', 'cs', 'sk'] as const).includes(
+    hyphenationSample.language.slice(0, 2) as VectorLocale,
+  )
+    ? (hyphenationSample.language.slice(0, 2) as VectorLocale)
+    : docLocale;
   const setPref = (section: keyof VectorPreferences, key: string, value: unknown) =>
     setState((s) => ({
       ...s,
@@ -696,8 +705,10 @@ export function WorkspacePanel({
         </p>
         <p className="text-xs text-muted-foreground">
           Spell: {spellCheck(langText, docLocale).length} findings · Hyphenation:{' '}
-          {hyphenate('dokumentace', docLocale)} · Sorted:{' '}
-          {collate(['žlutá', 'červená', 'modrá'], docLocale).join(', ')}
+          {hyphenationSample.hyphenate
+            ? hyphenate('dokumentace', hyphenationLocale)
+            : 'dokumentace'}{' '}
+          · Sorted: {collate(['žlutá', 'červená', 'modrá'], docLocale).join(', ')}
         </p>
         <p className="text-xs text-muted-foreground">
           Shortcut Ctrl+Z shows as {shortcutDisplay('Ctrl+Z', docLocale)} · PDF/SVG lang{' '}

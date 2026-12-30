@@ -25,7 +25,6 @@ import {
   validateBookmarkName,
 } from '@/lib/document/links';
 import { collectAllCrossReferenceTargets } from '@/lib/document/references';
-} from '@dockflow/plugin-document/functions/links';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
@@ -33,7 +32,6 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { TiptapNode } from '@/lib/document-types';
-} from '../../functions/links';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

@@ -14,15 +14,6 @@ user choice only: a context-menu action "Open in browser tab" hands the URL
 to Dockflow's own Browser tab. Nothing navigates to an external browser by
 default, and no row is a bare external link.
 
-## Current state (2026-12-27, before slice 1)
-
-- Auth: `gh` CLI device flow, token encrypted per account, Octokit
-  server-side (`packages/server/src/github.ts`, `packages/server/src/github-auth.ts`); Better
-  Auth OAuth provider token preferred when linked.
-- Reads: viewer, repositories (`per_page: 10` — the truncation bug), issues
-  and PRs for one repo (50, external links). Sidebar + tab share
-  `GitHubBrowser` (compact/comfortable density).
-
 ## Contract
 
 ### 1. Server (`packages/server/src/github.ts`, tRPC `integrations.*`)
@@ -65,7 +56,7 @@ Slice 2 procedures: githubSubmitReview/CreatePendingReview/SubmitPendingReview/D
 Slice 3 procedures live in `packages/server/src/github-actions.ts`
 (`githubActionsProcedures`, spread into `integrations`): workflows list,
 dispatch-input parsing from workflow YAML server-side
-(`packages/client/src/lib/github-workflow-inputs.ts`, unit-tested), enable/disable,
+(`packages/lib/src/github-workflow-inputs.ts`, unit-tested), enable/disable,
 dispatch, re-run all/failed, cancel, delete run, job logs (1M-char cap,
 client search + download), check annotations, run artifacts
 (list/download/delete, 32 MB base64 cap), Actions caches (list/usage/
@@ -100,19 +91,19 @@ Slice 8 procedures live in `packages/server/src/github-code.ts`
 repo-home aggregate (languages/contributors/latest commit/community/
 deployments/latest release, sections degrade independently), blame,
 code search, write/upload/delete/rename file, archive download.
-Pure helpers in `packages/client/src/lib/github-code.ts` (unit-tested); client in
+Pure helpers in `packages/lib/src/github-code.ts` (unit-tested); client in
 `code.tsx` + lazy `code-editor.tsx` (Monaco) + `repo-home.tsx`.
 
 Slice 19 procedures live in `packages/server/src/github-actions-extra.ts`
 (`githubActionsExtraProcedures`, spread into `integrations`, auto-MCP):
 `githubWorkflowFile` (YAML + name/triggers/jobs summary + problems),
 `githubSaveWorkflowFile` (path pinned to `.github/workflows/*.yml`,
-shape-validated in `packages/client/src/lib/github-actions.ts` before commit),
+shape-validated in `packages/lib/src/github-actions.ts` before commit),
 `githubStarterWorkflows` (10 starters, existing filenames marked),
 `githubActionsUsage` (last 10/30/50 completed runs; billable minutes
 per job rounded up with OS multipliers, aggregated server-side from
 job timestamps because GitHub's run-timing endpoint is closing down).
-Pure helpers in `packages/client/src/lib/github-actions.ts` (unit-tested); client in
+Pure helpers in `packages/lib/src/github-actions.ts` (unit-tested); client in
 `workflow-file.tsx` (editor dialog, starters, usage) wired into the
 Actions tab, plus release tag comparison in `releases.tsx` over the
 existing `githubCompare`.
@@ -122,7 +113,7 @@ Slice 18 procedures extend `packages/server/src/github-code.ts`:
 via replaceAllTopics, normalised by `parseTopics`) and
 `githubFilePreviewBytes` (capped base64 for binary STL), plus
 environments in the `githubRepoHome` aggregate. Pure helpers in
-`packages/client/src/lib/github-repo-home.ts` (GeoJSON projection, STL binary/ASCII
+`packages/lib/src/github-repo-home.ts` (GeoJSON projection, STL binary/ASCII
 shaded isometric polygons, symbol extraction, highlight-line
 resolution; unit-tested). File routes carry `line`/`highlight`;
 code-search results pass their fragment and the file view reveals the
@@ -138,7 +129,7 @@ field, add issue/PR by URL-or-number resolution + draft issue,
 update/clear item field value, archive/unarchive/delete item, convert
 draft to issue, link/unlink repository, delete workflow, status
 updates. Pure board/roadmap/filter/progress logic in
-`packages/client/src/lib/github-projects.ts` (unit-tested); client in `projects.tsx`
+`packages/lib/src/github-projects.ts` (unit-tested); client in `projects.tsx`
 (board/table/roadmap layouts from the project's own views). GitHub's
 GraphQL API exposes views and workflows read-only (workflow delete
 excepted), so view/workflow creation stays annotated in parity.
@@ -150,7 +141,7 @@ with a commit) + private vulnerability reporting toggle, repository
 advisories (list by state, create/edit draft, publish/close, CVE
 request), dependency graph (SPDX SBOM packages, capped) +
 dependency-review diff (base...head), Dependabot config file
-(view/edit/create, shape-validated in `packages/client/src/lib/github-security.ts`),
+(view/edit/create, shape-validated in `packages/lib/src/github-security.ts`),
 CodeQL default setup (state/languages, enable/disable, query suite,
 threat model), and delegated push-protection bypass requests
 (list by status, approve/deny with audit message; raw REST route
@@ -171,14 +162,14 @@ and traffic without push access) and owner packages (list across
 container/npm/maven/nuget/rubygems/docker with this-repository
 filter, package detail, versions active/deleted, delete/restore
 package and version; user-vs-org resolved server-side). Pure
-summaries in `packages/client/src/lib/github-insights.ts` (unit-tested); client in
+summaries in `packages/lib/src/github-insights.ts` (unit-tested); client in
 `insights.tsx` + `packages.tsx` repo tabs; `/insights`, `/pulse`,
 `/graphs`, `/network` and `/packages` URLs route in-app.
 
 Slice 14 procedures live in `packages/server/src/github-thread-discovery.ts`
 (`githubThreadDiscoveryProcedures`, spread into `integrations`, auto-MCP):
 `githubThreadSearch` (structured filters + raw search syntax compiled by
-`buildThreadSearchQuery` in `packages/client/src/lib/github-thread-discovery.ts`, search API,
+`buildThreadSearchQuery` in `packages/lib/src/github-thread-discovery.ts`, search API,
 total/incomplete reported) and `githubTemplates` (issue templates/forms +
 config.yml from `.github/ISSUE_TEMPLATE/`, legacy single-template fallback;
 PR templates from root/docs/.github and the PULL_REQUEST_TEMPLATE directory;
@@ -201,7 +192,7 @@ branch protection; each section degrades independently),
 (output title/summary/text + annotations) and `githubRerunCheck`
 (re-request check, or Actions workflow / failed-jobs re-run resolved
 from the check's details URL). Pure logic in
-`packages/client/src/lib/github-pr-readiness.ts` (unit-tested); client merge-readiness
+`packages/lib/src/github-pr-readiness.ts` (unit-tested); client merge-readiness
 card + expandable check rows in `pr-readiness.tsx`, wired into the PR
 detail conversation and checks sections.
 
@@ -218,7 +209,7 @@ degrade independently), `githubAddSubIssue` / `githubRemoveSubIssue`
 `githubConvertIssueToDiscussion` (recreate with attribution +
 cross-link + close as not planned; GitHub has no convert mutation,
 and the UI states this). Pure logic in
-`packages/client/src/lib/github-issue-relations.ts` (unit-tested: reference parsing,
+`packages/lib/src/github-issue-relations.ts` (unit-tested: reference parsing,
 progress, linked-PR normalisation, saved replies, converted body);
 client `issue-relations.tsx` in the issue detail plus saved replies
 in the shared comment composer (localStorage — no saved-replies API).

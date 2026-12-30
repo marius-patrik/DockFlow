@@ -1,8 +1,8 @@
 import { hostname } from 'node:os';
-import { createDirectClient } from '@dockflow/client/db/create-direct-client';
-import { getDb } from '@dockflow/client/db/index';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { createDirectClient } from '../db/create-direct-client';
+import { getDb } from '../db/index';
 import { resolveBlobStore } from '../s3-blob-store';
 import { createJobsStore } from './create-jobs-store';
 import type {

@@ -1,4 +1,4 @@
 /** Strangler shim: canonical implementation lives in @dockflow/lib
- * (vector plugin extraction closure, issue #319). Import from
+ * (vector/music plugin extraction closure, issue #319). Import from
  * '@dockflow/lib/perf/resolve-progress' in new code. */
 export * from '@dockflow/lib/perf/resolve-progress';

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns, getTableName } from 'drizzle-orm';
-import * as schema from '../../../packages/client/src/db/schema';
+import * as schema from '../../../packages/server/src/db/schema';
 import {
   WORKSPACE_BACKFILL_TABLES,
   WORKSPACE_CONTRACT_TABLES,
@@ -62,7 +62,7 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
     // the same DEFAULT NULL (literal NOT NULL, writer supplies it);
     // db_export_schedules joined the contract registry with the flip.
     expect(withDefault).toEqual(
-      [...contractNames, ...defaultParentNames, 'idempotency_keys'].sort(),
+      [...contractNames, ...defaultParentNames, 'idempotency_keys', 'pdf_annotations'].sort(),
     );
     for (const table of contractNames) {
       expect(byTable.get(table)?.notNull, table).toBe(true);
@@ -94,7 +94,9 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
       .sort();
     // db_export_schedules is created in 0032, after this migration;
     // its DEFAULT NULL + NOT NULL land in the 0038 flip.
-    expect(defaulted).toEqual(contractNames.filter((table) => table !== 'db_export_schedules'));
+    expect(defaulted).toEqual(
+      contractNames.filter((table) => table !== 'db_export_schedules' && table !== 'media_assets'),
+    );
     const notNullAlters = [
       ...migration.matchAll(/ALTER TABLE "\w+" ALTER COLUMN "workspace_id" SET NOT NULL;/g),
     ];

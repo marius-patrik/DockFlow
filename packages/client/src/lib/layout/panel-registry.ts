@@ -4,6 +4,13 @@
  * layout engine in layout.ts re-exports this module so existing
  * `@/lib/layout` imports keep working.
  */
+
+import {
+  isTerminalPanelId,
+  TERMINAL_SESSION_COMPONENT,
+  TERMINAL_SESSION_PREFIX,
+  terminalSessionNumber,
+} from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
 import type { IDockviewPanelProps } from 'dockview-react';
 import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
@@ -20,12 +27,6 @@ import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-ids';
 import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
 import { takeMotionOrigin } from '@/lib/motion-origin/take-motion-origin';
 import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/prefetch-policy';
-import {
-  isTerminalPanelId,
-  TERMINAL_SESSION_COMPONENT,
-  TERMINAL_SESSION_PREFIX,
-  terminalSessionNumber,
-} from '@/lib/terminal-sessions/is-terminal-panel-id';
 
 export { PANEL_IDS, type PanelId };
 
@@ -124,7 +125,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   browser: {
     id: 'browser',
     titleKey: 'browser.title',
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPanel })),
+    loader: () =>
+      import('@/store/register-browser-host')
+        .then(() => import('@dockflow/plugin-browser/components/BrowserPanel'))
+        .then((m) => ({ default: m.BrowserPanel })),
     loadingLabel: 'Loading browser…',
   },
   keychain: {
@@ -178,13 +182,19 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   terminal: {
     id: 'terminal',
     titleKey: 'terminal',
-    loader: () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
+    loader: () =>
+      import('@/store/register-terminal-host')
+        .then(() => import('@dockflow/plugin-terminal/components/TerminalPanel'))
+        .then((m) => ({ default: m.TerminalPanel })),
     loadingLabel: 'Loading terminal…',
   },
   problems: {
     id: 'problems',
     titleKey: 'problems.title',
-    loader: () => import('@/panels/ProblemsPanel').then((m) => ({ default: m.ProblemsPanel })),
+    loader: () =>
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/ProblemsPanel'))
+        .then((m) => ({ default: m.ProblemsPanel })),
     loadingLabel: 'Loading Problems…',
   },
   remote: {
@@ -202,7 +212,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   kicad: {
     id: 'kicad',
     titleKey: 'kicad',
-    loader: () => import('@/panels/KicadPanel').then((m) => ({ default: m.KicadPanel })),
+    loader: () =>
+      import('@/store/register-pcb-host')
+        .then(() => import('@dockflow/plugin-pcb/components/KicadPanel'))
+        .then((m) => ({ default: m.KicadPanel })),
     loadingLabel: 'Loading PCB…',
   },
   cad: {
@@ -214,7 +227,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   music: {
     id: 'music',
     titleKey: 'music.title',
-    loader: () => import('@/panels/MusicPanel').then((m) => ({ default: m.MusicPanel })),
+    loader: () =>
+      import('@/store/register-music-host')
+        .then(() => import('@dockflow/plugin-music/components/MusicPanel'))
+        .then((m) => ({ default: m.MusicPanel })),
     loadingLabel: 'Loading Music…',
   },
   video: {
@@ -227,16 +243,18 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'settings',
     titleKey: 'settings',
     loader: () =>
-      import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
+      import('@/store/register-preferences-host')
+        .then(() => import('@dockflow/plugin-preferences/components/SettingsPanel'))
+        .then((module) => ({ default: module.SettingsPanel })),
     loadingLabel: 'Loading preferences…',
   },
   appearance: {
     id: 'appearance',
     titleKey: 'appearance',
     loader: () =>
-      import('@/panels/AppearancePanel').then((module) => ({
-        default: module.AppearancePanel,
-      })),
+      import('@/store/register-preferences-host')
+        .then(() => import('@dockflow/plugin-appearance/components/AppearancePanel'))
+        .then((module) => ({ default: module.AppearancePanel })),
     loadingLabel: 'Loading appearance…',
   },
   layout: {
@@ -255,7 +273,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
  * app in code mode (see .agents/requirements/document-code-merge.md). */
 const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
-    loader: () => import('@/panels/BrowserPanel').then((m) => ({ default: m.BrowserPagePanel })),
+    loader: () =>
+      import('@/store/register-browser-host')
+        .then(() => import('@dockflow/plugin-browser/components/BrowserPanel'))
+        .then((m) => ({ default: m.BrowserPagePanel })),
     loadingLabel: 'Loading browser…',
   },
   documentFile: {
@@ -279,11 +300,16 @@ const DYNAMIC_PANEL_SOURCES = {
   },
   editorFile: {
     loader: () =>
-      import('@/panels/EditorPanel').then((module) => ({ default: module.EditorFilePanel })),
+      import('@/store/register-code-host')
+        .then(() => import('@dockflow/plugin-code/components/EditorPanel'))
+        .then((module) => ({ default: module.EditorFilePanel })),
     loadingLabel: 'Loading Monaco…',
   },
   terminalSession: {
-    loader: () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
+    loader: () =>
+      import('@/store/register-terminal-host')
+        .then(() => import('@dockflow/plugin-terminal/components/TerminalPanel'))
+        .then((m) => ({ default: m.TerminalPanel })),
     loadingLabel: 'Loading terminal…',
   },
 } satisfies Record<string, PanelSource>;
@@ -430,11 +456,23 @@ export type { PrefetchStrategy };
 
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
-  settings: () => import('@/panels/SettingsPanel'),
-  appearance: () => import('@/panels/AppearancePanel'),
+  settings: () =>
+    import('@/store/register-preferences-host').then(
+      () => import('@dockflow/plugin-preferences/components/SettingsPanel'),
+    ),
+  appearance: () =>
+    import('@/store/register-preferences-host').then(
+      () => import('@dockflow/plugin-appearance/components/AppearancePanel'),
+    ),
   git: () => import('@/panels/GitPanel'),
-  terminal: () => import('@/panels/TerminalPanel'),
-  problems: () => import('@/panels/ProblemsPanel'),
+  terminal: () =>
+    import('@/store/register-terminal-host').then(
+      () => import('@dockflow/plugin-terminal/components/TerminalPanel'),
+    ),
+  problems: () =>
+    import('@/store/register-code-host').then(
+      () => import('@dockflow/plugin-code/components/ProblemsPanel'),
+    ),
   remote: () => import('@/panels/RemotePanel'),
   data: () => import('@/panels/DatabasePanel'),
   agent: () => import('@/panels/AgentPanel'),
@@ -443,12 +481,18 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-diagram/components/FlowPanel'),
     ),
   document: () => import('@/panels/DocumentPanel'),
-  browser: () => import('@/panels/BrowserPanel'),
+  browser: () =>
+    import('@/store/register-browser-host').then(
+      () => import('@dockflow/plugin-browser/components/BrowserPanel'),
+    ),
   keychain: () => import('@/panels/KeychainPanel'),
   github: () => import('@/panels/GitHubPanel'),
   illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),
   image: () => import('@dockflow/plugin-image/components/ImagePanel'),
-  kicad: () => import('@/panels/KicadPanel'),
+  kicad: () =>
+    import('@/store/register-pcb-host').then(
+      () => import('@dockflow/plugin-pcb/components/KicadPanel'),
+    ),
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),
   sheet: () =>
@@ -456,7 +500,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
       () => import('@dockflow/plugin-sheet/components/SheetPanel'),
     ),
   slide: () => import('@/panels/SlidePanel'),
-  music: () => import('@/panels/MusicPanel'),
+  music: () =>
+    import('@/store/register-music-host').then(
+      () => import('@dockflow/plugin-music/components/MusicPanel'),
+    ),
   video: () => import('@/panels/VideoPanel'),
   layout: () =>
     import('@/store/register-shell-host').then(

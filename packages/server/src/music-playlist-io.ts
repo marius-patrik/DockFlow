@@ -189,8 +189,8 @@ export const musicPlaylistIoProcedures = {
           .values({ userId, name, trackIds, kind: 'manual' })
           .returning();
         created.push({
-          id: row!.id,
-          name: row!.name,
+          id: row?.id,
+          name: row?.name,
           total: playlist.entries.length,
           matchedCount: trackIds.length,
           unmatchedCount: playlist.entries.length - matchedIds.length,

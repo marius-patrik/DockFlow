@@ -20,13 +20,16 @@ import {
 import { normalizeStyleSets } from '@dockflow/plugin-document/functions/style-sets/normalize-style-sets';
 import { normalizeCustomStyles } from '@dockflow/plugin-document/functions/styles';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
-import { decodeKeysetCursor } from '../decode-keyset-cursor';
+import { creatorKeysetPage } from '../creator-keyset-page';
+import { creatorListInput } from '../creator-list-input';
+import { creatorListWhere } from '../creator-list-where';
+import { documentStates } from '../db/document-schema';
+import { decodeCreatorCursor } from '../decode-creator-cursor';
 import { appendDocUpdate } from '../doc-log';
 import { compactDocNode } from '../doc-snapshot';
-import { documentKeysetPage } from '../document-keyset-page';
 import {
   docSnapshotPolicyForUser,
   documentSnapshotProcedures,
@@ -42,9 +45,11 @@ import {
 } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote-source';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { syncDocumentSubtype } from '../node-subtypes';
+import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
+import { replaceSearchChunks } from '../search-projection';
 import { withTypstPreamble } from '../tiptap-typst';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import {
@@ -272,6 +277,25 @@ export const documentProceduresPart03 = {
             sourceId: row.id,
             name: values.title || 'Untitled document',
           });
+          await tx.update(documentStates).set({ nodeId }).where(eq(documentStates.id, row.id));
+          const subtype = await syncDocumentSubtype(tx, {
+            nodeId,
+            workspaceId,
+            documentStateId: row.id,
+            mode: values.mode,
+            content: values.content,
+            sourceText: values.sourceText,
+            comments: input.state.comments,
+            authorId: ctx.session.user.id,
+            now: updatedAt,
+          });
+          await replaceSearchChunks(tx, {
+            userId: ctx.session.user.id,
+            nodeId,
+            workspaceId,
+            title: values.title || 'Untitled document',
+            body: subtype.plaintext,
+          });
           await appendDocUpdate(tx, {
             nodeId,
             workspaceId,
@@ -323,66 +347,45 @@ export const documentProceduresPart03 = {
         });
         return { deleted: true, trashed: true };
       }),
-    list: protectedProcedure
-      .input(
-        z
-          .object({
-            cursor: z.string().min(1).max(512).optional(),
-            limit: z.number().int().min(1).max(200).optional(),
-          })
-          .optional(),
-      )
-      .query(async ({ ctx, input }) => {
-        // Keyset pagination on (updated_at, id) desc (database.md
-        // §22): no OFFSET, so concurrent saves cannot shift a page.
-        const limit = input?.limit ?? 100;
-        const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
-        const cursorId = cursor ? Number(cursor.id) : null;
-        if (cursor && !Number.isInteger(cursorId)) {
-          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-        }
-        const db = requireDb();
-        const rows = await db
-          .select({
-            id: documentStates.id,
-            fileKey: documentStates.fileKey,
-            title: documentStates.title,
-            mode: documentStates.mode,
+    // Keyset page (§22): (updated_at, id) desc, trashed
+    // identity rows anti-joined in SQL before paging (the
+    // old limit-100-then-filter could return short pages),
+    // { items, nextCursor }; default page stays 100.
+    list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const limit = input?.limit ?? 100;
+      const rows = await db
+        .select({
+          id: documentStates.id,
+          fileKey: documentStates.fileKey,
+          title: documentStates.title,
+          mode: documentStates.mode,
+          updatedAt: documentStates.updatedAt,
+        })
+        .from(documentStates)
+        .where(
+          creatorListWhere({
+            userId: documentStates.userId,
             updatedAt: documentStates.updatedAt,
-          })
-          .from(documentStates)
-          .where(
-            and(
-              eq(documentStates.userId, ctx.session.user.id),
-              cursor
-                ? or(
-                    lt(documentStates.updatedAt, new Date(cursor.createdAt)),
-                    and(
-                      eq(documentStates.updatedAt, new Date(cursor.createdAt)),
-                      lt(documentStates.id, cursorId as number),
-                    ),
-                  )
-                : undefined,
-            ),
-          )
-          .orderBy(desc(documentStates.updatedAt), desc(documentStates.id))
-          .limit(limit + 1);
-        const trashed = await trashedNodeSourceIds(db, {
-          ownerId: ctx.session.user.id,
-          kind: 'document',
-          sourceIds: rows.map((row) => row.id),
-        });
-        const page = documentKeysetPage(rows, limit, trashed);
-        return {
-          items: page.items.map((row) => ({
-            fileKey: row.fileKey,
-            title: row.title,
-            mode: row.mode as z.infer<typeof stateInput>['mode'],
-            updatedAt: row.updatedAt.toISOString(),
-          })),
-          nextCursor: page.nextCursor,
-        };
-      }),
+            id: documentStates.id,
+            ownerId: ctx.session.user.id,
+            kind: 'document',
+            cursor: decodeCreatorCursor(input?.cursor),
+          }),
+        )
+        .orderBy(desc(documentStates.updatedAt), desc(documentStates.id))
+        .limit(limit + 1);
+      const page = creatorKeysetPage(rows, limit);
+      return {
+        items: page.items.map((row) => ({
+          fileKey: row.fileKey,
+          title: row.title,
+          mode: row.mode as z.infer<typeof stateInput>['mode'],
+          updatedAt: row.updatedAt.toISOString(),
+        })),
+        nextCursor: page.nextCursor,
+      };
+    }),
   }),
 
   convert: protectedProcedure

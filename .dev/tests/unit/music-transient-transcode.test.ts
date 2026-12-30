@@ -3,7 +3,7 @@ import {
   planTransientTranscode,
   startTransientSession,
   transitionTransientSession,
-} from '../../../packages/client/src/lib/music-transient-transcode';
+} from '../../../plugins/music/functions/music-transient-transcode';
 
 const exotic = {
   fileName: 'Artist/Album/track.ape',

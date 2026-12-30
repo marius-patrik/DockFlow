@@ -49,7 +49,19 @@ function ViewFallback({ label }: { label: string }) {
  * On sign-in the newer copy (by updatedAt) wins.
  */
 export function SettingsPanel({ surface = 'preferences' }: { surface?: SettingsSurface } = {}) {
-  const showSearchInput = useAppSearchInputVisible();
+  const host = getPreferencesHost();
+  const showSearchInput = host.useShowSearchInput();
+  const {
+    ThemeEditor,
+    ProfileStackEditor,
+    ContextMenuEditor,
+    LanguageServersSettings,
+    HostAccessAdmin,
+    AccountErasure,
+    WorkspaceInvites,
+    RemoteServerSettings,
+    JsonValuesView,
+  } = host.subEditors;
   const core = useSettingsPanel(surface);
   const {
     t,

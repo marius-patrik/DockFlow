@@ -1,3 +1,5 @@
+import { getRemoteHost } from '../remote-host/get-remote-host';
+import { REMOTE_SERVE_TARGET_PORT } from '../../functions/tailscale/remote-login-serve-verification';
 /** Extracted from ../RemotePanel.tsx (ratchet split): remote/Tailscale status, peers and actions hook. Behavior preserved verbatim. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -19,10 +21,6 @@ import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export function useRemotePanel() {
   const { t } = useTranslation();
-  const trpc = useTRPC();
-  const client = useTRPCClient();
-import { REMOTE_SERVE_TARGET_PORT } from '../../functions/tailscale/remote-login-serve-verification';
-import { getRemoteHost } from '../remote-host/get-remote-host';
   const trpc = getRemoteHost().useRemoteApi();
   const queryClient = useQueryClient();
   const { data: session } = getRemoteHost().useSession();

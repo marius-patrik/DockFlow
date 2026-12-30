@@ -23,22 +23,8 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<<< HEAD:plugins/forge/components/github/orgs/org-detail.tsx
-import { MapPin } from '@/components/AnimatedIcon';
-import { PanelError } from '@/components/panel-error';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import type { GitHubRoute } from '@/lib/github-route';
-import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast } from '../github-error-toast';
-========
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/orgs/part-02.tsx
 import { OrgSettings } from '../org-settings';
 import { relativeTime } from '../relative-time';
 import { selectClassName } from '../shared';

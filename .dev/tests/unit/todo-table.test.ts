@@ -9,12 +9,14 @@ import { todoRowIsBacklog } from '../../scripts/todo-row-is-backlog';
 import { todoRowIsBacklogLater } from '../../scripts/todo-row-is-backlog-later';
 import { todoRowIsEditorParity } from '../../scripts/todo-row-is-editor-parity';
 import { todoRowNeedsMaintainerApproval } from '../../scripts/todo-row-needs-maintainer-approval';
+import { todoRowNotAgentClosable } from '../../scripts/todo-row-not-agent-closable';
 import { todoRowNumber } from '../../scripts/todo-row-number';
 import { todoSectionForRow } from '../../scripts/todo-section-for-row';
 import {
   BACKLOG_LATER_MARKER,
   EDITOR_PARITY_MARKER,
   NEEDS_MAINTAINER_APPROVAL_MARKER,
+  NOT_AGENT_CLOSABLE_MARKER,
 } from '../../scripts/todo-table';
 import { parseTodoRows } from '../../scripts/todo-table-parse-todo-rows';
 

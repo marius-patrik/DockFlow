@@ -10,14 +10,14 @@ import {
   presentations,
   sheetWorkbooks,
   userSettings,
-} from '../../../packages/client/src/db/schema';
+} from '../../../packages/server/src/db/schema';
 import {
   assertReadableSchemaVersion,
   CURRENT_PAYLOAD_SCHEMA_VERSION,
   PayloadSchemaVersionError,
   readVersionedObjectPayload,
   readVersionedPayload,
-} from '../../../packages/client/src/db/schema-version';
+} from '../../../packages/server/src/db/schema-version';
 
 /**
  * Issue #295 (database-design D4): every jsonb document/payload table
@@ -73,7 +73,7 @@ describe('inside-JSONB queries on the node-postgres path (#295)', () => {
 
   test('jsonb payload is single-encoded for the driver', () => {
     const payload = { version: 2, nested: { title: 'inside' } };
-    const driverValue = layouts.data.mapToDriverValue(payload);
+    const driverValue = layouts.state.mapToDriverValue(payload);
     // node-postgres sends this string as the jsonb parameter; Postgres
     // parses it once. If it were double-encoded, parsing once would
     // yield a string and `data->>'version'` would be NULL in the DB.
@@ -86,12 +86,12 @@ describe('inside-JSONB queries on the node-postgres path (#295)', () => {
   test('containment + key-extraction query binds the object, not a JSON string', () => {
     const query = dialect.sqlToQuery(
       sql`select ${layouts.userId} from ${layouts}
-          where ${layouts.data} @> ${{ version: 2 }}::jsonb
-            and ${layouts.data} ->> 'version' = '2'
+          where ${layouts.state} @> ${{ version: 2 }}::jsonb
+            and ${layouts.state} ->> 'version' = '2'
             and ${layouts.schemaVersion} >= 1`,
     );
-    expect(query.sql).toContain('"layouts"."data" @> $1::jsonb');
-    expect(query.sql).toContain(`"layouts"."data" ->> 'version' = '2'`);
+    expect(query.sql).toContain('"layouts"."state" @> $1::jsonb');
+    expect(query.sql).toContain(`"layouts"."state" ->> 'version' = '2'`);
     expect(query.sql).toContain('"layouts"."schema_version" >= 1');
     // The bound parameter stays a plain object: pg JSON.stringifies it
     // exactly once on the wire. A pre-stringified param here is the

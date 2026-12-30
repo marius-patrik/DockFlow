@@ -1,5 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/actions/actions-tab.tsx
-========
 /** Part 1 of 2 — split from ../actions.tsx; entry re-exports all parts. */
 
 import { PanelError } from '@dockflow/lib/components/PanelStates';
@@ -8,37 +6,10 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/actions/part-01.tsx
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Ban, ChevronDown, Download, Play, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<<< HEAD:plugins/forge/components/github/actions/actions-tab.tsx
-import { PanelError } from '@/components/panel-error';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
-import { ActionsUsage } from '../actions-usage';
-import { formatBytes } from '../format-bytes';
-import { githubErrorToast } from '../github-error-toast';
-import { relativeTime } from '../relative-time';
-import { saveBase64Download } from '../save-base64-download';
-import { splitRepo } from '../split-repo';
-import { StarterWorkflows } from '../starter-workflows';
-import { useInvalidateGitHub } from '../use-invalidate-git-hub';
-import { UserChip } from '../user-chip';
-import type { WorkflowDraft } from '../workflow-file';
-import { WorkflowFileDialog } from '../workflow-file-dialog';
-import { actionsStatusLabel } from './actions-status-label';
-import { DispatchDialog } from './dispatch-dialog';
-import { JobDetail } from './job-detail';
-import { Loading } from './loading';
-import { PendingDeployments } from './pending-deployments';
-import { RunIcon } from './run-icon';
-========
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import {
   formatBytes,
@@ -110,7 +81,6 @@ export function Loading() {
     </div>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/actions/part-01.tsx
 
 /** Actions tab: workflows (dispatch/enable), runs (re-run/cancel/delete,
  * job logs + annotations, artifacts), caches and self-hosted runners. */
@@ -608,8 +578,6 @@ export function ActionsTab({
     </ScrollArea>
   );
 }
-<<<<<<<< HEAD:plugins/forge/components/github/actions/actions-tab.tsx
-========
 
 export interface JobShape {
   id: number;
@@ -687,4 +655,3 @@ export function PendingDeployments({ fullName, runId }: { fullName: string; runI
     </div>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/actions/part-01.tsx

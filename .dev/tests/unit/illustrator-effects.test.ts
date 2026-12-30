@@ -67,6 +67,17 @@ describe('warp mapping', () => {
     expect(warpPoint(0, 0.5, 'arc', 100).y).toBeCloseTo(0.5);
     expect(warpPoint(0.5, 0.5, 'bulge', 100).x).toBeCloseTo(0.5);
   });
+
+  test('non-finite warp inputs fall back to centre / no distortion', () => {
+    expect(warpPoint(Number.NaN, Number.POSITIVE_INFINITY, 'arc', 100)).toEqual(
+      warpPoint(0.5, 0.5, 'arc', 100),
+    );
+    expect(warpPoint(0.25, 0.75, 'flag', Number.NaN, Number.POSITIVE_INFINITY, Number.NaN)).toEqual(
+      { x: 0.25, y: 0.75 },
+    );
+    const mapped = warpPoint(0.5, 0, 'arc', Number.POSITIVE_INFINITY);
+    expect(mapped).toEqual({ x: 0.5, y: 0 });
+  });
 });
 
 describe('live effects', () => {
@@ -294,6 +305,29 @@ describe('warp brush family', () => {
     }
     const outside = applyWarpBrush(subpaths, { x: 1000, y: 1000 }, 10, 'warp', 1, { x: 50, y: 0 });
     expect(subpathsBounds(outside).x).toBeCloseTo(0);
+  });
+
+  test('non-finite or zero-radius warp brush leaves geometry untouched', () => {
+    const subpaths = nodeSubpaths(rect('a', 0, 0));
+    const centre = { x: 50, y: 40 };
+    expect(applyWarpBrush(subpaths, centre, 0, 'warp', 1, { x: 30, y: 0 })).toBe(subpaths);
+    expect(
+      applyWarpBrush(subpaths, { x: Number.NaN, y: 40 }, 80, 'twirl', 1, { x: 30, y: 0 }),
+    ).toBe(subpaths);
+    expect(applyWarpBrush(subpaths, centre, 80, 'warp', Number.NaN, { x: 30, y: 0 })).toBe(
+      subpaths,
+    );
+    expect(
+      applyWarpBrush(subpaths, centre, Number.POSITIVE_INFINITY, 'bloat', 1, {
+        x: Number.POSITIVE_INFINITY,
+        y: 0,
+      }),
+    ).toBe(subpaths);
+    const bounds = subpathsBounds(
+      applyWarpBrush(subpaths, centre, -5, 'pucker', 1, { x: 30, y: 0 }),
+    );
+    expect(bounds).toEqual(subpathsBounds(subpaths));
+    expect(Number.isFinite(bounds.x + bounds.y + bounds.width + bounds.height)).toBe(true);
   });
 });
 

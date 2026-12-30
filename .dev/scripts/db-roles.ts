@@ -165,7 +165,7 @@ async function apply(args: DbRolesArgs, env: Record<string, string | undefined>)
     }
     const owners = await client.query<{ owner: string }>(
       `select distinct pg_get_userbyid(relowner) as owner from pg_class
-        where relnamespace in ('public'::regnamespace)
+        where relnamespace in (select oid from pg_namespace where nspname in ('app','auth','system','public'))
           and relkind in ('r', 'p', 'S', 'v', 'm', 'f')`,
     );
     const foreignOwners = owners.rows.map((r) => r.owner).filter((o) => o !== names.migrator);
@@ -193,29 +193,30 @@ async function apply(args: DbRolesArgs, env: Record<string, string | undefined>)
       await client.query(rows[0]?.stmt ?? '');
     }
     await client.query(`alter role "${names.panel}" nologin`);
-    // Ownership to the migrator: tables/sequences/views in public,
+    // Ownership to the migrator: tables/sequences/views in app/auth/system,
     // functions in public + dockflow_private, the private schema.
     await client.query(
       `do $$
        declare r record;
        begin
          for r in
-           select c.relname, c.relkind from pg_class c
-            where c.relnamespace = 'public'::regnamespace
+           select n.nspname as schemaname, c.relname, c.relkind from pg_class c
+            join pg_namespace n on n.oid = c.relnamespace
+            where n.nspname in ('app', 'auth', 'system', 'public')
               and c.relkind in ('r', 'p', 'S', 'v', 'm', 'f')
               and pg_get_userbyid(c.relowner) <> '${names.migrator}'
          loop
-           execute format('alter %s public.%I owner to "${names.migrator}"',
+           execute format('alter %s %I.%I owner to "${names.migrator}"',
              case r.relkind when 'S' then 'sequence' when 'v' then 'view'
                             when 'm' then 'materialized view' when 'f' then 'foreign table'
                             else 'table' end,
-             r.relname);
+             r.schemaname, r.relname);
          end loop;
          for r in
            select n.nspname, p.proname,
                   pg_get_function_identity_arguments(p.oid) as args, p.prokind
              from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname in ('public', 'dockflow_private')
+            where n.nspname in ('app', 'auth', 'system', 'public', 'dockflow_private')
               and pg_get_userbyid(p.proowner) <> '${names.migrator}'
          loop
            execute format('alter %s %I.%I(%s) owner to "${names.migrator}"',
@@ -232,10 +233,10 @@ async function apply(args: DbRolesArgs, env: Record<string, string | undefined>)
     // --rollback (DATABASE_URL back, enforcement=warn) still serves.
     if (![names.app, names.migrator, names.panel].includes(previousUser)) {
       await client.query(
-        `grant select, insert, update, delete on all tables in schema public to "${previousUser}"`,
+        `grant select, insert, update, delete on all tables in schema app, auth, system to "${previousUser}"`,
       );
       await client.query(
-        `grant usage, select, update on all sequences in schema public to "${previousUser}"`,
+        `grant usage, select, update on all sequences in schema app, auth, system to "${previousUser}"`,
       );
     }
     // Second pass now that the helper is migrator-owned: FORCE RLS,

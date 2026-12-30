@@ -4,10 +4,11 @@ import path from 'node:path';
 import { analyzeMigrationSql } from '../../scripts/analyze-migration-sql';
 import { hasContractMarker } from '../../scripts/has-contract-marker';
 import { migrationGateFailures } from '../../scripts/migration-gate-failures';
+import { parseSqlStatements } from './sql-statements';
 
 /**
  * Row 121 / issue #337: production migrations. Every pgTable in
- * packages/client/src/db must be created by a checked-in migration in packages/server/src/db/migrations/, so a
+ * packages/server/src/db must be created by a checked-in migration in packages/server/src/db/migrations/, so a
  * schema change without `bun run db:generate` fails here instead of
  * silently relying on db:push in production.
  */
@@ -16,16 +17,19 @@ const root = path.join(import.meta.dir, '..', '..', '..');
 function schemaTables(): string[] {
   const names = new Set<string>();
   const files = [
-    ...readdirSync(path.join(root, 'packages/client/src/db'))
+    ...readdirSync(path.join(root, 'packages/server/src/db'))
       .filter((f) => f.endsWith('schema.ts'))
-      .map((f) => path.join(root, 'packages/client/src/db', f)),
-    ...readdirSync(path.join(root, 'packages/client/src/db/tables'))
+      .map((f) => path.join(root, 'packages/server/src/db', f)),
+    ...readdirSync(path.join(root, 'packages/server/src/db/tables'))
       .filter((f) => f.endsWith('.ts'))
-      .map((f) => path.join(root, 'packages/client/src/db/tables', f)),
+      .map((f) => path.join(root, 'packages/server/src/db/tables', f)),
   ];
   for (const file of files) {
     const src = readFileSync(file, 'utf8');
-    for (const m of src.matchAll(/pgTable\(\s*'([a-z0-9_]+)'/g)) names.add(m[1]!);
+    for (const m of src.matchAll(
+      /(?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\(\s*'([a-z0-9_]+)'/g,
+    ))
+      names.add(m[1]!);
   }
   return [...names].sort();
 }

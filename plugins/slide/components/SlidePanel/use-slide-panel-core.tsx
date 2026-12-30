@@ -34,11 +34,9 @@ import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { fetchAllPresentationPages } from '@/lib/fetch-all-presentation-pages';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { clickStepCount } from '@/lib/slide-animations';
-import { sortRecentPresentations } from '@/lib/slide-file';
 import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
 import type { InkPoint } from '@/lib/slide-ink';
 import { createSlideFromLayout } from '@/lib/slide-layouts';
@@ -54,7 +52,6 @@ import {
 import { transitionSound } from '@/lib/slide-transitions';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useTRPC } from '@/lib/trpc';
-} from '../../functions/slide-show';
 import { transitionSound } from '../../functions/slide-transitions';
 import { loadLocalSlideDeck } from '../slide/load-local-slide-deck';
 import { persistSlideDeck } from '../slide/persist-slide-deck';
@@ -143,14 +140,11 @@ export function useSlidePanelCore() {
   const dragSlideRef = useRef<number | null>(null);
   const addShapeRef = useRef<(shape: SlideShape) => void>(() => {});
 
+  // Keyset list (§22): walk every page, same query key.
   const list = useQuery({
     queryKey: trpc.presentations.list.queryKey(),
-    queryFn: async () =>
-      sortRecentPresentations(
-        await fetchAllPresentationPages((cursor) =>
-          client.presentations.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
-        ),
-      ),
+    queryFn: () =>
+      fetchAllKeysetItems((cursor) => client.presentations.list.query({ limit: 500, cursor })),
     enabled: Boolean(session),
   });
   const create = useMutation(trpc.presentations.create.mutationOptions());

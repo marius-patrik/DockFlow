@@ -1,13 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import { parseYaml } from '@/lib/parse-yaml';
-import { poolBudget } from '../../../packages/client/src/db/pool-budget';
-import { resolveDirectClientConfig } from '../../../packages/client/src/db/resolve-direct-client-config';
-import { resolvePoolConfig } from '../../../packages/client/src/db/resolve-pool-config';
-import { resolveReadTarget } from '../../../packages/client/src/db/resolve-read-target';
 import { cacheKey } from '../../../packages/server/src/cache-key';
 import { createCacheAside } from '../../../packages/server/src/create-cache-aside';
 import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
 import { evaluateDbAlerts } from '../../../packages/server/src/database/evaluate-db-alerts';
+import { poolBudget } from '../../../packages/server/src/db/pool-budget';
+import { resolveDirectClientConfig } from '../../../packages/server/src/db/resolve-direct-client-config';
+import { resolvePoolConfig } from '../../../packages/server/src/db/resolve-pool-config';
+import { resolveReadTarget } from '../../../packages/server/src/db/resolve-read-target';
 
 /**
  * DB checklist rows 15/17/19/21/23 (database.md §13/§16/§17/§19/§21):
@@ -24,7 +24,9 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.pool.statement_timeout).toBe(30_000);
     expect(resolved.pool.idle_in_transaction_session_timeout).toBe(60_000);
     expect(resolved.pool.application_name).toBe('dockflow-app');
-    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
+    expect(resolved.pool.options).toBe(
+      '-c TimeZone=UTC -c search_path=app,auth,system,public,pg_temp',
+    );
     expect(resolved.slowLogMs).toBe(1000);
   });
 
@@ -42,7 +44,9 @@ describe('pool config (§16/§13/§21)', () => {
     expect(resolved.max).toBe(4);
     expect(resolved.pool.application_name).toBe('dockflow-app-2');
     expect(resolved.slowLogMs).toBe(-1);
-    expect(resolved.pool.options).toBe('-c TimeZone=UTC');
+    expect(resolved.pool.options).toBe(
+      '-c TimeZone=UTC -c search_path=app,auth,system,public,pg_temp',
+    );
   });
 
   test('budget counts pool + listener per instance plus reserves', () => {

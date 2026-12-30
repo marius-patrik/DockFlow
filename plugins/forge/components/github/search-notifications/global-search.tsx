@@ -1,5 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/search-notifications/global-search.tsx
-========
 /** Part 1 of 2 — split from ../search-notifications.tsx; entry re-exports all parts. */
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
@@ -20,47 +18,15 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/search-notifications/part-01.tsx
 import { useQuery } from '@tanstack/react-query';
 import { Bookmark, Search } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<<< HEAD:plugins/forge/components/github/search-notifications/global-search.tsx
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { PanelError } from '@/components/panel-error';
-import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { GitHubRoute } from '@/lib/github-route';
-========
 import type { GitHubRoute } from '../../../functions/github-route';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/search-notifications/part-01.tsx
 import {
   GITHUB_SEARCH_TYPES,
   type GitHubSearchType,
   type SavedGitHubSearch,
-<<<<<<<< HEAD:plugins/forge/components/github/search-notifications/global-search.tsx
-} from '@/lib/github-search';
-import { qualifiersForType } from '@/lib/qualifiers-for-type';
-import { useTRPC } from '@/lib/trpc';
-import { upsertSavedSearch } from '@/lib/upsert-saved-search';
-import { selectClassName } from '../shared';
-import { ToggleChips } from '../toggle-chips';
-import { loadSavedSearches } from './load-saved-searches';
-import {
-  QUALIFIER_KEYS,
-  SAVED_SEARCHES_KEY,
-  SEARCH_TYPE_KEYS,
-  type SearchSort,
-} from './search-notifications-types';
-import { SearchResultRow } from './search-result-row';
-========
   upsertSavedSearch,
 } from '../../../functions/github-search';
 import { getForgeHost } from '../../forge-host/get-forge-host';
@@ -149,7 +115,6 @@ export function reasonLabel(t: Translate, reason: string): string {
   const key = REASON_KEYS[reason];
   return key ? t(key) : reason.replaceAll('_', ' ');
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/search-notifications/part-01.tsx
 
 export function GlobalSearch({
   initialQuery,
@@ -444,8 +409,6 @@ export function GlobalSearch({
     </div>
   );
 }
-<<<<<<<< HEAD:plugins/forge/components/github/search-notifications/global-search.tsx
-========
 
 export type SearchItem = {
   kind: string;
@@ -546,4 +509,3 @@ export function SearchResultRow({
 }
 
 export type NotificationFilter = 'unread' | 'all' | 'participating' | 'saved';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/search-notifications/part-01.tsx

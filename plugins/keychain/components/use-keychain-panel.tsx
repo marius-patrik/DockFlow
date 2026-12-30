@@ -66,6 +66,7 @@ import {
   unlockVaultWithRecoveryKey,
 } from '@/lib/keychain-crypto';
 import { buildKeychainShareLink, sealKeychainShare } from '@/lib/keychain-sharing/keychain-share';
+import {
   type DecryptedItem,
   emptyPayload,
   type KeychainItemType,

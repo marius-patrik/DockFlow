@@ -1,4 +1,4 @@
-import { siteOrigin } from './site-origin';
+import { siteOrigin } from '@dockflow/plugin-browser/functions/browser-zoom/site-origin';
 
 /** Zoom for a page: its site's remembered factor, else the default. */
 export function resolveSiteZoom(

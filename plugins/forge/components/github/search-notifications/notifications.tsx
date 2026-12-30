@@ -1,5 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/search-notifications/notifications.tsx
-========
 /** Part 2 of 2 — split from ../search-notifications.tsx; entry re-exports all parts. */
 
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
@@ -13,38 +11,11 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/search-notifications/part-02.tsx
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { BellOff, Bookmark, BookmarkCheck, Check, CircleDot, GitPullRequest } from 'lucide-react';
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<<< HEAD:plugins/forge/components/github/search-notifications/notifications.tsx
-import { PanelError } from '@/components/panel-error';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { filterNotifications } from '@/lib/filter-notifications';
-import type { GitHubRoute } from '@/lib/github-route';
-import type { NotificationGroupBy } from '@/lib/github-search';
-import { parseInboxPrefs } from '@/lib/github-triage/parse-inbox-prefs';
-import { serializeInboxPrefs } from '@/lib/github-triage/serialize-inbox-prefs';
-import { INBOX_PREFS_KEY, TRIAGE_CORE_ACTIONS } from '@/lib/github-triage/triage-types';
-import { groupNotifications } from '@/lib/group-notifications';
-import { parseSavedNotificationIds } from '@/lib/parse-saved-notification-ids';
-import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast } from '../github-error-toast';
-import { relativeTime } from '../relative-time';
-import { selectClassName } from '../shared';
-import { ToggleChips } from '../toggle-chips';
-import { useInvalidateGitHub } from '../use-invalidate-git-hub';
-========
 import type { GitHubRoute } from '../../../functions/github-route';
 import {
   filterNotifications,
@@ -67,7 +38,6 @@ import {
   ToggleChips,
   useInvalidateGitHub,
 } from '../shared';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/search-notifications/part-02.tsx
 import { useTriageList } from '../use-triage-list';
 import type { NotificationItem } from './notification-item';
 import { notificationRoute } from './notification-route';
@@ -406,8 +376,6 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
     </div>
   );
 }
-<<<<<<<< HEAD:plugins/forge/components/github/search-notifications/notifications.tsx
-========
 
 type NotificationItem = {
   id: string;
@@ -600,4 +568,3 @@ export function notificationRoute(item: {
   }
   return { kind: 'repo', repo: item.repoFullName, tab: 'overview' };
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/search-notifications/part-02.tsx

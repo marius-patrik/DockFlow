@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Blocks, Play, Plus, Smartphone, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';

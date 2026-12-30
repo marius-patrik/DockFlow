@@ -16,6 +16,7 @@ import {
   Blend,
   Brush,
   Circle,
+  Compass,
   Droplet,
   Eraser,
   Hand,
@@ -27,6 +28,7 @@ import {
   Sun,
   Waves,
 } from 'lucide-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { clampCanvasZoom } from '../functions/image-canvas';
 import {
@@ -44,9 +46,9 @@ import { Button } from '@/components/ui/button';
 import type { ImagePanelState } from '@/panels/use-image-panel';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
 import type { ImagePanelState } from './use-image-panel';
-
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
   const { t } = useTranslation();
+  const [showNavigator, setShowNavigator] = useState(false);
   const {
     trpc,
     queryClient,
@@ -141,6 +143,17 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
             </Button>
           </Tip>
         ))}
+        <Tip content={imageShowTooltips(imagePrefs) ? 'Toggle navigator' : null} side="right">
+          <Button
+            size="icon"
+            variant={showNavigator ? 'default' : 'ghost'}
+            aria-label="Toggle navigator"
+            aria-pressed={showNavigator}
+            onClick={() => setShowNavigator((shown) => !shown)}
+          >
+            <Compass className="size-4" />
+          </Button>
+        </Tip>
         <ColorPicker value={color} onChange={setColor} label="Foreground colour" />
         <ColorPicker value={bgColor} onChange={setBgColor} label="Background colour" />
         <Button
@@ -389,6 +402,7 @@ export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {
             />
           </>
         )}
+        {doc && showNavigator && <ImagePanelNavigator state={state} />}
         {error && (
           <div className="absolute bottom-2 start-2 rounded bg-destructive px-2 py-1 text-xs text-white">
             {error}

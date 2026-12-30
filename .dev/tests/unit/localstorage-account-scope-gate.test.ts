@@ -293,9 +293,12 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'packages/lib/src/version-history/version-history-store.ts :: localStorage.setItem(storageKey(surface, id))',
     'scoped',
   ],
-  ['panels/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))', 'scoped'],
   [
-    'panels/EditorPanel/part-01.tsx :: localStorage.removeItem(legacyHotExitStorageKey(path))',
+    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))',
+    'scoped',
+  ],
+  [
+    'plugins/code/components/EditorPanel/part-01.tsx :: localStorage.removeItem(legacyHotExitStorageKey(path))',
     'legacy',
   ],
   ['panels/EditorPanel/part-01.tsx :: localStorage.getItem(hotExitStorageKey(path))', 'scoped'],
@@ -335,6 +338,25 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'plugins/terminal/components/TerminalPanel.tsx :: localStorage.getItem(commandHistoryStorageKey(userIdRef.current))',
     'scoped',
   ],
+  [
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.getItem(scrollbackKey)',
+    'scoped',
+  ],
+  [
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.setItem(scrollbackKey)',
+    'scoped',
+  ],
+  [
+    "plugins/terminal/components/TerminalPanel.tsx :: sessionStorage.getItem('dockflow-terminal-host')",
+    'session',
+  ],
+  [
+    'plugins/terminal/components/TerminalPanel.tsx :: localStorage.getItem(commandHistoryStorageKey(userIdRef.current))',
+    'scoped',
+  ],
+  ['lib/deep-links/pending-deep-links.ts :: storage.getItem(PENDING_DEEP_LINKS_KEY)', 'session'],
+  ['lib/deep-links/pending-deep-links.ts :: storage.setItem(PENDING_DEEP_LINKS_KEY)', 'session'],
+  ['lib/deep-links/pending-deep-links.ts :: storage.removeItem(PENDING_DEEP_LINKS_KEY)', 'session'],
 ];
 
 function sourceFiles(dir: string): string[] {

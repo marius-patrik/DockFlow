@@ -17,14 +17,14 @@ import path from 'node:path';
  * not mirror when the document direction flips.
  */
 const CONVERTED_SURFACES = [
-  'packages/client/src/components/AppSearchInput.tsx',
-  'packages/client/src/components/EditorBreadcrumbs.tsx',
+  'packages/lib/src/components/AppSearchInput.tsx',
+  'plugins/code/components/EditorBreadcrumbs.tsx',
   'packages/lib/src/components/FormErrorSummary.tsx',
   'packages/client/src/components/GitHubBrowser.tsx',
   'packages/lib/src/components/NumericInput.tsx',
   'packages/lib/src/components/PanelSidebar.tsx',
   'plugins/layout/components/ShellEditPanel.tsx',
-  'packages/client/src/components/ThemeEditor.tsx',
+  'plugins/appearance/components/ThemeEditor.tsx',
   'packages/client/src/components/WindowOverview.tsx',
   'packages/client/src/components/WorkspaceInvites.tsx',
   'plugins/layout/components/shell-edit-generated-forms.tsx',
@@ -420,10 +420,7 @@ const ROOT_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/WindowModeIndicator.tsx': 1,
   'packages/client/src/components/status-elements.tsx': 1,
 };
-const ZERO_CLUSTER_DIRS = [
-  'packages/client/src/components/kicad',
-  'packages/client/src/components/video',
-];
+const ZERO_CLUSTER_DIRS = ['plugins/pcb/components/kicad', 'packages/client/src/components/video'];
 
 /**
  * Illustrator/source-control/settings/agent/blender/cad clusters
@@ -450,7 +447,7 @@ const ZERO_CLUSTER_DIRS = [
 const PANEL_CLUSTER_DIRS = [
   'packages/client/src/components/illustrator',
   'packages/client/src/components/source-control',
-  'packages/client/src/components/settings',
+  'plugins/preferences/components/settings',
   'packages/client/src/components/agent',
   'packages/client/src/components/blender',
   'packages/client/src/components/cad',
@@ -459,7 +456,7 @@ const PANEL_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/agent/markdown.tsx': 2,
   'packages/client/src/components/illustrator/BrushesPanel.tsx': 2,
   'packages/client/src/components/illustrator/ColourPanel.tsx': 1,
-  'packages/client/src/components/settings/SettingsForm.tsx': 2,
+  'plugins/preferences/components/settings/SettingsForm.tsx': 2,
   'packages/client/src/components/source-control/GitHubSection.tsx': 20,
 };
 
@@ -493,20 +490,19 @@ const SURFACE_CLUSTER_DIRS = [
   'packages/client/src/panels',
   'packages/client/src/components/ui',
   'packages/client/src/components/database',
-  'packages/client/src/components/browser',
+  'plugins/browser/components/browser',
   'packages/client/src/components/image',
   'plugins/sheet/components',
   'plugins/diagram/components',
 ];
 const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
-  'packages/client/src/components/ui/alert-dialog.tsx': 1,
   'packages/client/src/components/ui/sheet.tsx': 4,
   'packages/client/src/components/ui/sidebar.tsx': 9,
   'packages/client/src/panels/BlenderPanel.tsx': 2,
   'plugins/diagram/components/DiagramVisualEditor.tsx': 2,
   'plugins/diagram/components/diagram/DiagramCursorLayer.tsx': 1,
-  'packages/client/src/panels/KicadSchematicSection.tsx': 1,
-  'packages/client/src/panels/SettingsPanel.tsx': 1,
+  'plugins/pcb/components/KicadSchematicSection.tsx': 1,
+  'plugins/preferences/components/SettingsPanel.tsx': 1,
   'packages/client/src/panels/illustrator-canvas.tsx': 3,
   'packages/client/src/panels/illustrator-view.tsx': 2,
   'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx': 1,
@@ -552,12 +548,13 @@ const FINAL_CLUSTER_DIRS = [
   'plugins/layout/components',
   'packages/lib/src/components',
   'packages/client/src/components/shell-elements',
-  'packages/client/src/components/vscode',
+  'plugins/code/components/vscode',
   'packages/client/src/lib',
 ];
 const FINAL_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/PinnedApps/part-01.tsx': 1,
   'packages/client/src/components/PinnedApps/part-02.tsx': 3,
+  'packages/lib/src/components/ui/alert-dialog.tsx': 1,
   'packages/lib/src/components/ui/dialog.tsx': 1,
   'packages/lib/src/components/ui/resizable.tsx': 1,
   'packages/lib/src/components/ui/tooltip.tsx': 2,
@@ -916,7 +913,7 @@ describe('logical properties audit (PLAN 54)', () => {
     const root = path.join(import.meta.dir, '..', '..', '..');
     const tokens = (surface: string) =>
       new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
-    const search = tokens('packages/client/src/components/AppSearchInput.tsx');
+    const search = tokens('packages/lib/src/components/AppSearchInput.tsx');
     expect(search).toContain('start-2');
     expect(search).toContain('ps-7');
     const numeric = tokens('packages/lib/src/components/NumericInput.tsx');

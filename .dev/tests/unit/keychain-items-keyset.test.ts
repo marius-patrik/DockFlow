@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { fetchAllKeysetPages } from '../../../packages/client/src/lib/fetch-all-keyset-pages';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { decodeKeychainItemCursor } from '../../../packages/server/src/keychain/decode-keychain-item-cursor';
 import { encodeKeychainItemCursor } from '../../../packages/server/src/keychain/encode-keychain-item-cursor';
 import { keychainItemsKeysetPage } from '../../../packages/server/src/keychain/keychain-items-keyset-page';

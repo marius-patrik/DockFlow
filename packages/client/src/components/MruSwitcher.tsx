@@ -1,4 +1,5 @@
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine/open-browser-tab';
+import { editorInTabOrder } from '@dockflow/plugin-code/functions/editor-tab-cycle';
 import { cn } from 'cn';
 import { Star } from 'lucide-react';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';

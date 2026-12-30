@@ -1,10 +1,3 @@
-<<<<<<<< HEAD:plugins/document/functions/styles/document-styles.ts
-import type { PartialUndefined } from '../../omit-undefined';
-import type { CharacterFormat } from '../character-format';
-import type { ParagraphFormat } from '../paragraph-format';
-import { characterStyle } from './character-style';
-import { paragraphStyle } from './paragraph-style';
-========
 /** Part 1 of 2 — split from ../styles.ts; entry re-exports all parts. */
 import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import {
@@ -19,7 +12,6 @@ import {
   type ParagraphFormat,
   paragraphFormatStyle,
 } from '../paragraph-format';
->>>>>>>> origin/agent/strangler-database:plugins/document/functions/styles/part-01.ts
 
 export type DocumentStyleKind = 'paragraph' | 'character';
 

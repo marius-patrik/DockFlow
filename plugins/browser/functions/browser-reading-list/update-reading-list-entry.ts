@@ -1,4 +1,4 @@
-import type { ReadingListEntry } from './reading-list-entry';
+import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
 
 /** Mark one entry read/unread, or remove it when `read` is null. */
 export function updateReadingListEntry(

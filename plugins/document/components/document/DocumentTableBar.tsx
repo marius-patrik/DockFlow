@@ -28,7 +28,6 @@ import {
   type TableProperties,
   tableStyleGallery,
 } from '@/lib/document/tables';
-} from '@dockflow/plugin-document/functions/tables';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useState } from 'react';
@@ -38,7 +37,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-} from '../../functions/tables';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

@@ -1,4 +1,4 @@
-import { searchUrl } from './search-url';
+import { searchUrl } from '@dockflow/plugin-browser/functions/browser-url/search-url';
 
 const KNOWN_SCHEMES = ['http:', 'https:', 'about:', 'data:', 'blob:', 'view-source:'];
 

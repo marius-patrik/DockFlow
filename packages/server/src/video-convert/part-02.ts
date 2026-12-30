@@ -15,6 +15,7 @@ import { MUXERS, VIDEO_ENCODERS } from '@dockflow/client/lib/video-encoding';
 import type { TeeSlave } from '@dockflow/client/lib/video-sout';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure } from '../procedure';

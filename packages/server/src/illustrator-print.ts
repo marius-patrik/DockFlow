@@ -58,6 +58,7 @@ export const illustratorPrintProcedures = {
           'preset-import',
           'attributes-read',
           'attributes-set',
+          'ink-aliases',
         ]),
         document: documentInput.optional(),
         settings: settingsInput.optional(),
@@ -65,6 +66,11 @@ export const illustratorPrintProcedures = {
         presetName: z.string().max(100).optional(),
         json: z.string().max(262144).optional(),
         nodeId: z.string().max(200).optional(),
+        inkAliases: z
+          .array(z.object({ from: z.string().max(200), to: z.string().max(200) }))
+          .max(200)
+          .optional(),
+        spotNames: z.array(z.string().max(200)).max(200).optional(),
         attributes: z
           .object({
             overprint: z.boolean().optional(),
@@ -120,6 +126,43 @@ export const illustratorPrintProcedures = {
             document:
               doc && input.nodeId ? setAttributes(doc, input.nodeId, input.attributes ?? {}) : doc,
           };
+        case 'ink-aliases': {
+          const spotNames =
+            input.spotNames ??
+            (doc ? doc.swatches.filter((s) => s.kind === 'spot').map((s) => s.name) : []);
+          return {
+            resolution: resolveInkAliases(spotNames, input.inkAliases ?? []),
+            separations: doc ? separations(doc, { inkAliases: input.inkAliases ?? [] }) : null,
+          };
+        }
       }
     }),
+  /** Flatten Transparency dialog plan (§6/§16): preset/balance/
+   * resolutions/convert/clip fields resolved against the document's
+   * transparency regions; refusals named, nothing rewritten. */
+  flattenTransparencyPlan: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        ids: z.array(z.string().max(200)).max(512).default([]),
+        preset: z.enum(['high', 'medium', 'low']).optional(),
+        rasterVectorBalance: z.number().optional(),
+        lineArtTextPpi: z.number().optional(),
+        gradientMeshPpi: z.number().optional(),
+        convertTextToOutlines: z.boolean().optional(),
+        convertStrokesToOutlines: z.boolean().optional(),
+        clipComplexRegions: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      planFlattenTransparency(normalizeDocument(input.document), input.ids, {
+        preset: input.preset,
+        rasterVectorBalance: input.rasterVectorBalance,
+        lineArtTextPpi: input.lineArtTextPpi,
+        gradientMeshPpi: input.gradientMeshPpi,
+        convertTextToOutlines: input.convertTextToOutlines,
+        convertStrokesToOutlines: input.convertStrokesToOutlines,
+        clipComplexRegions: input.clipComplexRegions,
+      }),
+    ),
 };

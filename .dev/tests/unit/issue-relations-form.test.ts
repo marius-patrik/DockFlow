@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { parseIssueReference } from '@dockflow/lib/github-issue-relations';
 import { validateRequiredText } from '../../../packages/client/src/lib/form-errors/validate-required-text';
 import { parseIssueReference } from '../../../plugins/forge/functions/github-issue-relations';
 

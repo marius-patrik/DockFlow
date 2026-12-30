@@ -69,6 +69,7 @@ import {
 import { runErcProject } from '@/lib/kicad/schematic-annotation-erc';
 import { snapSheetPoint } from '@/lib/kicad/schematic-canvas';
 import type { PasteAnnotation } from '@/lib/kicad/schematic-clipboard';
+import {
   clipboardToText,
   copyToClipboard,
   cutToClipboard,
@@ -76,6 +77,7 @@ import type { PasteAnnotation } from '@/lib/kicad/schematic-clipboard';
   pasteClipboard,
 } from '@/lib/kicad/schematic-clipboard';
 import type { SchematicHistory, SchematicItemKind } from '@/lib/kicad/schematic-editor';
+import {
   deleteSelection,
   emptyHistory,
   type netHighlight,
@@ -87,7 +89,6 @@ import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols
 import type { RouteMode } from '@/lib/kicad/schematic-wiring';
 import type { SymbolDef } from '@/lib/kicad/symbol-library';
 import { useTRPC } from '@/lib/trpc';
-} from './kicad/schematic-clipboard-store';
 import { getPcbHost } from './pcb-host/get-pcb-host';
 
 type Tool = WiringTool;

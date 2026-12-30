@@ -54,12 +54,12 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { TestingView } from '@/components/vscode/TestingView';
+import '@/store/register-code-host';
+import { requestLineReveal, scanSymbols } from '@dockflow/plugin-code/functions/outline';
 import { useSession } from '@/lib/auth-client';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
-import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { moveSidebarSection } from '@/lib/sidebar-section-state/move-sidebar-section';
 import { orderSidebarSections } from '@/lib/sidebar-section-state/order-sidebar-sections';
@@ -85,9 +85,11 @@ const SourceControl = lazy(() =>
     .then((m) => ({ default: m.SourceControl })),
 );
 const MusicSidebarSection = lazy(() =>
-  import('@/components/music/music-sidebar-section').then((m) => ({
-    default: m.MusicSidebarSection,
-  })),
+  import('@/store/register-music-host')
+    .then(() => import('@dockflow/plugin-music/components/music/music-sidebar-section'))
+    .then((m) => ({
+      default: m.MusicSidebarSection,
+    })),
 );
 
 /**

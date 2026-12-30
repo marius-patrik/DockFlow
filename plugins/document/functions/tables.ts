@@ -8,7 +8,7 @@
  * .agents/notes/requirements/document-tables.md.
  */
 
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { TABLE_STYLES } from './table-styles';
 
 export {

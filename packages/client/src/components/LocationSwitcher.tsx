@@ -81,14 +81,11 @@ export function LocationSwitcher({ embedded = false }: { embedded?: boolean } = 
     ...trpc.files.search.queryOptions({ query: debounced }),
     enabled: open && Boolean(session) && debounced.length >= 2,
   });
+  // Keyset list (§22): walk every page, same query key.
   const serverDiagrams = useQuery({
     queryKey: trpc.diagrams.list.queryKey(),
-    // Page through every diagram (keyset cursor, database.md §22)
-    // so the switcher is never capped at the first page.
     queryFn: () =>
-      fetchAllDiagramPages((cursor) =>
-        client.diagrams.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
-      ),
+      fetchAllKeysetItems((cursor) => client.diagrams.list.query({ limit: 500, cursor })),
     enabled: open && Boolean(session),
   });
   const tables = useQuery({

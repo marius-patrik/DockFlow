@@ -13,9 +13,9 @@
  * Run: DATABASE_URL=postgres://… bun run .dev/scripts/idempotency-api-smoke.ts
  */
 import { and, eq, sql } from 'drizzle-orm';
-import { user } from '../../packages/client/src/db/auth-schema';
-import { idempotencyKeys } from '../../packages/client/src/db/idempotency-schema';
-import { getDb } from '../../packages/client/src/db/index';
+import { user } from '../../packages/server/src/db/auth-schema';
+import { idempotencyKeys } from '../../packages/server/src/db/idempotency-schema';
+import { getDb } from '../../packages/server/src/db/index';
 import { callDockflowTool } from '../../packages/server/src/mcp/call-tool';
 import { protectedProcedure, t } from '../../packages/server/src/procedure';
 

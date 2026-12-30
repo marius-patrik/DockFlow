@@ -42,7 +42,6 @@ import { fabricationBundle } from '@/lib/kicad/manufacturing';
 import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
 import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
 import type { CornerMode, RouterMode, ViaSize, ViaType } from '@/lib/kicad/routing';
-} from '@dockflow/plugin-pcb/functions/customisation';
 import { downloadBoardFiles } from '@dockflow/plugin-pcb/functions/download-board-files';
 import { fabricationBundle } from '@dockflow/plugin-pcb/functions/manufacturing';
 import type {
@@ -56,7 +55,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useContextActions } from '@/lib/context-target';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
-} from '../../functions/customisation';
 import { downloadBoardFiles } from '../../functions/download-board-files';
 import { fabricationBundle } from '../../functions/manufacturing';
 import type { CornerMode, RouterMode, ViaSize, ViaType } from '../../functions/routing';

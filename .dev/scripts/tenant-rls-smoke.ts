@@ -43,13 +43,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
 import { Pool, type PoolClient } from 'pg';
-import { applyRlsContextToPool } from '../../packages/client/src/db/apply-rls-context-to-pool';
-import { runWithRlsContext } from '../../packages/client/src/db/run-with-rls-context';
+import { applyRlsContextToPool } from '../../packages/server/src/db/apply-rls-context-to-pool';
 import {
   AUDIT_OUTBOX_RLS_SQL,
   AUDIT_OUTBOX_RLS_TABLES,
 } from '../../packages/server/src/db/audit-outbox-rls-sql';
 import { RLS_HELPERS_SQL } from '../../packages/server/src/db/rls-helpers';
+import { runWithRlsContext } from '../../packages/server/src/db/run-with-rls-context';
 import { SHARE_RLS_SQL } from '../../packages/server/src/db/share-rls-sql';
 import { TENANT_RLS_SQL, TENANT_RLS_TABLES } from '../../packages/server/src/db/tenant-rls-sql';
 import { WORKSPACE_CONTRACT_TABLES } from '../../packages/server/src/db/workspace-backfill-sql';
@@ -179,7 +179,7 @@ try {
   await pool.query(
     `grant select, insert, update, delete on ${[...TENANT_RLS_TABLES, ...AUDIT_OUTBOX_RLS_TABLES].join(', ')} to ${role}`,
   );
-  await pool.query(`grant usage, select on all sequences in schema public to ${role}`);
+  await pool.query(`grant usage, select on all sequences in schema app, auth, system to ${role}`);
 
   async function asPrincipal<T>(
     principal: string | null,
@@ -571,7 +571,9 @@ try {
   await pool.query(
     `grant select, insert, update, delete on ${[...TENANT_RLS_TABLES, ...AUDIT_OUTBOX_RLS_TABLES].join(', ')} to ${appRole}`,
   );
-  await pool.query(`grant usage, select on all sequences in schema public to ${appRole}`);
+  await pool.query(
+    `grant usage, select on all sequences in schema app, auth, system to ${appRole}`,
+  );
   const appUrl = new URL(connectionString);
   appUrl.username = appRole;
   appUrl.password = 'smoke';

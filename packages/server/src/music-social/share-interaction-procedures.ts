@@ -1,3 +1,14 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  buildActivityFeed,
+  normalizeComment,
+  type ShareKind,
+  shareCardSvg,
+} from '@dockflow/plugin-music/functions/music-social';
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, inArray } from 'drizzle-orm';
+import sharp from 'sharp';
+import { z } from 'zod';
 import {
   musicBlocks,
   musicFollows,
@@ -65,7 +76,7 @@ export const musicSocialShareInteractionProcedures = {
         .insert(musicShareComments)
         .values({ shareId: row.id, userId: me, body })
         .returning();
-      return { id: comment!.id, body: comment!.body };
+      return { id: comment?.id, body: comment?.body };
     }),
 
   deleteShareComment: protectedProcedure
@@ -159,8 +170,8 @@ export const musicSocialShareInteractionProcedures = {
             source: 'shared',
           })
           .returning();
-        byKey.set(keyOf(snapshot.title, snapshot.artist), inserted!.id);
-        ids.push(inserted!.id);
+        byKey.set(keyOf(snapshot.title, snapshot.artist), inserted?.id);
+        ids.push(inserted?.id);
         added++;
       }
       let playlistId: number | null = null;
@@ -169,7 +180,7 @@ export const musicSocialShareInteractionProcedures = {
           .insert(musicPlaylists)
           .values({ userId: me, name: row.title, trackIds: ids })
           .returning();
-        playlistId = playlist!.id;
+        playlistId = playlist?.id;
       }
       return { added, reused: ids.length - added, playlistId, trackIds: ids };
     }),

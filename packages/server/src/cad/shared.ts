@@ -31,6 +31,7 @@ import { solveSketch } from '@dockflow/plugin-cad/functions/solve-sketch';
 import { TRPCError } from '@trpc/server';
 import { assemblyRequest, hasAssembly } from '../cad-assembly';
 import { cadKernelInstalled, callCadKernel, kernelUnavailableResult } from '../cad-kernel';
+import type { cadDesigns } from '../db/schema';
 
 /**
  * CAD editor (Fusion parity, .agents/notes/plans/fusion360-editor.md): design

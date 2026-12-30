@@ -16,6 +16,11 @@ export function targetZone(fromFile: string, specifier: string): Zone | 'node' |
     rel = `packages/server/src/${specifier.slice('@dockflow/server/'.length)}`;
   } else if (specifier === '@dockflow/lib' || specifier.startsWith('@dockflow/lib/')) {
     rel = `packages/lib/src/${specifier.slice('@dockflow/lib/'.length)}`;
+  } else if (specifier.startsWith('@dockflow/plugin-')) {
+    const rest = specifier.slice('@dockflow/plugin-'.length);
+    const slash = rest.indexOf('/');
+    rel =
+      slash === -1 ? `plugins/${rest}` : `plugins/${rest.slice(0, slash)}/${rest.slice(slash + 1)}`;
   } else if (specifier.startsWith('.')) {
     rel = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), specifier));
   } else {

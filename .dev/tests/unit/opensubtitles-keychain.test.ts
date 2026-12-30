@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { decodeOpenSubtitlesCredential } from '../../../packages/client/src/lib/service-keys/decode-opensubtitles-credential';
-import { encodeOpenSubtitlesCredential } from '../../../packages/client/src/lib/service-keys/encode-opensubtitles-credential';
-import { resolveOpenSubtitlesConfig } from '../../../packages/client/src/lib/service-keys/resolve-opensubtitles-config';
-import { validateOpenSubtitlesCredentials } from '../../../packages/client/src/lib/service-keys/validate-opensubtitles-credentials';
+import { decodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/decode-opensubtitles-credential';
+import { encodeOpenSubtitlesCredential } from '@dockflow/lib/service-keys/encode-opensubtitles-credential';
+import { resolveOpenSubtitlesConfig } from '@dockflow/lib/service-keys/resolve-opensubtitles-config';
+import { validateOpenSubtitlesCredentials } from '@dockflow/lib/service-keys/validate-opensubtitles-credentials';
 import type { OpenSubtitlesFetch } from '../../../packages/server/src/opensubtitles/provider-request';
 import { decodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/decode-opensubtitles-credential';
 import { encodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/encode-opensubtitles-credential';

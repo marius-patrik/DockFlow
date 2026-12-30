@@ -20,31 +20,9 @@ import { cn } from 'cn';
 import { ArrowLeft, ArrowUp, CheckCircle2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<<< HEAD:plugins/forge/components/github/discussions/discussion-detail.tsx
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { PanelError } from '@/components/panel-error';
-import { RequiredMark } from '@/components/required-mark';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { GitHubRoute } from '@/lib/github-route';
-import { normalizeReactionGroups } from '@/lib/normalize-reaction-groups';
-import { pollPercent } from '@/lib/poll-percent';
-import { useTRPC } from '@/lib/trpc';
-import { CommentCard } from '../comment-card';
-import { CommentComposer } from '../comment-composer';
-========
 import { normalizeReactionGroups, pollPercent } from '../../../functions/github-discussion';
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/discussions/part-02.tsx
 import { CommentMinimize } from '../comment-minimize';
 import { githubErrorToast } from '../github-error-toast';
 import { relativeTime } from '../relative-time';

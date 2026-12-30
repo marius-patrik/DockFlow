@@ -49,9 +49,13 @@ interface TableInfo {
 function parseSchemaTables(sources: readonly DbSource[]): Map<string, TableInfo> {
   const byExport = new Map<string, TableInfo>();
   for (const { file, src } of sources) {
-    const blocks = src.split(/(?=export const \w+ = pgTable\()/);
+    const blocks = src.split(
+      /(?=export const \w+ = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\()/,
+    );
     for (const block of blocks) {
-      const head = block.match(/export const (\w+) = pgTable\(\s*'([^']+)'/);
+      const head = block.match(
+        /export const (\w+) = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\(\s*'([^']+)'/,
+      );
       if (!head) continue;
       const [, exportName, table] = head as unknown as [string, string, string];
       const scoped =
@@ -300,7 +304,7 @@ export function loadDbWriterSources(root: string): {
   schemaSources: DbSource[];
   serverSources: DbSource[];
 } {
-  const dbDir = join(root, 'packages', 'client', 'src', 'db');
+  const dbDir = join(root, 'packages', 'server', 'src', 'db');
   const schemaSources = [
     ...readdirSync(dbDir)
       .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
@@ -316,8 +320,15 @@ export function loadDbWriterSources(root: string): {
   const serverSources: DbSource[] = [];
   const walk = (dir: string, prefix: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (entry.isDirectory()) walk(join(dir, entry.name), `${prefix}${entry.name}/`);
-      else if (entry.name.endsWith('.ts')) {
+      if (entry.isDirectory()) {
+        // Schema sources load separately above; walking them again as
+        // server writers double-counts (row 73: schema lives in db/).
+        if (prefix === 'db/' && entry.name === 'tables') continue;
+        walk(join(dir, entry.name), `${prefix}${entry.name}/`);
+      } else if (
+        entry.name.endsWith('.ts') &&
+        !(prefix === 'db/' && (entry.name === 'schema.ts' || entry.name.endsWith('-schema.ts')))
+      ) {
         serverSources.push({
           file: `${prefix}${entry.name}`,
           src: readFileSync(join(dir, entry.name), 'utf8'),

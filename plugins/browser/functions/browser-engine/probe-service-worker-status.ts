@@ -1,5 +1,5 @@
-import { browserEngineState } from './browser-engine-state';
-import type { ServiceWorkerStatus } from './service-worker-status';
+import { browserEngineState } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-state';
+import type { ServiceWorkerStatus } from '@dockflow/plugin-browser/functions/browser-engine/service-worker-status';
 
 export function probeServiceWorkerStatus(
   registration: ServiceWorkerRegistration,

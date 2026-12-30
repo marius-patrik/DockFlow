@@ -5,6 +5,7 @@ import { parseFpcalcOutput } from '@dockflow/plugin-keychain/functions/service-k
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from '../db/schema';
 import { fetchUpstream } from '../fetch-upstream';
 import { getServiceKey } from '../keychain/get-service-key';
 import { protectedProcedure } from '../procedure';

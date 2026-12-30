@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig, PgDialect } from 'drizzle-orm/pg-core';
+import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
 import {
   type OutboxEvent,
   outboxDeliveries,

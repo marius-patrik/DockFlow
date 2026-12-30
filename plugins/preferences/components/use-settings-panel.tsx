@@ -14,7 +14,6 @@ import {
 } from '@/lib/palette/settings-field-request';
 import { SETTINGS_TAB_EVENT } from '@/lib/palette/settings-tab-request';
 import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
-} from '@dockflow/lib/palette/settings-field-request';
 import { SETTINGS_TAB_EVENT } from '@dockflow/lib/palette/settings-tab-request';
 import {
   applySettings,
@@ -41,7 +40,6 @@ import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query
 import { matchesSettingQuery } from '@/lib/settings-search/matches-setting-query';
 import { resolveSettingsFieldSection } from '@/lib/settings-search/resolve-settings-field-section';
 import { scoreSettingMatch } from '@/lib/settings-search/score-setting-match';
-} from '@dockflow/lib/settings-save-queue';
 import { ALL_FIELDS, SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
 import { matchesSectionQuery } from '@dockflow/lib/settings-search/matches-section-query';
 import { matchesSettingQuery } from '@dockflow/lib/settings-search/matches-setting-query';

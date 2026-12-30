@@ -1,7 +1,6 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
-import { conversations } from '@dockflow/client/db/schema';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   convertToModelMessages,
   createUIMessageStreamResponse,
@@ -10,6 +9,7 @@ import {
   toUIMessageStream,
 } from 'ai';
 import { and, eq } from 'drizzle-orm';
+import { conversations } from '../db/schema';
 import { DOCKFLOW_AGENT_SYSTEM_NOTE, dockflowAgentTools } from '../mcp/agent-tools';
 import type { Context } from '../procedure';
 import { readBodyWithCap } from '../read-body-with-cap';

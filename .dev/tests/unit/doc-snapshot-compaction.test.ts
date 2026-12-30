@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { docSnapshots } from '../../../packages/client/src/db/doc-log-schema';
 import { APPEND_ONLY_TABLES } from '../../../packages/server/src/db/append-only-sql';
 import { docPlaintextProjection } from '../../../packages/server/src/doc-plaintext-projection';
 import { DOC_SNAPSHOT_DEFAULT_POLICY } from '../../../packages/server/src/doc-snapshot';

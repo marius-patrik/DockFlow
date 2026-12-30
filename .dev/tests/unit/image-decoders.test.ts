@@ -13,8 +13,10 @@ import {
   decoderFidelity,
   decoderPlan,
   exrRawToFloatTiff,
+  hdrCicpSamplesToFloatTiff,
   needsExternalDecoder,
   pngBitDepth,
+  pngCicp,
 } from '../../../packages/server/src/image-decoders';
 import {
   appleGainMapHeadroom,
@@ -577,6 +579,150 @@ describe('HDR remainder: Apple/tmap gain maps, EXR chromaticities, float model',
       expect(pixels?.width).toBe(2);
       expect(pixels?.rgba[0]).toBeCloseTo(4, 5);
       expect(pixels?.rgba[2]).toBeCloseTo(-0.25, 5);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 30_000);
+});
+
+describe('HDR fidelity: PQ/HLG JPEG XL lands as linear float (row 16)', () => {
+  const pngWithCicp = (cicp: [number, number, number, number] | null) => {
+    const chunk = (type: string, data: Buffer) => {
+      const out = Buffer.alloc(12 + data.length);
+      out.writeUInt32BE(data.length, 0);
+      out.write(type, 4, 'ascii');
+      data.copy(out, 8);
+      return out;
+    };
+    const ihdr = Buffer.alloc(13);
+    ihdr.writeUInt32BE(2, 0);
+    ihdr.writeUInt32BE(1, 4);
+    ihdr[8] = 16;
+    ihdr[9] = 6;
+    return Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk('IHDR', ihdr),
+      ...(cicp ? [chunk('cICP', Buffer.from(cicp))] : []),
+      chunk('IDAT', Buffer.alloc(0)),
+      chunk('IEND', Buffer.alloc(0)),
+    ]);
+  };
+  const samples = (values: number[]) => {
+    const raw = Buffer.alloc(values.length * 2);
+    values.forEach((value, i) => {
+      raw.writeUInt16LE(value, i * 2);
+    });
+    return raw;
+  };
+
+  test('pngCicp reads the cICP chunk, null when untagged', () => {
+    expect(pngCicp(pngWithCicp([9, 16, 0, 1]))).toEqual({
+      primaries: 9,
+      transfer: 16,
+      matrix: 0,
+      fullRange: true,
+    });
+    expect(pngCicp(pngWithCicp(null))).toBeNull();
+    expect(pngCicp(Buffer.from('not a png, but long enough to check'))).toBeNull();
+    expect(decoderFidelity('jxl')?.losses.join(' ')).toContain('PQ/HLG');
+    expect(decoderFidelity('jxl')?.losses.join(' ')).toContain('100 nits = 1.0');
+  });
+
+  test('PQ BT.2020 samples linearise at 100 nits = 1.0, white stays white', () => {
+    // Grey PQ codes for 1000 nits and 100 nits, full alpha.
+    const raw = samples([49270, 49270, 49270, 65535, 33303, 33303, 33303, 65535]);
+    const tiff = hdrCicpSamplesToFloatTiff(raw, 2, 1, {
+      primaries: 9,
+      transfer: 16,
+      matrix: 0,
+      fullRange: true,
+    });
+    const pixels = floatTiffPixels(tiff);
+    expect(pixels?.width).toBe(2);
+    expect(pixels?.rgba[0]).toBeCloseTo(10, 1);
+    expect(pixels?.rgba[1]).toBeCloseTo(10, 1);
+    expect(pixels?.rgba[2]).toBeCloseTo(10, 1);
+    expect(pixels?.rgba[3]).toBe(1);
+    expect(pixels?.rgba[4]).toBeCloseTo(1, 2);
+  });
+
+  test('HLG samples linearise to scene-linear; unknown coding refuses by name', () => {
+    const code = Math.round(0.75 * 65535);
+    const tiff = hdrCicpSamplesToFloatTiff(samples([code, code, code, 65535]), 1, 1, {
+      primaries: 1,
+      transfer: 18,
+      matrix: 0,
+      fullRange: true,
+    });
+    // HLG inverse OETF at 0.75: (exp((0.75 - c) / a) + b) / 12.
+    expect(floatTiffPixels(tiff)?.rgba[0]).toBeCloseTo(0.265, 3);
+    expect(() =>
+      hdrCicpSamplesToFloatTiff(samples([0, 0, 0, 65535]), 1, 1, {
+        primaries: 4,
+        transfer: 16,
+        matrix: 0,
+        fullRange: true,
+      }),
+    ).toThrow(/primaries 4 is not opened/);
+    expect(() =>
+      hdrCicpSamplesToFloatTiff(samples([0, 0, 0, 65535]), 1, 1, {
+        primaries: 9,
+        transfer: 16,
+        matrix: 0,
+        fullRange: false,
+      }),
+    ).toThrow(/limited range is not opened/);
+  });
+
+  test('real PQ BT.2020 JXL decodes to float TIFF above SDR white', async () => {
+    if (!(await has('ffmpeg'))) return;
+    const dir = await mkdtemp(join(tmpdir(), 'dockflow-jxl-pq-'));
+    try {
+      const raw = Buffer.alloc(16);
+      [49270, 49270, 49270, 65535, 33303, 33303, 33303, 65535].forEach((value, i) => {
+        raw.writeUInt16BE(value, i * 2);
+      });
+      await writeFile(join(dir, 'in.raw'), raw);
+      await run('ffmpeg', [
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-y',
+        '-f',
+        'rawvideo',
+        '-pix_fmt',
+        'rgba64be',
+        '-s',
+        '2x1',
+        '-color_primaries',
+        'bt2020',
+        '-color_trc',
+        'smpte2084',
+        '-colorspace',
+        'bt2020nc',
+        '-i',
+        join(dir, 'in.raw'),
+        '-frames:v',
+        '1',
+        '-c:v',
+        'libjxl',
+        '-distance',
+        '0',
+        join(dir, 'in.jxl'),
+      ]);
+      const decoded = await decodeExternalImage('jxl', await readFile(join(dir, 'in.jxl')));
+      expect(floatTiffInfo(decoded)).toMatchObject({
+        width: 2,
+        height: 1,
+        bitsPerSample: 32,
+        sampleFormat: 3,
+      });
+      const pixels = floatTiffPixels(decoded);
+      expect(pixels?.rgba[0]).toBeCloseTo(10, 1);
+      expect(pixels?.rgba[4]).toBeCloseTo(1, 2);
+      const source = await decodeImportSource('photo.jxl', await readFile(join(dir, 'in.jxl')));
+      expect(source.masterBitDepth).toBe(32);
+      expect(source.width).toBe(2);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

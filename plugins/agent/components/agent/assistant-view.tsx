@@ -21,7 +21,6 @@ import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';
-} from '@dockflow/lib/components/ui/empty';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { backgroundNotificationSettings } from '@dockflow/lib/notification-preferences/notification-gate';
 import { quoteMessage } from '@dockflow/lib/panel-ux/quote-message';

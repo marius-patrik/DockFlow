@@ -86,7 +86,6 @@ describe('package inventory over the real client tree', () => {
     const expectedTargets = [
       'packages/client',
       'packages/lib',
-      'packages/server',
       'resourcepacks/dockflow',
       // appearance, diagram, forge, git, layout, sheet and terminal are fully extracted:
       // appearance, diagram, forge, git, layout, pcb, sheet, terminal and vector are fully extracted:

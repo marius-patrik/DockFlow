@@ -24,6 +24,7 @@ export interface BrowserHistoryEntry {
 
 export interface BrowserBookmark {
   id: number;
+  uuidId: string | null;
   userId: string;
   url: string;
   title: string;
@@ -36,6 +37,7 @@ export interface BrowserBookmark {
 
 export interface BrowserDownload {
   id: number;
+  uuidId: string | null;
   userId: string;
   url: string;
   filename: string;

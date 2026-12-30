@@ -33,6 +33,20 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
           detail: `${count} ## ${section} sections, expected exactly 1`,
         });
     }
+    // Exact columns, no Section column (AGENTS PLAN rule).
+    lines.forEach((raw, index) => {
+      if (
+        /^\|\s*Item\s*\|/.test(raw) &&
+        raw.trim() !== '| Item | Priority | Active | Branch | Files | Status/counts |'
+      )
+        findings.push({
+          rule: 'plan-table-header',
+          path: filePath,
+          line: index + 1,
+          detail:
+            'PLAN table header is exactly Item | Priority | Active | Branch | Files | Status/counts',
+        });
+    });
     // Sections contain only their table: prose lives in frontmatter.
     let inSection = false;
     lines.forEach((raw, index) => {
@@ -127,6 +141,18 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
         line,
         detail: `row ${num} title is ${title.length} chars${title.includes(';') ? ' with a semicolon list' : ''} (one row is one task; explode it)`,
       });
+    // One row is one task (2026-12-30): programme/umbrella titles,
+    // checklist rows stating more than PLAN_OPEN_BOX_CAP open boxes,
+    // and rows without an issue link are refused mechanically, so a
+    // programme row cannot return. Checklist work explodes by
+    // section group at or under the cap, stated in Status/counts.
+    if (isPlanPath(filePath) && PLAN_UMBRELLA_TITLE.test(title))
+      findings.push({
+        rule: 'todo-umbrella-marker',
+        path: filePath,
+        line,
+        detail: `row ${num} title carries an umbrella marker (one row is one task; explode it into constituent rows)`,
+      });
     if (cells.length === expectedCells) {
       // todoFileForRow reads the new format (priority at index 1).
       const normalized = legacy
@@ -144,6 +170,29 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
       // the Branch cell or an open PR linked in Status/counts. The
       // scan is offline, so it checks the evidence is recorded; the
       // audit that the branch/PR still exists is same-change upkeep.
+      // Rows order within each section by priority band (AGENTS
+      // PLAN rule); sequence inside a band is judgement.
+      const band = /^P([0-3])$/.exec(normalized[1] ?? '');
+      if (band) {
+        const value = Number(band[1]);
+        if (value < lastPriorityBand)
+          findings.push({
+            rule: 'plan-priority-band-order',
+            path: filePath,
+            line,
+            detail: `row ${num} is ${normalized[1]} after a P${lastPriorityBand} row in ## ${section} (rows order by priority band)`,
+          });
+        lastPriorityBand = Math.max(lastPriorityBand, value);
+      }
+      // BACKLOG and DECISIONS rows are Active: no (AGENTS PLAN
+      // rule): parity/later/approval work is not live work.
+      if (isPlanPath(filePath) && section !== 'TODO' && normalized[2] !== 'no')
+        findings.push({
+          rule: 'plan-backlog-decisions-active',
+          path: filePath,
+          line,
+          detail: `row ${num} in ## ${section} is Active: ${normalized[2]} (BACKLOG/DECISIONS rows are Active: no)`,
+        });
       const branchCell = (normalized[3] ?? '').replace(/`/g, '').trim();
       if (
         normalized[2] === 'yes' &&
@@ -157,6 +206,22 @@ export function scanTodoTable(filePath: string, text: string): ArtefactFinding[]
           detail: `row ${num} is Active: yes with no branch and no PR link (stale active flag?)`,
         });
       if (isPlanPath(filePath)) {
+        const status = normalized[5] ?? '';
+        const openBoxes = status.match(/(\d+) open(?: boxes)?\b/);
+        if (openBoxes && Number(openBoxes[1]) > PLAN_OPEN_BOX_CAP)
+          findings.push({
+            rule: 'todo-open-box-cap',
+            path: filePath,
+            line,
+            detail: `row ${num} states ${openBoxes[1]} open boxes, cap is ${PLAN_OPEN_BOX_CAP} (one row is one task; explode it by checklist section group)`,
+          });
+        if (!/Issue #\d+/.test(status))
+          findings.push({
+            rule: 'todo-missing-issue',
+            path: filePath,
+            line,
+            detail: `row ${num} links no GitHub issue in Status/counts`,
+          });
         const homeSection = todoSectionForRow(normalized, section);
         if (homeSection !== section)
           findings.push({

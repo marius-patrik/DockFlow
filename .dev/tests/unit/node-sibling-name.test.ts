@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { nodes } from '../../../packages/client/src/db/nodes-schema';
 import { NODE_SIBLING_DEDUPE_SQL } from '../../../packages/server/src/db/node-sibling-dedupe-sql';
+import { nodes } from '../../../packages/server/src/db/nodes-schema';
 import { allocateNodeSiblingName } from '../../../packages/server/src/node-sibling-name';
 import { normalizeSql, parseSqlStatements, statementIndex } from './sql-statements';
 

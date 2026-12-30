@@ -2,12 +2,12 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns, getTableName } from 'drizzle-orm';
-import * as schema from '../../../packages/client/src/db/schema';
 import { collectDbObservability } from '../../../packages/server/src/database/collect-db-observability';
 import {
   APPEND_ONLY_SQL,
   APPEND_ONLY_TABLES,
 } from '../../../packages/server/src/db/append-only-sql';
+import * as schema from '../../../packages/server/src/db/schema';
 import {
   WORKSPACE_BACKFILL_SQL,
   WORKSPACE_BACKFILL_TABLES,
@@ -103,7 +103,7 @@ describe('workspace_id expand (row 27)', () => {
           '',
         )
         .split('\n')
-        .filter((line) => !line.includes('db_export_schedules'))
+        .filter((line) => !line.includes('db_export_schedules') && !line.includes('media_assets'))
         .join('\n');
     expect(segments.at(-2)).toBe(preExport(WORKSPACE_OWNER_BACKFILL_SQL).trim());
     // 0016 carries the guards for the tables that existed then; the

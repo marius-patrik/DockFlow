@@ -1,6 +1,3 @@
-import { nodes } from '@dockflow/client/db/nodes-schema';
-import { userSettings } from '@dockflow/client/db/schema';
-import { workspaceMembers } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -30,7 +27,7 @@ async function authorizeDocNode(db: Db, userId: string, nodeId: string) {
     .from(nodes)
     .where(eq(nodes.id, nodeId))
     .limit(1);
-  if (!node || !node.workspaceId) {
+  if (!node?.workspaceId) {
     throw new TRPCError({ code: 'NOT_FOUND', message: 'Document not found' });
   }
   if (node.ownerId === userId) return { nodeId: node.id, workspaceId: node.workspaceId };
@@ -46,12 +43,8 @@ async function authorizeDocNode(db: Db, userId: string, nodeId: string) {
 }
 
 export async function docSnapshotPolicyForUser(db: Db, userId: string) {
-  const [row] = await db
-    .select({ data: userSettings.data })
-    .from(userSettings)
-    .where(eq(userSettings.userId, userId))
-    .limit(1);
-  return resolveDocSnapshotPolicy(row?.data as Record<string, unknown> | undefined);
+  const assembled = await readUserSettings(db, userId);
+  return resolveDocSnapshotPolicy(assembled?.data);
 }
 
 export const documentSnapshotProcedures = t.router({

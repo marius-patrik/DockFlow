@@ -1,6 +1,28 @@
 import type { sql } from 'drizzle-orm';
 import { WORKSPACE_BACKFILL_TABLES } from './db/workspace-backfill-sql';
 
+/**
+ * Per-workspace export + erasure core (database.md §2, PLAN row:
+ * DB checklist: multi-tenancy isolation).
+ *
+ * One registry drives both directions so export and erasure can never
+ * drift apart: every workspace-owned table from the backfill contract
+ * plus the satellite tables outside that registry (plain-uuid
+ * `workspace_id` with no FK yet, so a workspace delete would orphan
+ * them, the participants/sharing tables born workspace-scoped
+ * in migration 0052, and the node comments/tags tables of 0067).
+ * `audit_events` is exported but never hard-deleted here: its
+ * `workspace_id` FK set-nulls on workspace delete, so the trail
+ * survives erasure without retaining tenant rows. `outbox_events`
+ * payloads are tenant data and are deleted.
+ *
+ * Identifiers come only from this constant registry (validated
+ * fail-closed before interpolation); values are always bound
+ * parameters. Export redacts secret-bearing columns by name —
+ * an owner export must never become a credential dump
+ * (`db_connections.password_encrypted`, share/invite tokens).
+ */
+
 const WORKSPACE_SATELLITE_TABLES = [
   'file_versions',
   'media_derivatives',
@@ -9,6 +31,13 @@ const WORKSPACE_SATELLITE_TABLES = [
   'conversation_participants',
   'node_shares',
   'share_links',
+  'sheet_cells',
+  'sheet_tabs',
+  'node_comments',
+  'tags',
+  'documents',
+  'sheets',
+  'node_tags',
 ] as const;
 
 /** Every table carrying this workspace's rows, export and erasure alike. */

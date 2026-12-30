@@ -1,4 +1,0 @@
-/** Strangler shim: canonical implementation lives in @dockflow/lib
- * (shell closure enabling forge/GitHub extraction). Import from
- * '@dockflow/lib/panel-ux/filter-log-lines' in new code. */
-export * from '@dockflow/lib/panel-ux/filter-log-lines';

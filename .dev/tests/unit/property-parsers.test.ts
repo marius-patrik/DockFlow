@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { issueBranchName, parseGithubRemote } from '@dockflow/lib/github-remote';
 import * as fc from 'fast-check';
 import { issueBranchName, parseGithubRemote } from '../../../plugins/forge/functions/github-remote';
 

@@ -1,5 +1,5 @@
-import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
-import { KICAD_ZONE_REFILL_POLICY_KEY } from '@/lib/profile-sync/synced-setting-keys';
+import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
+import { KICAD_ZONE_REFILL_POLICY_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import {
   KICAD_REFILL_POLICY_MIRROR_KEY,
   parseZoneRefillPolicy,

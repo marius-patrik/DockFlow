@@ -1,12 +1,12 @@
 /** Video panel open/queue/subtitle-selection actions (split from ../VideoPanel.tsx). */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import JASSUB from 'jassub';
 import { useCallback } from 'react';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { clampRate } from '@/lib/clamp-rate';
 import { classifyPastedSource } from '@/lib/classify-pasted-source';

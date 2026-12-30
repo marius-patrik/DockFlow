@@ -31,13 +31,11 @@ import {
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
 import { KICAD_CALCULATOR_SETUPS_KEY } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
-} from '@dockflow/plugin-pcb/functions/calculators';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-} from '../../functions/calculators';
 
 type Field = { key: string; label: string; defaultValue: string };
 type CalculatorDef = {

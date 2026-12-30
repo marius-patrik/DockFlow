@@ -87,6 +87,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
     editGroup,
     addText,
     addTextOnPath,
+    vectorPrefs,
   } = prev;
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
@@ -693,7 +694,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
         shapeSpec: {
           kind: ToolKind[tool] ?? 'rectangle',
           sides: tool === 'star' ? 5 : 6,
-          cornerRadius: 16,
+          cornerRadius: resolveVectorCornerRadius(vectorPrefs),
         },
         lastPoint: point,
       };

@@ -196,6 +196,38 @@ export const illustratorStructureProcedures = {
     .mutation(({ input }) => ({
       document: fitArtboardToArtwork(doc(input), input.artboardId, input.nodeIds),
     })),
+  /** Resize-handle drag (§2): handles + live readout for the resized board. */
+  resizeArtboard: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        artboardId: id,
+        handle: z.enum(['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']),
+        point: z.object({ x: z.number(), y: z.number() }),
+        constrainProportions: z.boolean().default(false),
+        fromCentre: z.boolean().default(false),
+        snap: z.number().min(0).max(10000).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const document = applyArtboardResize(
+        doc(input),
+        input.artboardId,
+        input.handle,
+        input.point,
+        {
+          constrainProportions: input.constrainProportions,
+          fromCentre: input.fromCentre,
+          snap: input.snap,
+        },
+      );
+      const board = document.artboards.find((b) => b.id === input.artboardId);
+      return {
+        document,
+        handles: board ? artboardResizeHandles(board) : [],
+        readout: board ? artboardResizeReadout(board) : null,
+      };
+    }),
   convertRectangleToArtboard: protectedProcedure
     .input(z.object({ document: documentInput, nodeId: id }))
     .mutation(({ input }) => ({
@@ -341,6 +373,18 @@ export const illustratorStructureProcedures = {
     .mutation(({ input }) => ({
       document: arrangeNode(doc(input), input.nodeId, input.direction),
     })),
+  arrangeNodes: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: ids,
+        direction: z.enum(['front', 'forward', 'backward', 'back']),
+      }),
+    )
+    .mutation(({ input }) => arrangeSelection(doc(input), input.nodeIds, input.direction)),
+  arrangeAvailability: protectedProcedure
+    .input(z.object({ document: documentInput, nodeIds: ids }))
+    .query(({ input }) => arrangeAvailability(doc(input), input.nodeIds)),
   groupNodes: protectedProcedure
     .input(z.object({ document: documentInput, nodeIds: ids }))
     .mutation(({ input }) => ({ document: groupNodes(doc(input), input.nodeIds) })),

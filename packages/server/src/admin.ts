@@ -1,5 +1,4 @@
 import { rm } from 'node:fs/promises';
-import { user } from '@dockflow/client/db/auth-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, ne, or } from 'drizzle-orm';

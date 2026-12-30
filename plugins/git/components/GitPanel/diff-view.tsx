@@ -1,30 +1,11 @@
-<<<<<<<< HEAD:plugins/git/components/GitPanel/diff-view.tsx
-import 'react-diff-view/style/index.css';
-========
 /** Part 3 of 3 — split from ../GitPanel.tsx; entry re-exports all parts. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
->>>>>>>> origin/agent/strangler-database:plugins/git/components/GitPanel/part-03.tsx
 import { DiffEditor } from '@monaco-editor/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
-<<<<<<<< HEAD:plugins/git/components/GitPanel/diff-view.tsx
-import { PanelEmpty } from '@/components/panel-empty';
-import { PanelError } from '@/components/panel-error';
-import { PanelLoading } from '@/components/panel-loading';
-import { HunkReview } from '@/components/source-control/HunkReview';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { useTRPC } from '@/lib/trpc';
-import { useMonacoOptions } from '@/lib/use-monaco-options';
-import { useMonacoTheme } from '@/lib/use-monaco-theme';
-import { useSetting } from '@/lib/use-setting';
-import { languageFor, type SelectedDiff } from './part-01';
-========
 import 'react-diff-view/style/index.css';
 import { PanelError, PanelLoading } from '@dockflow/lib/components/PanelStates';
 import { Tip } from '@dockflow/lib/components/Tip';
@@ -55,7 +36,6 @@ export function SelectedFileBadge({ selected }: { selected: SelectedDiff }) {
     </Tip>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/git/components/GitPanel/part-03.tsx
 
 export function DiffView({
   selected,

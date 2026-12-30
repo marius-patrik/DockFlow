@@ -6,6 +6,8 @@
  * delay/fps resync maths, end-of-media and mid-stream retry policy.
  * No DOM, no React: unit-tested directly.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+
 export const RATE_PRESETS = [
   0.1, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 8, 16, 31.25,
 ] as const;

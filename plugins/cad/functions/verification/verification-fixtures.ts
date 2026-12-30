@@ -1,16 +1,6 @@
-<<<<<<<< HEAD:plugins/cad/functions/verification/verification-fixtures.ts
-import type { CadDesign } from '../../cad-types';
-import { bendAllowance } from '../bend-allowance';
-import { DEFAULT_SHEET_METAL_RULE } from '../sheet-metal';
-import { box } from './box';
-import { designOf } from './design-of';
-import { primitive } from './primitive';
-import { rectSketch } from './rect-sketch';
-========
 /** Part 1 of 2 — split from ../verification.ts; entry re-exports all parts. */
 import type { CadDesign, CadFeature, CadMassProperties } from '../cad-types';
 import { bendAllowance, DEFAULT_SHEET_METAL_RULE } from '../sheet-metal';
->>>>>>>> origin/agent/strangler-database:plugins/cad/functions/verification/part-01.ts
 
 export type CadHarnessId =
   | 'fixtures'

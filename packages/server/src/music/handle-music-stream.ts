@@ -56,9 +56,7 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
   const downloadName =
     url.searchParams.get('download') === '1'
       ? `${track.artist ? `${track.artist} - ` : ''}${track.title}.${
-          profile && profile.extension
-            ? profile.extension
-            : (track.location.split('.').pop() ?? 'audio')
+          profile?.extension ? profile.extension : (track.location.split('.').pop() ?? 'audio')
         }`.replace(/[\\/:*?"<>|]/g, '_')
       : null;
   const disposition: Record<string, string> = downloadName

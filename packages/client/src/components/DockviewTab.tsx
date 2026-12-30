@@ -14,8 +14,6 @@ import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
-import { panelIconId } from '@/lib/panel-ux/panel-icon-id';
-import { tabHoverPreview } from '@/lib/panel-ux/tab-hover-preview';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
 import { useAppStore } from '@/store/app-store';

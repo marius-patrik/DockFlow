@@ -7,8 +7,7 @@ import {
   normalizeExtendedMetadata,
   normalizeGenre,
   splitArtists,
-} from '@dockflow/client/lib/music-metadata-depth/index';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { eq } from 'drizzle-orm';
 import { LocalBlobStore } from '../blob-store';
 import { mediaContentType } from '../media-content-type';

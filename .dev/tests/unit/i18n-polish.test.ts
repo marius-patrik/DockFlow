@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { resolveEditorSettingsOptions } from '@dockflow/plugin-code/functions/editor-options/resolve-editor-settings-options';
 import { buttonVariants } from '../../../packages/client/src/components/ui/button';
 import en from '../../../packages/client/src/i18n/en';
 import {

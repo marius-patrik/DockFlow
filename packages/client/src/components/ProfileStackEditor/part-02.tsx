@@ -71,9 +71,6 @@ import {
   THEME_LAYER_KINDS,
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
-import { parseVsCodeIconThemeDocuments } from '@/lib/vscode-format/icon-theme-document';
-import { serializeVsCodeFileIconTheme } from '@/lib/vscode-format/serialize-vscode-file-icon-theme';
-import { serializeVsCodeProductIconTheme } from '@/lib/vscode-format/serialize-vscode-product-icon-theme';
 import { profileSyncInput } from './part-01';
 import { AddLayerRow } from './part-03';
 import { snapshotProfileLayers } from './snapshot-profile-layers';

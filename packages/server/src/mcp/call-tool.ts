@@ -1,4 +1,3 @@
-import { getDb } from '@dockflow/client/db/index';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { createIdempotencyStore } from '../create-idempotency-store';
 import { createRateLimiter } from '../create-rate-limiter';

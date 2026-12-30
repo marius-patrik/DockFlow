@@ -1,22 +1,3 @@
-<<<<<<<< HEAD:plugins/cad/functions/drawings/generate-drawing.ts
-import type { CadDesign, CadDrawing, CadRecomputeResult } from '../../cad-types';
-import { drawingBendRows } from '../drawing-bend-rows';
-import { drawingBomRows } from '../drawing-bom-rows';
-import { drawingHoleRows } from '../drawing-hole-rows';
-import { findMaterial } from '../find-material';
-import { drawingModelHash } from './drawing-model-hash';
-import { drawingSheetSize } from './drawing-sheet-size';
-import type { GeneratedDrawing } from './drawing-types';
-import { meshTriangles } from './mesh-triangles';
-import { renderAnnotation } from './render-annotation';
-import { renderDimension } from './render-dimension';
-import { renderSheetChrome } from './render-sheet-chrome';
-import { renderTable } from './render-table';
-import { renderView } from './render-view';
-import { scaleLabel } from './scale-label';
-import { validateDrawing } from './validate-drawing';
-import type { ViewContext, ViewTransform } from './view-context';
-========
 /** Part 5 of 5 — split from ../drawings.ts; entry re-exports all parts. */
 import type { CadDesign, CadDrawing, CadRecomputeResult } from '../cad-types';
 import { drawingBendRows, drawingBomRows, drawingHoleRows } from '../drawing-tables';
@@ -26,7 +7,6 @@ import { drawingModelHash, drawingSheetSize, meshTriangles, validateDrawing } fr
 import type { ViewContext, ViewTransform } from './part-02';
 import { renderView, scaleLabel } from './part-03';
 import { renderAnnotation, renderDimension, renderSheetChrome, renderTable } from './part-04';
->>>>>>>> origin/agent/strangler-database:plugins/cad/functions/drawings/part-05.ts
 
 export function generateDrawing(input: {
   design: CadDesign;

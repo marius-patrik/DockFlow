@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { VSCODE_COLOR_MAP } from '@dockflow/lib/vscode-color-map';
 import { vscodeThemeProfile } from '@/lib/theme-stack';
-import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
 import vscodeColor from '../../../.data/resourcepacks/vscode/themes/vscode.json';
 import { parseCss } from '../../scripts/css-rules';
 

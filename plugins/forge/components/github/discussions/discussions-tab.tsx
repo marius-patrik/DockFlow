@@ -1,16 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/discussions/discussions-tab.tsx
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { cn } from 'cn';
-import { ArrowUp, CheckCircle2, MessageSquare, Plus } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { PanelError } from '@/components/panel-error';
-import { RequiredMark } from '@/components/required-mark';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-========
 /** Part 1 of 2 — split from ../discussions.tsx; entry re-exports all parts. */
 
 import {
@@ -21,31 +8,12 @@ import {
 import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/discussions/part-01.tsx
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-<<<<<<<< HEAD:plugins/forge/components/github/discussions/discussions-tab.tsx
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import type { GitHubRoute } from '@/lib/github-route';
-import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast } from '../github-error-toast';
-import { relativeTime } from '../relative-time';
-import { selectClassName } from '../shared';
-import { splitRepo } from '../split-repo';
-import { useInvalidateGitHub } from '../use-invalidate-git-hub';
-import { UserChip } from '../user-chip';
-import { categoryLabel } from './category-label';
-========
 } from '@dockflow/lib/components/ui/dialog';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
@@ -79,7 +47,6 @@ export function categoryLabel(category: unknown): string {
   }
   return '';
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/discussions/part-01.tsx
 
 export function DiscussionsTab({
   fullName,

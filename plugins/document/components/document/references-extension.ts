@@ -11,7 +11,6 @@ import {
   normalizeTocOptions,
 } from '@dockflow/plugin-document/functions/references';
 import type { TiptapNode } from '@/lib/document-types';
-} from '../../functions/references';
 
 /**
  * Reference nodes (Word parity §7): TOC, footnote/endnote reference,

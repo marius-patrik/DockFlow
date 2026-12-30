@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
+import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
 import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
 import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';

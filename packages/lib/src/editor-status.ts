@@ -52,10 +52,39 @@ export const LANGUAGE_NAMES: Record<string, string> = {
   svelte: 'Svelte',
 };
 
+export function languageDisplayName(language: string): string {
+  return LANGUAGE_NAMES[language] ?? language;
+}
+
 /** Language modes the status-bar picker offers, sorted by display name. */
 export const EDITOR_LANGUAGES: readonly string[] = Object.keys(LANGUAGE_NAMES).sort((a, b) =>
   languageDisplayName(a).localeCompare(languageDisplayName(b)),
 );
+
+/**
+ * Per-file language-mode overrides (`editor.languageOverrides`, path ->
+ * Monaco language id), set from the status-bar language picker. Stored
+ * as a settings extra so they persist per account like VS Code's
+ * files.associations; unknown shapes read as no overrides.
+ */
+export function parseLanguageOverrides(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const overrides: Record<string, string> = {};
+  for (const [path, language] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof language === 'string' && language in LANGUAGE_NAMES && path.length <= 1024) {
+      overrides[path] = language;
+    }
+  }
+  return overrides;
+}
+
+export function resolveEditorLanguage(
+  overrides: Record<string, string>,
+  path: string,
+  detected: string,
+): string {
+  return overrides[path] ?? detected;
+}
 
 /**
  * Encodings the status-bar picker offers; ids match the server codec
@@ -73,3 +102,7 @@ export const EDITOR_ENCODINGS = [
 ] as const;
 
 export type EditorEncoding = (typeof EDITOR_ENCODINGS)[number]['id'];
+
+export function encodingLabel(id: string): string {
+  return EDITOR_ENCODINGS.find((entry) => entry.id === id)?.label ?? id;
+}

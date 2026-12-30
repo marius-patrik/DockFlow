@@ -1,12 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/repo-detail/create-dialog.tsx
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Button } from '@/components/ui/button';
-========
 /** Part 2 of 2 — split from ../repo-detail.tsx; entry re-exports all parts. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -16,29 +7,12 @@ import {
   RequiredMark,
 } from '@dockflow/lib/components/FormErrorSummary';
 import { Button } from '@dockflow/lib/components/ui/button';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/repo-detail/part-02.tsx
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-<<<<<<<< HEAD:plugins/forge/components/github/repo-detail/create-dialog.tsx
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import type { GitHubRoute } from '@/lib/github-route';
-import type { GitHubTemplate } from '@/lib/github-thread-discovery';
-import { missingRequiredFields } from '@/lib/missing-required-fields';
-import { renderIssueFormBody } from '@/lib/render-issue-form-body';
-import { useTRPC } from '@/lib/trpc';
-import { useFormRecovery } from '../../use-form-recovery';
-import { selectClassName } from '../shared';
-import { splitRepo } from '../split-repo';
-import { TemplateFormFields } from '../template-form-fields';
-========
 } from '@dockflow/lib/components/ui/dialog';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
@@ -59,7 +33,6 @@ import {
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { selectClassName, splitRepo } from '../shared';
 import { TemplateFormFields } from '../thread-discovery';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/repo-detail/part-02.tsx
 
 export function CreateDialog({
   kind,
@@ -417,8 +390,6 @@ export function CreateDialog({
     </Dialog>
   );
 }
-<<<<<<<< HEAD:plugins/forge/components/github/repo-detail/create-dialog.tsx
-========
 
 /** Create a text file or upload files (picker + drag-drop) with a commit. */
 export function CreateFileBar({
@@ -659,4 +630,3 @@ export function CreateFileBar({
     </section>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/repo-detail/part-02.tsx

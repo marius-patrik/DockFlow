@@ -1,26 +1,3 @@
-<<<<<<<< HEAD:plugins/cad/functions/drawings/render-view.ts
-import type { CadDrawingView } from '../../cad-types';
-import { holeFeatures } from '../hole-features';
-import { sampleStoryboard } from '../sample-storyboard';
-import { sheetMetalFlatPattern } from '../sheet-metal-flat-pattern';
-import { add } from './add';
-import { applyBreak } from './apply-break';
-import { clipPolygonToPlane } from './clip-polygon-to-plane';
-import { clipSegmentToCircle } from './clip-segment-to-circle';
-import { clipSegmentToRect } from './clip-segment-to-rect';
-import { dot } from './dot';
-import type { DrawingPrimitive, Segment, Triangle, Vec2, Vec3 } from './drawing-types';
-import { normalize } from './normalize';
-import { project } from './project';
-import { projectedEdges } from './projected-edges';
-import { scaleLabel } from './scale-label';
-import { scale3 } from './scale3';
-import { segmentPrimitive } from './segment-primitive';
-import { sub } from './sub';
-import { viewBasis } from './view-basis';
-import { EDGE_LAYERS, type ViewContext, type ViewTransform } from './view-context';
-import { viewTransform } from './view-transform';
-========
 /** Part 3 of 5 — split from ../drawings.ts; entry re-exports all parts. */
 
 import { sampleStoryboard } from '../animation';
@@ -49,7 +26,6 @@ import {
   segmentPrimitive,
   viewTransform,
 } from './part-02';
->>>>>>>> origin/agent/strangler-database:plugins/cad/functions/drawings/part-03.ts
 
 export function renderView(
   view: CadDrawingView,

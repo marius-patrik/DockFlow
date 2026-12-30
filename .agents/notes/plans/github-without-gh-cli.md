@@ -26,53 +26,29 @@ REST/GraphQL API with a token Dockflow owns, or plain `git` with a
 credential helper Dockflow controls. `gh` may remain an optional
 convenience for a human on their own machine, never a dependency.
 
-## Audit: where gh is load-bearing today (2026-12-28, dev)
+## Current dependency surfaces (next actions)
 
-Product API is already clean: every Forge/GitHub panel procedure uses
-Octokit (`octokit` ^5, `packages/server/src/github/github-client.ts`) with the
-per-user token from `github_connections`. No `gh` in panel code paths.
-Three dependency surfaces remain:
+Product API is clean: every GitHub panel procedure uses Octokit
+with the per-user token from `github_connections`, and all three
+connection options (own OAuth public client_id, PAT, `gh` device
+flow) are live. The `gh` device flow is a kept, supported option.
+Remaining `gh` dependency is repo tooling and CI, to replace with
+REST calls and a Dockflow-owned credential helper:
 
-### 1. Product auth — the big one
-
-`packages/server/src/github-auth.ts` spawns `gh auth login --web` (GH_BIN env,
-default `/usr/bin/gh`, wired through `.dev/ops/defaults.sh`,
-`.dev/ops/ensure-stack.sh`, `.dev/ops/systemd/dockflow-api.service`) with a
-per-user `GH_CONFIG_DIR`, parses the device code from stdout, polls via
-the gh process, reads the token back with `gh auth token`, disconnects
-with `gh auth logout`. This exists because it needs no OAuth app:
-gh's own OAuth client id gives a device flow that works on
-127.0.0.1/tailnet origins with no callback URL. Scopes requested:
-repo, read:org, gist, workflow, read:user, user:email, project.
-i18n strings tell the user to install gh when the binary is missing.
-
-### 2. Repo tooling scripts
-
-- `.dev/scripts/land-all.ts`, `.dev/scripts/merge-queue.ts`: `gh pr create/merge`
-  (+ Mac-mirror fallback over SSH using the Mac's gh auth).
-- `.dev/scripts/branch-hygiene.ts`: `gh pr merge --auto`, PR listing.
-- `.dev/scripts/github-sync-branches.ts`: `gh pr list`, `gh auth setup-git`.
-- `.dev/scripts/github-push.ts`, `.dev/scripts/cleanup-branches.ts`:
-  `gh auth setup-git`, `gh repo edit`, Mac-mirror gh fallback.
-- `.dev/scripts/branch-protection.ts`: `gh api` for protection rules.
-- `.dev/scripts/ci-changes.ts`: gh invocation for changed-files/CI queries.
-
-All of these are thin wrappers over REST endpoints Octokit already
-covers; the only real service gh provides here is credential storage
-(`gh auth setup-git` installs itself as git credential helper).
-
-### 3. CI workflows
-
-- `.github/workflows/release.yml`: `gh release view/upload/edit/create`.
-- `.github/workflows/up-to-date.yml`: `gh api .../compare`.
-- Runner images preinstall gh, so this never breaks, but it is still a
-  dependency on an external CLI's flags/output formats; both are
-  one REST call each (`softprops/action-gh-release` or plain
-  `curl`/`actions/github-script` with `GITHUB_TOKEN`).
+- Repo tooling scripts (`branch-hygiene.ts`, `branch-protection.ts`,
+  `ci-changes.ts`, `cleanup-branches.ts`, `dispatch.ts`,
+  `efficiency.ts`, `github-push.ts`, `github-sync-branches.ts`,
+  `land-queue.ts`, `pr-screenshots.ts` in `.dev/scripts/`): PR
+  listing/merge, protection rules, changed-files queries and
+  `gh auth setup-git` credential storage — thin wrappers over REST
+  endpoints Octokit already covers.
+- CI workflows (`.github/workflows/release.yml`,
+  `.github/workflows/up-to-date.yml`): release upload and compare
+  calls — one REST call each with `GITHUB_TOKEN`.
 
 Not dependencies: secret-scan token regex, smoke-test fixtures,
-`gh repo clone` shown as copyable text in `packages/client/src/lib/github-code.ts`
-(keep as user-facing suggestion, or switch to plain `git clone`).
+`gh repo clone` shown as copyable text in
+`packages/lib/src/github-code.ts`.
 
 ## Replacement design
 

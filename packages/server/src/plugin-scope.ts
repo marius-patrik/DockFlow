@@ -1,8 +1,3 @@
-import { pluginScopeState } from '@dockflow/client/db/schema';
-import {
-  assertReadableSchemaVersion,
-  CURRENT_PAYLOAD_SCHEMA_VERSION,
-} from '@dockflow/client/db/schema-version';
 import {
   applyPluginScopeChange,
   EMPTY_PLUGIN_SCOPE_STATE,

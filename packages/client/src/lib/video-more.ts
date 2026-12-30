@@ -6,6 +6,8 @@
  * Server procedures in packages/server/src/video-more.ts run ffmpeg; everything
  * decidable without I/O lives here and is unit-tested.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+
 // ------------------------------------------------------------- cues --
 
 export interface Cue {

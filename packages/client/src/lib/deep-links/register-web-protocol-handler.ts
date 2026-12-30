@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * Web-client protocol handler (PLAN row 50): where the browser allows
  * it, register `web+dockflow:` links to open this client on the

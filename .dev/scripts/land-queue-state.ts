@@ -53,10 +53,8 @@ export interface CiRunObservation {
   jobs: CiJobObservation[];
 }
 
-export type CiVerdict =
-  'red' | 'green' | 'pending' | 'inconclusive' | 'superseded' | 'query-failed';
+export type CiVerdict = 'red' | 'green' | 'pending';
 
-/** One check of CI on the dev head, query outcome included. */
 export type CiCheck =
   { kind: 'run'; run: CiRunObservation } | { kind: 'no-run' } | { kind: 'query-failed' };
 

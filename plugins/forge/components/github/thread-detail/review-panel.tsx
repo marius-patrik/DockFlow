@@ -1,21 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/thread-detail/review-panel.tsx
-import { useMutation } from '@tanstack/react-query';
-import { Check, Trash2, UserPlus, X } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
-import { githubErrorToast } from '../github-error-toast';
-import { selectClassName } from '../shared';
-import { useInvalidateGitHub } from '../use-invalidate-git-hub';
-import { ReviewComments } from './review-comments';
-import type { QueuedReviewComment, ReviewEvent } from './thread-detail-types';
-========
 /** Part 2 of 2 — split from ../thread-detail.tsx; entry re-exports all parts. */
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -53,7 +35,6 @@ import {
 import { CommentTools, EditThread, ThreadMeta } from '../thread-meta';
 import type { QueuedReviewComment, ReviewEvent } from './part-01';
 import { BackBar, InlineCommentForm, ReviewComments, useComment } from './part-01';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/thread-detail/part-02.tsx
 import { validateReviewSubmission } from './validate-review-submission';
 
 export function ReviewPanel({
@@ -417,8 +398,6 @@ export function ReviewPanel({
     </section>
   );
 }
-<<<<<<<< HEAD:plugins/forge/components/github/thread-detail/review-panel.tsx
-========
 
 export function PullDetail({
   fullName,
@@ -676,4 +655,3 @@ export function PullDetail({
     </div>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/thread-detail/part-02.tsx

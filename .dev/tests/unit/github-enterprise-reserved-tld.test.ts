@@ -3,7 +3,7 @@ import {
   githubSecurityLogUrl,
   githubSessionsUrl,
   normalizeGithubHostname,
-} from '../../../packages/client/src/lib/github-enterprise';
+} from '../../../packages/lib/src/github-enterprise';
 
 describe('reserved special-use TLDs are refused as GHES hosts', () => {
   test('each IETF special-use TLD throws, naming the domain', () => {

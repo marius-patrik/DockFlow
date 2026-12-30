@@ -1,5 +1,5 @@
+import { parseVsCodeIconTheme } from '@dockflow/plugin-code/functions/vscode-format/parse-vscode-icon-theme';
 import { sanitizeSvg } from '@/lib/sanitize-svg';
-import { parseVsCodeIconTheme } from '@/lib/vscode-format/parse-vscode-icon-theme';
 import type { IconPackFile, IconPackIcon, ParsedIconPack } from './icon-pack-types';
 import { parseIconMappings } from './parse-icon-mappings';
 import { slugifyIconId } from './slugify-icon-id';

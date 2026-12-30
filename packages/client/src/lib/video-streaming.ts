@@ -6,6 +6,10 @@
  * options, cache/reconnect settings, manual quality override).
  * No I/O here.
  */
+
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
+
 // ------------------------------------------------------------- caching ----
 
 export interface CacheSettings {

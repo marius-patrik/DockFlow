@@ -1,6 +1,9 @@
 import type { OutboxEvent } from '@dockflow/client/db/audit-schema';
 import type { getDb } from '@dockflow/client/db/index';
 import type { AuditOutboxTx } from './audit-outbox';
+import { type OutboxEvent, outboxDeliveries, outboxEvents } from './db/audit-schema';
+import { createDirectClient } from './db/create-direct-client';
+import { getDb } from './db/index';
 import { withSystemActor, withWorkspace } from './workspace-rls';
 
 export interface OutboxRelayConfig {

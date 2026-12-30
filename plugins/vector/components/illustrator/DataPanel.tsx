@@ -30,6 +30,7 @@ import { Sel } from './panel-controls-sel';
  * locally for instant feedback where pixels are not needed.
  */
 export function DataPanel(props: DataPanelProps) {
+  const vectorPrefs = useVectorPreferences();
   const ctx = useDataPanel(props);
   const {
     doc,
@@ -294,15 +295,20 @@ export function DataPanel(props: DataPanelProps) {
         </Button>
         {measure && (
           <p className="text-xs text-muted-foreground">
-            Measure: {formatMeasure(measure.distance, 'mm', 1)} · angle{' '}
-            {measure.angleDeg.toFixed(1)}° · Δ {measure.dx.toFixed(0)}, {measure.dy.toFixed(0)} pt
+            Measure: {formatVectorMeasurement(vectorPrefs, measure.distance)} · angle{' '}
+            {measure.angleDeg.toFixed(1)}° · Δ {formatVectorMeasurement(vectorPrefs, measure.dx)},{' '}
+            {formatVectorMeasurement(vectorPrefs, measure.dy)}
           </p>
         )}
         {selected && (
           <p className="text-xs text-muted-foreground">
-            Info: {selected.name} · {nodeBounds(selected).width.toFixed(0)}×
-            {nodeBounds(selected).height.toFixed(0)} pt at {nodeBounds(selected).x.toFixed(0)},{' '}
-            {nodeBounds(selected).y.toFixed(0)}
+            Info: {selected.name} ·{' '}
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).width)}×
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).height)} at{' '}
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).x)},{' '}
+            {formatVectorMeasurement(vectorPrefs, nodeBounds(selected).y)}
+            {selected.kind === 'text' &&
+              ` · type ${formatVectorMeasurement(vectorPrefs, selected.fontSize, 'type')} (${formatVectorMeasurement(vectorPrefs, selected.fontSize, 'eastAsian')})`}
           </p>
         )}
         <div className="flex flex-wrap gap-1">

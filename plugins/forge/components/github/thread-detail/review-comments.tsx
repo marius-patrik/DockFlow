@@ -1,6 +1,3 @@
-<<<<<<<< HEAD:plugins/forge/components/github/thread-detail/review-comments.tsx
-import { useMutation, useQuery } from '@tanstack/react-query';
-========
 /** Part 1 of 2 — split from ../thread-detail.tsx; entry re-exports all parts. */
 
 import {
@@ -20,33 +17,10 @@ import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/thread-detail/part-01.tsx
 import { cn } from 'cn';
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-<<<<<<<< HEAD:plugins/forge/components/github/thread-detail/review-comments.tsx
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { PanelError } from '@/components/panel-error';
-import { RequiredMark } from '@/components/required-mark';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { isOwnReviewComment } from '@/lib/is-own-review-comment';
-import { useTRPC } from '@/lib/trpc';
-import { CommentCard } from '../comment-card';
-import { CommentComposer } from '../comment-composer';
-import { CommentMinimize } from '../comment-minimize';
-import { githubErrorToast } from '../github-error-toast';
-import { relativeTime } from '../relative-time';
-import { useInvalidateGitHub } from '../use-invalidate-git-hub';
-import { UserChip } from '../user-chip';
-========
 import { isOwnReviewComment, suggestionBlock } from '../../../functions/github-review-threads';
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
@@ -419,7 +393,6 @@ export function InlineCommentForm({
     </div>
   );
 }
->>>>>>>> origin/agent/strangler-database:plugins/forge/components/github/thread-detail/part-01.tsx
 
 export function ReviewComments({
   owner,

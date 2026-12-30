@@ -9,11 +9,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { collectAuditedElements } from '@/lib/accessibility/collect-audited-elements';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
-import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
-import { toggleEditorViewSetting } from '@/lib/editor-options/toggle-editor-view-setting';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { registerCommand, runCommandById } from '@/lib/keybindings';
 import {
@@ -32,18 +28,11 @@ import {
   toggleSecondarySidebar,
 } from '@/lib/layout';
 import { a11yAudit } from '@/lib/measurement/a11y-audit';
-import { requestLineReveal } from '@/lib/outline';
 import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
 import { navigateShellPanelHistory } from '@/lib/panel-history';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
-import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
-import {
-  parseWorkspaceSymbolResults,
-  WORKSPACE_SYMBOL_QUERY,
-} from '@/lib/symbols/parse-workspace-symbol-results';
-import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
 import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import type { AppClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';

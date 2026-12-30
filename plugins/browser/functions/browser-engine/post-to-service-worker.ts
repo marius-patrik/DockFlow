@@ -1,4 +1,4 @@
-import { browserEngineState } from './browser-engine-state';
+import { browserEngineState } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-state';
 
 export function postToServiceWorker(message: unknown) {
   // The panel page ('/') is outside the SW scope ('/scramjet/'), so

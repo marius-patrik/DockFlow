@@ -125,7 +125,7 @@ describe('rlsEnforcementSql', () => {
   test('grants DML to app/panel, revokes internal tables from panel, forces RLS', () => {
     const sql = rlsEnforcementSql(DEFAULT_RLS_ROLE_NAMES);
     expect(sql).toContain(
-      'grant select, insert, update, delete on all tables in schema public to "dockflow_app"',
+      'grant select, insert, update, delete on all tables in schema app, auth, system to "dockflow_app"',
     );
     expect(sql).toContain('grant "dockflow_panel" to "dockflow_app"');
     expect(sql).toContain('force row level security');

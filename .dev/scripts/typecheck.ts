@@ -143,6 +143,7 @@ export const SHARDS: Record<string, string[]> = {
 /** tsconfig.json include roots the shards must jointly cover. */
 export const FULL_INCLUDE = [
   'packages',
+  'plugins',
   '.dev/scripts',
   '.dev/tests',
   'rsbuild.config.ts',

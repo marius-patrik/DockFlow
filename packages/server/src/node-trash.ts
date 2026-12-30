@@ -1,18 +1,3 @@
-import {
-  blenderScenes,
-  cadDesigns,
-  diagrams,
-  docUpdates,
-  documentStates,
-  docVersions,
-  fileVersions,
-  illustratorDocuments,
-  mediaDerivatives,
-  nodes,
-  presentations,
-  searchChunks,
-  sheetWorkbooks,
-} from '@dockflow/client/db/schema';
 import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
 import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
 import {
@@ -373,7 +358,7 @@ async function purgeNodeIds(db: Db, rootIds: readonly string[]): Promise<NodePur
     await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
     const chunks = await tx
       .delete(searchChunks)
-      .where(inArray(searchChunks.entityId, ids))
+      .where(inArray(searchChunks.nodeId, ids))
       .returning({ id: searchChunks.id });
     const files = await tx
       .delete(fileVersions)

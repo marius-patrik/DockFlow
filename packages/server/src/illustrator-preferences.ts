@@ -70,6 +70,8 @@ export const illustratorPreferencesProcedures = {
             blackDisplay: richBlack(prefs, 'display'),
             blackExport: richBlack(prefs, 'export'),
             quota: scratchQuotaCheck(prefs, input.usedMb ?? 0),
+            hyphenation: vectorHyphenation(prefs, { hyphenate: false, language: 'en' }),
+            pluginsFolder: vectorPluginsFolder(prefs),
             converted: input.convert
               ? convertUnit(input.convert.value, input.convert.from, input.convert.to)
               : null,

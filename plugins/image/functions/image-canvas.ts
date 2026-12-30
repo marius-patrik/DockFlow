@@ -537,3 +537,106 @@ export function documentTabLabel(input: {
   if (input.cloudState !== 'local') marks.push(input.cloudState);
   return `${parts[0]} (${marks.join(', ')})`;
 }
+
+/**
+ * Navigator (§2): thumbnail fit, view-box drag/resize and the zoom
+ * slider. The panel view model is `zoom` as a multiplier over the
+ * fit-to-viewport scale plus a centre pan in screen px; the helpers
+ * below convert between that model, absolute zoom (1 = 100%, one
+ * document pixel per screen pixel, as Photoshop reports it) and
+ * document coordinates, so the navigator, status bar and canvas can
+ * never disagree about what is visible.
+ */
+
+/** Fit scale: screen px per document px when the whole document fits. */
+export function canvasFitScale(document: CanvasSize, viewport: CanvasSize): number {
+  const doc = positiveSize(document);
+  const view = positiveSize(viewport);
+  return Math.min(view.width / doc.width, view.height / doc.height);
+}
+
+/** Absolute zoom for a panel view zoom at a given fit scale. */
+export function canvasAbsoluteZoom(viewZoom: number, fitScale: number): number {
+  return clampCanvasZoom(finiteOr(viewZoom, 1) * Math.max(0.000001, finiteOr(fitScale, 1)));
+}
+
+/** Panel view zoom that yields `absoluteZoom` at a given fit scale. */
+export function canvasViewZoomForAbsolute(absoluteZoom: number, fitScale: number): number {
+  return clampCanvasZoom(clampCanvasZoom(absoluteZoom) / Math.max(0.000001, finiteOr(fitScale, 1)));
+}
+
+/** Navigator thumbnail size: document aspect fitted inside `max`. */
+export function navigatorThumbnailSize(document: CanvasSize, max: CanvasSize): CanvasSize {
+  const doc = positiveSize(document);
+  const box = positiveSize(max);
+  const scale = Math.min(box.width / doc.width, box.height / doc.height);
+  return {
+    width: Math.max(1, Math.round(doc.width * scale)),
+    height: Math.max(1, Math.round(doc.height * scale)),
+  };
+}
+
+/**
+ * Pan that centres `point` (document px, clamped into the document)
+ * in the viewport at `effectiveScale` screen px per document px.
+ * This is the navigator view-box drag: wherever the box is dragged,
+ * its centre lands under the pointer.
+ */
+export function navigatorPanForPoint(
+  document: CanvasSize,
+  effectiveScale: number,
+  point: { x: number; y: number },
+): { panX: number; panY: number } {
+  const doc = positiveSize(document);
+  const scale = Math.max(0.000001, finiteOr(effectiveScale, 1));
+  const x = Math.min(doc.width, Math.max(0, finiteOr(point.x, doc.width / 2)));
+  const y = Math.min(doc.height, Math.max(0, finiteOr(point.y, doc.height / 2)));
+  return { panX: (doc.width / 2 - x) * scale, panY: (doc.height / 2 - y) * scale };
+}
+
+/**
+ * View zoom from resizing the navigator view box: `visibleFraction`
+ * is the share of the document width the box should cover (dragging
+ * the box corner), so the effective scale is the viewport width over
+ * that share of the document. Fractions at or above 1 mean the whole
+ * document is visible and zoom out no further than fit.
+ */
+export function navigatorViewZoomForBoxFraction(
+  document: CanvasSize,
+  viewport: CanvasSize,
+  visibleFraction: number,
+): number {
+  const doc = positiveSize(document);
+  const view = positiveSize(viewport);
+  const fraction = Math.min(1, Math.max(0.0001, finiteOr(visibleFraction, 1)));
+  const effectiveScale = view.width / (doc.width * fraction);
+  return canvasViewZoomForAbsolute(effectiveScale, canvasFitScale(doc, view));
+}
+
+/**
+ * Navigator zoom slider: logarithmic across the full 0.1%–12800%
+ * absolute range, so equal slider travel means equal zoom ratios.
+ * Position is 0..1; the pair round-trips.
+ */
+export function navigatorSliderZoom(position: number): number {
+  const clamped = Math.min(1, Math.max(0, finiteOr(position, 0)));
+  const ratio = CANVAS_ZOOM_MAX / CANVAS_ZOOM_MIN;
+  return clampCanvasZoom(CANVAS_ZOOM_MIN * ratio ** clamped);
+}
+
+export function navigatorZoomSliderPosition(absoluteZoom: number): number {
+  const ratio = CANVAS_ZOOM_MAX / CANVAS_ZOOM_MIN;
+  return Math.log(clampCanvasZoom(absoluteZoom) / CANVAS_ZOOM_MIN) / Math.log(ratio);
+}
+
+/**
+ * Navigator view-box colour from the stored guides/grid preference
+ * (one configurable colour for canvas extras); junk falls back to
+ * the Photoshop-style red so the box is always visible.
+ */
+export function resolveNavigatorBoxColour(preferences: unknown): string {
+  const guides = (preferences as { guidesGridSlices?: { guideColour?: unknown } } | null)
+    ?.guidesGridSlices;
+  const colour = guides?.guideColour;
+  return typeof colour === 'string' && /^#[0-9a-f]{6}$/i.test(colour) ? colour : '#ff0000';
+}

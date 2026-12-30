@@ -39,7 +39,6 @@ import { withSimulationSetupsForProject } from '@/lib/kicad/with-simulation-setu
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
 import { KICAD_SIMULATION_SETUPS_KEY } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
-} from '@dockflow/plugin-pcb/functions/spice';
 import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -48,7 +47,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useTRPC } from '@/lib/trpc';
-} from '../../functions/spice';
 import { getPcbHost } from '../pcb-host/get-pcb-host';
 
 type AnalysisKind = SimAnalysis['kind'];

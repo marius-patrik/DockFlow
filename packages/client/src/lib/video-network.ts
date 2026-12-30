@@ -5,6 +5,8 @@
  * No I/O here — fetching lives in packages/server/src/video-network.ts behind
  * the SSRF guard; ffmpeg relaying lives there too.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+
 export type StreamKind =
   | 'hls'
   | 'dash'

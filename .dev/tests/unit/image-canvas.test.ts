@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
 import {
   birdsEyeCanvasZoom,
+  canvasAbsoluteZoom,
+  canvasFitScale,
   canvasPixelGridVisible,
   canvasScreenModeChrome,
   canvasSizeAnchorOffset,
   canvasStatusReadout,
+  canvasViewZoomForAbsolute,
   canvasVisibleRect,
   canvasZoomStep,
   checkerboardCell,
@@ -20,12 +23,18 @@ import {
   gridLinePositions,
   guideLayoutPositions,
   moveGuide,
+  navigatorPanForPoint,
+  navigatorSliderZoom,
+  navigatorThumbnailSize,
   navigatorViewBox,
+  navigatorViewZoomForBoxFraction,
+  navigatorZoomSliderPosition,
   nextCanvasScreenMode,
   normalizeCanvasExtras,
   normalizeViewRotation,
   parseCanvasZoomPercent,
   printSizeCanvasZoom,
+  resolveNavigatorBoxColour,
   revealAllBounds,
   rulerReading,
   scrubbyCanvasZoom,
@@ -234,5 +243,79 @@ describe('image canvas surfaces (§2, PLAN 94)', () => {
         cloudState: 'synced',
       }),
     ).toBe('poster.psd* (RGB/16, 3 artboards, synced)');
+  });
+});
+
+describe('image navigator surface (§2, PLAN 63)', () => {
+  test('navigator fit scale and absolute/view zoom convert both ways', () => {
+    const doc = { width: 1000, height: 500 };
+    const viewport = { width: 800, height: 800 };
+    expect(canvasFitScale(doc, viewport)).toBe(0.8);
+    // Fit view (zoom 1) shows the document at 80% absolute.
+    expect(canvasAbsoluteZoom(1, 0.8)).toBe(0.8);
+    expect(canvasViewZoomForAbsolute(1, 0.8)).toBe(1.25);
+    expect(canvasAbsoluteZoom(canvasViewZoomForAbsolute(2, 0.8), 0.8)).toBe(2);
+    expect(canvasViewZoomForAbsolute(1000, 0.8)).toBe(128);
+  });
+
+  test('navigator thumbnail keeps document aspect inside its box', () => {
+    expect(
+      navigatorThumbnailSize({ width: 1000, height: 500 }, { width: 192, height: 192 }),
+    ).toEqual({
+      width: 192,
+      height: 96,
+    });
+    expect(
+      navigatorThumbnailSize({ width: 500, height: 1000 }, { width: 192, height: 192 }),
+    ).toEqual({
+      width: 96,
+      height: 192,
+    });
+  });
+
+  test('navigator drag centres the pointed document point', () => {
+    const doc = { width: 1000, height: 500 };
+    // Centre point needs no pan; a point left of centre pans right.
+    expect(navigatorPanForPoint(doc, 2, { x: 500, y: 250 })).toEqual({ panX: 0, panY: 0 });
+    expect(navigatorPanForPoint(doc, 2, { x: 250, y: 250 })).toEqual({ panX: 500, panY: 0 });
+    // Out-of-document pointers clamp to the edge, never beyond.
+    expect(navigatorPanForPoint(doc, 1, { x: -50, y: 9999 })).toEqual({ panX: 500, panY: -250 });
+    // The centred point is the middle of the visible rect it produces.
+    const pan = navigatorPanForPoint(doc, 2, { x: 250, y: 125 });
+    const visible = canvasVisibleRect(doc, { width: 400, height: 400 }, 2, pan);
+    expect(visible.x + visible.width / 2).toBe(250);
+    expect(visible.y + visible.height / 2).toBe(125);
+  });
+
+  test('navigator view-box resize zooms to the dragged fraction', () => {
+    const doc = { width: 1000, height: 500 };
+    const viewport = { width: 800, height: 800 };
+    // Whole document visible = fit view zoom 1; half width doubles it.
+    expect(navigatorViewZoomForBoxFraction(doc, viewport, 1)).toBe(1);
+    expect(navigatorViewZoomForBoxFraction(doc, viewport, 0.5)).toBe(2);
+    expect(navigatorViewZoomForBoxFraction(doc, viewport, 0.25)).toBe(4);
+    // Dragging past the thumbnail never zooms out beyond fit.
+    expect(navigatorViewZoomForBoxFraction(doc, viewport, 2)).toBe(1);
+  });
+
+  test('navigator zoom slider is logarithmic and round-trips', () => {
+    expect(navigatorSliderZoom(0)).toBe(0.001);
+    expect(navigatorSliderZoom(1)).toBe(128);
+    expect(navigatorZoomSliderPosition(0.001)).toBe(0);
+    expect(navigatorZoomSliderPosition(128)).toBe(1);
+    for (const zoom of [0.01, 0.5, 1, 4, 32]) {
+      expect(navigatorSliderZoom(navigatorZoomSliderPosition(zoom))).toBeCloseTo(zoom, 10);
+    }
+    // Equal travel, equal ratio: midpoint is the geometric mean.
+    expect(navigatorSliderZoom(0.5)).toBeCloseTo(Math.sqrt(0.001 * 128), 10);
+  });
+
+  test('navigator box colour follows the guides preference, junk falls back', () => {
+    expect(resolveNavigatorBoxColour({ guidesGridSlices: { guideColour: '#00ffff' } })).toBe(
+      '#00ffff',
+    );
+    expect(resolveNavigatorBoxColour({ guidesGridSlices: { guideColour: 'red' } })).toBe('#ff0000');
+    expect(resolveNavigatorBoxColour(undefined)).toBe('#ff0000');
+    expect(resolveNavigatorBoxColour(null)).toBe('#ff0000');
   });
 });

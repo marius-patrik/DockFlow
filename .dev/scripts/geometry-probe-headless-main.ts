@@ -6,6 +6,7 @@ import { GEOMETRY_DENSITIES } from './geometry-probe-headless';
 import { collectStableInput } from './geometry-probe-headless-collect-stable-input';
 import { reportResult } from './geometry-probe-headless-report-result';
 import { signInWithTestAccount } from './geometry-probe-headless-sign-in-with-test-account';
+import { waitForSeededProfileApplied } from './geometry-probe-headless-wait-for-seeded-profile-applied';
 import { parseGeometryArgs } from './parse-geometry-args';
 import { profileSeedSettings } from './profile-seed-settings';
 import { pwtestDir } from './pwtest-dir';
@@ -61,6 +62,7 @@ export async function main(): Promise<void> {
         .locator('[data-shell-region]')
         .first()
         .waitFor({ state: 'attached', timeout: 60_000 });
+      if (pass.profileId) await waitForSeededProfileApplied(page, pass.id, pass.profileId);
       const input = await collectStableInput(page);
       if (!input) throw new Error(`geometry-probe ${pass.id}: shell never became measurable`);
       const shot = path.join(args.screenshotDir, `${pass.id}.png`);

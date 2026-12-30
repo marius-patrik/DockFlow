@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { convertColorCustomizations } from './convert-color-customizations';
 import { parseJsonc } from './parse-jsonc';

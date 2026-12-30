@@ -108,7 +108,7 @@ try {
 
   const columns = await pool.query<{ column_name: string }>(
     'select column_name from information_schema.columns ' +
-      "where table_schema = 'public' and table_name = 'workspaces' " +
+      "where table_schema = 'app' and table_name = 'workspaces' " +
       "and column_name in ('kind', 'storage_bytes') order by column_name",
   );
   check(
@@ -124,7 +124,7 @@ try {
 
   const tables = await pool.query<{ count: string }>(
     'select count(*)::text as count from information_schema.tables ' +
-      "where table_schema = 'public' and table_type = 'BASE TABLE'",
+      "where table_schema in ('app','auth','system') and table_type = 'BASE TABLE'",
   );
   check(
     'replayed schema carries the app tables',

@@ -11,6 +11,7 @@ import { normalizePlaylistDetails } from '@dockflow/client/lib/normalize-playlis
 import { tasteProfile } from '@dockflow/client/lib/taste-profile';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicPlaylists } from './db/schema';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';
 import { ownedTrackIds } from './music/owned-track-ids';
 import { protectedProcedure } from './procedure';

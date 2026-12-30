@@ -378,25 +378,6 @@ scripting/add-on surface — inside the Dockflow shell (titlebar toolbar,
 context menus, keybinding registry, omnibar, per-account persistence),
 with authoritative processing on the server per ADR-0017.
 
-## Current state (audit, 2026-12-27)
-
-- `three` 0.180 + `@types/three`, `@react-three/fiber` 9 and
-  `@react-three/drei` 10 are already dependencies, used by React Bits
-  vendor components (ModelViewer with glTF/FBX/OBJ loaders, BlobCursor,
-  Lanyard). The shell bundle stays clean because those components load
-  lazily; a 3D editor panel follows the same lazy-chunk rule.
-- Panels register toolbar/context/keybinding/omnibar contributions;
-  content-only panels with in-panel sidebars/inspectors are the
-  established shape (Document, Diagram).
-- Server: Bun + tRPC + Postgres (embedded cluster) + websocket; heavy
-  work (pandoc/Typst/pdf) already runs server-side with job-style
-  request/response. Binary payloads travel base64 over tRPC today;
-  the terminal proves binary websocket frames for latency paths.
-- The VM has CPU only for rendering purposes; a configured Mac browser is
-  the GPU surface. Dev client reaches the Mac over a reverse SSH tunnel
-  (terminal echo RTT measured 1–10 ms on the VM side; tunnel adds its
-  own round trip on top).
-
 ## 1. Panel contract
 
 - Panel id `blender:<sceneId>`; one panel per open scene, several panels

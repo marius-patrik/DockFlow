@@ -29,6 +29,7 @@ import { createBackup } from './create-backup';
 import { executeRestore } from './execute-restore';
 import { parseDbUrl } from './parse-db-url';
 import { planRestore } from './plan-restore';
+import { buildDrillStatus, writeDrillStatus } from './recovery-core';
 
 const failures: string[] = [];
 function check(name: string, ok: boolean, detail = ''): void {

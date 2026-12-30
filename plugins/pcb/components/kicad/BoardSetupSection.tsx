@@ -294,7 +294,8 @@ export function BoardSetupSection({
       <p className="mt-2 text-xs text-muted-foreground">
         {stats.pads} pads · {stats.drillCount} drills ({stats.drillSizesMm.join('/')}mm) ·{' '}
         {stats.trackLengthMm.toFixed(1)}mm tracks ·{' '}
-        {formatPercentPoints(stats.connectivityPercent, i18n.language, 0)} connected
+        {formatPercentPoints(stats.connectivityPercent, getShellHost().language() ?? 'en', 0)}{' '}
+        connected
         {stats.outlineAreaMm2 !== null ? ` · ${stats.outlineAreaMm2.toFixed(0)}mm²` : ''}
       </p>
     </div>

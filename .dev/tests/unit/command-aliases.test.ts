@@ -12,7 +12,6 @@ import { resolveCommandId } from '@/lib/resolve-command-id';
 import { runCommandById } from '@/lib/run-command-by-id';
 import { setBindingOverrides } from '@/lib/set-binding-overrides';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { VSCODE_COMMAND_ALIASES } from '@/lib/vscode-command-aliases';
 
 describe('command aliases', () => {
   test('alias runs target, resolves ids, appears in listCommands', () => {

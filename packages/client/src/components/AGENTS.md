@@ -1,6 +1,6 @@
 # packages/client/src/components — agent notes
 
-Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
+Root rules: [`../../../../.agents/AGENTS.md`](../../../../.agents/AGENTS.md) (binding).
 This file adds only component-local gotchas; keep it short.
 
 Form follows function.

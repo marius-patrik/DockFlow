@@ -1,23 +1,3 @@
-<<<<<<<< HEAD:plugins/3d/functions/sculpt/apply-sculpt-stroke.ts
-import { brushTextureWeight } from '@/lib/blender/brush-texture-weight';
-import { collapseShortEdges } from '@/lib/blender/collapse-short-edges';
-import { dynamicTopology } from '@/lib/blender/dynamic-topology';
-import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types/object-types';
-import { strokeDabs } from '@/lib/blender/stroke-dabs';
-import { syncMultiresAfterEdit } from '@/lib/blender/sync-multires-after-edit';
-import { faceCentroid } from '../face-centroid';
-import { cloneSculptMesh } from './clone-sculpt-mesh';
-import { dot } from './dot';
-import { neighborLists } from './neighbor-lists';
-import { normalizeSculptBrush } from './normalize-sculpt-brush';
-import { sculptFalloffWeight } from './sculpt-falloff-weight';
-import { sculptPressureResponse } from './sculpt-pressure-response';
-import { clamp, type SculptBrush, type SculptDab, type SculptData } from './sculpt-types';
-import { stabilizeStroke } from './stabilize-stroke';
-import { sub } from './sub';
-import { symmetryDabs } from './symmetry-dabs';
-import { vertexNormals } from './vertex-normals';
-========
 /** Part 2 of 3 — split from ../sculpt.ts; entry re-exports all parts. */
 
 import { faceCentroid } from '../mesh-geometry';
@@ -40,7 +20,6 @@ import {
   symmetryDabs,
   vertexNormals,
 } from './part-01';
->>>>>>>> origin/agent/strangler-database:plugins/3d/functions/sculpt/part-02.ts
 
 /** Apply one brush stroke. Returns a new mesh; input is untouched. */
 export function applySculptStroke(

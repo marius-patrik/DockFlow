@@ -1,4 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { fontGlyphIcon } from '@dockflow/plugin-code/functions/vscode-format/font-glyph-icon';
+import { hidesExplorerArrows } from '@dockflow/plugin-code/functions/vscode-format/hides-explorer-arrows';
+import { iconThemeFontFaces } from '@dockflow/plugin-code/functions/vscode-format/icon-theme-font-faces';
+import { parseVsCodeIconTheme } from '@dockflow/plugin-code/functions/vscode-format/parse-vscode-icon-theme';
+import { serializeVsCodeFileIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-file-icon-theme';
+import { serializeVsCodeProductIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-product-icon-theme';
 import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';
 import { unzipFiles } from '@/lib/unzip-files';
 import { fontGlyphIcon } from '@/lib/vscode-format/font-glyph-icon';

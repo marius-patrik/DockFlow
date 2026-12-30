@@ -23,6 +23,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { runCommand } from './music/run-command';
 import { TRANSCODE_CACHE_DIR } from './music-offline';
 import { protectedProcedure } from './procedure';

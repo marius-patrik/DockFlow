@@ -177,7 +177,7 @@ async function runAnalysisQueue(userId: string, trackIds: number[], job: Analysi
       .from(musicTracks)
       .where(and(eq(musicTracks.id, trackId), eq(musicTracks.userId, userId)))
       .limit(1);
-    if (!track || track.residency !== 'server' || !track.location) {
+    if (track?.residency !== 'server' || !track.location) {
       job.skipped++;
       job.done++;
       continue;

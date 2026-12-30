@@ -1,3 +1,13 @@
+/**
+ * Quality zero gates: defect counts must be zero in CI (2026-12-29: drop ratchets, CI requires zero). No baselines — a
+ * nonzero count is a TODO item to fix, not a number to pin. Scope:
+ * packages/client/src/ minus vendored hairline/react-bits.
+ *
+ * Usage: bun .dev/scripts/ratchets.ts
+ * Scope covers client, lib and server source (2026-12-30 row-2
+ * audit: server measured zero on every pattern, so the gate
+ * extends there instead of leaving the server unscanned).
+ */
 import path from 'node:path';
 import type { BiomeIgnoreEntry } from './biome-ignore-allowlist';
 import { measureBiomeIgnores } from './measure-biome-ignores';

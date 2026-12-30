@@ -12,6 +12,8 @@ export interface PendingSyncConflict {
   local: Record<string, unknown>;
   server: Record<string, unknown>;
   serverUpdatedAt: string;
+  /** Server record version at conflict time (§10), when known. */
+  serverVersion?: number | null;
   entries: SettingsConflictEntry[];
 }
 

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { setCurrentAccount } from '@dockflow/lib/account-epoch';
 import { buildBackupExport } from '@/lib/backup/build-backup-export';
 import { restoreBackupEntries } from '@/lib/backup/restore-backup-entries';
 import { verifyBackupRestore } from '@/lib/backup/verify-backup-restore';

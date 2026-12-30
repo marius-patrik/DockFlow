@@ -1,4 +1,4 @@
-import type { SitePermissions } from './site-permission-keys';
+import type { SitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
 
 /** Permissions-Policy `allow` value for the proxied page iframe. */
 export function iframeAllow(permissions: SitePermissions): string {

@@ -27,6 +27,8 @@ describe('pdf helpers', () => {
       id: 7,
       uuidId: null,
       userId: 'user-1',
+      workspaceId: '00000000-0000-7000-8000-000000000001',
+      nodeId: '00000000-0000-7000-8000-000000000002',
       fileKey: 'doc.pdf',
       page: 3,
       type: 'highlight',

@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { singleHunkPatch, splitFileDiff } from '../../../packages/client/src/lib/diff-hunks';
 import {
   issueBranchName,
   parseGithubRemote,

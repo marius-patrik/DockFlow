@@ -12,6 +12,7 @@ import {
 } from '@dockflow/lib/components/ui/select';
 import { Switch } from '@dockflow/lib/components/ui/switch';
 import { PANEL_IDS } from '@dockflow/lib/panel-ids';
+import type { WindowRule } from '@dockflow/lib/window-manager/window-rules';
 import {
   matchWindowRule,
   SNAP_ZONES,

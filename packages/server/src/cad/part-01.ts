@@ -1,11 +1,10 @@
 /** cad router procedures, part 1 of 4 — merged by ../cad.ts. */
 
-import { cadDesigns } from '@dockflow/client/db/schema';
 import { explodeAssembly } from '@dockflow/client/lib/cad/assembly';
 import { enrichBodyResults } from '@dockflow/client/lib/cad/bodies';
-import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
+import { CAD_COLLAB_PREFIX } from '@dockflow/client/lib/cad/collaboration';
 import { splitDecalAcrossChain } from '@dockflow/client/lib/cad/decal-chain';
-import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/documents';
+import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
 import { GENERATIVE_METHODS } from '@dockflow/client/lib/cad/generative';
 import {
   configurationsFromCsv,
@@ -33,7 +32,7 @@ import {
   probeResult,
   SIMULATION_STUDY_TYPES,
 } from '@dockflow/client/lib/cad/simulation';
-import { isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
+import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
 import type {
   CadConstraint,
   CadDesign,
@@ -41,10 +40,10 @@ import type {
   CadRecomputeResult,
   CadSimulationStudy,
 } from '@dockflow/client/lib/cad-types';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, lt, or } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { assemblyRequest, hasAssembly } from '../cad-assembly';
@@ -62,10 +61,14 @@ import {
   simulationStudyInput,
 } from '../cad-input';
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
-import { cadKeysetPage } from '../cad-keyset-page';
+import { syncCadProject } from '../cad-project-metadata';
 import { snapshotCadVersion } from '../cad-versioning';
-import { decodeKeysetCursor } from '../decode-keyset-cursor';
-import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { creatorKeysetPage } from '../creator-keyset-page';
+import { CREATOR_PAGE_DEFAULT, creatorListInput } from '../creator-list-input';
+import { creatorListWhere } from '../creator-list-where';
+import { cadDesigns } from '../db/schema';
+import { decodeCreatorCursor } from '../decode-creator-cursor';
+import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';
 import { solveSketchPlanegcs } from './planegcs-solve';
 import {
@@ -96,72 +99,49 @@ export const cadProceduresPart01 = {
       return { installed: false, kernel: null };
     }
   }),
-  list: protectedProcedure
-    .input(
-      z
-        .object({
-          cursor: z.string().min(1).max(512).optional(),
-          limit: z.number().int().min(1).max(100).optional(),
-        })
-        .optional(),
-    )
-    .query(async ({ ctx, input }) => {
-      // Keyset pagination on (updated_at, id) desc (database.md
-      // §22): no OFFSET, so concurrent saves cannot shift a page.
-      // Rows carry their full design JSON, so the page cap is 100.
-      const limit = input?.limit ?? 50;
-      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
-      const cursorId = cursor ? Number(cursor.id) : null;
-      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
-      }
-      const db = requireDb();
-      const rows = await db
-        .select()
-        .from(cadDesigns)
-        .where(
-          and(
-            eq(cadDesigns.userId, ctx.session.user.id),
-            cursor
-              ? or(
-                  lt(cadDesigns.updatedAt, new Date(cursor.createdAt)),
-                  and(
-                    eq(cadDesigns.updatedAt, new Date(cursor.createdAt)),
-                    lt(cadDesigns.id, cursorId as number),
-                  ),
-                )
-              : undefined,
-          ),
-        )
-        .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id))
-        .limit(limit + 1);
-      const trashed = await trashedNodeSourceIds(db, {
-        ownerId: ctx.session.user.id,
-        kind: 'cad',
-        sourceIds: rows.map((row) => row.id),
-      });
-      const hidden = new Set(
-        rows
-          .filter(
-            (row) =>
-              trashed.has(row.id) ||
-              row.name.startsWith(CAD_RECOVERY_PREFIX) ||
-              isCadVersionRowName(row.name) ||
-              isCadCollabRowName(row.name) ||
-              normalizeCadDocumentMeta((row.document as CadDesign)?.documentMeta).trashedAt,
-          )
-          .map((row) => row.id),
-      );
-      const page = cadKeysetPage(rows, limit, hidden);
-      return {
-        items: page.items.map((row) => ({
-          id: row.id,
-          name: row.name,
-          updatedAt: row.updatedAt.toISOString(),
-        })),
-        nextCursor: page.nextCursor,
-      };
-    }),
+  // Keyset page (§22): (updated_at, id) desc, trashed
+  // identity rows anti-joined in SQL before paging, hidden
+  // recovery/version/collab rows and meta-trashed designs
+  // excluded in the same WHERE, { items, nextCursor }; the
+  // panel walks every page.
+  list: protectedProcedure.input(creatorListInput).query(async ({ ctx, input }) => {
+    const db = requireDb();
+    const limit = input?.limit ?? CREATOR_PAGE_DEFAULT;
+    const rows = await db
+      .select({
+        id: cadDesigns.id,
+        name: cadDesigns.name,
+        updatedAt: cadDesigns.updatedAt,
+      })
+      .from(cadDesigns)
+      .where(
+        and(
+          creatorListWhere({
+            userId: cadDesigns.userId,
+            updatedAt: cadDesigns.updatedAt,
+            id: cadDesigns.id,
+            ownerId: ctx.session.user.id,
+            kind: 'cad',
+            cursor: decodeCreatorCursor(input?.cursor),
+          }),
+          sql`not starts_with(${cadDesigns.name}, ${CAD_RECOVERY_PREFIX})`,
+          sql`not starts_with(${cadDesigns.name}, ${CAD_COLLAB_PREFIX})`,
+          sql`${cadDesigns.name} !~ ${`^${CAD_VERSION_PREFIX}[0-9]+:[0-9]+$`}`,
+          sql`coalesce(${cadDesigns.document} -> 'documentMeta' ->> 'trashedAt', '') = ''`,
+        ),
+      )
+      .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id))
+      .limit(limit + 1);
+    const page = creatorKeysetPage(rows, limit);
+    return {
+      items: page.items.map((row) => ({
+        id: row.id,
+        name: row.name,
+        updatedAt: row.updatedAt.toISOString(),
+      })),
+      nextCursor: page.nextCursor,
+    };
+  }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ ctx, input }) => {
@@ -179,10 +159,15 @@ export const cadProceduresPart01 = {
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'cad',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row?.id,
+        name: row?.name,
       });
-      await snapshotCadVersion(ctx.session.user, row!.id, input.document as CadDesign, {
+      await syncCadProject(db, {
+        ownerId: ctx.session.user.id,
+        cadDesignId: row?.id,
+        document: row?.document,
+      });
+      await snapshotCadVersion(ctx.session.user, row?.id, input.document as CadDesign, {
         source: 'save',
       });
       return toClient(row!);
@@ -218,6 +203,11 @@ export const cadProceduresPart01 = {
         kind: 'cad',
         sourceId: row.id,
         name: row.name,
+      });
+      await syncCadProject(db, {
+        ownerId: row.userId,
+        cadDesignId: row.id,
+        document: row.document,
       });
       if (input.document !== undefined) {
         await snapshotCadVersion(

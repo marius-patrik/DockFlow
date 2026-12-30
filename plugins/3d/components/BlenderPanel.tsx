@@ -53,6 +53,7 @@ import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import type { VolumePreset } from '@/lib/blender/evaluate-volume';
 import { extractWorkspaceLayout } from '@/lib/blender/extract-workspace-layout';
+import {
   BLENDER_LAYOUT_MIRROR_KEY,
   defaultBlenderLayoutSettings,
   parseBlenderLayoutSettings,
@@ -69,12 +70,14 @@ import type {
   Vec3,
 } from '@/lib/blender/scene-types';
 import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
+import {
   BLENDER_WORKSPACE_LAYOUT_MIRROR_KEY,
   parseBlenderWorkspaceLayout,
 } from '@/lib/blender/workspace-layout-settings';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { fetchAllBlenderPages } from '@/lib/fetch-all-blender-pages';
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
+import {
   BLENDER_LAYOUT_SETTINGS_KEY,
   BLENDER_WORKSPACE_LAYOUT_KEY,
 } from '@/lib/profile-sync/synced-setting-keys';
@@ -83,7 +86,6 @@ import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { BlenderObjectProperties } from './BlenderObjectProperties';
 import { BlenderSceneProperties } from './BlenderSceneProperties';
-} from './blender/BlenderViewport';
 import { EditModeSidebar } from './blender/EditModeSidebar';
 import { useBlenderToolbar } from './useBlenderToolbar';
 

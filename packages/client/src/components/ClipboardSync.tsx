@@ -1,3 +1,4 @@
+import { setCurrentAccount } from '@dockflow/lib/account-epoch';
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
 import {

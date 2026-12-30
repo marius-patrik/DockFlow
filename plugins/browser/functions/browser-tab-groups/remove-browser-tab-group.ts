@@ -1,4 +1,4 @@
-import type { BrowserTabGroupsState } from './browser-tab-group';
+import type { BrowserTabGroupsState } from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
 
 /** Delete a group; its tabs become ungrouped (tabs themselves stay open). */
 export function removeBrowserTabGroup(

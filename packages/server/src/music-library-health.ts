@@ -19,6 +19,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { OBJECTS_DIR } from './music/music-store-constants';
 import { probeAudio } from './music/probe-audio';
 import { protectedProcedure } from './procedure';

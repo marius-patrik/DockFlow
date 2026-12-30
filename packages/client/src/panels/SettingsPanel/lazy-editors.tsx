@@ -34,3 +34,12 @@ export const PluginsSettings = lazy(() =>
     default: module.PluginsSettings,
   })),
 );
+export const prefetchPlugins = () => void import('@/components/settings/PluginsSettings');
+export const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
+export const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
+export const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
+export const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
+export const prefetchJsonView = () => {
+  fireAndForget('preload monaco editor module', import('@monaco-editor/react'));
+  fireAndForget('preload monaco module', import('@dockflow/plugin-code/functions/monaco'));
+};

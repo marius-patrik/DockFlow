@@ -129,14 +129,11 @@ export function DatabasePanel() {
       return !open;
     });
 
+  // Keyset list (§22): walk every page, same query key.
   const connections = useQuery({
     queryKey: trpc.db.connections.list.queryKey(),
-    // Page through every saved connection (keyset cursor,
-    // database.md §22) so the panel is never capped at page one.
     queryFn: () =>
-      fetchAllDbConnectionPages((cursor) =>
-        client.db.connections.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
-      ),
+      fetchAllKeysetItems((cursor) => client.db.connections.list.query({ limit: 500, cursor })),
     enabled: Boolean(session),
   });
   const savedConnections = (connections.data ?? []) as SavedConnection[];
