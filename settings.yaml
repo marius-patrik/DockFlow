@@ -71,6 +71,18 @@ sections:
         description: dockflow:// and /link/ write actions ask before running, showing the decoded input. Read actions run immediately; destructive and secret actions always ask.
         type: boolean
         default: true
+      - key: general.dataJobMode
+        label: Export and erasure run mode
+        description: Which actions workspace and account export/erasure offer — run immediately, queue as a background job for large workspaces/accounts, or offer both. Confirmation (slug/email re-type) applies either way.
+        type: select
+        default: both
+        options:
+          - label: Offer both
+            value: both
+          - label: Immediate only
+            value: immediate
+          - label: Background job only
+            value: background
       - key: auth.preferPasskey
         label: Passkey first at sign-in
         description: Offer the passkey before email and password when this server and browser support passkeys. Email sign-in always stays available.

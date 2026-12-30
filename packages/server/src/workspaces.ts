@@ -157,6 +157,7 @@ export const workspacesRouter = t.router({
           ownerId: workspaces.ownerId,
           name: workspaces.name,
           slug: workspaces.slug,
+          kind: workspaces.kind,
           role: workspaceMembers.role,
           createdAt: workspaces.createdAt,
         })
