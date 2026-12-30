@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { composeErrorCopy } from '../../../packages/client/src/lib/microcopy/compose-error-copy';
 import { appDiscovery } from '../../../packages/client/src/lib/personalised-start/app-discovery';
 import { greetingPeriod } from '../../../packages/client/src/lib/personalised-start/greeting-period';
 import { parseUsedApps } from '../../../packages/client/src/lib/personalised-start/parse-used-apps';
 import { recordUsedApps } from '../../../packages/client/src/lib/personalised-start/record-used-apps';
 import { shortcutOfTheDay } from '../../../packages/client/src/lib/personalised-start/shortcut-of-the-day';
+import { composeErrorCopy } from '../../../packages/lib/src/microcopy/compose-error-copy';
 
 describe('composeErrorCopy', () => {
   test('answers what, why, what to do and what was preserved, in order', () => {

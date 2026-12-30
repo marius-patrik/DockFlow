@@ -1,8 +1,8 @@
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { ChevronDownIcon, XIcon } from 'lucide-animated';
 import { ChevronUp } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {

@@ -1,4 +1,4 @@
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { blockToTypst } from './block-to-typst';
 import { inlinesToTypst } from './inlines-to-typst';
 

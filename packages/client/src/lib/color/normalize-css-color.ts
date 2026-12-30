@@ -1,6 +1,4 @@
-import { cssColorToHex } from './css-color-to-hex';
-
-/** Normalise any CSS colour to #rrggbb[aa]; safe fallback if unparseable. */
-export function normalizeCssColor(value: string, fallback: string): string {
-  return cssColorToHex(value) ?? cssColorToHex(fallback) ?? '#000000';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/color/normalize-css-color' in new code. */
+export * from '@dockflow/lib/color/normalize-css-color';

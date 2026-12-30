@@ -33,6 +33,7 @@ export const SHARDS: Record<string, string[]> = {
   components: ['packages/client/src/components'],
   'client-lib': ['packages/client/src/lib'],
   lib: ['packages/lib/src'],
+  plugins: ['plugins'],
   server: ['packages/server/src', 'packages/client/src/db'],
   app: [
     'packages/client/src/panels',
@@ -51,6 +52,7 @@ export const SHARDS: Record<string, string[]> = {
 /** tsconfig.json include roots the shards must jointly cover. */
 export const FULL_INCLUDE = [
   'packages',
+  'plugins',
   '.dev/scripts',
   '.dev/tests',
   'rsbuild.config.ts',

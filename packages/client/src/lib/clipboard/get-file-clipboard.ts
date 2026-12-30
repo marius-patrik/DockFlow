@@ -1,6 +1,4 @@
-import type { FileClipboard } from './clipboard-types';
-import { fileClipboardState } from './file-clipboard-state';
-
-export function getFileClipboard(): FileClipboard | null {
-  return fileClipboardState.current;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/get-file-clipboard' in new code. */
+export * from '@dockflow/lib/clipboard/get-file-clipboard';

@@ -11,7 +11,7 @@ import {
   upsertDiagramComment,
   VISUAL_TEMPLATES,
   type VisualModel,
-} from '../../../packages/client/src/lib/diagram-model';
+} from '@dockflow/plugin-diagram/functions/diagram-model';
 
 const flowchart = VISUAL_TEMPLATES.find((template) => template.name === 'Flowchart')!.model;
 const grouped = VISUAL_TEMPLATES.find((template) => template.name === 'Process with groups')!.model;

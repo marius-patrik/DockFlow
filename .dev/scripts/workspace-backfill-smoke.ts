@@ -6,7 +6,7 @@
  * real stamp trigger (`workspace-stamp-sql.ts`) and the real operator
  * job (`workspace-backfill-job.ts`) against a throwaway embedded
  * PostgreSQL cluster — no production data, nothing outside a temp
- * directory. The 26 registry tables are created in their minimal
+ * directory. The 27 registry tables are created in their minimal
  * shape (id + owner + workspace_id) generated from
  * `WORKSPACE_BACKFILL_TABLES`, so a new registry table is covered the
  * day it is added; full-schema shape is proven by db:push/migrations

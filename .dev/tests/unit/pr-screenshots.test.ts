@@ -61,7 +61,7 @@ describe('PR screenshot surface planning', () => {
       'packages/client/src/panels/FileExplorerPanel.tsx',
       'packages/client/src/panels/GitPanel.tsx',
       'packages/client/src/panels/GitHubPanel.tsx',
-      'packages/client/src/panels/FlowPanel.tsx',
+      'plugins/diagram/components/FlowPanel.tsx',
       'packages/client/src/panels/DatabasePanel.tsx',
       'packages/client/src/panels/ChatPanel.tsx',
       'packages/client/src/panels/BrowserPanel.tsx',

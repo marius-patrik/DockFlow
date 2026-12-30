@@ -1,4 +1,4 @@
-import type { SheetCell } from '@dockflow/client/lib/sheet-model';
+import type { SheetCell } from '@dockflow/plugin-sheet/functions/sheet-model';
 import type ExcelJS from 'exceljs';
 import { excelCellStyle } from './excel-cell-style';
 

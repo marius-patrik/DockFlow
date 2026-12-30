@@ -231,9 +231,25 @@ if (import.meta.main) {
         '../../packages/server/src/db/workspace-backfill-sql'
       );
       const { APPEND_ONLY_SQL } = await import('../../packages/server/src/db/append-only-sql');
+      // Tenant-table RLS policies (rows 9/47) converge on the push
+      // path too: drizzle-kit does not model them, migration 0039
+      // carries the same SQL for production. Idempotent.
+      const { TENANT_RLS_SQL } = await import('../../packages/server/src/db/tenant-rls-sql');
+      // Audit/outbox member-or-system policies (migration 0040)
+      // converge the same way; idempotent.
+      const { AUDIT_OUTBOX_RLS_SQL } = await import(
+        '../../packages/server/src/db/audit-outbox-rls-sql'
+      );
+      // Share-path policies (migration 0041: CAD collaboration
+      // guest/member) converge the same way; idempotent. The
+      // SECURITY DEFINER share helpers ride RLS_HELPERS_SQL above.
+      const { SHARE_RLS_SQL } = await import('../../packages/server/src/db/share-rls-sql');
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
       await pool.query(APPEND_ONLY_SQL);
+      await pool.query(TENANT_RLS_SQL);
+      await pool.query(AUDIT_OUTBOX_RLS_SQL);
+      await pool.query(SHARE_RLS_SQL);
       await pool.query(
         rlsEnforcementSql(
           configuredRoleNames(process.env),

@@ -1,9 +1,11 @@
 import { blobs, clipboardItems } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import type { BlobStore } from './blob-store';
 import { clipboardItemInput } from './clipboard-item-input';
+import { clipboardKeysetPage } from './clipboard-keyset-page';
+import { decodeClipboardCursor } from './decode-clipboard-cursor';
 import { parseClipboardImageDataUrl } from './parse-clipboard-image-data-url';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { resolveBlobStore } from './s3-blob-store';
@@ -72,18 +74,29 @@ async function serializeWithBlob(db: ReturnType<typeof requireDb>, row: Clipboar
 }
 
 export const clipboardRouter = t.router({
+  /**
+   * One keyset page of history (database.md §22), pinned-first
+   * then newest-first on `(pinned, updated_at, id)`; pass the
+   * returned `nextCursor` back as `cursor` for the next page.
+   * The search query narrows in SQL before paging, so a cursor
+   * always resumes inside the same filtered ordering.
+   */
   list: protectedProcedure
     .input(
       z
         .object({
           query: z.string().trim().max(200).optional(),
           limit: z.number().int().min(1).max(500).default(200),
+          cursor: z.string().max(512).optional(),
         })
         .optional(),
     )
     .query(async ({ ctx, input }) => {
       const db = requireDb();
       const query = input?.query;
+      const limit = input?.limit ?? 200;
+      const cursor = input?.cursor ? decodeClipboardCursor(input.cursor) : null;
+      const cursorUpdatedAt = cursor ? new Date(cursor.updatedAt) : null;
       const rows = await db
         .select({
           item: clipboardItems,
@@ -101,6 +114,23 @@ export const clipboardRouter = t.router({
                   ilike(clipboardItems.text, `%${query}%`),
                 )
               : undefined,
+            // Strictly after the cursor tuple in pinned/updatedAt/id
+            // descending order (false < true, so an unpinned cursor
+            // never re-enters the pinned partition).
+            cursor && cursorUpdatedAt
+              ? or(
+                  lt(clipboardItems.pinned, cursor.pinned),
+                  and(
+                    eq(clipboardItems.pinned, cursor.pinned),
+                    lt(clipboardItems.updatedAt, cursorUpdatedAt),
+                  ),
+                  and(
+                    eq(clipboardItems.pinned, cursor.pinned),
+                    eq(clipboardItems.updatedAt, cursorUpdatedAt),
+                    lt(clipboardItems.id, cursor.id),
+                  ),
+                )
+              : undefined,
           ),
         )
         .orderBy(
@@ -108,25 +138,29 @@ export const clipboardRouter = t.router({
           desc(clipboardItems.updatedAt),
           desc(clipboardItems.id),
         )
-        .limit(input?.limit ?? 200);
+        .limit(limit + 1);
       // Bound the response by bytes, not just rows: 500 rows x ~2 MB
-      // payloads would otherwise be a ~1 GB JSON response. Rows are
-      // pinned-first/newest-first, so truncation drops the oldest
-      // unpinned payloads; the client merge is additive, so a truncated
-      // list never deletes local history.
-      const bounded: ClipboardRow[] = [];
-      let bytes = 0;
-      for (const { item, imageContentType, imageSizeBytes } of rows) {
-        // Blob images travel as base64 data URLs on the wire.
-        const imageBytes =
-          item.imageDataUrl?.length ??
-          (imageSizeBytes ? Math.ceil((imageSizeBytes * 4) / 3) + 32 : 0);
-        const size = (item.text?.length ?? 0) + (item.html?.length ?? 0) + imageBytes;
-        if (bounded.length > 0 && bytes + size > MAX_LIST_BYTES) break;
-        bounded.push({ ...item, imageContentType, imageSizeBytes });
-        bytes += size;
-      }
-      return Promise.all(bounded.map(serialize));
+      // payloads would otherwise be a ~1 GB JSON response. The page
+      // helper applies both bounds and mints nextCursor from the
+      // last returned row, so byte truncation resumes exactly
+      // where it stopped instead of dropping the tail.
+      const page = clipboardKeysetPage(
+        rows.map(({ item, imageContentType, imageSizeBytes }) => ({
+          ...item,
+          imageContentType,
+          imageSizeBytes,
+        })),
+        limit,
+        (row) => {
+          // Blob images travel as base64 data URLs on the wire.
+          const imageBytes =
+            row.imageDataUrl?.length ??
+            (row.imageSizeBytes ? Math.ceil((row.imageSizeBytes * 4) / 3) + 32 : 0);
+          return (row.text?.length ?? 0) + (row.html?.length ?? 0) + imageBytes;
+        },
+        MAX_LIST_BYTES,
+      );
+      return { items: await Promise.all(page.items.map(serialize)), nextCursor: page.nextCursor };
     }),
 
   /** Insert, or bump updatedAt when the same content is copied again. */

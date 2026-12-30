@@ -1,4 +1,5 @@
 import { getDb } from '@dockflow/client/db/index';
+import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import { initTRPC, TRPCError } from '@trpc/server';
 import { getAuth, type Session } from './auth';
 import { fetchUpstream } from './fetch-upstream';
@@ -76,17 +77,27 @@ export const protectedProcedure = t.procedure
     }
   })
   .use(({ ctx, next }) => {
-    if (!ctx.session) {
+    const session = ctx.session;
+    if (!session) {
       throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in required' });
     }
-    return next({
-      ctx: {
-        session: ctx.session,
-        headers: ctx.headers,
-        idempotencyKey: ctx.idempotencyKey,
-        requestId: ctx.requestId,
-      },
-    });
+    // RLS principal (database.md §15): the verified session user is
+    // the ambient context for everything downstream — idempotency,
+    // host-access, the procedure body and every helper it calls —
+    // and the pool stamps it transaction-locally on every
+    // statement, so every tenant writer runs under the GUCs with
+    // no per-writer wiring. MCP tool calls enter through the same
+    // middleware with their actor's session.
+    return runWithRlsContext({ userId: session.user.id }, () =>
+      next({
+        ctx: {
+          session,
+          headers: ctx.headers,
+          idempotencyKey: ctx.idempotencyKey,
+          requestId: ctx.requestId,
+        },
+      }),
+    );
   })
   .use(async ({ ctx, next, path, type, meta, getRawInput }) => {
     // Idempotency (database contracts §8): every protected mutation

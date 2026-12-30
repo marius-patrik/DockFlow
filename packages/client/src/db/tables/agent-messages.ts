@@ -14,7 +14,7 @@ import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7PrimaryKey } from '../uuidv7';
-import { workspaceIdColumn } from '../workspace-id-column';
+import { parentWorkspaceIdColumn } from '../workspace-id-column';
 import { conversations } from './conversations';
 
 /**
@@ -48,7 +48,7 @@ export const agentMessages = pgTable(
       .references(() => conversations.id, { onDelete: 'cascade' }),
     // Expand phase (row 9): parent-derived workspace, stamped from the
     // conversation by trigger; composite FK rides the NOT NULL flip.
-    workspaceId: workspaceIdColumn(),
+    workspaceId: parentWorkspaceIdColumn(),
     senderId: text('sender_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),

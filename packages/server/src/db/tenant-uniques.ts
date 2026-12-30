@@ -343,7 +343,8 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     name: 'workspaces_owner_slug_idx',
     columns: ['owner_id', 'slug'],
     disposition: 'tenant-defining',
-    reason: 'the tenant unit itself; slug unique per owner',
+    reason: 'the tenant unit itself; slug unique per owner among live rows (§11)',
+    partialWhere: 'deleted_at is null',
   },
   {
     table: 'workspaces',

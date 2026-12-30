@@ -1,5 +1,4 @@
-/** Clamp a value to a whole volume 0-100; junk becomes `fallback`. */
-export function clampVolume(value: unknown, fallback: number): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
-  return Math.min(100, Math.max(0, Math.round(value)));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/sound-cues/clamp-volume' in new code. */
+export * from '@dockflow/lib/sound-cues/clamp-volume';

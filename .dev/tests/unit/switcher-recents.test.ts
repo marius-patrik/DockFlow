@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { buildSwitcherEntries } from '../../../packages/client/src/lib/switcher/build-switcher-entries';
-import { parseRecentEntities } from '../../../packages/client/src/lib/switcher/parse-recent-entities';
-import { pushRecentEntity } from '../../../packages/client/src/lib/switcher/push-recent-entity';
-import type { RecentEntity } from '../../../packages/client/src/lib/switcher/recent-entity-key';
 import { resolveSwitcherRecentLimit } from '../../../packages/client/src/lib/switcher/resolve-switcher-recent-limit';
+import { parseRecentEntities } from '../../../packages/lib/src/switcher/parse-recent-entities';
+import { pushRecentEntity } from '../../../packages/lib/src/switcher/push-recent-entity';
+import type { RecentEntity } from '../../../packages/lib/src/switcher/recent-entity-key';
 
 const entity = (kind: RecentEntity['kind'], id: string, at = 1): RecentEntity => ({
   kind,

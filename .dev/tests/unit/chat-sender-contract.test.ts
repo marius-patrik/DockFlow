@@ -46,7 +46,7 @@ describe('chat sender contract (§12)', () => {
     const migration = readFileSync(
       path.resolve(
         import.meta.dir,
-        '../../../packages/server/src/db/migrations/0039_chat_sender_uuidv7_contract.sql',
+        '../../../packages/server/src/db/migrations/0045_chat_sender_uuidv7_contract.sql',
       ),
       'utf8',
     );
