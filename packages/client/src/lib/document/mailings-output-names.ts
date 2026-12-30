@@ -106,9 +106,11 @@ export function sanitizeFileNameStem(
   value: string,
   maxLength = MAX_STEM_LENGTH,
 ): { stem: string; reserved: boolean; truncated: boolean } {
-  let stem = value
-    // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control chars is the point
-    .replace(/[<>:\\"/\\|?*\u0000-\u001f\u007f]/g, '-')
+  // Illegal file-name characters and C0/DEL controls become "-"
+  // (controls by code point, so none sits in a regex literal).
+  let stem = [...value.replace(/[<>:"/\\|?*]/g, '-')]
+    .map((char) => (char.charCodeAt(0) <= 0x1f || char.charCodeAt(0) === 0x7f ? '-' : char))
+    .join('')
     .replace(/\s+/g, ' ')
     .replace(/-{2,}/g, '-')
     .replace(/^[\s.-]+|[\s.-]+$/g, '');

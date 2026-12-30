@@ -22,6 +22,7 @@
  * (within a segment), `?` (one non-slash character) and `{a,b}`
  * alternatives.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export type JsonSchemaUrlKind = 'extension-relative' | 'remote';
 
@@ -72,7 +73,12 @@ function classifyUrl(
   if (/^https?:\/\//i.test(url)) {
     try {
       new URL(url);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'classify json schema url',
+        error,
+        'an unparseable schema url is the invalid-url issue returned to the caller',
+      );
       return { code: 'invalid-url', message: `schema url is not a valid URL: ${url}` };
     }
     return { kind: 'remote' };

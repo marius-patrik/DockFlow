@@ -10,6 +10,7 @@
  * the pane and `document.references.*` (auto-MCP) share one contract.
  * The pane UI itself remains separate checklist work.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { normalizeSource, type SourceRecord, type SourceType } from './references';
 
 export const LOOKUP_KINDS = [
@@ -146,7 +147,12 @@ const safeUrl = (v: unknown): string => {
   try {
     const url = new URL(raw);
     return url.protocol === 'http:' || url.protocol === 'https:' ? url.toString() : '';
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'validate lookup result url',
+      error,
+      'an unparseable provider url is dropped as unsafe, which the empty result records',
+    );
     return '';
   }
 };

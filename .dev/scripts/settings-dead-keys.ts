@@ -33,6 +33,7 @@
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
+import { toPosixPath } from './posix-path';
 
 export interface DeadKeyEntry {
   key: string;
@@ -64,7 +65,8 @@ export const NON_CONSUMPTION_PREFIXES: readonly string[] = [
   'packages/client/src/lib/settings-search/',
 ];
 
-export function isNonConsumptionFile(file: string): boolean {
+export function isNonConsumptionFile(rawFile: string): boolean {
+  const file = toPosixPath(rawFile);
   return (
     NON_CONSUMPTION_FILES.has(file) ||
     NON_CONSUMPTION_PREFIXES.some((prefix) => file.startsWith(prefix))
@@ -234,6 +236,7 @@ export function loadAllowlist(root: string): DeadKeyEntry[] {
 
 export function collectSourceFiles(root: string): SourceFile[] {
   return globSync('{packages/{client,lib,server}/src,plugins}/**/*.{ts,tsx}', { cwd: root })
+    .map(toPosixPath)
     .filter((file) => !isNonConsumptionFile(file))
     .map((file) => ({ file, content: readFileSync(path.join(root, file), 'utf8') }));
 }

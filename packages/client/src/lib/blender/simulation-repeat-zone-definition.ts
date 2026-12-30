@@ -16,7 +16,7 @@
  * evaluator can hand straight to `runRepeatZone` /
  * `runSimulationZone`. Skip mirrors Blender: with Skip on, the
  * initial state passes through unchanged for every frame instead
- * of stepping. Fail-closed throughout: any issue means no plan.
+ * of stepping. Fail-closed throughout; any issue means no plan.
  */
 
 import {

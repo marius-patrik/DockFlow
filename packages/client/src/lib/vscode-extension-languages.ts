@@ -16,6 +16,7 @@
  * on-enter rules, folding markers) so editor behaviour comes from the
  * extension's own declaration, not a hardcoded table.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface LanguageIcon {
   light: string;
@@ -444,7 +445,12 @@ function isValidRegExp(source: string): boolean {
   try {
     new RegExp(source);
     return true;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'validate language configuration regexp',
+      error,
+      'a regexp that does not compile is the false answer this check exists to give',
+    );
     return false;
   }
 }

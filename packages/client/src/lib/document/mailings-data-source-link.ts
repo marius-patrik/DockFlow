@@ -11,6 +11,7 @@
  * Reading the source itself stays with the recipient-source engine
  * and the server; this module only decides and describes.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { matchFields, normalizeRecipientTable, type RecipientTable } from './mailings';
 
 export type MergeSourceKind = 'new-list' | 'existing-list' | 'contacts' | 'server';
@@ -175,7 +176,12 @@ export function serializeDataSourceLink(link: MergeDataSourceLink): string {
 export function parseDataSourceLink(text: string): MergeDataSourceLink | null {
   try {
     return normalizeDataSourceLink(JSON.parse(text));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse mailings data source link',
+      error,
+      'unparseable saved link JSON reads as no link, which the reopen flow prompts on',
+    );
     return null;
   }
 }
