@@ -3,6 +3,7 @@ import { checkDatabase } from '@dockflow/client/db/index';
 import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { acpEventsResponse } from './acp';
@@ -265,8 +266,13 @@ const server = Bun.serve<SocketData>({
     if (url.pathname === '/api/diagram/cursors/ws') {
       const session = await getAuth().api.getSession({ headers: request.headers });
       if (!session) return cors(new Response('Sign in required', { status: 401 }));
-      const documentKey = url.searchParams.get('documentKey')?.trim();
+      // No trim/truncate: the room key must byte-match the documentKey
+      // in client frames, or every frame drops on mismatch. Reject
+      // overlong keys explicitly instead of silently shortening them.
+      const documentKey = url.searchParams.get('documentKey');
       if (!documentKey) return cors(new Response('documentKey required', { status: 400 }));
+      if (documentKey.length > DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS)
+        return cors(new Response('documentKey too long', { status: 400 }));
       const upgraded = bunServer.upgrade(request, {
         data: diagramCursorSocketData(
           documentKey,
