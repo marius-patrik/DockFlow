@@ -80,7 +80,7 @@ export function mutationConfig() {
     mutate: [
       'packages/client/src/lib/keychain-crypto.ts',
       'packages/client/src/lib/keychain-crypto/*.ts',
-      'packages/client/src/lib/context-bus-core.ts',
+      'packages/lib/src/context-bus-core.ts',
       'plugins/sheet/functions/sheet-model.ts',
       'plugins/sheet/functions/sheet-model/*.ts',
       'packages/client/src/lib/cad/solve-sketch.ts',

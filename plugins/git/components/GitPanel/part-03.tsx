@@ -1,21 +1,20 @@
 /** Part 3 of 3 — split from ../GitPanel.tsx; entry re-exports all parts. */
 
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { DiffEditor } from '@monaco-editor/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import 'react-diff-view/style/index.css';
-import { PanelEmpty, PanelError, PanelLoading } from '@/components/PanelStates';
-import { HunkReview } from '@/components/source-control/HunkReview';
-import { Tip } from '@/components/Tip';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
-import { useSetting } from '@/lib/settings';
-import { useTRPC } from '@/lib/trpc';
+import { PanelError, PanelLoading } from '@dockflow/lib/components/PanelStates';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { useSetting } from '@dockflow/lib/settings';
+import { getGitHost } from '../git-host/get-git-host';
+import { HunkReview } from '../source-control/HunkReview';
 import type { SelectedDiff } from './part-01';
 import { languageFor } from './part-01';
 
@@ -47,14 +46,16 @@ export function DiffView({
   view: 'side' | 'word';
   onSwitchToSide?: (() => void) | undefined;
 }) {
-  const monacoTheme = useMonacoTheme();
+  const host = getGitHost();
+  const monacoTheme = host.useMonacoTheme();
+  const PanelEmpty = host.panelEmpty;
   const ignoreWhitespace = useSetting<boolean>('git.diff.ignoreWhitespace') === true;
-  const monacoOptions = useMonacoOptions({
+  const monacoOptions = host.useMonacoOptions({
     readOnly: true,
     renderSideBySide: true,
     ignoreTrimWhitespace: ignoreWhitespace,
   });
-  const trpc = useTRPC();
+  const trpc = host.useGitApi();
   const isImage = /\.(png|jpe?g|gif|webp|bmp|avif|svg|ico)$/i.test(selected.path);
   const imageBefore = useQuery({
     ...trpc.git.imageAt.queryOptions({ path: selected.path, ref: 'HEAD' }),

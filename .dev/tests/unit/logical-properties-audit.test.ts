@@ -41,7 +41,7 @@ const CONVERTED_SURFACES = [
   'packages/lib/src/components/ui/popover.tsx',
   'packages/client/src/components/ui/preview-card.tsx',
   'packages/client/src/components/ui/progress.tsx',
-  'packages/client/src/components/ui/scroll-area.tsx',
+  'packages/lib/src/components/ui/scroll-area.tsx',
   'packages/lib/src/components/ui/select.tsx',
   'packages/lib/src/components/ui/switch.tsx',
   'packages/client/src/components/ui/table.tsx',

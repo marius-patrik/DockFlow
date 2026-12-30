@@ -99,7 +99,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/panels/SettingsPanel', surfaces: ['preferences'] },
   { prefix: 'packages/client/src/panels/FileExplorerPanel', surfaces: ['explorer'] },
   { prefix: 'packages/client/src/panels/GitHubPanel', surfaces: ['repository'] },
-  { prefix: 'packages/client/src/panels/GitPanel', surfaces: ['source-control'] },
+  { prefix: 'plugins/git/components/GitPanel', surfaces: ['source-control'] },
   { prefix: 'packages/client/src/panels/DatabasePanel', surfaces: ['database'] },
   { prefix: 'packages/client/src/panels/ChatPanel', surfaces: ['agent'] },
   { prefix: 'packages/client/src/panels/AgentPanel', surfaces: ['agent'] },

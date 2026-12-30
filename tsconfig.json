@@ -31,7 +31,9 @@
       "@dockflow/plugin-terminal/functions/*": ["./plugins/terminal/functions/*"],
       "@dockflow/plugin-terminal/components/*": ["./plugins/terminal/components/*"],
       "@dockflow/plugin-appearance/functions/*": ["./plugins/appearance/functions/*"],
-      "@dockflow/plugin-appearance/components/*": ["./plugins/appearance/components/*"]
+      "@dockflow/plugin-appearance/components/*": ["./plugins/appearance/components/*"],
+      "@dockflow/plugin-git/functions/*": ["./plugins/git/functions/*"],
+      "@dockflow/plugin-git/components/*": ["./plugins/git/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,

@@ -1,10 +1,10 @@
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { useTRPC } from '@/lib/trpc';
+import { getGitHost } from '../git-host/get-git-host';
 
 /**
  * Per-hunk agent-diff review (.agents/notes/plans/context-bus.md §7 slice 4):
@@ -22,7 +22,7 @@ export function HunkReview({
   ignoreWhitespace?: boolean;
 }) {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getGitHost().useGitApi();
   const queryClient = useQueryClient();
   const hunks = useQuery(trpc.git.hunks.queryOptions({ path, staged, ignoreWhitespace }));
   const apply = useMutation(

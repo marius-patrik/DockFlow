@@ -1,3 +1,7 @@
+import {
+  type GitDiffSelection,
+  requestGitDiff,
+} from '@dockflow/plugin-git/functions/git-diff-request';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Music2 } from 'lucide-react';
@@ -53,7 +57,6 @@ import { TestingView } from '@/components/vscode/TestingView';
 import { useSession } from '@/lib/auth-client';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { FileTypeIcon } from '@/lib/file-icons';
-import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
 import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { requestLineReveal, scanSymbols } from '@/lib/outline';
@@ -74,7 +77,9 @@ const GitHubBrowser = lazy(() =>
   import('@/components/GitHubBrowser').then((m) => ({ default: m.GitHubBrowser })),
 );
 const SourceControl = lazy(() =>
-  import('@/components/SourceControl').then((m) => ({ default: m.SourceControl })),
+  import('@/store/register-git-host')
+    .then(() => import('@dockflow/plugin-git/components/SourceControl'))
+    .then((m) => ({ default: m.SourceControl })),
 );
 const MusicSidebarSection = lazy(() =>
   import('@/components/music/music-sidebar-section').then((m) => ({

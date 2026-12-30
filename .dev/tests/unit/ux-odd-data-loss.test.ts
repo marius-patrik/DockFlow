@@ -74,8 +74,10 @@ describe('destructive confirmations (UX §12)', () => {
   });
 
   test('form recovery adopted on commit message and DB row form', () => {
-    const sourceControl = structure('packages/client/src/components/SourceControl.tsx');
-    expect(sourceControl.imports).toContain('@/components/use-form-recovery:useFormRecovery');
+    const sourceControl = structure('plugins/git/components/SourceControl.tsx');
+    expect(sourceControl.imports).toContain(
+      '@dockflow/lib/components/use-form-recovery:useFormRecovery',
+    );
     expect(sourceControl.calls).toContain("useFormRecovery('commit-message')");
     const rowForm = structure('packages/client/src/components/database/row-form-dialog.tsx');
     expect(rowForm.imports).toContain('@/components/use-form-recovery:useFormRecovery');

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
-import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
+import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
+import { parseBlamePorcelain } from '@dockflow/plugin-git/functions/git-blame/parse-blame-porcelain';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {

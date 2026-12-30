@@ -1,11 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, GitPullRequest, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Tip } from '@/components/Tip';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -13,19 +14,20 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { openBrowserTab } from '@/lib/browser-engine';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { parseGithubRemote, pullRequestPrefill } from '@/lib/github-remote';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+} from '@dockflow/lib/components/ui/dialog';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, GitPullRequest, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getGitHost } from '../git-host/get-git-host';
+import type { GitApi } from '../git-host/git-host-types';
 
 /**
  * Source Control GitHub section (.agents/notes/plans/context-bus.md §5): current
@@ -45,14 +47,22 @@ export function GitHubSection({
   ahead: number;
 }) {
   const { t } = useTranslation();
-  const trpc = useTRPC();
-  const client = useTRPCClient();
+  const host = getGitHost();
+  const trpc = host.useGitApi();
+  const client = trpc;
+  const parseGithubRemote = host.parseGithubRemote;
+  const sendItemsToComposer = host.sendItemsToComposer;
+  const makeContextItem = host.makeContextItem;
+  const openBrowserTab = host.openBrowserTab;
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const remotes = useQuery(trpc.git.remotes.queryOptions());
   const origin = remotes.data?.remotes.find((remote) => remote.name === 'origin');
-  const repoRef = useMemo(() => (origin ? parseGithubRemote(origin.url) : null), [origin]);
+  const repoRef = useMemo(
+    () => (origin ? parseGithubRemote(origin.url) : null),
+    [origin, parseGithubRemote],
+  );
   const enabled = Boolean(repoRef);
   const meta = useQuery({
     ...trpc.integrations.githubRepoMeta.queryOptions({
@@ -245,7 +255,7 @@ export function GitHubSection({
   );
 }
 
-type TrpcClient = ReturnType<typeof useTRPCClient>;
+type TrpcClient = GitApi;
 
 function CreatePullRequestDialog({
   open,
@@ -273,7 +283,10 @@ function CreatePullRequestDialog({
   client: TrpcClient;
 }) {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const host = getGitHost();
+  const trpc = host.useGitApi();
+  const pullRequestPrefill = host.pullRequestPrefill;
+  const sendItemsToComposer = host.sendItemsToComposer;
   const [base, setBase] = useState(defaultBranch);
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
@@ -307,7 +320,7 @@ function CreatePullRequestDialog({
     );
     setTitle((current) => current || prefill.title);
     setBody((current) => current || prefill.body);
-  }, [open, branch, branchCommits.data]);
+  }, [open, branch, branchCommits.data, pullRequestPrefill]);
 
   const create = useMutation(
     trpc.integrations.githubCreatePullRequest.mutationOptions({
@@ -360,7 +373,7 @@ function CreatePullRequestDialog({
     }
     setBusy(true);
     try {
-      if (pushFirst) await client.git.pushBranch.mutate({ branch });
+      if (pushFirst) await client.git.pushBranch({ branch });
       create.mutate({
         owner: repoRef.owner,
         repo: repoRef.name,
@@ -383,7 +396,7 @@ function CreatePullRequestDialog({
   };
 
   const draftWithAgent = async () => {
-    const captured = await client.context.capture.mutate({ kind: 'branch-diff', base });
+    const captured = await client.context.capture({ kind: 'branch-diff', base });
     onOpenChange(false);
     sendItemsToComposer(captured.items, {
       message: t('contextBus.draftPrBody', {

@@ -3,9 +3,8 @@
  * interactive-rebase planner (pick/drop/squash/reword over the last
  * commits). Server does the git work; these collect intent only.
  */
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
+
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -13,12 +12,14 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from '@/components/ui/toast';
-import type { RebaseAction } from '@/lib/git/build-rebase-todo';
-import { useTRPC } from '@/lib/trpc';
+} from '@dockflow/lib/components/ui/dialog';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import type { RebaseAction } from '../../functions/git/build-rebase-todo';
+import { getGitHost } from '../git-host/get-git-host';
 
 function useInvalidateGit() {
   const queryClient = useQueryClient();
@@ -36,7 +37,7 @@ export function StashListDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const trpc = useTRPC();
+  const trpc = getGitHost().useGitApi();
   const invalidateGit = useInvalidateGit();
   const stashes = useQuery({ ...trpc.git.stashList.queryOptions(), enabled: open });
   const onError = (error: { message: string }) =>
@@ -140,7 +141,7 @@ export function RebaseDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const trpc = useTRPC();
+  const trpc = getGitHost().useGitApi();
   const invalidateGit = useInvalidateGit();
   const log = useQuery({ ...trpc.git.log.queryOptions({ limit: 10 }), enabled: open });
   const [rows, setRows] = useState<RebaseRow[] | null>(null);

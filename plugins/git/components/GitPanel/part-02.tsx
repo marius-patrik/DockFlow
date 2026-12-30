@@ -1,6 +1,3 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
@@ -10,53 +7,60 @@ import {
   GitCommitHorizontal,
   Plus,
   RefreshCw,
-} from '@/components/AnimatedIcon';
+} from '@dockflow/lib/components/AnimatedIcon';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import 'react-diff-view/style/index.css';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { isUnauthorized, PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import {
-  consumePendingGitDiff,
-  GIT_DIFF_EVENT,
-  type GitDiffSelection,
-  SourceControl,
-} from '@/components/SourceControl';
-import { Button } from '@/components/ui/button';
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { isUnauthorized, PanelLoading, SignInRequired } from '@dockflow/lib/components/PanelStates';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { toast } from '@/components/ui/toast';
-import { useSession } from '@/lib/auth-client';
-import { sendItemsToComposer } from '@/lib/context-bus';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { classifyGitConflict } from '@/lib/git/classify-git-conflict';
-import { gitErrorGuidance } from '@/lib/git/git-error-guidance';
-import { useKeyCommand } from '@/lib/keybindings';
-import { openPanel } from '@/lib/layout';
-import { useOmnibarContribution } from '@/lib/omnibar';
-import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
-import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
-import { suggestBranchName } from '@/lib/smart-defaults/suggest-branch-name';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
-import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/components/ui/dialog';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { useKeyCommand } from '@dockflow/lib/keybindings';
+import { useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { buildSuccessToast } from '@dockflow/lib/panel-states/build-success-toast';
+import { celebrateMilestone } from '@dockflow/lib/panel-states/celebrate-milestone';
+import { updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { suggestBranchName } from '@dockflow/lib/smart-defaults/suggest-branch-name';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { classifyGitConflict } from '../../functions/git/classify-git-conflict';
+import { gitErrorGuidance } from '../../functions/git/git-error-guidance';
+import { resolveAutofetchPeriodMs } from '../../functions/resolve-git-autofetch';
+import { getGitHost } from '../git-host/get-git-host';
+import {
+  consumePendingGitDiff,
+  GIT_DIFF_EVENT,
+  type GitDiffSelection,
+  SourceControl,
+} from '../SourceControl';
 import { RebaseDialog, StashListDialog } from './GitDialogs';
 import type { SelectedDiff } from './part-01';
 import { DiffView, SelectedFileBadge } from './part-03';
 
 export function GitPanel() {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const host = getGitHost();
+  const trpc = host.useGitApi();
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
-  const openFile = useAppStore((state) => state.openFile);
+  const { data: session } = host.useSession();
+  const openFile = host.openFile;
+  const PanelEmpty = host.panelEmpty;
+  const openPanel = host.openPanel;
+  const sendItemsToComposer = host.sendItemsToComposer;
   const [selected, setSelected] = useState<SelectedDiff | null>(null);
   const [diffView, setDiffView] = useState<'side' | 'word'>('side');
   const [commitMessage, setCommitMessage] = useState('');
@@ -256,9 +260,9 @@ export function GitPanel() {
 
   // Omnibar: changed-file + branch search; selecting a file opens its diff,
   // selecting a branch checks it out.
-  const client = useTRPCClient();
+  const client = trpc;
   const sendDiffTo = async (destination: 'assistant' | 'agent') => {
-    const captured = await client.context.capture.mutate({ kind: 'diff', staged: true });
+    const captured = await client.context.capture({ kind: 'diff', staged: true });
     sendItemsToComposer(captured.items, {
       destination: { kind: destination },
       message: 'Review the staged diff.',

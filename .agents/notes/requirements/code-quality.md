@@ -17,8 +17,8 @@ Measure and report real numbers; a nonzero count is a TODO item.
 | `plugins/terminal/components/TerminalPanel.tsx` | 1028 | Session tabs / xterm wiring / contributions |
 | `packages/client/src/panels/FlowPanel/part-01.tsx` | 949 | Node/edge components, inspector |
 | `packages/client/src/panels/BrowserPanel.tsx` | 919 | Tab strip / nav contributions / find bar |
-| `packages/client/src/panels/GitPanel/part-02.tsx` | 890 | Change list / diff / commit form |
-| `packages/client/src/components/SourceControl.tsx` | 853 | Shared with Git panel; extract row + actions |
+| `plugins/git/components/GitPanel/part-02.tsx` | 890 | Change list / diff / commit form |
+| `plugins/git/components/SourceControl.tsx` | 853 | Shared with Git panel; extract row + actions |
 | `packages/client/src/components/document/DocumentBackstageBar.tsx` | 846 | Backstage sections per component |
 | `packages/client/src/components/video/VideoConvertSection/part-02.tsx` | 834 | Convert options per component |
 | `packages/client/src/components/slide/SlideParagraphSection.tsx` | 834 | Paragraph controls per component |

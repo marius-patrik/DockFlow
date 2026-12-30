@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { resolveAutofetchPeriodMs } from '@dockflow/plugin-git/functions/resolve-git-autofetch';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
@@ -7,7 +8,6 @@ import {
   parseFileAssociations,
 } from '@/lib/workbench-options/match-file-associations';
 import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
-import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
 import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';

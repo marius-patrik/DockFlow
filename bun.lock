@@ -65,6 +65,7 @@
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
+        "@dockflow/plugin-git": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
@@ -188,6 +189,7 @@
         "@dockflow/lib": "workspace:*",
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
+        "@dockflow/plugin-git": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
         "@mercuryworkshop/wisp-js": "^0.5.4",
@@ -280,6 +282,12 @@
         "@tanstack/react-query": "^5.108.10",
         "lucide-react": "^1.96.0",
         "react": "^19.3.1",
+    "plugins/git": {
+      "name": "@dockflow/plugin-git",
+        "@monaco-editor/react": "^4.7.0",
+        "cn": "^0.5.2",
+        "monaco-editor": "^0.58.0",
+        "react-diff-view": "^3.3.3",
         "react-i18next": "^18.0.5",
       },
     },
@@ -505,6 +513,7 @@
     "@dockflow/plugin-document": ["@dockflow/plugin-document@workspace:plugins/document"],
 
     "@dockflow/plugin-image": ["@dockflow/plugin-image@workspace:plugins/image"],
+    "@dockflow/plugin-git": ["@dockflow/plugin-git@workspace:plugins/git"],
 
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],
 

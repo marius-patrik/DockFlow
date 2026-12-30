@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import type { ContextItem } from '../../../packages/client/src/lib/context-bus-core';
 import { parsePersistedChips } from '../../../packages/client/src/lib/context-chips/parse-persisted-chips';
 import {
   type ChipStorage,
@@ -7,6 +6,7 @@ import {
   persistedChipsKey,
   savePersistedChips,
 } from '../../../packages/client/src/lib/context-chips/persisted-chips-storage';
+import type { ContextItem } from '../../../packages/lib/src/context-bus-core';
 
 const NOW = Date.parse('2026-12-28T22:00:00.000Z');
 

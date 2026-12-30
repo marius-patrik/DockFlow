@@ -59,7 +59,7 @@ describe('PR screenshot surface planning', () => {
   test('surfaces cap at the maximum and omitted surfaces are named', () => {
     const plan = planScreenshots([
       'packages/client/src/panels/FileExplorerPanel.tsx',
-      'packages/client/src/panels/GitPanel.tsx',
+      'plugins/git/components/GitPanel.tsx',
       'packages/client/src/panels/GitHubPanel.tsx',
       'plugins/diagram/components/FlowPanel.tsx',
       'packages/client/src/panels/DatabasePanel.tsx',

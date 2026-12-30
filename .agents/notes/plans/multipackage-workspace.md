@@ -123,7 +123,22 @@ theme-var usage index, ui switch/separator) moved into
 `packages/lib` outright; the shell-owned settings surface reaches
 the panel through a typed appearance-host registry the client
 registers before the panel loads, and the resolved theme comes
-from the lib shell host. Issue #319.
+from the lib shell host; git tranche (2026-12-30) moved the Source Control
+panel, unified SourceControl surface, GitHub section, hunk review
+and the git functions (rebase todo, conflict classification,
+commit-graph lanes, error guidance, stash parsing, commit-message
+validation, blame, optimistic staging, diff request, autofetch
+period) into `plugins/git` (`@dockflow/plugin-git`) importing
+`@dockflow/lib/...` directly, with the shell closure (scroll area
++ scroll shadow, form recovery, confirm dialog state, milestone
+celebration/success toast, branch-name smart defaults, context-bus
+core contract) moved into `packages/lib` outright; session, the
+typed git/integrations/files/context tRPC API (queryOptions/
+mutationOptions, router shapes asserted at registration),
+navigation, context bus, Monaco theme/options, forge remote
+parsing and the shell-owned empty-state/inline-AI/file-icon
+components reach the panel through a typed git-host registry the
+client registers before the panel loads. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

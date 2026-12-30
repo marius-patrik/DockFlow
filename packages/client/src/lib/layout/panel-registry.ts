@@ -89,7 +89,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   git: {
     id: 'git',
     titleKey: 'git',
-    loader: () => import('@/panels/GitPanel').then((module) => ({ default: module.GitPanel })),
+    loader: () =>
+      import('@/store/register-git-host')
+        .then(() => import('@dockflow/plugin-git/components/GitPanel'))
+        .then((module) => ({ default: module.GitPanel })),
     loadingLabel: 'Loading Source Control…',
   },
   github: {
@@ -447,7 +450,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     import('@/store/register-appearance-host').then(
       () => import('@dockflow/plugin-appearance/components/AppearancePanel'),
     ),
-  git: () => import('@/panels/GitPanel'),
+  git: () =>
+    import('@/store/register-git-host').then(
+      () => import('@dockflow/plugin-git/components/GitPanel'),
+    ),
   terminal: () =>
     import('@/store/register-terminal-host').then(
       () => import('@dockflow/plugin-terminal/components/TerminalPanel'),

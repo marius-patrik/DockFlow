@@ -1,8 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { cn } from 'cn';
-import { Minus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { writeClipboardText } from '@dockflow/lib/clipboard';
 import {
   ArrowDown,
   ArrowUp,
@@ -11,15 +8,17 @@ import {
   GitCommitHorizontal,
   Plus,
   RefreshCw,
-} from '@/components/AnimatedIcon';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { FormRecoveredNotice } from '@/components/form-recovered-notice';
-import { InlineAiAssist } from '@/components/InlineAiAssist';
-import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
-import { GitHubSection } from '@/components/source-control/GitHubSection';
-import { Tip } from '@/components/Tip';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+} from '@dockflow/lib/components/AnimatedIcon';
+import {
+  FormErrorSummary,
+  focusFormField,
+  RequiredMark,
+} from '@dockflow/lib/components/FormErrorSummary';
+import { FormRecoveredNotice } from '@dockflow/lib/components/form-recovered-notice';
+import { isUnauthorized, SignInRequired } from '@dockflow/lib/components/PanelStates';
+import { Tip } from '@dockflow/lib/components/Tip';
+import { Badge } from '@dockflow/lib/components/ui/badge';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -27,44 +26,44 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/toast';
-import { useFormRecovery } from '@/components/use-form-recovery';
-import type { DensityVariant } from '@/components/WorkspaceSearch';
-import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { writeClipboardText } from '@/lib/clipboard';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
-import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { commitGraphLanes } from '@/lib/git/commit-graph-lanes';
-import { validateCommitMessage } from '@/lib/git/validate-commit-message';
-import type { GitDiffSelection } from '@/lib/git-diff-request';
-import { applyOptimisticStage } from '@/lib/git-status/apply-optimistic-stage';
-import { openPanel } from '@/lib/layout';
+} from '@dockflow/lib/components/ui/dialog';
+import { Label } from '@dockflow/lib/components/ui/label';
+import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
+import { Separator } from '@dockflow/lib/components/ui/separator';
+import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
+import { toast } from '@dockflow/lib/components/ui/toast';
+import { useFormRecovery } from '@dockflow/lib/components/use-form-recovery';
+import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { ctxAttrs, useContextActions } from '@dockflow/lib/context-target';
+import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
+import { Minus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { commitGraphLanes } from '../functions/git/commit-graph-lanes';
+import { validateCommitMessage } from '../functions/git/validate-commit-message';
+import type { GitDiffSelection } from '../functions/git-diff-request';
+import { applyOptimisticStage } from '../functions/git-status/apply-optimistic-stage';
+import { GitHubSection } from './source-control/GitHubSection';
 
 export {
   consumePendingGitDiff,
   GIT_DIFF_EVENT,
   type GitDiffSelection,
-} from '@/lib/git-diff-request';
+} from '../functions/git-diff-request';
 
-import { FileTypeIcon } from '@/lib/file-icons';
-import { useKeyCommand } from '@/lib/keybindings';
-import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
-import type { ToolbarAction } from '@/lib/toolbar';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
-import { useAppStore } from '@/store/app-store';
+import { useKeyCommand } from '@dockflow/lib/keybindings';
+import { celebrateMilestone } from '@dockflow/lib/panel-states/celebrate-milestone';
+import { confirmDestructiveEnabled, useSetting } from '@dockflow/lib/settings';
+import type { ToolbarAction } from '@dockflow/lib/toolbar';
+import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
+import { getGitHost } from './git-host/get-git-host';
+import type { GitDensity, GitStatus } from './git-host/git-host-types';
 
 type ChangeKind = 'staged' | 'unstaged' | 'untracked';
 
@@ -92,7 +91,7 @@ export function SourceControl({
   onCommitMessageChange,
   onCommitted,
 }: {
-  density?: DensityVariant | undefined;
+  density?: GitDensity | undefined;
   selected: GitDiffSelection | null;
   onSelect: (selection: GitDiffSelection) => void;
   commitMessage?: string;
@@ -101,10 +100,15 @@ export function SourceControl({
 }) {
   const { t } = useTranslation();
   const compact = density === 'compact';
-  const trpc = useTRPC();
+  const host = getGitHost();
+  const trpc = host.useGitApi();
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
-  const openFile = useAppStore((state) => state.openFile);
+  const { data: session } = host.useSession();
+  const openFile = host.openFile;
+  const PanelEmpty = host.panelEmpty;
+  const InlineAiAssist = host.inlineAiAssist;
+  const FileTypeIcon = host.fileTypeIcon;
+  const openPanel = host.openPanel;
   const [internalMessage, setInternalMessage] = useState('');
   const [commitSubmitted, setCommitSubmitted] = useState(false);
   const message = commitMessage ?? internalMessage;
@@ -146,7 +150,7 @@ export function SourceControl({
   const runStage = async (direction: 'stage' | 'unstage', paths: string[]): Promise<boolean> => {
     const statusKey = trpc.git.status.queryKey();
     await queryClient.cancelQueries({ queryKey: statusKey });
-    const previous = queryClient.getQueryData<RouterOutputs['git']['status']>(statusKey);
+    const previous = queryClient.getQueryData<GitStatus>(statusKey);
     if (previous) {
       queryClient.setQueryData(statusKey, applyOptimisticStage(previous, paths, direction));
     }

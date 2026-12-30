@@ -131,7 +131,13 @@
         "src/resolve-app-search-inputs.ts",
         "src/use-app-search-input.ts",
         "src/close-socket-quietly.ts",
-        "src/terminal-sessions/*.ts"
+        "src/terminal-sessions/*.ts",
+        "src/confirm/*.ts",
+        "src/context-bus-core.ts",
+        "src/form-recovery/*.ts",
+        "src/panel-states/*.ts",
+        "src/scroll/*.ts",
+        "src/smart-defaults/*.ts"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -183,6 +189,10 @@
     },
     "plugins/appearance": {
       "entry": ["components/AppearancePanel.tsx", "components/ThemeEditor.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/git": {
+      "entry": ["components/GitPanel.tsx", "components/SourceControl.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
