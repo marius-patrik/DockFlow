@@ -1,4 +1,4 @@
-import { serverMirrorKey } from '@/lib/remote-servers/server-mirror-key';
+import { serverMirrorKey } from '@dockflow/plugin-remote/functions/remote-servers/server-mirror-key';
 import { accountEpochState } from './account-epoch';
 
 /** localStorage mirror key owned by one account (or the anonymous copy). */
