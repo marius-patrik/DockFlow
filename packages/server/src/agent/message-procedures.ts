@@ -6,6 +6,7 @@ import { protectedProcedure, requireDb, t } from '../procedure';
 import { partsInput, roleInput } from './agent-inputs';
 import {
   agentPage,
+  allocateAgentSeq,
   allocateAgentSeqs,
   clampReadSeq,
   ensureAgentSeq,
@@ -141,7 +142,7 @@ export const messagesRouter = t.router({
       const db = requireDb();
       const row = await db.transaction(async (tx) => {
         await ensureAgentSeq(tx, input.conversationId);
-        const [seq] = await allocateAgentSeqs(tx, input.conversationId, 1);
+        const seq = await allocateAgentSeq(tx, input.conversationId);
         const [inserted] = await tx
           .insert(agentMessages)
           .values({
@@ -180,12 +181,16 @@ export const messagesRouter = t.router({
         const seqs = await allocateAgentSeqs(tx, input.conversationId, input.messages.length);
         if (input.messages.length > 0) {
           await tx.insert(agentMessages).values(
-            input.messages.map((message, index) => ({
-              conversationId: input.conversationId,
-              seq: seqs[index],
-              role: message.role,
-              parts: message.parts ?? [],
-            })),
+            input.messages.map((message, index) => {
+              const seq = seqs[index];
+              if (seq === undefined) throw new Error('seq allocation returned nothing');
+              return {
+                conversationId: input.conversationId,
+                seq,
+                role: message.role,
+                parts: message.parts ?? [],
+              };
+            }),
           );
         }
         await tx

@@ -186,6 +186,16 @@ describe('server scheduled exports (PLAN 55)', () => {
           deduped: false,
         };
       },
+      putFile: async (sourcePath: string) => {
+        const bytes = new Uint8Array(await Bun.file(sourcePath).arrayBuffer());
+        stored = bytes;
+        return {
+          sha256: 'a'.repeat(64),
+          sizeBytes: bytes.byteLength,
+          storageKey: 'aa/aa/x',
+          deduped: false,
+        };
+      },
       get: async () => stored as Uint8Array,
       head: async () => null,
       delete: async () => true,

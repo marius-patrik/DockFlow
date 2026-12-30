@@ -234,7 +234,10 @@ describe('migration renumber at integrator merge', () => {
         readFileSync(path.join(dir, MIGRATIONS_DIR, 'meta/0002_snapshot.json'), 'utf8'),
       );
       expect(snap2.id).toBe('id-ours');
-      expect(readFileSync(path.join(dir, 'slice.test.ts'), 'utf8')).toContain('0003_theirs');
+      // The renumber rewrites references to the moved tag in slice files.
+      expect(readFileSync(path.join(dir, 'slice.test.ts'), 'utf8')).toBe(
+        "expect(tag).toBe('0003_theirs');\n",
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

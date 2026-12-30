@@ -1,5 +1,5 @@
 {
-  "id": "7d692a9a-8d08-40b2-b4c5-f2b60df8474b",
+  "id": "8225a8e4-ccea-4961-8213-58b6c179f6c0",
   "prevId": "00ec94a7-14e4-458d-97f7-42701b34ffeb",
   "version": "7",
   "dialect": "postgresql",
@@ -927,12 +927,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -988,21 +982,6 @@
         }
       },
       "indexes": {
-        "browser_bookmarks_uuid_id_idx": {
-          "name": "browser_bookmarks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "browser_bookmarks_user_idx": {
           "name": "browser_bookmarks_user_idx",
           "columns": [
@@ -1051,12 +1030,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -1122,21 +1095,6 @@
         }
       },
       "indexes": {
-        "browser_downloads_uuid_id_idx": {
-          "name": "browser_downloads_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "browser_downloads_user_idx": {
           "name": "browser_downloads_user_idx",
           "columns": [
@@ -1199,12 +1157,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -1253,21 +1205,6 @@
         }
       },
       "indexes": {
-        "browser_history_uuid_id_idx": {
-          "name": "browser_history_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "browser_history_user_idx": {
           "name": "browser_history_user_idx",
           "columns": [
@@ -1491,12 +1428,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         }
       },
       "indexes": {
@@ -1581,21 +1512,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "clipboard_items_uuid_id_idx": {
-          "name": "clipboard_items_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -2176,12 +2092,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -2257,21 +2167,6 @@
         }
       },
       "indexes": {
-        "document_states_uuid_id_idx": {
-          "name": "document_states_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "document_states_workspace_idx": {
           "name": "document_states_workspace_idx",
           "columns": [
@@ -3892,12 +3787,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -3972,21 +3861,6 @@
         }
       },
       "indexes": {
-        "pdf_annotations_uuid_id_idx": {
-          "name": "pdf_annotations_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "pdf_annotations_user_file_idx": {
           "name": "pdf_annotations_user_file_idx",
           "columns": [
@@ -4497,12 +4371,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -4551,21 +4419,6 @@
         }
       },
       "indexes": {
-        "blender_scenes_uuid_id_idx": {
-          "name": "blender_scenes_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "blender_scenes_workspace_idx": {
           "name": "blender_scenes_workspace_idx",
           "columns": [
@@ -4658,12 +4511,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -4712,21 +4559,6 @@
         }
       },
       "indexes": {
-        "cad_designs_uuid_id_idx": {
-          "name": "cad_designs_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "cad_designs_workspace_idx": {
           "name": "cad_designs_workspace_idx",
           "columns": [
@@ -4819,12 +4651,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -4906,21 +4732,6 @@
         }
       },
       "indexes": {
-        "conversations_uuid_id_idx": {
-          "name": "conversations_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "conversations_user_updated_idx": {
           "name": "conversations_user_updated_idx",
           "columns": [
@@ -5048,12 +4859,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -5138,21 +4943,6 @@
         }
       },
       "indexes": {
-        "db_connections_uuid_id_idx": {
-          "name": "db_connections_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "db_connections_workspace_idx": {
           "name": "db_connections_workspace_idx",
           "columns": [
@@ -5807,12 +5597,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -5861,21 +5645,6 @@
         }
       },
       "indexes": {
-        "illustrator_documents_uuid_id_idx": {
-          "name": "illustrator_documents_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "illustrator_documents_workspace_idx": {
           "name": "illustrator_documents_workspace_idx",
           "columns": [
@@ -6068,12 +5837,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -6134,21 +5897,6 @@
         }
       },
       "indexes": {
-        "music_acquisitions_uuid_id_idx": {
-          "name": "music_acquisitions_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_acquisitions_workspace_idx": {
           "name": "music_acquisitions_workspace_idx",
           "columns": [
@@ -6263,12 +6011,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -6290,21 +6032,6 @@
         }
       },
       "indexes": {
-        "music_blocks_uuid_id_idx": {
-          "name": "music_blocks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_blocks_pair_idx": {
           "name": "music_blocks_pair_idx",
           "columns": [
@@ -6378,12 +6105,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "follower_id": {
           "name": "follower_id",
           "type": "text",
@@ -6405,21 +6126,6 @@
         }
       },
       "indexes": {
-        "music_follows_uuid_id_idx": {
-          "name": "music_follows_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_follows_pair_idx": {
           "name": "music_follows_pair_idx",
           "columns": [
@@ -6493,12 +6199,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -6560,21 +6260,6 @@
         }
       },
       "indexes": {
-        "music_history_uuid_id_idx": {
-          "name": "music_history_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_history_workspace_idx": {
           "name": "music_history_workspace_idx",
           "columns": [
@@ -6800,12 +6485,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -6875,21 +6554,6 @@
         }
       },
       "indexes": {
-        "music_playlists_uuid_id_idx": {
-          "name": "music_playlists_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_playlists_workspace_idx": {
           "name": "music_playlists_workspace_idx",
           "columns": [
@@ -7037,12 +6701,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -7085,21 +6743,6 @@
         }
       },
       "indexes": {
-        "music_podcast_bookmarks_uuid_id_idx": {
-          "name": "music_podcast_bookmarks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_podcast_bookmarks_workspace_idx": {
           "name": "music_podcast_bookmarks_workspace_idx",
           "columns": [
@@ -7196,12 +6839,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "podcast_id": {
           "name": "podcast_id",
@@ -7315,21 +6952,6 @@
         }
       },
       "indexes": {
-        "music_podcast_episodes_uuid_id_idx": {
-          "name": "music_podcast_episodes_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_podcast_episodes_podcast_guid_unique": {
           "name": "music_podcast_episodes_podcast_guid_unique",
           "columns": [
@@ -7442,12 +7064,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -7523,21 +7139,6 @@
         }
       },
       "indexes": {
-        "music_podcasts_uuid_id_idx": {
-          "name": "music_podcasts_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_podcasts_workspace_idx": {
           "name": "music_podcasts_workspace_idx",
           "columns": [
@@ -7745,12 +7346,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "reporter_id": {
           "name": "reporter_id",
           "type": "text",
@@ -7785,21 +7380,6 @@
         }
       },
       "indexes": {
-        "music_reports_uuid_id_idx": {
-          "name": "music_reports_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_reports_reporter_idx": {
           "name": "music_reports_reporter_idx",
           "columns": [
@@ -7896,12 +7476,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "share_id": {
           "name": "share_id",
           "type": "integer",
@@ -7936,21 +7510,6 @@
         }
       },
       "indexes": {
-        "music_share_comments_uuid_id_idx": {
-          "name": "music_share_comments_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_share_comments_share_created_idx": {
           "name": "music_share_comments_share_created_idx",
           "columns": [
@@ -8024,12 +7583,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "share_id": {
           "name": "share_id",
           "type": "integer",
@@ -8051,21 +7604,6 @@
         }
       },
       "indexes": {
-        "music_share_likes_uuid_id_idx": {
-          "name": "music_share_likes_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_share_likes_pair_idx": {
           "name": "music_share_likes_pair_idx",
           "columns": [
@@ -8138,12 +7676,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -8239,21 +7771,6 @@
         }
       },
       "indexes": {
-        "music_shares_uuid_id_idx": {
-          "name": "music_shares_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_shares_user_created_idx": {
           "name": "music_shares_user_created_idx",
           "columns": [
@@ -8419,12 +7936,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -8542,21 +8053,6 @@
         }
       },
       "indexes": {
-        "music_stations_uuid_id_idx": {
-          "name": "music_stations_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_stations_user_idx": {
           "name": "music_stations_user_idx",
           "columns": [
@@ -8670,12 +8166,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -8916,21 +8406,6 @@
         }
       },
       "indexes": {
-        "music_tracks_uuid_id_idx": {
-          "name": "music_tracks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "music_tracks_workspace_idx": {
           "name": "music_tracks_workspace_idx",
           "columns": [
@@ -9278,12 +8753,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -9332,21 +8801,6 @@
         }
       },
       "indexes": {
-        "presentations_uuid_id_idx": {
-          "name": "presentations_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "presentations_workspace_idx": {
           "name": "presentations_workspace_idx",
           "columns": [
@@ -9552,12 +9006,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -9606,21 +9054,6 @@
         }
       },
       "indexes": {
-        "sheet_workbooks_uuid_id_idx": {
-          "name": "sheet_workbooks_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "sheet_workbooks_workspace_idx": {
           "name": "sheet_workbooks_workspace_idx",
           "columns": [
@@ -9712,12 +9145,6 @@
           "type": "serial",
           "primaryKey": true,
           "notNull": true
-        },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
         },
         "user_id": {
           "name": "user_id",
@@ -9817,21 +9244,6 @@
         }
       },
       "indexes": {
-        "ssh_hosts_uuid_id_idx": {
-          "name": "ssh_hosts_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "ssh_hosts_workspace_idx": {
           "name": "ssh_hosts_workspace_idx",
           "columns": [
@@ -10226,12 +9638,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -10402,21 +9808,6 @@
         }
       },
       "indexes": {
-        "video_library_items_uuid_id_idx": {
-          "name": "video_library_items_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "video_library_items_workspace_idx": {
           "name": "video_library_items_workspace_idx",
           "columns": [
@@ -10729,12 +10120,6 @@
           "primaryKey": true,
           "notNull": true
         },
-        "uuid_id": {
-          "name": "uuid_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "user_id": {
           "name": "user_id",
           "type": "text",
@@ -10790,21 +10175,6 @@
         }
       },
       "indexes": {
-        "video_playlists_uuid_id_idx": {
-          "name": "video_playlists_uuid_id_idx",
-          "columns": [
-            {
-              "expression": "uuid_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "video_playlists_workspace_idx": {
           "name": "video_playlists_workspace_idx",
           "columns": [

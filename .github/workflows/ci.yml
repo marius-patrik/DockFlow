@@ -194,6 +194,19 @@ jobs:
           bun .dev/scripts/provision-tools.ts --check libredwg
           echo "DOCKFLOW_DWG_FIXTURE=$GITHUB_WORKSPACE/.dev/tests/fixtures/dwg/libredwg-line-2013.dwg" >> "$GITHUB_ENV"
 
+      # Derivative producers + JPEG XL ICC tests run real ffmpeg
+      # (waveform/proxy recipes, libjxl encode/decode); the runner
+      # image ships none, so provision the distro build and prove
+      # the encoders the tests need before the shard starts.
+      - name: Provision ffmpeg (libjxl + libx264)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          ffmpeg -hide_banner -encoders | grep -E ' libjxl '
+          ffmpeg -hide_banner -encoders | grep -E ' libx264 '
+
       - name: Verify static+tests shard (unit + acceptance + coverage)
         run: bun .dev/scripts/verify.ts --shard=static-tests
 

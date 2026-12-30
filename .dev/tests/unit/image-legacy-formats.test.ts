@@ -1011,10 +1011,20 @@ describe('legacy format registry and document flow', () => {
       expect(dpx.data[0]).toBeLessThan(145);
       const pcx = decodePcx(await generate('ours.pcx', 'rgb24'));
       expect([...pcx.data.slice(0, 3)]).toEqual([128, 64, 32]);
-      const sgi = decodeSgi(await generate('ours.sgi', 'rgb48be'));
-      expect(sgi.masterBitDepth).toBe(16);
-      // 16-bit sample 128<<8 previews at 127 (32768/65535 in sRGB).
-      expect([...sgi.data.slice(0, 3)]).toEqual([127, 64, 32]);
+      // The SGI encoder gained 16-bit pixel formats in newer ffmpeg;
+      // older builds (distro 6.1 in CI) write 8-bit only. Cross-decode
+      // whichever depth the installed encoder actually supports.
+      const { stdout: sgiEncoder } = await run('ffmpeg', ['-hide_banner', '-h', 'encoder=sgi']);
+      if (sgiEncoder.includes('rgb48be')) {
+        const sgi = decodeSgi(await generate('ours.sgi', 'rgb48be'));
+        expect(sgi.masterBitDepth).toBe(16);
+        // 16-bit sample 128<<8 previews at 127 (32768/65535 in sRGB).
+        expect([...sgi.data.slice(0, 3)]).toEqual([127, 64, 32]);
+      } else {
+        const sgi = decodeSgi(await generate('ours.sgi', 'rgb24'));
+        expect(sgi.masterBitDepth).toBeUndefined();
+        expect([...sgi.data.slice(0, 3)]).toEqual([128, 64, 32]);
+      }
 
       const craftedDpx = join(dir, 'crafted.dpx');
       await writeFile(
