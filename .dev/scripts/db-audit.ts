@@ -85,7 +85,7 @@ export const GLOBAL_TABLES: readonly string[] = ['blobs', 'outbox_deliveries'];
 export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];
 
 /**
- * The 28 app tables that had no `workspace_id` when the
+ * The 23 app tables that still have no `workspace_id` since the
  * shard-readiness ratchet landed (2026-12-29, PLAN row 18). Ratchet:
  * entries are only ever removed (as the workspace_id backfill,
  * PLAN row 50, reaches them), never added — a new table without
@@ -96,7 +96,6 @@ export const LEGACY_NON_WORKSPACE_TABLES: readonly string[] = [
   'browser_downloads',
   'browser_history',
   'browser_sessions',
-  'chat_messages',
   'clipboard_items',
   'github_connections',
   'host_capability_grants',
@@ -107,8 +106,6 @@ export const LEGACY_NON_WORKSPACE_TABLES: readonly string[] = [
   'mcp_tokens',
   'music_blocks',
   'music_follows',
-  'music_playlist_items',
-  'music_podcast_bookmarks',
   'music_reports',
   'music_share_comments',
   'music_share_likes',
@@ -117,9 +114,7 @@ export const LEGACY_NON_WORKSPACE_TABLES: readonly string[] = [
   'pdf_annotations',
   'plugin_scope_state',
   'service_keys',
-  'user_active_host',
   'user_settings',
-  'video_playlist_items',
 ];
 
 export interface DbAuditResult {
