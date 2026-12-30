@@ -69,17 +69,18 @@ describe('VS Code semantic token colours (PLAN row 50)', () => {
     expect(junk.invalid).toContainEqual({ selector: 'variable', reason: 'not-hex' });
     expect(junk.invalid).toContainEqual({ selector: 'keyword', reason: 'unknown-style-key' });
     expect(junk.invalid).toContainEqual({ selector: 'string', reason: 'malformed-style' });
-    expect(
-      parseSemanticTokenColors({ semanticTokenColors: ['variable'] }).invalid,
-    ).toContainEqual({ selector: 'semanticTokenColors', reason: 'malformed-document' });
+    expect(parseSemanticTokenColors({ semanticTokenColors: ['variable'] }).invalid).toContainEqual({
+      selector: 'semanticTokenColors',
+      reason: 'malformed-document',
+    });
   });
 
   test('resolution: exact type, modifiers and language win per property', () => {
     const { rules } = parseSemanticTokenColors(THEME);
     // Readonly variable takes the modifier rule's colour.
-    expect(
-      resolveSemanticTokenStyle(rules, { type: 'variable', modifiers: ['readonly'] }),
-    ).toEqual({ foreground: '#4fc1ff' });
+    expect(resolveSemanticTokenStyle(rules, { type: 'variable', modifiers: ['readonly'] })).toEqual(
+      { foreground: '#4fc1ff' },
+    );
     // Plain variable keeps the bare rule.
     expect(resolveSemanticTokenStyle(rules, { type: 'variable' })).toEqual({
       foreground: '#9cdcfe',
@@ -89,9 +90,9 @@ describe('VS Code semantic token colours (PLAN row 50)', () => {
       resolveSemanticTokenStyle(rules, { type: 'variable', modifiers: ['deprecated'] }),
     ).toEqual({ foreground: '#9cdcfe', strikethrough: true });
     // Language-scoped rule applies only in its language.
-    expect(resolveSemanticTokenStyle(rules, { type: 'class', language: 'typescript' })).toEqual(
-      { foreground: '#4ec9b0' },
-    );
+    expect(resolveSemanticTokenStyle(rules, { type: 'class', language: 'typescript' })).toEqual({
+      foreground: '#4ec9b0',
+    });
     expect(resolveSemanticTokenStyle(rules, { type: 'class', language: 'rust' })).toBeNull();
     // Declaration property carries its bold flag.
     expect(

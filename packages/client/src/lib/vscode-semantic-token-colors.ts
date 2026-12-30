@@ -413,9 +413,7 @@ export interface SemanticTokenColorsExport {
  * interface / struct / type) each emit that var's colour, so the
  * fragment round-trips back to the same vars.
  */
-export function exportSemanticTokenColors(
-  vars: Record<string, string>,
-): SemanticTokenColorsExport {
+export function exportSemanticTokenColors(vars: Record<string, string>): SemanticTokenColorsExport {
   const semanticTokenColors: Record<string, string> = {};
   const skipped: SemanticTokenColorsExport['skipped'] = [];
   const seenSkipped = new Set<string>();

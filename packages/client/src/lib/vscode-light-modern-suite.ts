@@ -418,7 +418,8 @@ export const VSCODE_WORKBENCH_TYPOGRAPHY = {
   sideBarTitleFontSize: 11,
 } as const;
 
-export type WorkbenchMetric = keyof typeof VSCODE_WORKBENCH_GEOMETRY | keyof typeof VSCODE_WORKBENCH_TYPOGRAPHY;
+export type WorkbenchMetric =
+  keyof typeof VSCODE_WORKBENCH_GEOMETRY | keyof typeof VSCODE_WORKBENCH_TYPOGRAPHY;
 
 export interface WorkbenchMetricFailure {
   metric: string;
@@ -578,10 +579,22 @@ export function sampleFrameColors(
       message: string,
     ): FrameColorAudit['samples'][number] => {
       failures.push({ name: sample.name, code, expected: sample.expected, actual, delta, message });
-      return { name: sample.name, x: sample.x, y: sample.y, expected: sample.expected, actual, delta };
+      return {
+        name: sample.name,
+        x: sample.x,
+        y: sample.y,
+        expected: sample.expected,
+        actual,
+        delta,
+      };
     };
     if (frameError) {
-      return fail(frameError, null, null, `${sample.name}: frame is ${frameError.replace('-', ' ')}`);
+      return fail(
+        frameError,
+        null,
+        null,
+        `${sample.name}: frame is ${frameError.replace('-', ' ')}`,
+      );
     }
     if (!Number.isInteger(sample.x) || !Number.isInteger(sample.y)) {
       return fail(

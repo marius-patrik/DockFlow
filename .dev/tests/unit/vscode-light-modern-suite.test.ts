@@ -8,8 +8,8 @@ import {
   diffScreenshots,
   parseCssColor,
   relativeLuminance,
-  sampleFrameColors,
   type ScreenshotFrame,
+  sampleFrameColors,
 } from '../../../packages/client/src/lib/vscode-light-modern-suite';
 
 const varsFor = (values: Record<string, string>): Record<string, string> =>
@@ -159,7 +159,6 @@ describe('screenshot diff (PLAN 82)', () => {
     expect(diffScreenshots(frame(8, 8, 0), frame(4, 8, 0)).ok).toBe(false);
   });
 });
-
 
 describe('workbench geometry + typography (§26)', () => {
   test('exact VS Code geometry passes with zero deltas', () => {

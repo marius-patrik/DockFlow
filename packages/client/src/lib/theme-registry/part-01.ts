@@ -1,5 +1,3 @@
-
-
 export const THEME_VARIABLES_PART: ThemeVariable[] = [
   // --- Core surfaces -------------------------------------------------------
   color('Core', 'background', 'Background', 'oklch(0 0 0)', 'oklch(1 0 0)'),

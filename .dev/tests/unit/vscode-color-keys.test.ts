@@ -59,9 +59,9 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(157);
-expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(150);
-});
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(157);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(150);
+  });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
     const sheet = parseCss(
@@ -615,28 +615,28 @@ describe('VSCODE_COLOR_MAP batch 15 (bracket highlight)', () => {
   });
 
   test('theme import converts new keys and ignores junk', () => {
-  const profile = vscodeThemeProfile({
-    name: 'Fixture Dark',
-    type: 'dark',
-    colors: {
-      'activityBar.foreground': '#ffffff',
-      'terminal.ansiGreen': '#0dbc79',
-      'diffEditor.insertedTextBackground': '#9bb95533',
-      'gitDecoration.modifiedResourceForeground': '#e2c08d',
-      'unknown.key': '#123456',
-      'editor.background': 42,
-    },
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: {
+        'activityBar.foreground': '#ffffff',
+        'terminal.ansiGreen': '#0dbc79',
+        'diffEditor.insertedTextBackground': '#9bb95533',
+        'gitDecoration.modifiedResourceForeground': '#e2c08d',
+        'unknown.key': '#123456',
+        'editor.background': 42,
+      },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--activitybar-foreground']).toBe('#ffffff');
+    expect(vars['--terminal-green']).toBe('#0dbc79');
+    expect(vars['--diff-code-insert-background-color']).toBe('#9bb95533');
+    expect(vars['--git-decoration-modified-foreground']).toBe('#e2c08d');
+    expect(vars['--editor-background']).toBeUndefined();
   });
-  if (!profile?.layers.color) throw new Error('expected colour profile');
-  const vars = (
-    profile.layers.color.settings['appearance.themeVars'] as {
-      dark: Record<string, string>;
-    }
-  ).dark;
-  expect(vars['--activitybar-foreground']).toBe('#ffffff');
-  expect(vars['--terminal-green']).toBe('#0dbc79');
-  expect(vars['--diff-code-insert-background-color']).toBe('#9bb95533');
-  expect(vars['--git-decoration-modified-foreground']).toBe('#e2c08d');
-  expect(vars['--editor-background']).toBeUndefined();
-});
 });

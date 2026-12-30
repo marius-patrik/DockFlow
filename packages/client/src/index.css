@@ -5819,7 +5819,6 @@ html[data-high-contrast="on"] :focus-visible {
   color: var(--chart-purple);
 }
 
-
 /* VS Code §29 batch 8 consumers: notebook colours paint elements
    stamped with the matching data attribute; stock vars alias core
    surface/status colours, so invisible change by default. */
@@ -5895,8 +5894,6 @@ html[data-high-contrast="on"] :focus-visible {
 [data-notebook="editor-background"] {
   background: var(--notebook-editor-background);
 }
-
-
 
 /* VS Code §29 batch 9 consumers: chat colours paint elements
    stamped with the matching data attribute; stock vars alias core
@@ -5983,8 +5980,6 @@ html[data-high-contrast="on"] :focus-visible {
   color: var(--chat-dictation-active-mic-glow);
 }
 
-
-
 /* VS Code §29 batch 10 consumers: inline chat colours paint elements
    stamped with the matching data attribute; stock vars alias core
    surface/status colours, so invisible change by default. */
@@ -6027,8 +6022,6 @@ html[data-high-contrast="on"] :focus-visible {
 [data-inline-chat="overview-ruler-removed"] {
   background: var(--inline-chat-overview-ruler-removed);
 }
-
-
 
 /* VS Code §29 batch 11 consumers: symbol icon colours paint elements
    stamped with the matching data attribute (outline/breadcrumb/suggest
@@ -6134,8 +6127,6 @@ html[data-high-contrast="on"] :focus-visible {
   color: var(--symbol-icon-variable-foreground);
 }
 
-
-
 /* VS Code §29 batch 12 consumers: settings editor colours paint
    elements stamped with the matching data attribute (section headers,
    modified indicator, dropdown/checkbox/text/number controls, rows);
@@ -6205,8 +6196,6 @@ html[data-high-contrast="on"] :focus-visible {
   border-color: var(--settings-focused-row-border);
 }
 
-
-
 /* VS Code §29 batch 13 consumers: peek view colours paint elements
    stamped with the matching data attribute (title, result list rows,
    editor gutter/sticky scroll, match highlights); Monaco reads the
@@ -6252,8 +6241,6 @@ html[data-high-contrast="on"] :focus-visible {
 [data-peek-view-editor-match] {
   border-color: var(--peek-view-editor-match-highlight-border);
 }
-
-
 
 /* VS Code §29 batch 14 consumers: diff/merge colours paint elements
    stamped with the matching data attribute; Monaco reads the same
@@ -6328,8 +6315,6 @@ html[data-high-contrast="on"] :focus-visible {
   border-color: var(--merge-border);
 }
 
-
-
 /* VS Code §29 batch 15 consumers: form-control surfaces paint from the
    dedicated vars when stamped; stock vars alias input/foreground/
    popover/primary, so unchanged by default. */
@@ -6349,8 +6334,6 @@ html[data-high-contrast="on"] :focus-visible {
 [data-progress-bar] {
   background: var(--progress-bar-background);
 }
-
-
 
 /* VS Code §29 batch 16 consumers: text surfaces (blockquote, code
    block, preformat, separator, active link) paint from the dedicated
@@ -6373,4 +6356,3 @@ html[data-high-contrast="on"] :focus-visible {
 [data-text-separator] {
   color: var(--text-separator-foreground);
 }
-

@@ -44,6 +44,7 @@ import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-mode
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
 import { planQuickPick } from '@dockflow/client/lib/vscode-quick-pick';
+import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
 import {
   bundledThemePickerEntries,
   cancelThemePicker,
@@ -54,7 +55,6 @@ import {
   openThemePicker,
   themePickerOutcome,
 } from '@dockflow/client/lib/vscode-theme-picker';
-import { resolveTokenStyle } from '@dockflow/client/lib/vscode-textmate-scopes';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
