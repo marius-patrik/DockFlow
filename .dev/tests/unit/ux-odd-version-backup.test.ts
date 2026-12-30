@@ -134,6 +134,8 @@ describe('chat trash (§12)', () => {
       'trash',
       'restore',
       'deleteForever',
+      'participants',
+      'setMuted',
     ]);
   });
 
@@ -237,7 +239,9 @@ describe('workspace backup (§12)', () => {
     // only — credential tables (db connections, SSH hosts) are not
     // imported, so they cannot travel in a backup file.
     expect(structure('packages/server/src/backup.ts').imports).toEqual([
+      './conversation-participants:ensureConversationParticipant',
       './db/batched-insert:batchedInsert',
+      './db/staged-bulk-insert:stagedBulkInsert',
       './procedure:protectedProcedure',
       './procedure:requireDb',
       './procedure:t',
