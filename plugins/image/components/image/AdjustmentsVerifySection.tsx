@@ -27,6 +27,7 @@ type PreviewAdjustment =
 export function AdjustmentsVerifySection({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [adjustment, setAdjustment] = useState<PreviewAdjustment>('curves');

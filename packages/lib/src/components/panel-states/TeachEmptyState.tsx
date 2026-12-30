@@ -4,6 +4,7 @@ import {
   type EmptyStateActionModel,
 } from '../../panel-states/build-empty-state-model';
 import { Button } from '../ui/button';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Empty,
   EmptyContent,
@@ -13,6 +14,13 @@ import {
   EmptyTitle,
 } from '../ui/empty';
 import { Kbd } from '../ui/kbd';
+} from '@dockflow/lib/components/ui/empty';
+import { Kbd } from '@dockflow/lib/components/ui/kbd';
+import {
+  buildEmptyStateModel,
+  type EmptyStateActionModel,
+} from '@dockflow/lib/panel-states/build-empty-state-model';
+import type { ReactNode } from 'react';
 
 /**
  * Teaching empty state (UX §3): icon, one-line purpose, primary and

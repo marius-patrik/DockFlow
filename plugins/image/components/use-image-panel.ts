@@ -19,6 +19,9 @@ export function useImagePanel() {
   const client = getImageHost().useClient();
   const queryClient = useQueryClient();
   const { data: session } = getImageHost().useSession();
+import { useTranslation } from 'react-i18next';
+  const trpc = getImageHost().useImageApi();
+  const { i18n } = useTranslation();
   const [docId, setDocId] = useState<string | null>(null);
   const [activeLayer, setActiveLayer] = useState<string | null>(null);
   type Tool =

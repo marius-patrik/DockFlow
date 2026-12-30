@@ -33,6 +33,7 @@ const b64Bytes = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt
 export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const onSuccess = { onSuccess: onDone };
   const state = useQuery(trpc.image.automationState.queryOptions({ id: doc.id }));
   const [buttonMode, setButtonMode] = useState(false);

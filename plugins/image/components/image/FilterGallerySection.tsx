@@ -23,6 +23,7 @@ export function FilterGallerySection({
   onDone: () => void;
 }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('oil-paint');
   const [asSmart, setAsSmart] = useState(false);

@@ -13,6 +13,7 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * engine with per-case evidence. Everything via image.* (auto-MCP). */
 export function VerificationSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [note, setNote] = useState('');
   const catalogue = useQuery(trpc.image.verificationCatalogue.queryOptions());
   const verifyQuery = useQuery({

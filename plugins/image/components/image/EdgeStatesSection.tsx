@@ -23,6 +23,7 @@ async function fileBase64(file: File): Promise<string> {
  * via image.* (auto-MCP); the client only sends bytes. */
 export function EdgeStatesSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const catalogue = useQuery(trpc.image.edgeCatalogue.queryOptions(query ? { query } : undefined));

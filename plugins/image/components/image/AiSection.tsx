@@ -50,6 +50,7 @@ export function AiSection({
 }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const onSuccess = { onSuccess: onDone };
   const aiSelect = useMutation(trpc.image.aiSelect.mutationOptions(onSuccess));
   const removeBg = useMutation(trpc.image.aiRemoveBackground.mutationOptions(onSuccess));

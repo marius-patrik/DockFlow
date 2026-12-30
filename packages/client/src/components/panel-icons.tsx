@@ -1,3 +1,4 @@
+import { ImagePanelIcon } from '@dockflow/plugin-image/components/ImagePanelIcon';
 import { cn } from 'cn';
 import {
   Box,
@@ -25,7 +26,6 @@ import {
 import type { ComponentType } from 'react';
 import { type IconProps, lazyAnimatedIcon } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
-import { ImagePanelIcon } from '@/components/ImagePanelIcon';
 import { siGithub } from '@/lib/brand-icons';
 import { codiconName } from '@/lib/icon-pack/codicon-name';
 import { loadCodiconsCss } from '@/lib/icon-pack/load-codicons-css';

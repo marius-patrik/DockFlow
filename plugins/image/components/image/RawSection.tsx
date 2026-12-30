@@ -68,6 +68,7 @@ export function RawSection({
 }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const onSuccess = { onSuccess: onDone };
   const develop = useMutation(trpc.image.rawDevelop.mutationOptions(onSuccess));
   const reset = useMutation(trpc.image.rawReset.mutationOptions(onSuccess));

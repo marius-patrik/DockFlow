@@ -35,6 +35,7 @@ export function AnalysisSection({
   onDone: () => void;
 }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const onSuccess = { onSuccess: onDone };
   const history = useQuery(trpc.image.historyState.queryOptions({ id: doc.id }));
   const samplers = useQuery(trpc.image.samplerReadouts.queryOptions({ id: doc.id }));

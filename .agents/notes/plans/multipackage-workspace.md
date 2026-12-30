@@ -297,6 +297,21 @@ directly (omit-undefined already lives in `packages/lib`);
 image components (36), ImagePanelIcon and the Image panels (6)
 stay in client importing the plugin functions, and server
 imports the image functions. Client image inventory 140 → 43.
+Image components/panel tranche (2026-12-30) moved the Image
+panel + sections (components/image 36, ImagePanelIcon, the six
+Image panel files) into `plugins/image` importing
+`@dockflow/lib/...` directly (shell ColorPicker/NumericInput/
+Tip/FormErrorSummary/PanelStates/AnimatedIcon/ui button+progress,
+account-mirror, caught-error, account-locale, form-errors,
+toolbar, content-keys and icon-size-token already live in
+`packages/lib`), with TeachEmptyState + build-empty-state-model
+moved into `packages/lib` behind shims; session, the typed image
+tRPC API (127 queries, 190 mutations, queryOptions/
+mutationOptions/queryKey) and the imperative image client
+(7 queries, 324 counted, names asserted at registration) reach
+the panel through a typed image-host registry the client
+registers before the panel loads (loader and prefetch).
+Client image inventory 43 → 0.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

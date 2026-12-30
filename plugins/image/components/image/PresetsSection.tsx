@@ -57,6 +57,7 @@ const TYPES: PresetContentType[] = [
 export function PresetsSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const queryClient = useQueryClient();
   const [type, setType] = useState<PresetContentType>('brushes');
   const [query, setQuery] = useState('');

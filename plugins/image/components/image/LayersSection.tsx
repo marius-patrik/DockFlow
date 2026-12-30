@@ -24,6 +24,7 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * All processing is server-side via image.* (auto-MCP). */
 export function LayersSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [mode, setMode] = useState<LayerBlendMode>('multiply');

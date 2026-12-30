@@ -237,8 +237,8 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/image": {
-      "entry": ["functions/*.ts"],
-      "project": ["functions/**/*.ts"]
+      "entry": ["components/ImagePanel.tsx", "components/ImagePanelIcon.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

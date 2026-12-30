@@ -8,7 +8,6 @@ import { getImageHost } from '../image-host/get-image-host';
 import type { ImageOutputs } from '../image-host/image-host-types';
 
 type ProfileAction = 'use-embedded' | 'convert' | 'assign' | 'discard';
-
 type Doc = ImageOutputs['get'];
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';
 const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
@@ -43,6 +42,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
     recognised: boolean;
   } | null>(null);
   const [rememberProfile, setRememberProfile] = useState(false);
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [linked, setLinked] = useState(false);

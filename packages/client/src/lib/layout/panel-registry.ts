@@ -506,7 +506,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     import('@/store/register-vector-host').then(
       () => import('@dockflow/plugin-vector/components/IllustratorPanel'),
     ),
-  image: () => import('@/panels/ImagePanel'),
+  image: () =>
+    import('@/store/register-image-host').then(
+      () => import('@dockflow/plugin-image/components/ImagePanel'),
+    ),
   kicad: () =>
     import('@/store/register-pcb-host').then(
       () => import('@dockflow/plugin-pcb/components/KicadPanel'),

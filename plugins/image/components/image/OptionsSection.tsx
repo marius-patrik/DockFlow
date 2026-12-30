@@ -32,6 +32,7 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * Everything server-side via image.* (auto-MCP). */
 export function OptionsSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const catalogue = useQuery(trpc.image.toolOptionsCatalogue.queryOptions({}));
   const saved = useQuery(trpc.image.toolOptionsState.queryOptions());
   const uid = useId();

@@ -70,6 +70,10 @@
     "./components/use-image-panel": {
       "types": "./components/use-image-panel.ts",
       "default": "./components/use-image-panel.ts"
+    },
+    "./components/image-host/*": {
+      "types": "./components/image-host/*.ts",
+      "default": "./components/image-host/*.ts"
     "./functions/*": {
       "types": "./functions/*.ts",
       "default": "./functions/*.ts"
@@ -193,5 +197,6 @@
     "react": "^19.3.1",
     "react-i18next": "^18.0.5"
     "@dockflow/lib": "workspace:*"
+    "cn": "^0.5.2",
   }
 }

@@ -19,6 +19,7 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * All processing is server-side via image.* (auto-MCP). */
 export function TransformSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [preset, setPreset] = useState<WarpPreset>('bulge');

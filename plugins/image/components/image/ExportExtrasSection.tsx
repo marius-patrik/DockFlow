@@ -28,6 +28,7 @@ function download(name: string, base64: string) {
 export function ExportExtrasSection({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [note, setNote] = useState('');
   const [lutFormat, setLutFormat] = useState<LutFormat>('cube');
   const [lutSize, setLutSize] = useState(33);

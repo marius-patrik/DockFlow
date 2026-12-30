@@ -1,7 +1,7 @@
+import { type IconProps, useIconAnimationEnabled } from '@dockflow/lib/components/AnimatedIcon';
+import { iconSizeTokenClass } from '@dockflow/lib/icon-size-token';
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
-import { type IconProps, useIconAnimationEnabled } from '@/components/AnimatedIcon';
-import { iconSizeTokenClass } from '@/lib/icon-size-token';
 
 /**
  * Image panel glyph: picture frame with sun + mountain (lucide `image`
