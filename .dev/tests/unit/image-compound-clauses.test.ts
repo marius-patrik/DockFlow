@@ -11,7 +11,7 @@ import {
 const ZOOM =
   'Zoom tool: click zoom in, Alt-click out, drag scrubby zoom, resize windows to fit toggle';
 
-describe('image compound clauses flip (PLAN 96)', () => {
+describe('image compound clauses flip (PLAN 96, row 65 refill)', () => {
   test('head-and-list titles split into per-clause verifiables', () => {
     expect(splitCompoundClauses(ZOOM).clauses).toEqual([
       'Zoom tool: click zoom in',
@@ -105,5 +105,79 @@ describe('image compound clauses flip (PLAN 96)', () => {
     const checked = flipCompoundClause(`- [x] ${ZOOM}\n`, ZOOM, []);
     expect(checked.ok).toBe(false);
     if (!checked.ok) expect(checked.reason).toBe('already-checked');
+  });
+
+  test('substantive em-dash tails are clauses, PLAN/slice tails are notes', () => {
+    // Real photoshop.md shapes: the tail must be verified, not dropped.
+    const purge = splitCompoundClauses(
+      'Purge: undo, clipboard, histories, video cache, all — with memory readout',
+    );
+    expect(purge.note).toBeNull();
+    expect(purge.clauses).toContain('Purge: with memory readout');
+    expect(purge.clauses).toHaveLength(6);
+    const blur = splitCompoundClauses(
+      'Blur Gallery: Field Blur, Iris Blur — pins, bokeh controls (light range, bokeh colour), noise',
+    );
+    expect(blur.clauses).toEqual([
+      'Blur Gallery: Field Blur',
+      'Blur Gallery: Iris Blur',
+      'Blur Gallery: pins',
+      'Blur Gallery: bokeh controls (light range, bokeh colour)',
+      'Blur Gallery: noise',
+    ]);
+    const evidence = splitCompoundClauses(
+      'Open: PNG, JPEG — PLAN 27 evidence: full depth; compound box stays unchecked',
+    );
+    expect(evidence.clauses).toEqual(['Open: PNG', 'Open: JPEG']);
+    expect(evidence.note).toContain('PLAN 27 evidence');
+    // A flip without the substantive tail refuses, naming it.
+    const markdown = '- [ ] Purge: undo, all — with memory readout\n';
+    const refused = flipCompoundClause(markdown, 'Purge: undo, all — with memory readout', [
+      'Purge: undo',
+      'Purge: all',
+    ]);
+    expect(refused.ok).toBe(false);
+    expect(refused.markdown).toBe(markdown);
+    if (!refused.ok) expect(refused.missingClauses).toEqual(['Purge: with memory readout']);
+  });
+
+  test('semicolon segments carry their own head or inherit the previous', () => {
+    expect(
+      splitCompoundClauses(
+        'History Brush: source state, opacity; Art History Brush: style, area, tolerance',
+      ).clauses,
+    ).toEqual([
+      'History Brush: source state',
+      'History Brush: opacity',
+      'Art History Brush: style',
+      'Art History Brush: area',
+      'Art History Brush: tolerance',
+    ]);
+    expect(splitCompoundClauses('Snap: to guides, grid; snap distance').clauses).toEqual([
+      'Snap: to guides',
+      'Snap: grid',
+      'Snap: snap distance',
+    ]);
+    expect(splitCompoundClauses('Vibrance: vibrance + saturation').clauses).toEqual([
+      'Vibrance: vibrance',
+      'Vibrance: saturation',
+    ]);
+  });
+
+  test('commas inside brackets and quotes never split a clause', () => {
+    expect(
+      splitCompoundClauses('Co-edit: lock TTL clamped [5s,15min], role wins').clauses,
+    ).toEqual(['Co-edit: lock TTL clamped [5s,15min]', 'Co-edit: role wins']);
+    expect(splitCompoundClauses('Save: name "a, b", quality').clauses).toEqual([
+      'Save: name "a, b"',
+      'Save: quality',
+    ]);
+  });
+
+  test('punctuation-only evidence never verifies a clause', () => {
+    const status = compoundClauseStatus('Zoom tool: click zoom in', ['!!!', '---']);
+    expect(status.flippable).toBe(false);
+    expect(status.missingClauses).toEqual(['Zoom tool: click zoom in']);
+    expect(clauseKey('Štětec: tvrdost')).toBe('štětec tvrdost');
   });
 });

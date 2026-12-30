@@ -8,6 +8,15 @@
  * only when every clause is verified — otherwise it refuses by naming
  * the missing clauses and leaves the markdown untouched (fail-closed).
  * Pure text logic, no I/O: callers own reading/writing the checklist.
+ *
+ * PLAN 65 refill hardening against the real photoshop.md shapes: a
+ * substantive em-dash tail ("Purge: … — with memory readout") is a
+ * clause to verify, not a note to drop — only PLAN/slice-scope/verified
+ * tails are notes, anything unrecognised stays verifiable
+ * (fail-closed). Semicolon segments carry their own head
+ * ("History Brush: …; Art History Brush: …") or inherit the previous
+ * one ("Snap: …; snap distance"), and commas inside (), [] or quotes
+ * never split ("lock TTL clamped [5s,15min]").
  */
 
 export interface CompoundClauses {
@@ -17,15 +26,19 @@ export interface CompoundClauses {
   note: string | null;
 }
 
-/** Split on `separator` only at parenthesis depth zero. */
+/** Split on `separator` only at bracket depth zero, outside quotes. */
 function splitTopLevel(text: string, separator: string): string[] {
   const parts: string[] = [];
   let depth = 0;
+  let quote: string | null = null;
   let start = 0;
   for (let index = 0; index < text.length; index += 1) {
-    const char = text[index];
-    if (char === '(') depth += 1;
-    else if (char === ')') depth = Math.max(0, depth - 1);
+    const char = text[index] as string;
+    if (quote !== null) {
+      if (char === quote) quote = null;
+    } else if (char === '"' || char === '`') quote = char;
+    else if (char === '(' || char === '[' || char === '{') depth += 1;
+    else if (char === ')' || char === ']' || char === '}') depth = Math.max(0, depth - 1);
     else if (depth === 0 && text.startsWith(separator, index)) {
       parts.push(text.slice(start, index));
       start = index + separator.length;
@@ -36,34 +49,66 @@ function splitTopLevel(text: string, separator: string): string[] {
   return parts;
 }
 
+/** Index of `separator` at bracket depth zero, outside quotes, or -1. */
+function indexTopLevel(text: string, separator: string): number {
+  let depth = 0;
+  let quote: string | null = null;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index] as string;
+    if (quote !== null) {
+      if (char === quote) quote = null;
+    } else if (char === '"' || char === '`') quote = char;
+    else if (char === '(' || char === '[' || char === '{') depth += 1;
+    else if (char === ')' || char === ']' || char === '}') depth = Math.max(0, depth - 1);
+    else if (depth === 0 && text.startsWith(separator, index)) return index;
+  }
+  return -1;
+}
+
 const cleanClause = (text: string): string => text.replace(/\s+/g, ' ').replace(/\.+$/, '').trim();
 
+/** Em-dash tails that are evidence/scope notes, not clauses to verify. */
+const NOTE_TAIL = /^(?:PLAN \d+\b|slice \d+ scope\b|verified\b|see Slice progress\b)/i;
+
 /**
- * Split a checklist title into clauses. A trailing " — …" scope note
- * is separated first. "Head: a, b, c" yields "Head: a", "Head: b", …;
- * otherwise top-level ";" and " + " separate clauses (commas inside a
- * headless title are noun lists, not separate verifiable clauses).
+ * Split a checklist title into clauses. An em-dash tail is separated
+ * as a note only when it is a PLAN/slice-scope/verified note; any
+ * other tail is substantive and joins the clauses (fail-closed).
+ * Top-level ";" segments each carry their own "Head:" or inherit the
+ * previous segment's head; headed segments split on top-level commas
+ * and " + ", headless ones on " + " only (commas in a headless title
+ * are noun lists, not separate verifiable clauses).
  */
 export function splitCompoundClauses(title: string): CompoundClauses {
   const trimmed = title.trim();
-  const noteAt = trimmed.indexOf(' — ');
-  const body = noteAt >= 0 ? trimmed.slice(0, noteAt) : trimmed;
-  const note = noteAt >= 0 ? trimmed.slice(noteAt + 3).trim() : null;
-  const colonAt = body.indexOf(': ');
-  if (colonAt > 0) {
-    const head = cleanClause(body.slice(0, colonAt));
-    const rest = body.slice(colonAt + 2);
-    const clauses = splitTopLevel(rest, ';')
-      .flatMap((part) => splitTopLevel(part, ', '))
-      .map(cleanClause)
-      .filter((clause) => clause.length > 0)
-      .map((clause) => `${head}: ${clause}`);
-    if (clauses.length > 0) return { clauses, note };
+  const noteAt = indexTopLevel(trimmed, ' — ');
+  let body = trimmed;
+  let note: string | null = null;
+  if (noteAt >= 0) {
+    const tail = trimmed.slice(noteAt + 3).trim();
+    if (NOTE_TAIL.test(tail)) {
+      body = trimmed.slice(0, noteAt);
+      note = tail;
+    } else {
+      // Substantive tail: a further segment under the same head.
+      body = `${trimmed.slice(0, noteAt)}; ${tail}`;
+    }
   }
-  const clauses = splitTopLevel(body, ';')
-    .flatMap((part) => splitTopLevel(part, ' + '))
-    .map(cleanClause)
-    .filter((clause) => clause.length > 0);
+  const clauses: string[] = [];
+  let head: string | null = null;
+  for (const segment of splitTopLevel(body, ';')) {
+    const colonAt = indexTopLevel(segment, ': ');
+    let rest = segment;
+    if (colonAt > 0) {
+      head = cleanClause(segment.slice(0, colonAt));
+      rest = segment.slice(colonAt + 2);
+    }
+    const parts = (head === null ? [rest] : splitTopLevel(rest, ', '))
+      .flatMap((part) => splitTopLevel(part, ' + '))
+      .map(cleanClause)
+      .filter((clause) => clause.length > 0);
+    for (const part of parts) clauses.push(head === null ? part : `${head}: ${part}`);
+  }
   return { clauses: clauses.length > 0 ? clauses : [cleanClause(body)], note };
 }
 
@@ -71,7 +116,7 @@ export function splitCompoundClauses(title: string): CompoundClauses {
 export function clauseKey(clause: string): string {
   return clause
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();
 }
 
@@ -89,9 +134,15 @@ export function compoundClauseStatus(
   verified: Iterable<string>,
 ): CompoundClauseStatus {
   const { clauses } = splitCompoundClauses(title);
-  const verifiedKeys = new Set([...verified].map(clauseKey));
-  const verifiedClauses = clauses.filter((clause) => verifiedKeys.has(clauseKey(clause)));
-  const missingClauses = clauses.filter((clause) => !verifiedKeys.has(clauseKey(clause)));
+  // An empty key (punctuation-only clause or evidence) never matches:
+  // junk evidence must not flip a box (fail-closed).
+  const verifiedKeys = new Set([...verified].map(clauseKey).filter((key) => key.length > 0));
+  const isVerified = (clause: string): boolean => {
+    const key = clauseKey(clause);
+    return key.length > 0 && verifiedKeys.has(key);
+  };
+  const verifiedClauses = clauses.filter(isVerified);
+  const missingClauses = clauses.filter((clause) => !isVerified(clause));
   return {
     clauses,
     verifiedClauses,
