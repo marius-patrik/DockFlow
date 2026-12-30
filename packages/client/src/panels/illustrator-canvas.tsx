@@ -23,6 +23,7 @@ import {
   vectorGridInFront,
   vectorGridSpacing,
   vectorGridSubdivisions,
+  vectorRulerUnit,
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
 } from '@/lib/illustrator/preferences';
@@ -495,7 +496,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                 {rulerTicks(
                   allArtboardsBounds(doc).x - 200,
                   allArtboardsBounds(doc).x + allArtboardsBounds(doc).width + 200,
-                  doc.viewPrefs.rulerUnit,
+                  vectorRulerUnit(vectorPrefs, doc.viewPrefs.rulerUnit),
                   rulerOrigin(doc).x,
                   view.scale,
                 ).map((tick) => (
@@ -540,7 +541,7 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                 {rulerTicks(
                   allArtboardsBounds(doc).y - 200,
                   allArtboardsBounds(doc).y + allArtboardsBounds(doc).height + 200,
-                  doc.viewPrefs.rulerUnit,
+                  vectorRulerUnit(vectorPrefs, doc.viewPrefs.rulerUnit),
                   rulerOrigin(doc).y,
                   view.scale,
                 ).map((tick) => (

@@ -467,6 +467,14 @@ export function vectorConstrainAngle(prefs: VectorPreferences, drawingAngle: num
   return prefs.general.constrainAngle !== 0 ? prefs.general.constrainAngle : drawingAngle;
 }
 
+/** Ruler unit: non-default general unit wins, else the document unit. */
+export function vectorRulerUnit(
+  prefs: VectorPreferences,
+  docUnit: VectorPreferences['units']['general'],
+): VectorPreferences['units']['general'] {
+  return prefs.units.general !== 'pt' ? prefs.units.general : docUnit;
+}
+
 /** UI brightness filter for the canvas surround (stock dark = none). */
 export function vectorBrightnessFilter(prefs: VectorPreferences): string | undefined {
   switch (prefs.userInterface.brightness) {

@@ -15,6 +15,7 @@ import {
   richBlack,
   scratchQuotaCheck,
   searchPreferences,
+  vectorRulerUnit,
 } from '../../../packages/client/src/lib/illustrator/preferences';
 import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
 
@@ -124,5 +125,17 @@ describe('vector preferences (§23 slice 29)', () => {
     expect(convertUnit(5, 'bogus', 'pt')).toBe(5);
     expect(scratchQuotaCheck(prefs, 3000).over).toBe(true);
     expect(scratchQuotaCheck(prefs, 100).remainingMb).toBe(1948);
+  });
+
+  test('ruler unit: stock preference keeps document unit, non-default wins', () => {
+    const stock = defaultVectorPreferences();
+    expect(vectorRulerUnit(stock, 'pt')).toBe('pt');
+    expect(vectorRulerUnit(stock, 'mm')).toBe('mm');
+    expect(vectorRulerUnit(stock, 'in')).toBe('in');
+    for (const unit of ['mm', 'cm', 'in', 'px'] as const) {
+      const prefs = normalizePreferencesStrict({ units: { general: unit } });
+      expect(vectorRulerUnit(prefs, 'pt')).toBe(unit);
+      expect(vectorRulerUnit(prefs, 'mm')).toBe(unit);
+    }
   });
 });
