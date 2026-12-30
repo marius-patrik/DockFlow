@@ -1,19 +1,15 @@
 import { serviceKeys } from '@dockflow/client/db/tables/service-keys';
 import { aiProviderConfigRecord } from '@dockflow/client/lib/service-keys/ai-provider-config-record';
+import { decodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/decode-opensubtitles-credential';
+import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/decode-scrobble-credential';
+import { encodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/encode-opensubtitles-credential';
+import { encodeScrobbleCredential } from '@dockflow/client/lib/service-keys/encode-scrobble-credential';
 import { normalizeServiceKeyValue } from '@dockflow/client/lib/service-keys/normalize-service-key-value';
 import { openSubtitlesConfigRecord } from '@dockflow/client/lib/service-keys/opensubtitles-config-record';
-import {
-  decodeOpenSubtitlesCredential,
-  encodeOpenSubtitlesCredential,
-} from '@dockflow/client/lib/service-keys/opensubtitles-credential';
 import { resolveAiProviderConfig } from '@dockflow/client/lib/service-keys/resolve-ai-provider-config';
 import { resolveOpenSubtitlesConfig } from '@dockflow/client/lib/service-keys/resolve-opensubtitles-config';
 import { resolveScrobbleConfig } from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
 import { scrobbleConfigRecord } from '@dockflow/client/lib/service-keys/scrobble-config-record';
-import {
-  decodeScrobbleCredential,
-  encodeScrobbleCredential,
-} from '@dockflow/client/lib/service-keys/scrobble-credential';
 import {
   isScrobbleService,
   SCROBBLE_SERVICE_INFO,

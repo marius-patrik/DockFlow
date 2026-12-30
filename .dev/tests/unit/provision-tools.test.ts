@@ -31,7 +31,7 @@ describe('provision-tools manifest', () => {
     const libheif = PROVISION_TOOLS.find((tool) => tool.id === 'libheif');
     // libheif.dll imports its codec DLLs at load time; the MSYS2
     // closure is the whole set, not just the libheif package.
-    expect(libheif?.artifacts.length).toBeGreaterThan(20);
+    expect(libheif?.artifacts.length).toBe(29);
     expect(libheif?.artifacts.some((a) => a.url.includes('libde265'))).toBe(true);
   });
 

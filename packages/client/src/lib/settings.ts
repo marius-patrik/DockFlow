@@ -63,7 +63,7 @@ import {
   withShellRegionVisibility,
 } from '@/lib/shell-layout';
 import { resolveSoundPreferences } from '@/lib/sound-cues/resolve-sound-preferences';
-import { setSoundPreferences } from '@/lib/sound-cues/sound-gate';
+import { setSoundPreferences } from '@/lib/sound-cues/set-sound-preferences';
 import { resolveTabBarVisibility } from '@/lib/tab-bar-visibility/resolve-tab-bar-visibility';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';

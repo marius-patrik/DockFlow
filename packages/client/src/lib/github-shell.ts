@@ -96,10 +96,11 @@ export function routeLabel(route: GitHubRoute): string {
   }
 }
 
-/** localStorage key for the last route, scoped to the Dockflow account. */
-export function persistedRouteKey(userId: string): string {
-  return `dockflow-github-last-route:${userId}`;
-}
+/** Scoped-mirror base key for the last route; the mirror appends the
+ *  server+account scope, so one account on two servers keeps two
+ *  last routes. On the serving origin the mirror key is the legacy
+ *  `dockflow-github-last-route:<userId>` key, so nothing migrates. */
+export const PERSISTED_ROUTE_STORAGE_KEY = 'dockflow-github-last-route';
 
 const REPO_TABS = new Set<string>([
   'overview',

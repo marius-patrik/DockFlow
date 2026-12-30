@@ -17,7 +17,7 @@ import { type SuccessCopyParts, successCopy } from '@/lib/microcopy/success-copy
 import { notificationAllowed } from '@/lib/notification-preferences/notification-gate';
 import { recordNotification, resolveNotification } from '@/lib/notifications';
 import { announceOsNotification } from '@/lib/os-notifications/os-notification-gate';
-import { announceToast } from '@/lib/sound-cues/sound-gate';
+import { announceToast } from '@/lib/sound-cues/announce-toast';
 import { applyToastRules } from '@/lib/toast/apply-toast-rules';
 import { decisionActionHandler } from '@/lib/toast/decision-action-handler';
 import { decisionActionLabel } from '@/lib/toast/decision-action-label';

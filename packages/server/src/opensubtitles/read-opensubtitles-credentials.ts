@@ -1,6 +1,6 @@
 import { readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { decodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/opensubtitles-credential';
+import { decodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/decode-opensubtitles-credential';
 import { resolveOpenSubtitlesConfig } from '@dockflow/client/lib/service-keys/resolve-opensubtitles-config';
 import {
   mergeProviderCredentials,

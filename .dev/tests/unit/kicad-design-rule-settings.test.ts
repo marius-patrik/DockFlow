@@ -196,7 +196,7 @@ describe('kicad design-rule settings (slice 36)', () => {
     const via = plan.find((item) => item.kind === 'via');
     expect(via?.net).toBe('CLK1');
     expect(via?.lengthMm).toBeCloseTo(0.6); // lengthRatio 2 × radius 0.3, capped 1.0
-    expect(via?.polygon.length).toBeGreaterThan(3);
+    expect(via?.polygon.length).toBe(10);
     const off = setupWith();
     if (off.designRules) off.designRules.teardrops.enabled = false;
     if (off.designRules) off.designRules.teardrops.perPad = {};

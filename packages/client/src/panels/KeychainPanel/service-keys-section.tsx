@@ -14,12 +14,12 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
+import { encodeOpenSubtitlesCredential } from '@/lib/service-keys/encode-opensubtitles-credential';
+import { encodeScrobbleCredential } from '@/lib/service-keys/encode-scrobble-credential';
 import { normalizeServiceKeyValue } from '@/lib/service-keys/normalize-service-key-value';
-import { encodeOpenSubtitlesCredential } from '@/lib/service-keys/opensubtitles-credential';
 import { resolveAiProviderConfig } from '@/lib/service-keys/resolve-ai-provider-config';
 import { resolveOpenSubtitlesConfig } from '@/lib/service-keys/resolve-opensubtitles-config';
 import { resolveScrobbleConfig } from '@/lib/service-keys/resolve-scrobble-config';
-import { encodeScrobbleCredential } from '@/lib/service-keys/scrobble-credential';
 import { isScrobbleService, SCROBBLE_SERVICE_INFO } from '@/lib/service-keys/scrobble-service';
 import { AI_PROVIDER_PRESETS, type ServiceKeyService } from '@/lib/service-keys/service-key-types';
 import { useTRPC } from '@/lib/trpc';

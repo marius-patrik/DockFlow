@@ -249,9 +249,13 @@ describe('renderPluginIndex', () => {
     expect(rendered.server).toContain(
       'load: () => import("../../../plugins/git/functions/index.ts")',
     );
-    expect(rendered.server).not.toContain('pdf');
-    expect(rendered.client).not.toContain('drop-in');
-    expect(rendered.server).not.toContain('drop-in');
+    const importsOf = (module: string) =>
+      [...module.matchAll(/import\("([^"]+)"\)/g)].map((match) => match[1]);
+    expect(importsOf(rendered.client)).toEqual([
+      '../../../../plugins/git/components/index.ts',
+      '../../../../plugins/pdf/components/index.ts',
+    ]);
+    expect(importsOf(rendered.server)).toEqual(['../../../plugins/git/functions/index.ts']);
   });
 
   test('services declaration merges provided services', () => {
@@ -288,7 +292,8 @@ describe('renderPluginIndex', () => {
     expect(rendered.diagnostics).toEqual([
       { pluginId: 'broken', paths: ['plugins/broken'], reason: 'manifest.json is missing' },
     ]);
-    expect(rendered.client).toContain('"git"');
-    expect(rendered.client).not.toContain('broken');
+    expect([...rendered.client.matchAll(/import\("([^"]+)"\)/g)].map((match) => match[1])).toEqual([
+      '../../../../plugins/git/client.ts',
+    ]);
   });
 });

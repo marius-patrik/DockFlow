@@ -18,7 +18,7 @@ import { dropIndicatorAttrs } from '@/lib/accessibility/drop-indicator-attrs';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import type { DockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-separators';
+import type { DockSeparatorPlacement } from '@/lib/dock-recents/resolve-dock-separator-placement';
 import {
   closePanelById,
   openPanel,
