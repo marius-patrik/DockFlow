@@ -222,10 +222,10 @@
 
 ## 12. Run and Debug
 
-- [ ] Run and Debug view: launch config picker, run/debug buttons, variables, watch, call stack, breakpoints, loaded scripts sections
+- [ ] Run and Debug view: launch config picker, run/debug buttons, variables, watch, call stack, breakpoints, loaded scripts sections — partial 2026-12-30: session engine `packages/client/src/lib/debug-session.ts` (lifecycle state machine with named illegal-transition refusal, threads/call stack/scopes/variables tree with cycle guard, watch add/remove/reorder, loaded-scripts dedupe/sort, compound stopAll, unit-tested); view rendering and debug adapter remain
 - [ ] Breakpoints: line, conditional, hit count, logpoints, exception breakpoints, function breakpoints, data breakpoints — partial 2026-12-29: breakpoints engine `packages/client/src/lib/debug-breakpoints.ts` (line/conditional/hit-count/logpoint/function/exception/data model, named validation, hit-count parse/eval, logpoint interpolation, fail-closed hit decision, unit-tested); debug adapter and Run and Debug view remain
-- [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position
-- [ ] Inline values in editor while debugging, hover evaluation, debug console REPL
+- [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position — partial 2026-12-30: `debugToolbarActions` in `debug-session.ts` (VS Code order, continue/pause toggle, per-state enablement, `workbench.action.debug.*` command ids, unit-tested); floating toolbar rendering + drag position remain
+- [ ] Inline values in editor while debugging, hover evaluation, debug console REPL — partial 2026-12-30: `inlineValuesForLine` (active-frame scope variables matched as whole words, appearance order) + debug-console REPL model in `debug-session.ts` (frame-scoped evaluation, refusal without paused frame, console entries with cap/monotonic seq, unit-tested); editor rendering, hover and adapter evaluation remain
 - [ ] launch.json schema + IntelliSense, compound configs, preLaunchTask — engine on branch `agent/annie-even-80-82`: `debug-launch.ts` parse/validate (named issues, duplicate names, compound references), compound resolution with preLaunchTask order + stopAll, variable substitution with unresolved refusal, `settings.debugLaunch`; IntelliSense + adapter start remain
 - [ ] Attach configs, remote debugging framework — partial on branch `agent/annie-even-80-82`: attach configurations validated (processId/port/url target required, named issue otherwise) and resolvable like launch configs; remote debugging framework remains
 - [ ] Debug colours from theme (debugToolBar.*, editor stack frame highlight)
