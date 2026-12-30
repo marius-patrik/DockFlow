@@ -12,6 +12,28 @@ export interface WorkspaceTask {
   /** Shell line run in the terminal panel. */
   command: string;
   source: 'package' | 'tasks-json';
+  /** VS Code task group (`group: "build" | "test" | { kind, isDefault }`). */
+  group?: 'build' | 'test' | undefined;
+  /** True when the group object marks this the default build/test task. */
+  isDefaultGroupTask?: boolean | undefined;
+  /** VS Code `detail` description shown beside the label in the picker. */
+  detail?: string | undefined;
+}
+
+/** Normalise a tasks.json `group` value; junk/`"none"` yields no group. */
+function parseTaskGroup(raw: unknown): Pick<WorkspaceTask, 'group' | 'isDefaultGroupTask'> {
+  const kind =
+    typeof raw === 'string'
+      ? raw
+      : typeof raw === 'object' && raw !== null
+        ? (raw as Record<string, unknown>).kind
+        : undefined;
+  if (kind !== 'build' && kind !== 'test') return {};
+  const isDefault =
+    typeof raw === 'object' && raw !== null
+      ? (raw as Record<string, unknown>).isDefault === true
+      : false;
+  return { group: kind, isDefaultGroupTask: isDefault };
 }
 
 function slugify(label: string): string {
@@ -48,13 +70,45 @@ function parseJsonObject(text: string | null): Record<string, unknown> | null {
   }
 }
 
+/** One tasks.json entry as label/command/meta; hidden/junk yields null. */
+function parseTasksJsonEntry(entry: unknown): {
+  label: string;
+  command: string;
+  meta: Pick<WorkspaceTask, 'group' | 'isDefaultGroupTask' | 'detail'>;
+} | null {
+  if (typeof entry !== 'object' || entry === null) return null;
+  const task = entry as Record<string, unknown>;
+  // VS Code `hide: true` tasks stay out of the Run Task picker
+  // (they exist to be referenced, not picked directly).
+  if (task.hide === true) return null;
+  const args = Array.isArray(task.args)
+    ? task.args.filter((arg): arg is string => typeof arg === 'string')
+    : [];
+  return {
+    label: typeof task.label === 'string' ? task.label : '',
+    command: [typeof task.command === 'string' ? task.command : '', ...args.map(shellQuote)].join(
+      ' ',
+    ),
+    meta: {
+      ...parseTaskGroup(task.group),
+      detail:
+        typeof task.detail === 'string' && task.detail.trim() ? task.detail.trim() : undefined,
+    },
+  };
+}
+
 export function parseWorkspaceTasks(
   packageJsonText: string | null,
   tasksJsonText: string | null,
 ): WorkspaceTask[] {
   const tasks: WorkspaceTask[] = [];
   const seen = new Set<string>();
-  const push = (label: string, command: string, source: WorkspaceTask['source']) => {
+  const push = (
+    label: string,
+    command: string,
+    source: WorkspaceTask['source'],
+    meta: Pick<WorkspaceTask, 'group' | 'isDefaultGroupTask' | 'detail'> = {},
+  ) => {
     const trimmedLabel = label.trim();
     const trimmedCommand = command.trim();
     if (!trimmedLabel || !trimmedCommand) return;
@@ -62,7 +116,7 @@ export function parseWorkspaceTasks(
     if (seen.has(id)) id = `${id}-${source}`;
     if (seen.has(id)) return;
     seen.add(id);
-    tasks.push({ id, label: trimmedLabel, command: trimmedCommand, source });
+    tasks.push({ id, label: trimmedLabel, command: trimmedCommand, source, ...meta });
   };
 
   const packageJson = parseJsonObject(packageJsonText);
@@ -79,14 +133,8 @@ export function parseWorkspaceTasks(
   const entries = tasksJson?.tasks;
   if (Array.isArray(entries)) {
     for (const entry of entries) {
-      if (typeof entry !== 'object' || entry === null) continue;
-      const task = entry as Record<string, unknown>;
-      const label = typeof task.label === 'string' ? task.label : '';
-      const command = typeof task.command === 'string' ? task.command : '';
-      const args = Array.isArray(task.args)
-        ? task.args.filter((arg): arg is string => typeof arg === 'string')
-        : [];
-      push(label, [command, ...args.map(shellQuote)].join(' '), 'tasks-json');
+      const parsed = parseTasksJsonEntry(entry);
+      if (parsed) push(parsed.label, parsed.command, 'tasks-json', parsed.meta);
     }
   }
 
