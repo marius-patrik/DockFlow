@@ -480,7 +480,7 @@ parameter values. Every row must be a Dockflow parameter:
   restore plays it in reverse; `--motion-duration-minimize`/
   `--window-minimize-scale`/`--window-minimize-genie-skew` vars,
   reduced motion wins; macOS ships genie, Windows scale, VS Code
-  none as data; `.agents/notes/plans/styling-minimize-effect.md`)
+  none as data; `.agents/notes/requirements/styling-minimize-effect.md`)
 - [x] Sidebar slide duration var (`--motion-duration-sidebar`)
 - [x] Skeleton pulse speed var (`--motion-skeleton-duration`)
 - [x] Cursor style/blink settings (`editor.cursorStyle` six Monaco

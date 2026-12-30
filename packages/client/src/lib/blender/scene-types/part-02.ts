@@ -112,7 +112,7 @@ export interface BlenderMetaball {
 /** Geometry Nodes (slice 27, §9): node-group data-blocks evaluated
  * server-side as a modifier. Typed sockets, field evaluation,
  * instances and named attributes live in geometry-nodes.ts; the
- * contract is .agents/notes/plans/blender-geometry-nodes.md. */
+ * contract is .agents/notes/requirements/blender-geometry-nodes.md. */
 export type BlenderGeometrySocketType =
   'geometry' | 'float' | 'int' | 'bool' | 'vector' | 'color' | 'string' | 'material' | 'object';
 
@@ -150,7 +150,7 @@ export interface BlenderGeometryNodeGroup {
 
 /** Particles & Hair (slice 28, §10): per-object particle systems
  * evaluated deterministically server-side by particles.ts; contract
- * .agents/notes/plans/blender-particles.md. */
+ * .agents/notes/requirements/blender-particles.md. */
 export type BlenderParticleType = 'emitter' | 'hair';
 export type BlenderParticleEmitFrom = 'faces' | 'verts' | 'volume';
 export type BlenderParticleDistribution = 'jittered' | 'random' | 'grid';
@@ -223,7 +223,7 @@ export interface BlenderParticleSystem {
 
 /** Physics & Simulation (slice 29, §11): rigid-body world, force
  * fields and constraints evaluated deterministically server-side
- * by physics.ts; contract .agents/notes/plans/blender-physics.md. */
+ * by physics.ts; contract .agents/notes/requirements/blender-physics.md. */
 export type BlenderRigidBodyType = 'active' | 'passive';
 export type BlenderCollisionShape =
   'box' | 'sphere' | 'capsule' | 'cylinder' | 'cone' | 'convexHull' | 'mesh' | 'compound';

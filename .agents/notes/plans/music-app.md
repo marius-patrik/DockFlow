@@ -11,7 +11,7 @@ Library health sidebar section, EN/CS/SK, unit 9/9,
 `.dev/scripts/music-library-health-smoke.ts` all pass (real ffprobe
 corrupt/valid classification). 5 parity boxes flipped
 (259 checked / 229 open). Contract
-`.agents/notes/plans/music-library-health.md`. Slice 29 (metadata & artwork
+`.agents/notes/requirements/music-library-health.md`. Slice 29 (metadata & artwork
 depth) implemented 2026-12-27:
 extended_metadata + file_metadata jsonb (db:push on merge),
 ID3/Vorbis/MP4 tag mapping, split artists, embedded front/booklet
@@ -84,7 +84,7 @@ checkpoint in the new Performance section), Now Playing/visualizer
 playback-start budget maths. Pure `packages/client/src/lib/music-performance.ts`,
 EN/CS/SK strings, unit tests 12/12, `.dev/scripts/music-performance-
 smoke.ts` all ok (100k search ~5 ms). 6 parity boxes flipped
-(199 checked / 289 open). Contract `.agents/notes/plans/music-performance.md`.
+(199 checked / 289 open). Contract `.agents/notes/requirements/music-performance.md`.
 Slice 24 (accessibility & input) implemented
 2026-12-27: Accessibility sidebar section (announcements,
 large targets, high-contrast computed-scrim Now Playing,
@@ -100,7 +100,7 @@ Pure `packages/client/src/lib/music-accessibility.ts`, server
 voiceCommand` auto-MCP, EN/CS/SK strings, unit tests 12/12,
 `.dev/scripts/music-accessibility-smoke.ts` all ok. 9 parity boxes
 flipped (193 checked / 295 open); Accessibility & input section
-complete. Contract `.agents/notes/plans/music-accessibility.md`.
+complete. Contract `.agents/notes/requirements/music-accessibility.md`.
 Slice 23 (MCP & automation) implemented
 2026-12-27: agent playback control (`music.playbackControl`,
 `music.playTracks` by ids or library search, `music.nowPlaying`),
@@ -116,7 +116,7 @@ EN/CS/SK strings, pure `packages/client/src/lib/music-automation.ts`, unit tests
 10/10, `.dev/scripts/music-automation-smoke.ts` all ok (loopback webhook
 + signature). 7 parity boxes flipped (184 checked / 304 open);
 MCP & automation section complete. Contract
-`.agents/notes/plans/music-mcp-automation.md`. Slice 22 (shell integration
+`.agents/notes/requirements/music-mcp-automation.md`. Slice 22 (shell integration
 completion) implemented
 2026-12-27: focused-target toolbar actions + per-target context
 menus for track/album/artist/playlist (`music-*` ctx targets,

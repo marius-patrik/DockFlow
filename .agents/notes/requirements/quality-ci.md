@@ -112,10 +112,10 @@ to the total) in every status report.
   [ADR-0035 CI verify environment](../decisions/0035-ci-verify-environment-and-icon-resolution.md),
   [ADR-0036 CI desktop pool](../decisions/0036-ci-desktop-pool-stack-child-queue.md),
   [ADR-0037 DIY batch train](../decisions/0037-merge-queue-diy-batch-train.md)
-- Plans: [test-floor](../plans/test-floor.md),
+- Plans: [test-floor](../requirements/test-floor.md),
   [ci-up-to-date-branches](../plans/ci-up-to-date-branches.md),
   [autonomy](../plans/autonomy.md),
-  [release-assets](../plans/release-assets.md)
+  [release-assets](../requirements/release-assets.md)
 - Requirements: [database.md](database.md),
   [github.md](github.md),
   [vscode.md](vscode.md)

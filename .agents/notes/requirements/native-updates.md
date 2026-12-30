@@ -104,7 +104,7 @@ with health green and the client signed in.
 - Decisions: [ADR-0001 Tauri](../decisions/0001-tauri-not-electron.md),
   [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md)
 - Plans: [update-and-version-switching](../plans/update-and-version-switching.md),
-  [release-assets](../plans/release-assets.md),
+  [release-assets](../requirements/release-assets.md),
   [commit-count-versioning](../plans/commit-count-versioning.md),
   [app-version-display](../plans/app-version-display.md)
 - Sibling contracts: [data-server-api.md](data-server-api.md),

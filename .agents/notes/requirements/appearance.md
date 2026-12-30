@@ -112,7 +112,7 @@ choices, never product doctrine.
 - PRD §4, §5.23: [`../../PRD.md`](../../PRD.md)
 - Plans: [`../plans/settings-per-profile.md`](../plans/settings-per-profile.md),
   [`../plans/icon-size-tokens.md`](../plans/icon-size-tokens.md),
-  [`../plans/motion-and-focus.md`](../plans/motion-and-focus.md),
+  [`../requirements/motion-and-focus.md`](../requirements/motion-and-focus.md),
   [`../plans/styling-profile-inheritance.md`](../plans/styling-profile-inheritance.md),
   [`../plans/styling-theme-import.md`](../plans/styling-theme-import.md)
 - Decisions: [`../decisions/0009-unified-chrome-spacing-token.md`](../decisions/0009-unified-chrome-spacing-token.md),

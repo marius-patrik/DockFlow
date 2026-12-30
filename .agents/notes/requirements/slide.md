@@ -90,8 +90,8 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
   [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0028 API as MCP](../decisions/0028-entire-app-api-as-mcp.md)
 - Plans: [slide-app](../plans/slide-app.md) (master plan +
-  contract), [slide-show](../plans/slide-show.md),
-  [slide-transitions](../plans/slide-transitions.md),
+  contract), [slide-show](../requirements/slide-show.md),
+  [slide-transitions](../requirements/slide-transitions.md),
   [slide-review](../plans/slide-review.md),
   [slide-record](../plans/slide-record.md)
 - Sibling contracts: [shell.md](shell.md), [sheet.md](sheet.md),
@@ -448,7 +448,7 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 ## 8. Slide Show
 
 - [x] Start: From Beginning (F5), From Current Slide (Shift+F5) (slice 2, slide-smoke)
-- [ ] Start: Present in Teams / present online (slice 18: partial — see .agents/notes/plans/slide-show.md)
+- [ ] Start: Present in Teams / present online (slice 18: partial — see .agents/notes/requirements/slide-show.md)
 - [x] Custom Slide Show: create named show (slide subset/order), edit, copy, remove, show (slice 18)
 - [x] Set Up Slide Show: presented by speaker (full screen) / browsed by individual (window) / browsed at kiosk (full screen, loop, Esc only) (slice 18)
 - [x] Set Up: show options (loop continuously until Esc, show without narration, show without animation, disable hardware graphics acceleration) (slice 18)
@@ -457,7 +457,7 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 - [x] Set Up: multiple monitors (show on, presenter view toggle, resolution) (slice 18)
 - [x] Hide Slide (excluded from show, still navigable by hyperlink/number) (slice 18)
 - [x] Rehearse Timings: timer toolbar, pause, restart, next, slide/total time, keep/discard timings (slice 18)
-- [ ] Record Slide Show entry (see §9) (slice 18: partial — see .agents/notes/plans/slide-show.md)
+- [ ] Record Slide Show entry (see §9) (slice 18: partial — see .agents/notes/requirements/slide-show.md)
 - [x] Play narrations / use timings / show media controls toggles (slice 18)
 - [x] Monitor / display selection, swap presenter and slideshow views (slice 18)
 - [x] Presenter View: current slide, next slide preview, notes, timer/clock, slide thumbnails grid (slice 18)
@@ -470,12 +470,12 @@ Parity boxes flip only on end-to-end verification (ADR-0022).
 - [x] Slideshow: laser pointer (Ctrl+click hold), pen (Ctrl+P), highlighter, arrow (Ctrl+A), eraser (Ctrl+E), hide pointer (Ctrl+H/U) (slice 18)
 - [x] Slideshow: black screen (B/.), white screen (W/,), pause (S/+), resume (slice 18)
 - [x] Slideshow: ink annotations keep/discard on exit (slice 18)
-- [ ] Slideshow: media controls on hover, volume, seek; action buttons / hyperlinks / triggers / Zoom return (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Subtitles: live captions from speech (microphone), subtitle language, spoken language, more options (position, font size/style) (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Captions for embedded media during show (see §3.6) (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Cameo live camera during presentation (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Slide show on second screen without presenter view; mirrored display handling (slice 18: partial — see .agents/notes/plans/slide-show.md)
-- [ ] Reading view as lightweight show (see §11) (slice 18: partial — see .agents/notes/plans/slide-show.md)
+- [ ] Slideshow: media controls on hover, volume, seek; action buttons / hyperlinks / triggers / Zoom return (slice 18: partial — see .agents/notes/requirements/slide-show.md)
+- [ ] Subtitles: live captions from speech (microphone), subtitle language, spoken language, more options (position, font size/style) (slice 18: partial — see .agents/notes/requirements/slide-show.md)
+- [ ] Captions for embedded media during show (see §3.6) (slice 18: partial — see .agents/notes/requirements/slide-show.md)
+- [ ] Cameo live camera during presentation (slice 18: partial — see .agents/notes/requirements/slide-show.md)
+- [ ] Slide show on second screen without presenter view; mirrored display handling (slice 18: partial — see .agents/notes/requirements/slide-show.md)
+- [ ] Reading view as lightweight show (see §11) (slice 18: partial — see .agents/notes/requirements/slide-show.md)
 - [x] Accessibility during show: screen reader announcements, keyboard-only navigation (slice 18)
 
 
