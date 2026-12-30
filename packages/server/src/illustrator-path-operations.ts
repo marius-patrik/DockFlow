@@ -1,4 +1,6 @@
 import { cloneAppearance } from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { type ClipperLike, pathfinder, type Ring } from '@dockflow/lib/clipper-boolean';
+import { cloneAppearance } from '@dockflow/plugin-vector/functions/appearance';
 import {
   flattenSubpath,
   newId,
@@ -30,11 +32,12 @@ import {
   averageAnchors,
   reverseSubpaths,
 } from '@dockflow/plugin-vector/functions/illustrator/path-ops';
-import {
   type ClipperLike,
   pathfinder,
   type Ring,
 } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+} from '@dockflow/plugin-vector/functions/path-operations';
+import { averageAnchors, reverseSubpaths } from '@dockflow/plugin-vector/functions/path-ops';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

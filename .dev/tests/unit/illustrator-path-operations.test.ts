@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { type ClipperLike, pathfinder, type Ring } from '@dockflow/lib/clipper-boolean';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/evaluate';
 import {
   createDocument,
   defaultAppearance,
@@ -28,6 +30,7 @@ import {
   pathfinder,
   type Ring,
 } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+} from '@dockflow/plugin-vector/functions/path-operations';
 
 // Real Clipper2 WASM, same module the server router loads.
 const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';

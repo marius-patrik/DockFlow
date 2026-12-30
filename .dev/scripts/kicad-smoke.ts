@@ -1221,7 +1221,7 @@ check(
 );
 
 // Slice 24: zones, keepouts and copper.
-const zones24 = await import('../../packages/client/src/lib/kicad/zones');
+const zones24 = await import('@dockflow/plugin-pcb/functions/zones');
 const clipper24 = await (await import('clipper2-wasm/dist/es/clipper2z.js' as string)).default();
 const board24 = (await import('@dockflow/plugin-pcb/functions/board')).emptyBoard();
 board24.nets = [

@@ -172,11 +172,27 @@ at registration) and shell translation reach the panel through
 a typed vector-host registry the client registers before the
 panel loads. Client vector inventory 54 → 0. Pcb functions tranche
 (2026-12-30) moved lib/kicad (96 files) into `plugins/pcb`
-(`@dockflow/plugin-pcb`) importing `@dockflow/lib/...` directly;
-lib/kicad/zones stays in client (its Clipper2 pathfinder import is
-plugin-vector, and plugin→plugin edges stay zero) importing the
-pcb board/schematic functions, and client/server import the rest.
-Client pcb inventory 147 → 51. Keychain functions tranche
+(`@dockflow/plugin-pcb`) importing `@dockflow/lib/...` directly,
+and client/server import the rest.
+Client pcb inventory 147 → 51. Pcb panel tranche (2026-12-30)
+moved the PCB panel + components (components/kicad 44 files, the
+six Kicad panel files) and lib/kicad/zones into `plugins/pcb`
+importing `@dockflow/lib/...` directly (shell components
+ColorPicker/NumericInput/Tip/FormErrorSummary/PanelSidebar/
+PanelSkeleton/ui, account-mirror, context-target, form-errors,
+keybindings, omnibar, toolbar), with PanelSkeleton +
+format-percent-points moved into `packages/lib` and the shared
+Clipper2 boolean contract (Ring/ClipperLike/boolRings/pathfinder)
+moved from plugin-vector into `packages/lib`
+(`@dockflow/lib/clipper-boolean`, vector/server/test consumers
+rewritten) so zones imports lib and plugin→plugin edges stay
+zero; session, the typed kicad tRPC API (38 mutations, 3 queries,
+2 imperative view3d queries by router name, names asserted at
+registration), browser-tab opening and the shell-owned empty
+state reach the panel through a typed pcb-host registry the
+client registers before the panel loads, and the active panel
+comes from the lib shell host. Client pcb inventory 51 → 0.
+Keychain functions tranche
 (2026-12-30) moved lib/keychain* + lib/service-keys (123 files)
 into `plugins/keychain` (`@dockflow/plugin-keychain`) importing
 `@dockflow/lib/...` directly; components + KeychainPanel stay in

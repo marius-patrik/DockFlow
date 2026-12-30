@@ -1,6 +1,12 @@
 import { illustratorDocuments } from '@dockflow/client/db/schema';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
+  fromClipperPaths,
+  pathfinder,
+  type Ring,
+  toClipperPaths,
+} from '@dockflow/lib/clipper-boolean';
+import {
   addUsedColorsToSwatches,
   deleteUnusedSwatches,
   recolorDocument,
@@ -42,6 +48,8 @@ import {
   toClipperPaths,
 } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/path-ops';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/svg';
 import {
   changeCase,
   createOutlines,

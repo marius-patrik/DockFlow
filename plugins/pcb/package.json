@@ -1,8 +1,29 @@
 {
   "dependencies": {
-    "@dockflow/lib": "workspace:*"
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
   },
   "exports": {
+    "./components/*": {
+      "default": "./components/*.tsx",
+      "types": "./components/*.tsx"
+    },
+    "./components/kicad/*": {
+      "default": "./components/kicad/*.tsx",
+      "types": "./components/kicad/*.tsx"
+    },
+    "./components/kicad/SchematicSymbolsSection/*": {
+      "default": "./components/kicad/SchematicSymbolsSection/*.tsx",
+      "types": "./components/kicad/SchematicSymbolsSection/*.tsx"
+    },
+    "./components/pcb-host/*": {
+      "default": "./components/pcb-host/*.ts",
+      "types": "./components/pcb-host/*.ts"
+    },
     "./functions/*": {
       "default": "./functions/*.ts",
       "types": "./functions/*.ts"
@@ -66,6 +87,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "components",
     "functions"
   ],
   "license": "AGPL-3.0-only",

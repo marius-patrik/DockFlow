@@ -1,3 +1,4 @@
+import { type PathfinderPiece, type Ring, sanitizeRings } from '@dockflow/lib/clipper-boolean';
 import {
   flattenSubpath,
   type GradientPaint,
@@ -9,9 +10,8 @@ import {
   type Vec,
   type VectorNode,
 } from './model';
-import { type PathfinderPiece, type Ring, sanitizeRings } from './pathfinder';
 
-export { sanitizeRings } from './pathfinder';
+export { sanitizeRings } from '@dockflow/lib/clipper-boolean';
 
 import { simplifySubpaths } from './path-ops';
 

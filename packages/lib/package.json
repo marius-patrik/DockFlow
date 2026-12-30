@@ -302,6 +302,10 @@
       "types": "./src/workbench-options/*.ts",
       "default": "./src/workbench-options/*.ts"
     },
+    "./clipper-boolean": {
+      "types": "./src/clipper-boolean.ts",
+      "default": "./src/clipper-boolean.ts"
+    },
     "./clipboard": {
       "types": "./src/clipboard.ts",
       "default": "./src/clipboard.ts"

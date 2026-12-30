@@ -1,3 +1,4 @@
+import { boolRings, type ClipperLike, pathfinder, type Ring } from '@dockflow/lib/clipper-boolean';
 import { cloneAppearance, proxyPaint, setProxyPaint } from './appearance';
 import { blobOutline } from './drawing';
 import {
@@ -28,7 +29,6 @@ import {
   type VectorDocument,
   type VectorNode,
 } from './model';
-import { boolRings, type ClipperLike, pathfinder, type Ring } from './pathfinder';
 
 export { closeGaps, nodeFaceRings, pointInFace, pointInRing, ringArea };
 

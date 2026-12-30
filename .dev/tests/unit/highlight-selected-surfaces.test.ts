@@ -18,6 +18,8 @@ import {
   scanTree,
 } from '../../scripts/highlight-surfaces';
 import { ToggleChips } from '../../../plugins/forge/components/github/shared';
+import { BoardSidebarLists } from '../../../plugins/pcb/components/kicad/BoardSidebarLists';
+import { DrawingPanel } from '../../../plugins/vector/components/illustrator/DrawingPanel';
 import { isGated, scanSource } from '../../scripts/highlight-surfaces';
 
 /** Selected surfaces paint through the one highlight token (PLAN

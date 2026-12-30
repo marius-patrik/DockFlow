@@ -137,7 +137,10 @@
         "src/form-recovery/*.ts",
         "src/panel-states/*.ts",
         "src/scroll/*.ts",
-        "src/smart-defaults/*.ts"
+        "src/smart-defaults/*.ts",
+        "src/clipper-boolean.ts",
+        "src/number-format/*.ts",
+        "src/components/panel-states/*.tsx"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -208,8 +211,8 @@
       "entry": ["components/IllustratorPanel.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     "plugins/pcb": {
-      "entry": ["functions/*.ts"],
-      "project": ["functions/**/*.ts"]
+      "entry": ["components/KicadPanel.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/keychain": {
       "entry": ["functions/*.ts"],

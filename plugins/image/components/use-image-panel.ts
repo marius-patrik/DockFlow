@@ -6,6 +6,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { imageChecker } from '../functions/image-workspace';
 import { getImageHost } from './image-host/get-image-host';
+import i18n from '@/i18n';
+import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { imageChecker } from '@/lib/image-workspace';
+import { useToolbarContributions } from '@/lib/toolbar';
+import { useTRPC } from '@/lib/trpc';
 import { download, hexToRgb, renderWebGpu } from './image-panel-webgpu';
 
 export function useImagePanel() {

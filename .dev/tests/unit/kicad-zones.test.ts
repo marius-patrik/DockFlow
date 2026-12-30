@@ -21,7 +21,7 @@ import {
   type ZoneClipper,
   zoneDrc,
   zoneManager,
-} from '../../../packages/client/src/lib/kicad/zones';
+} from '@dockflow/plugin-pcb/functions/zones';
 
 const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';
 const clipperModule = (await import(clipperSpecifier)) as {
