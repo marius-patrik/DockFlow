@@ -21,6 +21,11 @@
  *   core    no import (runtime or type) of client/server/db zones and
  *           no runtime node: specifiers or bun — lib never depends on the apps
  *           (multipackage plan); client/server may import core.
+ *   plugin  plugins/<name>/ (@dockflow/plugin-<name>): no import of
+ *           client/server/db/lib zones, no runtime node:/bun, and no
+ *           import of another plugin — cooperation is typed Cordis
+ *           services, shared contracts live in core (multipackage plan).
+ *           Client/server may import plugin functions.
  *   lib     no runtime import of server/, db/, node:*, or bun —
  *           a lib file using node: is server-only code in shared
  *           clothing; existing cases live in the baseline allowlist
@@ -40,7 +45,7 @@ import { stringifyYaml } from '../../packages/client/src/lib/stringify-yaml';
 const root = path.resolve(import.meta.dir, '../..');
 const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
 
-export type Zone = 'client' | 'server' | 'db' | 'lib' | 'core' | 'other';
+export type Zone = 'client' | 'server' | 'db' | 'lib' | 'core' | 'plugin' | 'other';
 
 export function zoneOf(file: string): Zone {
   const rel = file.replaceAll('\\', '/').replace(/^\.?\//, '');
@@ -48,6 +53,7 @@ export function zoneOf(file: string): Zone {
     return 'client';
   if (rel.startsWith('packages/server/src/')) return 'server';
   if (rel.startsWith('packages/lib/src/')) return 'core';
+  if (/^plugins\/[^/]+\//.test(rel)) return 'plugin';
   const match = rel.match(/^packages\/client\/src\/(components|panels|store|hooks|i18n|db|lib)\//);
   if (!match) return 'other';
   if (match[1] === 'db') return 'db';
@@ -100,6 +106,11 @@ export function targetZone(fromFile: string, specifier: string): Zone | 'node' |
     rel = `packages/server/src/${specifier.slice('@dockflow/server/'.length)}`;
   } else if (specifier === '@dockflow/lib' || specifier.startsWith('@dockflow/lib/')) {
     rel = `packages/lib/src/${specifier.slice('@dockflow/lib/'.length)}`;
+  } else if (specifier.startsWith('@dockflow/plugin-')) {
+    const rest = specifier.slice('@dockflow/plugin-'.length);
+    const slash = rest.indexOf('/');
+    rel =
+      slash === -1 ? `plugins/${rest}` : `plugins/${rest.slice(0, slash)}/${rest.slice(slash + 1)}`;
   } else if (specifier.startsWith('.')) {
     rel = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), specifier));
   } else {
@@ -119,11 +130,13 @@ const RUNTIME_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> =
   client: ['server', 'db', 'node'],
   lib: ['server', 'db', 'node'],
   core: ['node'],
+  plugin: ['node'],
 };
 const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   server: ['client'],
   db: ['client', 'server'],
   core: ['client', 'server', 'db', 'lib'],
+  plugin: ['client', 'server', 'db', 'lib'],
 };
 
 export function checkFile(file: string, text: string): Violation[] {
@@ -135,12 +148,24 @@ export function checkFile(file: string, text: string): Violation[] {
     const runtimeBad = !ref.typeOnly && (RUNTIME_FORBIDDEN[zone]?.includes(target) ?? false);
     const anyBad = ANY_FORBIDDEN[zone]?.includes(target) ?? false;
     const typeDbBad = zone === 'client' && ref.typeOnly && target === 'db';
-    if (runtimeBad || anyBad || typeDbBad) {
+    const ownPlugin = file.match(/^plugins\/([^/]+)\//)?.[1];
+    const targetPlugin =
+      ref.specifier.match(/^@dockflow\/plugin-([^/]+)\//)?.[1] ??
+      (ref.specifier.startsWith('.')
+        ? path.posix
+            .normalize(path.posix.join(path.posix.dirname(file), ref.specifier))
+            .match(/^plugins\/([^/]+)\//)?.[1]
+        : undefined);
+    const crossPluginBad =
+      zone === 'plugin' && targetPlugin !== undefined && targetPlugin !== ownPlugin;
+    if (runtimeBad || anyBad || typeDbBad || crossPluginBad) {
       violations.push({
         file,
         line: ref.line,
         specifier: ref.specifier,
-        rule: `${zone} ${ref.typeOnly ? 'type' : 'runtime'}-imports ${target}`,
+        rule: crossPluginBad
+          ? `plugin imports plugin ${targetPlugin}`
+          : `${zone} ${ref.typeOnly ? 'type' : 'runtime'}-imports ${target}`,
       });
     }
   }
@@ -152,7 +177,10 @@ export function violationKey(v: Violation): string {
 }
 
 function scan(): Violation[] {
-  const files = globSync('packages/{client,server,lib}/src/**/*.{ts,tsx}', { cwd: root })
+  const files = [
+    ...globSync('packages/{client,server,lib}/src/**/*.{ts,tsx}', { cwd: root }),
+    ...globSync('plugins/*/{components,functions}/**/*.{ts,tsx}', { cwd: root }),
+  ]
     .filter(
       (f) =>
         !f.startsWith('packages/client/src/components/hairline/') &&

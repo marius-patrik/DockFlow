@@ -7,8 +7,8 @@ import { contentControlTypst } from '@dockflow/client/lib/document/content-contr
 import { formatCitation, normalizeSource } from '@dockflow/client/lib/document/references';
 import { normalizeStyleId, typstStyleFunction } from '@dockflow/client/lib/document/styles';
 import { equationTypst, normalizeEquation } from '@dockflow/client/lib/document/symbols';
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';

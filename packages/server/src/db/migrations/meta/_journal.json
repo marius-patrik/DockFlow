@@ -304,17 +304,31 @@
       "breakpoints": true
     },
     {
-      "idx": 38,
+      "idx": 43,
       "version": "7",
-      "when": 1798614363964,
-      "tag": "0038_file-version-names-brin",
+      "when": 1798614763964,
+      "tag": "0043_drop_prefix_redundant_indexes",
       "breakpoints": true
     },
     {
-      "idx": 39,
+      "idx": 44,
       "version": "7",
-      "when": 1798614463964,
-      "tag": "0039_record-version-settings-layouts",
+      "when": 1798614763965,
+      "tag": "0044_workspace-slug-live-unique",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798614763966,
+      "tag": "0045_file-version-names-brin",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798614763967,
+      "tag": "0046_record-version-settings-layouts",
       "breakpoints": true
     }
   ]

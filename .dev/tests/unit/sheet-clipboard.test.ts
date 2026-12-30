@@ -7,8 +7,8 @@ import {
   pasteCells,
   seriesFill,
   shiftFormula,
-} from '../../../packages/client/src/lib/sheet-clipboard';
-import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
+} from '../../../plugins/sheet/functions/sheet-clipboard';
+import { blankWorkbook, type SheetWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 
 function workbook(): SheetWorkbook {
   const wb = blankWorkbook('Clipboard');

@@ -7,7 +7,7 @@ import {
   type SheetWorkbook,
   type SheetWorkbookWindow,
   type SheetWorkspace,
-} from '@dockflow/client/lib/sheet-model';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /**
  * View > Workbook Views / Show / Zoom / Window (slice 23,

@@ -13,7 +13,7 @@ import { selectPrunableVersions } from '../../../packages/server/src/version-his
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
-const migration = read('packages/server/src/db/migrations/0038_file-version-names-brin.sql');
+const migration = read('packages/server/src/db/migrations/0045_file-version-names-brin.sql');
 const databaseMd = read('.agents/notes/requirements/database.md');
 
 describe('prune policy (§10)', () => {

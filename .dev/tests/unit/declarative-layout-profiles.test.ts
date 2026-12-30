@@ -1,7 +1,5 @@
 import { beforeAll, describe, expect, test } from 'bun:test';
-import { collectLayoutDiagnostics } from '../../../packages/client/src/lib/declarative-layout/collect-layout-diagnostics';
 import { layoutDocumentFromProfileLayer } from '../../../packages/client/src/lib/declarative-layout/layout-document-from-profile-layer';
-import { layoutElementCatalogue } from '../../../packages/client/src/lib/declarative-layout/layout-element-catalogue';
 import { patchLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/patch-layout-document';
 import { profileSettingsFromLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/profile-settings-from-layout-document';
 import { stackProfileLayoutLayers } from '../../../packages/client/src/lib/declarative-layout/stack-profile-layout-layers';
@@ -14,6 +12,8 @@ import {
   THEME_MANAGED_KEYS,
   userOverrides,
 } from '../../../packages/client/src/lib/theme-stack';
+import { collectLayoutDiagnostics } from '../../../plugins/layout/functions/declarative-layout/collect-layout-diagnostics';
+import { layoutElementCatalogue } from '../../../plugins/layout/functions/declarative-layout/layout-element-catalogue';
 
 const KNOWN = new Set(layoutElementCatalogue([]).map((entry) => entry.elementId));
 
