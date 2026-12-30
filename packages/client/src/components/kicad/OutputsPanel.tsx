@@ -7,6 +7,8 @@ import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { boardFingerprint, preflight } from '@/lib/kicad/manufacturing';
 import { BUILTIN_JOBS, FAB_PRESETS, type FabPresetId } from '@/lib/kicad/manufacturing-outputs';
 import { assemblyDrawing } from '@/lib/kicad/manufacturing-plots';
+import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
+import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
 import type { Schematic } from '@/lib/kicad/schematic';
 import { useTRPC } from '@/lib/trpc';
 
@@ -26,11 +28,20 @@ function downloadZip(zip: { filename: string; base64: string }) {
  * detection against the last plotted fingerprint, assembly drawing
  * preview, and variant DNP filtering.
  */
-export function OutputsPanel({ board, schematic }: { board: Board; schematic: Schematic }) {
+export function OutputsPanel({
+  board,
+  schematic,
+  onBoardChange,
+}: {
+  board: Board;
+  schematic: Schematic;
+  onBoardChange: (board: Board) => void;
+}) {
   const trpc = useTRPC();
   const runJob = useMutation(trpc.kicad.output.runJob.mutationOptions());
   const fabBundle = useMutation(trpc.kicad.output.fabBundle.mutationOptions());
   const variantBundle = useMutation(trpc.kicad.output.variantBundle.mutationOptions());
+  const refillZones = useMutation(trpc.kicad.zones.refill.mutationOptions());
   const [preset, setPreset] = useState<FabPresetId>('jlcpcb');
   const [variant, setVariant] = useState('default');
   const [dnpText, setDnpText] = useState('');
@@ -50,10 +61,30 @@ export function OutputsPanel({ board, schematic }: { board: Board; schematic: Sc
     [board, dnpReferences],
   );
 
+  // Refill-on-export hook shared by every output below: fresh zone
+  // fill (policy permitting) feeds the output and the live board; a
+  // refill failure aborts instead of plotting stale copper.
+  const boardForExport = async (): Promise<Board | null> => {
+    try {
+      const result = await refillZonesForHook(board, 'export', readZoneRefillPolicy(), (input) =>
+        refillZones.mutateAsync({ board: input as never }),
+      );
+      if (result.refilled) onBoardChange(result.board);
+      return result.board;
+    } catch (error) {
+      setStatus(
+        `Export aborted: zone refill failed (${error instanceof Error ? error.message : 'unknown error'})`,
+      );
+      return null;
+    }
+  };
+
   const run = async (job: (typeof BUILTIN_JOBS)[number]) => {
+    const exportBoard = await boardForExport();
+    if (!exportBoard) return;
     setStatus(`Running ${job.name}…`);
     const result = await runJob.mutateAsync({
-      board,
+      board: exportBoard,
       schematic,
       projectName: 'dockflow',
       job: { ...job, preset: job.preset ?? preset },
@@ -102,13 +133,15 @@ export function OutputsPanel({ board, schematic }: { board: Board; schematic: Sc
           <Button
             size="sm"
             onClick={async () => {
+              const exportBoard = await boardForExport();
+              if (!exportBoard) return;
               const result = await fabBundle.mutateAsync({
-                board,
+                board: exportBoard,
                 projectName: 'dockflow',
                 preset,
               });
               downloadZip(result.zip);
-              setLastPlotted(boardFingerprint(board));
+              setLastPlotted(boardFingerprint(exportBoard));
               setStatus(`Fab bundle (${preset}): ${result.files.length} files`);
             }}
           >
@@ -141,8 +174,10 @@ export function OutputsPanel({ board, schematic }: { board: Board; schematic: Sc
             size="sm"
             variant="outline"
             onClick={async () => {
+              const exportBoard = await boardForExport();
+              if (!exportBoard) return;
               const result = await variantBundle.mutateAsync({
-                board,
+                board: exportBoard,
                 schematic,
                 variant: variant || 'default',
                 dnpReferences,
@@ -156,9 +191,12 @@ export function OutputsPanel({ board, schematic }: { board: Board; schematic: Sc
           <Button
             size="sm"
             variant="ghost"
-            onClick={() =>
-              downloadBoardFiles([assemblyDrawing(board, 'bottom', 'svg', dnpReferences)])
-            }
+            onClick={async () => {
+              const exportBoard = await boardForExport();
+              if (exportBoard) {
+                downloadBoardFiles([assemblyDrawing(exportBoard, 'bottom', 'svg', dnpReferences)]);
+              }
+            }}
           >
             Download bottom assembly drawing
           </Button>
