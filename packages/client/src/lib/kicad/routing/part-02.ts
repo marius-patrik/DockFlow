@@ -401,6 +401,111 @@ export function trackChain(board: Board, seedUuid: string): Track[] {
   return [...chain.values()];
 }
 
+export interface TrackHit {
+  track: Track;
+  /** Perpendicular distance from the point to the segment centreline, mm. */
+  distanceMm: number;
+  /** True when the point lies on the copper itself (within half width). */
+  onCopper: boolean;
+  /** Nearest point on the segment. */
+  at: Point;
+}
+
+const pointSegment = (point: Point, a: Point, b: Point): { distance: number; at: Point } => {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const lengthSq = dx * dx + dy * dy;
+  const t =
+    lengthSq === 0
+      ? 0
+      : Math.min(1, Math.max(0, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / lengthSq));
+  const at: Point = [a[0] + t * dx, a[1] + t * dy];
+  return { distance: dist(point, at), at };
+};
+
+/**
+ * Canvas hit test for track selection: nearest segment whose copper (or the
+ * caller's pick tolerance, whichever reaches further) covers the point.
+ * Tracks on `preferredLayer` (the active layer) win over other layers, as
+ * in KiCad; hidden layers are excluded via `visibleLayers`. Later-drawn
+ * tracks win exact ties.
+ */
+export function trackAtPoint(
+  board: Board,
+  point: Point,
+  options: {
+    toleranceMm?: number | undefined;
+    preferredLayer?: string | undefined;
+    visibleLayers?: ReadonlySet<string> | undefined;
+  } = {},
+): TrackHit | null {
+  const tolerance = Math.max(0, options.toleranceMm ?? 0);
+  const hits: TrackHit[] = [];
+  for (const track of board.tracks) {
+    if (options.visibleLayers && !options.visibleLayers.has(track.layer)) continue;
+    const { distance, at } = pointSegment(point, track.start, track.end);
+    if (distance <= Math.max(tolerance, track.width / 2))
+      hits.push({ track, distanceMm: distance, onCopper: distance <= track.width / 2, at });
+  }
+  if (hits.length === 0) return null;
+  const preferred = options.preferredLayer
+    ? hits.filter((hit) => hit.track.layer === options.preferredLayer)
+    : [];
+  const pool = preferred.length > 0 ? preferred : hits;
+  return pool.reduce((best, hit) => (hit.distanceMm <= best.distanceMm ? hit : best));
+}
+
+export interface ViaHit {
+  via: Via;
+  distanceMm: number;
+  onCopper: boolean;
+}
+
+/** Canvas hit test for via selection: nearest via covering the point. */
+export function viaAtPoint(
+  board: Board,
+  point: Point,
+  options: {
+    toleranceMm?: number | undefined;
+    visibleLayers?: ReadonlySet<string> | undefined;
+  } = {},
+): ViaHit | null {
+  const tolerance = Math.max(0, options.toleranceMm ?? 0);
+  let best: ViaHit | null = null;
+  for (const via of board.vias) {
+    if (options.visibleLayers && !via.layers.some((layer) => options.visibleLayers?.has(layer)))
+      continue;
+    const distanceMm = dist(point, [via.x, via.y]);
+    if (distanceMm > Math.max(tolerance, via.size / 2)) continue;
+    if (!best || distanceMm <= best.distanceMm)
+      best = { via, distanceMm, onCopper: distanceMm <= via.size / 2 };
+  }
+  return best;
+}
+
+/**
+ * Delete track segments (a selection or a whole chain) and/or vias.
+ * Locked items are kept and reported, never silently removed.
+ */
+export function deleteRoutingItems(
+  board: Board,
+  uuids: string[],
+): { board: Board; removedTracks: number; removedVias: number; lockedKept: string[] } {
+  const set = new Set(uuids);
+  const lockedKept = [
+    ...board.tracks.filter((track) => set.has(track.uuid) && track.locked),
+    ...board.vias.filter((via) => set.has(via.uuid) && via.locked),
+  ].map((item) => item.uuid);
+  const tracks = board.tracks.filter((track) => !set.has(track.uuid) || track.locked);
+  const vias = board.vias.filter((via) => !set.has(via.uuid) || via.locked);
+  return {
+    board: { ...board, tracks, vias },
+    removedTracks: board.tracks.length - tracks.length,
+    removedVias: board.vias.length - vias.length,
+    lockedKept,
+  };
+}
+
 export function editTracks(
   board: Board,
   uuids: string[],

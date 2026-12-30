@@ -7,6 +7,7 @@ import {
   cleanupBoard,
   cleanupReport,
   delayPs,
+  deleteRoutingItems,
   dragCorner,
   dragTrackSegment,
   dragVia,
@@ -31,10 +32,12 @@ import {
   snapRoutePoint,
   swapDiffPairPolarity,
   teardropPolygon,
+  trackAtPoint,
   trackChain,
   tuneDiffPairSkew,
   tuneNetLength,
   unroute,
+  viaAtPoint,
   viaShielding,
   viaSpan,
   viaStitching,
@@ -580,5 +583,61 @@ describe('routing remainder (slice 42)', () => {
     const missing = tuneDiffPairSkew(board, 'HDMI');
     expect(missing.ok).toBe(false);
     expect(missing.reason).toContain('HDMI');
+  });
+});
+
+describe('canvas track/via picking (row 34)', () => {
+  test('nearest segment wins; copper reach beats zero tolerance; far miss is null', () => {
+    const board = boardWith([track('a', [0, 0], [10, 0]), track('b', [0, 2], [10, 2])]);
+    expect(trackAtPoint(board, [5, 0.1])?.track.uuid).toBe('a');
+    expect(trackAtPoint(board, [5, 0.1])?.onCopper).toBe(true);
+    expect(trackAtPoint(board, [5, 0.6], { toleranceMm: 0.7 })?.track.uuid).toBe('a');
+    expect(trackAtPoint(board, [5, 0.6], { toleranceMm: 0.7 })?.onCopper).toBe(false);
+    expect(trackAtPoint(board, [5, 0.6])).toBeNull();
+    expect(trackAtPoint(board, [5, 5])).toBeNull();
+    // Beyond the segment end, distance is to the endpoint.
+    expect(trackAtPoint(board, [11, 0], { toleranceMm: 1.2 })?.at).toEqual([10, 0]);
+  });
+
+  test('active layer preferred and hidden layers excluded', () => {
+    const back = { ...track('back', [0, 0], [10, 0]), layer: 'B.Cu' };
+    const board = boardWith([track('front', [0, 0.4], [10, 0.4]), back]);
+    // Back track is nearer, but the active front layer wins the pick.
+    expect(
+      trackAtPoint(board, [5, 0.05], { toleranceMm: 0.5, preferredLayer: 'F.Cu' })?.track.uuid,
+    ).toBe('front');
+    expect(
+      trackAtPoint(board, [5, 0.05], {
+        toleranceMm: 0.5,
+        visibleLayers: new Set(['B.Cu']),
+      })?.track.uuid,
+    ).toBe('back');
+  });
+
+  test('via pick by copper radius and tolerance; hidden span excluded', () => {
+    const board = boardWith([]);
+    board.vias = [
+      { uuid: 'v1', x: 5, y: 5, size: 0.8, drill: 0.4, layers: ['F.Cu', 'B.Cu'], netId: 1 },
+    ];
+    expect(viaAtPoint(board, [5.3, 5])?.via.uuid).toBe('v1');
+    expect(viaAtPoint(board, [5.3, 5])?.onCopper).toBe(true);
+    expect(viaAtPoint(board, [6, 5])).toBeNull();
+    expect(viaAtPoint(board, [6, 5], { toleranceMm: 1.2 })?.onCopper).toBe(false);
+    expect(viaAtPoint(board, [5, 5], { visibleLayers: new Set(['F.SilkS']) })).toBeNull();
+  });
+
+  test('deleteRoutingItems removes a chain but keeps locked items', () => {
+    const locked = { ...track('c', [10, 0], [10, 5]), locked: true };
+    const board = boardWith([track('a', [0, 0], [10, 0]), locked]);
+    board.vias = [
+      { uuid: 'v1', x: 0, y: 0, size: 0.8, drill: 0.4, layers: ['F.Cu', 'B.Cu'], netId: 1 },
+    ];
+    const chain = trackChain(board, 'a').map((t) => t.uuid);
+    const result = deleteRoutingItems(board, [...chain, 'v1']);
+    expect(result.removedTracks).toBe(1);
+    expect(result.removedVias).toBe(1);
+    expect(result.lockedKept).toEqual(['c']);
+    expect(result.board.tracks.map((t) => t.uuid)).toEqual(['c']);
+    expect(result.board.vias).toEqual([]);
   });
 });

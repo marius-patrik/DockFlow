@@ -40,6 +40,7 @@ export {
 export {
   breakTrack,
   delayPs,
+  deleteRoutingItems,
   diffPairSkewReport,
   dragCorner,
   dragTrackSegment,
@@ -52,10 +53,12 @@ export {
   routeDiffPair,
   routeWithLayerSwitch,
   swapDiffPairPolarity,
+  trackAtPoint,
   trackChain,
   tuneDiffPairSkew,
   tuneNetLength,
   unroute,
+  viaAtPoint,
 } from './routing/part-02';
 export {
   arcTrack,

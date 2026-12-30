@@ -491,10 +491,10 @@ with simulation and output generation on the server.
 - [x] Length tuning: diff pair skew tuning tool — slice 42: per-pair Tune skew in Routing sidebar meanders shorter side, skew before/after reported, `kicad.routing.tuneSkew`, verified .dev/tests/unit/kicad-routing.test.ts slice-42
 - [x] Tuning settings: target length/delay, amplitude, spacing, style — slice 23 engine/API settings, panel target; verified .dev/tests/unit/kicad-routing.test.ts
 - [x] Live length/delay readout while routing and tuning — slice 23 sidebar net length/delay/via readout + skew, verified .dev/tests/unit/kicad-routing.test.ts
-- [ ] Track segment/chain selection, width edit, layer edit — partial slice 23: chain selection + width/layer edit engine/API; canvas track selection pending
+- [ ] Track segment/chain selection, width edit, layer edit — partial slice 23: chain selection + width/layer edit engine/API; canvas track/via selection landed (click segment/via, shift-click selects whole chain, active-layer-preferred picking, chain highlight; verified .dev/tests/unit/kicad-routing.test.ts canvas picking suite), selected-track width/layer edit UI pending
 - [ ] Drag track segment / corner (45° drag), drag via with tracks — partial slice 23: drag engine/API with neighbour connectivity; canvas drag pending
 - [x] Break track, merge collinear segments, heal redundant segments — slice 23 + sidebar Heal, verified .dev/tests/unit/kicad-routing.test.ts
-- [ ] Delete track segment / chain / net; unroute selected — partial slice 23: unroute selected/net engine/API + sidebar Unroute net; canvas delete pending
+- [ ] Delete track segment / chain / net; unroute selected — partial slice 23: unroute selected/net engine/API + sidebar Unroute net; canvas delete landed (delete tool click segment/via, shift-click deletes chain, locked kept+reported; Delete key removes chain selection), net-scope canvas delete pending
 - [x] Global unroute, unroute by net class — slice 23 + sidebar Unroute all, verified .dev/tests/unit/kicad-routing.test.ts
 - [ ] Autorouter integration surface (§5 autorouting, plan decision)
 - [x] Fanout tool for BGA/QFN escape routing — slice 23 (45° dog-bone stubs + escape vias, sidebar Fanout selected), verified .dev/tests/unit/kicad-routing.test.ts

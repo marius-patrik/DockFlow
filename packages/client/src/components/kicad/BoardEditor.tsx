@@ -15,10 +15,12 @@ import { instantiateFootprint, netName, parseBoard } from '@/lib/kicad/board';
 import { cycleSelection } from '@/lib/kicad/customisation';
 import { dragFootprintTo } from '@/lib/kicad/placement';
 import {
+  deleteRoutingItems,
   placeVia,
   routePath,
   routingCollisions,
   shoveTracks,
+  trackChain,
   tracksFromPath,
   walkAroundPath,
 } from '@/lib/kicad/routing';
@@ -35,7 +37,7 @@ import { type BoardEditorProps, useBoardEditorState } from './use-board-editor-s
 export function BoardEditor(props: BoardEditorProps) {
   const state = useBoardEditorState(props);
   useBoardEditorCommands(state);
-  const { toBoard, padAt, footprintAt, finishZone } = useBoardEditorCanvas(state);
+  const { toBoard, padAt, footprintAt, trackAt, viaAt, finishZone } = useBoardEditorCanvas(state);
   const {
     board,
     onChange,
@@ -426,7 +428,38 @@ export function BoardEditor(props: BoardEditorProps) {
               return;
             }
             const hit = footprintAt(point[0], point[1]);
+            // Track/via picking: copper directly under the cursor beats the
+            // footprint courtyard; near-miss tolerance only applies where
+            // no footprint is hit, so footprint drag stays predictable.
+            const viaHit = viaAt(point[0], point[1]);
+            const trackHit = trackAt(point[0], point[1]);
+            const routingHit =
+              viaHit?.onCopper || (viaHit && !hit)
+                ? { kind: 'via' as const, uuid: viaHit.via.uuid, locked: viaHit.via.locked }
+                : trackHit?.onCopper || (trackHit && !hit)
+                  ? {
+                      kind: 'track' as const,
+                      uuid: trackHit.track.uuid,
+                      locked: trackHit.track.locked,
+                    }
+                  : null;
             if (tool === 'delete') {
+              if (routingHit) {
+                const uuids =
+                  event.shiftKey && routingHit.kind === 'track'
+                    ? trackChain(board, routingHit.uuid).map((t) => t.uuid)
+                    : [routingHit.uuid];
+                const result = deleteRoutingItems(board, uuids);
+                onChange(result.board);
+                setSelected(null);
+                setSelectedSet([]);
+                setAnnouncement(
+                  result.lockedKept.length > 0
+                    ? `Deleted ${result.removedTracks + result.removedVias} item(s); ${result.lockedKept.length} locked item(s) kept`
+                    : `Deleted ${result.removedTracks + result.removedVias} routing item(s)`,
+                );
+                return;
+              }
               if (hit && !hit.locked) {
                 setSelected(hit.uuid);
                 patch((b) => ({
@@ -435,6 +468,21 @@ export function BoardEditor(props: BoardEditorProps) {
                 }));
                 setSelected(null);
               }
+              return;
+            }
+            if (routingHit) {
+              // Shift-click a track selects its whole connected chain.
+              const chain =
+                event.shiftKey && routingHit.kind === 'track'
+                  ? trackChain(board, routingHit.uuid).map((t) => t.uuid)
+                  : [routingHit.uuid];
+              setSelected(routingHit.uuid);
+              setSelectedSet(chain);
+              setAnnouncement(
+                chain.length > 1
+                  ? `Selected track chain (${chain.length} segments)`
+                  : `Selected ${routingHit.kind}`,
+              );
               return;
             }
             if (hit && event.shiftKey) {

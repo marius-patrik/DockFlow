@@ -5,7 +5,7 @@ import { magneticSnap, normalizeGrid } from '@/lib/kicad/board-appearance';
 import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
 import { resolveNetClass } from '@/lib/kicad/board-setup';
 import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
-import { routePath } from '@/lib/kicad/routing';
+import { routePath, trackAtPoint, viaAtPoint } from '@/lib/kicad/routing';
 import { newUuid } from '@/lib/kicad/schematic';
 import { hatchLines, isKeepoutZone, normalizeZoneSettings, zoneLayers } from '@/lib/kicad/zones';
 
@@ -262,7 +262,9 @@ export function useBoardEditorCanvas(state: BoardEditorState) {
       if (!visible(track.layer)) continue;
       ctx.globalAlpha = dim(track.netId) ? 0.2 : 1;
       ctx.strokeStyle =
-        track.uuid === selected ? boardTheme.selection : (displayColours[track.layer] ?? '#c83434');
+        track.uuid === selected || selectedSet.includes(track.uuid)
+          ? boardTheme.selection
+          : (displayColours[track.layer] ?? '#c83434');
       ctx.lineWidth = Math.max(1.5, track.width * view.scale);
       ctx.beginPath();
       ctx.moveTo(pxX(track.start[0]), pxY(track.start[1]));
@@ -355,7 +357,8 @@ export function useBoardEditorCanvas(state: BoardEditorState) {
     // Vias
     for (const via of board.vias) {
       ctx.globalAlpha = dim(via.netId) ? 0.25 : 1;
-      ctx.fillStyle = '#d8b13a';
+      ctx.fillStyle =
+        via.uuid === selected || selectedSet.includes(via.uuid) ? boardTheme.selection : '#d8b13a';
       ctx.beginPath();
       ctx.arc(pxX(via.x), pxY(via.y), Math.max(2, (via.size / 2) * view.scale), 0, Math.PI * 2);
       ctx.fill();
@@ -461,6 +464,23 @@ export function useBoardEditorCanvas(state: BoardEditorState) {
           Math.abs(fp.y - y) <= fp.courtyardHeight / 2 + 0.5,
       );
 
+  // Track/via canvas picking (row 34): ~6px pick tolerance, active layer
+  // preferred, hidden layers excluded.
+  const visibleLayers = () =>
+    new Set(
+      [...board.tracks.map((t) => t.layer), ...board.vias.flatMap((v) => v.layers)].filter(
+        (layer) => visible(layer),
+      ),
+    );
+  const trackAt = (x: number, y: number) =>
+    trackAtPoint(board, [x, y], {
+      toleranceMm: 6 / view.scale,
+      preferredLayer: activeLayer,
+      visibleLayers: visibleLayers(),
+    });
+  const viaAt = (x: number, y: number) =>
+    viaAtPoint(board, [x, y], { toleranceMm: 6 / view.scale, visibleLayers: visibleLayers() });
+
   const finishZone = () => {
     if (zonePoints.length < 3) return;
     const netId = highlightNet ?? board.nets.find((n) => n.name === routeNet)?.id ?? 0;
@@ -480,5 +500,5 @@ export function useBoardEditorCanvas(state: BoardEditorState) {
     }));
     setZonePoints([]);
   };
-  return { toBoard, padAt, footprintAt, finishZone };
+  return { toBoard, padAt, footprintAt, trackAt, viaAt, finishZone };
 }
