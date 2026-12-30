@@ -494,6 +494,15 @@ export const imageProceduresPart07 = {
           .nullable()
           .optional(),
         selectionLabel: z.string().max(200).nullable().optional(),
+        selection: z
+          .object({
+            x: z.number().min(0).max(1),
+            y: z.number().min(0).max(1),
+            width: z.number().min(0).max(1),
+            height: z.number().min(0).max(1),
+          })
+          .nullable()
+          .optional(),
         layerId: z.string().nullable().optional(),
       }),
     )
@@ -505,6 +514,7 @@ export const imageProceduresPart07 = {
           name: ctx.session.user.name,
           cursor: input.cursor ?? null,
           selectionLabel: input.selectionLabel ?? null,
+          selection: input.selection ?? null,
           layerId: input.layerId ?? null,
         }),
       );

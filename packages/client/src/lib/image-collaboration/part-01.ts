@@ -54,12 +54,22 @@ export interface ImageComment {
   replies: CommentReply[];
 }
 
+export interface PresenceRect {
+  /** Normalised to canvas size (0..1), resize-proof like comment pins. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface PresenceEntry {
   userId: string;
   name: string;
   color: string;
   cursor: { x: number; y: number } | null;
   selectionLabel: string | null;
+  /** Remote selection outline rect; null when nothing is selected. */
+  selection: PresenceRect | null;
   layerId: string | null;
   updatedAt: string;
 }
@@ -168,6 +178,23 @@ export function rolePermissions(role: CollabRole | null): RolePermissions {
 
 export const clamp01 = (n: unknown, fallback = 0.5) =>
   typeof n === 'number' && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : fallback;
+/** Junk-tolerant presence rect: finite numbers only, clamped inside the
+ * canvas (x+width and y+height never exceed 1); anything else is null. */
+export function normalizePresenceRect(v: unknown): PresenceRect | null {
+  if (!v || typeof v !== 'object') return null;
+  const r = v as Record<string, unknown>;
+  const nums = [r.x, r.y, r.width, r.height];
+  if (!nums.every((n) => typeof n === 'number' && Number.isFinite(n))) return null;
+  const x = clamp01(r.x as number, 0);
+  const y = clamp01(r.y as number, 0);
+  const width = Math.min(clamp01(r.width as number, 0), 1 - x);
+  const height = Math.min(clamp01(r.height as number, 0), 1 - y);
+  const round6 = (n: number) => Math.round(n * 1e6) / 1e6;
+  return width > 0 && height > 0
+    ? { x: round6(x), y: round6(y), width: round6(width), height: round6(height) }
+    : null;
+}
+
 export const str = (v: unknown, max = 500) => (typeof v === 'string' ? v.slice(0, max) : '');
 export const iso = (v: unknown, fallback: string) =>
   typeof v === 'string' && !Number.isNaN(Date.parse(v)) ? v : fallback;
@@ -338,6 +365,7 @@ export function normalizeCollaborationState(
             : null,
         selectionLabel:
           typeof p.selectionLabel === 'string' ? p.selectionLabel.slice(0, 200) : null,
+        selection: normalizePresenceRect(p.selection),
         layerId: typeof p.layerId === 'string' ? p.layerId : null,
         updatedAt: iso(p.updatedAt, now),
       })),

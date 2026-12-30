@@ -12,12 +12,15 @@ import {
   emptyCollaborationState,
   extractMentions,
   flushOfflineQueue,
+  followTarget,
   fontSyncStatus,
   inviteExpired,
   licenseStockAsset,
   lockStatus,
   normalizeCollaborationState,
+  normalizePresenceRect,
   queueOfflineOp,
+  remotePresence,
   redeemableLink,
   releaseLock,
   replyToComment,
@@ -390,5 +393,67 @@ describe('co-edit hardening (row 96)', () => {
     });
     expect(activePresence(state, now)).toHaveLength(0);
     expect(activePresence(state, now, Number.NaN)).toHaveLength(0);
+  });
+});
+
+describe('live cursor/selection presence + follow (row 64)', () => {
+  test('presence rect clamps inside canvas, junk is null', () => {
+    expect(normalizePresenceRect({ x: 0.8, y: -1, width: 0.5, height: 2 })).toEqual({
+      x: 0.8,
+      y: 0,
+      width: 0.2,
+      height: 1,
+    });
+    expect(normalizePresenceRect({ x: 0.1, y: 0.1, width: 0, height: 0.5 })).toBeNull();
+    expect(normalizePresenceRect({ x: 'a', y: 0, width: 1, height: 1 })).toBeNull();
+    expect(normalizePresenceRect(null)).toBeNull();
+    expect(normalizePresenceRect({ x: Number.NaN, y: 0, width: 1, height: 1 })).toBeNull();
+  });
+
+  test('remotePresence excludes self/stale; followTarget tracks then detaches', () => {
+    let state = upsertPresence(base(), {
+      userId: 'me-1',
+      name: 'Me',
+      cursor: { x: 0.1, y: 0.1 },
+      selectionLabel: null,
+      layerId: null,
+      now,
+    });
+    state = upsertPresence(state, {
+      userId: 'ana-1',
+      name: 'Ana',
+      cursor: { x: 0.25, y: 0.75 },
+      selectionLabel: 'rect selection',
+      selection: { x: 0.2, y: 0.3, width: 0.4, height: 0.2 },
+      layerId: 'l1',
+      now,
+    });
+    const remote = remotePresence(state, 'me-1', now);
+    expect(remote.map((p) => p.userId)).toEqual(['ana-1']);
+    expect(remote[0]?.selection).toEqual({ x: 0.2, y: 0.3, width: 0.4, height: 0.2 });
+    expect(followTarget(state, 'ana-1', now)).toMatchObject({
+      cursor: { x: 0.25, y: 0.75 },
+      selection: { x: 0.2, y: 0.3, width: 0.4, height: 0.2 },
+      layerId: 'l1',
+    });
+    const stale = new Date(now.getTime() + 60_000);
+    expect(remotePresence(state, 'me-1', stale)).toHaveLength(0);
+    expect(followTarget(state, 'ana-1', stale)).toBeNull();
+    // Persisted junk selection repairs to null, valid rect survives round-trip.
+    const repaired = normalizeCollaborationState(
+      { presence: [{ userId: 'x', selection: { x: 9, y: 0, width: 1, height: 1 } }] },
+      { documentId: 'doc-1', ownerId: 'owner-1' },
+    );
+    expect(repaired.presence[0]?.selection).toBeNull();
+    const roundTrip = normalizeCollaborationState(state, {
+      documentId: 'doc-1',
+      ownerId: 'owner-1',
+    });
+    expect(roundTrip.presence.find((p) => p.userId === 'ana-1')?.selection).toEqual({
+      x: 0.2,
+      y: 0.3,
+      width: 0.4,
+      height: 0.2,
+    });
   });
 });
