@@ -200,8 +200,7 @@ formatting, terminology catalogue, localised keyboard help +
 diagnostics, live language switch; `cad.accessibility*` auto-MCP;
 panel Accessibility section, EN/CS/SK `cadA11y.*` strings; 335
 parity boxes checked, unit tests 13/13 + cad-smoke checks); slice 18
-landed 2026-12-27 (Verification §20 complete, contract
-`.agents/notes/plans/cad-verification.md`: fixture corpus bracket/housing/
+landed 2026-12-27 (Verification §20 complete, fixture corpus bracket/housing/
 gear-blank/sheet-tray with analytic volume/area/centroid references,
 mass-properties + STEP round-trip + 19-kind feature-matrix kernel
 harnesses, pure assembly/sheet-metal/simulation/CAM/drawing/

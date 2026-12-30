@@ -36,7 +36,7 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-30, 232 plans retained); PLAN is canonical when
+(2026-12-30, 218 plans retained); PLAN is canonical when
 they move. Every other retained plan is a governing contract or a
 module contract code or requirements link to (complete index
 below); implemented slice plans whose behaviour the requirements
@@ -112,9 +112,9 @@ only by leaving the directory (retention rule above).
 
 [browser-keychain-trust-boundary.md](browser-keychain-trust-boundary.md)
 
-### cad (19)
+### cad (18)
 
-[cad-accessibility-i18n.md](cad-accessibility-i18n.md), [cad-bodies.md](cad-bodies.md), [cad-draft-combine.md](cad-draft-combine.md), [cad-dress-up.md](cad-dress-up.md), [cad-export.md](cad-export.md), [cad-form-sculpting.md](cad-form-sculpting.md), [cad-form.md](cad-form.md), [cad-history-depth.md](cad-history-depth.md), [cad-hole-thread.md](cad-hole-thread.md), [cad-import.md](cad-import.md), [cad-patterns.md](cad-patterns.md), [cad-sketch-dimensions.md](cad-sketch-dimensions.md), [cad-sketch-geometry.md](cad-sketch-geometry.md), [cad-sketch-planes.md](cad-sketch-planes.md), [cad-surface-depth.md](cad-surface-depth.md), [cad-surfaces.md](cad-surfaces.md), [cad-verification.md](cad-verification.md), [cad-viewport-interaction.md](cad-viewport-interaction.md), [cad-viewport.md](cad-viewport.md)
+[cad-accessibility-i18n.md](cad-accessibility-i18n.md), [cad-bodies.md](cad-bodies.md), [cad-draft-combine.md](cad-draft-combine.md), [cad-dress-up.md](cad-dress-up.md), [cad-export.md](cad-export.md), [cad-form-sculpting.md](cad-form-sculpting.md), [cad-form.md](cad-form.md), [cad-history-depth.md](cad-history-depth.md), [cad-hole-thread.md](cad-hole-thread.md), [cad-import.md](cad-import.md), [cad-patterns.md](cad-patterns.md), [cad-sketch-dimensions.md](cad-sketch-dimensions.md), [cad-sketch-geometry.md](cad-sketch-geometry.md), [cad-sketch-planes.md](cad-sketch-planes.md), [cad-surface-depth.md](cad-surface-depth.md), [cad-surfaces.md](cad-surfaces.md), [cad-viewport-interaction.md](cad-viewport-interaction.md), [cad-viewport.md](cad-viewport.md)
 
 ### ci (1)
 
@@ -164,9 +164,9 @@ only by leaving the directory (retention rule above).
 
 [game-dev.md](game-dev.md)
 
-### github (5)
+### github (4)
 
-[github-client.md](github-client.md), [github-codespaces-copilot.md](github-codespaces-copilot.md), [github-dependabot-fix.md](github-dependabot-fix.md), [github-i18n.md](github-i18n.md), [github-without-gh-cli.md](github-without-gh-cli.md)
+[github-client.md](github-client.md), [github-codespaces-copilot.md](github-codespaces-copilot.md), [github-dependabot-fix.md](github-dependabot-fix.md), [github-without-gh-cli.md](github-without-gh-cli.md)
 
 ### global (1)
 
@@ -192,9 +192,9 @@ only by leaving the directory (retention rule above).
 
 [import-migrate.md](import-migrate.md)
 
-### kicad (12)
+### kicad (11)
 
-[kicad-board-canvas.md](kicad-board-canvas.md), [kicad-board-graphics.md](kicad-board-graphics.md), [kicad-board-navigation.md](kicad-board-navigation.md), [kicad-board-setup.md](kicad-board-setup.md), [kicad-board-sync.md](kicad-board-sync.md), [kicad-custom-rules.md](kicad-custom-rules.md), [kicad-design-rule-settings.md](kicad-design-rule-settings.md), [kicad-editor.md](kicad-editor.md), [kicad-placement-depth.md](kicad-placement-depth.md), [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md), [kicad-schematic-editor.md](kicad-schematic-editor.md), [kicad-view3d-models.md](kicad-view3d-models.md)
+[kicad-board-canvas.md](kicad-board-canvas.md), [kicad-board-navigation.md](kicad-board-navigation.md), [kicad-board-setup.md](kicad-board-setup.md), [kicad-board-sync.md](kicad-board-sync.md), [kicad-custom-rules.md](kicad-custom-rules.md), [kicad-design-rule-settings.md](kicad-design-rule-settings.md), [kicad-editor.md](kicad-editor.md), [kicad-placement-depth.md](kicad-placement-depth.md), [kicad-schematic-clipboard.md](kicad-schematic-clipboard.md), [kicad-schematic-editor.md](kicad-schematic-editor.md), [kicad-view3d-models.md](kicad-view3d-models.md)
 
 ### language (1)
 
@@ -292,9 +292,9 @@ only by leaving the directory (retention rule above).
 
 [streaming-caps.md](streaming-caps.md)
 
-### styling (13)
+### styling (8)
 
-[styling-account-control.md](styling-account-control.md), [styling-concentric-radius.md](styling-concentric-radius.md), [styling-geometry-probe.md](styling-geometry-probe.md), [styling-icon-pack.md](styling-icon-pack.md), [styling-layer-diff.md](styling-layer-diff.md), [styling-min-target.md](styling-min-target.md), [styling-minimize-effect.md](styling-minimize-effect.md), [styling-profile-inheritance.md](styling-profile-inheritance.md), [styling-rail-overflow-menu.md](styling-rail-overflow-menu.md), [styling-ratchet-gate.md](styling-ratchet-gate.md), [styling-structured-editors.md](styling-structured-editors.md), [styling-theme-import.md](styling-theme-import.md), [styling-zoom-level.md](styling-zoom-level.md)
+[styling-geometry-probe.md](styling-geometry-probe.md), [styling-icon-pack.md](styling-icon-pack.md), [styling-layer-diff.md](styling-layer-diff.md), [styling-minimize-effect.md](styling-minimize-effect.md), [styling-profile-inheritance.md](styling-profile-inheritance.md), [styling-ratchet-gate.md](styling-ratchet-gate.md), [styling-structured-editors.md](styling-structured-editors.md), [styling-theme-import.md](styling-theme-import.md)
 
 ### test (1)
 
@@ -320,9 +320,9 @@ only by leaving the directory (retention rule above).
 
 [video-cast-dlna.md](video-cast-dlna.md), [video-disc-navigation.md](video-disc-navigation.md), [video-extensions-control.md](video-extensions-control.md), [video-player.md](video-player.md), [video-sout-watch.md](video-sout-watch.md)
 
-### vscode (23)
+### vscode (17)
 
-[vscode-color-keys-batch2.md](vscode-color-keys-batch2.md), [vscode-color-keys-batch3.md](vscode-color-keys-batch3.md), [vscode-color-keys-batch4.md](vscode-color-keys-batch4.md), [vscode-color-keys-batch5.md](vscode-color-keys-batch5.md), [vscode-color-keys.md](vscode-color-keys.md), [vscode-commands-batch3.md](vscode-commands-batch3.md), [vscode-commands-batch4.md](vscode-commands-batch4.md), [vscode-file-nesting.md](vscode-file-nesting.md), [vscode-format-extended.md](vscode-format-extended.md), [vscode-keybindings-json.md](vscode-keybindings-json.md), [vscode-panel-preferred-themes.md](vscode-panel-preferred-themes.md), [vscode-profile.md](vscode-profile.md), [vscode-search-editor.md](vscode-search-editor.md), [vscode-settings-batch2.md](vscode-settings-batch2.md), [vscode-settings-batch3.md](vscode-settings-batch3.md), [vscode-settings-batch4.md](vscode-settings-batch4.md), [vscode-settings-batch5.md](vscode-settings-batch5.md), [vscode-terminal-profiles.md](vscode-terminal-profiles.md), [vscode-theme-format.md](vscode-theme-format.md), [vscode-when-clauses.md](vscode-when-clauses.md), [vscode-workbench-behaviour.md](vscode-workbench-behaviour.md), [vscode-workbench-chrome-2.md](vscode-workbench-chrome-2.md), [vscode-workbench-chrome.md](vscode-workbench-chrome.md)
+[vscode-color-keys.md](vscode-color-keys.md), [vscode-commands-batch3.md](vscode-commands-batch3.md), [vscode-commands-batch4.md](vscode-commands-batch4.md), [vscode-format-extended.md](vscode-format-extended.md), [vscode-keybindings-json.md](vscode-keybindings-json.md), [vscode-panel-preferred-themes.md](vscode-panel-preferred-themes.md), [vscode-profile.md](vscode-profile.md), [vscode-settings-batch2.md](vscode-settings-batch2.md), [vscode-settings-batch3.md](vscode-settings-batch3.md), [vscode-settings-batch4.md](vscode-settings-batch4.md), [vscode-settings-batch5.md](vscode-settings-batch5.md), [vscode-terminal-profiles.md](vscode-terminal-profiles.md), [vscode-theme-format.md](vscode-theme-format.md), [vscode-when-clauses.md](vscode-when-clauses.md), [vscode-workbench-behaviour.md](vscode-workbench-behaviour.md), [vscode-workbench-chrome-2.md](vscode-workbench-chrome-2.md), [vscode-workbench-chrome.md](vscode-workbench-chrome.md)
 
 ### yaml (1)
 
