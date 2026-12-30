@@ -24,8 +24,8 @@ def gh(*args):
     return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
 
 def queued_jobs():
-    runs = gh(f"repos/{REPO}/actions/runs?status=queued&per_page=20") or {}
-    runs2 = gh(f"repos/{REPO}/actions/runs?status=in_progress&per_page=20") or {}
+    runs = gh(f"repos/{REPO}/actions/runs?status=queued&per_page=5") or {}
+    runs2 = gh(f"repos/{REPO}/actions/runs?status=in_progress&per_page=5") or {}
     n = 0
     for run in (runs.get("workflow_runs", []) + runs2.get("workflow_runs", [])):
         jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100") or {}
@@ -80,8 +80,9 @@ def main():
             want = min(q - idle_runners(), CAPACITY - len(children))
             if q or children:
                 print(f"queued={q} running={len(children)} spawn={max(want,0)}", flush=True)
-            for _ in range(max(want, 0)):
-                spawn()
+            import threading
+            ts=[threading.Thread(target=spawn) for _ in range(max(want,0))]
+            [t.start() for t in ts]; [t.join() for t in ts]
         except Exception as e:
             print(f"error {e}", flush=True)
         time.sleep(POLL)
