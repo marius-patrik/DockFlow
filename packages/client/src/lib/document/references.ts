@@ -1,5 +1,9 @@
 import type { TiptapNode } from '../document-types';
-import { documentNodeText } from './links';
+import {
+  collectCrossReferenceTargets,
+  type CrossReferenceTarget,
+  documentNodeText,
+} from './links';
 
 /**
  * References (Word parity §7): table of contents, footnotes/endnotes,
@@ -373,6 +377,42 @@ export function tableOfFigures(doc: TiptapNode, label = 'Figure'): TocEntry[] {
       slug: slugify(caption.display),
       source: 'tc' as const,
     }));
+}
+
+/**
+ * Cross-reference targets for captions (Word §7 "Cross-reference to
+ * caption"): every `documentCaption` node, labelled with its derived
+ * label+number (custom labels, chapter prefix and exclude-label all
+ * honoured via `collectCaptions`), so the Links bar insert-as modes
+ * (full / label-number / text-only / above-below) work unchanged.
+ * `order` is the preorder node index, matching links.ts targets.
+ */
+export function captionCrossReferenceTargets(doc: TiptapNode): CrossReferenceTarget[] {
+  const captions = collectCaptions(doc);
+  const orders: number[] = [];
+  let order = 0;
+  walkNodes(doc, (node) => {
+    if (node.type === 'documentCaption') orders.push(order);
+    order += 1;
+  });
+  return captions.map((caption, index) => ({
+    id: `caption-${index + 1}`,
+    type: 'caption' as const,
+    label:
+      caption.text && caption.display.endsWith(`: ${caption.text}`)
+        ? caption.display.slice(0, -caption.text.length - 2)
+        : caption.display,
+    text: caption.text,
+    number: caption.number,
+    order: orders[index] ?? index,
+  }));
+}
+
+/** All cross-reference targets (links.ts kinds + captions), in document order. */
+export function collectAllCrossReferenceTargets(doc: TiptapNode): CrossReferenceTarget[] {
+  return [...collectCrossReferenceTargets(doc), ...captionCrossReferenceTargets(doc)].sort(
+    (a, b) => a.order - b.order,
+  );
 }
 
 /* ------------------------------------------------------------------ */

@@ -42,6 +42,10 @@ document state, mirror, and export paths that already exist:
 - Footnote/endnote collect, renumber formats (decimal, roman, letter,
   symbol sequence), convert kind, delete = remove node, custom marks.
 - Caption numbering incl. chapter prefix, table-of-figures entries.
+- Cross-reference to caption: `captionCrossReferenceTargets` +
+  `collectAllCrossReferenceTargets` (merged with links.ts targets in
+  document order); Links bar picker/follow and server
+  `document.insert.crossReferences` consume the merged collector.
 - Source records (book/journal/website/report/conference/film/other),
   placeholder sources, citation formatting + bibliography formatting
   for APA, MLA, Chicago, Harvard, IEEE, Turabian; static-text convert.

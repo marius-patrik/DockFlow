@@ -562,7 +562,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [x] Caption chapter numbering (include chapter, separator) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Exclude label from caption — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [ ] AutoCaption: objects auto-captioned on insert, per type
-- [ ] Cross-reference to caption (§3)
+- [x] Cross-reference to caption (§3) — `caption` cross-reference type: `captionCrossReferenceTargets`/`collectAllCrossReferenceTargets` in `packages/client/src/lib/document/references.ts` (derived label+number incl. custom labels, chapter prefix, exclude-label), Links bar type picker + follow-link + `document.insert.crossReferences` auto-MCP, insert-as full/label-number/text-only/above-below, unit-tested 2026-12-30 (live editor click-through not verified)
 - [x] Table of figures insert (caption label, formats, leaders) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Update table of figures — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 

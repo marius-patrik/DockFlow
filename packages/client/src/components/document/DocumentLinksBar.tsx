@@ -13,7 +13,6 @@ import {
   type CrossReferenceType,
   classifyHref,
   collectBookmarks,
-  collectCrossReferenceTargets,
   collectHeadings,
   crossReferenceDisplay,
   type HyperlinkKind,
@@ -26,6 +25,7 @@ import {
   validateBookmarkName,
 } from '@/lib/document/links';
 import type { TiptapNode } from '@/lib/document-types';
+import { collectAllCrossReferenceTargets } from '@/lib/document/references';
 
 /**
  * Transient Insert > Links bar (find/insert-bar pattern, no in-panel
@@ -62,6 +62,14 @@ function findTargetPos(editor: Editor, target: CrossReferenceTarget): number | n
         return false;
       }
     }
+    if (name === 'documentCaption') {
+      const count = (counters.get('caption') ?? 0) + 1;
+      counters.set('caption', count);
+      if (target.type === 'caption' && target.id === `caption-${count}`) {
+        found = pos;
+        return false;
+      }
+    }
     const numberedType =
       name === 'image'
         ? 'figure'
@@ -92,7 +100,7 @@ export function followDocumentLink(editor: Editor, href: string, target?: string
   if (!isSafeHref(href)) return false;
   if (href.startsWith('#')) {
     const id = href.slice(1);
-    const targets = collectCrossReferenceTargets(editor.getJSON() as TiptapNode);
+    const targets = collectAllCrossReferenceTargets(editor.getJSON() as TiptapNode);
     const match =
       targets.find((entry) => entry.id === id && entry.type === 'bookmark') ??
       targets.find((entry) => entry.id === id);
@@ -124,7 +132,7 @@ export function DocumentLinksBar({
   const doc = editor.getJSON() as TiptapNode;
   const bookmarks = useMemo(() => collectBookmarks(doc), [doc]);
   const headings = useMemo(() => collectHeadings(doc), [doc]);
-  const targets = useMemo(() => collectCrossReferenceTargets(doc), [doc]);
+  const targets = useMemo(() => collectAllCrossReferenceTargets(doc), [doc]);
 
   const selectionText = editor.state.doc.textBetween(
     editor.state.selection.from,

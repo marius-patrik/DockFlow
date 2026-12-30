@@ -67,7 +67,6 @@ import {
 } from '@dockflow/client/lib/document/insert-text';
 import {
   CROSS_REFERENCE_MODES,
-  collectCrossReferenceTargets,
   crossReferenceDisplay,
   HYPERLINK_KINDS,
   normalizeHyperlink,
@@ -79,6 +78,7 @@ import {
   normalizePictureFormat,
   PICTURE_FORMATS,
 } from '@dockflow/client/lib/document/picture-format';
+import { collectAllCrossReferenceTargets } from '@dockflow/client/lib/document/references';
 import { normalizeProtect } from '@dockflow/client/lib/document/review';
 import {
   ICON_CATALOGUE,
@@ -334,8 +334,8 @@ export const documentProceduresPart02 = {
         if (JSON.stringify(input.document ?? null).length > 2_000_000) {
           throw new TRPCError({ code: 'BAD_REQUEST', message: 'Document is too large.' });
         }
-        const targets = collectCrossReferenceTargets(
-          input.document as Parameters<typeof collectCrossReferenceTargets>[0],
+        const targets = collectAllCrossReferenceTargets(
+          input.document as Parameters<typeof collectAllCrossReferenceTargets>[0],
         );
         return {
           targets: targets.map((target) => ({

@@ -1,9 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
+import { crossReferenceDisplay } from '../../../packages/client/src/lib/document/links';
 import {
   analyseReferences,
   bibliographyEntries,
   buildAuthorities,
   buildIndex,
+  captionCrossReferenceTargets,
+  collectAllCrossReferenceTargets,
   collectCaptions,
   collectNotes,
   concordanceMarks,
@@ -18,7 +22,6 @@ import {
   tableOfFigures,
   tocEntries,
 } from '../../../packages/client/src/lib/document/references';
-import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const heading = (level: number, text: string): TiptapNode => ({
   type: 'heading',
@@ -147,5 +150,53 @@ describe('document references', () => {
     expect(analysis.sources).toHaveLength(1);
     expect(analysis.index[0]?.main).toBe('Žluťoučký');
     expect(analysis.authorities).toHaveLength(1);
+  });
+});
+
+describe('cross-reference to caption (§7)', () => {
+  const captionDoc: TiptapNode = {
+    type: 'doc',
+    content: [
+      heading(1, 'Chapter one'),
+      { type: 'documentCaption', attrs: { label: 'Figure', text: 'Diagram', includeChapter: true } },
+      para(text('See it above.')),
+      { type: 'documentCaption', attrs: { label: 'Figure', text: 'Second', includeChapter: true } },
+      { type: 'documentCaption', attrs: { label: 'Listing', text: 'Code', numberFormat: 'roman-upper' } },
+      { type: 'documentCaption', attrs: { label: 'Table', text: 'Data', excludeLabel: true } },
+      { type: 'documentCaption', attrs: { label: 'Figure', text: '' } },
+    ],
+  };
+
+  test('caption targets carry derived label+number (chapter, custom, roman, exclude-label)', () => {
+    const targets = captionCrossReferenceTargets(captionDoc);
+    expect(targets.map((t) => [t.id, t.type, t.label, t.text, t.number])).toEqual([
+      ['caption-1', 'caption', 'Figure 1-1', 'Diagram', 1],
+      ['caption-2', 'caption', 'Figure 1-2', 'Second', 2],
+      ['caption-3', 'caption', 'Listing I', 'Code', 1],
+      ['caption-4', 'caption', '1', 'Data', 1],
+      ['caption-5', 'caption', 'Figure 3', '', 3],
+    ]);
+    const orders = targets.map((t) => t.order);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
+  });
+
+  test('insert-as display modes work for caption targets', () => {
+    const [first] = captionCrossReferenceTargets(captionDoc);
+    expect(crossReferenceDisplay(first!, 'full')).toBe('Figure 1-1 Diagram');
+    expect(crossReferenceDisplay(first!, 'label-number')).toBe('Figure 1-1');
+    expect(crossReferenceDisplay(first!, 'text-only')).toBe('Diagram');
+    expect(crossReferenceDisplay(first!, 'above-below', first!.order + 10)).toBe(
+      'Figure 1-1 above',
+    );
+    expect(crossReferenceDisplay(first!, 'above-below', 0)).toBe('Figure 1-1 below');
+  });
+
+  test('merged collector interleaves captions with other targets in document order', () => {
+    const all = collectAllCrossReferenceTargets(captionDoc);
+    expect(all.filter((t) => t.type === 'caption')).toHaveLength(5);
+    expect(all[0]?.type).toBe('heading');
+    const orders = all.map((t) => t.order);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
+    expect(collectAllCrossReferenceTargets({ type: 'doc', content: [] })).toEqual([]);
   });
 });
