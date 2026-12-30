@@ -84,16 +84,32 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   // see the real host ("localhost.:8443", "127.0.0.1.:8443").
   if (host.endsWith('.')) host = host.slice(0, -1);
 
-  const labels = host.split('.');
-  if (isNonCanonicalNumericHost(labels)) {
-    throw new Error(
-      `GitHub Enterprise hostname "${input}" is a non-canonical IP address; ` +
-        'use a DNS hostname or a canonical dotted-quad IPv4 address.',
-    );
+  // IDN hostnames pasted in Unicode ("github.münchen.example") are
+  // the same host as their punycode form: canonicalise through the
+  // URL parser's IDNA mapping so the sessions/security-log handoff,
+  // device flow and API base all carry the ASCII host DNS/TLS use,
+  // instead of refusing a valid GHES hostname. Conversion runs
+  // before the loopback/private checks below because IDNA also maps
+  // fullwidth digits and dots — "１２７.0.0.1" and "127。0。0。1"
+  // become 127.0.0.1 and must hit the SSRF guard, not slip past it.
+  // Only letters/marks/numbers, hyphens and dot variants may reach
+  // the parser, so URL syntax (backslash, percent, spaces) in a
+  // Unicode host is refused rather than silently reinterpreted.
+  if (/[^\u0020-\u007e]/.test(host)) {
+    if (!/^[\p{L}\p{M}\p{N}.。．｡-]+$/u.test(host)) {
+      throw new Error(`"${input}" is not a valid hostname.`);
+    }
+    try {
+      host = new URL(`https://${host}`).hostname;
+    } catch {
+      throw new Error(`"${input}" is not a valid hostname.`);
+    }
+    if (host.endsWith('.')) host = host.slice(0, -1);
   }
+
   if (host === 'localhost' || host.endsWith('.localhost') || isPrivateIpLiteral(host)) {
-    throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
-  }
+  throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
+}
   if (labels.length < 2 || labels.some((label) => !LABEL.test(label)) || host.length > 253) {
     throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
   }
