@@ -30,6 +30,7 @@ import {
   queueOfflineOp,
   redeemableLink,
   releaseLock,
+  remotePresence,
   replyAsGuest,
   replyToComment,
   responsiveStatus,
