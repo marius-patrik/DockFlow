@@ -29,7 +29,7 @@ function FolderRows({
         <div key={node.path}>
           <div
             className="flex items-center gap-2 py-0.5 text-sm font-medium"
-            style={{ paddingLeft: depth * 16 }}
+            style={{ paddingInlineStart: depth * 16 }}
           >
             <Folder className="size-4 shrink-0 text-muted-foreground" />
             {node.name}
@@ -41,7 +41,7 @@ function FolderRows({
               key={id}
               type="button"
               className="block py-0.5 text-start text-sm hover:underline"
-              style={{ paddingLeft: (depth + 1) * 16 }}
+              style={{ paddingInlineStart: (depth + 1) * 16 }}
               onClick={() => onOpen(id)}
             >
               {names.get(id) ?? id}

@@ -300,7 +300,7 @@ export function AccessibilitySection({
               )}
               style={{
                 minHeight: targetPx,
-                paddingLeft: `${(item.level - 1) * 12 + 4}px`,
+                paddingInlineStart: `${(item.level - 1) * 12 + 4}px`,
               }}
             >
               {StateIcon && <StateIcon className="size-3.5 shrink-0" aria-hidden="true" />}

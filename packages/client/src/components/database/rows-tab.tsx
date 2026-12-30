@@ -1364,7 +1364,7 @@ export function RowsTab({
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
           >
-            <ChevronLeft className="size-4" />
+            <ChevronLeft className="size-4 rtl:-scale-x-100" />
           </Button>
           <Button
             size="icon"
@@ -1374,7 +1374,7 @@ export function RowsTab({
             disabled={page + 1 >= pageCount}
             onClick={() => setPage(page + 1)}
           >
-            <ChevronRight className="size-4" />
+            <ChevronRight className="size-4 rtl:-scale-x-100" />
           </Button>
         </span>
       </div>

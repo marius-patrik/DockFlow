@@ -309,7 +309,7 @@ export function SetupChecklist({
                   </span>
                 ) : null}
                 <ChevronRight
-                  className="size-5 shrink-0"
+                  className="size-5 shrink-0 rtl:-scale-x-100"
                   style={{ color: 'var(--setup-hint-foreground)' }}
                 />
               </Button>

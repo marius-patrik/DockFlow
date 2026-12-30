@@ -352,7 +352,7 @@ export function StructurePanel({
               key={layer.id}
               data-highlight-active={layer.id === doc.activeLayerId || undefined}
               className="flex items-center gap-1 rounded px-1 py-0.5 text-xs"
-              style={{ marginLeft: depth * 14 }}
+              style={{ marginInlineStart: depth * 14 }}
             >
               <Button
                 variant="ghost"

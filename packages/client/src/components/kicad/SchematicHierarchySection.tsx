@@ -49,7 +49,7 @@ function TreeRows({
     <>
       <div
         className="flex items-center justify-between gap-1"
-        style={{ paddingLeft: node.depth * 12 }}
+        style={{ paddingInlineStart: node.depth * 12 }}
       >
         <span className="truncate">
           {node.name}

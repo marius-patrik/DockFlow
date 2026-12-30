@@ -153,7 +153,7 @@ export function ArmatureProperties({ document, selected, onOperator }: Props) {
                   aria-pressed={entry.id === bone.id}
                   data-highlight-active={entry.id === bone.id || undefined}
                   className="block w-full truncate rounded px-1 py-0.5 text-start text-xs"
-                  style={{ paddingLeft: `${4 + depth * 12}px` }}
+                  style={{ paddingInlineStart: `${4 + depth * 12}px` }}
                   onClick={() => setBoneId(entry.id)}
                 >
                   {entry.name}

@@ -144,7 +144,7 @@ export function SlideViewSection(props: SlideViewSectionProps) {
             <div
               key={`${line.slideId}-${line.shapeId}-${line.lineIndex}`}
               className="flex items-center gap-1 text-sm"
-              style={{ paddingLeft: `${line.level * 12}px` }}
+              style={{ paddingInlineStart: `${line.level * 12}px` }}
             >
               <Button
                 variant="plain"

@@ -224,7 +224,7 @@ function SecurityAlertsSection({ fullName }: { fullName: string }) {
                     {isOpen ? (
                       <ChevronDown className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                     ) : (
-                      <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                      <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground rtl:-scale-x-100" />
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2">

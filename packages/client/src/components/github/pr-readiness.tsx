@@ -446,7 +446,7 @@ export function CheckRow({
           {expanded ? (
             <ChevronDown className="size-3.5 shrink-0" />
           ) : (
-            <ChevronRight className="size-3.5 shrink-0" />
+            <ChevronRight className="size-3.5 shrink-0 rtl:-scale-x-100" />
           )}
           <span className="min-w-0 truncate">{check.name}</span>
         </Button>

@@ -855,6 +855,63 @@ describe('logical properties audit (PLAN 54)', () => {
     expect(actual).toEqual(allowances);
   }, 30_000);
 
+  test('panel/dialog/form inline styles use logical spacing keys (rows 83/84)', () => {
+    // Inline style objects bypass the Tailwind classifier: depth
+    // indents in panel/sidebar chrome use paddingInlineStart /
+    // marginInlineStart so trees mirror under rtl, and disclosure /
+    // pagination chevrons carry rtl:-scale-x-100. The exact
+    // allowance is keyed to mechanisms: the document editor's
+    // physical ruler offset (WysiwygEditorPage), authored slide
+    // text indents/bullet spacing (SlideShapeView), and the pinned
+    // dock's physical side placement (PinnedApps). Shell chrome
+    // (components root, shell-elements) is row 82 and out of scope.
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const InlinePhysical =
+      /\b(?:marginLeft|marginRight|paddingLeft|paddingRight)\s*:|textAlign\s*:\s*['"](?:left|right)['"]/g;
+    const dirs = [
+      ...new Set([
+        GITHUB_CLUSTER_DIR,
+        ...CHROME_CLUSTER_DIRS,
+        ...ZERO_CLUSTER_DIRS,
+        ...PANEL_CLUSTER_DIRS,
+        ...SURFACE_CLUSTER_DIRS,
+        ...FINAL_CLUSTER_DIRS.filter(
+          (dir) => dir !== 'packages/client/src/components/shell-elements',
+        ),
+      ]),
+    ];
+    const actual: Record<string, number> = {};
+    for (const dir of dirs) {
+      const entries = readdirSync(path.join(root, dir), {
+        recursive: true,
+      }) as string[];
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = (readFileSync(path.join(root, surface), 'utf8').match(InlinePhysical) ?? [])
+          .length;
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual({
+      'packages/client/src/components/PinnedApps/part-02.tsx': 2,
+      'packages/client/src/components/document/WysiwygEditorPage.tsx': 1,
+      'packages/client/src/components/slide/SlideShapeView/part-01.tsx': 4,
+    });
+    const tokens = (surface: string) =>
+      new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
+    expect(
+      readFileSync(path.join(root, 'packages/client/src/components/github/pr-files.tsx'), 'utf8'),
+    ).toContain('paddingInlineStart:');
+    expect(
+      readFileSync(path.join(root, 'plugins/document/components/pdf/PdfSidebar.tsx'), 'utf8'),
+    ).toContain('paddingInlineStart:');
+    expect(tokens('packages/client/src/components/agent/message-view.tsx')).toContain(
+      'rtl:-scale-x-100',
+    );
+    expect(tokens('packages/client/src/components/DatePicker.tsx')).toContain('rtl:-scale-x-100');
+  }, 30_000);
+
   test('root chrome surfaces mirror under rtl: search icon, unit suffix, aside and sidebar handles', () => {
     const root = path.join(import.meta.dir, '..', '..', '..');
     const tokens = (surface: string) =>

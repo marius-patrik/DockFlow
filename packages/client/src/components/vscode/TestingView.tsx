@@ -175,7 +175,7 @@ export function TestingView() {
       <div key={node.id}>
         <div
           className="group flex min-w-0 items-center gap-1 rounded px-1 py-0.5 text-xs hover:bg-accent"
-          style={{ paddingLeft: depth * prefs.indentPx + 4 }}
+          style={{ paddingInlineStart: depth * prefs.indentPx + 4 }}
         >
           {node.children.length > 0 ? (
             <Button
@@ -188,7 +188,7 @@ export function TestingView() {
               className="shrink-0 text-muted-foreground"
             >
               {isCollapsed ? (
-                <ChevronRight className="size-3.5" />
+                <ChevronRight className="size-3.5 rtl:-scale-x-100" />
               ) : (
                 <ChevronDown className="size-3.5" />
               )}

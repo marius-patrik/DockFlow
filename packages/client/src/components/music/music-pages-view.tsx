@@ -37,7 +37,7 @@ function FolderRows({ nodes, depth }: { nodes: FolderNode[]; depth: number }) {
         <div key={node.path}>
           <div
             className="flex items-center gap-2 py-0.5 text-sm"
-            style={{ paddingLeft: depth * 16 }}
+            style={{ paddingInlineStart: depth * 16 }}
           >
             <Folder className="size-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1 truncate">{node.name}</span>
