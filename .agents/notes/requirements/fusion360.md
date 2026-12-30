@@ -390,7 +390,7 @@
 - [x] Split face by sketch/curve/plane
 - [x] Split body by plane, keep both sides option (face/sketch split open)
 - [x] Combine: join, cut, intersect between bodies, keep-tool option — slice 31 primitive tool body, keepTool compound (named second body pending multi-body)
-- [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (slice 5: stitch closes a shell into a solid; multi-surface boundary fill pending)
+- [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (slice 5: stitch closes a shell into a solid; planar-boundary engine `cad/boundary-fill.ts` + `cad.surface.boundaryFill*`: exact convex cell volume/centroid/faces, void subtraction, per-cell selection, overlap/redundancy/unbounded diagnostics, unit tests; curved surface boundaries + timeline feature pending)
 - [x] Scale body: uniform, non-uniform XYZ, about point/origin
 - [x] Move/copy body: translate, rotate, point-to-point, free drag triad — slice 31 point-to-point + rotation point (free-drag triad pending)
 - [x] Align bodies/components (face-to-face, axis alignment) — slice 31 bbox min/max/centre face onto target coordinate per axis (click-picked face pairs pending)

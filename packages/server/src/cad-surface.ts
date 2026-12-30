@@ -3,6 +3,12 @@ import {
   projectToSurfaceCatalogue,
 } from '@dockflow/client/lib/cad/project-to-surface';
 import {
+  boundaryFillCatalogue,
+  classifyBoundaryFillPoint,
+  resolveBoundaryFill,
+  resolveBoundaryFillCells,
+} from '@dockflow/client/lib/cad/boundary-fill';
+import {
   continuityReport,
   projectCurve,
   resolveSurface,
@@ -26,6 +32,18 @@ import { protectedProcedure, t } from './procedure';
 
 const vec3 = z.tuple([num, num, num]);
 const points = z.array(vec3).max(512);
+const boundaryPlane = z.object({
+  id: z.string().max(100).optional(),
+  point: vec3.optional(),
+  normal: vec3,
+  offset: num.optional(),
+  side: z.enum(['inside-negative', 'inside-positive']).optional(),
+});
+const boundaryFillInput = z.object({
+  boundaries: z.array(boundaryPlane).max(256),
+  voids: z.array(z.array(boundaryPlane).max(256)).max(64).optional(),
+  toleranceMm: num.optional(),
+});
 
 export const cadSurfaceRouter = t.router({
   catalogue: protectedProcedure.query(() => surfaceCatalogue()),
@@ -108,5 +126,38 @@ export const cadSurfaceRouter = t.router({
   browser: protectedProcedure
     .input(z.object({ features: z.array(z.record(z.string(), z.unknown())).max(4096) }))
     .query(({ input }) => surfaceBrowser(input.features)),
+  /** Boundary fill (§4/§5): enclosed planar-boundary cells become a
+   * solid — exact volume/centroid/faces, void subtraction, per-cell
+   * selection, point classification. Curved boundaries remain kernel
+   * work (catalogue states the scope). */
+  boundaryFillCatalogue: protectedProcedure.query(() => boundaryFillCatalogue()),
+  boundaryFill: protectedProcedure
+    .input(boundaryFillInput)
+    .query(({ input }) => resolveBoundaryFill(input)),
+  boundaryFillCells: protectedProcedure
+    .input(
+      z.object({
+        cells: z
+          .array(
+            boundaryFillInput.extend({
+              id: z.string().max(100).optional(),
+              selected: z.boolean().optional(),
+            }),
+          )
+          .max(64),
+      }),
+    )
+    .query(({ input }) => resolveBoundaryFillCells(input.cells)),
+  boundaryFillClassify: protectedProcedure
+    .input(
+      z.object({
+        boundaries: z.array(boundaryPlane).max(256),
+        point: vec3,
+        toleranceMm: num.optional(),
+      }),
+    )
+    .query(({ input }) =>
+      classifyBoundaryFillPoint(input.boundaries, input.point, input.toleranceMm),
+    ),
   ...cadSurfaceCreationProcedures,
 });
