@@ -1,8 +1,9 @@
 /** Music panel queue, playlist, browse and lyrics views (split from ../MusicPanel.tsx). */
 
 import { Disc3, ListPlus, MonitorPlay, Play, Plus, Sparkles } from 'lucide-react';
-import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
-import { MusicSmartPlaylistBuilder } from '@/components/music/music-smart-playlist';
+import { MusicPlaylistView } from '@/components/music/music-playlist-view';
+import { MusicQueueView } from '@/components/music/music-queue-view';
+import { MusicSmartPlaylistBuilder } from '@/components/music/music-smart-playlist-builder';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';

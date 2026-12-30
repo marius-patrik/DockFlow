@@ -28,12 +28,16 @@ import {
   documentCollaborationHandlers,
 } from './document-collaboration/room-hub';
 import { hasHostAccess } from './host-access';
-import { ownedHostById } from './hosts/active-host';
-import { getHostCredential, materialiseCredential } from './hosts/credential-session';
+import { diffWatchSnapshots } from './hosts/diff-watch-snapshots';
 import { effectiveHost } from './hosts/effective-host';
-import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './hosts/remote-watch';
-import { shellQuote, sshArgs } from './hosts/ssh-args';
-import { userSshHome } from './hosts/user-ssh-dir';
+import { getHostCredential } from './hosts/get-host-credential';
+import { materialiseCredential } from './hosts/materialise-credential';
+import { ownedHostById } from './hosts/owned-host-by-id';
+import type { WatchSnapshot } from './hosts/remote-watch';
+import { remoteWatchSnapshot } from './hosts/remote-watch-snapshot';
+import { shellQuote } from './hosts/shell-quote';
+import { sshArgs } from './hosts/ssh-args';
+import { userSshHome } from './hosts/user-ssh-home';
 import { idempotencyBatchRefusal } from './idempotency-batch-refusal';
 import { builtInJobHandlers } from './jobs/built-in-job-handlers';
 import { startJobsWorker } from './jobs/start-jobs-worker';

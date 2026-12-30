@@ -8,7 +8,8 @@ import {
   writeActiveRepo,
 } from '../active-repo';
 import { activeHost } from '../hosts/active-host';
-import { listRemoteRepos, remoteRepoExists } from '../hosts/remote-repos';
+import { listRemoteRepos } from '../hosts/list-remote-repos';
+import { remoteRepoExists } from '../hosts/remote-repo-exists';
 import { hostProcedure, protectedProcedure } from '../procedure';
 
 export const selectionProcedures = {

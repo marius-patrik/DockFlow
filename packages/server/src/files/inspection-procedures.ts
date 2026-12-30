@@ -6,7 +6,8 @@ import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo';
 import { decodeFileBuffer, detectFileEncoding, FILE_ENCODINGS } from '../file-encoding';
 import { effectiveHost } from '../hosts/effective-host';
-import { remoteList, remoteRead } from '../hosts/remote-files';
+import { remoteList } from '../hosts/remote-list';
+import { remoteRead } from '../hosts/remote-read';
 import { hostProcedure } from '../procedure';
 import {
   assertWorkspacePathAllowed,

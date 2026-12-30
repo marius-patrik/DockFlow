@@ -9,22 +9,20 @@
  * report backs the panel, MCP agents, unit tests and cad-smoke.
  */
 
+export { boxOverlapVolume } from './verification/box-overlap-volume';
+export { compareFeatureMatrix } from './verification/compare-feature-matrix';
+export { compareMassProperties } from './verification/compare-mass-properties';
+export { compareStepRoundTrip } from './verification/compare-step-round-trip';
+export { runPureVerification } from './verification/run-pure-verification';
+export { verificationCatalogue } from './verification/verification-catalogue';
 export type {
   CadHarnessId,
   CadVerificationCheck,
-} from './verification/part-01';
-/** Split into declaration parts under ./verification/ so no single file is a god-file. */
+} from './verification/verification-fixtures';
+/** One function per file under ./verification/; this entry re-exports the public surface. */
 export {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
   CAD_HARNESSES,
-  compareMassProperties,
-  compareStepRoundTrip,
-} from './verification/part-01';
-export {
-  boxOverlapVolume,
-  compareFeatureMatrix,
-  runPureVerification,
-  verificationCatalogue,
-  verificationReport,
-} from './verification/part-02';
+} from './verification/verification-fixtures';
+export { verificationReport } from './verification/verification-report';

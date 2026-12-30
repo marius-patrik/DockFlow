@@ -7,7 +7,7 @@ import { normalizeDisplay, normalizeEffects } from '@dockflow/client/lib/video-d
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { effectiveHost } from '../hosts/effective-host';
-import { fetchRemoteToCache } from '../hosts/remote-source';
+import { fetchRemoteToCache } from '../hosts/fetch-remote-to-cache';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import type { Capabilities } from './capabilities-input';
 import { decidePipeline } from './decide-pipeline';

@@ -6,7 +6,10 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
-import { remoteGit, remoteGitBranches, remoteGitLog, remoteGitStatus } from '../hosts/remote-git';
+import { remoteGit } from '../hosts/remote-git';
+import { remoteGitBranches } from '../hosts/remote-git-branches';
+import { remoteGitLog } from '../hosts/remote-git-log';
+import { remoteGitStatus } from '../hosts/remote-git-status';
 import { hostProcedure } from '../procedure';
 import { isEnvFile, isInternalWorkspacePath } from '../workspace-path';
 import { filterEnvFileDiffSections } from './filter-env-file-diff-sections';

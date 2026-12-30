@@ -9,8 +9,8 @@ import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import type { PlaylistFolderNode } from '@/lib/music-playlist-depth';
 import { filterPlaylistTracks, PLAYLIST_SORT_FIELDS } from '@/lib/music-playlist-tools';
 import { requestMusicPlayback } from '@/lib/music-shell';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { formatMusicDuration } from './music-queue-playlist-views';
+import { useTRPC } from '@/lib/trpc';
+import { formatMusicDuration } from './format-music-duration';
 
 function FolderRows({
   nodes,

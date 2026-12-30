@@ -1,5 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { remoteRead } from '../hosts/remote-files';
+import { remoteRead } from '../hosts/remote-read';
 
 /**
  * Closed-file operations for the applyEdit broker on an SSH host

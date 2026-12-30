@@ -1,7 +1,7 @@
 /** Music panel sidebar (split from ../MusicPanel.tsx). */
 
 import { Download, Link2, ListMusic, Plus, Search, Sparkles, Upload } from 'lucide-react';
-import { MusicSmartPlaylistTemplates } from '@/components/music/music-smart-playlist';
+import { MusicSmartPlaylistTemplates } from '@/components/music/music-smart-playlist-templates';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { HonestProgress } from '@/components/ui/progress';

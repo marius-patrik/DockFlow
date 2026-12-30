@@ -1,4 +1,4 @@
-import { shellQuote } from '../hosts/ssh-args';
+import { shellQuote } from '../hosts/shell-quote';
 
 /**
  * Language-server process spawn (.agents/notes/plans/lsp.md slice 4): local

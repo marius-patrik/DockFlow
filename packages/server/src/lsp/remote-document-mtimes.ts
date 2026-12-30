@@ -1,6 +1,7 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { remoteExec, remotePathExpr } from '../hosts/remote-workspace';
-import { shellQuote } from '../hosts/ssh-args';
+import { remoteExec } from '../hosts/remote-exec';
+import { remotePathExpr } from '../hosts/remote-path-expr';
+import { shellQuote } from '../hosts/shell-quote';
 
 /** mtimes (epoch seconds) for watched-file polling; missing = null. */
 export async function remoteDocumentMtimes(

@@ -25,12 +25,10 @@ import { endpointCredentials } from '@/lib/remote-servers/active-endpoint';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
-import {
-  clearOfflineCache,
-  downloadToOfflineCache,
-  loadOfflineIndex,
-  removeFromOfflineCache,
-} from './music-offline-cache';
+import { clearOfflineCache } from './clear-offline-cache';
+import { downloadToOfflineCache } from './download-to-offline-cache';
+import { loadOfflineIndex } from './load-offline-index';
+import { removeFromOfflineCache } from './remove-from-offline-cache';
 
 /**
  * Music slice 19: Offline & downloads view — download albums,

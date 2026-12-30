@@ -9,10 +9,11 @@ import {
 } from '@agentclientprotocol/sdk';
 import { serverAppVersion } from '../app-version';
 import { effectiveHost } from '../hosts/effective-host';
-import { remotePathExpr } from '../hosts/remote-workspace';
+import { remotePathExpr } from '../hosts/remote-path-expr';
 import { runOnHost } from '../hosts/run-on-host';
-import { shellQuote, sshArgs } from '../hosts/ssh-args';
-import { userSshHome } from '../hosts/user-ssh-dir';
+import { shellQuote } from '../hosts/shell-quote';
+import { sshArgs } from '../hosts/ssh-args';
+import { userSshHome } from '../hosts/user-ssh-home';
 import { dockflowMcpServersForAcp } from '../mcp/acp-servers';
 import { acpAgentPresets } from './acp-agent-presets';
 import { MAX_AGENT_LINE_BYTES, ROOT, START_TIMEOUT_MS } from './acp-constants';

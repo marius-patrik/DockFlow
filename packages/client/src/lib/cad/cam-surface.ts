@@ -12,11 +12,8 @@
 export type {
   AdvancedCamContext,
   AdvancedCamOutput,
-} from './cam-surface/part-01';
-/** Split into declaration parts under ./cam-surface/ so no single file is a god-file. */
-export {
-  CamSurfaceModel,
-  geometryBounds,
-  SURFACE_OPERATION_KINDS,
-} from './cam-surface/part-01';
-export { generateSurfaceOperation } from './cam-surface/part-02';
+} from './cam-surface/cam-surface-model';
+/** One function per file under ./cam-surface/; this entry re-exports the public surface. */
+export { CamSurfaceModel, SURFACE_OPERATION_KINDS } from './cam-surface/cam-surface-model';
+export { generateSurfaceOperation } from './cam-surface/generate-surface-operation';
+export { geometryBounds } from './cam-surface/geometry-bounds';

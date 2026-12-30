@@ -1,6 +1,6 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { sshArgs } from '../hosts/ssh-args';
-import { sshSpawnEnv } from '../hosts/user-ssh-dir';
+import { sshSpawnEnv } from '../hosts/ssh-spawn-env';
 import { buildTerminalEnv } from '../terminal-env';
 import { remoteServerCommand } from './remote-server-command';
 

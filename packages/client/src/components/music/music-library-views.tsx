@@ -22,7 +22,7 @@ import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@/lib/perf/virtual-window';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useSetting } from '@/lib/settings';
-import { formatMusicDuration } from './music-queue-playlist-views';
+import { formatMusicDuration } from './format-music-duration';
 
 export type MusicLibrarySection =
   'songs' | 'albums' | 'artists' | 'genres' | 'composers' | 'years' | 'favourites' | 'recent';

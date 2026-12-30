@@ -7,34 +7,27 @@
  * STEP/IGES solids decode in the OCCT kernel, not here.
  */
 
+/** One function per file under ./import/; this entry re-exports the public surface. */
+export { analyseMesh } from './import/analyse-mesh';
+export { detectImportFormat } from './import/detect-import-format';
+export { encodeMeshForFeature } from './import/encode-mesh-for-feature';
+export { healMesh } from './import/heal-mesh';
 export type {
   CadImportedMesh,
   CadImportFormat,
   CadImportUnit,
-} from './import/part-01';
-/** Split into declaration parts under ./import/ so no single file is a god-file. */
-export {
-  analyseMesh,
-  CAD_IMPORT_FORMATS,
-  detectImportFormat,
-  healMesh,
-  importUnitScale,
-  parseObj,
-  parseStl,
-  scaleMesh,
-} from './import/part-01';
-export type { CadImportedSketch } from './import/part-02';
-export {
-  parse3mfModel,
-  parseDxf,
-  parsePly,
-} from './import/part-02';
-
-export {
-  CAD_STANDARD_PARTS,
-  encodeMeshForFeature,
-  parseSvg,
-  scaleSketch,
-  standardPartDesign,
-  standardPartFeatures,
-} from './import/part-03';
+} from './import/import-types';
+export { CAD_IMPORT_FORMATS } from './import/import-types';
+export { importUnitScale } from './import/import-unit-scale';
+export { parseDxf } from './import/parse-dxf';
+export { parseObj } from './import/parse-obj';
+export { parsePly } from './import/parse-ply';
+export { parseStl } from './import/parse-stl';
+export { parseSvg } from './import/parse-svg';
+export { parse3mfModel } from './import/parse3mf-model';
+export { scaleMesh } from './import/scale-mesh';
+export { scaleSketch } from './import/scale-sketch';
+export type { CadImportedSketch } from './import/sketch-import-types';
+export { standardPartDesign } from './import/standard-part-design';
+export { standardPartFeatures } from './import/standard-part-features';
+export { CAD_STANDARD_PARTS } from './import/standard-parts';

@@ -1,5 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { remotePathExpr } from '../hosts/remote-workspace';
+import { remotePathExpr } from '../hosts/remote-path-expr';
 import { runOnHost } from '../hosts/run-on-host';
 import { parseRemoteProbe } from './parse-remote-probe';
 import type { LanguageServerDefinition } from './registry';

@@ -12,14 +12,12 @@ import { purgeExpiredTrash } from '../file-trash/purge-expired-trash';
 import { readTrashEntries } from '../file-trash/read-trash-entries';
 import { restoreTrashEntry } from '../file-trash/restore-trash-entry';
 import { effectiveHost } from '../hosts/effective-host';
-import {
-  remoteCopy,
-  remoteCreate,
-  remoteDelete,
-  remoteRename,
-  remoteUpload,
-  remoteWrite,
-} from '../hosts/remote-files';
+import { remoteCopy } from '../hosts/remote-copy';
+import { remoteCreate } from '../hosts/remote-create';
+import { remoteDelete } from '../hosts/remote-delete';
+import { remoteRename } from '../hosts/remote-rename';
+import { remoteUpload } from '../hosts/remote-upload';
+import { remoteWrite } from '../hosts/remote-write';
 import { hostProcedure } from '../procedure';
 import {
   assertWorkspacePathAllowed,

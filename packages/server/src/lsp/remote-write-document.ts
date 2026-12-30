@@ -1,5 +1,7 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
-import { remoteExec, remoteGuard, remotePathExpr } from '../hosts/remote-workspace';
+import { remoteExec } from '../hosts/remote-exec';
+import { remoteGuard } from '../hosts/remote-guard';
+import { remotePathExpr } from '../hosts/remote-path-expr';
 
 export async function remoteWriteDocument(
   host: HostInfo,

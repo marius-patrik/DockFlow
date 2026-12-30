@@ -10,19 +10,15 @@
  * `cad.cam*` MCP tools. Pure and deterministic. Units: mm, mm/min, rpm.
  */
 
-/** Split into declaration parts under ./cam/ so no single file is a god-file. */
-export {
-  applyCamTemplate,
-  CAM_CUTTING_PRESETS,
-  CAM_MACHINES,
-  CAM_TOOL_LIBRARY,
-  camSetupHash,
-  camSetupStale,
-  camSpeedsFeeds,
-  camToolsForDesign,
-  exportCamTools,
-  importCamTools,
-  offsetPolygon,
-  resolveStockBounds,
-} from './cam/part-01';
-export { generateCamToolpaths } from './cam/part-02';
+/** One function per file under ./cam/; this entry re-exports the public surface. */
+export { applyCamTemplate } from './cam/apply-cam-template';
+export { CAM_CUTTING_PRESETS, CAM_MACHINES, CAM_TOOL_LIBRARY } from './cam/cam-catalogue';
+export { camSetupHash } from './cam/cam-setup-hash';
+export { camSetupStale } from './cam/cam-setup-stale';
+export { camSpeedsFeeds } from './cam/cam-speeds-feeds';
+export { camToolsForDesign } from './cam/cam-tools-for-design';
+export { exportCamTools } from './cam/export-cam-tools';
+export { generateCamToolpaths } from './cam/generate-cam-toolpaths';
+export { importCamTools } from './cam/import-cam-tools';
+export { offsetPolygon } from './cam/offset-polygon';
+export { resolveStockBounds } from './cam/resolve-stock-bounds';

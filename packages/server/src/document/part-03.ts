@@ -41,7 +41,9 @@ import {
   typstCompile,
 } from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
-import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote-source';
+import { remoteExists } from '../hosts/remote-exists';
+import { remoteReadBytes } from '../hosts/remote-read-bytes';
+import { remoteWriteBytes } from '../hosts/remote-write-bytes';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
