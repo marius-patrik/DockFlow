@@ -132,7 +132,7 @@ export const PRD_HELP_CORPUS: PrdHelpEntry[] = [
   },
   {
     title: '10. Direction and scope boundaries',
-    body: 'TODO holds everything except editor parity checklist work and explicitly later work companion browser extension, hosted instance, dual licence, which live in BACKLOG; approval-gated rows live in DECISIONS. The work list itself lives in .agents/PLAN.md; this section records the',
+    body: 'Work is tracked as GitHub issues, one task per issue with its full plan, acceptance criteria and current progress; editor parity checklist work and explicitly later work companion browser extension, hosted instance, dual licence are issues too, and approval-gated work names its b',
   },
   {
     title: 'Contributing',
