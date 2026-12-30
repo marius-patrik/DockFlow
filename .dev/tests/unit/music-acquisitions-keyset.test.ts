@@ -50,8 +50,7 @@ describe('music acquisitions keyset page (§22)', () => {
         ? all.filter(
             (entry) =>
               entry.createdAt.toISOString() < after.createdAt ||
-              (entry.createdAt.toISOString() === after.createdAt &&
-                entry.id < Number(after.id)),
+              (entry.createdAt.toISOString() === after.createdAt && entry.id < Number(after.id)),
           )
         : all;
       const page = musicAcquisitionsKeysetPage(remaining.slice(0, 3), 2);
