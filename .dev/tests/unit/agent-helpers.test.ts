@@ -51,6 +51,7 @@ describe('agent helpers', () => {
     expect(
       serializeConversation({
         id: 7,
+        uuidId: null,
         userId: 'u1',
         workspaceId: '00000000-0000-7000-8000-000000000001',
         title: 'Hi',

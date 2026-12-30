@@ -10,8 +10,9 @@ import { UNIQUE_INVENTORY } from '../../../packages/server/src/db/tenant-uniques
  * database.md §11 live-only uniqueness: every unique index on a
  * soft-deleted table (deleted_at / trashed_at) is partial on live
  * rows, so trashing frees the value for reuse and restore-over-reuse
- * surfaces a unique violation. The nodes sibling-name promotion stays
- * the one classified exception (promote-to-unique, dedupe decision).
+ * surfaces a unique violation. Global-identity uniques (uuid_id,
+ * classified `global-identity` in the tenant-uniques inventory) stay
+ * unique across trashed rows: identity is never freed for reuse.
  */
 describe('live-only partial uniques (§11)', () => {
   test('workspace slug unique is partial on live rows', () => {
@@ -38,10 +39,16 @@ describe('live-only partial uniques (§11)', () => {
       if (!columns.includes('deleted_at') && !columns.includes('trashed_at')) continue;
       for (const index of config.indexes.filter((candidate) => candidate.config.unique)) {
         checked.push(`${getTableName(value as never)}.${index.config.name}`);
-        expect(index.config.where, index.config.name).toBeDefined();
+        const entry = UNIQUE_INVENTORY.find((candidate) => candidate.name === index.config.name);
+        if (entry?.disposition === 'global-identity') {
+          expect(index.config.where, index.config.name).toBeUndefined();
+        } else {
+          expect(index.config.where, index.config.name).toBeDefined();
+        }
       }
     }
     expect(checked.sort()).toEqual([
+      'conversations.conversations_uuid_id_idx',
       'workspaces.workspaces_owner_slug_idx',
       'workspaces.workspaces_personal_owner_idx',
     ]);

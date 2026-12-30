@@ -6,7 +6,7 @@ import { toast } from '@/components/ui/toast';
 import { fetchAllPresentationPages } from '@/lib/fetch-all-presentation-pages';
 import { inspectSlideDeck, slideDeckInfo, sortRecentPresentations } from '@/lib/slide-file';
 import type { SlideDeck } from '@/lib/slide-model';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =
@@ -37,6 +37,7 @@ export function SlideFileSection(props: SlideFileSectionProps) {
   const { deck, deckId } = props;
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [saveAsName, setSaveAsName] = useState('');
   const [saveAsFormat, setSaveAsFormat] = useState<'dockflow' | 'pptx' | 'pdf'>('dockflow');
@@ -48,9 +49,7 @@ export function SlideFileSection(props: SlideFileSectionProps) {
     queryFn: async () =>
       sortRecentPresentations(
         await fetchAllPresentationPages((cursor) =>
-          queryClient.fetchQuery(
-            trpc.presentations.list.queryOptions({ limit: 50, ...(cursor ? { cursor } : {}) }),
-          ),
+          client.presentations.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
         ),
       ),
   });

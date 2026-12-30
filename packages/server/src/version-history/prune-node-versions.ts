@@ -26,7 +26,8 @@ export async function pruneNodeVersions(
     requestId?: string | null | undefined;
   },
 ): Promise<{ prunedVersionNos: number[]; creditedBytes: number }> {
-  const table = input.kind === 'doc' ? docVersions : fileVersions;
+  const VersionTables = { doc: docVersions, file: fileVersions };
+  const table = VersionTables[input.kind];
   const rows = await tx
     .select({
       versionNo: table.versionNo,

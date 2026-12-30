@@ -55,7 +55,7 @@ import {
 } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
 
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { BlenderObjectProperties } from './BlenderObjectProperties';
 import { BlenderSceneProperties } from './BlenderSceneProperties';
 import { useBlenderToolbar } from './useBlenderToolbar';
@@ -66,6 +66,7 @@ import { useBlenderToolbar } from './useBlenderToolbar';
 export function BlenderPanel() {
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [sceneId, setSceneId] = useState<number | null>(null);
   const [document, setDocument] = useState<BlenderSceneDocument | null>(null);
@@ -145,9 +146,7 @@ export function BlenderPanel() {
     queryKey: trpc.blender.list.queryKey(),
     queryFn: () =>
       fetchAllBlenderPages((cursor) =>
-        queryClient.fetchQuery(
-          trpc.blender.list.queryOptions({ limit: 50, ...(cursor ? { cursor } : {}) }),
-        ),
+        client.blender.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
       ),
     enabled: !!session,
   });

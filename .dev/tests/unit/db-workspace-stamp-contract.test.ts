@@ -433,21 +433,21 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     expect(segments).toHaveLength(18);
   });
 
-  test('migration 0043 adds outbox_deliveries workspace, stamps and backfills verbatim', () => {
-    expect(outboxMigration).toContain('-- expand:');
-    expect(outboxMigration).toContain(WORKSPACE_STAMP_SQL.trim());
-    expect(outboxMigration).toContain(WORKSPACE_BACKFILL_SQL.trim());
-    const columnAt = outboxMigration.indexOf(
-      'ALTER TABLE "outbox_deliveries" ADD COLUMN IF NOT EXISTS "workspace_id" uuid',
+  test('migration 0046 adds outbox_deliveries workspace, stamps and backfills verbatim', () => {
+    const segments = migrationSegments(outboxMigration);
+    expect(segments).toHaveLength(5);
+    expect(segments[0]?.comments).toContain(
+      '-- expand: parent-derived workspace_id on outbox_deliveries',
     );
-    const stampAt = outboxMigration.indexOf('stamp_workspace_id_from_parent()');
-    const backfillAt = outboxMigration.indexOf('update outbox_deliveries set workspace_id');
-    expect(columnAt).toBeGreaterThan(-1);
-    expect(stampAt).toBeGreaterThan(columnAt);
-    expect(backfillAt).toBeGreaterThan(stampAt);
-    expect(outboxMigration).toContain(
-      'CREATE INDEX IF NOT EXISTS "outbox_deliveries_workspace_idx"',
+    expect(segments[0]?.body).toBe(
+      'ALTER TABLE "outbox_deliveries" ADD COLUMN IF NOT EXISTS "workspace_id" uuid;',
     );
+    expect(segments[2]?.body).toBe(
+      'CREATE INDEX IF NOT EXISTS "outbox_deliveries_workspace_idx" ON "outbox_deliveries" USING btree ("workspace_id","event_id");',
+    );
+    // Column + index land before the verbatim stamp and backfill SQL.
+    expect(segments[3]?.body).toBe(WORKSPACE_STAMP_SQL.trim());
+    expect(segments[4]?.body).toBe(WORKSPACE_BACKFILL_SQL.trim());
   });
 });
 

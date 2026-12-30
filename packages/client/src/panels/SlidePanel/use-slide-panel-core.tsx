@@ -30,13 +30,14 @@ import {
   showSequence,
 } from '@/lib/slide-show';
 import { transitionSound } from '@/lib/slide-transitions';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export const RECOVERY_KEY = 'dockflow-slide-recovery';
 
 export function useSlidePanelCore() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session, isPending } = useSession();
   const [deck, setDeck] = useState<SlideDeck>(loadLocalSlideDeck);
@@ -115,9 +116,7 @@ export function useSlidePanelCore() {
     queryFn: async () =>
       sortRecentPresentations(
         await fetchAllPresentationPages((cursor) =>
-          queryClient.fetchQuery(
-            trpc.presentations.list.queryOptions({ limit: 50, ...(cursor ? { cursor } : {}) }),
-          ),
+          client.presentations.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
         ),
       ),
     enabled: Boolean(session),

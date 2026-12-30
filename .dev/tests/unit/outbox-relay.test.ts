@@ -550,7 +550,11 @@ describe('drizzle outbox store SQL', () => {
 describe('built-in consumers and relay start', () => {
   test('settings cache consumer drops the affected entries, replay is a no-op', async () => {
     const key = settingsCacheKey('outbox-test-user');
-    await settingsCache.get(key, async () => ({ data: { theme: 'dark' }, updatedAt: null }));
+    await settingsCache.get(key, async () => ({
+      data: { theme: 'dark' },
+      updatedAt: null,
+      version: null,
+    }));
     expect(settingsCache.stats().entries).toBeGreaterThan(0);
     await settingsCacheInvalidationConsumer.handle(
       event({ userId: 'outbox-test-user', payload: { userId: 'outbox-test-user' } }),
@@ -559,7 +563,7 @@ describe('built-in consumers and relay start', () => {
     let loaderCalls = 0;
     await settingsCache.get(key, async () => {
       loaderCalls += 1;
-      return { data: null, updatedAt: null };
+      return { data: null, updatedAt: null, version: null };
     });
     expect(loaderCalls).toBe(1);
     // Replay: still succeeds, still just a cache drop.

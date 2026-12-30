@@ -45,15 +45,20 @@ describe('music acquisitions keyset page (§22)', () => {
     const seen: number[] = [];
     let cursor: string | null = null;
     for (let guard = 0; guard < 10; guard++) {
-      const after = cursor ? decodeKeysetCursor(cursor) : null;
-      const remaining = after
+      const after: { createdAt: string; id: string } | null = cursor
+        ? decodeKeysetCursor(cursor)
+        : null;
+      const remaining: typeof all = after
         ? all.filter(
             (entry) =>
               entry.createdAt.toISOString() < after.createdAt ||
               (entry.createdAt.toISOString() === after.createdAt && entry.id < Number(after.id)),
           )
         : all;
-      const page = musicAcquisitionsKeysetPage(remaining.slice(0, 3), 2);
+      const page: { items: typeof all; nextCursor: string | null } = musicAcquisitionsKeysetPage(
+        remaining.slice(0, 3),
+        2,
+      );
       seen.push(...page.items.map((item) => item.id));
       cursor = page.nextCursor;
       if (cursor === null) break;

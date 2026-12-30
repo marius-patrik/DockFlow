@@ -140,6 +140,7 @@ describe('chat trash (§12)', () => {
   test('conversations carry deleted_at in schema and migration', () => {
     expect(getTableConfig(conversations).columns.map((column) => column.name)).toEqual([
       'id',
+      'uuid_id',
       'user_id',
       'workspace_id',
       'title',
@@ -235,6 +236,7 @@ describe('workspace backup (§12)', () => {
     // only — credential tables (db connections, SSH hosts) are not
     // imported, so they cannot travel in a backup file.
     expect(structure('packages/server/src/backup.ts').imports).toEqual([
+      './db/batched-insert:batchedInsert',
       './procedure:protectedProcedure',
       './procedure:requireDb',
       './procedure:t',
@@ -253,6 +255,7 @@ describe('workspace backup (§12)', () => {
       '@dockflow/client/db/schema:userSettings',
       'drizzle-orm:eq',
       'drizzle-orm:inArray',
+      'drizzle-orm:sql',
       'zod:z',
     ]);
     expect(

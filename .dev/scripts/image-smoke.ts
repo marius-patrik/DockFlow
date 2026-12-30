@@ -1191,7 +1191,7 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     );
     const listed = await ana.list();
     assert(
-      listed.some((d) => d.id === doc.id && d.sharedRole === 'editor'),
+      listed.items.some((d) => d.id === doc.id && d.sharedRole === 'editor'),
       'shared document in editor list',
     );
     await owner.inviteToEdit({ id: doc.id, email: 'bob@example.com', role: 'viewer' });

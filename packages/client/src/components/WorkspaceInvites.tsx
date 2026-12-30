@@ -52,7 +52,7 @@ export function WorkspaceInvites() {
   // Page through every workspace (keyset cursor, database.md §22)
   // so the roster is never capped at the first page.
   const workspaces = useQuery({
-    ...trpc.workspaces.list.queryOptions(),
+    queryKey: trpc.workspaces.list.queryKey(),
     queryFn: () =>
       fetchAllWorkspacePages((cursor) =>
         client.workspaces.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
@@ -146,7 +146,7 @@ export function WorkspaceInvites() {
   const canInvite = selectedRole === 'owner' || selectedRole === 'admin';
 
   const members = useQuery({
-    ...trpc.workspaces.members.queryOptions({ workspaceId: selected?.id ?? '' }),
+    queryKey: trpc.workspaces.members.queryKey({ workspaceId: selected?.id ?? '' }),
     queryFn: () =>
       fetchAllWorkspacePages((cursor) =>
         client.workspaces.members.query({
@@ -158,7 +158,7 @@ export function WorkspaceInvites() {
     enabled: Boolean(selected),
   });
   const invites = useQuery({
-    ...trpc.workspaces.listInvites.queryOptions({ workspaceId: selected?.id ?? '' }),
+    queryKey: trpc.workspaces.listInvites.queryKey({ workspaceId: selected?.id ?? '' }),
     queryFn: () =>
       fetchAllWorkspacePages((cursor) =>
         client.workspaces.listInvites.query({

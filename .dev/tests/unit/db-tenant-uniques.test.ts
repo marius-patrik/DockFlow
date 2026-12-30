@@ -351,7 +351,7 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
         expect(sql.slice(add, add + 400)).toContain(
           'MATCH SIMPLE ON DELETE CASCADE ON UPDATE CASCADE',
         );
-        expect(sql).not.toContain(`DROP CONSTRAINT IF EXISTS "${entry.currentFkName}"`);
+        expect(sql.split(`DROP CONSTRAINT IF EXISTS "${entry.currentFkName}"`).length - 1).toBe(0);
       } else if (entry.currentFkName) {
         const drop = sql.indexOf(`DROP CONSTRAINT IF EXISTS "${entry.currentFkName}"`);
         expect(drop, entry.currentFkName).toBeGreaterThan(validate);

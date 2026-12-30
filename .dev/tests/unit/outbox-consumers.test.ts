@@ -160,7 +160,7 @@ async function seedSettingsCache(userId: string): Promise<() => Promise<number>>
   let loads = 0;
   const load = async () => {
     loads += 1;
-    return { data: { loads }, updatedAt: null };
+    return { data: { loads }, updatedAt: null, version: null };
   };
   await settingsCache.get(settingsCacheKey(userId), load);
   return async () => {

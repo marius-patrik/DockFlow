@@ -113,7 +113,7 @@ try {
     created_at timestamptz not null default now(), delivered_at timestamptz)`);
   await query(`create table outbox_deliveries (
     event_id bigint not null references outbox_events(id) on delete cascade,
-    consumer text not null,
+    consumer text not null, workspace_id uuid,
     delivered_at timestamptz not null default now(),
     primary key (event_id, consumer))`);
 
@@ -266,7 +266,7 @@ try {
   let loads = 0;
   const load = async () => {
     loads += 1;
-    return { data: { loads }, updatedAt: null };
+    return { data: { loads }, updatedAt: null, version: null };
   };
   const key = settingsCacheKey('smoke-user');
   await settingsCache.get(key, load);
