@@ -38,6 +38,7 @@ import {
   shortcutConflicts,
   simulateColourVision,
 } from '@dockflow/client/lib/image-workspace';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -173,7 +174,12 @@ export const imageProceduresPart07 = {
               };
             }),
         );
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'home screen in image',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
         docs = [];
       }
       return {

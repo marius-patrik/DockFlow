@@ -5,6 +5,7 @@
  * The component owns state/effects; everything decidable lives here.
  */
 
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
 import { type GitHubRepoTab, type GitHubRoute, parseGitHubUrl } from './github-route';
 
@@ -133,7 +134,12 @@ export function parsePersistedRoute(raw: string | null): GitHubRoute | null {
   let value: unknown;
   try {
     value = JSON.parse(raw);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse persisted route',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return null;
   }
   if (!value || typeof value !== 'object') return null;

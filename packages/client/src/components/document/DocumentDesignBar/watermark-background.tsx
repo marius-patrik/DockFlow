@@ -1,8 +1,10 @@
 /** Extracted from ../DocumentDesignBar.tsx (ratchet split): watermark and page-background design sections. Behavior preserved verbatim. */
+
 import { HexColorPicker } from 'react-colorful';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { FONT_FAMILIES } from '@/lib/document/character-format';
 import { BACKGROUND_PATTERNS, BACKGROUND_TEXTURES, WATERMARK_GALLERY } from '@/lib/document/design';
 import type { DocumentDesign } from '@/lib/document-types';
@@ -155,8 +157,11 @@ export function DocumentDesignWatermarkBackground(
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (file) {
-                  void readFileAsDataUrl(file).then((picture) =>
-                    patch({ watermark: { ...design.watermark, kind: 'picture', picture } }),
+                  fireAndForget(
+                    'read document watermark picture',
+                    readFileAsDataUrl(file).then((picture) =>
+                      patch({ watermark: { ...design.watermark, kind: 'picture', picture } }),
+                    ),
                   );
                 }
                 event.target.value = '';
@@ -278,8 +283,11 @@ export function DocumentDesignWatermarkBackground(
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     if (file) {
-                      void readFileAsDataUrl(file).then((picture) =>
-                        patch({ pageBackground: { ...design.pageBackground, picture } }),
+                      fireAndForget(
+                        'read document page background picture',
+                        readFileAsDataUrl(file).then((picture) =>
+                          patch({ pageBackground: { ...design.pageBackground, picture } }),
+                        ),
                       );
                     }
                     event.target.value = '';

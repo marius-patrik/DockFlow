@@ -8,6 +8,8 @@
  * alignment reports and snaps off-grid items. Pure functions over the
  * Schematic model; coordinates are KiCad millimetres.
  */
+
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   newUuid,
   nextReference,
@@ -276,7 +278,12 @@ export function parseDesignBlockLibrary(text: string): DesignBlock[] {
         Array.isArray((block as DesignBlock).symbols) &&
         Array.isArray((block as DesignBlock).wires),
     );
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse design block library',
+      error,
+      'a non-JSON library reads as no design blocks',
+    );
     return [];
   }
 }

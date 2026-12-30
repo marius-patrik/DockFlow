@@ -703,7 +703,7 @@ export default function MorphSlider({
 
       {showCaptions && hasCaptions && (
         <div
-          className="morph-slider-caption pointer-events-none absolute bottom-[22px] left-[22px] z-[2] grid max-w-[70%]"
+          className="morph-slider-caption pointer-events-none absolute bottom-[22px] start-[22px] z-[2] grid max-w-[70%]"
           aria-live="polite"
         >
           {items.map((item, i) =>
@@ -725,7 +725,7 @@ export default function MorphSlider({
       )}
 
       {showControls && (
-        <div className="absolute top-1/2 left-0 right-0 z-[3] flex justify-between px-4 -translate-y-1/2 pointer-events-none">
+        <div className="absolute top-1/2 start-0 end-0 z-[3] flex justify-between px-4 -translate-y-1/2 pointer-events-none">
           <button
             type="button"
             className="pointer-events-auto inline-flex items-center justify-center w-10 h-10 rounded-full text-white border border-white/20 bg-[rgba(12,12,14,0.4)] backdrop-blur-md cursor-pointer transition-transform duration-200 hover:scale-105 hover:bg-[rgba(24,24,28,0.6)] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/80"
@@ -765,7 +765,7 @@ export default function MorphSlider({
 
       {showIndicators && (
         <div
-          className="absolute left-0 right-0 bottom-[18px] z-[3] flex gap-2 justify-center items-center"
+          className="absolute start-0 end-0 bottom-[18px] z-[3] flex gap-2 justify-center items-center"
           role="tablist"
           aria-label="Slides"
         >

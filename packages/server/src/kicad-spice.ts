@@ -28,6 +28,7 @@ import {
   validateSpiceText,
   waveformCsv,
 } from '@dockflow/client/lib/kicad/spice';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { hostProcedure, protectedProcedure, t } from './procedure';
@@ -101,7 +102,12 @@ export async function runNgspice(netlist: string): Promise<NgspiceRun> {
     try {
       const raw = await readFile(join(dir, 'out.raw'), 'utf8');
       if (raw.length <= MAX_RAW_BYTES) result = parseNgspiceRaw(raw);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'run ngspice in kicad spice',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
       result = null;
     }
     return { result, log, exitCode };

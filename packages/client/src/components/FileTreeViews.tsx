@@ -187,10 +187,7 @@ function Column({
               label: entry.name,
             })}
             data-highlight-active={selectedPath === entry.path || undefined}
-            className={cn(
-              'flex min-w-0 items-center gap-1 rounded-md px-1.5 py-1 hover:bg-accent',
-              selectedPath === entry.path && 'bg-accent text-accent-foreground',
-            )}
+            className={cn('flex min-w-0 items-center gap-1 rounded-md px-1.5 py-1 hover:bg-accent')}
           >
             <Button
               variant="plain"

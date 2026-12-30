@@ -1,6 +1,7 @@
 import i18n from '@/i18n';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { proxyPaint, setProxyPaint } from '@/lib/illustrator/appearance';
 import {
@@ -124,7 +125,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
       }
       if (name && name !== doc.name) setDoc(named);
       setStatus(`Saved ${plan.filename} to account`);
-      void listQuery.refetch();
+      fireAndForget('refetch illustrator documents', listQuery.refetch());
     } catch {
       setStatus('Saved locally (sign in for account save)');
     }

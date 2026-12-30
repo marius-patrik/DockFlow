@@ -13,6 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   buildEncryptedExport,
   decryptItemPayload,
@@ -90,10 +91,13 @@ export function ImportExportDialog({
             ? {
                 children: t('keychain.import.undo', { defaultValue: 'Undo import' }),
                 onClick: () => {
-                  void onUndoImport(ids).then(() =>
-                    toast.add({
-                      title: t('keychain.import.undone', { defaultValue: 'Import undone' }),
-                    }),
+                  fireAndForget(
+                    'undo keychain import',
+                    onUndoImport(ids).then(() =>
+                      toast.add({
+                        title: t('keychain.import.undone', { defaultValue: 'Import undone' }),
+                      }),
+                    ),
                   );
                 },
               }

@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { normalizeSectionProperties, normalizeStartType } from '@/lib/document/sections';
 
 /**
@@ -29,7 +30,12 @@ export const SectionBreakNode = Node.create({
             return normalizeSectionProperties(
               JSON.parse(element.getAttribute('data-properties') ?? '{}'),
             );
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document section properties attribute',
+              error,
+              'malformed section properties read as the defaults',
+            );
             return {};
           }
         },

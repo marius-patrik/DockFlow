@@ -12,6 +12,8 @@ import {
   validateCaptureDevice,
 } from '@dockflow/client/lib/video-disc';
 import { dvdTitlePlan } from '@dockflow/client/lib/video-disc-navigation';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { getAuth } from '../auth';
@@ -178,14 +180,17 @@ export async function startCapture(
     error: null,
   };
   captures.set(id, session);
-  void (async () => {
-    const stderr = await new Response(proc.stderr).text();
-    const code = await proc.exited;
-    if (session.state === 'live') {
-      session.state = code === 0 ? 'stopped' : 'error';
-      if (code !== 0) session.error = stderr.slice(-400) || `ffmpeg exited ${code}`;
-    }
-  })();
+  fireAndForget(
+    'profile in video disc',
+    (async () => {
+      const stderr = await new Response(proc.stderr).text();
+      const code = await proc.exited;
+      if (session.state === 'live') {
+        session.state = code === 0 ? 'stopped' : 'error';
+        if (code !== 0) session.error = stderr.slice(-400) || `ffmpeg exited ${code}`;
+      }
+    })(),
+  );
   // Fail fast on a missing device: wait for the first segment or an
   // ffmpeg exit, whichever comes first (bounded; load varies).
   for (let i = 0; i < 50 && session.state === 'live'; i++) {
@@ -326,7 +331,14 @@ export const videoDiscProcedures = {
   discDrives: hostProcedure.query(async () => {
     const drives: Array<{ device: string; present: boolean }> = [];
     if (process.platform === 'linux') {
-      const dev = await readdir('/dev').catch(() => [] as string[]);
+      const dev = await readdir('/dev').catch((error: unknown) => {
+        ignoreCaughtError(
+          'disc drives in video disc',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return [] as string[];
+      });
       for (const name of dev.filter((n) => /^sr\d+$/.test(n) || n === 'cdrom').sort())
         drives.push({ device: `/dev/${name}`, present: true });
     }
@@ -348,7 +360,14 @@ export const videoDiscProcedures = {
           code: 'BAD_REQUEST',
           message: 'Device must be /dev/srN or /dev/cdrom',
         });
-      const result = await run(['eject', input.device], 30_000).catch(() => null);
+      const result = await run(['eject', input.device], 30_000).catch((error: unknown) => {
+        ignoreCaughtError(
+          'disc eject in video disc',
+          error,
+          'eject failure is reported to the caller',
+        );
+        return null;
+      });
       if (!result)
         throw new TRPCError({
           code: 'BAD_REQUEST',
@@ -367,14 +386,28 @@ export const videoDiscProcedures = {
     const cameras: string[] = [];
     const audio: string[] = [];
     if (platform === 'linux') {
-      const dev = await readdir('/dev').catch(() => [] as string[]);
+      const dev = await readdir('/dev').catch((error: unknown) => {
+        ignoreCaughtError(
+          'capture devices in video disc',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return [] as string[];
+      });
       cameras.push(
         ...dev
           .filter((n) => /^video\d+$/.test(n))
           .sort()
           .map((n) => `/dev/${n}`),
       );
-      const snd = await readdir('/dev/snd').catch(() => [] as string[]);
+      const snd = await readdir('/dev/snd').catch((error: unknown) => {
+        ignoreCaughtError(
+          'capture devices in video disc',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return [] as string[];
+      });
       audio.push(
         ...snd
           .filter((n) => /^pcmC\d+D\d+c$/.test(n))

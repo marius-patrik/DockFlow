@@ -413,10 +413,10 @@ function Incident({
           : 'bg-foreground/35';
   const updates = open ? inc.updates : inc.updates.slice(0, 1);
   return (
-    <article className="relative rounded-[14px] py-3 pr-3 pl-4 shadow-[inset_0_0_0_1px_var(--border)]">
+    <article className="relative rounded-[14px] py-3 pe-3 ps-4 shadow-[inset_0_0_0_1px_var(--border)]">
       <span
         aria-hidden="true"
-        className={`absolute top-3 bottom-3 left-0 w-0.5 rounded-full transition-colors duration-500 ${tick}`}
+        className={`absolute top-3 bottom-3 start-0 w-0.5 rounded-full transition-colors duration-500 ${tick}`}
       />
       <div className="flex items-start justify-between gap-3">
         <h3 className="min-w-0 text-[13.5px] font-medium tracking-[-0.01em]">{inc.title}</h3>
@@ -449,7 +449,7 @@ function Incident({
           type="button"
           aria-expanded={open}
           onClick={onToggle}
-          className={`mt-2 -ml-2 h-7 cursor-pointer rounded-full px-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
+          className={`mt-2 -ms-2 h-7 cursor-pointer rounded-full px-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
         >
           <TextMorph>{open ? 'Fewer updates' : `All ${inc.updates.length} updates`}</TextMorph>
         </button>
@@ -527,7 +527,7 @@ export function StatusBars({
             type="button"
             aria-expanded={showPast}
             onClick={() => setShowPast((v) => !v)}
-            className={`-ml-2 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
+            className={`-ms-2 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[12px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground ${FOCUS}`}
           >
             <TextMorph>{showPast ? 'Hide past incidents' : 'Past incidents'}</TextMorph>
             <span className="tabular-nums">

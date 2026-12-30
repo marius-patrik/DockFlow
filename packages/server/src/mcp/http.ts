@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { getAuth } from '../auth';
 import type { Context } from '../procedure';
@@ -31,6 +32,12 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
   try {
     return await handler.fetch(request);
   } finally {
-    void handler.close().catch(() => undefined);
+    void handler.close().catch((error: unknown) => {
+      ignoreCaughtError(
+        'handler in http',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   }
 }

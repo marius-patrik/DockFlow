@@ -130,7 +130,7 @@ export function WaterfallBridge({
                   ) : null}
                   <NumberRoll value={layout.endValue} duration={360} format={COMPACT_FMT} />
                   {suffix ? (
-                    <span className="ml-0.5 text-sm font-normal text-muted-foreground">
+                    <span className="ms-0.5 text-sm font-normal text-muted-foreground">
                       {suffix}
                     </span>
                   ) : null}
@@ -335,7 +335,7 @@ export function WaterfallBridge({
                   ...HATCH_OFFSET,
                 }}
               >
-                <span className="absolute top-1.5 right-2 rounded-[4px] bg-card/85 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                <span className="absolute top-1.5 end-2 rounded-[4px] bg-card/85 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
                   {formatMoney(layout.overlap, prefix, suffix)} offset
                 </span>
               </div>

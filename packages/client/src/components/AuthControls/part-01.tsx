@@ -4,6 +4,7 @@ import { CircleUserRound, LogIn } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 // GitHub connect dialog loads on first open (perf budget).
 export const GitHubConnectDialog = lazy(() =>
@@ -99,7 +100,14 @@ export function usePasskeyEnabled() {
       const available =
         typeof PublicKeyCredential !== 'undefined' &&
         typeof PublicKeyCredential.isConditionalMediationAvailable === 'function'
-          ? await PublicKeyCredential.isConditionalMediationAvailable().catch(() => false)
+          ? await PublicKeyCredential.isConditionalMediationAvailable().catch((error) => {
+              ignoreCaughtError(
+                'check conditional passkey mediation',
+                error,
+                'a refused or unsupported check reads as unavailable',
+              );
+              return false;
+            })
           : false;
       if (live) setConditionalUi(available);
     })();

@@ -309,7 +309,7 @@ export function ShareBar({
               aria-expanded={open}
               aria-controls={`${id}-list`}
               onClick={toggle}
-              className={`-my-1 inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full pl-3 pr-2 text-[12px] font-medium text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[color,scale] duration-200 hover:text-foreground active:scale-[0.97] @md:text-[12.5px] ${FOCUS}`}
+              className={`-my-1 inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full ps-3 pe-2 text-[12px] font-medium text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-[color,scale] duration-200 hover:text-foreground active:scale-[0.97] @md:text-[12.5px] ${FOCUS}`}
               style={{ transitionTimingFunction: EASE }}
             >
               <TextMorph>{open ? 'Collapse' : 'Breakdown'}</TextMorph>
@@ -461,7 +461,7 @@ export function ShareBar({
                   </span>
                   <span className="flex shrink-0 items-baseline gap-2 tabular-nums">
                     <span className="text-muted-foreground">{fmt(it.value)}</span>
-                    <span className="w-[3.2em] text-right font-medium text-foreground">
+                    <span className="w-[3.2em] text-end font-medium text-foreground">
                       {pct(shares[i])}
                     </span>
                   </span>

@@ -1919,7 +1919,7 @@ export function EvidenceLens({
     >
       <div className="w-full overflow-clip rounded-[18px] border border-border bg-card text-card-foreground">
         {/* ── Slim Hairline Header with Optical Iris ── */}
-        <div className="flex items-center justify-between gap-2 border-b border-border py-2.5 pl-3.5 pr-2.5 @[25rem]:px-4">
+        <div className="flex items-center justify-between gap-2 border-b border-border py-2.5 ps-3.5 pe-2.5 @[25rem]:px-4">
           <div className="flex min-w-0 flex-1 items-center gap-2">
             <HeaderIris scanning={status === 'scanning'} tone={irisTone} reduced={reduced} />
             {title && (
@@ -1991,7 +1991,7 @@ export function EvidenceLens({
           <div
             ref={scrollRef}
             onMouseUp={handleDocumentMouseUp}
-            className="h-full overflow-y-auto py-5 pl-6 pr-6 @[25rem]:py-6 @[25rem]:pr-8 @[34rem]:pl-8 @[34rem]:pr-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="h-full overflow-y-auto py-5 ps-6 pe-6 @[25rem]:py-6 @[25rem]:pe-8 @[34rem]:ps-8 @[34rem]:pe-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             <div
               ref={contentRef}
@@ -2118,12 +2118,12 @@ export function EvidenceLens({
           {/* Right-Edge Minimal Scroll & Finding Minimap Rail */}
           <div
             aria-hidden={minimapTicks.length === 0}
-            className="absolute bottom-3 right-2 top-3 z-10 flex w-3 flex-col items-center"
+            className="absolute bottom-3 end-2 top-3 z-10 flex w-3 flex-col items-center"
           >
             <div className="relative h-full w-[2px] rounded-full bg-border/65">
               <div
                 ref={scrollThumbRef}
-                className="pointer-events-none absolute left-0 w-full rounded-full bg-muted-foreground/35 transition-opacity duration-200"
+                className="pointer-events-none absolute start-0 w-full rounded-full bg-muted-foreground/35 transition-opacity duration-200"
                 style={{ height: '40%', top: '0%' }}
               />
               {minimapTicks.map((t) => (
@@ -2133,7 +2133,7 @@ export function EvidenceLens({
                   title={t.label}
                   aria-label={`Jump to ${t.label}`}
                   onClick={() => selectFinding(t.id)}
-                  className={`absolute -left-[4px] flex h-3 w-[10px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full ${INTERACTION_FOCUS}`}
+                  className={`absolute -start-[4px] flex h-3 w-[10px] -translate-y-1/2 cursor-pointer items-center justify-center rounded-full ${INTERACTION_FOCUS}`}
                   style={{ top: `${t.topPct}%` }}
                 >
                   <span
@@ -2242,7 +2242,7 @@ export function EvidenceLens({
             ref={railRef}
             role="tablist"
             aria-label="Extracted evidence spans"
-            className="flex items-center gap-1 overflow-x-auto py-2 pl-3 pr-8 [mask-image:linear-gradient(to_right,black_calc(100%_-_32px),transparent)] [scrollbar-width:none] @[25rem]:pl-3.5 [&::-webkit-scrollbar]:hidden"
+            className="flex items-center gap-1 overflow-x-auto py-2 ps-3 pe-8 [mask-image:linear-gradient(to_right,black_calc(100%_-_32px),transparent)] [scrollbar-width:none] @[25rem]:ps-3.5 [&::-webkit-scrollbar]:hidden"
           >
             {resolved.length === 0 ? (
               <span className="px-0.5 text-[12px] text-muted-foreground">
@@ -2438,7 +2438,7 @@ export function EvidenceLens({
                             }}
                           >
                             <span className="flex min-w-0 items-center overflow-clip">
-                              <span className="pr-1">
+                              <span className="pe-1">
                                 <CheckGlyph
                                   drawn={activeFinding.status === 'verified'}
                                   reduced={reduced}

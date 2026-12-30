@@ -161,10 +161,10 @@ export function HistogramRange({
                 <div className="mt-0.5 text-xs text-muted-foreground">{subtitle}</div>
               ) : null}
             </div>
-            <div className="shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+            <div className="shrink-0 text-end text-xs tabular-nums text-muted-foreground">
               <NumberRoll value={matched} duration={240} className="font-medium text-foreground" />{' '}
               of {total}
-              <span className="ml-1.5 text-[11px] text-muted-foreground/75">{sharePct}%</span>
+              <span className="ms-1.5 text-[11px] text-muted-foreground/75">{sharePct}%</span>
             </div>
           </div>
 
@@ -177,7 +177,7 @@ export function HistogramRange({
                 ) : null}
                 <NumberRoll value={currentValue[0]} duration={220} />
                 {suffix ? (
-                  <span className="ml-0.5 text-[14px] font-normal text-muted-foreground">
+                  <span className="ms-0.5 text-[14px] font-normal text-muted-foreground">
                     {suffix}
                   </span>
                 ) : null}
@@ -194,7 +194,7 @@ export function HistogramRange({
                 ) : null}
                 <NumberRoll value={currentValue[1]} duration={220} />
                 {suffix ? (
-                  <span className="ml-0.5 text-[14px] font-normal text-muted-foreground">
+                  <span className="ms-0.5 text-[14px] font-normal text-muted-foreground">
                     {suffix}
                   </span>
                 ) : null}
@@ -429,7 +429,7 @@ export function HistogramRange({
             style={{ gridTemplateRows: applyError ? '1fr' : '0fr', opacity: applyError ? 1 : 0 }}
           >
             <div className="min-h-0 overflow-hidden">
-              <p role="alert" className="pt-2 text-right text-xs text-red-600 dark:text-red-400">
+              <p role="alert" className="pt-2 text-end text-xs text-red-600 dark:text-red-400">
                 {applyError}
               </p>
             </div>

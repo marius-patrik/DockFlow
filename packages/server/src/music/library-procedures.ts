@@ -17,6 +17,7 @@ import {
   splitArtists,
 } from '@dockflow/client/lib/music-metadata-depth/index';
 import { validateClientRelPath, validateMusicUpload } from '@dockflow/client/lib/music-privacy';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -104,7 +105,14 @@ export const musicLibraryProcedures = {
         const dir = path.dirname(fileAbs);
         const cached = localArtworkCache.get(dir);
         if (cached) return cached;
-        const names = await readdir(dir).catch(() => [] as string[]);
+        const names = await readdir(dir).catch((error: unknown) => {
+          ignoreCaughtError(
+            'import from host in library procedures',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return [] as string[];
+        });
         const artwork = pickArtworkFilename(names, FOLDER_ARTWORK_STEMS);
         const artist = pickArtworkFilename(names, ARTIST_IMAGE_STEMS);
         const found = {
@@ -143,7 +151,14 @@ export const musicLibraryProcedures = {
               const fetched = await fetchRemoteToCache(host, imageRel, {
                 cacheDir: path.join(STAGING_DIR, 'remote'),
                 maxBytes: 16 * 1024 * 1024,
-              }).catch(() => null);
+              }).catch((error: unknown) => {
+                ignoreCaughtError(
+                  'import from host in library procedures',
+                  error,
+                  'optional remote data; the fallback renders without it',
+                );
+                return null;
+              });
               return fetched?.abs;
             };
             const artworkPath = await fetchImage(remoteImages.artworkRel);
@@ -163,11 +178,24 @@ export const musicLibraryProcedures = {
             }),
           );
         } finally {
-          await rm(staging, { recursive: true, force: true }).catch(() => {});
+          await rm(staging, { recursive: true, force: true }).catch((error: unknown) => {
+            ignoreCaughtError(
+              'import from host in library procedures',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
         }
       };
       if (host.kind === 'ssh') {
-        const info = await remoteStat(host, input.path).catch(() => null);
+        const info = await remoteStat(host, input.path).catch((error: unknown) => {
+          ignoreCaughtError(
+            'import from host in library procedures',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+          return null;
+        });
         if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${input.path}` });
         const imagesFor = (dir: string, names: string[]) => {
           const artwork = pickArtworkFilename(names, FOLDER_ARTWORK_STEMS);
@@ -179,7 +207,16 @@ export const musicLibraryProcedures = {
         };
         if (!info.isDirectory) {
           const parent = path.posix.dirname(info.rel);
-          const listing = await remoteList(host, parent === '.' ? '' : parent).catch(() => null);
+          const listing = await remoteList(host, parent === '.' ? '' : parent).catch(
+            (error: unknown) => {
+              ignoreCaughtError(
+                'import from host in library procedures',
+                error,
+                'best-effort teardown; the primary outcome is already decided',
+              );
+              return null;
+            },
+          );
           await importOne(
             info.rel,
             listing
@@ -207,7 +244,14 @@ export const musicLibraryProcedures = {
       } else {
         const { abs } = resolveWorkspacePath(input.path);
         await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-        const info = await stat(abs).catch(() => null);
+        const info = await stat(abs).catch((error: unknown) => {
+          ignoreCaughtError(
+            'import from host in library procedures',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return null;
+        });
         if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: `Not found: ${input.path}` });
         if (info.isDirectory()) {
           for (const file of (await findAudioFiles(abs)).slice(0, 500)) {
@@ -246,7 +290,13 @@ export const musicLibraryProcedures = {
         });
         return { trackId };
       } finally {
-        await rm(staging, { recursive: true, force: true }).catch(() => {});
+        await rm(staging, { recursive: true, force: true }).catch((error: unknown) => {
+          ignoreCaughtError(
+            'upload to library in library procedures',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+        });
       }
     }),
   removeFromLibrary: protectedProcedure

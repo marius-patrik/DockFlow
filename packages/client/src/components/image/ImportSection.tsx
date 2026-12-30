@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -192,7 +193,7 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
-            void placeFiles([...e.dataTransfer.files]);
+            fireAndForget('place dropped image files', placeFiles([...e.dataTransfer.files]));
           }}
         >
           Drop files here to place them as smart objects (fit to canvas unless a scale is set).
@@ -259,12 +260,15 @@ export function ImportSection({ doc, onDone }: { doc: Doc; onDone: () => void })
               className="text-xs"
               onChange={(e) => {
                 const files = [...(e.target.files ?? [])];
-                void Promise.all(
-                  files.map(async (file) => ({
-                    name: file.name,
-                    dataBase64: await fileBase64(file),
-                  })),
-                ).then((loaded) => stack.mutate({ files: loaded }));
+                fireAndForget(
+                  'load image files into stack',
+                  Promise.all(
+                    files.map(async (file) => ({
+                      name: file.name,
+                      dataBase64: await fileBase64(file),
+                    })),
+                  ).then((loaded) => stack.mutate({ files: loaded })),
+                );
               }}
             />
           </label>

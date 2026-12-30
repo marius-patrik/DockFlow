@@ -228,7 +228,7 @@ export function CsvMapper({
                     aria-pressed={picked === i}
                     onPointerDown={(e) => carry(i, e)}
                     onClick={() => setPicked((p) => (p === i ? null : i))}
-                    className={`relative flex w-full cursor-grab items-center gap-2 rounded-[10px] py-1.5 pr-5 pl-2.5 text-left transition-[background-color,box-shadow] active:cursor-grabbing ${FOCUS} ${
+                    className={`relative flex w-full cursor-grab items-center gap-2 rounded-[10px] py-1.5 pe-5 ps-2.5 text-start transition-[background-color,box-shadow] active:cursor-grabbing ${FOCUS} ${
                       on
                         ? 'bg-accent shadow-[inset_0_0_0_1px_var(--ring)]'
                         : 'shadow-[inset_0_0_0_1px_var(--border)] hover:bg-accent/60'
@@ -276,7 +276,7 @@ export function CsvMapper({
                 assign(f.key, picked);
                 setPicked(null);
               }}
-              className={`relative flex items-center gap-2 rounded-[10px] py-1.5 pr-1.5 pl-3 transition-[background-color,box-shadow] duration-200 ${
+              className={`relative flex items-center gap-2 rounded-[10px] py-1.5 pe-1.5 ps-3 transition-[background-color,box-shadow] duration-200 ${
                 isLit
                   ? 'bg-accent shadow-[inset_0_0_0_1px_var(--ring)]'
                   : target

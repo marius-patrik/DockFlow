@@ -1,4 +1,6 @@
 /** Part 3 of 3 — split from ../theme-stack.ts; entry re-exports all parts. */
+
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { EMPTY_CONTEXT_MENU_CONFIG } from '@/lib/context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { parseYaml } from '@/lib/parse-yaml';
@@ -362,7 +364,12 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
     if (!text) return null;
     try {
       return parseYaml(text);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse imported profile file',
+        error,
+        'an unparseable imported theme file contributes no profile layer',
+      );
       return null;
     }
   };

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import type { SheetWorkbook } from '@/lib/sheet-model';
 import type { SheetClearMode } from '@/lib/sheet-structure';
 
@@ -58,22 +59,25 @@ export function SheetStructureSection({ snapshot, apply, structure }: Props) {
   const run = (op: SheetStructureOp, options: Record<string, unknown>) => {
     const workbook = snapshot();
     if (!workbook) return;
-    void (async () => {
-      try {
-        const firstSheet = workbook.sheets[workbook.sheetOrder[0] as string]?.name ?? 'Sheet1';
-        const result = await structure(workbook, op, {
-          sheetName: sheetName || firstSheet,
-          ...options,
-        });
-        apply(result.workbook);
-        toast.add({ type: 'success', title: t('sheet.structure.done') });
-      } catch (error) {
-        toast.add({
-          type: 'error',
-          title: error instanceof Error ? error.message : 'Failed',
-        });
-      }
-    })();
+    fireAndForget(
+      'run sheet structure action',
+      (async () => {
+        try {
+          const firstSheet = workbook.sheets[workbook.sheetOrder[0] as string]?.name ?? 'Sheet1';
+          const result = await structure(workbook, op, {
+            sheetName: sheetName || firstSheet,
+            ...options,
+          });
+          apply(result.workbook);
+          toast.add({ type: 'success', title: t('sheet.structure.done') });
+        } catch (error) {
+          toast.add({
+            type: 'error',
+            title: error instanceof Error ? error.message : 'Failed',
+          });
+        }
+      })(),
+    );
   };
 
   const rangeButtons: { op: SheetStructureOp; options: Record<string, unknown>; label: string }[] =

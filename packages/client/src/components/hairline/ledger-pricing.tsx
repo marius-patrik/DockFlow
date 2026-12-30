@@ -243,7 +243,7 @@ export function LedgerPricing({
                   {idx > 0 && (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-0 hidden w-px @[52rem]:block"
+                      className="pointer-events-none absolute inset-y-0 start-0 hidden w-px @[52rem]:block"
                       style={{ background: "var(--lp-rule-strong)" }}
                     />
                   )}

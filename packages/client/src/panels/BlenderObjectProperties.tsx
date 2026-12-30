@@ -22,6 +22,7 @@ import { metaballFamily } from '@/lib/blender/evaluate-metaball';
 import type { PaintBrush, PaintMode } from '@/lib/blender/paint';
 import type { BlenderMesh, BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
 import type { SculptBrush } from '@/lib/blender/sculpt';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 import type { BlenderRunOperator } from './BlenderPanelTypes';
 
@@ -354,13 +355,16 @@ export function BlenderObjectProperties({
               window.clearTimeout(materialUpdateTimer.current);
             }
             materialUpdateTimer.current = window.setTimeout(() => {
-              void runOperator(() =>
-                materialUpdate.mutateAsync({
-                  sceneId,
-                  materialId,
-                  material: patch,
-                  principled,
-                }),
+              fireAndForget(
+                'run blender operator: material update',
+                runOperator(() =>
+                  materialUpdate.mutateAsync({
+                    sceneId,
+                    materialId,
+                    material: patch,
+                    principled,
+                  }),
+                ),
               );
             }, 250);
           }}

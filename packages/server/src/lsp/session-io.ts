@@ -1,5 +1,6 @@
 import path from 'node:path';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import type { LspConnection } from './connection';
 import { pathToFileUri } from './file-uri';
 import { remoteDocumentMtimes } from './remote-documents';
@@ -75,6 +76,6 @@ export async function pollWatchedFiles(options: WatchedPollOptions): Promise<voi
   }
   if (changes.length > 0) {
     options.notify('workspace/didChangeWatchedFiles', { changes });
-    void options.refreshAllDiagnostics();
+    fireAndForget('refresh all diagnostics in session io', options.refreshAllDiagnostics());
   }
 }

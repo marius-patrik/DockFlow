@@ -12,6 +12,7 @@ import {
   rankSimilarTracks,
   validateLibraryRootPath,
 } from '@dockflow/client/lib/music-settings-depth';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -28,7 +29,14 @@ export const musicSettingsDepthProcedures = {
       if (!valid.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: valid.reason });
       const { abs } = resolveWorkspacePath(valid.path);
       await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-      const info = await stat(abs).catch(() => null);
+      const info = await stat(abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'library root status in music settings depth',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!info) return { path: valid.path, exists: false, isDirectory: false, audioFiles: 0 };
       if (!info.isDirectory()) {
         return { path: valid.path, exists: true, isDirectory: false, audioFiles: 0 };

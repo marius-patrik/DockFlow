@@ -140,7 +140,13 @@ try {
     await page.goto(origin, { waitUntil: 'domcontentloaded', timeout: 60_000 });
 
     const result = await page.evaluate(
-      async ({ email: accountEmail, password: accountPassword }) => {
+      async ({
+        email: accountEmail,
+        password: accountPassword,
+      }: {
+        email: string;
+        password: string;
+      }) => {
         const steps: Array<{ name: string; ok: boolean; detail: string }> = [];
         const record = (name: string, ok: boolean, detail = '') =>
           steps.push({ name, ok, detail: detail.slice(0, 300) });

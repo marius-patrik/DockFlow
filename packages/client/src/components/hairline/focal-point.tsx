@@ -81,13 +81,13 @@ function Picker({ src, alt, frames = defaults, className = '', ...controls }: Fo
         <div />
       </div>
       <div className="@container w-full">
-        <div className="flex items-center gap-2 py-2 pl-3 pr-2 @[22rem]:pl-4">
+        <div className="flex items-center gap-2 py-2 ps-3 pe-2 @[22rem]:ps-4">
           <Focus aria-hidden className="size-4 shrink-0" />
           <span className="text-[13px] font-medium">Focal point</span>
           <span
             aria-hidden
             data-coordinates=""
-            className="ml-auto text-[11px] tabular-nums text-muted-foreground"
+            className="ms-auto text-[11px] tabular-nums text-muted-foreground"
           />
           <button
             type="button"

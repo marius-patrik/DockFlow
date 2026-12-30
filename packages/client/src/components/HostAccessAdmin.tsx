@@ -10,6 +10,7 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
@@ -32,8 +33,14 @@ export function HostAccessAdmin() {
   const status = useQuery(trpc.admin.status.queryOptions());
   const users = useQuery(trpc.admin.users.queryOptions());
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.admin.users.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.admin.status.queryKey() });
+    fireAndForget(
+      'invalidate admin users queries',
+      queryClient.invalidateQueries({ queryKey: trpc.admin.users.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate admin status queries',
+      queryClient.invalidateQueries({ queryKey: trpc.admin.status.queryKey() }),
+    );
   };
   const setHostAccess = useMutation(
     trpc.admin.setHostAccess.mutationOptions({

@@ -187,7 +187,7 @@ export default function MentionDeck({
               <HugeiconsIcon icon={Cancel01Icon} size={13} strokeWidth={2} aria-hidden="true" />
             </motion.button>
           ))}
-          <div className="flex items-center min-w-0 gap-[6px] [flex:1_1_146px] h-[36px] pl-[8px]">
+          <div className="flex items-center min-w-0 gap-[6px] [flex:1_1_146px] h-[36px] ps-[8px]">
             {!query && !full && (
               <span className="flex items-center opacity-[.62]" aria-hidden="true">
                 <HugeiconsIcon icon={AtIcon} size={17} strokeWidth={1.85} />
@@ -273,7 +273,7 @@ export default function MentionDeck({
               id={id}
               role="listbox"
               aria-label="Available mentions"
-              className="absolute left-0 w-full max-h-[232px] overflow-y-auto box-border [z-index:5] [overscroll-behavior:contain] rounded-[var(--md-radius)] [padding:6px] [background:var(--md-bg)] [box-shadow:0_10px_24px_#00000016,0_0_0_1px_light-dark(#00000012,transparent)]"
+              className="absolute start-0 w-full max-h-[232px] overflow-y-auto box-border [z-index:5] [overscroll-behavior:contain] rounded-[var(--md-radius)] [padding:6px] [background:var(--md-bg)] [box-shadow:0_10px_24px_#00000016,0_0_0_1px_light-dark(#00000012,transparent)]"
               style={{
                 [side === 'top' ? 'bottom' : 'top']: 'calc(100% + 7px)',
                 transformOrigin: side === 'top' ? 'bottom' : 'top'

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import type { Pool, QueryResult } from 'pg';
 import { configuredRoleNames } from '../database/configured-role-names';
@@ -169,7 +170,14 @@ export class PostgresDriver implements Driver {
   }
 
   async close(): Promise<void> {
-    if (this.owned) await this.poolInstance.end().catch(() => undefined);
+    if (this.owned)
+      await this.poolInstance.end().catch((error: unknown) => {
+        ignoreCaughtError(
+          'close in postgres driver',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      });
   }
 
   private async assertSchema(schema: string): Promise<void> {
@@ -463,7 +471,13 @@ export class PostgresDriver implements Driver {
           } as { text: string });
           await client.query(readOnly ? 'rollback' : 'commit');
         } catch (error) {
-          await client.query('rollback').catch(() => undefined);
+          await client.query('rollback').catch((error: unknown) => {
+            ignoreCaughtError(
+              'query in postgres driver',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
           throw error;
         }
       } else {
@@ -481,8 +495,20 @@ export class PostgresDriver implements Driver {
     } catch (error) {
       throw engineError(error);
     } finally {
-      await client.query('reset statement_timeout').catch(() => undefined);
-      await client.query('reset application_name').catch(() => undefined);
+      await client.query('reset statement_timeout').catch((error: unknown) => {
+        ignoreCaughtError(
+          'query in postgres driver',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      });
+      await client.query('reset application_name').catch((error: unknown) => {
+        ignoreCaughtError(
+          'query in postgres driver',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      });
       client.release();
     }
   }

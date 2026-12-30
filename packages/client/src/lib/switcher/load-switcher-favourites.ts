@@ -1,4 +1,5 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 export const SWITCHER_FAVOURITES_KEY = 'dockflow.switcherFavourites.v1';
 
 /** Favourite panel ids for the MRU switcher, persisted per browser
@@ -10,7 +11,8 @@ export function loadSwitcherFavourites(): string[] {
     return Array.isArray(parsed)
       ? parsed.filter((entry): entry is string => typeof entry === 'string')
       : [];
-  } catch {
+  } catch (error) {
+    reportCaughtError('load switcher favourites', error);
     return [];
   }
 }

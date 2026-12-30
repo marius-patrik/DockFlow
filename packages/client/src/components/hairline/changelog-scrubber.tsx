@@ -652,7 +652,7 @@ export function ChangelogScrubber({
             <span
               key={`label-${m.p}`}
               aria-hidden="true"
-              className={`absolute top-[53px] whitespace-nowrap text-[11px] leading-none text-muted-foreground ${m.p > 90 ? '-translate-x-full pr-1' : 'pl-1'}`}
+              className={`absolute top-[53px] whitespace-nowrap text-[11px] leading-none text-muted-foreground ${m.p > 90 ? '-translate-x-full pe-1' : 'ps-1'}`}
               style={{ left: `${m.p}%` }}
             >
               {m.label}
@@ -673,7 +673,7 @@ export function ChangelogScrubber({
             className="pointer-events-none absolute inset-y-0 left-0 w-px"
             style={{ transform: 'translateX(calc(var(--x) * 1cqw))' }}
           >
-            <span className="absolute left-0 top-[20px] h-[30px] w-px bg-primary" />
+            <span className="absolute start-0 top-[20px] h-[30px] w-px bg-primary" />
             <span className="absolute left-0 top-0 flex h-5 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-primary px-2 font-mono text-[11px] font-medium text-primary-foreground">
               <TextMorph>{current.version ?? dateText(current.date, true)}</TextMorph>
             </span>
@@ -700,7 +700,7 @@ export function ChangelogScrubber({
                   : `grid-template-columns 380ms ${EASE}, opacity 240ms ${EASE}`,
               }}
             >
-              <span className="min-w-0 pr-2 [clip-path:inset(-4px_-2px)]">
+              <span className="min-w-0 pe-2 [clip-path:inset(-4px_-2px)]">
                 <span
                   className={`inline-flex whitespace-nowrap rounded-full px-2 py-px text-[11px] font-medium transition-colors duration-300 ${TAG_TONE[tags[0]] ?? 'bg-muted text-foreground/80'}`}
                 >
@@ -712,7 +712,7 @@ export function ChangelogScrubber({
               <TextMorph>{dateText(current.date)}</TextMorph>
             </time>
           </div>
-          <div className="-my-1 -mr-2 flex shrink-0 items-center">
+          <div className="-my-1 -me-2 flex shrink-0 items-center">
             <Step dir={-1} disabled={index === 0} onStep={() => step(-1)} />
             <p className="flex items-baseline gap-[0.3em] px-1 tabular-nums">
               <NumberRoll value={index + 1} duration={600} />
@@ -762,7 +762,7 @@ function Release({ entry }: { entry: ChangelogEntry }) {
         {entry.title}
       </h3>
       {entry.body && (
-        <div className="mt-2 text-[14px] leading-relaxed text-muted-foreground [&_li]:mt-1 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
+        <div className="mt-2 text-[14px] leading-relaxed text-muted-foreground [&_li]:mt-1 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:ps-5">
           {entry.body}
         </div>
       )}

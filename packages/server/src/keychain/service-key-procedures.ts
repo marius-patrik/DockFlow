@@ -23,6 +23,7 @@ import {
   SERVICE_KEY_SERVICES,
   type ServiceKeyService,
 } from '@dockflow/client/lib/service-keys/service-key-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -57,7 +58,12 @@ async function listStatus(userId: string) {
         const credential = decodeOpenSubtitlesCredential(decryptPassword(row.valueEncrypted));
         const { username } = resolveOpenSubtitlesConfig(row.config);
         connected = Boolean(credential.apiKey && username && credential.password);
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'row in service key procedures',
+          error,
+          'optional status query; the fallback reports unknown',
+        );
         connected = false;
       }
     }
@@ -68,7 +74,12 @@ async function listStatus(userId: string) {
           SCROBBLE_SERVICE_INFO[service].kind === 'listenbrainz'
             ? Boolean(credential.token)
             : Boolean(credential.sessionKey);
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'row in service key procedures',
+          error,
+          'undecryptable credential reads as not connected',
+        );
         connected = false;
       }
     }

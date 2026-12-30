@@ -6,6 +6,7 @@
  * client-side SVG over these projections; all GitHub traffic stays
  * server-side through Octokit.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface GeoJsonPreview {
   featureCount: number;
@@ -84,7 +85,8 @@ export function parseGeoJson(text: string): GeoJsonPreview | null {
   };
   try {
     parsed = JSON.parse(text) as typeof parsed;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse geo json', error, 'unparseable JSON is the invalid-input outcome');
     return null;
   }
   if (!parsed || typeof parsed !== 'object' || !parsed.type) return null;

@@ -271,7 +271,7 @@ export function VariantPick({
               />
               <span
                 aria-hidden="true"
-                className="absolute top-2 right-2 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground transition-[opacity,scale] duration-300"
+                className="absolute top-2 end-2 grid size-6 place-items-center rounded-full bg-primary text-primary-foreground transition-[opacity,scale] duration-300"
                 style={{ opacity: isKept || busy ? 1 : 0, scale: isKept || busy ? '1' : '0.6' }}
               >
                 {busy ? (

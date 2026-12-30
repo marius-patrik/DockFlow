@@ -452,7 +452,7 @@ export function PricingPlans({
                           type="button"
                           aria-label="Back to plans"
                           onClick={close}
-                          className={`-mr-1.5 flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                          className={`-me-1.5 flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                         >
                           <X aria-hidden="true" className="size-4" />
                         </button>

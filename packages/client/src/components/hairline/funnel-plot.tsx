@@ -106,7 +106,7 @@ export function FunnelPlot({ rows, report, select }: PlotProps) {
               }}
               onBlur={() => engine.current?.focus(-1)}
               onClick={() => open(i)}
-              className={`my-0.5 flex min-h-14 min-w-0 items-center gap-1.5 rounded-[12px] px-1.5 text-left transition-[background-color,scale] motion-reduce:transition-none @[24rem]:min-h-[68px] @[24rem]:gap-2.5 @[24rem]:px-3 ${INTERACTION_FOCUS} ${drill ? 'cursor-pointer hover:bg-muted active:scale-[0.98]' : 'cursor-default'}`}
+              className={`my-0.5 flex min-h-14 min-w-0 items-center gap-1.5 rounded-[12px] px-1.5 text-start transition-[background-color,scale] motion-reduce:transition-none @[24rem]:min-h-[68px] @[24rem]:gap-2.5 @[24rem]:px-3 ${INTERACTION_FOCUS} ${drill ? 'cursor-pointer hover:bg-muted active:scale-[0.98]' : 'cursor-default'}`}
             >
               <span
                 className="size-2 shrink-0 rounded-full"

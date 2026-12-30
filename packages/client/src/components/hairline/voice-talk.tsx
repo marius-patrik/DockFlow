@@ -256,7 +256,7 @@ export function VoiceTalk({
                 }
               : undefined
           }
-          className={`group/talk relative isolate inline-flex h-11 cursor-pointer touch-none select-none items-center gap-2 rounded-full pl-4 pr-5 text-[14px] font-medium transition-colors duration-300 [-webkit-touch-callout:none] ${INTERACTION_PRESS} ${INTERACTION_FOCUS} ${
+          className={`group/talk relative isolate inline-flex h-11 cursor-pointer touch-none select-none items-center gap-2 rounded-full ps-4 pe-5 text-[14px] font-medium transition-colors duration-300 [-webkit-touch-callout:none] ${INTERACTION_PRESS} ${INTERACTION_FOCUS} ${
             primary ? 'text-primary-foreground' : 'text-foreground'
           }`}
         >
@@ -310,7 +310,7 @@ export function VoiceTalk({
           }}
         >
           <span className="min-w-0 [clip-path:inset(-4px)]">
-            <span className="block pl-2">
+            <span className="block ps-2">
               <button
                 type="button"
                 aria-label={l.end}

@@ -40,6 +40,7 @@ import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { installClipboardCapture, useClipboardManagerOpen } from '@/lib/clipboard';
 import { resolveDeclarativeShell } from '@/lib/declarative-layout/resolve-declarative-shell';
@@ -311,13 +312,16 @@ function DockflowShell() {
     });
     if (!target || preferredSwitchRef.current === target) return;
     preferredSwitchRef.current = target;
-    void (async () => {
-      await ensureAllBuiltinProfiles();
-      const current = parseProfileState(getSettingsValues()['appearance.profileState']);
-      const patch = profileActivationPatch(getSettingsValues(), current, target);
-      if (patch) updateSettingsValues(patch);
-      else preferredSwitchRef.current = null;
-    })();
+    fireAndForget(
+      'apply preferred profile in app',
+      (async () => {
+        await ensureAllBuiltinProfiles();
+        const current = parseProfileState(getSettingsValues()['appearance.profileState']);
+        const patch = profileActivationPatch(getSettingsValues(), current, target);
+        if (patch) updateSettingsValues(patch);
+        else preferredSwitchRef.current = null;
+      })(),
+    );
   }, [
     themeSetting,
     preferredDarkColorTheme,

@@ -5,6 +5,7 @@
  * timelines, and ffmetadata/WebVTT export/import. No DOM: unit-tested,
  * shared by the Chapters sidebar section and `video.chapters*` auto-MCP.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export interface RawChapter {
   startSec: number;
@@ -279,7 +280,12 @@ export function importSkipMarkers(
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'import skip markers',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return { markers: [], errors: ['not valid JSON'] };
   }
   const list = (parsed as { markers?: unknown })?.markers;

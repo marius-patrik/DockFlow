@@ -400,7 +400,7 @@ export function TaskProgress({
           </span>
           {elapsed !== undefined && (
             <Reveal show={showTime} reduced={reduced}>
-              <span className="inline-flex items-baseline pl-[0.3em] tabular-nums">
+              <span className="inline-flex items-baseline ps-[0.3em] tabular-nums">
                 <TextMorph>{timeJoin}</TextMorph>
                 &nbsp;
                 <Elapsed ms={elapsed} reduced={reduced} />

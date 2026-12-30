@@ -14,6 +14,9 @@ import {
 import { validateEncodingOptions } from '@dockflow/client/lib/video-encoding';
 import { recordingFileStem, validateCustomProfile } from '@dockflow/client/lib/video-recording';
 import { buildSapPacket, buildSdp } from '@dockflow/client/lib/video-sout';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { localOriginIp, SAP_GROUP, SAP_PORT } from '../video-sout';
@@ -113,15 +116,18 @@ export async function pump() {
   while (running < MAX_CONCURRENT && queue.length) {
     const next = queue.shift()!;
     running++;
-    void next().finally(() => {
-      running--;
-      void pump();
-    });
+    fireAndForget(
+      'next in video convert',
+      next().finally(() => {
+        running--;
+        fireAndForget('pump in video convert', pump());
+      }),
+    );
   }
 }
 export function enqueue(task: () => Promise<void>) {
   queue.push(task);
-  void pump();
+  fireAndForget('pump in video convert', pump());
 }
 
 /** Run ffmpeg for a job: progress from -progress pipe, log tail kept,
@@ -171,7 +177,18 @@ export async function finishJob(job: VideoJob, code: number, outputAbs: string |
   if (code === 0) {
     job.status = 'done';
     job.progressPct = 100;
-    if (outputAbs) job.sizeBytes = (await stat(outputAbs).catch(() => null))?.size ?? null;
+    if (outputAbs)
+      job.sizeBytes =
+        (
+          await stat(outputAbs).catch((error: unknown) => {
+            ignoreCaughtError(
+              'finish job in video convert',
+              error,
+              'absent or unreadable path is the expected probe outcome',
+            );
+            return null;
+          })
+        )?.size ?? null;
   } else {
     job.status = 'failed';
     job.error = `ffmpeg exited ${code}: ${job.logTail.slice(-400)}`;
@@ -199,7 +216,14 @@ export async function uniqueOutput(
 export async function resolveInput(relPath: string): Promise<string> {
   const { abs } = resolveWorkspacePath(relPath);
   await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-  const info = await stat(abs).catch(() => null);
+  const info = await stat(abs).catch((error: unknown) => {
+    ignoreCaughtError(
+      'resolve input in video convert',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
   if (!info?.isFile())
     throw new TRPCError({ code: 'NOT_FOUND', message: `Not a file: ${relPath}` });
   return abs;
@@ -207,7 +231,14 @@ export async function resolveInput(relPath: string): Promise<string> {
 
 export async function probe(abs: string) {
   const { probeFile } = await import('.././video');
-  return probeFile(abs).catch(() => null);
+  return probeFile(abs).catch((error: unknown) => {
+    ignoreCaughtError(
+      'probe in video convert',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
 }
 
 export const customProfileInput = z.object({
@@ -545,7 +576,10 @@ export function armSchedule(schedule: Schedule) {
           pattern: schedule.pattern,
           maxDurationSec: schedule.durationSec,
           splitSec: null,
-        }).catch(() => null);
+        }).catch((error: unknown) => {
+          reportCaughtError('arm schedule in video convert', error);
+          return null;
+        });
         if (schedule.recurrence !== 'none') {
           const next = new Date(schedule.startAt);
           next.setDate(next.getDate() + (schedule.recurrence === 'daily' ? 1 : 7));

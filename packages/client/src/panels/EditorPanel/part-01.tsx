@@ -1,4 +1,5 @@
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
+
 import Editor, { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
@@ -11,6 +12,7 @@ import { buildEditorStatusItems } from '@/components/editor-status-items';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { externalChangeState } from '@/lib/editor/external-change-state';
 import { registerEditorActions } from '@/lib/editor-actions';
 import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
@@ -100,7 +102,7 @@ export function publishEditorActions(editor: MountedEditor, panelId: string) {
     const action = editor.getAction(actionId);
     if (!action) return false;
     editor.focus();
-    void action.run();
+    fireAndForget('run editor action', action.run());
     return true;
   });
   editor.onDidDispose(dispose);
@@ -454,17 +456,20 @@ export function RealFileEditor({ path }: { path: string }) {
   saveRef.current = () => {
     if (readonly || !dirty || save.isPending || conflict) return;
     if (formatOnSave && editorRef.current) {
-      void editorRef.current
-        .getAction('editor.action.formatDocument')
-        ?.run()
-        .then(() => {
-          const formatted = applyFileSaveOptions(
-            editorRef.current?.getValue() ?? content,
-            resolveFileSaveOptions(getSettingsValues()),
-          );
-          setDraft(formatted);
-          save.mutate({ path, content: formatted, encoding: fileEncoding });
-        });
+      fireAndForget(
+        'run editor action',
+        editorRef.current
+          .getAction('editor.action.formatDocument')
+          ?.run()
+          .then(() => {
+            const formatted = applyFileSaveOptions(
+              editorRef.current?.getValue() ?? content,
+              resolveFileSaveOptions(getSettingsValues()),
+            );
+            setDraft(formatted);
+            save.mutate({ path, content: formatted, encoding: fileEncoding });
+          }),
+      );
       return;
     }
     const transformed = applyFileSaveOptions(content, resolveFileSaveOptions(getSettingsValues()));

@@ -275,7 +275,7 @@ export default function KeyReveal({
           </motion.span>
         </button>
       )}
-      <span className="flex absolute right-0 bottom-[calc(100%_+_7px)] pointer-events-none" role="status">
+      <span className="flex absolute end-0 bottom-[calc(100%_+_7px)] pointer-events-none" role="status">
         <AnimatePresence>
           {message && (
             <motion.span

@@ -14,6 +14,7 @@ import {
   timeshiftSegmentWrap,
   validateCustomProfile,
 } from '@dockflow/client/lib/video-recording';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure } from './procedure';
@@ -51,13 +52,29 @@ function ownedSession(userId: string, id: string): TimeshiftSession {
 }
 
 async function listSegments(session: TimeshiftSession): Promise<TimeshiftSegment[]> {
-  const names = (await readdir(session.dir).catch(() => [] as string[]))
+  const names = (
+    await readdir(session.dir).catch((error: unknown) => {
+      ignoreCaughtError(
+        'list segments in video recording',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return [] as string[];
+    })
+  )
     .filter((name) => /^seg-\d+\.ts$/.test(name))
     .sort();
   const segments: TimeshiftSegment[] = [];
   let startSec = 0;
   for (const name of names) {
-    const info = await stat(path.join(session.dir, name)).catch(() => null);
+    const info = await stat(path.join(session.dir, name)).catch((error: unknown) => {
+      ignoreCaughtError(
+        'names in video recording',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    });
     if (!info || info.size === 0) continue;
     segments.push({
       name,
@@ -143,7 +160,14 @@ export const videoRecordingProcedures = {
       } else {
         const { abs } = resolveWorkspacePath(input.path!);
         await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-        const info = await stat(abs).catch(() => null);
+        const info = await stat(abs).catch((error: unknown) => {
+          ignoreCaughtError(
+            'timeshift start in video recording',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return null;
+        });
         if (!info?.isFile())
           throw new TRPCError({ code: 'NOT_FOUND', message: `Not a file: ${input.path}` });
         source = abs;
@@ -210,7 +234,14 @@ export const videoRecordingProcedures = {
       void (async () => {
         const text = await new Response(proc.stderr as ReadableStream<Uint8Array>)
           .text()
-          .catch(() => '');
+          .catch((error: unknown) => {
+            ignoreCaughtError(
+              'timeshift start in video recording',
+              error,
+              'unreadable response body is an expected probe outcome',
+            );
+            return '';
+          });
         const code = await proc.exited;
         if (session.proc === proc) session.proc = null;
         session.stoppedAt = new Date().toISOString();
@@ -308,14 +339,28 @@ export const videoRecordingProcedures = {
       );
       const stderr = await new Response(proc.stderr as ReadableStream<Uint8Array>)
         .text()
-        .catch(() => '');
+        .catch((error: unknown) => {
+          ignoreCaughtError(
+            'timeshift export in video recording',
+            error,
+            'best-effort filesystem bookkeeping; the primary outcome stands',
+          );
+          return '';
+        });
       const code = await proc.exited;
       if (code !== 0)
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',
           message: `Timeshift export failed: ${stderr.trim().slice(-300)}`,
         });
-      const info = await stat(path.join(dir.abs, name)).catch(() => null);
+      const info = await stat(path.join(dir.abs, name)).catch((error: unknown) => {
+        ignoreCaughtError(
+          'timeshift export in video recording',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       return {
         outputPath: `${dir.rel ? `${dir.rel}/` : ''}${name}`,
         sizeBytes: info?.size ?? null,

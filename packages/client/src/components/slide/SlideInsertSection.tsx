@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   buildPhotoAlbumDeck,
   clipRect,
@@ -147,7 +149,14 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
     );
     const img = new Image();
     img.src = clipFrame;
-    await img.decode().catch(() => undefined);
+    await img.decode().catch((error) => {
+      ignoreCaughtError(
+        'decode slide clipping image',
+        error,
+        'drawing proceeds without the decode hint',
+      );
+      return undefined;
+    });
     const canvas = document.createElement('canvas');
     canvas.width = rect.w;
     canvas.height = rect.h;
@@ -354,7 +363,10 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
           }}
           onPointerUp={(e) => {
             const r = e.currentTarget.getBoundingClientRect();
-            void finishClip((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+            fireAndForget(
+              'finish slide screen clipping',
+              finishClip((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height),
+            );
           }}
         />
       )}
@@ -368,15 +380,18 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (!file) return;
-              void readFileAsDataUrl(file).then((dataUrl) => {
-                const next = replacePicture(selected, dataUrl, file.name);
-                props.onShape(selected.id, {
-                  imageDataUrl: next.imageDataUrl,
-                  picturePlaceholder: false,
-                  name: next.name,
-                  altText: next.altText,
-                });
-              });
+              fireAndForget(
+                'replace slide picture from file',
+                readFileAsDataUrl(file).then((dataUrl) => {
+                  const next = replacePicture(selected, dataUrl, file.name);
+                  props.onShape(selected.id, {
+                    imageDataUrl: next.imageDataUrl,
+                    picturePlaceholder: false,
+                    name: next.name,
+                    altText: next.altText,
+                  });
+                }),
+              );
             }}
           />
           <Button
@@ -579,17 +594,20 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
         className="hidden"
         onChange={(e) => {
           const files = [...(e.target.files ?? [])].filter((f) => f.type.startsWith('image/'));
-          void Promise.all(
-            files.map(async (file) => ({
-              id: crypto.randomUUID(),
-              dataUrl: await readFileAsDataUrl(file),
-              caption: file.name.replace(/\.[^.]+$/, ''),
-              rotation: 0,
-              brightness: 0,
-              contrast: 0,
-              grayscale: false,
-            })),
-          ).then(setAlbumImages);
+          fireAndForget(
+            'insert slide pictures from files',
+            Promise.all(
+              files.map(async (file) => ({
+                id: crypto.randomUUID(),
+                dataUrl: await readFileAsDataUrl(file),
+                caption: file.name.replace(/\.[^.]+$/, ''),
+                rotation: 0,
+                brightness: 0,
+                contrast: 0,
+                grayscale: false,
+              })),
+            ).then(setAlbumImages),
+          );
         }}
       />
       <Button
