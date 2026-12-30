@@ -14,6 +14,7 @@ export interface DbAlertInput {
   outboxOldestPendingSeconds: number | null;
   outboxDeadLettered?: number;
   deadTupleRatio: number;
+  autovacuumLaggingTables?: number;
   cacheHitRatio: number;
   pgStatStatements: boolean;
   replicationLagSeconds?: number | null;
@@ -36,6 +37,9 @@ export function evaluateDbAlerts(input: DbAlertInput): string[] {
     alerts.push('outbox events dead-lettered (see outbox_events.last_error)');
   }
   if (input.deadTupleRatio > 0.2) alerts.push('dead tuples above 20% of live tuples');
+  if ((input.autovacuumLaggingTables ?? 0) > 0) {
+    alerts.push('tables with dead tuples not autovacuumed in 24h');
+  }
   if (input.cacheHitRatio > 0 && input.cacheHitRatio < 0.9) {
     alerts.push('buffer cache hit ratio below 90%');
   }

@@ -26,6 +26,7 @@ import {
   idempotencyKeys,
   nodes,
   outboxEvents,
+  searchChunks,
   sheetWorkbooks,
   workspaceMembers,
   workspaces,
@@ -35,6 +36,7 @@ import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-b
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
 import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
+import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
@@ -579,6 +581,101 @@ try {
     leafMove.moved === true &&
       leafMove.version === 2 &&
       subtreeAfterMove.map((row) => row.id).join(',') === `${treeRootId},${treeChildId}`,
+  );
+  // --- Search projection shape (database.md §1/§23): node FK, trgm --
+  // search_chunks carries a real node_id FK (cascade on purge), the
+  // pg_trgm title index and the generated weighted tsvector; the
+  // entity_type/entity_id columns remain the projection key until
+  // every entity is node-backed.
+  const [searchNode] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'Searchable' })
+    .returning();
+  if (!searchNode) throw new Error('search node seed failed');
+  await db.insert(searchChunks).values([
+    {
+      userId,
+      workspaceId: workspace.id,
+      nodeId: searchNode.id,
+      entityType: 'document',
+      entityId: searchNode.id,
+      chunkIndex: 0,
+      title: 'quixotic title',
+      body: 'plain body words',
+    },
+    {
+      userId,
+      workspaceId: workspace.id,
+      entityType: 'document',
+      entityId: `body-${suffix}`,
+      chunkIndex: 0,
+      title: 'plain heading',
+      body: 'quixotic body words',
+    },
+  ]);
+  const ranked = await db.execute<{ entity_id: string; rank: number }>(sql`
+    select entity_id, ts_rank(search_vector, plainto_tsquery('simple', 'quixotic')) as rank
+      from search_chunks
+     where user_id = ${userId}
+       and search_vector @@ plainto_tsquery('simple', 'quixotic')
+     order by rank desc`);
+  check(
+    'search weighted tsvector ranks title (A) above body (B)',
+    ranked.rows.length === 2 && ranked.rows[0]?.entity_id === searchNode.id,
+    ranked.rows.map((row) => `${row.entity_id}:${row.rank}`).join(','),
+  );
+  const trgm = await db.execute<{ indexname: string }>(sql`
+    select indexname from pg_indexes
+     where tablename = 'search_chunks' and indexdef like '%gin_trgm_ops%'`);
+  check('search pg_trgm title index exists', trgm.rows.length === 1, trgm.rows[0]?.indexname);
+  await refused('search chunk with unknown node_id is refused by the FK', () =>
+    db.insert(searchChunks).values({
+      userId,
+      workspaceId: workspace.id,
+      nodeId: '01900000-0000-7000-8000-000000000000',
+      entityType: 'document',
+      entityId: `ghost-${suffix}`,
+      chunkIndex: 0,
+      title: 'ghost',
+      body: 'ghost body',
+    }),
+  );
+  await db.delete(nodes).where(eq(nodes.id, searchNode.id));
+  const cascaded = await db
+    .select({ id: searchChunks.id })
+    .from(searchChunks)
+    .where(eq(searchChunks.nodeId, searchNode.id));
+  check('purging a node cascades its search chunks', cascaded.length === 0);
+
+  // --- Observability snapshot (database.md §21) against live PG -----
+  const snapshot = await collectDbObservability({
+    query: async (text) => {
+      const result = await db.execute(sql.raw(text));
+      return { rows: result.rows as Array<Record<string, unknown>> };
+    },
+    pool: { total: 1, idle: 1, waiting: 0 },
+  });
+  check(
+    'observability snapshot reads live connections/cache/autovacuum facts',
+    snapshot.connections >= 1 &&
+      snapshot.maxConnections > 0 &&
+      snapshot.cacheHitRatio > 0 &&
+      snapshot.autovacuumLaggingTables >= 0 &&
+      snapshot.databaseBytes > 0,
+    `conn=${snapshot.connections}/${snapshot.maxConnections} cache=${snapshot.cacheHitRatio.toFixed(3)} lagging=${snapshot.autovacuumLaggingTables}`,
+  );
+  const preload = await db.execute<{ setting: string }>(
+    sql`select setting from pg_settings where name = 'shared_preload_libraries'`,
+  );
+  const preloaded = (preload.rows[0]?.setting ?? '').includes('pg_stat_statements');
+  check(
+    preloaded
+      ? 'pg_stat_statements preloaded and ranked by total exec time'
+      : 'pg_stat_statements absent raises the preload alert',
+    preloaded
+      ? snapshot.pgStatStatements && snapshot.topStatements.length > 0
+      : snapshot.alerts.includes('pg_stat_statements not enabled (shared_preload_libraries)'),
+    preload.rows[0]?.setting,
   );
 } finally {
   await db

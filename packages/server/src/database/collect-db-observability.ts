@@ -2,7 +2,10 @@ import { evaluateDbAlerts } from './evaluate-db-alerts';
 
 /**
  * DB observability snapshot (database.md §21): connections vs max,
- * pool waiters, long transactions, lock waits, dead-tuple ratio,
+ * pool waiters, long transactions, lock waits, dead-tuple ratio
+ * and autovacuum lag (tables carrying dead tuples whose last
+ * autovacuum is older than a day, or never ran with 10k+ dead
+ * tuples — a fresh install's migration churn stays quiet),
  * buffer cache hit ratio, outbox oldest-pending age, replication
  * lag, WAL archive failures, unused-index count and bytes, database
  * size, workspace count and per-workspace storage, and
@@ -38,6 +41,18 @@ export async function collectDbObservability(input: {
     `select coalesce(sum(n_live_tup), 0) as live, coalesce(sum(n_dead_tup), 0) as dead
        from pg_stat_user_tables`,
   );
+  const autovacuum = await input
+    .query(
+      `select count(*) filter (
+                where n_dead_tup > 0
+                  and (now() - last_autovacuum > interval '24 hours'
+                    or (last_autovacuum is null and n_dead_tup >= 10000))
+              ) as lagging_tables,
+              extract(epoch from now() - min(last_autovacuum)
+                filter (where n_dead_tup > 0)) as oldest_seconds
+         from pg_stat_user_tables`,
+    )
+    .catch(() => null);
   const cache = await input.query(
     `select coalesce(sum(blks_hit), 0) as hit, coalesce(sum(blks_read), 0) as read
        from pg_stat_database where datname = current_database()`,
@@ -109,6 +124,12 @@ export async function collectDbObservability(input: {
     longTransactions: num(a.long_transactions),
     lockWaits: num(a.lock_waits),
     deadTupleRatio: live + dead === 0 ? 0 : dead / (live + dead),
+    autovacuumLaggingTables: num(autovacuum?.rows[0]?.lagging_tables),
+    autovacuumOldestSeconds:
+      autovacuum?.rows[0]?.oldest_seconds === null ||
+      autovacuum?.rows[0]?.oldest_seconds === undefined
+        ? null
+        : num(autovacuum.rows[0].oldest_seconds),
     cacheHitRatio: hit + read === 0 ? 0 : hit / (hit + read),
     outboxPending: num(outbox.rows[0]?.pending),
     outboxClaimed: num(outbox.rows[0]?.claimed),
@@ -156,6 +177,7 @@ export async function collectDbObservability(input: {
       outboxOldestPendingSeconds: snapshot.outboxOldestPendingSeconds,
       outboxDeadLettered: snapshot.outboxDeadLettered,
       deadTupleRatio: snapshot.deadTupleRatio,
+      autovacuumLaggingTables: snapshot.autovacuumLaggingTables,
       cacheHitRatio: snapshot.cacheHitRatio,
       pgStatStatements: snapshot.pgStatStatements,
       replicationLagSeconds: snapshot.replicationLagSeconds,
