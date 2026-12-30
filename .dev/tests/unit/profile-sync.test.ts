@@ -1,9 +1,15 @@
 import { describe, expect, test } from 'bun:test';
 import { parseBlenderLayoutSettings } from '@/lib/blender/layout-settings';
 import { parseIllustratorWorkspaceSettings } from '@/lib/illustrator/workspace-settings';
+import { adoptUnscopedSimulationSetups } from '@/lib/kicad/adopt-unscoped-simulation-setups';
 import { parseCalculatorSetups } from '@/lib/kicad/calculator-setups';
 import { parseSimulationSetups } from '@/lib/kicad/simulation-setups';
+import {
+  parseSimulationSetupsByProject,
+  UNSCOPED_SIMULATION_SETUPS_KEY,
+} from '@/lib/kicad/simulation-setups-by-project';
 import { parseView3dPresentation } from '@/lib/kicad/view3d-presentation-settings';
+import { withSimulationSetupsForProject } from '@/lib/kicad/with-simulation-setups-for-project';
 import { parseZoneRefillPolicy } from '@/lib/kicad/zone-refill-policy-settings';
 import { resolveSyncedValue } from '@/lib/profile-sync/resolve-synced-value';
 import { SYNCED_SETTING_KEYS } from '@/lib/profile-sync/synced-setting-keys';
@@ -55,6 +61,45 @@ describe('per-account synced panel state', () => {
     expect(parseSimulationSetups([setup])).toEqual([setup]);
     expect(parseSimulationSetups([{ ...setup, name: '' }])).toBeNull();
     expect(parseSimulationSetups({ setups: [setup] })).toBeNull();
+  });
+
+  test('KiCad simulation setups scope per project with unscoped adoption', () => {
+    const setup = (name: string) => ({
+      name,
+      analysis: { kind: 'op' },
+      models: [],
+      probes: [],
+      optionsPreset: 'default',
+      directives: [],
+    });
+    // Per-project map round-trips; a corrupt bucket rejects the map.
+    expect(
+      parseSimulationSetupsByProject({ 'project-a': [setup('A')], 'project-b': [setup('B')] }),
+    ).toEqual({ 'project-a': [setup('A')], 'project-b': [setup('B')] });
+    expect(parseSimulationSetupsByProject({ 'project-a': [{ name: '' }] })).toBeNull();
+    expect(parseSimulationSetupsByProject('project-a')).toBeNull();
+    // Pre-scoping account-global list parses into the unscoped bucket.
+    const legacy = parseSimulationSetupsByProject([setup('Legacy'), setup('Shared')]);
+    expect(legacy).toEqual({
+      [UNSCOPED_SIMULATION_SETUPS_KEY]: [setup('Legacy'), setup('Shared')],
+    });
+    // First project opened adopts the bucket; its own setups win
+    // name collisions and no unscoped copy remains for other projects.
+    const adopted = adoptUnscopedSimulationSetups(
+      { ...legacy, 'project-a': [{ ...setup('Shared'), directives: ['.ic v(OUT)=0'] }] },
+      'project-a',
+    );
+    expect(adopted).toEqual({
+      'project-a': [setup('Legacy'), { ...setup('Shared'), directives: ['.ic v(OUT)=0'] }],
+    });
+    expect(adoptUnscopedSimulationSetups(adopted, 'project-b')).toEqual(adopted);
+    // Saving under one project preserves the others; empty removes.
+    const saved = withSimulationSetupsForProject(adopted, 'project-b', [setup('B')]);
+    expect(saved).toEqual({
+      'project-a': [setup('Legacy'), { ...setup('Shared'), directives: ['.ic v(OUT)=0'] }],
+      'project-b': [setup('B')],
+    });
+    expect(withSimulationSetupsForProject(saved, 'project-b', [])).toEqual(adopted);
   });
 
   test('Illustrator workspace settings normalise preferences and modes', () => {

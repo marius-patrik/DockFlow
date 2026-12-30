@@ -2,9 +2,13 @@ import { useMutation } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { adoptUnscopedSimulationSetups } from '@/lib/kicad/adopt-unscoped-simulation-setups';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { compileNets, type Schematic } from '@/lib/kicad/schematic';
-import { parseSimulationSetups } from '@/lib/kicad/simulation-setups';
+import {
+  parseSimulationSetupsByProject,
+  type SimulationSetupsByProject,
+} from '@/lib/kicad/simulation-setups-by-project';
 import {
   acMagnitudePhase,
   BUILTIN_SPICE_MODELS,
@@ -22,6 +26,7 @@ import {
   serializeSetup,
   waveformCsv,
 } from '@/lib/kicad/spice';
+import { withSimulationSetupsForProject } from '@/lib/kicad/with-simulation-setups-for-project';
 import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
 import { KICAD_SIMULATION_SETUPS_KEY } from '@/lib/profile-sync/synced-setting-keys';
 import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
@@ -165,9 +170,12 @@ function Waveform({
 export function SimulationPanel({
   schematic,
   accountKey,
+  projectKey,
 }: {
   schematic: Schematic;
   accountKey: string;
+  /** Root schematic uuid: the project identity setups scope to. */
+  projectKey: string;
 }) {
   const trpc = useTRPC();
   const runMutation = useMutation(trpc.kicad.spice.run.mutationOptions());
@@ -203,14 +211,23 @@ export function SimulationPanel({
   const [sweepSummary, setSweepSummary] = useState<string[]>([]);
   const [setupName, setSetupName] = useState('Setup 1');
   const setupKey = `dockflow-kicad-sim-setups-${accountKey}`;
-  const [setups, setSetups] = useState<SimulationSetup[]>(
-    () => readSyncedSetting(KICAD_SIMULATION_SETUPS_KEY, setupKey, parseSimulationSetups) ?? [],
+  // Setups scope per project (root schematic uuid) inside the
+  // per-account synced record; pre-scoping account-global setups
+  // are adopted by the first project opened.
+  const [setupsByProject, setSetupsByProject] = useState<SimulationSetupsByProject>(() =>
+    adoptUnscopedSimulationSetups(
+      readSyncedSetting(KICAD_SIMULATION_SETUPS_KEY, setupKey, parseSimulationSetupsByProject) ??
+        {},
+      projectKey,
+    ),
   );
-  // Mount/change write migrates pre-sync mirror setups into the
-  // account settings record; equal values no-op in the writer.
+  const setups = setupsByProject[projectKey] ?? [];
+  // Mount/change write migrates pre-sync mirror setups (and the
+  // unscoped adoption) into the account settings record; equal
+  // values no-op in the writer.
   useEffect(() => {
-    writeSyncedSetting(KICAD_SIMULATION_SETUPS_KEY, setupKey, setups);
-  }, [setups, setupKey]);
+    writeSyncedSetting(KICAD_SIMULATION_SETUPS_KEY, setupKey, setupsByProject);
+  }, [setupsByProject, setupKey]);
 
   const analysis = (): SimAnalysis => {
     const value = (text: string, fallback: number) => parseSpiceValue(text) ?? fallback;
@@ -336,8 +353,12 @@ export function SimulationPanel({
       optionsPreset: preset,
       directives: customCommand ? customCommand.split('\n') : [],
     };
-    const next = [...setups.filter((entry) => entry.name !== setup.name), setup];
-    setSetups(next);
+    setSetupsByProject((current) =>
+      withSimulationSetupsForProject(current, projectKey, [
+        ...(current[projectKey] ?? []).filter((entry) => entry.name !== setup.name),
+        setup,
+      ]),
+    );
   };
 
   const restoreSetup = (setup: SimulationSetup) => {

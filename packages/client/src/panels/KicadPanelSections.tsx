@@ -39,6 +39,7 @@ export function KicadPanelSections({ state }: { state: KicadPanelState }) {
     setProbeFootprintUuid,
     setSelectedIds,
     commitSchematic,
+    hierarchyRoot,
     updatePreferences,
     updatePcb,
   } = state;
@@ -149,7 +150,11 @@ export function KicadPanelSections({ state }: { state: KicadPanelState }) {
       ) : subEditor === 'libraries' ? (
         <LibrariesPanel accountKey={session?.user?.id ?? 'anonymous'} />
       ) : subEditor === 'simulation' ? (
-        <SimulationPanel schematic={schematic} accountKey={session?.user?.id ?? 'anonymous'} />
+        <SimulationPanel
+          schematic={schematic}
+          accountKey={session?.user?.id ?? 'anonymous'}
+          projectKey={hierarchyRoot.uuid}
+        />
       ) : subEditor === 'symbol' ? (
         <SymbolEditor seed={symbolEditorSeed} preferences={preferences} />
       ) : subEditor === 'footprint' ? (
