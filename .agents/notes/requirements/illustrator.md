@@ -610,7 +610,7 @@ verification (ADR-0022).
 - [x] Release to layers (sequence/build) for animation-style export (slice 10; unit tests + illustrator-smoke)
 - [x] Collect in new layer; send to current layer (slice 10; unit tests + illustrator-smoke)
 - [x] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups (slice 10; unit tests + illustrator-smoke)
-- [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers — slice 10 partial: arrange + paste-remembers engine/server landed; clipboard paste wiring pending
+- [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers — slice 10 partial: arrange + paste-remembers engine/server landed; clipboard paste wiring pending; multi-object arrange engine (`arrange-selection.ts`: selection moves as a block front/back, one-step forward/backward, locked/unknown ids named, availability) + `illustrator.arrangeNodes`/`arrangeAvailability` server procedures landed, panel still arranges first selected only
 - [x] Align panel: align to selection/key object/artboard, distribute objects/spacing, align glyph bounds options — slice 27: align-system engine + TransformPanel Align section + illustrator.alignOp/alignCatalogue, unit tests 5/5
 - [x] Align to pixel grid; distribute with spacing value — slice 27: pixelGrid option + snapToPixelGrid + fixed-spacing distribute anchored at key object
 - [ ] Isolation mode: double-click group/symbol/clipping path/Live Paint/blend to enter — slice 5/10 partial: group/symbol double-click isolation landed; clipping/Live Paint/blend entry pending

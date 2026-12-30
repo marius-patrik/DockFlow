@@ -1,3 +1,7 @@
+import {
+  arrangeAvailability,
+  arrangeSelection,
+} from '@dockflow/client/lib/illustrator/arrange-selection';
 import { artboardGuides, visibleArtboards } from '@dockflow/client/lib/illustrator/artboard-view';
 import {
   normalizeDocument,
@@ -342,6 +346,18 @@ export const illustratorStructureProcedures = {
     .mutation(({ input }) => ({
       document: arrangeNode(doc(input), input.nodeId, input.direction),
     })),
+  arrangeNodes: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeIds: ids,
+        direction: z.enum(['front', 'forward', 'backward', 'back']),
+      }),
+    )
+    .mutation(({ input }) => arrangeSelection(doc(input), input.nodeIds, input.direction)),
+  arrangeAvailability: protectedProcedure
+    .input(z.object({ document: documentInput, nodeIds: ids }))
+    .query(({ input }) => arrangeAvailability(doc(input), input.nodeIds)),
   groupNodes: protectedProcedure
     .input(z.object({ document: documentInput, nodeIds: ids }))
     .mutation(({ input }) => ({ document: groupNodes(doc(input), input.nodeIds) })),
