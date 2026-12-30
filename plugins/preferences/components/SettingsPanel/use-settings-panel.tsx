@@ -1,11 +1,8 @@
 /** Extracted from ../SettingsPanel.tsx (ratchet split): settings navigation, values and contributions hook. Behavior preserved verbatim. */
-import { Save } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { RotateCcw, Search, Settings } from '@dockflow/lib/components/AnimatedIcon';
-import type { PendingDangerousSetting } from '../settings/SettingsDialogs';
-import { toast } from '@dockflow/lib/components/ui/toast';
+
 import { currentAccountEpoch, isCurrentAccount } from '@dockflow/lib/account-epoch';
+import { RotateCcw, Search, Settings } from '@dockflow/lib/components/AnimatedIcon';
+import { toast } from '@dockflow/lib/components/ui/toast';
 import { dangerousSettingChange } from '@dockflow/lib/dangerous-setting/dangerous-setting-change';
 import { APP_VERSION } from '@dockflow/lib/help/app-version';
 import { useOmnibarContribution } from '@dockflow/lib/omnibar';
@@ -29,7 +26,6 @@ import {
   useSetting,
 } from '@dockflow/lib/settings';
 import { recordSettingsHistory } from '@dockflow/lib/settings-history/settings-history-store';
-import { resolveSettingsNavGrouping } from '../../functions/settings-intent-group';
 import {
   noteSettingsServerUpdatedAt,
   noteSettingsServerVersion,
@@ -50,7 +46,6 @@ import {
   surfaceTitle,
   viewBelongsToSurface,
 } from '@dockflow/lib/settings-surface';
-import { validateSettings } from '../../functions/settings-validation';
 import {
   isShellRegionHidden,
   SHELL_REGION_VISIBILITY_KEYS,
@@ -59,8 +54,13 @@ import {
 import { saveSettingsWithConflictChoice } from '@dockflow/lib/sync-conflict/save-settings-with-conflict-choice';
 import { findProfile, parseProfileState } from '@dockflow/lib/theme-stack';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { Save } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { resolveSettingsNavGrouping } from '../../functions/settings-intent-group';
+import { validateSettings } from '../../functions/settings-validation';
 import { getPreferencesHost } from '../preferences-host/get-preferences-host';
-
+import type { PendingDangerousSetting } from '../settings/SettingsDialogs';
 
 import { settingsNavItems } from './settings-nav-items';
 

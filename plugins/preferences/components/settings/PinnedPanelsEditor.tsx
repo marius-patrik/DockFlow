@@ -1,7 +1,4 @@
-import { Pin, PinOff } from 'lucide-react';
-import { memo } from 'react';
 import { ArrowDown, ArrowUp } from '@dockflow/lib/components/AnimatedIcon';
-import { DockRailPreview } from './DockRailPreview';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Label } from '@dockflow/lib/components/ui/label';
@@ -15,7 +12,10 @@ import {
 import { PANEL_IDS } from '@dockflow/lib/panel-ids';
 import { PINNED_PLACEMENTS } from '@dockflow/lib/pinned-placement';
 import { updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { Pin, PinOff } from 'lucide-react';
+import { memo } from 'react';
 import { getPreferencesHost } from '../preferences-host/get-preferences-host';
+import { DockRailPreview } from './DockRailPreview';
 
 export const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
   const host = getPreferencesHost();

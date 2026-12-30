@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { createElement } from 'react';
-import { renderToString } from 'react-dom/server';
 import { KeybindingsEditor } from '@dockflow/plugin-preferences/components/settings/KeybindingsEditor';
 import { SettingsForm } from '@dockflow/plugin-preferences/components/settings/SettingsForm';
 import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { registerCommand } from '../../../packages/client/src/lib/keybindings';
 
 /**

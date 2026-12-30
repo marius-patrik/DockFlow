@@ -30,7 +30,8 @@ describe('nextSaveState (per-surface saved state, UX §12)', () => {
     expect(flow.imports).toContain('@dockflow/lib/save-state/next-save-state:SaveState');
     expect(flow.identifiers).toContain('saveState');
     expect(
-      structure('plugins/preferences/components/SettingsPanel/use-settings-panel.tsx').stringLiterals,
+      structure('plugins/preferences/components/SettingsPanel/use-settings-panel.tsx')
+        .stringLiterals,
     ).toContain('Unsaved changes');
   });
 });

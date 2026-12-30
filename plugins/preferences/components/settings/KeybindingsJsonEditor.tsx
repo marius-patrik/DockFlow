@@ -1,8 +1,7 @@
-import { useMemo, useRef, useState } from 'react';
+import { writeClipboardText } from '@dockflow/lib/clipboard/write-clipboard-text';
 import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
-import { writeClipboardText } from '@dockflow/lib/clipboard/write-clipboard-text';
 import {
   getBindingOverrides,
   getWhenClauseOverrides,
@@ -10,13 +9,14 @@ import {
   useKeybindingsVersion,
   whenClauseFor,
 } from '@dockflow/lib/keybindings';
+import { getSettingsValues, updateSettingsValues } from '@dockflow/lib/settings';
+import { parseKeybindingOverrides, parseProfileState } from '@dockflow/lib/theme-stack';
+import { useMemo, useRef, useState } from 'react';
 import { applyKeybindingsEntries } from '../../functions/keybindings-json/apply-keybindings-entries';
 import { keybindingsJsonSchema } from '../../functions/keybindings-json/keybindings-json-schema';
 import { parseKeybindingsJson } from '../../functions/keybindings-json/parse-keybindings-json';
 import { serializeKeybindingsJson } from '../../functions/keybindings-json/serialize-keybindings-json';
 import { stripJsonc } from '../../functions/keybindings-json/strip-jsonc';
-import { getSettingsValues, updateSettingsValues } from '@dockflow/lib/settings';
-import { parseKeybindingOverrides, parseProfileState } from '@dockflow/lib/theme-stack';
 
 function baseBindings() {
   const defaults: Record<string, string> = {};

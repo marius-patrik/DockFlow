@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { settingsIntentGroup, settingsIntentRank } from '@dockflow/plugin-preferences/functions/settings-intent-group';
+import {
+  settingsIntentGroup,
+  settingsIntentRank,
+} from '@dockflow/plugin-preferences/functions/settings-intent-group';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { sectionBelongsToSurface } from '@/lib/settings-surface';
 

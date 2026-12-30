@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { RefreshCw, RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
 import { PanelError, PanelLoading } from '@dockflow/lib/components/PanelStates';
-import { PluginListSections } from './PluginListSections';
 import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { useSetting } from '@dockflow/lib/settings';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   buildPluginRows,
   type PluginRow,
@@ -15,8 +15,8 @@ import {
   type PluginUiScope,
 } from '../../functions/build-plugin-rows';
 import { reorderPluginOrder } from '../../functions/reorder-plugin-order';
-import { useSetting } from '@dockflow/lib/settings';
 import { getPreferencesHost } from '../preferences-host/get-preferences-host';
+import { PluginListSections } from './PluginListSections';
 
 /**
  * Preferences → Plugins (Cordis plan D3, issue #570): every plugin

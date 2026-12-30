@@ -113,9 +113,9 @@ describe('findConsumedKeys', () => {
 describe('isNonConsumptionFile', () => {
   test('i18n and settings-search prefixes are excluded, product code is not', () => {
     expect(isNonConsumptionFile('packages/client/src/i18n/sk.ts')).toBe(true);
-    expect(
-      isNonConsumptionFile('packages/lib/src/settings-search/score-setting-match.ts'),
-    ).toBe(true);
+    expect(isNonConsumptionFile('packages/lib/src/settings-search/score-setting-match.ts')).toBe(
+      true,
+    );
     expect(isNonConsumptionFile('packages/lib/src/settings.ts')).toBe(false);
     expect(isNonConsumptionFile('plugins/preferences/components/SettingsPanel.tsx')).toBe(false);
   });

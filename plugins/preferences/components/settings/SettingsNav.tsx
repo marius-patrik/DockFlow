@@ -1,5 +1,5 @@
-import { cn } from 'cn';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { cn } from 'cn';
 
 export interface SettingsNavItem {
   id: string;

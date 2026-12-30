@@ -1,12 +1,12 @@
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { Upload } from '@dockflow/lib/components/AnimatedIcon';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { getPreferencesHost } from '../preferences-host/get-preferences-host';
 import { resolveWallpaperVars } from '@dockflow/lib/wallpaper/resolve-wallpaper-vars';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getPreferencesHost } from '../preferences-host/get-preferences-host';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 

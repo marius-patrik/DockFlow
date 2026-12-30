@@ -4,8 +4,8 @@ import { SettingsPanel } from '@dockflow/plugin-preferences/components/SettingsP
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { lazy } from 'react';
 import { PANEL_ICONS } from '@/components/panel-icons';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   clearWindowRule,
   panelTitle,
@@ -33,7 +33,9 @@ import './register-shell-host';
  * hover/focus prefetches them via prefetchSubEditors.
  */
 const ThemeEditor = lazy(() =>
-  import('@dockflow/plugin-appearance/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
+  import('@dockflow/plugin-appearance/components/ThemeEditor').then((module) => ({
+    default: module.ThemeEditor,
+  })),
 );
 const ProfileStackEditor = lazy(() =>
   import('@/components/ProfileStackEditor').then((module) => ({

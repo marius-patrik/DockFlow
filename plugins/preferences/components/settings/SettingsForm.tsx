@@ -1,14 +1,14 @@
-import { useTranslation } from 'react-i18next';
-import { EditorSettingsPreview } from './EditorSettingsPreview';
-import { SettingFieldControl } from './SettingFieldControl';
+import { writeClipboardText } from '@dockflow/lib/clipboard/write-clipboard-text';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { FieldGroup, FieldLegend, FieldSet } from '@dockflow/lib/components/ui/field';
 import { Separator } from '@dockflow/lib/components/ui/separator';
-import { writeClipboardText } from '@dockflow/lib/clipboard/write-clipboard-text';
 import { useContextActions } from '@dockflow/lib/context-target';
 import type { SettingsValues } from '@dockflow/lib/settings';
-import { buildSettingContextActions } from '../../functions/build-setting-context-actions';
 import type { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
+import { useTranslation } from 'react-i18next';
+import { buildSettingContextActions } from '../../functions/build-setting-context-actions';
+import { EditorSettingsPreview } from './EditorSettingsPreview';
+import { SettingFieldControl } from './SettingFieldControl';
 
 type SettingsSection = (typeof SETTINGS_SCHEMA.sections)[number];
 

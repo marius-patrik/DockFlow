@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Dialog,
@@ -9,6 +8,7 @@ import {
 } from '@dockflow/lib/components/ui/dialog';
 import { Input } from '@dockflow/lib/components/ui/input';
 import type { SettingField } from '@dockflow/lib/settings';
+import { useTranslation } from 'react-i18next';
 
 export interface PendingDangerousSetting {
   field: SettingField;

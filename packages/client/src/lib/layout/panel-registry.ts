@@ -433,12 +433,12 @@ export type { PrefetchStrategy };
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
   settings: () =>
-    import('@/store/register-preferences-host').then(() =>
-      import('@dockflow/plugin-preferences/components/SettingsPanel'),
+    import('@/store/register-preferences-host').then(
+      () => import('@dockflow/plugin-preferences/components/SettingsPanel'),
     ),
   appearance: () =>
-    import('@/store/register-preferences-host').then(() =>
-      import('@dockflow/plugin-appearance/components/AppearancePanel'),
+    import('@/store/register-preferences-host').then(
+      () => import('@dockflow/plugin-appearance/components/AppearancePanel'),
     ),
   git: () => import('@/panels/GitPanel'),
   terminal: () => import('@/panels/TerminalPanel'),

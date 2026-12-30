@@ -1,4 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  emptyThemeEditHistory,
+  recordThemeEdit,
+  redoThemeEdit,
+  undoThemeEdit,
+} from '@dockflow/plugin-appearance/functions/theme-var-editor/theme-edit-history';
+import { advanceChordCapture } from '@dockflow/plugin-preferences/functions/keybinding-conflict/advance-chord-capture';
 import { describeSessionDevice } from '../../../packages/client/src/lib/auth-form/describe-session-device';
 import { LATEST_WHATS_NEW_DATE } from '../../../packages/client/src/lib/help/latest-whats-new-date';
 import {
@@ -6,7 +13,6 @@ import {
   unseenWhatsNewSinceDate,
 } from '../../../packages/client/src/lib/help/unseen-whats-new';
 import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
-import { advanceChordCapture } from '@dockflow/plugin-preferences/functions/keybinding-conflict/advance-chord-capture';
 import { compareLocaleText } from '../../../packages/client/src/lib/locale-text/compare-locale-text';
 import { layoutKeyLabel } from '../../../packages/client/src/lib/locale-text/layout-key-label';
 import { formatCurrency } from '../../../packages/client/src/lib/number-format/format-currency';
@@ -16,12 +22,6 @@ import {
   parseSettingsHistory,
 } from '../../../packages/client/src/lib/settings-history/settings-history';
 import { buildPrintableShortcutSheet } from '../../../packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet';
-import {
-  emptyThemeEditHistory,
-  recordThemeEdit,
-  redoThemeEdit,
-  undoThemeEdit,
-} from '@dockflow/plugin-appearance/functions/theme-var-editor/theme-edit-history';
 import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
 
 describe('numeric commit explanation (§15 never silent clamp)', () => {

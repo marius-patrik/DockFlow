@@ -1,5 +1,3 @@
-import { memo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp } from '@dockflow/lib/components/AnimatedIcon';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
@@ -15,9 +13,15 @@ import {
 import { Switch } from '@dockflow/lib/components/ui/switch';
 import { PANEL_IDS } from '@dockflow/lib/panel-ids';
 import type { WindowRule } from '@dockflow/lib/window-manager/window-rules';
-import { getPreferencesHost } from '../preferences-host/get-preferences-host';
-import { matchWindowRule, SNAP_ZONES, validateWindowRule } from '@dockflow/lib/window-manager/window-rules';
+import {
+  matchWindowRule,
+  SNAP_ZONES,
+  validateWindowRule,
+} from '@dockflow/lib/window-manager/window-rules';
 import type { SnapZone } from '@dockflow/lib/window-manager/window-types';
+import { memo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getPreferencesHost } from '../preferences-host/get-preferences-host';
 
 const NONE = '__none__';
 
@@ -60,8 +64,7 @@ function draftOf(rule: WindowRule): Draft {
 export const WindowRulesEditor = memo(function WindowRulesEditor() {
   const { t } = useTranslation();
   const host = getPreferencesHost();
-  const { clearWindowRule, reorderWindowRule, setWindowRule, updateWindowRule } =
-    host.windowRules;
+  const { clearWindowRule, reorderWindowRule, setWindowRule, updateWindowRule } = host.windowRules;
   const meta = host.windowRules.useWindowsMeta();
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [submitted, setSubmitted] = useState(false);

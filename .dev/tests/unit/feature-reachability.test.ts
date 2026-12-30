@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { buildSettingContextActions } from '@dockflow/plugin-preferences/functions/build-setting-context-actions';
 import { buildViewActions } from '../../../packages/client/src/components/context-menu/scoped-action-lists';
 import { featureReachabilityOrphans } from '../../../packages/client/src/lib/feature-reachability/feature-reachability-orphans';
 import { PANEL_IDS } from '../../../packages/client/src/lib/layout/panel-ids';
 import { panelSearchAliases } from '../../../packages/client/src/lib/palette/panel-search-aliases';
-import { buildSettingContextActions } from '@dockflow/plugin-preferences/functions/build-setting-context-actions';
 import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 import { settingSearchHaystack } from '../../../packages/client/src/lib/settings-search/setting-search-haystack';
 

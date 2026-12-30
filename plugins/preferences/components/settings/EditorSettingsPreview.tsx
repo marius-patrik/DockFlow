@@ -1,6 +1,6 @@
+import type { SettingsValues } from '@dockflow/lib/settings';
 import { useTranslation } from 'react-i18next';
 import { editorPreviewModel } from '../../functions/editor-preview-model';
-import type { SettingsValues } from '@dockflow/lib/settings';
 
 /**
  * Live editor-settings preview (UX §20 Code editor): sample code rendered

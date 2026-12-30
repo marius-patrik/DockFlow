@@ -1,6 +1,6 @@
+import type { PanelId } from '@dockflow/lib/panel-ids';
 import type { SettingsValues } from '@dockflow/lib/settings';
 import type { ShellLayoutConfig } from '@dockflow/lib/shell-layout';
-import type { PanelId } from '@dockflow/lib/panel-ids';
 import type { WindowRule } from '@dockflow/lib/window-manager/window-rules';
 import type { WindowsMeta } from '@dockflow/lib/window-manager/workspace-model';
 import type { ComponentType } from 'react';
@@ -90,7 +90,10 @@ export interface PreferencesHost {
   useShowSearchInput: () => boolean;
   setAuthDialogOpen: (open: boolean) => void;
   setShellEditMode: (edit: boolean) => void;
-  panelIcons: Record<PanelId, ComponentType<{ className?: string; size?: number; animateOnHover?: boolean }>>;
+  panelIcons: Record<
+    PanelId,
+    ComponentType<{ className?: string; size?: number; animateOnHover?: boolean }>
+  >;
   panelTitle: (id: string) => string;
   windowRules: WindowRulesHost;
   /** Other domains' sub-editor views, lazy in the client. */

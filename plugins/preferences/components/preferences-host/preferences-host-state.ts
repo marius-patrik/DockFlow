@@ -30,7 +30,11 @@ export const preferencesHostState: { host: PreferencesHost } = {
       setOrder: { mutate: unregistered, mutateAsync: unregistered, isPending: false },
       reset: { mutate: unregistered, mutateAsync: unregistered, isPending: false },
     }),
-    useWallpaperUpload: () => ({ mutate: unregistered, mutateAsync: unregistered, isPending: false }),
+    useWallpaperUpload: () => ({
+      mutate: unregistered,
+      mutateAsync: unregistered,
+      isPending: false,
+    }),
     useShellLayout: () => defaultShellLayout(),
     usePinnedPanels: () => [],
     useActivePanelId: () => null,

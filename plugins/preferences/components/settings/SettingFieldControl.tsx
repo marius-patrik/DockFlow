@@ -1,6 +1,3 @@
-import { cn } from 'cn';
-import { lazy, memo, Suspense } from 'react';
-import { useTranslation } from 'react-i18next';
 import { RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
 import { DatePicker } from '@dockflow/lib/components/DatePicker';
 import { Tip } from '@dockflow/lib/components/Tip';
@@ -27,6 +24,9 @@ import { Switch } from '@dockflow/lib/components/ui/switch';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { ctxAttrs } from '@dockflow/lib/context-target';
 import type { SettingField } from '@dockflow/lib/settings';
+import { cn } from 'cn';
+import { lazy, memo, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FontFamilyControl } from './FontFamilyControl';
 import { NumberSettingControl } from './NumberSettingControl';
 import { WallpaperControl } from './WallpaperControl';
@@ -34,7 +34,9 @@ import { WallpaperControl } from './WallpaperControl';
 // Code-split: the colour picker pulls react-colorful, only needed when a
 // colour field renders.
 const ColorPicker = lazy(() =>
-  import('@dockflow/lib/components/ColorPicker').then((module) => ({ default: module.ColorPicker })),
+  import('@dockflow/lib/components/ColorPicker').then((module) => ({
+    default: module.ColorPicker,
+  })),
 );
 
 interface ControlA11y {

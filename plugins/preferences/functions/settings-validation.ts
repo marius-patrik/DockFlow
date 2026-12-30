@@ -3,10 +3,11 @@
  * Split from settings.ts: only the Settings panel validates, so zod
  * stays out of the shell chunk (perf budget).
  */
-import { z } from 'zod';
+
 import { isCssColor } from '@dockflow/lib/color/is-css-color';
 import type { SettingField, SettingsValues } from '@dockflow/lib/settings';
 import { ALL_FIELDS } from '@dockflow/lib/settings-schema';
+import { z } from 'zod';
 
 /** True only for a real calendar date in `YYYY-MM-DD` form:
  *  `2026-02-31` matches the shape but must not persist (downstream

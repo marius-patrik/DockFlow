@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { ArrowDown, ArrowUp, Plus, X } from '@dockflow/lib/components/AnimatedIcon';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
@@ -17,6 +16,7 @@ import { Slider } from '@dockflow/lib/components/ui/slider';
 import { Switch } from '@dockflow/lib/components/ui/switch';
 import type { ThemeVariable } from '@dockflow/lib/theme';
 import { THEME_VARIABLES } from '@dockflow/lib/theme-registry';
+import { useState } from 'react';
 import { classifyThemeVar } from '../functions/theme-var-editor/classify-theme-var';
 import { createDefaultShadowLayer } from '../functions/theme-var-editor/create-default-shadow-layer';
 import { EASING_PRESETS } from '../functions/theme-var-editor/easing-presets';

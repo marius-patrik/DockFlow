@@ -1,12 +1,12 @@
+import { useReducedMotion } from '@dockflow/lib/motion-preference';
+import { PANEL_IDS, type PanelId } from '@dockflow/lib/panel-ids';
+import { useSetting } from '@dockflow/lib/settings';
 import { LayoutGrid, Settings } from 'lucide-react';
 import { type CSSProperties, memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { dockPreviewCaption } from '../../functions/dock-preview/dock-preview-caption';
 import type { DockPreviewModel } from '../../functions/dock-preview/dock-preview-types';
 import { resolveDockPreview } from '../../functions/dock-preview/resolve-dock-preview';
-import { PANEL_IDS, type PanelId } from '@dockflow/lib/panel-ids';
-import { useReducedMotion } from '@dockflow/lib/motion-preference';
-import { useSetting } from '@dockflow/lib/settings';
 import { getPreferencesHost } from '../preferences-host/get-preferences-host';
 
 /**

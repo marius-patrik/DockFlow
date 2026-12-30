@@ -1,9 +1,3 @@
-import type { SettingsNavItem } from '../settings/SettingsNav';
-import {
-  type SettingsNavGrouping,
-  settingsIntentGroup,
-  settingsIntentRank,
-} from '../../functions/settings-intent-group';
 import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
 import {
   type SettingsSurface,
@@ -11,7 +5,13 @@ import {
   surfaceTitle,
   viewBelongsToSurface,
 } from '@dockflow/lib/settings-surface';
+import {
+  type SettingsNavGrouping,
+  settingsIntentGroup,
+  settingsIntentRank,
+} from '../../functions/settings-intent-group';
 import { getPreferencesHost } from '../preferences-host/get-preferences-host';
+import type { SettingsNavItem } from '../settings/SettingsNav';
 import { prefetchPlugins } from './lazy-editors';
 
 /**

@@ -1,20 +1,9 @@
-import { memo, useEffect, useMemo, useState } from 'react';
+import { writeClipboardText } from '@dockflow/lib/clipboard/write-clipboard-text';
 import { Copy, RotateCcw, X } from '@dockflow/lib/components/AnimatedIcon';
-import { KeybindingsJsonEditor } from './KeybindingsJsonEditor';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
-import { writeClipboardText } from '@dockflow/lib/clipboard/write-clipboard-text';
-import {
-  advanceChordCapture,
-  type ChordCaptureState,
-} from '../../functions/keybinding-conflict/advance-chord-capture';
-import { findDuplicateBindings } from '../../functions/keybinding-conflict/find-duplicate-bindings';
-import {
-  type BindingConflictResolution,
-  resolveBindingConflict,
-} from '../../functions/keybinding-conflict/resolve-binding-conflict';
 import { parseWhenClause } from '@dockflow/lib/keybinding-when/parse-when-clause';
 import {
   bindingFor,
@@ -35,6 +24,17 @@ import {
   parseKeybindingWhenClauses,
   parseProfileState,
 } from '@dockflow/lib/theme-stack';
+import { memo, useEffect, useMemo, useState } from 'react';
+import {
+  advanceChordCapture,
+  type ChordCaptureState,
+} from '../../functions/keybinding-conflict/advance-chord-capture';
+import { findDuplicateBindings } from '../../functions/keybinding-conflict/find-duplicate-bindings';
+import {
+  type BindingConflictResolution,
+  resolveBindingConflict,
+} from '../../functions/keybinding-conflict/resolve-binding-conflict';
+import { KeybindingsJsonEditor } from './KeybindingsJsonEditor';
 
 export const KeybindingsEditor = memo(function KeybindingsEditor() {
   const version = useKeybindingsVersion();

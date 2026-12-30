@@ -1,7 +1,12 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronRight, Download, Redo, RotateCcw, Undo, Upload } from '@dockflow/lib/components/AnimatedIcon';
+import {
+  ChevronRight,
+  Download,
+  Redo,
+  RotateCcw,
+  Undo,
+  Upload,
+} from '@dockflow/lib/components/AnimatedIcon';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
-import { ThemeVarStructuredEditor } from './ThemeVarStructuredEditor';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {
@@ -21,6 +26,7 @@ import { checkContrast } from '@dockflow/lib/contrast/check-contrast';
 import { fixContrast } from '@dockflow/lib/contrast/fix-contrast';
 import { normalizeSearchText } from '@dockflow/lib/palette/normalize-search-text';
 import { updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
 import {
   parseThemeOverrides,
   type ThemeOverrides,
@@ -28,6 +34,7 @@ import {
   themeValue,
 } from '@dockflow/lib/theme';
 import { THEME_GROUPS, THEME_PRESETS, THEME_VARIABLES } from '@dockflow/lib/theme-registry';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { classifyThemeVar } from '../functions/theme-var-editor/classify-theme-var';
 import { referencedBy } from '../functions/theme-var-editor/referenced-by';
 import {
@@ -38,7 +45,7 @@ import {
   undoThemeEdit,
 } from '../functions/theme-var-editor/theme-edit-history';
 import { THEME_VAR_USAGE } from '../functions/theme-var-usage-data';
-import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import { ThemeVarStructuredEditor } from './ThemeVarStructuredEditor';
 
 // Grouped once at module load instead of filtering all variables per group
 // on every render (colour-picker drags re-render this editor constantly).

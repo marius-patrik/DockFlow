@@ -1,14 +1,6 @@
-import { Suspense, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronUp, X } from '@dockflow/lib/components/AnimatedIcon';
 import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
 import { PanelLoading } from '@dockflow/lib/components/PanelStates';
-import { KeybindingsEditor } from './settings/KeybindingsEditor';
-import { PinnedPanelsEditor } from './settings/PinnedPanelsEditor';
-import { SettingsDialogs } from './settings/SettingsDialogs';
-import { SettingsForm } from './settings/SettingsForm';
-import { SettingsHistoryView } from './settings/SettingsHistoryView';
-import { SettingsNav } from './settings/SettingsNav';
-import { WindowRulesEditor } from './settings/WindowRulesEditor';
 import { Alert, AlertDescription, AlertTitle } from '@dockflow/lib/components/ui/alert';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -16,10 +8,17 @@ import { loadSettingsHistory } from '@dockflow/lib/settings-history/settings-his
 import type { SettingsSurface } from '@dockflow/lib/settings-surface';
 import { isEditableTarget } from '@dockflow/lib/undo/is-editable-target';
 import { isUndoShortcut } from '@dockflow/lib/undo/is-undo-shortcut';
+import { Suspense, useEffect, useRef } from 'react';
 import { getPreferencesHost } from './preferences-host/get-preferences-host';
 import { PluginsSettings } from './SettingsPanel/lazy-editors';
 import { useSettingsPanel } from './SettingsPanel/use-settings-panel';
-
+import { KeybindingsEditor } from './settings/KeybindingsEditor';
+import { PinnedPanelsEditor } from './settings/PinnedPanelsEditor';
+import { SettingsDialogs } from './settings/SettingsDialogs';
+import { SettingsForm } from './settings/SettingsForm';
+import { SettingsHistoryView } from './settings/SettingsHistoryView';
+import { SettingsNav } from './settings/SettingsNav';
+import { WindowRulesEditor } from './settings/WindowRulesEditor';
 
 function ViewFallback({ label }: { label: string }) {
   return <PanelLoading label={label} />;

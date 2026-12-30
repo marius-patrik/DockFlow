@@ -1,5 +1,3 @@
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Input } from '@dockflow/lib/components/ui/input';
 import {
   Select,
@@ -8,6 +6,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@dockflow/lib/components/ui/select';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { MONO_FONT_OPTIONS } from '../../functions/font-picker/mono-font-options';
 import { resolveFontPicker } from '../../functions/font-picker/resolve-font-picker';
 
