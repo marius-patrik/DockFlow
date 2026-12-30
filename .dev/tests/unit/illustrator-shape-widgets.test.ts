@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultAppearance, nodeBounds, solidPaint, strokeItem } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  defaultAppearance,
+  nodeBounds,
+  solidPaint,
+  strokeItem,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyShapeWidgetDrag,
   cycleShapeCornerType,
@@ -8,7 +13,10 @@ import {
   starCreationRatio,
   starStraightSideRatio,
 } from '@dockflow/plugin-vector/functions/illustrator/shape-widgets';
-import { createShapeNode, type ShapeNode } from '@dockflow/plugin-vector/functions/illustrator/shapes';
+import {
+  createShapeNode,
+  type ShapeNode,
+} from '@dockflow/plugin-vector/functions/illustrator/shapes';
 import { boundsOf } from '@dockflow/plugin-vector/functions/illustrator/structure';
 
 let seq = 0;

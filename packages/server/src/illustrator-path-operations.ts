@@ -26,7 +26,10 @@ import {
   splitIntoGrid,
   trimMarkSubpaths,
 } from '@dockflow/plugin-vector/functions/illustrator/path-operations';
-import { averageAnchors, reverseSubpaths } from '@dockflow/plugin-vector/functions/illustrator/path-ops';
+import {
+  averageAnchors,
+  reverseSubpaths,
+} from '@dockflow/plugin-vector/functions/illustrator/path-ops';
 import {
   type ClipperLike,
   pathfinder,

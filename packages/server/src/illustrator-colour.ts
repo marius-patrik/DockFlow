@@ -31,7 +31,10 @@ import {
   setSwatchOptions,
   sortSwatches,
 } from '@dockflow/plugin-vector/functions/illustrator/colour-system';
-import { normalizeDocument, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

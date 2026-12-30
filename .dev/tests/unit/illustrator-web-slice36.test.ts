@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { PDFArray, type PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import {
   createDocument,
   defaultAppearance,
@@ -17,6 +16,7 @@ import {
   sliceFromDrag,
   updateSliceOptions,
 } from '@dockflow/plugin-vector/functions/illustrator/web-export';
+import { PDFArray, type PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 
 function linkedDoc() {
   const doc = createDocument('Links');

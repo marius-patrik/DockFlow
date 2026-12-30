@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   addEntry,
@@ -22,7 +23,6 @@ import {
   sortColourTable,
   webSafeEntry,
 } from '@dockflow/plugin-vector/functions/illustrator/web-depth';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

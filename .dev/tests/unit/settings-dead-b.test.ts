@@ -1,5 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  imageWheelZooms,
+  resolveImageCanvasColour,
+} from '@dockflow/plugin-image/functions/image-workspace';
+import {
+  loadVectorPreferences,
+  nudgeDistance,
+  vectorCanvasColor,
+  vectorCanvasCursor,
+} from '@dockflow/plugin-vector/functions/illustrator/preferences';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
+import {
   defaultPreferences as blenderDefaults,
   blenderResolutionScale,
   blenderShowGizmos,
@@ -9,17 +20,6 @@ import {
   DEFAULT_CAD_PREFERENCES,
   snapSketchPoint,
 } from '../../../packages/client/src/lib/cad/customisation';
-import {
-  loadVectorPreferences,
-  nudgeDistance,
-  vectorCanvasColor,
-  vectorCanvasCursor,
-} from '@dockflow/plugin-vector/functions/illustrator/preferences';
-import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
-import {
-  imageWheelZooms,
-  resolveImageCanvasColour,
-} from '@dockflow/plugin-image/functions/image-workspace';
 import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,

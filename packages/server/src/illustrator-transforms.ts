@@ -9,7 +9,10 @@ import {
   normalizeDocument,
   type VectorDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import { recordTransform, transformAgain } from '@dockflow/plugin-vector/functions/illustrator/transform-again';
+import {
+  recordTransform,
+  transformAgain,
+} from '@dockflow/plugin-vector/functions/illustrator/transform-again';
 import {
   applyDialogTransform,
   applyTransformEach,

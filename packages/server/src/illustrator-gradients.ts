@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   addFreeformLine,
   addFreeformPoint,
@@ -29,7 +30,6 @@ import {
   normalizePaint,
   type VectorDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

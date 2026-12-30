@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   createDocument,
   fillItem,
@@ -8,7 +9,6 @@ import {
   type VectorNode,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { parseXmp } from '@dockflow/plugin-vector/functions/illustrator/prepress';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   decodePDFRawStream,
   PDFArray,

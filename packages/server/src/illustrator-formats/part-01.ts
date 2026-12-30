@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/appearance';
 import { hexToCmyk } from '@dockflow/plugin-vector/functions/illustrator/colour';
 import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
@@ -17,7 +18,6 @@ import {
   flattenerDecision,
   normalizePrintSettings,
 } from '@dockflow/plugin-vector/functions/illustrator/print-system';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   appendBezierCurve,
   closePath,

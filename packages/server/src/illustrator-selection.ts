@@ -9,7 +9,10 @@ import {
   snappedMoveDelta,
   toggleAnchorRefs,
 } from '@dockflow/plugin-vector/functions/illustrator/direct-selection';
-import { normalizeDocument, type VectorDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  normalizeDocument,
+  type VectorDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applySavedSelection,
   copyNodes,

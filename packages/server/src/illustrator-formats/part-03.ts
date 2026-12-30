@@ -1,12 +1,16 @@
 /** Part 3 of 3 — split from ../illustrator-formats.ts; entry re-exports all parts. */
 import { gunzipSync, gzipSync } from 'node:zlib';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   exportDxf,
   exportEps,
   importDxf,
   importEps,
 } from '@dockflow/plugin-vector/functions/illustrator/formats';
-import { createDocument, normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  createDocument,
+  normalizeDocument,
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   buildXmp,
   convertColorMode,
@@ -21,7 +25,6 @@ import {
 import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/print-system';
 import { encodeBmp, encodeTga } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
 import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';

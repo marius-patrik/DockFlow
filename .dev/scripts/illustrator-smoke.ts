@@ -17,7 +17,11 @@ import {
   nodeBounds,
   solidPaint,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
-import { exportSvg, importSvg, parsePathData } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import {
+  exportSvg,
+  importSvg,
+  parsePathData,
+} from '@dockflow/plugin-vector/functions/illustrator/svg';
 
 let failures = 0;
 const check = (name: string, ok: boolean) => {
@@ -832,9 +836,15 @@ check(
 );
 
 // Slice 5: brushes, symbols, masks, transparency.
-import { applyBrush, expandStrokeItem } from '@dockflow/plugin-vector/functions/illustrator/brushes';
+import {
+  applyBrush,
+  expandStrokeItem,
+} from '@dockflow/plugin-vector/functions/illustrator/brushes';
 import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
-import { makeClippingMask, makeOpacityMask } from '@dockflow/plugin-vector/functions/illustrator/masks';
+import {
+  makeClippingMask,
+  makeOpacityMask,
+} from '@dockflow/plugin-vector/functions/illustrator/masks';
 import {
   applySymbolismTool,
   placeSymbolInstance,

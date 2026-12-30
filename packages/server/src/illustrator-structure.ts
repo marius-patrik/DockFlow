@@ -1,4 +1,7 @@
-import { artboardGuides, visibleArtboards } from '@dockflow/plugin-vector/functions/illustrator/artboard-view';
+import {
+  artboardGuides,
+  visibleArtboards,
+} from '@dockflow/plugin-vector/functions/illustrator/artboard-view';
 import {
   normalizeDocument,
   type VectorDocument,

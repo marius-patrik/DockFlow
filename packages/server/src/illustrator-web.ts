@@ -1,4 +1,8 @@
-import { remapDocumentColors, usedColors } from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import {
+  remapDocumentColors,
+  usedColors,
+} from '@dockflow/plugin-vector/functions/illustrator/appearance';
 import {
   type ExportFormatRow,
   type ExportHistoryEntry,
@@ -45,7 +49,6 @@ import {
   propertiesSectionsFor,
   WORKSPACE_PRESETS,
 } from '@dockflow/plugin-vector/functions/illustrator/workspace';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import JSZip from 'jszip';
 import { PDFDocument, rgb } from 'pdf-lib';
 import sharp from 'sharp';
