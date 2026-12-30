@@ -14,9 +14,10 @@ directory.
 ## Retention rule
 
 - A plan for BACKLOG or DECISIONS work stays while its PLAN row
-  stays, and its status line names the current PLAN rows and gate
-  (approved, deferred, under review, do-not-implement). PLAN
-  renumbering updates these status lines in the same change.
+  stays, and its status line names the gate (approved, deferred,
+  under review, do-not-implement) and issue. PLAN row numbers are
+  volatile positions and live in PLAN only; plans and this index
+  name the programme or issue, never a row number.
 - A governing contract (database, toolbar, test floor, autonomy,
   release/version, profile and app master plans) stays while it
   governs, and is updated in the same change when reality moves.
@@ -35,30 +36,29 @@ directory.
   into the governing plan first. Docs state what the system is
   and does now, with current facts and next actions.
 
-## Live plans (PLAN rows)
+## Live plans (next actions)
 
-Row numbers are PLAN positions at the last index update
-(2026-12-30, 126 plans retained); PLAN is canonical when
-they move. Every other retained plan is a governing contract or a
-module contract code or requirements link to (complete index
-below); implemented slice plans whose behaviour the requirements
-checklists and master plans carry inline are removed, with
-references stripped in the same change.
+PLAN is canonical for sequencing; this index names each live plan's
+gate and next action. Every other retained plan is a governing
+contract or a module contract code or requirements link to (complete
+index below); implemented slice plans whose behaviour the
+requirements checklists and master plans carry inline are removed,
+with references stripped in the same change.
 
-| Plan | PLAN rows |
+| Plan | Gate / next action |
 | --- | --- |
-| [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | 22, 52 |
-| [autonomy.md](autonomy.md) | 30 |
-| [cordis-plugin-system.md](cordis-plugin-system.md) | 3, 5, 33 |
-| [custom-links.md](custom-links.md) | 48, 103 |
-| [game-dev.md](game-dev.md) | 110-117 |
-| [github-without-gh-cli.md](github-without-gh-cli.md) | 4 |
-| [language-pack-format.md](language-pack-format.md) | 45 |
-| [multipackage-workspace.md](multipackage-workspace.md) | 33 |
-| [museic-signing-renewal.md](museic-signing-renewal.md) | 49 |
-| [project-management.md](project-management.md) | 109 |
-| [update-and-version-switching.md](update-and-version-switching.md) | 96 |
-| [vscode-format-extended.md](vscode-format-extended.md) | 26 |
+| [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | TODO implementation (per-account SSH home, invite links); invite mechanism decision in DECISIONS · Issue #275 |
+| [autonomy.md](autonomy.md) | Governing contract; mutation testing awaits dependency approval (ADR-0038) |
+| [cordis-plugin-system.md](cordis-plugin-system.md) | Approved; per-app plugin extraction, then runtime `.data` drop-ins · Issue #319 |
+| [custom-links.md](custom-links.md) | Approved; copy-link affordances and installed-app verification; signed share links deferred · Issue #507 |
+| [game-dev.md](game-dev.md) | Approval deferred in DECISIONS; do not implement until approved |
+| [github-without-gh-cli.md](github-without-gh-cli.md) | Governing contract for the GitHub connection options (device flow, own OAuth app, PAT) |
+| [language-pack-format.md](language-pack-format.md) | Approved; pack payload/distribution and RTL constituents · Issue #301 |
+| [multipackage-workspace.md](multipackage-workspace.md) | Approved; strangler extraction per app · Issue #319 |
+| [museic-signing-renewal.md](museic-signing-renewal.md) | DECISIONS ceremony: renew free-team signing · Issue #253 |
+| [project-management.md](project-management.md) | Approval deferred in DECISIONS; do not implement until approved |
+| [update-and-version-switching.md](update-and-version-switching.md) | D1 implemented; D2 auto-update defaults approval in DECISIONS · Issue #218 |
+| [vscode-format-extended.md](vscode-format-extended.md) | Governing contract for VS Code format/profile parity constituents |
 
 ## Governing entry points
 

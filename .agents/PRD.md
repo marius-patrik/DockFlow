@@ -137,7 +137,7 @@ indication, consistently across the whole UI (ADR-0010).
 | Stacking themes and profiles (ADR-0024): a profile is a resource pack of YAML layers in `.data/resourcepacks/<pack>/` (languages/layouts/profiles/icons/themes); built-in packs are Dockflow, VS Code (Dark/Light Modern layers), Claude, ChatGPT, macOS, Windows, Windows XP, and Zed, with no profile special-case components — general customisation options only. Ordered stack editor, settings scoped per profile (switching restores each profile's own settings), folder/zip import-export, VS Code theme import, icon packs/mappings/custom SVG uploads | partial (built and smoke/headless verified; data/profiles folder mirroring awaits a server restart on the serving host) |
 | Density (compact/comfortable/spacious) scales rows, controls, menus, tables, and bars; the accent colour derives primary/ring/tints/selection | done |
 | Animated icons wherever an equivalent exists, parent-hover trigger, reduced-motion support, `appearance.animateIcons` toggle; three adjustable icon-size tokens | done |
-| Languages EN/CS/SK (i18next, `packages/client/src/i18n/` today) with a language-button location setting. Language packs as runtime-editable locale files inside resource packs are approved direction for later (§10) | done; pack migration planned |
+| Languages EN/CS/SK (i18next, `packages/client/src/i18n/`) with a language-button location setting; runtime-editable language packs inside resource packs (ICU MessageFormat, import/export, installed-pack layering, `packages/client/src/lib/language-pack/`) | partial (pack payload/distribution and RTL constituents remain in PLAN) |
 | Appearance owns all appearance settings (layout and appearance sections, profiles and themes, theme variables, pinned panels, window rules, shell-layout editing); Preferences owns everything else. The partition is total and disjoint — no setting appears in both. The preferences system is schema-driven (`settings.yaml`) with a custom renderer, in-panel section navigation, JSON view, rebindable keybindings, pinned editor, and theme editor; sections load lazily so panels open instantly | done |
 | Context menu fully customisable per target type (show/hide/rename/reorder/regroup, submenu structure, custom command/panel/file/URL/shell actions) via Preferences → Context menu and the stackable `context-menu.yaml` resource-pack layer; clipboard actions always render at the root | done |
 | Revisioned save queue for Document/Diagram/Preferences/Layout (single-flight, coalescing, delete tombstone), optimistic concurrency on whole-record saves, per-account mirrors with account-epoch guards, vault lock epoch, deterministic shell-layout ids (ADR-0027) | done |
@@ -472,8 +472,9 @@ whois, account switching, Tailnet Lock status, route-approval readout,
 SSH-server toggle, daemon health warnings, certificate domains, and
 per-peer connection detail (direct/DERP/traffic/last-seen). Anyone
 running Dockflow can open it on any of their tailnet devices. Contract
-`.agents/notes/plans/remote-tailscale.md`, ADR-0032. A host-update
-mechanism is under review (§10).
+`.agents/notes/plans/remote-tailscale.md`, ADR-0032. Host update:
+manifest signing reuses the shipped client updater key (implemented);
+auto-update defaults are the open DECISIONS approval (§10).
 
 ### 5.23 Appearance, Preferences, and Layout editor — done
 
@@ -527,10 +528,11 @@ each user's optional action.
 
 Social sign-in uses the services' APIs, not only authentication:
 
-- **GitHub** supports all connection options as direction: the `gh`
-  CLI device flow (live today, no OAuth app needed), an own OAuth app
-  (provider wired with service scopes and account linking, enabled by
-  host configuration), and a personal access token option (TODO).
+- **GitHub** supports all connection options: the `gh` CLI device
+  flow (live, no OAuth app needed), an own OAuth app (provider wired
+  with service scopes and account linking, enabled by host
+  configuration), and a personal access token pasted into the connect
+  dialog.
 - **Google** (Drive/Calendar/Gmail read scopes) and **Apple**
   providers are wired and enabled by host configuration; both are
   deferred direction (§10). Apple sign-in additionally requires a paid
@@ -567,7 +569,15 @@ bundle. There are no performance budgets — arbitrary numbers are the
 wrong target; the requirement is to do the best, measure, and report
 real numbers. Dragging writes to the DOM per frame and commits state
 once on release; settings subscriptions are per-key; list rows are
-memoized; server search is debounced.
+memoized; server search is debounced. Verification measures input
+latency first (`.dev/scripts/latency-check.ts`: palette keystroke,
+panel open, tab switch, settings section, frame trace, CLS — every
+planned sample must be observed, and panel samples count only when
+the panel host rendered selected), asserts shell spacing headlessly
+per profile (`.dev/scripts/geometry-probe-headless.ts`: junction
+spacing on the token, main-card inset, dock offset, rail pitch), and
+asserts every panel renders signed in from its own host
+(`.dev/scripts/e2e-flow.ts`).
 
 ## 10. Direction and scope boundaries
 
@@ -575,25 +585,28 @@ TODO holds everything except editor parity checklist work and explicitly later w
 list itself lives in `.agents/PLAN.md`; this section records the
 product direction that list implements.
 
-- **TODO sequence:** the human-run first-success check, auth/secrets
-  foundations, database-foundations wiring (workspace tenancy,
-  identity, search projection, and the contracts in
-  `.agents/notes/plans/database-contracts.md`) and the remaining
-  non-editor-parity programmes in PLAN order. Editor parity
-  checklists in `.agents/notes/requirements/` remain the record for
-  the BACKLOG parity rows.
-- **Under review, approval deferred:** the Cordis plugin system (each
-  plugin package removable, disableable, and addable at runtime, one
-  manifest projecting its surfaces, typed services and events, core
-  booting with any or all plugins absent), the multipackage tree,
-  deep links, and a host-update mechanism. Planning for these is
-  review material, not implementation approval.
-- **Later direction:** a Project Management app, game development,
-  full MIDI parity, a companion browser extension, language packs as
-  runtime-editable locale files in resource packs, per-user API keys
-  in the Keychain (§6), GitHub personal-access-token connection (§7),
-  and a hosted Dockflow instance as a future option behind the
-  self-hosting primary (§2).
+- **TODO sequence:** gate audits by rule family, database constituents
+  in dependency order, production serving and image fidelity, plugin
+  extraction per plugin, core extraction per import domain, then
+  language/RTL and collaboration constituents, in PLAN order. Editor
+  parity checklists in `.agents/notes/requirements/` remain the
+  record for the BACKLOG parity rows.
+- **Approved, landing:** the Cordis plugin system and multipackage
+  tree (each plugin package removable, disableable, and addable at
+  runtime, one manifest projecting its surfaces, typed services and
+  events, core booting with any or all plugins absent; facade in
+  `packages/lib/src/plugin/`, extraction per app in PLAN order,
+  runtime `.data` drop-ins next), deep links (`dockflow://`
+  action/resource links against the current host, write confirmation
+  default on; signed share links wait for the invite/host-login
+  rethink), language packs (runtime-editable locale files,
+  compile-free), and host update (manifest signing implemented;
+  auto-update defaults are the open DECISIONS approval).
+- **Later direction:** a Project Management app and game development
+  (approval deferred in DECISIONS), full MIDI parity, a companion
+  browser extension, per-user API keys in the Keychain (§6), and a
+  hosted Dockflow instance as a future option behind the self-hosting
+  primary (§2).
 - **Deferred sign-in:** Google and Apple sign-in stay deferred (§7);
   GitHub keeps all options.
 - **Access model:** host login is the gate; anyone-invites are not
