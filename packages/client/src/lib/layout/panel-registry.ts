@@ -212,7 +212,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   blender: {
     id: 'blender',
     titleKey: 'blender',
-    loader: () => import('@/panels/BlenderPanel').then((m) => ({ default: m.BlenderPanel })),
+    loader: () =>
+      import('@/store/register-3d-host')
+        .then(() => import('@dockflow/plugin-3d/components/BlenderPanel'))
+        .then((m) => ({ default: m.BlenderPanel })),
     loadingLabel: 'Loading 3D Model…',
   },
   kicad: {
@@ -505,7 +508,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     import('@/store/register-pcb-host').then(
       () => import('@dockflow/plugin-pcb/components/KicadPanel'),
   cad: () => import('@/panels/CadPanel'),
-  blender: () => import('@/panels/BlenderPanel'),
+  blender: () =>
+    import('@/store/register-3d-host').then(
+      () => import('@dockflow/plugin-3d/components/BlenderPanel'),
+    ),
   sheet: () =>
     import('@/store/register-sheet-host').then(
       () => import('@dockflow/plugin-sheet/components/SheetPanel'),

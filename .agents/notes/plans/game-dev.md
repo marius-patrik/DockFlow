@@ -29,7 +29,7 @@ Verified in the current checkout (`dev`, 2026-12-28):
 
 | Capability | Existing base | Game-dev use |
 |---|---|---|
-| 3D scene/render | `three`, `@react-three/fiber`, `@react-three/drei`, `packages/client/src/panels/BlenderPanel.tsx` | viewport, play-in-editor, scene preview |
+| 3D scene/render | `three`, `@react-three/fiber`, `@react-three/drei`, `plugins/3d/components/BlenderPanel.tsx` | viewport, play-in-editor, scene preview |
 | 3D modelling | `packages/client/src/lib/blender/*`: mesh operators, sculpt, UV, materials, shader nodes, geometry nodes | props, characters, environments |
 | Rig/animation | armature, constraints, animation, particles, physics modules | skeletal animation, VFX, simulation authoring |
 | 3D interchange | `export-gltf.ts`, `import-gltf.ts` | canonical runtime asset format |

@@ -250,7 +250,18 @@ access, account erasure, workspace invites, remote servers, Monaco
 JSON values) reach the panel through a typed preferences-host
 registry the client registers before the panel, appearance surface
 or settings button loads, and shell edit mode/auth dialog come
-from the lib shell host. Client preferences inventory 22 → 0. Document functions tranche
+from the lib shell host. Client preferences inventory 22 → 0. 3d panel tranche
+(2026-12-30) moved the BlenderPanel + object/scene properties +
+panel types + toolbar hook and components/blender (40 files) into
+`plugins/3d` (`@dockflow/plugin-3d`) importing `@dockflow/lib/...`
+directly (shell ColorPicker/FormErrorSummary/NumericInput/
+PanelSidebar/PanelStates/ui button/input/progress, account-mirror,
+caught-error, account-locale, form-errors, theme, toolbar and
+content-keys already live in `packages/lib`); session and the typed
+blender tRPC API (88 procedures: 4 queries, 84 mutations, names
+asserted at registration) reach the panel through a typed 3d-host
+registry the client registers before the panel loads. Client 3d
+inventory 45 → 0. Document functions tranche
 (2026-12-30) moved lib/document (89 files) + document-outline +
 markdown/split-markdown-blocks +
 document-collaboration-client/connect-document-collaboration

@@ -1,12 +1,29 @@
 {
   "dependencies": {
     "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5",
     "three": "^0.180.0"
   },
   "devDependencies": {
     "@types/three": "^0.180.0"
   },
   "exports": {
+    "./components/*": {
+      "default": "./components/*.tsx",
+      "types": "./components/*.tsx"
+    },
+    "./components/blender/*": {
+      "default": "./components/blender/*.tsx",
+      "types": "./components/blender/*.tsx"
+    },
+    "./components/3d-host/*": {
+      "default": "./components/3d-host/*.ts",
+      "types": "./components/3d-host/*.ts"
+    },
     "./functions/*": {
       "default": "./functions/*.ts",
       "types": "./functions/*.ts"
@@ -78,6 +95,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "components",
     "functions"
   ],
   "license": "AGPL-3.0-only",

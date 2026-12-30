@@ -317,6 +317,8 @@ describe('account mirror scoping (§12)', () => {
       writeClient,
     ]);
     expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([writeClient]);
+    expect(mirrorImports('plugins/vector/components/illustrator-state.ts')).toEqual([read, write]);
+    expect(mirrorImports('plugins/3d/components/BlenderPanel.tsx')).toEqual([write]);
     expect(mirrorImports('packages/lib/src/settings-history/settings-history-store.ts')).toEqual([
       '../account-mirror/read-scoped-mirror:readScopedMirror',
       '../account-mirror/write-scoped-mirror:writeScopedMirror',

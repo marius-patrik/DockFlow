@@ -58,6 +58,7 @@ export const GATED_SCOPES: string[] = [
 export const KNOWN_FINDINGS: Record<string, number> = {};
 /** Scopes migrated to the highlight token; the gate enforces these. */
   'packages/client/src/components/',
+  'plugins/3d/components/blender/',
   'plugins/forge/components/',
 
 const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];

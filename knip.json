@@ -224,8 +224,8 @@
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/3d": {
-      "entry": ["functions/*.ts"],
-      "project": ["functions/**/*.ts"]
+      "entry": ["components/BlenderPanel.tsx", "functions/*.ts"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     },
     "plugins/preferences": {
       "entry": ["components/SettingsPanel.tsx", "components/SettingsButton.tsx", "functions/*.ts"],

@@ -87,9 +87,11 @@ describe('package inventory over the real client tree', () => {
       // appearance, diagram, forge, git, layout, pcb, sheet, terminal and vector are fully extracted:
       // appearance, diagram, forge, git, keychain, layout, pcb, sheet, terminal and vector are fully extracted:
       // appearance, diagram, forge, git, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
+      // 3d, appearance, diagram, forge, git, keychain, layout, pcb, preferences, sheet, terminal and vector are fully extracted:
       // no client file maps to them any more.
       ...PLUGIN_NAMES.filter(
         (name) =>
+          name !== '3d' &&
           name !== 'appearance' &&
           name !== 'diagram' &&
           name !== 'forge' &&

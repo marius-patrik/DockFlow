@@ -12,7 +12,7 @@ import {
 import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { RenderProperties } from '../../../packages/client/src/components/blender/RenderProperties';
+import { RenderProperties } from '../../../plugins/3d/components/blender/RenderProperties';
 
 describe('blender rendering & compositor', () => {
   test('normalize repairs junk and defaults compositor', () => {
