@@ -31,6 +31,7 @@ import {
 } from '@/lib/illustrator/gradients';
 import { nodeBounds, nodeSubpaths, solidPaint, type VectorDocument } from '@/lib/illustrator/model';
 import { scissorsCut } from '@/lib/illustrator/path-ops';
+import { resolveVectorCornerRadius } from '@/lib/illustrator/resolve-vector-corner-radius';
 import {
   copyNodes,
   flattenNodes,
@@ -92,6 +93,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
     editGroup,
     addText,
     addTextOnPath,
+    vectorPrefs,
   } = prev;
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
@@ -698,7 +700,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
         shapeSpec: {
           kind: ToolKind[tool] ?? 'rectangle',
           sides: tool === 'star' ? 5 : 6,
-          cornerRadius: 16,
+          cornerRadius: resolveVectorCornerRadius(vectorPrefs),
         },
         lastPoint: point,
       };
