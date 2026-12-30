@@ -22,3 +22,4 @@ export interface SmartPlaylistBuilderProps {
   onPreview: (rules: SmartPlaylistRules) => Promise<number>;
   onCancel: () => void;
 }
+export { MusicSmartPlaylistBuilder } from './music-smart-playlist-builder';

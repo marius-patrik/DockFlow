@@ -56,18 +56,21 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { blankDiagram } from '@/components/flow/blank-diagram';
+import { getDiagramHost } from '../diagram-host/get-diagram-host';
 import { DiagramLoading } from '../flow/DiagramLoading';
+import {
+  blankDiagram,
+  isUntouchedBlank,
+  isUntouchedSample,
+  loadLocalDiagrams,
+  newDiagramKey,
+  saveLocalDiagrams,
+} from '../flow/diagram-storage';
 import { DiagramCommentsDialog } from '../flow/diagram-comments-dialog';
 import type { DiagramItem } from '../flow/diagram-item';
 import { DiagramTemplateGallery } from '../flow/diagram-template-gallery';
-import { isUntouchedBlank } from '@/components/flow/is-untouched-blank';
-import { isUntouchedSample } from '@/components/flow/is-untouched-sample';
 import { loadDiagramMode } from '../flow/load-diagram-mode';
-import { loadLocalDiagrams } from '@/components/flow/load-local-diagrams';
-import { newDiagramKey } from '@/components/flow/new-diagram-key';
 import { renderDiagramSvg } from '../flow/render-diagram-svg';
-import { saveLocalDiagrams } from '@/components/flow/save-local-diagrams';
 import { storeDiagramMode } from '../flow/store-diagram-mode';
 import { useDiagramExport } from '../flow/use-diagram-export';
 import { useFlowContributions } from '../flow/use-flow-contributions';

@@ -146,13 +146,14 @@ export const blenderRouter = t.router({
           document: defaultSceneDocument(),
         })
         .returning();
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'blender',
-        sourceId: row?.id,
-        name: row?.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      return toClient(row as typeof blenderScenes.$inferSelect);
+      return toClient(row);
     }),
   save: protectedProcedure
     .input(
@@ -177,13 +178,14 @@ export const blenderRouter = t.router({
         })
         .where(and(eq(blenderScenes.id, input.id), eq(blenderScenes.userId, ctx.session.user.id)))
         .returning();
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'blender',
-        sourceId: row?.id,
-        name: row?.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      return toClient(row as typeof blenderScenes.$inferSelect);
+      return toClient(row);
     }),
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))

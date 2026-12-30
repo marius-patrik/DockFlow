@@ -5,7 +5,8 @@ import type { KeychainItemCursor } from './encode-keychain-item-cursor';
  * cursors fail closed with a named error — never a silent restart
  * from the first page, which would re-deliver rows as if new.
  */
-export function decodeKeychainItemCursor(value: string): KeychainItemCursor {
+export function decodeKeychainItemCursor(value: string | undefined): KeychainItemCursor | null {
+  if (!value) return null;
   let parsed: unknown;
   try {
     parsed = JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));

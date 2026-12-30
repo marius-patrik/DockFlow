@@ -34,3 +34,8 @@ export const MODERN_FUNCTIONS = [
   'SEQUENCE',
   'RANDARRAY',
 ];
+
+export { checkAccessibility } from './check-accessibility';
+export { checkCompatibility } from './check-compatibility';
+export { inspectWorkbook } from './inspect-workbook';
+export { removePersonalInfo } from './remove-personal-info';

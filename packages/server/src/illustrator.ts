@@ -194,13 +194,14 @@ export const illustratorRouter = t.router({
           document: normalizeDocument(input.document),
         })
         .returning();
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'vector',
-        sourceId: row?.id,
-        name: row?.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   update: protectedProcedure
     .input(

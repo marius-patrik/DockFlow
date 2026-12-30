@@ -60,3 +60,13 @@ export interface SubtotalOptions {
   pageBreakBetween?: boolean | undefined;
   summaryBelow?: boolean | undefined;
 }
+
+export { applySubtotals } from './apply-subtotals';
+export { autoOutline } from './auto-outline';
+export { clearOutline } from './clear-outline';
+export { groupRange } from './group-range';
+export { removeSubtotals } from './remove-subtotals';
+export { setGroupCollapsed } from './set-group-collapsed';
+export { setOutlineSettings } from './set-outline-settings';
+export { showOutlineLevel } from './show-outline-level';
+export { ungroupRange } from './ungroup-range';

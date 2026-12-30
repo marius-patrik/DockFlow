@@ -1,1 +1,2 @@
-export const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
+/** Canonical implementation lives in ./lazy-editors (host loaders). */
+export { prefetchProfileEditor } from './lazy-editors';

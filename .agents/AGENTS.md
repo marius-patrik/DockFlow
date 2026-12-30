@@ -8,7 +8,7 @@ updated: 2026-12-29
 
 # AGENTS.md — Dockflow
 
-**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; work list = GitHub issues; the maintainer's verbatim asks = `.agents/requests/`; detailed plans = `.agents/plans/`; task brief template = `.agents/templates/`; skills = `.agents/skills/`; agent definitions = `.agents/agents/`; decisions, plans, requests and requirements live directly under `.agents/`, and area notes live in `.agents/notes/` (e.g. `.agents/notes/resourcepacks.md`) — never as an `AGENTS.md` inside a data/resource-pack folder. Secrets/personal data stay out.
+**Self-maintaining:** this file holds binding rules only; every agent updates it in the same change when a rule, convention or gotcha changes, replacing stale lines so it stays short, accurate and positive-only. Product = `.agents/PRD.md`; work list = GitHub issues; the maintainer's verbatim asks = GitHub request issues (`.github/ISSUE_TEMPLATE/request.yml`), never request files; detailed plans = `.agents/plans/`; task brief template = `.agents/templates/`; skills = `.agents/skills/`; agent definitions = `.agents/agents/`; decisions, plans and requirements live directly under `.agents/`, and area notes live in `.agents/notes/` (e.g. `.agents/notes/resourcepacks.md`) — never as an `AGENTS.md` inside a data/resource-pack folder. Secrets/personal data stay out.
 
 ## What this is
 
@@ -220,10 +220,13 @@ Bun, React 19, TypeScript, Rsbuild, Tauri (native builds need a Rust toolchain; 
   Fusion OCCT worker. Document includes code mode + content
   controls (module requirements `document-code-merge.md`,
   `document-content-controls.md` in `.agents/requirements/`).
-- **Record the maintainer's Dockflow messages verbatim**:
-  every Dockflow-related message from the maintainer appended same-turn to
-  `.agents/requests/YYYY-MM-DD.md` (format + redaction rules in its
-  README; skill `record_dockflow_requests`). Source of truth for asks.
+- **Record the maintainer's requests as issues, not files**:
+  every Dockflow request from the maintainer becomes a GitHub issue from
+  the request template (`.github/ISSUE_TEMPLATE/request.yml`): the
+  verbatim field holds his exact words with the date and is never
+  edited, interpretation is stated separately, secrets are redacted and
+  the redaction noted (skill `record-requests`). Source of truth for
+  asks.
 - Dockflow-owned repo config/data is YAML (profile layers ship
   `context-menu.yaml`/`keybindings.yaml`);
   tool-mandated JSON stays (`.agents/plans/yaml-swap.md`).

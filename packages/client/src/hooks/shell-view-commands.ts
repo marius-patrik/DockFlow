@@ -1,3 +1,13 @@
+import { EDITOR_GROUP_LAYOUTS } from '@dockflow/plugin-code/functions/editor-group-layout';
+import { EDITOR_ACTION_COMMANDS } from '@dockflow/plugin-code/functions/editor-actions';
+import { runEditorAction } from '@dockflow/plugin-code/functions/editor-actions';
+import { toggleEditorViewSetting } from '@dockflow/plugin-code/functions/editor-options/toggle-editor-view-setting';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { SNIPPETS_PATH } from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
+import { SNIPPETS_TEMPLATE } from '@dockflow/plugin-code/functions/snippets/parse-code-snippets';
+import { parseWorkspaceTasks } from '@dockflow/plugin-code/functions/tasks/parse-workspace-tasks';
+import { WORKSPACE_SYMBOL_QUERY } from '@dockflow/plugin-code/functions/symbols/parse-workspace-symbol-results';
+import { parseWorkspaceSymbolResults } from '@dockflow/plugin-code/functions/symbols/parse-workspace-symbol-results';
 import { requestLineReveal } from '../lib/request-line-reveal';
 /**
  * Shell view/help/file/terminal commands, registered by DockflowShell in App.tsx after the window commands. Split from App.tsx; registration order preserved.

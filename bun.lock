@@ -208,6 +208,7 @@
         "@dockflow/plugin-vector": "workspace:*",
         "@mercuryworkshop/wisp-js": "^0.5.4",
         "@modelcontextprotocol/server": "2.6.0",
+        "@napi-rs/canvas": "^1.0.13",
         "@noble/ciphers": "^2.5.0",
         "@noble/hashes": "^2.5.1",
         "@parcel/watcher": "^2.6.0",

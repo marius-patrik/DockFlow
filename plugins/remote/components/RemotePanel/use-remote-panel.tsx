@@ -11,10 +11,12 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
 import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
+import { useTRPCClient } from '@/lib/trpc';
 
 export function useRemotePanel() {
   const { t } = useTranslation();
   const trpc = getRemoteHost().useRemoteApi();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session } = getRemoteHost().useSession();
   const [authKey, setAuthKey] = useState('');

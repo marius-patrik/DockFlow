@@ -1,1 +1,2 @@
-export const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
+/** Canonical implementation lives in ./lazy-editors (host loaders). */
+export { prefetchThemeEditor } from './lazy-editors';

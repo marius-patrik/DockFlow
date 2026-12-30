@@ -161,8 +161,9 @@ export const musicSocialShareInteractionProcedures = {
             source: 'shared',
           })
           .returning();
-        byKey.set(keyOf(snapshot.title, snapshot.artist), inserted?.id);
-        ids.push(inserted?.id);
+        if (!inserted) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+        byKey.set(keyOf(snapshot.title, snapshot.artist), inserted.id);
+        ids.push(inserted.id);
         added++;
       }
       let playlistId: number | null = null;
@@ -171,7 +172,7 @@ export const musicSocialShareInteractionProcedures = {
           .insert(musicPlaylists)
           .values({ userId: me, name: row.title, trackIds: ids })
           .returning();
-        playlistId = playlist?.id;
+        playlistId = playlist?.id ?? null;
       }
       return { added, reused: ids.length - added, playlistId, trackIds: ids };
     }),

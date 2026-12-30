@@ -1,4 +1,4 @@
-import type { LayoutNode } from './types';
+import type { LayoutNode } from '@dockflow/lib/declarative-layout/types';
 
 /**
  * Edit mode on the declarative tree: pure, immutable operations

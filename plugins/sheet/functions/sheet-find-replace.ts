@@ -76,3 +76,8 @@ export interface SheetGoToSpecialResult {
   refs: string[];
   range?: SheetGoToTarget['range'] | undefined;
 }
+
+export { findInWorkbook } from './find-in-workbook';
+export { goToSpecial } from './go-to-special';
+export { replaceInWorkbook } from './replace-in-workbook';
+export { resolveGoTo } from './resolve-go-to';

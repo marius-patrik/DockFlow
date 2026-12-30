@@ -8,6 +8,7 @@ import { protectedProcedure, t } from '../procedure';
 import { requireDb } from '../require-db';
 import { partsInput, roleInput } from './agent-inputs';
 import { agentPage } from './agent-page';
+import { allocateAgentSeq } from './allocate-agent-seq';
 import { allocateAgentSeqs } from './allocate-agent-seqs';
 import { clampReadSeq } from './clamp-read-seq';
 import { ensureAgentSeq } from './ensure-agent-seq';

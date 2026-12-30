@@ -88,7 +88,7 @@ export interface BrowserMutationProcedure<Output> {
  * router at registration (client store/register-browser-host). */
 export interface BrowserOutputs {
   history: {
-    list: BrowserHistoryEntry[];
+    list: { items: BrowserHistoryEntry[]; nextCursor: string | null };
     add: BrowserHistoryEntry;
     remove: BrowserOk;
     clear: BrowserOk;
@@ -100,7 +100,7 @@ export interface BrowserOutputs {
     remove: BrowserOk;
   };
   downloads: {
-    list: BrowserDownload[];
+    list: { items: BrowserDownload[]; nextCursor: string | null };
     create: { id: number; filename: string; path: string; sizeBytes: number };
     remove: BrowserOk;
   };

@@ -1,3 +1,4 @@
+import { allocateAgentSeqs } from '../../packages/server/src/agent/allocate-agent-seqs';
 /**
  * DB wiring integration suite (issues #296/#297/#298/#323): nodes
  * backfill, blob upload + GC, idempotency expiry sweep, chat seq

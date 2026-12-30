@@ -95,3 +95,11 @@ export interface ProjectColumn {
   color: string;
   items: ProjectItem[];
 }
+export { fieldValueOf } from '../../../packages/lib/src/github-projects';
+export { boardGroupField } from '../../../packages/lib/src/github-projects';
+export { groupItemsBySingleSelect } from '../../../packages/lib/src/github-projects';
+export { parseSingleSelectOptions } from '../../../packages/lib/src/github-projects';
+export { projectProgress } from '../../../packages/lib/src/github-projects';
+export { roadmapBuckets } from '../../../packages/lib/src/github-projects';
+export { roadmapField } from '../../../packages/lib/src/github-projects';
+export { filterProjectItems } from '../../../packages/lib/src/github-projects';

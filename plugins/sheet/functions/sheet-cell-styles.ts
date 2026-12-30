@@ -102,3 +102,10 @@ export interface MergeReport {
   overwritten: string[];
   renamed: { from: string; to: string }[];
 }
+
+export { cellStyleFromSelection } from './cell-style-from-selection';
+export { cellStyleCatalogue } from './sheet-cell-styles-cell-style-catalogue';
+export { deleteCellStyle } from './sheet-cell-styles-delete-cell-style';
+export { duplicateCellStyle } from './sheet-cell-styles-duplicate-cell-style';
+export { mergeCellStyles } from './sheet-cell-styles-merge-cell-styles';
+export { upsertCellStyle } from './sheet-cell-styles-upsert-cell-style';
