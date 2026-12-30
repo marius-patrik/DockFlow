@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { runCommandById } from '@/lib/keybindings';
 import { openPanel, type PanelId } from '@/lib/layout';
 import { runActiveToolbarAction } from '@/lib/toolbar';
@@ -50,6 +52,7 @@ export function McpUiCommandHost() {
               result = runActiveToolbarAction(command.target) ? 'ran' : 'unknown-action';
             }
           } catch (error) {
+            reportCaughtError('run mcp ui command', error);
             result = `error: ${error instanceof Error ? error.message : String(error)}`;
           }
           await client.mcp.ackUiCommand.mutate({ id: command.id, result });
@@ -63,7 +66,7 @@ export function McpUiCommandHost() {
         schedule();
       }
     };
-    void poll();
+    fireAndForget('poll mcp ui commands', poll());
     return () => {
       cancelled = true;
       if (timer) clearTimeout(timer);

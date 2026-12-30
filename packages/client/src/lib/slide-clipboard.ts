@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { SLIDE_FONT_SIZE } from './slide-font';
 import {
   makeSlideShape,
@@ -51,7 +52,12 @@ export function parseClipboardPayload(text: string): SlideClipboardPayload | nul
   try {
     const parsed = slideClipboardPayloadSchema.safeParse(JSON.parse(text.slice(MARKER.length)));
     return parsed.success ? parsed.data : null;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse slide clipboard payload',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return null;
   }
 }

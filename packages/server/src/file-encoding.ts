@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * File text encodings for the editor encoding picker (VS Code parity
  * slice 6, general customisation). Server-side only: files.read decodes
@@ -48,7 +49,12 @@ export function detectFileEncoding(buffer: Buffer): FileEncoding {
   try {
     new TextDecoder('utf-8', { fatal: true }).decode(buffer);
     return 'utf8';
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'detect file encoding in file encoding',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return 'windows1252';
   }
 }

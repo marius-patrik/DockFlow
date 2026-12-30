@@ -268,7 +268,7 @@ const AccordionGallery = ({
             </span>
             {showLabels && (
               <span
-                className="pointer-events-none absolute bottom-5 left-5 right-5 z-[2] flex items-center gap-3"
+                className="pointer-events-none absolute bottom-5 start-5 end-5 z-[2] flex items-center gap-3"
                 aria-hidden="true"
               >
                 <span

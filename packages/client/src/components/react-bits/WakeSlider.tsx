@@ -259,7 +259,7 @@ const WakeSlider: React.FC<WakeSliderProps> = ({
       </div>
       {showValue ? (
         <span
-          className="min-w-[3ch] text-right text-[13px] tabular-nums font-[550] tracking-[-0.025em] [color:var(--ws-fill)] opacity-[0.86]"
+          className="min-w-[3ch] text-end text-[13px] tabular-nums font-[550] tracking-[-0.025em] [color:var(--ws-fill)] opacity-[0.86]"
           aria-hidden="true"
         >
           {format(value)}

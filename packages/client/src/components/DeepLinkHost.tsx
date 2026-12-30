@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { classifyDeepLink } from '@/lib/deep-links/classify-deep-link';
 import { parseDockflowLink } from '@/lib/deep-links/parse-dockflow-link';
@@ -82,17 +83,17 @@ export function DeepLinkHost() {
     const handlerLink = new URLSearchParams(window.location.search).get('deepLink');
     if (handlerLink) {
       window.history.replaceState(null, '', '/');
-      void run(handlerLink);
+      fireAndForget('open deep link', run(handlerLink));
     } else if (window.location.pathname.startsWith('/link/')) {
       const raw = `${window.location.pathname}${window.location.search}`;
       window.history.replaceState(null, '', '/');
-      void run(raw);
+      fireAndForget('open deep link', run(raw));
     } else if (window.location.pathname === '/link-handler') {
       // web+dockflow handler fallback: open inside this client,
       // against the current host; a missing/garbled url refuses.
       const raw = new URLSearchParams(window.location.search).get('url') ?? '';
       window.history.replaceState(null, '', '/');
-      void run(raw);
+      fireAndForget('open deep link', run(raw));
     }
     let unlistenNative: (() => void) | undefined;
     if (detectShellKind() === 'native') {
@@ -104,7 +105,7 @@ export function DeepLinkHost() {
           import('@tauri-apps/api/core'),
         ]);
         unlistenNative = await listen<string>('dockflow:deep-link', (event) => {
-          void run(event.payload);
+          fireAndForget('open deep link', run(event.payload));
         });
         const pending = await invoke<string[]>('take_pending_deep_links');
         for (const raw of pending) void run(raw);

@@ -15,6 +15,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { useTRPC } from '@/lib/trpc';
 import {
   normalizeOpenWithOptions,
@@ -88,7 +89,10 @@ export function VideoOpenSection({
     });
 
   const inspectFile = async (path: string) => {
-    const result = await inspect.mutateAsync({ path }).catch(() => null);
+    const result = await inspect.mutateAsync({ path }).catch((error) => {
+      reportCaughtError('inspect video file', error);
+      return null;
+    });
     if (result && result.state !== 'ok') toast.add({ title: result.message });
     return result;
   };
@@ -246,7 +250,9 @@ export function VideoOpenSection({
                 size="default"
                 key={item.target}
                 type="button"
-                className={`flex w-full px-2 py-1 text-left text-sm hover:bg-accent ${index === queueIndex ? 'bg-accent font-medium' : ''}`}
+                aria-current={index === queueIndex || undefined}
+                data-highlight-active={index === queueIndex || undefined}
+                className={`flex w-full px-2 py-1 text-left text-sm hover:bg-accent ${index === queueIndex ? 'font-medium' : ''}`}
                 onClick={() => onPlayQueueIndex(index)}
               >
                 <span className="truncate">{item.title}</span>

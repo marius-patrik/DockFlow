@@ -21,6 +21,7 @@ import type {
   Vec2,
   Vec3,
 } from '@/lib/blender/scene-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 
 /** Image data-blocks + texture paint slots (slice 23, §8):
  * generate/upload images, edit colour space / alpha /
@@ -148,14 +149,17 @@ export function ImagePaintProperties({
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            void file.arrayBuffer().then((buffer) => {
-              const bytes = new Uint8Array(buffer);
-              let binary = '';
-              for (let i = 0; i < bytes.length; i += 0x8000) {
-                binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-              }
-              onImageUpload(file.name.replace(/\.[^.]+$/, ''), btoa(binary));
-            });
+            fireAndForget(
+              'load Blender paint image',
+              file.arrayBuffer().then((buffer) => {
+                const bytes = new Uint8Array(buffer);
+                let binary = '';
+                for (let i = 0; i < bytes.length; i += 0x8000) {
+                  binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+                }
+                onImageUpload(file.name.replace(/\.[^.]+$/, ''), btoa(binary));
+              }),
+            );
             e.target.value = '';
           }}
         />

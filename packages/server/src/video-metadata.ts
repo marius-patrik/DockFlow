@@ -22,6 +22,7 @@ import {
   serializeLibraryExport,
   verifyChecksum,
 } from '@dockflow/client/lib/video-metadata';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -88,7 +89,14 @@ async function ownedItems(userId: string): Promise<LibraryRow[]> {
 async function guardedFile(relPath: string): Promise<string> {
   const { abs } = resolveWorkspacePath(relPath);
   await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-  const info = await stat(abs).catch(() => null);
+  const info = await stat(abs).catch((error: unknown) => {
+    ignoreCaughtError(
+      'guarded file in video metadata',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
   if (!info?.isFile())
     throw new TRPCError({ code: 'NOT_FOUND', message: `No such file: ${relPath}` });
   return abs;
@@ -112,7 +120,14 @@ export async function thumbnailFor(
     .digest('hex')
     .slice(0, 32);
   const cachePath = path.join(THUMB_DIR, `${key}.jpg`);
-  const existing = await stat(cachePath).catch(() => null);
+  const existing = await stat(cachePath).catch((error: unknown) => {
+    ignoreCaughtError(
+      'thumbnail for in video metadata',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
   if (existing && existing.size > 0) return { cachePath, cached: true };
   const atSec = durationSec && durationSec > 2 ? Math.min(durationSec * 0.1, durationSec - 1) : 0;
   const result = await run(
@@ -201,13 +216,27 @@ export const videoMetadataProcedures = {
     const probe = await probeMedia(abs);
     const embedded = probe.streams.filter((s) => s.attachedPic);
     const folder = path.dirname(abs);
-    const files = await readdir(folder).catch(() => [] as string[]);
+    const files = await readdir(folder).catch((error: unknown) => {
+      ignoreCaughtError(
+        'embedded in video metadata',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return [] as string[];
+    });
     const candidates = rankPosterCandidates(path.basename(abs), files);
     const best = candidates[0] ?? null;
     let folderArt: { fileName: string; dataUrl: string } | null = null;
     if (best) {
       const artAbs = path.join(folder, best);
-      const info = await stat(artAbs).catch(() => null);
+      const info = await stat(artAbs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'files in video metadata',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (info && info.size <= MAX_IMAGE_BYTES) {
         const ext = path.extname(best).toLowerCase();
         const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
@@ -231,7 +260,14 @@ export const videoMetadataProcedures = {
   }),
   thumbnail: hostProcedure.input(pathInput).query(async ({ input }) => {
     const abs = await guardedFile(input.path);
-    const probe = await probeMedia(abs).catch(() => null);
+    const probe = await probeMedia(abs).catch((error: unknown) => {
+      ignoreCaughtError(
+        'thumbnail in video metadata',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return null;
+    });
     const { cachePath, cached } = await thumbnailFor(abs, probe?.durationSec ?? null);
     const bytes = await readFile(cachePath);
     return {

@@ -4,7 +4,12 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { parseA1Range } from '@/lib/sheet-a1-range';
 import type { SheetWorkbook } from '@/lib/sheet-model';
-import { columnFromInput } from '@/lib/sheet-sort-filter';
+import {
+  columnFromInput,
+  createCustomList,
+  deleteCustomList,
+  listCustomLists,
+} from '@/lib/sheet-sort-filter';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
@@ -16,7 +21,13 @@ interface Props {
   apply: (workbook: SheetWorkbook) => void;
   sort: (
     workbook: SheetWorkbook,
-    options: { range: string; index: number; order: 'asc' | 'desc'; hasHeaders: boolean },
+    options: {
+      range: string;
+      index: number;
+      order: 'asc' | 'desc';
+      hasHeaders: boolean;
+      customList?: string | undefined;
+    },
   ) => Promise<{ workbook: SheetWorkbook; sorted: number }>;
   autoFilter: (workbook: SheetWorkbook, range: string) => Promise<{ workbook: SheetWorkbook }>;
   applyFilter: (
@@ -57,6 +68,11 @@ export function SheetDataSection({
   const [hasHeaders, setHasHeaders] = useState(true);
   const [filterValue, setFilterValue] = useState('');
   const [delimiter, setDelimiter] = useState(',');
+  const [customList, setCustomList] = useState('');
+  const [newListName, setNewListName] = useState('');
+  const [newListEntries, setNewListEntries] = useState('');
+  const workbookNow = snapshot();
+  const customLists = workbookNow ? listCustomLists(workbookNow) : [];
 
   const run = async (fn: (workbook: SheetWorkbook) => Promise<void>) => {
     const workbook = snapshot();
@@ -117,7 +133,13 @@ export function SheetDataSection({
           className={btnCls}
           onClick={() =>
             void run(async (workbook) => {
-              const r = await sort(workbook, { range, index: levelIndex(), order, hasHeaders });
+              const r = await sort(workbook, {
+                range,
+                index: levelIndex(),
+                order,
+                hasHeaders,
+                customList: customList || undefined,
+              });
               apply(r.workbook);
               toast.add({ type: 'success', title: t('sheet.data.sorted', { count: r.sorted }) });
             })
@@ -144,6 +166,85 @@ export function SheetDataSection({
           {t('sheet.data.removeDuplicates')}
         </Button>
       </div>
+      <select
+        className={inputCls}
+        value={customList}
+        onChange={(e) => setCustomList(e.target.value)}
+        aria-label={t('sheet.data.customLists')}
+      >
+        <option value="">{t('sheet.data.order')}</option>
+        <option value="weekdays">weekdays</option>
+        <option value="months">months</option>
+        {customLists.map((list) => (
+          <option key={list.name} value={list.name}>
+            {list.name}
+          </option>
+        ))}
+      </select>
+      <p className={headCls}>{t('sheet.data.customLists')}</p>
+      {customLists.map((list) => (
+        <div key={list.name} className="flex items-center gap-1.5 text-xs">
+          <Button
+            variant="plain"
+            size="none"
+            type="button"
+            className="min-w-0 flex-1 truncate text-left"
+            onClick={() => setCustomList(list.name)}
+          >
+            {list.name}: {list.entries.join(', ')}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            className={btnCls}
+            aria-label={`${t('sheet.data.deleteCustomList')}: ${list.name}`}
+            onClick={() =>
+              void run(async (workbook) => {
+                const r = deleteCustomList(workbook, list.name);
+                if (!r.deleted) return;
+                apply(r.workbook);
+                if (customList === list.name) setCustomList('');
+                toast.add({ type: 'success', title: t('sheet.data.customListDeleted') });
+              })
+            }
+          >
+            {'\u00d7'}
+          </Button>
+        </div>
+      ))}
+      <input
+        className={inputCls}
+        value={newListName}
+        onChange={(e) => setNewListName(e.target.value)}
+        aria-label={t('sheet.data.customListName')}
+        placeholder={t('sheet.data.customListName')}
+      />
+      <input
+        className={inputCls}
+        value={newListEntries}
+        onChange={(e) => setNewListEntries(e.target.value)}
+        aria-label={t('sheet.data.customListEntries')}
+        placeholder={t('sheet.data.customListEntries')}
+      />
+      <Button
+        variant="outline"
+        size="sm"
+        type="button"
+        className={btnCls}
+        onClick={() =>
+          void run(async (workbook) => {
+            const r = createCustomList(workbook, newListName, newListEntries);
+            apply(r.workbook);
+            setCustomList(r.list.name);
+            setNewListName('');
+            setNewListEntries('');
+            toast.add({ type: 'success', title: t('sheet.data.customListCreated') });
+          })
+        }
+      >
+        {t('sheet.data.createCustomList')}
+      </Button>
       <p className={headCls}>{t('sheet.data.filter')}</p>
       <input
         className={inputCls}

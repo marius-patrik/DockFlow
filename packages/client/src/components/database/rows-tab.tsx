@@ -40,6 +40,7 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
 import { inverseRowValues, rowSnapshot } from '@/lib/database/row-undo';
@@ -87,9 +88,12 @@ function copyRowLabel(format: RowCopyFormat): string {
 }
 
 function copyRow(row: Row, format: RowCopyFormat, columns: readonly string[], table: string) {
-  void writeClipboardText(formatRowCopy(columns, row, format), {
-    source: `Database ${table} row`,
-  });
+  fireAndForget(
+    'copy database row',
+    writeClipboardText(formatRowCopy(columns, row, format), {
+      source: `Database ${table} row`,
+    }),
+  );
 }
 
 function copyRowActions(row: Row, columns: readonly string[], table: string) {

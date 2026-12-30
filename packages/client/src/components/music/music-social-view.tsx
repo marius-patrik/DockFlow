@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   formatTimestamp,
   parseShareLink,
@@ -84,19 +85,37 @@ export function MusicSocialView() {
   });
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.music.socialProfile.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.socialDirectory.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.myShares.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.activityFeed.queryKey() });
+    fireAndForget(
+      'invalidate music social profile queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.socialProfile.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music social directory queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.socialDirectory.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music my shares queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.myShares.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music activity feed queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.activityFeed.queryKey() }),
+    );
     if (openToken) {
-      void queryClient.invalidateQueries({
-        queryKey: trpc.music.resolveShare.queryKey({ token: openToken }),
-      });
+      fireAndForget(
+        'invalidate music resolve share queries',
+        queryClient.invalidateQueries({
+          queryKey: trpc.music.resolveShare.queryKey({ token: openToken }),
+        }),
+      );
     }
     if (profileUserId) {
-      void queryClient.invalidateQueries({
-        queryKey: trpc.music.socialProfilePage.queryKey({ userId: profileUserId }),
-      });
+      fireAndForget(
+        'invalidate music social profile page queries',
+        queryClient.invalidateQueries({
+          queryKey: trpc.music.socialProfilePage.queryKey({ userId: profileUserId }),
+        }),
+      );
     }
   };
   const onError = (error: { message: string }) =>
@@ -162,8 +181,14 @@ export function MusicSocialView() {
             reused: data.reused,
           }),
         });
-        void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
-        void queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() });
+        fireAndForget(
+          'invalidate music library queries',
+          queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
+        );
+        fireAndForget(
+          'invalidate music playlists queries',
+          queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() }),
+        );
       },
       onError,
     }),

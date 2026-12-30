@@ -8,6 +8,7 @@ import { ConflictChooser } from '@/components/panel-states/ConflictChooser';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { CadDesign } from '@/lib/cad-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { resolveConflictChoice } from '@/lib/panel-states/resolve-conflict-choice';
 import { useTRPC } from '@/lib/trpc';
@@ -93,11 +94,26 @@ export function VersionsSection({
   const updateReferences = useMutation(trpc.cad.versioning.updateReferences.mutationOptions());
 
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.cad.versioning.list.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.cad.versioning.references.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.cad.versioning.whereUsed.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.cad.list.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.cad.documents.library.queryKey() });
+    fireAndForget(
+      'invalidate cad versioning list queries',
+      queryClient.invalidateQueries({ queryKey: trpc.cad.versioning.list.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate cad versioning references queries',
+      queryClient.invalidateQueries({ queryKey: trpc.cad.versioning.references.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate cad versioning whereUsed queries',
+      queryClient.invalidateQueries({ queryKey: trpc.cad.versioning.whereUsed.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate cad list queries',
+      queryClient.invalidateQueries({ queryKey: trpc.cad.list.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate cad documents library queries',
+      queryClient.invalidateQueries({ queryKey: trpc.cad.documents.library.queryKey() }),
+    );
   };
   const act = async (run: () => Promise<unknown>) => {
     onNotice(null);
@@ -338,10 +354,13 @@ export function VersionsSection({
                 return;
               }
               setBranchSubmitted(false);
-              void act(async () => {
-                onOpen(await branch.mutateAsync({ id: designId, branchName: branchName.trim() }));
-                setBranchName('');
-              });
+              fireAndForget(
+                'create cad version branch',
+                act(async () => {
+                  onOpen(await branch.mutateAsync({ id: designId, branchName: branchName.trim() }));
+                  setBranchName('');
+                }),
+              );
             }}
           >
             {t('cadVersions.createBranch')}

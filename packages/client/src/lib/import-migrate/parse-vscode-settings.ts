@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { convertColorCustomizations } from './convert-color-customizations';
 import { parseJsonc } from './parse-jsonc';
@@ -45,7 +46,12 @@ export function parseVscodeSettings(
   let doc: unknown;
   try {
     doc = parseJsonc(text);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse vscode settings',
+      error,
+      'malformed settings text imports as nothing rather than a partial import',
+    );
     return null;
   }
   if (!isRecord(doc)) return null;

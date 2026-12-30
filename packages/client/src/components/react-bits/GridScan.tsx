@@ -1117,13 +1117,13 @@ export const GridScan = ({
         <div
           className={
             showPreview
-              ? 'pointer-events-none absolute bottom-3 right-3 aspect-[4/3] w-[168px] overflow-hidden rounded-[14px] bg-[#0b0b0e] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_8px_24px_rgba(0,0,0,0.35)]'
+              ? 'pointer-events-none absolute bottom-3 end-3 aspect-[4/3] w-[168px] overflow-hidden rounded-[14px] bg-[#0b0b0e] shadow-[0_0_0_1px_rgba(255,255,255,0.08),0_8px_24px_rgba(0,0,0,0.35)]'
               : 'pointer-events-none absolute h-px w-px overflow-hidden opacity-0'
           }
         >
           <video ref={videoRef} className="block h-full w-full -scale-x-100 object-cover" muted playsInline />
           {showPreview && (
-            <span className="absolute bottom-2 left-2 rounded-lg bg-[rgba(10,10,12,0.6)] px-2 py-[3px] font-sans text-[11px] font-medium leading-[1.4] text-white backdrop-blur-sm">
+            <span className="absolute bottom-2 start-2 rounded-lg bg-[rgba(10,10,12,0.6)] px-2 py-[3px] font-sans text-[11px] font-medium leading-[1.4] text-white backdrop-blur-sm">
               {STATUS_LABELS[status]}
             </span>
           )}

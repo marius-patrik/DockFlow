@@ -8,6 +8,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { errorReason } from '@/lib/microcopy/error-reason';
@@ -164,7 +165,7 @@ export function VideoSubtitlesSection({
         setProviderKey('');
         setProviderUser('');
         setProviderPassword('');
-        void invalidateProvider();
+        fireAndForget('invalidate video subtitle provider status', invalidateProvider());
         toast.success(t('video.privacy.providerSaved'));
       },
       onError,
@@ -173,7 +174,7 @@ export function VideoSubtitlesSection({
   const clearProvider = useMutation(
     trpc.video.subtitleProviderClear.mutationOptions({
       onSuccess: () => {
-        void invalidateProvider();
+        fireAndForget('invalidate video subtitle provider status', invalidateProvider());
         toast.success(t('video.privacy.providerCleared'));
       },
       onError,
@@ -616,8 +617,11 @@ export function VideoSubtitlesSection({
                 size="sm"
                 variant="outline"
                 onClick={() => {
-                  void import('@/lib/video-subtitles').then((mod) =>
-                    download(`subtitles.${format}`, mod.cuesToFormat(cues, format)),
+                  fireAndForget(
+                    'export video subtitles',
+                    import('@/lib/video-subtitles').then((mod) =>
+                      download(`subtitles.${format}`, mod.cuesToFormat(cues, format)),
+                    ),
                   );
                 }}
               >

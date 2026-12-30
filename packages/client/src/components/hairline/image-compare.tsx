@@ -247,14 +247,14 @@ export function ImageCompare({
         </div>
         <span
           ref={afterTag}
-          className="pointer-events-none absolute bottom-3 left-3 rounded-full border border-border bg-background px-3 py-1.5 text-[10px] font-medium transition-opacity duration-300 motion-reduce:transition-none"
+          className="pointer-events-none absolute bottom-3 start-3 rounded-full border border-border bg-background px-3 py-1.5 text-[10px] font-medium transition-opacity duration-300 motion-reduce:transition-none"
           style={{ opacity: position > 12 ? 1 : 0 }}
         >
           <TextMorph>{afterLabel}</TextMorph>
         </span>
         <span
           ref={beforeTag}
-          className="pointer-events-none absolute bottom-3 right-3 rounded-full border border-border bg-background px-3 py-1.5 text-[10px] font-medium transition-opacity duration-300 motion-reduce:transition-none"
+          className="pointer-events-none absolute bottom-3 end-3 rounded-full border border-border bg-background px-3 py-1.5 text-[10px] font-medium transition-opacity duration-300 motion-reduce:transition-none"
           style={{ opacity: position < 88 ? 1 : 0 }}
         >
           <TextMorph>{beforeLabel}</TextMorph>

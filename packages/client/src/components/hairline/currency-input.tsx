@@ -258,7 +258,7 @@ export function CurrencyInput({
         ref={shakeRef}
         className={`${fieldSurface({ invalid: !!error || !!badInput, disabled })} ${sm ? 'h-7 text-[16px] sm:text-[12.5px]' : 'h-9 text-[16px] sm:text-[13.5px]'}`}
       >
-        {symbolFirst && <span className={sm ? 'pl-3' : 'pl-4'}>{symbolNode}</span>}
+        {symbolFirst && <span className={sm ? 'ps-3' : 'ps-4'}>{symbolNode}</span>}
         <span className="relative flex h-full min-w-0 flex-1">
           <input
             ref={input}
@@ -307,12 +307,12 @@ export function CurrencyInput({
                 stepBy(e.key === 'ArrowUp' ? 1 : -1, e.shiftKey ? 10 : 1);
               }
             }}
-            className={`h-full w-full min-w-0 bg-transparent tabular-nums outline-none placeholder:text-muted-foreground/70 ${sm ? 'px-2.5' : 'px-3'} ${showClear ? 'pr-1' : ''} ${rolling ? 'text-transparent' : ''}`}
+            className={`h-full w-full min-w-0 bg-transparent tabular-nums outline-none placeholder:text-muted-foreground/70 ${sm ? 'px-2.5' : 'px-3'} ${showClear ? 'pe-1' : ''} ${rolling ? 'text-transparent' : ''}`}
           />
           {rolling && (
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-y-0 left-0 flex items-center tabular-nums text-foreground ${sm ? 'px-2.5' : 'px-3'}`}
+              className={`pointer-events-none absolute inset-y-0 start-0 flex items-center tabular-nums text-foreground ${sm ? 'px-2.5' : 'px-3'}`}
             >
               <NumberRoll
                 value={current}
@@ -326,7 +326,7 @@ export function CurrencyInput({
           )}
         </span>
         {!symbolFirst && (
-          <span className={showClear ? '' : sm ? 'pr-3' : 'pr-4'}>{symbolNode}</span>
+          <span className={showClear ? '' : sm ? 'pe-3' : 'pe-4'}>{symbolNode}</span>
         )}
         {clearable && (
           <span
@@ -349,7 +349,7 @@ export function CurrencyInput({
                   setBadInput(null);
                   input.current?.focus();
                 }}
-                className={`mr-1 flex items-center justify-center rounded-full text-muted-foreground cursor-pointer outline-none hover:bg-accent hover:text-foreground focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] ${sm ? 'size-5' : 'size-7'}`}
+                className={`me-1 flex items-center justify-center rounded-full text-muted-foreground cursor-pointer outline-none hover:bg-accent hover:text-foreground focus-visible:shadow-[inset_0_0_0_2px_var(--ring)] ${sm ? 'size-5' : 'size-7'}`}
                 style={interactionIcon(showClear, reduced)}
               >
                 <ClearIcon />

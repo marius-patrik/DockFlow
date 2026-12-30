@@ -1,5 +1,6 @@
 import { AudioLines } from 'lucide-react';
 import { type RefObject, useEffect, useRef } from 'react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { spectrumBars, type VisualisationMode, vuLevel } from '@/lib/video-audio';
 
 export interface AnalyserGraph {
@@ -59,12 +60,24 @@ export function VideoAudioVisualisation({
     const canvas = canvasRef.current;
     if (!element || !canvas) return;
     const graph = graphFor(element);
-    void graph.context.resume().catch(() => undefined);
+    void graph.context.resume().catch((error) => {
+      ignoreCaughtError(
+        'resume video audio context',
+        error,
+        'autoplay policy can keep the context suspended; playback continues',
+      );
+    });
     const sinkContext = graph.context as AudioContext & {
       setSinkId?: (deviceId: string) => Promise<void>;
     };
     if (outputDeviceId && sinkContext.setSinkId)
-      void sinkContext.setSinkId(outputDeviceId).catch(() => undefined);
+      void sinkContext.setSinkId(outputDeviceId).catch((error) => {
+        ignoreCaughtError(
+          'route video audio output',
+          error,
+          'the selected output may be unavailable; the default output stays in use',
+        );
+      });
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0;
     let timer: ReturnType<typeof setInterval> | null = null;

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   type CachedDownload,
   collectionRef,
@@ -182,13 +183,16 @@ export function MusicOfflineView() {
       downloads.filter((entry) => entry.quality === settings.quality).map((entry) => entry.trackId),
     );
     autoRanFor.current = signature;
-    void (async () => {
-      for (const target of targets) {
-        if (target.downloadableIds.some((id) => !have.has(id))) {
-          await downloadCollection(target.kind, target.key);
+    fireAndForget(
+      'download music offline collections',
+      (async () => {
+        for (const target of targets) {
+          if (target.downloadableIds.some((id) => !have.has(id))) {
+            await downloadCollection(target.kind, target.key);
+          }
         }
-      }
-    })();
+      })(),
+    );
   }, [
     settings.autoFavourites,
     settings.quality,
@@ -348,7 +352,10 @@ export function MusicOfflineView() {
             type="button"
             className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
             onClick={() => {
-              void clearOfflineCache().then(() => setDownloads([]));
+              fireAndForget(
+                'clear music offline cache',
+                clearOfflineCache().then(() => setDownloads([])),
+              );
             }}
           >
             {t('music.offlineClearDownloads')}
@@ -361,9 +368,12 @@ export function MusicOfflineView() {
             onClick={() =>
               clearTranscode.mutate(undefined, {
                 onSuccess: () => {
-                  void queryClient.invalidateQueries({
-                    queryKey: trpc.music.offlineStorage.queryKey(),
-                  });
+                  fireAndForget(
+                    'invalidate music offline storage queries',
+                    queryClient.invalidateQueries({
+                      queryKey: trpc.music.offlineStorage.queryKey(),
+                    }),
+                  );
                   toast.add({ type: 'success', title: t('music.offlineCacheCleared') });
                 },
               })
@@ -461,7 +471,10 @@ export function MusicOfflineView() {
                 aria-label={t('music.offlineRemove')}
                 className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 onClick={() => {
-                  void removeFromOfflineCache(download).then(setDownloads);
+                  fireAndForget(
+                    'remove music offline download',
+                    removeFromOfflineCache(download).then(setDownloads),
+                  );
                 }}
               >
                 <Trash2 className="size-4" />

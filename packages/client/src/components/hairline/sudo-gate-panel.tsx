@@ -181,7 +181,7 @@ export function SudoGatePanel({
         aria-label="Cancel"
         onClick={onCancel}
         disabled={verified}
-        className={`absolute right-3 top-3 grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-0 ${FOCUS}`}
+        className={`absolute end-3 top-3 grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground disabled:cursor-default disabled:opacity-0 ${FOCUS}`}
       >
         <X className="size-4" aria-hidden="true" />
       </button>

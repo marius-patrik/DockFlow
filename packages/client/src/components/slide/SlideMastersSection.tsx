@@ -186,7 +186,9 @@ export function SlideMastersSection(props: SlideMastersSectionProps) {
             size="sm"
             key={l.id}
             type="button"
-            className={`${buttonClass} ${l.id === layout.id ? 'bg-accent' : ''}`}
+            aria-pressed={l.id === layout.id}
+            data-highlight-active={l.id === layout.id || undefined}
+            className={buttonClass}
             aria-label={l.name}
             onClick={() => setLayoutId(l.id)}
           >

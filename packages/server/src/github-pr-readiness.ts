@@ -9,6 +9,7 @@ import {
   summariseAnnotations,
 } from '@dockflow/client/lib/github-pr-readiness';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
@@ -108,7 +109,12 @@ async function readinessGraphql(
       ),
     );
     return data.repository;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'data in github pr readiness',
+      error,
+      'optional remote data; the fallback renders without it',
+    );
     return null;
   }
 }
@@ -148,28 +154,63 @@ export const githubPrReadinessProcedures = {
           ...base,
           basehead: `${pull.base.sha}...${pull.head.sha}`,
         }),
-      ).catch(() => null),
+      ).catch((error: unknown) => {
+        ignoreCaughtError(
+          'github pull request readiness in github pr readiness',
+          error,
+          'optional remote data; the fallback renders without it',
+        );
+        return null;
+      }),
       runGithub(() =>
         octokit.paginate(octokit.rest.pulls.listFiles, {
           ...base,
           pull_number: input.number,
           per_page: 100,
         }),
-      ).catch(() => []),
+      ).catch((error: unknown) => {
+        ignoreCaughtError(
+          'github pull request readiness in github pr readiness',
+          error,
+          'optional remote data; the fallback renders without it',
+        );
+        return [];
+      }),
       runGithub(() =>
         octokit.paginate(octokit.rest.pulls.listReviews, {
           ...base,
           pull_number: input.number,
           per_page: 100,
         }),
-      ).catch(() => []),
+      ).catch((error: unknown) => {
+        ignoreCaughtError(
+          'github pull request readiness in github pr readiness',
+          error,
+          'optional remote data; the fallback renders without it',
+        );
+        return [];
+      }),
       readinessGraphql(octokit, input.owner, input.repo, input.number),
       runGithub(() => codeownersFile(octokit, input.owner, input.repo, pull.base.ref)).catch(
-        () => null,
+        (error: unknown) => {
+          ignoreCaughtError(
+            'github pull request readiness in github pr readiness',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        },
       ),
       runGithub(() =>
         octokit.rest.repos.getBranchProtection({ ...base, branch: pull.base.ref }),
-      ).catch(() => null),
+      ).catch((error: unknown) => {
+        ignoreCaughtError(
+          'github pull request readiness in github pr readiness',
+          error,
+          'optional remote data; the fallback renders without it',
+        );
+        return null;
+      }),
     ]);
 
     const behindBy = compare?.data.behind_by ?? null;
@@ -421,7 +462,14 @@ export const githubPrReadinessProcedures = {
             check_run_id: input.checkRunId,
             per_page: 100,
           }),
-        ).catch(() => []),
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github check detail in github pr readiness',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return [];
+        }),
       ]);
       const mapped = annotations.slice(0, 200).map((annotation) => ({
         path: annotation.path,

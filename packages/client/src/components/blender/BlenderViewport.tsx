@@ -25,6 +25,7 @@ import {
   normalizeWorkspaces,
 } from '@/lib/blender/workspaces';
 import { activeWorld, evaluateWorld } from '@/lib/blender/worlds';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   type BlenderViewportProps,
   displayMesh,
@@ -727,47 +728,50 @@ export function BlenderViewport(props: BlenderViewportProps) {
       isGizmoDragging: () => gizmo?.dragging ?? false,
     });
 
-    void (async () => {
-      try {
-        const webgpu = new WebGPURenderer({ antialias: true });
-        await webgpu.init();
-        if (disposed) return;
-        renderer = webgpu;
-        stateRef.current.onRendererKind('webgpu');
-      } catch {
-        if (disposed) return;
-        renderer = new Three.WebGLRenderer({ antialias: true });
-        stateRef.current.onRendererKind('webgl');
-      }
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      host.appendChild(renderer.domElement);
-      orbit = new OrbitControls(camera, renderer.domElement);
-      orbit.target.set(0, 1, 0);
-      gizmo = new TransformControls(camera, renderer.domElement);
-      gizmo.addEventListener('dragging-changed', (event) => {
-        if (orbit) orbit.enabled = !event.value;
-      });
-      gizmo.addEventListener('objectChange', () => {
-        const { selectedId: selected, onTransform: emit } = stateRef.current;
-        const node = selected ? nodes.get(selected) : undefined;
-        if (!selected || !node) return;
-        emit(selected, {
-          position: node.position.toArray() as [number, number, number],
-          rotation: [node.rotation.x, node.rotation.y, node.rotation.z],
-          scale: node.scale.toArray() as [number, number, number],
+    fireAndForget(
+      'initialise Blender viewport renderer',
+      (async () => {
+        try {
+          const webgpu = new WebGPURenderer({ antialias: true });
+          await webgpu.init();
+          if (disposed) return;
+          renderer = webgpu;
+          stateRef.current.onRendererKind('webgpu');
+        } catch {
+          if (disposed) return;
+          renderer = new Three.WebGLRenderer({ antialias: true });
+          stateRef.current.onRendererKind('webgl');
+        }
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        host.appendChild(renderer.domElement);
+        orbit = new OrbitControls(camera, renderer.domElement);
+        orbit.target.set(0, 1, 0);
+        gizmo = new TransformControls(camera, renderer.domElement);
+        gizmo.addEventListener('dragging-changed', (event) => {
+          if (orbit) orbit.enabled = !event.value;
         });
-      });
-      scene.add(gizmo.getHelper());
-      resize();
-      sync();
-      const loop = () => {
-        if (disposed) return;
-        frame = requestAnimationFrame(loop);
-        orbit?.update();
-        renderer?.render(scene, camera);
-      };
-      loop();
-    })();
+        gizmo.addEventListener('objectChange', () => {
+          const { selectedId: selected, onTransform: emit } = stateRef.current;
+          const node = selected ? nodes.get(selected) : undefined;
+          if (!selected || !node) return;
+          emit(selected, {
+            position: node.position.toArray() as [number, number, number],
+            rotation: [node.rotation.x, node.rotation.y, node.rotation.z],
+            scale: node.scale.toArray() as [number, number, number],
+          });
+        });
+        scene.add(gizmo.getHelper());
+        resize();
+        sync();
+        const loop = () => {
+          if (disposed) return;
+          frame = requestAnimationFrame(loop);
+          orbit?.update();
+          renderer?.render(scene, camera);
+        };
+        loop();
+      })(),
+    );
 
     return () => {
       disposed = true;

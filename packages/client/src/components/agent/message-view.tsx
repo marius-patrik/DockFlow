@@ -17,6 +17,7 @@ import { ToolCall, type ToolCallStatus } from '@/components/hairline/tool-call';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { formatUsageLabel } from '@/lib/panel-ux/format-usage-label';
@@ -118,7 +119,12 @@ export function DiffContent({
     try {
       const [file] = parseDiff(unifiedDiff(path, oldText, newText));
       return file && file.hunks.length > 0 ? file : null;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse message diff',
+        error,
+        'an unparseable diff falls back to the plain text view',
+      );
       return null;
     }
   }, [path, oldText, newText]);

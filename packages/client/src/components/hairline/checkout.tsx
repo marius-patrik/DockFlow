@@ -388,11 +388,11 @@ export function Checkout({
             {/* The rail of light down the numbers, as far as you've got. */}
             <span
               aria-hidden="true"
-              className="absolute bottom-6 left-[19.5px] top-6 w-px bg-border"
+              className="absolute bottom-6 start-[19.5px] top-6 w-px bg-border"
             />
             <span
               aria-hidden="true"
-              className="absolute left-[19.5px] top-6 w-px origin-top bg-primary"
+              className="absolute start-[19.5px] top-6 w-px origin-top bg-primary"
               style={{
                 height: 'calc(100% - 48px)',
                 transform: `scaleY(${Math.min(done.size, STEPS.length - 1) / (STEPS.length - 1)})`,
@@ -405,10 +405,10 @@ export function Checkout({
               const reachable =
                 isDone || i <= index || STEPS.slice(0, i).every((p) => done.has(p.id));
               return (
-                <li key={s.id} className="relative py-2.5 pl-9">
+                <li key={s.id} className="relative py-2.5 ps-9">
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-[13px] flex size-6 items-center justify-center rounded-full text-[11.5px] font-medium tabular-nums"
+                    className="absolute start-0 top-[13px] flex size-6 items-center justify-center rounded-full text-[11.5px] font-medium tabular-nums"
                     style={{
                       background: isDone ? 'var(--primary)' : 'var(--card)',
                       color: isDone
@@ -451,7 +451,7 @@ export function Checkout({
                         type="button"
                         onClick={() => open(s.id)}
                         aria-label={`Change ${s.title.toLowerCase()}`}
-                        className={`-mr-1.5 h-7 cursor-pointer rounded-full px-2.5 text-[12.5px] text-primary hover:bg-primary/10 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                        className={`-me-1.5 h-7 cursor-pointer rounded-full px-2.5 text-[12.5px] text-primary hover:bg-primary/10 ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                       >
                         Change
                       </button>
@@ -567,7 +567,7 @@ export function Checkout({
                                     )?.focus();
                                   }}
                                   tabIndex={on || (!deliveryId && d === deliveries[0]) ? 0 : -1}
-                                  className={`flex w-full cursor-pointer items-center gap-3 border-t border-border px-3.5 py-2.5 text-left first:border-t-0 ${on ? 'bg-primary/[0.05]' : 'hover:bg-accent/60'} ${INTERACTION_FOCUS} focus-visible:ring-inset focus-visible:ring-offset-0`}
+                                  className={`flex w-full cursor-pointer items-center gap-3 border-t border-border px-3.5 py-2.5 text-start first:border-t-0 ${on ? 'bg-primary/[0.05]' : 'hover:bg-accent/60'} ${INTERACTION_FOCUS} focus-visible:ring-inset focus-visible:ring-offset-0`}
                                 >
                                   <span
                                     aria-hidden="true"
@@ -653,7 +653,7 @@ export function Checkout({
                     </span>
                     {l.quantity > 1 && (
                       <span
-                        className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10.5px] font-medium tabular-nums"
+                        className="absolute -end-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10.5px] font-medium tabular-nums"
                         style={{
                           background: 'var(--primary-foreground)',
                           color: 'var(--primary)',

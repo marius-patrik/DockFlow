@@ -15,6 +15,7 @@ import {
 } from '@/components/keychain/icon';
 import type { ItemDraft } from '@/components/keychain/item-editor';
 import { TYPE_LABELS } from '@/components/keychain/type-labels';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
 import { useKeyCommand } from '@/lib/keybindings';
@@ -132,7 +133,9 @@ export function useKeychainContributions(props: KeychainContributionsProps) {
               icon: Trash2,
               destructive: true,
               onSelect: () =>
-                confirmDestructiveEnabled() ? setDeleteTarget(record) : void deleteForever(record),
+                confirmDestructiveEnabled()
+                  ? setDeleteTarget(record)
+                  : fireAndForget('delete keychain record forever', deleteForever(record)),
             },
           ]
         : [

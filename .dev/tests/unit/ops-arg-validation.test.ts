@@ -100,7 +100,7 @@ describe('ops argument validation fails closed (PLAN row 102)', () => {
     expect(hostPs1).toContain('[CmdletBinding()]');
     expect(hostPs1).toContain(
       "[ValidateSet('install', 'start', 'stop', 'restart', 'status', 'update', " +
-        "'supervise', 'autostart', 'no-autostart')]",
+        "'watchdog', 'supervise', 'autostart', 'no-autostart', 'seed-e2e')]",
     );
     expect(hostPs1).toContain("[string]$Command = 'status'");
     expect(hostPs1).toContain("  'status' {");

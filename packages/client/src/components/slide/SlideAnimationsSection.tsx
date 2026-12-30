@@ -142,7 +142,8 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
             key={c.id}
             type="button"
             aria-pressed={category === c.id}
-            className={`${buttonClass} ${category === c.id ? 'bg-accent font-medium' : ''}`}
+            data-highlight-active={category === c.id || undefined}
+            className={`${buttonClass} ${category === c.id ? 'font-medium' : ''}`}
             onClick={() => setCategory(c.id)}
           >
             {c.label}
@@ -207,10 +208,11 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
             key={row.entry.id}
             type="button"
             aria-pressed={entry?.id === row.entry.id && selected?.id === row.shapeId}
+            data-highlight-active={
+              (entry?.id === row.entry.id && selected?.id === row.shapeId) || undefined
+            }
             className={`${buttonClass} ${
-              entry?.id === row.entry.id && selected?.id === row.shapeId
-                ? 'bg-accent font-medium'
-                : ''
+              entry?.id === row.entry.id && selected?.id === row.shapeId ? 'font-medium' : ''
             }`}
             onClick={() => {
               props.onSelectShape(row.shapeId);
@@ -333,7 +335,8 @@ export function SlideAnimationsSection(props: SlideAnimationsSectionProps) {
               size="sm"
               type="button"
               aria-pressed={painterArmed}
-              className={`${buttonClass} ${painterArmed ? 'bg-accent font-medium' : ''}`}
+              data-highlight-active={painterArmed || undefined}
+              className={`${buttonClass} ${painterArmed ? 'font-medium' : ''}`}
               onClick={(e) => {
                 painterRef.current = { fromId: selected.id, locked: e.detail === 2 };
                 setPainterArmed(true);

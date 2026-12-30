@@ -9,7 +9,7 @@ import {
   videoLibraryItems,
   workspaceMembers,
 } from '@dockflow/client/db/schema';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';
 import {
   assertWithinQuota,
@@ -108,13 +108,18 @@ export async function uploadBlob(
 
   if (input.nodeId) {
     const [node] = await db
-      .select({ id: nodes.id, ownerId: nodes.ownerId })
+      .select({ id: nodes.id, ownerId: nodes.ownerId, workspaceId: nodes.workspaceId })
       .from(nodes)
       .where(eq(nodes.id, input.nodeId))
       .limit(1);
     if (!node) throw new BlobUploadError('NOT_FOUND', `Node ${input.nodeId} not found`);
     if (node.ownerId !== input.userId) {
       throw new BlobUploadError('FORBIDDEN', 'Node belongs to another account');
+    }
+    if (node.workspaceId !== null && node.workspaceId !== input.workspaceId) {
+      // Versioning a node into a different tenant would stamp
+      // file_versions across the workspace boundary.
+      throw new BlobUploadError('FORBIDDEN', 'Node belongs to another workspace');
     }
   }
 
@@ -160,6 +165,7 @@ export async function uploadBlob(
         .insert(nodes)
         .values({
           ownerId: input.userId,
+          workspaceId: input.workspaceId,
           kind: 'file',
           name: input.name?.trim() || sha256.slice(0, 12),
         })
@@ -167,7 +173,13 @@ export async function uploadBlob(
       if (!node) throw new BlobUploadError('CONFLICT', 'node creation failed');
       nodeId = node.id;
     } else {
-      // Serialize version allocation per node.
+      // Serialize version allocation per node, and stamp a legacy
+      // unstamped node into this workspace so inherited read access
+      // resolves for members from now on.
+      await tx
+        .update(nodes)
+        .set({ workspaceId: input.workspaceId })
+        .where(and(eq(nodes.id, nodeId), isNull(nodes.workspaceId)));
       await tx.select({ id: nodes.id }).from(nodes).where(eq(nodes.id, nodeId)).for('update');
     }
 

@@ -12,6 +12,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   applyMarginPreset,
   type DocumentComment,
@@ -134,53 +135,56 @@ export function DocumentWorkspaceDialogs({
     setSaveAsSubmitted(false);
     const path = saveAsPath.trim();
     setSaveAsOpen(false);
-    void (async () => {
-      try {
-        const targetExt = documentExtension(path);
-        if (targetExt === 'pdf') {
-          await client.document.writeFile.mutate({
-            path,
-            dataBase64: bytesToBase64(await compileCurrentToPdf()),
-          });
-        } else {
-          const format = pandocFormatForExtension(targetExt);
-          const current = stateRef.current;
-          const from: PandocInputFormat =
-            current.mode === 'wysiwyg' ? 'html' : current.mode === 'pdf' ? 'typst' : current.mode;
-          const input =
-            current.mode === 'wysiwyg'
-              ? currentHtml()
-              : current.mode === 'pdf'
-                ? (
-                    await client.document.typst.serialize.mutate({
-                      doc: await extractToDoc(),
-                    })
-                  ).source
-                : current.sources[current.mode as SourceMode];
-          if (!format || from === format) {
-            await client.document.writeFile.mutate({ path, text: input });
-          } else {
-            const result = await pandoc(from, format, input, false, format === 'html');
+    fireAndForget(
+      'save document as',
+      (async () => {
+        try {
+          const targetExt = documentExtension(path);
+          if (targetExt === 'pdf') {
             await client.document.writeFile.mutate({
               path,
-              ...(result.dataBase64
-                ? { dataBase64: result.dataBase64 }
-                : { text: result.text ?? '' }),
+              dataBase64: bytesToBase64(await compileCurrentToPdf()),
             });
+          } else {
+            const format = pandocFormatForExtension(targetExt);
+            const current = stateRef.current;
+            const from: PandocInputFormat =
+              current.mode === 'wysiwyg' ? 'html' : current.mode === 'pdf' ? 'typst' : current.mode;
+            const input =
+              current.mode === 'wysiwyg'
+                ? currentHtml()
+                : current.mode === 'pdf'
+                  ? (
+                      await client.document.typst.serialize.mutate({
+                        doc: await extractToDoc(),
+                      })
+                    ).source
+                  : current.sources[current.mode as SourceMode];
+            if (!format || from === format) {
+              await client.document.writeFile.mutate({ path, text: input });
+            } else {
+              const result = await pandoc(from, format, input, false, format === 'html');
+              await client.document.writeFile.mutate({
+                path,
+                ...(result.dataBase64
+                  ? { dataBase64: result.dataBase64 }
+                  : { text: result.text ?? '' }),
+              });
+            }
           }
+          toast.add({ title: t('document.saved', 'Saved'), description: path });
+          if (onOpenSource) onOpenSource({ kind: 'path', path });
+          else {
+            window.dispatchEvent(new CustomEvent(OPEN_DOCUMENT_EVENT, { detail: { path } }));
+          }
+        } catch (error) {
+          toast.add({
+            title: t('document.saveFailed', 'Save failed'),
+            description: error instanceof Error ? error.message : String(error),
+          });
         }
-        toast.add({ title: t('document.saved', 'Saved'), description: path });
-        if (onOpenSource) onOpenSource({ kind: 'path', path });
-        else {
-          window.dispatchEvent(new CustomEvent(OPEN_DOCUMENT_EVENT, { detail: { path } }));
-        }
-      } catch (error) {
-        toast.add({
-          title: t('document.saveFailed', 'Save failed'),
-          description: error instanceof Error ? error.message : String(error),
-        });
-      }
-    })();
+      })(),
+    );
   };
   return (
     <>

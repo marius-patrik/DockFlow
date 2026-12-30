@@ -170,7 +170,7 @@ function ProcessRow({
             type="button"
             aria-expanded={expanded}
             onClick={() => onToggleExpand(proc.id)}
-            className={`flex min-w-0 cursor-pointer items-center gap-2 text-left rounded-[6px] ${INTERACTION_FOCUS}`}
+            className={`flex min-w-0 cursor-pointer items-center gap-2 text-start rounded-[6px] ${INTERACTION_FOCUS}`}
           >
             <StatusDot status={proc.status} />
             <div className="min-w-0">
@@ -216,7 +216,7 @@ function ProcessRow({
         <div className="flex shrink-0 items-center gap-2 @[26rem]:gap-3">
           <div className="hidden items-center gap-2.5 @[22rem]:flex">
             <ProcessScopeCanvas id={proc.id} status={proc.status} ratePerMin={isAlive ? rate : 0} />
-            <div className="hidden w-[58px] text-right tabular-nums @[30rem]:block">
+            <div className="hidden w-[58px] text-end tabular-nums @[30rem]:block">
               <div className="text-[11px] text-foreground/85">
                 {proc.status === 'running'
                   ? `${rate}/min`
@@ -276,7 +276,7 @@ function ProcessRow({
       </div>
 
       {/* Single-line stdout whisper — no heavy box */}
-      <div className="mt-1 pl-[22px]">
+      <div className="mt-1 ps-[22px]">
         <div
           className={`truncate font-mono text-[11.5px] ${
             proc.status === 'crashed'
@@ -296,7 +296,7 @@ function ProcessRow({
         style={{ gridTemplateRows: expanded ? '1fr' : '0fr', opacity: expanded ? 1 : 0 }}
       >
         <div className={`min-h-0 min-w-0 overflow-clip ${expanded ? '' : 'pointer-events-none'}`}>
-          <div className="mt-2.5 pl-[22px]">
+          <div className="mt-2.5 ps-[22px]">
             <div className={`rounded-[11px] px-3 py-2.5 ${nested ? 'bg-muted/60' : 'bg-muted/45'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-muted-foreground">
                 <span className="tabular-nums">
@@ -555,7 +555,7 @@ export function ProcessTray({
                 );
               })}
               {runningOrphans.length > 0 ? (
-                <span className="ml-1 text-xs text-muted-foreground">
+                <span className="ms-1 text-xs text-muted-foreground">
                   · <NumberRoll value={runningOrphans.length} duration={280} /> from ended session
                 </span>
               ) : null}

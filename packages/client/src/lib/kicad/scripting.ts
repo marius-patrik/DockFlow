@@ -8,6 +8,8 @@
  * server-side (`packages/server/src/kicad-scripting.ts`) in a sandboxed
  * Python subprocess; scripts never run in the client.
  */
+
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { Board } from './board';
 import { newUuid } from './schematic';
 
@@ -71,7 +73,12 @@ export function parsePluginMetadata(
   let raw: unknown;
   try {
     raw = JSON.parse(text);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse kicad plugin metadata',
+      error,
+      'invalid JSON is reported to the user in the problems list',
+    );
     return { plugin: null, problems: ['metadata.json is not valid JSON'] };
   }
   const meta = asRecord(raw);

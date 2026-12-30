@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   applyXmlMapping,
   CONTENT_CONTROL_CATALOGUE,
@@ -36,7 +37,12 @@ export function loadContentControlsSettings(): ContentControlsSettings {
       readScopedMirror(CONTENT_CONTROLS_SETTINGS_KEY) ?? '{}',
     ) as Partial<ContentControlsSettings>;
     return { designMode: raw.designMode === true };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document content controls settings',
+      error,
+      'unreadable content-control settings read as the defaults',
+    );
     return { designMode: false };
   }
 }
@@ -53,7 +59,12 @@ function loadCustomXml(): Record<string, string> {
         (entry): entry is [string, string] => typeof entry[1] === 'string',
       ),
     );
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document custom xml parts',
+      error,
+      'unreadable custom XML parts read as empty',
+    );
     return {};
   }
 }

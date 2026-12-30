@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { nodeBounds, type VectorDocument, type VectorNode } from './model';
 import {
   defaultPrintSettings,
@@ -355,7 +356,12 @@ export function importPrintPresets(json: string): PrintPreset[] {
     if (Array.isArray(parsed)) return normalizePrintPresets(parsed);
     if (typeof parsed === 'object' && parsed !== null)
       return normalizePrintPresets((parsed as Record<string, unknown>).presets);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'import print presets',
+      error,
+      'a non-JSON preset file imports as no presets',
+    );
     return [];
   }
   return [];

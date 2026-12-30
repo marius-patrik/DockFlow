@@ -1,4 +1,5 @@
 import { columnLetters, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { type CellValue, SheetCalculator } from './sheet-calc';
 import { FormulaParser } from './sheet-formula-parser';
 
@@ -98,7 +99,12 @@ export function evaluateConditionalFormats(workbook: SheetWorkbook) {
             );
             hit = calc.evaluateFormula(shifted, sheetId) === true;
           }
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'evaluate conditional formats in sheet rules',
+            error,
+            'formula error reads as no match',
+          );
           hit = false;
         }
         if (hit) {
@@ -182,7 +188,12 @@ export function evaluateDataValidations(workbook: SheetWorkbook) {
             );
             ok = calc.evaluateFormula(shifted, sheetId) === true;
           }
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'evaluate data validations in sheet rules',
+            error,
+            'formula error reads as no match',
+          );
           ok = false;
         }
         if (!ok)

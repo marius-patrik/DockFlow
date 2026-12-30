@@ -582,7 +582,7 @@ export function SlideToSend({
         <span
           ref={avatarRef}
           aria-hidden="true"
-          className="absolute right-1 top-1 z-[2] flex size-12"
+          className="absolute end-1 top-1 z-[2] flex size-12"
         >
           {to.avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -600,7 +600,7 @@ export function SlideToSend({
           <span className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]" />
           {/* The badge: turns while it sends, becomes a check when it went through. */}
           <span
-            className={`absolute bottom-0 right-0 flex size-[18px] items-center justify-center rounded-full ring-2 ring-background ${sent ? 'bg-emerald-500' : 'bg-background'}`}
+            className={`absolute bottom-0 end-0 flex size-[18px] items-center justify-center rounded-full ring-2 ring-background ${sent ? 'bg-emerald-500' : 'bg-background'}`}
             style={{
               opacity: badge ? 1 : 0,
               transform: badge ? 'none' : 'scale(0.4)',

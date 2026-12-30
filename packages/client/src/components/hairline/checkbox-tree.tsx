@@ -294,7 +294,7 @@ export function CheckboxTree({
               tabIndex={-1}
               disabled={isDisabled}
               onClick={() => toggleNode(node.id)}
-              className={`flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left disabled:cursor-default ${INTERACTION_PRESS}`}
+              className={`flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-start disabled:cursor-default ${INTERACTION_PRESS}`}
             >
               <span
                 aria-hidden="true"
@@ -354,7 +354,7 @@ export function CheckboxTree({
                 className={`min-h-0 min-w-0 overflow-clip ${isExpanded ? '' : 'pointer-events-none'}`}
               >
                 <div
-                  className={`ml-[15px] border-l pl-2.5 pt-0.5 transition-colors duration-250 ${guideClass}`}
+                  className={`ms-[15px] border-s ps-2.5 pt-0.5 transition-colors duration-250 ${guideClass}`}
                 >
                   {renderNodes(visibleChildren, depth + 1)}
                 </div>
@@ -497,7 +497,7 @@ export function CheckboxTree({
                         type="button"
                         aria-label={`Remove ${tok.label}`}
                         onClick={() => removeToken(tok.id)}
-                        className={`ml-0.5 flex size-3.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground ${INTERACTION_FOCUS}`}
+                        className={`ms-0.5 flex size-3.5 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-foreground ${INTERACTION_FOCUS}`}
                       >
                         <X className="size-2.5" />
                       </button>

@@ -147,7 +147,7 @@ function FooterAnchor({ link, className = '' }: { link: FooterLink; className?: 
     <>
       {link.label}
       {link.badge && (
-        <span className="ml-2 rounded-full px-1.5 py-px text-[10.5px] font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)]">
+        <span className="ms-2 rounded-full px-1.5 py-px text-[10.5px] font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)]">
           {link.badge}
         </span>
       )}
@@ -334,12 +334,12 @@ function Signup({
               setEmail(e.target.value);
               if (error) setError(null);
             }}
-            className="absolute inset-0 w-full bg-transparent pl-3 pr-2 text-[14px] text-foreground outline-none placeholder:text-muted-foreground"
+            className="absolute inset-0 w-full bg-transparent ps-3 pe-2 text-[14px] text-foreground outline-none placeholder:text-muted-foreground"
             style={swap(!sent, 120)}
           />
           <div
             aria-hidden={!sent || undefined}
-            className="pointer-events-none absolute inset-0 flex items-center gap-2 pl-2.5 text-[14px] font-medium text-foreground"
+            className="pointer-events-none absolute inset-0 flex items-center gap-2 ps-2.5 text-[14px] font-medium text-foreground"
             style={swap(sent, 160)}
           >
             <svg
@@ -433,7 +433,7 @@ function Signup({
             }}
           >
             <span className="min-w-0 overflow-hidden">
-              <span className="inline-flex whitespace-nowrap pl-1 tabular-nums">
+              <span className="inline-flex whitespace-nowrap ps-1 tabular-nums">
                 <NumberRoll value={Math.floor(seconds / 60)} direction="down" />:
                 <NumberRoll
                   value={seconds % 60}
@@ -466,7 +466,7 @@ function Signup({
               type="button"
               inert={!action}
               onClick={() => (kept?.kind === 'wrong' ? wrong() : fix && setEmail(fix))}
-              className={`cursor-pointer ml-1 whitespace-nowrap rounded-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-current ${FOCUS}`}
+              className={`cursor-pointer ms-1 whitespace-nowrap rounded-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-current ${FOCUS}`}
             >
               <TextMorph>{kept?.label ?? ''}</TextMorph>
             </button>
@@ -538,7 +538,7 @@ function Wordmark({ text, reduced }: { text: string; reduced: boolean }) {
       {/* The right padding gives back the last letter's negative tracking, so it isn't clipped. */}
       <span
         ref={wordRef}
-        className="block w-max whitespace-nowrap pr-[0.06em] font-medium leading-none tracking-[-0.055em]"
+        className="block w-max whitespace-nowrap pe-[0.06em] font-medium leading-none tracking-[-0.055em]"
         style={{ marginTop: `${0.8 - baseline}em` }}
       >
         {[...text].map((ch, i) => (

@@ -29,6 +29,8 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import {
@@ -121,7 +123,10 @@ export function ImportRepoButton({ navigate }: { navigate: Navigate }) {
       onSuccess: (data) => {
         setOpen(false);
         setPassword('');
-        void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+        fireAndForget(
+          'refresh GitHub queries after importing a repository',
+          queryClient.invalidateQueries(trpc.integrations.pathFilter()),
+        );
         toast.add({
           title: t('repository.discovery.imported', { repo: data.fullName }),
           description: t('repository.discovery.refsMirrored', {
@@ -563,7 +568,12 @@ export function SocialPreviewSection({ fullName }: { fullName: string }) {
       width = bitmap.width;
       height = bitmap.height;
       bitmap.close();
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read social preview image dimensions',
+        error,
+        'an undecodable image reads as unknown dimensions for validation',
+      );
       width = undefined;
       height = undefined;
     }

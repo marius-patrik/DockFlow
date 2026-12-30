@@ -1,6 +1,7 @@
 /** Part 2 of 3 — split from ../image-filters.ts; entry re-exports all parts. */
 import sharp from 'sharp';
 import type { ImageLayer } from '../image-core';
+import { syncPreviewEdit } from '../image-depth';
 import {
   applyGalleryFilterRaw,
   GALLERY_FILTER_IDS,
@@ -504,8 +505,11 @@ export async function applyFilterToLayer(
   mask?: Float32Array | null,
 ): Promise<ImageLayer> {
   const raw = await rawOf(layer.pngBase64);
+  const before = Buffer.from(raw.data);
   const data = applyFilterRaw(raw.data, raw.width, raw.height, filter, params, mask);
-  return { ...layer, pngBase64: await pngOf({ ...raw, data }) };
+  // Buffer kernels edit the preview; the edit syncs into the float
+  // master so a destructive filter never leaves it stale.
+  return { ...layer, ...(await syncPreviewEdit(layer, before, data, raw.width, raw.height)) };
 }
 
 export type RetouchTool =

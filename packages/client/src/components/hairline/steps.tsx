@@ -135,7 +135,7 @@ export function Steps({
             {i < steps.length - 1 && (
               <span
                 aria-hidden="true"
-                className={`absolute bg-border ${vertical ? 'left-[13.5px] top-8 bottom-1 w-px' : 'left-[calc(50%_+_20px)] right-[calc(-50%_+_20px)] top-[13.5px] h-px'}`}
+                className={`absolute bg-border ${vertical ? 'start-[13.5px] top-8 bottom-1 w-px' : 'left-[calc(50%_+_20px)] right-[calc(-50%_+_20px)] top-[13.5px] h-px'}`}
               >
                 <span
                   className={`absolute inset-0 bg-primary ${vertical ? 'origin-top' : 'origin-left'}`}

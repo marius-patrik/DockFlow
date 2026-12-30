@@ -251,7 +251,7 @@ function TableRowView<T>(p: RowProps<T>) {
             if (e.key === 'Escape') a.current.finish(row, col.key, null);
           }}
           onBlur={(e) => a.current.finish(row, col.key, e.currentTarget.value)}
-          className={`-mx-1.5 h-8 w-[calc(100%+12px)] min-w-0 rounded-[8px] bg-background px-1.5 text-[13px] shadow-[inset_0_0_0_1.5px_var(--ring)] outline-none [@media(pointer:coarse)]:text-[16px] ${col.align === 'right' ? 'text-right' : ''}`}
+          className={`-mx-1.5 h-8 w-[calc(100%+12px)] min-w-0 rounded-[8px] bg-background px-1.5 text-[13px] shadow-[inset_0_0_0_1.5px_var(--ring)] outline-none [@media(pointer:coarse)]:text-[16px] ${col.align === 'right' ? 'text-end' : ''}`}
         />
       );
     return (
@@ -342,7 +342,7 @@ function TableRowView<T>(p: RowProps<T>) {
             tabIndex={p.focusCol === ci ? 0 : -1}
             onFocus={() => a.current.cursor({ id, col: ci })}
             onDoubleClick={() => editable(col) && a.current.edit({ id, key: col.key })}
-            className={`min-w-0 rounded-[6px] px-3 py-2 text-[13px] ${col.align === 'right' ? 'text-right tabular-nums' : ''} ${editable(col) ? 'cursor-text' : ''} ${CELL_FOCUS}`}
+            className={`min-w-0 rounded-[6px] px-3 py-2 text-[13px] ${col.align === 'right' ? 'text-end tabular-nums' : ''} ${editable(col) ? 'cursor-text' : ''} ${CELL_FOCUS}`}
           >
             {cell(col)}
           </span>
@@ -372,7 +372,7 @@ function TableRowView<T>(p: RowProps<T>) {
 
       {/* One card, narrow */}
       <div
-        className="hidden min-h-[60px] items-center gap-3 py-2.5 pr-3 @max-[34rem]:flex"
+        className="hidden min-h-[60px] items-center gap-3 py-2.5 pe-3 @max-[34rem]:flex"
         style={{ paddingLeft: p.selectable ? 0 : 12 }}
       >
         {p.selectable && (
@@ -392,7 +392,7 @@ function TableRowView<T>(p: RowProps<T>) {
           tabIndex={-1}
           disabled={!p.hasDetail}
           onClick={() => p.hasDetail && a.current.toggleOpen(id, row)}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left disabled:cursor-default"
+          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-start disabled:cursor-default"
         >
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[13.5px] font-medium">{cellText(title, row)}</span>
@@ -870,7 +870,7 @@ export function DataTable<T>({
         }}
       >
         <div
-          className="absolute inset-0 flex items-center gap-2 pl-3 pr-2"
+          className="absolute inset-0 flex items-center gap-2 ps-3 pe-2"
           style={swap(mode === 'search', reduced, mode === 'search' ? 0 : -8)}
           inert={mode !== 'search'}
         >
@@ -926,7 +926,7 @@ export function DataTable<T>({
                   <span className="inline-flex items-center text-muted-foreground">
                     {sortCol ? sortCol.header : 'Sort'}
                     <ArrowUp
-                      className="ml-1 size-3"
+                      className="ms-1 size-3"
                       strokeWidth={2}
                       aria-hidden="true"
                       style={{
@@ -941,14 +941,14 @@ export function DataTable<T>({
           )}
           <span
             id={`${uid}-count`}
-            className="shrink-0 whitespace-nowrap pr-1 text-[12px] tabular-nums text-muted-foreground @max-[34rem]:hidden"
+            className="shrink-0 whitespace-nowrap pe-1 text-[12px] tabular-nums text-muted-foreground @max-[34rem]:hidden"
           >
             <NumberRoll value={sorted.length} /> <TextMorph>{count(sorted.length)}</TextMorph>
           </span>
         </div>
 
         <div
-          className="absolute inset-0 flex items-center gap-1 pl-1.5 pr-1.5"
+          className="absolute inset-0 flex items-center gap-1 ps-1.5 pe-1.5"
           style={swap(mode === 'selection', reduced, mode === 'search' ? 8 : -8)}
           inert={mode !== 'selection'}
         >
@@ -960,7 +960,7 @@ export function DataTable<T>({
           >
             <X className="size-4" strokeWidth={1.75} />
           </button>
-          <span className="mr-auto whitespace-nowrap text-[13px] font-medium tabular-nums">
+          <span className="me-auto whitespace-nowrap text-[13px] font-medium tabular-nums">
             <NumberRoll value={Math.max(1, selected.size)} /> selected
           </span>
           {actions.map((a) => (
@@ -987,11 +987,11 @@ export function DataTable<T>({
         </div>
 
         <div
-          className="absolute inset-0 flex items-center gap-2 pl-3 pr-1.5"
+          className="absolute inset-0 flex items-center gap-2 ps-3 pe-1.5"
           style={swap(mode === 'undo', reduced, 8)}
           inert={mode !== 'undo'}
         >
-          <span className="mr-auto whitespace-nowrap text-[13px] tabular-nums">
+          <span className="me-auto whitespace-nowrap text-[13px] tabular-nums">
             {undo && (
               <>
                 <NumberRoll value={undo.ids.length} /> {count(undo.ids.length)}{' '}
@@ -1028,7 +1028,7 @@ export function DataTable<T>({
         style={{ gridTemplateRows: notice ? '1fr' : '0fr', transitionTimingFunction: EASE }}
       >
         <div className="min-w-0 overflow-hidden">
-          <p className="truncate pl-1 pt-2 text-[12.5px] text-red-600 dark:text-red-400">
+          <p className="truncate ps-1 pt-2 text-[12.5px] text-red-600 dark:text-red-400">
             {notice?.text ?? ' '}
           </p>
         </div>
@@ -1077,7 +1077,7 @@ export function DataTable<T>({
                       ? 'none'
                       : undefined
                 }
-                className={`min-w-0 px-1.5 ${col.align === 'right' ? 'text-right' : ''}`}
+                className={`min-w-0 px-1.5 ${col.align === 'right' ? 'text-end' : ''}`}
               >
                 {col.sortable ? (
                   <button

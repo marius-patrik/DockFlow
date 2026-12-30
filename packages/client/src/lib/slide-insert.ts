@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { SLIDE_FONT_SIZE } from './slide-font';
 import {
   blankDeck,
@@ -167,7 +168,12 @@ export function evaluateSheetCells(rows: string[][]): string[][] {
     try {
       const value = Function(`"use strict"; return (${expr || '0'})`)() as unknown;
       return typeof value === 'number' && Number.isFinite(value) ? value : 0;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'evaluate sheet cell formula',
+        error,
+        'an unevaluable formula cell reads as zero',
+      );
       return 0;
     }
   };

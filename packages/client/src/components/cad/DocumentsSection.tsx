@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CAD_TEMPLATES, normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import type { CadDesign, CadDocumentMeta } from '@/lib/cad-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 
 /**
@@ -76,8 +77,14 @@ export function DocumentsSection({
     enabled: designId !== null,
   });
   const invalidate = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.cad.documents.library.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.cad.list.queryKey() });
+    fireAndForget(
+      'invalidate cad documents library queries',
+      queryClient.invalidateQueries({ queryKey: trpc.cad.documents.library.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate cad list queries',
+      queryClient.invalidateQueries({ queryKey: trpc.cad.list.queryKey() }),
+    );
   };
   const fail = (error: unknown) =>
     onNotice(error instanceof Error ? error.message : t('cadDocs.failed'));
@@ -133,7 +140,7 @@ export function DocumentsSection({
               onClick={() =>
                 act(async () => {
                   onOpen(await recoveryRestore.mutateAsync({ id: designId }));
-                  void recovery.refetch();
+                  fireAndForget('refresh cad recovery status', recovery.refetch());
                 })
               }
             >
@@ -146,7 +153,7 @@ export function DocumentsSection({
               onClick={() =>
                 act(async () => {
                   await recoveryDiscard.mutateAsync({ id: designId });
-                  void recovery.refetch();
+                  fireAndForget('refresh cad recovery status', recovery.refetch());
                 })
               }
             >

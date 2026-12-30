@@ -17,6 +17,7 @@ import {
   SUBTITLE_CHARSETS,
   validateCues,
 } from '@dockflow/client/lib/video-subtitles';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { downloadOpenSubtitles } from './opensubtitles/download-opensubtitles';
@@ -68,7 +69,14 @@ async function run(command: string[], timeoutMs: number) {
 async function guardedFile(input: string) {
   const { abs, rel } = resolveWorkspacePath(input);
   await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-  const info = await stat(abs).catch(() => null);
+  const info = await stat(abs).catch((error: unknown) => {
+    ignoreCaughtError(
+      'guarded file in video subtitles',
+      error,
+      'best-effort teardown; the primary outcome is already decided',
+    );
+    return null;
+  });
   if (!info?.isFile())
     throw new TRPCError({ code: 'NOT_FOUND', message: `File not found: ${input}` });
   return { abs, rel, size: info.size };
@@ -189,7 +197,14 @@ export const videoSubtitleProcedures = {
     .mutation(async ({ input }) => {
       const { abs, rel } = await guardedFile(input.mediaPath);
       const dir = path.dirname(abs);
-      const names = await readdir(dir).catch(() => [] as string[]);
+      const names = await readdir(dir).catch((error: unknown) => {
+        ignoreCaughtError(
+          'subtitle auto load in video subtitles',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return [] as string[];
+      });
       const ranked = rankAutoLoadCandidates(path.basename(rel), names, input.preferredLanguages);
       const relDir = path.posix.dirname(rel);
       const candidates = ranked.map((candidate) => ({
@@ -205,7 +220,14 @@ export const videoSubtitleProcedures = {
           candidates[0].path,
           null,
           25,
-        ).catch(() => null);
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'subtitle auto load in video subtitles',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return null;
+        });
         if (loaded) best = { ...loaded, path: candidates[0].path, vtt: cuesToVtt(loaded.cues) };
       }
       return { candidates, best };
