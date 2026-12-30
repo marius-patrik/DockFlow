@@ -1,10 +1,16 @@
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
 
+import { applyPageSetupToTypstSource } from '@dockflow/plugin-document/functions/page-setup';
 import {
   base64ToBytes,
   bytesToBase64,
   type PdfSource,
 } from '@dockflow/plugin-document/functions/pdf';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import {
+  type DocumentStyle,
+  normalizeCustomStyles,
+} from '@dockflow/plugin-document/functions/styles';
 import { useCallback } from 'react';
 import type { WysiwygApi } from '@/components/document/WysiwygEditor';
 import { toast } from '@/components/ui/toast';
@@ -16,9 +22,6 @@ import {
   type PandocInputFormat,
   wirePageSetup,
 } from '@/lib/document';
-import { applyPageSetupToTypstSource } from '@/lib/document/page-setup';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import { type DocumentStyle, normalizeCustomStyles } from '@/lib/document/styles';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SaveStatus, SourceMode } from './DocumentPanel';
 

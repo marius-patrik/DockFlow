@@ -1,14 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   addPen,
   applyInkToShape,
@@ -36,8 +26,22 @@ import {
   replayStrokes,
   snapToRuler,
   strokeBounds,
-} from '@/lib/document/draw';
-import { defaultDocumentShape, SHAPE_CATALOGUE, shapeSvg } from '@/lib/document/shapes';
+} from '@dockflow/plugin-document/functions/draw';
+import {
+  defaultDocumentShape,
+  SHAPE_CATALOGUE,
+  shapeSvg,
+} from '@dockflow/plugin-document/functions/shapes';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useTRPCClient } from '@/lib/trpc';
 
 /**
@@ -46,7 +50,7 @@ import { useTRPCClient } from '@/lib/trpc';
  * select modes, ruler, ink replay, ink formatting, Ink to
  * Shape/Math/Text (recognition server-side), shapes gallery,
  * annotation mode and floating-object properties. Engine:
- * packages/client/src/lib/document/draw.ts; contract .agents/notes/requirements/document-draw.md.
+ * plugins/document/functions/draw.ts; contract .agents/notes/requirements/document-draw.md.
  */
 
 type DrawTool = 'ink' | 'select' | 'lasso' | 'eraser';

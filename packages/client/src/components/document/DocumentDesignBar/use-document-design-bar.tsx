@@ -1,12 +1,5 @@
 /** Extracted from ../DocumentDesignBar.tsx (ratchet split): document design themes, colours and page setup hook. Behavior preserved verbatim. */
 
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { downloadBytes } from '@/lib/document';
 import {
   DEFAULT_DOCUMENT_DESIGN,
   normalizeDocumentDesign,
@@ -15,7 +8,14 @@ import {
   SAVED_THEMES_STORAGE_KEY,
   type SavedTheme,
   themeToThmxXml,
-} from '@/lib/document/design';
+} from '@dockflow/plugin-document/functions/design';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { downloadBytes } from '@/lib/document';
 import type { DocumentDesign, PageSetup, ThemeColours } from '@/lib/document-types';
 
 /**
@@ -24,7 +24,7 @@ import type { DocumentDesign, PageSetup, ThemeColours } from '@/lib/document-typ
  * custom theme colours and fonts, saved themes + .thmx browse/save,
  * watermark gallery + custom text/picture, page colour and page
  * borders, print-background toggle, set-as-default and reset.
- * Engine: packages/client/src/lib/document/design.ts; contract
+ * Engine: plugins/document/functions/design.ts; contract
  * .agents/notes/requirements/document-design.md. Applying writes pageSetup.design
  * (plus synced default font/size) through onPageSetup.
  */

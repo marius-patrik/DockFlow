@@ -1,15 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { DatePicker } from '@/components/DatePicker';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   type ActivityEvent,
   acquireLock,
@@ -28,12 +17,23 @@ import {
   type ShareLink,
   type ShareRole,
   shareLinkStatus,
-} from '@/lib/document/collaboration';
-import { diffTextOps } from '@/lib/document/collaboration-transport';
+} from '@dockflow/plugin-document/functions/collaboration';
+import { diffTextOps } from '@dockflow/plugin-document/functions/collaboration-transport';
 import {
   connectDocumentCollaboration,
   type DocumentCollaborationConnection,
-} from '@/lib/document-collaboration-client/connect-document-collaboration';
+} from '@dockflow/plugin-document/functions/connect-document-collaboration';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DatePicker } from '@/components/DatePicker';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { getSettingsValues } from '@/lib/settings';
 
 export const COLLABORATION_SETTINGS_KEY = 'dockflow-document-collaboration';

@@ -1,12 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   AUTO_MACRO_NAMES,
   canRunMacro,
@@ -41,7 +33,15 @@ import {
   VBA_STATUS,
   validateMacroName,
   validateMacroStep,
-} from '@/lib/document/macros';
+} from '@dockflow/plugin-document/functions/macros';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 
 export const MACROS_SETTINGS_KEY = 'dockflow-document-macros';
 export const MACRO_TRUST_KEY = 'dockflow-document-macro-trust';

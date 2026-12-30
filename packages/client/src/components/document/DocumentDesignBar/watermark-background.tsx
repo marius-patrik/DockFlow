@@ -1,12 +1,16 @@
 /** Extracted from ../DocumentDesignBar.tsx (ratchet split): watermark and page-background design sections. Behavior preserved verbatim. */
 
+import { FONT_FAMILIES } from '@dockflow/plugin-document/functions/character-format';
+import {
+  BACKGROUND_PATTERNS,
+  BACKGROUND_TEXTURES,
+  WATERMARK_GALLERY,
+} from '@dockflow/plugin-document/functions/design';
 import { HexColorPicker } from 'react-colorful';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { FONT_FAMILIES } from '@/lib/document/character-format';
-import { BACKGROUND_PATTERNS, BACKGROUND_TEXTURES, WATERMARK_GALLERY } from '@/lib/document/design';
 import type { DocumentDesign } from '@/lib/document-types';
 import type { useDocumentDesignBar } from './use-document-design-bar';
 import { readFileAsDataUrl } from './use-document-design-bar';

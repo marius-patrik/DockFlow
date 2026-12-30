@@ -1,12 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { MultiStepProgress } from '@/components/MultiStepProgress';
-import { MultiStepSummary } from '@/components/MultiStepSummary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   addressBlock,
   ENVELOPES,
@@ -34,6 +26,15 @@ import {
   setAddressCell,
 } from '@/lib/document/mailings-recipients';
 import { applyRecipientSourceSelection } from '@/lib/document/mailings-select';
+} from '@dockflow/plugin-document/functions/mailings';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { MultiStepProgress } from '@/components/MultiStepProgress';
+import { MultiStepSummary } from '@/components/MultiStepSummary';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 /** Mailings bar (§8): wizard, recipients, fields, preview, finish, envelopes/labels. */
 const SELECT_CLASS = 'h-7 rounded-md border border-border bg-background px-1 text-xs';

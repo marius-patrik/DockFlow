@@ -13,7 +13,7 @@ import {
   startProtection,
   stopProtection,
   translateGlossary,
-} from '../../../packages/client/src/lib/document/review-session';
+} from '@dockflow/plugin-document/functions/review-session';
 
 describe('document review session §9', () => {
   test('detects proofing language', () => {

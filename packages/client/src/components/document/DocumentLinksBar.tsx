@@ -1,10 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   CROSS_REFERENCE_MODES,
   CROSS_REFERENCE_TYPES,
@@ -25,6 +19,13 @@ import {
   validateBookmarkName,
 } from '@/lib/document/links';
 import { collectAllCrossReferenceTargets } from '@/lib/document/references';
+} from '@dockflow/plugin-document/functions/links';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import type { TiptapNode } from '@/lib/document-types';
 
 /**
@@ -32,7 +33,7 @@ import type { TiptapNode } from '@/lib/document-types';
  * toolbar): hyperlink insert/edit/remove (web/email/file/place,
  * display text, ScreenTip tooltip, target frame), bookmarks
  * (add/go-to/delete, hidden, sort), and cross-references.
- * Engine: packages/client/src/lib/document/links.ts; contract
+ * Engine: plugins/document/functions/links.ts; contract
  * .agents/notes/requirements/document-links.md.
  */
 

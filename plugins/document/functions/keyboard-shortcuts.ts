@@ -7,10 +7,10 @@
  * Form follows function.
  */
 
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { detectShellKind, type ShellKind } from '../detect-shell-kind';
-import { omitUndefined } from '../omit-undefined';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { detectShellKind, type ShellKind } from '@dockflow/lib/detect-shell-kind';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   DOCUMENT_SHORTCUTS as CATALOGUE_SHORTCUTS,
   type DocumentShortcut as CatalogueShortcut,

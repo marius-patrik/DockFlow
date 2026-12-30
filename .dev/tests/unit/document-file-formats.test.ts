@@ -15,7 +15,7 @@ import {
   readableFormats,
   scanDocumentFeatures,
   sniffFormat,
-} from '../../../packages/client/src/lib/document/file-formats';
+} from '@dockflow/plugin-document/functions/file-formats';
 
 const zipWith = (marker: string) =>
   new Uint8Array([0x50, 0x4b, 0x03, 0x04, ...new TextEncoder().encode(marker)]);

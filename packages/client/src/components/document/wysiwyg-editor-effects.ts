@@ -1,5 +1,18 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 
+import {
+  EXTEND_LEVELS,
+  expandAutoText,
+  extendRangeAt,
+} from '@dockflow/plugin-document/functions/autocorrect';
+import { type ChangeCaseMode, changeCase } from '@dockflow/plugin-document/functions/change-case';
+import {
+  growFontSize,
+  normalizeCharacterFormat,
+} from '@dockflow/plugin-document/functions/character-format';
+import { normalizeParagraphFormat } from '@dockflow/plugin-document/functions/paragraph-format';
+import type { CapturedFormatting } from '@dockflow/plugin-document/functions/styles';
+import type { ViewSettings } from '@dockflow/plugin-document/functions/view';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useRef } from 'react';
@@ -25,12 +38,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { EXTEND_LEVELS, expandAutoText, extendRangeAt } from '@/lib/document/autocorrect';
-import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
-import { growFontSize, normalizeCharacterFormat } from '@/lib/document/character-format';
-import { normalizeParagraphFormat } from '@/lib/document/paragraph-format';
-import type { CapturedFormatting } from '@/lib/document/styles';
-import type { ViewSettings } from '@/lib/document/view';
 import type { WysiwygApi } from './WysiwygEditor';
 import { findInEditor, formattingMarksKey, PARAGRAPH_FORMAT_ATTRS } from './wysiwyg-extensions';
 

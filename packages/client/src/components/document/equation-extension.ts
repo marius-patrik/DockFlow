@@ -1,5 +1,5 @@
+import { equationPreview } from '@dockflow/plugin-document/functions/symbols';
 import { Node } from '@tiptap/react';
-import { equationPreview } from '@/lib/document/symbols';
 
 /**
  * Equation (Word parity §3 Symbols): inline atom carrying the linear

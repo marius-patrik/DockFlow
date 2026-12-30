@@ -1,11 +1,5 @@
 /** Extracted from DocumentTextBar (ratchet split); behaviour unchanged. */
 
-import type { Editor } from '@tiptap/react';
-import { useState } from 'react';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   applyWordArtStyle,
   convertEmbeddedObject,
@@ -24,7 +18,13 @@ import {
   TEXT_BOX_FILL_KINDS,
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
-} from '@/lib/document/insert-text';
+} from '@dockflow/plugin-document/functions/insert-text';
+import type { Editor } from '@tiptap/react';
+import { useState } from 'react';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { DocumentTextTab } from './DocumentTextBar';
@@ -78,7 +78,7 @@ interface DocumentTextBarObjectsProps {
     label: string,
     onClick: () => void,
   ) => import('react').JSX.Element;
-  dropCap: import('@/lib/document/insert-text/part-02').DropCap;
+  dropCap: import('@dockflow/plugin-document/functions/insert-text/part-02').DropCap;
   applyDropCap: (next: Parameters<typeof dropCapAttrs>[0]) => void;
 }
 

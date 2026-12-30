@@ -1,4 +1,4 @@
-import type { TiptapNode } from '@/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 
 /**
  * Outline + plain-text derivation from the already-loaded editor

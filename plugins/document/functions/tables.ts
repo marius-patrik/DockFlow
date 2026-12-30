@@ -17,6 +17,7 @@ export {
   type TableStyleFamily,
   tableStyleGallery,
 } from './table-styles';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 
 export type TableAlignment = 'left' | 'center' | 'right';
 export type TableDirection = 'ltr' | 'rtl';

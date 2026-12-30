@@ -1,15 +1,5 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { BUILDING_BLOCKS } from '@/lib/document/insert-text';
+import { BUILDING_BLOCKS } from '@dockflow/plugin-document/functions/insert-text';
 import {
   extractPrintStyles,
   normalizePrintSettings,
@@ -24,7 +14,17 @@ import {
   previewModel,
   printerById,
   printWhatContent,
-} from '@/lib/document/printing';
+} from '@dockflow/plugin-document/functions/printing';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PageSetup } from '@/lib/document-types';
 
 export const PRINT_SETTINGS_KEY = 'dockflow-document-printing';

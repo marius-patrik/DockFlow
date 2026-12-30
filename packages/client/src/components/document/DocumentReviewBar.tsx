@@ -1,11 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   compareDocuments,
   extractMentions,
@@ -14,7 +7,7 @@ import {
   PROTECT_MODES,
   type ProtectSettings,
   visibleRevisions,
-} from '@/lib/document/review';
+} from '@dockflow/plugin-document/functions/review';
 import {
   authorColour,
   detectProofingLanguage,
@@ -26,7 +19,14 @@ import {
   startProtection,
   stopProtection,
   translateGlossary,
-} from '@/lib/document/review-session';
+} from '@dockflow/plugin-document/functions/review-session';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { paragraphsOf, useDocumentReviewBar } from './DocumentReviewBar/use-document-review-bar';
 
 export { REVIEW_AUTHOR_KEY, TRACK_CHANGES_KEY } from './DocumentReviewBar/use-document-review-bar';

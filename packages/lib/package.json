@@ -506,6 +506,14 @@
     "./prompt/*": {
       "types": "./src/prompt/*.ts",
       "default": "./src/prompt/*.ts"
+    },
+    "./detect-shell-kind": {
+      "types": "./src/detect-shell-kind.ts",
+      "default": "./src/detect-shell-kind.ts"
+    },
+    "./document-page-setup": {
+      "types": "./src/document-page-setup.ts",
+      "default": "./src/document-page-setup.ts"
     }
   },
   "files": [

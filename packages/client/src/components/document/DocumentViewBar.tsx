@@ -1,11 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   adjacentBrowseTarget,
   BROWSE_KINDS,
@@ -23,7 +16,14 @@ import {
   visibleOutline,
   ZOOM_FIT_MODES,
   zoomFitPercent,
-} from '@/lib/document/view';
+} from '@dockflow/plugin-document/functions/view';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 export const VIEW_SETTINGS_KEY = 'dockflow-document-view';
 

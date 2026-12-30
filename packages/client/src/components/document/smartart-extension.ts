@@ -1,12 +1,12 @@
-import { Node } from '@tiptap/react';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type DocumentSmartArt,
   normalizeSmartArt,
   smartArtBoxStyle,
   smartArtSvg,
   smartArtToText,
-} from '@/lib/document/smartart';
+} from '@dockflow/plugin-document/functions/smartart';
+import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**

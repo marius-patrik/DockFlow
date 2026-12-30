@@ -1,10 +1,6 @@
 /** Extracted from ../DocumentReviewBar.tsx (ratchet split): document review comments, tracking and proofing hook. Behavior preserved verbatim. */
-import type { Editor } from '@tiptap/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import type { ProofingIssue } from '@/lib/document/proofing';
+
+import type { ProofingIssue } from '@dockflow/plugin-document/functions/proofing';
 import {
   adjacentCommentIndex,
   DEFAULT_MARKUP_FILTER,
@@ -20,7 +16,7 @@ import {
   revisionOutcome,
   thesaurusLookup,
   wordCountStats,
-} from '@/lib/document/review';
+} from '@dockflow/plugin-document/functions/review';
 import {
   adjacentRevisionIndex,
   applyProofingAction,
@@ -32,7 +28,12 @@ import {
   type ProtectionSession,
   runProofingCheck,
   type TrackChangesDisplay,
-} from '@/lib/document/review-session';
+} from '@dockflow/plugin-document/functions/review-session';
+import type { Editor } from '@tiptap/react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 
 export const TRACK_CHANGES_KEY = 'dockflow-document-track-changes';
 export const REVIEW_AUTHOR_KEY = 'dockflow-document-review-author';

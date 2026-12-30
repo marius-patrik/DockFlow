@@ -2,6 +2,7 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { documentStates } from '@dockflow/client/db/document-schema';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   abstractNumXml,
   applyNumberingValue,
@@ -15,10 +16,9 @@ import {
   promoteDemote,
   removeListStyle,
   upsertListStyle,
-} from '@dockflow/client/lib/document/lists';
-import { normalizeStyleSets } from '@dockflow/client/lib/document/style-sets/normalize-style-sets';
-import { normalizeCustomStyles } from '@dockflow/client/lib/document/styles';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-document/functions/lists';
+import { normalizeStyleSets } from '@dockflow/plugin-document/functions/style-sets/normalize-style-sets';
+import { normalizeCustomStyles } from '@dockflow/plugin-document/functions/styles';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';

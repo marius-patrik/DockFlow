@@ -1,16 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import { NodeSelection } from '@tiptap/pm/state';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   applyTextBoxGallery,
   BUILDING_BLOCKS,
@@ -24,7 +12,19 @@ import {
   normalizeTextObject,
   searchBuildingBlocks,
   textObjectSvg,
-} from '@/lib/document/insert-text';
+} from '@dockflow/plugin-document/functions/insert-text';
+import { NodeSelection } from '@tiptap/pm/state';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { DocumentTextBarGalleries } from './DocumentTextBarGalleries';
 import { DocumentTextBarObjects } from './DocumentTextBarObjects';
 
@@ -33,7 +33,7 @@ import { DocumentTextBarObjects } from './DocumentTextBarObjects';
  * toolbar): text box gallery + draw, formatting + linked boxes,
  * Quick Parts / Building Blocks Organizer, WordArt, drop cap,
  * signature line, date & time, embedded objects, horizontal line.
- * Engine: packages/client/src/lib/document/insert-text.ts; contract
+ * Engine: plugins/document/functions/insert-text.ts; contract
  * .agents/notes/requirements/document-insert-text.md.
  */
 

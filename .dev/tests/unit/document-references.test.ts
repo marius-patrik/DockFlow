@@ -25,7 +25,7 @@ import {
   swapNotes,
   tableOfFigures,
   tocEntries,
-} from '../../../packages/client/src/lib/document/references';
+} from '@dockflow/plugin-document/functions/references';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const heading = (level: number, text: string): TiptapNode => ({

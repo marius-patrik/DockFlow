@@ -525,7 +525,7 @@ export function selectRegressionSuites(changedFiles: string[]): RegressionSuite[
   const suites = new Set<RegressionSuite>();
   for (const file of changedFiles) {
     if (
-      /^packages\/client\/src\/lib\/document\//.test(file) ||
+      /^plugins\/document\/functions\//.test(file) ||
       file === 'packages/client/src/lib/document.ts'
     ) {
       suites.add('document-unit');

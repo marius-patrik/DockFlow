@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 
 /**
  * Insert > Links engine (Word parity §3): hyperlink normalisation,

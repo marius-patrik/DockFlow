@@ -1,14 +1,6 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
-import type { Node as PMNode } from '@tiptap/pm/model';
-import { TextSelection } from '@tiptap/pm/state';
-import type { Editor } from '@tiptap/react';
-import { useCallback, useEffect, useRef } from 'react';
-import type { DocumentFindMode } from '@/components/document/DocumentFindBar';
-import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
-import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
-import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBar';
-import { runDocumentShortcut } from '@/components/document/document-shortcut-actions';
-import { normalizeCharacterFormat } from '@/lib/document/character-format';
+
+import { normalizeCharacterFormat } from '@dockflow/plugin-document/functions/character-format';
 import {
   DOCUMENT_SHORTCUTS,
   effectiveBinding,
@@ -18,10 +10,14 @@ import {
   mergedShortcutOverrides,
   SHORTCUT_CATEGORIES,
   shortcutById,
-} from '@/lib/document/keyboard-shortcuts';
-import { type SortDirection, type SortKeyType, sortIndices } from '@/lib/document/sort-paragraphs';
-import { linkedStyleForSelection } from '@/lib/document/style-sets/linked-style-for-selection';
-import { nextStyleId } from '@/lib/document/style-sets/next-style-id';
+} from '@dockflow/plugin-document/functions/keyboard-shortcuts';
+import {
+  type SortDirection,
+  type SortKeyType,
+  sortIndices,
+} from '@dockflow/plugin-document/functions/sort-paragraphs';
+import { linkedStyleForSelection } from '@dockflow/plugin-document/functions/style-sets/linked-style-for-selection';
+import { nextStyleId } from '@dockflow/plugin-document/functions/style-sets/next-style-id';
 import {
   type CapturedFormatting,
   documentStyle,
@@ -29,8 +25,17 @@ import {
   normalizeStyleId,
   type styleCatalogue,
   styleShortcutMatches,
-} from '@/lib/document/styles';
-import type { ViewSettings } from '@/lib/document/view';
+} from '@dockflow/plugin-document/functions/styles';
+import type { ViewSettings } from '@dockflow/plugin-document/functions/view';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import { TextSelection } from '@tiptap/pm/state';
+import type { Editor } from '@tiptap/react';
+import { useCallback, useEffect, useRef } from 'react';
+import type { DocumentFindMode } from '@/components/document/DocumentFindBar';
+import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
+import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
+import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBar';
+import { runDocumentShortcut } from '@/components/document/document-shortcut-actions';
 import { bindingFromEvent, getBindingOverrides, registerCommand } from '@/lib/keybindings';
 import { findInEditor, PARAGRAPH_FORMAT_ATTRS, styleInstancesKey } from './wysiwyg-extensions';
 

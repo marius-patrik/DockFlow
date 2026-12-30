@@ -78,7 +78,7 @@ describe('silent-catch scanner', () => {
 
   test('gated scopes match by path prefix', () => {
     expect(isGated('packages/lib/src/clipboard/sync-clipboard-add.ts')).toBe(true);
-    expect(isGated('packages/client/src/lib/document/links.ts')).toBe(true);
+    expect(isGated('plugins/document/functions/links.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/switcher/load-recent-entities.ts')).toBe(true);
     expect(isGated('packages/client/src/lib/save-queue/create-revisioned-save-queue.ts')).toBe(
       true,

@@ -1,13 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useEffect, useState } from 'react';
-import { HexColorPicker } from 'react-colorful';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import {
   applyShapeStyle,
   changeShape,
@@ -24,7 +15,16 @@ import {
   type ShapeCategory,
   searchIcons,
   shapeSvg,
-} from '@/lib/document/shapes';
+} from '@dockflow/plugin-document/functions/shapes';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useEffect, useState } from 'react';
+import { HexColorPicker } from 'react-colorful';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 
 /**
  * Transient Insert > Shapes / Icons bar (picture/insert-bar pattern,
@@ -33,7 +33,7 @@ import {
  * shape selected, its Word formatting — text, size, rotation/flips,
  * fill/gradient, outline/dash/arrowheads, effects, style gallery,
  * change shape, text direction/alignment/autofit/margin, alt text.
- * Engine: packages/client/src/lib/document/shapes.ts; contract
+ * Engine: plugins/document/functions/shapes.ts; contract
  * .agents/notes/requirements/document-shapes-icons.md.
  */
 

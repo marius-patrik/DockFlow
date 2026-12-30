@@ -1,6 +1,13 @@
 import { Node } from '@tiptap/react';
 import { normalizeCitationOptions } from '@/lib/document/citation-edit';
 import { collectCaptions, collectNotes, normalizeTocOptions } from '@/lib/document/references';
+import {
+  collectCaptions,
+  collectNotes,
+  formatCitation,
+  normalizeSource,
+  normalizeTocOptions,
+} from '@dockflow/plugin-document/functions/references';
 import type { TiptapNode } from '@/lib/document-types';
 
 /**

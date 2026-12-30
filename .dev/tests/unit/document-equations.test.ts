@@ -22,7 +22,7 @@ import {
   removeEquationFromGallery,
   saveEquationToGallery,
   validateEquation,
-} from '../../../packages/client/src/lib/document/equations';
+} from '@dockflow/plugin-document/functions/equations';
 
 describe('document equations (§16)', () => {
   test('structures cover every Word kind with placeholders', () => {

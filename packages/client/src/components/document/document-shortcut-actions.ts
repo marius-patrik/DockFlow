@@ -1,3 +1,19 @@
+import {
+  growFontSize,
+  normalizeCharacterFormat,
+} from '@dockflow/plugin-document/functions/character-format';
+import {
+  hangingIndentAfter,
+  lineSpacingForSlug,
+  wordBoundaryOffset,
+} from '@dockflow/plugin-document/functions/keyboard-shortcuts';
+import { normalizeParagraphFormat } from '@dockflow/plugin-document/functions/paragraph-format';
+import {
+  adjacentBrowseTarget,
+  browseTargets,
+  type ViewMode,
+  type ViewSettings,
+} from '@dockflow/plugin-document/functions/view';
 import { TextSelection } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
 import {
@@ -10,19 +26,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { growFontSize, normalizeCharacterFormat } from '@/lib/document/character-format';
-import {
-  hangingIndentAfter,
-  lineSpacingForSlug,
-  wordBoundaryOffset,
-} from '@/lib/document/keyboard-shortcuts';
-import { normalizeParagraphFormat } from '@/lib/document/paragraph-format';
-import {
-  adjacentBrowseTarget,
-  browseTargets,
-  type ViewMode,
-  type ViewSettings,
-} from '@/lib/document/view';
 import { runCommandById } from '@/lib/keybindings';
 import { getSettingsValues, updateSettingsValues } from '@/lib/settings';
 import { runToolbarAction } from '@/lib/toolbar';

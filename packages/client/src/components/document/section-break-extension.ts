@@ -1,6 +1,9 @@
+import {
+  normalizeSectionProperties,
+  normalizeStartType,
+} from '@dockflow/plugin-document/functions/sections';
 import { Node } from '@tiptap/react';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { normalizeSectionProperties, normalizeStartType } from '@/lib/document/sections';
 
 /**
  * Section break node (Word parity §12): block atom ending a section

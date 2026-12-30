@@ -5,7 +5,16 @@
  * path/file/url content and converts it into the initial mode.
  */
 
+import { normalizePageSetup } from '@dockflow/plugin-document/functions/page-setup';
 import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
+import { sourceFallbackMode } from '@dockflow/plugin-document/functions/source-fallback-mode';
+import { normalizeStyleSets } from '@dockflow/plugin-document/functions/style-sets/normalize-style-sets';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import {
+  type DocumentStyle,
+  normalizeCustomStyles,
+} from '@dockflow/plugin-document/functions/styles';
+import { DOCUMENT_TEMPLATES } from '@dockflow/plugin-document/functions/templates';
 import { useEffect, useEffectEvent } from 'react';
 import { loadDefaultDesign } from '@/components/document/DocumentDesignBar';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
@@ -23,12 +32,6 @@ import {
   type PandocInputFormat,
   pandocFormatForExtension,
 } from '@/lib/document';
-import { normalizePageSetup } from '@/lib/document/page-setup';
-import { sourceFallbackMode } from '@/lib/document/source-fallback-mode';
-import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import { type DocumentStyle, normalizeCustomStyles } from '@/lib/document/styles';
-import { DOCUMENT_TEMPLATES } from '@/lib/document/templates';
 import { loadDocumentMirror } from '@/lib/document-mirror';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SaveStatus, SourceMode } from './DocumentPanel';

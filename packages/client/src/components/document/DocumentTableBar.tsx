@@ -1,13 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   buildEmptyTable,
   buildQuickTable,
@@ -19,7 +10,7 @@ import {
   type TableSeparator,
   tableBlockToText,
   textToTableRows,
-} from '@/lib/document/insert-tables';
+} from '@dockflow/plugin-document/functions/insert-tables';
 import {
   distributeColumnWidths,
   evaluateTableFormula,
@@ -29,13 +20,23 @@ import {
   type TableProperties,
   tableStyleGallery,
 } from '@/lib/document/tables';
+} from '@dockflow/plugin-document/functions/tables';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 
 /**
  * Transient Insert > Tables bar (find/insert-bar pattern, no in-panel
  * toolbar): grid picker, Insert Table dialog fields (columns/rows,
  * AutoFit behaviour, remember dimensions), Quick Tables gallery, and
  * Convert Text to Table / Table to Text. Engine:
- * packages/client/src/lib/document/insert-tables.ts; contract
+ * plugins/document/functions/insert-tables.ts; contract
  * .agents/notes/requirements/document-insert-tables.md.
  */
 

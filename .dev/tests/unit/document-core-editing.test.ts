@@ -11,7 +11,7 @@ import {
   stripInvisibleCharacters,
   UndoStack,
   wordCountWordRules,
-} from '../../../packages/client/src/lib/document/core-editing';
+} from '@dockflow/plugin-document/functions/core-editing';
 
 describe('core editing engine §23', () => {
   test('special characters strip + formatting marks render', () => {

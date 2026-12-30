@@ -1,17 +1,17 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
-import { type Editor, EditorContent } from '@tiptap/react';
-import type { CSSProperties } from 'react';
-import { Button } from '@/components/ui/button';
-import type { PageSetup } from '@/lib/document';
+
 import {
   borderArtGlyph,
   designCssVariables,
   type normalizeDocumentDesign,
   pageBackgroundCss,
   pageBorderCss,
-} from '@/lib/document/design';
-import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
-import { resolveLayout } from '@/lib/document/layout';
+} from '@dockflow/plugin-document/functions/design';
+import {
+  headerFooterConfig,
+  resolveHeaderFooter,
+} from '@dockflow/plugin-document/functions/header-footer';
+import { resolveLayout } from '@dockflow/plugin-document/functions/layout';
 import {
   type immersiveTransform,
   type outlineEntries,
@@ -19,7 +19,11 @@ import {
   type statusStats,
   VIEW_MODES,
   type ViewSettings,
-} from '@/lib/document/view';
+} from '@dockflow/plugin-document/functions/view';
+import { type Editor, EditorContent } from '@tiptap/react';
+import type { CSSProperties } from 'react';
+import { Button } from '@/components/ui/button';
+import type { PageSetup } from '@/lib/document';
 import { clampZoom, PAPER_WIDTH_CM } from './wysiwyg-extensions';
 
 interface WysiwygEditorPageProps {

@@ -4,17 +4,17 @@ import {
   PAPER_SIZES,
   type PageMargins,
   pageMargins,
-} from '@/lib/document';
-import { normalizeDocumentDesign } from '@/lib/document/design';
-import { normalizeHeaderFooter } from '@/lib/document/header-footer';
+} from '@dockflow/lib/document-page-setup';
+import { DEFAULT_PAGE_SETUP } from '@dockflow/lib/document-types';
+import { normalizeDocumentDesign } from './design';
+import { normalizeHeaderFooter } from './header-footer';
 import {
   gutterMarginAdjust,
   layoutTypst,
   normalizeColumns,
   normalizeHyphenation,
   normalizeLineNumbers,
-} from '@/lib/document/layout';
-import { DEFAULT_PAGE_SETUP } from '@/lib/document-types';
+} from './layout';
 
 /**
  * Page-setup validation + Typst preamble rewrite. Split out of `@/lib/document` so the shell

@@ -1,11 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   addChartCategory,
   addChartSeries,
@@ -24,8 +17,15 @@ import {
   removeChartCategory,
   removeChartSeries,
   setChartCell,
-} from '@/lib/document/chart';
-import { chartSvg } from '@/lib/document/chart-svg';
+} from '@dockflow/plugin-document/functions/chart';
+import { chartSvg } from '@dockflow/plugin-document/functions/chart-svg';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 
@@ -36,7 +36,7 @@ import { withContentKeys } from '@/lib/with-content-keys';
  * paste TSV/CSV), chart elements (title/legend/labels/data
  * table/gridlines/trendline/error bars), quick layouts, colours,
  * styles, axis formatting, series formatting, filter show/hide and
- * linked-data refresh. Engine: packages/client/src/lib/document/chart.ts;
+ * linked-data refresh. Engine: plugins/document/functions/chart.ts;
  * contract .agents/notes/requirements/document-charts.md.
  */
 

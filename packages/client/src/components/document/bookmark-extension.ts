@@ -1,5 +1,5 @@
+import { isHiddenBookmark } from '@dockflow/plugin-document/functions/links';
 import { Node } from '@tiptap/react';
-import { isHiddenBookmark } from '@/lib/document/links';
 
 /**
  * Bookmark anchor (Word parity §3 Links): inline atom carrying the

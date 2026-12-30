@@ -1,4 +1,9 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import {
+  type AutoCorrectOptions,
+  BUILTIN_AUTOTEXT,
+} from '@dockflow/plugin-document/functions/autocorrect';
+import { documentEditingFormErrors } from '@dockflow/plugin-document/functions/document-editing-form-errors';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { ArrowDown, ArrowUp, Eye, EyeOff } from 'lucide-react';
@@ -15,8 +20,6 @@ import {
 import { EditingRequiredField } from '@/components/document/editing-required-field';
 import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
-import { type AutoCorrectOptions, BUILTIN_AUTOTEXT } from '@/lib/document/autocorrect';
-import { documentEditingFormErrors } from '@/lib/document/document-editing-form-errors';
 
 /**
  * Transient Editing bar (find-bar pattern, no in-panel toolbar):

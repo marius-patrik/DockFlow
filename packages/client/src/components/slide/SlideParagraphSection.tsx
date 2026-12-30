@@ -1,3 +1,4 @@
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
 import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { List, Workflow } from '@/components/AnimatedIcon';
@@ -5,7 +6,6 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import { detectShellKind } from '@/lib/detect-shell-kind';
 import { SMARTART_LAYOUTS } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
 import {

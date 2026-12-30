@@ -13,7 +13,7 @@ import {
   renameAddressField,
   setAddressCell,
   setRecipientIncluded,
-} from '../../../packages/client/src/lib/document/mailings-recipients';
+} from '@dockflow/plugin-document/functions/mailings-recipients';
 
 describe('document mailings recipient sources', () => {
   test('classifies existing list sources with named routes', () => {

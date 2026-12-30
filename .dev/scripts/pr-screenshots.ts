@@ -140,7 +140,6 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/components/explorer/', surfaces: ['explorer'] },
   { prefix: 'packages/client/src/components/remote/', surfaces: ['remote'] },
   { prefix: 'packages/client/src/components/blender/', surfaces: ['blender'] },
-  { prefix: 'packages/client/src/lib/document/', surfaces: ['document'] },
   { prefix: 'packages/client/src/lib/music/', surfaces: ['music'] },
   { prefix: 'packages/client/src/lib/video/', surfaces: ['video'] },
   { prefix: 'packages/client/src/lib/cad/', surfaces: ['cad'] },

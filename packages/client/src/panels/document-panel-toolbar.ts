@@ -2,6 +2,11 @@
 
 import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import {
+  DOCUMENT_TEMPLATES,
+  type DocumentTemplateId,
+  type tiptapStatistics,
+} from '@dockflow/plugin-document/functions/templates';
+import {
   BookTextIcon,
   DownloadIcon,
   EyeIcon,
@@ -26,11 +31,6 @@ import {
   PAPER_SIZES,
   type PaperSizeId,
 } from '@/lib/document';
-import {
-  DOCUMENT_TEMPLATES,
-  type DocumentTemplateId,
-  type tiptapStatistics,
-} from '@/lib/document/templates';
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { SaveStatus } from './DocumentPanel';
 

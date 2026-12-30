@@ -10,7 +10,7 @@ import {
   resetPictureFormat,
   resizePicture,
   validatePictureInsert,
-} from '../../../packages/client/src/lib/document/picture-format';
+} from '@dockflow/plugin-document/functions/picture-format';
 
 const bytes = (...values: number[]) => new Uint8Array(values);
 

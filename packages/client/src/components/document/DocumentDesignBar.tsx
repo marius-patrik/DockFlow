@@ -1,13 +1,5 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import { XIcon } from 'lucide-animated';
-import { HexColorPicker } from 'react-colorful';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { FONT_FAMILIES } from '@/lib/document/character-format';
+import { FONT_FAMILIES } from '@dockflow/plugin-document/functions/character-format';
 import {
   applyColourSet,
   applyFontPair,
@@ -24,7 +16,15 @@ import {
   SPACING_SETS,
   STYLE_SETS,
   saveThemeToLibrary,
-} from '@/lib/document/design';
+} from '@dockflow/plugin-document/functions/design';
+import { XIcon } from 'lucide-animated';
+import { HexColorPicker } from 'react-colorful';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { DocumentDesign, PageSetup, ThemeColours } from '@/lib/document-types';
 import type { DesignTab } from './DocumentDesignBar/use-document-design-bar';
 import { useDocumentDesignBar } from './DocumentDesignBar/use-document-design-bar';

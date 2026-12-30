@@ -1,17 +1,9 @@
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
-import { OptionalNumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { applyStyleSet } from '@/lib/document/style-sets/apply-style-set';
-import { BUILTIN_STYLE_SETS } from '@/lib/document/style-sets/builtin-style-sets';
-import { resetToStyleSet } from '@/lib/document/style-sets/reset-to-style-set';
-import { saveAsStyleSet } from '@/lib/document/style-sets/save-as-style-set';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import { visibleStyles } from '@/lib/document/style-sets/visible-styles';
+import { applyStyleSet } from '@dockflow/plugin-document/functions/style-sets/apply-style-set';
+import { BUILTIN_STYLE_SETS } from '@dockflow/plugin-document/functions/style-sets/builtin-style-sets';
+import { resetToStyleSet } from '@dockflow/plugin-document/functions/style-sets/reset-to-style-set';
+import { saveAsStyleSet } from '@dockflow/plugin-document/functions/style-sets/save-as-style-set';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import { visibleStyles } from '@dockflow/plugin-document/functions/style-sets/visible-styles';
 import {
   type CapturedFormatting,
   characterStyleCss,
@@ -28,7 +20,15 @@ import {
   styleDescription,
   styleFromSelection,
   styleUpdatedFromSelection,
-} from '@/lib/document/styles';
+} from '@dockflow/plugin-document/functions/styles';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { OptionalNumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 

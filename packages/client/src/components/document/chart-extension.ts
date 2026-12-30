@@ -1,12 +1,12 @@
-import { Node } from '@tiptap/react';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   chartBoxStyle,
   chartToText,
   type DocumentChart,
   normalizeChart,
-} from '@/lib/document/chart';
-import { chartSvg } from '@/lib/document/chart-svg';
+} from '@dockflow/plugin-document/functions/chart';
+import { chartSvg } from '@dockflow/plugin-document/functions/chart-svg';
+import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**

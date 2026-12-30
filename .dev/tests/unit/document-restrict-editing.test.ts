@@ -5,7 +5,7 @@ import {
   normalizeRestrictEditing,
   restrictEditingSummary,
   validateRestrictEditing,
-} from '@/lib/document/restrict-editing';
+} from '@dockflow/plugin-document/functions/restrict-editing';
 
 const settings = (raw: Record<string, unknown>) => normalizeRestrictEditing(raw);
 

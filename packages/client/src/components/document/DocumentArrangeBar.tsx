@@ -1,8 +1,3 @@
-import type { Editor } from '@tiptap/react';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   type AlignMode,
   type AlignTarget,
@@ -23,8 +18,13 @@ import {
   rotateArrange,
   WRAP_SIDES,
   type ZOrderMove,
-} from '@/lib/document/arrange';
-import { resolveLayout } from '@/lib/document/layout';
+} from '@dockflow/plugin-document/functions/arrange';
+import { resolveLayout } from '@dockflow/plugin-document/functions/layout';
+import type { Editor } from '@tiptap/react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import type { PageSetup } from '@/lib/document-types';
 
 /**

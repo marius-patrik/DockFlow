@@ -1,9 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import {
   autoFormatAsYouType,
   detectSmartTags,
@@ -11,7 +6,12 @@ import {
   SPECIAL_CHARACTERS,
   SQUIGGLE_STYLES,
   wordCountWordRules,
-} from '@/lib/document/core-editing';
+} from '@dockflow/plugin-document/functions/core-editing';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 
 /**
  * Core Editing bar (§23): insert special characters (soft hyphen,

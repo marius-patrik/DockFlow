@@ -1,7 +1,8 @@
 /** Extracted from WysiwygEditor (god-file split); behaviour unchanged. */
+
+import { visibleStyles } from '@dockflow/plugin-document/functions/style-sets/visible-styles';
+import { type DocumentStyle, documentStyle } from '@dockflow/plugin-document/functions/styles';
 import type { Editor } from '@tiptap/react';
-import { visibleStyles } from '@/lib/document/style-sets/visible-styles';
-import { type DocumentStyle, documentStyle } from '@/lib/document/styles';
 import type { ToolbarAction } from '@/lib/toolbar';
 
 interface BuildWysiwygStyleActionOptions {

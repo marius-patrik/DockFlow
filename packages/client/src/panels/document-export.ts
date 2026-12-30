@@ -3,7 +3,14 @@
  * ratchet split, TODO row 28); behaviour unchanged.
  */
 
+import {
+  checkCompatibility,
+  type FidelityFeature,
+  scanDocumentFeatures,
+} from '@dockflow/plugin-document/functions/file-formats';
 import { base64ToBytes, bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import type { DocumentStyle } from '@dockflow/plugin-document/functions/styles';
 import { useCallback } from 'react';
 import { toast } from '@/components/ui/toast';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
@@ -20,13 +27,6 @@ import {
   type PandocFormat,
   type PandocInputFormat,
 } from '@/lib/document';
-import {
-  checkCompatibility,
-  type FidelityFeature,
-  scanDocumentFeatures,
-} from '@/lib/document/file-formats';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import type { DocumentStyle } from '@/lib/document/styles';
 import { useSetting } from '@/lib/settings';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SourceMode } from './DocumentPanel';

@@ -1,11 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   addSmartArtItem,
   changeSmartArtLayout,
@@ -25,14 +18,21 @@ import {
   smartArtSvg,
   smartArtToShapes,
   smartArtToText,
-} from '@/lib/document/smartart';
+} from '@dockflow/plugin-document/functions/smartart';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 /**
  * Transient Insert > SmartArt bar (shapes/insert-bar pattern, no
  * in-panel toolbar): category gallery inserts at the cursor; with a
  * graphic selected, the text pane (add/remove/move/promote/demote
  * items), layout, colour scheme, style, size, reset graphic and
- * convert to text/shapes. Engine: packages/client/src/lib/document/smartart.ts;
+ * convert to text/shapes. Engine: plugins/document/functions/smartart.ts;
  * contract .agents/notes/requirements/document-smartart.md.
  */
 

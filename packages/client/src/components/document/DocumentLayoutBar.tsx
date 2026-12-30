@@ -1,11 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { DocumentArrangeBar } from '@/components/document/DocumentArrangeBar';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
 import {
   COLUMN_PRESETS,
   type ColumnPresetId,
@@ -14,7 +7,7 @@ import {
   normalizeHyphenation,
   normalizeLineNumbers,
   resolveLayout,
-} from '@/lib/document/layout';
+} from '@dockflow/plugin-document/functions/layout';
 import {
   collectSections,
   deleteSectionBreak,
@@ -22,7 +15,14 @@ import {
   SECTION_START_TYPES,
   setLinkToPrevious,
   setSectionStartType,
-} from '@/lib/document/sections';
+} from '@dockflow/plugin-document/functions/sections';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DocumentArrangeBar } from '@/components/document/DocumentArrangeBar';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
 import type { PageSetup, SectionStartType } from '@/lib/document-types';
 
 /**

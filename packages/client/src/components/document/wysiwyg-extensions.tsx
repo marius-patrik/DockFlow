@@ -1,5 +1,26 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 
+import {
+  characterFormatStyle,
+  growFontSize,
+  normalizeCharacterFormat,
+} from '@dockflow/plugin-document/functions/character-format';
+import { DEFAULT_FIND_OPTIONS } from '@dockflow/plugin-document/functions/find-replace';
+import {
+  listFormatStyle,
+  normalizeListFormat,
+} from '@dockflow/plugin-document/functions/list-format';
+import {
+  MAX_INDENT_LEVEL,
+  normalizeParagraphFormat,
+  paragraphFormatStyle,
+} from '@dockflow/plugin-document/functions/paragraph-format';
+import {
+  characterStyleCss,
+  isUserStyleId,
+  normalizeStyleId,
+  paragraphStyleCss,
+} from '@dockflow/plugin-document/functions/styles';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, Extension, Mark } from '@tiptap/react';
@@ -8,24 +29,6 @@ import { findEditorMatches } from '@/components/document/DocumentFindBar';
 import { insertPageBreak } from '@/components/document/DocumentInsertBar';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PageSetup } from '@/lib/document';
-import {
-  characterFormatStyle,
-  growFontSize,
-  normalizeCharacterFormat,
-} from '@/lib/document/character-format';
-import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
-import { listFormatStyle, normalizeListFormat } from '@/lib/document/list-format';
-import {
-  MAX_INDENT_LEVEL,
-  normalizeParagraphFormat,
-  paragraphFormatStyle,
-} from '@/lib/document/paragraph-format';
-import {
-  characterStyleCss,
-  isUserStyleId,
-  normalizeStyleId,
-  paragraphStyleCss,
-} from '@/lib/document/styles';
 
 export const PAPER_WIDTH_CM: Record<PageSetup['paper'], number> = {
   a4: 21,

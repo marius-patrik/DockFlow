@@ -1,10 +1,10 @@
-import { Image } from '@tiptap/extension-image';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   normalizePictureFormat,
   type PictureFormat,
   pictureCssStyle,
-} from '@/lib/document/picture-format';
+} from '@dockflow/plugin-document/functions/picture-format';
+import { Image } from '@tiptap/extension-image';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**

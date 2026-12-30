@@ -1,6 +1,14 @@
 import { wrappedAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import {
+  outlineFromDoc,
+  outlineFromSource,
+} from '@dockflow/plugin-document/functions/document-outline';
+import { normalizePageSetup } from '@dockflow/plugin-document/functions/page-setup';
 import type { PdfSource } from '@dockflow/plugin-document/functions/pdf';
 import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import type { CapturedFormatting, DocumentStyle } from '@dockflow/plugin-document/functions/styles';
+import { sourceStatistics, tiptapStatistics } from '@dockflow/plugin-document/functions/templates';
 import { FileTextIcon } from 'lucide-animated';
 import { Code2, FileText } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -35,11 +43,6 @@ import {
   takePendingDocumentSource,
   withPageMargins,
 } from '@/lib/document';
-import { normalizePageSetup } from '@/lib/document/page-setup';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import type { CapturedFormatting, DocumentStyle } from '@/lib/document/styles';
-import { sourceStatistics, tiptapStatistics } from '@/lib/document/templates';
-import { outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {
   DOCUMENT_APP_MODE_KEY,
@@ -60,7 +63,6 @@ import { useDocumentExport } from './document-export';
 import { useDocumentLoading } from './document-loading';
 import { useDocumentPanelToolbar } from './document-panel-toolbar';
 import { useDocumentSave } from './document-save';
-
 /**
  * Document panel — one tab/editor for every document type, replacing
  * and merging the old PDF tab.

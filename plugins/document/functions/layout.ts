@@ -8,7 +8,7 @@ import type {
   HyphenationSettings,
   LineNumberSettings,
   PageSetup,
-} from '../document-types';
+} from '@dockflow/lib/document-types';
 
 export const DEFAULT_COLUMNS: ColumnSettings = {
   count: 1,

@@ -1,6 +1,20 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import type { AutoCorrectOptions } from '@dockflow/plugin-document/functions/autocorrect';
+import {
+  isEmptyCharacterFormat,
+  normalizeCharacterFormat,
+} from '@dockflow/plugin-document/functions/character-format';
+import {
+  keytipsFor,
+  SHORTCUT_CATEGORIES,
+} from '@dockflow/plugin-document/functions/keyboard-shortcuts';
+import {
+  customStyleCssRules,
+  type DocumentStyle,
+} from '@dockflow/plugin-document/functions/styles';
+import type { statusStats, ViewSettings } from '@dockflow/plugin-document/functions/view';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { HexColorPicker } from 'react-colorful';
@@ -55,11 +69,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
-import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
-import { isEmptyCharacterFormat, normalizeCharacterFormat } from '@/lib/document/character-format';
-import { keytipsFor, SHORTCUT_CATEGORIES } from '@/lib/document/keyboard-shortcuts';
-import { customStyleCssRules, type DocumentStyle } from '@/lib/document/styles';
-import type { statusStats, ViewSettings } from '@/lib/document/view';
 import { clampZoom, HIGHLIGHT_COLOURS, ZOOM_MAX, ZOOM_MIN } from './wysiwyg-extensions';
 
 interface WysiwygEditorBarsProps {

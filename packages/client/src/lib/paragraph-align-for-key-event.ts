@@ -1,4 +1,4 @@
-import { detectShellKind, type ShellKind } from './detect-shell-kind';
+import { detectShellKind, type ShellKind } from '@dockflow/lib/detect-shell-kind';
 
 export type ParagraphAlign = 'left' | 'center' | 'right' | 'justify';
 

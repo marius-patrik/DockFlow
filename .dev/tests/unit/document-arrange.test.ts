@@ -14,7 +14,7 @@ import {
   normalizeObjectArrange,
   resolveArrangeSize,
   rotateArrange,
-} from '../../../packages/client/src/lib/document/arrange';
+} from '@dockflow/plugin-document/functions/arrange';
 import { blockToTypst } from '../../../packages/server/src/tiptap-typst/block-to-typst';
 import { parseTypstDocument } from '../../../packages/server/src/tiptap-typst/parse-typst-document';
 

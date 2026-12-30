@@ -1,15 +1,5 @@
 import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { UnderlineIcon } from 'lucide-animated';
-import {
-  Baseline,
-  CaseSensitive,
-  Highlighter,
-  Strikethrough,
-  Subscript,
-  Superscript,
-} from 'lucide-react';
-import type { ChangeCaseMode } from '@/lib/document/change-case';
+import type { ChangeCaseMode } from '@dockflow/plugin-document/functions/change-case';
 import {
   ENCLOSE_SHAPES,
   type EncloseShape,
@@ -25,7 +15,17 @@ import {
   type TextEffect,
   UNDERLINE_STYLES,
   type UnderlineStyle,
-} from '@/lib/document/character-format';
+} from '@dockflow/plugin-document/functions/character-format';
+import type { Editor } from '@tiptap/react';
+import { UnderlineIcon } from 'lucide-animated';
+import {
+  Baseline,
+  CaseSensitive,
+  Highlighter,
+  Strikethrough,
+  Subscript,
+  Superscript,
+} from 'lucide-react';
 import type { ToolbarAction } from '@/lib/toolbar';
 import {
   DoubleStrikeIcon,

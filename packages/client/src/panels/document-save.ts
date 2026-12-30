@@ -4,7 +4,10 @@
  * state + workspace file write-back, debounced autosave trigger.
  */
 
+import { nodePlainText } from '@dockflow/plugin-document/functions/document-outline';
 import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import type { DocumentStyle } from '@dockflow/plugin-document/functions/styles';
 import { useCallback, useEffect, useRef } from 'react';
 import { toast } from '@/components/ui/toast';
 import {
@@ -17,10 +20,7 @@ import {
   pandocFormatForExtension,
   wirePageSetup,
 } from '@/lib/document';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import type { DocumentStyle } from '@/lib/document/styles';
 import { saveDocumentMirror } from '@/lib/document-mirror';
-import { nodePlainText } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
 import type { useTRPCClient } from '@/lib/trpc';
 import { recordVersion } from '@/lib/version-history/version-history-store';

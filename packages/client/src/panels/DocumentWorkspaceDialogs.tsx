@@ -1,5 +1,8 @@
 import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
 import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import type { DocumentStyle } from '@dockflow/plugin-document/functions/styles';
+import type { tiptapStatistics } from '@dockflow/plugin-document/functions/templates';
 import { useState } from 'react';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { NumericInput } from '@/components/NumericInput';
@@ -35,9 +38,6 @@ import {
   pandocFormatForExtension,
   withPageMargins,
 } from '@/lib/document';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import type { DocumentStyle } from '@/lib/document/styles';
-import type { tiptapStatistics } from '@/lib/document/templates';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { useTRPCClient } from '@/lib/trpc';

@@ -1,3 +1,10 @@
+import {
+  type AutoCorrectOptions,
+  autoCorrectText,
+  autoFormatBlock,
+  formattingSignature,
+  normalizeAutoCorrectOptions,
+} from '@dockflow/plugin-document/functions/autocorrect';
 import type { Node as PMNode } from '@tiptap/pm/model';
 import { NodeSelection, Plugin, PluginKey, TextSelection } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
@@ -5,13 +12,6 @@ import { type Editor, Extension } from '@tiptap/react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  type AutoCorrectOptions,
-  autoCorrectText,
-  autoFormatBlock,
-  formattingSignature,
-  normalizeAutoCorrectOptions,
-} from '@/lib/document/autocorrect';
 
 /**
  * Editor-side Editing helpers (parity §2): selection highlights

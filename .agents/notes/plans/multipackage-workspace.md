@@ -195,7 +195,23 @@ consumers on the `@dockflow/lib/workbench-options/...` originals,
 editor-status + locale-text/compare-locale-text moved into
 `packages/lib` as shared, and the settings components +
 SettingsPanel stay in client for the typed-host tranche. Client
-preferences inventory 53 → 22. Issue #319.
+preferences inventory 53 → 22. Document functions tranche
+(2026-12-30) moved lib/document (89 files) + document-outline +
+markdown/split-markdown-blocks +
+document-collaboration-client/connect-document-collaboration
+(92 files) into `plugins/document` functions importing
+`@dockflow/lib/...` directly; detect-shell-kind and the
+document page-setup block (PaperSizeId/PAPER_SIZES/PageMargins/
+MarginPresetId/MARGIN_PRESETS/DocumentPageSetup/
+DEFAULT_DOCUMENT_PAGE_SETUP/pageMargins/withPageMargins/
+applyMarginPreset/marginPresetFor/wirePageSetup) moved into
+`packages/lib` as shared, with `lib/document` re-exporting the
+page-setup block; components/document (77), the Document panels
+(10), lib/document (store + tRPC-bound handoff) and
+lib/document-mirror (DocumentStateData over plugin types) stay
+in client importing the plugin functions, and server imports
+the document functions. Client document inventory 181 → 89.
+Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

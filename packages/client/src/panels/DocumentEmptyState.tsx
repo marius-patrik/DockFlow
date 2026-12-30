@@ -5,6 +5,11 @@ import {
   toolbarAnimatedIcon,
 } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
+import {
+  DOCUMENT_TEMPLATES,
+  type DocumentTemplateId,
+  templatePreviewBlocks,
+} from '@dockflow/plugin-document/functions/templates';
 import { FileTextIcon, FolderOpenIcon, LinkIcon, UploadIcon } from 'lucide-animated';
 import { FilePlus2 } from 'lucide-react';
 import { useRef, useState } from 'react';
@@ -23,11 +28,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { DOCUMENT_EXTENSIONS, type DocumentSource, isDocumentPath } from '@/lib/document';
-import {
-  DOCUMENT_TEMPLATES,
-  type DocumentTemplateId,
-  templatePreviewBlocks,
-} from '@/lib/document/templates';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';

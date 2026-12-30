@@ -1,17 +1,6 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { SymbolsRequiredField } from '@/components/document/symbols-required-field';
-import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
-import { normalizeCharacterFormat } from '@/lib/document/character-format';
+import type { AutoCorrectOptions } from '@dockflow/plugin-document/functions/autocorrect';
+import { normalizeCharacterFormat } from '@dockflow/plugin-document/functions/character-format';
 import {
   applyMathAutoCorrect,
   convertEquationFormat,
@@ -22,7 +11,7 @@ import {
   NOTATION_PRESETS,
   normalizeEquationGallery,
   saveEquationToGallery,
-} from '@/lib/document/equations';
+} from '@dockflow/plugin-document/functions/equations';
 import {
   assignSymbolAutoCorrect,
   EMOJI_CATEGORIES,
@@ -37,7 +26,18 @@ import {
   SYMBOL_SUBSETS,
   searchEmoji,
   searchSymbols,
-} from '@/lib/document/symbols';
+} from '@dockflow/plugin-document/functions/symbols';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { SymbolsRequiredField } from '@/components/document/symbols-required-field';
+import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { DOCUMENT_INK_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
@@ -47,7 +47,7 @@ import { DOCUMENT_INK_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
  * toolbar): symbol dialog (font, subset, search, recently used,
  * AutoCorrect assignment), special characters, equation gallery +
  * linear editor + ink recognition, and the emoji picker.
- * Engine: packages/client/src/lib/document/symbols.ts; contract
+ * Engine: plugins/document/functions/symbols.ts; contract
  * .agents/notes/requirements/document-symbols.md.
  */
 

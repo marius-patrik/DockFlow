@@ -20,7 +20,7 @@ import {
   styleUpdatedFromSelection,
   typstStyleDefinitions,
   typstStyleFunction,
-} from '../../../packages/client/src/lib/document/styles';
+} from '@dockflow/plugin-document/functions/styles';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('document styles catalogue', () => {

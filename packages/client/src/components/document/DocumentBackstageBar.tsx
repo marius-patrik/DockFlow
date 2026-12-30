@@ -1,12 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
 import {
   addDocumentVersion,
   BACKSTAGE_TEMPLATES,
@@ -56,7 +48,15 @@ import {
   validateCustomProperty,
   validatePdfExportOptions,
   versionById,
-} from '@/lib/document/backstage';
+} from '@dockflow/plugin-document/functions/backstage';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 
 const KEYS = {
   recent: 'dockflow-document-backstage-recent',

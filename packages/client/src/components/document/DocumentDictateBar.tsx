@@ -1,4 +1,11 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import {
+  type DictationSegment,
+  defaultDictationLanguage,
+  dictationCommandHelp,
+  dictationLanguages,
+  parseDictation,
+} from '@dockflow/plugin-document/functions/dictation';
 import type { Editor } from '@tiptap/react';
 import { MicIcon, MicOffIcon, XIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
@@ -7,13 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import {
-  type DictationSegment,
-  defaultDictationLanguage,
-  dictationCommandHelp,
-  dictationLanguages,
-  parseDictation,
-} from '@/lib/document/dictation';
 
 /**
  * Transient Dictate bar (find-bar pattern): Web Speech recognition when

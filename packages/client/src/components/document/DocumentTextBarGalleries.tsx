@@ -1,7 +1,5 @@
 /** Extracted from DocumentTextBar (ratchet split); behaviour unchanged. */
-import type { Editor } from '@tiptap/react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+
 import {
   applyTextBoxGallery,
   BUILDING_BLOCK_CATEGORIES,
@@ -22,7 +20,10 @@ import {
   TEXT_BOX_VERTICAL_ALIGN,
   TEXT_BOX_WRAP,
   upsertBuildingBlock,
-} from '@/lib/document/insert-text';
+} from '@dockflow/plugin-document/functions/insert-text';
+import type { Editor } from '@tiptap/react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import type { DocumentTextTab, LocatedObject } from './DocumentTextBar';
 
 interface DocumentTextBarGalleriesProps {
@@ -102,7 +103,7 @@ interface DocumentTextBarGalleriesProps {
     onClick: () => void,
   ) => import('react').JSX.Element;
   visibleBlocks: BuildingBlock[];
-  flow: import('@/lib/document/insert-text/part-02').LinkedFlowResult | null;
+  flow: import('@dockflow/plugin-document/functions/insert-text/part-02').LinkedFlowResult | null;
 }
 
 export function DocumentTextBarGalleries({

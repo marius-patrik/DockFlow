@@ -1,10 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   applyCoverProperties,
   blankPageBlocks,
@@ -17,13 +11,19 @@ import {
   coverPropertiesFromBlocks,
   normalizeCoverProperties,
   removeCoverPage,
-} from '@/lib/document/insert-pages';
+} from '@dockflow/plugin-document/functions/insert-pages';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 /**
  * Transient Insert bar (find/editing-bar pattern, no in-panel toolbar):
  * Insert > Pages — cover page gallery + building-block properties
  * (title/subtitle/author/date/company), remove cover page, blank page
- * and page break. Engine: packages/client/src/lib/document/insert-pages.ts; contract
+ * and page break. Engine: plugins/document/functions/insert-pages.ts; contract
  * .agents/notes/requirements/document-insert-pages.md.
  */
 

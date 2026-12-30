@@ -1,3 +1,10 @@
+import {
+  type AutoCorrectOptions,
+  autoCorrectBeforeCursor,
+  paragraphRangeAt,
+  sentenceRangeAt,
+  wordRangeAt,
+} from '@dockflow/plugin-document/functions/autocorrect';
 import { TextSelection } from '@tiptap/pm/state';
 import { type Editor, useEditor } from '@tiptap/react';
 import { followDocumentLink } from '@/components/document/DocumentLinksBar';
@@ -6,13 +13,6 @@ import { REVIEW_AUTHOR_KEY, TRACK_CHANGES_KEY } from '@/components/document/Docu
 import type { EditingRange } from '@/components/document/document-editing';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import {
-  type AutoCorrectOptions,
-  autoCorrectBeforeCursor,
-  paragraphRangeAt,
-  sentenceRangeAt,
-  wordRangeAt,
-} from '@/lib/document/autocorrect';
 import type { useTRPCClient } from '@/lib/trpc';
 import { wysiwygEditorExtensions } from './wysiwyg-editor-extensions';
 

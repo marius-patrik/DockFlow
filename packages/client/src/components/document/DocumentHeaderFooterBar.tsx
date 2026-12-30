@@ -1,10 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import { XIcon } from 'lucide-animated';
-import { useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { OptionalNumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   applyPageNumberGallery,
   FOOTER_GALLERY,
@@ -16,7 +10,13 @@ import {
   removePageNumbers,
   resolveHeaderFooter,
   withHeaderFooter,
-} from '@/lib/document/header-footer';
+} from '@dockflow/plugin-document/functions/header-footer';
+import { XIcon } from 'lucide-animated';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { OptionalNumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import type {
   HeaderFooterConfig,
   HeaderFooterZones,
@@ -32,7 +32,7 @@ import { withContentKeys } from '@/lib/with-content-keys';
  * insert at the cursor (current position), different-first-page /
  * odd-even / link-to-previous toggles, removal, and page-number
  * position/alignment/format/start-at/chapter controls with a live
- * resolved preview. Engine: packages/client/src/lib/document/header-footer.ts;
+ * resolved preview. Engine: plugins/document/functions/header-footer.ts;
  * contract .agents/notes/requirements/document-header-footer.md.
  */
 

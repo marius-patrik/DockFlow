@@ -195,6 +195,7 @@
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-3d": "workspace:*",
+        "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
         "@dockflow/plugin-keychain": "workspace:*",

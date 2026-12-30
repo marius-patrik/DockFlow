@@ -3,8 +3,16 @@
 import { PdfViewer } from '@dockflow/plugin-document/components/PdfPanel';
 import { PdfTools, RedactOverlay } from '@dockflow/plugin-document/components/PdfTools';
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import type { outlineFromDoc } from '@dockflow/plugin-document/functions/document-outline';
 import { base64ToBytes, type PdfSource } from '@dockflow/plugin-document/functions/pdf';
 import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import {
+  type CapturedFormatting,
+  type DocumentStyle,
+  styleCatalogue,
+  stylesInUse,
+} from '@dockflow/plugin-document/functions/styles';
 import { LoaderCircleIcon } from 'lucide-animated';
 import { DocumentSidebar, type DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import { type SourceApi, SourceEditor } from '@/components/document/SourceEditor';
@@ -19,14 +27,6 @@ import type {
   DocumentSource,
   PageSetup,
 } from '@/lib/document';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import {
-  type CapturedFormatting,
-  type DocumentStyle,
-  styleCatalogue,
-  stylesInUse,
-} from '@/lib/document/styles';
-import type { outlineFromDoc } from '@/lib/document-outline';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SourceMode } from './DocumentPanel';
 

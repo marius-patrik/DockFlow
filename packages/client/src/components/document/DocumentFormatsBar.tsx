@@ -1,9 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import {
   checkCompatibility,
   DOCUMENT_FORMATS,
@@ -11,7 +6,12 @@ import {
   formatById,
   IMAGE_DPI_TARGETS,
   scanDocumentFeatures,
-} from '@/lib/document/file-formats';
+} from '@dockflow/plugin-document/functions/file-formats';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 
 /**
  * Formats bar (§22): every Word format with honest read/write status, and

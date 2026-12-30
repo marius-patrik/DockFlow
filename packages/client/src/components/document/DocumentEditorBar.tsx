@@ -1,11 +1,11 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import type { ProofingIssue, ProofingResult } from '@dockflow/plugin-document/functions/proofing';
 import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import type { ProofingIssue, ProofingResult } from '@/lib/document/proofing';
 import { useTRPCClient } from '@/lib/trpc';
 
 /**

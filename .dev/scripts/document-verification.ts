@@ -11,7 +11,6 @@
  * Run: bun run .dev/scripts/document-verification.ts [--fixture <id>]
  */
 import { readFile } from 'node:fs/promises';
-import JSZip from 'jszip';
 import {
   auditParityChecklist,
   diffXmlParts,
@@ -19,7 +18,8 @@ import {
   FIXTURE_CORPUS,
   fixtureCoverage,
   missingMarkers,
-} from '../../packages/client/src/lib/document/verification';
+} from '@dockflow/plugin-document/functions/verification';
+import JSZip from 'jszip';
 import { pandocConvert } from '../../packages/server/src/document-tools';
 
 let failures = 0;

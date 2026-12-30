@@ -1,10 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import { XIcon } from 'lucide-animated';
-import { Keyboard, Play, Printer, RotateCcw, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   assignShortcutBinding,
   DEFAULT_TEMPLATE,
@@ -29,7 +23,13 @@ import {
   type ShortcutTemplateStore,
   saveShortcutTemplateStore,
   shortcutLabel,
-} from '@/lib/document/keyboard-shortcuts';
+} from '@dockflow/plugin-document/functions/keyboard-shortcuts';
+import { XIcon } from 'lucide-animated';
+import { Keyboard, Play, Printer, RotateCcw, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { bindingFromEvent, getBindingOverrides, setKeybindingCapture } from '@/lib/keybindings';
 import { updateSettingsValues } from '@/lib/settings';
 

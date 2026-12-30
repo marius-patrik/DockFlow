@@ -21,6 +21,7 @@ import {
   TABLE_STYLES,
   tableStyleGallery,
 } from '../../../packages/client/src/lib/document/tables';
+} from '@dockflow/plugin-document/functions/tables';
 
 const grid = () =>
   normalizeGrid([

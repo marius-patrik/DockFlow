@@ -7,7 +7,7 @@
  * text), render manifest shared with PDF export, preview model.
  * Pure and server-usable; contract .agents/notes/requirements/document-printing.md.
  */
-import type { PageSetup } from '../document-types';
+import type { PageSetup } from '@dockflow/lib/document-types';
 import { type FieldContext, updateAllFields } from './fields';
 import { CONTRACT_PAPER_CM, resolveLayout } from './layout';
 import { normalizeComment, normalizeRevision } from './review';

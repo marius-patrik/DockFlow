@@ -1,17 +1,17 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import { ChevronDownIcon, XIcon } from 'lucide-animated';
-import { ChevronUp } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   DEFAULT_FIND_OPTIONS,
   type DocumentFindOptions,
   GO_TO_TARGETS,
   type GoToTarget,
   parseGoTo,
-} from '@/lib/document/find-replace';
+} from '@dockflow/plugin-document/functions/find-replace';
+import { ChevronDownIcon, XIcon } from 'lucide-animated';
+import { ChevronUp } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import type { EditorFindMatch, Props } from './part-01';
 import {
   AdvancedOptions,

@@ -20,12 +20,12 @@ import {
   type RangeLock,
   releaseLock,
   transformAgainst,
-} from '@dockflow/client/lib/document/collaboration';
+} from '@dockflow/plugin-document/functions/collaboration';
 import {
   type CollaborationClientMessage,
   type CollaborationServerMessage,
   parseCollaborationClientMessage,
-} from '@dockflow/client/lib/document/collaboration-transport';
+} from '@dockflow/plugin-document/functions/collaboration-transport';
 
 export interface CollaborationSocketData {
   kind: 'document-collaboration';

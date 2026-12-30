@@ -1,10 +1,10 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   arrangeCssStyle,
   isDefaultArrange,
   normalizeObjectArrange,
   type ObjectArrange,
-} from '@/lib/document/arrange';
+} from '@dockflow/plugin-document/functions/arrange';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /**
  * Shared `arrange` node attribute (Word parity §6 Arrange): every

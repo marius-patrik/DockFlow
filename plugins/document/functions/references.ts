@@ -1,5 +1,7 @@
 import type { TiptapNode } from '../document-types';
 import { type CrossReferenceTarget, collectCrossReferenceTargets, documentNodeText } from './links';
+import type { TiptapNode } from '@dockflow/lib/document-types';
+import { documentNodeText } from './links';
 
 /**
  * References (Word parity §7): table of contents, footnotes/endnotes,

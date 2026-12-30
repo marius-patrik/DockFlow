@@ -5,7 +5,7 @@ import type {
   PageNumberFormat,
   PageNumberSettings,
   PageSetup,
-} from '@/lib/document-types';
+} from '@dockflow/lib/document-types';
 
 /**
  * Insert > Header & Footer engine (.agents/notes/requirements/document-header-footer.md):

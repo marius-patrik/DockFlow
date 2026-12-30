@@ -95,7 +95,8 @@
     "@dockflow/plugin-pcb": "workspace:*",
     "@dockflow/plugin-keychain": "workspace:*",
     "@dockflow/plugin-3d": "workspace:*",
-    "@dockflow/plugin-vector": "workspace:*"
+    "@dockflow/plugin-vector": "workspace:*",
+    "@dockflow/plugin-document": "workspace:*"
   },
   "devDependencies": {
     "@types/qrcode": "^1.5.6"

@@ -1,10 +1,5 @@
 /** Part 1 of 2 — split from ../DocumentFindBar.tsx; entry re-exports all parts. */
-import type { Node as PMNode } from '@tiptap/pm/model';
-import { Plugin, PluginKey } from '@tiptap/pm/state';
-import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { type Editor, Extension } from '@tiptap/react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+
 import {
   type DocumentFindMatch,
   type DocumentFindOptions,
@@ -14,8 +9,18 @@ import {
   type GoToRequest,
   type GoToTarget,
   matchSnippet,
-} from '@/lib/document/find-replace';
-import { type DocumentStyle, headingStyleId, styleCatalogue } from '@/lib/document/styles';
+} from '@dockflow/plugin-document/functions/find-replace';
+import {
+  type DocumentStyle,
+  headingStyleId,
+  styleCatalogue,
+} from '@dockflow/plugin-document/functions/styles';
+import type { Node as PMNode } from '@tiptap/pm/model';
+import { Plugin, PluginKey } from '@tiptap/pm/state';
+import { Decoration, DecorationSet } from '@tiptap/pm/view';
+import { type Editor, Extension } from '@tiptap/react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 
 export type DocumentFindMode = 'find' | 'replace' | 'goto';
 

@@ -1,12 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { getSchema } from '@tiptap/core';
-import { EditorState } from '@tiptap/pm/state';
-import { StarterKit } from '@tiptap/starter-kit';
-import {
-  ContentControlNode,
-  contentControlProtectionPlugin,
-} from '../../../packages/client/src/components/document/content-control-extension';
-import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import {
   addRepeatingItem,
   applyGroupLocks,
@@ -29,11 +21,16 @@ import {
   resolveXmlMappings,
   setRepeatingItem,
   validateContentControl,
-} from '../../../packages/client/src/lib/document/content-controls';
+} from '@dockflow/plugin-document/functions/content-controls';
+import { normalizeProtect, type ProtectMode } from '@dockflow/plugin-document/functions/review';
+import { getSchema } from '@tiptap/core';
+import { EditorState } from '@tiptap/pm/state';
+import { StarterKit } from '@tiptap/starter-kit';
 import {
-  normalizeProtect,
-  type ProtectMode,
-} from '../../../packages/client/src/lib/document/review';
+  ContentControlNode,
+  contentControlProtectionPlugin,
+} from '../../../packages/client/src/components/document/content-control-extension';
+import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 
 const protect = (mode: ProtectMode) => normalizeProtect({ mode });
 const docWith = (...controls: unknown[]) => ({

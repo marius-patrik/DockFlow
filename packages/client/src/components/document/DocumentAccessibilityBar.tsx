@@ -1,13 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useEffect, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { jumpToBlock } from '@/components/document/DocumentViewBar';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import {
   A11Y_LANGUAGES,
   type A11yMetadata,
@@ -24,7 +15,16 @@ import {
   normalizeA11yMetadata,
   normalizeA11ySettings,
   readingOrder,
-} from '@/lib/document/accessibility';
+} from '@dockflow/plugin-document/functions/accessibility';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { jumpToBlock } from '@/components/document/DocumentViewBar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 
 export const ACCESSIBILITY_SETTINGS_KEY = 'dockflow-document-accessibility';
 

@@ -1,4 +1,15 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import type { OutlineEntry } from '@dockflow/plugin-document/functions/document-outline';
+import {
+  headerFooterConfig,
+  withHeaderFooter,
+} from '@dockflow/plugin-document/functions/header-footer';
+import type { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import type {
+  CapturedFormatting,
+  DocumentStyle,
+  DocumentStyleKind,
+} from '@dockflow/plugin-document/functions/styles';
 import { BookTextIcon, LayersIcon, MessageSquareIcon, SettingsIcon } from 'lucide-animated';
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -12,10 +23,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import type { DocumentComment, PageSetup } from '@/lib/document';
-import { headerFooterConfig, withHeaderFooter } from '@/lib/document/header-footer';
-import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
-import type { CapturedFormatting, DocumentStyle, DocumentStyleKind } from '@/lib/document/styles';
-import type { OutlineEntry } from '@/lib/document-outline';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { DocumentPagePreview } from './DocumentPagePreview';
 import { DocumentStylesPane } from './DocumentStylesPane';

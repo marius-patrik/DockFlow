@@ -22,7 +22,43 @@
       "types": "./functions/*.ts",
       "default": "./functions/*.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./functions/accessibility/*": {
+      "types": "./functions/accessibility/*.ts",
+      "default": "./functions/accessibility/*.ts"
+    },
+    "./functions/chart-svg/*": {
+      "types": "./functions/chart-svg/*.ts",
+      "default": "./functions/chart-svg/*.ts"
+    },
+    "./functions/design/*": {
+      "types": "./functions/design/*.ts",
+      "default": "./functions/design/*.ts"
+    },
+    "./functions/fields/*": {
+      "types": "./functions/fields/*.ts",
+      "default": "./functions/fields/*.ts"
+    },
+    "./functions/insert-text/*": {
+      "types": "./functions/insert-text/*.ts",
+      "default": "./functions/insert-text/*.ts"
+    },
+    "./functions/smartart/*": {
+      "types": "./functions/smartart/*.ts",
+      "default": "./functions/smartart/*.ts"
+    },
+    "./functions/style-sets/*": {
+      "types": "./functions/style-sets/*.ts",
+      "default": "./functions/style-sets/*.ts"
+    },
+    "./functions/styles/*": {
+      "types": "./functions/styles/*.ts",
+      "default": "./functions/styles/*.ts"
+    },
+    "./functions/symbols/*": {
+      "types": "./functions/symbols/*.ts",
+      "default": "./functions/symbols/*.ts"
+    }
   },
   "files": [
     "components",

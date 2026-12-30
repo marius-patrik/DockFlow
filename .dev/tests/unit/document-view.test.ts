@@ -15,7 +15,7 @@ import {
   syllableSplit,
   visibleOutline,
   zoomFitPercent,
-} from '../../../packages/client/src/lib/document/view';
+} from '@dockflow/plugin-document/functions/view';
 
 const doc = {
   type: 'doc',

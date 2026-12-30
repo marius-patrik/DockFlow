@@ -1,6 +1,39 @@
 /** Extracted from WysiwygEditor (ratchet split); behaviour unchanged. */
 
 import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import {
+  BULLET_STYLES,
+  BULLET_SYMBOLS,
+  NUMBER_FORMATS,
+  normalizeListFormat,
+} from '@dockflow/plugin-document/functions/list-format';
+import { levelMarker, MULTILEVEL_GALLERY } from '@dockflow/plugin-document/functions/lists';
+import {
+  ADD_SPACE_AFTER_PT,
+  ADD_SPACE_BEFORE_PT,
+  BORDER_PRESETS,
+  BORDER_STYLES,
+  BORDER_WIDTHS_PT,
+  FIRST_LINE_INDENT_CM,
+  INDENT_PRESETS_CM,
+  LINE_SPACING_MULTIPLES,
+  MAX_INDENT_LEVEL,
+  normalizeParagraphFormat,
+  OUTLINE_LEVELS,
+  type ParagraphFormat,
+  SHADING_COLOURS,
+  SPACE_PRESETS_PT,
+  TAB_LEADERS,
+  TAB_STOP_ALIGNMENTS,
+  TAB_STOP_PRESETS_CM,
+  type TabLeader,
+  type TabStopAlignment,
+} from '@dockflow/plugin-document/functions/paragraph-format';
+import {
+  SORT_KEY_TYPES,
+  type SortDirection,
+  type SortKeyType,
+} from '@dockflow/plugin-document/functions/sort-paragraphs';
 import type { Editor } from '@tiptap/react';
 import {
   AlignCenterIcon,
@@ -27,39 +60,6 @@ import {
 } from 'lucide-react';
 import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
 import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
-import {
-  BULLET_STYLES,
-  BULLET_SYMBOLS,
-  NUMBER_FORMATS,
-  normalizeListFormat,
-} from '@/lib/document/list-format';
-import { levelMarker, MULTILEVEL_GALLERY } from '@/lib/document/lists';
-import {
-  ADD_SPACE_AFTER_PT,
-  ADD_SPACE_BEFORE_PT,
-  BORDER_PRESETS,
-  BORDER_STYLES,
-  BORDER_WIDTHS_PT,
-  FIRST_LINE_INDENT_CM,
-  INDENT_PRESETS_CM,
-  LINE_SPACING_MULTIPLES,
-  MAX_INDENT_LEVEL,
-  normalizeParagraphFormat,
-  OUTLINE_LEVELS,
-  type ParagraphFormat,
-  SHADING_COLOURS,
-  SPACE_PRESETS_PT,
-  TAB_LEADERS,
-  TAB_STOP_ALIGNMENTS,
-  TAB_STOP_PRESETS_CM,
-  type TabLeader,
-  type TabStopAlignment,
-} from '@/lib/document/paragraph-format';
-import {
-  SORT_KEY_TYPES,
-  type SortDirection,
-  type SortKeyType,
-} from '@/lib/document/sort-paragraphs';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { FONT_COLOURS } from './wysiwyg-extensions';
 

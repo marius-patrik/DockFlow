@@ -34,7 +34,7 @@ import {
   validateCustomProperty,
   validatePdfExportOptions,
   versionById,
-} from '../../../packages/client/src/lib/document/backstage';
+} from '@dockflow/plugin-document/functions/backstage';
 
 describe('backstage §1 recent documents', () => {
   test('pinned first, then most recent; push dedupes and caps', () => {

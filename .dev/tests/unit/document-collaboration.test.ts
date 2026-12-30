@@ -29,7 +29,7 @@ import {
   revisionsByAuthor,
   shareLinkStatus,
   transformOp,
-} from '../../../packages/client/src/lib/document/collaboration';
+} from '@dockflow/plugin-document/functions/collaboration';
 
 const ada = makeAuthor('ada', 'Ada');
 const ben = makeAuthor('ben', 'Ben');

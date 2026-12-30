@@ -12,7 +12,7 @@ import {
   sortBookmarks,
   suggestBookmarkName,
   validateBookmarkName,
-} from '../../../packages/client/src/lib/document/links';
+} from '@dockflow/plugin-document/functions/links';
 import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
 
 const doc: TiptapNode = {

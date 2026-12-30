@@ -1,12 +1,4 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
-import type { Editor } from '@tiptap/react';
-import { XIcon } from 'lucide-animated';
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ColorPicker } from '@/components/ColorPicker';
-import { OptionalNumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   altTextFromFilename,
   COMPRESS_PPI_PRESETS,
@@ -18,7 +10,15 @@ import {
   type PictureFormat,
   resetPictureFormat,
   resizePicture,
-} from '@/lib/document/picture-format';
+} from '@dockflow/plugin-document/functions/picture-format';
+import type { Editor } from '@tiptap/react';
+import { XIcon } from 'lucide-animated';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ColorPicker } from '@/components/ColorPicker';
+import { OptionalNumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useTRPCClient } from '@/lib/trpc';
 
 /**
@@ -26,7 +26,7 @@ import { useTRPCClient } from '@/lib/trpc';
  * toolbar): insert from file/clipboard/camera, and with a picture
  * selected its Word formatting — size + lock aspect + reset, crop,
  * corrections, colour, border, alt text, change picture, compress.
- * Engine: packages/client/src/lib/document/picture-format.ts; contract
+ * Engine: plugins/document/functions/picture-format.ts; contract
  * .agents/notes/requirements/document-insert-pictures.md.
  */
 

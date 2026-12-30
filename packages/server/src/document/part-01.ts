@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   accessibilityCatalogue,
   accessibilityGate,
@@ -13,7 +14,7 @@ import {
   readingOrder,
   structureTree,
   validateCaptions,
-} from '@dockflow/client/lib/document/accessibility';
+} from '@dockflow/plugin-document/functions/accessibility';
 import {
   alignRects,
   arrangeCatalogue,
@@ -24,8 +25,8 @@ import {
   groupObjects,
   moveZOrder,
   normalizeObjectArrange,
-} from '@dockflow/client/lib/document/arrange';
-import { dictationLanguages, parseDictation } from '@dockflow/client/lib/document/dictation';
+} from '@dockflow/plugin-document/functions/arrange';
+import { dictationLanguages, parseDictation } from '@dockflow/plugin-document/functions/dictation';
 import {
   BUILTIN_PENS,
   DRAWING_WRAPS,
@@ -36,8 +37,8 @@ import {
   normalizeDocumentDrawing,
   PEN_KINDS,
   parseInkMl,
-} from '@dockflow/client/lib/document/draw';
-import { recognizeMath, recognizeText } from '@dockflow/client/lib/document/draw-recognition';
+} from '@dockflow/plugin-document/functions/draw';
+import { recognizeMath, recognizeText } from '@dockflow/plugin-document/functions/draw-recognition';
 import {
   applyMathAutoCorrect,
   convertEquationFormat,
@@ -52,20 +53,20 @@ import {
   numberEquations,
   ommlToEquation,
   validateEquation,
-} from '@dockflow/client/lib/document/equations';
+} from '@dockflow/plugin-document/functions/equations';
 import {
   collectFields,
   evaluateField,
   fieldCatalogue,
   parseFieldInstruction,
   updateAllFields,
-} from '@dockflow/client/lib/document/fields';
+} from '@dockflow/plugin-document/functions/fields';
 import {
   hyphenationCandidates,
   layoutCatalogue,
   layoutTypst,
   resolveLayout,
-} from '@dockflow/client/lib/document/layout';
+} from '@dockflow/plugin-document/functions/layout';
 import {
   addressBlock,
   ENVELOPES,
@@ -83,7 +84,6 @@ import {
   checkMergeErrors,
   findRecipientInPreview,
 } from '@dockflow/client/lib/document/mailings-check';
-import {
   type CreateMergeLinkInput,
   createMergeDataSourceLink,
   dataSourceLinkCatalogue,
@@ -92,41 +92,38 @@ import {
   removeMergeData,
   reopenMergeDocument,
 } from '@dockflow/client/lib/document/mailings-data-source';
-import {
   docxMergeFieldCatalogue,
   docxXmlToSegments,
   mailingsDocxRoundTrip,
   templateToDocxXml,
 } from '@dockflow/client/lib/document/mailings-docx-fields';
 import { EDIT_FILTER_OPERATORS, editRecipients } from '@dockflow/client/lib/document/mailings-edit';
-import {
   addEnvelopeSection,
   envelopePlan,
   envelopesLabelsCatalogue,
   labelsDocumentPlan,
 } from '@dockflow/client/lib/document/mailings-envelopes-labels';
-import {
   EMAIL_FORMATS,
   finishMergeEmailPlan,
   finishMergePrintPlan,
   finishMergeToDocument,
 } from '@dockflow/client/lib/document/mailings-finish';
-import {
   collectMergePrompts,
   runMergeWithRules,
 } from '@dockflow/client/lib/document/mailings-rules';
-import {
   renderLabelGrid,
   updateLabels,
 } from '@dockflow/client/lib/document/mailings-update-labels';
 import { analyzeProofing } from '@dockflow/client/lib/document/proofing';
+} from '@dockflow/plugin-document/functions/mailings';
+import { analyzeProofing } from '@dockflow/plugin-document/functions/proofing';
 import {
   canEditRestricted,
   editableRangesFor,
   normalizeRestrictEditing,
   restrictEditingSummary,
   validateRestrictEditing,
-} from '@dockflow/client/lib/document/restrict-editing';
+} from '@dockflow/plugin-document/functions/restrict-editing';
 import {
   applyCommentOp,
   canEdit,
@@ -139,7 +136,7 @@ import {
   reviewingSummary,
   thesaurusLookup,
   wordCountStats,
-} from '@dockflow/client/lib/document/review';
+} from '@dockflow/plugin-document/functions/review';
 import {
   browseTargets,
   immersiveTransform,
@@ -151,8 +148,7 @@ import {
   viewCatalogue,
   visibleOutline,
   zoomFitPercent,
-} from '@dockflow/client/lib/document/view';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-document/functions/view';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure, t } from '../procedure';

@@ -1,12 +1,12 @@
-import { Node } from '@tiptap/react';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type DocumentTextObject,
   normalizeTextObject,
   textObjectBoxStyle,
   textObjectSvg,
   textObjectToText,
-} from '@/lib/document/insert-text';
+} from '@dockflow/plugin-document/functions/insert-text';
+import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /**
  * Text object block (Word parity §3 Text): atom node carrying the

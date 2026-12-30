@@ -4,7 +4,7 @@ import type {
   DocumentPageBackground,
   DocumentPageBorder,
   ThemeColours,
-} from '../../document-types';
+} from '@dockflow/lib/document-types';
 import { DOCUMENT_STYLES, type DocumentStyle } from '../styles';
 import {
   DEFAULT_DOCUMENT_DESIGN,

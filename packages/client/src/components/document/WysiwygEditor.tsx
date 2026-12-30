@@ -1,4 +1,30 @@
 import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import type { AutoCorrectOptions } from '@dockflow/plugin-document/functions/autocorrect';
+import {
+  FONT_FAMILIES,
+  FONT_SIZES_PT,
+  growFontSize,
+  isEmptyCharacterFormat,
+  normalizeCharacterFormat,
+} from '@dockflow/plugin-document/functions/character-format';
+import {
+  designStyleOverrides,
+  normalizeDocumentDesign,
+} from '@dockflow/plugin-document/functions/design';
+import {
+  type CapturedFormatting,
+  type DocumentStyle,
+  normalizeStyleId,
+  styleCatalogue,
+  stylesInUse,
+} from '@dockflow/plugin-document/functions/styles';
+import {
+  immersiveTransform,
+  normalizeViewSettings,
+  outlineEntries,
+  statusStats,
+  type ViewSettings,
+} from '@dockflow/plugin-document/functions/view';
 import type { Editor } from '@tiptap/react';
 import { BoldIcon, ItalicIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
@@ -21,29 +47,6 @@ import {
 } from '@/components/document/document-editing';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PageSetup } from '@/lib/document';
-import type { AutoCorrectOptions } from '@/lib/document/autocorrect';
-import {
-  FONT_FAMILIES,
-  FONT_SIZES_PT,
-  growFontSize,
-  isEmptyCharacterFormat,
-  normalizeCharacterFormat,
-} from '@/lib/document/character-format';
-import { designStyleOverrides, normalizeDocumentDesign } from '@/lib/document/design';
-import {
-  type CapturedFormatting,
-  type DocumentStyle,
-  normalizeStyleId,
-  styleCatalogue,
-  stylesInUse,
-} from '@/lib/document/styles';
-import {
-  immersiveTransform,
-  normalizeViewSettings,
-  outlineEntries,
-  statusStats,
-  type ViewSettings,
-} from '@/lib/document/view';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';

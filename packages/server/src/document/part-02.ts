@@ -1,5 +1,6 @@
 /** document router procedures, part 2 of 3 — merged by ../document.ts. */
 import { readFile, stat } from 'node:fs/promises';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   CHART_CATEGORIES,
   CHART_COLOUR_SCHEMES,
@@ -10,8 +11,8 @@ import {
   chartToText,
   normalizeChart,
   parseChartDataText,
-} from '@dockflow/client/lib/document/chart';
-import { chartSvg } from '@dockflow/client/lib/document/chart-svg';
+} from '@dockflow/plugin-document/functions/chart';
+import { chartSvg } from '@dockflow/plugin-document/functions/chart-svg';
 import {
   applyXmlMapping,
   canEditContentControl,
@@ -20,7 +21,7 @@ import {
   contentControlCatalogue,
   normalizeContentControl,
   validateContentControl,
-} from '@dockflow/client/lib/document/content-controls';
+} from '@dockflow/plugin-document/functions/content-controls';
 import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
@@ -28,12 +29,12 @@ import {
   normalizeHeaderFooter,
   PAGE_NUMBER_GALLERY,
   resolveHeaderFooter,
-} from '@dockflow/client/lib/document/header-footer';
+} from '@dockflow/plugin-document/functions/header-footer';
 import {
   buildCoverPage,
   COVER_TEMPLATES,
   normalizeCoverProperties,
-} from '@dockflow/client/lib/document/insert-pages';
+} from '@dockflow/plugin-document/functions/insert-pages';
 import {
   buildEmptyTable,
   buildQuickTable,
@@ -42,7 +43,7 @@ import {
   QUICK_TABLES,
   tableBlockToText,
   textToTableRows,
-} from '@dockflow/client/lib/document/insert-tables';
+} from '@dockflow/plugin-document/functions/insert-tables';
 import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
@@ -64,7 +65,7 @@ import {
   upsertBuildingBlock,
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
-} from '@dockflow/client/lib/document/insert-text';
+} from '@dockflow/plugin-document/functions/insert-text';
 import {
   CROSS_REFERENCE_MODES,
   crossReferenceDisplay,
@@ -73,13 +74,15 @@ import {
   sortBookmarks,
   suggestBookmarkName,
   validateBookmarkName,
-} from '@dockflow/client/lib/document/links';
+} from '@dockflow/plugin-document/functions/links';
 import {
   normalizePictureFormat,
   PICTURE_FORMATS,
 } from '@dockflow/client/lib/document/picture-format';
 import { collectAllCrossReferenceTargets } from '@dockflow/client/lib/document/references';
 import { normalizeProtect } from '@dockflow/client/lib/document/review';
+} from '@dockflow/plugin-document/functions/picture-format';
+import { normalizeProtect } from '@dockflow/plugin-document/functions/review';
 import {
   ICON_CATALOGUE,
   normalizeDocumentShape,
@@ -88,7 +91,7 @@ import {
   SHAPE_STYLES,
   searchIcons,
   shapeSvg,
-} from '@dockflow/client/lib/document/shapes';
+} from '@dockflow/plugin-document/functions/shapes';
 import {
   normalizeSmartArt,
   SMARTART_CATEGORIES,
@@ -98,7 +101,7 @@ import {
   smartArtSvg,
   smartArtToShapes,
   smartArtToText,
-} from '@dockflow/client/lib/document/smartart';
+} from '@dockflow/plugin-document/functions/smartart';
 import {
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,
@@ -111,7 +114,7 @@ import {
   SYMBOL_SUBSETS,
   searchEmoji,
   searchSymbols,
-} from '@dockflow/client/lib/document/symbols';
+} from '@dockflow/plugin-document/functions/symbols';
 import {
   autoFitColumnWidths,
   deleteCells,
@@ -130,8 +133,7 @@ import {
   splitCell,
   splitTableAtRow,
   TABLE_STYLES,
-} from '@dockflow/client/lib/document/tables';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-document/functions/tables';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';

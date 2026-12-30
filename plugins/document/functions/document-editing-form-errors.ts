@@ -1,5 +1,5 @@
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import type { FormFieldError } from '@/lib/form-errors/form-error-types';
+import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
+import type { FormFieldError } from '@dockflow/lib/form-errors/form-error-types';
 
 export interface DocumentEditingFormMessages {
   required: string;

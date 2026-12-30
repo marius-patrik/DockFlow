@@ -12,7 +12,7 @@ import {
   runMerge,
   sortRecipients,
   validateRecipients,
-} from '../../../packages/client/src/lib/document/mailings';
+} from '@dockflow/plugin-document/functions/mailings';
 
 const csv =
   'FirstName,LastName,City,Email\n"Ján","Novák, Jr.",Bratislava,jan@example.sk\nEva,Horváthová,Košice,bad-email\nJán,"Novák, Jr.",Bratislava,jan@example.sk';

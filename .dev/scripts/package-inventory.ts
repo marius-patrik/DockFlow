@@ -243,7 +243,6 @@ const LIB_SEGMENTS = new Set([
   'default-pinned-panels.ts',
   'delight',
   'density',
-  'detect-shell-kind.ts',
   'diff-hunks.ts',
   'disambiguated-tab-label.ts',
   'discoverability',

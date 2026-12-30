@@ -8,11 +8,11 @@
  * for tests, same pattern as `detectShellKind`.
  */
 
+import { detectShellKind, type ShellKind } from '@dockflow/lib/detect-shell-kind';
 import {
   resolveUpdateChannel,
   type UpdateChannel,
 } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
-import { detectShellKind, type ShellKind } from '@/lib/detect-shell-kind';
 
 export interface NativeUpdate {
   channel: Exclude<UpdateChannel, 'none'>;

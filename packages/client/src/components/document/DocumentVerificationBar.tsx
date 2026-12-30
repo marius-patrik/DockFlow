@@ -1,9 +1,9 @@
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import { FIXTURE_CORPUS, fixtureCoverage } from '@dockflow/plugin-document/functions/verification';
 import { XIcon } from 'lucide-animated';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { FIXTURE_CORPUS, fixtureCoverage } from '@/lib/document/verification';
 
 /**
  * Verification bar (§24): fixture-corpus coverage across every parity

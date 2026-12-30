@@ -6,7 +6,7 @@ import type {
   DocumentWatermark,
   ThemeColours,
   ThemeEffects,
-} from '../../document-types';
+} from '@dockflow/lib/document-types';
 
 export interface DocumentTheme {
   id: string;
