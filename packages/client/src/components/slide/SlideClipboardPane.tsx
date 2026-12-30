@@ -108,7 +108,8 @@ export function SlideClipboardPane({
         size="sm"
         type="button"
         aria-pressed={painterArmed}
-        className={`flex items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm ${painterArmed ? 'border-[var(--ring)] bg-accent' : ''}`}
+        data-highlight-active={painterArmed || undefined}
+        className={`flex items-center gap-2 inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm ${painterArmed ? 'border-[var(--ring)]' : ''}`}
         onClick={() => onPainter(false)}
         onDoubleClick={() => onPainter(true)}
       >

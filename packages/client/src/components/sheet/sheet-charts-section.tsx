@@ -625,7 +625,9 @@ export function SheetChartsSection(props: Props) {
               size="sm"
               key={entry.type}
               type="button"
-              className={`${btnCls} ${type === entry.type ? 'bg-accent' : ''}`}
+              aria-pressed={type === entry.type}
+              data-highlight-active={type === entry.type || undefined}
+              className={btnCls}
               onClick={() => setType(entry.type)}
             >
               {t(`sheet.charts.types.${entry.type}`)}

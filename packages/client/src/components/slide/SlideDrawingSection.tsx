@@ -218,7 +218,8 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                   key={style.id}
                   type="button"
                   aria-pressed={selected.quickStyle === style.id}
-                  className={`flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-mini leading-compact ${selected.quickStyle === style.id ? 'bg-accent font-medium' : ''}`}
+                  data-highlight-active={selected.quickStyle === style.id || undefined}
+                  className={`flex flex-col items-center gap-1 rounded-md border px-1 py-1.5 text-mini leading-compact ${selected.quickStyle === style.id ? 'font-medium' : ''}`}
                   onClick={() => shape(patch)}
                 >
                   <span
@@ -705,7 +706,9 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                 variant="secondary"
                 size="default"
                 type="button"
-                className={`flex-1 truncate rounded border px-2 py-1 text-left ${selected?.id === row.id ? 'bg-accent font-medium' : ''}`}
+                aria-current={selected?.id === row.id || undefined}
+                data-highlight-active={selected?.id === row.id || undefined}
+                className={`flex-1 truncate rounded border px-2 py-1 text-left ${selected?.id === row.id ? 'font-medium' : ''}`}
                 onClick={() => props.onSelectShapes(groupMemberIds(slide.shapes, row.id))}
               >
                 {row.name}

@@ -122,8 +122,10 @@ export function SheetThemesSection(props: Props) {
             size="sm"
             key={entry.name}
             type="button"
+            aria-pressed={entry.name === theme.name}
+            data-highlight-active={entry.name === theme.name || undefined}
             className={`flex items-center gap-2 rounded-md px-1.5 py-1 text-left text-xs hover:bg-accent ${
-              entry.name === theme.name ? 'bg-accent font-medium' : ''
+              entry.name === theme.name ? 'font-medium' : ''
             }`}
             onClick={() => run((wb) => props.applyTheme(wb, entry.name))}
           >

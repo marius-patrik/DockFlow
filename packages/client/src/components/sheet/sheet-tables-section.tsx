@@ -132,7 +132,8 @@ export function SheetTablesSection(props: Props) {
           variant="secondary"
           size="sm"
           type="button"
-          className={`${btnCls} ${hasHeaders ? 'bg-accent' : ''}`}
+          data-highlight-active={hasHeaders || undefined}
+          className={btnCls}
           aria-pressed={hasHeaders}
           onClick={() => setHasHeaders((v) => !v)}
         >
@@ -188,7 +189,8 @@ export function SheetTablesSection(props: Props) {
               variant="secondary"
               size="sm"
               type="button"
-              className={`${btnCls} ${table.headerRow ? 'bg-accent' : ''}`}
+              data-highlight-active={table.headerRow || undefined}
+              className={btnCls}
               aria-pressed={table.headerRow}
               onClick={() =>
                 run((wb) =>
@@ -205,7 +207,8 @@ export function SheetTablesSection(props: Props) {
               variant="secondary"
               size="sm"
               type="button"
-              className={`${btnCls} ${table.totalRow ? 'bg-accent' : ''}`}
+              data-highlight-active={table.totalRow || undefined}
+              className={btnCls}
               aria-pressed={table.totalRow}
               onClick={() =>
                 run((wb) =>
@@ -221,7 +224,8 @@ export function SheetTablesSection(props: Props) {
                 size="sm"
                 key={key}
                 type="button"
-                className={`${btnCls} ${table.options[key] ? 'bg-accent' : ''}`}
+                data-highlight-active={table.options[key] || undefined}
+                className={btnCls}
                 aria-pressed={table.options[key]}
                 onClick={() =>
                   run((wb) =>

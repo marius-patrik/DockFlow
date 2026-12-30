@@ -387,8 +387,10 @@ export function SlideFontSection({
             size="default"
             key={f}
             type="button"
+            aria-pressed={selected.fontFamily === f}
+            data-highlight-active={selected.fontFamily === f || undefined}
             className={`block w-full px-2 py-0.5 text-left hover:bg-accent ${
-              selected.fontFamily === f ? 'bg-accent font-medium' : ''
+              selected.fontFamily === f ? 'font-medium' : ''
             }`}
             style={{ fontFamily: f }}
             onClick={() => pickFont(f)}

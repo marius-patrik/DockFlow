@@ -2,8 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { ToggleChips } from '../../../packages/client/src/components/github/shared';
+import { DrawingPanel } from '../../../packages/client/src/components/illustrator/DrawingPanel';
 import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
 import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
+import { defaultDrawingOptions } from '../../../packages/client/src/lib/illustrator/drawing';
 import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
 import { isGated, scanSource } from '../../scripts/highlight-surfaces';
 
@@ -61,6 +63,21 @@ describe('selected surfaces use the highlight token hooks', () => {
     expect(html).not.toContain('bg-accent text-accent-foreground');
   });
 
+  test('illustrator drawing mode marks only the chosen mode active', () => {
+    const html = renderToString(
+      createElement(DrawingPanel, {
+        options: defaultDrawingOptions(),
+        onOptions: () => {},
+        mode: 'behind',
+        onMode: () => {},
+        hasContainer: false,
+        onFinishPath: () => {},
+      }),
+    );
+    expect(html.match(/data-highlight-active="true"/g)).toHaveLength(1);
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+  });
+
   test('scanner finds conditional selected paint, accepts hover and alpha tints', () => {
     const findings = scanSource(
       'packages/client/src/components/example.tsx',
@@ -73,6 +90,9 @@ describe('selected surfaces use the highlight token hooks', () => {
     );
     expect(findings.map((f) => f.line)).toEqual([1, 3]);
     expect(isGated('packages/client/src/components/github/wiki.tsx')).toBe(true);
-    expect(isGated('packages/client/src/components/slide/SlideDrawSection.tsx')).toBe(false);
+    expect(isGated('packages/client/src/components/slide/SlideDrawSection.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/sheet/sheet-tables-section.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/illustrator/DrawingPanel.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/blender/PaintProperties.tsx')).toBe(false);
   });
 });

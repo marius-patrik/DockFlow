@@ -38,8 +38,11 @@ export const GATED_SCOPES: string[] = [
   'packages/client/src/components/SourceControl.tsx',
   'packages/client/src/components/WorkspaceSearch.tsx',
   'packages/client/src/components/github/',
+  'packages/client/src/components/illustrator/',
   'packages/client/src/components/kicad/BoardSidebarLists.tsx',
   'packages/client/src/components/settings/SettingsNav.tsx',
+  'packages/client/src/components/sheet/',
+  'packages/client/src/components/slide/',
 ];
 
 const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];

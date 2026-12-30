@@ -589,7 +589,8 @@ export function TableStyleControls({
             size="sm"
             key={key}
             type="button"
-            className={`${btnCls} ${options[key] ? 'bg-accent' : ''}`}
+            data-highlight-active={options[key] || undefined}
+            className={btnCls}
             aria-pressed={options[key]}
             onClick={() => setOptions((prev) => ({ ...prev, [key]: !prev[key] }))}
           >
