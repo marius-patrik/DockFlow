@@ -178,7 +178,7 @@ export function SetupChecklist({
     <section
       aria-label="Setup checklist"
       data-setup-checklist=""
-      className="pointer-events-auto w-full text-left"
+      className="pointer-events-auto w-full text-start"
       style={{
         width: 'min(100%, var(--setup-width, var(--setup-checklist-max-width)))',
         borderRadius: 'var(--setup-radius)',
@@ -189,7 +189,7 @@ export function SetupChecklist({
       }}
     >
       <div
-        className="flex items-baseline justify-between pr-10"
+        className="flex items-baseline justify-between pe-10"
         style={{ gap: 'var(--setup-row-gap)' }}
       >
         {embedded ? (
@@ -244,7 +244,7 @@ export function SetupChecklist({
                 data-setup-step={step.id}
                 data-setup-state={done ? 'done' : next ? 'next' : 'todo'}
                 onClick={() => visit(step.id, step.action)}
-                className="flex w-full min-w-0 items-center text-left transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
+                className="flex w-full min-w-0 items-center text-start transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-ring"
                 style={{
                   gap: 'var(--setup-row-gap)',
                   borderRadius: 'var(--setup-row-radius)',

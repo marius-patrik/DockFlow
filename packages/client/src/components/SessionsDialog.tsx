@@ -111,7 +111,7 @@ export function SessionsDialog({
                     <p className="text-sm font-medium">
                       {describeSessionDevice(row.userAgent)}
                       {current ? (
-                        <span className="ml-2 text-xs font-normal text-muted-foreground">
+                        <span className="ms-2 text-xs font-normal text-muted-foreground">
                           {t('sessions.current', { defaultValue: 'This device' })}
                         </span>
                       ) : null}

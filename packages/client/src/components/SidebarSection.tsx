@@ -304,7 +304,7 @@ export function SidebarSection() {
                   defaultValue: 'Switch sidebar view',
                 })}
                 data-sidebar-section-header=""
-                className="flex h-(--sidebar-header-height,1.5rem) w-full min-w-0 shrink-0 items-center gap-1.5 rounded-md px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:ring-(length:--ring-width) focus-visible:ring-sidebar-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground group-data-[collapsible=icon]:hidden"
+                className="flex h-(--sidebar-header-height,1.5rem) w-full min-w-0 shrink-0 items-center gap-1.5 rounded-md px-2 text-start text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:ring-(length:--ring-width) focus-visible:ring-sidebar-ring data-popup-open:bg-accent data-popup-open:text-accent-foreground group-data-[collapsible=icon]:hidden"
               >
                 <ActiveIcon className="size-3.5 shrink-0" />
                 <span className="min-w-0 truncate">
@@ -474,7 +474,7 @@ function StackedSection({
           }
         }}
         onClick={() => onToggle(!open)}
-        className="group/section flex h-(--sidebar-header-height,1.5rem) w-full shrink-0 cursor-grab items-center gap-1 px-2 text-left text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 hover:bg-accent hover:text-accent-foreground active:cursor-grabbing"
+        className="group/section flex h-(--sidebar-header-height,1.5rem) w-full shrink-0 cursor-grab items-center gap-1 px-2 text-start text-(length:--sidebar-header-font-size,0.75rem) font-(--sidebar-header-font-weight,500) tracking-(--sidebar-header-letter-spacing,normal) [text-transform:var(--sidebar-header-transform,none)] text-sidebar-foreground/70 hover:bg-accent hover:text-accent-foreground active:cursor-grabbing"
       >
         <Chevron className="size-3.5 shrink-0" />
         <span className="min-w-0 flex-1 truncate">{title}</span>
@@ -519,7 +519,7 @@ function OpenEditorsView() {
               size="none"
               type="button"
               onClick={() => openFile(path)}
-              className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+              className="flex min-w-0 flex-1 items-center gap-1.5 text-start"
             >
               <FileTypeIcon name={path.split('/').pop() ?? path} />
               <span className="min-w-0 truncate">{path.split('/').pop()}</span>
@@ -766,7 +766,7 @@ function OutlineView() {
                   openFile(activeFile);
                   requestLineReveal(activeFile, symbol.line);
                 }}
-                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-sm hover:bg-accent"
+                className="flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 py-0.5 text-start text-sm hover:bg-accent"
                 style={{
                   paddingLeft: `${symbol.depth > 0 ? (symbol.depth - 1) * 12 + 6 : 6}px`,
                 }}

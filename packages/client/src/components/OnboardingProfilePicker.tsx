@@ -48,7 +48,7 @@ export function OnboardingProfilePicker() {
       aria-label={t('launchpad.profileTitle')}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-        <h2 className="text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
+        <h2 className="text-start text-xs font-medium tracking-wide text-muted-foreground uppercase">
           {t('launchpad.profileTitle')}
         </h2>
         <p className="text-xs text-muted-foreground">{t('launchpad.profileHint')}</p>
@@ -64,7 +64,7 @@ export function OnboardingProfilePicker() {
             data-highlight-active={entry.active || undefined}
             data-profile-picker={entry.id}
             onClick={() => activate(entry.id)}
-            className={`flex min-w-0 shrink flex-col items-start gap-0.5 rounded-lg border px-2.5 py-1.5 text-left whitespace-normal transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-ring ${
+            className={`flex min-w-0 shrink flex-col items-start gap-0.5 rounded-lg border px-2.5 py-1.5 text-start whitespace-normal transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-ring ${
               entry.active
                 ? 'border-ring'
                 : 'border-border bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground'

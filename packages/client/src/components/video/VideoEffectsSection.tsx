@@ -242,7 +242,7 @@ export function VideoEffectsSection() {
           aria-label={t('video.effects.split')}
           onChange={(event) => setSplit(Number(event.target.value))}
         />
-        <span className="w-10 text-right tabular-nums">{plan.percent}%</span>
+        <span className="w-10 text-end tabular-nums">{plan.percent}%</span>
       </label>
       <label className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="w-24 shrink-0">{t('video.effects.brightness')}</span>
@@ -256,7 +256,7 @@ export function VideoEffectsSection() {
           aria-label={t('video.effects.brightness')}
           onChange={(event) => setBrightness(Number(event.target.value))}
         />
-        <span className="w-10 text-right tabular-nums">{brightness.toFixed(2)}</span>
+        <span className="w-10 text-end tabular-nums">{brightness.toFixed(2)}</span>
       </label>
       <label className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
         <span className="w-24 shrink-0">{t('video.effects.saturation')}</span>
@@ -270,7 +270,7 @@ export function VideoEffectsSection() {
           aria-label={t('video.effects.saturation')}
           onChange={(event) => setSaturation(Number(event.target.value))}
         />
-        <span className="w-10 text-right tabular-nums">{saturation.toFixed(2)}</span>
+        <span className="w-10 text-end tabular-nums">{saturation.toFixed(2)}</span>
       </label>
       <p className="text-xs text-muted-foreground">{t('video.effects.liveNote')}</p>
     </section>

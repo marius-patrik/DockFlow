@@ -148,17 +148,17 @@ export function SyncStatusElement() {
           <div className="max-h-64 overflow-y-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-muted-foreground">
-                  <th className="py-1 pr-2 font-medium">{t('dataLoss.syncConflictSetting')}</th>
-                  <th className="py-1 pr-2 font-medium">{t('dataLoss.syncConflictMine')}</th>
+                <tr className="text-start text-muted-foreground">
+                  <th className="py-1 pe-2 font-medium">{t('dataLoss.syncConflictSetting')}</th>
+                  <th className="py-1 pe-2 font-medium">{t('dataLoss.syncConflictMine')}</th>
                   <th className="py-1 font-medium">{t('dataLoss.syncConflictServer')}</th>
                 </tr>
               </thead>
               <tbody>
                 {(conflict?.entries ?? []).map((entry) => (
                   <tr key={entry.key} className="border-t">
-                    <td className="py-1 pr-2 font-mono text-xs">{entry.key}</td>
-                    <td className="py-1 pr-2">{summariseSettingValue(entry.local)}</td>
+                    <td className="py-1 pe-2 font-mono text-xs">{entry.key}</td>
+                    <td className="py-1 pe-2">{summariseSettingValue(entry.local)}</td>
                     <td className="py-1">{summariseSettingValue(entry.server)}</td>
                   </tr>
                 ))}

@@ -375,6 +375,53 @@ const CHROME_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/slide/SlideShapeView/part-02.tsx': 2,
 };
 
+/**
+ * Components-root (non-recursive), kicad and video clusters convert
+ * cluster-wide: trailing actions `ml-auto` -> `ms-auto`, row labels
+ * `text-left` -> `text-start`, numeric values `text-right` ->
+ * `text-end`, search icons `left-*` paired with input `pl-*` ->
+ * `start-*`/`ps-*`, aside inner edges `border-r` -> `border-e`,
+ * list indents `pl-5` -> `ps-5`, and chrome corner anchors
+ * (`right-1` badge, `right-2` board overlay, `left-0` omnibar
+ * dropdown) -> `end-*`/`start-0`, so `dir="rtl"` mirrors the shell,
+ * KiCad and video chrome. Kicad and video hold zero.
+ * The root exact allowance is keyed to mechanisms: `left-1/2`
+ * centring paired with `-translate-x-1/2` (MruSwitcher,
+ * WindowModeIndicator), prose the classifier counts (`right-click`
+ * and friends in FileTree, GlobalContextMenu{,Host}, ShellLayout,
+ * status-elements), and files the active strangler/db/one-function
+ * stacks are moving or editing, left untouched this tranche
+ * (AppSearchInput, EditorBreadcrumbs, FormErrorSummary,
+ * GitHubBrowser, NumericInput, PanelSidebar, ShellEditPanel,
+ * ThemeEditor, WindowOverview, WorkspaceInvites,
+ * shell-edit-generated-forms).
+ */
+const ROOT_CLUSTER_DIR = 'packages/client/src/components';
+const ROOT_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/AppSearchInput.tsx': 3,
+  'packages/client/src/components/EditorBreadcrumbs.tsx': 1,
+  'packages/client/src/components/FileTree.tsx': 1,
+  'packages/client/src/components/FormErrorSummary.tsx': 1,
+  'packages/client/src/components/GitHubBrowser.tsx': 2,
+  'packages/client/src/components/GlobalContextMenu.tsx': 3,
+  'packages/client/src/components/GlobalContextMenuHost.tsx': 2,
+  'packages/client/src/components/MruSwitcher.tsx': 1,
+  'packages/client/src/components/NumericInput.tsx': 2,
+  'packages/client/src/components/PanelSidebar.tsx': 2,
+  'packages/client/src/components/ShellEditPanel.tsx': 3,
+  'packages/client/src/components/ShellLayout.tsx': 1,
+  'packages/client/src/components/ThemeEditor.tsx': 1,
+  'packages/client/src/components/WindowModeIndicator.tsx': 1,
+  'packages/client/src/components/WindowOverview.tsx': 3,
+  'packages/client/src/components/WorkspaceInvites.tsx': 2,
+  'packages/client/src/components/shell-edit-generated-forms.tsx': 3,
+  'packages/client/src/components/status-elements.tsx': 1,
+};
+const ZERO_CLUSTER_DIRS = [
+  'packages/client/src/components/kicad',
+  'packages/client/src/components/video',
+];
+
 function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
   let count = 0;
   for (const token of source.split(/[\s"'`]+/)) {
@@ -488,6 +535,34 @@ describe('logical properties audit (PLAN 54)', () => {
       }
     }
     expect(actual).toEqual(CHROME_CLUSTER_ALLOWANCE);
+  });
+
+  test('components root holds the exact allowance; kicad/video hold zero', () => {
+    expect(
+      countPhysicalUtilities(
+        'ms-auto text-start text-end start-2 ps-7 border-e ps-5 end-1 start-0',
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const file of readdirSync(path.join(root, ROOT_CLUSTER_DIR)).sort()) {
+      if (!file.endsWith('.tsx')) continue;
+      const surface = `${ROOT_CLUSTER_DIR}/${file}`;
+      const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+      if (count > 0) actual[surface] = count;
+    }
+    expect(actual).toEqual(ROOT_CLUSTER_ALLOWANCE);
+    for (const dir of ZERO_CLUSTER_DIRS) {
+      const entries = readdirSync(path.join(root, dir), { recursive: true }) as string[];
+      const zeroActual: Record<string, number> = {};
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+        if (count > 0) zeroActual[surface] = count;
+      }
+      expect(zeroActual).toEqual({});
+    }
   });
 
   test('ui primitives mirror under rtl: switch thumb, toast corner, inline slide-in', () => {

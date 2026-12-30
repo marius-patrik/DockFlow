@@ -377,7 +377,7 @@ export function CalculatorsPanel({
   return (
     <div className="flex min-h-0 flex-1">
       <div
-        className="w-64 shrink-0 overflow-y-auto border-r p-2"
+        className="w-64 shrink-0 overflow-y-auto border-e p-2"
         role="listbox"
         aria-label="Calculators"
       >
@@ -391,7 +391,7 @@ export function CalculatorsPanel({
             aria-selected={calculator.id === activeId}
             data-highlight-active={calculator.id === activeId || undefined}
             onClick={() => setActiveId(calculator.id)}
-            className={`block w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent ${
+            className={`block w-full rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent ${
               calculator.id === activeId ? 'font-medium' : ''
             }`}
           >
