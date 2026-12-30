@@ -13,9 +13,7 @@ describe('resolveGithubStoredHostname (sessions handoff chain)', () => {
   test('stored dotcom and GHES hostnames resolve canonically', () => {
     expect(resolveGithubStoredHostname('github.com')).toBe('github.com');
     expect(resolveGithubStoredHostname('GitHub.Example.com')).toBe('github.example.com');
-    expect(resolveGithubStoredHostname('github.example.com:8443')).toBe(
-      'github.example.com:8443',
-    );
+    expect(resolveGithubStoredHostname('github.example.com:8443')).toBe('github.example.com:8443');
     const host = resolveGithubStoredHostname('github.example.com:8443');
     expect(host && githubSessionsUrl(host)).toBe(
       'https://github.example.com:8443/settings/sessions',

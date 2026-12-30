@@ -101,8 +101,8 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   if (host.endsWith('.')) host = host.slice(0, -1);
 
   if (host === 'localhost' || host.endsWith('.localhost') || isPrivateIpLiteral(host)) {
-throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
-}
+    throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
+  }
   if (labels.length < 2 || labels.some((label) => !LABEL.test(label)) || host.length > 253) {
     throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
   }
