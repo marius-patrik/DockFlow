@@ -3,15 +3,15 @@ import {
   artboardGuides,
   visibleArtboards,
   zoomToFit,
-} from '../../../packages/client/src/lib/illustrator/artboard-view';
-import { evaluateDocument } from '../../../packages/client/src/lib/illustrator/evaluate';
+} from '@dockflow/plugin-vector/functions/illustrator/artboard-view';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
   createDocument,
   defaultAppearance,
   newId,
   normalizeDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyLayerComp,
   arrangeNode,
@@ -39,8 +39,8 @@ import {
   ungroupNode,
   updateArtboard,
   updateLayer,
-} from '../../../packages/client/src/lib/illustrator/structure';
-import { exportSvg, importSvg } from '../../../packages/client/src/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/structure';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 
 const rect = (name: string, x: number, y: number, layerId?: string): VectorNode => ({
   kind: 'shape',

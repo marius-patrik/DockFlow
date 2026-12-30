@@ -30,8 +30,8 @@ import {
   vectorGuideDash,
   vectorSmartGuideColor,
   vectorSmartGuidesEnabled,
-} from '../../../packages/client/src/lib/illustrator/preferences';
-import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
+} from '@dockflow/plugin-vector/functions/illustrator/preferences';
+import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
 import {
   imageCanvasCursor,
   imageChecker,

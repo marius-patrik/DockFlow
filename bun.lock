@@ -65,6 +65,7 @@
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
+        "@dockflow/plugin-vector": "workspace:*",
         "@gsap/react": "^2.1.2",
         "@hugeicons/core-free-icons": "^4.3.3",
         "@hugeicons/react": "^1.1.10",
@@ -185,6 +186,7 @@
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
+        "@dockflow/plugin-vector": "workspace:*",
         "@mercuryworkshop/wisp-js": "^0.5.4",
         "@modelcontextprotocol/server": "2.6.0",
         "@noble/ciphers": "^2.5.0",
@@ -280,6 +282,18 @@
         "react": "^19.3.1",
         "react-i18next": "^18.0.5",
         "zod": "^4.6.7",
+      },
+    },
+    "plugins/vector": {
+      "name": "@dockflow/plugin-vector",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "@tanstack/react-query": "^5.108.10",
+        "cn": "^0.5.2",
+        "pdf-lib": "^1.17.1",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
       },
     },
   },
@@ -462,6 +476,8 @@
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],
 
     "@dockflow/plugin-sheet": ["@dockflow/plugin-sheet@workspace:plugins/sheet"],
+
+    "@dockflow/plugin-vector": ["@dockflow/plugin-vector@workspace:plugins/vector"],
 
     "@dockflow/server": ["@dockflow/server@workspace:packages/server"],
 

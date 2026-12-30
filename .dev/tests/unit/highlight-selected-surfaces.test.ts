@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { ToggleChips } from '../../../packages/client/src/components/github/shared';
-import { DrawingPanel } from '../../../packages/client/src/components/illustrator/DrawingPanel';
+import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
 import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
 import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
-import { defaultDrawingOptions } from '../../../packages/client/src/lib/illustrator/drawing';
+import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
 import { isGated, scanSource } from '../../scripts/highlight-surfaces';
 

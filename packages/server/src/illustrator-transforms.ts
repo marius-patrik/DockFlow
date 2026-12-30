@@ -3,13 +3,13 @@ import {
   alignObjects,
   distributeObjects,
   snapToPixelGrid,
-} from '@dockflow/client/lib/illustrator/align-system';
+} from '@dockflow/plugin-vector/functions/illustrator/align-system';
 import {
   nodeBounds,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { recordTransform, transformAgain } from '@dockflow/client/lib/illustrator/transform-again';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { recordTransform, transformAgain } from '@dockflow/plugin-vector/functions/illustrator/transform-again';
 import {
   applyDialogTransform,
   applyTransformEach,
@@ -24,7 +24,7 @@ import {
   transformEachPreview,
   transformFillsOnly,
   transformSnapHints,
-} from '@dockflow/client/lib/illustrator/transform-system';
+} from '@dockflow/plugin-vector/functions/illustrator/transform-system';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

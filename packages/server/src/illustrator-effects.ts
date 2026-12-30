@@ -11,14 +11,14 @@ import {
   updateBlend,
   updateEnvelope,
   updateRepeat,
-} from '@dockflow/client/lib/illustrator/containers';
-import { defaultEffect } from '@dockflow/client/lib/illustrator/effect-catalog';
+} from '@dockflow/plugin-vector/functions/illustrator/containers';
+import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
 import {
   applyEffectToSelection,
   moveEffect,
   removeEffect,
   updateEffect,
-} from '@dockflow/client/lib/illustrator/effects';
+} from '@dockflow/plugin-vector/functions/illustrator/effects';
 import {
   type BlendSpec,
   type EnvelopeSpec,
@@ -27,11 +27,11 @@ import {
   normalizeDocument,
   type RepeatSpec,
   WARP_STYLES,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyWarpBrushToSelection,
   type WarpBrushTool,
-} from '@dockflow/client/lib/illustrator/warp-brush';
+} from '@dockflow/plugin-vector/functions/illustrator/warp-brush';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

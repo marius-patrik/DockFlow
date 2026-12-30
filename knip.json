@@ -121,7 +121,11 @@
         "src/panel-states/*.ts",
         "src/fetch-all-keyset-pages.ts",
         "src/number-format/*.ts",
-        "src/components/panel-states/*.tsx"
+        "src/components/panel-states/*.tsx",
+        "src/prompt/*.ts",
+        "src/confirm/*.ts",
+        "src/profile-sync/*.ts",
+        "src/perf/*.ts"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -151,6 +155,10 @@
     },
     "plugins/image": {
       "entry": ["components/ImagePanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/vector": {
+      "entry": ["components/IllustratorPanel.tsx"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

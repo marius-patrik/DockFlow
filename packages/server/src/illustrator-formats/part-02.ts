@@ -6,8 +6,8 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
-import { parseXmp } from '@dockflow/client/lib/illustrator/prepress';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { parseXmp } from '@dockflow/plugin-vector/functions/illustrator/prepress';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   decodePDFRawStream,

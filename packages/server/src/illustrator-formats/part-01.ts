@@ -1,22 +1,22 @@
-import { paintBaseColor } from '@dockflow/client/lib/illustrator/appearance';
-import { hexToCmyk } from '@dockflow/client/lib/illustrator/colour';
-import { evaluateDocument } from '@dockflow/client/lib/illustrator/evaluate';
+import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { hexToCmyk } from '@dockflow/plugin-vector/functions/illustrator/colour';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
   nodeSubpaths,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { addPdfLinkAnnotations } from '@dockflow/client/lib/illustrator/pdf-links';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
 import {
   buildXmp,
   type defaultPrintSettings,
   planPrintPages,
   printerMarks,
-} from '@dockflow/client/lib/illustrator/prepress';
+} from '@dockflow/plugin-vector/functions/illustrator/prepress';
 import {
   flattenerDecision,
   normalizePrintSettings,
-} from '@dockflow/client/lib/illustrator/print-system';
+} from '@dockflow/plugin-vector/functions/illustrator/print-system';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   appendBezierCurve,

@@ -1,23 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultEffect } from '../../../packages/client/src/lib/illustrator/effect-catalog';
+import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';
 import {
   evaluateDocument,
   expandAppearance,
-} from '../../../packages/client/src/lib/illustrator/evaluate';
+} from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
   createDocument,
   defaultAppearance,
   type LiveEffect,
   type VectorDocument,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { exportSvg } from '../../../packages/client/src/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 import {
   defaultThreeDParams,
   evaluateThreeD,
   normalizeThreeDParams,
   shadeColor,
   THREE_D_POSITION_PRESETS,
-} from '../../../packages/client/src/lib/illustrator/three-d';
+} from '@dockflow/plugin-vector/functions/illustrator/three-d';
 import {
   accessibilityTree,
   animatedSvgMarkup,
@@ -35,7 +35,7 @@ import {
   slicesFromGuides,
   slicesFromSelection,
   textContrastReport,
-} from '../../../packages/client/src/lib/illustrator/web-export';
+} from '@dockflow/plugin-vector/functions/illustrator/web-export';
 import {
   announcementText,
   DEFAULT_SHORTCUTS,
@@ -48,7 +48,7 @@ import {
   saveCustomWorkspace,
   shouldSuppressSingleKey,
   WORKSPACE_PRESETS,
-} from '../../../packages/client/src/lib/illustrator/workspace';
+} from '@dockflow/plugin-vector/functions/illustrator/workspace';
 
 const rect = [
   {

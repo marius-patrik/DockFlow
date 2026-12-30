@@ -1,9 +1,9 @@
-import { artboardGuides, visibleArtboards } from '@dockflow/client/lib/illustrator/artboard-view';
+import { artboardGuides, visibleArtboards } from '@dockflow/plugin-vector/functions/illustrator/artboard-view';
 import {
   normalizeDocument,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   activeArtboard,
   allArtboardPresets,
@@ -41,7 +41,7 @@ import {
   ungroupNode,
   updateArtboard,
   updateLayer,
-} from '@dockflow/client/lib/illustrator/structure';
+} from '@dockflow/plugin-vector/functions/illustrator/structure';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

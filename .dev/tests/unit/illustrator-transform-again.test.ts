@@ -3,12 +3,12 @@ import {
   createDocument,
   nodeBounds,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   describeTransform,
   recordTransform,
   transformAgain,
-} from '../../../packages/client/src/lib/illustrator/transform-again';
+} from '@dockflow/plugin-vector/functions/illustrator/transform-again';
 
 const rect = (id: string, x: number, y: number): VectorNode =>
   ({

@@ -73,7 +73,20 @@ fetch-all-keyset-pages, format-percent-points) moved into
 procedures the panel calls, input/output types projected from the
 router) and i18n language reach the panel through an image-host
 registry the client registers before the panel loads, and the
-server image procedures import the plugin functions. Issue #319.
+server image procedures import the plugin functions; vector
+tranche (2026-12-30) moved the Illustrator panel/state, vector
+components and the illustrator domain functions into
+`plugins/vector` (`@dockflow/plugin-vector`, manifest + client/
+server entries in the generated plugin index; panel id
+`illustrator` stays frozen) importing `@dockflow/lib/...`
+directly, with its shell closure (prompt, confirm, profile-sync
+read/write, perf/resolve-progress, account-mirror
+remove-scoped-mirror) moved into `packages/lib` behind shims; the
+server illustrator API (64 procedures the panel calls, input/
+output types projected from the router) and i18n translate reach
+the panel through a vector-host registry the client registers
+before the panel loads, and the server illustrator procedures
+import the plugin functions. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

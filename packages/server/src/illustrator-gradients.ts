@@ -21,14 +21,14 @@ import {
   setGradientStop,
   setGradientVector,
   updateFreeformPoint,
-} from '@dockflow/client/lib/illustrator/gradients';
+} from '@dockflow/plugin-vector/functions/illustrator/gradients';
 import {
   type GradientPaint,
   nodeBounds,
   normalizeDocument,
   normalizePaint,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

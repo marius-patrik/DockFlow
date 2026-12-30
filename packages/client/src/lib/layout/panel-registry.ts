@@ -170,7 +170,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'illustrator',
     titleKey: 'illustrator',
     loader: () =>
-      import('@/panels/IllustratorPanel').then((m) => ({ default: m.IllustratorPanel })),
+      import('@/store/register-vector-host')
+        .then(() => import('@dockflow/plugin-vector/components/IllustratorPanel'))
+        .then((m) => ({ default: m.IllustratorPanel })),
     loadingLabel: 'Loading Vector…',
   },
   terminal: {
@@ -444,7 +446,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   browser: () => import('@/panels/BrowserPanel'),
   keychain: () => import('@/panels/KeychainPanel'),
   github: () => import('@/panels/GitHubPanel'),
-  illustrator: () => import('@/panels/IllustratorPanel'),
+  illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),
   image: () => import('@dockflow/plugin-image/components/ImagePanel'),
   kicad: () => import('@/panels/KicadPanel'),
   cad: () => import('@/panels/CadPanel'),

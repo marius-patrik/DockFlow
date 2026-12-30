@@ -5,7 +5,7 @@ import {
   flattenSubpath,
   nodeSubpaths,
   normalizeDocument,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   arrowAdjustShape,
   constrainAngle,
@@ -19,8 +19,8 @@ import {
   tildeDuplicateOffsets,
   transformLiveShape,
   updateLiveShape,
-} from '../../../packages/client/src/lib/illustrator/shapes';
-import { exportSvg } from '../../../packages/client/src/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/shapes';
+import { exportSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 
 let seq = 0;
 const makeId = () => `shape-${++seq}`;

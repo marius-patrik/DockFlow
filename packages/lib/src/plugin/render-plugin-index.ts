@@ -99,7 +99,7 @@ function renderModule(
       // typechecks under bundler resolution without
       // allowImportingTsExtensions.
       `    load: () => import(${JSON.stringify(
-        `${importBase}/${entry.id}/${entryPath.replace(/\.tsx?$/, '')}`,
+        `${importBase}/${entry.id}/${(entryPath ?? '').replace(/\.tsx?$/, '')}`,
       )}),`,
       '  },',
     );

@@ -3,7 +3,7 @@ import {
   normalizePaint,
   type PatternPaint,
   type VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyPatternToSelection,
   builtinPatternLibraries,
@@ -15,7 +15,7 @@ import {
   patternPlacements,
   transformPatternOnly,
   updatePatternSwatch,
-} from '@dockflow/client/lib/illustrator/patterns';
+} from '@dockflow/plugin-vector/functions/illustrator/patterns';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

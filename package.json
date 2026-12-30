@@ -10,7 +10,8 @@
     "plugins/layout",
     "plugins/document",
     "plugins/sheet",
-    "plugins/image"
+    "plugins/image",
+    "plugins/vector"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

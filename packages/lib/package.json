@@ -410,6 +410,22 @@
     "./components/panel-states/*": {
       "types": "./src/components/panel-states/*.tsx",
       "default": "./src/components/panel-states/*.tsx"
+    },
+    "./prompt/*": {
+      "types": "./src/prompt/*.ts",
+      "default": "./src/prompt/*.ts"
+    },
+    "./confirm/*": {
+      "types": "./src/confirm/*.ts",
+      "default": "./src/confirm/*.ts"
+    },
+    "./profile-sync/*": {
+      "types": "./src/profile-sync/*.ts",
+      "default": "./src/profile-sync/*.ts"
+    },
+    "./perf/*": {
+      "types": "./src/perf/*.ts",
+      "default": "./src/perf/*.ts"
     }
   },
   "files": [

@@ -60,6 +60,7 @@
     "@dockflow/plugin-diagram": "workspace:*",
     "@dockflow/plugin-image": "workspace:*",
     "@dockflow/plugin-sheet": "workspace:*",
+    "@dockflow/plugin-vector": "workspace:*",
     "@mercuryworkshop/wisp-js": "^0.5.4",
     "@modelcontextprotocol/server": "2.6.0",
     "@noble/ciphers": "^2.5.0",

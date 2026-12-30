@@ -12,8 +12,8 @@ import type {
   Subpath,
   TextNode,
   VectorDocument,
-} from '@dockflow/client/lib/illustrator/model';
-import { parsePathData } from '@dockflow/client/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { parsePathData } from '@dockflow/plugin-vector/functions/illustrator/svg';
 import {
   leadingOf,
   listPrefix,
@@ -21,7 +21,7 @@ import {
   resolveTextAttrs,
   type ShapedGlyph,
   wrapText,
-} from '@dockflow/client/lib/illustrator/text';
+} from '@dockflow/plugin-vector/functions/illustrator/text';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 

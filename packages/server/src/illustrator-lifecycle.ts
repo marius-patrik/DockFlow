@@ -16,8 +16,8 @@ import {
   SAVE_FORMATS,
   specFromPreset,
   templateCategories,
-} from '@dockflow/client/lib/illustrator/lifecycle';
-import { normalizeDocument } from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
+import { normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

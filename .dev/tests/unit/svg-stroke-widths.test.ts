@@ -9,7 +9,7 @@ import {
   ILLUSTRATOR_HOVER_ANCHOR_STROKE_WIDTH,
   ILLUSTRATOR_OVERLAY_STROKE_WIDTH,
   ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
-} from '../../../packages/client/src/lib/illustrator/overlay-stroke-widths';
+} from '@dockflow/plugin-vector/functions/illustrator/overlay-stroke-widths';
 import {
   KICAD_FOOTPRINT_GRID_STROKE_WIDTH_MM,
   KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM,

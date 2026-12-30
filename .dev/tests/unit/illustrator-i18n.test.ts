@@ -16,7 +16,7 @@ import {
   smartQuotes,
   spellCheck,
   textDirection,
-} from '../../../packages/client/src/lib/illustrator/i18n';
+} from '@dockflow/plugin-vector/functions/illustrator/i18n';
 
 describe('vector i18n §25', () => {
   test('locale normalisation and terms with fallback', () => {

@@ -5,18 +5,18 @@ import {
   recolorDocument,
   remapDocumentColors,
   usedColors,
-} from '@dockflow/client/lib/illustrator/appearance';
-import { harmonyColors } from '@dockflow/client/lib/illustrator/colour';
+} from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { harmonyColors } from '@dockflow/plugin-vector/functions/illustrator/colour';
 import {
   nodeSubpaths,
   normalizeDocument,
   type Subpath,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyPathfinderOptions,
   normalizePathfinderOptions,
-} from '@dockflow/client/lib/illustrator/path-operations';
+} from '@dockflow/plugin-vector/functions/illustrator/path-operations';
 import {
   type AlignMode,
   addAnchorPoints,
@@ -33,14 +33,14 @@ import {
   selectionCentre,
   simplifySubpaths,
   transformNode,
-} from '@dockflow/client/lib/illustrator/path-ops';
+} from '@dockflow/plugin-vector/functions/illustrator/path-ops';
 import {
   fromClipperPaths,
   pathfinder,
   type Ring,
   toClipperPaths,
-} from '@dockflow/client/lib/illustrator/pathfinder';
-import { exportSvg, importSvg } from '@dockflow/client/lib/illustrator/svg';
+} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 import {
   changeCase,
   createOutlines,
@@ -49,7 +49,7 @@ import {
   smartPunctuation,
   threadChain,
   transformDocumentText,
-} from '@dockflow/client/lib/illustrator/text';
+} from '@dockflow/plugin-vector/functions/illustrator/text';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';

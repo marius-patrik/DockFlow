@@ -3,7 +3,7 @@ import {
   createDocument,
   nodeBounds,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   applyDialogTransform,
   applyTransformEach,
@@ -19,7 +19,7 @@ import {
   transformFillsOnly,
   transformPaintOnly,
   transformSnapHints,
-} from '../../../packages/client/src/lib/illustrator/transform-system';
+} from '@dockflow/plugin-vector/functions/illustrator/transform-system';
 
 const rect = (id: string, x: number, y: number): VectorNode =>
   ({

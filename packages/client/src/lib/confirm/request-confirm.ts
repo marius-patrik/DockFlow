@@ -1,14 +1,4 @@
-import { type ConfirmOptions, confirmState, notifyConfirmListeners } from './confirm-state';
-
-/** Ask the user to confirm; resolves false unless they pick the action. */
-export function requestConfirm(options: ConfirmOptions): Promise<boolean> {
-  return new Promise((resolve) => {
-    const entry = { ...options, id: confirmState.nextId++, resolve };
-    if (confirmState.current) {
-      confirmState.queue.push(entry);
-      return;
-    }
-    confirmState.current = entry;
-    notifyConfirmListeners();
-  });
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (vector plugin extraction closure, issue #319). Import from
+ * '@dockflow/lib/confirm/request-confirm' in new code. */
+export * from '@dockflow/lib/confirm/request-confirm';

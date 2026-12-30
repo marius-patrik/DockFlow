@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
+import { createDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   addEntry,
   autoSlices,
@@ -19,7 +19,7 @@ import {
   sliceFromDrag,
   sortColourTable,
   webSafeEntry,
-} from '../../../packages/client/src/lib/illustrator/web-depth';
+} from '@dockflow/plugin-vector/functions/illustrator/web-depth';
 
 const docWithSlice = () => {
   const doc = createDocument('Web');

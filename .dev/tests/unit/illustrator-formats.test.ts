@@ -4,14 +4,14 @@ import {
   exportEps,
   importDxf,
   importEps,
-} from '../../../packages/client/src/lib/illustrator/formats';
+} from '@dockflow/plugin-vector/functions/illustrator/formats';
 import {
   createDocument,
   fillItem,
   normalizeDocument,
   solidPaint,
   strokeItem,
-} from '../../../packages/client/src/lib/illustrator/model';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
 import {
   buildXmp,
   convertColorMode,
@@ -24,7 +24,7 @@ import {
   preflight,
   printerMarks,
   separations,
-} from '../../../packages/client/src/lib/illustrator/prepress';
+} from '@dockflow/plugin-vector/functions/illustrator/prepress';
 
 function fixture() {
   const doc = createDocument('Fixture');
