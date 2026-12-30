@@ -573,7 +573,7 @@ with simulation and output generation on the server.
 - [ ] Panelisation: step-and-repeat, mouse bites, V-score lines
 - [x] Length/delay report per net and per diff pair — slice 23 net readout + diff-pair skew report, verified .dev/tests/unit/kicad-routing.test.ts
 - [ ] Impedance readout per track from stackup + geometry
-- [ ] Current-density / voltage-drop estimate per net (PDN view)
+- [ ] Current-density / voltage-drop estimate per net (PDN view) — partial (row 34): `pdnNetEstimate`/`pdnReport` nodal analysis over track+via copper (parallel paths share current, per-segment density/IPC-2221 utilisation/bottleneck, budget verdict, named refusals), verified .dev/tests/unit/kicad-pdn-analysis.test.ts; panel PDN view + zone/pour copper remain
 - [ ] Thermal relief and zone connection override per pad — partial slice 24: per-zone connection style; per-pad override pending
 - [x] Blind/buried via span editing against stackup — slice 23 span validation per via type against copper stack, verified .dev/tests/unit/kicad-routing.test.ts
 - [ ] Backdrilling / stub removal markers for high-speed vias
