@@ -1,5 +1,3 @@
-import type { QueueEntry } from './land-queue-state';
-
 /**
  * A clean pre-created slot branch carries no commits of its own: its
  * tip is the dev tip, or (dev has since moved) a first-parent dev

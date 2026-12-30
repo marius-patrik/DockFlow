@@ -1,12 +1,12 @@
 import path from 'node:path';
 import { git } from './git';
 import { lines } from './landing-merge-lines';
-import { migrationTagsAt } from './migration-tags-at';
 import {
   MIGRATIONS_DIR,
   type MigrationRenumberPlan,
   planMigrationRenumber,
 } from './migration-renumber';
+import { migrationTagsAt } from './migration-tags-at';
 
 /**
  * Renumber plan for merging `theirsRef` into `oursRef`, or null

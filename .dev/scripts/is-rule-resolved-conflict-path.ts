@@ -1,7 +1,7 @@
 import { isDatabaseRequirementsPath } from './database-requirements-merge';
 import { isAppendOnlyPath } from './is-append-only-path';
-import { isMigrationCollisionPath } from './migration-renumber';
 import { isTodoPath } from './is-todo-path';
+import { isMigrationCollisionPath } from './migration-renumber';
 
 /**
  * Paths whose conflicts the landing rules resolve mechanically

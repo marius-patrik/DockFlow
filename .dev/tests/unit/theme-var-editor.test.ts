@@ -1,6 +1,5 @@
 import { describe, expect, test } from 'bun:test';
 import path from 'node:path';
-import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
 import { classifyThemeVar } from '../../../packages/client/src/lib/theme-var-editor/classify-theme-var';
 import { createDefaultShadowLayer } from '../../../packages/client/src/lib/theme-var-editor/create-default-shadow-layer';
 import { parseEasing } from '../../../packages/client/src/lib/theme-var-editor/parse-easing';

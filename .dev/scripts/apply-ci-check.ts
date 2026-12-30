@@ -1,5 +1,5 @@
-import { failedJobConclusions } from './land-queue-state';
 import type { CiCheck, QueueState } from './land-queue-state';
+import { failedJobConclusions } from './land-queue-state';
 
 /**
  * Fold one CI check for the dev head into the pause state.

@@ -72,7 +72,6 @@ import {
 import path from 'node:path';
 import { acquireIntegrationLock } from './acquire-integration-lock';
 import { applyCiCheck } from './apply-ci-check';
-import { applyCiObservation } from './apply-ci-observation';
 import { claimBatch } from './claim-batch';
 import { daemonWatchdog } from './daemon-watchdog';
 import { emptyState } from './empty-state';

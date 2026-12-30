@@ -1,9 +1,8 @@
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { git } from './git';
-import { showFile } from './landing-show-file';
 import { lines } from './landing-merge-lines';
-import { migrationTagsAt } from './migration-tags-at';
+import { showFile } from './landing-show-file';
 import {
   MIGRATIONS_DIR,
   type MigrationRenumberPlan,
@@ -12,6 +11,7 @@ import {
   rechainSnapshot,
   rewriteTagReferences,
 } from './migration-renumber';
+import { migrationTagsAt } from './migration-tags-at';
 
 /**
  * Apply a renumber plan inside an in-progress merge: shift the
