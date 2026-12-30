@@ -242,7 +242,7 @@
 - [x] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle — 2026-12-28 next18: discovery via files.search + `packages/client/src/lib/vscode-testing.ts`, sidebar Testing view, run/debug/profile sent to integrated terminal, continuous re-run on dirty test file (debounced, adjustable runner/args/sort/indent); results read in terminal, no invented statuses
 - [ ] Test gutter icons (run/debug), inline results, test output panel
 - [ ] Test coverage: gutter decorations, coverage in explorer, summary — partial: coverage engine `packages/client/src/lib/test-coverage.ts` (LCOV parse with named issues, multi-run merge, covered/uncovered/partial gutter decorations, uncovered ranges + navigation, file/directory rollups, explorer badge, threshold verdict, unit-tested); running with coverage and rendering remain
-- [ ] Test message diffs for assertion failures
+- [ ] Test message diffs for assertion failures — partial: engine `packages/client/src/lib/test-assertion-diff.ts` (expected/actual line diff with LCS + hunks + inline word segments + unified render, named validation, assertion-message parsing for Jest/Vitest/JUnit/chai formats with null on unrecognised, unit-tested); Testing view diff-editor wiring remains
 
 ## 14. Extensions
 

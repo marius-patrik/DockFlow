@@ -117,6 +117,7 @@ const DOMAIN_PLUGIN: Record<string, string> = {
   tasks: 'code',
   terminal: 'terminal',
   'test-coverage': 'code',
+  'test-assertion-diff': 'code',
   video: 'video',
   vscode: 'code',
   'workbench-options': 'preferences',
