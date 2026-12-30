@@ -8,6 +8,7 @@ import { registerBrowserHost } from '@dockflow/plugin-browser/components/browser
 import { isDocumentPath } from '@dockflow/plugin-document/functions/document';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
 import { openDocumentFile, openFileInEditor, openPanel, type PanelId } from '@/lib/layout';
 import { type RouterOutputs, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -81,19 +82,51 @@ registerBrowserHost({
     return useMemo<BrowserApi>(
       () => ({
         history: {
-          list: query(client.browser.history.list),
+          // Router list is keyset-paginated ({ items, nextCursor });
+          // the declared panel shape is the item array. A caller
+          // limit/query/cursor stays a single page; otherwise the
+          // full set is walked.
+          list: {
+            query: (input) =>
+              input &&
+              (input.limit !== undefined || input.query !== undefined || input.cursor !== undefined)
+                ? client.browser.history.list
+                    .query(input as { limit?: number; query?: string; cursor?: string })
+                    .then((page) => page.items)
+                : fetchAllKeysetItems((cursor) =>
+                    client.browser.history.list.query(cursor ? { cursor } : undefined),
+                  ),
+          },
           add: mutation(client.browser.history.add),
           remove: mutation(client.browser.history.remove),
           clear: mutation(client.browser.history.clear),
         },
         bookmarks: {
-          list: query(client.browser.bookmarks.list),
+          list: {
+            query: (input) =>
+              input && (input.limit !== undefined || input.cursor !== undefined)
+                ? client.browser.bookmarks.list
+                    .query(input as { limit?: number; cursor?: string })
+                    .then((page) => page.items)
+                : fetchAllKeysetItems((cursor) =>
+                    client.browser.bookmarks.list.query(cursor ? { cursor } : undefined),
+                  ),
+          },
           add: mutation(client.browser.bookmarks.add),
           update: mutation(client.browser.bookmarks.update),
           remove: mutation(client.browser.bookmarks.remove),
         },
         downloads: {
-          list: query(client.browser.downloads.list),
+          list: {
+            query: (input) =>
+              input && (input.limit !== undefined || input.cursor !== undefined)
+                ? client.browser.downloads.list
+                    .query(input as { limit?: number; cursor?: string })
+                    .then((page) => page.items)
+                : fetchAllKeysetItems((cursor) =>
+                    client.browser.downloads.list.query(cursor ? { cursor } : undefined),
+                  ),
+          },
           create: mutation(client.browser.downloads.create),
           remove: mutation(client.browser.downloads.remove),
         },

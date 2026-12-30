@@ -17,12 +17,12 @@ export function PanelEmpty({
   shortcutHint,
   children,
 }: {
-  kind?: EmptyStateKind;
+  kind?: EmptyStateKind | undefined;
   title: string;
   description?: string | undefined;
   /** Keyboard shortcut that performs the primary action, e.g. "⌘N". */
-  shortcutHint?: string;
-  children?: ReactNode;
+  shortcutHint?: string | undefined;
+  children?: ReactNode | undefined;
 }) {
   return (
     <div data-panel-state className="flex h-full items-center justify-center overflow-auto">

@@ -19,21 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import type { RemoteSessionState } from '@dockflow/plugin-remote/functions/remote-servers/connect-remote-server';
-import { disconnectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/disconnect-remote-server';
-import { moveRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/move-remote-server';
-import { planRemoteServerLogin } from '@dockflow/plugin-remote/functions/remote-servers/plan-remote-server-login';
-import {
-  type RemoteServerEntry,
-  type RemoteServerRegistry,
-} from '@dockflow/lib/remote-servers/remote-server-types';
-import { removeRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/remove-remote-server';
-import { forgetKnownHostKey } from '@dockflow/plugin-remote/functions/remote-servers/ssh-login/forget-known-host-key';
-import { upsertRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/upsert-remote-server';
-import {
-  EMPTY_FORM,
-  type ServerForm,
-} from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
+
 import { formFromEntry } from './RemoteServerSwitcher-form-from-entry';
 import { useProbeToast } from './RemoteServerSwitcher-use-probe-toast';
 
@@ -75,7 +61,7 @@ export function ManageRemoteServers({
       icon: form.icon || null,
     };
     const next = upsertRemoteServer(registry, candidate);
-    const saved = next.servers.find((server) => server.id === candidate.id);
+    const saved = next.servers.find((server: RemoteServerEntry) => server.id === candidate.id);
     // ssh-forward without a usable SSH target can never log in.
     if (next === registry || !saved || !planRemoteServerLogin(saved)) {
       toast.add({ title: t('remoteServers.invalid') });

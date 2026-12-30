@@ -1,19 +1,6 @@
-import { EDITOR_GROUP_LAYOUTS } from '../../../../plugins/code/functions/editor-group-layout';
-import { EDITOR_ACTION_COMMANDS } from '../../../../plugins/code/functions/editor-actions';
-import { runEditorAction } from '../../../../plugins/code/functions/editor-actions';
-import { toggleEditorViewSetting } from '../../../../plugins/code/functions/editor-options/toggle-editor-view-setting';
-import { ignoreCaughtError } from '../../../lib/src/caught-error/ignore-caught-error';
-import { SNIPPETS_PATH } from '../../../../plugins/code/functions/snippets/parse-code-snippets';
-import { SNIPPETS_TEMPLATE } from '../../../../plugins/code/functions/snippets/parse-code-snippets';
-import { parseWorkspaceTasks } from '../../../../plugins/code/functions/tasks/parse-workspace-tasks';
-import { WORKSPACE_SYMBOL_QUERY } from '../../../../plugins/code/functions/symbols/parse-workspace-symbol-results';
-import { parseWorkspaceSymbolResults } from '../../../../plugins/code/functions/symbols/parse-workspace-symbol-results';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { requestLineReveal } from '../lib/request-line-reveal';
 /**
  * Shell view/help/file/terminal commands, registered by DockflowShell in App.tsx after the window commands. Split from App.tsx; registration order preserved.
  */
-
 import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
 import { registerVscodeCommandAliases } from '@dockflow/plugin-code/functions/vscode-command-aliases';
@@ -50,6 +37,23 @@ import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import type { AppClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { useAppStore } from '@/store/app-store';
+import {
+  EDITOR_ACTION_COMMANDS,
+  runEditorAction,
+} from '../../../../plugins/code/functions/editor-actions';
+import { EDITOR_GROUP_LAYOUTS } from '../../../../plugins/code/functions/editor-group-layout';
+import { toggleEditorViewSetting } from '../../../../plugins/code/functions/editor-options/toggle-editor-view-setting';
+import {
+  SNIPPETS_PATH,
+  SNIPPETS_TEMPLATE,
+} from '../../../../plugins/code/functions/snippets/parse-code-snippets';
+import {
+  parseWorkspaceSymbolResults,
+  WORKSPACE_SYMBOL_QUERY,
+} from '../../../../plugins/code/functions/symbols/parse-workspace-symbol-results';
+import { parseWorkspaceTasks } from '../../../../plugins/code/functions/tasks/parse-workspace-tasks';
+import { ignoreCaughtError } from '../../../lib/src/caught-error/ignore-caught-error';
+import { requestLineReveal } from '../lib/request-line-reveal';
 
 export type ShellHelpSection =
   'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report' | null;
