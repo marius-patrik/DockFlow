@@ -24,6 +24,7 @@
  * owns it — a later duplicate is refused by name, matching VS Code,
  * which keeps the first registration.
  */
+import { omitUndefined } from './omit-undefined';
 
 import { omitUndefined } from './omit-undefined';
 

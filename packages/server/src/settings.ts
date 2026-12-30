@@ -293,5 +293,14 @@ export const settingsRouter = t.router({
         customizations: z.record(z.string().max(300), z.unknown()).optional(),
       }),
     )
-    .mutation(({ input }) => planExtensionColors(omitUndefined(input))),
+    .mutation(({ input }) =>
+      planExtensionColors(
+        omitUndefined({
+          extensions: input.extensions?.map((extension) => omitUndefined(extension)),
+          kind: input.kind,
+          themeName: input.themeName,
+          customizations: input.customizations,
+        }),
+      ),
+    ),
 });
