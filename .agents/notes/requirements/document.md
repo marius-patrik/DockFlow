@@ -189,7 +189,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Options: Quick Access Toolbar customization
 - [ ] Options: Add-ins management
 - [x] Options: Trust Center (protected view, macro settings, trusted locations/publishers) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
-- [ ] Quick Access Toolbar: Save, Undo, Redo, Print, customizable commands
+- [ ] Quick Access Toolbar: Save, Undo, Redo, Print, customizable commands — engine `quick-access-toolbar.ts` (default strip, catalogue, junk-tolerant normalize, add/remove/toggle/move, above/below-ribbon + labels) unit-tested; bar wiring remains
 - [ ] Ribbon display options: auto-hide, show tabs, show tabs+commands — engine `ribbon-display.ts` (mode normalize/aliases, visibility resolution per interaction state, cycle, Ctrl+F1 collapse toggle) unit-tested; bar wiring remains
 - [x] Tell Me / Search box (command search + help) — Backstage bar §1 slice25, unit document-backstage 16/16, 2026-12-28
 - [ ] Help: in-app help, keyboard shortcut reference
