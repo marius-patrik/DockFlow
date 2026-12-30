@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { buildAuthorities } from './build-authorities';
 import { buildIndex } from './build-index';
 import { collectAuthorityMarks } from './collect-authority-marks';

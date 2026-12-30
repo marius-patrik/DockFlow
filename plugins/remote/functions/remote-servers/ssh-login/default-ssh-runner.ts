@@ -1,4 +1,4 @@
-import { detectShellKind } from '../../detect-shell-kind';
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
 import { createTauriSshRunner } from './create-tauri-ssh-runner';
 import type { SshRunner } from './ssh-runner';
 

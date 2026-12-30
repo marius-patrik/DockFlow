@@ -295,7 +295,7 @@ export const videoConvertProcedures = {
     .input(z.object({ id: z.string().uuid() }))
     .mutation(({ ctx, input }) => {
       const schedule = schedules.get(input.id);
-      if (schedule?.userId === ctx.session.user.id) {
+      if (schedule && schedule.userId === ctx.session.user.id) {
         if (schedule.timer) clearTimeout(schedule.timer);
         schedules.delete(input.id);
       }

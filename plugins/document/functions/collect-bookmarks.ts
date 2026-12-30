@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { isHiddenBookmark } from './is-hidden-bookmark';
 import type { BookmarkEntry } from './links';
 import { walk } from './links-walk';

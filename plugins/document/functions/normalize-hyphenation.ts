@@ -1,4 +1,4 @@
-import type { HyphenationSettings } from '../document-types';
+import type { HyphenationSettings } from '@dockflow/lib/document-types';
 import { DEFAULT_HYPHENATION } from './layout';
 import { clamp } from './layout-clamp';
 

@@ -1,0 +1,30 @@
+import type { SheetWorkbook } from './sheet-model';
+import type { AxisEdit } from './sheet-reference-rewrite';
+import { applyEdit } from './sheet-structure-apply-edit';
+import { requireRange } from './sheet-structure-require-range';
+
+export function deleteCells(
+  workbook: SheetWorkbook,
+  options: { sheetName?: string | undefined; range: string; shift: 'left' | 'up' },
+): { workbook: SheetWorkbook; moved: number } {
+  const range = requireRange(options.range);
+  const edit: AxisEdit =
+    options.shift === 'left'
+      ? {
+          axis: 'column',
+          kind: 'delete',
+          at: range.startColumn,
+          count: range.endColumn - range.startColumn + 1,
+          bandStart: range.startRow,
+          bandEnd: range.endRow,
+        }
+      : {
+          axis: 'row',
+          kind: 'delete',
+          at: range.startRow,
+          count: range.endRow - range.startRow + 1,
+          bandStart: range.startColumn,
+          bandEnd: range.endColumn,
+        };
+  return applyEdit(workbook, options.sheetName, edit);
+}

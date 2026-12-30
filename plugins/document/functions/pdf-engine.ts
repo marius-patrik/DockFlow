@@ -1,7 +1,8 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import type { PdfRect } from './pdf';
 
-export type { PDFDocumentProxy, TextLayer };
+export { TextLayer } from 'pdfjs-dist';
+export type { PDFDocumentProxy };
 
 export interface LoadedPdf {
   doc: PDFDocumentProxy;

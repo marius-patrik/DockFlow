@@ -1,4 +1,4 @@
-import { asc } from 'drizzle-orm';
+import { asc, eq } from 'drizzle-orm';
 import {
   blenderScenes,
   cadDesigns,
@@ -17,7 +17,13 @@ import { planNodeBackfill } from './plan-node-backfill';
  * Batched inserts with ON CONFLICT DO NOTHING; safe to run on every
  * maintenance tick and concurrently with itself.
  */
-export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
+export async function backfillNodes(
+  db: Db,
+  options: { ownerId?: string } = {},
+): Promise<NodeBackfillResult> {
+  // Per-owner maintenance runs under that owner's RLS context; the
+  // explicit filter keeps the scan owner-scoped even on a bypass role.
+  const ownerId = options.ownerId;
   const sources: NodeBackfillSource[] = [
     {
       kind: 'document',
@@ -31,6 +37,7 @@ export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
             updatedAt: documentStates.updatedAt,
           })
           .from(documentStates)
+          .where(ownerId ? eq(documentStates.userId, ownerId) : undefined)
           .orderBy(asc(documentStates.id))
       ).map((row) => ({ ...row, name: row.name || 'Untitled document' })),
     },
@@ -45,6 +52,7 @@ export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
           updatedAt: diagrams.updatedAt,
         })
         .from(diagrams)
+        .where(ownerId ? eq(diagrams.userId, ownerId) : undefined)
         .orderBy(asc(diagrams.id)),
     },
     {
@@ -58,6 +66,7 @@ export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
           updatedAt: presentations.updatedAt,
         })
         .from(presentations)
+        .where(ownerId ? eq(presentations.userId, ownerId) : undefined)
         .orderBy(asc(presentations.id)),
     },
     {
@@ -71,6 +80,7 @@ export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
           updatedAt: sheetWorkbooks.updatedAt,
         })
         .from(sheetWorkbooks)
+        .where(ownerId ? eq(sheetWorkbooks.userId, ownerId) : undefined)
         .orderBy(asc(sheetWorkbooks.id)),
     },
     {
@@ -84,6 +94,7 @@ export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
           updatedAt: illustratorDocuments.updatedAt,
         })
         .from(illustratorDocuments)
+        .where(ownerId ? eq(illustratorDocuments.userId, ownerId) : undefined)
         .orderBy(asc(illustratorDocuments.id)),
     },
     {
@@ -97,6 +108,7 @@ export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
           updatedAt: cadDesigns.updatedAt,
         })
         .from(cadDesigns)
+        .where(ownerId ? eq(cadDesigns.userId, ownerId) : undefined)
         .orderBy(asc(cadDesigns.id)),
     },
     {
@@ -110,6 +122,7 @@ export async function backfillNodes(db: Db): Promise<NodeBackfillResult> {
           updatedAt: blenderScenes.updatedAt,
         })
         .from(blenderScenes)
+        .where(ownerId ? eq(blenderScenes.userId, ownerId) : undefined)
         .orderBy(asc(blenderScenes.id)),
     },
   ];

@@ -1,9 +1,13 @@
+import { passkey } from '@better-auth/passkey';
+import { betterAuth } from 'better-auth';
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
+import { twoFactor } from 'better-auth/plugins';
 import { count } from 'drizzle-orm';
 import { acceptInviteForNewUser } from './accept-invite-signup';
 import { appleClientSecret } from './auth-apple-client-secret';
 import { getDb } from './db';
-import { passkey, twoFactor } from './db/auth-schema';
-import { authSchema } from './db/namespaces';
+import * as authSchema from './db/auth-schema';
 import { decideSignupAllowed } from './decide-signup-allowed';
 import { getPasskeyConfig } from './get-passkey-config';
 import { getServerConfig } from './get-server-config';

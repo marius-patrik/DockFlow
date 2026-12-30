@@ -16,6 +16,9 @@ import {
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@dockflow/lib/editor-status';
+import { fileSearchSuggestions, useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
 import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
 import { findMatchRanges } from '@dockflow/plugin-explorer/functions/workspace-search/find-match-ranges';
@@ -43,10 +46,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { buildEditorStatusItems } from '@/components/editor-status-items';
 import { externalChangeState } from '../../functions/editor/external-change-state';
 import { registerEditorActions } from '../../functions/editor-actions';
 import { editorScrollSync } from '../../functions/editor-scroll-sync/editor-scroll-sync';
+import { buildEditorStatusItems } from '../../functions/editor-status-items';
 import { registerFallbackDocumentSymbols } from '../../functions/editor-symbols/register-fallback-document-symbols';
 import {
   ensureLspClient,
@@ -54,20 +57,17 @@ import {
   workspaceFileUri,
 } from '../../functions/lsp-client';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '../../functions/monaco';
-import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
 import {
   consumePendingReveal,
   REVEAL_LINE_EVENT,
   type RevealLineRequest,
   scanSymbols,
 } from '../../functions/outline';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { parseCodeSnippets, SNIPPETS_PATH } from '../../functions/snippets/parse-code-snippets';
 import {
   registerSnippetCompletions,
   setUserSnippets,
 } from '../../functions/snippets/register-snippet-completions';
-import { useToolbarContributions } from '@/lib/toolbar';
 
 export type RevealableEditor = {
   revealLineInCenter: (line: number) => void;

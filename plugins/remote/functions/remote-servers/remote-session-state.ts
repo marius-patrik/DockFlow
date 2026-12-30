@@ -1,5 +1,5 @@
 import type { ConnectRemoteServerDeps, RemoteSessionState } from './connect-remote-server';
-import type { RemoteServerEntry } from './remote-server-types';
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 import type { SshRunner } from './ssh-login/ssh-runner';
 
 /** Shared mutable session state for the split connect-remote-server units. */

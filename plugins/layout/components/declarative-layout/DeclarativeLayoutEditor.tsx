@@ -1,4 +1,5 @@
-import { useShellLayoutConfig } from '../../../../packages/lib/src/shell-host/use-shell-layout-config';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
+import { useMemo, useState } from 'react';
 import { LayoutNodeView } from './LayoutNodeView';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {

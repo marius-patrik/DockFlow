@@ -2,6 +2,8 @@
 
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useCallback } from 'react';
+import { base64ToBytes } from '@/lib/base64-to-bytes';
+import { bytesToBase64 } from '@/lib/bytes-to-base64';
 import {
   type DocumentComment,
   type DocumentMode,
@@ -11,7 +13,7 @@ import {
   wirePageSetup,
 } from '../functions/document';
 import { applyPageSetupToTypstSource } from '../functions/page-setup';
-import { base64ToBytes, bytesToBase64, type PdfSource } from '../functions/pdf';
+import type { PdfSource } from '../functions/pdf';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import { type DocumentStyle, normalizeCustomStyles } from '../functions/styles';
 import type { SaveStatus, SourceMode } from './DocumentPanel';

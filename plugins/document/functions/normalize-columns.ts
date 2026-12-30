@@ -1,4 +1,4 @@
-import type { ColumnSettings } from '../document-types';
+import type { ColumnSettings } from '@dockflow/lib/document-types';
 import { DEFAULT_COLUMNS } from './layout';
 import { clamp } from './layout-clamp';
 

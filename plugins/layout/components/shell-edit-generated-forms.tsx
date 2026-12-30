@@ -7,6 +7,8 @@ import { useResolvedTheme } from '../../../packages/lib/src/shell-host/use-resol
  */
 
 import { RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import { useMemo, useState } from 'react';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';

@@ -125,13 +125,14 @@ export const presentationsProceduresPart01 = {
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name: input.name, deck: input.deck })
         .returning();
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'slide',
-        sourceId: row?.id,
-        name: row?.name,
+        sourceId: row.id,
+        name: row.name,
       });
-      return toClient(row!);
+      return toClient(row);
     }),
   update: protectedProcedure
     .input(
@@ -260,7 +261,8 @@ export const presentationsProceduresPart01 = {
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name, deck: copy })
         .returning();
-      return toClient(row!);
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+      return toClient(row);
     }),
   statistics: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
@@ -361,7 +363,8 @@ export const presentationsProceduresPart01 = {
         .set({ deck, updatedAt: existing.updatedAt })
         .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
         .returning();
-      return toClient(row!);
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+      return toClient(row);
     }),
   clearRecent: protectedProcedure.mutation(async ({ ctx }) => {
     const db = requireDb();
@@ -398,7 +401,8 @@ export const presentationsProceduresPart01 = {
         .set({ name: input.name, deck, updatedAt: new Date() })
         .where(and(eq(presentations.id, input.id), eq(presentations.userId, ctx.session.user.id)))
         .returning();
-      return toClient(row!);
+      if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR' });
+      return toClient(row);
     }),
   saveAs: protectedProcedure
     .input(

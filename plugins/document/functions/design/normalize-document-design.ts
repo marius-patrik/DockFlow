@@ -1,4 +1,4 @@
-import type { DocumentDesign } from '../../document-types';
+import type { DocumentDesign } from '@dockflow/lib/document-types';
 import { colourOf } from './colour-of';
 import {
   BORDER_ART,

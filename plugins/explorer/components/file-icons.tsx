@@ -307,7 +307,20 @@ export function FolderTypeIcon({
   className?: string | undefined;
 }) {
   const theme = useIconTheme();
-  const mapping = resolveFolderIconMapping(theme.fileMappings, name, open, theme.variant);
+  // Variant-prefixed folder mappings (`light:folder`, …) override the
+  // base keys, mirroring resolveFileIconMapping's variant handling.
+  const variantPrefix = iconVariantPrefix(theme.variant);
+  const folderMappings = variantPrefix
+    ? {
+        ...theme.fileMappings,
+        ...Object.fromEntries(
+          Object.entries(theme.fileMappings)
+            .filter(([key]) => key.startsWith(variantPrefix))
+            .map(([key, value]) => [key.slice(variantPrefix.length), value]),
+        ),
+      }
+    : theme.fileMappings;
+  const mapping = resolveFolderIconMapping(folderMappings, name, open);
   if (mapping?.icon.startsWith('custom:')) {
     const custom = theme.customIcons.find((entry) => entry.id === mapping.icon.slice(7));
     if (custom) {

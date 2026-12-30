@@ -1,4 +1,4 @@
-import type { DocumentPageBackground } from '../../document-types';
+import type { DocumentPageBackground } from '@dockflow/lib/document-types';
 
 /** CSS background value for the page surface ('' = stock paper). */
 export function pageBackgroundCss(background: DocumentPageBackground): string {

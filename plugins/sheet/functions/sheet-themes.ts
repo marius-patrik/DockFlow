@@ -286,3 +286,10 @@ export const COLOR_KEYS = new Set([
 ]);
 
 export const FONT_KEYS = new Set(['ff', 'fontFamily']);
+
+export { applyTheme } from './apply-theme';
+export { deleteCustomTheme } from './delete-custom-theme';
+export { saveCustomTheme } from './save-custom-theme';
+export { setThemeColors } from './set-theme-colors';
+export { setThemeEffects } from './set-theme-effects';
+export { setThemeFonts } from './set-theme-fonts';

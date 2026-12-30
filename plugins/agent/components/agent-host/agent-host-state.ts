@@ -65,6 +65,8 @@ const unregisteredApi: AgentApi = {
 const unregisteredClient: AgentClient = {
   agent: {
     conversations: {
+      list: unregisteredClientQuery(),
+      trash: unregisteredClientQuery(),
       create: unregisteredClientMutation(),
       rename: unregisteredClientMutation(),
       delete: unregisteredClientMutation(),

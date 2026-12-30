@@ -17,8 +17,7 @@
 
 import { buildBundle } from './build-bundle';
 import { formatBundle } from './format-bundle';
-import { git } from './git';
-import { parseNumstat } from './hotspot-rank-parse-numstat';
+import { parseNumstat } from './evidence-bundle-parse-numstat';
 
 export interface BundleFile {
   path: string;

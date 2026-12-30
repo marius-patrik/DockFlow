@@ -275,7 +275,10 @@ export const illustratorFormatsProcedures = {
         } else {
           notes.push('Flattened to a single Background layer (transparent off)');
         }
-        const encoded = encodePsd(composite, { layers, alpha: input.transparent });
+        const encoded = encodePsd(composite, {
+          ...(layers ? { layers } : {}),
+          alpha: input.transparent,
+        });
         return {
           filename: `${doc.name}.psd`,
           base64: Buffer.from(encoded).toString('base64'),

@@ -43,3 +43,8 @@ export interface SetHyperlinkInput {
   tooltip?: string | undefined;
   subject?: string | undefined;
 }
+
+export { detectHyperlinks } from './detect-hyperlinks';
+export { removeHyperlinks } from './remove-hyperlinks';
+export { resolveHyperlink } from './resolve-hyperlink';
+export { setHyperlink } from './set-hyperlink';

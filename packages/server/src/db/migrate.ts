@@ -226,7 +226,7 @@ export async function applyMigration(
  * single-role dev/host shape working; an invalid value refuses.
  */
 export async function assertMigratorRole(
-  client: MigrationClient & {
+  client: {
     query(text: string, params?: unknown[]): Promise<{ rows: Record<string, unknown>[] }>;
   },
   env: Record<string, string | undefined>,

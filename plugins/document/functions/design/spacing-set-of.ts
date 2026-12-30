@@ -1,4 +1,4 @@
-import type { DocumentDesign } from '../../document-types';
+import type { DocumentDesign } from '@dockflow/lib/document-types';
 import { SPACING_SETS, type SpacingSet } from './design-catalogue';
 
 export function spacingSetOf(design: DocumentDesign): SpacingSet {

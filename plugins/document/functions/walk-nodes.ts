@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 
 /** Walk every node in document order with its ancestor types. */
 export function walkNodes(node: TiptapNode, visit: (node: TiptapNode) => void): void {
