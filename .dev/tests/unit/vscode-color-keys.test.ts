@@ -82,8 +82,8 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
   });
 
   test('covers the exact VS Code colour key catalogue', () => {
-    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(163);
-    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(156);
+    expect(Object.keys(VSCODE_COLOR_MAP).length).toBe(183);
+    expect(new Set(Object.values(VSCODE_COLOR_MAP)).size).toBe(176);
   });
 
   test('every mapped var is a real theme var with a generated CSS default', () => {
@@ -269,6 +269,67 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     ).dark;
     expect(vars['--peek-view-border']).toBe('#123456');
     expect(vars['--titlebar-inactive-background']).toBe('#abcdef');
+  });
+
+  test('batch 11 symbolIcon keys map to dedicated vars with exact registry values', () => {
+    const batch11: Record<string, [string, string]> = {
+      'symbolIcon.arrayForeground': ['--symbol-icon-array-foreground', '#cccccc'],
+      'symbolIcon.booleanForeground': ['--symbol-icon-boolean-foreground', '#cccccc'],
+      'symbolIcon.classForeground': ['--symbol-icon-class-foreground', '#ee9d28'],
+      'symbolIcon.colorForeground': ['--symbol-icon-color-foreground', '#cccccc'],
+      'symbolIcon.constantForeground': ['--symbol-icon-constant-foreground', '#cccccc'],
+      'symbolIcon.constructorForeground': ['--symbol-icon-constructor-foreground', '#b180d7'],
+      'symbolIcon.enumeratorForeground': ['--symbol-icon-enumerator-foreground', '#ee9d28'],
+      'symbolIcon.enumeratorMemberForeground': [
+        '--symbol-icon-enumerator-member-foreground',
+        '#75beff',
+      ],
+      'symbolIcon.eventForeground': ['--symbol-icon-event-foreground', '#ee9d28'],
+      'symbolIcon.fieldForeground': ['--symbol-icon-field-foreground', '#75beff'],
+      'symbolIcon.fileForeground': ['--symbol-icon-file-foreground', '#cccccc'],
+      'symbolIcon.folderForeground': ['--symbol-icon-folder-foreground', '#cccccc'],
+      'symbolIcon.functionForeground': ['--symbol-icon-function-foreground', '#b180d7'],
+      'symbolIcon.interfaceForeground': ['--symbol-icon-interface-foreground', '#75beff'],
+      'symbolIcon.keyForeground': ['--symbol-icon-key-foreground', '#cccccc'],
+      'symbolIcon.keywordForeground': ['--symbol-icon-keyword-foreground', '#cccccc'],
+      'symbolIcon.methodForeground': ['--symbol-icon-method-foreground', '#b180d7'],
+      'symbolIcon.moduleForeground': ['--symbol-icon-module-foreground', '#cccccc'],
+      'symbolIcon.namespaceForeground': ['--symbol-icon-namespace-foreground', '#cccccc'],
+      'symbolIcon.nullForeground': ['--symbol-icon-null-foreground', '#cccccc'],
+      'symbolIcon.numberForeground': ['--symbol-icon-number-foreground', '#cccccc'],
+      'symbolIcon.objectForeground': ['--symbol-icon-object-foreground', '#cccccc'],
+      'symbolIcon.operatorForeground': ['--symbol-icon-operator-foreground', '#cccccc'],
+      'symbolIcon.packageForeground': ['--symbol-icon-package-foreground', '#cccccc'],
+      'symbolIcon.propertyForeground': ['--symbol-icon-property-foreground', '#cccccc'],
+      'symbolIcon.referenceForeground': ['--symbol-icon-reference-foreground', '#cccccc'],
+      'symbolIcon.snippetForeground': ['--symbol-icon-snippet-foreground', '#cccccc'],
+      'symbolIcon.stringForeground': ['--symbol-icon-string-foreground', '#cccccc'],
+      'symbolIcon.structForeground': ['--symbol-icon-struct-foreground', '#cccccc'],
+      'symbolIcon.textForeground': ['--symbol-icon-text-foreground', '#cccccc'],
+      'symbolIcon.typeParameterForeground': ['--symbol-icon-type-parameter-foreground', '#cccccc'],
+      'symbolIcon.unitForeground': ['--symbol-icon-unit-foreground', '#cccccc'],
+      'symbolIcon.variableForeground': ['--symbol-icon-variable-foreground', '#75beff'],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch11)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: {
+        'symbolIcon.classForeground': '#123456',
+        'symbolIcon.variableForeground': '#abcdef',
+      },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--symbol-icon-class-foreground']).toBe('#123456');
+    expect(vars['--symbol-icon-variable-foreground']).toBe('#abcdef');
   });
 
   test('batch 10 inlineChat keys map to dedicated vars with exact registry values', () => {

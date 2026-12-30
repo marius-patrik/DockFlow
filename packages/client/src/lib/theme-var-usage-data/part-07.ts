@@ -83,6 +83,204 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
+  '--symbol-icon-array-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-boolean-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-class-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-color-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-constant-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-constructor-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-enumerator-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-enumerator-member-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-event-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-field-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-file-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-folder-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-function-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-interface-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-key-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-keyword-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-method-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-module-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-namespace-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-null-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-number-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-object-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-operator-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-package-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-property-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-reference-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-snippet-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-string-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-struct-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-text-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-type-parameter-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-unit-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--symbol-icon-variable-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
   '--tab-active-background': [
     {
       area: 'index.css',
@@ -301,12 +499,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--testing-icon-passed': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
   '--testing-icon-queued': [
     {
       area: 'index.css',
@@ -326,24 +518,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--testing-run-action': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--text-sm': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--textarea-padding-x': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--textarea-padding-y': [
     {
       area: 'index.css',
       count: 1,

@@ -417,30 +417,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 1,
     },
   ],
-  '--window-control-glyph-opacity': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--window-control-glyph-size': [
-    {
-      area: 'index.css',
-      count: 3,
-    },
-  ],
-  '--window-control-glyph-stroke-width': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--window-control-maximize': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
   '--titlebar-inactive-background': [
     {
       area: 'index.css',
@@ -484,6 +460,30 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--titlebar-foreground': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--testing-icon-passed': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--text-sm': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--textarea-padding-x': [
+    {
+      area: 'index.css',
+      count: 1,
+    },
+  ],
+  '--textarea-padding-y': [
     {
       area: 'index.css',
       count: 1,
