@@ -11,7 +11,7 @@
  * server (`packages/server/src/image-collaboration.ts`) persists and renders.
  */
 
-export type { CollaborationState } from './image-collaboration/part-01';
+export type { CollaborationState, PresenceEntry, PresenceRect } from './image-collaboration/part-01';
 /** Split into declaration parts under ./image-collaboration/ so no single file is a god-file. */
 export {
   addComment,
@@ -22,6 +22,7 @@ export {
   extractMentions,
   inviteExpired,
   normalizeCollaborationState,
+  normalizePresenceRect,
   redeemableLink,
   rolePermissions,
   setInviteStatus,
@@ -35,10 +36,12 @@ export {
   commentSummary,
   documentFonts,
   flushOfflineQueue,
+  followTarget,
   fontSyncStatus,
   licenseStockAsset,
   lockStatus,
   queueOfflineOp,
+  remotePresence,
   releaseLock,
   replyToComment,
   responsiveStatus,

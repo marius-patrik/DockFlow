@@ -140,6 +140,7 @@ export function CollaborationSection({
       id: string;
       cursor: { x: number; y: number };
       selectionLabel: string | null;
+      selection: { x: number; y: number; width: number; height: number } | null;
       layerId: string | null;
     },
   });
@@ -150,6 +151,15 @@ export function CollaborationSection({
         id: doc.id,
         cursor: { x: commentX / 100, y: commentY / 100 },
         selectionLabel: doc.selection ? `${doc.selection.kind} selection` : null,
+        selection:
+          doc.selection && doc.width > 0 && doc.height > 0
+            ? {
+                x: doc.selection.x / doc.width,
+                y: doc.selection.y / doc.height,
+                width: doc.selection.width / doc.width,
+                height: doc.selection.height / doc.height,
+              }
+            : null,
         layerId: activeLayer,
       },
     };
@@ -298,7 +308,12 @@ export function CollaborationSection({
           <>
             <div className="text-xs opacity-80">
               Your role: {data.role} · {data.sync.message} · presence:{' '}
-              {data.presence.map((p) => p.name).join(', ') || 'just you'}
+              {data.presence
+                .map(
+                  (p) =>
+                    `${p.name}${p.cursor ? ` @${Math.round(p.cursor.x * 100)}%,${Math.round(p.cursor.y * 100)}%` : ''}${p.selection ? ` [${Math.round(p.selection.width * 100)}%×${Math.round(p.selection.height * 100)}% selection]` : ''}`,
+                )
+                .join(', ') || 'just you'}
               {data.lock ? ` · edit lock held by ${data.lock.name}` : ' · no edit lock'}
             </div>
             <div className={rowCls}>

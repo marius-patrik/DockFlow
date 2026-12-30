@@ -4,6 +4,7 @@ import type {
   EditLock,
   OfflineOp,
   PresenceEntry,
+  PresenceRect,
   SharedLibrary,
   VersionEntry,
 } from './part-01';
@@ -13,6 +14,7 @@ import {
   extractMentions,
   isEmail,
   normalizeEmail,
+  normalizePresenceRect,
   presenceColor,
 } from './part-01';
 
@@ -87,7 +89,10 @@ export const commentSummary = (state: CollaborationState) => ({
 
 export function upsertPresence(
   state: CollaborationState,
-  entry: Omit<PresenceEntry, 'color' | 'updatedAt'> & { now?: Date | undefined },
+  entry: Omit<PresenceEntry, 'color' | 'updatedAt' | 'selection'> & {
+    selection?: PresenceRect | null | undefined;
+    now?: Date | undefined;
+  },
 ): CollaborationState {
   const now = (entry.now ?? new Date()).toISOString();
   const next: PresenceEntry = {
@@ -96,6 +101,7 @@ export function upsertPresence(
     color: presenceColor(entry.userId),
     cursor: entry.cursor ? { x: clamp01(entry.cursor.x), y: clamp01(entry.cursor.y) } : null,
     selectionLabel: entry.selectionLabel?.slice(0, 200) ?? null,
+    selection: normalizePresenceRect(entry.selection),
     layerId: entry.layerId,
     updatedAt: now,
   };
@@ -115,6 +121,37 @@ export const activePresence = (state: CollaborationState, now = new Date(), ttlM
     return age >= 0 && age <= ttl;
   });
 };
+
+/** Live remote peers for cursor/selection rendering: active heartbeats
+ * only, never the viewer's own entry. */
+export const remotePresence = (
+  state: CollaborationState,
+  selfUserId: string,
+  now = new Date(),
+  ttlMs = 45_000,
+) => activePresence(state, now, ttlMs).filter((p) => p.userId !== selfUserId);
+
+/** Follow-mode target: a peer's live cursor/selection/layer, or null once
+ * their heartbeat goes stale (follow detaches instead of chasing a ghost). */
+export function followTarget(
+  state: CollaborationState,
+  peerUserId: string,
+  now = new Date(),
+  ttlMs = 45_000,
+) {
+  const peer = activePresence(state, now, ttlMs).find((p) => p.userId === peerUserId);
+  return peer
+    ? {
+        userId: peer.userId,
+        name: peer.name,
+        color: peer.color,
+        cursor: peer.cursor,
+        selection: peer.selection,
+        selectionLabel: peer.selectionLabel,
+        layerId: peer.layerId,
+      }
+    : null;
+}
 
 /** Lock-based co-editing: one editor holds the lock; it expires so a
  * crashed tab never wedges the document. Same user re-acquiring renews. */
