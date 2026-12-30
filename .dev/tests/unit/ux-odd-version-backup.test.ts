@@ -84,22 +84,28 @@ describe('chat trash (§12)', () => {
 describe('workspace backup (§12)', () => {
   test('export carries the server section; verify surfaces it for restore', () => {
     setCurrentAccount('alice');
-    const backup = buildBackupExport(
-      [
-        ['dockflow-settings:alice', '{"a":1}'],
-        ['dockflow-token', 'secret'],
-      ],
-      new Date('2026-12-29T00:00:00Z'),
-      { settings: { a: 1 }, diagrams: [{ name: 'd', code: 'x' }] },
-    );
-    expect(backup.excludedSecretKeys).toBe(1);
-    const verified = verifyBackupRestore(JSON.stringify(backup));
-    expect(verified.ok).toBe(true);
-    if (verified.ok) {
-      expect(verified.server?.diagrams).toHaveLength(1);
-      expect(verified.entries).toHaveLength(1);
+    try {
+      const backup = buildBackupExport(
+        [
+          ['dockflow-settings:alice', '{"a":1}'],
+          ['dockflow-settings', '{"a":0}'],
+          ['dockflow-settings:bob', '{"a":2}'],
+          ['dockflow-token', 'secret'],
+        ],
+        new Date('2026-12-29T00:00:00Z'),
+        { settings: { a: 1 }, diagrams: [{ name: 'd', code: 'x' }] },
+      );
+      expect(backup.excludedSecretKeys).toBe(1);
+      expect(Object.keys(backup.entries)).toEqual(['dockflow-settings:alice']);
+      const verified = verifyBackupRestore(JSON.stringify(backup));
+      expect(verified.ok).toBe(true);
+      if (verified.ok) {
+        expect(verified.server?.diagrams).toHaveLength(1);
+        expect(verified.entries).toEqual([['dockflow-settings:alice', '{"a":1}']]);
+      }
+    } finally {
+      setCurrentAccount(null);
     }
-    setCurrentAccount(null);
   });
 
   test('server export is owner-scoped and excludes credential tables', () => {
