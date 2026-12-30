@@ -30,6 +30,7 @@ import { buildExtensionDetailPage } from '@dockflow/client/lib/vscode-extension-
 import { planExtensionActivation } from '@dockflow/client/lib/vscode-extension-host';
 import { planWebviewPanel } from '@dockflow/client/lib/vscode-extension-webview';
 import { planExtensionSettingsSurface } from '@dockflow/client/lib/vscode-extension-settings';
+import { planBuiltinExtensionsSurface } from '@dockflow/client/lib/vscode-builtin-extensions';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
@@ -256,59 +257,46 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension settings UI + badges/notifications (parity
-   * §14, PLAN row 49): plan the settings-editor rows from contributed
-   * configuration + layer values, the activity badge and the
-   * notification list. Pure computation; nothing is rendered or
-   * persisted.
+   * VS Code built-in extensions set (parity §14, PLAN row 49): plan
+   * the `@builtin` section rows, category/language coverage and
+   * enable/disable/uninstall/update action outcomes. Pure
+   * computation; nothing is rendered or persisted.
    */
-  extensionsSettingsPlan: protectedProcedure
+  extensionsBuiltinPlan: protectedProcedure
     .input(
       z.object({
-        extensions: z
+        query: z
+          .object({
+            text: z.string().max(500).optional(),
+            category: z
+              .enum([
+                'language-basics',
+                'language-features',
+                'themes',
+                'git',
+                'debug-adapters',
+                'markdown',
+                'json',
+                'notebooks',
+                'productivity',
+              ])
+              .optional(),
+            language: z.string().max(100).optional(),
+            state: z.enum(['enabled', 'disabled']).optional(),
+            disabledIds: z.array(z.string().max(200)).max(500).optional(),
+          })
+          .optional(),
+        actions: z
           .array(
             z.object({
               id: z.string().max(200),
-              displayName: z.string().max(200).optional(),
-              configuration: z.unknown(),
+              action: z.enum(['enable', 'disable', 'uninstall', 'update']),
             }),
           )
-          .max(200),
-        layers: z
-          .object({
-            user: z.record(z.string().max(200), z.unknown()).optional(),
-            remote: z.record(z.string().max(200), z.unknown()).optional(),
-            workspace: z.record(z.string().max(200), z.unknown()).optional(),
-            folder: z.record(z.string().max(200), z.unknown()).optional(),
-            language: z.record(z.string().max(200), z.unknown()).optional(),
-          })
+          .max(100)
           .optional(),
-        query: z.string().max(500).optional(),
-        badges: z
-          .array(
-            z.object({
-              extensionId: z.string().max(200),
-              kind: z.enum(['updates', 'recommendations', 'problems']),
-              count: z.number(),
-            }),
-          )
-          .max(500)
-          .optional(),
-        notifications: z
-          .array(
-            z.object({
-              extensionId: z.string().max(200),
-              severity: z.enum(['info', 'warning', 'error']),
-              message: z.string().max(2000),
-              actions: z.array(z.string().max(200)).max(20).optional(),
-              progress: z.number().optional(),
-              modal: z.boolean().optional(),
-            }),
-          )
-          .max(500)
-          .optional(),
-        maxVisibleNotifications: z.number().int().min(0).max(50).optional(),
+        requiredLanguages: z.array(z.string().max(100)).max(200).optional(),
       }),
     )
-    .mutation(({ input }) => planExtensionSettingsSurface(input)),
+    .mutation(({ input }) => planBuiltinExtensionsSurface(input)),
 });
