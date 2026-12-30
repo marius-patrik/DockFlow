@@ -39,7 +39,6 @@ export {
   applyLayerMask,
   cropDocument,
   duplicateLayer,
-  exportFloatTiff,
   exportImage,
   invertLayerMask,
   mergeLayers,

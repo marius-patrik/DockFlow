@@ -490,14 +490,6 @@ export async function rawOf(pngBase64: string): Promise<Raw> {
   return { data, width: info.width, height: info.height };
 }
 
-export async function pngOf(raw: Raw): Promise<string> {
-  return (
-    await sharp(raw.data, { raw: { width: raw.width, height: raw.height, channels: 4 } })
-      .png()
-      .toBuffer()
-  ).toString('base64');
-}
-
 export async function applyFilterToLayer(
   layer: ImageLayer,
   filter: FilterId,

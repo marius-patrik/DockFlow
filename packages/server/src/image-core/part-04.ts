@@ -397,7 +397,7 @@ export async function adjustLayer(
  * linearised from sRGB, so nothing visible silently vanishes. Other
  * blend modes and adjustment/fill layers export through their preview.
  */
-export async function exportFloatTiff(doc: ImageDocument): Promise<Buffer> {
+async function exportFloatTiff(doc: ImageDocument): Promise<Buffer> {
   const rgba = await compositeFloatRgba(doc.layers, doc.width, doc.height);
   return floatTiff(doc.width, doc.height, rgba);
 }
@@ -409,6 +409,7 @@ export async function exportImage(
   quality = 90,
   scale = 1,
 ): Promise<Buffer> {
+  if (format === 'tiff' && doc.bitDepth === 32 && scale === 1) return exportFloatTiff(doc);
   let pipeline = sharp(await exportPng(doc));
   if (scale !== 1)
     pipeline = pipeline.resize(

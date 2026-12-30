@@ -890,36 +890,3 @@ export function renderFloatPlaced(
   return out;
 }
 
-/**
- * Composite canvas-sized linear float layers bottom-up (normal blend,
- * layer opacity, unassociated alpha) into one float TIFF. Layers
- * without a float master contribute nothing here; callers supply a
- * linearised preview for those so no visible layer silently vanishes.
- */
-export function compositeFloatLayers(
-  layers: { rgba: Float32Array; opacity: number }[],
-  width: number,
-  height: number,
-): Buffer {
-  const out = new Float32Array(width * height * 4);
-  for (const layer of layers) {
-    if (layer.rgba.length !== out.length)
-      throw new Error(
-        `float composite needs canvas-sized layers, got ${layer.rgba.length} samples ` +
-          `for ${width}x${height}.`,
-      );
-    const opacity = Math.min(1, Math.max(0, layer.opacity));
-    for (let at = 0; at < out.length; at += 4) {
-      const sourceAlpha = Math.min(1, Math.max(0, layer.rgba[at + 3] ?? 0)) * opacity;
-      const destAlpha = out[at + 3] ?? 0;
-      const alpha = sourceAlpha + destAlpha * (1 - sourceAlpha);
-      for (let channel = 0; channel < 3; channel++) {
-        const source = (layer.rgba[at + channel] ?? 0) * sourceAlpha;
-        const dest = (out[at + channel] ?? 0) * destAlpha * (1 - sourceAlpha);
-        out[at + channel] = alpha > 0 ? (source + dest) / alpha : 0;
-      }
-      out[at + 3] = alpha;
-    }
-  }
-  return floatTiff(width, height, out);
-}
