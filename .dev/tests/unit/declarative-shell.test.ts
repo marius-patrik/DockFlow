@@ -184,7 +184,9 @@ describe('DeclarativeShell renderer (PLAN 27 slice 3)', () => {
     // Marker wrappers are full-size and empty: pointer-events-none, or
     // the topmost one intercepts every click meant for the shell.
     expect(html).not.toContain('relative min-h-0 min-w-0 pointer-events-auto');
-    expect(html).not.toContain('class="relative min-h-0 min-w-0 "');
+    // Only the shell stack layer keeps pointer events; the overlay
+    // stack wrapper and its marker wrappers are pointer-events-none.
+    expect(html.split('class="relative min-h-0 min-w-0 "')).toHaveLength(2);
     expect(html).toContain('pointer-events-auto relative flex min-w-0 items-center');
     expect(html).toContain('EL:clock');
   });
