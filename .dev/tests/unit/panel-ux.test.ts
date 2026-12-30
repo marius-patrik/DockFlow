@@ -1,14 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { nextDiagramSelection } from '@dockflow/plugin-diagram/functions/diagram/next-diagram-selection';
-import { appendDictation } from '../../../packages/client/src/lib/panel-ux/append-dictation';
+import { terminalFindMatches } from '@dockflow/plugin-terminal/functions/terminal-find-matches';
+import { terminalLinkRanges } from '@dockflow/plugin-terminal/functions/terminal-link-ranges';
 import { branchTitle } from '../../../packages/client/src/lib/panel-ux/branch-title';
 import { buildErDiagram } from '../../../packages/client/src/lib/panel-ux/build-er-diagram';
-import { classifyGitHubState } from '../../../packages/client/src/lib/panel-ux/classify-github-state';
 import { classifySqlRisk } from '../../../packages/client/src/lib/panel-ux/classify-sql-risk';
-import { conversationExportFilename } from '../../../packages/client/src/lib/panel-ux/conversation-export-filename';
-import { conversationMarkdown } from '../../../packages/client/src/lib/panel-ux/conversation-markdown';
-import { countdownSeconds } from '../../../packages/client/src/lib/panel-ux/countdown-seconds';
-import { dictationLocale } from '../../../packages/client/src/lib/panel-ux/dictation-locale';
 import { diffRows } from '../../../packages/client/src/lib/panel-ux/diff-rows';
 import { erEdges } from '../../../packages/client/src/lib/panel-ux/er-edges';
 import { exportProgress } from '../../../packages/client/src/lib/panel-ux/export-progress';
@@ -21,11 +17,7 @@ import {
   ROW_COPY_FORMATS,
 } from '../../../packages/client/src/lib/panel-ux/format-row-copy';
 import { formatRowsExport } from '../../../packages/client/src/lib/panel-ux/format-rows-export';
-import { githubCreatePrefill } from '../../../packages/client/src/lib/panel-ux/github-create-prefill';
-import { githubQuotaNotice } from '../../../packages/client/src/lib/panel-ux/github-quota-notice';
 import { gridCellTarget } from '../../../packages/client/src/lib/panel-ux/grid-cell-target';
-import { groupConversations } from '../../../packages/client/src/lib/panel-ux/group-conversations';
-import { loadQueryHistoryStore } from '../../../packages/client/src/lib/panel-ux/load-query-history-store';
 import { nextGridCell } from '../../../packages/client/src/lib/panel-ux/next-grid-cell';
 import { nextTriageIndex } from '../../../packages/client/src/lib/panel-ux/next-triage-index';
 import { panelIconId } from '../../../packages/client/src/lib/panel-ux/panel-icon-id';
@@ -36,24 +28,36 @@ import {
   parseSavedThreadFilters,
   type SavedThreadFilter,
 } from '../../../packages/client/src/lib/panel-ux/parse-saved-thread-filters';
-import { permissionOptionScope } from '../../../packages/client/src/lib/panel-ux/permission-option-scope';
+import {
+  loadQueryHistoryStore,
+  saveQueryHistoryStore,
+} from '../../../packages/client/src/lib/panel-ux/query-history-storage';
 import { recordQueryRun } from '../../../packages/client/src/lib/panel-ux/record-query-run';
 import { removeExportSchedule } from '../../../packages/client/src/lib/panel-ux/remove-export-schedule';
 import { removeSavedQuery } from '../../../packages/client/src/lib/panel-ux/remove-saved-query';
 import { removeSavedThreadFilter } from '../../../packages/client/src/lib/panel-ux/remove-saved-thread-filter';
 import { rowsExportFileName } from '../../../packages/client/src/lib/panel-ux/rows-export-file-name';
-import { saveQueryHistoryStore } from '../../../packages/client/src/lib/panel-ux/save-query-history-store';
 import { savedQueryName } from '../../../packages/client/src/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '../../../packages/client/src/lib/panel-ux/sql-row-count-preview';
-import { suggestedPrompts } from '../../../packages/client/src/lib/panel-ux/suggested-prompts';
 import { tabHoverPreview } from '../../../packages/client/src/lib/panel-ux/tab-hover-preview';
-import { terminalFindMatches } from '../../../packages/client/src/lib/panel-ux/terminal-find-matches';
-import { terminalLinkRanges } from '../../../packages/client/src/lib/panel-ux/terminal-link-ranges';
 import { upsertExportSchedule } from '../../../packages/client/src/lib/panel-ux/upsert-export-schedule';
 import { upsertSavedQuery } from '../../../packages/client/src/lib/panel-ux/upsert-saved-query';
 import { upsertSavedThreadFilter } from '../../../packages/client/src/lib/panel-ux/upsert-saved-thread-filter';
 import { wholeTableExportFileName } from '../../../packages/client/src/lib/panel-ux/whole-table-export-file-name';
+import { appendDictation } from '../../../packages/lib/src/panel-ux/append-dictation';
+import {
+  conversationExportFilename,
+  conversationMarkdown,
+} from '../../../packages/lib/src/panel-ux/conversation-markdown';
+import { countdownSeconds } from '../../../packages/lib/src/panel-ux/countdown-seconds';
+import { dictationLocale } from '../../../packages/lib/src/panel-ux/dictation-locale';
+import { groupConversations } from '../../../packages/lib/src/panel-ux/group-conversations';
+import { permissionOptionScope } from '../../../packages/lib/src/panel-ux/permission-option-scope';
+import { suggestedPrompts } from '../../../packages/lib/src/panel-ux/suggested-prompts';
 import { diagramSnapGuides } from '../../../plugins/diagram/functions/diagram-snap-guides';
+import { classifyGitHubState } from '../../../plugins/forge/functions/classify-github-state';
+import { githubCreatePrefill } from '../../../plugins/forge/functions/github-create-prefill';
+import { githubQuotaNotice } from '../../../plugins/forge/functions/github-quota-notice';
 
 describe('panel UX helpers (§20)', () => {
   test('triage keys move, clamp at ends, jump Home/End', () => {

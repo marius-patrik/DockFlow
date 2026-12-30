@@ -1,6 +1,6 @@
-import { languageShares } from '@dockflow/client/lib/language-shares';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { parseTopics } from '@dockflow/client/lib/parse-topics';
+import { languageShares } from '@dockflow/plugin-forge/functions/github-code';
+import { parseTopics } from '@dockflow/plugin-forge/functions/github-repo-home';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';

@@ -5,18 +5,20 @@ import {
   instantiateFootprint,
   parseBoard,
   serializeBoard,
-} from '../../../packages/client/src/lib/kicad/board';
-import { copyGroup } from '../../../packages/client/src/lib/kicad/copy-group';
-import { courtyardHalos } from '../../../packages/client/src/lib/kicad/courtyard-halos';
-import { createGroup } from '../../../packages/client/src/lib/kicad/create-group';
-import { editableFromBoardFootprint } from '../../../packages/client/src/lib/kicad/footprint-editor';
-import { moveGroup } from '../../../packages/client/src/lib/kicad/move-group';
-import { ratsnestView } from '../../../packages/client/src/lib/kicad/ratsnest-view';
-import { rotateGroup } from '../../../packages/client/src/lib/kicad/rotate-group';
-import { setFootprintProperties } from '../../../packages/client/src/lib/kicad/set-footprint-properties';
-import { setItemsLocked } from '../../../packages/client/src/lib/kicad/set-items-locked';
-import { swapFootprint } from '../../../packages/client/src/lib/kicad/swap-footprint';
-import { updateFootprintsFromLibrary } from '../../../packages/client/src/lib/kicad/update-footprints-from-library';
+} from '@dockflow/plugin-pcb/functions/board';
+import { editableFromBoardFootprint } from '@dockflow/plugin-pcb/functions/footprint-editor';
+import {
+  copyGroup,
+  courtyardHalos,
+  createGroup,
+  moveGroup,
+  ratsnestView,
+  rotateGroup,
+  setFootprintProperties,
+  setItemsLocked,
+  swapFootprint,
+  updateFootprintsFromLibrary,
+} from '@dockflow/plugin-pcb/functions/placement-depth';
 
 function fixture() {
   const board = emptyBoard();

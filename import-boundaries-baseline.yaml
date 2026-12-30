@@ -1,2 +1,2 @@
 allow:
-  - packages/client/src/lib/blender/export-gltf.ts -> node:zlib
+  - plugins/3d/functions/export-gltf.ts -> node:zlib

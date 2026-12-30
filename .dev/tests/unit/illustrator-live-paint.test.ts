@@ -1,13 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { closeGaps } from '../../../packages/client/src/lib/illustrator/close-gaps';
-import { computeEdges } from '../../../packages/client/src/lib/illustrator/compute-edges';
-import { computeFaces } from '../../../packages/client/src/lib/illustrator/compute-faces';
-import { editShaperShape } from '../../../packages/client/src/lib/illustrator/edit-shaper-shape';
-import { evaluateDocument } from '../../../packages/client/src/lib/illustrator/evaluate';
-import { expandLivePaint } from '../../../packages/client/src/lib/illustrator/expand-live-paint';
-import { livePaintHit } from '../../../packages/client/src/lib/illustrator/live-paint-hit';
-import { makeLivePaint } from '../../../packages/client/src/lib/illustrator/make-live-paint';
-import { makeShaperGroup } from '../../../packages/client/src/lib/illustrator/make-shaper-group';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import {
+  computeEdges,
+  computeFaces,
+  editShaperShape,
+  expandLivePaint,
+  livePaintHit,
+  makeLivePaint,
+  makeShaperGroup,
+  paintLivePaintEdge,
+  paintLivePaintFace,
+  pickPaintAt,
+  releaseLivePaint,
+  resolveGap,
+  setLivePaintGap,
+  shapeBuilder,
+  shaperScribble,
+} from '@dockflow/plugin-vector/functions/illustrator/live-paint';
+import { closeGaps } from '@dockflow/plugin-vector/functions/illustrator/live-paint-geometry';
 import {
   createDocument,
   fillItem,
@@ -16,16 +26,8 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '../../../packages/client/src/lib/illustrator/model';
-import { paintLivePaintEdge } from '../../../packages/client/src/lib/illustrator/paint-live-paint-edge';
-import { paintLivePaintFace } from '../../../packages/client/src/lib/illustrator/paint-live-paint-face';
-import type { ClipperLike } from '../../../packages/client/src/lib/illustrator/pathfinder';
-import { pickPaintAt } from '../../../packages/client/src/lib/illustrator/pick-paint-at';
-import { releaseLivePaint } from '../../../packages/client/src/lib/illustrator/release-live-paint';
-import { resolveGap } from '../../../packages/client/src/lib/illustrator/resolve-gap';
-import { setLivePaintGap } from '../../../packages/client/src/lib/illustrator/set-live-paint-gap';
-import { shapeBuilder } from '../../../packages/client/src/lib/illustrator/shape-builder';
-import { shaperScribble } from '../../../packages/client/src/lib/illustrator/shaper-scribble';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import type { ClipperLike } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 
 // Real Clipper2 WASM, same module the server router loads.
 const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';

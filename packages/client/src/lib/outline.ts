@@ -20,7 +20,7 @@ export interface RevealLineRequest {
   /** Search match to select + decorate on the revealed line (§10). */
   match?: {
     query: string;
-    options: import('./workspace-search/search-options').WorkspaceSearchOptions;
+    options: import('@dockflow/plugin-explorer/functions/workspace-search/search-options').WorkspaceSearchOptions;
   };
 }
 

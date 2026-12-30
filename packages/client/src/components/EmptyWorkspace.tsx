@@ -1,22 +1,26 @@
+import { welcomeExtrasVisible } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+import {
+  type Conversation,
+  loadMirror,
+  saveMirror,
+} from '@dockflow/plugin-agent/components/agent/api';
 import { useQuery } from '@tanstack/react-query';
 import { Fragment, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Conversation } from '@/components/agent/api';
-import { loadMirror } from '@/components/agent/load-mirror';
-import { saveMirror } from '@/components/agent/save-mirror';
 import { FeatureTipLine } from '@/components/FeatureTipLine';
 import { ImportMigrateCard } from '@/components/ImportMigrateCard';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SampleWorkspaceCard } from '@/components/SampleWorkspaceCard';
+import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShortcutChips } from '@/components/ShortcutChips';
-import { SetupChecklist } from '@/components/setup-checklist';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
-import { bindingLabel } from '@/lib/binding-label';
 import { resolveDelightEggs } from '@/lib/delight/resolve-delight-eggs';
 import { resolveProfileEgg } from '@/lib/delight/resolve-profile-egg';
 import { resolveSeasonalEgg } from '@/lib/delight/resolve-seasonal-egg';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { buildLaunchpad } from '@/lib/launchpad/build-launchpad';
 import { resolveWelcomeWatermarkHints } from '@/lib/launchpad/resolve-welcome-watermark-hints';
 import {
@@ -28,12 +32,12 @@ import {
   useDockAreaState,
 } from '@/lib/layout';
 import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
+import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { allProfiles, parseProfileState } from '@/lib/theme-stack';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useTRPC } from '@/lib/trpc';
-import { useKeybindingsVersion } from '@/lib/use-keybindings-version';
-import { useSetting } from '@/lib/use-setting';
-import { welcomeExtrasVisible } from '@/lib/workbench-options/welcome-extras-visible';
 import { useAppStore } from '@/store/app-store';
 
 /**

@@ -6,13 +6,15 @@
  * `kicad.schematicClipboard.*`, auto-MCP.
  */
 
-import { clipboardCounts } from '@dockflow/client/lib/kicad/clipboard-counts';
-import { clipboardToText } from '@dockflow/client/lib/kicad/clipboard-to-text';
-import { copyToClipboard } from '@dockflow/client/lib/kicad/copy-to-clipboard';
-import { cutToClipboard } from '@dockflow/client/lib/kicad/cut-to-clipboard';
-import { dragSelection } from '@dockflow/client/lib/kicad/drag-selection';
-import { parseClipboardText } from '@dockflow/client/lib/kicad/parse-clipboard-text';
-import { pasteClipboard } from '@dockflow/client/lib/kicad/paste-clipboard';
+import {
+  clipboardCounts,
+  clipboardToText,
+  copyToClipboard,
+  cutToClipboard,
+  dragSelection,
+  parseClipboardText,
+  pasteClipboard,
+} from '@dockflow/plugin-pcb/functions/schematic-clipboard';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

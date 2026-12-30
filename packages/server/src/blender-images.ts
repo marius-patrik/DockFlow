@@ -1,24 +1,25 @@
 import { randomUUID } from 'node:crypto';
-import { applyImageOperator } from '@dockflow/client/lib/blender/apply-image-operator';
-import { applyPaintSlotOperator } from '@dockflow/client/lib/blender/apply-paint-slot-operator';
-import { defaultImage } from '@dockflow/client/lib/blender/default-image';
-import { findImage } from '@dockflow/client/lib/blender/find-image';
-import { imageStatistics } from '@dockflow/client/lib/blender/image-statistics';
-import { MAX_IMAGE_SIZE } from '@dockflow/client/lib/blender/images';
-import { normalizeImage } from '@dockflow/client/lib/blender/normalize-image';
-import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
-import { paintTextureStroke } from '@dockflow/client/lib/blender/paint-texture-stroke';
-import { sampleImage } from '@dockflow/client/lib/blender/sample-image';
-import { samplePaintChannel } from '@dockflow/client/lib/blender/sample-paint-channel';
-import type { BlenderSceneDocument, Vec3 } from '@dockflow/client/lib/blender/scene-types';
-import { setImagePixels } from '@dockflow/client/lib/blender/set-image-pixels';
-import { uniqueImageName } from '@dockflow/client/lib/blender/unique-image-name';
+import {
+  applyImageOperator,
+  applyPaintSlotOperator,
+  defaultImage,
+  findImage,
+  imageStatistics,
+  MAX_IMAGE_SIZE,
+  normalizeImage,
+  paintTextureStroke,
+  sampleImage,
+  samplePaintChannel,
+  setImagePixels,
+  uniqueImageName,
+} from '@dockflow/plugin-3d/functions/images';
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/materials';
+import type { BlenderSceneDocument, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import sharp from 'sharp';
 import { z } from 'zod';
-import { loadScene } from './load-scene';
+import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Image data-block + texture paint procedures (slice 23),
  * spread into the blender router so they auto-project as MCP

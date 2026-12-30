@@ -5,14 +5,16 @@
  * `kicad.verify.*` MCP tools over the same pure engine the panel uses.
  */
 
-import { compareGolden } from '@dockflow/client/lib/kicad/compare-golden';
-import { detectKicadFile } from '@dockflow/client/lib/kicad/detect-kicad-file';
-import { KICAD_FIXTURES } from '@dockflow/client/lib/kicad/round-trip';
-import { roundTripFile } from '@dockflow/client/lib/kicad/round-trip-file';
-import { runVerification } from '@dockflow/client/lib/kicad/run-verification';
-import { semanticDiff } from '@dockflow/client/lib/kicad/semantic-diff';
-import { svgStructureDiff } from '@dockflow/client/lib/kicad/svg-structure-diff';
-import { upgradeReport } from '@dockflow/client/lib/kicad/upgrade-report';
+import {
+  compareGolden,
+  detectKicadFile,
+  KICAD_FIXTURES,
+  roundTripFile,
+  runVerification,
+  semanticDiff,
+  svgStructureDiff,
+  upgradeReport,
+} from '@dockflow/plugin-pcb/functions/round-trip';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

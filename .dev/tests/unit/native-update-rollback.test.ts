@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { clearUpdateRollback } from '../../../packages/client/src/lib/native-update/clear-update-rollback';
-import { markRollbackOffered } from '../../../packages/client/src/lib/native-update/mark-rollback-offered';
-import { readUpdateRollback } from '../../../packages/client/src/lib/native-update/read-update-rollback';
-import { recordUpdateRollback } from '../../../packages/client/src/lib/native-update/record-update-rollback';
-import { rollbackOffer } from '../../../packages/client/src/lib/native-update/rollback-offer';
+import { clearUpdateRollback } from '../../../plugins/remote/functions/native-update/clear-update-rollback';
+import { markRollbackOffered } from '../../../plugins/remote/functions/native-update/mark-rollback-offered';
+import { readUpdateRollback } from '../../../plugins/remote/functions/native-update/read-update-rollback';
+import { recordUpdateRollback } from '../../../plugins/remote/functions/native-update/record-update-rollback';
+import { rollbackOffer } from '../../../plugins/remote/functions/native-update/rollback-offer';
 
 function fakeStorage() {
   const store = new Map<string, string>();

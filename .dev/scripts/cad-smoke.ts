@@ -5,77 +5,97 @@
  * Run: bun run .dev/scripts/cad-smoke.ts
  */
 
-import { HIGH_CONTRAST_VIEWPORT } from '../../packages/client/src/lib/cad/accessibility';
-import { accessibleCadTree } from '../../packages/client/src/lib/cad/accessible-cad-tree';
-import { applyCadHistory } from '../../packages/client/src/lib/cad/apply-cad-history';
-import { autoDimension } from '../../packages/client/src/lib/cad/auto-dimension';
-import { bendAllowance } from '../../packages/client/src/lib/cad/bend-allowance';
-import { cadAnnouncement } from '../../packages/client/src/lib/cad/cad-announcement';
-import { cadBindingConflicts } from '../../packages/client/src/lib/cad/cad-binding-conflicts';
-import { cadCollabRoleFor } from '../../packages/client/src/lib/cad/cad-collab-role-for';
-import { cadDesignContentHash } from '../../packages/client/src/lib/cad/cad-design-content-hash';
-import { cadDesignFromTemplate } from '../../packages/client/src/lib/cad/cad-design-from-template';
-import { cadDesignThumbnailSvg } from '../../packages/client/src/lib/cad/cad-design-thumbnail-svg';
-import { cadLinkVerdict } from '../../packages/client/src/lib/cad/cad-link-verdict';
-import { cadRecoveryOffer } from '../../packages/client/src/lib/cad/cad-recovery-offer';
-import { cadReferenceStatus } from '../../packages/client/src/lib/cad/cad-reference-status';
-import { cadRolePermissions } from '../../packages/client/src/lib/cad/cad-role-permissions';
-import { cadWhereUsed } from '../../packages/client/src/lib/cad/cad-where-used';
-import { calibrateCanvas } from '../../packages/client/src/lib/cad/calibrate-canvas';
-import { generateCamToolpaths } from '../../packages/client/src/lib/cad/cam';
+import { defaultStoryboard, sampleStoryboard } from '@dockflow/plugin-cad/functions/animation';
+import { evaluateAssembly } from '@dockflow/plugin-cad/functions/assembly';
+import {
+  componentFromBody,
+  componentOriginPlanes,
+  createRigidGroup,
+  groundComponent,
+  moveRigidGroup,
+  reconcileBodies,
+} from '@dockflow/plugin-cad/functions/bodies';
+import {
+  type CadDesign,
+  type CadFeature,
+  type CadMassProperties,
+  type CadRecomputeResult,
+  defaultCadDesign,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import { generateCamToolpaths } from '@dockflow/plugin-cad/functions/cam';
 import {
   additiveBuild,
   cuttingToolpath,
   inspectionDeviation,
   nestParts,
   stockVerification,
-} from '../../packages/client/src/lib/cad/cam-additive';
-import { colourMapLegend } from '../../packages/client/src/lib/cad/colour-map-legend';
-import { componentFromBody } from '../../packages/client/src/lib/cad/component-from-body';
-import { componentOriginPlanes } from '../../packages/client/src/lib/cad/component-origin-planes';
-import { configurationsFromCsv } from '../../packages/client/src/lib/cad/configurations-from-csv';
-import { configurationsToCsv } from '../../packages/client/src/lib/cad/configurations-to-csv';
-import { constraintGlyphs } from '../../packages/client/src/lib/cad/constraint-glyphs';
-import { continuityReport } from '../../packages/client/src/lib/cad/continuity-report';
-import { convertDirectToParametric } from '../../packages/client/src/lib/cad/convert-direct-to-parametric';
-import { coolingStudy } from '../../packages/client/src/lib/cad/cooling-study';
-import { copyMaterialToCustom } from '../../packages/client/src/lib/cad/copy-material-to-custom';
-import { createRigidGroup } from '../../packages/client/src/lib/cad/create-rigid-group';
-import { defaultCadViewport } from '../../packages/client/src/lib/cad/default-cad-viewport';
-import { defaultRenderScene } from '../../packages/client/src/lib/cad/default-render-scene';
-import { defaultStoryboard } from '../../packages/client/src/lib/cad/default-storyboard';
-import { deleteFeatureWithHealing } from '../../packages/client/src/lib/cad/delete-feature-with-healing';
-import { deletePreview } from '../../packages/client/src/lib/cad/delete-preview';
-import { diffCadDesigns } from '../../packages/client/src/lib/cad/diff-cad-designs';
-import { dimensionFromExpression } from '../../packages/client/src/lib/cad/dimension-from-expression';
-import { CAD_TEMPLATES } from '../../packages/client/src/lib/cad/documents';
-import { formatCadLength } from '../../packages/client/src/lib/cad/documents-format-cad-length';
-import { drawingSheetToSvg } from '../../packages/client/src/lib/cad/drawing-sheet-to-svg';
-import { drawingToDxf } from '../../packages/client/src/lib/cad/drawing-to-dxf';
-import { drawingToPdf } from '../../packages/client/src/lib/cad/drawing-to-pdf';
+} from '@dockflow/plugin-cad/functions/cam-additive';
+import { postProcessCam, simulateCamToolpaths } from '@dockflow/plugin-cad/functions/cam-post';
+import {
+  cadCollabRoleFor,
+  cadLinkVerdict,
+  cadRolePermissions,
+  emptyCadCollaboration,
+  extractCadMentions,
+  planCadOfflineSync,
+} from '@dockflow/plugin-cad/functions/collaboration';
+import {
+  cadBindingConflicts,
+  normalizeCustomisation,
+  parseAddInManifest,
+  runCadScript,
+} from '@dockflow/plugin-cad/functions/customisation';
+import {
+  CAD_TEMPLATES,
+  cadDesignFromTemplate,
+  cadDesignThumbnailSvg,
+  cadRecoveryOffer,
+  formatCadLength,
+  normalizeCadDocumentMeta,
+  parseCadLength,
+  searchCadLibrary,
+} from '@dockflow/plugin-cad/functions/documents';
+import {
+  drawingSheetToSvg,
+  drawingToDxf,
+  drawingToPdf,
+} from '@dockflow/plugin-cad/functions/drawing-export';
 import {
   createDefaultDrawing,
   generateDrawing,
   verifyPrintScale,
-} from '../../packages/client/src/lib/cad/drawings';
-import { ecadExchange } from '../../packages/client/src/lib/cad/ecad-exchange';
-import { emptyCadCollaboration } from '../../packages/client/src/lib/cad/empty-cad-collaboration';
-import { enclosureFit } from '../../packages/client/src/lib/cad/enclosure-fit';
-import { evaluateAssembly } from '../../packages/client/src/lib/cad/evaluate-assembly';
-import { evaluateCadExpression } from '../../packages/client/src/lib/cad/evaluate-cad-expression';
-import { explodeSketchText } from '../../packages/client/src/lib/cad/explode-sketch-text';
+} from '@dockflow/plugin-cad/functions/drawings';
+import { resolveChamfer, resolveFillet } from '@dockflow/plugin-cad/functions/dress-up';
+import { evaluateCadExpression } from '@dockflow/plugin-cad/functions/evaluate-cad-expression';
 import {
   bodiesToStlBinary,
   bomRows,
   bomToCsv,
   type CadExportBody,
-} from '../../packages/client/src/lib/cad/export';
-import { extractCadMentions } from '../../packages/client/src/lib/cad/extract-cad-mentions';
-import { findMaterial } from '../../packages/client/src/lib/cad/find-material';
-import { formPrimitive, resolveForm, validateForm } from '../../packages/client/src/lib/cad/form';
-import { formatCadCount } from '../../packages/client/src/lib/cad/format-cad-count';
-import { formatCadNumber } from '../../packages/client/src/lib/cad/format-cad-number';
-import { groundComponent } from '../../packages/client/src/lib/cad/ground-component';
+} from '@dockflow/plugin-cad/functions/export';
+import { formPrimitive, resolveForm, validateForm } from '@dockflow/plugin-cad/functions/form';
+import { outcomeToFeatures, solveGenerative } from '@dockflow/plugin-cad/functions/generative';
+import {
+  applyCadHistory,
+  configurationsFromCsv,
+  configurationsToCsv,
+  deleteFeatureWithHealing,
+  parametersFromCsv,
+  parametersToCsv,
+} from '@dockflow/plugin-cad/functions/history';
+import {
+  convertDirectToParametric,
+  deletePreview,
+  lostReferences,
+  reorderFeature,
+  syncLinkedParameters,
+  timelineEntries,
+} from '@dockflow/plugin-cad/functions/history-depth';
+import {
+  resolveHolePlan,
+  resolveThread,
+  threadCallout,
+} from '@dockflow/plugin-cad/functions/hole-thread';
 import {
   analyseMesh,
   encodeMeshForFeature,
@@ -83,64 +103,44 @@ import {
   parseDxf,
   parseStl,
   standardPartDesign,
-} from '../../packages/client/src/lib/cad/import';
-import { importCurvesIntoSketch } from '../../packages/client/src/lib/cad/import-curves-into-sketch';
-import { inferConstraints } from '../../packages/client/src/lib/cad/infer-constraints';
-import { inspectMesh } from '../../packages/client/src/lib/cad/inspect-mesh';
-import { intersectMeshWithSketch } from '../../packages/client/src/lib/cad/intersect-mesh-with-sketch';
-import { linkFromBoard } from '../../packages/client/src/lib/cad/link-from-board';
-import { lostReferences } from '../../packages/client/src/lib/cad/lost-references';
-import { massAnalysis } from '../../packages/client/src/lib/cad/mass-analysis';
-import { measureDimensions } from '../../packages/client/src/lib/cad/measure-dimensions';
-import { mergeCadDesigns } from '../../packages/client/src/lib/cad/merge-cad-designs';
-import { moveRigidGroup } from '../../packages/client/src/lib/cad/move-rigid-group';
-import { normalizeCadAccessibility } from '../../packages/client/src/lib/cad/normalize-cad-accessibility';
-import { normalizeCadDocumentMeta } from '../../packages/client/src/lib/cad/normalize-cad-document-meta';
-import { normalizeCustomisation } from '../../packages/client/src/lib/cad/normalize-customisation';
-import { ordinateDimensions } from '../../packages/client/src/lib/cad/ordinate-dimensions';
-import { outcomeToFeatures } from '../../packages/client/src/lib/cad/outcome-to-features';
-import { outlineFromSketch } from '../../packages/client/src/lib/cad/outline-from-sketch';
-import { parametersFromCsv } from '../../packages/client/src/lib/cad/parameters-from-csv';
-import { parametersToCsv } from '../../packages/client/src/lib/cad/parameters-to-csv';
-import { parseAddInManifest } from '../../packages/client/src/lib/cad/parse-add-in-manifest';
-import { parseCadLength } from '../../packages/client/src/lib/cad/parse-cad-length';
-import { planCadOfflineSync } from '../../packages/client/src/lib/cad/plan-cad-offline-sync';
-import { postProcessCam } from '../../packages/client/src/lib/cad/post-process-cam';
-import { projectToSketch } from '../../packages/client/src/lib/cad/project-to-sketch';
-import { pullOutlineToBoard } from '../../packages/client/src/lib/cad/pull-outline-to-board';
-import { reconcileBodies } from '../../packages/client/src/lib/cad/reconcile-bodies';
-import { reorderFeature } from '../../packages/client/src/lib/cad/reorder-feature';
-import { resolveAlign } from '../../packages/client/src/lib/cad/resolve-align';
-import { resolveAppearance } from '../../packages/client/src/lib/cad/resolve-appearance';
-import { resolveChamfer } from '../../packages/client/src/lib/cad/resolve-chamfer';
-import { resolveDesignParameters } from '../../packages/client/src/lib/cad/resolve-design-parameters';
-import { resolveDraft } from '../../packages/client/src/lib/cad/resolve-draft';
-import { resolveFillet } from '../../packages/client/src/lib/cad/resolve-fillet';
-import { resolveHolePlan } from '../../packages/client/src/lib/cad/resolve-hole-plan';
-import { resolvePattern } from '../../packages/client/src/lib/cad/resolve-pattern';
-import { resolveSketchFrame } from '../../packages/client/src/lib/cad/resolve-sketch-frame';
-import { resolveSurface } from '../../packages/client/src/lib/cad/resolve-surface';
-import { resolveThread } from '../../packages/client/src/lib/cad/resolve-thread';
-import { runCadScript } from '../../packages/client/src/lib/cad/run-cad-script';
-import { sampleStoryboard } from '../../packages/client/src/lib/cad/sample-storyboard';
-import { searchCadLibrary } from '../../packages/client/src/lib/cad/search-cad-library';
-import { sectionAnalysis } from '../../packages/client/src/lib/cad/section-analysis';
-import { setEntityRole } from '../../packages/client/src/lib/cad/set-entity-role';
-import { sheetMetalFlatPattern } from '../../packages/client/src/lib/cad/sheet-metal-flat-pattern';
-import { simulateCamToolpaths } from '../../packages/client/src/lib/cad/simulate-cam-toolpaths';
-import { solveSimulation } from '../../packages/client/src/lib/cad/simulation';
+} from '@dockflow/plugin-cad/functions/import';
+import {
+  calibrateCanvas,
+  copyMaterialToCustom,
+  findMaterial,
+  massAnalysis,
+  resolveAppearance,
+} from '@dockflow/plugin-cad/functions/materials';
+import { resolveAlign, resolveDraft } from '@dockflow/plugin-cad/functions/modify';
+import { resolvePattern } from '@dockflow/plugin-cad/functions/patterns';
+import { defaultRenderScene } from '@dockflow/plugin-cad/functions/render';
+import { resolveDesignParameters } from '@dockflow/plugin-cad/functions/resolve-design-parameters';
+import { bendAllowance, sheetMetalFlatPattern } from '@dockflow/plugin-cad/functions/sheet-metal';
+import { solveSimulation } from '@dockflow/plugin-cad/functions/simulation';
+import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  inferConstraints,
+  measureDimensions,
+  ordinateDimensions,
+} from '@dockflow/plugin-cad/functions/sketch-dimensions';
 import {
   buildPolygon,
   buildRectangle,
   buildSlot,
   circularPattern,
   sketchHealth,
-} from '../../packages/client/src/lib/cad/sketch-geometry';
-import { solveGenerative } from '../../packages/client/src/lib/cad/solve-generative';
-import { standardViewPose } from '../../packages/client/src/lib/cad/standard-view-pose';
-import { syncLinkedParameters } from '../../packages/client/src/lib/cad/sync-linked-parameters';
-import { threadCallout } from '../../packages/client/src/lib/cad/thread-callout';
-import { timelineEntries } from '../../packages/client/src/lib/cad/timeline-entries';
+} from '@dockflow/plugin-cad/functions/sketch-geometry';
+import {
+  explodeSketchText,
+  importCurvesIntoSketch,
+  intersectMeshWithSketch,
+  projectToSketch,
+  resolveSketchFrame,
+  setEntityRole,
+} from '@dockflow/plugin-cad/functions/sketch-planes';
+import { continuityReport, resolveSurface } from '@dockflow/plugin-cad/functions/surface';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -149,23 +149,47 @@ import {
   compareStepRoundTrip,
   runPureVerification,
   verificationCatalogue,
-} from '../../packages/client/src/lib/cad/verification';
-import { viewportContrastCheck } from '../../packages/client/src/lib/cad/viewport-contrast-check';
+} from '@dockflow/plugin-cad/functions/verification';
 import {
-  type CadDesign,
-  type CadFeature,
-  type CadMassProperties,
-  type CadRecomputeResult,
-  defaultCadDesign,
-} from '../../packages/client/src/lib/cad-types';
-import { emptyBoard } from '../../packages/client/src/lib/kicad/board';
-import { cadKernelInstalled } from '../../packages/server/src/cad-kernel-installed';
-import { callCadKernel } from '../../packages/server/src/call-cad-kernel';
+  cadDesignContentHash,
+  cadReferenceStatus,
+  cadWhereUsed,
+  diffCadDesigns,
+  mergeCadDesigns,
+} from '@dockflow/plugin-cad/functions/versioning';
+import {
+  defaultCadViewport,
+  inspectMesh,
+  sectionAnalysis,
+  standardViewPose,
+} from '@dockflow/plugin-cad/functions/viewport';
+import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
+import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
+import {
+  publishStoryboard,
+  renderDesignPng,
+  renderTurntable,
+} from '../../packages/server/src/cad-render';
 import { buildToolRegistry } from '../../packages/server/src/mcp/build-tool-registry';
-import { publishStoryboard } from '../../packages/server/src/publish-storyboard';
-import { renderDesignPng } from '../../packages/server/src/render-design-png';
-import { renderTurntable } from '../../packages/server/src/render-turntable';
 import { appRouter } from '../../packages/server/src/trpc';
+import {
+  accessibleCadTree,
+  cadAnnouncement,
+  colourMapLegend,
+  formatCadCount,
+  formatCadNumber,
+  HIGH_CONTRAST_VIEWPORT,
+  normalizeCadAccessibility,
+  viewportContrastCheck,
+} from '../../plugins/cad/functions/accessibility';
+import {
+  coolingStudy,
+  ecadExchange,
+  enclosureFit,
+  linkFromBoard,
+  outlineFromSketch,
+  pullOutlineToBoard,
+} from '../../plugins/cad/functions/electronics';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {

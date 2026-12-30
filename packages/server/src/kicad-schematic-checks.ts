@@ -6,16 +6,18 @@
  * into the kicad router as `kicad.schematicChecks.*`, auto-MCP.
  */
 
-import { annotateProject } from '@dockflow/client/lib/kicad/annotate-project';
-import { ercReport } from '@dockflow/client/lib/kicad/erc-report';
-import { excludeMarker } from '@dockflow/client/lib/kicad/exclude-marker';
-import { normalizeErcSettings } from '@dockflow/client/lib/kicad/normalize-erc-settings';
-import { pinConflictMatrix } from '@dockflow/client/lib/kicad/pin-conflict-matrix';
-import { removeExclusion } from '@dockflow/client/lib/kicad/remove-exclusion';
-import { runErcProject } from '@dockflow/client/lib/kicad/run-erc-project';
-import { setPinConflict } from '@dockflow/client/lib/kicad/set-pin-conflict';
-import { setReference } from '@dockflow/client/lib/kicad/set-reference';
-import { setRuleSeverity } from '@dockflow/client/lib/kicad/set-rule-severity';
+import {
+  annotateProject,
+  excludeMarker,
+  normalizeErcSettings,
+  pinConflictMatrix,
+  removeExclusion,
+  runErcProject,
+  setPinConflict,
+  setReference,
+  setRuleSeverity,
+} from '@dockflow/plugin-pcb/functions/schematic-annotation-erc';
+import { ercReport } from '@dockflow/plugin-pcb/functions/schematic-checks';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

@@ -1,8 +1,9 @@
-import { makeContextItem } from '@/lib/context-bus';
-import { renderGitHubRepoContext } from '@/lib/render-git-hub-repo-context';
-import { renderGitHubThreadContext } from '@/lib/render-git-hub-thread-context';
+import {
+  renderGitHubRepoContext,
+  renderGitHubThreadContext,
+} from '@dockflow/plugin-forge/functions/github-shell';
+import { makeContextItem, useContextProducer } from '@/lib/context-bus';
 import { useTRPCClient } from '@/lib/trpc';
-import { useContextProducer } from '@/lib/use-context-producer';
 
 /**
  * Always-mounted context producers (.agents/notes/plans/context-bus.md §2).

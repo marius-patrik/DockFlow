@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { compareGolden } from '../../../packages/client/src/lib/kicad/compare-golden';
-import { detectKicadFile } from '../../../packages/client/src/lib/kicad/detect-kicad-file';
-import { KICAD_FIXTURES } from '../../../packages/client/src/lib/kicad/round-trip';
-import { roundTripFile } from '../../../packages/client/src/lib/kicad/round-trip-file';
-import { runVerification } from '../../../packages/client/src/lib/kicad/run-verification';
-import { semanticDiff } from '../../../packages/client/src/lib/kicad/semantic-diff';
-import { svgStructureDiff } from '../../../packages/client/src/lib/kicad/svg-structure-diff';
-import { upgradeReport } from '../../../packages/client/src/lib/kicad/upgrade-report';
+import {
+  compareGolden,
+  detectKicadFile,
+  KICAD_FIXTURES,
+  roundTripFile,
+  runVerification,
+  semanticDiff,
+  svgStructureDiff,
+  upgradeReport,
+} from '@dockflow/plugin-pcb/functions/round-trip';
 
 describe('kicad round-trip fidelity (§14)', () => {
   test('detects every file kind, version and KiCad major', () => {

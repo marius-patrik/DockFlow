@@ -1,15 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { codespaceCanStart } from '../../../packages/client/src/lib/codespace-can-start';
-import { codespaceCanStop } from '../../../packages/client/src/lib/codespace-can-stop';
-import { codespaceStateLabel } from '../../../packages/client/src/lib/codespace-state-label';
-import { copilotPlanLabel } from '../../../packages/client/src/lib/copilot-plan-label';
-import { copilotPolicyLabel } from '../../../packages/client/src/lib/copilot-policy-label';
-import { machineLabel } from '../../../packages/client/src/lib/machine-label';
-import { parseOwnerRepo } from '../../../packages/client/src/lib/parse-owner-repo';
-import { summarizeCopilotSeats } from '../../../packages/client/src/lib/summarize-copilot-seats';
-import { validateCodespaceSecretName } from '../../../packages/client/src/lib/validate-codespace-secret-name';
-import { validateCopilotUsernames } from '../../../packages/client/src/lib/validate-copilot-usernames';
-import { validateCreateCodespace } from '../../../packages/client/src/lib/validate-create-codespace';
+import {
+  codespaceCanStart,
+  codespaceCanStop,
+  codespaceStateLabel,
+  copilotPlanLabel,
+  copilotPolicyLabel,
+  machineLabel,
+  parseOwnerRepo,
+  summarizeCopilotSeats,
+  validateCodespaceSecretName,
+  validateCopilotUsernames,
+  validateCreateCodespace,
+} from '../../../plugins/forge/functions/github-codespaces-copilot';
 
 describe('github codespaces + copilot engine', () => {
   test('state labels and eligibility', () => {

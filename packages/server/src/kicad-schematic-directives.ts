@@ -6,17 +6,19 @@
  * `kicad.schematicDirectives.*`, auto-MCP.
  */
 
-import { autoPlaceRemainingUnits } from '@dockflow/client/lib/kicad/auto-place-remaining-units';
-import { classifySchematicText } from '@dockflow/client/lib/kicad/classify-schematic-text';
-import { clearPinSwaps } from '@dockflow/client/lib/kicad/clear-pin-swaps';
-import { directiveInventory } from '@dockflow/client/lib/kicad/directive-inventory';
-import { netClassAssignments } from '@dockflow/client/lib/kicad/net-class-assignments';
-import { placeNetClassDirective } from '@dockflow/client/lib/kicad/place-net-class-directive';
-import { removeNetClassDirective } from '@dockflow/client/lib/kicad/remove-net-class-directive';
-import { swapPins } from '@dockflow/client/lib/kicad/swap-pins';
-import { swappablePinGroups } from '@dockflow/client/lib/kicad/swappable-pin-groups';
-import { updateNetClassDirective } from '@dockflow/client/lib/kicad/update-net-class-directive';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import {
+  autoPlaceRemainingUnits,
+  classifySchematicText,
+  clearPinSwaps,
+  directiveInventory,
+  netClassAssignments,
+  placeNetClassDirective,
+  removeNetClassDirective,
+  swapPins,
+  swappablePinGroups,
+  updateNetClassDirective,
+} from '@dockflow/plugin-pcb/functions/schematic-directives';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

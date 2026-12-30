@@ -683,6 +683,7 @@ console.log('illustrator slice 3 smoke: all ok');
 
 // Pathfinder full set through the server implementation + Clipper2.
 import { pathfinder } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+import { pathfinder } from '@dockflow/lib/clipper-boolean';
 
 const sq = (x: number, y: number, s: number): [number, number][][] => [
   [

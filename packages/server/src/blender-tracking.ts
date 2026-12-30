@@ -1,15 +1,16 @@
-import { maskCoverage } from '@dockflow/client/lib/blender/mask-coverage';
-import { normalizeTracking } from '@dockflow/client/lib/blender/normalize-tracking';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
-import { solveReadout } from '@dockflow/client/lib/blender/solve-readout';
-import { stabilizationAt } from '@dockflow/client/lib/blender/stabilization-at';
-import { TRACKING_CATALOGUE } from '@dockflow/client/lib/blender/tracking';
-import { applyTrackingOperator } from '@dockflow/client/lib/blender/tracking-operators';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
+import {
+  maskCoverage,
+  normalizeTracking,
+  solveReadout,
+  stabilizationAt,
+  TRACKING_CATALOGUE,
+} from '@dockflow/plugin-3d/functions/tracking';
+import { applyTrackingOperator } from '@dockflow/plugin-3d/functions/tracking-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene } from './load-scene';
+import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Motion Tracking procedures (slice 35), spread into the blender
  * router so they auto-project as MCP tools. */

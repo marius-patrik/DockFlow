@@ -1,13 +1,62 @@
-import type { Board } from '@dockflow/client/lib/kicad/board';
-import type { OutputFile } from '@dockflow/client/lib/kicad/manufacturing';
-import type { ScriptMutation } from '@dockflow/client/lib/kicad/scripting';
+/**
+ * Python scripting + plugins + headless CLI (slice 18, §12).
+ * Scripts run server-side in a sandboxed Python subprocess:
+ * audit hooks refuse file/process/network access, resource limits
+ * cap CPU/memory/output, the environment is minimal, argv-only
+ * spawn, hard timeout. The injected `pcbnew` module is a
+ * Dockflow shim over the open board; mutations are collected and
+ * applied (validated) in TypeScript, never written by Python.
+ * Running code is host-access gated, like SPICE runs.
+ */
+import { spawn } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  type Board,
+  parseBoard,
+  runDrc,
+  serializeBoard,
+} from '@dockflow/plugin-pcb/functions/board';
+import { drcReport, runDrcFull } from '@dockflow/plugin-pcb/functions/board-drc';
+import {
+  exportBoardSvg,
+  exportSchematicSvg,
+  exportStep,
+} from '@dockflow/plugin-pcb/functions/interchange';
+import {
+  bomFile,
+  gerberJobFile,
+  type OutputFile,
+  plotDrill,
+  plotGerbers,
+  positionFile,
+} from '@dockflow/plugin-pcb/functions/manufacturing';
+import { BUILTIN_JOBS, runOutputJob } from '@dockflow/plugin-pcb/functions/manufacturing-outputs';
+import { fabricationDrawing } from '@dockflow/plugin-pcb/functions/manufacturing-plots';
+import {
+  parseSchematic,
+  type Schematic,
+  serializeSchematic,
+} from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  ercReport,
+  exportNetlist,
+  runErcFull,
+} from '@dockflow/plugin-pcb/functions/schematic-checks';
+import {
+  applyScriptMutations,
+  cliHelp,
+  parseCliCommand,
+  type ScriptMutation,
+} from '@dockflow/plugin-pcb/functions/scripting';
 
-export const PYTHON = process.env.DOCKFLOW_PYTHON ?? 'python3';
-
-export const RESULT_MARKER = '__DOCKFLOW_RESULT__';
+const PYTHON = process.env.DOCKFLOW_PYTHON ?? 'python3';
+const RESULT_MARKER = '__DOCKFLOW_RESULT__';
 
 /** Python harness: pcbnew/dockflow shims + sandbox, then user code. */
-export const HARNESS = String.raw`
+const HARNESS = String.raw`
 import io, json, math, sys, types
 
 payload = json.loads(sys.stdin.read())
@@ -337,8 +386,219 @@ export interface ScriptRunResult {
   durationMs: number;
 }
 
+export async function runPythonScript(input: {
+  source: string;
+  board: Board;
+  schematic: Schematic;
+  projectName: string;
+  pluginCommand?: string | undefined;
+  timeoutMs?: number | undefined;
+}): Promise<ScriptRunResult> {
+  const started = Date.now();
+  const dir = await mkdtemp(join(tmpdir(), 'dockflow-kicad-script-'));
+  try {
+    const harnessPath = join(dir, 'harness.py');
+    await writeFile(harnessPath, HARNESS, 'utf8');
+    const payload = JSON.stringify({
+      source: input.source,
+      board: { ...input.board, preserved: undefined },
+      schematic: { ...input.schematic, preserved: undefined, embeddedSymbols: undefined },
+      erc: runErcFull(input.schematic),
+      drc: runDrc(input.board),
+      projectName: input.projectName,
+      pluginCommand: input.pluginCommand ?? null,
+    });
+    const raw = await new Promise<string>((resolve, reject) => {
+      const child = spawn(PYTHON, ['-I', '-s', harnessPath], {
+        cwd: dir,
+        env: { PATH: '/usr/bin:/bin', PYTHONNOUSERSITE: '1', PYTHONDONTWRITEBYTECODE: '1' },
+        stdio: ['pipe', 'pipe', 'pipe'],
+      });
+      let stdout = '';
+      let stderr = '';
+      const timer = setTimeout(() => child.kill('SIGKILL'), input.timeoutMs ?? 10_000);
+      child.stdout.on('data', (chunk: Buffer) => {
+        stdout += chunk.toString();
+        if (stdout.length > 2_000_000) child.kill('SIGKILL');
+      });
+      child.stderr.on('data', (chunk: Buffer) => {
+        stderr = (stderr + chunk.toString()).slice(-4000);
+      });
+      child.on('error', (error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
+      child.on('close', () => {
+        clearTimeout(timer);
+        resolve(
+          stdout ||
+            `${RESULT_MARKER}${JSON.stringify({ output: '', logs: [], mutations: [], registered: [], error: stderr || 'script produced no result (timeout or crash)' })}`,
+        );
+      });
+      child.stdin.end(payload);
+    });
+    const line = raw.split('\n').find((entry) => entry.startsWith(RESULT_MARKER));
+    const parsed = JSON.parse(
+      (line ?? '').slice(RESULT_MARKER.length) ||
+        '{"output":"","logs":[],"mutations":[],"registered":[],"error":"no result"}',
+    ) as Omit<ScriptRunResult, 'applied' | 'warnings' | 'board' | 'durationMs'>;
+    const { board, applied, warnings } = applyScriptMutations(input.board, parsed.mutations);
+    return { ...parsed, board, applied, warnings, durationMs: Date.now() - started };
+  } finally {
+    await rm(dir, { recursive: true, force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'line in kicad script runner',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Headless CLI executor                                               */
+/* ------------------------------------------------------------------ */
+
 export interface CliResult {
   exitCode: number;
   stdout: string;
   files: OutputFile[];
+}
+
+export function executeCli(input: {
+  commandLine: string;
+  board: Board;
+  schematic: Schematic;
+  projectName: string;
+}): CliResult {
+  const parsed = parseCliCommand(input.commandLine);
+  if (parsed.error) return { exitCode: 2, stdout: parsed.error, files: [] };
+  if (!parsed.command) return { exitCode: 0, stdout: cliHelp(parsed.args[0]), files: [] };
+  const { board, schematic, projectName } = input;
+  const outputDir =
+    typeof parsed.options.output === 'string'
+      ? parsed.options.output.replace(/^\/+|\/+$/g, '')
+      : '';
+  const place = (files: OutputFile[]) =>
+    outputDir
+      ? files.map((file) => ({ ...file, filename: `${outputDir}/${file.filename}` }))
+      : files;
+  const done = (files: OutputFile[], note: string): CliResult => ({
+    exitCode: 0,
+    stdout: [
+      note,
+      ...place(files).map((file) => `  ${file.filename} (${file.content.length} bytes)`),
+    ].join('\n'),
+    files: place(files),
+  });
+  switch (parsed.command.path) {
+    case 'version':
+      return {
+        exitCode: 0,
+        stdout: 'Dockflow KiCad CLI 1.0 (KiCad 9.x compatible subset)',
+        files: [],
+      };
+    case 'sch erc': {
+      const markers = runErcFull(schematic);
+      const errors = markers.filter((marker) => marker.severity === 'error').length;
+      const fail =
+        errors > 0 || (parsed.options['exit-code-violations'] === true && markers.length > 0);
+      return {
+        exitCode: fail ? 1 : 0,
+        stdout:
+          parsed.options.format === 'json'
+            ? ercReport(markers, 'json')
+            : ercReport(markers, 'text'),
+        files: [],
+      };
+    }
+    case 'pcb drc': {
+      const markers = runDrcFull(board);
+      const errors = markers.filter((marker) => marker.severity === 'error').length;
+      const fail =
+        errors > 0 || (parsed.options['exit-code-violations'] === true && markers.length > 0);
+      return {
+        exitCode: fail ? 1 : 0,
+        stdout:
+          parsed.options.format === 'json'
+            ? drcReport(markers, 'json')
+            : drcReport(markers, 'text'),
+        files: [],
+      };
+    }
+    case 'pcb export gerbers':
+      return done([...plotGerbers(board), gerberJobFile(board)], 'Gerbers plotted:');
+    case 'pcb export drill':
+      return done(plotDrill(board), 'Drill files plotted:');
+    case 'pcb export pos':
+      return done([positionFile(board)], 'Position file written:');
+    case 'pcb export pdf':
+      return done([fabricationDrawing(board, 'pdf')], 'Fabrication PDF written:');
+    case 'pcb export step':
+      return done([exportStep(board, projectName)], 'STEP model written:');
+    case 'pcb export svg':
+      return done([exportBoardSvg(board)], 'Board SVG written:');
+    case 'sch export bom':
+      return done([bomFile(schematic)], 'BOM written:');
+    case 'sch export netlist': {
+      const format = (
+        typeof parsed.options.format === 'string' ? parsed.options.format : 'kicad'
+      ) as 'kicad' | 'cadstar' | 'orcadpcb2' | 'pads' | 'spice';
+      if (!['kicad', 'cadstar', 'orcadpcb2', 'pads', 'spice'].includes(format))
+        return { exitCode: 2, stdout: `unknown netlist format: ${format}`, files: [] };
+      return done(
+        [{ filename: `${projectName}.net`, content: exportNetlist(schematic, format) }],
+        'Netlist written:',
+      );
+    }
+    case 'sch export svg':
+      return done([exportSchematicSvg(schematic)], 'Schematic SVG written:');
+    case 'sch upgrade': {
+      const text = serializeSchematic(schematic);
+      const reparsed = parseSchematic(text);
+      return {
+        exitCode: 0,
+        stdout: `Schematic upgraded to current format: ${reparsed.symbols.length} symbols, ${reparsed.wires.length} wires, ${reparsed.labels.length} labels; unknown nodes preserved: ${reparsed.preserved.length}.`,
+        files: [{ filename: `${projectName}.kicad_sch`, content: text }],
+      };
+    }
+    case 'pcb upgrade': {
+      const text = serializeBoard(board);
+      const reparsed = parseBoard(text);
+      return {
+        exitCode: 0,
+        stdout: `Board upgraded to current format: ${reparsed.footprints.length} footprints, ${reparsed.tracks.length} tracks, ${reparsed.vias.length} vias, ${reparsed.zones.length} zones; unknown nodes preserved: ${reparsed.preserved.length}.`,
+        files: [{ filename: `${projectName}.kicad_pcb`, content: text }],
+      };
+    }
+    case 'jobset list':
+      return {
+        exitCode: 0,
+        stdout: BUILTIN_JOBS.map(
+          (job) =>
+            `${job.name}  [${job.kinds.join(', ')}]${job.preset ? ` preset=${job.preset}` : ''}`,
+        ).join('\n'),
+        files: [],
+      };
+    case 'jobset run': {
+      const name = parsed.args.join(' ');
+      const job = BUILTIN_JOBS.find(
+        (candidate) => candidate.name.toLowerCase() === name.toLowerCase(),
+      );
+      if (!job)
+        return {
+          exitCode: 2,
+          stdout: `unknown job set: ${name || '(none)'} — run "jobset list"`,
+          files: [],
+        };
+      const result = runOutputJob(board, schematic, job, { projectName });
+      return {
+        exitCode: result.preflight.drcErrors ? 1 : 0,
+        stdout: result.manifest,
+        files: result.files,
+      };
+    }
+    default:
+      return { exitCode: 2, stdout: `unimplemented command: ${parsed.command.path}`, files: [] };
+  }
 }

@@ -1,23 +1,24 @@
-import { cameraFieldOfView } from '@dockflow/client/lib/blender/camera-field-of-view';
-import { defaultCamera } from '@dockflow/client/lib/blender/default-camera';
-import { defaultEmpty } from '@dockflow/client/lib/blender/default-empty';
-import { defaultLight } from '@dockflow/client/lib/blender/default-light';
-import { defaultSpeaker } from '@dockflow/client/lib/blender/default-speaker';
-import { emptyHelperSegments } from '@dockflow/client/lib/blender/empty-helper-segments';
-import { lightIlluminanceAt } from '@dockflow/client/lib/blender/light-illuminance-at';
-import { normalizeCamera } from '@dockflow/client/lib/blender/normalize-camera';
-import { normalizeEmpty } from '@dockflow/client/lib/blender/normalize-empty';
-import { normalizeLight } from '@dockflow/client/lib/blender/normalize-light';
-import { normalizeSpeaker } from '@dockflow/client/lib/blender/normalize-speaker';
-import type { SceneObjectStatistics } from '@dockflow/client/lib/blender/scene-objects';
-import type { BlenderObject } from '@dockflow/client/lib/blender/scene-types';
-import { speakerGainAt } from '@dockflow/client/lib/blender/speaker-gain-at';
+import {
+  cameraFieldOfView,
+  defaultCamera,
+  defaultEmpty,
+  defaultLight,
+  defaultSpeaker,
+  emptyHelperSegments,
+  lightIlluminanceAt,
+  normalizeCamera,
+  normalizeEmpty,
+  normalizeLight,
+  normalizeSpeaker,
+  type SceneObjectStatistics,
+  speakerGainAt,
+} from '@dockflow/plugin-3d/functions/scene-objects';
+import type { BlenderObject } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { cameraInput, emptyInput, lightInput, speakerInput } from './blender-scene-objects-input';
-import { loadObject } from './load-object';
+import { loadObject, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Empty/light/camera/speaker procedures (slice 12), spread into the
  * blender router so they auto-project as MCP tools. Updates normalise

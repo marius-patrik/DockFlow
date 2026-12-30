@@ -1,9 +1,9 @@
-import { decodeScrobbleCredential } from '@dockflow/client/lib/service-keys/decode-scrobble-credential';
-import { resolveScrobbleConfig } from '@dockflow/client/lib/service-keys/resolve-scrobble-config';
+import { decodeScrobbleCredential } from '@dockflow/plugin-keychain/functions/service-keys/decode-scrobble-credential';
+import { resolveScrobbleConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-scrobble-config';
 import {
   SCROBBLE_SERVICE_INFO,
   type ScrobbleService,
-} from '@dockflow/client/lib/service-keys/scrobble-service';
+} from '@dockflow/plugin-keychain/functions/service-keys/scrobble-service';
 import { TRPCError } from '@trpc/server';
 import { fetchUpstream } from '../fetch-upstream';
 import { getServiceKey } from '../keychain/get-service-key';

@@ -1,15 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { MAX_SCALE, MIN_SCALE } from '../../../packages/client/src/lib/kicad/board-canvas';
-import { zoomAtPoint } from '../../../packages/client/src/lib/kicad/board-canvas-zoom-at-point';
-import { boardToScreen } from '../../../packages/client/src/lib/kicad/board-to-screen';
-import { cycleLayer } from '../../../packages/client/src/lib/kicad/cycle-layer';
-import { dragBoxMode } from '../../../packages/client/src/lib/kicad/drag-box-mode';
-import { dragBoxRect } from '../../../packages/client/src/lib/kicad/drag-box-rect';
-import { isClickTravel } from '../../../packages/client/src/lib/kicad/is-click-travel';
-import { normalizeLayerPair } from '../../../packages/client/src/lib/kicad/normalize-layer-pair';
-import { panBy } from '../../../packages/client/src/lib/kicad/pan-by';
-import { screenToBoard } from '../../../packages/client/src/lib/kicad/screen-to-board';
-import { swapLayerPair } from '../../../packages/client/src/lib/kicad/swap-layer-pair';
+import {
+  boardToScreen,
+  cycleLayer,
+  dragBoxMode,
+  dragBoxRect,
+  isClickTravel,
+  MAX_SCALE,
+  MIN_SCALE,
+  normalizeLayerPair,
+  panBy,
+  screenToBoard,
+  swapLayerPair,
+  zoomAtPoint,
+} from '@dockflow/plugin-pcb/functions/board-canvas';
 
 const view = { x: 30, y: 40, scale: 6 };
 

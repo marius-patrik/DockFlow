@@ -50,6 +50,7 @@ const mb = (bytes: number) =>
 export function WorkspaceSection({ doc, onDone }: { doc: Doc; onDone: () => void }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const state = useQuery(trpc.image.workspaceState.queryOptions());
   const perf = useQuery(trpc.image.performanceReadout.queryOptions({ id: doc.id }));
   const home = useQuery(trpc.image.homeScreen.queryOptions({}));

@@ -1,17 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { adjacentRevisionIndex } from '../../../packages/client/src/lib/document/adjacent-revision-index';
-import { applyProofingAction } from '../../../packages/client/src/lib/document/apply-proofing-action';
-import { detectProofingLanguage } from '../../../packages/client/src/lib/document/detect-proofing-language';
-import { normalizeProofingSession } from '../../../packages/client/src/lib/document/normalize-proofing-session';
-import { normalizeProtectionSession } from '../../../packages/client/src/lib/document/normalize-protection-session';
-import { DEFAULT_PROOFING_SESSION } from '../../../packages/client/src/lib/document/review-session';
-import { authorColour } from '../../../packages/client/src/lib/document/review-session-author-colour';
-import { runProofingCheck } from '../../../packages/client/src/lib/document/run-proofing-check';
-import { settleComparedRevision } from '../../../packages/client/src/lib/document/settle-compared-revision';
-import { splitReadAloudSentences } from '../../../packages/client/src/lib/document/split-read-aloud-sentences';
-import { startProtection } from '../../../packages/client/src/lib/document/start-protection';
-import { stopProtection } from '../../../packages/client/src/lib/document/stop-protection';
-import { translateGlossary } from '../../../packages/client/src/lib/document/translate-glossary';
+import {
+  adjacentRevisionIndex,
+  applyProofingAction,
+  authorColour,
+  DEFAULT_PROOFING_SESSION,
+  detectProofingLanguage,
+  normalizeProofingSession,
+  normalizeProtectionSession,
+  runProofingCheck,
+  settleComparedRevision,
+  splitReadAloudSentences,
+  startProtection,
+  stopProtection,
+  translateGlossary,
+} from '@dockflow/plugin-document/functions/review-session';
 
 describe('document review session §9', () => {
   test('detects proofing language', () => {

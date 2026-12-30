@@ -4,26 +4,26 @@
  * as `kicad.library.*`, auto-projected as MCP tools.
  */
 
-import { defaultWorksheet } from '@dockflow/client/lib/kicad/default-worksheet';
 import {
+  defaultWorksheet,
   type FootprintDef,
   PAPER_SIZES,
+  paperDimensions,
+  parseDesignRules,
   parseFootprint,
   parsePrettyLibrary,
+  parseSymbolLibraryText,
+  parseTitleBlock,
+  parseWorksheet,
+  serializeDesignRules,
   serializeFootprint,
   serializePrettyLibrary,
-} from '@dockflow/client/lib/kicad/library-files';
-import { paperDimensions } from '@dockflow/client/lib/kicad/paper-dimensions';
-import { parseDesignRules } from '@dockflow/client/lib/kicad/parse-design-rules';
-import { parseSymbolLibraryText } from '@dockflow/client/lib/kicad/parse-symbol-library-text';
-import { parseTitleBlock } from '@dockflow/client/lib/kicad/parse-title-block';
-import { parseWorksheet } from '@dockflow/client/lib/kicad/parse-worksheet';
-import { serializeDesignRules } from '@dockflow/client/lib/kicad/serialize-design-rules';
-import { serializeSymbolLibrary } from '@dockflow/client/lib/kicad/serialize-symbol-library';
-import { serializeTitleBlock } from '@dockflow/client/lib/kicad/serialize-title-block';
-import { serializeWorksheet } from '@dockflow/client/lib/kicad/serialize-worksheet';
-import { BUILTIN_SYMBOLS } from '@dockflow/client/lib/kicad/symbol-library';
-import { validateDesignRules } from '@dockflow/client/lib/kicad/validate-design-rules';
+  serializeSymbolLibrary,
+  serializeTitleBlock,
+  serializeWorksheet,
+  validateDesignRules,
+} from '@dockflow/plugin-pcb/functions/library-files';
+import { BUILTIN_SYMBOLS } from '@dockflow/plugin-pcb/functions/symbol-library';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

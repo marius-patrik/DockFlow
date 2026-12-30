@@ -1,25 +1,34 @@
-import { activateComponent } from '@dockflow/client/lib/cad/activate-component';
-import { addBody } from '@dockflow/client/lib/cad/add-body';
-import { appendFeature } from '@dockflow/client/lib/cad/append-feature';
-import { assignBodyMaterial } from '@dockflow/client/lib/cad/assign-body-material';
-import { bodiesCatalogue } from '@dockflow/client/lib/cad/bodies-catalogue';
-import { bodiesForComponent } from '@dockflow/client/lib/cad/bodies-for-component';
-import { bodyProperties } from '@dockflow/client/lib/cad/body-properties';
-import { componentFromBody } from '@dockflow/client/lib/cad/component-from-body';
-import { componentOriginPlanes } from '@dockflow/client/lib/cad/component-origin-planes';
-import { componentToBody } from '@dockflow/client/lib/cad/component-to-body';
-import { createRigidGroup } from '@dockflow/client/lib/cad/create-rigid-group';
-import { deleteRigidGroup } from '@dockflow/client/lib/cad/delete-rigid-group';
-import { groundComponent } from '@dockflow/client/lib/cad/ground-component';
-import { moveRigidGroup } from '@dockflow/client/lib/cad/move-rigid-group';
-import { normalizeBodies } from '@dockflow/client/lib/cad/normalize-bodies';
-import { normalizeRigidGroups } from '@dockflow/client/lib/cad/normalize-rigid-groups';
-import { reconcileBodies } from '@dockflow/client/lib/cad/reconcile-bodies';
-import { removeBody } from '@dockflow/client/lib/cad/remove-body';
-import { renameBody } from '@dockflow/client/lib/cad/rename-body';
-import { setBodyVisible } from '@dockflow/client/lib/cad/set-body-visible';
-import { setComponentOrigin } from '@dockflow/client/lib/cad/set-component-origin';
-import { validateBodies } from '@dockflow/client/lib/cad/validate-bodies';
+import {
+  activateComponent,
+  addBody,
+  appendFeature,
+  assignBodyMaterial,
+  bodiesCatalogue,
+  bodiesForComponent,
+  bodyProperties,
+  componentFromBody,
+  componentOriginPlanes,
+  componentToBody,
+  createRigidGroup,
+  deleteRigidGroup,
+  groundComponent,
+  moveRigidGroup,
+  normalizeBodies,
+  normalizeRigidGroups,
+  reconcileBodies,
+  removeBody,
+  renameBody,
+  setBodyVisible,
+  setComponentOrigin,
+  validateBodies,
+} from '@dockflow/client/lib/cad/bodies';
+import {
+  applyMotionStudy,
+  motionStudyCatalogue,
+  resolveMotionPlayback,
+  sampleMotionStudy,
+  validateMotionStudy,
+} from '@dockflow/client/lib/cad/motion-study';
 import type { CadDesign, CadFeature } from '@dockflow/client/lib/cad-types';
 import { z } from 'zod';
 import { num } from './cad-input';
@@ -27,7 +36,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Bodies & components procedures (Fusion parity §4; contract
- * .agents/notes/plans/cad-bodies.md): body records/material,
+ * .agents/plans/cad-bodies.md): body records/material,
  * body↔component conversion, active component, grounding, rigid
  * groups, independent origins, per-body properties, plus motion
  * study keyframes/playback (§8). Auto-MCP (dockflow_cad_bodies_*).

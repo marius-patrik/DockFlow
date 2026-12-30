@@ -1,11 +1,23 @@
-import { continuityReport } from '@dockflow/client/lib/cad/continuity-report';
-import { projectCurve } from '@dockflow/client/lib/cad/project-curve';
-import { resolveSurface } from '@dockflow/client/lib/cad/resolve-surface';
-import { silhouetteSplitLine } from '@dockflow/client/lib/cad/silhouette-split-line';
-import { surfaceBrowser } from '@dockflow/client/lib/cad/surface-browser';
-import { surfaceCatalogue } from '@dockflow/client/lib/cad/surface-surface-catalogue';
-import { wrapCurve } from '@dockflow/client/lib/cad/wrap-curve';
-import { zebraPlan } from '@dockflow/client/lib/cad/zebra-plan';
+import {
+  boundaryFillCatalogue,
+  classifyBoundaryFillPoint,
+  resolveBoundaryFill,
+  resolveBoundaryFillCells,
+} from '@dockflow/client/lib/cad/boundary-fill';
+import {
+  projectToSurface,
+  projectToSurfaceCatalogue,
+} from '@dockflow/client/lib/cad/project-to-surface';
+import {
+  continuityReport,
+  projectCurve,
+  resolveSurface,
+  silhouetteSplitLine,
+  surfaceBrowser,
+  surfaceCatalogue,
+  wrapCurve,
+  zebraPlan,
+} from '@dockflow/plugin-cad/functions/surface';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { cadSurfaceCreationProcedures } from './cad-surfaces';

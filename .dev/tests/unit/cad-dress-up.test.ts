@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { dressUpCatalogue } from '../../../packages/client/src/lib/cad/dress-up-catalogue';
-import { normaliseStations } from '../../../packages/client/src/lib/cad/normalise-stations';
-import { radiusAtStation } from '../../../packages/client/src/lib/cad/radius-at-station';
-import { radiusFromChord } from '../../../packages/client/src/lib/cad/radius-from-chord';
-import { resolveChamfer } from '../../../packages/client/src/lib/cad/resolve-chamfer';
-import { resolveFillet } from '../../../packages/client/src/lib/cad/resolve-fillet';
+import {
+  dressUpCatalogue,
+  normaliseStations,
+  radiusAtStation,
+  radiusFromChord,
+  resolveChamfer,
+  resolveFillet,
+} from '@dockflow/plugin-cad/functions/dress-up';
 
 describe('cad dress-up engine (slice 29)', () => {
   test('catalogue lists modes, face sets and caps', () => {

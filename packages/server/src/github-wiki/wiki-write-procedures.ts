@@ -1,10 +1,12 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { githubWikiCloneUrl } from '@dockflow/client/lib/github-wiki-clone-url';
-import { listWikiPages } from '@dockflow/client/lib/list-wiki-pages';
-import { wikiCommitMessage } from '@dockflow/client/lib/wiki-commit-message';
-import { wikiPathFromTitle } from '@dockflow/client/lib/wiki-path-from-title';
-import { wikiTitleFromPath } from '@dockflow/client/lib/wiki-title-from-path';
+import { githubWikiCloneUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
+import {
+  listWikiPages,
+  wikiCommitMessage,
+  wikiPathFromTitle,
+  wikiTitleFromPath,
+} from '@dockflow/plugin-forge/functions/github-wiki';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { ownerRepoInput } from '../github';

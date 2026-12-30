@@ -1,3 +1,9 @@
+import type {
+  ConfirmState,
+  Engine,
+  SavedConnection,
+} from '@dockflow/plugin-database/functions/database-types';
+import { mutationToast } from '@dockflow/plugin-database/functions/mutation-toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Eraser, Link2, Table2, Trash2 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -17,9 +23,7 @@ import { ConnectionDialog } from '@/components/database/connection-dialog';
 import { CreateTableDialog } from '@/components/database/create-table-dialog';
 import { DataDiffTab } from '@/components/database/data-diff-tab';
 import { DatabaseSidebar } from '@/components/database/database-sidebar';
-import type { ConfirmState, Engine, SavedConnection } from '@/components/database/database-types';
 import { ErDiagramTab } from '@/components/database/er-diagram-tab';
-import { mutationToast } from '@/components/database/mutation-toast';
 import { RoleHealthStrip } from '@/components/database/role-health-strip';
 import { RowsTab } from '@/components/database/rows-tab';
 import { SqlTab } from '@/components/database/sql-tab';

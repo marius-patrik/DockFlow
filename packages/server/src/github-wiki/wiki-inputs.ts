@@ -1,4 +1,4 @@
-import { isWikiPagePath } from '@dockflow/client/lib/is-wiki-page-path';
+import { isWikiPagePath } from '@dockflow/plugin-forge/functions/github-wiki';
 import { z } from 'zod';
 
 export const pagePathInput = z

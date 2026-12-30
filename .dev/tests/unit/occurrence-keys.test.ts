@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { occurrenceKeys } from '../../../packages/client/src/lib/cad/occurrence-keys';
-import type { CadSketchEntity } from '../../../packages/client/src/lib/cad-types';
+import type { CadSketchEntity } from '@dockflow/plugin-cad/functions/cad-types';
+import { occurrenceKeys } from '@dockflow/plugin-cad/functions/occurrence-keys';
 
 describe('occurrenceKeys', () => {
   test('coincident sketch entities get distinct keys (dev-red duplicate-key blocker)', () => {

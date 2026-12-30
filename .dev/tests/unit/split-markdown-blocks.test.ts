@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { splitMarkdownBlocks } from '@/lib/markdown/split-markdown-blocks';
+import { splitMarkdownBlocks } from '@dockflow/plugin-document/functions/split-markdown-blocks';
 
 describe('splitMarkdownBlocks', () => {
   test('paragraphs, headings and lists split on blank lines', () => {

@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { characterFormatFromOpenTypeFeatures } from '../../../packages/client/src/lib/document/character-format-from-open-type-features';
-import { characterFormatStyle } from '../../../packages/client/src/lib/document/character-format-style';
-import { growFontSize } from '../../../packages/client/src/lib/document/grow-font-size';
-import { normalizeCharacterFormat } from '../../../packages/client/src/lib/document/normalize-character-format';
-import { openTypeFeatures } from '../../../packages/client/src/lib/document/open-type-features';
+import {
+  characterFormatFromOpenTypeFeatures,
+  characterFormatStyle,
+  growFontSize,
+  normalizeCharacterFormat,
+  openTypeFeatures,
+} from '@dockflow/plugin-document/functions/character-format';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('character format', () => {

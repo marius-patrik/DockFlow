@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { composeInstances } from '../../../packages/client/src/lib/cad/compose-instances';
-import { pathStations } from '../../../packages/client/src/lib/cad/path-stations';
-import { resolveMirror } from '../../../packages/client/src/lib/cad/resolve-mirror';
-import { resolvePattern } from '../../../packages/client/src/lib/cad/resolve-pattern';
+import {
+  composeInstances,
+  pathStations,
+  resolveMirror,
+  resolvePattern,
+} from '@dockflow/plugin-cad/functions/patterns';
 
 describe('cad patterns & mirror (slice 30)', () => {
   test('mirror arbitrary plane normalises, face and origin sources', () => {

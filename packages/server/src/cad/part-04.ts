@@ -1,9 +1,17 @@
-import { colourMapLegend } from '@dockflow/client/lib/cad/colour-map-legend';
-import { dimensionLabel } from '@dockflow/client/lib/cad/dimension-label';
-import { formatCadCount } from '@dockflow/client/lib/cad/format-cad-count';
-import { formatCadDate } from '@dockflow/client/lib/cad/format-cad-date';
-import { formatCadNumber } from '@dockflow/client/lib/cad/format-cad-number';
-import { normalizeCadLocale } from '@dockflow/client/lib/cad/normalize-cad-locale';
+import {
+  colourMapLegend,
+  dimensionLabel,
+  formatCadCount,
+  formatCadDate,
+  formatCadNumber,
+  normalizeCadLocale,
+  viewportContrastCheck,
+} from '@dockflow/plugin-cad/functions/accessibility';
+import type {
+  CadDesign,
+  CadMassProperties,
+  CadRecomputeResult,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -15,15 +23,9 @@ import {
   runPureVerification,
   verificationCatalogue,
   verificationReport,
-} from '@dockflow/client/lib/cad/verification';
-import { viewportContrastCheck } from '@dockflow/client/lib/cad/viewport-contrast-check';
-import type {
-  CadDesign,
-  CadMassProperties,
-  CadRecomputeResult,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/verification';
 import { z } from 'zod';
-import { assemblyRequest } from '../assembly-request';
+import { assemblyRequest } from '../cad-assembly';
 import { cadBodiesRouter } from '../cad-bodies';
 import { cadCollaborationRouter } from '../cad-collaboration';
 import { cadContactSetsRouter } from '../cad-contact-sets';
@@ -36,7 +38,7 @@ import { cadHistoryRouter } from '../cad-history';
 import { cadHoleThreadRouter } from '../cad-hole-thread';
 import { cadImportRouter } from '../cad-import';
 import { num } from '../cad-input';
-import { cadKernelInstalled } from '../cad-kernel-installed';
+import { cadKernelInstalled } from '../cad-kernel';
 import { cadModifyRouter } from '../cad-modify';
 import { cadPatternRouter } from '../cad-pattern';
 import { cadSketchRouter } from '../cad-sketch';
@@ -46,12 +48,14 @@ import { cadTangentPlaneRouter } from '../cad-tangent-plane';
 import { cadVersioningRouter } from '../cad-versioning';
 import { cadViewportRouter } from '../cad-viewport';
 import { protectedProcedure } from '../procedure';
-import { camSetupSheetForExport } from './cam-setup-sheet-for-export';
-import { drawingPdfForExport } from './drawing-pdf-for-export';
-import { findCamSetup } from './find-cam-setup';
-import { kernel } from './kernel';
-import { prepareDesign } from './prepare-design';
-import { simulationReportPdf } from './simulation-report-pdf';
+import {
+  camSetupSheetForExport,
+  drawingPdfForExport,
+  findCamSetup,
+  kernel,
+  prepareDesign,
+  simulationReportPdf,
+} from './shared';
 
 export const cadProceduresPart04 = {
   accessibilityFormat: protectedProcedure

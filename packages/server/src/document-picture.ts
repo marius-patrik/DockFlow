@@ -1,5 +1,7 @@
-import { compressPlan } from '@dockflow/client/lib/document/compress-plan';
-import { validatePictureInsert } from '@dockflow/client/lib/document/validate-picture-insert';
+import {
+  compressPlan,
+  validatePictureInsert,
+} from '@dockflow/plugin-document/functions/picture-format';
 import sharp from 'sharp';
 
 /**

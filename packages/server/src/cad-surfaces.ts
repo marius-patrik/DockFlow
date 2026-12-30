@@ -1,16 +1,19 @@
-import { resolveExtend } from '@dockflow/client/lib/cad/resolve-extend';
-import { resolvePatch } from '@dockflow/client/lib/cad/resolve-patch';
-import { resolveRuled } from '@dockflow/client/lib/cad/resolve-ruled';
-import { resolveSweepSurface } from '@dockflow/client/lib/cad/resolve-sweep-surface';
-import { resolveTrim } from '@dockflow/client/lib/cad/resolve-trim';
-import { surfaceCatalogue } from '@dockflow/client/lib/cad/surfaces-surface-catalogue';
+import {
+  resolveExtend,
+  resolvePatch,
+  resolveRuled,
+  resolveSweepSurface,
+  resolveTrim,
+  surfaceCatalogue,
+} from '@dockflow/client/lib/cad/surfaces';
+import { orientedSweepSections } from '@dockflow/client/lib/cad/sweep-orientation';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure } from './procedure';
 
 /**
  * Surface creation + boundary editing procedures (Fusion parity §5,
- * slice 32; contract .agents/notes/plans/cad-surfaces.md): catalogue and
+ * slice 32; contract .agents/plans/cad-surfaces.md): catalogue and
  * feature resolution. Auto-MCP (dockflow_cad_surface_*).
  */
 

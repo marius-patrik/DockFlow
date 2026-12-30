@@ -25,6 +25,7 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
 export function GeneratorsSection({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [note, setNote] = useState('');
   const [folder, setFolder] = useState('');
   const [format, setFormat] = useState<Format>('png');

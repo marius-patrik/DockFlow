@@ -1,14 +1,15 @@
-import { evaluateSequencer } from '@dockflow/client/lib/blender/evaluate-sequencer';
-import { normalizeSequencer } from '@dockflow/client/lib/blender/normalize-sequencer';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
-import { SEQUENCER_CATALOGUE } from '@dockflow/client/lib/blender/sequencer';
-import { applySequencerOperator } from '@dockflow/client/lib/blender/sequencer-operators';
-import { sequencerPlan } from '@dockflow/client/lib/blender/sequencer-plan';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
+import {
+  evaluateSequencer,
+  normalizeSequencer,
+  SEQUENCER_CATALOGUE,
+  sequencerPlan,
+} from '@dockflow/plugin-3d/functions/sequencer';
+import { applySequencerOperator } from '@dockflow/plugin-3d/functions/sequencer-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene } from './load-scene';
+import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Video Sequencer procedures (slice 34), spread into the blender
  * router so they auto-project as MCP tools. */

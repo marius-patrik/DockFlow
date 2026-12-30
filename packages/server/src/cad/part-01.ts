@@ -1,33 +1,39 @@
 /** cad router procedures, part 1 of 4 — merged by ../cad.ts. */
 
 import { cadDesigns } from '@dockflow/client/db/schema';
-import { calibrateCanvas } from '@dockflow/client/lib/cad/calibrate-canvas';
-import { configurationsFromCsv } from '@dockflow/client/lib/cad/configurations-from-csv';
-import { configurationsToCsv } from '@dockflow/client/lib/cad/configurations-to-csv';
-import { copyAppearanceToCustom } from '@dockflow/client/lib/cad/copy-appearance-to-custom';
-import { copyMaterialToCustom } from '@dockflow/client/lib/cad/copy-material-to-custom';
-import { deleteFeatureWithHealing } from '@dockflow/client/lib/cad/delete-feature-with-healing';
-import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
-import { enrichBodyResults } from '@dockflow/client/lib/cad/enrich-body-results';
-import { explodeAssembly } from '@dockflow/client/lib/cad/explode-assembly';
-import { findAppearance } from '@dockflow/client/lib/cad/find-appearance';
-import { findMaterial } from '@dockflow/client/lib/cad/find-material';
+import { explodeAssembly } from '@dockflow/client/lib/cad/assembly';
+import { enrichBodyResults } from '@dockflow/client/lib/cad/bodies';
+import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
+import { splitDecalAcrossChain } from '@dockflow/client/lib/cad/decal-chain';
+import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/documents';
 import { GENERATIVE_METHODS } from '@dockflow/client/lib/cad/generative';
-import { isCadCollabRowName } from '@dockflow/client/lib/cad/is-cad-collab-row-name';
-import { isCadVersionRowName } from '@dockflow/client/lib/cad/is-cad-version-row-name';
-import { massAnalysis } from '@dockflow/client/lib/cad/mass-analysis';
-import { APPEARANCE_LIBRARY, PHYSICAL_MATERIAL_LIBRARY } from '@dockflow/client/lib/cad/materials';
-import { modelParameters } from '@dockflow/client/lib/cad/model-parameters';
-import { normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/normalize-cad-document-meta';
-import { parametersFromCsv } from '@dockflow/client/lib/cad/parameters-from-csv';
-import { parametersToCsv } from '@dockflow/client/lib/cad/parameters-to-csv';
-import { resolveAppearance } from '@dockflow/client/lib/cad/resolve-appearance';
+import {
+  configurationsFromCsv,
+  configurationsToCsv,
+  deleteFeatureWithHealing,
+  modelParameters,
+  parametersFromCsv,
+  parametersToCsv,
+  snapshotConfiguration,
+} from '@dockflow/client/lib/cad/history';
+import { snapJointOrigin } from '@dockflow/client/lib/cad/joint-origin-snap';
+import {
+  APPEARANCE_LIBRARY,
+  calibrateCanvas,
+  copyAppearanceToCustom,
+  copyMaterialToCustom,
+  findAppearance,
+  findMaterial,
+  massAnalysis,
+  PHYSICAL_MATERIAL_LIBRARY,
+  resolveAppearance,
+} from '@dockflow/client/lib/cad/materials';
 import {
   compareResults,
   probeResult,
   SIMULATION_STUDY_TYPES,
 } from '@dockflow/client/lib/cad/simulation';
-import { snapshotConfiguration } from '@dockflow/client/lib/cad/snapshot-configuration';
+import { isCadVersionRowName } from '@dockflow/client/lib/cad/versioning';
 import type {
   CadConstraint,
   CadDesign,
@@ -40,8 +46,8 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { assemblyRequest } from '../assembly-request';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
+import { assemblyRequest, hasAssembly } from '../cad-assembly';
 import {
   assertCadCanSave,
   recordCadSaveActivity,
@@ -55,26 +61,25 @@ import {
   pointRefInput,
   simulationStudyInput,
 } from '../cad-input';
-import { cadKernelInstalled } from '../cad-kernel-installed';
+import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
+import { cadKeysetPage } from '../cad-keyset-page';
 import { snapshotCadVersion } from '../cad-versioning';
-import { callCadKernel } from '../call-cad-kernel';
-import { hasAssembly } from '../has-assembly';
-import { protectedProcedure } from '../procedure';
-import { requireDb } from '../require-db';
-import { syncNodeIdentity } from '../sync-node-identity';
-import { trashNodeIdentity } from '../trash-node-identity';
-import { trashedNodeSourceIds } from '../trashed-node-source-ids';
-import { findStudy } from './find-study';
-import { kernel } from './kernel';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { protectedProcedure, requireDb } from '../procedure';
 import { solveSketchPlanegcs } from './planegcs-solve';
-import { prepareDesign } from './prepare-design';
-import { prepareDesignWithReport } from './prepare-design-with-report';
-import { recomputeDesign } from './recompute-design';
-import { runStudy } from './run-study';
-import { MAX_STEP_BASE64 } from './shared';
-import { simulationReportPdf } from './simulation-report-pdf';
-import { toClient } from './to-client';
-import { withHistoryStates } from './with-history-states';
+import {
+  findStudy,
+  kernel,
+  MAX_STEP_BASE64,
+  prepareDesign,
+  prepareDesignWithReport,
+  recomputeDesign,
+  runStudy,
+  simulationReportPdf,
+  toClient,
+  withHistoryStates,
+} from './shared';
 
 export const cadProceduresPart01 = {
   kernelStatus: protectedProcedure.query(async () => {

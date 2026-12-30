@@ -1,24 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import { activateComponent } from '../../../packages/client/src/lib/cad/activate-component';
-import { addBody } from '../../../packages/client/src/lib/cad/add-body';
-import { appendFeature } from '../../../packages/client/src/lib/cad/append-feature';
-import { assignBodyMaterial } from '../../../packages/client/src/lib/cad/assign-body-material';
-import { bodiesForComponent } from '../../../packages/client/src/lib/cad/bodies-for-component';
-import { bodyProperties } from '../../../packages/client/src/lib/cad/body-properties';
-import { componentFromBody } from '../../../packages/client/src/lib/cad/component-from-body';
-import { componentOriginPlanes } from '../../../packages/client/src/lib/cad/component-origin-planes';
-import { componentToBody } from '../../../packages/client/src/lib/cad/component-to-body';
-import { createRigidGroup } from '../../../packages/client/src/lib/cad/create-rigid-group';
-import { evaluateAssembly } from '../../../packages/client/src/lib/cad/evaluate-assembly';
-import { groundComponent } from '../../../packages/client/src/lib/cad/ground-component';
-import { moveRigidGroup } from '../../../packages/client/src/lib/cad/move-rigid-group';
-import { reconcileBodies } from '../../../packages/client/src/lib/cad/reconcile-bodies';
-import { renameBody } from '../../../packages/client/src/lib/cad/rename-body';
-import { setComponentOrigin } from '../../../packages/client/src/lib/cad/set-component-origin';
-import { stampNewFeatures } from '../../../packages/client/src/lib/cad/stamp-new-features';
-import { timelineEntries } from '../../../packages/client/src/lib/cad/timeline-entries';
-import { validateBodies } from '../../../packages/client/src/lib/cad/validate-bodies';
-import type { CadDesign, CadKernelBody } from '../../../packages/client/src/lib/cad-types';
+import { evaluateAssembly } from '@dockflow/plugin-cad/functions/assembly';
+import {
+  activateComponent,
+  addBody,
+  appendFeature,
+  assignBodyMaterial,
+  bodiesForComponent,
+  bodyProperties,
+  componentFromBody,
+  componentOriginPlanes,
+  componentToBody,
+  createRigidGroup,
+  groundComponent,
+  moveRigidGroup,
+  reconcileBodies,
+  renameBody,
+  setComponentOrigin,
+  stampNewFeatures,
+  validateBodies,
+} from '@dockflow/plugin-cad/functions/bodies';
+import type { CadDesign, CadKernelBody } from '@dockflow/plugin-cad/functions/cad-types';
+import { timelineEntries } from '@dockflow/plugin-cad/functions/history-depth';
 
 const box = (id: string, x: number) => ({
   id,

@@ -1,6 +1,6 @@
 /**
  * Image slice 28 (§43): metadata & File Info verification — pure
- * rules split by domain under packages/client/src/lib/image-metadata/; this barrel
+ * rules split by domain under plugins/image/functions/image-metadata/; this barrel
  * keeps one import surface for panel, server probes and tests.
  */
 export * from './image-metadata/catalogue';

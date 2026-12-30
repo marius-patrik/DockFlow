@@ -1,16 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { applySculptMultiresOperator } from '../../../packages/client/src/lib/blender/apply-sculpt-multires-operator';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-statistics';
-import { multiresOf } from '../../../packages/client/src/lib/blender/multires-of';
-import { multiresStatistics } from '../../../packages/client/src/lib/blender/multires-statistics';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
-import type { BlenderMesh, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import type { BlenderMesh, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   applySculptMaskOperator,
   applySculptStroke,
   defaultSculptBrush,
-} from '../../../packages/client/src/lib/blender/sculpt';
-import { subdivideLevel } from '../../../packages/client/src/lib/blender/subdivide-level';
+} from '@dockflow/plugin-3d/functions/sculpt';
+import {
+  applySculptMultiresOperator,
+  multiresOf,
+  multiresStatistics,
+  subdivideLevel,
+} from '@dockflow/plugin-3d/functions/sculpt-multires';
 
 const topY = (mesh: BlenderMesh) => Math.max(...mesh.vertices.map((v) => v[1]));
 

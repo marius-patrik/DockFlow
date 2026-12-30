@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { itemCreationGuidance } from '../../../packages/client/src/lib/keychain-guidance/item-creation-guidance';
-import { KEYCHAIN_ITEM_TYPES } from '../../../packages/client/src/lib/keychain-types';
+import { itemCreationGuidance } from '@dockflow/plugin-keychain/functions/keychain-guidance/item-creation-guidance';
+import { KEYCHAIN_ITEM_TYPES } from '@dockflow/plugin-keychain/functions/keychain-types';
 
 describe('itemCreationGuidance', () => {
   test('every item type gets a purpose and concrete steps', () => {

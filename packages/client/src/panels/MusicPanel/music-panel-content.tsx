@@ -1,5 +1,6 @@
 /** Music panel now-playing and primary views (split from ../MusicPanel.tsx). */
 
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Music2, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
 import { Suspense } from 'react';
 import { MusicAccessibilityView } from '@/components/music/music-accessibility-view';
@@ -34,22 +35,21 @@ import { MusicSourcesView } from '@/components/music/music-sources-view';
 import { MusicStatsView } from '@/components/music/music-stats-view';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
-import { abLoopJump } from '@/lib/ab-loop-jump';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { advanceAbLoop } from '@/lib/advance-ab-loop';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { crossfadeInFactor } from '@/lib/crossfade-in-factor';
-import { crossfadeOutFactor } from '@/lib/crossfade-out-factor';
-import { introSkipDue } from '@/lib/intro-skip-due';
-import { nextQueueIndex } from '@/lib/music-queue-next-queue-index';
+import { abLoopJump, advanceAbLoop } from '@/lib/music-playback';
+import {
+  introSkipDue,
+  parseResumeMap,
+  playbackRecoveryPlan,
+  recordResume,
+  sleepStopOnTrackEnd,
+} from '@/lib/music-playback-engine';
+import { nextQueueIndex } from '@/lib/music-queue';
+import { crossfadeInFactor, crossfadeOutFactor } from '@/lib/music-settings';
 import { omitUndefined } from '@/lib/omit-undefined';
-import { parseResumeMap } from '@/lib/parse-resume-map';
-import { playbackRecoveryPlan } from '@/lib/playback-recovery-plan';
-import { recordResume } from '@/lib/record-resume';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { sleepStopOnTrackEnd } from '@/lib/sleep-stop-on-track-end';
 import { MusicNowPlayingView, MusicPerformanceView } from './shared';
 import type { MusicPanelContext } from './use-music-panel';
 

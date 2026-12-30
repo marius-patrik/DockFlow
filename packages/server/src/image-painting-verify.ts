@@ -2,7 +2,7 @@
  * Image slice 34 (§49): server painting & brush engine — live
  * document painting report, seeded symmetry-stroke preview,
  * deterministic verification probes per catalogue case.
- * Pure rules live in packages/client/src/lib/image-painting.ts.
+ * Pure rules live in plugins/image/functions/image-painting.ts.
  */
 
 import {

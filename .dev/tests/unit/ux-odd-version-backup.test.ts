@@ -3,17 +3,19 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { conversations } from '../../../packages/client/src/db/tables/conversations';
+import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import { buildBackupExport } from '../../../packages/client/src/lib/backup/build-backup-export';
 import { verifyBackupRestore } from '../../../packages/client/src/lib/backup/verify-backup-restore';
-import { setCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
 import { resolveTrashRetentionDays } from '../../../packages/client/src/lib/trash-retention/resolve-trash-retention-days';
 import { appendVersion } from '../../../packages/client/src/lib/version-history/append-version';
-import { loadVersions } from '../../../packages/client/src/lib/version-history/load-versions';
 import { parseVersions } from '../../../packages/client/src/lib/version-history/parse-versions';
-import { recordVersion } from '../../../packages/client/src/lib/version-history/record-version';
+import {
+  loadVersions,
+  recordVersion,
+} from '../../../packages/client/src/lib/version-history/version-history-store';
 import { conversationsRouter } from '../../../packages/server/src/agent/conversation-procedures';
 import { backupRouter } from '../../../packages/server/src/backup';
 import { trashRetentionDaysForUser } from '../../../packages/server/src/file-trash/trash-retention-days-for-user';
@@ -103,7 +105,7 @@ describe('version history ring (§12)', () => {
     ]);
     const dialogTags = (rel: string) =>
       structure(rel).jsxTags.filter((tag) => tag === 'VersionHistoryDialog');
-    expect(dialogTags('packages/client/src/panels/DocumentPanel-document-workspace.tsx')).toEqual([
+    expect(dialogTags('packages/client/src/panels/DocumentPanel.tsx')).toEqual([
       'VersionHistoryDialog',
     ]);
     expect(dialogTags('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([
@@ -241,8 +243,8 @@ describe('workspace backup (§12)', () => {
       './db/batched-insert:batchedInsert',
       './db/staged-bulk-insert:stagedBulkInsert',
       './procedure:protectedProcedure',
+      './procedure:requireDb',
       './procedure:t',
-      './require-db:requireDb',
       '@dockflow/client/db/keychain-schema:keychainItems',
       '@dockflow/client/db/keychain-schema:keychainVaults',
       '@dockflow/client/db/schema-version:CURRENT_PAYLOAD_SCHEMA_VERSION',
@@ -292,12 +294,12 @@ describe('account mirror scoping (§12)', () => {
   test('content surfaces read and write through the scoped mirror trio', () => {
     const mirrorImports = (rel: string) =>
       structure(rel).imports.filter((entry) => entry.includes('/account-mirror/'));
-    const read = '@/lib/account-mirror/read-scoped-mirror:readScopedMirror';
-    const write = '@/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
-    expect(mirrorImports('packages/client/src/components/flow/load-local-diagrams.ts')).toEqual([
+    const read = '@dockflow/lib/account-mirror/read-scoped-mirror:readScopedMirror';
+    const write = '@dockflow/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
+    const readClient = '@/lib/account-mirror/read-scoped-mirror:readScopedMirror';
+    const writeClient = '@/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
+    expect(mirrorImports('plugins/diagram/components/flow/diagram-storage.ts')).toEqual([
       read,
-    ]);
-    expect(mirrorImports('packages/client/src/components/flow/save-local-diagrams.ts')).toEqual([
       write,
     ]);
     expect(mirrorImports('packages/client/src/components/slide/load-local-slide-deck.ts')).toEqual([
@@ -310,16 +312,11 @@ describe('account mirror scoping (§12)', () => {
       read,
       write,
     ]);
-    expect(mirrorImports('packages/client/src/panels/use-illustrator-state.ts')).toEqual([
-      read,
-      write,
+    expect(mirrorImports('plugins/vector/components/illustrator-state.ts')).toEqual([read, write]);
+    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([writeClient]);
+    expect(mirrorImports('packages/lib/src/settings-history/settings-history-store.ts')).toEqual([
+      '../account-mirror/read-scoped-mirror:readScopedMirror',
+      '../account-mirror/write-scoped-mirror:writeScopedMirror',
     ]);
-    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([write]);
-    expect(
-      mirrorImports('packages/client/src/lib/settings-history/load-settings-history.ts'),
-    ).toEqual([read]);
-    expect(
-      mirrorImports('packages/client/src/lib/settings-history/record-settings-history.ts'),
-    ).toEqual([write]);
   });
 });

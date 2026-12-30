@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { dictationCommandHelp } from '../../../packages/client/src/lib/document/dictation-command-help';
-import { dictationLanguages } from '../../../packages/client/src/lib/document/dictation-languages';
-import { dictationPlainText } from '../../../packages/client/src/lib/document/dictation-plain-text';
-import { parseDictation } from '../../../packages/client/src/lib/document/parse-dictation';
-import { analyzeProofing } from '../../../packages/client/src/lib/document/proofing';
+import {
+  dictationCommandHelp,
+  dictationLanguages,
+  dictationPlainText,
+  parseDictation,
+} from '@dockflow/plugin-document/functions/dictation';
+import { analyzeProofing } from '@dockflow/plugin-document/functions/proofing';
 
 describe('dictation commands', () => {
   test('english punctuation attaches and capitalises the next sentence', () => {

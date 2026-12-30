@@ -1,22 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import { adjacentCommentIndex } from '../../../packages/client/src/lib/document/adjacent-comment-index';
-import { applyCommentOp } from '../../../packages/client/src/lib/document/apply-comment-op';
-import { canEdit } from '../../../packages/client/src/lib/document/can-edit';
-import { combineRevisions } from '../../../packages/client/src/lib/document/combine-revisions';
-import { compareDocuments } from '../../../packages/client/src/lib/document/compare-documents';
-import { excludedWordHits } from '../../../packages/client/src/lib/document/excluded-word-hits';
-import { extractMentions } from '../../../packages/client/src/lib/document/extract-mentions';
-import { filterProofingIssues } from '../../../packages/client/src/lib/document/filter-proofing-issues';
-import { normalizeComment } from '../../../packages/client/src/lib/document/normalize-comment';
-import { normalizeProofingOptions } from '../../../packages/client/src/lib/document/normalize-proofing-options';
-import { normalizeProtect } from '../../../packages/client/src/lib/document/normalize-protect';
-import { normalizeRevision } from '../../../packages/client/src/lib/document/normalize-revision';
-import { DEFAULT_MARKUP_FILTER } from '../../../packages/client/src/lib/document/review';
-import { reviewingSummary } from '../../../packages/client/src/lib/document/reviewing-summary';
-import { revisionOutcome } from '../../../packages/client/src/lib/document/revision-outcome';
-import { thesaurusLookup } from '../../../packages/client/src/lib/document/thesaurus-lookup';
-import { visibleRevisions } from '../../../packages/client/src/lib/document/visible-revisions';
-import { wordCountStats } from '../../../packages/client/src/lib/document/word-count-stats';
+import {
+  adjacentCommentIndex,
+  applyCommentOp,
+  canEdit,
+  combineRevisions,
+  compareDocuments,
+  DEFAULT_MARKUP_FILTER,
+  excludedWordHits,
+  extractMentions,
+  filterProofingIssues,
+  normalizeComment,
+  normalizeProofingOptions,
+  normalizeProtect,
+  normalizeRevision,
+  reviewingSummary,
+  revisionOutcome,
+  thesaurusLookup,
+  visibleRevisions,
+  wordCountStats,
+} from '@dockflow/plugin-document/functions/review';
 
 describe('document review', () => {
   test('word count stats with footnotes toggle', () => {

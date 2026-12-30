@@ -3,15 +3,15 @@
  * Sources: .agents/notes/plans/context-bus.md (caps, sensitive exclusion).
  */
 import { describe, expect, test } from 'bun:test';
-import { capContextItem } from '../../../packages/client/src/lib/cap-context-item';
-import { capContextItems } from '../../../packages/client/src/lib/cap-context-items';
-import { contextBodyBytes } from '../../../packages/client/src/lib/context-body-bytes';
 import {
   CONTEXT_ITEM_CAP_BYTES,
   CONTEXT_SEND_CAP_BYTES,
-} from '../../../packages/client/src/lib/context-bus-core';
-import { isSensitiveContextItem } from '../../../packages/client/src/lib/is-sensitive-context-item';
-import { makeContextItem } from '../../../packages/client/src/lib/make-context-item';
+  capContextItem,
+  capContextItems,
+  contextBodyBytes,
+  isSensitiveContextItem,
+  makeContextItem,
+} from '../../../packages/lib/src/context-bus-core';
 
 const item = (body: string, path?: string) =>
   makeContextItem({

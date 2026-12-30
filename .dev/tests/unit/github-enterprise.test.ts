@@ -1,15 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { githubApiBaseUrl } from '../../../packages/client/src/lib/github-api-base-url';
-import { githubCloneUrl } from '../../../packages/client/src/lib/github-clone-url';
-import { githubDeviceUrl } from '../../../packages/client/src/lib/github-device-url';
-import { githubGraphqlUrl } from '../../../packages/client/src/lib/github-graphql-url';
-import { githubHostLabel } from '../../../packages/client/src/lib/github-host-label';
-import { githubSecurityLogUrl } from '../../../packages/client/src/lib/github-security-log-url';
-import { githubSessionsUrl } from '../../../packages/client/src/lib/github-sessions-url';
-import { githubWebOrigin } from '../../../packages/client/src/lib/github-web-origin';
-import { githubWikiCloneUrl } from '../../../packages/client/src/lib/github-wiki-clone-url';
-import { isEnterpriseHostname } from '../../../packages/client/src/lib/is-enterprise-hostname';
-import { normalizeGithubHostname } from '../../../packages/client/src/lib/normalize-github-hostname';
+import {
+  githubApiBaseUrl,
+  githubCloneUrl,
+  githubDeviceUrl,
+  githubGraphqlUrl,
+  githubHostLabel,
+  githubSecurityLogUrl,
+  githubSessionsUrl,
+  githubWebOrigin,
+  githubWikiCloneUrl,
+  isEnterpriseHostname,
+  normalizeGithubHostname,
+  resolveGithubSessionsLinks,
+} from '../../../packages/client/src/lib/github-enterprise';
 
 describe('normalizeGithubHostname', () => {
   test('empty and dotcom variants normalise to github.com', () => {

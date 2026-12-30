@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { modifyCatalogue } from '../../../packages/client/src/lib/cad/modify-catalogue';
-import { resolveAlign } from '../../../packages/client/src/lib/cad/resolve-align';
-import { resolveCombine } from '../../../packages/client/src/lib/cad/resolve-combine';
-import { resolveDraft } from '../../../packages/client/src/lib/cad/resolve-draft';
-import { resolveMove } from '../../../packages/client/src/lib/cad/resolve-move';
-import { toolVolume } from '../../../packages/client/src/lib/cad/tool-volume';
+import {
+  modifyCatalogue,
+  resolveAlign,
+  resolveCombine,
+  resolveDraft,
+  resolveMove,
+  toolVolume,
+} from '@dockflow/plugin-cad/functions/modify';
 
 describe('cad draft/combine/move/align (slice 31)', () => {
   test('catalogue lists axes, operations, shapes, faces', () => {

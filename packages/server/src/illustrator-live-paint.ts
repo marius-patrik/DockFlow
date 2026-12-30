@@ -1,19 +1,21 @@
-import { editShaperShape } from '@dockflow/client/lib/illustrator/edit-shaper-shape';
-import { expandLivePaint } from '@dockflow/client/lib/illustrator/expand-live-paint';
-import { livePaintHit } from '@dockflow/client/lib/illustrator/live-paint-hit';
-import { makeLivePaint } from '@dockflow/client/lib/illustrator/make-live-paint';
-import { makeShaperGroup } from '@dockflow/client/lib/illustrator/make-shaper-group';
-import { normalizeDocument, type Paint } from '@dockflow/client/lib/illustrator/model';
-import { paintLivePaintEdge } from '@dockflow/client/lib/illustrator/paint-live-paint-edge';
-import { paintLivePaintFace } from '@dockflow/client/lib/illustrator/paint-live-paint-face';
-import type { ClipperLike } from '@dockflow/client/lib/illustrator/pathfinder';
-import { pickPaintAt } from '@dockflow/client/lib/illustrator/pick-paint-at';
-import { releaseLivePaint } from '@dockflow/client/lib/illustrator/release-live-paint';
-import { setLivePaintGap } from '@dockflow/client/lib/illustrator/set-live-paint-gap';
-import { shapeBuilder } from '@dockflow/client/lib/illustrator/shape-builder';
-import { shaperScribble } from '@dockflow/client/lib/illustrator/shaper-scribble';
+import {
+  editShaperShape,
+  expandLivePaint,
+  livePaintHit,
+  makeLivePaint,
+  makeShaperGroup,
+  paintLivePaintEdge,
+  paintLivePaintFace,
+  pickPaintAt,
+  releaseLivePaint,
+  setLivePaintGap,
+  shapeBuilder,
+  shaperScribble,
+} from '@dockflow/plugin-vector/functions/illustrator/live-paint';
+import { normalizeDocument, type Paint } from '@dockflow/plugin-vector/functions/illustrator/model';
+import type { ClipperLike } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './json-object-within-bytes';
+import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
 
 /**

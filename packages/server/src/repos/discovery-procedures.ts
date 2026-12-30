@@ -1,4 +1,4 @@
-import { githubApiBaseUrl } from '@dockflow/client/lib/github-api-base-url';
+import { githubApiBaseUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
 import { protectedProcedure } from '../procedure';

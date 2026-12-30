@@ -1,16 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { appendCadActivity } from '../../../packages/client/src/lib/cad/append-cad-activity';
-import { cadAuthorColour } from '../../../packages/client/src/lib/cad/cad-author-colour';
-import { cadCollabRoleFor } from '../../../packages/client/src/lib/cad/cad-collab-role-for';
-import { cadLinkVerdict } from '../../../packages/client/src/lib/cad/cad-link-verdict';
-import { cadLockHeldByOther } from '../../../packages/client/src/lib/cad/cad-lock-held-by-other';
-import { cadMentionNotifications } from '../../../packages/client/src/lib/cad/cad-mention-notifications';
-import { cadRolePermissions } from '../../../packages/client/src/lib/cad/cad-role-permissions';
-import { emptyCadCollaboration } from '../../../packages/client/src/lib/cad/empty-cad-collaboration';
-import { extractCadMentions } from '../../../packages/client/src/lib/cad/extract-cad-mentions';
-import { normalizeCadCollaboration } from '../../../packages/client/src/lib/cad/normalize-cad-collaboration';
-import { planCadOfflineSync } from '../../../packages/client/src/lib/cad/plan-cad-offline-sync';
-import { pruneCadPresence } from '../../../packages/client/src/lib/cad/prune-cad-presence';
+import {
+  appendCadActivity,
+  cadAuthorColour,
+  cadCollabRoleFor,
+  cadLinkVerdict,
+  cadLockHeldByOther,
+  cadMentionNotifications,
+  cadRolePermissions,
+  emptyCadCollaboration,
+  extractCadMentions,
+  normalizeCadCollaboration,
+  planCadOfflineSync,
+  pruneCadPresence,
+} from '@dockflow/plugin-cad/functions/collaboration';
 
 const fallback = { designId: 7, ownerId: 'owner', ownerName: 'Owner' };
 

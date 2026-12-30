@@ -2,6 +2,8 @@
  * Shell view/help/file/terminal commands, registered by DockflowShell in App.tsx after the window commands. Split from App.tsx; registration order preserved.
  */
 
+import { endpointCredentials, endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { resolveUpdateChannel } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
 import type React from 'react';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
@@ -13,6 +15,7 @@ import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { toggleEditorViewSetting } from '@/lib/editor-options/toggle-editor-view-setting';
 import { APP_VERSION } from '@/lib/help/app-version';
+import { registerCommand, runCommandById } from '@/lib/keybindings';
 import {
   activatePanelById,
   applyEditorGroupLayout,
@@ -29,29 +32,22 @@ import {
   toggleSecondarySidebar,
 } from '@/lib/layout';
 import { a11yAudit } from '@/lib/measurement/a11y-audit';
-import { navigateShellPanelHistory } from '@/lib/navigate-shell-panel-history';
+import { requestLineReveal } from '@/lib/outline';
 import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
-import { registerCommand } from '@/lib/register-command';
-import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
-import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
-import { requestLineReveal } from '@/lib/request-line-reveal';
-import { runActiveToolbarAction } from '@/lib/run-active-toolbar-action';
-import { runCommandById } from '@/lib/run-command-by-id';
-import { runToolbarAction } from '@/lib/run-toolbar-action';
-import { loadLocalSettings } from '@/lib/settings';
+import { navigateShellPanelHistory } from '@/lib/panel-history';
+import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
 import {
   parseWorkspaceSymbolResults,
   WORKSPACE_SYMBOL_QUERY,
 } from '@/lib/symbols/parse-workspace-symbol-results';
 import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
+import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import type { AppClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
-import { updateSettingsValues } from '@/lib/update-settings-values';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
-import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-update-channel';
 import { useAppStore } from '@/store/app-store';
 
 export type ShellHelpSection =

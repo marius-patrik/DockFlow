@@ -1,22 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultWorksheet } from '../../../packages/client/src/lib/kicad/default-worksheet';
 import {
+  defaultWorksheet,
+  paperDimensions,
+  parseDesignRules,
   parseFootprint,
   parsePrettyLibrary,
+  parseSymbolLibraryText,
+  parseTitleBlock,
+  parseWorksheet,
+  serializeDesignRules,
   serializeFootprint,
   serializePrettyLibrary,
-} from '../../../packages/client/src/lib/kicad/library-files';
-import { paperDimensions } from '../../../packages/client/src/lib/kicad/paper-dimensions';
-import { parseDesignRules } from '../../../packages/client/src/lib/kicad/parse-design-rules';
-import { parseSymbolLibraryText } from '../../../packages/client/src/lib/kicad/parse-symbol-library-text';
-import { parseTitleBlock } from '../../../packages/client/src/lib/kicad/parse-title-block';
-import { parseWorksheet } from '../../../packages/client/src/lib/kicad/parse-worksheet';
-import { serializeDesignRules } from '../../../packages/client/src/lib/kicad/serialize-design-rules';
-import { serializeSymbolLibrary } from '../../../packages/client/src/lib/kicad/serialize-symbol-library';
-import { serializeTitleBlock } from '../../../packages/client/src/lib/kicad/serialize-title-block';
-import { serializeWorksheet } from '../../../packages/client/src/lib/kicad/serialize-worksheet';
-import { BUILTIN_SYMBOLS } from '../../../packages/client/src/lib/kicad/symbol-library';
-import { validateDesignRules } from '../../../packages/client/src/lib/kicad/validate-design-rules';
+  serializeSymbolLibrary,
+  serializeTitleBlock,
+  serializeWorksheet,
+  validateDesignRules,
+} from '@dockflow/plugin-pcb/functions/library-files';
+import { BUILTIN_SYMBOLS } from '@dockflow/plugin-pcb/functions/symbol-library';
 
 describe('kicad library files', () => {
   test('.kicad_sym round-trips builtin symbols', () => {

@@ -1,3 +1,11 @@
+import { FileTree } from '@dockflow/plugin-explorer/components/FileTree';
+import { FileTypeIcon } from '@dockflow/plugin-explorer/components/file-icons';
+import { SearchView } from '@dockflow/plugin-explorer/components/SearchView';
+import type { GitHubTab } from '@dockflow/plugin-forge/components/GitHubBrowser';
+import {
+  type GitDiffSelection,
+  requestGitDiff,
+} from '@dockflow/plugin-git/functions/git-diff-request';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Music2 } from 'lucide-react';
@@ -25,10 +33,7 @@ import {
   Search,
   X,
 } from '@/components/AnimatedIcon';
-import { FileTree } from '@/components/FileTree';
-import type { GitHubTab } from '@/components/GitHubBrowser';
-import { PanelError } from '@/components/panel-error';
-import { SearchView } from '@/components/SearchView';
+import { PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -51,13 +56,11 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { TestingView } from '@/components/vscode/TestingView';
 import { useSession } from '@/lib/auth-client';
-import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { FileTypeIcon } from '@/lib/file-type-icon';
-import type { GitDiffSelection } from '@/lib/git-diff-request';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
-import { requestGitDiff } from '@/lib/request-git-diff';
-import { requestLineReveal } from '@/lib/request-line-reveal';
-import { scanSymbols } from '@/lib/scan-symbols';
+import { requestLineReveal, scanSymbols } from '@/lib/outline';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { moveSidebarSection } from '@/lib/sidebar-section-state/move-sidebar-section';
 import { orderSidebarSections } from '@/lib/sidebar-section-state/order-sidebar-sections';
 import { resolveSidebarSectionState } from '@/lib/sidebar-section-state/resolve-sidebar-section-state';
@@ -66,19 +69,20 @@ import {
   updateSidebarSectionState,
 } from '@/lib/sidebar-section-state/update-sidebar-section-state';
 import { useTRPC } from '@/lib/trpc';
-import { updateSettingsValues } from '@/lib/update-settings-values';
-import { useKeyCommand } from '@/lib/use-key-command';
-import { useSetting } from '@/lib/use-setting';
-import { useAppStore } from '@/store/app-store';
-import { useActiveFilePath } from '@/store/use-active-file-path';
+import { useActiveFilePath, useAppStore } from '@/store/app-store';
+import '@/store/register-explorer-host';
 
 // Non-default sidebar views lazy-load on first selection (perf budget:
 // GitHubBrowser pulls the whole Repository component tree).
 const GitHubBrowser = lazy(() =>
-  import('@/components/GitHubBrowser').then((m) => ({ default: m.GitHubBrowser })),
+  import('@/store/register-forge-host')
+    .then(() => import('@dockflow/plugin-forge/components/GitHubBrowser'))
+    .then((m) => ({ default: m.GitHubBrowser })),
 );
 const SourceControl = lazy(() =>
-  import('@/components/SourceControl').then((m) => ({ default: m.SourceControl })),
+  import('@/store/register-git-host')
+    .then(() => import('@dockflow/plugin-git/components/SourceControl'))
+    .then((m) => ({ default: m.SourceControl })),
 );
 const MusicSidebarSection = lazy(() =>
   import('@/components/music/music-sidebar-section').then((m) => ({

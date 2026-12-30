@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { calibrateCanvas } from '../../../packages/client/src/lib/cad/calibrate-canvas';
-import { copyAppearanceToCustom } from '../../../packages/client/src/lib/cad/copy-appearance-to-custom';
-import { copyMaterialToCustom } from '../../../packages/client/src/lib/cad/copy-material-to-custom';
-import { findMaterial } from '../../../packages/client/src/lib/cad/find-material';
-import { massAnalysis } from '../../../packages/client/src/lib/cad/mass-analysis';
-import { massGrams } from '../../../packages/client/src/lib/cad/mass-grams';
+import { type CadDesign, defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
   APPEARANCE_LIBRARY,
+  calibrateCanvas,
+  copyAppearanceToCustom,
+  copyMaterialToCustom,
+  findMaterial,
+  massAnalysis,
+  massGrams,
+  normalizeAppearance,
   PHYSICAL_MATERIAL_LIBRARY,
-} from '../../../packages/client/src/lib/cad/materials';
-import { normalizeAppearance } from '../../../packages/client/src/lib/cad/normalize-appearance';
-import { resolveAppearance } from '../../../packages/client/src/lib/cad/resolve-appearance';
-import { textureTransform } from '../../../packages/client/src/lib/cad/texture-transform';
-import { type CadDesign, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+  resolveAppearance,
+  textureTransform,
+} from '@dockflow/plugin-cad/functions/materials';
 
 describe('cad materials library (§10)', () => {
   test('library covers metals/plastics/wood/composites/glass with full properties', () => {

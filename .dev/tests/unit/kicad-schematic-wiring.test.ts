@@ -1,17 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { addBusEntry } from '../../../packages/client/src/lib/kicad/add-bus-entry';
-import { addWire } from '../../../packages/client/src/lib/kicad/add-wire';
-import { assignNetColor } from '../../../packages/client/src/lib/kicad/assign-net-color';
-import { breakWireAt } from '../../../packages/client/src/lib/kicad/break-wire-at';
-import { busMembersAt } from '../../../packages/client/src/lib/kicad/bus-members-at';
-import { busNameInfo } from '../../../packages/client/src/lib/kicad/bus-name-info';
-import { deleteWireChain } from '../../../packages/client/src/lib/kicad/delete-wire-chain';
-import { deleteWireSegment } from '../../../packages/client/src/lib/kicad/delete-wire-segment';
-import { dragWireEndpoint } from '../../../packages/client/src/lib/kicad/drag-wire-endpoint';
-import { dragWireSegment } from '../../../packages/client/src/lib/kicad/drag-wire-segment';
-import { netAtPoint } from '../../../packages/client/src/lib/kicad/net-at-point';
-import { placeLabel } from '../../../packages/client/src/lib/kicad/place-label';
-import { routeWire } from '../../../packages/client/src/lib/kicad/route-wire';
 import {
   compileNets,
   emptySchematic,
@@ -19,11 +6,26 @@ import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
-import { setBusAlias } from '../../../packages/client/src/lib/kicad/set-bus-alias';
-import { snapEndpoint } from '../../../packages/client/src/lib/kicad/snap-endpoint';
-import { toggleJunction } from '../../../packages/client/src/lib/kicad/toggle-junction';
-import { toggleNoConnect } from '../../../packages/client/src/lib/kicad/toggle-no-connect';
+} from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  addBusEntry,
+  addWire,
+  assignNetColor,
+  breakWireAt,
+  busMembersAt,
+  busNameInfo,
+  deleteWireChain,
+  deleteWireSegment,
+  dragWireEndpoint,
+  dragWireSegment,
+  netAtPoint,
+  placeLabel,
+  routeWire,
+  setBusAlias,
+  snapEndpoint,
+  toggleJunction,
+  toggleNoConnect,
+} from '@dockflow/plugin-pcb/functions/schematic-wiring';
 
 function base(): Schematic {
   const schematic = emptySchematic();

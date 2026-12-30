@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { applyPointCloudOperator } from '../../../packages/client/src/lib/blender/apply-point-cloud-operator';
-import { defaultPointCloud } from '../../../packages/client/src/lib/blender/default-point-cloud';
-import { evaluatePointCloudMesh } from '../../../packages/client/src/lib/blender/evaluate-point-cloud-mesh';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-statistics';
-import { normalizePointCloud } from '../../../packages/client/src/lib/blender/normalize-point-cloud';
-import { pointCloudStatistics } from '../../../packages/client/src/lib/blender/point-cloud-statistics';
+import {
+  applyPointCloudOperator,
+  defaultPointCloud,
+  evaluatePointCloudMesh,
+  normalizePointCloud,
+  pointCloudStatistics,
+} from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
 
 describe('point cloud objects', () => {
   test('sphere preset is a unit Fibonacci shell with attributes', () => {

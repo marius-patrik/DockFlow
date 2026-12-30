@@ -1,18 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { applyMetaballOperator } from '../../../packages/client/src/lib/blender/apply-metaball-operator';
-import { defaultMetaball } from '../../../packages/client/src/lib/blender/default-metaball';
-import { defaultMetaballElement } from '../../../packages/client/src/lib/blender/default-metaball-element';
-import { evaluateMetaballFamilyMesh } from '../../../packages/client/src/lib/blender/evaluate-metaball-family-mesh';
-import { evaluateMetaballMesh } from '../../../packages/client/src/lib/blender/evaluate-metaball-mesh';
-import { metaballElementField } from '../../../packages/client/src/lib/blender/metaball-element-field';
-import { metaballFamily } from '../../../packages/client/src/lib/blender/metaball-family';
-import { metaballField } from '../../../packages/client/src/lib/blender/metaball-field';
-import { metaballStatistics } from '../../../packages/client/src/lib/blender/metaball-statistics';
+import {
+  applyMetaballOperator,
+  defaultMetaball,
+  defaultMetaballElement,
+  evaluateMetaballFamilyMesh,
+  evaluateMetaballMesh,
+  metaballElementField,
+  metaballFamily,
+  metaballField,
+  metaballStatistics,
+} from '@dockflow/plugin-3d/functions/evaluate-metaball';
 import type {
   BlenderObject,
   BlenderSceneDocument,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { identityTransform } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { identityTransform } from '@dockflow/plugin-3d/functions/scene-types';
 
 const analyticBallRadius = Math.sqrt(1 - Math.sqrt(0.6)); // threshold .6, stiffness 2
 

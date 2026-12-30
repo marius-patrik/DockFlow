@@ -1,5 +1,5 @@
 import type { presentations } from '@dockflow/client/db/schema';
-import { slideDeckSchema } from '@dockflow/client/lib/slide-model';
+import { slideDeckSchema } from '@dockflow/plugin-slide/functions/slide-model';
 import { z } from 'zod';
 
 export const MAX_PPTX_BYTES = 64 * 1024 * 1024;

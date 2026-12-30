@@ -1,29 +1,40 @@
+/** Part 2 of 2 — split from ../blender.ts; entry re-exports all parts. */
 import { randomUUID } from 'node:crypto';
 import { blenderScenes } from '@dockflow/client/db/schema';
-import { applyCurveOperator } from '@dockflow/client/lib/blender/apply-curve-operator';
-import { applyMeshOperator } from '@dockflow/client/lib/blender/apply-mesh-operator';
-import { curveStatistics } from '@dockflow/client/lib/blender/curve-statistics';
-import { defaultCamera } from '@dockflow/client/lib/blender/default-camera';
-import { defaultConstraint } from '@dockflow/client/lib/blender/default-constraint';
-import { defaultCurve } from '@dockflow/client/lib/blender/default-curve';
-import { defaultEmpty } from '@dockflow/client/lib/blender/default-empty';
-import { defaultLattice } from '@dockflow/client/lib/blender/default-lattice';
-import { defaultLight } from '@dockflow/client/lib/blender/default-light';
-import { defaultMetaball } from '@dockflow/client/lib/blender/default-metaball';
-import { defaultModifier } from '@dockflow/client/lib/blender/default-modifier';
-import { defaultPointCloud } from '@dockflow/client/lib/blender/default-point-cloud';
-import { defaultSpeaker } from '@dockflow/client/lib/blender/default-speaker';
-import { defaultSurface } from '@dockflow/client/lib/blender/default-surface';
-import { defaultText } from '@dockflow/client/lib/blender/default-text';
-import { defaultVolume } from '@dockflow/client/lib/blender/default-volume';
-import type { CurveOperator } from '@dockflow/client/lib/blender/evaluate-curve';
-import { evaluateModifiers } from '@dockflow/client/lib/blender/evaluate-modifiers';
-import { evaluateTransform } from '@dockflow/client/lib/blender/evaluate-transform';
-import { exportGltf } from '@dockflow/client/lib/blender/export-gltf';
-import { importGltfObjects } from '@dockflow/client/lib/blender/import-gltf-objects';
-import type { MeshOperator } from '@dockflow/client/lib/blender/mesh-operators';
-import { meshStatistics } from '@dockflow/client/lib/blender/mesh-statistics';
-import { primitiveMesh } from '@dockflow/client/lib/blender/primitive-mesh';
+import {
+  defaultConstraint,
+  evaluateTransform,
+} from '@dockflow/plugin-3d/functions/evaluate-constraints';
+import {
+  applyCurveOperator,
+  type CurveOperator,
+  curveStatistics,
+  defaultCurve,
+} from '@dockflow/plugin-3d/functions/evaluate-curve';
+import { defaultLattice } from '@dockflow/plugin-3d/functions/evaluate-lattice';
+import { defaultMetaball } from '@dockflow/plugin-3d/functions/evaluate-metaball';
+import {
+  defaultModifier,
+  evaluateModifiers,
+} from '@dockflow/plugin-3d/functions/evaluate-modifiers';
+import { defaultPointCloud } from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import { defaultSurface } from '@dockflow/plugin-3d/functions/evaluate-surface';
+import { defaultText } from '@dockflow/plugin-3d/functions/evaluate-text';
+import { defaultVolume } from '@dockflow/plugin-3d/functions/evaluate-volume';
+import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
+import { importGltfObjects } from '@dockflow/plugin-3d/functions/import-gltf';
+import {
+  applyMeshOperator,
+  type MeshOperator,
+  meshStatistics,
+} from '@dockflow/plugin-3d/functions/mesh-operators';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import {
+  defaultCamera,
+  defaultEmpty,
+  defaultLight,
+  defaultSpeaker,
+} from '@dockflow/plugin-3d/functions/scene-objects';
 import {
   type BlenderConstraint,
   type BlenderModifier,
@@ -31,7 +42,7 @@ import {
   type BlenderSceneDocument,
   defaultSceneDocument,
   identityTransform,
-} from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
@@ -58,31 +69,23 @@ import { physicsProcedures } from '../blender-physics';
 import { renderProcedures } from '../blender-rendering';
 import { sceneObjectProcedures } from '../blender-scene-objects';
 import { emptyDisplayTypeInput, lightTypeInput } from '../blender-scene-objects-input';
+import { loadObject, loadScene, saveDocument, toClient, uniqueName } from '../blender-scene-store';
 import { scriptingProcedures } from '../blender-scripting';
 import { sculptProcedures } from '../blender-sculpt';
 import { sequencerProcedures } from '../blender-sequencer';
 import { shaderNodeProcedures } from '../blender-shader-nodes';
 import { surfaceProcedures } from '../blender-surface';
 import { surfacePresetInput } from '../blender-surface-input';
-import { textProcedures } from '../blender-text';
+import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from '../blender-text';
 import { trackingProcedures } from '../blender-tracking';
 import { uvProcedures } from '../blender-uv';
 import { volumeProcedures } from '../blender-volume';
 import { pointCloudPresetInput, volumePresetInput } from '../blender-volume-input';
 import { workspacesProcedures } from '../blender-workspaces';
 import { worldProcedures } from '../blender-worlds';
-import { loadObject } from '../load-object';
-import { loadScene } from '../load-scene';
-import { protectedProcedure, t } from '../procedure';
-import { refreshAllTextMeshes } from '../refresh-all-text-meshes';
-import { refreshTextMesh } from '../refresh-text-mesh';
-import { requireDb } from '../require-db';
-import { saveDocument } from '../save-document';
-import { syncNodeIdentity } from '../sync-node-identity';
-import { toClient } from '../to-client';
-import { trashNodeIdentity } from '../trash-node-identity';
-import { trashedNodeSourceIds } from '../trashed-node-source-ids';
-import { uniqueName } from '../unique-name';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { protectedProcedure, requireDb, t } from '../procedure';
 import {
   baseMeshOf,
   constraintInput,
@@ -90,7 +93,7 @@ import {
   MAX_IMPORT_BYTES,
   modifierInput,
   transformInput,
-} from './scene-input';
+} from './part-01';
 
 export const blenderRouter = t.router({
   list: protectedProcedure

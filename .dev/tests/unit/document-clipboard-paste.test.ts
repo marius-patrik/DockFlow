@@ -1,14 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { availablePasteFormats } from '../../../packages/client/src/lib/document/available-paste-formats';
-import { clearClipboard } from '../../../packages/client/src/lib/document/clear-clipboard';
-import { collectClipboardItem } from '../../../packages/client/src/lib/document/collect-clipboard-item';
-import { emptyClipboard } from '../../../packages/client/src/lib/document/empty-clipboard';
-import { htmlToText } from '../../../packages/client/src/lib/document/html-to-text';
-import { normalizePasteDefaults } from '../../../packages/client/src/lib/document/normalize-paste-defaults';
-import { pasteAllClipboard } from '../../../packages/client/src/lib/document/paste-all-clipboard';
-import { pasteSpecial } from '../../../packages/client/src/lib/document/paste-special';
-import { rtfToText } from '../../../packages/client/src/lib/document/rtf-to-text';
-import { smartPasteSpacing } from '../../../packages/client/src/lib/document/smart-paste-spacing';
+import {
+  availablePasteFormats,
+  clearClipboard,
+  collectClipboardItem,
+  emptyClipboard,
+  htmlToText,
+  normalizePasteDefaults,
+  pasteAllClipboard,
+  pasteSpecial,
+  rtfToText,
+  smartPasteSpacing,
+} from '@dockflow/plugin-document/functions/clipboard-paste';
 
 describe('document clipboard paste', () => {
   test('paste special formats follow the payload', () => {

@@ -633,7 +633,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   offers one-click fix; profile stack preview before apply. (Live
   per-var + summary warnings over the declared pairs; each failing
   pair carries a Fix button writing the smallest foreground blend
-  that reaches AA — `packages/client/src/lib/contrast/fix-contrast.ts`, undoable
+  that reaches AA — `packages/lib/src/contrast/fix-contrast.ts`, undoable
   through the editor history. Profile cards preview their colour
   layer as a swatch strip before Apply —
   `packages/client/src/lib/profile-preview/profile-preview-swatches.ts`, unset vars
@@ -1265,7 +1265,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   apply live to the shell with per-var + summary WCAG contrast
   warnings; edits land in the user override layer, built-in profiles
   duplicate before editing; undo/redo history over theme edits incl.
-  presets (`packages/client/src/lib/theme-var-editor/theme-edit-history.ts`);
+  presets (`plugins/appearance/functions/theme-edit-history.ts`);
   unit tests ux-checklist-d.)
 - [x] **P2** Settings history/audit: what changed, when, by which layer;
   one-click revert. (Preferences → History records every change at
@@ -2080,12 +2080,12 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 - [x] **P0** Address bar: lock/identity, search vs URL clarity, history
   suggestions, per-site permissions UI. (Site identity from the real URL —
   secure lock / not-secure / local / internal — in the omnibar mode label
-  and status bar, `packages/client/src/lib/browser-url/site-identity.ts`; suggestions label
+  and status bar, `plugins/browser/functions/browser-url/site-identity.ts`; suggestions label
   Open address vs Search for, grouped Bookmarks/History/Search; per-site
   permissions dialog enforces pop-ups/downloads/autofill in the page-event
   bridge and camera/mic/location/clipboard/fullscreen/autoplay via the
   iframe Permissions-Policy, persisted per origin, session-only in private
-  tabs — `packages/client/src/lib/browser-permissions/`, unit tests in
+  tabs — `plugins/browser/functions/browser-permissions/`, unit tests in
   `.dev/tests/unit/browser-panel-ux.test.ts`.)
 - [x] **P0** Load progress, failure page with cause + retry + open
   externally; download shelf with progress/open/reveal. (Indeterminate
@@ -2139,7 +2139,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   the reported fields, dismiss suppresses the host for the session;
   confirm copy EN/CS/SK; unit tests 4/4. Passkey confirmation
   names RP + account + origin, Deny is the default, locked vault
-  blocks approval — `packages/client/src/components/keychain/passkey-confirm.tsx`;
+  blocks approval — `plugins/keychain/components/passkey-confirm.tsx`;
   specimen screenshot
   `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
 - [x] **P2** Watchtower-style health dashboard. (Health strip above
@@ -2217,7 +2217,7 @@ Evidence (group F): `packages/client/src/lib/trust/` permission-prompt catalogue
   stacked on Tauri updater); rollback: installing records the
   version being left, post-restart launches offer a bounded
   (14 days, 3 launches) route back to that exact previous signed
-  release, EN/CS/SK — `packages/client/src/lib/native-update/*rollback*`, unit
+  release, EN/CS/SK — `plugins/remote/functions/native-update/*rollback*`, unit
   tests 4/4.
 - [x] **P1** Beta/stable channel setting; feature flags surfaced as
   "Labs" with per-feature toggles + feedback link. `update.channel`
@@ -2233,7 +2233,7 @@ Evidence (group F): `packages/client/src/lib/trust/` permission-prompt catalogue
   directives; deterministic per-install cohort, deferred installs get
   staged messaging with install-anyway, migration notices show before
   install and settings snapshot Undo restores pre-update mirrors —
-  `packages/client/src/lib/native-update/`, unit tests 5/5.)
+  `plugins/remote/functions/native-update/`, unit tests 5/5.)
 
 ## 23. Measurement & verification (how we know)
 

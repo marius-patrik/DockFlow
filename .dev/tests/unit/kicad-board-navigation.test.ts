@@ -1,20 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { type Board, emptyBoard } from '../../../packages/client/src/lib/kicad/board';
-import { boardItems } from '../../../packages/client/src/lib/kicad/board-items';
-import { boxSelect } from '../../../packages/client/src/lib/kicad/box-select';
-import { cycleAtPoint } from '../../../packages/client/src/lib/kicad/cycle-at-point';
-import { filterItems } from '../../../packages/client/src/lib/kicad/filter-items';
-import { findOnBoard } from '../../../packages/client/src/lib/kicad/find-on-board';
-import { inspectClearance } from '../../../packages/client/src/lib/kicad/inspect-clearance';
-import { inspectLengths } from '../../../packages/client/src/lib/kicad/inspect-lengths';
-import { inspectNet } from '../../../packages/client/src/lib/kicad/inspect-net';
-import { itemCounts } from '../../../packages/client/src/lib/kicad/item-counts';
-import { itemsAtPoint } from '../../../packages/client/src/lib/kicad/items-at-point';
-import { measure } from '../../../packages/client/src/lib/kicad/measure';
-import { normalizeBoardVisibility } from '../../../packages/client/src/lib/kicad/normalize-board-visibility';
-import { normalizeSelectionFilter } from '../../../packages/client/src/lib/kicad/normalize-selection-filter';
-import { snapPoint } from '../../../packages/client/src/lib/kicad/snap-point';
-import { zoomFit } from '../../../packages/client/src/lib/kicad/zoom-fit';
+import { type Board, emptyBoard } from '@dockflow/plugin-pcb/functions/board';
+import {
+  boardItems,
+  boxSelect,
+  cycleAtPoint,
+  filterItems,
+  findOnBoard,
+  inspectClearance,
+  inspectLengths,
+  inspectNet,
+  itemCounts,
+  itemsAtPoint,
+  measure,
+  normalizeBoardVisibility,
+  normalizeSelectionFilter,
+  snapPoint,
+  zoomFit,
+} from '@dockflow/plugin-pcb/functions/board-navigation';
 
 const board = (): Board => ({
   ...emptyBoard(),

@@ -1,17 +1,18 @@
-import { activeWorld } from '@dockflow/client/lib/blender/active-world';
-import { applyLightTreeOperator } from '@dockflow/client/lib/blender/apply-light-tree-operator';
-import { applyWorldOperator } from '@dockflow/client/lib/blender/apply-world-operator';
-import { evaluateLight } from '@dockflow/client/lib/blender/evaluate-light';
-import { evaluateWorld } from '@dockflow/client/lib/blender/evaluate-world';
-import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
-import { normalizeWorlds } from '@dockflow/client/lib/blender/normalize-worlds';
-import type { BlenderSceneDocument, Vec3 } from '@dockflow/client/lib/blender/scene-types';
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/materials';
+import type { BlenderSceneDocument, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
+import {
+  activeWorld,
+  applyLightTreeOperator,
+  applyWorldOperator,
+  evaluateLight,
+  evaluateWorld,
+  normalizeWorlds,
+} from '@dockflow/plugin-3d/functions/worlds';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { shaderNodeTreeInput } from './blender-materials-input';
-import { loadScene } from './load-scene';
+import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** World + light shader procedures (slice 26), spread into the
  * blender router so they auto-project as MCP tools. */

@@ -1,24 +1,27 @@
 import { describe, expect, test } from 'bun:test';
-import { HIGH_CONTRAST_VIEWPORT } from '../../../packages/client/src/lib/cad/accessibility';
-import { accessibleCadTree } from '../../../packages/client/src/lib/cad/accessible-cad-tree';
-import { altTextFor } from '../../../packages/client/src/lib/cad/alt-text-for';
-import { cadAnnouncement } from '../../../packages/client/src/lib/cad/cad-announcement';
-import { cadDiagnostic } from '../../../packages/client/src/lib/cad/cad-diagnostic';
-import { cadMotionDecision } from '../../../packages/client/src/lib/cad/cad-motion-decision';
-import { cadTargetSizePx } from '../../../packages/client/src/lib/cad/cad-target-size-px';
-import { cadTerm } from '../../../packages/client/src/lib/cad/cad-term';
-import { colourMapAt } from '../../../packages/client/src/lib/cad/colour-map-at';
-import { colourMapLegend } from '../../../packages/client/src/lib/cad/colour-map-legend';
-import { dimensionLabel } from '../../../packages/client/src/lib/cad/dimension-label';
-import { formatCadCount } from '../../../packages/client/src/lib/cad/format-cad-count';
-import { formatCadDate } from '../../../packages/client/src/lib/cad/format-cad-date';
-import { formatCadNumber } from '../../../packages/client/src/lib/cad/format-cad-number';
-import { keyLabel } from '../../../packages/client/src/lib/cad/key-label';
-import { normalizeCadAccessibility } from '../../../packages/client/src/lib/cad/normalize-cad-accessibility';
-import { normalizeCadLocale } from '../../../packages/client/src/lib/cad/normalize-cad-locale';
-import { stateDescriptor } from '../../../packages/client/src/lib/cad/state-descriptor';
-import { viewportContrastCheck } from '../../../packages/client/src/lib/cad/viewport-contrast-check';
-import { defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+import '../../../packages/server/src/register-cad-host';
+import { defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  accessibleCadTree,
+  altTextFor,
+  cadAnnouncement,
+  cadDiagnostic,
+  cadMotionDecision,
+  cadTargetSizePx,
+  cadTerm,
+  colourMapAt,
+  colourMapLegend,
+  dimensionLabel,
+  formatCadCount,
+  formatCadDate,
+  formatCadNumber,
+  HIGH_CONTRAST_VIEWPORT,
+  keyLabel,
+  normalizeCadAccessibility,
+  normalizeCadLocale,
+  stateDescriptor,
+  viewportContrastCheck,
+} from '../../../plugins/cad/functions/accessibility';
 
 describe('cad accessibility prefs + alt text', () => {
   test('junk repair: palette/motion/scale/records', () => {

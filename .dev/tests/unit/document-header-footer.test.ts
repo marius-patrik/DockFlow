@@ -1,17 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { applyFooterGallery } from '@/lib/document/apply-footer-gallery';
-import { applyHeaderGallery } from '@/lib/document/apply-header-gallery';
-import { applyPageNumberGallery } from '@/lib/document/apply-page-number-gallery';
-import { displayedPageNumber } from '@/lib/document/displayed-page-number';
-import { formatPageNumber } from '@/lib/document/format-page-number';
-import { headerFooterConfig } from '@/lib/document/header-footer-config';
-import { headerFooterTypst } from '@/lib/document/header-footer-typst';
-import { normalizeHeaderFooter } from '@/lib/document/normalize-header-footer';
-import { removeFooter } from '@/lib/document/remove-footer';
-import { removeHeader } from '@/lib/document/remove-header';
-import { removePageNumbers } from '@/lib/document/remove-page-numbers';
-import { resolveHeaderFooter } from '@/lib/document/resolve-header-footer';
-import { withHeaderFooter } from '@/lib/document/with-header-footer';
+import {
+  applyFooterGallery,
+  applyHeaderGallery,
+  applyPageNumberGallery,
+  displayedPageNumber,
+  formatPageNumber,
+  headerFooterConfig,
+  headerFooterTypst,
+  normalizeHeaderFooter,
+  removeFooter,
+  removeHeader,
+  removePageNumbers,
+  resolveHeaderFooter,
+  withHeaderFooter,
+} from '@dockflow/plugin-document/functions/header-footer';
 import { DEFAULT_PAGE_SETUP } from '@/lib/document-types';
 
 const escapeTypstText = (text: string) => text.replace(/([#[\]*_])/g, '\\$1');

@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { lineSpacingFromTypstLeading } from '../../../packages/client/src/lib/document/line-spacing-from-typst-leading';
-import { normalizeParagraphFormat } from '../../../packages/client/src/lib/document/normalize-paragraph-format';
-import { paragraphFormatStyle } from '../../../packages/client/src/lib/document/paragraph-format-style';
-import { typstLeading } from '../../../packages/client/src/lib/document/typst-leading';
+import {
+  lineSpacingFromTypstLeading,
+  normalizeParagraphFormat,
+  paragraphFormatStyle,
+  typstLeading,
+} from '@dockflow/plugin-document/functions/paragraph-format';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('paragraph format', () => {

@@ -1,10 +1,10 @@
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   normalizeWorkspaces,
   WORKSPACES_CATALOGUE,
   workspacesReadout,
-} from '@dockflow/client/lib/blender/workspaces';
-import { applyWorkspacesOperator } from '@dockflow/client/lib/blender/workspaces-operators';
+} from '@dockflow/plugin-3d/functions/workspaces';
+import { applyWorkspacesOperator } from '@dockflow/plugin-3d/functions/workspaces-operators';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene } from './load-scene';

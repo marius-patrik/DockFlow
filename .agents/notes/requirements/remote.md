@@ -47,7 +47,7 @@ link and QR, and reaches their machines from the same tab.
 
 ## API, data and persistence
 
-- Shared types `packages/client/src/lib/tailscale-types.ts` (`TailscaleStatus`,
+- Shared types `plugins/remote/functions/tailscale-types.ts` (`TailscaleStatus`,
   `TailscalePeer`). tRPC `remote.*` (host-access gated, auto-projected
   as MCP tools): `tailscaleStatus`, `tailscaleInstall`,
   `tailscaleUp`, `tailscaleLoginUrl`, `tailscaleDown`,

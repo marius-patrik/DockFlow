@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { annotateSchematic } from '../../../packages/client/src/lib/kicad/annotate-schematic';
-import { ercReport } from '../../../packages/client/src/lib/kicad/erc-report';
-import { exportNetlist } from '../../../packages/client/src/lib/kicad/export-netlist';
-import { runErcFull } from '../../../packages/client/src/lib/kicad/run-erc-full';
+import { emptySchematic, newUuid, type Schematic } from '@dockflow/plugin-pcb/functions/schematic';
 import {
-  emptySchematic,
-  newUuid,
-  type Schematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
+  annotateSchematic,
+  ercReport,
+  exportNetlist,
+  runErcFull,
+} from '@dockflow/plugin-pcb/functions/schematic-checks';
 
 function divider(): Schematic {
   const schematic = emptySchematic();

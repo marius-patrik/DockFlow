@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { bumpManifestDependency } from '../../../packages/client/src/lib/bump-manifest-dependency';
-import { dependabotFixBranchName } from '../../../packages/client/src/lib/dependabot-fix-branch-name';
-import { dependabotFixPrText } from '../../../packages/client/src/lib/dependabot-fix-pr-text';
+import {
+  bumpManifestDependency,
+  dependabotFixBranchName,
+  dependabotFixPrText,
+} from '../../../plugins/forge/functions/github-dependabot-fix';
 
 const bump = (manifestPath: string, content: string, packageName = 'lodash', v = '4.17.21') =>
   bumpManifestDependency({

@@ -1,9 +1,10 @@
-import { designTypst, normalizeDocumentDesign } from '@dockflow/client/lib/document/design';
-import { gutterMarginAdjust } from '@dockflow/client/lib/document/gutter-margin-adjust';
-import { headerFooterTypst } from '@dockflow/client/lib/document/header-footer-typst';
-import { layoutTypst } from '@dockflow/client/lib/document/layout-typst';
-import { normalizeHeaderFooter } from '@dockflow/client/lib/document/normalize-header-footer';
-import { DEFAULT_PAGE_SETUP, type PageSetup } from '@dockflow/client/lib/document-types';
+import { DEFAULT_PAGE_SETUP, type PageSetup } from '@dockflow/lib/document-types';
+import { designTypst, normalizeDocumentDesign } from '@dockflow/plugin-document/functions/design';
+import {
+  headerFooterTypst,
+  normalizeHeaderFooter,
+} from '@dockflow/plugin-document/functions/header-footer';
+import { gutterMarginAdjust, layoutTypst } from '@dockflow/plugin-document/functions/layout';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
 

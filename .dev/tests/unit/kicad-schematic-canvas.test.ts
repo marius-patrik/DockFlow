@@ -1,19 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import { coordinateReadout } from '../../../packages/client/src/lib/kicad/coordinate-readout';
-import { cursorGeometry } from '../../../packages/client/src/lib/kicad/cursor-geometry';
-import { normalizePcbPreferences } from '../../../packages/client/src/lib/kicad/customisation';
-import { gridSpacingInUnit } from '../../../packages/client/src/lib/kicad/grid-spacing-in-unit';
-import { gridStepMm } from '../../../packages/client/src/lib/kicad/grid-step-mm';
-import { panView } from '../../../packages/client/src/lib/kicad/pan-view';
-import { pinchView } from '../../../packages/client/src/lib/kicad/pinch-view';
-import { rulerTicks } from '../../../packages/client/src/lib/kicad/ruler-ticks';
-import { zoomAtPoint } from '../../../packages/client/src/lib/kicad/schematic-canvas-zoom-at-point';
-import { screenToSheet } from '../../../packages/client/src/lib/kicad/screen-to-sheet';
-import { sheetToScreen } from '../../../packages/client/src/lib/kicad/sheet-to-screen';
-import { snapSheetPoint } from '../../../packages/client/src/lib/kicad/snap-sheet-point';
-import { visibleGrid } from '../../../packages/client/src/lib/kicad/visible-grid';
-import { wheelView } from '../../../packages/client/src/lib/kicad/wheel-view';
-import { zoomPercent } from '../../../packages/client/src/lib/kicad/zoom-percent';
+import { normalizePcbPreferences } from '@dockflow/plugin-pcb/functions/customisation';
+import {
+  coordinateReadout,
+  cursorGeometry,
+  gridSpacingInUnit,
+  gridStepMm,
+  panView,
+  pinchView,
+  rulerTicks,
+  screenToSheet,
+  sheetToScreen,
+  snapSheetPoint,
+  visibleGrid,
+  wheelView,
+  zoomAtPoint,
+  zoomPercent,
+} from '@dockflow/plugin-pcb/functions/schematic-canvas';
 
 const view = { x: 40, y: 40, scale: 4 };
 const viewport = { width: 800, height: 600 };

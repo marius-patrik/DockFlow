@@ -8,8 +8,8 @@ import {
   normalizeGreasePencils,
   pressureFactor,
   svgToStrokes,
-} from '../../../packages/client/src/lib/blender/grease-pencil';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/grease-pencil';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 
 describe('blender grease pencil', () => {
   test('presets: blank, stroke, monkey, line art', () => {

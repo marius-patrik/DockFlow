@@ -15,7 +15,7 @@ import {
   smartArtSvg,
   smartArtToShapes,
   smartArtToText,
-} from '../../../packages/client/src/lib/document/smartart';
+} from '@dockflow/plugin-document/functions/smartart';
 import { tiptapToTypst, typstToTiptap } from '../../../packages/server/src/tiptap-typst';
 
 describe('document smartart', () => {

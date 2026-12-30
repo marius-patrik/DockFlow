@@ -1,13 +1,15 @@
-import { actionsRunIdFromDetailsUrl } from '@dockflow/client/lib/actions-run-id-from-details-url';
-import { distinctOwners } from '@dockflow/client/lib/distinct-owners';
-import { mergeGuidance } from '@dockflow/client/lib/merge-guidance';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { ownersForFiles } from '@dockflow/client/lib/owners-for-files';
-import { parseClosingReferences } from '@dockflow/client/lib/parse-closing-references';
-import { parseCodeowners } from '@dockflow/client/lib/parse-codeowners';
-import { reviewState } from '@dockflow/client/lib/review-state';
-import { summariseAnnotations } from '@dockflow/client/lib/summarise-annotations';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  actionsRunIdFromDetailsUrl,
+  distinctOwners,
+  mergeGuidance,
+  ownersForFiles,
+  parseClosingReferences,
+  parseCodeowners,
+  reviewState,
+  summariseAnnotations,
+} from '@dockflow/plugin-forge/functions/github-pr-readiness';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';

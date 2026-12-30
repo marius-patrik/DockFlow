@@ -7,9 +7,11 @@
  * resolve only inside the workspace through the shared path guard.
  */
 import { readFile, stat } from 'node:fs/promises';
-import { expandPathVariables } from '@dockflow/client/lib/kicad/expand-path-variables';
-import type { ModelMesh } from '@dockflow/client/lib/kicad/model-mesh';
-import { parseStepModel } from '@dockflow/client/lib/kicad/parse-step-model';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import type { ModelMesh } from '@dockflow/plugin-pcb/functions/model-mesh';
+import { expandPathVariables } from '@dockflow/plugin-pcb/functions/project';
+import { parseStepModel } from '@dockflow/plugin-pcb/functions/step-model';
 import {
   buildBoardScene,
   componentCollisions,
@@ -20,15 +22,12 @@ import {
   measure3d,
   normalizePresentation,
   PRESET_VIEWS,
-} from '@dockflow/client/lib/kicad/view3d';
-import { parseVrmlModel } from '@dockflow/client/lib/kicad/vrml-model';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-pcb/functions/view3d';
+import { parseVrmlModel } from '@dockflow/plugin-pcb/functions/vrml-model';
 import { z } from 'zod';
-import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
-import { resolveWorkspacePath } from './resolve-workspace-path';
+import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 const vec3 = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
 const meshInput = z.object({

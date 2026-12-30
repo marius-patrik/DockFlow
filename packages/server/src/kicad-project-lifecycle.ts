@@ -5,28 +5,30 @@
  * the panel. Pure planning: callers own the actual file writes.
  */
 
-import { autosaveDue } from '@dockflow/client/lib/kicad/autosave-due';
-import { autosavePath } from '@dockflow/client/lib/kicad/autosave-path';
-import { changeLogFromRuns } from '@dockflow/client/lib/kicad/change-log-from-runs';
-import { embeddedFiles } from '@dockflow/client/lib/kicad/embedded-files';
-import { externalChangeState } from '@dockflow/client/lib/kicad/external-change-state';
-import { hashProjectText } from '@dockflow/client/lib/kicad/hash-project-text';
-import { lockFilePath } from '@dockflow/client/lib/kicad/lock-file-path';
-import { lockPresence } from '@dockflow/client/lib/kicad/lock-presence';
-import { makeSnapshot } from '@dockflow/client/lib/kicad/make-snapshot';
-import { mergePathVariables } from '@dockflow/client/lib/kicad/merge-path-variables';
-import { normalizeAutosavePolicy } from '@dockflow/client/lib/kicad/normalize-autosave-policy';
-import { openModeFor } from '@dockflow/client/lib/kicad/open-mode-for';
-import { planBackup } from '@dockflow/client/lib/kicad/plan-backup';
-import { planLegacyMigration } from '@dockflow/client/lib/kicad/plan-legacy-migration';
-import { planNewProject } from '@dockflow/client/lib/kicad/plan-new-project';
-import { planSaveAll } from '@dockflow/client/lib/kicad/plan-save-all';
-import { planSaveAs } from '@dockflow/client/lib/kicad/plan-save-as';
-import { planSnapshotRestore } from '@dockflow/client/lib/kicad/plan-snapshot-restore';
-import { projectNotes } from '@dockflow/client/lib/kicad/project-notes';
-import { recoveryOffers } from '@dockflow/client/lib/kicad/recovery-offers';
-import { revisionDiff } from '@dockflow/client/lib/kicad/revision-diff';
-import { saveCopyPath } from '@dockflow/client/lib/kicad/save-copy-path';
+import {
+  autosaveDue,
+  autosavePath,
+  changeLogFromRuns,
+  embeddedFiles,
+  externalChangeState,
+  hashProjectText,
+  lockFilePath,
+  lockPresence,
+  makeSnapshot,
+  mergePathVariables,
+  normalizeAutosavePolicy,
+  openModeFor,
+  planBackup,
+  planLegacyMigration,
+  planNewProject,
+  planSaveAll,
+  planSaveAs,
+  planSnapshotRestore,
+  projectNotes,
+  recoveryOffers,
+  revisionDiff,
+  saveCopyPath,
+} from '@dockflow/plugin-pcb/functions/project-lifecycle';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

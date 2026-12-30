@@ -1,15 +1,14 @@
+import { closeSocketQuietly } from '@dockflow/lib/close-socket-quietly';
+import { endpointWsUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import { watcherChangeSurvives } from '@dockflow/lib/workbench-options/resolve-settings-batch4';
+import { watchBroadcastMatters } from '@dockflow/plugin-preferences/functions/watcher-exclude';
+import { useEndpointEpoch } from '@dockflow/plugin-remote/functions/remote-servers/use-active-remote-server';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { closeSocketQuietly } from '@/lib/close-socket-quietly';
-import { getSettingsValues } from '@/lib/get-settings-values';
-import { endpointWsUrl } from '@/lib/remote-servers/endpoint-ws-url';
-import { useEndpointEpoch } from '@/lib/remote-servers/use-endpoint-epoch';
-import { useSetting } from '@/lib/use-setting';
+import { getSettingsValues, useSetting } from '@/lib/settings';
 import { watchReconnectDelay } from '@/lib/watch-reconnect-delay';
-import { watcherChangeSurvives } from '@/lib/workbench-options/watcher-change-survives';
-import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 
 /** A socket must stay open this long before the backoff counter resets. */
 const STABLE_OPEN_MS = 5_000;

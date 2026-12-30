@@ -1,11 +1,13 @@
-import { characterFormatFromOpenTypeFeatures } from '@dockflow/client/lib/document/character-format-from-open-type-features';
-import { parseContentControlTypstMarker } from '@dockflow/client/lib/document/parse-content-control-typst-marker';
-import { normalizeStyleId } from '@dockflow/client/lib/document/styles';
-import { normalizeEquation } from '@dockflow/client/lib/document/symbols';
-import { underlineStyleFromTypstDash } from '@dockflow/client/lib/document/underline-style-from-typst-dash';
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { getActiveCatalogue } from './get-active-catalogue';
+import type { TiptapNode } from '@dockflow/lib/document-types';
+import {
+  characterFormatFromOpenTypeFeatures,
+  underlineStyleFromTypstDash,
+} from '@dockflow/plugin-document/functions/character-format';
+import { parseContentControlTypstMarker } from '@dockflow/plugin-document/functions/content-controls';
+import { normalizeStyleId } from '@dockflow/plugin-document/functions/styles';
+import { normalizeEquation } from '@dockflow/plugin-document/functions/symbols';
+import { getActiveCatalogue } from './active-catalogue';
 import { textNode } from './text-node';
 import { unescapeTypst } from './unescape-typst';
 

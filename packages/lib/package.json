@@ -290,9 +290,21 @@
       "types": "./src/with-content-keys.ts",
       "default": "./src/with-content-keys.ts"
     },
+    "./editor-status": {
+      "types": "./src/editor-status.ts",
+      "default": "./src/editor-status.ts"
+    },
+    "./locale-text/*": {
+      "types": "./src/locale-text/*.ts",
+      "default": "./src/locale-text/*.ts"
+    },
     "./workbench-options/*": {
       "types": "./src/workbench-options/*.ts",
       "default": "./src/workbench-options/*.ts"
+    },
+    "./clipper-boolean": {
+      "types": "./src/clipper-boolean.ts",
+      "default": "./src/clipper-boolean.ts"
     },
     "./clipboard": {
       "types": "./src/clipboard.ts",
@@ -394,6 +406,18 @@
       "types": "./src/is-control-character.ts",
       "default": "./src/is-control-character.ts"
     },
+    "./close-socket-quietly": {
+      "types": "./src/close-socket-quietly.ts",
+      "default": "./src/close-socket-quietly.ts"
+    },
+    "./terminal-sessions/*": {
+      "types": "./src/terminal-sessions/*.ts",
+      "default": "./src/terminal-sessions/*.ts"
+    },
+    "./theme-var-usage-data": {
+      "types": "./src/theme-var-usage-data.ts",
+      "default": "./src/theme-var-usage-data.ts"
+    },
     "./package.json": "./package.json",
     "./progress/*": {
       "types": "./src/progress/*.ts",
@@ -430,6 +454,182 @@
     "./perf/*": {
       "types": "./src/perf/*.ts",
       "default": "./src/perf/*.ts"
+    },
+    "./app-search-input-visible": {
+      "types": "./src/app-search-input-visible.ts",
+      "default": "./src/app-search-input-visible.ts"
+    },
+    "./resolve-app-search-inputs": {
+      "types": "./src/resolve-app-search-inputs.ts",
+      "default": "./src/resolve-app-search-inputs.ts"
+    },
+    "./use-app-search-input": {
+      "types": "./src/use-app-search-input.ts",
+      "default": "./src/use-app-search-input.ts"
+    },
+    "./confirm/*": {
+      "types": "./src/confirm/*.ts",
+      "default": "./src/confirm/*.ts"
+    },
+    "./form-recovery/*": {
+      "types": "./src/form-recovery/*.ts",
+      "default": "./src/form-recovery/*.ts"
+    },
+    "./panel-states/*": {
+      "types": "./src/panel-states/*.ts",
+      "default": "./src/panel-states/*.ts"
+    },
+    "./smart-defaults/*": {
+      "types": "./src/smart-defaults/*.ts",
+      "default": "./src/smart-defaults/*.ts"
+    },
+    "./scroll/*": {
+      "types": "./src/scroll/*.ts",
+      "default": "./src/scroll/*.ts"
+    },
+    "./context-bus-core": {
+      "types": "./src/context-bus-core.ts",
+      "default": "./src/context-bus-core.ts"
+    },
+    "./components/panel-states/*": {
+      "types": "./src/components/panel-states/*.tsx",
+      "default": "./src/components/panel-states/*.tsx"
+    },
+    "./multi-step-flow/*": {
+      "types": "./src/multi-step-flow/*.ts",
+      "default": "./src/multi-step-flow/*.ts"
+    },
+    "./number-format/*": {
+      "types": "./src/number-format/*.ts",
+      "default": "./src/number-format/*.ts"
+    },
+    "./panel-ux/*": {
+      "types": "./src/panel-ux/*.ts",
+      "default": "./src/panel-ux/*.ts"
+    },
+    "./prompt/*": {
+      "types": "./src/prompt/*.ts",
+      "default": "./src/prompt/*.ts"
+    },
+    "./detect-shell-kind": {
+      "types": "./src/detect-shell-kind.ts",
+      "default": "./src/detect-shell-kind.ts"
+    },
+    "./paragraph-align-for-key-event": {
+      "types": "./src/paragraph-align-for-key-event.ts",
+      "default": "./src/paragraph-align-for-key-event.ts"
+    },
+    "./host-types": {
+      "types": "./src/host-types.ts",
+      "default": "./src/host-types.ts"
+    },
+    "./validate-host-draft": {
+      "types": "./src/validate-host-draft.ts",
+      "default": "./src/validate-host-draft.ts"
+    },
+    "./document-page-setup": {
+      "types": "./src/document-page-setup.ts",
+      "default": "./src/document-page-setup.ts"
+    },
+    "./progress/*": {
+      "types": "./src/progress/*.ts",
+      "default": "./src/progress/*.ts"
+    },
+    "./dock-preview/*": {
+      "types": "./src/dock-preview/*.ts",
+      "default": "./src/dock-preview/*.ts"
+    },
+    "./editor-options/*": {
+      "types": "./src/editor-options/*.ts",
+      "default": "./src/editor-options/*.ts"
+    },
+    "./font-picker/*": {
+      "types": "./src/font-picker/*.ts",
+      "default": "./src/font-picker/*.ts"
+    },
+    "./help/*": {
+      "types": "./src/help/*.ts",
+      "default": "./src/help/*.ts"
+    },
+    "./keybinding-conflict/*": {
+      "types": "./src/keybinding-conflict/*.ts",
+      "default": "./src/keybinding-conflict/*.ts"
+    },
+    "./keybindings-json/*": {
+      "types": "./src/keybindings-json/*.ts",
+      "default": "./src/keybindings-json/*.ts"
+    },
+    "./plugins/*": {
+      "types": "./src/plugins/*.ts",
+      "default": "./src/plugins/*.ts"
+    },
+    "./settings/*": {
+      "types": "./src/settings/*.ts",
+      "default": "./src/settings/*.ts"
+    },
+    "./settings-search/*": {
+      "types": "./src/settings-search/*.ts",
+      "default": "./src/settings-search/*.ts"
+    },
+    "./sync-conflict/*": {
+      "types": "./src/sync-conflict/*.ts",
+      "default": "./src/sync-conflict/*.ts"
+    },
+    "./undo/*": {
+      "types": "./src/undo/*.ts",
+      "default": "./src/undo/*.ts"
+    },
+    "./window-manager/*": {
+      "types": "./src/window-manager/*.ts",
+      "default": "./src/window-manager/*.ts"
+    },
+    "./pinned-placement": {
+      "types": "./src/pinned-placement.ts",
+      "default": "./src/pinned-placement.ts"
+    },
+    "./settings-intent-group": {
+      "types": "./src/settings-intent-group.ts",
+      "default": "./src/settings-intent-group.ts"
+    },
+    "./settings-save-queue": {
+      "types": "./src/settings-save-queue.ts",
+      "default": "./src/settings-save-queue.ts"
+    },
+    "./settings-surface": {
+      "types": "./src/settings-surface.ts",
+      "default": "./src/settings-surface.ts"
+    },
+    "./settings-validation": {
+      "types": "./src/settings-validation.ts",
+      "default": "./src/settings-validation.ts"
+    },
+    "./use-mobile": {
+      "types": "./src/use-mobile.ts",
+      "default": "./src/use-mobile.ts"
+    },
+    "./sanitize-svg": {
+      "types": "./src/sanitize-svg.ts",
+      "default": "./src/sanitize-svg.ts"
+    },
+    "./icon-theme": {
+      "types": "./src/icon-theme.ts",
+      "default": "./src/icon-theme.ts"
+    },
+    "./is-binary-file-name": {
+      "types": "./src/is-binary-file-name.ts",
+      "default": "./src/is-binary-file-name.ts"
+    },
+    "./icon-pack/*": {
+      "types": "./src/icon-pack/*.ts",
+      "default": "./src/icon-pack/*.ts"
+    },
+    "./vscode-format/*": {
+      "types": "./src/vscode-format/*.ts",
+      "default": "./src/vscode-format/*.ts"
+    },
+    "./send-key/*": {
+      "types": "./src/send-key/*.ts",
+      "default": "./src/send-key/*.ts"
     }
   },
   "files": [
@@ -452,6 +652,8 @@
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.5",
     "react-resizable-panels": "^4.28.1",
-    "yaml": "2.9.1"
+    "yaml": "2.9.1",
+    "cmdk": "^1.1.1",
+    "zod": "^4.6.7"
   }
 }

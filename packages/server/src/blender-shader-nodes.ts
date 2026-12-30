@@ -1,21 +1,24 @@
-import { applyShaderNodeOperator } from '@dockflow/client/lib/blender/apply-shader-node-operator';
-import { defaultShaderTree } from '@dockflow/client/lib/blender/default-shader-tree';
-import { evaluateShaderTree } from '@dockflow/client/lib/blender/evaluate-shader-tree';
-import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
-import { normalizeShaderTree } from '@dockflow/client/lib/blender/normalize-shader-tree';
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/materials';
 import type {
   BlenderSceneDocument,
   BlenderShaderNodeTree,
   Vec3,
-} from '@dockflow/client/lib/blender/scene-types';
-import { searchShaderNodes } from '@dockflow/client/lib/blender/search-shader-nodes';
-import { SHADER_NODE_CATALOGUE } from '@dockflow/client/lib/blender/shader-nodes';
-import { shaderPreviewSvg } from '@dockflow/client/lib/blender/shader-preview-svg';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import {
+  evaluateShaderTree,
+  shaderPreviewSvg,
+} from '@dockflow/plugin-3d/functions/shader-evaluate';
+import {
+  applyShaderNodeOperator,
+  defaultShaderTree,
+  normalizeShaderTree,
+  SHADER_NODE_CATALOGUE,
+  searchShaderNodes,
+} from '@dockflow/plugin-3d/functions/shader-nodes';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene } from './load-scene';
+import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Shader node procedures (slice 22), spread into the blender
  * router so they auto-project as MCP tools. Graph edits and

@@ -22,7 +22,7 @@ import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
  * key); item payloads are XChaCha20-Poly1305 ciphertext. Plaintext
  * metadata (title/username/urls/folder/tags/favourite/type) exists so the
  * list can be searched/grouped without unlocking — a DB leak reveals
- * which accounts exist, never their secrets. See `lib/keychain-crypto.ts`.
+ * which accounts exist, never their secrets. See `plugins/keychain/functions/keychain-crypto.ts`.
  *
  * Ids are client-generated UUIDs: item ids are bound into the AEAD AAD
  * before the row exists, and imports keep stable ids.

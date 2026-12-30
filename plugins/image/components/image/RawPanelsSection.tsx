@@ -24,6 +24,7 @@ export function RawPanelsSection({
   onDone: () => void;
 }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState('masking');
   const [note, setNote] = useState('');

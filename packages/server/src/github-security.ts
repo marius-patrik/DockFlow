@@ -1,16 +1,18 @@
-import { bumpManifestDependency } from '@dockflow/client/lib/bump-manifest-dependency';
-import { dependabotFixBranchName } from '@dockflow/client/lib/dependabot-fix-branch-name';
-import { dependabotFixPrText } from '@dockflow/client/lib/dependabot-fix-pr-text';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import {
+  bumpManifestDependency,
+  dependabotFixBranchName,
+  dependabotFixPrText,
+} from '@dockflow/plugin-forge/functions/github-dependabot-fix';
 import {
   DEPENDABOT_CONFIG_PATH,
+  mapBypassRequest,
+  parseCweIds,
+  parseSbom,
   SECURITY_POLICY_PATHS,
-} from '@dockflow/client/lib/github-security';
-import { mapBypassRequest } from '@dockflow/client/lib/map-bypass-request';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { parseCweIds } from '@dockflow/client/lib/parse-cwe-ids';
-import { parseSbom } from '@dockflow/client/lib/parse-sbom';
-import { summariseDependencyChanges } from '@dockflow/client/lib/summarise-dependency-changes';
-import { validateDependabotConfig } from '@dockflow/client/lib/validate-dependabot-config';
+  summariseDependencyChanges,
+  validateDependabotConfig,
+} from '@dockflow/plugin-forge/functions/github-security';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
@@ -527,7 +529,7 @@ export const githubSecurityProcedures = {
    * Delegated push-protection bypass requests. Octokit has no method
    * for this endpoint family yet, so it goes through octokit.request
    * with the documented route; payload mapping is defensive
-   * (packages/client/src/lib/github-security.ts) and never carries secret values.
+   * (plugins/forge/functions/github-security.ts) and never carries secret values.
    */
   githubBypassRequests: protectedProcedure
     .input(

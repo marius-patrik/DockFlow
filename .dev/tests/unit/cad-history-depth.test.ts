@@ -1,18 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { applyFeatureEdit } from '../../../packages/client/src/lib/cad/apply-feature-edit';
-import { capturePosition } from '../../../packages/client/src/lib/cad/capture-position';
-import { convertDirectToParametric } from '../../../packages/client/src/lib/cad/convert-direct-to-parametric';
-import { deletePreview } from '../../../packages/client/src/lib/cad/delete-preview';
-import { featureDependencies } from '../../../packages/client/src/lib/cad/feature-dependencies';
-import { featureEditFields } from '../../../packages/client/src/lib/cad/feature-edit-fields';
-import { insertConfiguredInstance } from '../../../packages/client/src/lib/cad/insert-configured-instance';
-import { lostReferences } from '../../../packages/client/src/lib/cad/lost-references';
-import { reorderFeature } from '../../../packages/client/src/lib/cad/reorder-feature';
-import { repairReference } from '../../../packages/client/src/lib/cad/repair-reference';
-import { setHistoryCapture } from '../../../packages/client/src/lib/cad/set-history-capture';
-import { syncLinkedParameters } from '../../../packages/client/src/lib/cad/sync-linked-parameters';
-import { timelineEntries } from '../../../packages/client/src/lib/cad/timeline-entries';
-import type { CadDesign } from '../../../packages/client/src/lib/cad-types';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  applyFeatureEdit,
+  capturePosition,
+  convertDirectToParametric,
+  deletePreview,
+  featureDependencies,
+  featureEditFields,
+  insertConfiguredInstance,
+  lostReferences,
+  reorderFeature,
+  repairReference,
+  setHistoryCapture,
+  syncLinkedParameters,
+  timelineEntries,
+} from '@dockflow/plugin-cad/functions/history-depth';
 
 const design = (): CadDesign =>
   ({

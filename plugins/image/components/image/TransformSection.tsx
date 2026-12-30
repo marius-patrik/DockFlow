@@ -2,9 +2,12 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { NumericInput } from '@/components/numeric-input';
+import { WARP_PRESETS, type WarpPreset } from '../../functions/image-transform';
+import { getImageHost } from '../image-host/get-image-host';
+import type { ImageOutputs } from '../image-host/image-host-types';
+import { WARP_PRESETS, type WarpPreset } from '@dockflow/plugin-image/functions/image-transform';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { WARP_PRESETS, type WarpPreset } from '@/lib/image-transform';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
@@ -16,6 +19,7 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * All processing is server-side via image.* (auto-MCP). */
 export function TransformSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [preset, setPreset] = useState<WarpPreset>('bulge');

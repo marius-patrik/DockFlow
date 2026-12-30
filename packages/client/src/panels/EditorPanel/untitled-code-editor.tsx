@@ -1,14 +1,14 @@
+/** Part 2 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
+
+import { untitledStorageKey } from '@dockflow/plugin-preferences/functions/untitled-storage-key';
 import Editor from '@monaco-editor/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, FolderOpen, Redo, Undo } from '@/components/AnimatedIcon';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { PanelLoading } from '@/components/panel-loading';
-import { RequiredMark } from '@/components/required-mark';
-import { SignInRequired } from '@/components/sign-in-required';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -31,19 +31,22 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
-import { focusOmnibar } from '@/lib/focus-omnibar';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { closePanelById, openFileInEditor } from '@/lib/layout';
-import { registerMonacoClipboard } from '@/lib/register-monaco-clipboard';
+import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { focusOmnibar } from '@/lib/omnibar';
+import { useSetting } from '@/lib/settings';
 import { registerSnippetCompletions } from '@/lib/snippets/register-snippet-completions';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { useMonacoOptions } from '@/lib/use-monaco-options';
-import { useMonacoTheme } from '@/lib/use-monaco-theme';
-import { useSetting } from '@/lib/use-setting';
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
-import { untitledStorageKey } from '@/lib/workbench-options/untitled-storage-key';
 import { useAppStore } from '@/store/app-store';
-import { publishEditorActions, UNTITLED_KEY, useEditorOmnibar, useUserSnippets } from './part-01';
+import {
+  publishEditorActions,
+  RealFileEditor,
+  UNTITLED_KEY,
+  useEditorOmnibar,
+  useUserSnippets,
+} from './part-01';
 
 /**
  * Code mode of the unified Document app: an empty untitled buffer,
@@ -311,4 +314,15 @@ export function UntitledCodeEditor({ panelId = 'document' }: { panelId?: string 
       </Dialog>
     </div>
   );
+}
+
+/** Per-file editor panel (id editor:<path>, path arrives via Dockview params). */
+export function EditorFilePanel(props: { params: { path: string } }) {
+  return <RealFileEditor path={props.params.path} />;
+}
+
+/** Code panel: untitled buffer when no file tab is open. Legacy
+ * `editor` panel id; the Document app hosts the same surface. */
+export function EditorPanel() {
+  return <UntitledCodeEditor panelId="editor" />;
 }

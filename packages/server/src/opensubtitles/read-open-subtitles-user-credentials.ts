@@ -1,14 +1,27 @@
 import { readFile, rm } from 'node:fs/promises';
-import { decodeOpenSubtitlesCredential } from '@dockflow/client/lib/service-keys/decode-opensubtitles-credential';
-import { resolveOpenSubtitlesConfig } from '@dockflow/client/lib/service-keys/resolve-opensubtitles-config';
+import path from 'node:path';
 import {
   mergeProviderCredentials,
   type ProviderCredentials,
 } from '@dockflow/client/lib/video-subtitles';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { decodeOpenSubtitlesCredential } from '@dockflow/plugin-keychain/functions/service-keys/decode-opensubtitles-credential';
+import { resolveOpenSubtitlesConfig } from '@dockflow/plugin-keychain/functions/service-keys/resolve-opensubtitles-config';
 import { getServiceKey } from '../keychain/get-service-key';
-import { legacyOpenSubtitlesFile } from './legacy-open-subtitles-file';
 import { storeOpenSubtitlesCredentials } from './store-opensubtitles-credentials';
+
+/**
+ * The account's own OpenSubtitles credentials from its Keychain
+ * service key (decrypted server-side only). A legacy plaintext file
+ * from the pre-Keychain Video setting migrates into the encrypted
+ * row on first read and is deleted; when the database is unavailable
+ * the legacy values still resolve so subtitles keep working and the
+ * migration retries on the next read.
+ */
+export function legacyOpenSubtitlesFile(userId: string): string {
+  const safe = userId.replace(/[^a-zA-Z0-9_-]/g, '_');
+  return path.join(process.cwd(), 'data', 'video-subtitle-provider', `${safe}.json`);
+}
 
 async function readLegacyCredentials(userId: string): Promise<ProviderCredentials> {
   try {

@@ -1,15 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { branchNameForCommitOp } from '../../../packages/client/src/lib/branch-name-for-commit-op';
-import { cherryPickGuidance } from '../../../packages/client/src/lib/cherry-pick-guidance';
-import { commitOpConflictMessage } from '../../../packages/client/src/lib/commit-op-conflict-message';
-import { commitOpPullBody } from '../../../packages/client/src/lib/commit-op-pull-body';
-import { commitOpPullTitle } from '../../../packages/client/src/lib/commit-op-pull-title';
-import { commitSubject } from '../../../packages/client/src/lib/commit-subject';
-import type { CommitOpTarget } from '../../../packages/client/src/lib/github-commit-ops';
-import { isMergeCommit } from '../../../packages/client/src/lib/is-merge-commit';
-import { parseConflictedFiles } from '../../../packages/client/src/lib/parse-conflicted-files';
-import { revertGuidance } from '../../../packages/client/src/lib/revert-guidance';
-import { slugifySubject } from '../../../packages/client/src/lib/slugify-subject';
+import {
+  branchNameForCommitOp,
+  type CommitOpTarget,
+  cherryPickGuidance,
+  commitOpConflictMessage,
+  commitOpPullBody,
+  commitOpPullTitle,
+  commitSubject,
+  isMergeCommit,
+  parseConflictedFiles,
+  revertGuidance,
+  slugifySubject,
+} from '../../../plugins/forge/functions/github-commit-ops';
 
 const target: CommitOpTarget = {
   owner: 'example-org',

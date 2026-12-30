@@ -33,6 +33,7 @@ export function TimelineSection({
   onDone: () => void;
 }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const onSuccess = { onSuccess: onDone };
   const state = useQuery(trpc.image.timelineState.queryOptions({ id: doc.id }));
   const timeline = state.data?.timeline;

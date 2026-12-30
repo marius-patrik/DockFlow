@@ -1,24 +1,26 @@
-import { attenuator } from '@dockflow/client/lib/kicad/attenuator';
-import { boardProperties } from '@dockflow/client/lib/kicad/board-properties';
-import { calculatorSummary } from '@dockflow/client/lib/kicad/calculator-summary';
-import { chipLandPattern } from '@dockflow/client/lib/kicad/chip-land-pattern';
-import { coax } from '@dockflow/client/lib/kicad/coax';
-import { coplanarWaveguide } from '@dockflow/client/lib/kicad/coplanar-waveguide';
-import { eSeriesFinder } from '@dockflow/client/lib/kicad/e-series-finder';
-import { electricalSpacing } from '@dockflow/client/lib/kicad/electrical-spacing';
-import { fixedRegulator } from '@dockflow/client/lib/kicad/fixed-regulator';
-import { microstrip } from '@dockflow/client/lib/kicad/microstrip';
-import { rectangularWaveguide } from '@dockflow/client/lib/kicad/rectangular-waveguide';
-import { reflection } from '@dockflow/client/lib/kicad/reflection';
-import { regulatorDivider } from '@dockflow/client/lib/kicad/regulator-divider';
-import { resistorColourDecode } from '@dockflow/client/lib/kicad/resistor-colour-decode';
-import { resistorColourEncode } from '@dockflow/client/lib/kicad/resistor-colour-encode';
-import { rfConversions } from '@dockflow/client/lib/kicad/rf-conversions';
-import { stripline } from '@dockflow/client/lib/kicad/stripline';
-import { trackCurrentCapacity } from '@dockflow/client/lib/kicad/track-current-capacity';
-import { trackWidth } from '@dockflow/client/lib/kicad/track-width';
-import { twistedPair } from '@dockflow/client/lib/kicad/twisted-pair';
-import { viaProperties } from '@dockflow/client/lib/kicad/via-properties';
+import {
+  attenuator,
+  boardProperties,
+  calculatorSummary,
+  chipLandPattern,
+  coax,
+  coplanarWaveguide,
+  electricalSpacing,
+  eSeriesFinder,
+  fixedRegulator,
+  microstrip,
+  rectangularWaveguide,
+  reflection,
+  regulatorDivider,
+  resistorColourDecode,
+  resistorColourEncode,
+  rfConversions,
+  stripline,
+  trackCurrentCapacity,
+  trackWidth,
+  twistedPair,
+  viaProperties,
+} from '@dockflow/plugin-pcb/functions/calculators';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

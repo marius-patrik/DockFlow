@@ -1,14 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { filterOutcomes } from '../../../packages/client/src/lib/cad/filter-outcomes';
-import { manufacturingFilter } from '../../../packages/client/src/lib/cad/manufacturing-filter';
-import { normalizeGenerativeStudy } from '../../../packages/client/src/lib/cad/normalize-generative-study';
-import { outcomeScatter } from '../../../packages/client/src/lib/cad/outcome-scatter';
-import { outcomeToFeatures } from '../../../packages/client/src/lib/cad/outcome-to-features';
-import { solveGenerative } from '../../../packages/client/src/lib/cad/solve-generative';
 import {
   type CadGenerativeStudy,
   defaultCadDesign,
-} from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  filterOutcomes,
+  manufacturingFilter,
+  normalizeGenerativeStudy,
+  outcomeScatter,
+  outcomeToFeatures,
+  solveGenerative,
+} from '@dockflow/plugin-cad/functions/generative';
 
 const v = [
   [0, 0, 0],

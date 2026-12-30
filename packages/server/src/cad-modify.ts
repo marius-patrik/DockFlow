@@ -1,15 +1,18 @@
-import { modifyCatalogue } from '@dockflow/client/lib/cad/modify-catalogue';
-import { resolveAlign } from '@dockflow/client/lib/cad/resolve-align';
-import { resolveCombine } from '@dockflow/client/lib/cad/resolve-combine';
-import { resolveDraft } from '@dockflow/client/lib/cad/resolve-draft';
-import { resolveMove } from '@dockflow/client/lib/cad/resolve-move';
+import {
+  modifyCatalogue,
+  resolveAlign,
+  resolveCombine,
+  resolveDraft,
+  resolveMove,
+} from '@dockflow/client/lib/cad/modify';
+import { pressPullCatalogue, resolvePressPull } from '@dockflow/client/lib/cad/press-pull';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * Draft / combine / move / align procedures (Fusion parity §4,
- * slice 31; contract .agents/notes/plans/cad-draft-combine.md): catalogue
+ * slice 31; contract .agents/plans/cad-draft-combine.md): catalogue
  * and feature resolution, plus press-pull direct-edit resolution
  * (face offset / fillet radius / hole diameter). Auto-MCP
  * (dockflow_cad_modify_*).

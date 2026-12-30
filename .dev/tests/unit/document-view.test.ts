@@ -1,19 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import { adjacentBrowseTarget } from '../../../packages/client/src/lib/document/adjacent-browse-target';
-import { browseTargets } from '../../../packages/client/src/lib/document/browse-targets';
-import { immersiveTransform } from '../../../packages/client/src/lib/document/immersive-transform';
-import { navigationSearch } from '../../../packages/client/src/lib/document/navigation-search';
-import { normalizeViewSettings } from '../../../packages/client/src/lib/document/normalize-view-settings';
-import { outlineEntries } from '../../../packages/client/src/lib/document/outline-entries';
-import { outlineLevelAfter } from '../../../packages/client/src/lib/document/outline-level-after';
-import { outlineMoveTarget } from '../../../packages/client/src/lib/document/outline-move-target';
-import { pageEstimates } from '../../../packages/client/src/lib/document/page-estimates';
-import { partOfSpeech } from '../../../packages/client/src/lib/document/part-of-speech';
-import { rulerTicks } from '../../../packages/client/src/lib/document/ruler-ticks';
-import { statusStats } from '../../../packages/client/src/lib/document/status-stats';
-import { syllableSplit } from '../../../packages/client/src/lib/document/syllable-split';
-import { visibleOutline } from '../../../packages/client/src/lib/document/visible-outline';
-import { zoomFitPercent } from '../../../packages/client/src/lib/document/zoom-fit-percent';
+import {
+  adjacentBrowseTarget,
+  browseTargets,
+  immersiveTransform,
+  navigationSearch,
+  normalizeViewSettings,
+  outlineEntries,
+  outlineLevelAfter,
+  outlineMoveTarget,
+  pageEstimates,
+  partOfSpeech,
+  rulerTicks,
+  statusStats,
+  syllableSplit,
+  visibleOutline,
+  zoomFitPercent,
+} from '@dockflow/plugin-document/functions/view';
 
 const doc = {
   type: 'doc',

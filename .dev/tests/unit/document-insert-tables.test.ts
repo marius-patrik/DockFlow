@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { autoFitColumnWidthPx } from '../../../packages/client/src/lib/document/auto-fit-column-width-px';
-import { buildEmptyTable } from '../../../packages/client/src/lib/document/build-empty-table';
-import { buildQuickTable } from '../../../packages/client/src/lib/document/build-quick-table';
-import { buildTableBlock } from '../../../packages/client/src/lib/document/build-table-block';
-import { calendarRows } from '../../../packages/client/src/lib/document/calendar-rows';
-import { QUICK_TABLES } from '../../../packages/client/src/lib/document/insert-tables';
-import { normalizeInsertTableSpec } from '../../../packages/client/src/lib/document/normalize-insert-table-spec';
-import { tableBlockToText } from '../../../packages/client/src/lib/document/table-block-to-text';
-import { textToTableRows } from '../../../packages/client/src/lib/document/text-to-table-rows';
+import {
+  autoFitColumnWidthPx,
+  buildEmptyTable,
+  buildQuickTable,
+  buildTableBlock,
+  calendarRows,
+  normalizeInsertTableSpec,
+  QUICK_TABLES,
+  tableBlockToText,
+  textToTableRows,
+} from '@dockflow/plugin-document/functions/insert-tables';
 
 describe('insert table spec', () => {
   test('defaults and clamps', () => {

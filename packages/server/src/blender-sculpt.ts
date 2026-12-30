@@ -1,11 +1,14 @@
-import { applySculptHide } from '@dockflow/client/lib/blender/apply-sculpt-hide';
-import { applySculptMaskBy } from '@dockflow/client/lib/blender/apply-sculpt-mask-by';
-import { applySculptMultiresOperator } from '@dockflow/client/lib/blender/apply-sculpt-multires-operator';
-import { applySculptTrim } from '@dockflow/client/lib/blender/apply-sculpt-trim';
-import type { BrushAsset } from '@dockflow/client/lib/blender/brush-assets';
-import { builtinBrushAssets } from '@dockflow/client/lib/blender/builtin-brush-assets';
-import { normalizeBrushAssets } from '@dockflow/client/lib/blender/normalize-brush-assets';
-import { removeBrushAsset } from '@dockflow/client/lib/blender/remove-brush-asset';
+import {
+  type BrushAsset,
+  builtinBrushAssets,
+  normalizeBrushAssets,
+  removeBrushAsset,
+  upsertBrushAsset,
+} from '@dockflow/plugin-3d/functions/brush-assets';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
+import { paintStatistics } from '@dockflow/plugin-3d/functions/paint';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import type { BlenderMesh, BlenderObject } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -19,17 +22,25 @@ import {
   type SculptMaskOperator,
   sculptStatistics,
   voxelRemesh,
-} from '@dockflow/client/lib/blender/sculpt';
-import type {
-  SculptHideOperator,
-  SculptMaskByOperator,
-  SculptTrimMode,
-} from '@dockflow/client/lib/blender/sculpt-advanced';
-import type { SculptMultiresOperator } from '@dockflow/client/lib/blender/sculpt-multires';
-import { upsertBrushAsset } from '@dockflow/client/lib/blender/upsert-brush-asset';
+} from '@dockflow/plugin-3d/functions/sculpt';
+import {
+  applySculptHide,
+  applySculptMaskBy,
+  applySculptTrim,
+  type SculptHideOperator,
+  type SculptMaskByOperator,
+  type SculptTrimMode,
+} from '@dockflow/plugin-3d/functions/sculpt-advanced';
+import {
+  applySculptMultiresOperator,
+  multiresStatistics,
+  type SculptMultiresOperator,
+} from '@dockflow/plugin-3d/functions/sculpt-multires';
+import { uvStatistics } from '@dockflow/plugin-3d/functions/uv-unwrap';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { paintBrushInput } from './blender-paint-input';
+import { loadObject, loadScene, saveDocument } from './blender-scene-store';
 import {
   sculptBrushInput,
   sculptDabInput,
@@ -40,17 +51,57 @@ import {
   sculptMaskOperatorInput,
   sculptMultiresOperatorInput,
 } from './blender-sculpt-input';
-import { editableMesh } from './editable-mesh';
-import { loadObject } from './load-object';
-import { loadScene } from './load-scene';
-import { mutateMesh } from './mutate-mesh';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
+
+/** Sculpt procedures (slice 14), spread into the blender router so
+ * they auto-project as MCP tools. Strokes/filters/remesh run
+ * server-side on the editable mesh (primitives materialise first,
+ * as with mesh operators). */
 
 export const objectRef = z.object({
   sceneId: z.number().int(),
   objectId: z.string().min(1).max(100),
 });
+
+export function editableMesh(object: BlenderObject): BlenderMesh {
+  if (object.mesh) return object.mesh;
+  if (object.kind === 'primitive' && object.primitive) {
+    object.mesh = primitiveMesh(object.primitive);
+    return object.mesh;
+  }
+  throw new TRPCError({
+    code: 'BAD_REQUEST',
+    message: 'Object has no editable mesh (convert it first)',
+  });
+}
+
+export async function mutateMesh(
+  userId: string,
+  sceneId: number,
+  objectId: string,
+  apply: (mesh: BlenderMesh) => BlenderMesh,
+) {
+  const { document, object } = await loadObject(userId, sceneId, objectId);
+  try {
+    object.mesh = apply(editableMesh(object));
+  } catch (error) {
+    if (error instanceof TRPCError) throw error;
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: error instanceof Error ? error.message : 'Sculpt operator failed',
+    });
+  }
+  const saved = await saveDocument(userId, sceneId, document);
+  return {
+    object,
+    scene: saved,
+    statistics: meshStatistics(object.mesh),
+    sculpt: sculptStatistics(object.mesh),
+    paint: paintStatistics(object.mesh),
+    multires: multiresStatistics(object.mesh),
+    uv: uvStatistics(object.mesh),
+  };
+}
 
 export const sculptProcedures = {
   sculptStroke: protectedProcedure

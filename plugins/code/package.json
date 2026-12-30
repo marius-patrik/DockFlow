@@ -1,0 +1,37 @@
+{
+  "name": "@dockflow/plugin-code",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/code-host/*": {
+      "types": "./components/code-host/*.ts",
+      "default": "./components/code-host/*.ts"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
+  }
+}

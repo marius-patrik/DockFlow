@@ -1,23 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import { autoFitColumnWidths } from '../../../packages/client/src/lib/document/auto-fit-column-widths';
-import { columnLetters } from '../../../packages/client/src/lib/document/column-letters';
-import { deleteCells } from '../../../packages/client/src/lib/document/delete-cells';
-import { deleteColumns } from '../../../packages/client/src/lib/document/delete-columns';
-import { deleteRows } from '../../../packages/client/src/lib/document/delete-rows';
-import { distributeColumnWidths } from '../../../packages/client/src/lib/document/distribute-column-widths';
-import { evaluateTableFormula } from '../../../packages/client/src/lib/document/evaluate-table-formula';
-import { insertCells } from '../../../packages/client/src/lib/document/insert-cells';
-import { insertColumns } from '../../../packages/client/src/lib/document/insert-columns';
-import { insertRows } from '../../../packages/client/src/lib/document/insert-rows';
-import { mergeCells } from '../../../packages/client/src/lib/document/merge-cells';
-import { normalizeGrid } from '../../../packages/client/src/lib/document/normalize-grid';
-import { normalizeTableProperties } from '../../../packages/client/src/lib/document/normalize-table-properties';
-import { parseCellReference } from '../../../packages/client/src/lib/document/parse-cell-reference';
-import { resolveTableStyle } from '../../../packages/client/src/lib/document/resolve-table-style';
-import { sortTable } from '../../../packages/client/src/lib/document/sort-table';
-import { splitCell } from '../../../packages/client/src/lib/document/split-cell';
-import { splitTableAtRow } from '../../../packages/client/src/lib/document/split-table-at-row';
-import { TABLE_STYLES } from '../../../packages/client/src/lib/document/tables';
+import {
+  autoFitColumnWidths,
+  columnLetters,
+  deleteCells,
+  deleteColumns,
+  deleteRows,
+  distributeColumnWidths,
+  evaluateTableFormula,
+  insertCells,
+  insertColumns,
+  insertRows,
+  mergeCells,
+  normalizeGrid,
+  normalizeTableProperties,
+  parseCellReference,
+  resolveTableStyle,
+  sortTable,
+  splitCell,
+  splitTableAtRow,
+  TABLE_STYLES,
+  tableStyleGallery,
+} from '../../../packages/client/src/lib/document/tables';
 
 const grid = () =>
   normalizeGrid([

@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { emptyBoard, netIdFor } from '../../../packages/client/src/lib/kicad/board';
+import { runDrcFull } from '../../../packages/client/src/lib/kicad/board-drc';
+import {
+  defaultBoardDesignSetup,
+  defaultNetClass,
+} from '../../../packages/client/src/lib/kicad/board-setup';
 import {
   CUSTOM_RULES_EXAMPLE,
   compileCondition,
@@ -11,9 +16,6 @@ import {
   serializeCustomRules,
   uncoupledLengthMm,
 } from '../../../packages/client/src/lib/kicad/custom-rules';
-import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/default-board-design-setup';
-import { defaultNetClass } from '../../../packages/client/src/lib/kicad/default-net-class';
-import { runDrcFull } from '../../../packages/client/src/lib/kicad/run-drc-full';
 
 const HV = `(version 1)
 # high voltage separation
@@ -482,11 +484,7 @@ describe('kicad custom rules condition parity: A/B compare, wildcards, aliases',
       { uuid: 's1', start: [10, 10], end: [30, 10], width: 0.25, layer: 'F.Cu', netId: gnd },
       { uuid: 's2', start: [10, 10.6], end: [30, 10.6], width: 0.25, layer: 'F.Cu', netId: gnd },
     );
-    const sameMessages = runDrcFull(same, setup)
-      .map((marker) => marker.message)
-      .join('\n');
-    expect(sameMessages).not.toContain('diff net gap');
-    expect(sameMessages).not.toContain('usb width');
+    expect(runDrcFull(same, setup).map((marker) => marker.message)).toEqual([]);
   });
 });
 

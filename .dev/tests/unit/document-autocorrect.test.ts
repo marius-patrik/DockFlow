@@ -1,17 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { autoCorrectBeforeCursor } from '../../../packages/client/src/lib/document/auto-correct-before-cursor';
-import { autoCorrectText } from '../../../packages/client/src/lib/document/auto-correct-text';
-import { autoFormatBlock } from '../../../packages/client/src/lib/document/auto-format-block';
-import { DEFAULT_AUTOCORRECT_OPTIONS } from '../../../packages/client/src/lib/document/autocorrect';
-import { correctWord } from '../../../packages/client/src/lib/document/correct-word';
-import { expandAutoText } from '../../../packages/client/src/lib/document/expand-auto-text';
-import { extendRangeAt } from '../../../packages/client/src/lib/document/extend-range-at';
-import { formattingSignature } from '../../../packages/client/src/lib/document/formatting-signature';
-import { isSentenceStart } from '../../../packages/client/src/lib/document/is-sentence-start';
-import { normalizeAutoCorrectOptions } from '../../../packages/client/src/lib/document/normalize-auto-correct-options';
-import { paragraphRangeAt } from '../../../packages/client/src/lib/document/paragraph-range-at';
-import { sentenceRangeAt } from '../../../packages/client/src/lib/document/sentence-range-at';
-import { wordRangeAt } from '../../../packages/client/src/lib/document/word-range-at';
+import {
+  autoCorrectBeforeCursor,
+  autoCorrectText,
+  autoFormatBlock,
+  correctWord,
+  DEFAULT_AUTOCORRECT_OPTIONS,
+  expandAutoText,
+  extendRangeAt,
+  formattingSignature,
+  isSentenceStart,
+  normalizeAutoCorrectOptions,
+  paragraphRangeAt,
+  sentenceRangeAt,
+  wordRangeAt,
+} from '@dockflow/plugin-document/functions/autocorrect';
 
 const options = DEFAULT_AUTOCORRECT_OPTIONS;
 

@@ -1,42 +1,48 @@
-import { applyBrowserOp } from '@dockflow/client/lib/cad/apply-browser-op';
-import { applyCloseChoice } from '@dockflow/client/lib/cad/apply-close-choice';
-import { applyNamedViewOp } from '@dockflow/client/lib/cad/apply-named-view-op';
-import { applySelectionSetOp } from '@dockflow/client/lib/cad/apply-selection-set-op';
-import { applyVisibilityOp } from '@dockflow/client/lib/cad/apply-visibility-op';
-import { browserTree } from '@dockflow/client/lib/cad/browser-tree';
-import { closeDesignDecision } from '@dockflow/client/lib/cad/close-design-decision';
-import { curvatureComb } from '@dockflow/client/lib/cad/curvature-comb';
-import { cycleColour } from '@dockflow/client/lib/cad/cycle-colour';
-import { explodedOffsets } from '@dockflow/client/lib/cad/exploded-offsets';
-import { fitPose } from '@dockflow/client/lib/cad/fit-pose';
-import { focalToFov } from '@dockflow/client/lib/cad/focal-to-fov';
-import { gridSpacingForDistance } from '@dockflow/client/lib/cad/grid-spacing-for-distance';
-import { hoverTooltip } from '@dockflow/client/lib/cad/hover-tooltip';
-import { inspectMesh } from '@dockflow/client/lib/cad/inspect-mesh';
-import { lassoSelect } from '@dockflow/client/lib/cad/lasso-select';
-import { lookAtPose } from '@dockflow/client/lib/cad/look-at-pose';
-import { markingMenu } from '@dockflow/client/lib/cad/marking-menu';
-import { measureAngle } from '@dockflow/client/lib/cad/measure-angle';
-import { measureDistance } from '@dockflow/client/lib/cad/measure-distance';
-import { meshBounds } from '@dockflow/client/lib/cad/mesh-bounds';
-import { minDistanceBetween } from '@dockflow/client/lib/cad/min-distance-between';
-import { normalizeCadViewport } from '@dockflow/client/lib/cad/normalize-cad-viewport';
-import { paintSelect } from '@dockflow/client/lib/cad/paint-select';
-import { searchCadCommands } from '@dockflow/client/lib/cad/search-cad-commands';
-import { sectionAnalysis } from '@dockflow/client/lib/cad/section-analysis';
-import { shortcutBarCommands } from '@dockflow/client/lib/cad/shortcut-bar-commands';
-import { spaceMouseStatus } from '@dockflow/client/lib/cad/space-mouse-status';
-import { standardViewPose } from '@dockflow/client/lib/cad/standard-view-pose';
-import { undercutAnalysis } from '@dockflow/client/lib/cad/undercut-analysis';
-import { vertexCurvature } from '@dockflow/client/lib/cad/vertex-curvature';
-import { viewCubePose } from '@dockflow/client/lib/cad/view-cube-pose';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
+  explodedTweakCatalogue,
+  resolveExplodedTweaks,
+} from '@dockflow/client/lib/cad/exploded-tweak';
+import {
+  applyNamedViewOp,
+  applySelectionSetOp,
+  applyVisibilityOp,
   CAD_DISPLAY_STYLES,
   CAD_SELECTION_FILTERS,
   CAD_STANDARD_VIEWS,
-} from '@dockflow/client/lib/cad/viewport';
-import { zebraBands } from '@dockflow/client/lib/cad/zebra-bands';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+  cycleColour,
+  fitPose,
+  focalToFov,
+  gridSpacingForDistance,
+  inspectMesh,
+  lookAtPose,
+  measureAngle,
+  measureDistance,
+  meshBounds,
+  minDistanceBetween,
+  normalizeCadViewport,
+  sectionAnalysis,
+  standardViewPose,
+  viewCubePose,
+} from '@dockflow/plugin-cad/functions/viewport';
+import {
+  applyBrowserOp,
+  applyCloseChoice,
+  browserTree,
+  closeDesignDecision,
+  curvatureComb,
+  explodedOffsets,
+  hoverTooltip,
+  lassoSelect,
+  markingMenu,
+  paintSelect,
+  searchCadCommands,
+  shortcutBarCommands,
+  spaceMouseStatus,
+  undercutAnalysis,
+  vertexCurvature,
+  zebraBands,
+} from '@dockflow/plugin-cad/functions/viewport-interaction';
 import { z } from 'zod';
 import { designInput, num, viewportInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';

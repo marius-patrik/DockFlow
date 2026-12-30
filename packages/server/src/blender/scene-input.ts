@@ -1,10 +1,13 @@
-import { evaluateCurveMesh } from '@dockflow/client/lib/blender/evaluate-curve-mesh';
-import { evaluateMetaballFamilyMesh } from '@dockflow/client/lib/blender/evaluate-metaball-family-mesh';
-import { evaluatePointCloudMesh } from '@dockflow/client/lib/blender/evaluate-point-cloud-mesh';
-import { evaluateSurfaceMesh } from '@dockflow/client/lib/blender/evaluate-surface-mesh';
-import { evaluateVolumeMesh } from '@dockflow/client/lib/blender/evaluate-volume-mesh';
-import { primitiveMesh } from '@dockflow/client/lib/blender/primitive-mesh';
-import type { BlenderObject, BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import { evaluateCurveMesh } from '@dockflow/plugin-3d/functions/evaluate-curve';
+import { evaluateMetaballFamilyMesh } from '@dockflow/plugin-3d/functions/evaluate-metaball';
+import { evaluatePointCloudMesh } from '@dockflow/plugin-3d/functions/evaluate-point-cloud';
+import { evaluateSurfaceMesh } from '@dockflow/plugin-3d/functions/evaluate-surface';
+import { evaluateVolumeMesh } from '@dockflow/plugin-3d/functions/evaluate-volume';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import type {
+  BlenderObject,
+  BlenderSceneDocument,
+} from '@dockflow/plugin-3d/functions/scene-types';
 import { z } from 'zod';
 import { animationInput } from '../blender-animation';
 import { armatureInput } from '../blender-armature';

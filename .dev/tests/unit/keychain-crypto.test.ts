@@ -22,8 +22,8 @@ import {
   unlockVault,
   unlockVaultWithRecoveryKey,
   utf8,
-} from '../../../packages/client/src/lib/keychain-crypto';
-import type { KdfParams, LoginPayload } from '../../../packages/client/src/lib/keychain-types';
+} from '@dockflow/plugin-keychain/functions/keychain-crypto';
+import type { KdfParams, LoginPayload } from '@dockflow/plugin-keychain/functions/keychain-types';
 
 /** Cheap Argon2id so the suite stays fast; production params are stronger. */
 const CHEAP_KDF: KdfParams = {

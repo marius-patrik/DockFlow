@@ -1,21 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { applyLatticeOperator } from '../../../packages/client/src/lib/blender/apply-lattice-operator';
-import { defaultLattice } from '../../../packages/client/src/lib/blender/default-lattice';
-import { evaluateLatticePoint } from '../../../packages/client/src/lib/blender/evaluate-lattice-point';
-import { evaluateModifiers } from '../../../packages/client/src/lib/blender/evaluate-modifiers';
-import { inverseTransformPoint } from '../../../packages/client/src/lib/blender/inverse-transform-point';
-import { latticeAxisWeights } from '../../../packages/client/src/lib/blender/lattice-axis-weights';
-import { latticeDeformMesh } from '../../../packages/client/src/lib/blender/lattice-deform-mesh';
-import { latticePointIndex } from '../../../packages/client/src/lib/blender/lattice-point-index';
-import { latticeStatistics } from '../../../packages/client/src/lib/blender/lattice-statistics';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import {
+  applyLatticeOperator,
+  defaultLattice,
+  evaluateLatticePoint,
+  inverseTransformPoint,
+  latticeAxisWeights,
+  latticeDeformMesh,
+  latticePointIndex,
+  latticeStatistics,
+  transformPoint,
+} from '@dockflow/plugin-3d/functions/evaluate-lattice';
+import { evaluateModifiers } from '@dockflow/plugin-3d/functions/evaluate-modifiers';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import type {
   BlenderLattice,
   BlenderObject,
   LatticeInterpolation,
   Vec3,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { transformPoint } from '../../../packages/client/src/lib/blender/transform-point';
+} from '@dockflow/plugin-3d/functions/scene-types';
 
 const close = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) < eps;
 const vecClose = (a: Vec3, b: Vec3, eps = 1e-9) =>

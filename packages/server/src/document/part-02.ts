@@ -1,43 +1,48 @@
 /** document router procedures, part 2 of 3 — merged by ../document.ts. */
 import { readFile, stat } from 'node:fs/promises';
-import { applyXmlMapping } from '@dockflow/client/lib/document/apply-xml-mapping';
-import { autoFitColumnWidths } from '@dockflow/client/lib/document/auto-fit-column-widths';
-import { buildCoverPage } from '@dockflow/client/lib/document/build-cover-page';
-import { buildEmptyTable } from '@dockflow/client/lib/document/build-empty-table';
-import { buildQuickTable } from '@dockflow/client/lib/document/build-quick-table';
-import { buildTableBlock } from '@dockflow/client/lib/document/build-table-block';
-import { canEditContentControl } from '@dockflow/client/lib/document/can-edit-content-control';
-import { canEditLegacyFormField } from '@dockflow/client/lib/document/can-edit-legacy-form-field';
 import {
   CHART_CATEGORIES,
   CHART_COLOUR_SCHEMES,
   CHART_QUICK_LAYOUTS,
   CHART_STYLES,
   CHART_TYPES,
+  chartDataToText,
+  chartToText,
+  normalizeChart,
+  parseChartDataText,
 } from '@dockflow/client/lib/document/chart';
-import { chartDataToText } from '@dockflow/client/lib/document/chart-data-to-text';
 import { chartSvg } from '@dockflow/client/lib/document/chart-svg';
-import { chartToText } from '@dockflow/client/lib/document/chart-to-text';
-import { collectContentControls } from '@dockflow/client/lib/document/collect-content-controls';
-import { collectCrossReferenceTargets } from '@dockflow/client/lib/document/collect-cross-reference-targets';
-import { contentControlCatalogue } from '@dockflow/client/lib/document/content-control-catalogue';
-import { crossReferenceDisplay } from '@dockflow/client/lib/document/cross-reference-display';
-import { deleteCells } from '@dockflow/client/lib/document/delete-cells';
-import { deleteColumns } from '@dockflow/client/lib/document/delete-columns';
-import { deleteRows } from '@dockflow/client/lib/document/delete-rows';
-import { distributeColumnWidths } from '@dockflow/client/lib/document/distribute-column-widths';
-import { evaluateTableFormula } from '@dockflow/client/lib/document/evaluate-table-formula';
+import {
+  applyXmlMapping,
+  canEditContentControl,
+  canEditLegacyFormField,
+  collectContentControls,
+  contentControlCatalogue,
+  normalizeContentControl,
+  validateContentControl,
+} from '@dockflow/client/lib/document/content-controls';
 import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
+  headerFooterTypst,
+  normalizeHeaderFooter,
   PAGE_NUMBER_GALLERY,
+  resolveHeaderFooter,
 } from '@dockflow/client/lib/document/header-footer';
-import { headerFooterTypst } from '@dockflow/client/lib/document/header-footer-typst';
-import { insertCells } from '@dockflow/client/lib/document/insert-cells';
-import { insertColumns } from '@dockflow/client/lib/document/insert-columns';
-import { COVER_TEMPLATES } from '@dockflow/client/lib/document/insert-pages';
-import { insertRows } from '@dockflow/client/lib/document/insert-rows';
-import { QUICK_TABLES } from '@dockflow/client/lib/document/insert-tables';
+import {
+  buildCoverPage,
+  COVER_TEMPLATES,
+  normalizeCoverProperties,
+} from '@dockflow/client/lib/document/insert-pages';
+import {
+  buildEmptyTable,
+  buildQuickTable,
+  buildTableBlock,
+  normalizeInsertTableSpec,
+  QUICK_TABLES,
+  tableBlockToText,
+  textToTableRows,
+} from '@dockflow/client/lib/document/insert-tables';
 import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
@@ -60,30 +65,29 @@ import {
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
 } from '@dockflow/client/lib/document/insert-text';
-import { CROSS_REFERENCE_MODES, HYPERLINK_KINDS } from '@dockflow/client/lib/document/links';
-import { mergeCells } from '@dockflow/client/lib/document/merge-cells';
-import { normalizeChart } from '@dockflow/client/lib/document/normalize-chart';
-import { normalizeContentControl } from '@dockflow/client/lib/document/normalize-content-control';
-import { normalizeCoverProperties } from '@dockflow/client/lib/document/normalize-cover-properties';
-import { normalizeDocumentShape } from '@dockflow/client/lib/document/normalize-document-shape';
-import { normalizeGrid } from '@dockflow/client/lib/document/normalize-grid';
-import { normalizeHeaderFooter } from '@dockflow/client/lib/document/normalize-header-footer';
-import { normalizeHyperlink } from '@dockflow/client/lib/document/normalize-hyperlink';
-import { normalizeInsertTableSpec } from '@dockflow/client/lib/document/normalize-insert-table-spec';
-import { normalizePictureFormat } from '@dockflow/client/lib/document/normalize-picture-format';
-import { normalizeProtect } from '@dockflow/client/lib/document/normalize-protect';
-import { normalizeTableProperties } from '@dockflow/client/lib/document/normalize-table-properties';
-import { parseChartDataText } from '@dockflow/client/lib/document/parse-chart-data-text';
-import { PICTURE_FORMATS } from '@dockflow/client/lib/document/picture-format';
-import { resolveHeaderFooter } from '@dockflow/client/lib/document/resolve-header-footer';
-import { resolveTableStyle } from '@dockflow/client/lib/document/resolve-table-style';
-import { searchIcons } from '@dockflow/client/lib/document/search-icons';
-import { shapeSvg } from '@dockflow/client/lib/document/shape-svg';
+import {
+  CROSS_REFERENCE_MODES,
+  crossReferenceDisplay,
+  HYPERLINK_KINDS,
+  normalizeHyperlink,
+  sortBookmarks,
+  suggestBookmarkName,
+  validateBookmarkName,
+} from '@dockflow/client/lib/document/links';
+import {
+  normalizePictureFormat,
+  PICTURE_FORMATS,
+} from '@dockflow/client/lib/document/picture-format';
+import { collectAllCrossReferenceTargets } from '@dockflow/client/lib/document/references';
+import { normalizeProtect } from '@dockflow/client/lib/document/review';
 import {
   ICON_CATALOGUE,
+  normalizeDocumentShape,
   SHAPE_CATALOGUE,
   SHAPE_CATEGORIES,
   SHAPE_STYLES,
+  searchIcons,
+  shapeSvg,
 } from '@dockflow/client/lib/document/shapes';
 import {
   normalizeSmartArt,
@@ -95,11 +99,6 @@ import {
   smartArtToShapes,
   smartArtToText,
 } from '@dockflow/client/lib/document/smartart';
-import { sortBookmarks } from '@dockflow/client/lib/document/sort-bookmarks';
-import { sortTable } from '@dockflow/client/lib/document/sort-table';
-import { splitCell } from '@dockflow/client/lib/document/split-cell';
-import { splitTableAtRow } from '@dockflow/client/lib/document/split-table-at-row';
-import { suggestBookmarkName } from '@dockflow/client/lib/document/suggest-bookmark-name';
 import {
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,
@@ -113,22 +112,35 @@ import {
   searchEmoji,
   searchSymbols,
 } from '@dockflow/client/lib/document/symbols';
-import { tableBlockToText } from '@dockflow/client/lib/document/table-block-to-text';
-import { TABLE_STYLES } from '@dockflow/client/lib/document/tables';
-import { textToTableRows } from '@dockflow/client/lib/document/text-to-table-rows';
-import { validateBookmarkName } from '@dockflow/client/lib/document/validate-bookmark-name';
-import { validateContentControl } from '@dockflow/client/lib/document/validate-content-control';
+import {
+  autoFitColumnWidths,
+  deleteCells,
+  deleteColumns,
+  deleteRows,
+  distributeColumnWidths,
+  evaluateTableFormula,
+  insertCells,
+  insertColumns,
+  insertRows,
+  mergeCells,
+  normalizeGrid,
+  normalizeTableProperties,
+  resolveTableStyle,
+  sortTable,
+  splitCell,
+  splitTableAtRow,
+  TABLE_STYLES,
+} from '@dockflow/client/lib/document/tables';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
-import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { preparePicture } from '../document-picture';
 import { hostProcedure, protectedProcedure, t } from '../procedure';
-import { resolveWorkspacePath } from '../resolve-workspace-path';
+import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 
 export const documentProceduresPart02 = {
-  /** Content controls (.agents/notes/requirements/document-content-controls.md); pure. */
+  /** Content controls (.agents/requirements/document-content-controls.md); pure. */
   contentControls: t.router({
     catalogue: protectedProcedure.query(() => contentControlCatalogue()),
     normalize: protectedProcedure
@@ -174,7 +186,7 @@ export const documentProceduresPart02 = {
         };
       }),
   }),
-  /** Insert > Pages cover gallery (.agents/notes/requirements/document-insert-pages.md). */
+  /** Insert > Pages cover gallery (.agents/requirements/document-insert-pages.md). */
   insert: t.router({
     coverTemplates: protectedProcedure.query(() => COVER_TEMPLATES),
     coverPage: protectedProcedure
@@ -205,7 +217,7 @@ export const documentProceduresPart02 = {
         );
         return { properties, blocks: buildCoverPage(input.templateId, properties) };
       }),
-    /** Insert > Tables (.agents/notes/requirements/document-insert-tables.md). */
+    /** Insert > Tables (.agents/requirements/document-insert-tables.md). */
     table: protectedProcedure
       .input(
         z.object({
@@ -246,7 +258,7 @@ export const documentProceduresPart02 = {
           autoFit: 'window',
         }),
       })),
-    /** Insert > Illustrations > Pictures (.agents/notes/requirements/document-insert-pictures.md). */
+    /** Insert > Illustrations > Pictures (.agents/requirements/document-insert-pictures.md). */
     pictureFormats: protectedProcedure.query(() => PICTURE_FORMATS),
     picturePrepare: protectedProcedure
       .input(
@@ -275,7 +287,7 @@ export const documentProceduresPart02 = {
     pictureFormat: protectedProcedure
       .input(z.object({ format: z.unknown() }))
       .mutation(({ input }) => ({ format: normalizePictureFormat(input.format) })),
-    /** Insert > Links (.agents/notes/requirements/document-links.md). */
+    /** Insert > Links (.agents/requirements/document-links.md). */
     hyperlink: protectedProcedure
       .input(
         z.object({
@@ -332,7 +344,7 @@ export const documentProceduresPart02 = {
           })),
         };
       }),
-    /** Insert > Illustrations > Shapes & Icons (.agents/notes/requirements/document-shapes-icons.md). */
+    /** Insert > Illustrations > Shapes & Icons (.agents/requirements/document-shapes-icons.md). */
     shapeCatalogue: protectedProcedure.query(() => ({
       categories: SHAPE_CATEGORIES,
       shapes: SHAPE_CATALOGUE,
@@ -349,7 +361,7 @@ export const documentProceduresPart02 = {
     icons: protectedProcedure
       .input(z.object({ query: z.string().max(200).optional() }))
       .query(({ input }) => ({ icons: searchIcons(input.query ?? '') })),
-    /** Insert > Illustrations > SmartArt (.agents/notes/requirements/document-smartart.md). */
+    /** Insert > Illustrations > SmartArt (.agents/requirements/document-smartart.md). */
     smartArtCatalogue: protectedProcedure.query(() => ({
       categories: SMARTART_CATEGORIES,
       layouts: SMARTART_LAYOUTS,
@@ -370,7 +382,7 @@ export const documentProceduresPart02 = {
           shapes: smartArtToShapes(smartart),
         };
       }),
-    /** Insert > Illustrations > Charts (.agents/notes/requirements/document-charts.md). */
+    /** Insert > Illustrations > Charts (.agents/requirements/document-charts.md). */
     chartCatalogue: protectedProcedure.query(() => ({
       categories: CHART_CATEGORIES,
       types: CHART_TYPES,
@@ -426,7 +438,7 @@ export const documentProceduresPart02 = {
         const refreshed = normalizeChart({ ...chart, ...parsed, hiddenCategories: [] });
         return { chart: refreshed, svg: chartSvg(refreshed), source: rel };
       }),
-    /** Insert > Header & Footer (.agents/notes/requirements/document-header-footer.md). */
+    /** Insert > Header & Footer (.agents/requirements/document-header-footer.md). */
     headerFooterCatalogue: protectedProcedure.query(() => ({
       headers: HEADER_GALLERY,
       footers: FOOTER_GALLERY,
@@ -458,7 +470,7 @@ export const documentProceduresPart02 = {
           typst: headerFooterTypst(config, (text) => text),
         };
       }),
-    /** Insert > Text (.agents/notes/requirements/document-insert-text.md). */
+    /** Insert > Text (.agents/requirements/document-insert-text.md). */
     textCatalogue: protectedProcedure.query(() => ({
       textBoxes: TEXT_BOX_GALLERY,
       wordArt: WORDART_GALLERY,
@@ -556,7 +568,7 @@ export const documentProceduresPart02 = {
           })),
         };
       }),
-    /** Insert > Symbols (.agents/notes/requirements/document-symbols.md). */
+    /** Insert > Symbols (.agents/requirements/document-symbols.md). */
     symbolCatalogue: protectedProcedure.query(() => ({
       fonts: SYMBOL_FONTS,
       subsets: SYMBOL_SUBSETS,
@@ -616,7 +628,7 @@ export const documentProceduresPart02 = {
         ),
       })),
   }),
-  /** Tables full feature set (.agents/notes/requirements/document-tables.md). */
+  /** Tables full feature set (.agents/requirements/document-tables.md). */
   tables: t.router({
     styles: protectedProcedure.query(() => TABLE_STYLES),
     properties: protectedProcedure

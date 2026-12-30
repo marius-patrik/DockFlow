@@ -1,28 +1,31 @@
 import { describe, expect, test } from 'bun:test';
-import { applyImageOperator } from '../../../packages/client/src/lib/blender/apply-image-operator';
-import { applyPaintSlotOperator } from '../../../packages/client/src/lib/blender/apply-paint-slot-operator';
-import { applyShaderNodeOperator } from '../../../packages/client/src/lib/blender/apply-shader-node-operator';
-import { applySlotOperator } from '../../../packages/client/src/lib/blender/apply-slot-operator';
-import { compositePaintChannel } from '../../../packages/client/src/lib/blender/composite-paint-channel';
-import { defaultImage } from '../../../packages/client/src/lib/blender/default-image';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/default-material';
-import { defaultShaderTree } from '../../../packages/client/src/lib/blender/default-shader-tree';
-import { evaluateShaderTree } from '../../../packages/client/src/lib/blender/evaluate-shader-tree';
-import { exportGltf } from '../../../packages/client/src/lib/blender/export-gltf';
-import { imagePixels } from '../../../packages/client/src/lib/blender/image-pixels';
-import { imageStatistics } from '../../../packages/client/src/lib/blender/image-statistics';
-import { normalizeImages } from '../../../packages/client/src/lib/blender/normalize-images';
-import { paintTextureStroke } from '../../../packages/client/src/lib/blender/paint-texture-stroke';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
-import { sampleEnvironment } from '../../../packages/client/src/lib/blender/sample-environment';
-import { sampleImage } from '../../../packages/client/src/lib/blender/sample-image';
-import { samplePaintChannel } from '../../../packages/client/src/lib/blender/sample-paint-channel';
+import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
+import {
+  applyImageOperator,
+  applyPaintSlotOperator,
+  compositePaintChannel,
+  defaultImage,
+  imagePixels,
+  imageStatistics,
+  normalizeImages,
+  paintTextureStroke,
+  sampleEnvironment,
+  sampleImage,
+  samplePaintChannel,
+  setImagePixels,
+} from '@dockflow/plugin-3d/functions/images';
+import { applySlotOperator, defaultMaterial } from '@dockflow/plugin-3d/functions/materials';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
   identityTransform,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { setImagePixels } from '../../../packages/client/src/lib/blender/set-image-pixels';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { evaluateShaderTree } from '@dockflow/plugin-3d/functions/shader-evaluate';
+import {
+  applyShaderNodeOperator,
+  defaultShaderTree,
+} from '@dockflow/plugin-3d/functions/shader-nodes';
 
 function docWithMaterial(): BlenderSceneDocument {
   const doc = defaultSceneDocument();

@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { cloneCommands } from '../../../packages/client/src/lib/clone-commands';
-import { filePermalink } from '../../../packages/client/src/lib/file-permalink';
-import { filePreviewKind } from '../../../packages/client/src/lib/file-preview-kind';
-import { languageColor } from '../../../packages/client/src/lib/language-color';
-import { languageShares } from '../../../packages/client/src/lib/language-shares';
-import { monacoLanguageForPath } from '../../../packages/client/src/lib/monaco-language-for-path';
-import { parseDelimited } from '../../../packages/client/src/lib/parse-delimited';
-import { parseNotebook } from '../../../packages/client/src/lib/parse-notebook';
-import { rawFileUrl } from '../../../packages/client/src/lib/raw-file-url';
+import {
+  cloneCommands,
+  filePermalink,
+  filePreviewKind,
+  languageColor,
+  languageShares,
+  monacoLanguageForPath,
+  parseDelimited,
+  parseNotebook,
+  rawFileUrl,
+} from '../../../plugins/forge/functions/github-code';
 
 describe('github code helpers', () => {
   test('language detection by extension and filename', () => {

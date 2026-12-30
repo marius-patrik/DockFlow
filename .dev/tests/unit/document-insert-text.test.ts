@@ -28,7 +28,7 @@ import {
   textObjectSvg,
   upsertBuildingBlock,
   WORDART_GALLERY,
-} from '@/lib/document/insert-text';
+} from '@dockflow/plugin-document/functions/insert-text';
 
 describe('text object normalisation + galleries', () => {
   test('junk enums fall back, geometry clamps, colours validate', () => {

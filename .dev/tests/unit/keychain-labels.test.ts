@@ -1,8 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { EditField } from '../../../packages/client/src/components/keychain/edit-field';
-import { EditTextArea } from '../../../packages/client/src/components/keychain/edit-text-area';
+import { EditField, EditTextArea } from '../../../plugins/keychain/components/fields';
 
 /**
  * Keychain label association: every visible label names its control.

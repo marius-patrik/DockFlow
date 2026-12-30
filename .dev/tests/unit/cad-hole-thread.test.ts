@@ -1,8 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import { holeThreadCatalogue } from '../../../packages/client/src/lib/cad/hole-thread-catalogue';
-import { resolveHolePlan } from '../../../packages/client/src/lib/cad/resolve-hole-plan';
-import { resolveThread } from '../../../packages/client/src/lib/cad/resolve-thread';
-import { threadCallout } from '../../../packages/client/src/lib/cad/thread-callout';
+import {
+  holeThreadCatalogue,
+  resolveHolePlan,
+  resolveThread,
+  threadCallout,
+} from '@dockflow/plugin-cad/functions/hole-thread';
 
 describe('cad hole-thread engine (slice 28)', () => {
   test('ISO metric resolution: M6 tap drill, minor, clearance', () => {

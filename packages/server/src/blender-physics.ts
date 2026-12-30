@@ -1,13 +1,14 @@
-import { applyPhysicsOperator } from '@dockflow/client/lib/blender/apply-physics-operator';
-import { evaluatePhysics } from '@dockflow/client/lib/blender/evaluate-physics';
-import { normalizePhysics } from '@dockflow/client/lib/blender/normalize-physics';
-import { PHYSICS_CATALOGUE } from '@dockflow/client/lib/blender/physics';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import {
+  applyPhysicsOperator,
+  evaluatePhysics,
+  normalizePhysics,
+  PHYSICS_CATALOGUE,
+} from '@dockflow/plugin-3d/functions/physics';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene } from './load-scene';
+import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Physics procedures (slice 29), spread into the blender router
  * so they auto-project as MCP tools. */

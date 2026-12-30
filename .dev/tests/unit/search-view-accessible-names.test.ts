@@ -5,7 +5,7 @@ import { tsStructure } from '../../scripts/ts-structure';
 
 const view = tsStructure(
   readFileSync(
-    path.join(import.meta.dir, '../../../packages/client/src/components/SearchView.tsx'),
+    path.join(import.meta.dir, '../../../plugins/explorer/components/SearchView.tsx'),
     'utf8',
   ),
 );

@@ -32,6 +32,7 @@ export function TypeShapeSection({
   onDone: () => void;
 }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const onSuccess = { onSuccess: onDone };
   const addText = useMutation(trpc.image.addTextLayer.mutationOptions(onSuccess));
   const updateText = useMutation(trpc.image.updateText.mutationOptions(onSuccess));

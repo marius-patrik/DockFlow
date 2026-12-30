@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { applyReplacement } from '../../../packages/client/src/lib/workspace-search/apply-replacement';
-import { groupSearchResults } from '../../../packages/client/src/lib/workspace-search/group-search-results';
-import { highlightSegments } from '../../../packages/client/src/lib/workspace-search/highlight-segments';
-import { parseGlobList } from '../../../packages/client/src/lib/workspace-search/parse-glob-list';
+import { applyReplacement } from '../../../plugins/explorer/functions/workspace-search/apply-replacement';
+import { groupSearchResults } from '../../../plugins/explorer/functions/workspace-search/group-search-results';
+import { highlightSegments } from '../../../plugins/explorer/functions/workspace-search/highlight-segments';
+import { parseGlobList } from '../../../plugins/explorer/functions/workspace-search/parse-glob-list';
 
 describe('parseGlobList', () => {
   test('splits commas but keeps brace groups together', () => {
@@ -66,10 +66,10 @@ describe('highlightSegments', () => {
   });
 });
 
-import { applyReplacementOnLine } from '../../../packages/client/src/lib/workspace-search/apply-replacement-on-line';
-import { effectiveCaseSensitive } from '../../../packages/client/src/lib/workspace-search/effective-case-sensitive';
-import { filterOpenEditors } from '../../../packages/client/src/lib/workspace-search/filter-open-editors';
-import { resolveSearchSettings } from '../../../packages/client/src/lib/workspace-search/resolve-search-settings';
+import { applyReplacementOnLine } from '../../../plugins/explorer/functions/workspace-search/apply-replacement-on-line';
+import { effectiveCaseSensitive } from '../../../plugins/explorer/functions/workspace-search/effective-case-sensitive';
+import { filterOpenEditors } from '../../../plugins/explorer/functions/workspace-search/filter-open-editors';
+import { resolveSearchSettings } from '../../../plugins/explorer/functions/workspace-search/resolve-search-settings';
 
 describe('resolveSearchSettings', () => {
   test('stock defaults and junk tolerance', () => {
@@ -140,11 +140,11 @@ describe('filterOpenEditors', () => {
   });
 });
 
-import { findMatchRanges } from '../../../packages/client/src/lib/workspace-search/find-match-ranges';
-import { normalizeSearchEditorSpec } from '../../../packages/client/src/lib/workspace-search/normalize-search-editor-spec';
-import { parseRemoteSearchOutput } from '../../../packages/client/src/lib/workspace-search/parse-remote-search-output';
-import { parseRipgrepSearchOutput } from '../../../packages/client/src/lib/workspace-search/parse-ripgrep-search-output';
-import { searchEditorTitle } from '../../../packages/client/src/lib/workspace-search/search-editor-title';
+import { findMatchRanges } from '../../../plugins/explorer/functions/workspace-search/find-match-ranges';
+import { normalizeSearchEditorSpec } from '../../../plugins/explorer/functions/workspace-search/normalize-search-editor-spec';
+import { parseRemoteSearchOutput } from '../../../plugins/explorer/functions/workspace-search/parse-remote-search-output';
+import { parseRipgrepSearchOutput } from '../../../plugins/explorer/functions/workspace-search/parse-ripgrep-search-output';
+import { searchEditorTitle } from '../../../plugins/explorer/functions/workspace-search/search-editor-title';
 
 describe('search editor spec', () => {
   test('junk becomes a blank editor, context clamps', () => {

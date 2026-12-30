@@ -1,10 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultDependabotConfig } from '../../../packages/client/src/lib/default-dependabot-config';
-import { mapBypassRequest } from '../../../packages/client/src/lib/map-bypass-request';
-import { parseCweIds } from '../../../packages/client/src/lib/parse-cwe-ids';
-import { parseSbom } from '../../../packages/client/src/lib/parse-sbom';
-import { summariseDependencyChanges } from '../../../packages/client/src/lib/summarise-dependency-changes';
-import { validateDependabotConfig } from '../../../packages/client/src/lib/validate-dependabot-config';
+import {
+  defaultDependabotConfig,
+  mapBypassRequest,
+  parseCweIds,
+  parseSbom,
+  summariseDependencyChanges,
+  validateDependabotConfig,
+} from '../../../plugins/forge/functions/github-security';
 
 describe('dependabot config validation', () => {
   test('starter config is valid', () => {

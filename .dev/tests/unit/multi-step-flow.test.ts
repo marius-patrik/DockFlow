@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { flowProgress } from '../../../packages/client/src/lib/multi-step-flow/flow-progress';
 import { flowSummaryRows } from '../../../packages/client/src/lib/multi-step-flow/flow-summary-rows';
-import { githubConnectStepId } from '../../../packages/client/src/lib/multi-step-flow/github-connect-step-id';
 import { previousStepId } from '../../../packages/client/src/lib/multi-step-flow/previous-step-id';
+import { githubConnectStepId } from '../../../plugins/forge/functions/github-connect-step-id';
 
 const steps = [
   { id: 'password', label: 'Password' },

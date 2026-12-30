@@ -20,6 +20,7 @@ type PreviewRetouchTool = 'spot-heal' | 'clone' | 'dodge' | 'burn' | 'sponge' | 
 export function RetouchVerifySection({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [tool, setTool] = useState<PreviewRetouchTool>('spot-heal');

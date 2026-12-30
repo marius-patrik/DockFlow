@@ -1,23 +1,25 @@
 import { describe, expect, test } from 'bun:test';
-import { autoPlaceRemainingUnits } from '../../../packages/client/src/lib/kicad/auto-place-remaining-units';
-import { classifySchematicText } from '../../../packages/client/src/lib/kicad/classify-schematic-text';
-import { clearPinSwaps } from '../../../packages/client/src/lib/kicad/clear-pin-swaps';
-import { directiveInventory } from '../../../packages/client/src/lib/kicad/directive-inventory';
-import { netClassAssignments } from '../../../packages/client/src/lib/kicad/net-class-assignments';
-import { placeNetClassDirective } from '../../../packages/client/src/lib/kicad/place-net-class-directive';
-import { placeSymbolUnit } from '../../../packages/client/src/lib/kicad/place-symbol-unit';
-import { removeNetClassDirective } from '../../../packages/client/src/lib/kicad/remove-net-class-directive';
 import {
   compileNets,
   emptySchematic,
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
-import { swapPins } from '../../../packages/client/src/lib/kicad/swap-pins';
-import { swappablePinGroups } from '../../../packages/client/src/lib/kicad/swappable-pin-groups';
-import { BUILTIN_SYMBOLS } from '../../../packages/client/src/lib/kicad/symbol-library';
-import { updateNetClassDirective } from '../../../packages/client/src/lib/kicad/update-net-class-directive';
+} from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  autoPlaceRemainingUnits,
+  classifySchematicText,
+  clearPinSwaps,
+  directiveInventory,
+  netClassAssignments,
+  placeNetClassDirective,
+  removeNetClassDirective,
+  swapPins,
+  swappablePinGroups,
+  updateNetClassDirective,
+} from '@dockflow/plugin-pcb/functions/schematic-directives';
+import { placeSymbolUnit } from '@dockflow/plugin-pcb/functions/schematic-symbols';
+import { BUILTIN_SYMBOLS } from '@dockflow/plugin-pcb/functions/symbol-library';
 
 const def = (libId: string) => {
   const found = BUILTIN_SYMBOLS.find((symbol) => symbol.libId === libId);

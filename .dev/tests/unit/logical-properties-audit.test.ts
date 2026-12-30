@@ -34,16 +34,16 @@ const CONVERTED_SURFACES = [
   'packages/lib/src/components/ui/badge.tsx',
   'packages/lib/src/components/ui/button.tsx',
   'packages/client/src/components/ui/command.tsx',
-  'packages/client/src/components/ui/dropdown-menu.tsx',
-  'packages/client/src/components/ui/field.tsx',
+  'packages/lib/src/components/ui/dropdown-menu.tsx',
+  'packages/lib/src/components/ui/field.tsx',
   'packages/client/src/components/ui/input-group.tsx',
   'packages/client/src/components/ui/menubar.tsx',
   'packages/lib/src/components/ui/popover.tsx',
   'packages/client/src/components/ui/preview-card.tsx',
-  'packages/client/src/components/ui/progress.tsx',
-  'packages/client/src/components/ui/scroll-area.tsx',
+  'packages/lib/src/components/ui/progress.tsx',
+  'packages/lib/src/components/ui/scroll-area.tsx',
   'packages/lib/src/components/ui/select.tsx',
-  'packages/client/src/components/ui/switch.tsx',
+  'packages/lib/src/components/ui/switch.tsx',
   'packages/client/src/components/ui/table.tsx',
   'packages/client/src/components/ui/tabs.tsx',
   'packages/lib/src/components/ui/toast.tsx',
@@ -811,13 +811,13 @@ describe('logical properties audit (PLAN 54)', () => {
     // Parsed class-token sets: exact utility tokens, not substrings.
     const tokens = (surface: string) =>
       new Set(readFileSync(path.join(root, surface), 'utf8').split(/[\s"'`]+/));
-    expect(tokens('packages/client/src/components/ui/switch.tsx')).toContain(
+    expect(tokens('packages/lib/src/components/ui/switch.tsx')).toContain(
       'rtl:group-data-[size=default]/switch:data-checked:-translate-x-[calc(100%-2px)]',
     );
     const toast = tokens('packages/lib/src/components/ui/toast.tsx');
     expect(toast).toContain('sm:end-(--toast-offset)');
     expect(toast).toContain('sm:start-auto');
-    expect(tokens('packages/client/src/components/ui/dropdown-menu.tsx')).toContain(
+    expect(tokens('packages/lib/src/components/ui/dropdown-menu.tsx')).toContain(
       'rtl:data-[side=inline-end]:slide-in-from-right-2',
     );
     expect(tokens('packages/lib/src/components/ui/tooltip.tsx')).toContain(

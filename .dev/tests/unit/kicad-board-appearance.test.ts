@@ -1,20 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { addStackupCopperLayer } from '../../../packages/client/src/lib/kicad/add-stackup-copper-layer';
-import { applyBoardTheme } from '../../../packages/client/src/lib/kicad/apply-board-theme';
-import { applyLayerPreset } from '../../../packages/client/src/lib/kicad/apply-layer-preset';
-import { emptyBoard } from '../../../packages/client/src/lib/kicad/board';
-import { BOARD_THEMES } from '../../../packages/client/src/lib/kicad/board-appearance';
-import { builtinLayerPresets } from '../../../packages/client/src/lib/kicad/builtin-layer-presets';
-import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/default-board-design-setup';
-import { exportBoardTheme } from '../../../packages/client/src/lib/kicad/export-board-theme';
-import { magneticSnap } from '../../../packages/client/src/lib/kicad/magnetic-snap';
-import { normalizeAppearance } from '../../../packages/client/src/lib/kicad/normalize-appearance';
-import { normalizeGrid } from '../../../packages/client/src/lib/kicad/normalize-grid';
-import { parseBoardTheme } from '../../../packages/client/src/lib/kicad/parse-board-theme';
-import { removeStackupEntry } from '../../../packages/client/src/lib/kicad/remove-stackup-entry';
-import { resolveLayerDisplay } from '../../../packages/client/src/lib/kicad/resolve-layer-display';
-import { saveLayerPreset } from '../../../packages/client/src/lib/kicad/save-layer-preset';
-import { updateStackupEntry } from '../../../packages/client/src/lib/kicad/update-stackup-entry';
+import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
+import {
+  addStackupCopperLayer,
+  applyBoardTheme,
+  applyLayerPreset,
+  BOARD_THEMES,
+  builtinLayerPresets,
+  exportBoardTheme,
+  magneticSnap,
+  normalizeAppearance,
+  normalizeGrid,
+  parseBoardTheme,
+  removeStackupEntry,
+  resolveLayerDisplay,
+  saveLayerPreset,
+  updateStackupEntry,
+} from '@dockflow/plugin-pcb/functions/board-appearance';
+import { defaultBoardDesignSetup } from '@dockflow/plugin-pcb/functions/board-setup';
 
 describe('kicad board appearance (slice 33)', () => {
   test('themes catalogue + export/import round-trip, junk refused', () => {

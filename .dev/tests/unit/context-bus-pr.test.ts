@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { issueBranchName } from '../../../packages/client/src/lib/issue-branch-name';
-import { parseGithubRemote } from '../../../packages/client/src/lib/parse-github-remote';
-import { pullRequestPrefill } from '../../../packages/client/src/lib/pull-request-prefill';
-import { singleHunkPatch } from '../../../packages/client/src/lib/single-hunk-patch';
-import { splitFileDiff } from '../../../packages/client/src/lib/split-file-diff';
-import { summariseChecks } from '../../../packages/client/src/lib/summarise-checks';
+import { singleHunkPatch, splitFileDiff } from '../../../packages/client/src/lib/diff-hunks';
+import {
+  issueBranchName,
+  parseGithubRemote,
+  pullRequestPrefill,
+  summariseChecks,
+} from '../../../plugins/forge/functions/github-remote';
 
 describe('parseGithubRemote', () => {
   test('https, ssh and scp forms', () => {

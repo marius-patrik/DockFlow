@@ -1,34 +1,36 @@
+import { endpointCredentials } from '@dockflow/lib/remote-servers/active-endpoint';
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, HardDrive, QrCode, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/numeric-input';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { collectionRef } from '@/lib/collection-ref';
-import { connectionAllowsDownload } from '@/lib/connection-allows-download';
-import { formatOfflineBytes } from '@/lib/format-offline-bytes';
-import { getSettingsValues } from '@/lib/get-settings-values';
-import { isOfflineQuality } from '@/lib/is-offline-quality';
 import {
   type CachedDownload,
+  collectionRef,
+  connectionAllowsDownload,
+  formatOfflineBytes,
+  isOfflineQuality,
   OFFLINE_QUALITIES,
   type OfflineQuality,
   type OfflineScopeKind,
+  planEviction,
+  summarizeCachedDownloads,
 } from '@/lib/music-offline';
-import { planEviction } from '@/lib/plan-eviction';
-import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { resolveMusicSettings } from '@/lib/resolve-music-settings';
-import { summarizeCachedDownloads } from '@/lib/summarize-cached-downloads';
+import { resolveMusicSettings } from '@/lib/music-settings';
+import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
-import { clearOfflineCache } from './clear-offline-cache';
-import { downloadToOfflineCache } from './download-to-offline-cache';
-import { loadOfflineIndex } from './load-offline-index';
-import { removeFromOfflineCache } from './remove-from-offline-cache';
+import {
+  clearOfflineCache,
+  downloadToOfflineCache,
+  loadOfflineIndex,
+  removeFromOfflineCache,
+} from './music-offline-cache';
 
 /**
  * Music slice 19: Offline & downloads view — download albums,

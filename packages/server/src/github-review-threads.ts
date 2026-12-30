@@ -1,8 +1,11 @@
+import {
+  applySuggestionToContent,
+  COPILOT_REVIEWER_LOGIN,
+  parseSuggestion,
+  REVIEW_COMMENT_REACTIONS,
+} from '@dockflow/plugin-forge/functions/github-review-threads';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { applySuggestionToContent } from '@/lib/apply-suggestion-to-content';
-import { COPILOT_REVIEWER_LOGIN, REVIEW_COMMENT_REACTIONS } from '@/lib/github-review-threads';
-import { parseSuggestion } from '@/lib/parse-suggestion';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 

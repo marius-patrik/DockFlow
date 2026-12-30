@@ -1,3 +1,4 @@
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, ExternalLink, Globe, Play } from 'lucide-react';
 import { useState } from 'react';
@@ -7,11 +8,14 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { downloadEligibility } from '@/lib/download-eligibility';
-import { linkOutSearchUrl } from '@/lib/link-out-search-url';
-import { REMOTE_SOURCES, type RemoteSourceId, type RemoteTrack } from '@/lib/music-remote-sources';
-import { parseRemoteSourcePrefs } from '@/lib/parse-remote-source-prefs';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
+import {
+  downloadEligibility,
+  linkOutSearchUrl,
+  parseRemoteSourcePrefs,
+  REMOTE_SOURCES,
+  type RemoteSourceId,
+  type RemoteTrack,
+} from '@/lib/music-remote-sources';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export interface PlayableRemoteTrack {

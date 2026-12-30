@@ -1,34 +1,32 @@
 import { describe, expect, test } from 'bun:test';
-import { applyNetlistToBoard } from '../../../packages/client/src/lib/kicad/apply-netlist-to-board';
+import { emptyBoard, instantiateFootprint, netIdFor } from '@dockflow/plugin-pcb/functions/board';
 import {
-  emptyBoard,
-  instantiateFootprint,
-  netIdFor,
-} from '../../../packages/client/src/lib/kicad/board';
-import { detectForeignFormat } from '../../../packages/client/src/lib/kicad/detect-foreign-format';
-import { exportBoardDxf } from '../../../packages/client/src/lib/kicad/export-board-dxf';
-import { exportBoardSvg } from '../../../packages/client/src/lib/kicad/export-board-svg';
-import { exportIdf } from '../../../packages/client/src/lib/kicad/export-idf';
-import { exportNetlist } from '../../../packages/client/src/lib/kicad/export-netlist';
-import { exportSchematicSvg } from '../../../packages/client/src/lib/kicad/export-schematic-svg';
-import { exportStep } from '../../../packages/client/src/lib/kicad/export-step';
-import { importAltiumProject } from '../../../packages/client/src/lib/kicad/import-altium-project';
-import { importDxf } from '../../../packages/client/src/lib/kicad/import-dxf';
-import { importEasyEda } from '../../../packages/client/src/lib/kicad/import-easy-eda';
-import {
+  applyNetlistToBoard,
+  detectForeignFormat,
+  importAltiumProject,
   importEagleBoard,
   importEagleLibrary,
   importEagleSchematic,
+  importEasyEda,
+  importGedaSchematic,
+  importPadsBoard,
   parseEagleRot,
-} from '../../../packages/client/src/lib/kicad/import-export';
-import { importGedaSchematic } from '../../../packages/client/src/lib/kicad/import-geda-schematic';
-import { importIdf } from '../../../packages/client/src/lib/kicad/import-idf';
-import { importImageGraphic } from '../../../packages/client/src/lib/kicad/import-image-graphic';
-import { importPadsBoard } from '../../../packages/client/src/lib/kicad/import-pads-board';
-import { importStepOutline } from '../../../packages/client/src/lib/kicad/import-step-outline';
-import { parseNetlist } from '../../../packages/client/src/lib/kicad/parse-netlist';
-import { reportText } from '../../../packages/client/src/lib/kicad/report-text';
-import { compileNets, emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
+  parseNetlist,
+  reportText,
+} from '@dockflow/plugin-pcb/functions/import-export';
+import {
+  exportBoardDxf,
+  exportBoardSvg,
+  exportIdf,
+  exportSchematicSvg,
+  exportStep,
+  importDxf,
+  importIdf,
+  importImageGraphic,
+  importStepOutline,
+} from '@dockflow/plugin-pcb/functions/interchange';
+import { compileNets, emptySchematic } from '@dockflow/plugin-pcb/functions/schematic';
+import { exportNetlist } from '@dockflow/plugin-pcb/functions/schematic-checks';
 
 const EAGLE_SCH = `<?xml version="1.0" encoding="utf-8"?>
 <eagle version="9.6.2"><drawing><schematic>

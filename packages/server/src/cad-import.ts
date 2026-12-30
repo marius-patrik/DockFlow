@@ -1,5 +1,11 @@
 import { cadDesigns } from '@dockflow/client/db/schema';
 import {
+  type CadDesign,
+  type CadFeature,
+  type CadImportFeature,
+  defaultCadDesign,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
   analyseMesh,
   CAD_IMPORT_FORMATS,
   CAD_STANDARD_PARTS,
@@ -20,13 +26,7 @@ import {
   scaleMesh,
   scaleSketch,
   standardPartFeatures,
-} from '@dockflow/client/lib/cad/import';
-import {
-  type CadDesign,
-  type CadFeature,
-  type CadImportFeature,
-  defaultCadDesign,
-} from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/import';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import JSZip from 'jszip';

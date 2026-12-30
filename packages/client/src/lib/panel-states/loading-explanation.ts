@@ -1,17 +1,4 @@
-/** Loading explanation (UX §3): long work names its stage and explains itself. */
-export interface LoadingExplanation {
-  /** Stage label to show, e.g. "Converting…". */
-  stage: string;
-  /** True once waiting passes ten seconds and the wait explains itself. */
-  explainsItself: boolean;
-  elapsedSeconds: number;
-}
-
-export function loadingExplanation(elapsedMs: number, stage?: string): LoadingExplanation {
-  const elapsedSeconds = Math.max(0, Math.floor(elapsedMs / 1000));
-  return {
-    stage: stage?.trim() ? stage.trim() : 'Loading…',
-    explainsItself: elapsedMs >= 10_000,
-    elapsedSeconds,
-  };
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell closure enabling forge/GitHub extraction). Import from
+ * '@dockflow/lib/panel-states/loading-explanation' in new code. */
+export * from '@dockflow/lib/panel-states/loading-explanation';

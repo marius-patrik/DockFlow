@@ -7,8 +7,8 @@ interface SettingsSchemaDoc {
 }
 const schemaJson = parseYaml<SettingsSchemaDoc>(schemaJsonYaml);
 
-import { dangerousSettingChange } from '../../../packages/client/src/lib/dangerous-setting/dangerous-setting-change';
 import type { SettingDanger } from '../../../packages/client/src/lib/dangerous-setting/setting-danger';
+import { dangerousSettingChange } from '../../../packages/lib/src/dangerous-setting/dangerous-setting-change';
 
 function field(danger?: SettingDanger): { danger?: SettingDanger | undefined } {
   return { danger };

@@ -1,7 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { drawingSheetToSvg } from '../../../packages/client/src/lib/cad/drawing-sheet-to-svg';
-import { drawingToDxf } from '../../../packages/client/src/lib/cad/drawing-to-dxf';
-import { drawingToPdf } from '../../../packages/client/src/lib/cad/drawing-to-pdf';
+import {
+  type CadDesign,
+  type CadRecomputeResult,
+  defaultCadDesign,
+} from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  drawingSheetToSvg,
+  drawingToDxf,
+  drawingToPdf,
+} from '@dockflow/plugin-cad/functions/drawing-export';
 import {
   createDefaultDrawing,
   drawingModelHash,
@@ -13,12 +20,7 @@ import {
   scaleLabel,
   validateDrawing,
   verifyPrintScale,
-} from '../../../packages/client/src/lib/cad/drawings';
-import {
-  type CadDesign,
-  type CadRecomputeResult,
-  defaultCadDesign,
-} from '../../../packages/client/src/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/drawings';
 
 /** Box mesh 50×30×10 with a through hole feature in the design. */
 function boxResult(): CadRecomputeResult {

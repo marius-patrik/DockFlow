@@ -52,7 +52,7 @@ describe('shared highlight/radius tokens', () => {
       'packages/client/src/components/CoachMarks.tsx',
       'packages/client/src/components/ConnectionBanner.tsx',
       'plugins/layout/components/ShellEditPanel.tsx',
-      'packages/client/src/components/browser/NewTabPage.tsx',
+      'plugins/browser/components/browser/NewTabPage.tsx',
     ].flatMap((path) =>
       [...read(path).matchAll(/rounded-(?:full|xl|2xl)\b/g)].map((match) => `${path}: ${match[0]}`),
     );
@@ -83,7 +83,7 @@ describe('shared highlight/radius tokens', () => {
       '--popover-radius',
       '--radius',
     ]);
-    const tabs = 'packages/client/src/components/ui/tabs.tsx';
+    const tabs = 'packages/lib/src/components/ui/tabs.tsx';
     expect(tokensOf(tabs, /rounded-\((--[a-z-]+)\)/g)).toEqual([
       '--segmented-radius',
       '--segmented-trigger-radius',

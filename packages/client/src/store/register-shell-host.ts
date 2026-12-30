@@ -20,6 +20,9 @@ registerShellHost({
   subscribeResolvedTheme: (listener) =>
     useAppStore.subscribe((state) => listener(state.resolvedTheme)),
   setOmnibarLocation: (location) => useAppStore.getState().setOmnibarLocation(location),
+  omnibarLocation: () => useAppStore.getState().omnibarLocation,
+  subscribeOmnibarLocation: (listener) =>
+    useAppStore.subscribe((state) => listener(state.omnibarLocation)),
   setTabDisplay: (display) => useAppStore.getState().setTabDisplay(display),
   setPinnedPanels: (ids) => useAppStore.getState().setPinnedPanels(ids),
   shellLayoutState: () => {

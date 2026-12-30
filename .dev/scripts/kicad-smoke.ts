@@ -4,24 +4,34 @@
  * library search/parse, and MCP tool projection of the kicad router.
  */
 
-import { archiveManifest } from '../../packages/client/src/lib/kicad/archive-manifest';
-import type { Board } from '../../packages/client/src/lib/kicad/board';
-import { defaultProject } from '../../packages/client/src/lib/kicad/default-project';
-import { defaultProjectLocal } from '../../packages/client/src/lib/kicad/default-project-local';
-import { defaultWorksheet } from '../../packages/client/src/lib/kicad/default-worksheet';
-import { expandPathVariables } from '../../packages/client/src/lib/kicad/expand-path-variables';
+import type { Board } from '@dockflow/plugin-pcb/functions/board';
 import {
+  defaultWorksheet,
+  parseDesignRules,
   parseFootprint,
+  parseSymbolLibraryText,
+  parseWorksheet,
+  serializeDesignRules,
   serializeFootprint,
-} from '../../packages/client/src/lib/kicad/library-files';
-import { newProjectFiles } from '../../packages/client/src/lib/kicad/new-project-files';
-import { parseDesignRules } from '../../packages/client/src/lib/kicad/parse-design-rules';
-import { parseProject } from '../../packages/client/src/lib/kicad/parse-project';
-import { parseProjectLocal } from '../../packages/client/src/lib/kicad/parse-project-local';
-import { parseSexpr } from '../../packages/client/src/lib/kicad/parse-sexpr';
-import { parseSymbolLibraryText } from '../../packages/client/src/lib/kicad/parse-symbol-library-text';
-import { parseWorksheet } from '../../packages/client/src/lib/kicad/parse-worksheet';
-import { projectTree } from '../../packages/client/src/lib/kicad/project-tree';
+  serializeSymbolLibrary,
+  serializeWorksheet,
+  validateDesignRules,
+} from '@dockflow/plugin-pcb/functions/library-files';
+import {
+  archiveManifest,
+  defaultProject,
+  defaultProjectLocal,
+  expandPathVariables,
+  newProjectFiles,
+  parseProject,
+  parseProjectLocal,
+  projectTree,
+  serializeProject,
+  serializeProjectLocal,
+  setTextVariable,
+  substituteTextVariables,
+  textVariables,
+} from '@dockflow/plugin-pcb/functions/project';
 import {
   compileNets,
   emptySchematic,
@@ -29,21 +39,9 @@ import {
   parseSchematic,
   runErc,
   serializeSchematic,
-} from '../../packages/client/src/lib/kicad/schematic';
-import { serializeDesignRules } from '../../packages/client/src/lib/kicad/serialize-design-rules';
-import { serializeProject } from '../../packages/client/src/lib/kicad/serialize-project';
-import { serializeProjectLocal } from '../../packages/client/src/lib/kicad/serialize-project-local';
-import { serializeSexpr } from '../../packages/client/src/lib/kicad/serialize-sexpr';
-import { serializeSymbolLibrary } from '../../packages/client/src/lib/kicad/serialize-symbol-library';
-import { serializeWorksheet } from '../../packages/client/src/lib/kicad/serialize-worksheet';
-import { setTextVariable } from '../../packages/client/src/lib/kicad/set-text-variable';
-import { substituteTextVariables } from '../../packages/client/src/lib/kicad/substitute-text-variables';
-import {
-  parseSymbolLibrary,
-  searchSymbols,
-} from '../../packages/client/src/lib/kicad/symbol-library';
-import { textVariables } from '../../packages/client/src/lib/kicad/text-variables';
-import { validateDesignRules } from '../../packages/client/src/lib/kicad/validate-design-rules';
+} from '@dockflow/plugin-pcb/functions/schematic';
+import { parseSexpr, serializeSexpr } from '@dockflow/plugin-pcb/functions/sexpr';
+import { parseSymbolLibrary, searchSymbols } from '@dockflow/plugin-pcb/functions/symbol-library';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -160,7 +158,7 @@ const {
   runDrc,
   serializeBoard,
   updateBoardFromSchematic,
-} = await import('../../packages/client/src/lib/kicad/board');
+} = await import('@dockflow/plugin-pcb/functions/board');
 schematic.symbols.forEach((symbol) => {
   if (symbol.reference === 'R1' || symbol.reference === 'R2') {
     symbol.footprint = 'Resistor_SMD:R_0603_1608Metric';
@@ -270,16 +268,16 @@ check(
 );
 
 // Manufacturing slice 3: Gerber/drill/position/BOM/IPC-356/preflight.
-const { bomFile } = await import('../../packages/client/src/lib/kicad/bom-file');
-const { fabricationBundle } = await import(
-  '../../packages/client/src/lib/kicad/fabrication-bundle'
-);
-const { gerberJobFile } = await import('../../packages/client/src/lib/kicad/gerber-job-file');
-const { ipc356File } = await import('../../packages/client/src/lib/kicad/ipc356-file');
-const { plotDrill } = await import('../../packages/client/src/lib/kicad/plot-drill');
-const { plotGerbers } = await import('../../packages/client/src/lib/kicad/plot-gerbers');
-const { positionFile } = await import('../../packages/client/src/lib/kicad/position-file');
-const { preflight } = await import('../../packages/client/src/lib/kicad/preflight');
+const {
+  bomFile,
+  fabricationBundle,
+  gerberJobFile,
+  ipc356File,
+  plotDrill,
+  plotGerbers,
+  positionFile,
+  preflight,
+} = await import('@dockflow/plugin-pcb/functions/manufacturing');
 const gerbers = plotGerbers(board, { projectName: 'divider' });
 check('gerber set has 9 fab layers', gerbers.length === 9);
 const topCopper = gerbers.find((f) => f.filename === 'divider-F_Cu.gbr');
@@ -335,10 +333,8 @@ check(
 check('fabrication bundle complete', fabricationBundle(board).length === 14);
 
 // Slice 4 calculators.
-const { trackWidth } = await import('../../packages/client/src/lib/kicad/track-width');
-const { microstrip } = await import('../../packages/client/src/lib/kicad/microstrip');
-const { resistorColourDecode } = await import(
-  '../../packages/client/src/lib/kicad/resistor-colour-decode'
+const { trackWidth, microstrip, resistorColourDecode } = await import(
+  '@dockflow/plugin-pcb/functions/calculators'
 );
 const track = trackWidth({
   currentA: 1,
@@ -359,12 +355,9 @@ check(
 );
 
 // Slice 5 annotation + ERC + netlist export.
-const { annotateSchematic } = await import(
-  '../../packages/client/src/lib/kicad/annotate-schematic'
+const { annotateSchematic, ercReport, exportNetlist, runErcFull } = await import(
+  '@dockflow/plugin-pcb/functions/schematic-checks'
 );
-const { ercReport } = await import('../../packages/client/src/lib/kicad/erc-report');
-const { exportNetlist } = await import('../../packages/client/src/lib/kicad/export-netlist');
-const { runErcFull } = await import('../../packages/client/src/lib/kicad/run-erc-full');
 const annotated = annotateSchematic(schematic);
 check('annotation keeps references', annotated.changes.length === 0);
 const reset = annotateSchematic(schematic, { existing: 'reset' });
@@ -426,16 +419,12 @@ check(
 );
 
 // Slice 7: templates + archive safety + recent projects.
-const { BUILTIN_TEMPLATES } = await import('../../packages/client/src/lib/kicad/project-templates');
-const { instantiateTemplate } = await import(
-  '../../packages/client/src/lib/kicad/instantiate-template'
+const { BUILTIN_TEMPLATES, instantiateTemplate, templateById, addRecentProject } = await import(
+  '@dockflow/plugin-pcb/functions/project-templates'
 );
-const { templateById } = await import('../../packages/client/src/lib/kicad/template-by-id');
-const { addRecentProject } = await import('../../packages/client/src/lib/kicad/add-recent-project');
-const { checkArchiveEntries } = await import(
-  '../../packages/client/src/lib/kicad/check-archive-entries'
+const { checkArchiveEntries, safeArchivePath } = await import(
+  '@dockflow/plugin-pcb/functions/project-archive'
 );
-const { safeArchivePath } = await import('../../packages/client/src/lib/kicad/safe-archive-path');
 check('template gallery populated', BUILTIN_TEMPLATES.length >= 8);
 const hatFiles = instantiateTemplate(templateById('raspberry-pi-hat'), 'hat demo', {
   VENDOR: 'Acme',
@@ -484,22 +473,10 @@ check(
 
 // Slice 9: board setup, stackup, net classes, expanded DRC.
 const { emptyBoard: emptyBoard9, netIdFor: netIdFor9 } = await import(
-  '../../packages/client/src/lib/kicad/board'
+  '@dockflow/plugin-pcb/functions/board'
 );
-const setupLib = {
-  ...(await import('../../packages/client/src/lib/kicad/apply-stackup-preset')),
-  ...(await import('../../packages/client/src/lib/kicad/board-statistics')),
-  ...(await import('../../packages/client/src/lib/kicad/copper-layer-names')),
-  ...(await import('../../packages/client/src/lib/kicad/default-board-design-setup')),
-  ...(await import('../../packages/client/src/lib/kicad/default-net-class')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-length-mm')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-stackup')),
-  ...(await import('../../packages/client/src/lib/kicad/resolve-net-class')),
-  ...(await import('../../packages/client/src/lib/kicad/serialize-stackup')),
-  ...(await import('../../packages/client/src/lib/kicad/stackup-thickness-mm')),
-  ...(await import('../../packages/client/src/lib/kicad/validate-board-design-setup')),
-};
-const { runDrcFull } = await import('../../packages/client/src/lib/kicad/run-drc-full');
+const setupLib = await import('@dockflow/plugin-pcb/functions/board-setup');
+const { runDrcFull } = await import('@dockflow/plugin-pcb/functions/board-drc');
 const setup9 = setupLib.applyStackupPreset(setupLib.defaultBoardDesignSetup(), '4l-1.6');
 check(
   'stackup preset thickness 1.6mm',
@@ -572,12 +549,9 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_setup_statistics'),
 );
 // Slice 10: placement operations.
-const placementLib = {
-  ...(await import('../../packages/client/src/lib/kicad/array-footprint')),
-  ...(await import('../../packages/client/src/lib/kicad/distribute-footprints')),
-};
+const placementLib = await import('@dockflow/plugin-pcb/functions/placement');
 const { instantiateFootprint: instantiate10 } = await import(
-  '../../packages/client/src/lib/kicad/board'
+  '@dockflow/plugin-pcb/functions/board'
 );
 const board10 = emptyBoard9();
 board10.footprints = [
@@ -609,7 +583,7 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_placement_setPosition'),
 );
 // Slice 11: 3D viewer scene engine.
-const view3d = await import('../../packages/client/src/lib/kicad/view3d');
+const view3d = await import('@dockflow/plugin-pcb/functions/view3d');
 const scene11 = view3d.buildBoardScene(board10);
 check(
   '3d scene substrate + components',
@@ -624,12 +598,9 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_exportGltf'),
 );
 // Slice 41: STEP/VRML models, enclosure, presentation, STEP board export.
-const stepModel = {
-  ...(await import('../../packages/client/src/lib/kicad/export-step-meshes')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-step-model')),
-};
-const vrmlModel = await import('../../packages/client/src/lib/kicad/vrml-model');
-const modelMesh = { ...(await import('../../packages/client/src/lib/kicad/box-mesh')) };
+const stepModel = await import('@dockflow/plugin-pcb/functions/step-model');
+const vrmlModel = await import('@dockflow/plugin-pcb/functions/vrml-model');
+const modelMesh = await import('@dockflow/plugin-pcb/functions/model-mesh');
 const stepText = stepModel.exportStepMeshes(
   [modelMesh.boxMesh('R1', [0, 0, 0.4], [2, 1.25, 0.8])],
   'smoke',
@@ -674,7 +645,7 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_enclosure'),
 );
 // Slice 12: symbol editor engine.
-const symbolEditor = await import('../../packages/client/src/lib/kicad/symbol-editor');
+const symbolEditor = await import('@dockflow/plugin-pcb/functions/symbol-editor');
 const wizard12 = symbolEditor.wizardSymbol({ kind: 'qfp', name: 'QFP32', pinCount: 32 });
 check('symbol wizard qfp pins', wizard12.pins.length === 32);
 check(
@@ -694,7 +665,7 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_symbol_applyPinTable'),
 );
 // Slice 13: footprint editor engine.
-const footprintEditor = await import('../../packages/client/src/lib/kicad/footprint-editor');
+const footprintEditor = await import('@dockflow/plugin-pcb/functions/footprint-editor');
 const qfn13 = footprintEditor.wizardFootprint({
   kind: 'qfn',
   name: 'QFN-32',
@@ -741,7 +712,7 @@ check(
 );
 
 // Slice 14: SPICE simulation with the real ngspice binary.
-const spice = await import('../../packages/client/src/lib/kicad/spice');
+const spice = await import('@dockflow/plugin-pcb/functions/spice');
 const { runNgspice } = await import('../../packages/server/src/kicad-spice');
 const simSchematic = emptySchematic();
 const simSymbol = (libId: string, reference: string, value: string, x: number, y: number) => ({
@@ -823,23 +794,14 @@ check(
 );
 
 // Slice 15: manufacturing outputs completion.
-const outputs15 = {
-  ...(await import('../../packages/client/src/lib/kicad/manufacturing-outputs')),
-  ...(await import('../../packages/client/src/lib/kicad/fab-bundle')),
-  ...(await import('../../packages/client/src/lib/kicad/interactive-bom-html')),
-  ...(await import('../../packages/client/src/lib/kicad/ipc2581-file')),
-  ...(await import('../../packages/client/src/lib/kicad/odb-plus-files')),
-  ...(await import('../../packages/client/src/lib/kicad/run-output-job')),
-};
-const { boardFingerprint: fingerprint15 } = await import(
-  '../../packages/client/src/lib/kicad/board-fingerprint'
-);
-const { plotGerbers: gerbers15 } = await import('../../packages/client/src/lib/kicad/plot-gerbers');
-const { plotDrill: drill15 } = await import('../../packages/client/src/lib/kicad/plot-drill');
-const { positionFile: position15 } = await import(
-  '../../packages/client/src/lib/kicad/position-file'
-);
-const { preflight: preflight15 } = await import('../../packages/client/src/lib/kicad/preflight');
+const outputs15 = await import('@dockflow/plugin-pcb/functions/manufacturing-outputs');
+const {
+  boardFingerprint: fingerprint15,
+  plotGerbers: gerbers15,
+  plotDrill: drill15,
+  positionFile: position15,
+  preflight: preflight15,
+} = await import('@dockflow/plugin-pcb/functions/manufacturing');
 check(
   'gerber inch/5-decimal/aperture-macro options',
   gerbers15(board, { units: 'inch', decimalPlaces: 5, apertureMacros: true })[0]?.content.includes(
@@ -907,19 +869,8 @@ check(
 );
 
 // Slice 16: import/export (§10)
-const transfer16 = {
-  ...(await import('../../packages/client/src/lib/kicad/apply-netlist-to-board')),
-  ...(await import('../../packages/client/src/lib/kicad/import-export')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-netlist')),
-  ...(await import('../../packages/client/src/lib/kicad/report-text')),
-};
-const interchange16 = {
-  ...(await import('../../packages/client/src/lib/kicad/export-board-svg')),
-  ...(await import('../../packages/client/src/lib/kicad/export-idf')),
-  ...(await import('../../packages/client/src/lib/kicad/export-schematic-svg')),
-  ...(await import('../../packages/client/src/lib/kicad/export-step')),
-  ...(await import('../../packages/client/src/lib/kicad/import-dxf')),
-};
+const transfer16 = await import('@dockflow/plugin-pcb/functions/import-export');
+const interchange16 = await import('@dockflow/plugin-pcb/functions/interchange');
 const eagleSch16 = transfer16.importEagleSchematic(
   '<eagle><drawing><schematic><libraries><library name="rcl"><symbols><symbol name="R"><pin name="1" x="0" y="3.81" length="short" direction="pas" rot="R90"/><pin name="2" x="0" y="-3.81" length="short" direction="pas" rot="R270"/></symbol></symbols><devicesets><deviceset name="R" prefix="R"><gates><gate name="G$1" symbol="R" x="0" y="0"/></gates><devices><device name="" package="0603"/></devices></deviceset></devicesets></library></libraries><parts><part name="R1" library="rcl" deviceset="R" device="" value="10k"/></parts><sheets><sheet><instances><instance part="R1" gate="G$1" x="25.4" y="50.8"/></instances></sheet></sheets></schematic></drawing></eagle>',
 );
@@ -980,26 +931,15 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_importDxf'),
 );
 
-const libraries17 = {
-  ...(await import('../../packages/client/src/lib/kicad/build-catalogue')),
-  ...(await import('../../packages/client/src/lib/kicad/library-manager')),
-  ...(await import('../../packages/client/src/lib/kicad/official-library-index')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-library-table')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-pcm-repository')),
-  ...(await import('../../packages/client/src/lib/kicad/plan-pcm-operation')),
-  ...(await import('../../packages/client/src/lib/kicad/search-catalogue')),
-  ...(await import('../../packages/client/src/lib/kicad/serialize-library-table')),
-};
+const libraries17 = await import('@dockflow/plugin-pcb/functions/library-manager');
 const symTable17 = libraries17.parseLibraryTable(
   '(sym_lib_table (lib (name "Device")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Device.kicad_sym")(options "")(descr "")))',
   'symbol',
   'global',
 );
 const catalogue17 = libraries17.buildCatalogue(
-  (await import('../../packages/client/src/lib/kicad/symbol-editor')).builtinEditableSymbols(),
-  (
-    await import('../../packages/client/src/lib/kicad/footprint-editor')
-  ).builtinEditableFootprints(),
+  (await import('@dockflow/plugin-pcb/functions/symbol-editor')).builtinEditableSymbols(),
+  (await import('@dockflow/plugin-pcb/functions/footprint-editor')).builtinEditableFootprints(),
 );
 const repo17 = libraries17.parsePcmRepository(
   JSON.stringify({
@@ -1031,11 +971,7 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_libraries_migrateLegacy'),
 );
 
-const scripting18 = {
-  ...(await import('../../packages/client/src/lib/kicad/scripting')),
-  ...(await import('../../packages/client/src/lib/kicad/discover-plugins')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-cli-command')),
-};
+const scripting18 = await import('@dockflow/plugin-pcb/functions/scripting');
 const runner18 = await import('../../packages/server/src/kicad-script-runner');
 const discovered18 = scripting18.discoverPlugins(
   [
@@ -1101,7 +1037,7 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_scripting_discoverPlugins'),
 );
 
-const custom19 = await import('../../packages/client/src/lib/kicad/customisation');
+const custom19 = await import('@dockflow/plugin-pcb/functions/customisation');
 const kicadKeymap19 = custom19.resolveKeymap('kicad');
 check(
   'customisation keymaps/themes/preferences/help (slice 19)',
@@ -1132,11 +1068,7 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_announce'),
 );
 
-const verify20 = {
-  ...(await import('../../packages/client/src/lib/kicad/round-trip')),
-  ...(await import('../../packages/client/src/lib/kicad/run-verification')),
-  ...(await import('../../packages/client/src/lib/kicad/upgrade-report')),
-};
+const verify20 = await import('@dockflow/plugin-pcb/functions/round-trip');
 const verification20 = verify20.runVerification();
 check(
   'round-trip fidelity + verification harness (slice 20)',
@@ -1157,15 +1089,7 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_compareGolden'),
 );
 
-const lifecycle21 = {
-  ...(await import('../../packages/client/src/lib/kicad/project-lifecycle')),
-  ...(await import('../../packages/client/src/lib/kicad/autosave-due')),
-  ...(await import('../../packages/client/src/lib/kicad/make-snapshot')),
-  ...(await import('../../packages/client/src/lib/kicad/plan-legacy-migration')),
-  ...(await import('../../packages/client/src/lib/kicad/plan-new-project')),
-  ...(await import('../../packages/client/src/lib/kicad/plan-save-as')),
-  ...(await import('../../packages/client/src/lib/kicad/revision-diff')),
-};
+const lifecycle21 = await import('@dockflow/plugin-pcb/functions/project-lifecycle');
 const wizard21 = lifecycle21.planNewProject({
   name: 'sensor',
   location: 'projects',
@@ -1207,12 +1131,7 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_snapshot'),
 );
 
-const fields22 = {
-  ...(await import('../../packages/client/src/lib/kicad/bulk-edit-fields')),
-  ...(await import('../../packages/client/src/lib/kicad/fields-table')),
-  ...(await import('../../packages/client/src/lib/kicad/supplier-links')),
-  ...(await import('../../packages/client/src/lib/kicad/variant-summary')),
-};
+const fields22 = await import('@dockflow/plugin-pcb/functions/schematic-fields');
 const schematic22 = emptySchematic();
 schematic22.symbols.push(
   {
@@ -1266,8 +1185,8 @@ check(
 );
 
 // Slice 23: routing + track editing.
-const routing23 = await import('../../packages/client/src/lib/kicad/routing');
-const board23 = (await import('../../packages/client/src/lib/kicad/board')).emptyBoard();
+const routing23 = await import('@dockflow/plugin-pcb/functions/routing');
+const board23 = (await import('@dockflow/plugin-pcb/functions/board')).emptyBoard();
 board23.nets = [
   { id: 0, name: '' },
   { id: 1, name: 'SIG' },
@@ -1302,14 +1221,9 @@ check(
 );
 
 // Slice 24: zones, keepouts and copper.
-const zones24 = {
-  ...(await import('../../packages/client/src/lib/kicad/create-zone')),
-  ...(await import('../../packages/client/src/lib/kicad/keepout-violations')),
-  ...(await import('../../packages/client/src/lib/kicad/refill-zones')),
-  ...(await import('../../packages/client/src/lib/kicad/zone-manager')),
-};
+const zones24 = await import('@dockflow/plugin-pcb/functions/zones');
 const clipper24 = await (await import('clipper2-wasm/dist/es/clipper2z.js' as string)).default();
-const board24 = (await import('../../packages/client/src/lib/kicad/board')).emptyBoard();
+const board24 = (await import('@dockflow/plugin-pcb/functions/board')).emptyBoard();
 board24.nets = [
   { id: 0, name: '' },
   { id: 1, name: 'GND' },
@@ -1401,8 +1315,8 @@ check(
 );
 
 // Slice 25: board graphics, outline and dimensions.
-const graphics25 = await import('../../packages/client/src/lib/kicad/board-graphics');
-const board25 = (await import('../../packages/client/src/lib/kicad/board')).emptyBoard();
+const graphics25 = await import('@dockflow/plugin-pcb/functions/board-graphics');
+const board25 = (await import('@dockflow/plugin-pcb/functions/board')).emptyBoard();
 board25.graphics = [
   graphics25.createGraphic({
     kind: 'rect',
@@ -1456,7 +1370,7 @@ check(
 );
 
 // --- Slice 26: schematic editor depth ---
-const editor26 = await import('../../packages/client/src/lib/kicad/schematic-editor');
+const editor26 = await import('@dockflow/plugin-pcb/functions/schematic-editor');
 const schematic26 = emptySchematic();
 schematic26.symbols = [
   {
@@ -1512,13 +1426,8 @@ check(
 );
 
 // --- Slice 27: schematic symbols depth ---
-const symbols27 = {
-  ...(await import('../../packages/client/src/lib/kicad/display-reference')),
-  ...(await import('../../packages/client/src/lib/kicad/pin-table')),
-  ...(await import('../../packages/client/src/lib/kicad/place-symbol-unit')),
-  ...(await import('../../packages/client/src/lib/kicad/remaining-units')),
-};
-const library27 = await import('../../packages/client/src/lib/kicad/symbol-library');
+const symbols27 = await import('@dockflow/plugin-pcb/functions/schematic-symbols');
+const library27 = await import('@dockflow/plugin-pcb/functions/symbol-library');
 const hc00 = library27.BUILTIN_SYMBOLS.find((def) => def.libId === 'Logic:74HC00');
 if (!hc00) throw new Error('Logic:74HC00 built-in missing');
 let schematic27 = emptySchematic();
@@ -1562,15 +1471,7 @@ check(
 
 // Slice 28: wiring routes, T-join junctions, bus members + entry,
 // label precedence, net colour, MCP projection.
-const wiring28 = {
-  ...(await import('../../packages/client/src/lib/kicad/add-bus-entry')),
-  ...(await import('../../packages/client/src/lib/kicad/add-wire')),
-  ...(await import('../../packages/client/src/lib/kicad/assign-net-color')),
-  ...(await import('../../packages/client/src/lib/kicad/bus-members-at')),
-  ...(await import('../../packages/client/src/lib/kicad/place-label')),
-  ...(await import('../../packages/client/src/lib/kicad/route-wire')),
-  ...(await import('../../packages/client/src/lib/kicad/snap-endpoint')),
-};
+const wiring28 = await import('@dockflow/plugin-pcb/functions/schematic-wiring');
 let schematic28 = emptySchematic();
 schematic28 = wiring28.addWire(
   schematic28,
@@ -1616,7 +1517,7 @@ check(
 );
 
 // Slice 29: hierarchy sheets/pins, project nets, intersheet refs, MCP.
-const hierarchy29 = await import('../../packages/client/src/lib/kicad/schematic-hierarchy');
+const hierarchy29 = await import('@dockflow/plugin-pcb/functions/schematic-hierarchy');
 const sub29 = emptySchematic();
 sub29.symbols = [
   {
@@ -1679,13 +1580,7 @@ check(
 );
 
 // Slice 30: annotation/ERC editor depth + MCP.
-const checks30 = {
-  ...(await import('../../packages/client/src/lib/kicad/annotate-project')),
-  ...(await import('../../packages/client/src/lib/kicad/exclude-marker')),
-  ...(await import('../../packages/client/src/lib/kicad/pin-conflict-matrix')),
-  ...(await import('../../packages/client/src/lib/kicad/run-erc-project')),
-  ...(await import('../../packages/client/src/lib/kicad/set-reference')),
-};
+const checks30 = await import('@dockflow/plugin-pcb/functions/schematic-annotation-erc');
 const annotated30 = checks30.annotateProject(schematic29, { numbering: 'by-sheet' });
 schematic29.symbols.push({
   uuid: 'r3-29',
@@ -1733,11 +1628,7 @@ check(
 );
 
 // Slice 31: board synchronisation + MCP.
-const sync31 = {
-  ...(await import('../../packages/client/src/lib/kicad/apply-forward-annotation')),
-  ...(await import('../../packages/client/src/lib/kicad/back-annotate')),
-  ...(await import('../../packages/client/src/lib/kicad/plan-forward-annotation')),
-};
+const sync31 = await import('@dockflow/plugin-pcb/functions/board-sync');
 const schematic31 = structuredClone(schematic);
 const board31 = boardFromSchematic(schematic31);
 const plan31 = sync31.planForwardAnnotation(board31, schematic31, { matchBy: 'path' });
@@ -1761,7 +1652,7 @@ check(
 );
 
 // Slice 32: schematic graphics, page setup, plot + MCP.
-const gfx32 = await import('../../packages/client/src/lib/kicad/schematic-graphics');
+const gfx32 = await import('@dockflow/plugin-pcb/functions/schematic-graphics');
 const schematic32 = gfx32.applyGraphicOp(structuredClone(schematic), {
   type: 'add',
   graphic: {
@@ -1790,15 +1681,9 @@ check(
 );
 
 // Slice 33: board appearance, presets, magnetic snap + MCP.
-const appearance33 = {
-  ...(await import('../../packages/client/src/lib/kicad/board-appearance')),
-  ...(await import('../../packages/client/src/lib/kicad/builtin-layer-presets')),
-  ...(await import('../../packages/client/src/lib/kicad/export-board-theme')),
-  ...(await import('../../packages/client/src/lib/kicad/magnetic-snap')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-board-theme')),
-};
+const appearance33 = await import('@dockflow/plugin-pcb/functions/board-appearance');
 const setup33 = (
-  await import('../../packages/client/src/lib/kicad/board-setup')
+  await import('@dockflow/plugin-pcb/functions/board-setup')
 ).defaultBoardDesignSetup();
 check(
   'board appearance themes/presets/snap (slice 33)',
@@ -1824,15 +1709,7 @@ check(
 );
 
 // Slice 34: design blocks, cleanup, grid alignment + MCP.
-const blocks34 = {
-  ...(await import('../../packages/client/src/lib/kicad/align-schematic-to-grid')),
-  ...(await import('../../packages/client/src/lib/kicad/cleanup-schematic')),
-  ...(await import('../../packages/client/src/lib/kicad/create-design-block')),
-  ...(await import('../../packages/client/src/lib/kicad/grid-alignment-report')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-design-block-library')),
-  ...(await import('../../packages/client/src/lib/kicad/place-design-block')),
-  ...(await import('../../packages/client/src/lib/kicad/serialize-design-block-library')),
-};
+const blocks34 = await import('@dockflow/plugin-pcb/functions/schematic-design-blocks');
 const block34 = blocks34.createDesignBlock(schematic, [], { name: 'Smoke block' });
 const placed34 = blocks34.placeDesignBlock(schematic, block34, { x: 200, y: 200 });
 check(
@@ -1852,7 +1729,7 @@ check(
 );
 
 // Slice 35: custom design rules (.kicad_dru) + MCP.
-const rules35 = await import('../../packages/client/src/lib/kicad/custom-rules');
+const rules35 = await import('@dockflow/plugin-pcb/functions/custom-rules');
 const parsed35 = rules35.parseCustomRules(rules35.CUSTOM_RULES_EXAMPLE);
 const resolved35 = rules35.resolveCustomConstraints(
   parsed35.rules,
@@ -1875,15 +1752,9 @@ check(
 );
 
 // Slice 36: design-rule settings (teardrops/tuning/via protection) + MCP.
-const designRules36 = {
-  ...(await import('../../packages/client/src/lib/kicad/default-design-rule-settings')),
-  ...(await import('../../packages/client/src/lib/kicad/design-rule-settings-report')),
-  ...(await import('../../packages/client/src/lib/kicad/normalize-design-rule-settings')),
-  ...(await import('../../packages/client/src/lib/kicad/resolve-net-display')),
-  ...(await import('../../packages/client/src/lib/kicad/resolve-via-protection')),
-};
+const designRules36 = await import('@dockflow/plugin-pcb/functions/design-rule-settings');
 const setup36 = (
-  await import('../../packages/client/src/lib/kicad/board-setup')
+  await import('@dockflow/plugin-pcb/functions/board-setup')
 ).defaultBoardDesignSetup();
 const settings36 = designRules36.defaultDesignRuleSettings();
 settings36.teardrops.enabled = true;
@@ -1909,14 +1780,8 @@ check(
 );
 
 // Slice 37: placement depth (properties/swap/locks/groups/ratsnest/halos) + MCP.
-const placement37 = {
-  ...(await import('../../packages/client/src/lib/kicad/courtyard-halos')),
-  ...(await import('../../packages/client/src/lib/kicad/create-group')),
-  ...(await import('../../packages/client/src/lib/kicad/move-group')),
-  ...(await import('../../packages/client/src/lib/kicad/ratsnest-view')),
-  ...(await import('../../packages/client/src/lib/kicad/set-footprint-properties')),
-};
-const boardLib37 = await import('../../packages/client/src/lib/kicad/board');
+const placement37 = await import('@dockflow/plugin-pcb/functions/placement-depth');
+const boardLib37 = await import('@dockflow/plugin-pcb/functions/board');
 const fp37 = board.footprints[0];
 const props37 = fp37
   ? placement37.setFootprintProperties(board, fp37.uuid, {
@@ -1960,14 +1825,9 @@ check(
 );
 
 // Slice 38: schematic directives (pin swap/auto-place/net-class/SPICE) + MCP.
-const directives38 = {
-  ...(await import('../../packages/client/src/lib/kicad/auto-place-remaining-units')),
-  ...(await import('../../packages/client/src/lib/kicad/classify-schematic-text')),
-  ...(await import('../../packages/client/src/lib/kicad/place-net-class-directive')),
-  ...(await import('../../packages/client/src/lib/kicad/swap-pins')),
-};
-const symbols38 = { ...(await import('../../packages/client/src/lib/kicad/place-symbol-unit')) };
-const library38 = await import('../../packages/client/src/lib/kicad/symbol-library');
+const directives38 = await import('@dockflow/plugin-pcb/functions/schematic-directives');
+const symbols38 = await import('@dockflow/plugin-pcb/functions/schematic-symbols');
+const library38 = await import('@dockflow/plugin-pcb/functions/symbol-library');
 const gate38 = library38.BUILTIN_SYMBOLS.find((symbol) => symbol.libId === 'Logic:74HC00');
 const placed38 = gate38
   ? symbols38.placeSymbolUnit(emptySchematic(), gate38, { x: 50.8, y: 50.8 })
@@ -2015,19 +1875,9 @@ check(
 );
 
 // Slice 39: project settings (.kicad_pro net classes/constraints/paths) + MCP.
-const settings39 = {
-  ...(await import('../../packages/client/src/lib/kicad/read-project-settings')),
-  ...(await import('../../packages/client/src/lib/kicad/resolve-search-paths')),
-  ...(await import('../../packages/client/src/lib/kicad/upsert-net-class')),
-  ...(await import('../../packages/client/src/lib/kicad/validate-project-settings')),
-  ...(await import('../../packages/client/src/lib/kicad/write-project-settings')),
-};
-const project39 = {
-  ...(await import('../../packages/client/src/lib/kicad/default-project')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-project')),
-  ...(await import('../../packages/client/src/lib/kicad/serialize-project')),
-};
-const setup39 = { ...(await import('../../packages/client/src/lib/kicad/default-net-class')) };
+const settings39 = await import('@dockflow/plugin-pcb/functions/project-settings');
+const project39 = await import('@dockflow/plugin-pcb/functions/project');
+const setup39 = await import('@dockflow/plugin-pcb/functions/board-setup');
 let ps39 = settings39.readProjectSettings(project39.defaultProject('smoke'));
 ps39 = settings39.upsertNetClass(ps39, {
   ...setup39.defaultNetClass('Power'),
@@ -2063,14 +1913,8 @@ check(
 );
 
 // Slice 40: board navigation (filter/find/measure/inspect) + MCP.
-const nav40 = {
-  ...(await import('../../packages/client/src/lib/kicad/cycle-at-point')),
-  ...(await import('../../packages/client/src/lib/kicad/find-on-board')),
-  ...(await import('../../packages/client/src/lib/kicad/inspect-net')),
-  ...(await import('../../packages/client/src/lib/kicad/measure')),
-  ...(await import('../../packages/client/src/lib/kicad/normalize-selection-filter')),
-};
-const board40 = await import('../../packages/client/src/lib/kicad/board');
+const nav40 = await import('@dockflow/plugin-pcb/functions/board-navigation');
+const board40 = await import('@dockflow/plugin-pcb/functions/board');
 const b40: Board = {
   ...board40.emptyBoard(),
   nets: [{ id: 1, name: 'VBUS' }],
@@ -2130,13 +1974,7 @@ check(
 );
 
 // Slice 41: project home (recent/tree/gallery/scan/title block) + MCP.
-const home41 = {
-  ...(await import('../../packages/client/src/lib/kicad/apply-title-block-to-board')),
-  ...(await import('../../packages/client/src/lib/kicad/normalize-recent-projects')),
-  ...(await import('../../packages/client/src/lib/kicad/project-tree-groups')),
-  ...(await import('../../packages/client/src/lib/kicad/scan-user-templates')),
-  ...(await import('../../packages/client/src/lib/kicad/template-gallery')),
-};
+const home41 = await import('@dockflow/plugin-pcb/functions/project-home');
 const recent41 = home41.normalizeRecentProjects(
   [
     { path: 'projects/alpha', name: 'Alpha', openedAt: 1 },
@@ -2175,16 +2013,7 @@ check(
 );
 
 // Slice 42: schematic canvas (pan/zoom/grid/snap/cursor/rulers) + MCP.
-const canvas42 = {
-  ...(await import('../../packages/client/src/lib/kicad/coordinate-readout')),
-  ...(await import('../../packages/client/src/lib/kicad/cursor-geometry')),
-  ...(await import('../../packages/client/src/lib/kicad/grid-step-mm')),
-  ...(await import('../../packages/client/src/lib/kicad/ruler-ticks')),
-  ...(await import('../../packages/client/src/lib/kicad/screen-to-sheet')),
-  ...(await import('../../packages/client/src/lib/kicad/snap-sheet-point')),
-  ...(await import('../../packages/client/src/lib/kicad/visible-grid')),
-  ...(await import('../../packages/client/src/lib/kicad/schematic-canvas-zoom-at-point')),
-};
+const canvas42 = await import('@dockflow/plugin-pcb/functions/schematic-canvas');
 const view42 = { x: 40, y: 40, scale: 4 };
 const zoomed42 = canvas42.zoomAtPoint(view42, { x: 300, y: 200 }, 2);
 const grid42 = canvas42.visibleGrid(view42, { width: 800, height: 600 }, 1.27);
@@ -2214,13 +2043,7 @@ check(
 
 // Slice 43: schematic clipboard (copy/cut/paste special) + drag keeps
 // connections + MCP.
-const clip43 = {
-  ...(await import('../../packages/client/src/lib/kicad/clipboard-to-text')),
-  ...(await import('../../packages/client/src/lib/kicad/copy-to-clipboard')),
-  ...(await import('../../packages/client/src/lib/kicad/drag-selection')),
-  ...(await import('../../packages/client/src/lib/kicad/parse-clipboard-text')),
-  ...(await import('../../packages/client/src/lib/kicad/paste-clipboard')),
-};
+const clip43 = await import('@dockflow/plugin-pcb/functions/schematic-clipboard');
 const sch43 = {
   ...emptySchematic(),
   symbols: [
@@ -2277,10 +2100,8 @@ check(
 
 // PCB slice 42: routing remainder (predefined sizes, via shove,
 // snap/optimize, mid-route via, net highlight, skew tuning) + MCP.
-const routing42 = await import('../../packages/client/src/lib/kicad/routing');
-const setup42 = {
-  ...(await import('../../packages/client/src/lib/kicad/default-board-design-setup')),
-};
+const routing42 = await import('@dockflow/plugin-pcb/functions/routing');
+const setup42 = await import('@dockflow/plugin-pcb/functions/board-setup');
 const board42: Board = {
   ...board40.emptyBoard(),
   nets: [

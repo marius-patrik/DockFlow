@@ -1,15 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { annotateSchematic } from '../../../packages/client/src/lib/kicad/annotate-schematic';
-import { applySymbolProperties } from '../../../packages/client/src/lib/kicad/apply-symbol-properties';
-import { changeSymbol } from '../../../packages/client/src/lib/kicad/change-symbol';
-import { chooserEntries } from '../../../packages/client/src/lib/kicad/chooser-entries';
-import { displayReference } from '../../../packages/client/src/lib/kicad/display-reference';
-import { normalizeSymbolChooserState } from '../../../packages/client/src/lib/kicad/normalize-symbol-chooser-state';
-import { pinTable } from '../../../packages/client/src/lib/kicad/pin-table';
-import { placeSymbolUnit } from '../../../packages/client/src/lib/kicad/place-symbol-unit';
-import { recordRecentSymbol } from '../../../packages/client/src/lib/kicad/record-recent-symbol';
-import { remainingUnits } from '../../../packages/client/src/lib/kicad/remaining-units';
-import { runErcFull } from '../../../packages/client/src/lib/kicad/run-erc-full';
 import {
   compileNets,
   emptySchematic,
@@ -17,9 +6,26 @@ import {
   placedPins,
   runErc,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
-import { swapGates } from '../../../packages/client/src/lib/kicad/swap-gates';
-import { swapUnits } from '../../../packages/client/src/lib/kicad/swap-units';
+} from '@dockflow/plugin-pcb/functions/schematic';
+import { annotateSchematic, runErcFull } from '@dockflow/plugin-pcb/functions/schematic-checks';
+import {
+  applySymbolProperties,
+  changeSymbol,
+  chooserEntries,
+  displayReference,
+  normalizeSymbolChooserState,
+  pinTable,
+  placeSymbolUnit,
+  recordRecentSymbol,
+  remainingUnits,
+  swapGates,
+  swapUnits,
+  symbolLinkStatus,
+  symbolProperties,
+  toggleFavouriteSymbol,
+  unitSuffix,
+  updateSymbolsFromLibrary,
+} from '@dockflow/plugin-pcb/functions/schematic-symbols';
 import {
   BUILTIN_SYMBOLS,
   parseSymbolDef,
@@ -27,12 +33,7 @@ import {
   symbolDefToSexpr,
   symbolPinsFor,
   symbolUnitCount,
-} from '../../../packages/client/src/lib/kicad/symbol-library';
-import { symbolLinkStatus } from '../../../packages/client/src/lib/kicad/symbol-link-status';
-import { symbolProperties } from '../../../packages/client/src/lib/kicad/symbol-properties';
-import { toggleFavouriteSymbol } from '../../../packages/client/src/lib/kicad/toggle-favourite-symbol';
-import { unitSuffix } from '../../../packages/client/src/lib/kicad/unit-suffix';
-import { updateSymbolsFromLibrary } from '../../../packages/client/src/lib/kicad/update-symbols-from-library';
+} from '@dockflow/plugin-pcb/functions/symbol-library';
 
 const def = (libId: string) => {
   const found = BUILTIN_SYMBOLS.find((symbol) => symbol.libId === libId);

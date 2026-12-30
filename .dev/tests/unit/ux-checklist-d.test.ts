@@ -1,21 +1,28 @@
 import { describe, expect, test } from 'bun:test';
+import { compareLocaleText } from '@dockflow/lib/locale-text/compare-locale-text';
 import { describeSessionDevice } from '../../../packages/client/src/lib/auth-form/describe-session-device';
-import { hasUnseenWhatsNew } from '../../../packages/client/src/lib/help/has-unseen-whats-new';
 import { LATEST_WHATS_NEW_DATE } from '../../../packages/client/src/lib/help/latest-whats-new-date';
-import { unseenWhatsNewSinceDate } from '../../../packages/client/src/lib/help/unseen-whats-new-since-date';
+import {
+  hasUnseenWhatsNew,
+  unseenWhatsNewSinceDate,
+} from '../../../packages/client/src/lib/help/unseen-whats-new';
 import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
-import { advanceChordCapture } from '../../../packages/client/src/lib/keybinding-conflict/advance-chord-capture';
-import { compareLocaleText } from '../../../packages/client/src/lib/locale-text/compare-locale-text';
 import { layoutKeyLabel } from '../../../packages/client/src/lib/locale-text/layout-key-label';
 import { formatCurrency } from '../../../packages/client/src/lib/number-format/format-currency';
 import { buildProfileImportReport } from '../../../packages/client/src/lib/profile-import/build-profile-import-report';
-import { appendSettingsHistory } from '../../../packages/client/src/lib/settings-history/append-settings-history';
-import { parseSettingsHistory } from '../../../packages/client/src/lib/settings-history/settings-history-parse-settings-history';
 import { buildPrintableShortcutSheet } from '../../../packages/client/src/lib/shortcut-sheet/build-printable-shortcut-sheet';
-import { emptyThemeEditHistory } from '../../../packages/client/src/lib/theme-var-editor/empty-theme-edit-history';
-import { recordThemeEdit } from '../../../packages/client/src/lib/theme-var-editor/record-theme-edit';
-import { redoThemeEdit } from '../../../packages/client/src/lib/theme-var-editor/redo-theme-edit';
-import { undoThemeEdit } from '../../../packages/client/src/lib/theme-var-editor/undo-theme-edit';
+import { advanceChordCapture } from '../../../packages/lib/src/keybinding-conflict/advance-chord-capture';
+import { explainNumericCommit } from '../../../packages/lib/src/numeric-input/explain-numeric-commit';
+import {
+  appendSettingsHistory,
+  parseSettingsHistory,
+} from '../../../packages/lib/src/settings-history/settings-history';
+import {
+  emptyThemeEditHistory,
+  recordThemeEdit,
+  redoThemeEdit,
+  undoThemeEdit,
+} from '../../../plugins/appearance/functions/theme-edit-history';
 
 describe('numeric commit explanation (§15 never silent clamp)', () => {
   test('clamp to max is explained with entered and landed values', () => {

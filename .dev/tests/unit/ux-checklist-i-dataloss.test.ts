@@ -2,13 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { setCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
-import { capScrollbackLines } from '../../../packages/client/src/lib/terminal-scrollback/cap-scrollback-lines';
-import { parseScrollback } from '../../../packages/client/src/lib/terminal-scrollback/parse-scrollback';
-import { serializeScrollback } from '../../../packages/client/src/lib/terminal-scrollback/serialize-scrollback';
-import { hotExitRestore } from '../../../packages/client/src/lib/workbench-options/hot-exit-restore';
-import { hotExitStorageKey } from '../../../packages/client/src/lib/workbench-options/hot-exit-storage-key';
-import { serializeHotExitDraft } from '../../../packages/client/src/lib/workbench-options/serialize-hot-exit-draft';
+import {
+  hotExitRestore,
+  hotExitStorageKey,
+  serializeHotExitDraft,
+} from '@dockflow/plugin-preferences/functions/hot-exit-draft';
+import { capScrollbackLines } from '@dockflow/plugin-terminal/functions/cap-scrollback-lines';
+import { parseScrollback } from '@dockflow/plugin-terminal/functions/parse-scrollback';
+import { serializeScrollback } from '@dockflow/plugin-terminal/functions/serialize-scrollback';
+import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { isTrashEntryId } from '../../../packages/server/src/file-trash/is-trash-entry-id';
 import { isTrashExpired } from '../../../packages/server/src/file-trash/is-trash-expired';
 import { moveToTrash } from '../../../packages/server/src/file-trash/move-to-trash';

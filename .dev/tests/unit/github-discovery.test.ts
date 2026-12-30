@@ -1,18 +1,28 @@
 import { describe, expect, test } from 'bun:test';
-import { isPrivateHostname } from '../../../packages/client/src/lib/is-private-hostname';
-import { marketplaceQuery } from '../../../packages/client/src/lib/marketplace-query';
-import { normaliseTopic } from '../../../packages/client/src/lib/normalise-topic';
-import { parseImportSource } from '../../../packages/client/src/lib/parse-import-source';
-import { pinnedItemsProfileUrl } from '../../../packages/client/src/lib/pinned-items-profile-url';
-import { planPinnedItemsChange } from '../../../packages/client/src/lib/plan-pinned-items-change';
-import { sniffSocialPreviewFormat } from '../../../packages/client/src/lib/sniff-social-preview-format';
-import { socialPreviewSettingsUrl } from '../../../packages/client/src/lib/social-preview-settings-url';
-import { socialPreviewUploadPlan } from '../../../packages/client/src/lib/social-preview-upload-plan';
-import { socialPreviewUrl } from '../../../packages/client/src/lib/social-preview-url';
-import { topicSearchQuery } from '../../../packages/client/src/lib/topic-search-query';
-import { trendingQuery } from '../../../packages/client/src/lib/trending-query';
-import { validatePinnedSelection } from '../../../packages/client/src/lib/validate-pinned-selection';
-import { validateSocialPreviewImage } from '../../../packages/client/src/lib/validate-social-preview-image';
+import {
+  assemblePinnedItemsState,
+  inspectSocialPreviewCandidate,
+  isPrivateHostname,
+  marketplaceQuery,
+  nextPinnableCursor,
+  normaliseTopic,
+  parseImportSource,
+  pinnedItemFromNode,
+  pinnedItemsProfileUrl,
+  planPinnedItemsChange,
+  readSocialPreviewImageBytes,
+  sniffSocialPreviewFormat,
+  socialPreviewContentType,
+  socialPreviewDimensions,
+  socialPreviewDownloadExtension,
+  socialPreviewSettingsUrl,
+  socialPreviewUploadPlan,
+  socialPreviewUrl,
+  topicSearchQuery,
+  trendingQuery,
+  validatePinnedSelection,
+  validateSocialPreviewImage,
+} from '../../../plugins/forge/functions/github-discovery';
 
 describe('github discovery', () => {
   test('trending query windows + language', () => {

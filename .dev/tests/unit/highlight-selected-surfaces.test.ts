@@ -1,15 +1,27 @@
 import { describe, expect, test } from 'bun:test';
 import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
 import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
+import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
+import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/drawing';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { ToggleChips } from '../../../packages/client/src/components/github/toggle-chips';
+import { ToggleChips } from '../../../packages/client/src/components/github/shared';
 import { DrawingPanel } from '../../../packages/client/src/components/illustrator/DrawingPanel';
 import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
 import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
 import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
-import { isGated } from '../../scripts/highlight-surfaces-is-gated';
-import { scanSource } from '../../scripts/highlight-surfaces-scan-source';
+import {
+  findingsByFile,
+  isGated,
+  KNOWN_FINDINGS,
+  scanSource,
+  scanTree,
+} from '../../scripts/highlight-surfaces';
+import { ToggleChips } from '../../../plugins/forge/components/github/shared';
+import { BoardSidebarLists } from '../../../plugins/pcb/components/kicad/BoardSidebarLists';
+import { SettingsNav } from '../../../plugins/preferences/components/SettingsNav';
+import { DrawingPanel } from '../../../plugins/vector/components/illustrator/DrawingPanel';
+import { isGated, scanSource } from '../../scripts/highlight-surfaces';
 
 /** Selected surfaces paint through the one highlight token (PLAN
  * row 39): aria-current / data-highlight-active hooks, which the
@@ -100,10 +112,14 @@ describe('selected surfaces use the highlight token hooks', () => {
     );
     expect(findings.map((f) => f.line)).toEqual([1, 3, 5]);
     expect(isGated('packages/client/src/components/github/wiki.tsx')).toBe(true);
-    expect(isGated('packages/client/src/components/slide/SlideDrawSection.tsx')).toBe(true);
+    expect(findings.map((f) => f.line)).toEqual([1, 3]);
+    expect(isGated('plugins/forge/components/github/wiki.tsx')).toBe(true);
+    expect(isGated('plugins/slide/components/slide/SlideDrawSection.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/sheet/sheet-tables-section.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/illustrator/DrawingPanel.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/blender/PaintProperties.tsx')).toBe(true);
+    expect(isGated('plugins/vector/components/illustrator/DrawingPanel.tsx')).toBe(true);
+    expect(isGated('plugins/3d/components/blender/PaintProperties.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/CommandPalette.tsx')).toBe(true);
     expect(isGated('packages/client/src/panels/CadPanel.tsx')).toBe(true);
     expect(isGated('packages/lib/src/components/ui/button.tsx')).toBe(true);

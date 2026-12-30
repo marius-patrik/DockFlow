@@ -1,0 +1,70 @@
+{
+  "name": "@dockflow/plugin-browser",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./components/*": {
+      "types": "./components/*.tsx",
+      "default": "./components/*.tsx"
+    },
+    "./components/browser/*": {
+      "types": "./components/browser/*.tsx",
+      "default": "./components/browser/*.tsx"
+    },
+    "./components/browser-host/*": {
+      "types": "./components/browser-host/*.ts",
+      "default": "./components/browser-host/*.ts"
+    },
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json",
+    "./functions/browser-bookmarks/*": {
+      "types": "./functions/browser-bookmarks/*.ts",
+      "default": "./functions/browser-bookmarks/*.ts"
+    },
+    "./functions/browser-engine/*": {
+      "types": "./functions/browser-engine/*.ts",
+      "default": "./functions/browser-engine/*.ts"
+    },
+    "./functions/browser-permissions/*": {
+      "types": "./functions/browser-permissions/*.ts",
+      "default": "./functions/browser-permissions/*.ts"
+    },
+    "./functions/browser-reading-list/*": {
+      "types": "./functions/browser-reading-list/*.ts",
+      "default": "./functions/browser-reading-list/*.ts"
+    },
+    "./functions/browser-tab-groups/*": {
+      "types": "./functions/browser-tab-groups/*.ts",
+      "default": "./functions/browser-tab-groups/*.ts"
+    },
+    "./functions/browser-url/*": {
+      "types": "./functions/browser-url/*.ts",
+      "default": "./functions/browser-url/*.ts"
+    },
+    "./functions/browser-zoom/*": {
+      "types": "./functions/browser-zoom/*.ts",
+      "default": "./functions/browser-zoom/*.ts"
+    }
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@tanstack/react-query": "^5.108.10",
+    "i18next": "^27.2.17",
+    "lucide-animated": "^1.0.5",
+    "react": "^19.3.1",
+    "react-i18next": "^18.0.5"
+  }
+}

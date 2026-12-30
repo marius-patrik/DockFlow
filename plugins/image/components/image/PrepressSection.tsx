@@ -17,6 +17,7 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * (auto-MCP); the client renders previews and reports. */
 export function PrepressSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [channel, setChannel] = useState('black');

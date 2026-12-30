@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { resolvePanelAlignment } from '@dockflow/lib/workbench-options/resolve-settings-batch3';
+import { preferredProfileForScheme } from '@dockflow/plugin-preferences/functions/preferred-profile-for-scheme';
+import { WORKSPACE_SETTING_KEYS } from '@dockflow/plugin-preferences/functions/workspace-setting-keys';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { parseProfileState, stackPatch, THEME_MANAGED_KEYS } from '@/lib/theme-stack';
-import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
-import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
-import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import type { SettingField } from '../../../packages/client/src/lib/settings';
 import { SETTINGS_SCHEMA } from '../../../packages/client/src/lib/settings-schema';
 import { parseCss } from '../../scripts/css-rules';
@@ -98,14 +98,14 @@ describe('panel alignment + preferred themes settings contract', () => {
   test('consumers read the settings', () => {
     const read = (path: string) =>
       readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-    expect(tsStructure(read('packages/client/src/lib/apply-settings.ts')).stringLiterals).toContain(
+    expect(tsStructure(read('packages/lib/src/settings.ts')).stringLiterals).toContain(
       'workbench.panel.alignment',
     );
     const app = tsStructure(read('packages/client/src/App.tsx'));
     expect(app.stringLiterals).toContain('workbench.preferredDarkColorTheme');
     expect(app.stringLiterals).toContain('workbench.preferredLightColorTheme');
     expect(
-      tsStructure(read('packages/client/src/components/group-header-actions.tsx')).identifiers,
+      tsStructure(read('packages/client/src/components/GroupHeaderActions.tsx')).identifiers,
     ).toContain('dockflowEdgeArea');
     expect(
       parseCss(read('packages/client/src/index.css')).hasSelector(

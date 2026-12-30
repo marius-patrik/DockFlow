@@ -4,12 +4,13 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useState } from 'react';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/numeric-input';
-import { Button } from '@/components/ui/button';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import type { ToolOptionField, ToolOptionsState, ToolOptionValues } from '@/lib/image-options';
-import { type RouterOutputs, useTRPC } from '@/lib/trpc';
+import type {
+  ToolOptionField,
+  ToolOptionsState,
+  ToolOptionValues,
+} from '../../functions/image-options';
+import { getImageHost } from '../image-host/get-image-host';
+import type { ImageOutputs } from '../image-host/image-host-types';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';

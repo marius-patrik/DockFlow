@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { applySuggestionToContent } from '../../../packages/client/src/lib/apply-suggestion-to-content';
-import { fetchReviewThreadState } from '../../../packages/client/src/lib/fetch-review-thread-state';
-import { isCopilotReviewer } from '../../../packages/client/src/lib/is-copilot-reviewer';
-import { isOwnReviewComment } from '../../../packages/client/src/lib/is-own-review-comment';
-import { normalizeReviewCommentReactions } from '../../../packages/client/src/lib/normalize-review-comment-reactions';
-import { parseSuggestion } from '../../../packages/client/src/lib/parse-suggestion';
-import { reviewThreadStateByCommentId } from '../../../packages/client/src/lib/review-thread-state-by-comment-id';
-import { suggestionBlock } from '../../../packages/client/src/lib/suggestion-block';
+import {
+  applySuggestionToContent,
+  fetchReviewThreadState,
+  isCopilotReviewer,
+  isOwnReviewComment,
+  normalizeReviewCommentReactions,
+  parseSuggestion,
+  reviewThreadStateByCommentId,
+  suggestionBlock,
+} from '../../../plugins/forge/functions/github-review-threads';
 
 describe('parseSuggestion', () => {
   test('extracts the first suggestion block', () => {

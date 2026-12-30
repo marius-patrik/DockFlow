@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { buildSearchQuery } from '../../../packages/client/src/lib/build-search-query';
-import { filterNotifications } from '../../../packages/client/src/lib/filter-notifications';
 import {
+  buildSearchQuery,
+  filterNotifications,
   GITHUB_SEARCH_TYPE_LABELS,
   GITHUB_SEARCH_TYPES,
-} from '../../../packages/client/src/lib/github-search';
-import { groupNotifications } from '../../../packages/client/src/lib/group-notifications';
-import { parseSavedNotificationIds } from '../../../packages/client/src/lib/parse-saved-notification-ids';
-import { parseSavedSearches } from '../../../packages/client/src/lib/parse-saved-searches';
-import { qualifiersForType } from '../../../packages/client/src/lib/qualifiers-for-type';
-import { upsertSavedSearch } from '../../../packages/client/src/lib/upsert-saved-search';
+  groupNotifications,
+  parseSavedNotificationIds,
+  parseSavedSearches,
+  qualifiersForType,
+  upsertSavedSearch,
+} from '../../../plugins/forge/functions/github-search';
 
 describe('buildSearchQuery', () => {
   test('splits shared endpoints with type qualifiers', () => {

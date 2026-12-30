@@ -1,57 +1,69 @@
 /** cad router procedures, part 3 of 4 — merged by ../cad.ts. */
 
 import {
+  accessibleCadTree,
   CAD_COLOUR_MAPS,
   CAD_KEYBOARD_HELP,
   CAD_STATE_DESCRIPTORS,
   CAD_TERMINOLOGY,
+  cadAnnouncement,
   DEFAULT_CAD_ACCESSIBILITY,
   HIGH_CONTRAST_VIEWPORT,
+  normalizeCadAccessibility,
+  normalizeCadLocale,
 } from '@dockflow/client/lib/cad/accessibility';
-import { accessibleCadTree } from '@dockflow/client/lib/cad/accessible-cad-tree';
-import { batchPlan } from '@dockflow/client/lib/cad/batch-plan';
-import { cadAnnouncement } from '@dockflow/client/lib/cad/cad-announcement';
-import { cadBindingConflicts } from '@dockflow/client/lib/cad/cad-binding-conflicts';
-import { captureJointAction } from '@dockflow/client/lib/cad/capture-joint-action';
-import { coolingStudy } from '@dockflow/client/lib/cad/cooling-study';
 import {
+  captureJointAction,
+  explodeOffsets,
+  sampleStoryboard,
+} from '@dockflow/client/lib/cad/animation';
+import {
+  batchPlan,
   CAD_COMMANDS,
   CAD_SCRIPT_HELP,
   CAD_WORKSPACES,
+  cadBindingConflicts,
+  defaultCustomisation,
   MOUSE_PRESETS,
+  macroToScript,
+  normalizeCustomisation,
+  parseAddInManifest,
+  runCadScript,
 } from '@dockflow/client/lib/cad/customisation';
-import { defaultCustomisation } from '@dockflow/client/lib/cad/default-customisation';
-import { defaultRenderScene } from '@dockflow/client/lib/cad/default-render-scene';
-import { drawingSheetToSvg } from '@dockflow/client/lib/cad/drawing-sheet-to-svg';
-import { drawingToDxf } from '@dockflow/client/lib/cad/drawing-to-dxf';
-import { drawingToPdf } from '@dockflow/client/lib/cad/drawing-to-pdf';
+import { cutAcrossBend } from '@dockflow/client/lib/cad/cut-across-bend';
+import {
+  drawingSheetToSvg,
+  drawingToDxf,
+  drawingToPdf,
+} from '@dockflow/client/lib/cad/drawing-export';
 import {
   generateDrawing,
   renumberBalloons,
   verifyPrintScale,
 } from '@dockflow/client/lib/cad/drawings';
-import { ecadExchange } from '@dockflow/client/lib/cad/ecad-exchange';
-import { ELECTRONICS_SCOPE } from '@dockflow/client/lib/cad/electronics';
-import { enclosureFit } from '@dockflow/client/lib/cad/enclosure-fit';
-import { explodeOffsets } from '@dockflow/client/lib/cad/explode-offsets';
-import { findElectronicsLink } from '@dockflow/client/lib/cad/find-electronics-link';
-import { focalLengthToFovDeg } from '@dockflow/client/lib/cad/focal-length-to-fov-deg';
-import { linkFromBoard } from '@dockflow/client/lib/cad/link-from-board';
-import { macroToScript } from '@dockflow/client/lib/cad/macro-to-script';
-import { nestFlatPattern } from '@dockflow/client/lib/cad/nest-flat-pattern';
-import { normalizeCadAccessibility } from '@dockflow/client/lib/cad/normalize-cad-accessibility';
-import { normalizeCadLocale } from '@dockflow/client/lib/cad/normalize-cad-locale';
-import { normalizeCustomisation } from '@dockflow/client/lib/cad/normalize-customisation';
-import { normalizeElectronicsLink } from '@dockflow/client/lib/cad/normalize-electronics-link';
-import { outlineFromBodyFace } from '@dockflow/client/lib/cad/outline-from-body-face';
-import { outlineFromSketch } from '@dockflow/client/lib/cad/outline-from-sketch';
-import { parseAddInManifest } from '@dockflow/client/lib/cad/parse-add-in-manifest';
-import { pullOutlineToBoard } from '@dockflow/client/lib/cad/pull-outline-to-board';
-import { RENDER_ENVIRONMENTS, RENDER_RESOLUTION_PRESETS } from '@dockflow/client/lib/cad/render';
-import { runCadScript } from '@dockflow/client/lib/cad/run-cad-script';
-import { sampleStoryboard } from '@dockflow/client/lib/cad/sample-storyboard';
-import { SHEET_METAL_RULE_LIBRARY } from '@dockflow/client/lib/cad/sheet-metal';
-import { sheetMetalFlatPattern } from '@dockflow/client/lib/cad/sheet-metal-flat-pattern';
+import {
+  coolingStudy,
+  ELECTRONICS_SCOPE,
+  ecadExchange,
+  enclosureFit,
+  findElectronicsLink,
+  linkFromBoard,
+  normalizeElectronicsLink,
+  outlineFromBodyFace,
+  outlineFromSketch,
+  pullOutlineToBoard,
+} from '@dockflow/client/lib/cad/electronics';
+import {
+  defaultRenderScene,
+  focalLengthToFovDeg,
+  RENDER_ENVIRONMENTS,
+  RENDER_RESOLUTION_PRESETS,
+} from '@dockflow/client/lib/cad/render';
+import {
+  nestFlatPattern,
+  SHEET_METAL_RULE_LIBRARY,
+  sheetMetalFlatPattern,
+} from '@dockflow/client/lib/cad/sheet-metal';
 import type {
   CadDesign,
   CadDrawing,
@@ -72,21 +84,25 @@ import {
   renderSceneInput,
   storyboardInput,
 } from '../cad-input';
-import { cadRenderJobs } from '../cad-render';
-import { instanceCentres } from '../instance-centres';
+import {
+  cadRenderJobs,
+  instanceCentres,
+  publishStoryboard,
+  renderDesignPng,
+  renderTurntable,
+  runRenderQueue,
+  storyboardRenderOptions,
+} from '../cad-render';
 import { protectedProcedure } from '../procedure';
-import { publishStoryboard } from '../publish-storyboard';
-import { renderDesignPng } from '../render-design-png';
-import { renderTurntable } from '../render-turntable';
-import { runRenderQueue } from '../run-render-queue';
-import { storyboardRenderOptions } from '../storyboard-render-options';
-import { camModelBounds } from './cam-model-bounds';
-import { ensureRenderMesh } from './ensure-render-mesh';
-import { findDrawing } from './find-drawing';
-import { findRenderScene } from './find-render-scene';
-import { findStoryboard } from './find-storyboard';
-import { prepareDesign } from './prepare-design';
-import { recomputeForDrawing } from './recompute-for-drawing';
+import {
+  camModelBounds,
+  ensureRenderMesh,
+  findDrawing,
+  findRenderScene,
+  findStoryboard,
+  prepareDesign,
+  recomputeForDrawing,
+} from './shared';
 
 export const cadProceduresPart03 = {
   /** Export a generated drawing sheet as SVG / layered DXF / PDF. */

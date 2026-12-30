@@ -1,3 +1,4 @@
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';

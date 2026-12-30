@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { pendingSyncConflict } from '../../../packages/client/src/lib/sync-conflict/pending-sync-conflict';
 import { saveLayoutWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-layout-with-conflict-choice';
-import { isUndoShortcut } from '../../../packages/client/src/lib/undo/is-undo-shortcut';
 import { restorePatch } from '../../../packages/client/src/lib/undo/restore-patch';
 import { nextSaveState } from '../../../packages/lib/src/save-state/next-save-state';
+import { pendingSyncConflict } from '../../../packages/lib/src/sync-conflict/pending-sync-conflict';
+import { isUndoShortcut } from '../../../packages/lib/src/undo/is-undo-shortcut';
 import { tsStructure } from '../../scripts/ts-structure';
 
 const root = path.resolve(import.meta.dir, '../../..');
@@ -21,7 +21,7 @@ describe('nextSaveState (per-surface saved state, UX §12)', () => {
   });
 
   test('document, diagram and settings each show their own state', () => {
-    const documentToolbar = structure('packages/client/src/panels/document-panel-toolbar.ts');
+    const documentToolbar = structure('plugins/document/components/document-panel-toolbar.ts');
     expect(documentToolbar.identifiers).toContain('saveStatus');
     expect(
       documentToolbar.comparisons.filter((entry) => entry.startsWith('saveStatus ===')),
@@ -30,7 +30,7 @@ describe('nextSaveState (per-surface saved state, UX §12)', () => {
     expect(flow.imports).toContain('@dockflow/lib/save-state/next-save-state:SaveState');
     expect(flow.identifiers).toContain('saveState');
     expect(
-      structure('packages/client/src/panels/SettingsPanel/use-settings-panel.tsx').stringLiterals,
+      structure('plugins/preferences/components/use-settings-panel.tsx').stringLiterals,
     ).toContain('Unsaved changes');
   });
 });
@@ -55,11 +55,11 @@ describe('undo matrix (UX §12)', () => {
     const contextMenu = structure('packages/client/src/components/ContextMenuEditor.tsx');
     expect(contextMenu.calls).toContain('showUndoToast');
     expect(contextMenu.stringLiterals).toContain('context-menu-edit-undo');
-    const settings = structure('packages/client/src/panels/SettingsPanel.tsx');
-    expect(settings.imports).toContain('@/lib/undo/is-undo-shortcut:isUndoShortcut');
+    const settings = structure('plugins/preferences/components/SettingsPanel.tsx');
+    expect(settings.imports).toContain('@dockflow/lib/undo/is-undo-shortcut:isUndoShortcut');
     expect(settings.calls).toContain('isUndoShortcut');
     expect(settings.jsxUsages).toContain('SettingsHistoryView onRevert={updateValue}');
-    const history = structure('packages/client/src/components/settings/SettingsHistoryView.tsx');
+    const history = structure('plugins/preferences/components/SettingsHistoryView.tsx');
     expect(history.identifiers).toContain('onRevert');
     expect(history.calls).toContain('onRevert');
   });
@@ -67,15 +67,17 @@ describe('undo matrix (UX §12)', () => {
 
 describe('destructive confirmations (UX §12)', () => {
   test('vault deletion requires typed confirmation', () => {
-    const panel = structure('packages/client/src/panels/KeychainPanel/use-keychain-panel.tsx');
+    const panel = structure('plugins/keychain/components/use-keychain-panel.tsx');
     expect(panel.identifiers).toContain('requireTypedText');
     expect(panel.calls).toContain("t('dataLoss.deleteVaultAction')");
     expect(panel.memberChains).toContain('client.keychain.vault.delete.mutate');
   });
 
   test('form recovery adopted on commit message and DB row form', () => {
-    const sourceControl = structure('packages/client/src/components/SourceControl.tsx');
-    expect(sourceControl.imports).toContain('@/components/use-form-recovery:useFormRecovery');
+    const sourceControl = structure('plugins/git/components/SourceControl.tsx');
+    expect(sourceControl.imports).toContain(
+      '@dockflow/lib/components/use-form-recovery:useFormRecovery',
+    );
     expect(sourceControl.calls).toContain("useFormRecovery('commit-message')");
     const rowForm = structure('packages/client/src/components/database/row-form-dialog.tsx');
     expect(rowForm.imports).toContain('@/components/use-form-recovery:useFormRecovery');

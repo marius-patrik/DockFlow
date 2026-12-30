@@ -1,14 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { fileHoverPreviewLines } from '../../../packages/client/src/lib/file-tree/file-hover-preview';
-import { formatPreviewSize } from '../../../packages/client/src/lib/file-tree/format-preview-size';
-import { parseFileFavourites } from '../../../packages/client/src/lib/file-tree/parse-file-favourites';
-import { parseFileTags } from '../../../packages/client/src/lib/file-tree/parse-file-tags';
-import { resolveInlineEdit } from '../../../packages/client/src/lib/file-tree/resolve-inline-edit';
-import { setFileTags } from '../../../packages/client/src/lib/file-tree/set-file-tags';
-import { toggleFileFavourite } from '../../../packages/client/src/lib/file-tree/toggle-file-favourite';
-import { buildRebaseTodo } from '../../../packages/client/src/lib/git/build-rebase-todo';
-import { classifyGitConflict } from '../../../packages/client/src/lib/git/classify-git-conflict';
-import { commitGraphLanes } from '../../../packages/client/src/lib/git/commit-graph-lanes';
+import { fileHoverPreviewLines } from '../../../plugins/explorer/functions/file-tree/file-hover-preview';
+import { formatPreviewSize } from '../../../plugins/explorer/functions/file-tree/format-preview-size';
+import { parseFileFavourites } from '../../../plugins/explorer/functions/file-tree/parse-file-favourites';
+import { parseFileTags } from '../../../plugins/explorer/functions/file-tree/parse-file-tags';
+import { resolveInlineEdit } from '../../../plugins/explorer/functions/file-tree/resolve-inline-edit';
+import { setFileTags } from '../../../plugins/explorer/functions/file-tree/set-file-tags';
+import { toggleFileFavourite } from '../../../plugins/explorer/functions/file-tree/toggle-file-favourite';
+import { buildRebaseTodo } from '../../../plugins/git/functions/git/build-rebase-todo';
+import { classifyGitConflict } from '../../../plugins/git/functions/git/classify-git-conflict';
+import { commitGraphLanes } from '../../../plugins/git/functions/git/commit-graph-lanes';
 
 describe('inline file editing', () => {
   test('valid rename trims and reports change', () => {

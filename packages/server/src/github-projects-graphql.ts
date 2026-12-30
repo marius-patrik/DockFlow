@@ -1,3 +1,15 @@
+import type {
+  ProjectField,
+  ProjectFieldValue,
+  ProjectItem,
+  ProjectSummary,
+} from '@dockflow/plugin-forge/functions/github-projects';
+
+/**
+ * ProjectV2 GraphQL fragments + union normalisation (parity slice 11).
+ * Kept apart from the procedures so neither file grows into a god file.
+ */
+
 export const PROJECT_FIELD_FRAGMENT = `
   fragment ProjectFieldParts on ProjectV2FieldConfiguration {
     ... on ProjectV2FieldCommon { id name dataType }
@@ -38,6 +50,21 @@ export interface RawField {
   };
 }
 
+export function mapField(raw: RawField): ProjectField {
+  return {
+    id: raw.id ?? '',
+    name: raw.name ?? '',
+    dataType: raw.dataType ?? 'TEXT',
+    options: (raw.options ?? []).map((option) => ({
+      id: option.id,
+      name: option.name,
+      color: option.color,
+      description: option.description ?? '',
+    })),
+    iterations: raw.configuration?.iterations ?? [],
+  };
+}
+
 export interface RawSummary {
   id: string;
   number: number;
@@ -50,6 +77,23 @@ export interface RawSummary {
   updatedAt: string;
   owner: { __typename: string; login?: string };
   items: { totalCount: number };
+}
+
+export function mapSummary(raw: RawSummary): ProjectSummary {
+  return {
+    id: raw.id,
+    number: raw.number,
+    title: raw.title,
+    shortDescription: raw.shortDescription ?? '',
+    closed: raw.closed,
+    public: raw.public,
+    template: raw.template,
+    url: raw.url,
+    ownerLogin: raw.owner.login ?? '',
+    ownerType: raw.owner.__typename,
+    updatedAt: raw.updatedAt,
+    itemCount: raw.items.totalCount,
+  };
 }
 
 export interface RawFieldValue {
@@ -67,6 +111,42 @@ export interface RawFieldValue {
   milestone?: { title: string } | null | undefined;
   repository?: { nameWithOwner: string } | null;
   pullRequests?: { nodes: Array<{ number: number; title: string } | null> };
+}
+
+export function mapFieldValue(raw: RawFieldValue): ProjectFieldValue {
+  const field = raw.field ? mapField(raw.field) : null;
+  const display =
+    raw.text ??
+    (raw.number != null ? String(raw.number) : null) ??
+    raw.date ??
+    raw.name ??
+    raw.title ??
+    raw.labels?.nodes
+      .filter(Boolean)
+      .map((label) => label?.name)
+      .join(', ') ??
+    raw.users?.nodes
+      .filter(Boolean)
+      .map((user) => user?.login)
+      .join(', ') ??
+    raw.milestone?.title ??
+    raw.repository?.nameWithOwner ??
+    raw.pullRequests?.nodes
+      .filter(Boolean)
+      .map((pull) => `#${pull?.number}`)
+      .join(', ') ??
+    '';
+  return {
+    fieldId: field?.id ?? '',
+    fieldName: field?.name ?? '',
+    dataType: field?.dataType ?? 'TEXT',
+    display,
+    text: raw.text ?? null,
+    number: raw.number ?? null,
+    date: raw.date ?? null,
+    optionId: raw.optionId ?? null,
+    iterationId: raw.iterationId ?? null,
+  };
 }
 
 export interface RawContent {
@@ -88,4 +168,40 @@ export interface RawItem {
   isArchived: boolean;
   content: RawContent | null;
   fieldValues: { nodes: Array<RawFieldValue | null> };
+}
+
+export function mapItem(raw: RawItem): ProjectItem {
+  const content = raw.content;
+  const kind =
+    content?.__typename === 'Issue'
+      ? 'issue'
+      : content?.__typename === 'PullRequest'
+        ? 'pull'
+        : content?.__typename === 'DraftIssue'
+          ? 'draft'
+          : 'redacted';
+  return {
+    id: raw.id,
+    type: raw.type,
+    isArchived: raw.isArchived,
+    content: {
+      kind,
+      contentId: content?.id ?? null,
+      title: content?.title ?? '(redacted item)',
+      body: content?.body ?? '',
+      number: content?.number ?? null,
+      state: (content?.state ?? '').toLowerCase(),
+      repo: content?.repository?.nameWithOwner ?? null,
+      url: content?.url ?? '',
+      assignees: (content?.assignees?.nodes ?? []).filter(
+        (user): user is { login: string; avatarUrl: string } => Boolean(user),
+      ),
+      labels: (content?.labels?.nodes ?? []).filter(
+        (label): label is { name: string; color: string } => Boolean(label),
+      ),
+    },
+    fieldValues: raw.fieldValues.nodes
+      .filter((value): value is RawFieldValue => Boolean(value?.field?.id))
+      .map(mapFieldValue),
+  };
 }

@@ -1,14 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { autoFormatAsYouType } from '../../../packages/client/src/lib/document/auto-format-as-you-type';
-import { clickAndType } from '../../../packages/client/src/lib/document/click-and-type';
-import { ImeComposition, UndoStack } from '../../../packages/client/src/lib/document/core-editing';
-import { detectSmartTags } from '../../../packages/client/src/lib/document/detect-smart-tags';
-import { moveCaretBidi } from '../../../packages/client/src/lib/document/move-caret-bidi';
-import { renderFormattingMarks } from '../../../packages/client/src/lib/document/render-formatting-marks';
-import { selectionReadout } from '../../../packages/client/src/lib/document/selection-readout';
-import { squiggleKind } from '../../../packages/client/src/lib/document/squiggle-kind';
-import { stripInvisibleCharacters } from '../../../packages/client/src/lib/document/strip-invisible-characters';
-import { wordCountWordRules } from '../../../packages/client/src/lib/document/word-count-word-rules';
+import {
+  autoFormatAsYouType,
+  clickAndType,
+  detectSmartTags,
+  ImeComposition,
+  moveCaretBidi,
+  renderFormattingMarks,
+  selectionReadout,
+  squiggleKind,
+  stripInvisibleCharacters,
+  UndoStack,
+  wordCountWordRules,
+} from '@dockflow/plugin-document/functions/core-editing';
 
 describe('core editing engine §23', () => {
   test('special characters strip + formatting marks render', () => {

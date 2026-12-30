@@ -1,21 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { applyShaderNodeOperator } from '../../../packages/client/src/lib/blender/apply-shader-node-operator';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/default-material';
-import { defaultShaderTree } from '../../../packages/client/src/lib/blender/default-shader-tree';
-import { evaluateShaderTree } from '../../../packages/client/src/lib/blender/evaluate-shader-tree';
+import { defaultMaterial } from '@dockflow/plugin-3d/functions/materials';
 import {
   applyNodeGroupOperator,
   expandShaderTree,
   exportNodeGroup,
   nodeGroupUsers,
   normalizeNodeGroups,
-} from '../../../packages/client/src/lib/blender/node-groups';
-import { normalizeShaderTree } from '../../../packages/client/src/lib/blender/normalize-shader-tree';
+} from '@dockflow/plugin-3d/functions/node-groups';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { shaderNodeDefFor } from '../../../packages/client/src/lib/blender/shader-node-def-for';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { evaluateShaderTree } from '@dockflow/plugin-3d/functions/shader-evaluate';
+import {
+  applyShaderNodeOperator,
+  defaultShaderTree,
+  normalizeShaderTree,
+  shaderNodeDefFor,
+} from '@dockflow/plugin-3d/functions/shader-nodes';
 
 function sceneWithMaterial(): { document: BlenderSceneDocument; materialId: string } {
   const document = defaultSceneDocument();

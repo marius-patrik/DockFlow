@@ -1,4 +1,4 @@
-/** Whole seconds remaining until `deadlineMs`, clamped at zero. */
-export function countdownSeconds(deadlineMs: number, nowMs: number): number {
-  return Math.max(0, Math.ceil((deadlineMs - nowMs) / 1000));
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell closure enabling keychain components/panel extraction). Import from
+ * '@dockflow/lib/panel-ux/countdown-seconds' in new code. */
+export * from '@dockflow/lib/panel-ux/countdown-seconds';

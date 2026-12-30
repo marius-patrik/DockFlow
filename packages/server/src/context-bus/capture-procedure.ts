@@ -1,15 +1,12 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { capContextItems } from '@dockflow/client/lib/cap-context-items';
-import type { ContextItem } from '@dockflow/client/lib/context-bus-core';
-import { makeContextItem } from '@dockflow/client/lib/make-context-item';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { type ContextItem, capContextItems, makeContextItem } from '@dockflow/lib/context-bus-core';
 import { z } from 'zod';
-import { activeRepoRoot } from '../active-repo-root';
-import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { activeRepoRoot } from '../active-repo';
 import { filterEnvFileDiffSections, gitForUser, runGit } from '../git';
 import { hostProcedure } from '../procedure';
-import { resolveWorkspacePath } from '../resolve-workspace-path';
+import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import { languageForContextFile } from './language-for-context-file';
 import { prepareContextItems } from './prepare-context-items';
 

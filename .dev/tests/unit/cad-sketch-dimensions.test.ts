@@ -1,14 +1,16 @@
 import { describe, expect, test } from 'bun:test';
-import { autoDimension } from '../../../packages/client/src/lib/cad/auto-dimension';
-import { constraintGlyphs } from '../../../packages/client/src/lib/cad/constraint-glyphs';
-import { dimensionFromExpression } from '../../../packages/client/src/lib/cad/dimension-from-expression';
-import { dimensionPlacement } from '../../../packages/client/src/lib/cad/dimension-placement';
-import { formatDimensionValue } from '../../../packages/client/src/lib/cad/format-dimension-value';
-import { inferConstraints } from '../../../packages/client/src/lib/cad/infer-constraints';
-import { measureDimensions } from '../../../packages/client/src/lib/cad/measure-dimensions';
-import { ordinateDimensions } from '../../../packages/client/src/lib/cad/ordinate-dimensions';
-import { toggleRadiusDiameter } from '../../../packages/client/src/lib/cad/toggle-radius-diameter';
-import type { CadConstraint, CadSketchEntity } from '../../../packages/client/src/lib/cad-types';
+import type { CadConstraint, CadSketchEntity } from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  dimensionPlacement,
+  formatDimensionValue,
+  inferConstraints,
+  measureDimensions,
+  ordinateDimensions,
+  toggleRadiusDiameter,
+} from '@dockflow/plugin-cad/functions/sketch-dimensions';
 
 const rect: CadSketchEntity[] = [
   { type: 'line', x1: 0, y1: 0, x2: 40, y2: 0 },

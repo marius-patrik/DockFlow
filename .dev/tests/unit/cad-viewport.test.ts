@@ -1,27 +1,29 @@
 import { describe, expect, test } from 'bun:test';
-import { applyClickSelection } from '../../../packages/client/src/lib/cad/apply-click-selection';
-import { applyNamedViewOp } from '../../../packages/client/src/lib/cad/apply-named-view-op';
-import { applySelectionSetOp } from '../../../packages/client/src/lib/cad/apply-selection-set-op';
-import { applyVisibilityOp } from '../../../packages/client/src/lib/cad/apply-visibility-op';
-import { boxSelect } from '../../../packages/client/src/lib/cad/box-select';
-import { cycleColour } from '../../../packages/client/src/lib/cad/cycle-colour';
-import { cycleHit } from '../../../packages/client/src/lib/cad/cycle-hit';
-import { defaultCadViewport } from '../../../packages/client/src/lib/cad/default-cad-viewport';
-import { filterTreeNames } from '../../../packages/client/src/lib/cad/filter-tree-names';
-import { fitPose } from '../../../packages/client/src/lib/cad/fit-pose';
-import { focalToFov } from '../../../packages/client/src/lib/cad/focal-to-fov';
-import { gridSpacingForDistance } from '../../../packages/client/src/lib/cad/grid-spacing-for-distance';
-import { inspectMesh } from '../../../packages/client/src/lib/cad/inspect-mesh';
-import { interferenceVolume } from '../../../packages/client/src/lib/cad/interference-volume';
-import { lookAtPose } from '../../../packages/client/src/lib/cad/look-at-pose';
-import { measureAngle } from '../../../packages/client/src/lib/cad/measure-angle';
-import { measureDistance } from '../../../packages/client/src/lib/cad/measure-distance';
-import { meshBounds } from '../../../packages/client/src/lib/cad/mesh-bounds';
-import { minDistanceBetween } from '../../../packages/client/src/lib/cad/min-distance-between';
-import { normalizeCadViewport } from '../../../packages/client/src/lib/cad/normalize-cad-viewport';
-import { sectionAnalysis } from '../../../packages/client/src/lib/cad/section-analysis';
-import { standardViewPose } from '../../../packages/client/src/lib/cad/standard-view-pose';
-import { viewCubePose } from '../../../packages/client/src/lib/cad/view-cube-pose';
+import {
+  applyClickSelection,
+  applyNamedViewOp,
+  applySelectionSetOp,
+  applyVisibilityOp,
+  boxSelect,
+  cycleColour,
+  cycleHit,
+  defaultCadViewport,
+  filterTreeNames,
+  fitPose,
+  focalToFov,
+  gridSpacingForDistance,
+  inspectMesh,
+  interferenceVolume,
+  lookAtPose,
+  measureAngle,
+  measureDistance,
+  meshBounds,
+  minDistanceBetween,
+  normalizeCadViewport,
+  sectionAnalysis,
+  standardViewPose,
+  viewCubePose,
+} from '@dockflow/plugin-cad/functions/viewport';
 
 // Unit cube mesh (0..10 mm), outward winding.
 const CUBE_POSITIONS = [

@@ -3,7 +3,7 @@ import {
   PAINT_OPERATORS,
   PAINT_TOOLS,
   VERTEX_GROUP_OPERATORS,
-} from '@dockflow/client/lib/blender/paint';
+} from '@dockflow/plugin-3d/functions/paint';
 import { z } from 'zod';
 import { brushTextureInput } from './blender-sculpt-input';
 

@@ -1,7 +1,6 @@
-import { bodyMaterial } from '@dockflow/client/lib/cad/body-material';
-import { camToolsForDesign } from '@dockflow/client/lib/cad/cam';
-import { componentMaterial } from '@dockflow/client/lib/cad/component-material';
-import { evaluateAssembly } from '@dockflow/client/lib/cad/evaluate-assembly';
+import { evaluateAssembly } from '@dockflow/plugin-cad/functions/assembly';
+import type { CadDesign, CadMassProperties } from '@dockflow/plugin-cad/functions/cad-types';
+import { camToolsForDesign } from '@dockflow/plugin-cad/functions/cam';
 import {
   bodiesTo3mfModel,
   bodiesToGltf,
@@ -22,18 +21,16 @@ import {
   safeExportFilename,
   sketchesToDxf,
   subdivideMeshToMaxEdge,
-} from '@dockflow/client/lib/cad/export';
-import { sheetMetalFlatPattern } from '@dockflow/client/lib/cad/sheet-metal-flat-pattern';
-import type { CadDesign, CadMassProperties } from '@dockflow/client/lib/cad-types';
+} from '@dockflow/plugin-cad/functions/export';
+import { bodyMaterial, componentMaterial } from '@dockflow/plugin-cad/functions/materials';
+import { sheetMetalFlatPattern } from '@dockflow/plugin-cad/functions/sheet-metal';
 import { TRPCError } from '@trpc/server';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { z } from 'zod';
-import { assemblyRequest } from './assembly-request';
+import { assemblyRequest, hasAssembly } from './cad-assembly';
 import { designInput } from './cad-input';
-import { cadKernelInstalled } from './cad-kernel-installed';
-import { callCadKernel } from './call-cad-kernel';
-import { hasAssembly } from './has-assembly';
+import { cadKernelInstalled, callCadKernel } from './cad-kernel';
 import { protectedProcedure, t } from './procedure';
 
 /**

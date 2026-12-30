@@ -1,18 +1,20 @@
-import { applyFeatureEdit } from '@dockflow/client/lib/cad/apply-feature-edit';
-import { capturePosition } from '@dockflow/client/lib/cad/capture-position';
-import { convertDirectToParametric } from '@dockflow/client/lib/cad/convert-direct-to-parametric';
-import { deletePreview } from '@dockflow/client/lib/cad/delete-preview';
-import { featureDependencies } from '@dockflow/client/lib/cad/feature-dependencies';
-import { featureEditFields } from '@dockflow/client/lib/cad/feature-edit-fields';
-import { historyCatalogue } from '@dockflow/client/lib/cad/history-catalogue';
-import { insertConfiguredInstance } from '@dockflow/client/lib/cad/insert-configured-instance';
-import { lostReferences } from '@dockflow/client/lib/cad/lost-references';
-import { reorderFeature } from '@dockflow/client/lib/cad/reorder-feature';
-import { repairReference } from '@dockflow/client/lib/cad/repair-reference';
-import { setHistoryCapture } from '@dockflow/client/lib/cad/set-history-capture';
-import { syncLinkedParameters } from '@dockflow/client/lib/cad/sync-linked-parameters';
-import { timelineEntries } from '@dockflow/client/lib/cad/timeline-entries';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  applyFeatureEdit,
+  capturePosition,
+  convertDirectToParametric,
+  deletePreview,
+  featureDependencies,
+  featureEditFields,
+  historyCatalogue,
+  insertConfiguredInstance,
+  lostReferences,
+  reorderFeature,
+  repairReference,
+  setHistoryCapture,
+  syncLinkedParameters,
+  timelineEntries,
+} from '@dockflow/plugin-cad/functions/history-depth';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';

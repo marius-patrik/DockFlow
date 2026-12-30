@@ -48,6 +48,7 @@ export function CollaborationSection({
 }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const state = useQuery(trpc.image.collaborationState.queryOptions({ id: doc.id }));
   const shared = useQuery(trpc.image.sharedWithMe.queryOptions());
   const team = useQuery(trpc.image.teamWorkspace.queryOptions());

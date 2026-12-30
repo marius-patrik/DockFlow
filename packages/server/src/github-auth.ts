@@ -3,11 +3,15 @@ import { createHash } from 'node:crypto';
 import { access, chmod, constants, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { githubConnections } from '@dockflow/client/db/github-auth-schema';
-import { githubApiBaseUrl } from '@dockflow/client/lib/github-api-base-url';
-import { githubDeviceUrl } from '@dockflow/client/lib/github-device-url';
-import { GITHUB_DOTCOM } from '@dockflow/client/lib/github-enterprise';
+import {
+  GITHUB_DOTCOM,
+  githubApiBaseUrl,
+  githubDeviceUrl,
+  normalizeGithubHostname,
+} from '@dockflow/client/lib/github-enterprise';
+import { assessGithubPatScopes } from '@dockflow/client/lib/github-pat/assess-github-pat-scopes';
+import { assessGithubPatExpiration } from '@dockflow/client/lib/github-pat/github-pat-expiration';
 import { normalizeGithubPat } from '@dockflow/client/lib/github-pat/normalize-github-pat';
-import { normalizeGithubHostname } from '@dockflow/client/lib/normalize-github-hostname';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { resolveGithubStoredHostname } from '@dockflow/client/lib/resolve-github-stored-hostname';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
@@ -27,8 +31,7 @@ import type { OauthHttpPost } from './github-oauth/oauth-http';
 import { pollAccessToken } from './github-oauth/poll-access-token';
 import { requestDeviceCode } from './github-oauth/request-device-code';
 import { type GithubOauthConfig, resolveOauthConfig } from './github-oauth/resolve-oauth-config';
-import { protectedProcedure, t } from './procedure';
-import { requireDb } from './require-db';
+import { protectedProcedure, requireDb, t } from './procedure';
 import { stripAnsiEscapes } from './strip-ansi-escapes';
 
 /**

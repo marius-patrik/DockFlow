@@ -15,18 +15,11 @@ import {
   blenderResolutionScale,
   blenderShowGizmos,
 } from '../../../packages/client/src/lib/blender/workspaces';
-import { cadRecoveryIntervalMs } from '../../../packages/client/src/lib/cad/cad-recovery-interval-ms';
-import { DEFAULT_CAD_PREFERENCES } from '../../../packages/client/src/lib/cad/customisation';
-import { snapSketchPoint } from '../../../packages/client/src/lib/cad/snap-sketch-point';
-import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/default-vector-preferences';
-import { loadVectorPreferences } from '../../../packages/client/src/lib/illustrator/load-vector-preferences';
-import { nudgeDistance } from '../../../packages/client/src/lib/illustrator/nudge-distance';
-import { vectorCanvasColor } from '../../../packages/client/src/lib/illustrator/vector-canvas-color';
-import { vectorCanvasCursor } from '../../../packages/client/src/lib/illustrator/vector-canvas-cursor';
 import {
-  imageWheelZooms,
-  resolveImageCanvasColour,
-} from '../../../packages/client/src/lib/image-workspace';
+  cadRecoveryIntervalMs,
+  DEFAULT_CAD_PREFERENCES,
+  snapSketchPoint,
+} from '../../../packages/client/src/lib/cad/customisation';
 import {
   DEFAULT_PCB_PREFERENCES,
   nearestPinSnap,

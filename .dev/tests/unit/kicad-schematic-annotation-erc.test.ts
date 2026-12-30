@@ -1,20 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { annotateProject } from '../../../packages/client/src/lib/kicad/annotate-project';
-import { excludeMarker } from '../../../packages/client/src/lib/kicad/exclude-marker';
-import { normalizeErcSettings } from '../../../packages/client/src/lib/kicad/normalize-erc-settings';
-import { pinConflictMatrix } from '../../../packages/client/src/lib/kicad/pin-conflict-matrix';
-import { removeExclusion } from '../../../packages/client/src/lib/kicad/remove-exclusion';
-import { runErcProject } from '../../../packages/client/src/lib/kicad/run-erc-project';
 import {
   emptySchematic,
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
-import { addSheet } from '../../../packages/client/src/lib/kicad/schematic-hierarchy';
-import { setPinConflict } from '../../../packages/client/src/lib/kicad/set-pin-conflict';
-import { setReference } from '../../../packages/client/src/lib/kicad/set-reference';
-import { setRuleSeverity } from '../../../packages/client/src/lib/kicad/set-rule-severity';
+} from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  annotateProject,
+  excludeMarker,
+  normalizeErcSettings,
+  pinConflictMatrix,
+  removeExclusion,
+  runErcProject,
+  setPinConflict,
+  setReference,
+  setRuleSeverity,
+} from '@dockflow/plugin-pcb/functions/schematic-annotation-erc';
+import { addSheet } from '@dockflow/plugin-pcb/functions/schematic-hierarchy';
 
 function resistor(uuid: string, reference: string, x = 50.8, y = 50.8) {
   return {

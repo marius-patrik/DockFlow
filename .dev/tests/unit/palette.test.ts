@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { frecencyBoost } from '../../../packages/client/src/lib/palette/frecency-boost';
 import { fuzzyScore } from '../../../packages/client/src/lib/palette/fuzzy-score';
-import { normalizeSearchText } from '../../../packages/client/src/lib/palette/normalize-search-text';
+import { normalizeSearchText } from '../../../packages/lib/src/palette/normalize-search-text';
 
 function topMatch(query: string, labels: string[]): string | null {
   let best: string | null = null;

@@ -1,17 +1,21 @@
 import { describe, expect, test } from 'bun:test';
-import { applySubdocumentOp } from '@/lib/document/apply-subdocument-op';
-import { collectSections } from '@/lib/document/collect-sections';
-import { deleteSectionBreak } from '@/lib/document/delete-section-break';
-import { insertSectionBreak } from '@/lib/document/insert-section-break';
-import { normalizeHeaderFooter } from '@/lib/document/normalize-header-footer';
-import { normalizeSectionProperties } from '@/lib/document/normalize-section-properties';
-import { normalizeSubdocuments } from '@/lib/document/normalize-subdocuments';
-import { parseSectPrXml } from '@/lib/document/parse-sect-pr-xml';
-import { resolvePageNumbering } from '@/lib/document/resolve-page-numbering';
-import { sectPrXml } from '@/lib/document/sect-pr-xml';
-import { sectionTypstClause } from '@/lib/document/section-typst-clause';
-import { setLinkToPrevious } from '@/lib/document/set-link-to-previous';
-import { setSectionStartType } from '@/lib/document/set-section-start-type';
+import { normalizeHeaderFooter } from '@dockflow/plugin-document/functions/header-footer';
+import {
+  applySubdocumentOp,
+  balanceColumns,
+  collectSections,
+  deleteSectionBreak,
+  insertSectionBreak,
+  normalizeSectionProperties,
+  normalizeSubdocuments,
+  parseSectPrXml,
+  planSectionColumns,
+  resolvePageNumbering,
+  sectionTypstClause,
+  sectPrXml,
+  setLinkToPrevious,
+  setSectionStartType,
+} from '@dockflow/plugin-document/functions/sections';
 import { DEFAULT_PAGE_SETUP, type TiptapNode } from '@/lib/document-types';
 
 const para = (text: string): TiptapNode => ({

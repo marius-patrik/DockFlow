@@ -5,19 +5,21 @@
  * Spread into the kicad router as `kicad.navigation.*`, auto-MCP.
  */
 
-import { boardCatalogueBounds } from '@dockflow/client/lib/kicad/board-catalogue-bounds';
-import { boardItems } from '@dockflow/client/lib/kicad/board-items';
-import { boxSelect } from '@dockflow/client/lib/kicad/box-select';
-import { cycleAtPoint } from '@dockflow/client/lib/kicad/cycle-at-point';
-import { filterItems } from '@dockflow/client/lib/kicad/filter-items';
-import { findOnBoard } from '@dockflow/client/lib/kicad/find-on-board';
-import { inspectClearance } from '@dockflow/client/lib/kicad/inspect-clearance';
-import { inspectLengths } from '@dockflow/client/lib/kicad/inspect-lengths';
-import { inspectNet } from '@dockflow/client/lib/kicad/inspect-net';
-import { itemCounts } from '@dockflow/client/lib/kicad/item-counts';
-import { measure } from '@dockflow/client/lib/kicad/measure';
-import { normalizeSelectionFilter } from '@dockflow/client/lib/kicad/normalize-selection-filter';
-import { zoomFit } from '@dockflow/client/lib/kicad/zoom-fit';
+import {
+  boardCatalogueBounds,
+  boardItems,
+  boxSelect,
+  cycleAtPoint,
+  filterItems,
+  findOnBoard,
+  inspectClearance,
+  inspectLengths,
+  inspectNet,
+  itemCounts,
+  measure,
+  normalizeSelectionFilter,
+  zoomFit,
+} from '@dockflow/plugin-pcb/functions/board-navigation';
 import { z } from 'zod';
 import { boardInput, pointInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';

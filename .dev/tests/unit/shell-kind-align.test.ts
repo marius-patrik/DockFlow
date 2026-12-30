@@ -1,11 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { detectShellKind } from '../../../packages/client/src/lib/detect-shell-kind';
-import { defaultBinding } from '../../../packages/client/src/lib/document/default-binding';
-import { defaultDictationLanguage } from '../../../packages/client/src/lib/document/default-dictation-language';
-import { effectiveBinding } from '../../../packages/client/src/lib/document/effective-binding';
-import { findShortcutConflicts } from '../../../packages/client/src/lib/document/find-shortcut-conflicts';
-import { matchShortcut } from '../../../packages/client/src/lib/document/match-shortcut';
-import { shortcutById } from '../../../packages/client/src/lib/document/shortcut-by-id';
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
+import { defaultDictationLanguage } from '@dockflow/plugin-document/functions/dictation';
+import {
+  defaultBinding,
+  effectiveBinding,
+  findShortcutConflicts,
+  matchShortcut,
+  shortcutById,
+} from '@dockflow/plugin-document/functions/keyboard-shortcuts';
 import { paragraphAlignForKeyEvent } from '../../../packages/client/src/lib/paragraph-align-for-key-event';
 
 describe('detectShellKind', () => {

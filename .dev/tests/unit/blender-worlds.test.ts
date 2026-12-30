@@ -1,18 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { activeWorld } from '../../../packages/client/src/lib/blender/active-world';
-import { applyLightTreeOperator } from '../../../packages/client/src/lib/blender/apply-light-tree-operator';
-import { applyWorldOperator } from '../../../packages/client/src/lib/blender/apply-world-operator';
-import { bakeObject } from '../../../packages/client/src/lib/blender/baking';
-import { evaluateLight } from '../../../packages/client/src/lib/blender/evaluate-light';
-import { evaluateWorld } from '../../../packages/client/src/lib/blender/evaluate-world';
-import { mistFactor } from '../../../packages/client/src/lib/blender/mist-factor';
-import { nodeGroupUsers } from '../../../packages/client/src/lib/blender/node-groups';
-import { normalizeWorlds } from '../../../packages/client/src/lib/blender/normalize-worlds';
+import { bakeObject } from '@dockflow/plugin-3d/functions/baking';
+import { nodeGroupUsers } from '@dockflow/plugin-3d/functions/node-groups';
 import {
   type BlenderSceneDocument,
   defaultSceneDocument,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { searchShaderNodes } from '../../../packages/client/src/lib/blender/search-shader-nodes';
+} from '@dockflow/plugin-3d/functions/scene-types';
+import { searchShaderNodes } from '@dockflow/plugin-3d/functions/shader-nodes';
+import {
+  activeWorld,
+  applyLightTreeOperator,
+  applyWorldOperator,
+  evaluateLight,
+  evaluateWorld,
+  mistFactor,
+  normalizeWorlds,
+} from '@dockflow/plugin-3d/functions/worlds';
 
 const lightOf = (document: BlenderSceneDocument) =>
   document.objects.find((o) => o.kind === 'light') as BlenderSceneDocument['objects'][number];

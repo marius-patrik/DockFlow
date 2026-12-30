@@ -1,37 +1,36 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  addRepeatingItem,
+  applyGroupLocks,
+  applyXmlMapping,
+  CONTENT_CONTROL_CATALOGUE,
+  CONTENT_CONTROL_KINDS,
+  canEditContentControl,
+  canEditLegacyFormField,
+  collectContentControls,
+  collectXmlMappings,
+  contentControlDisplayText,
+  contentControlTypst,
+  createContentControl,
+  isLegacyFormField,
+  normalizeContentControl,
+  normalizeXmlMappingPath,
+  parseContentControlTypstMarker,
+  protectionViolation,
+  removeRepeatingItem,
+  resolveXmlMappings,
+  setRepeatingItem,
+  validateContentControl,
+} from '@dockflow/plugin-document/functions/content-controls';
+import { normalizeProtect, type ProtectMode } from '@dockflow/plugin-document/functions/review';
 import { getSchema } from '@tiptap/core';
 import { EditorState } from '@tiptap/pm/state';
 import { StarterKit } from '@tiptap/starter-kit';
+import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import {
   ContentControlNode,
   contentControlProtectionPlugin,
-} from '../../../packages/client/src/components/document/content-control-extension';
-import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
-import { addRepeatingItem } from '../../../packages/client/src/lib/document/add-repeating-item';
-import { applyGroupLocks } from '../../../packages/client/src/lib/document/apply-group-locks';
-import { applyXmlMapping } from '../../../packages/client/src/lib/document/apply-xml-mapping';
-import { canEditContentControl } from '../../../packages/client/src/lib/document/can-edit-content-control';
-import { canEditLegacyFormField } from '../../../packages/client/src/lib/document/can-edit-legacy-form-field';
-import { collectContentControls } from '../../../packages/client/src/lib/document/collect-content-controls';
-import { collectXmlMappings } from '../../../packages/client/src/lib/document/collect-xml-mappings';
-import { contentControlDisplayText } from '../../../packages/client/src/lib/document/content-control-display-text';
-import { contentControlTypst } from '../../../packages/client/src/lib/document/content-control-typst';
-import {
-  CONTENT_CONTROL_CATALOGUE,
-  CONTENT_CONTROL_KINDS,
-} from '../../../packages/client/src/lib/document/content-controls';
-import { createContentControl } from '../../../packages/client/src/lib/document/create-content-control';
-import { isLegacyFormField } from '../../../packages/client/src/lib/document/is-legacy-form-field';
-import { normalizeContentControl } from '../../../packages/client/src/lib/document/normalize-content-control';
-import { normalizeProtect } from '../../../packages/client/src/lib/document/normalize-protect';
-import { normalizeXmlMappingPath } from '../../../packages/client/src/lib/document/normalize-xml-mapping-path';
-import { parseContentControlTypstMarker } from '../../../packages/client/src/lib/document/parse-content-control-typst-marker';
-import { protectionViolation } from '../../../packages/client/src/lib/document/protection-violation';
-import { removeRepeatingItem } from '../../../packages/client/src/lib/document/remove-repeating-item';
-import { resolveXmlMappings } from '../../../packages/client/src/lib/document/resolve-xml-mappings';
-import type { ProtectMode } from '../../../packages/client/src/lib/document/review';
-import { setRepeatingItem } from '../../../packages/client/src/lib/document/set-repeating-item';
-import { validateContentControl } from '../../../packages/client/src/lib/document/validate-content-control';
+} from '../../../plugins/document/components/document/content-control-extension';
 
 const protect = (mode: ProtectMode) => normalizeProtect({ mode });
 const docWith = (...controls: unknown[]) => ({

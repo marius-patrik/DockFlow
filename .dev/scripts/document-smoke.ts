@@ -10,51 +10,56 @@
  *
  * Run: bun run .dev/scripts/document-smoke.ts
  */
-import { PDFDocument, StandardFonts } from 'pdf-lib';
-import { DEFAULT_PAGE_SETUP } from '../../packages/client/src/lib/document';
+
 import {
   checkAccessibility,
   collectAltTextTargets,
   structureTree,
   validateCaptions,
-} from '../../packages/client/src/lib/document/accessibility';
-import { applyMathAutoCorrect } from '../../packages/client/src/lib/document/apply-math-auto-correct';
-import { bookletSides } from '../../packages/client/src/lib/document/booklet-sides';
-import { equationToMathMl } from '../../packages/client/src/lib/document/equation-to-math-ml';
-import { equationToOmml } from '../../packages/client/src/lib/document/equation-to-omml';
-import { evaluateTableFormula } from '../../packages/client/src/lib/document/evaluate-table-formula';
-import { latexToEquation } from '../../packages/client/src/lib/document/latex-to-equation';
-import { mathMlToEquation } from '../../packages/client/src/lib/document/math-ml-to-equation';
-import { mergeCells } from '../../packages/client/src/lib/document/merge-cells';
-import { normalizeGrid } from '../../packages/client/src/lib/document/normalize-grid';
-import { normalizeTableProperties } from '../../packages/client/src/lib/document/normalize-table-properties';
-import { ommlToEquation } from '../../packages/client/src/lib/document/omml-to-equation';
-import { parsePageRange as parsePrintRange } from '../../packages/client/src/lib/document/parse-page-range';
-import { planPrintJob } from '../../packages/client/src/lib/document/plan-print-job';
-import { printWhatContent } from '../../packages/client/src/lib/document/print-what-content';
-import { resolveTableStyle } from '../../packages/client/src/lib/document/resolve-table-style';
-import { sortTable } from '../../packages/client/src/lib/document/sort-table';
-import { convertToPdf } from '../../packages/server/src/convert-to-pdf';
-import { extractPdfText } from '../../packages/server/src/extract-pdf-text';
-import { extractedTextToTiptap } from '../../packages/server/src/extracted-text-to-tiptap';
-import { fillPdfForm } from '../../packages/server/src/fill-pdf-form';
-import { listPdfFormFields } from '../../packages/server/src/list-pdf-form-fields';
-import { mergePdfs } from '../../packages/server/src/merge-pdfs';
-import { pandocConvert } from '../../packages/server/src/pandoc-convert';
-import { parsePageRange } from '../../packages/server/src/parse-page-range';
-import { pdfPageCount } from '../../packages/server/src/pdf-page-count';
-import { redactCover } from '../../packages/server/src/redact-cover';
-import { redactRasterized } from '../../packages/server/src/redact-rasterized';
-import { reorderPdfPages } from '../../packages/server/src/reorder-pdf-pages';
-import { rotatePdfPage } from '../../packages/server/src/rotate-pdf-page';
-import { splitPdf } from '../../packages/server/src/split-pdf';
+} from '@dockflow/plugin-document/functions/accessibility';
+import {
+  applyMathAutoCorrect,
+  equationToMathMl,
+  equationToOmml,
+  latexToEquation,
+  mathMlToEquation,
+  ommlToEquation,
+} from '@dockflow/plugin-document/functions/equations';
+import {
+  bookletSides,
+  parsePageRange as parsePrintRange,
+  planPrintJob,
+  printWhatContent,
+} from '@dockflow/plugin-document/functions/printing';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import {
+  convertToPdf,
+  pandocConvert,
+  toolVersions,
+  typstCompile,
+} from '../../packages/server/src/document-tools';
+import {
+  fillPdfForm,
+  listPdfFormFields,
+  mergePdfs,
+  parsePageRange,
+  pdfPageCount,
+  redactCover,
+  redactRasterized,
+  reorderPdfPages,
+  rotatePdfPage,
+  splitPdf,
+} from '../../packages/server/src/pdf-operations';
+import {
+  extractedTextToTiptap,
+  extractPdfText,
+} from '../../packages/server/src/pdf-text-extraction';
 import {
   tiptapToTypst,
   typstToTiptap,
   withTypstPreamble,
 } from '../../packages/server/src/tiptap-typst';
-import { toolVersions } from '../../packages/server/src/tool-versions';
-import { typstCompile } from '../../packages/server/src/typst-compile';
+import { DEFAULT_PAGE_SETUP } from '../../plugins/document/functions/document';
 
 let failures = 0;
 function check(label: string, condition: boolean, detail = '') {
@@ -385,6 +390,14 @@ check(
 
 // 8. Tables §14 engine ------------------------------------------------------
 {
+  const {
+    evaluateTableFormula,
+    mergeCells,
+    normalizeGrid,
+    normalizeTableProperties,
+    resolveTableStyle,
+    sortTable,
+  } = await import('@dockflow/plugin-document/functions/tables');
   const tableGrid = normalizeGrid([
     ['Name', 'Qty'],
     ['Pears', '5'],

@@ -1,17 +1,16 @@
-import { autoDimension } from '@dockflow/client/lib/cad/auto-dimension';
-import { centrelineAxes } from '@dockflow/client/lib/cad/centreline-axes';
-import { constraintGlyphs } from '@dockflow/client/lib/cad/constraint-glyphs';
-import { dimensionFromExpression } from '@dockflow/client/lib/cad/dimension-from-expression';
-import { dimensionPlacement } from '@dockflow/client/lib/cad/dimension-placement';
-import { explodeSketchText } from '@dockflow/client/lib/cad/explode-sketch-text';
-import { importCurvesIntoSketch } from '@dockflow/client/lib/cad/import-curves-into-sketch';
-import { inferConstraints } from '@dockflow/client/lib/cad/infer-constraints';
-import { intersectMeshWithSketch } from '@dockflow/client/lib/cad/intersect-mesh-with-sketch';
-import { measureDimensions } from '@dockflow/client/lib/cad/measure-dimensions';
-import { ordinateDimensions } from '@dockflow/client/lib/cad/ordinate-dimensions';
-import { projectToSketch } from '@dockflow/client/lib/cad/project-to-sketch';
-import { resolveSketchFrame } from '@dockflow/client/lib/cad/resolve-sketch-frame';
-import { setEntityRole } from '@dockflow/client/lib/cad/set-entity-role';
+import { resolveRevolveExtent } from '@dockflow/client/lib/cad/resolve-revolve-extent';
+import { sketchContinuity } from '@dockflow/client/lib/cad/sketch-continuity';
+import { curvatureJoinReport } from '@dockflow/client/lib/cad/sketch-curvature';
+import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  dimensionPlacement,
+  inferConstraints,
+  measureDimensions,
+  ordinateDimensions,
+  toggleRadiusDiameter,
+} from '@dockflow/client/lib/cad/sketch-dimensions';
 import {
   breakEntity,
   buildArc,
@@ -45,9 +44,17 @@ import {
   sketchEditHistory,
 } from '@dockflow/client/lib/cad/sketch-history';
 import { inferenceGuides } from '@dockflow/client/lib/cad/sketch-inference';
-import { sketchLifecycle } from '@dockflow/client/lib/cad/sketch-lifecycle';
-import { sketchesByComponent } from '@dockflow/client/lib/cad/sketches-by-component';
-import { toggleRadiusDiameter } from '@dockflow/client/lib/cad/toggle-radius-diameter';
+import {
+  centrelineAxes,
+  explodeSketchText,
+  importCurvesIntoSketch,
+  intersectMeshWithSketch,
+  projectToSketch,
+  resolveSketchFrame,
+  setEntityRole,
+  sketchesByComponent,
+  sketchLifecycle,
+} from '@dockflow/client/lib/cad/sketch-planes';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { constraintInput, designInput, entityInput, num, sketchHostInput } from './cad-input';
@@ -55,11 +62,11 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Sketch geometry procedures (Fusion parity §3, slice 25; contract
- * .agents/notes/requirements/cad-sketch-geometry.md): builders, editing transforms,
+ * .agents/requirements/cad-sketch-geometry.md): builders, editing transforms,
  * health analysis and snap candidates over line/arc/circle entities.
  * Auto-MCP (dockflow_cad_sketch_*). Slice 26 adds hosts/lifecycle,
  * entity roles, sketch text, projection/section and DXF/SVG curve
- * import (.agents/notes/requirements/cad-sketch-planes.md); smooth/curvature
+ * import (.agents/requirements/cad-sketch-planes.md); smooth/curvature
  * join engine (`curvatureJoin`); 3D sketch mode and the tangent
  * constraint stay status-only.
  */

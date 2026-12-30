@@ -3,7 +3,7 @@
  * extraction, HDR histogram, colour-blind/duotone proof previews and
  * per-layer bounds from real document pixels, .act export/import,
  * shape SVG/CSS export, paste-SVG parsing and deterministic
- * verification probes. Pure rules live in packages/client/src/lib/image-detail.ts.
+ * verification probes. Pure rules live in plugins/image/functions/image-detail.ts.
  */
 
 import {

@@ -3,8 +3,8 @@ import {
   applyAnimationOperator,
   evaluateAnimation,
   normalizeAnimation,
-} from '@dockflow/client/lib/blender/animation';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/animation';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadScene } from './load-scene';

@@ -1,50 +1,59 @@
 /** presentations router procedures, part 1 of 4 — merged by ../presentations.ts. */
 
 import { presentations } from '@dockflow/client/db/schema';
-import { changeCase } from '@dockflow/client/lib/change-case';
-import { cleanSlideDeck } from '@dockflow/client/lib/clean-slide-deck';
-import { clearFormatting } from '@dockflow/client/lib/clear-formatting';
-import { clipboardPreview } from '@dockflow/client/lib/clipboard-preview';
-import { convertParagraphsToSmartArt } from '@dockflow/client/lib/convert-paragraphs-to-smart-art';
-import { createDeckFromTemplate } from '@dockflow/client/lib/create-deck-from-template';
-import { deckFonts } from '@dockflow/client/lib/deck-fonts';
-import { inspectSlideDeck } from '@dockflow/client/lib/inspect-slide-deck';
-import { missingFonts } from '@dockflow/client/lib/missing-fonts';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { paragraphLines } from '@dockflow/client/lib/paragraph-lines';
-import { parseClipboardPayload } from '@dockflow/client/lib/parse-clipboard-payload';
-import { pastePayload } from '@dockflow/client/lib/paste-payload';
-import { searchSlideTemplates } from '@dockflow/client/lib/search-slide-templates';
-import { shiftListLevels } from '@dockflow/client/lib/shift-list-levels';
-import { PASTE_MODES, slideClipboardPayloadSchema } from '@dockflow/client/lib/slide-clipboard';
-import { slideDeckInfo } from '@dockflow/client/lib/slide-deck-info';
-import { FONT_CATALOGUE, FONT_SIZES } from '@dockflow/client/lib/slide-font';
+import {
+  clipboardPreview,
+  PASTE_MODES,
+  parseClipboardPayload,
+  pastePayload,
+  slideClipboardPayloadSchema,
+} from '@dockflow/plugin-slide/functions/slide-clipboard';
+import {
+  cleanSlideDeck,
+  inspectSlideDeck,
+  slideDeckInfo,
+  sortRecentPresentations,
+} from '@dockflow/plugin-slide/functions/slide-file';
+import {
+  changeCase,
+  clearFormatting,
+  deckFonts,
+  FONT_CATALOGUE,
+  FONT_SIZES,
+  missingFonts,
+} from '@dockflow/plugin-slide/functions/slide-font';
 import {
   type SlideDeck,
   slideDeckSchema,
   slideShapeSchema,
-} from '@dockflow/client/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { slideStatistics } from '@dockflow/plugin-slide/functions/slide-operations';
 import {
   BULLET_GALLERY,
+  convertParagraphsToSmartArt,
   LINE_SPACING_PRESETS,
   NUMBER_STYLES,
-} from '@dockflow/client/lib/slide-paragraph';
-import { slideStatistics } from '@dockflow/client/lib/slide-statistics';
-import { smartArtConversionPreview } from '@dockflow/client/lib/smart-art-conversion-preview';
-import { sortRecentPresentations } from '@dockflow/client/lib/sort-recent-presentations';
+  paragraphLines,
+  shiftListLevels,
+  smartArtConversionPreview,
+} from '@dockflow/plugin-slide/functions/slide-paragraph';
+import {
+  createDeckFromTemplate,
+  searchSlideTemplates,
+} from '@dockflow/plugin-slide/functions/slide-templates';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
-import { protectedProcedure } from '../procedure';
-import { requireDb } from '../require-db';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
+import { presentationsKeysetPage } from '../presentations-keyset-page';
+import { protectedProcedure, requireDb } from '../procedure';
 import { exportDeckToPdf } from '../slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../slide-pptx';
-import { syncNodeIdentity } from '../sync-node-identity';
-import { trashNodeIdentity } from '../trash-node-identity';
-import { trashedNodeSourceIds } from '../trashed-node-source-ids';
 import { MAX_PPTX_BYTES, nameInput, toClient } from './shared';
 
 export const presentationsProceduresPart01 = {

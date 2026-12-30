@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { applyCoverProperties } from '../../../packages/client/src/lib/document/apply-cover-properties';
-import { blankPageBlocks } from '../../../packages/client/src/lib/document/blank-page-blocks';
-import { buildCoverPage } from '../../../packages/client/src/lib/document/build-cover-page';
-import { coverPageRange } from '../../../packages/client/src/lib/document/cover-page-range';
-import { coverPropertiesFromBlocks } from '../../../packages/client/src/lib/document/cover-properties-from-blocks';
-import { hasCoverPage } from '../../../packages/client/src/lib/document/has-cover-page';
-import { COVER_TEMPLATES } from '../../../packages/client/src/lib/document/insert-pages';
-import { normalizeCoverProperties } from '../../../packages/client/src/lib/document/normalize-cover-properties';
-import { removeCoverPage } from '../../../packages/client/src/lib/document/remove-cover-page';
+import {
+  applyCoverProperties,
+  blankPageBlocks,
+  buildCoverPage,
+  COVER_TEMPLATES,
+  coverPageRange,
+  coverPropertiesFromBlocks,
+  hasCoverPage,
+  normalizeCoverProperties,
+  removeCoverPage,
+} from '@dockflow/plugin-document/functions/insert-pages';
 
 const PROPS = {
   title: 'Quarterly Report',

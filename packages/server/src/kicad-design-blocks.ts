@@ -5,18 +5,20 @@
  * `kicad.designBlocks.*`, auto-MCP.
  */
 
-import { alignSchematicToGrid } from '@dockflow/client/lib/kicad/align-schematic-to-grid';
-import { cleanupSchematic } from '@dockflow/client/lib/kicad/cleanup-schematic';
-import { createDesignBlock } from '@dockflow/client/lib/kicad/create-design-block';
-import { gridAlignmentReport } from '@dockflow/client/lib/kicad/grid-alignment-report';
-import { parseDesignBlockLibrary } from '@dockflow/client/lib/kicad/parse-design-block-library';
-import { placeDesignBlock } from '@dockflow/client/lib/kicad/place-design-block';
-import { removeDesignBlock } from '@dockflow/client/lib/kicad/remove-design-block';
-import type { DesignBlock } from '@dockflow/client/lib/kicad/schematic-design-blocks';
-import { searchDesignBlocks } from '@dockflow/client/lib/kicad/search-design-blocks';
-import { serializeDesignBlockLibrary } from '@dockflow/client/lib/kicad/serialize-design-block-library';
-import { upsertDesignBlock } from '@dockflow/client/lib/kicad/upsert-design-block';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import {
+  alignSchematicToGrid,
+  cleanupSchematic,
+  createDesignBlock,
+  type DesignBlock,
+  gridAlignmentReport,
+  parseDesignBlockLibrary,
+  placeDesignBlock,
+  removeDesignBlock,
+  searchDesignBlocks,
+  serializeDesignBlockLibrary,
+  upsertDesignBlock,
+} from '@dockflow/plugin-pcb/functions/schematic-design-blocks';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

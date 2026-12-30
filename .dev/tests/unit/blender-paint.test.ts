@@ -9,13 +9,10 @@ import {
   paintStatistics,
   samplePaint,
   weightToColor,
-} from '../../../packages/client/src/lib/blender/paint';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
-import type { BlenderMesh, Vec3 } from '../../../packages/client/src/lib/blender/scene-types';
-import {
-  applySculptStroke,
-  defaultSculptBrush,
-} from '../../../packages/client/src/lib/blender/sculpt';
+} from '@dockflow/plugin-3d/functions/paint';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import type { BlenderMesh, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
+import { applySculptStroke, defaultSculptBrush } from '@dockflow/plugin-3d/functions/sculpt';
 
 const colorAt = (mesh: BlenderMesh, index: number): Vec3 => mesh.sculpt?.colors[index] ?? [1, 1, 1];
 

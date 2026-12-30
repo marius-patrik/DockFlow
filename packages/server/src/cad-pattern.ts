@@ -1,13 +1,15 @@
-import { patternCatalogue } from '@dockflow/client/lib/cad/pattern-catalogue';
-import { resolveMirror } from '@dockflow/client/lib/cad/resolve-mirror';
-import { resolvePattern } from '@dockflow/client/lib/cad/resolve-pattern';
+import {
+  flangePatternCatalogue,
+  resolveFlangePattern,
+} from '@dockflow/client/lib/cad/flange-pattern';
+import { patternCatalogue, resolveMirror, resolvePattern } from '@dockflow/client/lib/cad/patterns';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
  * Patterns & mirror procedures (Fusion parity §4, slice 30;
- * contract .agents/notes/plans/cad-patterns.md): catalogue and feature
+ * contract .agents/plans/cad-patterns.md): catalogue and feature
  * resolution. Auto-MCP (dockflow_cad_pattern_*).
  */
 

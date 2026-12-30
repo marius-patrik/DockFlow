@@ -1,45 +1,56 @@
 import { illustratorDocuments } from '@dockflow/client/db/schema';
-import { addAnchorPoints } from '@dockflow/client/lib/illustrator/add-anchor-points';
-import { addUsedColorsToSwatches } from '@dockflow/client/lib/illustrator/add-used-colors-to-swatches';
-import { alignNodes } from '@dockflow/client/lib/illustrator/align-nodes';
-import { applyPathfinderOptions } from '@dockflow/client/lib/illustrator/apply-pathfinder-options';
-import { averageAnchors } from '@dockflow/client/lib/illustrator/average-anchors';
-import { changeCase } from '@dockflow/client/lib/illustrator/change-case';
-import { cleanUpNodes } from '@dockflow/client/lib/illustrator/clean-up-nodes';
-import { createOutlines } from '@dockflow/client/lib/illustrator/create-outlines';
-import { defaultCharacterAttrs } from '@dockflow/client/lib/illustrator/default-character-attrs';
-import { deleteUnusedSwatches } from '@dockflow/client/lib/illustrator/delete-unused-swatches';
-import { distributeNodes } from '@dockflow/client/lib/illustrator/distribute-nodes';
-import { findReplaceInDocument } from '@dockflow/client/lib/illustrator/find-replace-in-document';
-import { fromClipperPaths } from '@dockflow/client/lib/illustrator/from-clipper-paths';
-import { harmonyColors } from '@dockflow/client/lib/illustrator/harmony-colors';
-import { joinNodes } from '@dockflow/client/lib/illustrator/join-nodes';
-import { makeCompoundPath } from '@dockflow/client/lib/illustrator/make-compound-path';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import {
+  addUsedColorsToSwatches,
+  deleteUnusedSwatches,
+  recolorDocument,
+  remapDocumentColors,
+  usedColors,
+} from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { harmonyColors } from '@dockflow/plugin-vector/functions/illustrator/colour';
 import {
   nodeSubpaths,
   normalizeDocument,
   type Subpath,
   type VectorNode,
-} from '@dockflow/client/lib/illustrator/model';
-import { normalizePathfinderOptions } from '@dockflow/client/lib/illustrator/normalize-pathfinder-options';
-import type { AlignMode } from '@dockflow/client/lib/illustrator/path-ops';
-import { pathfinder, type Ring } from '@dockflow/client/lib/illustrator/pathfinder';
-import { recolorDocument } from '@dockflow/client/lib/illustrator/recolor-document';
-import { reflectMatrix } from '@dockflow/client/lib/illustrator/reflect-matrix';
-import { releaseCompoundPath } from '@dockflow/client/lib/illustrator/release-compound-path';
-import { remapDocumentColors } from '@dockflow/client/lib/illustrator/remap-document-colors';
-import { reverseSubpaths } from '@dockflow/client/lib/illustrator/reverse-subpaths';
-import { rotateMatrix } from '@dockflow/client/lib/illustrator/rotate-matrix';
-import { selectionCentre } from '@dockflow/client/lib/illustrator/selection-centre';
-import { simplifySubpaths } from '@dockflow/client/lib/illustrator/simplify-subpaths';
-import { smartPunctuation } from '@dockflow/client/lib/illustrator/smart-punctuation';
-import { exportSvg, importSvg } from '@dockflow/client/lib/illustrator/svg';
-import { threadChain } from '@dockflow/client/lib/illustrator/thread-chain';
-import { toClipperPaths } from '@dockflow/client/lib/illustrator/to-clipper-paths';
-import { transformDocumentText } from '@dockflow/client/lib/illustrator/transform-document-text';
-import { transformNode } from '@dockflow/client/lib/illustrator/transform-node';
-import { usedColors } from '@dockflow/client/lib/illustrator/used-colors';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  applyPathfinderOptions,
+  normalizePathfinderOptions,
+} from '@dockflow/plugin-vector/functions/illustrator/path-operations';
+import {
+  type AlignMode,
+  addAnchorPoints,
+  alignNodes,
+  averageAnchors,
+  cleanUpNodes,
+  distributeNodes,
+  joinNodes,
+  makeCompoundPath,
+  reflectMatrix,
+  releaseCompoundPath,
+  reverseSubpaths,
+  rotateMatrix,
+  selectionCentre,
+  simplifySubpaths,
+  transformNode,
+} from '@dockflow/plugin-vector/functions/illustrator/path-ops';
+import {
+  fromClipperPaths,
+  pathfinder,
+  type Ring,
+  toClipperPaths,
+} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+import {
+  changeCase,
+  createOutlines,
+  defaultCharacterAttrs,
+  findReplaceInDocument,
+  smartPunctuation,
+  threadChain,
+  transformDocumentText,
+} from '@dockflow/plugin-vector/functions/illustrator/text';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
@@ -69,24 +80,18 @@ import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStrokeProcedures } from './illustrator-stroke';
 import { illustratorStructureProcedures } from './illustrator-structure';
+import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorTransformProcedures } from './illustrator-transforms';
 import { illustratorTypeProcedures } from './illustrator-type';
 import { illustratorVerificationProcedures } from './illustrator-verification';
 import { illustratorViewProcedures } from './illustrator-view';
 import { illustratorWebProcedures } from './illustrator-web';
 import { illustratorWebDepthProcedures } from './illustrator-web-depth';
-import { layoutTextNode } from './layout-text-node';
-import { listFonts } from './list-fonts';
-import { listGlyphs } from './list-glyphs';
-import { protectedProcedure, t } from './procedure';
-import { requireDb } from './require-db';
-import { shapeTextSimple } from './shape-text-simple';
-import { syncNodeIdentity } from './sync-node-identity';
-import { trashNodeIdentity } from './trash-node-identity';
-import { trashedNodeSourceIds } from './trashed-node-source-ids';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from './nodes-writer';
+import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
- * Illustrator editor server (.agents/notes/plans/illustrator-editor.md): document
+ * Illustrator editor server (.agents/plans/illustrator-editor.md): document
  * persistence, Clipper2 WASM booleans/offset, HarfBuzz WASM text shaping,
  * SVG import/export. Every procedure is auto-exposed as an MCP tool
  * (dockflow_illustrator_*) by the MCP registry introspection.

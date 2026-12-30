@@ -1,5 +1,6 @@
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */
 
+import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -12,30 +13,30 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { dspSpec } from '@/lib/dsp-spec';
-import { effectiveStreamQuality } from '@/lib/effective-stream-quality';
-import { getSettingsValues } from '@/lib/get-settings-values';
-import { lyricsSourcePlan } from '@/lib/lyrics-source-plan';
-import type { MusicAccessibilityPrefs } from '@/lib/music-accessibility';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
+import { type MusicAccessibilityPrefs, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
 import {
   type AbLoop,
   EQ_FREQUENCIES,
   type PlaybackPrefs,
+  parsePlaybackPrefs,
   type SleepTimer,
+  sleepTimerExpired,
 } from '@/lib/music-playback';
-import { parsePlaybackPrefs } from '@/lib/music-playback-parse-playback-prefs';
+import { dspSpec, resolvePlaybackGain } from '@/lib/music-playback-engine';
 import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '@/lib/music-queue';
+import {
+  effectiveStreamQuality,
+  lyricsSourcePlan,
+  musicStreamUrl,
+  resolveMusicSettings,
+} from '@/lib/music-settings';
+import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
 import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
-import { musicStreamUrl } from '@/lib/music-stream-url';
-import { parseAccessibilityPrefs } from '@/lib/parse-accessibility-prefs';
-import { parseLibraryRoots } from '@/lib/parse-library-roots';
-import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
-import { resolveMusicSettings } from '@/lib/resolve-music-settings';
-import { resolvePlaybackGain } from '@/lib/resolve-playback-gain';
-import { scanDue } from '@/lib/scan-due';
-import { sleepTimerExpired } from '@/lib/sleep-timer-expired';
+import { getSettingsValues } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { Playable } from './shared';
 

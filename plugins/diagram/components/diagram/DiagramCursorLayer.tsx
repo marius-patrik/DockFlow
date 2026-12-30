@@ -1,13 +1,23 @@
+import { useSetting } from '@dockflow/lib/settings';
+import {
+  connectDiagramCursorRelay,
+  type DiagramCursorRelay,
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/connect-diagram-cursor-relay';
+import {
+  DIAGRAM_CURSOR_CHANNEL,
+  type DiagramCursor,
+  diagramCursorColor,
+  diagramCursorInitials,
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
+import { leaveDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/leave-diagram-cursor-message';
+import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
+import {
+  pruneDiagramCursors,
+  upsertDiagramCursor,
+} from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
 import { useReactFlow, ViewportPortal } from '@xyflow/react';
 import { useEffect, useRef, useState } from 'react';
-import { DIAGRAM_CURSOR_CHANNEL, type DiagramCursor } from '@/lib/diagram-cursors/diagram-cursor';
-import { diagramCursorColor } from '@/lib/diagram-cursors/diagram-cursor-color';
-import { diagramCursorInitials } from '@/lib/diagram-cursors/diagram-cursor-initials';
-import { leaveDiagramCursorMessage } from '@/lib/diagram-cursors/leave-diagram-cursor-message';
-import { parseDiagramCursorMessage } from '@/lib/diagram-cursors/parse-diagram-cursor-message';
-import { pruneDiagramCursors } from '@/lib/diagram-cursors/prune-diagram-cursors';
-import { upsertDiagramCursor } from '@/lib/diagram-cursors/upsert-diagram-cursor';
-import { useSetting } from '@/lib/use-setting';
+import { leaveDiagramCursorMessage } from '../../functions/diagram-cursors/leave-diagram-cursor-message';
 
 interface DiagramCursorLayerProps {
   documentKey: string;

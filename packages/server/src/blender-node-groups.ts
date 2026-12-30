@@ -1,16 +1,15 @@
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/materials';
 import {
   applyNodeGroupOperator,
   exportNodeGroup,
   nodeGroupUsers,
   normalizeNodeGroups,
-} from '@dockflow/client/lib/blender/node-groups';
-import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
-import type { BlenderSceneDocument, Vec3 } from '@dockflow/client/lib/blender/scene-types';
+} from '@dockflow/plugin-3d/functions/node-groups';
+import type { BlenderSceneDocument, Vec3 } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene } from './load-scene';
+import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Shader node group procedures (slice 25), spread into the
  * blender router so they auto-project as MCP tools. */

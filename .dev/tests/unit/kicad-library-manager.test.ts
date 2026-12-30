@@ -1,25 +1,25 @@
 import { describe, expect, test } from 'bun:test';
-import { applyPcmPlan } from '../../../packages/client/src/lib/kicad/apply-pcm-plan';
-import { buildCatalogue } from '../../../packages/client/src/lib/kicad/build-catalogue';
-import { checkLibraryIntegrity } from '../../../packages/client/src/lib/kicad/check-library-integrity';
-import { checkPcmUpdates } from '../../../packages/client/src/lib/kicad/check-pcm-updates';
-import { embeddedLibraryCopy } from '../../../packages/client/src/lib/kicad/embedded-library-copy';
-import { builtinEditableFootprints } from '../../../packages/client/src/lib/kicad/footprint-editor';
-import { libraryEntryFromSource } from '../../../packages/client/src/lib/kicad/library-entry-from-source';
+import { builtinEditableFootprints } from '@dockflow/plugin-pcb/functions/footprint-editor';
 import {
+  applyPcmPlan,
+  buildCatalogue,
+  checkLibraryIntegrity,
+  checkPcmUpdates,
+  embeddedLibraryCopy,
+  libraryEntryFromSource,
   migrateLegacyFootprintLibrary,
   migrateLegacySymbolLibrary,
-} from '../../../packages/client/src/lib/kicad/library-manager';
-import { officialLibraryIndex } from '../../../packages/client/src/lib/kicad/official-library-index';
-import { parseLibraryTable } from '../../../packages/client/src/lib/kicad/parse-library-table';
-import { parsePcmRepository } from '../../../packages/client/src/lib/kicad/parse-pcm-repository';
-import { planPcmOperation } from '../../../packages/client/src/lib/kicad/plan-pcm-operation';
-import { recordRecent } from '../../../packages/client/src/lib/kicad/record-recent';
-import { resolveLibraryTables } from '../../../packages/client/src/lib/kicad/resolve-library-tables';
-import { searchCatalogue } from '../../../packages/client/src/lib/kicad/search-catalogue';
-import { serializeLibraryTable } from '../../../packages/client/src/lib/kicad/serialize-library-table';
-import { builtinEditableSymbols } from '../../../packages/client/src/lib/kicad/symbol-editor';
-import { toggleFavourite } from '../../../packages/client/src/lib/kicad/toggle-favourite';
+  officialLibraryIndex,
+  parseLibraryTable,
+  parsePcmRepository,
+  planPcmOperation,
+  recordRecent,
+  resolveLibraryTables,
+  searchCatalogue,
+  serializeLibraryTable,
+  toggleFavourite,
+} from '@dockflow/plugin-pcb/functions/library-manager';
+import { builtinEditableSymbols } from '@dockflow/plugin-pcb/functions/symbol-editor';
 
 const SYM_TABLE = `(sym_lib_table
   (version 7)

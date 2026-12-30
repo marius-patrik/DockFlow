@@ -1,18 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { emptyBoard, netIdFor } from '../../../packages/client/src/lib/kicad/board';
-import type { BoardDesignSetup } from '../../../packages/client/src/lib/kicad/board-setup';
-import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/default-board-design-setup';
-import { defaultDesignRuleSettings } from '../../../packages/client/src/lib/kicad/default-design-rule-settings';
-import { defaultNetClass } from '../../../packages/client/src/lib/kicad/default-net-class';
-import { FALLBACK_DELAY_PS_PER_MM } from '../../../packages/client/src/lib/kicad/design-rule-settings';
-import { designRuleSettingsReport } from '../../../packages/client/src/lib/kicad/design-rule-settings-report';
-import { netDelayPs } from '../../../packages/client/src/lib/kicad/net-delay-ps';
-import { normalizeDesignRuleSettings } from '../../../packages/client/src/lib/kicad/normalize-design-rule-settings';
-import { resolveNetDisplay } from '../../../packages/client/src/lib/kicad/resolve-net-display';
-import { resolveTeardropSettings } from '../../../packages/client/src/lib/kicad/resolve-teardrop-settings';
-import { resolveViaProtection } from '../../../packages/client/src/lib/kicad/resolve-via-protection';
-import { teardropPlan } from '../../../packages/client/src/lib/kicad/teardrop-plan';
-import { validateDesignRuleSettings } from '../../../packages/client/src/lib/kicad/validate-design-rule-settings';
+import { emptyBoard, netIdFor } from '@dockflow/plugin-pcb/functions/board';
+import {
+  type BoardDesignSetup,
+  defaultBoardDesignSetup,
+  defaultNetClass,
+} from '@dockflow/plugin-pcb/functions/board-setup';
+import {
+  defaultDesignRuleSettings,
+  designRuleSettingsReport,
+  FALLBACK_DELAY_PS_PER_MM,
+  netDelayPs,
+  normalizeDesignRuleSettings,
+  resolveNetDisplay,
+  resolveTeardropSettings,
+  resolveViaProtection,
+  teardropPlan,
+  validateDesignRuleSettings,
+} from '@dockflow/plugin-pcb/functions/design-rule-settings';
 
 function setupWith(): BoardDesignSetup {
   const setup = defaultBoardDesignSetup();

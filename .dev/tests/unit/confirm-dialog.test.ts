@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import { requestConfirm } from '../../../packages/client/src/lib/confirm/request-confirm';
-import { resetConfirmForTests } from '../../../packages/client/src/lib/confirm/reset-confirm-for-tests';
-import { resolveConfirm } from '../../../packages/client/src/lib/confirm/resolve-confirm';
-import { subscribeConfirm } from '../../../packages/client/src/lib/confirm/subscribe-confirm';
+import { requestConfirm } from '../../../packages/lib/src/confirm/request-confirm';
+import { resetConfirmForTests } from '../../../packages/lib/src/confirm/reset-confirm-for-tests';
+import { resolveConfirm } from '../../../packages/lib/src/confirm/resolve-confirm';
+import { subscribeConfirm } from '../../../packages/lib/src/confirm/subscribe-confirm';
 import { tsStructure } from '../../scripts/ts-structure';
 
 const structure = (path: string) =>
@@ -84,10 +84,14 @@ describe('native confirm migration (row 42)', () => {
     for (const path of [
       'packages/client/src/components/DockviewTab.tsx',
       'packages/client/src/components/GroupHeaderActions.tsx',
-      'packages/client/src/components/SourceControl.tsx',
+      'plugins/git/components/SourceControl.tsx',
     ]) {
       const surface = structure(path);
-      expect(surface.imports).toContain('@/lib/confirm/request-confirm:requestConfirm');
+      expect(surface.imports).toContain(
+        path.startsWith('plugins/')
+          ? '@dockflow/lib/confirm/request-confirm:requestConfirm'
+          : '@/lib/confirm/request-confirm:requestConfirm',
+      );
       expect(surface.calls).toContain('requestConfirm');
     }
   });

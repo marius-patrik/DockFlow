@@ -31,31 +31,15 @@ import {
   blenderToneExposure,
   blenderZoomToMouse,
 } from '../../../packages/client/src/lib/blender/workspaces';
-import { cadNewDesignDefaults } from '../../../packages/client/src/lib/cad/cad-new-design-defaults';
-import { cadPixelRatio } from '../../../packages/client/src/lib/cad/cad-pixel-ratio';
-import { cadThreadStandard } from '../../../packages/client/src/lib/cad/cad-thread-standard';
-import { cadViewportBackground } from '../../../packages/client/src/lib/cad/cad-viewport-background';
-import { cadViewportEdgeColour } from '../../../packages/client/src/lib/cad/cad-viewport-edge-colour';
-import { DEFAULT_CAD_PREFERENCES } from '../../../packages/client/src/lib/cad/customisation';
-import { formatCadLength } from '../../../packages/client/src/lib/cad/customisation-format-cad-length';
-import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/default-vector-preferences';
-import { vectorBrightnessFilter } from '../../../packages/client/src/lib/illustrator/vector-brightness-filter';
-import { vectorConstrainAngle } from '../../../packages/client/src/lib/illustrator/vector-constrain-angle';
-import { vectorGridInFront } from '../../../packages/client/src/lib/illustrator/vector-grid-in-front';
-import { vectorGridSpacing } from '../../../packages/client/src/lib/illustrator/vector-grid-spacing';
-import { vectorGridSubdivisions } from '../../../packages/client/src/lib/illustrator/vector-grid-subdivisions';
-import { vectorGuideColor } from '../../../packages/client/src/lib/illustrator/vector-guide-color';
-import { vectorGuideDash } from '../../../packages/client/src/lib/illustrator/vector-guide-dash';
-import { vectorSmartGuideColor } from '../../../packages/client/src/lib/illustrator/vector-smart-guide-color';
-import { vectorSmartGuidesEnabled } from '../../../packages/client/src/lib/illustrator/vector-smart-guides-enabled';
 import {
-  imageCanvasCursor,
-  imageChecker,
-  imageClampPan,
-  imageShowTooltips,
-  imageUiFontScale,
-  imageZoomFactor,
-} from '../../../packages/client/src/lib/image-workspace';
+  cadNewDesignDefaults,
+  cadPixelRatio,
+  cadThreadStandard,
+  cadViewportBackground,
+  cadViewportEdgeColour,
+  DEFAULT_CAD_PREFERENCES,
+  formatCadLength,
+} from '../../../packages/client/src/lib/cad/customisation';
 import {
   DEFAULT_PCB_PREFERENCES,
   pcbGridPositions,

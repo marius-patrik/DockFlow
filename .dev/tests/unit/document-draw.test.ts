@@ -1,26 +1,29 @@
 import { describe, expect, test } from 'bun:test';
+import {
+  addPen,
+  applyInkToShape,
+  BUILTIN_PENS,
+  type DocumentDrawing,
+  drawingSvg,
+  drawingToInkMl,
+  drawingTypst,
+  eraseInk,
+  formatInk,
+  type InkStroke,
+  inkToShape,
+  lassoSelect,
+  normalizeDocumentDrawing,
+  normalizePenSet,
+  parseInkMl,
+  pressureWidthFactor,
+  removePen,
+  replayDurationMs,
+  replayStrokes,
+  snapToRuler,
+} from '@dockflow/plugin-document/functions/draw';
+import { recognizeMath, recognizeText } from '@dockflow/plugin-document/functions/draw-recognition';
 import { blockToTypst } from '@dockflow/server/tiptap-typst/block-to-typst';
 import { parseTypstDocument } from '@dockflow/server/tiptap-typst/parse-typst-document';
-import { addPen } from '@/lib/document/add-pen';
-import { applyInkToShape } from '@/lib/document/apply-ink-to-shape';
-import { BUILTIN_PENS, type DocumentDrawing, type InkStroke } from '@/lib/document/draw';
-import { drawingSvg } from '@/lib/document/drawing-svg';
-import { drawingToInkMl } from '@/lib/document/drawing-to-ink-ml';
-import { drawingTypst } from '@/lib/document/drawing-typst';
-import { eraseInk } from '@/lib/document/erase-ink';
-import { formatInk } from '@/lib/document/format-ink';
-import { inkToShape } from '@/lib/document/ink-to-shape';
-import { lassoSelect } from '@/lib/document/lasso-select';
-import { normalizeDocumentDrawing } from '@/lib/document/normalize-document-drawing';
-import { normalizePenSet } from '@/lib/document/normalize-pen-set';
-import { parseInkMl } from '@/lib/document/parse-ink-ml';
-import { pressureWidthFactor } from '@/lib/document/pressure-width-factor';
-import { recognizeMath } from '@/lib/document/recognize-math';
-import { recognizeText } from '@/lib/document/recognize-text';
-import { removePen } from '@/lib/document/remove-pen';
-import { replayDurationMs } from '@/lib/document/replay-duration-ms';
-import { replayStrokes } from '@/lib/document/replay-strokes';
-import { snapToRuler } from '@/lib/document/snap-to-ruler';
 
 const stroke = (
   id: string,

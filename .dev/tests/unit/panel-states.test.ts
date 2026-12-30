@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { buildSuccessToast } from '@dockflow/lib/panel-states/build-success-toast';
 import { PANEL_IDS } from '@/lib/layout/panel-ids';
 import { buildEmptyStateModel } from '@/lib/panel-states/build-empty-state-model';
-import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { claimMilestone } from '@/lib/panel-states/claim-milestone';
 import { loadingExplanation } from '@/lib/panel-states/loading-explanation';
 import { PANEL_STATE_KINDS } from '@/lib/panel-states/panel-state-kinds';

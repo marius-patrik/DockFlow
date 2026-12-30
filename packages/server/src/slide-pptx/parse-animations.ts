@@ -3,8 +3,8 @@ import {
   newAnimationEntry,
   normalizeAnimationEntry,
   withAnimations,
-} from '@dockflow/client/lib/slide-animations';
-import type { SlideAnimationEntry, SlideShape } from '@dockflow/client/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-animations';
+import type { SlideAnimationEntry, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 import { effectForPreset } from './animation-preset-ids';
 
 /** Parse preset effects back into the animations list (slice 17):

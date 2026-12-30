@@ -1,33 +1,33 @@
 import { cadDesigns } from '@dockflow/client/db/schema';
-import { cadDesignFromTemplate } from '@dockflow/client/lib/cad/cad-design-from-template';
-import { cadDesignThumbnailSvg } from '@dockflow/client/lib/cad/cad-design-thumbnail-svg';
-import { cadProjectTree } from '@dockflow/client/lib/cad/cad-project-tree';
-import { cadRecentDesigns } from '@dockflow/client/lib/cad/cad-recent-designs';
-import { cadRecoveryOffer } from '@dockflow/client/lib/cad/cad-recovery-offer';
+import type { CadDesign, CadDocumentMeta } from '@dockflow/plugin-cad/functions/cad-types';
+import { isCadCollabRowName } from '@dockflow/plugin-cad/functions/collaboration';
 import {
   CAD_RECOVERY_PREFIX,
   CAD_TEMPLATES,
   type CadLibraryEntry,
-} from '@dockflow/client/lib/cad/documents';
-import { isCadCollabRowName } from '@dockflow/client/lib/cad/is-cad-collab-row-name';
-import { isCadVersionRowName } from '@dockflow/client/lib/cad/is-cad-version-row-name';
-import { normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/normalize-cad-document-meta';
-import { searchCadLibrary } from '@dockflow/client/lib/cad/search-cad-library';
-import { validateCustomProperties } from '@dockflow/client/lib/cad/validate-custom-properties';
-import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
-import type { CadDesign, CadDocumentMeta } from '@dockflow/client/lib/cad-types';
+  cadDesignFromTemplate,
+  cadDesignThumbnailSvg,
+  cadProjectTree,
+  cadRecentDesigns,
+  cadRecoveryOffer,
+  normalizeCadDocumentMeta,
+  searchCadLibrary,
+  validateCustomProperties,
+} from '@dockflow/plugin-cad/functions/documents';
+import { CAD_VERSION_PREFIX, isCadVersionRowName } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput, documentMetaInput } from './cad-input';
-import { legacyNodeId } from './legacy-node-id';
-import { protectedProcedure, t } from './procedure';
-import { removeNodeIdentity } from './remove-node-identity';
-import { requireDb } from './require-db';
-import { restoreNode } from './restore-node';
-import { syncNodeIdentity } from './sync-node-identity';
-import { trashNodeIdentity } from './trash-node-identity';
-import { trashedNodeSourceIds } from './trashed-node-source-ids';
+import { restoreNode } from './node-trash';
+import { legacyNodeId } from './nodes-backfill';
+import {
+  removeNodeIdentity,
+  syncNodeIdentity,
+  trashedNodeSourceIds,
+  trashNodeIdentity,
+} from './nodes-writer';
+import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
  * Documents & projects procedures (Fusion parity §1): templates,

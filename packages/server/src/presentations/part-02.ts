@@ -1,50 +1,47 @@
 /** presentations router procedures, part 2 of 4 — merged by ../presentations.ts. */
 
-import { addComment } from '@dockflow/client/lib/add-comment';
-import { alignShapes } from '@dockflow/client/lib/align-shapes';
-import { applyWordArt } from '@dockflow/client/lib/apply-word-art';
-import { autoCorrectText } from '@dockflow/client/lib/auto-correct-text';
-import { buildPhotoAlbumDeck } from '@dockflow/client/lib/build-photo-album-deck';
-import { classifyMediaSource } from '@dockflow/client/lib/classify-media-source';
-import { commentCounts } from '@dockflow/client/lib/comment-counts';
-import { commentsTextCatalogue } from '@dockflow/client/lib/comments-text-catalogue';
-import { convertSmartArtToParagraphs } from '@dockflow/client/lib/convert-smart-art-to-paragraphs';
-import { deleteComment } from '@dockflow/client/lib/delete-comment';
-import { distributeShapes } from '@dockflow/client/lib/distribute-shapes';
-import { drawnTableShape } from '@dockflow/client/lib/drawn-table-shape';
-import { evaluateSheetCells } from '@dockflow/client/lib/evaluate-sheet-cells';
-import { findSlideText } from '@dockflow/client/lib/find-slide-text';
-import { groupShapes } from '@dockflow/client/lib/group-shapes';
-import { linearToProfessional } from '@dockflow/client/lib/linear-to-professional';
-import { makeEmbeddedSheetShape } from '@dockflow/client/lib/make-embedded-sheet-shape';
-import { makeEquationShape } from '@dockflow/client/lib/make-equation-shape';
-import { makeFieldShape } from '@dockflow/client/lib/make-field-shape';
-import { makeGalleryShape } from '@dockflow/client/lib/make-gallery-shape';
-import { makeIconPicture } from '@dockflow/client/lib/make-icon-picture';
-import { makeInsertTable } from '@dockflow/client/lib/make-insert-table';
-import { makeMediaShape } from '@dockflow/client/lib/make-media-shape';
-import { makeOleShape } from '@dockflow/client/lib/make-ole-shape';
-import { makePicturePlaceholder } from '@dockflow/client/lib/make-picture-placeholder';
-import { makePictureShape } from '@dockflow/client/lib/make-picture-shape';
-import { makeTextBox } from '@dockflow/client/lib/make-text-box';
-import { makeWordArtShape } from '@dockflow/client/lib/make-word-art-shape';
-import { mediaCatalogue } from '@dockflow/client/lib/media-catalogue';
-import { oleVerdict } from '@dockflow/client/lib/ole-verdict';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { parseOnlinePictureResults } from '@dockflow/client/lib/parse-online-picture-results';
-import { quickStylePatch } from '@dockflow/client/lib/quick-style-patch';
-import { renderField } from '@dockflow/client/lib/render-field';
-import { replacePicture } from '@dockflow/client/lib/replace-picture';
-import { replaceSlideMatches } from '@dockflow/client/lib/replace-slide-matches';
-import { replyToComment } from '@dockflow/client/lib/reply-to-comment';
-import { resolveHeaderFooter } from '@dockflow/client/lib/resolve-header-footer';
-import { rotateShapes } from '@dockflow/client/lib/rotate-shapes';
-import { searchEmoji } from '@dockflow/client/lib/search-emoji';
-import { searchStockImages } from '@dockflow/client/lib/search-stock-images';
-import { searchStockVideos } from '@dockflow/client/lib/search-stock-videos';
-import { setCommentResolved } from '@dockflow/client/lib/set-comment-resolved';
-import { QUICK_STYLES, SHAPE_CATEGORIES, SHAPE_GALLERY } from '@dockflow/client/lib/slide-drawing';
-import { DEFAULT_AUTOCORRECT, EDITING_CATALOGUE } from '@dockflow/client/lib/slide-editing';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import {
+  addComment,
+  applyWordArt,
+  commentCounts,
+  commentsTextCatalogue,
+  deleteComment,
+  linearToProfessional,
+  makeEquationShape,
+  makeFieldShape,
+  makeOleShape,
+  makeTextBox,
+  makeWordArtShape,
+  oleVerdict,
+  renderField,
+  replyToComment,
+  resolveHeaderFooter,
+  searchEmoji,
+  setCommentResolved,
+  symbolFromCode,
+} from '@dockflow/plugin-slide/functions/slide-comments-text';
+import {
+  alignShapes,
+  distributeShapes,
+  groupShapes,
+  makeGalleryShape,
+  QUICK_STYLES,
+  quickStylePatch,
+  rotateShapes,
+  SHAPE_CATEGORIES,
+  SHAPE_GALLERY,
+  ungroupShapes,
+} from '@dockflow/plugin-slide/functions/slide-drawing';
+import {
+  autoCorrectText,
+  DEFAULT_AUTOCORRECT,
+  EDITING_CATALOGUE,
+  findSlideText,
+  replaceSlideMatches,
+} from '@dockflow/plugin-slide/functions/slide-editing';
+import { stepFontSize } from '@dockflow/plugin-slide/functions/slide-font';
 import {
   actionVerdict,
   chartToGrid,
@@ -57,19 +54,37 @@ import {
   normaliseLink,
   resolveLink,
   searchIcons,
-} from '@dockflow/client/lib/slide-illustrations';
+} from '@dockflow/plugin-slide/functions/slide-illustrations';
 import {
+  buildPhotoAlbumDeck,
+  drawnTableShape,
+  evaluateSheetCells,
   ICON_PICTURES,
+  makeEmbeddedSheetShape,
+  makeIconPicture,
+  makeInsertTable,
+  makePicturePlaceholder,
+  makePictureShape,
   ONLINE_PICTURE_PROVIDERS,
+  parseOnlinePictureResults,
+  replacePicture,
   STOCK_CATEGORIES,
+  searchStockImages,
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
-} from '@dockflow/client/lib/slide-insert';
-import { slideDeckSchema, slideSchema, slideShapeSchema } from '@dockflow/client/lib/slide-model';
-import { stepFontSize } from '@dockflow/client/lib/step-font-size';
-import { symbolFromCode } from '@dockflow/client/lib/symbol-from-code';
-import { ungroupShapes } from '@dockflow/client/lib/ungroup-shapes';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-slide/functions/slide-insert';
+import {
+  classifyMediaSource,
+  makeMediaShape,
+  mediaCatalogue,
+  searchStockVideos,
+} from '@dockflow/plugin-slide/functions/slide-media';
+import {
+  slideDeckSchema,
+  slideSchema,
+  slideShapeSchema,
+} from '@dockflow/plugin-slide/functions/slide-model';
+import { convertSmartArtToParagraphs } from '@dockflow/plugin-slide/functions/slide-paragraph';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchUpstream } from '../fetch-upstream';

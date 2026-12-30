@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
+import { resolveAgentNotification } from '@dockflow/plugin-agent/functions/agent-notifications/resolve-agent-notification';
 
 describe('resolveAgentNotification', () => {
   test('completion away from the panel notifies transiently', () => {

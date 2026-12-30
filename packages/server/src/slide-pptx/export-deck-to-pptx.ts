@@ -1,6 +1,4 @@
-import { evaluateSheetCells } from '@dockflow/client/lib/evaluate-sheet-cells';
-import { paragraphLines } from '@dockflow/client/lib/paragraph-lines';
-import { SLIDE_FONT_SIZE } from '@dockflow/client/lib/slide-font';
+import { SLIDE_FONT_SIZE } from '@dockflow/plugin-slide/functions/slide-font';
 import {
   chartTypeInfo,
   histogramBins,
@@ -8,8 +6,10 @@ import {
   normaliseLink,
   SMARTART_PALETTE,
   smartArtNodes,
-} from '@dockflow/client/lib/slide-illustrations';
-import type { SlideDeck, SlideShape } from '@dockflow/client/lib/slide-model';
+} from '@dockflow/plugin-slide/functions/slide-illustrations';
+import { evaluateSheetCells } from '@dockflow/plugin-slide/functions/slide-insert';
+import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { paragraphLines } from '@dockflow/plugin-slide/functions/slide-paragraph';
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
 import { escapeXml } from './escape-xml';

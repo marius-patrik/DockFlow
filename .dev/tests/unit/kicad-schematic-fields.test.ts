@@ -1,21 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { applyVariant } from '../../../packages/client/src/lib/kicad/apply-variant';
-import { bomRows } from '../../../packages/client/src/lib/kicad/bom-rows';
-import { bulkEditFields } from '../../../packages/client/src/lib/kicad/bulk-edit-fields';
-import { dnpReferences } from '../../../packages/client/src/lib/kicad/dnp-references';
-import { fieldsTable } from '../../../packages/client/src/lib/kicad/fields-table';
-import { groupSymbols } from '../../../packages/client/src/lib/kicad/group-symbols';
-import { normalizeVariants } from '../../../packages/client/src/lib/kicad/normalize-variants';
 import {
   emptySchematic,
   newUuid,
   parseSchematic,
   type Schematic,
   serializeSchematic,
-} from '../../../packages/client/src/lib/kicad/schematic';
-import { supplierLinks } from '../../../packages/client/src/lib/kicad/supplier-links';
-import { variantBomFile } from '../../../packages/client/src/lib/kicad/variant-bom-file';
-import { variantSummary } from '../../../packages/client/src/lib/kicad/variant-summary';
+} from '@dockflow/plugin-pcb/functions/schematic';
+import {
+  applyVariant,
+  bomRows,
+  bulkEditFields,
+  dnpReferences,
+  fieldsTable,
+  groupSymbols,
+  normalizeVariants,
+  supplierLinks,
+  variantBomFile,
+  variantSummary,
+} from '@dockflow/plugin-pcb/functions/schematic-fields';
 
 function board(): Schematic {
   const schematic = emptySchematic();

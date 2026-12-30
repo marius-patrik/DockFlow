@@ -1,39 +1,41 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { user } from '@dockflow/client/db/auth-schema';
 import { cadDesigns } from '@dockflow/client/db/schema';
-import { appendCadActivity } from '@dockflow/client/lib/cad/append-cad-activity';
-import { cadAuthorColour } from '@dockflow/client/lib/cad/cad-author-colour';
-import { cadCollabRoleFor } from '@dockflow/client/lib/cad/cad-collab-role-for';
-import { cadCollabRowName } from '@dockflow/client/lib/cad/cad-collab-row-name';
-import { cadDesignThumbnailSvg } from '@dockflow/client/lib/cad/cad-design-thumbnail-svg';
-import { cadLinkVerdict } from '@dockflow/client/lib/cad/cad-link-verdict';
-import { cadLockHeldByOther } from '@dockflow/client/lib/cad/cad-lock-held-by-other';
-import { cadMentionNotifications } from '@dockflow/client/lib/cad/cad-mention-notifications';
-import { cadRoleAtLeast } from '@dockflow/client/lib/cad/cad-role-at-least';
-import { cadRolePermissions } from '@dockflow/client/lib/cad/cad-role-permissions';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
 import {
+  appendCadActivity,
   CAD_COLLAB_PREFIX,
   type CadCollaborationState,
   type CadCollabRole,
   type CadComment,
   type CadOfflineOp,
   type CadPresenceEntry,
-} from '@dockflow/client/lib/cad/collaboration';
-import { extractCadMentions } from '@dockflow/client/lib/cad/extract-cad-mentions';
-import { isCadCollabRowName } from '@dockflow/client/lib/cad/is-cad-collab-row-name';
-import { isCadVersionRowName } from '@dockflow/client/lib/cad/is-cad-version-row-name';
-import { normalizeCadCollaboration } from '@dockflow/client/lib/cad/normalize-cad-collaboration';
-import { parseCadCollabRowName } from '@dockflow/client/lib/cad/parse-cad-collab-row-name';
-import { planCadOfflineSync } from '@dockflow/client/lib/cad/plan-cad-offline-sync';
-import { pruneCadPresence } from '@dockflow/client/lib/cad/prune-cad-presence';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+  cadAuthorColour,
+  cadCollabRoleFor,
+  cadCollabRowName,
+  cadLinkVerdict,
+  cadLockHeldByOther,
+  cadMentionNotifications,
+  cadRoleAtLeast,
+  cadRolePermissions,
+  extractCadMentions,
+  isCadCollabRowName,
+  normalizeCadCollaboration,
+  parseCadCollabRowName,
+  planCadOfflineSync,
+  pruneCadPresence,
+} from '@dockflow/plugin-cad/functions/collaboration';
+import { cadDesignThumbnailSvg } from '@dockflow/plugin-cad/functions/documents';
+import { isCadVersionRowName } from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { designInput } from './cad-input';
 import { snapshotCadVersion } from './cad-versioning';
-import { protectedProcedure, publicProcedure, t } from './procedure';
-import { requireDb } from './require-db';
+import { protectedProcedure, publicProcedure, requireDb, t } from './procedure';
+import { requireTupleCursor } from './require-keyset-cursor';
+import { sortedKeysetPage } from './sorted-keyset-page';
+import { runWithRlsContext } from './workspace-rls';
 
 /**
  * Collaboration procedures (Fusion parity §1): share by email with

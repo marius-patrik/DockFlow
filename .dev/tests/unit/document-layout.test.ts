@@ -1,14 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { DEFAULT_DOCUMENT_PAGE_SETUP } from '@dockflow/plugin-document/functions/document';
+import {
+  COLUMN_PRESETS,
+  hyphenationCandidates,
+  layoutCatalogue,
+  layoutTypst,
+  normalizeColumns,
+  resolveLayout,
+} from '@dockflow/plugin-document/functions/layout';
+import {
+  applyPageSetupToTypstSource,
+  normalizePageSetup,
+} from '@dockflow/plugin-document/functions/page-setup';
 import { typstPreamble } from '@dockflow/server/tiptap-typst/typst-preamble';
-import { DEFAULT_DOCUMENT_PAGE_SETUP } from '@/lib/document';
-import { applyPageSetupToTypstSource } from '@/lib/document/apply-page-setup-to-typst-source';
-import { hyphenationCandidates } from '@/lib/document/hyphenation-candidates';
-import { COLUMN_PRESETS } from '@/lib/document/layout';
-import { layoutCatalogue } from '@/lib/document/layout-catalogue';
-import { layoutTypst } from '@/lib/document/layout-typst';
-import { normalizeColumns } from '@/lib/document/normalize-columns';
-import { normalizePageSetup } from '@/lib/document/normalize-page-setup';
-import { resolveLayout } from '@/lib/document/resolve-layout';
 import { DEFAULT_PAGE_SETUP } from '@/lib/document-types';
 
 describe('document layout engine', () => {

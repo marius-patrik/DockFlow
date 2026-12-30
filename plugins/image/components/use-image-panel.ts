@@ -2,15 +2,16 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { imageChecker } from '@dockflow/plugin-image/functions/image-workspace';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { imageChecker } from '../functions/image-workspace';
+import { getImageHost } from './image-host/get-image-host';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { imageChecker } from '@/lib/image-workspace';
-import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
 import { download, hexToRgb, renderWebGpu } from './image-panel-webgpu';
 
 export function useImagePanel() {
@@ -18,6 +19,9 @@ export function useImagePanel() {
   const client = getImageHost().useClient();
   const queryClient = useQueryClient();
   const { data: session } = getImageHost().useSession();
+import { useTranslation } from 'react-i18next';
+  const trpc = getImageHost().useImageApi();
+  const { i18n } = useTranslation();
   const [docId, setDocId] = useState<string | null>(null);
   const [activeLayer, setActiveLayer] = useState<string | null>(null);
   type Tool =

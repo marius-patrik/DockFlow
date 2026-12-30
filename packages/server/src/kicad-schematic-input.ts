@@ -3,8 +3,8 @@
  * so kicad-spice can reuse it without a circular import).
  */
 
-import { emptySchematic, type Schematic } from '@dockflow/client/lib/kicad/schematic';
-import type { SchematicGraphic } from '@dockflow/client/lib/kicad/schematic-graphics';
+import { emptySchematic, type Schematic } from '@dockflow/plugin-pcb/functions/schematic';
+import type { SchematicGraphic } from '@dockflow/plugin-pcb/functions/schematic-graphics';
 import { z } from 'zod';
 
 const MAX_SCHEMATIC_BYTES = 4 * 1024 * 1024;

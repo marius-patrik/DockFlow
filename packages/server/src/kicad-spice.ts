@@ -1,4 +1,18 @@
+/**
+ * KiCad SPICE simulation procedures (slice 14, parity §7): model
+ * library browser, netlist generation, ngspice runs (OP/DC/AC/tran/
+ * noise/TF/PZ/disto), parameter sweep + Monte Carlo, waveform CSV.
+ * Spread into the kicad router as `kicad.spice.*`, auto-projected as
+ * MCP tools. Execution is host-access gated (native binary), argv-only,
+ * with a fixed control block — user SPICE text is validated in the
+ * engine so it can never reach a shell.
+ */
+import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   buildSpiceNetlist,
   diagnoseNgspiceLog,
@@ -6,61 +20,100 @@ import {
   monteCarloPlan,
   operatingPointVoltages,
   parameterSweep,
+  parseNgspiceRaw,
   SIMULATION_SYMBOLS,
   type SimAnalysis,
   type SimModelAssignment,
   type SimulationResult,
   searchSpiceModels,
+  validateSpiceText,
   waveformCsv,
-} from '@dockflow/client/lib/kicad/spice';
+} from '@dockflow/plugin-pcb/functions/spice';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
-import { ngspiceBinary } from './ngspice-binary';
 import { hostProcedure, protectedProcedure, t } from './procedure';
-import { runNgspice } from './run-ngspice';
+import { resolveTool } from './tool-path';
 
-async function execute(input: RunInput, overrides?: Record<string, string>) {
-  const models: SimModelAssignment[] = [...(input.models ?? [])];
-  for (const [reference, value] of Object.entries(overrides ?? {})) {
-    const existing = models.find((model) => model.reference === reference);
-    if (existing) existing.value = value;
-    else models.push({ reference, value });
-  }
-  const built = buildSpiceNetlist(toSchematic(input.schematic), {
-    analysis: input.analysis,
-    models,
-    probes: input.probes,
-    optionsPreset: input.optionsPreset,
-    directives: input.directives,
-    customCommand: input.customCommand,
-    autoPower: input.autoPower,
-  });
-  const run = await runNgspice(built.netlist);
-  return {
-    netlist: built.netlist,
-    warnings: built.warnings,
-    nodes: built.nodes,
-    log: run.log,
-    exitCode: run.exitCode,
-    diagnostics: diagnoseNgspiceLog(run.log),
-    result: run.result,
-    operatingPoint: run.result ? operatingPointVoltages(run.result) : {},
-    measurements: Object.fromEntries(
-      (run.result?.traces ?? []).map((trace) => [trace.name, measureTrace(trace.values)]),
-    ),
-  };
+const RUN_TIMEOUT_MS = 60_000;
+const MAX_RAW_BYTES = 64 * 1024 * 1024;
+const MAX_LOG_CHARS = 20_000;
+
+export function ngspiceBinary(): string {
+  const resolved = resolveTool(['ngspice', 'usr', 'bin', 'ngspice'], process.env.DOCKFLOW_NGSPICE);
+  return existsSync(resolved)
+    ? resolved
+    : existsSync('/usr/bin/ngspice')
+      ? '/usr/bin/ngspice'
+      : 'ngspice';
 }
 
-export const RUN_TIMEOUT_MS = 60_000;
-
-export const MAX_RAW_BYTES = 64 * 1024 * 1024;
-
-export const MAX_LOG_CHARS = 20_000;
-
-export interface NgspiceRun {
+interface NgspiceRun {
   result: SimulationResult | null;
   log: string;
   exitCode: number | null;
+}
+
+/** Run one netlist through ngspice batch mode; analysis from directive. */
+export async function runNgspice(netlist: string): Promise<NgspiceRun> {
+  const problems = validateSpiceText(netlist);
+  if (problems.length > 0) throw new Error(problems.join('; '));
+  const dir = await mkdtemp(join(tmpdir(), 'dockflow-spice-'));
+  try {
+    // Strip the trailing .end; the fixed control block drives the run
+    // and writes ASCII raw the engine parses.
+    const body = netlist.replace(/^\.end\s*$/m, '').trimEnd();
+    const deck = [
+      body,
+      '.control',
+      'set filetype=ascii',
+      'set noaskquit',
+      'run',
+      `write ${join(dir, 'out.raw')} all`,
+      '.endc',
+      '.end',
+      '',
+    ].join('\n');
+    const deckPath = join(dir, 'circuit.cir');
+    await writeFile(deckPath, deck, 'utf8');
+    const { log, exitCode } = await new Promise<{ log: string; exitCode: number | null }>(
+      (resolve, reject) => {
+        const child = spawn(ngspiceBinary(), ['-b', deckPath], {
+          stdio: ['ignore', 'pipe', 'pipe'],
+          env: { PATH: process.env.PATH ?? '', HOME: dir, SPICE_LIB_DIR: join(dir, 'lib') },
+        });
+        let output = '';
+        const timer = setTimeout(() => child.kill('SIGKILL'), RUN_TIMEOUT_MS);
+        const collect = (chunk: Buffer) => {
+          if (output.length < MAX_LOG_CHARS * 2) output += chunk.toString('utf8');
+        };
+        child.stdout.on('data', collect);
+        child.stderr.on('data', collect);
+        child.on('error', (error) => {
+          clearTimeout(timer);
+          reject(new Error(`ngspice unavailable (${ngspiceBinary()}): ${error.message}`));
+        });
+        child.on('close', (code) => {
+          clearTimeout(timer);
+          resolve({ log: output.slice(-MAX_LOG_CHARS), exitCode: code });
+        });
+      },
+    );
+    let result: SimulationResult | null = null;
+    try {
+      const raw = await readFile(join(dir, 'out.raw'), 'utf8');
+      if (raw.length <= MAX_RAW_BYTES) result = parseNgspiceRaw(raw);
+    } catch (error) {
+      ignoreCaughtError(
+        'run ngspice in kicad spice',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      result = null;
+    }
+    return { result, log, exitCode };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 }
 
 const analysisInput: z.ZodType<SimAnalysis> = z.discriminatedUnion('kind', [
@@ -140,6 +193,38 @@ const runInput = z.object({
 });
 
 type RunInput = z.infer<typeof runInput>;
+
+async function execute(input: RunInput, overrides?: Record<string, string>) {
+  const models: SimModelAssignment[] = [...(input.models ?? [])];
+  for (const [reference, value] of Object.entries(overrides ?? {})) {
+    const existing = models.find((model) => model.reference === reference);
+    if (existing) existing.value = value;
+    else models.push({ reference, value });
+  }
+  const built = buildSpiceNetlist(toSchematic(input.schematic), {
+    analysis: input.analysis,
+    models,
+    probes: input.probes,
+    optionsPreset: input.optionsPreset,
+    directives: input.directives,
+    customCommand: input.customCommand,
+    autoPower: input.autoPower,
+  });
+  const run = await runNgspice(built.netlist);
+  return {
+    netlist: built.netlist,
+    warnings: built.warnings,
+    nodes: built.nodes,
+    log: run.log,
+    exitCode: run.exitCode,
+    diagnostics: diagnoseNgspiceLog(run.log),
+    result: run.result,
+    operatingPoint: run.result ? operatingPointVoltages(run.result) : {},
+    measurements: Object.fromEntries(
+      (run.result?.traces ?? []).map((trace) => [trace.name, measureTrace(trace.values)]),
+    ),
+  };
+}
 
 export const kicadSpiceRouter = t.router({
   status: protectedProcedure.query(() => {

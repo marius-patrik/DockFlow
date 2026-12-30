@@ -1,11 +1,13 @@
 import { cadDesigns } from '@dockflow/client/db/schema';
-import { cadVersionRowName } from '@dockflow/client/lib/cad/cad-version-row-name';
-import { evaluateAssembly } from '@dockflow/client/lib/cad/evaluate-assembly';
-import { normalizeCadVersioning } from '@dockflow/client/lib/cad/normalize-cad-versioning';
-import type { CadDesign } from '@dockflow/client/lib/cad-types';
+import { evaluateAssembly } from '@dockflow/plugin-cad/functions/assembly';
+import type { CadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  cadVersionRowName,
+  normalizeCadVersioning,
+} from '@dockflow/plugin-cad/functions/versioning';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
-import { requireDb } from './require-db';
+import { requireDb } from './procedure';
 
 /**
  * Assembly expansion (parity §8): evaluate hierarchy + joints, resolve
@@ -90,3 +92,5 @@ export async function assemblyRequest(
   }
   return { prepared, evaluation, instances };
 }
+
+export const hasAssembly = (document: CadDesign) => (document.components?.length ?? 0) > 0;

@@ -1,6 +1,6 @@
+import { detectShellKind } from '@dockflow/lib/detect-shell-kind';
 import { useEffect } from 'react';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { detectShellKind } from '@/lib/detect-shell-kind';
 import { snapWindowRect } from '@/lib/snap-window-rect';
 import type { WindowResizeDirection } from '@/lib/window-resize-direction';
 

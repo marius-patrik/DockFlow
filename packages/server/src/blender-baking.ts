@@ -5,20 +5,21 @@ import {
   bakeImageName,
   bakeObject,
   normalizeBakeSettings,
-} from '@dockflow/client/lib/blender/baking';
-import { defaultImage } from '@dockflow/client/lib/blender/default-image';
-import { findImage } from '@dockflow/client/lib/blender/find-image';
-import { imagePixels } from '@dockflow/client/lib/blender/image-pixels';
-import { MAX_IMAGE_SIZE } from '@dockflow/client/lib/blender/images';
-import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
-import { setImagePixels } from '@dockflow/client/lib/blender/set-image-pixels';
-import { uniqueImageName } from '@dockflow/client/lib/blender/unique-image-name';
+} from '@dockflow/plugin-3d/functions/baking';
+import {
+  defaultImage,
+  findImage,
+  imagePixels,
+  MAX_IMAGE_SIZE,
+  setImagePixels,
+  uniqueImageName,
+} from '@dockflow/plugin-3d/functions/images';
+import { normalizeMaterials } from '@dockflow/plugin-3d/functions/materials';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene } from './load-scene';
+import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Baking procedures (slice 24), spread into the blender router
  * so they auto-project as MCP tools. Baking runs server-side and

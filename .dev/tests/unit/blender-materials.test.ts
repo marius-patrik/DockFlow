@@ -1,26 +1,28 @@
 import { describe, expect, test } from 'bun:test';
-import { applySlotOperator } from '../../../packages/client/src/lib/blender/apply-slot-operator';
-import { assignFacesToSlot } from '../../../packages/client/src/lib/blender/assign-faces-to-slot';
-import { defaultMaterial } from '../../../packages/client/src/lib/blender/default-material';
-import { defaultPrincipled } from '../../../packages/client/src/lib/blender/default-principled';
-import { exportGltf } from '../../../packages/client/src/lib/blender/export-gltf';
-import { hexToLinear } from '../../../packages/client/src/lib/blender/hex-to-linear';
-import { linearToHex } from '../../../packages/client/src/lib/blender/linear-to-hex';
-import { materialLibrary } from '../../../packages/client/src/lib/blender/material-library';
-import { materialPreviewSvg } from '../../../packages/client/src/lib/blender/material-preview-svg';
-import { materialStatistics } from '../../../packages/client/src/lib/blender/material-statistics';
-import { materialToGltf } from '../../../packages/client/src/lib/blender/material-to-gltf';
-import { materialViewportParams } from '../../../packages/client/src/lib/blender/material-viewport-params';
-import { normalizeMaterial } from '../../../packages/client/src/lib/blender/normalize-material';
-import { normalizeMaterials } from '../../../packages/client/src/lib/blender/normalize-materials';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
+import { exportGltf } from '@dockflow/plugin-3d/functions/export-gltf';
+import {
+  applySlotOperator,
+  assignFacesToSlot,
+  defaultMaterial,
+  defaultPrincipled,
+  hexToLinear,
+  linearToHex,
+  materialLibrary,
+  materialPreviewSvg,
+  materialStatistics,
+  materialToGltf,
+  materialViewportParams,
+  normalizeMaterial,
+  normalizeMaterials,
+  selectFacesBySlot,
+  uniqueMaterialName,
+} from '@dockflow/plugin-3d/functions/materials';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
 import {
   type BlenderObject,
   defaultSceneDocument,
   identityTransform,
-} from '../../../packages/client/src/lib/blender/scene-types';
-import { selectFacesBySlot } from '../../../packages/client/src/lib/blender/select-faces-by-slot';
-import { uniqueMaterialName } from '../../../packages/client/src/lib/blender/unique-material-name';
+} from '@dockflow/plugin-3d/functions/scene-types';
 
 function cubeObject(): BlenderObject {
   return {

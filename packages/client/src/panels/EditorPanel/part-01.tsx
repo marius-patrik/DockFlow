@@ -1,63 +1,66 @@
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
+import {
+  type CursorState,
+  type EditorEncoding,
+  formatCursor,
+  parseLanguageOverrides,
+  resolveEditorLanguage,
+} from '@dockflow/lib/editor-status';
+import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
+import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
+import { findMatchRanges } from '@dockflow/plugin-explorer/functions/workspace-search/find-match-ranges';
+import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
+import {
+  applyFileSaveOptions,
+  resolveFileSaveOptions,
+} from '@dockflow/plugin-preferences/functions/apply-file-save-options';
+import { associatedLanguage as associatedLanguageGlob } from '@dockflow/plugin-preferences/functions/associated-language';
+import {
+  hotExitEnabled,
+  hotExitRestore,
+  hotExitStorageKey,
+  legacyHotExitStorageKey,
+  serializeHotExitDraft,
+} from '@dockflow/plugin-preferences/functions/hot-exit-draft';
+import {
+  associatedLanguage,
+  parseFileAssociations as parseFileAssociationsText,
+} from '@dockflow/plugin-preferences/functions/match-file-associations';
+import { parseFileAssociations } from '@dockflow/plugin-preferences/functions/parse-file-associations';
+import { resolveFilesEncoding } from '@dockflow/plugin-preferences/functions/resolve-files-encoding';
 import Editor, { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, Lock, Redo, Undo } from '@/components/AnimatedIcon';
-import { EditorBreadcrumbs } from '@/components/EditorBreadcrumbs';
-import { EditorExternalChangeBanner } from '@/components/editor-external-change-banner';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
-import { isUnauthorized } from '@/components/is-unauthorized';
-import { PanelError } from '@/components/panel-error';
-import { PanelLoading } from '@/components/panel-loading';
-import { SignInRequired } from '@/components/sign-in-required';
+import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { consumePendingReveal } from '@/lib/consume-pending-reveal';
 import { externalChangeState } from '@/lib/editor/external-change-state';
-import { dispatchEditorAction, registerEditorActions } from '@/lib/editor-actions';
+import { registerEditorActions } from '@/lib/editor-actions';
 import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
-import type { CursorState, EditorEncoding } from '@/lib/editor-status';
 import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
-import { ensureLspClient } from '@/lib/ensure-lsp-client';
-import { fileSearchSuggestions } from '@/lib/file-search-suggestions';
-import { formatCursor } from '@/lib/format-cursor';
-import { getSettingsValues } from '@/lib/get-settings-values';
-import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { editorPanelId } from '@/lib/layout';
-import { lspServerForLanguage } from '@/lib/lsp-server-for-language';
-import { REVEAL_LINE_EVENT, type RevealLineRequest } from '@/lib/outline';
-import { parseLanguageOverrides } from '@/lib/parse-language-overrides';
-import { registerMonacoClipboard } from '@/lib/register-monaco-clipboard';
-import { resolveEditorLanguage } from '@/lib/resolve-editor-language';
-import { scanSymbols } from '@/lib/scan-symbols';
+import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
+import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
+import {
+  consumePendingReveal,
+  REVEAL_LINE_EVENT,
+  type RevealLineRequest,
+  scanSymbols,
+} from '@/lib/outline';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
-import { registerSnippetCompletions } from '@/lib/snippets/register-snippet-completions';
-import { setUserSnippets } from '@/lib/snippets/set-user-snippets';
+import {
+  registerSnippetCompletions,
+  setUserSnippets,
+} from '@/lib/snippets/register-snippet-completions';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { updateSettingsValues } from '@/lib/update-settings-values';
-import { useMonacoOptions } from '@/lib/use-monaco-options';
-import { useMonacoTheme } from '@/lib/use-monaco-theme';
-import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
-import { useSetting } from '@/lib/use-setting';
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
-import { applyFileSaveOptions } from '@/lib/workbench-options/apply-file-save-options';
-import { associatedLanguage as associatedLanguageGlob } from '@/lib/workbench-options/associated-language';
-import { hotExitEnabled } from '@/lib/workbench-options/hot-exit-enabled';
-import { hotExitRestore } from '@/lib/workbench-options/hot-exit-restore';
-import { hotExitStorageKey } from '@/lib/workbench-options/hot-exit-storage-key';
-import { legacyHotExitStorageKey } from '@/lib/workbench-options/legacy-hot-exit-storage-key';
-import { associatedLanguage } from '@/lib/workbench-options/match-file-associations-associated-language';
-import { parseFileAssociations as parseFileAssociationsText } from '@/lib/workbench-options/match-file-associations-parse-file-associations';
-import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
-import { resolveFileSaveOptions } from '@/lib/workbench-options/resolve-file-save-options';
-import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
-import { serializeHotExitDraft } from '@/lib/workbench-options/serialize-hot-exit-draft';
-import { workspaceFileUri } from '@/lib/workspace-file-uri';
-import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
 import { useAppStore } from '@/store/app-store';
 
 export type RevealableEditor = {
@@ -91,16 +94,16 @@ export type MountedEditor = Parameters<
 /**
  * Publish this editor on the editor-action bus under its panel id, so
  * shell commands run Monaco actions (VS Code ids) on the active
- * editor. Unknown action ids decline instead of swallowing the key;
- * listed core commands dispatch through `editor.trigger` (see
- * `dispatchEditorAction`).
+ * editor. Unknown action ids decline instead of swallowing the key.
  */
 export function publishEditorActions(editor: MountedEditor, panelId: string) {
-  const dispose = registerEditorActions(panelId, (actionId) =>
-    dispatchEditorAction(editor, actionId, (promise) =>
-      fireAndForget('run editor action', promise),
-    ),
-  );
+  const dispose = registerEditorActions(panelId, (actionId) => {
+    const action = editor.getAction(actionId);
+    if (!action) return false;
+    editor.focus();
+    void action.run();
+    return true;
+  });
   editor.onDidDispose(dispose);
 }
 
@@ -452,20 +455,17 @@ export function RealFileEditor({ path }: { path: string }) {
   saveRef.current = () => {
     if (readonly || !dirty || save.isPending || conflict) return;
     if (formatOnSave && editorRef.current) {
-      fireAndForget(
-        'run editor action',
-        editorRef.current
-          .getAction('editor.action.formatDocument')
-          ?.run()
-          .then(() => {
-            const formatted = applyFileSaveOptions(
-              editorRef.current?.getValue() ?? content,
-              resolveFileSaveOptions(getSettingsValues()),
-            );
-            setDraft(formatted);
-            save.mutate({ path, content: formatted, encoding: fileEncoding });
-          }),
-      );
+      void editorRef.current
+        .getAction('editor.action.formatDocument')
+        ?.run()
+        .then(() => {
+          const formatted = applyFileSaveOptions(
+            editorRef.current?.getValue() ?? content,
+            resolveFileSaveOptions(getSettingsValues()),
+          );
+          setDraft(formatted);
+          save.mutate({ path, content: formatted, encoding: fileEncoding });
+        });
       return;
     }
     const transformed = applyFileSaveOptions(content, resolveFileSaveOptions(getSettingsValues()));

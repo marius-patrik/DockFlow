@@ -3,7 +3,7 @@
  * separation previews from real pixels, halftone screening, raster
  * trapping, press PDF export with output intent + marks, validation
  * and deterministic verification probes. Pure rules live in
- * packages/client/src/lib/image-prepress.ts.
+ * plugins/image/functions/image-prepress.ts.
  */
 
 import {

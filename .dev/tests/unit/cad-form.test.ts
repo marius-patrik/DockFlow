@@ -26,7 +26,7 @@ import {
   thickenForm,
   validateForm,
   weldFormVertices,
-} from '../../../packages/client/src/lib/cad/form';
+} from '@dockflow/plugin-cad/functions/form';
 
 describe('cad form / T-spline sculpting (slice 33)', () => {
   test('catalogue lists primitives, modes, operations', () => {

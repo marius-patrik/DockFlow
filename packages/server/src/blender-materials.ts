@@ -1,16 +1,18 @@
 import { randomUUID } from 'node:crypto';
-import { applySlotOperator } from '@dockflow/client/lib/blender/apply-slot-operator';
-import { assignFacesToSlot } from '@dockflow/client/lib/blender/assign-faces-to-slot';
-import { defaultMaterial } from '@dockflow/client/lib/blender/default-material';
-import { materialLibrary } from '@dockflow/client/lib/blender/material-library';
-import { materialPreviewSvg } from '@dockflow/client/lib/blender/material-preview-svg';
-import { materialStatistics } from '@dockflow/client/lib/blender/material-statistics';
-import { normalizeMaterial } from '@dockflow/client/lib/blender/normalize-material';
-import { normalizeMaterials } from '@dockflow/client/lib/blender/normalize-materials';
-import { normalizePrincipled } from '@dockflow/client/lib/blender/normalize-principled';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
-import { selectFacesBySlot } from '@dockflow/client/lib/blender/select-faces-by-slot';
-import { uniqueMaterialName } from '@dockflow/client/lib/blender/unique-material-name';
+import {
+  applySlotOperator,
+  assignFacesToSlot,
+  defaultMaterial,
+  materialLibrary,
+  materialPreviewSvg,
+  materialStatistics,
+  normalizeMaterial,
+  normalizeMaterials,
+  normalizePrincipled,
+  selectFacesBySlot,
+  uniqueMaterialName,
+} from '@dockflow/plugin-3d/functions/materials';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -19,12 +21,9 @@ import {
   materialSlotOperatorInput,
   principledInput,
 } from './blender-materials-input';
-import { objectRef } from './blender-sculpt';
-import { editableMesh } from './editable-mesh';
-import { loadObject } from './load-object';
-import { loadScene } from './load-scene';
+import { loadObject, loadScene, saveDocument } from './blender-scene-store';
+import { editableMesh, objectRef } from './blender-sculpt';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Material procedures (slice 21), spread into the blender router
  * so they auto-project as MCP tools. Data-blocks, slots and face

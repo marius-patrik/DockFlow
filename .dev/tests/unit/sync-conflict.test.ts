@@ -1,7 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { clearPendingSyncConflict } from '../../../packages/client/src/lib/sync-conflict/clear-pending-sync-conflict';
+import {
+  clearSettingsServerUpdatedAt,
+  noteSettingsServerVersion,
+  settingsServerVersion,
+} from '../../../packages/client/src/lib/settings-save-queue';
 import { diffSettingsRecords } from '../../../packages/client/src/lib/sync-conflict/diff-settings-records';
-import { pendingSyncConflict } from '../../../packages/client/src/lib/sync-conflict/pending-sync-conflict';
+import {
+  clearPendingSyncConflict,
+  pendingSyncConflict,
+} from '../../../packages/client/src/lib/sync-conflict/pending-sync-conflict';
+import { saveLayoutWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-layout-with-conflict-choice';
 import { saveSettingsWithConflictChoice } from '../../../packages/client/src/lib/sync-conflict/save-settings-with-conflict-choice';
 import { summariseSettingValue } from '../../../packages/client/src/lib/sync-conflict/summarise-setting-value';
 

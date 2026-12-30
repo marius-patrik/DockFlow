@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { formatSponsorTier } from '../../../packages/client/src/lib/format-sponsor-tier';
-import { isArmoredGpgPublicKey } from '../../../packages/client/src/lib/is-armored-gpg-public-key';
-import { isValidEmail } from '../../../packages/client/src/lib/is-valid-email';
-import { parseSshPublicKey } from '../../../packages/client/src/lib/parse-ssh-public-key';
-import { shortenKeyBlob } from '../../../packages/client/src/lib/shorten-key-blob';
+import {
+  formatSponsorTier,
+  isArmoredGpgPublicKey,
+  isValidEmail,
+  parseSshPublicKey,
+  shortenKeyBlob,
+} from '../../../plugins/forge/functions/github-account';
 
 const ED25519 =
   'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl user@host';

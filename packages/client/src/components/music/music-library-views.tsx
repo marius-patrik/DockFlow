@@ -1,30 +1,28 @@
+import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { ctxAttrs } from '@/lib/ctx-attrs';
+import { ctxAttrs } from '@/lib/context-target';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
-import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { groupAlbums } from '@/lib/group-albums';
-import { groupArtists } from '@/lib/group-artists';
-import { groupMusicFacet } from '@/lib/group-music-facet';
-import { musicContextType } from '@/lib/music-context-type';
-import type { LibrarySort, LibraryTrackLike } from '@/lib/music-library';
-import type { MusicFacet } from '@/lib/music-metadata';
+import { nextListIndex, typeaheadIndex } from '@/lib/music-accessibility';
+import {
+  groupAlbums,
+  groupArtists,
+  type LibrarySort,
+  type LibraryTrackLike,
+  searchLibrary,
+  sortLibraryTracks,
+} from '@/lib/music-library';
+import { groupMusicFacet, type MusicFacet } from '@/lib/music-metadata';
 import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
-import type { MusicFocusTarget } from '@/lib/music-shell';
-import { musicTargetPayload } from '@/lib/music-target-payload';
-import { nextListIndex } from '@/lib/next-list-index';
-import { parseTrackColumns } from '@/lib/parse-track-columns';
+import { parseTrackColumns, trackColumnLine } from '@/lib/music-settings-depth';
+import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
 import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@/lib/perf/virtual-window';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
-import { searchLibrary } from '@/lib/search-library';
-import { sortLibraryTracks } from '@/lib/sort-library-tracks';
-import { trackColumnLine } from '@/lib/track-column-line';
-import { typeaheadIndex } from '@/lib/typeahead-index';
-import { useSetting } from '@/lib/use-setting';
-import { formatMusicDuration } from './format-music-duration';
+import { useSetting } from '@/lib/settings';
+import { formatMusicDuration } from './music-queue-playlist-views';
 
 export type MusicLibrarySection =
   'songs' | 'albums' | 'artists' | 'genres' | 'composers' | 'years' | 'favourites' | 'recent';

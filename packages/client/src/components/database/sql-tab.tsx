@@ -1,3 +1,6 @@
+import { classifyDestructiveSql } from '@dockflow/plugin-database/functions/classify-destructive-sql';
+import type { Engine, Row } from '@dockflow/plugin-database/functions/database-types';
+import { formatValue } from '@dockflow/plugin-database/functions/format-value';
 import Editor from '@monaco-editor/react';
 import { useMutation } from '@tanstack/react-query';
 import { flexRender } from '@tanstack/react-table';
@@ -10,8 +13,7 @@ import { TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Play } from '@/components/AnimatedIcon';
-import { PanelEmpty } from '@/components/panel-empty';
-import { PanelError } from '@/components/panel-error';
+import { PanelEmpty, PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -24,28 +26,22 @@ import {
 } from '@/components/ui/table';
 import i18n from '@/i18n';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
-import { classifyDestructiveSql } from '@/lib/database/classify-destructive-sql';
+import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { formatCount } from '@/lib/number-format/format-count';
 import { classifySqlRisk } from '@/lib/panel-ux/classify-sql-risk';
 import { explainPlanSql } from '@/lib/panel-ux/explain-plan-sql';
-import { loadQueryHistoryStore } from '@/lib/panel-ux/load-query-history-store';
 import { type ExplainPlanNode, parseExplainPlan } from '@/lib/panel-ux/parse-explain-plan';
+import { loadQueryHistoryStore, saveQueryHistoryStore } from '@/lib/panel-ux/query-history-storage';
 import type { QueryHistoryStore } from '@/lib/panel-ux/query-history-types';
 import { recordQueryRun } from '@/lib/panel-ux/record-query-run';
 import { removeSavedQuery } from '@/lib/panel-ux/remove-saved-query';
-import { saveQueryHistoryStore } from '@/lib/panel-ux/save-query-history-store';
 import { savedQueryName } from '@/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '@/lib/panel-ux/sql-row-count-preview';
 import { upsertSavedQuery } from '@/lib/panel-ux/upsert-saved-query';
-import { registerMonacoClipboard } from '@/lib/register-monaco-clipboard';
+import { confirmDestructiveEnabled } from '@/lib/settings';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { useMonacoOptions } from '@/lib/use-monaco-options';
-import { useMonacoTheme } from '@/lib/use-monaco-theme';
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
-import type { Engine, Row } from './database-types';
 import { ExplainPlanView } from './explain-plan-view';
-import { formatValue } from './format-value';
 import { useInvalidateDb } from './use-invalidate-db';
 
 interface QueryResult {

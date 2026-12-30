@@ -16,6 +16,8 @@ export const shellHostState: {
     resolvedTheme: () => 'dark',
     subscribeResolvedTheme: () => () => {},
     setOmnibarLocation: () => {},
+    omnibarLocation: () => 'header',
+    subscribeOmnibarLocation: () => () => {},
     setTabDisplay: () => {},
     setPinnedPanels: () => {},
     shellLayoutState: () => null,

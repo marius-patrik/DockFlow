@@ -1,3 +1,4 @@
+import { ImagePanelIcon } from '@dockflow/plugin-image/components/ImagePanelIcon';
 import { cn } from 'cn';
 import {
   Box,
@@ -23,19 +24,15 @@ import {
   Workflow,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
-import type { IconProps } from '@/components/AnimatedIcon';
+import { type IconProps, lazyAnimatedIcon } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
-import { ImagePanelIcon } from '@/components/ImagePanelIcon';
-import { lazyAnimatedIcon } from '@/components/lazy-animated-icon';
 import { siGithub } from '@/lib/brand-icons';
 import { codiconName } from '@/lib/icon-pack/codicon-name';
 import { loadCodiconsCss } from '@/lib/icon-pack/load-codicons-css';
-import { iconSizeTokenClass } from '@/lib/icon-size-token-class';
-import type { IconTheme } from '@/lib/icon-theme';
+import { iconSizeTokenClass } from '@/lib/icon-size-token';
+import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
 import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';
-import { uiIconColorStyle } from '@/lib/ui-icon-color-style';
-import { useIconTheme } from '@/lib/use-icon-theme';
 
 /**
  * Panel icons honour the icon theme (ui-icons.json layer): pack

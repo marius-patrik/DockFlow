@@ -1,16 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { alignFootprints } from '../../../packages/client/src/lib/kicad/align-footprints';
-import { arrangeCircle } from '../../../packages/client/src/lib/kicad/arrange-circle';
-import { arrangeGrid } from '../../../packages/client/src/lib/kicad/arrange-grid';
-import { arrayFootprint } from '../../../packages/client/src/lib/kicad/array-footprint';
-import { emptyBoard, instantiateFootprint } from '../../../packages/client/src/lib/kicad/board';
-import { distributeFootprints } from '../../../packages/client/src/lib/kicad/distribute-footprints';
-import { dragFootprintWithConnectedTracks } from '../../../packages/client/src/lib/kicad/drag-footprint-with-connected-tracks';
-import { duplicateFootprint } from '../../../packages/client/src/lib/kicad/duplicate-footprint';
-import { nextReference } from '../../../packages/client/src/lib/kicad/next-reference';
-import { footprintBounds } from '../../../packages/client/src/lib/kicad/placement-footprint-bounds';
-import { setFootprintPosition } from '../../../packages/client/src/lib/kicad/set-footprint-position';
-import { setFootprintsLocked } from '../../../packages/client/src/lib/kicad/set-footprints-locked';
+import { emptyBoard, instantiateFootprint } from '@dockflow/plugin-pcb/functions/board';
+import {
+  alignFootprints,
+  arrangeCircle,
+  arrangeGrid,
+  arrayFootprint,
+  distributeFootprints,
+  dragFootprintTo,
+  dragFootprintWithConnectedTracks,
+  duplicateFootprint,
+  footprintBounds,
+  nextReference,
+  setFootprintPosition,
+  setFootprintsLocked,
+} from '@dockflow/plugin-pcb/functions/placement';
 
 function boardWith(refs: Array<[string, number, number]>) {
   const board = emptyBoard();

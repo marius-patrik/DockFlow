@@ -1,20 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { applyFormat } from '../../../packages/client/src/lib/apply-format';
-import { captureFormat } from '../../../packages/client/src/lib/capture-format';
-import { clipboardPreview } from '../../../packages/client/src/lib/clipboard-preview';
-import { moveSlides } from '../../../packages/client/src/lib/move-slides';
-import { parseClipboardPayload } from '../../../packages/client/src/lib/parse-clipboard-payload';
-import { pastePayload } from '../../../packages/client/src/lib/paste-payload';
-import { pushClipboardHistory } from '../../../packages/client/src/lib/push-clipboard-history';
-import { serializeClipboardPayload } from '../../../packages/client/src/lib/serialize-clipboard-payload';
-import { shapeToSvgPicture } from '../../../packages/client/src/lib/shape-to-svg-picture';
-import { shapesPayload } from '../../../packages/client/src/lib/shapes-payload';
+import {
+  applyFormat,
+  captureFormat,
+  clipboardPreview,
+  moveSlides,
+  parseClipboardPayload,
+  pastePayload,
+  pushClipboardHistory,
+  serializeClipboardPayload,
+  shapesPayload,
+  shapeToSvgPicture,
+  slidesPayload,
+} from '../../../plugins/slide/functions/slide-clipboard';
 import {
   blankDeck,
   blankSlide,
   makeSlideShape,
-} from '../../../packages/client/src/lib/slide-model';
-import { slidesPayload } from '../../../packages/client/src/lib/slides-payload';
+} from '../../../plugins/slide/functions/slide-model';
 
 describe('slide clipboard', () => {
   test('payload round-trips and junk is refused', () => {

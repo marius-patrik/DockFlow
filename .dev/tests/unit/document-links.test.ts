@@ -1,17 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { classifyHref } from '../../../packages/client/src/lib/document/classify-href';
-import { collectBookmarks } from '../../../packages/client/src/lib/document/collect-bookmarks';
-import { collectCrossReferenceTargets } from '../../../packages/client/src/lib/document/collect-cross-reference-targets';
-import { collectHeadings } from '../../../packages/client/src/lib/document/collect-headings';
-import { collectHyperlinks } from '../../../packages/client/src/lib/document/collect-hyperlinks';
-import { crossReferenceDisplay } from '../../../packages/client/src/lib/document/cross-reference-display';
-import { findAutoLink } from '../../../packages/client/src/lib/document/find-auto-link';
-import { isSafeHref } from '../../../packages/client/src/lib/document/is-safe-href';
-import { normalizeHyperlink } from '../../../packages/client/src/lib/document/normalize-hyperlink';
-import { sortBookmarks } from '../../../packages/client/src/lib/document/sort-bookmarks';
-import { suggestBookmarkName } from '../../../packages/client/src/lib/document/suggest-bookmark-name';
-import { validateBookmarkName } from '../../../packages/client/src/lib/document/validate-bookmark-name';
-import type { TiptapNode } from '../../../packages/client/src/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
+import {
+  classifyHref,
+  collectBookmarks,
+  collectCrossReferenceTargets,
+  collectHeadings,
+  collectHyperlinks,
+  crossReferenceDisplay,
+  findAutoLink,
+  isSafeHref,
+  normalizeHyperlink,
+  sortBookmarks,
+  suggestBookmarkName,
+  validateBookmarkName,
+} from '@dockflow/plugin-document/functions/links';
 
 const doc: TiptapNode = {
   type: 'doc',

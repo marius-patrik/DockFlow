@@ -1,12 +1,13 @@
-import { applyLatticeOperator } from '@dockflow/client/lib/blender/apply-lattice-operator';
-import type { LatticeOperator } from '@dockflow/client/lib/blender/evaluate-lattice';
-import { latticeStatistics } from '@dockflow/client/lib/blender/lattice-statistics';
+import {
+  applyLatticeOperator,
+  type LatticeOperator,
+  latticeStatistics,
+} from '@dockflow/plugin-3d/functions/evaluate-lattice';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { latticeInput, latticeOperatorInput } from './blender-lattice-input';
-import { loadObject } from './load-object';
+import { loadObject, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Lattice procedures (slice 11), spread into the blender router so
  * they auto-project as MCP tools like every other procedure. */

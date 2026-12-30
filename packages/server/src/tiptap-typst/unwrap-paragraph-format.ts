@@ -1,8 +1,10 @@
-import { lineSpacingFromTypstLeading } from '@dockflow/client/lib/document/line-spacing-from-typst-leading';
-import { INDENT_STEP_CM } from '@dockflow/client/lib/document/paragraph-format';
-import { normalizeStyleId } from '@dockflow/client/lib/document/styles';
-import { tabStopsFromMarker } from '@dockflow/client/lib/document/tab-stops-from-marker';
-import { getActiveCatalogue } from './get-active-catalogue';
+import {
+  INDENT_STEP_CM,
+  lineSpacingFromTypstLeading,
+  tabStopsFromMarker,
+} from '@dockflow/plugin-document/functions/paragraph-format';
+import { normalizeStyleId } from '@dockflow/plugin-document/functions/styles';
+import { getActiveCatalogue } from './active-catalogue';
 
 /**
  * Peel serializer paragraph-format wrappers (#block above/below/inset/

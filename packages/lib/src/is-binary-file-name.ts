@@ -1,0 +1,52 @@
+const BINARY_EXTENSIONS = new Set([
+  'exe',
+  'dll',
+  'so',
+  'dylib',
+  'bin',
+  'dat',
+  'o',
+  'a',
+  'class',
+  'jar',
+  'zip',
+  'tar',
+  'gz',
+  'bz2',
+  'xz',
+  '7z',
+  'rar',
+  'pdf',
+  'png',
+  'jpg',
+  'jpeg',
+  'gif',
+  'webp',
+  'ico',
+  'mp3',
+  'mp4',
+  'mov',
+  'avi',
+  'mkv',
+  'wav',
+  'flac',
+  'woff',
+  'woff2',
+  'ttf',
+  'otf',
+  'eot',
+  'db',
+  'sqlite',
+  'pyc',
+  'wasm',
+  'dmg',
+  'iso',
+  'img',
+]);
+
+/** True for names whose contents files.read can only refuse as
+ * binary — intent prefetch must not warm them (a 400 per hover). */
+export function isBinaryFileName(name: string): boolean {
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  return BINARY_EXTENSIONS.has(ext);
+}

@@ -1,4 +1,4 @@
-import { DOCUMENT_STYLES, type DocumentStyle } from '@dockflow/client/lib/document/styles';
+import { DOCUMENT_STYLES, type DocumentStyle } from '@dockflow/plugin-document/functions/styles';
 
 /**
  * Catalogue for the current synchronous serialize/parse pass

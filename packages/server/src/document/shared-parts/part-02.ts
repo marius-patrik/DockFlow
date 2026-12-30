@@ -1,10 +1,4 @@
-import { analyseReferences } from '@dockflow/client/lib/document/analyse-references';
-import { applySubdocumentOp } from '@dockflow/client/lib/document/apply-subdocument-op';
-import { bibliographyEntries } from '@dockflow/client/lib/document/bibliography-entries';
-import { collectSections } from '@dockflow/client/lib/document/collect-sections';
-import { concordanceMarks } from '@dockflow/client/lib/document/concordance-marks';
-import { convertNotes } from '@dockflow/client/lib/document/convert-notes';
-import { deleteSectionBreak } from '@dockflow/client/lib/document/delete-section-break';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   AUTO_CAPTION_OBJECT_TYPES,
   applyAutoCaptions,
@@ -32,41 +26,53 @@ import {
   STYLE_SETS,
   themeToThmxXml,
   WATERMARK_GALLERY,
-} from '@dockflow/client/lib/document/design';
-import { extractPrintStyles } from '@dockflow/client/lib/document/extract-print-styles';
-import { formatCitation } from '@dockflow/client/lib/document/format-citation';
-import { insertSectionBreak } from '@dockflow/client/lib/document/insert-section-break';
-import { normalizeNoteOptions } from '@dockflow/client/lib/document/normalize-note-options';
-import { normalizePrintSettings } from '@dockflow/client/lib/document/normalize-print-settings';
-import { normalizeSectionProperties } from '@dockflow/client/lib/document/normalize-section-properties';
-import { normalizeSource } from '@dockflow/client/lib/document/normalize-source';
-import { normalizeSubdocuments } from '@dockflow/client/lib/document/normalize-subdocuments';
-import { normalizeTocOptions } from '@dockflow/client/lib/document/normalize-toc-options';
-import { parsePageRange } from '@dockflow/client/lib/document/parse-page-range';
-import { parseSectPrXml } from '@dockflow/client/lib/document/parse-sect-pr-xml';
-import { patchSectionProperties } from '@dockflow/client/lib/document/patch-section-properties';
-import { planPrintJob } from '@dockflow/client/lib/document/plan-print-job';
-import { prepareDocForPrint } from '@dockflow/client/lib/document/prepare-doc-for-print';
-import { previewModel } from '@dockflow/client/lib/document/preview-model';
-import { printRenderManifest } from '@dockflow/client/lib/document/print-render-manifest';
-import { printToPdfOptions } from '@dockflow/client/lib/document/print-to-pdf-options';
-import { printWhatContent } from '@dockflow/client/lib/document/print-what-content';
-import { printingCatalogue } from '@dockflow/client/lib/document/printing-catalogue';
+} from '@dockflow/plugin-document/functions/design';
+import {
+  extractPrintStyles,
+  normalizePrintSettings,
+  parsePageRange,
+  planPrintJob,
+  prepareDocForPrint,
+  previewModel,
+  printingCatalogue,
+  printRenderManifest,
+  printToPdfOptions,
+  printWhatContent,
+} from '@dockflow/plugin-document/functions/printing';
 import {
   AUTHORITY_CATEGORIES,
+  analyseReferences,
+  bibliographyEntries,
   CAPTION_LABELS,
   CITATION_STYLES,
+  concordanceMarks,
+  convertNotes,
+  formatCitation,
+  normalizeNoteOptions,
+  normalizeSource,
+  normalizeTocOptions,
   SOURCE_TYPES,
   TOC_GALLERY,
   TOC_STYLES,
-} from '@dockflow/client/lib/document/references';
-import { resolvePageNumbering } from '@dockflow/client/lib/document/resolve-page-numbering';
-import { sectPrXml } from '@dockflow/client/lib/document/sect-pr-xml';
-import { sectionTypstClause } from '@dockflow/client/lib/document/section-typst-clause';
-import { SECTION_CATALOGUE, type SubdocumentOp } from '@dockflow/client/lib/document/sections';
-import { setLinkToPrevious } from '@dockflow/client/lib/document/set-link-to-previous';
-import { setSectionStartType } from '@dockflow/client/lib/document/set-section-start-type';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/plugin-document/functions/references';
+import {
+  applySubdocumentOp,
+  collectSections,
+  deleteSectionBreak,
+  insertSectionBreak,
+  normalizeSectionProperties,
+  normalizeSubdocuments,
+  parseSectPrXml,
+  patchSectionProperties,
+  planSectionColumns,
+  resolvePageNumbering,
+  SECTION_CATALOGUE,
+  type SubdocumentOp,
+  sectionTypstClause,
+  sectPrXml,
+  setLinkToPrevious,
+  setSectionStartType,
+} from '@dockflow/plugin-document/functions/sections';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure, t } from '../../procedure';

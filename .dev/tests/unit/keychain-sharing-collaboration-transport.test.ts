@@ -1,17 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { applyOps } from '../../../packages/client/src/lib/document/apply-ops';
-import { diffTextOps } from '../../../packages/client/src/lib/document/diff-text-ops';
-import { parseCollaborationClientMessage } from '../../../packages/client/src/lib/document/parse-collaboration-client-message';
-import { buildKeychainShareLink } from '../../../packages/client/src/lib/keychain-sharing/build-keychain-share-link';
-import { keychainShareStatus } from '../../../packages/client/src/lib/keychain-sharing/keychain-share-status';
-import { openKeychainShare } from '../../../packages/client/src/lib/keychain-sharing/open-keychain-share';
-import { parseKeychainShareLink } from '../../../packages/client/src/lib/keychain-sharing/parse-keychain-share-link';
-import { resolveShareLimits } from '../../../packages/client/src/lib/keychain-sharing/resolve-share-limits';
-import { sealKeychainShare } from '../../../packages/client/src/lib/keychain-sharing/seal-keychain-share';
-import { sharedItemView } from '../../../packages/client/src/lib/keychain-sharing/shared-item-view';
-import { collaborationRoomStats } from '../../../packages/server/src/document-collaboration/collaboration-room-stats';
-import { collaborationSocketData } from '../../../packages/server/src/document-collaboration/collaboration-socket-data';
-import { documentCollaborationHandlers } from '../../../packages/server/src/document-collaboration/room-hub';
+import { applyOps } from '@dockflow/plugin-document/functions/collaboration';
+import {
+  diffTextOps,
+  parseCollaborationClientMessage,
+} from '@dockflow/plugin-document/functions/collaboration-transport';
+import {
+  buildKeychainShareLink,
+  keychainShareStatus,
+  openKeychainShare,
+  parseKeychainShareLink,
+  resolveShareLimits,
+  sealKeychainShare,
+} from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share';
+import { sharedItemView } from '@dockflow/plugin-keychain/functions/keychain-sharing/shared-item-view';
+import {
+  collaborationRoomStats,
+  collaborationSocketData,
+  documentCollaborationHandlers,
+} from '../../../packages/server/src/document-collaboration/room-hub';
 
 describe('keychain sharing with expiry (row 79)', () => {
   test('seal -> link -> open round-trips; key stays in the fragment', () => {

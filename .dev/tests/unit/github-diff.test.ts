@@ -1,12 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import { buildDiffTree } from '../../../packages/client/src/lib/build-diff-tree';
-import { filterWhitespaceOnly } from '../../../packages/client/src/lib/filter-whitespace-only';
-import { isCopilotLogin } from '../../../packages/client/src/lib/is-copilot-login';
-import { isWhitespaceOnlyChange } from '../../../packages/client/src/lib/is-whitespace-only-change';
-import { normaliseViewedState } from '../../../packages/client/src/lib/normalise-viewed-state';
-import { parsePatch } from '../../../packages/client/src/lib/parse-patch';
-import { splitRows } from '../../../packages/client/src/lib/split-rows';
-import { viewedProgress } from '../../../packages/client/src/lib/viewed-progress';
+import {
+  buildDiffTree,
+  filterWhitespaceOnly,
+  isCopilotLogin,
+  isWhitespaceOnlyChange,
+  normaliseViewedState,
+  parsePatch,
+  splitRows,
+  viewedProgress,
+} from '../../../plugins/forge/functions/github-diff';
 
 const PATCH = [
   '@@ -1,4 +1,4 @@ function demo()',

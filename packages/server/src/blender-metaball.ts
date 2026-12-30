@@ -1,13 +1,14 @@
-import { applyMetaballOperator } from '@dockflow/client/lib/blender/apply-metaball-operator';
-import type { MetaballOperator } from '@dockflow/client/lib/blender/evaluate-metaball';
-import { metaballFamily } from '@dockflow/client/lib/blender/metaball-family';
-import { metaballStatistics } from '@dockflow/client/lib/blender/metaball-statistics';
+import {
+  applyMetaballOperator,
+  type MetaballOperator,
+  metaballFamily,
+  metaballStatistics,
+} from '@dockflow/plugin-3d/functions/evaluate-metaball';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { metaballInput, metaballOperatorInput } from './blender-metaball-input';
-import { loadObject } from './load-object';
+import { loadObject, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Metaball procedures (slice 8), spread into the blender router so
  * they auto-project as MCP tools like every other procedure.

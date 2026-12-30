@@ -1,5 +1,12 @@
 /** cad router procedures, part 2 of 4 — merged by ../cad.ts. */
 
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import type {
+  CadCamSetup,
+  CadDesign,
+  CadDrawing,
+  CadGenerativeStudy,
+} from '@dockflow/plugin-cad/functions/cad-types';
 import {
   CAM_CUTTING_PRESETS,
   CAM_MACHINES,
@@ -9,7 +16,7 @@ import {
   exportCamTools,
   generateCamToolpaths,
   importCamTools,
-} from '@dockflow/client/lib/cad/cam';
+} from '@dockflow/plugin-cad/functions/cam';
 import {
   ADDITIVE_MACHINES,
   additiveBuild,
@@ -18,28 +25,22 @@ import {
   inspectionDeviation,
   nestParts,
   stockVerification,
-} from '@dockflow/client/lib/cad/cam-additive';
-import { drawingSheetToSvg } from '@dockflow/client/lib/cad/drawing-sheet-to-svg';
+} from '@dockflow/plugin-cad/functions/cam-additive';
+import { postProcessCam, simulateCamToolpaths } from '@dockflow/plugin-cad/functions/cam-post';
+import { probeWorkOffsetUpdate } from '@dockflow/plugin-cad/functions/cam-turning';
+import { drawingSheetToSvg } from '@dockflow/plugin-cad/functions/drawing-export';
 import {
   DRAWING_GDT_SYMBOLS,
   DRAWING_SHEET_PRESETS,
   generateDrawing,
-} from '@dockflow/client/lib/cad/drawings';
-import { filterOutcomes } from '@dockflow/client/lib/cad/filter-outcomes';
-import { normalizeGenerativeStudy } from '@dockflow/client/lib/cad/normalize-generative-study';
-import { outcomeScatter } from '@dockflow/client/lib/cad/outcome-scatter';
-import { outcomeToFeatures } from '@dockflow/client/lib/cad/outcome-to-features';
-import { postProcessCam } from '@dockflow/client/lib/cad/post-process-cam';
-import { probeWorkOffsetUpdate } from '@dockflow/client/lib/cad/probe-work-offset-update';
-import { simulateCamToolpaths } from '@dockflow/client/lib/cad/simulate-cam-toolpaths';
-import { solveGenerative } from '@dockflow/client/lib/cad/solve-generative';
-import type {
-  CadCamSetup,
-  CadDesign,
-  CadDrawing,
-  CadGenerativeStudy,
-} from '@dockflow/client/lib/cad-types';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+} from '@dockflow/plugin-cad/functions/drawings';
+import {
+  filterOutcomes,
+  normalizeGenerativeStudy,
+  outcomeScatter,
+  outcomeToFeatures,
+  solveGenerative,
+} from '@dockflow/plugin-cad/functions/generative';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
@@ -52,18 +53,23 @@ import {
   num,
 } from '../cad-input';
 import { protectedProcedure } from '../procedure';
-import { camModelBounds } from './cam-model-bounds';
-import { camSetupSheetForExport } from './cam-setup-sheet-for-export';
-import { findCamSetup } from './find-cam-setup';
-import { findDrawing } from './find-drawing';
-import { findGenerativeStudy } from './find-generative-study';
-import { generativeCombos } from './generative-combos';
-import { generativeMesh } from './generative-mesh';
-import { nextCamJobId } from './next-cam-job-id';
-import { nextGenerativeJobId } from './next-generative-job-id';
-import { recomputeForDrawing } from './recompute-for-drawing';
-import { runCamGenerate } from './run-cam-generate';
-import { type CamJob, camJobs, type GenerativeJob, generativeJobs } from './shared';
+import {
+  type CamJob,
+  camJobs,
+  camModelBounds,
+  camSetupSheetForExport,
+  findCamSetup,
+  findDrawing,
+  findGenerativeStudy,
+  type GenerativeJob,
+  generativeCombos,
+  generativeJobs,
+  generativeMesh,
+  nextCamJobId,
+  nextGenerativeJobId,
+  recomputeForDrawing,
+  runCamGenerate,
+} from './shared';
 
 export const cadProceduresPart02 = {
   /** Solve a generative study synchronously (all outcomes). */

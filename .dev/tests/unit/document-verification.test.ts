@@ -1,19 +1,19 @@
 import { describe, expect, test } from 'bun:test';
-import { auditParityChecklist } from '../../../packages/client/src/lib/document/audit-parity-checklist';
-import { canonicalizeXml } from '../../../packages/client/src/lib/document/canonicalize-xml';
-import { countXmlElements } from '../../../packages/client/src/lib/document/count-xml-elements';
-import { diffPageImages } from '../../../packages/client/src/lib/document/diff-page-images';
-import { diffPageSets } from '../../../packages/client/src/lib/document/diff-page-sets';
-import { diffXmlParts } from '../../../packages/client/src/lib/document/diff-xml-parts';
-import { extractXmlText } from '../../../packages/client/src/lib/document/extract-xml-text';
-import { fixtureCoverage } from '../../../packages/client/src/lib/document/fixture-coverage';
-import { fixturePlainText } from '../../../packages/client/src/lib/document/fixture-plain-text';
-import { missingMarkers } from '../../../packages/client/src/lib/document/missing-markers';
-import { selectRegressionSuites } from '../../../packages/client/src/lib/document/select-regression-suites';
 import {
+  auditParityChecklist,
+  canonicalizeXml,
+  countXmlElements,
   DOCUMENT_PARITY_SECTIONS,
+  diffPageImages,
+  diffPageSets,
+  diffXmlParts,
+  extractXmlText,
   FIXTURE_CORPUS,
-} from '../../../packages/client/src/lib/document/verification';
+  fixtureCoverage,
+  fixturePlainText,
+  missingMarkers,
+  selectRegressionSuites,
+} from '@dockflow/plugin-document/functions/verification';
 
 describe('verification §24 fixture corpus', () => {
   test('covers every parity section exactly once', () => {
@@ -138,7 +138,7 @@ describe('verification §24 named-verification gate + regression selection', () 
     expect(audit.pass).toBe(false);
   });
   test('engine changes select document suites, fail closed on unknown', () => {
-    expect(selectRegressionSuites(['packages/client/src/lib/document/verification.ts'])).toEqual([
+    expect(selectRegressionSuites(['plugins/document/functions/verification.ts'])).toEqual([
       'document-unit',
       'document-verification',
       'typecheck',
@@ -147,9 +147,7 @@ describe('verification §24 named-verification gate + regression selection', () 
       'document-smoke',
     );
     expect(
-      selectRegressionSuites([
-        'packages/client/src/components/document/DocumentVerificationBar.tsx',
-      ]),
+      selectRegressionSuites(['plugins/document/components/document/DocumentVerificationBar.tsx']),
     ).toContain('lint');
     expect(selectRegressionSuites(['README.md'])).toEqual([
       'document-unit',

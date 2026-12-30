@@ -1,16 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { applyCadHistory } from '../../../packages/client/src/lib/cad/apply-cad-history';
-import { configurationsFromCsv } from '../../../packages/client/src/lib/cad/configurations-from-csv';
-import { configurationsToCsv } from '../../../packages/client/src/lib/cad/configurations-to-csv';
-import { deleteFeatureWithHealing } from '../../../packages/client/src/lib/cad/delete-feature-with-healing';
-import { evaluateCadExpression } from '../../../packages/client/src/lib/cad/evaluate-cad-expression';
-import { modelParameters } from '../../../packages/client/src/lib/cad/model-parameters';
-import { parametersFromCsv } from '../../../packages/client/src/lib/cad/parameters-from-csv';
-import { parametersToCsv } from '../../../packages/client/src/lib/cad/parameters-to-csv';
-import { resolveDesignParameters } from '../../../packages/client/src/lib/cad/resolve-design-parameters';
-import { snapshotConfiguration } from '../../../packages/client/src/lib/cad/snapshot-configuration';
-import { sortParameters } from '../../../packages/client/src/lib/cad/sort-parameters';
-import { type CadDesign, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+import { type CadDesign, defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { evaluateCadExpression } from '@dockflow/plugin-cad/functions/evaluate-cad-expression';
+import {
+  applyCadHistory,
+  configurationsFromCsv,
+  configurationsToCsv,
+  deleteFeatureWithHealing,
+  modelParameters,
+  parametersFromCsv,
+  parametersToCsv,
+  snapshotConfiguration,
+  sortParameters,
+} from '@dockflow/plugin-cad/functions/history';
+import { resolveDesignParameters } from '@dockflow/plugin-cad/functions/resolve-design-parameters';
 
 describe('cad expressions: units and conditionals', () => {
   test('unit suffixes convert to mm', () => {

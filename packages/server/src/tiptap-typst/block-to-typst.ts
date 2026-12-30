@@ -1,33 +1,38 @@
-import { arrangeTypst } from '@dockflow/client/lib/document/arrange-typst';
-import { bibliographyEntries } from '@dockflow/client/lib/document/bibliography-entries';
-import { buildAuthorities } from '@dockflow/client/lib/document/build-authorities';
-import { buildIndex } from '@dockflow/client/lib/document/build-index';
-import { chartToText } from '@dockflow/client/lib/document/chart-to-text';
-import { collectAuthorityMarks } from '@dockflow/client/lib/document/collect-authority-marks';
-import { collectCaptions } from '@dockflow/client/lib/document/collect-captions';
-import { collectIndexMarks } from '@dockflow/client/lib/document/collect-index-marks';
-import { coverTemplate } from '@dockflow/client/lib/document/cover-template';
-import { documentNodeText } from '@dockflow/client/lib/document/document-node-text';
-import { drawingTypst } from '@dockflow/client/lib/document/drawing-typst';
-import { normalizeTextObject, textObjectToText } from '@dockflow/client/lib/document/insert-text';
-import { isDefaultArrange } from '@dockflow/client/lib/document/is-default-arrange';
-import { normalizeChart } from '@dockflow/client/lib/document/normalize-chart';
-import { normalizeDocumentDrawing } from '@dockflow/client/lib/document/normalize-document-drawing';
-import { normalizeDocumentShape } from '@dockflow/client/lib/document/normalize-document-shape';
-import { normalizeObjectArrange } from '@dockflow/client/lib/document/normalize-object-arrange';
-import { normalizeParagraphFormat } from '@dockflow/client/lib/document/normalize-paragraph-format';
-import { normalizeTocOptions } from '@dockflow/client/lib/document/normalize-toc-options';
-import { normalizeSmartArt, smartArtToText } from '@dockflow/client/lib/document/smartart';
-import { normalizeStyleId, typstStyleFunction } from '@dockflow/client/lib/document/styles';
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
+import {
+  arrangeTypst,
+  isDefaultArrange,
+  normalizeObjectArrange,
+} from '@dockflow/plugin-document/functions/arrange';
+import { chartToText, normalizeChart } from '@dockflow/plugin-document/functions/chart';
+import { drawingTypst, normalizeDocumentDrawing } from '@dockflow/plugin-document/functions/draw';
+import { coverTemplate } from '@dockflow/plugin-document/functions/insert-pages';
+import {
+  normalizeTextObject,
+  textObjectToText,
+} from '@dockflow/plugin-document/functions/insert-text';
+import { documentNodeText } from '@dockflow/plugin-document/functions/links';
+import { normalizeParagraphFormat } from '@dockflow/plugin-document/functions/paragraph-format';
+import {
+  bibliographyEntries,
+  buildAuthorities,
+  buildIndex,
+  collectAuthorityMarks,
+  collectCaptions,
+  collectIndexMarks,
+  normalizeTocOptions,
+} from '@dockflow/plugin-document/functions/references';
+import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/shapes';
+import { normalizeSmartArt, smartArtToText } from '@dockflow/plugin-document/functions/smartart';
+import { normalizeStyleId, typstStyleFunction } from '@dockflow/plugin-document/functions/styles';
+import { getActiveCatalogue } from './active-catalogue';
+import { nextHeadingLabel } from './active-heading-labels';
+import { getActiveDocument } from './active-references';
 import { coverMarker } from './cover-marker';
 import { escapeTypst } from './escape-typst';
-import { getActiveCatalogue } from './get-active-catalogue';
-import { getActiveDocument } from './get-active-document';
 import { inlineToTypst } from './inline-to-typst';
 import { inlinesToTypst } from './inlines-to-typst';
 import { listToTypst } from './list-to-typst';
-import { nextHeadingLabel } from './next-heading-label';
 import { paragraphFormatted } from './paragraph-formatted';
 import { tableToTypst } from './table-to-typst';
 

@@ -18,6 +18,7 @@ type PreviewWarp = 'arc' | 'bulge' | 'wave' | 'twist' | 'none';
  * All processing is server-side via image.* (auto-MCP). */
 export function TypeShapeVerifySection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
+  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [shape, setShape] = useState<PreviewShape>('star');

@@ -1,20 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import { distortPoint } from '../../../packages/client/src/lib/blender/distort-point';
-import { exportTracking } from '../../../packages/client/src/lib/blender/export-tracking';
-import { fitMotion } from '../../../packages/client/src/lib/blender/fit-motion';
-import { importTracking } from '../../../packages/client/src/lib/blender/import-tracking';
-import { maskCoverage } from '../../../packages/client/src/lib/blender/mask-coverage';
-import { maskValueAt } from '../../../packages/client/src/lib/blender/mask-value-at';
-import { normalizeTracking } from '../../../packages/client/src/lib/blender/normalize-tracking';
-import { patchNcc } from '../../../packages/client/src/lib/blender/patch-ncc';
-import { patchSad } from '../../../packages/client/src/lib/blender/patch-sad';
-import { defaultSceneDocument } from '../../../packages/client/src/lib/blender/scene-types';
-import { searchPattern } from '../../../packages/client/src/lib/blender/search-pattern';
-import { solveReadout } from '../../../packages/client/src/lib/blender/solve-readout';
-import { stabilizationAt } from '../../../packages/client/src/lib/blender/stabilization-at';
-import { TRACKING_CATALOGUE } from '../../../packages/client/src/lib/blender/tracking';
-import { applyTrackingOperator } from '../../../packages/client/src/lib/blender/tracking-operators';
-import { undistortPoint } from '../../../packages/client/src/lib/blender/undistort-point';
+import { defaultSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
+import {
+  distortPoint,
+  exportTracking,
+  fitMotion,
+  importTracking,
+  maskCoverage,
+  maskValueAt,
+  normalizeTracking,
+  patchNcc,
+  patchSad,
+  searchPattern,
+  solveReadout,
+  stabilizationAt,
+  TRACKING_CATALOGUE,
+  undistortPoint,
+} from '@dockflow/plugin-3d/functions/tracking';
+import { applyTrackingOperator } from '@dockflow/plugin-3d/functions/tracking-operators';
 
 describe('blender motion tracking', () => {
   test('normalize repairs junk and defaults', () => {

@@ -2,49 +2,51 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { documentStates } from '@dockflow/client/db/document-schema';
-import { abstractNumXml } from '@dockflow/client/lib/document/abstract-num-xml';
-import { applyNumberingValue } from '@dockflow/client/lib/document/apply-numbering-value';
-import { levelMarker } from '@dockflow/client/lib/document/level-marker';
-import { BUILTIN_LIST_STYLES, MULTILEVEL_GALLERY } from '@dockflow/client/lib/document/lists';
-import { normalizeMultilevel } from '@dockflow/client/lib/document/normalize-multilevel';
-import { outlineNumber } from '@dockflow/client/lib/document/outline-number';
-import { parseAbstractNumXml } from '@dockflow/client/lib/document/parse-abstract-num-xml';
-import { promoteDemote } from '@dockflow/client/lib/document/promote-demote';
-import { removeListStyle } from '@dockflow/client/lib/document/remove-list-style';
-import { normalizeStyleSets } from '@dockflow/client/lib/document/style-sets/normalize-style-sets';
-import { normalizeCustomStyles } from '@dockflow/client/lib/document/styles';
-import { upsertListStyle } from '@dockflow/client/lib/document/upsert-list-style';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import {
+  abstractNumXml,
+  applyNumberingValue,
+  BUILTIN_LIST_STYLES,
+  levelMarker,
+  MULTILEVEL_GALLERY,
+  normalizeMultilevel,
+  numberDocumentBlocks,
+  outlineNumber,
+  parseAbstractNumXml,
+  promoteDemote,
+  removeListStyle,
+  upsertListStyle,
+} from '@dockflow/plugin-document/functions/lists';
+import { normalizeStyleSets } from '@dockflow/plugin-document/functions/style-sets/normalize-style-sets';
+import { normalizeCustomStyles } from '@dockflow/plugin-document/functions/styles';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
-import { appendDocUpdate } from '../append-doc-update';
-import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
-import { compactDocNode } from '../compact-doc-node';
-import { convertToPdf } from '../convert-to-pdf';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
+import { appendDocUpdate } from '../doc-log';
+import { compactDocNode } from '../doc-snapshot';
+import { documentKeysetPage } from '../document-keyset-page';
 import {
   docSnapshotPolicyForUser,
   documentSnapshotProcedures,
 } from '../document-snapshot-procedures';
-import { PANDOC_FORMATS } from '../document-tools';
+import {
+  convertToPdf,
+  isBinaryPandocFormat,
+  missingToolMessage,
+  PANDOC_FORMATS,
+  pandocConvert,
+  toolVersions,
+  typstCompile,
+} from '../document-tools';
 import { effectiveHost } from '../hosts/effective-host';
-import { remoteExists } from '../hosts/remote-exists';
-import { remoteReadBytes } from '../hosts/remote-read-bytes';
-import { remoteWriteBytes } from '../hosts/remote-write-bytes';
-import { isBinaryPandocFormat } from '../is-binary-pandoc-format';
-import { missingToolMessage } from '../missing-tool-message';
-import { pandocConvert } from '../pandoc-convert';
+import { remoteExists, remoteReadBytes, remoteWriteBytes } from '../hosts/remote-source';
+import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
-import { hostProcedure, protectedProcedure, t } from '../procedure';
-import { requireDb } from '../require-db';
-import { resolveWorkspacePath } from '../resolve-workspace-path';
-import { syncNodeIdentity } from '../sync-node-identity';
+import { hostProcedure, protectedProcedure, requireDb, t } from '../procedure';
 import { withTypstPreamble } from '../tiptap-typst';
-import { toolVersions } from '../tool-versions';
-import { trashNodeIdentity } from '../trash-node-identity';
-import { trashedNodeSourceIds } from '../trashed-node-source-ids';
-import { typstCompile } from '../typst-compile';
+import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import {
   assertDocumentPath,
   BINARY_EXTENSIONS,

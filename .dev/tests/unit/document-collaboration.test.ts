@@ -1,35 +1,35 @@
 import { describe, expect, test } from 'bun:test';
-import { acquireLock } from '../../../packages/client/src/lib/document/acquire-lock';
-import { activityFor } from '../../../packages/client/src/lib/document/activity-for';
-import { appendActivity } from '../../../packages/client/src/lib/document/append-activity';
-import { applyCommentSync } from '../../../packages/client/src/lib/document/apply-comment-sync';
-import { applyOps } from '../../../packages/client/src/lib/document/apply-ops';
-import { blockAuthor } from '../../../packages/client/src/lib/document/block-author';
-import { canEditBlock } from '../../../packages/client/src/lib/document/can-edit-block';
-import { canEditDocument } from '../../../packages/client/src/lib/document/can-edit-document';
-import { canPerform } from '../../../packages/client/src/lib/document/can-perform';
 import {
+  acquireLock,
+  activityFor,
+  appendActivity,
+  applyCommentSync,
+  applyOps,
+  authorColour,
+  blockAuthor,
   COLLABORATION_STATUS,
+  canEditBlock,
+  canEditDocument,
+  canPerform,
+  defaultShareLink,
   type EditOp,
-} from '../../../packages/client/src/lib/document/collaboration';
-import { authorColour } from '../../../packages/client/src/lib/document/collaboration-author-colour';
-import { defaultShareLink } from '../../../packages/client/src/lib/document/default-share-link';
-import { enqueueOffline } from '../../../packages/client/src/lib/document/enqueue-offline';
-import { followAuthor } from '../../../packages/client/src/lib/document/follow-author';
-import { heartbeat } from '../../../packages/client/src/lib/document/heartbeat';
-import { joinPresence } from '../../../packages/client/src/lib/document/join-presence';
-import { leavePresence } from '../../../packages/client/src/lib/document/leave-presence';
-import { lockKey } from '../../../packages/client/src/lib/document/lock-key';
-import { makeAuthor } from '../../../packages/client/src/lib/document/make-author';
-import { mentionNotifications } from '../../../packages/client/src/lib/document/mention-notifications';
-import { mergeOfflineQueue } from '../../../packages/client/src/lib/document/merge-offline-queue';
-import { ownUndoOp } from '../../../packages/client/src/lib/document/own-undo-op';
-import { prunePresence } from '../../../packages/client/src/lib/document/prune-presence';
-import { releaseLock } from '../../../packages/client/src/lib/document/release-lock';
-import { remoteCaretFlags } from '../../../packages/client/src/lib/document/remote-caret-flags';
-import { revisionsByAuthor } from '../../../packages/client/src/lib/document/revisions-by-author';
-import { shareLinkStatus } from '../../../packages/client/src/lib/document/share-link-status';
-import { transformOp } from '../../../packages/client/src/lib/document/transform-op';
+  enqueueOffline,
+  followAuthor,
+  heartbeat,
+  joinPresence,
+  leavePresence,
+  lockKey,
+  makeAuthor,
+  mentionNotifications,
+  mergeOfflineQueue,
+  ownUndoOp,
+  prunePresence,
+  releaseLock,
+  remoteCaretFlags,
+  revisionsByAuthor,
+  shareLinkStatus,
+  transformOp,
+} from '@dockflow/plugin-document/functions/collaboration';
 
 const ada = makeAuthor('ada', 'Ada');
 const ben = makeAuthor('ben', 'Ben');

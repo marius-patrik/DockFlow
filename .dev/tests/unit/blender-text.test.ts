@@ -1,13 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultText } from '../../../packages/client/src/lib/blender/default-text';
-import type { ShapedTextGlyph } from '../../../packages/client/src/lib/blender/evaluate-text';
-import { evaluateTextMesh } from '../../../packages/client/src/lib/blender/evaluate-text-mesh';
-import { layoutText } from '../../../packages/client/src/lib/blender/layout-text';
-import { meshStatistics } from '../../../packages/client/src/lib/blender/mesh-statistics';
-import type { BlenderText } from '../../../packages/client/src/lib/blender/scene-types';
-import { textStatistics } from '../../../packages/client/src/lib/blender/text-statistics';
-import { textToCurve } from '../../../packages/client/src/lib/blender/text-to-curve';
-import { wrapGlyphParagraph } from '../../../packages/client/src/lib/blender/wrap-glyph-paragraph';
+import {
+  defaultText,
+  evaluateTextMesh,
+  layoutText,
+  type ShapedTextGlyph,
+  textStatistics,
+  textToCurve,
+  wrapGlyphParagraph,
+} from '@dockflow/plugin-3d/functions/evaluate-text';
+import { meshStatistics } from '@dockflow/plugin-3d/functions/mesh-operators';
+import type { BlenderText } from '@dockflow/plugin-3d/functions/scene-types';
 
 const square = (x0: number, y0: number, x1: number, y1: number) => ({
   closed: true,

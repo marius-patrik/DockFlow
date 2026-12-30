@@ -1,16 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import { canMoveRouteHistory } from '../../../packages/client/src/lib/can-move-route-history';
-import { extractGitHubRouteFromText } from '../../../packages/client/src/lib/extract-git-hub-route-from-text';
-import type { GitHubRoute } from '../../../packages/client/src/lib/github-route';
-import { PERSISTED_ROUTE_STORAGE_KEY } from '../../../packages/client/src/lib/github-shell';
-import { initialRouteHistory } from '../../../packages/client/src/lib/initial-route-history';
-import { moveRouteHistory } from '../../../packages/client/src/lib/move-route-history';
-import { parsePersistedRoute } from '../../../packages/client/src/lib/parse-persisted-route';
-import { pushRouteHistory } from '../../../packages/client/src/lib/push-route-history';
-import { renderGitHubRepoContext } from '../../../packages/client/src/lib/render-git-hub-repo-context';
-import { renderGitHubThreadContext } from '../../../packages/client/src/lib/render-git-hub-thread-context';
-import { routeLabel } from '../../../packages/client/src/lib/route-label';
-import { routeRepo } from '../../../packages/client/src/lib/route-repo';
+import type { GitHubRoute } from '../../../plugins/forge/functions/github-route';
+import {
+  canMoveRouteHistory,
+  extractGitHubRouteFromText,
+  initialRouteHistory,
+  moveRouteHistory,
+  PERSISTED_ROUTE_STORAGE_KEY,
+  parsePersistedRoute,
+  pushRouteHistory,
+  renderGitHubRepoContext,
+  renderGitHubThreadContext,
+  routeLabel,
+  routeRepo,
+} from '../../../plugins/forge/functions/github-shell';
 
 const home: GitHubRoute = { kind: 'home' };
 const repo: GitHubRoute = { kind: 'repo', repo: 'a/b', tab: 'issues' };

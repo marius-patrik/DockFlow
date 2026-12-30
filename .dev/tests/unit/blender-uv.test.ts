@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { primitiveMesh } from '../../../packages/client/src/lib/blender/primitive-mesh';
-import type { BlenderMesh } from '../../../packages/client/src/lib/blender/scene-types';
+import { primitiveMesh } from '@dockflow/plugin-3d/functions/primitive-mesh';
+import type { BlenderMesh } from '@dockflow/plugin-3d/functions/scene-types';
 import {
   applyUvEditOperator,
   applyUvMapOperator,
@@ -13,7 +13,7 @@ import {
   uvLayoutSvg,
   uvStatistics,
   uvTestGridSvg,
-} from '../../../packages/client/src/lib/blender/uv-unwrap';
+} from '@dockflow/plugin-3d/functions/uv-unwrap';
 
 const activeUvs = (mesh: BlenderMesh) =>
   mesh.uv?.maps[mesh.uv.activeIndex]?.uvs as Array<Array<[number, number]>>;

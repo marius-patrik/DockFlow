@@ -1,25 +1,30 @@
 import { describe, expect, test } from 'bun:test';
-import { batchPlan } from '../../../packages/client/src/lib/cad/batch-plan';
-import { cadBindingConflicts } from '../../../packages/client/src/lib/cad/cad-binding-conflicts';
-import { coolingStudy } from '../../../packages/client/src/lib/cad/cooling-study';
-import { CAD_COMMANDS } from '../../../packages/client/src/lib/cad/customisation';
-import { defaultCustomisation } from '../../../packages/client/src/lib/cad/default-customisation';
-import { ecadExchange } from '../../../packages/client/src/lib/cad/ecad-exchange';
-import { electronicsHash } from '../../../packages/client/src/lib/cad/electronics-hash';
-import { enclosureFit } from '../../../packages/client/src/lib/cad/enclosure-fit';
-import { linkFromBoard } from '../../../packages/client/src/lib/cad/link-from-board';
-import { macroToScript } from '../../../packages/client/src/lib/cad/macro-to-script';
-import { normalizeCustomisation } from '../../../packages/client/src/lib/cad/normalize-customisation';
-import { outlineClearance } from '../../../packages/client/src/lib/cad/outline-clearance';
-import { outlineFromBodyFace } from '../../../packages/client/src/lib/cad/outline-from-body-face';
-import { outlineFromSketch } from '../../../packages/client/src/lib/cad/outline-from-sketch';
-import { parseAddInManifest } from '../../../packages/client/src/lib/cad/parse-add-in-manifest';
-import { polygonArea } from '../../../packages/client/src/lib/cad/polygon-area';
-import { pullOutlineToBoard } from '../../../packages/client/src/lib/cad/pull-outline-to-board';
-import { resolveViewportColours } from '../../../packages/client/src/lib/cad/resolve-viewport-colours';
-import { runCadScript } from '../../../packages/client/src/lib/cad/run-cad-script';
-import { defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
-import { emptyBoard } from '../../../packages/client/src/lib/kicad/board';
+import '../../../packages/server/src/register-cad-host';
+import { defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import {
+  batchPlan,
+  CAD_COMMANDS,
+  cadBindingConflicts,
+  defaultCustomisation,
+  macroToScript,
+  normalizeCustomisation,
+  parseAddInManifest,
+  resolveViewportColours,
+  runCadScript,
+} from '@dockflow/plugin-cad/functions/customisation';
+import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
+import {
+  coolingStudy,
+  ecadExchange,
+  electronicsHash,
+  enclosureFit,
+  linkFromBoard,
+  outlineClearance,
+  outlineFromBodyFace,
+  outlineFromSketch,
+  polygonArea,
+  pullOutlineToBoard,
+} from '../../../plugins/cad/functions/electronics';
 
 function sampleBoard() {
   const board = emptyBoard();

@@ -1,18 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { centrelineAxes } from '../../../packages/client/src/lib/cad/centreline-axes';
-import { explodeSketchText } from '../../../packages/client/src/lib/cad/explode-sketch-text';
-import { importCurvesIntoSketch } from '../../../packages/client/src/lib/cad/import-curves-into-sketch';
-import { intersectMeshWithSketch } from '../../../packages/client/src/lib/cad/intersect-mesh-with-sketch';
-import { profileEntities } from '../../../packages/client/src/lib/cad/profile-entities';
-import { projectToSketch } from '../../../packages/client/src/lib/cad/project-to-sketch';
-import { resolveSketchFrame } from '../../../packages/client/src/lib/cad/resolve-sketch-frame';
-import { setEntityRole } from '../../../packages/client/src/lib/cad/set-entity-role';
-import { sketchHealth } from '../../../packages/client/src/lib/cad/sketch-geometry';
-import { sketchLifecycle } from '../../../packages/client/src/lib/cad/sketch-lifecycle';
-import { sketchPointToWorld } from '../../../packages/client/src/lib/cad/sketch-point-to-world';
-import { sketchesByComponent } from '../../../packages/client/src/lib/cad/sketches-by-component';
-import { worldPointToSketch } from '../../../packages/client/src/lib/cad/world-point-to-sketch';
-import { type CadSketchEntity, defaultCadDesign } from '../../../packages/client/src/lib/cad-types';
+import { type CadSketchEntity, defaultCadDesign } from '@dockflow/plugin-cad/functions/cad-types';
+import { sketchHealth } from '@dockflow/plugin-cad/functions/sketch-geometry';
+import {
+  centrelineAxes,
+  explodeSketchText,
+  importCurvesIntoSketch,
+  intersectMeshWithSketch,
+  profileEntities,
+  projectToSketch,
+  resolveSketchFrame,
+  setEntityRole,
+  sketchesByComponent,
+  sketchLifecycle,
+  sketchPointToWorld,
+  worldPointToSketch,
+} from '@dockflow/plugin-cad/functions/sketch-planes';
 
 const rect: CadSketchEntity[] = [
   { type: 'line', x1: 0, y1: 0, x2: 10, y2: 0 },

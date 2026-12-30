@@ -1,28 +1,28 @@
 import { describe, expect, test } from 'bun:test';
-import { applyMathAutoCorrect } from '../../../packages/client/src/lib/document/apply-math-auto-correct';
-import { applyOperatorSpacing } from '../../../packages/client/src/lib/document/apply-operator-spacing';
-import { convertEquationFormat } from '../../../packages/client/src/lib/document/convert-equation-format';
-import { equationAllowedIn } from '../../../packages/client/src/lib/document/equation-allowed-in';
-import { equationGalleryWithUser } from '../../../packages/client/src/lib/document/equation-gallery-with-user';
-import { equationNumberLabel } from '../../../packages/client/src/lib/document/equation-number-label';
-import { equationToMathMl } from '../../../packages/client/src/lib/document/equation-to-math-ml';
-import { equationToNormalText } from '../../../packages/client/src/lib/document/equation-to-normal-text';
-import { equationToOmml } from '../../../packages/client/src/lib/document/equation-to-omml';
 import {
+  applyMathAutoCorrect,
+  applyOperatorSpacing,
+  convertEquationFormat,
   EQUATION_STRUCTURES,
+  equationAllowedIn,
+  equationGalleryWithUser,
+  equationNumberLabel,
+  equationToMathMl,
+  equationToNormalText,
+  equationToOmml,
+  expandChemicalNotation,
+  latexToEquation,
   MATH_SYMBOL_GALLERIES,
+  mathMlToEquation,
   NOTATION_PRESETS,
-} from '../../../packages/client/src/lib/document/equations';
-import { expandChemicalNotation } from '../../../packages/client/src/lib/document/expand-chemical-notation';
-import { latexToEquation } from '../../../packages/client/src/lib/document/latex-to-equation';
-import { mathMlToEquation } from '../../../packages/client/src/lib/document/math-ml-to-equation';
-import { normalTextToEquation } from '../../../packages/client/src/lib/document/normal-text-to-equation';
-import { normalizeEquationOptions } from '../../../packages/client/src/lib/document/normalize-equation-options';
-import { numberEquations } from '../../../packages/client/src/lib/document/number-equations';
-import { ommlToEquation } from '../../../packages/client/src/lib/document/omml-to-equation';
-import { removeEquationFromGallery } from '../../../packages/client/src/lib/document/remove-equation-from-gallery';
-import { saveEquationToGallery } from '../../../packages/client/src/lib/document/save-equation-to-gallery';
-import { validateEquation } from '../../../packages/client/src/lib/document/validate-equation';
+  normalizeEquationOptions,
+  normalTextToEquation,
+  numberEquations,
+  ommlToEquation,
+  removeEquationFromGallery,
+  saveEquationToGallery,
+  validateEquation,
+} from '@dockflow/plugin-document/functions/equations';
 
 describe('document equations (§16)', () => {
   test('structures cover every Word kind with placeholders', () => {

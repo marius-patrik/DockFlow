@@ -1,0 +1,61 @@
+{
+  "dependencies": {
+    "@dockflow/lib": "workspace:*",
+    "@monaco-editor/react": "^4.7.0",
+    "@tanstack/react-query": "^5.108.10",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.96.0",
+    "monaco-editor": "^0.58.0",
+    "react": "^19.3.1",
+    "react-diff-view": "^3.3.3",
+    "react-i18next": "^18.0.5"
+  },
+  "exports": {
+    "./components/*": {
+      "default": "./components/*.tsx",
+      "types": "./components/*.tsx"
+    },
+    "./components/GitPanel/*": {
+      "default": "./components/GitPanel/*.tsx",
+      "types": "./components/GitPanel/*.tsx"
+    },
+    "./components/git-host/*": {
+      "default": "./components/git-host/*.ts",
+      "types": "./components/git-host/*.ts"
+    },
+    "./components/source-control/*": {
+      "default": "./components/source-control/*.tsx",
+      "types": "./components/source-control/*.tsx"
+    },
+    "./functions/*": {
+      "default": "./functions/*.ts",
+      "types": "./functions/*.ts"
+    },
+    "./functions/git-blame/*": {
+      "default": "./functions/git-blame/*.ts",
+      "types": "./functions/git-blame/*.ts"
+    },
+    "./functions/git-status/*": {
+      "default": "./functions/git-status/*.ts",
+      "types": "./functions/git-status/*.ts"
+    },
+    "./functions/git/*": {
+      "default": "./functions/git/*.ts",
+      "types": "./functions/git/*.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "functions"
+  ],
+  "license": "AGPL-3.0-only",
+  "name": "@dockflow/plugin-git",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "version": "0.1.6241"
+}

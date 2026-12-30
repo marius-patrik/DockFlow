@@ -7,7 +7,7 @@
  *   embedded smart-object sources written from their stored PNG,
  *   manifest + fonts report written beside them.
  * - Paths export: PDF-compatible .ai (pdf-lib drawing ops) + EPS text.
- * Pure rules: packages/client/src/lib/image-export-extras.ts.
+ * Pure rules: plugins/image/functions/image-export-extras.ts.
  */
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';

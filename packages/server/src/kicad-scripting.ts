@@ -6,21 +6,20 @@
  * `kicad-script-runner.ts`.
  */
 
-import { discoverPlugins } from '@dockflow/client/lib/kicad/discover-plugins';
-import { mergePluginScopes } from '@dockflow/client/lib/kicad/merge-plugin-scopes';
-import { parsePluginMetadata } from '@dockflow/client/lib/kicad/parse-plugin-metadata';
-import { scanScriptSafety } from '@dockflow/client/lib/kicad/scan-script-safety';
 import {
   CLI_COMMANDS,
+  discoverPlugins,
   EXAMPLE_SCRIPTS,
+  mergePluginScopes,
   PCBNEW_API_SURFACE,
-} from '@dockflow/client/lib/kicad/scripting';
+  parsePluginMetadata,
+  scanScriptSafety,
+} from '@dockflow/plugin-pcb/functions/scripting';
 import { z } from 'zod';
-import { executeCli } from './execute-cli';
 import { boardInput, toBoard } from './kicad-board-input';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
+import { executeCli, runPythonScript } from './kicad-script-runner';
 import { hostProcedure, protectedProcedure, t } from './procedure';
-import { runPythonScript } from './run-python-script';
 
 /* ------------------------------------------------------------------ */
 /* Router                                                              */

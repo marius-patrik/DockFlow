@@ -1,13 +1,14 @@
-import { normalizePerformance } from '@dockflow/client/lib/blender/normalize-performance';
-import { PERFORMANCE_CATALOGUE } from '@dockflow/client/lib/blender/performance';
-import { applyPerformanceOperator } from '@dockflow/client/lib/blender/performance-operators';
-import { performanceReadout } from '@dockflow/client/lib/blender/performance-readout';
-import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import {
+  normalizePerformance,
+  PERFORMANCE_CATALOGUE,
+  performanceReadout,
+} from '@dockflow/plugin-3d/functions/performance';
+import { applyPerformanceOperator } from '@dockflow/plugin-3d/functions/performance-operators';
+import type { BlenderSceneDocument } from '@dockflow/plugin-3d/functions/scene-types';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { loadScene } from './load-scene';
+import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
-import { saveDocument } from './save-document';
 
 /** Performance procedures (slice 39), spread into the blender
  * router so they auto-project as MCP tools. Simplify/streaming/
