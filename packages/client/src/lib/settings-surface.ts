@@ -16,6 +16,7 @@ export const PREFERENCES_VIEW_IDS = [
   'context-menu',
   'workspaces',
   'host-access',
+  'account',
   'remote-servers',
   'language-servers',
   'history',
