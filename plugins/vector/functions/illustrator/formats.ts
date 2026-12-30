@@ -1,5 +1,4 @@
 import { paintBaseColor } from './appearance';
-import { hexToCmyk } from './colour';
 import { evaluateDocument } from './evaluate';
 import {
   createDocument,
@@ -15,7 +14,7 @@ import {
   type VectorNode,
 } from './model';
 import { type PrintSettings, printerMarks } from './prepress';
-
+import { cmykForVectorExport, type VectorBlackExport } from './resolve-vector-black-export';
 /** EPS + DXF codecs (slice 7, parity §26). Pure string transforms over
  * the evaluated artwork, so EPS/DXF export matches the renderer, SVG
  * and PDF output. Import returns an itemised conversion report —
@@ -73,6 +72,8 @@ export function exportEps(
     artboardIndex?: number | undefined;
     marks?: PrintSettings['marks'] | undefined;
     markOffset?: number | undefined;
+    /** Appearance of Black export preference; stock accurate. */
+    blackExport?: VectorBlackExport | undefined;
   } = {},
 ): string {
   const board = doc.artboards[options.artboardIndex ?? 0] ??
@@ -108,7 +109,7 @@ export function exportEps(
   ];
   const setColor = (color: string) => {
     if (doc.colorMode === 'cmyk') {
-      const cmyk = hexToCmyk(color);
+      const cmyk = cmykForVectorExport(color, options.blackExport ?? 'accurate');
       lines.push(
         `${num(cmyk.c / 100)} ${num(cmyk.m / 100)} ${num(cmyk.y / 100)} ${num(cmyk.k / 100)} setcmykcolor`,
       );

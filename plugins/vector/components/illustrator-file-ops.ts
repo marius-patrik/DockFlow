@@ -11,9 +11,10 @@ import {
   type SaveOptions,
 } from '../functions/illustrator/lifecycle';
 import { normalizeDocument, type VectorDocument } from '../functions/illustrator/model';
+import { loadVectorPreferences, pushVectorHistory } from '../functions/illustrator/preferences';
+import { resolveVectorBlackExport } from '../functions/illustrator/resolve-vector-black-export';
 import type { useIllustratorPointerUp } from './illustrator-pointer-up';
 import { getVectorHost } from './vector-host/get-vector-host';
-
 /** Save/open/export/import, recolor, undo/redo and type server operations.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour
  * is unchanged, stages chain via ReturnType. */
@@ -32,6 +33,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
     setLastSavedAt,
     undoRef,
     redoRef,
+    vectorPrefs,
     listQuery,
     createMutation,
     updateMutation,
@@ -62,10 +64,16 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
     const fromBase64 = (base64: string, type: string) =>
       saveBlob(new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type }));
     if (options.format === 'pdf') {
-      const result = await client.illustrator.exportPdf.mutate({ document: doc as never });
+      const result = await client.illustrator.exportPdf.mutate({
+        document: doc as never,
+        blackExport: resolveVectorBlackExport(loadVectorPreferences()),
+      });
       fromBase64(result.base64, 'application/pdf');
     } else if (options.format === 'eps') {
-      const result = await client.illustrator.exportEps.mutate({ document: doc as never });
+      const result = await client.illustrator.exportEps.mutate({
+        document: doc as never,
+        blackExport: resolveVectorBlackExport(loadVectorPreferences()),
+      });
       saveBlob(new Blob([result.text], { type: 'application/postscript' }));
     } else if (options.format === 'dxf') {
       const result = await client.illustrator.exportDxf.mutate({ document: doc as never });
@@ -80,6 +88,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
       const result = await client.illustrator.exportAi.mutate({
         document: doc as never,
         template: options.format === 'ait',
+        blackExport: resolveVectorBlackExport(loadVectorPreferences()),
       });
       fromBase64(result.base64, 'application/pdf');
     }
@@ -241,7 +250,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
   const undo = () => {
     const prev = undoRef.current.pop();
     if (prev) {
-      redoRef.current.push({ label: prev.label, document: doc });
+      pushVectorHistory(redoRef.current, { label: prev.label, document: doc }, vectorPrefs);
       setDoc(prev.document);
       setStatus(`Undo: ${prev.label}`);
     } else setStatus('Nothing to undo');
@@ -249,7 +258,7 @@ export function useIllustratorFileOps(prev: ReturnType<typeof useIllustratorPoin
   const redo = () => {
     const next = redoRef.current.pop();
     if (next) {
-      undoRef.current.push({ label: next.label, document: doc });
+      pushVectorHistory(undoRef.current, { label: next.label, document: doc }, vectorPrefs);
       setDoc(next.document);
       setStatus(`Redo: ${next.label}`);
     } else setStatus('Nothing to redo');

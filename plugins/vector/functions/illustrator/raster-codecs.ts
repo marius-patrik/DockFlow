@@ -1,4 +1,4 @@
-/** Parity §26 raster codecs sharp cannot write: BMP and TGA.
+/** Parity §26 raster codecs sharp cannot write: BMP, TGA and layered PSD.
  * Pure RGBA encode/decode (no node imports) so the server raster export
  * and unit tests share one implementation. Decoders are junk-tolerant
  * about trailing bytes and fail closed with named errors on truncated
@@ -256,4 +256,488 @@ export function decodeTga(bytes: Uint8Array): RasterImage {
   }
   const rgba = tgaRawToRgba(raw, width, height, bpp, descriptor, greyscale);
   return { width, height, rgba };
+}
+
+/* ---------------- PSD (8BPS v1, 8-bit RGB, PackBits RLE) ----------------
+ * Layered write (§26 "write layers"): full-canvas RGBA layers with name
+ * (Pascal + luni unicode), opacity and visibility, plus the merged
+ * composite. Named losses: blend modes write as normal (pixels already
+ * carry the rendered result in the composite), no CMYK/16-bit/PSB, no
+ * layer masks/effects/text layers — artwork is rasterised per layer.
+ * Decode reads the same subset (raw or RLE channels, layer bounds may
+ * be smaller than the canvas) and refuses the rest by name. */
+
+export interface PsdLayer {
+  name: string;
+  /** Full-canvas on write; layer-bounds-sized on decode. */
+  image: RasterImage;
+  /** 0..1, default 1. */
+  opacity?: number;
+  visible?: boolean;
+  /** Decode only: bounds origin within the canvas. */
+  left?: number;
+  top?: number;
+}
+
+export interface PsdDocument {
+  width: number;
+  height: number;
+  composite: RasterImage;
+  /** Topmost layer first (panel order). */
+  layers: PsdLayer[];
+}
+
+/** PackBits-encode one channel row. */
+function packBitsRow(row: Uint8Array): Uint8Array {
+  const out: number[] = [];
+  let i = 0;
+  while (i < row.length) {
+    let run = 1;
+    while (run < 128 && i + run < row.length && row[i + run] === row[i]) run++;
+    if (run >= 3) {
+      out.push(257 - run, row[i] as number);
+      i += run;
+      continue;
+    }
+    const start = i;
+    i += run;
+    while (i < row.length && i - start < 128) {
+      let next = 1;
+      while (next < 3 && i + next < row.length && row[i + next] === row[i]) next++;
+      if (next >= 3) break;
+      i++;
+    }
+    out.push(i - start - 1);
+    for (let j = start; j < i; j++) out.push(row[j] as number);
+  }
+  return new Uint8Array(out);
+}
+
+function channelRows(image: RasterImage, channel: number): Uint8Array[] {
+  const rows: Uint8Array[] = [];
+  for (let y = 0; y < image.height; y++) {
+    const row = new Uint8Array(image.width);
+    for (let x = 0; x < image.width; x++)
+      row[x] = image.rgba[(y * image.width + x) * 4 + channel] as number;
+    rows.push(packBitsRow(row));
+  }
+  return rows;
+}
+
+/** One layer channel block: compression u16, row counts, packed rows. */
+function encodeChannel(image: RasterImage, channel: number): Uint8Array {
+  const rows = channelRows(image, channel);
+  const body = rows.reduce((sum, row) => sum + row.length, 0);
+  const out = new Uint8Array(2 + rows.length * 2 + body);
+  const view = new DataView(out.buffer);
+  view.setUint16(0, 1); // RLE
+  let pos = 2;
+  for (const row of rows) {
+    view.setUint16(pos, row.length);
+    pos += 2;
+  }
+  for (const row of rows) {
+    out.set(row, pos);
+    pos += row.length;
+  }
+  return out;
+}
+
+class ByteWriter {
+  parts: Uint8Array[] = [];
+  length = 0;
+  push(bytes: Uint8Array): void {
+    this.parts.push(bytes);
+    this.length += bytes.length;
+  }
+  u8(value: number): void {
+    this.push(new Uint8Array([value & 0xff]));
+  }
+  u16(value: number): void {
+    const bytes = new Uint8Array(2);
+    new DataView(bytes.buffer).setUint16(0, value);
+    this.push(bytes);
+  }
+  i16(value: number): void {
+    const bytes = new Uint8Array(2);
+    new DataView(bytes.buffer).setInt16(0, value);
+    this.push(bytes);
+  }
+  u32(value: number): void {
+    const bytes = new Uint8Array(4);
+    new DataView(bytes.buffer).setUint32(0, value);
+    this.push(bytes);
+  }
+  i32(value: number): void {
+    const bytes = new Uint8Array(4);
+    new DataView(bytes.buffer).setInt32(0, value);
+    this.push(bytes);
+  }
+  ascii(text: string): void {
+    this.push(new TextEncoder().encode(text));
+  }
+  padEven(): void {
+    if (this.length % 2) this.u8(0);
+  }
+  bytes(): Uint8Array {
+    const out = new Uint8Array(this.length);
+    let pos = 0;
+    for (const part of this.parts) {
+      out.set(part, pos);
+      pos += part.length;
+    }
+    return out;
+  }
+}
+
+function psdLayerRecord(
+  layer: PsdLayer,
+  width: number,
+  height: number,
+  alpha: boolean,
+): Uint8Array {
+  const channels: [number, number][] = alpha
+    ? [
+        [-1, 3],
+        [0, 0],
+        [1, 1],
+        [2, 2],
+      ]
+    : [
+        [0, 0],
+        [1, 1],
+        [2, 2],
+      ];
+  const encoded = channels.map(([id, channel]) => ({
+    id,
+    data: encodeChannel(layer.image, channel),
+  }));
+  const writer = new ByteWriter();
+  writer.i32(0); // top
+  writer.i32(0); // left
+  writer.i32(height); // bottom
+  writer.i32(width); // right
+  writer.u16(encoded.length);
+  for (const channel of encoded) {
+    writer.i16(channel.id);
+    writer.u32(channel.data.length);
+  }
+  writer.ascii('8BIM');
+  writer.ascii('norm');
+  writer.u8(Math.round(Math.min(1, Math.max(0, layer.opacity ?? 1)) * 255));
+  writer.u8(0); // clipping
+  writer.u8(0x08 | (layer.visible === false ? 0x02 : 0)); // bit1 set = hidden
+  writer.u8(0); // filler
+  const extra = new ByteWriter();
+  extra.u32(0); // layer mask data
+  extra.u32(0); // blending ranges
+  const pascal = [...layer.name].map((ch) => {
+    const code = ch.codePointAt(0) as number;
+    return code < 256 ? code : 0x3f;
+  });
+  const nameField = new Uint8Array(Math.ceil((pascal.length + 1) / 4) * 4);
+  nameField[0] = Math.min(pascal.length, 255);
+  nameField.set(pascal.slice(0, 255), 1);
+  extra.push(nameField);
+  extra.ascii('8BIM');
+  extra.ascii('luni');
+  extra.u32(4 + layer.name.length * 2 + 2);
+  extra.u32(layer.name.length);
+  for (let i = 0; i < layer.name.length; i++) extra.u16(layer.name.charCodeAt(i));
+  extra.u16(0);
+  writer.u32(extra.length);
+  writer.push(extra.bytes());
+  return writer.bytes();
+}
+
+/** Encode layered PSD; layers topmost-first, each full-canvas. */
+export function encodePsd(
+  composite: RasterImage,
+  options: { layers?: PsdLayer[]; alpha?: boolean } = {},
+): Uint8Array {
+  checkImage(composite);
+  const alpha = options.alpha ?? true;
+  const layers = options.layers?.length
+    ? options.layers
+    : [{ name: 'Background', image: composite }];
+  for (const layer of layers) {
+    checkImage(layer.image);
+    if (layer.image.width !== composite.width || layer.image.height !== composite.height)
+      throw new Error(
+        `PSD layer "${layer.name}" is ${layer.image.width}x${layer.image.height}, canvas is ${composite.width}x${composite.height} (full-canvas layers only)`,
+      );
+  }
+  const channelIds = alpha ? [0, 1, 2, 3] : [0, 1, 2];
+  const writer = new ByteWriter();
+  writer.ascii('8BPS');
+  writer.u16(1);
+  writer.push(new Uint8Array(6));
+  writer.u16(channelIds.length);
+  writer.u32(composite.height);
+  writer.u32(composite.width);
+  writer.u16(8); // depth
+  writer.u16(3); // RGB
+  writer.u32(0); // colour mode data
+  writer.u32(0); // image resources
+  const layerInfo = new ByteWriter();
+  layerInfo.i16(layers.length);
+  const records = layers.map((layer) =>
+    psdLayerRecord(layer, composite.width, composite.height, alpha),
+  );
+  for (const record of records) layerInfo.push(record);
+  for (const layer of layers)
+    for (const channel of alpha ? [3, 0, 1, 2] : [0, 1, 2])
+      layerInfo.push(encodeChannel(layer.image, channel));
+  layerInfo.padEven();
+  writer.u32(4 + layerInfo.length + 4);
+  writer.u32(layerInfo.length);
+  writer.push(layerInfo.bytes());
+  writer.u32(0); // global layer mask info
+  // Merged composite: compression, row counts for every channel, then data.
+  const compositeRows = channelIds.map((channel) => channelRows(composite, channel));
+  writer.u16(1);
+  for (const rows of compositeRows) for (const row of rows) writer.u16(row.length);
+  for (const rows of compositeRows) for (const row of rows) writer.push(row);
+  return writer.bytes();
+}
+
+class ByteReader {
+  pos = 0;
+  constructor(readonly bytes: Uint8Array) {}
+  need(count: number, what: string): void {
+    if (this.pos + count > this.bytes.length) throw new Error(`truncated PSD ${what}`);
+  }
+  u8(): number {
+    this.need(1, 'data');
+    return this.bytes[this.pos++] as number;
+  }
+  u16(): number {
+    this.need(2, 'data');
+    const value = new DataView(this.bytes.buffer, this.bytes.byteOffset + this.pos, 2).getUint16(0);
+    this.pos += 2;
+    return value;
+  }
+  i16(): number {
+    this.need(2, 'data');
+    const value = new DataView(this.bytes.buffer, this.bytes.byteOffset + this.pos, 2).getInt16(0);
+    this.pos += 2;
+    return value;
+  }
+  u32(): number {
+    this.need(4, 'data');
+    const value = new DataView(this.bytes.buffer, this.bytes.byteOffset + this.pos, 4).getUint32(0);
+    this.pos += 4;
+    return value;
+  }
+  i32(): number {
+    this.need(4, 'data');
+    const value = new DataView(this.bytes.buffer, this.bytes.byteOffset + this.pos, 4).getInt32(0);
+    this.pos += 4;
+    return value;
+  }
+  ascii(count: number): string {
+    this.need(count, 'data');
+    const text = new TextDecoder('latin1').decode(this.bytes.subarray(this.pos, this.pos + count));
+    this.pos += count;
+    return text;
+  }
+  skip(count: number, what: string): void {
+    this.need(count, what);
+    this.pos += count;
+  }
+}
+
+function unpackBitsRow(reader: ByteReader, width: number, byteCount: number): Uint8Array {
+  const end = reader.pos + byteCount;
+  const row = new Uint8Array(width);
+  let filled = 0;
+  while (reader.pos < end) {
+    const header = reader.u8();
+    if (header < 128) {
+      const count = header + 1;
+      if (filled + count > width) throw new Error('PSD RLE row overruns width');
+      reader.need(count, 'RLE row');
+      row.set(reader.bytes.subarray(reader.pos, reader.pos + count), filled);
+      reader.pos += count;
+      filled += count;
+    } else if (header > 128) {
+      const count = 257 - header;
+      if (filled + count > width) throw new Error('PSD RLE row overruns width');
+      row.fill(reader.u8(), filled, filled + count);
+      filled += count;
+    }
+    // header 128 is a no-op in PackBits.
+  }
+  if (filled !== width) throw new Error(`PSD RLE row decoded ${filled} of ${width} pixels`);
+  return row;
+}
+
+/** Decode one channel block (raw or RLE) into width*height bytes. */
+function decodeChannel(reader: ByteReader, width: number, height: number): Uint8Array {
+  const compression = reader.u16();
+  const out = new Uint8Array(width * height);
+  if (compression === 0) {
+    reader.need(out.length, 'channel data');
+    out.set(reader.bytes.subarray(reader.pos, reader.pos + out.length));
+    reader.pos += out.length;
+    return out;
+  }
+  if (compression !== 1)
+    throw new Error(`unsupported PSD channel compression ${compression} (raw/RLE only, no ZIP)`);
+  const rowCounts = Array.from({ length: height }, () => reader.u16());
+  for (let y = 0; y < height; y++)
+    out.set(unpackBitsRow(reader, width, rowCounts[y] as number), y * width);
+  return out;
+}
+
+function planesToRgba(planes: Map<number, Uint8Array>, width: number, height: number): Uint8Array {
+  const rgba = new Uint8Array(width * height * 4);
+  for (let i = 0; i < width * height; i++) {
+    rgba[i * 4] = planes.get(0)?.[i] ?? 0;
+    rgba[i * 4 + 1] = planes.get(1)?.[i] ?? 0;
+    rgba[i * 4 + 2] = planes.get(2)?.[i] ?? 0;
+    rgba[i * 4 + 3] = planes.get(-1)?.[i] ?? 255;
+  }
+  return rgba;
+}
+
+/** Decode 8-bit RGB PSD (raw/RLE); other modes/depths refuse by name. */
+export function decodePsd(bytes: Uint8Array): PsdDocument {
+  const reader = new ByteReader(bytes);
+  if (bytes.length < 26 || reader.ascii(4) !== '8BPS')
+    throw new Error('not a PSD file (missing 8BPS signature)');
+  const version = reader.u16();
+  if (version !== 1)
+    throw new Error(`unsupported PSD version ${version} (PSB/large-document not supported)`);
+  reader.skip(6, 'header');
+  const channels = reader.u16();
+  const height = reader.u32();
+  const width = reader.u32();
+  const depth = reader.u16();
+  const colorMode = reader.u16();
+  if (depth !== 8) throw new Error(`unsupported PSD depth ${depth} (8-bit only)`);
+  if (colorMode !== 3) throw new Error(`unsupported PSD colour mode ${colorMode} (RGB only)`);
+  if (channels < 3 || channels > 4)
+    throw new Error(`unsupported PSD channel count ${channels} (RGB or RGBA only)`);
+  checkDecoded(width, height);
+  reader.skip(reader.u32(), 'colour mode data');
+  reader.skip(reader.u32(), 'image resources');
+  const layerMaskLength = reader.u32();
+  const layerMaskEnd = reader.pos + layerMaskLength;
+  const layers: PsdLayer[] = [];
+  if (layerMaskLength > 0) {
+    const layerInfoLength = reader.u32();
+    const layerInfoEnd = reader.pos + layerInfoLength;
+    const count = Math.abs(reader.i16());
+    interface Record {
+      top: number;
+      left: number;
+      bottom: number;
+      right: number;
+      channelLengths: [number, number][];
+      opacity: number;
+      visible: boolean;
+      name: string;
+    }
+    const records: Record[] = [];
+    for (let i = 0; i < count; i++) {
+      const top = reader.i32();
+      const left = reader.i32();
+      const bottom = reader.i32();
+      const right = reader.i32();
+      const channelCount = reader.u16();
+      const channelLengths: [number, number][] = [];
+      for (let c = 0; c < channelCount; c++) channelLengths.push([reader.i16(), reader.u32()]);
+      reader.skip(4, 'blend signature'); // 8BIM
+      reader.skip(4, 'blend key');
+      const opacity = reader.u8();
+      reader.u8(); // clipping
+      const flags = reader.u8();
+      reader.u8(); // filler
+      const extraLength = reader.u32();
+      const extraEnd = reader.pos + extraLength;
+      reader.skip(reader.u32(), 'layer mask data');
+      reader.skip(reader.u32(), 'blending ranges');
+      const nameLength = reader.u8();
+      let name = reader.ascii(nameLength);
+      reader.skip(Math.ceil((nameLength + 1) / 4) * 4 - nameLength - 1, 'layer name padding');
+      while (reader.pos + 12 <= extraEnd) {
+        const signature = reader.ascii(4);
+        const key = reader.ascii(4);
+        const length = reader.u32();
+        const blockEnd = reader.pos + length + (length % 2);
+        if ((signature === '8BIM' || signature === '8B64') && key === 'luni') {
+          const chars = reader.u32();
+          let unicode = '';
+          for (let c = 0; c < chars; c++) unicode += String.fromCharCode(reader.u16());
+          if (unicode) name = unicode;
+        }
+        reader.pos = Math.min(blockEnd, extraEnd);
+      }
+      reader.pos = extraEnd;
+      records.push({
+        top,
+        left,
+        bottom,
+        right,
+        channelLengths,
+        opacity,
+        visible: !(flags & 0x02),
+        name,
+      });
+    }
+    for (const record of records) {
+      const layerWidth = Math.max(0, record.right - record.left);
+      const layerHeight = Math.max(0, record.bottom - record.top);
+      const planes = new Map<number, Uint8Array>();
+      for (const [id, length] of record.channelLengths) {
+        const channelStart = reader.pos;
+        if (id >= -1 && id <= 2 && layerWidth > 0 && layerHeight > 0)
+          planes.set(id, decodeChannel(reader, layerWidth, layerHeight));
+        reader.pos = channelStart + length;
+      }
+      layers.push({
+        name: record.name,
+        image: {
+          width: layerWidth,
+          height: layerHeight,
+          rgba: planesToRgba(planes, layerWidth, layerHeight),
+        },
+        opacity: record.opacity / 255,
+        visible: record.visible,
+        left: record.left,
+        top: record.top,
+      });
+    }
+    reader.pos = layerInfoEnd;
+  }
+  reader.pos = layerMaskEnd;
+  const compression = reader.u16();
+  const planes = new Map<number, Uint8Array>();
+  const ids = channels === 4 ? [0, 1, 2, -1] : [0, 1, 2];
+  if (compression === 0) {
+    for (const id of ids) {
+      const plane = new Uint8Array(width * height);
+      reader.need(plane.length, 'composite data');
+      plane.set(reader.bytes.subarray(reader.pos, reader.pos + plane.length));
+      reader.pos += plane.length;
+      planes.set(id, plane);
+    }
+  } else if (compression === 1) {
+    const rowCounts = ids.map(() => Array.from({ length: height }, () => reader.u16()));
+    ids.forEach((id, channelIndex) => {
+      const plane = new Uint8Array(width * height);
+      for (let y = 0; y < height; y++)
+        plane.set(unpackBitsRow(reader, width, rowCounts[channelIndex]?.[y] as number), y * width);
+      planes.set(id, plane);
+    });
+  } else {
+    throw new Error(`unsupported PSD composite compression ${compression} (raw/RLE only, no ZIP)`);
+  }
+  return {
+    width,
+    height,
+    composite: { width, height, rgba: planesToRgba(planes, width, height) },
+    layers,
+  };
 }

@@ -6,6 +6,7 @@ import {
   historyCap,
   importPreferences,
   isGreeked,
+  isGreekedAtScale,
   normalizePreferencesStrict,
   nudgeDistance,
   PREFERENCE_CATALOGUE,
@@ -15,8 +16,10 @@ import {
   richBlack,
   scratchQuotaCheck,
   searchPreferences,
-} from '@dockflow/plugin-vector/functions/illustrator/preferences';
-import { defaultVectorPreferences } from '@dockflow/plugin-vector/functions/illustrator/workspace';
+  vectorRulerUnit,
+  vectorTypePreferences,
+} from '../../../plugins/vector/functions/illustrator/preferences';
+import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 
 describe('vector preferences (§23 slice 29)', () => {
   test('catalogue covers every schema field exactly once', () => {
@@ -124,5 +127,79 @@ describe('vector preferences (§23 slice 29)', () => {
     expect(convertUnit(5, 'bogus', 'pt')).toBe(5);
     expect(scratchQuotaCheck(prefs, 3000).over).toBe(true);
     expect(scratchQuotaCheck(prefs, 100).remainingMb).toBe(1948);
+  });
+
+  test('ruler unit: stock preference keeps document unit, non-default wins', () => {
+    const stock = defaultVectorPreferences();
+    expect(vectorRulerUnit(stock, 'pt')).toBe('pt');
+    expect(vectorRulerUnit(stock, 'mm')).toBe('mm');
+    expect(vectorRulerUnit(stock, 'in')).toBe('in');
+    for (const unit of ['mm', 'cm', 'in', 'px'] as const) {
+      const prefs = normalizePreferencesStrict({ units: { general: unit } });
+      expect(vectorRulerUnit(prefs, 'pt')).toBe(unit);
+      expect(vectorRulerUnit(prefs, 'mm')).toBe(unit);
+    }
+  });
+});
+
+describe('vector Type preferences wired (row 42 fourth slice)', () => {
+  test('stock increments and preview size are the catalogue defaults', () => {
+    expect(vectorTypePreferences(defaultVectorPreferences())).toEqual({
+      sizeStep: 1,
+      leadingStep: 2,
+      baselineShiftStep: 2,
+      trackingStep: 20,
+      fontPreviewPx: 24,
+      greekingBelowPt: 6,
+    });
+  });
+
+  test('custom increments drive the Character steppers and preview', () => {
+    const prefs = normalizePreferencesStrict({
+      type: {
+        sizeIncrement: 0.5,
+        leadingIncrement: 3,
+        baselineShiftIncrement: 0.25,
+        trackingIncrement: 5,
+        fontPreviewSize: 36,
+        greekingBelow: 8,
+      },
+    });
+    expect(vectorTypePreferences(prefs)).toEqual({
+      sizeStep: 0.5,
+      leadingStep: 3,
+      baselineShiftStep: 0.25,
+      trackingStep: 5,
+      fontPreviewPx: 36,
+      greekingBelowPt: 8,
+    });
+  });
+
+  test('junk increments fall back, oversize values clamp to catalogue ranges', () => {
+    const prefs = defaultVectorPreferences();
+    prefs.type.sizeIncrement = 0;
+    prefs.type.leadingIncrement = Number.NaN;
+    prefs.type.baselineShiftIncrement = -4;
+    prefs.type.trackingIncrement = 5000;
+    prefs.type.fontPreviewSize = 500;
+    prefs.type.greekingBelow = -1;
+    expect(vectorTypePreferences(prefs)).toEqual({
+      sizeStep: 1,
+      leadingStep: 2,
+      baselineShiftStep: 2,
+      trackingStep: 1000,
+      fontPreviewPx: 72,
+      greekingBelowPt: 0,
+    });
+  });
+
+  test('greeking follows on-screen size, and 0 disables it', () => {
+    const prefs = defaultVectorPreferences();
+    expect(isGreekedAtScale(prefs, 12, 1)).toBe(false);
+    expect(isGreekedAtScale(prefs, 12, 0.4)).toBe(true);
+    expect(isGreekedAtScale(prefs, 5, 2)).toBe(false);
+    expect(isGreekedAtScale(prefs, 12, 0)).toBe(false);
+    const off = normalizePreferencesStrict({ type: { greekingBelow: 0 } });
+    expect(isGreekedAtScale(off, 4, 0.25)).toBe(false);
   });
 });
