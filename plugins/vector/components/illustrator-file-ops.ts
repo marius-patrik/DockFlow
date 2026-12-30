@@ -18,9 +18,11 @@ import {
   normalizeDocument,
   type VectorDocument,
 } from '../functions/illustrator/model';
-import { loadVectorPreferences } from '../functions/illustrator/preferences';
+import {
+  loadVectorPreferences,
+  pushVectorHistory,
+} from '../functions/illustrator/preferences';
 import { resolveVectorBlackExport } from '../functions/illustrator/resolve-vector-black-export';
-import { pushVectorHistory } from '../functions/illustrator/preferences';
 import { promptText } from '@dockflow/lib/lib/prompt/prompt-text';
 import type { useIllustratorPointerUp } from './illustrator-pointer-up';
 /** Save/open/export/import, recolor, undo/redo and type server operations.

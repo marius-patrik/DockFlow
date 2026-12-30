@@ -76,27 +76,27 @@ export function ShapesPanel({
 }) {
   const cornerRadiusEdited = useRef(false);
   const [spec, setSpec] = useState<ShapeSpec>(() => ({
-  kind: 'rounded-rectangle',
-  x: 100,
-  y: 100,
-  width: 200,
-  height: 140,
-  sides: 6,
-  cornerRadius: vectorCornerRadius(loadVectorPreferences()),
-  starInnerRatio: 0.5,
-  length: 200,
-  angle: -30,
-  decay: 80,
-  segments: 10,
-  rows: 4,
-  columns: 4,
-  skew: 0,
-  concentricDividers: 4,
-  radialDividers: 8,
-  haloRadius: 120,
-  rings: 4,
-  rays: 12,
-}));
+    kind: 'rounded-rectangle',
+    x: 100,
+    y: 100,
+    width: 200,
+    height: 140,
+    sides: 6,
+    cornerRadius: vectorCornerRadius(loadVectorPreferences()),
+    starInnerRatio: 0.5,
+    length: 200,
+    angle: -30,
+    decay: 80,
+    segments: 10,
+    rows: 4,
+    columns: 4,
+    skew: 0,
+    concentricDividers: 4,
+    radialDividers: 8,
+    haloRadius: 120,
+    rings: 4,
+    rays: 12,
+  }));
   const patch = (p: Partial<ShapeSpec>) => setSpec((s) => ({ ...s, ...p }));
   // Corner-radius preference seeds new shapes live until the user
   // edits the radius field directly in this panel.

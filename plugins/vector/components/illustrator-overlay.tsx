@@ -20,8 +20,8 @@ import {
   ILLUSTRATOR_THIN_OVERLAY_STROKE_WIDTH,
 } from '../functions/illustrator/overlay-stroke-widths';
 import {
-  vectorAnchorDisplay,
   vectorAccessibility,
+  vectorAnchorDisplay,
   vectorGridInFront,
   vectorGridSpacing,
   vectorGridSubdivisions,

@@ -54,8 +54,8 @@ import {
 } from '../functions/illustrator/model';
 import {
   loadVectorPreferences,
-  trimVectorHistory,
   pushVectorHistory,
+  trimVectorHistory,
   VECTOR_PREFERENCES_EVENT,
   VECTOR_WORKSPACE_STORAGE_KEY,
   vectorPerformance,

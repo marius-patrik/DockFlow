@@ -56,9 +56,7 @@ export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {
   } = ctx;
   // Type preferences (increments + font preview size), refreshed live
   // when Workspace -> Preferences edits them.
-  const [typePrefs, setTypePrefs] = useState(() =>
-    vectorTypePreferences(loadVectorPreferences()),
-  );
+  const [typePrefs, setTypePrefs] = useState(() => vectorTypePreferences(loadVectorPreferences()));
   useEffect(() => {
     const reload = () => setTypePrefs(vectorTypePreferences(loadVectorPreferences()));
     window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);

@@ -21,14 +21,14 @@ import {
   richBlack,
   scratchQuotaCheck,
   searchPreferences,
-  vectorAnchorDisplay,
   trimVectorHistory,
-  vectorPerformance,
-  vectorZoomFrame,
   vectorAccessibility,
+  vectorAnchorDisplay,
+  vectorPerformance,
+  vectorRulerUnit,
   vectorSelectionAnnouncement,
   vectorTypePreferences,
-  vectorRulerUnit,
+  vectorZoomFrame,
 } from '../../../plugins/vector/functions/illustrator/preferences';
 import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
 describe('vector preferences (§23 slice 29)', () => {
