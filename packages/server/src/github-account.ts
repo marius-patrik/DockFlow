@@ -3,7 +3,8 @@ import {
   isValidEmail,
   parseSshPublicKey,
 } from '@dockflow/client/lib/github-account';
-import { githubSecurityLogUrl, githubSessionsUrl } from '@dockflow/client/lib/github-enterprise';
+import { githubSessionsHandoff } from '@dockflow/client/lib/github-sessions-handoff';
+import { TRPCError } from '@trpc/server';
 import { githubPersonalAccessTokensState } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
@@ -289,18 +290,33 @@ export const githubAccountProcedures = {
     }),
 
   /**
-   * Sessions / security log (PLAN 90): GitHub has no user-token API
-   * for either, so this verifies the connection and returns the
-   * connected host's own pages (github.com or GHES) to open.
+   * Sessions / security log (PLAN row 58): GitHub has no user-token
+   * API for either, so this returns the connected host's own pages
+   * (github.com or GHES) to open, listing/revoke explicitly
+   * web-only. Host resolution mirrors githubClient's choice in one
+   * pass — linked provider token is github.com, else the stored
+   * device-flow connection carries its host — and fails closed
+   * when neither exists instead of defaulting to github.com.
+   * Connection presence is checked; token validity is not
+   * live-verified (the handoff pages are where a stale session
+   * gets revoked, so they must stay reachable).
    */
   githubSessions: protectedProcedure.query(async ({ ctx }) => {
-    const hostname = await connectedGithubHostname(ctx.headers, ctx.session.user.id);
-    return {
-      apiAvailable: false,
-      hostname,
-      sessionsUrl: githubSessionsUrl(hostname),
-      securityLogUrl: githubSecurityLogUrl(hostname),
-    };
+    try {
+      await providerAccessToken(ctx.headers, 'github');
+      return githubSessionsHandoff({ kind: 'provider' });
+    } catch (error) {
+      const stored = await getStoredGitHubConnection(ctx.session.user.id);
+      if (!stored) {
+        throw new TRPCError({
+          code: 'PRECONDITION_FAILED',
+          message:
+            'GitHub is not connected. Use Connect GitHub (device code) or link GitHub from the account menu.',
+          cause: error,
+        });
+      }
+      return githubSessionsHandoff({ kind: 'stored', hostname: stored.hostname });
+    }
   }),
 
   /**
