@@ -17,4 +17,4 @@ export interface NodeTreeRow {
 
 export type MoveNodeResult =
   | { moved: true; version: number }
-  | { moved: false; reason: 'not-found' | 'parent-not-found' | 'cycle' };
+  | { moved: false; reason: 'not-found' | 'parent-not-found' | 'cycle' | 'name-conflict' };

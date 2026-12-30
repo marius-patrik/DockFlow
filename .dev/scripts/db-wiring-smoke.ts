@@ -16,7 +16,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { blankDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { syncCadProject } from '@dockflow/server/cad-project-metadata';
-import { ensureConversationParticipant, listConversationParticipants } from '@dockflow/server/conversation-participants';
+import {
+  ensureConversationParticipant,
+  listConversationParticipants,
+} from '@dockflow/server/conversation-participants';
 import { pdfAnnotations } from '@dockflow/server/db/pdf-schema';
 import { assignNodeTag } from '@dockflow/server/node-comments-tags';
 import { revokeShareLink } from '@dockflow/server/node-sharing';
@@ -64,7 +67,12 @@ import {
   nodeTags,
   tags,
 } from '../../packages/server/src/db/node-comments-tags-schema';
-import { documents, sheetCells, sheets, sheetTabs } from '../../packages/server/src/db/node-subtypes-schema';
+import {
+  documents,
+  sheetCells,
+  sheets,
+  sheetTabs,
+} from '../../packages/server/src/db/node-subtypes-schema';
 import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import {
   agentMessages,
@@ -116,7 +124,7 @@ import { ensureUserWorkspace } from '../../packages/server/src/ensure-user-works
 import { fileNodeId } from '../../packages/server/src/file-node-id';
 import { syncGitRepoMirror } from '../../packages/server/src/git-repo-mirror';
 import { illustratorRouter } from '../../packages/server/src/illustrator';
-import { initiateMultipartBlobUpload, initiateMultipartBlobUpload } from '../../packages/server/src/initiate-multipart-blob-upload';
+import { initiateMultipartBlobUpload } from '../../packages/server/src/initiate-multipart-blob-upload';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
 import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
 import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';
@@ -866,11 +874,12 @@ try {
     .insert(musicPlaylists)
     .values({ userId, name: 'Probe playlist', trackIds: [track?.id, track?.id] })
     .returning();
-  const synced = await syncMusicPlaylistItems(db as never, playlist?.id, playlist?.trackIds);
+  if (!track || !playlist) throw new Error('playlist probe seed failed');
+  const synced = await syncMusicPlaylistItems(db as never, playlist.id, playlist.trackIds);
   const memberRows = await db
     .select()
     .from(musicPlaylistItems)
-    .where(eq(musicPlaylistItems.playlistId, playlist?.id));
+    .where(eq(musicPlaylistItems.playlistId, playlist.id));
   check(
     'playlist membership promotes to one deduped join row with an order key',
     synced === 1 &&
@@ -917,10 +926,14 @@ try {
   const probeEmbedding = Array.from({ length: SEARCH_EMBEDDING_DIMENSIONS }, (_, i) =>
     i === 3 ? 1 : 0,
   );
+  const [semanticNode] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'Semantic' })
+    .returning();
+  if (!semanticNode) throw new Error('semantic node seed failed');
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `semantic:${suffix}`,
+    nodeId: semanticNode.id,
     title: 'Unrelated heading',
     body: 'words that share nothing with the probe',
     embeddings: [probeEmbedding],
@@ -930,7 +943,7 @@ try {
     queryEmbedding: probeEmbedding,
     embeddingModel: 'db-wiring-probe',
   });
-  const semanticHit = hybridHits.find((hit) => hit.entityId === `semantic:${suffix}`);
+  const semanticHit = hybridHits.find((hit) => hit.nodeId === semanticNode.id);
   check(
     'hybrid RRF search fuses a semantic-only hit with cosine score',
     semanticHit !== undefined &&
@@ -942,17 +955,21 @@ try {
   let dimensionRefused = false;
   try {
     await db.execute(
-      sql`insert into search_chunks (user_id, entity_type, entity_id, chunk_index, title, body, embedding, embedding_model)
-          values (${userId}, 'document', ${`bad-dim:${suffix}`}, 0, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
+      sql`insert into search_chunks (user_id, node_id, chunk_index, title, body, embedding, embedding_model)
+          values (${userId}, ${semanticNode.id}, 0, 'x', 'y', array[1,2]::real[], 'db-wiring-probe')`,
     );
   } catch {
     dimensionRefused = true;
   }
   check('embedding dimension CHECK refuses a short vector', dimensionRefused);
+  const [semanticNode] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'Semantic' })
+    .returning();
+  if (!semanticNode) throw new Error('semantic node seed failed');
   await replaceSearchChunks(db as never, {
     userId,
-    entityType: 'document',
-    entityId: `semantic:${suffix}`,
+    nodeId: semanticNode.id,
     title: '',
     body: '',
   });
@@ -2575,11 +2592,11 @@ try {
   const [movedClip] = await db
     .select()
     .from(clipboardItems)
-    .where(eq(clipboardItems.id, legacyClip?.id));
+    .where(eq(clipboardItems.id, legacyClip!.id));
   const [keptClip] = await db
     .select()
     .from(clipboardItems)
-    .where(eq(clipboardItems.id, brokenClip?.id));
+    .where(eq(clipboardItems.id, brokenClip!.id));
   if (movedClip?.imageBlobSha) createdShas.push(movedClip.imageBlobSha);
   check(
     'clipboard backfill moves image bytes to blobs and clears the data URL',
@@ -2595,12 +2612,12 @@ try {
   await db
     .update(blobs)
     .set({ createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) })
-    .where(eq(blobs.sha256, movedClip!.imageBlobSha));
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
   await runBlobGc(db, store, { graceMs: 7 * 24 * 60 * 60 * 1000 });
   const clipBlobLeft = await db
     .select()
     .from(blobs)
-    .where(eq(blobs.sha256, movedClip!.imageBlobSha));
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
   check('blob GC keeps clipboard-referenced image bytes', clipBlobLeft.length === 1);
   await db.delete(clipboardItems).where(eq(clipboardItems.userId, userId));
 
@@ -2692,7 +2709,7 @@ try {
     }
     check(name, refusedToken);
   }
-  await db.delete(workspaces).where(eq(workspaces.id, boundWorkspace?.id));
+  await db.delete(workspaces).where(eq(workspaces.id, boundWorkspace!.id));
   const boundTokensLeft = await db
     .select()
     .from(mcpTokens)
@@ -4015,11 +4032,11 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'diagram',
-    sourceId: seededDiagrams[2]?.id,
-    name: seededDiagrams[2]?.name,
+    sourceId: seededDiagrams[2]!.id,
+    name: seededDiagrams[2]!.name,
   });
   const expectedDiagrams = seededDiagrams
-    .filter((row) => row.id !== seededDiagrams[2]?.id)
+    .filter((row) => row.id !== seededDiagrams[2]!.id)
     .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || b.id - a.id)
     .map((row) => row.id);
   const walkedDiagrams = await walkCreator((input) =>
@@ -4114,13 +4131,13 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'cad',
-    sourceId: seededCad[6]?.id,
-    name: seededCad[6]?.name,
+    sourceId: seededCad[6]!.id,
+    name: seededCad[6]!.name,
   });
   const walkedCad = await walkCreator((input) => cadRouter.createCaller(creatorCtx).list(input));
   check(
     'creator cad walk: hidden, meta-trashed and node-trashed excluded in SQL',
-    JSON.stringify(walkedCad) === JSON.stringify([seededCad[0]?.id, seededCad[2]?.id]),
+    JSON.stringify(walkedCad) === JSON.stringify([seededCad[0]!.id, seededCad[2]!.id]),
     walkedCad.join(','),
   );
   // Document: default page stays 100, walk covers the rest.
@@ -4139,8 +4156,8 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'document',
-    sourceId: seededDocs[1]?.id,
-    name: seededDocs[1]?.title,
+    sourceId: seededDocs[1]!.id,
+    name: seededDocs[1]!.title,
   });
   const walkedDocs = await walkCreator((input) =>
     documentRouter.createCaller(creatorCtx).state.list(input),
@@ -4167,15 +4184,15 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'sheet',
-    sourceId: seededSheets[0]?.id,
-    name: seededSheets[0]?.name,
+    sourceId: seededSheets[0]!.id,
+    name: seededSheets[0]!.name,
   });
   const walkedSheets = await walkCreator((input) =>
     sheetRouter.createCaller(creatorCtx).list(input),
   );
   check(
     'creator sheet walk: trashed newest excluded, page stays full',
-    JSON.stringify(walkedSheets) === JSON.stringify([seededSheets[1]?.id, seededSheets[2]?.id]),
+    JSON.stringify(walkedSheets) === JSON.stringify([seededSheets[1]!.id, seededSheets[2]!.id]),
     walkedSheets.join(','),
   );
   const seededVectors = await db
@@ -4192,15 +4209,15 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'vector',
-    sourceId: seededVectors[1]?.id,
-    name: seededVectors[1]?.name,
+    sourceId: seededVectors[1]!.id,
+    name: seededVectors[1]!.name,
   });
   const walkedVectors = await walkCreator((input) =>
     illustratorRouter.createCaller(creatorCtx).list(input),
   );
   check(
     'creator illustrator walk: trashed excluded in SQL',
-    JSON.stringify(walkedVectors) === JSON.stringify([seededVectors[0]?.id, seededVectors[2]?.id]),
+    JSON.stringify(walkedVectors) === JSON.stringify([seededVectors[0]!.id, seededVectors[2]!.id]),
     walkedVectors.join(','),
   );
   const seededScenes = await db
@@ -4217,15 +4234,15 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'blender',
-    sourceId: seededScenes[2]?.id,
-    name: seededScenes[2]?.name,
+    sourceId: seededScenes[2]!.id,
+    name: seededScenes[2]!.name,
   });
   const walkedScenes = await walkCreator((input) =>
     blenderRouter.createCaller(creatorCtx).list(input),
   );
   check(
     'creator blender walk: trashed excluded in SQL',
-    JSON.stringify(walkedScenes) === JSON.stringify([seededScenes[0]?.id, seededScenes[1]?.id]),
+    JSON.stringify(walkedScenes) === JSON.stringify([seededScenes[0]!.id, seededScenes[1]!.id]),
     walkedScenes.join(','),
   );
   // Profiles + database connections (§22): name-ordered keysets.
@@ -4304,7 +4321,9 @@ try {
     const page = await profilesRouter
       .createCaller(creatorCtx)
       .list({ cursor: profileCursor, limit: 2 });
-    walkedProfiles.push(...page.items.map((item) => (item.manifest as { id: string }).id));
+    walkedProfiles.push(
+      ...page.profiles.map((item) => (item as { manifest: { id: string } }).manifest.id),
+    );
     if (!page.nextCursor) break;
     profileCursor = page.nextCursor;
   }
@@ -4319,7 +4338,7 @@ try {
     .list({ limit: profileIds.length });
   check(
     'profiles exact page size closes with null nextCursor',
-    exactProfiles.items.length === profileIds.length && exactProfiles.nextCursor === null,
+    exactProfiles.profiles.length === profileIds.length && exactProfiles.nextCursor === null,
   );
   let malformedProfileCursor = '';
   try {
@@ -4475,11 +4494,26 @@ try {
     'keychain shares item filter applies before paging',
     sharesForItem.items.length === 2 && sharesForItem.nextCursor !== null,
   );
+  const [smokePdfNode] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'smoke.pdf' })
+    .returning();
+  const [otherPdfNode] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'other.pdf' })
+    .returning();
+  const [otherUserPdfNode] = await db
+    .insert(nodes)
+    .values({ ownerId: otherId, kind: 'document', name: 'smoke.pdf' })
+    .returning();
+  if (!smokePdfNode || !otherPdfNode || !otherUserPdfNode)
+    throw new Error('pdf annotation node seed failed');
   const annotationRows = await db
     .insert(pdfAnnotations)
     .values([
       {
         userId,
+        nodeId: smokePdfNode.id,
         fileKey: 'smoke.pdf',
         page: 2,
         type: 'note',
@@ -4488,6 +4522,7 @@ try {
       },
       {
         userId,
+        nodeId: smokePdfNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4496,6 +4531,7 @@ try {
       },
       {
         userId,
+        nodeId: smokePdfNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'highlight',
@@ -4504,6 +4540,7 @@ try {
       },
       {
         userId,
+        nodeId: smokePdfNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',
@@ -4512,6 +4549,7 @@ try {
       },
       {
         userId,
+        nodeId: otherPdfNode.id,
         fileKey: 'other.pdf',
         page: 1,
         type: 'note',
@@ -4520,6 +4558,7 @@ try {
       },
       {
         userId: otherId,
+        nodeId: otherUserPdfNode.id,
         fileKey: 'smoke.pdf',
         page: 1,
         type: 'note',

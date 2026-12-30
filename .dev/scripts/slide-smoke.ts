@@ -1,6 +1,5 @@
-import { autoCorrectText } from '@dockflow/plugin-document/functions/auto-correct-text';
-import { inkToShape } from '@dockflow/plugin-document/functions/ink-to-shape';
 import { replayDurationMs } from '@dockflow/plugin-document/functions/replay-duration-ms';
+import { autoCorrectText } from '@dockflow/plugin-slide/functions/auto-correct-text';
 import JSZip from 'jszip';
 import { alignShapeToSlide } from '../../packages/client/src/lib/align-shape-to-slide';
 import { alignShapes } from '../../packages/client/src/lib/align-shapes';
@@ -25,6 +24,7 @@ import { distributeShapes } from '../../packages/client/src/lib/distribute-shape
 import { exportVideoPlan } from '../../packages/client/src/lib/export-video-plan';
 import { findSlideText } from '../../packages/client/src/lib/find-slide-text';
 import { groupShapes } from '../../packages/client/src/lib/group-shapes';
+import { inkToShape } from '../../packages/client/src/lib/ink-to-shape';
 import { inspectSlideDeck } from '../../packages/client/src/lib/inspect-slide-deck';
 import { jumpToSlideNumber } from '../../packages/client/src/lib/jump-to-slide-number';
 import { lassoSelectIds } from '../../packages/client/src/lib/lasso-select-ids';

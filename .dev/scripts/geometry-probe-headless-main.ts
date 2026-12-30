@@ -26,8 +26,13 @@ export async function main(): Promise<void> {
   mkdirSync(args.screenshotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox'] });
   let failures = 0;
-  const passes: { id: string; seed: string | null; signIn: boolean }[] = [
-    ...args.profiles.map((id) => ({ id, seed: profileSeedSettings(id), signIn: false })),
+  const passes: { id: string; seed: string | null; signIn: boolean; profileId?: string }[] = [
+    ...args.profiles.map((id) => ({
+      id,
+      seed: profileSeedSettings(id),
+      signIn: false,
+      profileId: id,
+    })),
     ...(args.profiles.includes('dockflow')
       ? GEOMETRY_DENSITIES.map((density) => ({
           id: `dockflow-${density}`,
