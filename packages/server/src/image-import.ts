@@ -3,6 +3,11 @@
  * rasterise and transform work happens here; the client only sends
  * bytes or a URL. Placed layers are smart objects: the untransformed
  * source is kept in smartSourcePngBase64 and provenance in `placed`.
+ * Embedded ICC profiles are honoured on place / replace / stack
+ * under the per-mode colour policy or an explicit dialog choice:
+ * stored values decode profile-stripped, then convert into the
+ * document space, or assign/discard over the values, with the
+ * decision recorded in `placed.profileAssumption`.
  */
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -11,6 +16,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { detectFormat } from '@dockflow/client/lib/image-access-formats';
+import {
+  type ColourPolicy,
+  colourPolicyMode,
+  convertRgb,
+  DEFAULT_COLOUR_POLICY,
+  type ProfileOnOpenAction,
+  resolveMismatch,
+  type WorkingSpaceId,
+  workingSpace,
+} from '@dockflow/client/lib/image-colour';
 import {
   classifyBytes,
   classifyDrop,
@@ -39,6 +54,11 @@ import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from 
 import { depth16MasterTiff, type MasterBitDepth, previewPngBase64 } from './image-depth';
 import { decodeRadianceHdr } from './image-exr-hdr';
 import { floatTiff, floatTiffInfo, floatTiffPixels, renderFloatPlaced } from './image-hdr';
+import {
+  type EmbeddedProfile,
+  extractEmbeddedProfileAsync,
+  stripEmbeddedProfile,
+} from './image-icc';
 import { decodeLegacyFormat, isLegacyFormat } from './image-legacy-formats';
 
 const run = promisify(execFile);
@@ -56,6 +76,14 @@ export interface DecodedSource {
   masterBitDepth?: MasterBitDepth | undefined;
   rasteriseNote?: string | undefined;
   embeddedProfile?: string | null | undefined;
+  /** Full embedded-profile record for the honour decision. */
+  profile?: EmbeddedProfile | null | undefined;
+}
+
+export interface ProfileHonourOptions {
+  action?: ProfileOnOpenAction | undefined;
+  policy?: ColourPolicy | undefined;
+  workingSpaceId?: WorkingSpaceId | undefined;
 }
 
 async function rasterisePdf(buffer: Buffer, options: RasteriseOptions): Promise<Buffer> {
@@ -112,6 +140,14 @@ export async function decodeImportSource(
     !needsExternalDecoder(format)
   )
     throw new Error(decision.message);
+  const profile = await extractEmbeddedProfileAsync(format, buffer).catch((error: unknown) => {
+    ignoreCaughtError(
+      'extract embedded profile on import',
+      error,
+      'unreadable profile container is an expected validation outcome',
+    );
+    return null;
+  });
   let png: Buffer;
   let note: string | undefined;
   let floatMaster: Buffer | undefined;
@@ -166,7 +202,11 @@ export async function decodeImportSource(
     }
     note = image.note;
   } else if (needsExternalDecoder(format)) {
-    const decoded = await decodeExternalImage(format, buffer);
+    const rawDecoded = await decodeExternalImage(format, buffer);
+    const decoded =
+      rawDecoded[0] === 0x89 && rawDecoded[1] === 0x50
+        ? stripEmbeddedProfile('png', rawDecoded)
+        : rawDecoded;
     png = await sharp(decoded).ensureAlpha().png().toBuffer();
     const float = floatTiffInfo(decoded);
     if (float?.bitsPerSample === 32 && float?.sampleFormat === 3) {
@@ -189,8 +229,11 @@ export async function decodeImportSource(
           ? '; 16-bit depth preserved as a linear float layer master.'
           : '.');
   } else {
-    png = await sharp(buffer).ensureAlpha().png().toBuffer();
-    const depth16 = await depth16MasterTiff(buffer);
+    // Stored values: strip the profile so libvips does not convert
+    // to sRGB before the honour decision owns conversion.
+    const stored = stripEmbeddedProfile(format, buffer);
+    png = await sharp(stored).ensureAlpha().png().toBuffer();
+    const depth16 = await depth16MasterTiff(stored);
     if (depth16) {
       floatMaster = depth16;
       masterBitDepth = 16;
@@ -223,7 +266,8 @@ export async function decodeImportSource(
     floatTiff: floatMaster,
     masterBitDepth,
     rasteriseNote: note,
-    embeddedProfile: sourceMeta?.icc ? 'embedded-icc' : null,
+    embeddedProfile: profile?.name ?? (sourceMeta?.icc ? 'embedded-icc' : null),
+    profile,
   };
 }
 
@@ -301,6 +345,100 @@ async function placedMasterFields(
   };
 }
 
+/**
+ * Apply the profile decision to a decoded source landing in
+ * `targetSpaceId`: convert / use-embedded rewrite 8-bit pixels from
+ * the recognised embedded space into the target (appearance kept),
+ * assign / discard keep the values. Converting from an
+ * unrecognised profile, or with a float master aboard, refuses by
+ * name. Returns the (possibly converted) source and the recorded
+ * assumption note; untagged sources pass through untouched.
+ */
+export async function honourPlacedSource(
+  source: DecodedSource,
+  targetSpaceId: WorkingSpaceId,
+  options: ProfileHonourOptions = {},
+): Promise<{
+  source: DecodedSource;
+  note: string | undefined;
+  action: ProfileOnOpenAction | null;
+}> {
+  const profile = source.profile;
+  if (!profile?.name) return { source, note: undefined, action: null };
+  const policy = options.policy ?? DEFAULT_COLOUR_POLICY;
+  const resolved = resolveMismatch(
+    policy,
+    colourPolicyMode(profile.colourSpace),
+    profile.name,
+    workingSpace(targetSpaceId).name,
+  );
+  const action: ProfileOnOpenAction =
+    options.action ?? (resolved.action === 'ask' ? 'use-embedded' : resolved.action);
+  const targetName = workingSpace(targetSpaceId).name;
+  if (action === 'assign' || action === 'discard')
+    return {
+      source,
+      action,
+      note:
+        action === 'assign'
+          ? `Working space ${targetName} assigned over embedded ${profile.name}; pixel values unchanged.`
+          : `Embedded profile ${profile.name} discarded; ${targetName} assumed.`,
+    };
+  if (!profile.recognisedSpaceId) {
+    if (action === 'convert')
+      throw new Error(
+        `Convert to working space refused: embedded profile "${profile.name}" is not a ` +
+          'Dockflow-authored matrix profile, so its primaries are unknown. ' +
+          'Use embedded, assign or discard instead.',
+      );
+    return {
+      source,
+      action,
+      note: `Embedded profile ${profile.name} preserved by name; pixels assumed to be in ${targetName} until converted or assigned.`,
+    };
+  }
+  if (profile.recognisedSpaceId === targetSpaceId)
+    return {
+      source,
+      action,
+      note: `Embedded profile ${profile.name} matches the document space.`,
+    };
+  if (source.floatTiff)
+    throw new Error(
+      `Profile conversion refused for ${source.format.toUpperCase()}: the source carries a ` +
+        'float master, and profile conversion runs on 8-bit previews. Assign or discard instead.',
+    );
+  const { data, info } = await sharp(source.png)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const out = Buffer.alloc(data.length);
+  for (let at = 0; at + 3 < data.length; at += 4) {
+    const [r, g, b] = convertRgb(
+      [data[at] ?? 0, data[at + 1] ?? 0, data[at + 2] ?? 0],
+      profile.recognisedSpaceId,
+      targetSpaceId,
+    );
+    out[at] = r;
+    out[at + 1] = g;
+    out[at + 2] = b;
+    out[at + 3] = data[at + 3] ?? 255;
+  }
+  const png = await sharp(out, {
+    raw: { width: info.width, height: info.height, channels: 4 },
+  })
+    .png()
+    .toBuffer();
+  return {
+    source: { ...source, png },
+    action,
+    note:
+      action === 'convert'
+        ? `Converted from ${profile.name} to ${targetName}.`
+        : `Embedded profile ${profile.name} honoured; pixels converted into the document space ${targetName}.`,
+  };
+}
+
 export interface PlaceInput {
   name: string;
   buffer: Buffer;
@@ -309,6 +447,7 @@ export interface PlaceInput {
   transform?: PlaceOptions | undefined;
   rasterise?: RasteriseOptions | undefined;
   profileAssumption?: string | undefined;
+  profile?: ProfileHonourOptions | undefined;
 }
 
 /** Document depth is the deepest master depth it carries. */
@@ -322,7 +461,9 @@ export async function placeIntoDocument(
   doc: ImageDocument,
   input: PlaceInput,
 ): Promise<ImageLayer> {
-  const source = await decodeImportSource(input.name, input.buffer, input.rasterise);
+  const decoded = await decodeImportSource(input.name, input.buffer, input.rasterise);
+  const honoured = await honourPlacedSource(decoded, doc.profile ?? 'srgb', input.profile);
+  const source = honoured.source;
   const rect = placeTransform(source, doc, input.transform);
   const layer: ImageLayer = {
     id: newId(),
@@ -342,7 +483,7 @@ export async function placeIntoDocument(
       sourceHeight: source.height,
       rect,
       rasterise: source.rasteriseNote,
-      profileAssumption: input.profileAssumption,
+      profileAssumption: honoured.note ?? input.profileAssumption,
     },
   };
   raiseBitDepth(doc, layer);
@@ -357,11 +498,14 @@ export async function replacePlacedContents(
   name: string,
   buffer: Buffer,
   rasterise: RasteriseOptions = {},
+  profile: ProfileHonourOptions = {},
 ): Promise<ImageLayer> {
   const layer = doc.layers.find((l) => l.id === layerId);
   if (!layer) throw new Error('Layer not found');
   if (!layer.placed) throw new Error('Layer is not a placed smart object');
-  const source = await decodeImportSource(name, buffer, rasterise);
+  const decoded = await decodeImportSource(name, buffer, rasterise);
+  const honoured = await honourPlacedSource(decoded, doc.profile ?? 'srgb', profile);
+  const source = honoured.source;
   const fields = await placedMasterFields(doc, source, layer.placed.rect);
   layer.pngBase64 = fields.pngBase64;
   layer.floatTiffBase64 = fields.floatTiffBase64;
@@ -370,6 +514,7 @@ export async function replacePlacedContents(
   layer.smartSourcePngBase64 = source.png.toString('base64');
   layer.placed = {
     ...layer.placed,
+    profileAssumption: honoured.note ?? layer.placed.profileAssumption,
     sourceName: name,
     sourceHash: createHash('sha256').update(buffer).digest('hex').slice(0, 16),
     sourceWidth: source.width,
@@ -381,7 +526,11 @@ export async function replacePlacedContents(
 
 export async function loadFilesIntoStack(
   files: { name: string; buffer: Buffer }[],
-  options: { sortByName?: boolean | undefined; smart?: boolean | undefined } = {},
+  options: {
+    sortByName?: boolean | undefined;
+    smart?: boolean | undefined;
+    profile?: ProfileHonourOptions | undefined;
+  } = {},
 ): Promise<ImageDocument> {
   if (files.length === 0) throw new Error('No files to load into a stack');
   if (files.length > 100) throw new Error('Load into stack is capped at 100 files');
@@ -392,19 +541,42 @@ export async function loadFilesIntoStack(
       source: await decodeImportSource(f.name, f.buffer),
     })),
   );
+  const ordered = options.sortByName
+    ? [...decoded].sort((a, b) => a.name.localeCompare(b.name))
+    : decoded;
   const plan = loadStackPlan(
-    decoded.map((d) => ({ name: d.name, width: d.source.width, height: d.source.height })),
+    ordered.map((d) => ({ name: d.name, width: d.source.width, height: d.source.height })),
     options,
   );
   const doc = await createDocument('Loaded stack', plan.canvas.width, plan.canvas.height, {
     background: 'transparent',
   });
+  // Document space: the first tagged file's recognised embedded
+  // space when the decision preserves it, else the working space.
+  // Every file then honours into that space (convert / assign /
+  // discard per policy or explicit dialog choice).
+  const workingSpaceId = options.profile?.workingSpaceId ?? 'srgb';
+  const firstTagged = ordered.find((entry) => entry.source.profile?.name);
+  let documentSpaceId: WorkingSpaceId = workingSpaceId;
+  if (firstTagged?.source.profile?.recognisedSpaceId) {
+    const policy = options.profile?.policy ?? DEFAULT_COLOUR_POLICY;
+    const resolved = resolveMismatch(
+      policy,
+      colourPolicyMode(firstTagged.source.profile.colourSpace),
+      firstTagged.source.profile.name,
+      workingSpace(workingSpaceId).name,
+    );
+    const action =
+      options.profile?.action ?? (resolved.action === 'ask' ? 'use-embedded' : resolved.action);
+    if (action === 'use-embedded') documentSpaceId = firstTagged.source.profile.recognisedSpaceId;
+  }
+  doc.profile = documentSpaceId;
+  if (documentSpaceId !== workingSpaceId)
+    doc.embeddedProfileName = firstTagged?.source.profile?.name ?? undefined;
   doc.layers = [];
-  const ordered = options.sortByName
-    ? [...decoded].sort((a, b) => a.name.localeCompare(b.name))
-    : decoded;
   for (const [i, entry] of ordered.entries()) {
     const planned = plan.layers[i]!;
+    const honoured = await honourPlacedSource(entry.source, documentSpaceId, options.profile);
     doc.layers.push({
       id: newId(),
       name: planned.name,
@@ -412,8 +584,8 @@ export async function loadFilesIntoStack(
       opacity: 1,
       blendMode: 'normal',
       kind: planned.smart ? 'smart' : 'raster',
-      ...(await placedMasterFields(doc, entry.source, planned.rect)),
-      smartSourcePngBase64: planned.smart ? entry.source.png.toString('base64') : undefined,
+      ...(await placedMasterFields(doc, honoured.source, planned.rect)),
+      smartSourcePngBase64: planned.smart ? honoured.source.png.toString('base64') : undefined,
       placed: {
         linked: false,
         sourceName: entry.name,
@@ -421,6 +593,7 @@ export async function loadFilesIntoStack(
         sourceWidth: entry.source.width,
         sourceHeight: entry.source.height,
         rect: planned.rect,
+        profileAssumption: honoured.note,
       },
     });
   }
@@ -508,6 +681,14 @@ export async function pasteClipboard(
     name: 'Pasted layer.png',
     buffer,
     profileAssumption: decision.note,
+    profile: {
+      action:
+        decision.action === 'convert'
+          ? 'convert'
+          : decision.action === 'discard'
+            ? 'discard'
+            : 'assign',
+    },
   });
   return { decision, layer };
 }

@@ -2,33 +2,42 @@
  * DB wiring integration suite (issues #296/#297/#298/#323): nodes
  * backfill, blob upload + GC, idempotency expiry sweep, chat seq
  * legacy backfill, same-transaction audit, JSONB-inside queries,
- * outbox rollback atomicity, concurrent-edit conflict and seq
- * ordering under equal timestamps (database.md §13/§20) — against
+ * outbox rollback atomicity, concurrent-edit conflict, seq
+ * ordering under equal timestamps, partial-unique restore conflict
+ * and EXPLAIN plan assertions on the hot reads (database.md §13/§20) — against
  * real Postgres (DATABASE_URL; CI build shard provides it and `db:push` creates the
  * schema). Every job runs twice where idempotence is the contract.
  *
  * Run: DATABASE_URL=postgres://… bun run .dev/scripts/db-wiring-smoke.ts
  */
-import { mkdtemp, rm } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { Client } from 'pg';
+import sharp from 'sharp';
 import { user } from '../../packages/client/src/db/auth-schema';
 import { getDb } from '../../packages/client/src/db/index';
 import {
   agentMessages,
   auditEvents,
   blobs,
+  clipboardItems,
   conversations,
   diagrams,
   documentStates,
   fileVersions,
   idempotencyKeys,
+  jobs,
+  mcpTokens,
+  mediaDerivatives,
   musicPlaylistItems,
   musicPlaylists,
   musicTracks,
   nodes,
   outboxEvents,
+  searchChunks,
   sheetWorkbooks,
   workspaceMembers,
   workspaces,
@@ -36,13 +45,31 @@ import {
 import { allocateAgentSeqs, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
 import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
 import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
+import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
 import { LocalBlobStore, sha256Hex } from '../../packages/server/src/blob-store';
 import { runBlobGc, uploadBlob } from '../../packages/server/src/blob-upload';
+import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
+import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
+import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
+import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
+import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';
+import { completeJob } from '../../packages/server/src/jobs/complete-job';
+import { createJobsStore } from '../../packages/server/src/jobs/create-jobs-store';
+import { enqueueAccountErasure } from '../../packages/server/src/jobs/enqueue-account-erasure';
+import { enqueueJob } from '../../packages/server/src/jobs/enqueue-job';
+import { enqueueMediaDerivative } from '../../packages/server/src/jobs/enqueue-media-derivative';
+import { enqueueWorkspaceErasure } from '../../packages/server/src/jobs/enqueue-workspace-erasure';
+import { enqueueWorkspaceExport } from '../../packages/server/src/jobs/enqueue-workspace-export';
+import { failJob } from '../../packages/server/src/jobs/fail-job';
+import { runJobsOnce } from '../../packages/server/src/jobs/run-jobs-once';
 import { syncMusicPlaylistItems } from '../../packages/server/src/music/sync-music-playlist-items';
 import { backfillNodes, legacyNodeId } from '../../packages/server/src/nodes-backfill';
 import { listNodeAncestors, listNodeSubtree, moveNode } from '../../packages/server/src/nodes-tree';
+import { listOutboxAfter } from '../../packages/server/src/outbox-relay';
+import { ensurePersonalWorkspaceId } from '../../packages/server/src/personal-workspace';
 import { replaceSearchChunks, searchProjection } from '../../packages/server/src/search-projection';
+import { ensureUserWorkspace } from '../../packages/server/src/user-workspace-data';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {
@@ -66,6 +93,7 @@ const otherId = `dbwiring-other-${suffix}`;
 const blobRoot = await mkdtemp(path.join(tmpdir(), 'dockflow-db-wiring-'));
 const store = new LocalBlobStore(blobRoot);
 const createdShas: string[] = [];
+let smokeWorkspaceId: string | null = null;
 
 try {
   await db.insert(user).values([
@@ -77,11 +105,89 @@ try {
     .values({ ownerId: userId, name: 'Wiring', slug: `wiring-${suffix}` })
     .returning();
   if (!workspace) throw new Error('workspace seed failed');
+  smokeWorkspaceId = workspace.id;
   await db.insert(workspaceMembers).values({
     workspaceId: workspace.id,
     userId,
     role: 'owner',
   });
+
+  // --- Workspace shape (database.md §23): live-DB verification -------
+  // kind defaults to shared, storage_bytes to 0; the CHECKs and the
+  // one-live-personal / owner-slug uniques refuse bad rows in
+  // Postgres itself, not just in TypeScript.
+  check(
+    'workspace defaults: kind=shared, storage_bytes=0',
+    workspace.kind === 'shared' && workspace.storageBytes === 0,
+    `${workspace.kind}/${workspace.storageBytes}`,
+  );
+  const refused = async (name: string, attempt: () => Promise<unknown>) => {
+    let threw = false;
+    try {
+      await attempt();
+    } catch {
+      threw = true;
+    }
+    check(name, threw);
+  };
+  await refused('workspace kind outside personal|shared is refused', () =>
+    db.insert(workspaces).values({
+      ownerId: userId,
+      name: 'Bad kind',
+      slug: `bad-kind-${suffix}`,
+      kind: 'team',
+    }),
+  );
+  await refused('negative storage_bytes is refused', () =>
+    db.insert(workspaces).values({
+      ownerId: userId,
+      name: 'Bad storage',
+      slug: `bad-storage-${suffix}`,
+      storageBytes: -1,
+    }),
+  );
+  await refused('non-kebab slug is refused', () =>
+    db.insert(workspaces).values({ ownerId: userId, name: 'Bad slug', slug: 'Bad Slug!' }),
+  );
+  await refused('duplicate owner slug is refused', () =>
+    db.insert(workspaces).values({ ownerId: userId, name: 'Dupe', slug: workspace.slug }),
+  );
+  await refused('member role outside owner|admin|member is refused', () =>
+    db
+      .insert(workspaceMembers)
+      .values({ workspaceId: workspace.id, userId: otherId, role: 'root' }),
+  );
+  const personalId = await ensurePersonalWorkspaceId(db, userId);
+  const personalAgain = await ensurePersonalWorkspaceId(db, userId);
+  const [personal] = await db.select().from(workspaces).where(eq(workspaces.id, personalId));
+  check(
+    'personal workspace ensured once, kind=personal, owner member enrolled',
+    personalId === personalAgain && personal?.kind === 'personal' && personal?.ownerId === userId,
+  );
+  await refused('second live personal workspace for one owner is refused', () =>
+    db.insert(workspaces).values({
+      ownerId: userId,
+      name: 'Personal 2',
+      slug: `personal-2-${suffix}`,
+      kind: 'personal',
+    }),
+  );
+  const [throwaway] = await db
+    .insert(workspaces)
+    .values({ ownerId: userId, name: 'Throwaway', slug: `throwaway-${suffix}` })
+    .returning();
+  if (!throwaway) throw new Error('throwaway workspace seed failed');
+  await db.insert(workspaceMembers).values({
+    workspaceId: throwaway.id,
+    userId: otherId,
+    role: 'member',
+  });
+  await db.delete(workspaces).where(eq(workspaces.id, throwaway.id));
+  const orphanMembers = await db
+    .select()
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.workspaceId, throwaway.id));
+  check('deleting a workspace cascades its members', orphanMembers.length === 0);
 
   // --- Nodes backfill (33): existing doc types, idempotent -----------
   const [diagram] = await db
@@ -129,8 +235,10 @@ try {
   });
   createdShas.push(upload1.sha256);
   check(
-    'upload creates file node at version 1',
-    upload1.versionNo === 1 && upload1.sizeBytes === bytes.byteLength,
+    'upload creates file node at version 1 and queues no derivative for text',
+    upload1.versionNo === 1 &&
+      upload1.sizeBytes === bytes.byteLength &&
+      upload1.derivativeJobs.length === 0,
   );
   const upload2 = await uploadBlob(db, store, {
     userId,
@@ -211,6 +319,7 @@ try {
   const now = new Date();
   await db.insert(idempotencyKeys).values([
     {
+      workspaceId: personalId,
       actorId: userId,
       key: `expired-${suffix}`,
       requestHash: 'a'.repeat(64),
@@ -220,6 +329,7 @@ try {
       expiresAt: new Date(now.getTime() - 60_000),
     },
     {
+      workspaceId: personalId,
       actorId: userId,
       key: `live-${suffix}`,
       requestHash: 'b'.repeat(64),
@@ -578,6 +688,1276 @@ try {
       leafMove.version === 2 &&
       subtreeAfterMove.map((row) => row.id).join(',') === `${treeRootId},${treeChildId}`,
   );
+  // --- Search projection shape (database.md §1/§23): node FK, trgm --
+  // search_chunks carries a real node_id FK (cascade on purge), the
+  // pg_trgm title index and the generated weighted tsvector; the
+  // entity_type/entity_id columns remain the projection key until
+  // every entity is node-backed.
+  const [searchNode] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'Searchable' })
+    .returning();
+  if (!searchNode) throw new Error('search node seed failed');
+  await db.insert(searchChunks).values([
+    {
+      userId,
+      workspaceId: workspace.id,
+      nodeId: searchNode.id,
+      entityType: 'document',
+      entityId: searchNode.id,
+      chunkIndex: 0,
+      title: 'quixotic title',
+      body: 'plain body words',
+    },
+    {
+      userId,
+      workspaceId: workspace.id,
+      entityType: 'document',
+      entityId: `body-${suffix}`,
+      chunkIndex: 0,
+      title: 'plain heading',
+      body: 'quixotic body words',
+    },
+  ]);
+  const ranked = await db.execute<{ entity_id: string; rank: number }>(sql`
+    select entity_id, ts_rank(search_vector, plainto_tsquery('simple', 'quixotic')) as rank
+      from search_chunks
+     where user_id = ${userId}
+       and search_vector @@ plainto_tsquery('simple', 'quixotic')
+     order by rank desc`);
+  check(
+    'search weighted tsvector ranks title (A) above body (B)',
+    ranked.rows.length === 2 && ranked.rows[0]?.entity_id === searchNode.id,
+    ranked.rows.map((row) => `${row.entity_id}:${row.rank}`).join(','),
+  );
+  const trgm = await db.execute<{ indexname: string }>(sql`
+    select indexname from pg_indexes
+     where tablename = 'search_chunks' and indexdef like '%gin_trgm_ops%'`);
+  check('search pg_trgm title index exists', trgm.rows.length === 1, trgm.rows[0]?.indexname);
+  await refused('search chunk with unknown node_id is refused by the FK', () =>
+    db.insert(searchChunks).values({
+      userId,
+      workspaceId: workspace.id,
+      nodeId: '01900000-0000-7000-8000-000000000000',
+      entityType: 'document',
+      entityId: `ghost-${suffix}`,
+      chunkIndex: 0,
+      title: 'ghost',
+      body: 'ghost body',
+    }),
+  );
+  await db.delete(nodes).where(eq(nodes.id, searchNode.id));
+  const cascaded = await db
+    .select({ id: searchChunks.id })
+    .from(searchChunks)
+    .where(eq(searchChunks.nodeId, searchNode.id));
+  check('purging a node cascades its search chunks', cascaded.length === 0);
+
+  // --- Search permission filtering + soft-delete purge (§20) --------
+  // The body chunk above is still indexed for userId; the same query
+  // scoped to another user must return nothing (permission filter is
+  // the user/workspace scope on every search read).
+  const foreignHits = await db.execute<{ n: number }>(sql`
+    select count(*)::int as n from search_chunks
+     where user_id = ${otherId}
+       and search_vector @@ plainto_tsquery('simple', 'quixotic')`);
+  check(
+    'search scoped to another user returns no chunks',
+    foreignHits.rows[0]?.n === 0,
+    `${foreignHits.rows[0]?.n}`,
+  );
+  const [trashNode] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'document', name: 'TrashMe' })
+    .returning();
+  if (!trashNode) throw new Error('trash node seed failed');
+  await db.insert(searchChunks).values({
+    userId,
+    workspaceId: workspace.id,
+    nodeId: trashNode.id,
+    entityType: 'document',
+    entityId: trashNode.id,
+    chunkIndex: 0,
+    title: 'trashme chunk',
+    body: 'trashme body',
+  });
+  await db.update(nodes).set({ deletedAt: new Date() }).where(eq(nodes.id, trashNode.id));
+  const liveAfterTrash = await db
+    .select({ id: nodes.id })
+    .from(nodes)
+    .where(and(eq(nodes.id, trashNode.id), isNull(nodes.deletedAt)));
+  const trashedRow = await db
+    .select({ id: nodes.id })
+    .from(nodes)
+    .where(eq(nodes.id, trashNode.id));
+  check(
+    'soft-deleted node leaves live reads but stays restorable',
+    liveAfterTrash.length === 0 && trashedRow.length === 1,
+  );
+  await db.update(nodes).set({ deletedAt: null }).where(eq(nodes.id, trashNode.id));
+  const restored = await db
+    .select({ id: nodes.id })
+    .from(nodes)
+    .where(and(eq(nodes.id, trashNode.id), isNull(nodes.deletedAt)));
+  check('restored node returns to live reads', restored.length === 1);
+  await db.delete(nodes).where(eq(nodes.id, trashNode.id));
+  const purgeChunks = await db
+    .select({ id: searchChunks.id })
+    .from(searchChunks)
+    .where(eq(searchChunks.nodeId, trashNode.id));
+  check('purge after trash removes node and its search chunks', purgeChunks.length === 0);
+
+  // --- LISTEN/NOTIFY wake-up + cursor catch-up (§22) ----------------
+  // Dedicated direct connection LISTENs; the outbox writer pokes in
+  // its transaction (topic only, <8KB guard), a rolled-back write
+  // pokes nobody, and listOutboxAfter catches up by id cursor.
+  const listener = new Client({ connectionString: process.env.DATABASE_URL });
+  await listener.connect();
+  try {
+    const pokes: string[] = [];
+    listener.on('notification', (msg) => {
+      if (msg.channel === 'dockflow_outbox') pokes.push(msg.payload ?? '');
+    });
+    await listener.query('listen dockflow_outbox');
+    const pokeTopic = `db-wiring.poke-${suffix}`;
+    await db.transaction(async (tx) => {
+      await writeAuditAndOutbox(tx, {
+        userId,
+        actorType: 'system',
+        action: pokeTopic,
+        topic: pokeTopic,
+        payload: { suffix },
+      });
+    });
+    const deadline = Date.now() + 5000;
+    while (!pokes.includes(pokeTopic) && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    check(
+      'committed outbox write pokes LISTEN with the topic only',
+      pokes.includes(pokeTopic) && pokes.every((poke) => poke.length < 8000),
+      pokes.join(','),
+    );
+    const [pokeRow] = await db
+      .select({ id: outboxEvents.id })
+      .from(outboxEvents)
+      .where(eq(outboxEvents.topic, pokeTopic));
+    if (!pokeRow) throw new Error('poke outbox row missing');
+    const caughtUp = await listOutboxAfter(db, { afterId: pokeRow.id - 1, limit: 1, userId });
+    check(
+      'cursor catch-up returns the poked event by id keyset',
+      caughtUp.events[0]?.id === pokeRow.id && caughtUp.nextCursor === pokeRow.id,
+      `${caughtUp.events[0]?.id}/${caughtUp.nextCursor}`,
+    );
+    const drained = await listOutboxAfter(db, { afterId: pokeRow.id, limit: 100, userId });
+    check(
+      'cursor past the last event is caught up (null nextCursor)',
+      drained.events.every((event) => event.id > pokeRow.id) && drained.nextCursor === null,
+    );
+  } finally {
+    await listener.end().catch(() => undefined);
+  }
+
+  // --- Constraint suite (§20): partial-unique restore conflict -----
+  // One live personal workspace per owner is a partial unique index
+  // (kind='personal' and deleted_at is null): trashing frees the
+  // slot, a second personal takes it, and restoring the first must
+  // be refused by Postgres instead of leaving two live personals.
+  const restoreOwnerId = `dbwiring-restore-${suffix}`;
+  await db.insert(user).values({
+    id: restoreOwnerId,
+    name: 'DB Restore',
+    email: `${restoreOwnerId}@test.invalid`,
+    emailVerified: true,
+  });
+  const [personalA] = await db
+    .insert(workspaces)
+    .values({
+      ownerId: restoreOwnerId,
+      name: 'Personal A',
+      slug: `personal-a-${suffix}`,
+      kind: 'personal',
+    })
+    .returning();
+  if (!personalA) throw new Error('personal workspace seed failed');
+  await db.update(workspaces).set({ deletedAt: new Date() }).where(eq(workspaces.id, personalA.id));
+  const [personalB] = await db
+    .insert(workspaces)
+    .values({
+      ownerId: restoreOwnerId,
+      name: 'Personal B',
+      slug: `personal-b-${suffix}`,
+      kind: 'personal',
+    })
+    .returning();
+  if (!personalB) throw new Error('replacement personal workspace seed failed');
+  await refused('restoring a trashed personal workspace over a live one is refused', () =>
+    db.update(workspaces).set({ deletedAt: null }).where(eq(workspaces.id, personalA.id)),
+  );
+  const livePersonals = await db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(
+      and(
+        eq(workspaces.ownerId, restoreOwnerId),
+        eq(workspaces.kind, 'personal'),
+        isNull(workspaces.deletedAt),
+      ),
+    );
+  check(
+    'exactly one live personal workspace survives the refused restore',
+    livePersonals.length === 1 && livePersonals[0]?.id === personalB.id,
+  );
+  await db.delete(workspaces).where(eq(workspaces.id, personalA.id));
+  await db.delete(workspaces).where(eq(workspaces.id, personalB.id));
+  await db.delete(user).where(eq(user.id, restoreOwnerId));
+
+  // --- Query-plan assertions (§20): hot paths stay indexed ----------
+  // Seed decoy volume across 40 owners so the planner has a real
+  // choice, ANALYZE, then EXPLAIN the four hot reads exactly as the
+  // server issues them (folder list, chat history keyset page,
+  // conversation sidebar, ranked search). Each must come back as an
+  // index scan with no sequential scan on its table; each read is a
+  // single statement returning one page, so there is no N+1 shape
+  // to regress into. This smoke runs in verify's build shard, so a
+  // dropped index or a predicate change that defeats one fails CI.
+  const decoyPrefix = `plan-${suffix}-`;
+  await db.execute(sql`
+    insert into "user" (id, name, email, email_verified)
+    select ${decoyPrefix} || g, 'Plan decoy', ${decoyPrefix} || g || '@test.invalid', true
+      from generate_series(1, 40) g`);
+  const [planFolder] = await db
+    .insert(nodes)
+    .values({ ownerId: userId, workspaceId: workspace.id, kind: 'folder', name: 'PlanFolder' })
+    .returning();
+  if (!planFolder) throw new Error('plan folder seed failed');
+  await db.execute(sql`
+    insert into nodes (id, owner_id, workspace_id, parent_id, kind, name, updated_at)
+    select md5(${suffix} || '-node-' || g)::uuid,
+           case when g <= 100 then ${userId} else ${decoyPrefix} || (1 + g % 40) end,
+           ${workspace.id}::uuid,
+           case when g <= 100 then ${planFolder.id}::uuid else null end,
+           'document', 'plan-node-' || g, now() - (g || ' seconds')::interval
+      from generate_series(1, 30000) g`);
+  await db.execute(sql`
+    with convs as (
+      insert into conversations (user_id, workspace_id, title, kind, updated_at)
+      select case when g <= 100 then ${userId} else ${decoyPrefix} || (1 + g % 40) end,
+             ${workspace.id}::uuid, 'plan-conv-' || g, 'chat',
+             now() - (g || ' seconds')::interval
+        from generate_series(1, 20000) g
+      returning id
+    )
+    insert into chat_messages (conversation_id, seq, role, parts)
+    select id, s, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+      from convs cross join generate_series(1, 2) s`);
+  await db.execute(sql`
+    insert into chat_messages (conversation_id, seq, role, parts)
+    select ${conversation.id}, 1000 + g, 'user', '[{"type":"text","text":"plan"}]'::jsonb
+      from generate_series(1, 2000) g`);
+  await db.execute(sql`
+    insert into search_chunks (user_id, workspace_id, entity_type, entity_id, chunk_index, title, body)
+    select case when g <= 5 then ${userId} else ${decoyPrefix} || (1 + g % 40) end,
+           ${workspace.id}::uuid, 'document', ${suffix} || '-chunk-' || g, 0,
+           'plan chunk ' || g,
+           case when g <= 5 then 'planprobe rare term' else 'ordinary filler words' end
+      from generate_series(1, 30000) g`);
+  await db.execute(sql`analyze nodes, conversations, chat_messages, search_chunks`);
+
+  type PlanNode = {
+    'Node Type': string;
+    'Relation Name'?: string;
+    'Index Name'?: string;
+    Plans?: PlanNode[];
+  };
+  const flattenPlan = (node: PlanNode, out: PlanNode[] = []): PlanNode[] => {
+    out.push(node);
+    for (const child of node.Plans ?? []) flattenPlan(child, out);
+    return out;
+  };
+  const explainIndexed = async (name: string, relation: string, query: ReturnType<typeof sql>) => {
+    const result = await db.execute<{ 'QUERY PLAN': Array<{ Plan: PlanNode }> }>(
+      sql`explain (format json) ${query}`,
+    );
+    const plan = result.rows[0]?.['QUERY PLAN']?.[0]?.Plan;
+    const flat = plan ? flattenPlan(plan) : [];
+    const seqScan = flat.some(
+      (node) => node['Node Type'] === 'Seq Scan' && node['Relation Name'] === relation,
+    );
+    const indexes = flat
+      .filter((node) => node['Node Type'].includes('Index Scan'))
+      .map((node) => node['Index Name'] ?? node['Node Type']);
+    check(name, !seqScan && indexes.length > 0, indexes.join(',') || 'no index scan');
+  };
+  await explainIndexed(
+    'folder list plan is an index scan, no seq scan on nodes',
+    'nodes',
+    sql`select id, name, updated_at from nodes
+         where owner_id = ${userId} and parent_id = ${planFolder.id}::uuid
+           and deleted_at is null
+         order by updated_at desc limit 50`,
+  );
+  await explainIndexed(
+    'chat history keyset page plan is an index scan, no seq scan on chat_messages',
+    'chat_messages',
+    sql`select id, seq, role, parts from chat_messages
+         where conversation_id = ${conversation.id} and seq < 3000
+         order by seq desc limit 50`,
+  );
+  await explainIndexed(
+    'conversation sidebar plan is an index scan, no seq scan on conversations',
+    'conversations',
+    sql`select id, title, updated_at from conversations
+         where user_id = ${userId} and deleted_at is null
+         order by updated_at desc, id desc limit 50`,
+  );
+  await explainIndexed(
+    'ranked search plan is an index scan, no seq scan on search_chunks',
+    'search_chunks',
+    sql`select entity_id,
+               ts_rank(search_vector, websearch_to_tsquery('simple', 'planprobe')) as rank
+          from search_chunks
+         where user_id = ${userId}
+           and search_vector @@ websearch_to_tsquery('simple', 'planprobe')
+         order by rank desc limit 20`,
+  );
+  await db.execute(sql`delete from "user" where id like ${`${decoyPrefix}%`}`);
+
+  // --- Job queue (database.md §1/§19/§23): dedupe, claim, settle ----
+  const jobKind = `smoke-job-${suffix}`;
+  const firstJob = await enqueueJob(db, {
+    kind: jobKind,
+    workspaceId: workspace.id,
+    userId,
+    dedupeKey: `smoke-dedupe-${suffix}`,
+    payload: { nodeId: 'n1', apiKey: 'must-not-store' },
+    maxAttempts: 2,
+  });
+  const twin = await enqueueJob(db, {
+    kind: jobKind,
+    workspaceId: workspace.id,
+    userId,
+    dedupeKey: `smoke-dedupe-${suffix}`,
+    payload: { nodeId: 'n2' },
+  });
+  const [storedJob] = await db.select().from(jobs).where(eq(jobs.id, firstJob.id));
+  check(
+    'job enqueue dedupes on the active key and redacts secret payload keys',
+    !firstJob.deduped &&
+      twin.deduped &&
+      twin.id === firstJob.id &&
+      (storedJob?.payload as Record<string, unknown>)?.apiKey === '[redacted]',
+    `id=${firstJob.id} twin=${twin.id}`,
+  );
+  const otherJob = await enqueueJob(db, { kind: jobKind, userId, payload: { nodeId: 'n3' } });
+  const unregistered = await enqueueJob(db, { kind: `${jobKind}-unregistered`, userId });
+  const [claimA, claimB] = await Promise.all([
+    claimJobs(db, { workerId: 'smoke-a', kinds: [jobKind], batchSize: 1 }),
+    claimJobs(db, { workerId: 'smoke-b', kinds: [jobKind], batchSize: 1 }),
+  ]);
+  const claimedIds = [...claimA, ...claimB].map((job) => job.id);
+  check(
+    'concurrent workers partition due jobs and skip unregistered kinds',
+    claimedIds.length === 2 &&
+      new Set(claimedIds).size === 2 &&
+      claimedIds.includes(firstJob.id) &&
+      claimedIds.includes(otherJob.id) &&
+      !claimedIds.includes(unregistered.id),
+    `claimed=${claimedIds.join(',')}`,
+  );
+  const holderOfFirst = claimA.some((job) => job.id === firstJob.id) ? 'smoke-a' : 'smoke-b';
+  const stranger = holderOfFirst === 'smoke-a' ? 'smoke-b' : 'smoke-a';
+  check(
+    'only the lease holder settles a job',
+    !(await completeJob(db, { jobId: firstJob.id, workerId: stranger })),
+  );
+  const failedOnce = await failJob(db, {
+    jobId: firstJob.id,
+    workerId: holderOfFirst,
+    error: 'smoke transient failure',
+  });
+  const [afterFail] = await db.select().from(jobs).where(eq(jobs.id, firstJob.id));
+  check(
+    'failed job retries with backoff while attempts remain',
+    failedOnce === 'pending' &&
+      afterFail?.status === 'pending' &&
+      afterFail.attempts === 1 &&
+      (afterFail.runAt?.getTime() ?? 0) > Date.now(),
+    `runAt=${afterFail?.runAt?.toISOString()}`,
+  );
+  await db
+    .update(jobs)
+    .set({ runAt: new Date(Date.now() - 1000) })
+    .where(eq(jobs.id, firstJob.id));
+  const [reclaimed] = await claimJobs(db, {
+    workerId: 'smoke-c',
+    kinds: [jobKind],
+    batchSize: 1,
+  });
+  const deadStatus = await failJob(db, {
+    jobId: firstJob.id,
+    workerId: 'smoke-c',
+    error: 'smoke final failure',
+  });
+  const [deadJob] = await db.select().from(jobs).where(eq(jobs.id, firstJob.id));
+  check(
+    'job dead-letters when the attempt budget is spent, error kept',
+    reclaimed?.id === firstJob.id &&
+      reclaimed.attempts === 2 &&
+      deadStatus === 'dead_letter' &&
+      deadJob?.status === 'dead_letter' &&
+      deadJob.lastError === 'smoke final failure' &&
+      deadJob.deadLetteredAt !== null,
+  );
+  const reenqueued = await enqueueJob(db, {
+    kind: jobKind,
+    userId,
+    dedupeKey: `smoke-dedupe-${suffix}`,
+  });
+  check(
+    'dedupe key frees after dead-letter so the logical job can re-enqueue',
+    !reenqueued.deduped && reenqueued.id !== firstJob.id,
+    `new=${reenqueued.id}`,
+  );
+  await db
+    .update(jobs)
+    .set({ leaseExpiresAt: new Date(Date.now() - 1000) })
+    .where(eq(jobs.id, otherJob.id));
+  const reclaimBatch = await claimJobs(db, {
+    workerId: 'smoke-d',
+    kinds: [jobKind],
+    batchSize: 5,
+  });
+  const leaseReclaim = reclaimBatch.find((job) => job.id === otherJob.id);
+  check(
+    'expired lease reclaims a crashed worker job',
+    leaseReclaim?.attempts === 2,
+    `claimed=${reclaimBatch.map((job) => job.id).join(',')}`,
+  );
+  await completeJob(db, { jobId: otherJob.id, workerId: 'smoke-d' });
+
+  // --- Jobs worker + built-in handlers (database.md §2/§9/§15) -----
+  const workerContext = { db, blobStore: store };
+  const runWorker = () =>
+    runJobsOnce(createJobsStore(db), builtInJobHandlers, {
+      workerId: 'smoke-worker',
+      context: workerContext,
+    });
+  const exportJob = await enqueueWorkspaceExport(db, { workspaceId: workspace.id, userId });
+  const exportTwin = await enqueueWorkspaceExport(db, { workspaceId: workspace.id, userId });
+  const exportRun = await runWorker();
+  const [exportJobRow] = await db.select().from(jobs).where(eq(jobs.id, exportJob.id));
+  const [exportAudit] = await db
+    .select()
+    .from(auditEvents)
+    .where(and(eq(auditEvents.action, 'workspace.exported'), eq(auditEvents.userId, userId)))
+    .orderBy(asc(auditEvents.id));
+  const exportMeta = (exportAudit?.metadata ?? {}) as Record<string, unknown>;
+  const exportSha = typeof exportMeta.blobSha === 'string' ? exportMeta.blobSha : '';
+  if (exportSha) createdShas.push(exportSha);
+  const artefact = exportSha
+    ? (JSON.parse(new TextDecoder().decode(await store.get(exportSha))) as {
+        workspaceId?: string;
+        tables?: Record<string, unknown>;
+        // biome-ignore lint/style/useNamingConvention: manifest rows carry SQL column names
+        blobs?: { sha256?: string; object_prefix?: string }[];
+        blobsTruncated?: boolean;
+        objects?: {
+          sha256?: string;
+          objectPrefix?: string;
+          dataBase64?: string | null;
+          omittedReason?: string | null;
+        }[];
+      })
+    : null;
+  const exportedObject = artefact?.objects?.find((object) => object.sha256 === upload1.sha256);
+  check(
+    'worker runs workspace export job to a content-addressed artefact, deduped enqueue',
+    exportTwin.deduped &&
+      exportTwin.id === exportJob.id &&
+      exportRun.completed >= 1 &&
+      exportJobRow?.status === 'completed' &&
+      artefact?.workspaceId === workspace.id &&
+      Object.keys(artefact?.tables ?? {}).length > 0 &&
+      Array.isArray(artefact?.blobs) &&
+      artefact?.blobsTruncated === false &&
+      artefact.blobs.some(
+        (blob) =>
+          blob.sha256 === upload1.sha256 &&
+          blob.object_prefix === `${upload1.sha256.slice(0, 2)}/${upload1.sha256.slice(2, 4)}/`,
+      ) &&
+      exportedObject?.objectPrefix ===
+        `${upload1.sha256.slice(0, 2)}/${upload1.sha256.slice(2, 4)}/` &&
+      exportedObject?.omittedReason === null &&
+      Buffer.from(exportedObject?.dataBase64 ?? '', 'base64').toString() ===
+        `hello blobs ${suffix}` &&
+      Number(exportMeta.objectsIncluded) >= 1 &&
+      exportMeta.objectsOmitted === 0,
+    `job=${exportJob.id} sha=${exportSha.slice(0, 12)} tables=${Object.keys(artefact?.tables ?? {}).length} objects=${exportMeta.objectsIncluded}/${exportMeta.objectsOmitted}`,
+  );
+
+  const pngBytes = new Uint8Array(
+    await sharp({
+      create: { width: 64, height: 32, channels: 3, background: { r: 90, g: 30, b: 120 } },
+    })
+      .png()
+      .toBuffer(),
+  );
+  const imageUpload = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'smoke.png',
+    contentType: 'image/png',
+    bytes: pngBytes,
+  });
+  createdShas.push(imageUpload.sha256);
+  const derivativeJob = await enqueueMediaDerivative(db, {
+    nodeId: imageUpload.nodeId,
+    workspaceId: workspace.id,
+    userId,
+    sourceSha: imageUpload.sha256,
+    derivativeKind: 'thumbnail',
+  });
+  await runWorker();
+  const derivativeRows = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, imageUpload.nodeId));
+  const derivative = derivativeRows[0];
+  if (derivative) createdShas.push(derivative.blobSha);
+  const derivativeBytes = derivative ? await store.get(derivative.blobSha) : new Uint8Array();
+  const derivativeMeta = (derivative?.metadata ?? {}) as Record<string, unknown>;
+  const derivativeAgain = await enqueueMediaDerivative(db, {
+    nodeId: imageUpload.nodeId,
+    workspaceId: workspace.id,
+    userId,
+    sourceSha: imageUpload.sha256,
+    derivativeKind: 'thumbnail',
+  });
+  await runWorker();
+  const derivativeRowsAfter = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, imageUpload.nodeId));
+  const [derivativeAgainRow] = await db.select().from(jobs).where(eq(jobs.id, derivativeAgain.id));
+  check(
+    'image upload queues its thumbnail job in the upload transaction, manual enqueue dedupes',
+    imageUpload.derivativeJobs.length === 1 &&
+      imageUpload.derivativeJobs[0]?.kind === 'thumbnail' &&
+      derivativeJob.deduped &&
+      derivativeJob.id === imageUpload.derivativeJobs[0]?.jobId,
+    `job=${imageUpload.derivativeJobs[0]?.jobId}`,
+  );
+  check(
+    'worker produces thumbnail derivative blob, re-run is an idempotent no-op',
+    derivativeRows.length === 1 &&
+      derivative?.kind === 'thumbnail' &&
+      derivative.recipeVersion === 1 &&
+      derivativeMeta.width === 64 &&
+      derivativeMeta.sourceSha === imageUpload.sha256 &&
+      new TextDecoder().decode(derivativeBytes.slice(0, 4)) === 'RIFF' &&
+      derivativeRowsAfter.length === 1 &&
+      derivativeAgainRow?.status === 'completed',
+    `job=${derivativeJob.id} derivative=${derivative?.blobSha.slice(0, 12)}`,
+  );
+
+  // --- Upload-flow derivatives: version refresh, waveform, proxy ---
+  const pngBytesV2 = new Uint8Array(
+    await sharp({
+      create: { width: 32, height: 32, channels: 3, background: { r: 10, g: 160, b: 40 } },
+    })
+      .png()
+      .toBuffer(),
+  );
+  const imageUploadV2 = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    nodeId: imageUpload.nodeId,
+    name: 'smoke.png',
+    contentType: 'image/png',
+    bytes: pngBytesV2,
+  });
+  createdShas.push(imageUploadV2.sha256);
+  await runWorker();
+  const refreshedRows = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, imageUpload.nodeId));
+  const refreshed = refreshedRows[0];
+  if (refreshed) createdShas.push(refreshed.blobSha);
+  const refreshedMeta = (refreshed?.metadata ?? {}) as Record<string, unknown>;
+  check(
+    'new node version queues a refresh and the thumbnail follows the new source',
+    imageUploadV2.versionNo === 2 &&
+      imageUploadV2.derivativeJobs.length === 1 &&
+      !imageUploadV2.derivativeJobs[0]?.deduped &&
+      refreshedRows.length === 1 &&
+      refreshedMeta.sourceSha === imageUploadV2.sha256 &&
+      refreshedMeta.width === 32,
+    `job=${imageUploadV2.derivativeJobs[0]?.jobId} source=${String(refreshedMeta.sourceSha).slice(0, 12)}`,
+  );
+
+  const wavSampleRate = 16_000;
+  const wavBytes = new Uint8Array(44 + wavSampleRate * 2);
+  {
+    const view = new DataView(wavBytes.buffer);
+    const ascii = (offset: number, text: string) => {
+      for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
+    };
+    ascii(0, 'RIFF');
+    view.setUint32(4, 36 + wavSampleRate * 2, true);
+    ascii(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, wavSampleRate, true);
+    view.setUint32(28, wavSampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    ascii(36, 'data');
+    view.setUint32(40, wavSampleRate * 2, true);
+    for (let i = 0; i < wavSampleRate; i++) {
+      view.setInt16(
+        44 + i * 2,
+        Math.round(Math.sin((2 * Math.PI * 440 * i) / wavSampleRate) * 20_000),
+        true,
+      );
+    }
+  }
+  const audioUpload = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'smoke.wav',
+    contentType: 'audio/wav',
+    bytes: wavBytes,
+  });
+  createdShas.push(audioUpload.sha256);
+  await runWorker();
+  const waveformRows = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, audioUpload.nodeId));
+  const waveform = waveformRows[0];
+  if (waveform) createdShas.push(waveform.blobSha);
+  const waveformJson = waveform
+    ? (JSON.parse(new TextDecoder().decode(await store.get(waveform.blobSha))) as {
+        buckets?: number;
+        peaks?: number[];
+      })
+    : null;
+  const [waveformJobRow] = audioUpload.derivativeJobs[0]
+    ? await db.select().from(jobs).where(eq(jobs.id, audioUpload.derivativeJobs[0].jobId))
+    : [];
+  check(
+    'audio upload queues waveform job and worker stores 240-peak JSON derivative',
+    audioUpload.derivativeJobs.length === 1 &&
+      audioUpload.derivativeJobs[0]?.kind === 'waveform' &&
+      waveformJobRow?.status === 'completed' &&
+      waveformRows.length === 1 &&
+      waveform?.kind === 'waveform' &&
+      waveformJson?.buckets === 240 &&
+      waveformJson.peaks?.length === 240 &&
+      Math.max(...(waveformJson.peaks ?? [0])) === 1,
+    `job=${audioUpload.derivativeJobs[0]?.jobId} derivative=${waveform?.blobSha.slice(0, 12)}`,
+  );
+
+  const videoFixture = spawnSync(
+    process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg',
+    [
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc=size=640x360:rate=15:duration=1',
+      '-f',
+      'lavfi',
+      '-i',
+      'sine=frequency=440:duration=1',
+      '-c:v',
+      'libx264',
+      '-pix_fmt',
+      'yuv420p',
+      '-c:a',
+      'aac',
+      '-shortest',
+      '-movflags',
+      '+frag_keyframe+empty_moov+default_base_moof',
+      '-f',
+      'mp4',
+      'pipe:1',
+    ],
+    { maxBuffer: 32 * 1024 * 1024 },
+  );
+  if (videoFixture.status !== 0) throw new Error('ffmpeg video fixture failed');
+  const videoUpload = await uploadBlob(db, store, {
+    userId,
+    workspaceId: workspace.id,
+    name: 'smoke.mp4',
+    contentType: 'video/mp4',
+    bytes: new Uint8Array(videoFixture.stdout),
+  });
+  createdShas.push(videoUpload.sha256);
+  await runWorker();
+  const proxyRows = await db
+    .select()
+    .from(mediaDerivatives)
+    .where(eq(mediaDerivatives.nodeId, videoUpload.nodeId));
+  const proxy = proxyRows[0];
+  if (proxy) createdShas.push(proxy.blobSha);
+  const proxyBytes = proxy ? await store.get(proxy.blobSha) : new Uint8Array();
+  const [proxyBlobRow] = proxy
+    ? await db.select().from(blobs).where(eq(blobs.sha256, proxy.blobSha))
+    : [];
+  const [proxyJobRow] = videoUpload.derivativeJobs[0]
+    ? await db.select().from(jobs).where(eq(jobs.id, videoUpload.derivativeJobs[0].jobId))
+    : [];
+  check(
+    'video upload queues proxy job and worker stores fragmented MP4 derivative',
+    videoUpload.derivativeJobs.length === 1 &&
+      videoUpload.derivativeJobs[0]?.kind === 'proxy' &&
+      proxyJobRow?.status === 'completed' &&
+      proxyRows.length === 1 &&
+      proxy?.kind === 'proxy' &&
+      proxyBlobRow?.contentType === 'video/mp4' &&
+      new TextDecoder().decode(proxyBytes.slice(4, 8)) === 'ftyp',
+    `job=${videoUpload.derivativeJobs[0]?.jobId} derivative=${proxy?.blobSha.slice(0, 12)} bytes=${proxyBytes.byteLength}`,
+  );
+
+  const refusedErasure = await enqueueWorkspaceErasure(db, {
+    workspaceId: workspace.id,
+    userId: otherId,
+  });
+  await runWorker();
+  const [refusedRow] = await db.select().from(jobs).where(eq(jobs.id, refusedErasure.id));
+  const [mainStillThere] = await db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspace.id));
+  check(
+    'erasure handler re-checks ownership at execution and refuses a non-owner',
+    refusedRow?.status === 'pending' &&
+      (refusedRow.lastError ?? '').includes('refused at execution: not-owner') &&
+      mainStillThere?.id === workspace.id,
+    `lastError=${refusedRow?.lastError}`,
+  );
+  await db.delete(jobs).where(eq(jobs.id, refusedErasure.id));
+
+  const [doomed] = await db
+    .insert(workspaces)
+    .values({ ownerId: userId, name: 'Doomed', slug: `doomed-${suffix}` })
+    .returning();
+  if (!doomed) throw new Error('doomed workspace seed failed');
+  await db.insert(workspaceMembers).values({ workspaceId: doomed.id, userId, role: 'owner' });
+  const lateExport = await enqueueWorkspaceExport(db, { workspaceId: doomed.id, userId });
+  const erasureJob = await enqueueWorkspaceErasure(db, { workspaceId: doomed.id, userId });
+  await runWorker();
+  const [doomedAfter] = await db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(eq(workspaces.id, doomed.id));
+  const [erasureJobRow] = await db.select().from(jobs).where(eq(jobs.id, erasureJob.id));
+  const [erasureAudit] = await db
+    .select()
+    .from(auditEvents)
+    .where(and(eq(auditEvents.action, 'workspace.erased'), eq(auditEvents.entityId, doomed.id)));
+  const [lateExportRow] = await db.select().from(jobs).where(eq(jobs.id, lateExport.id));
+  check(
+    'worker erases workspace ahead of queued export, audit survives, export no-ops',
+    !doomedAfter &&
+      erasureJobRow?.status === 'completed' &&
+      erasureAudit?.entityId === doomed.id &&
+      lateExportRow?.status === 'completed',
+    `job=${erasureJob.id} lateExport=${lateExport.id}`,
+  );
+
+  const failKind = `smoke-fail-${suffix}`;
+  const poison = await enqueueJob(db, { kind: failKind, userId, maxAttempts: 1 });
+  const poisonRun = await runJobsOnce(
+    createJobsStore(db),
+    [
+      {
+        kind: failKind,
+        handle: async () => {
+          throw new Error('smoke poison handler');
+        },
+      },
+    ],
+    { workerId: 'smoke-worker', context: workerContext },
+  );
+  const [poisonRow] = await db.select().from(jobs).where(eq(jobs.id, poison.id));
+  const [unregisteredRow] = await db.select().from(jobs).where(eq(jobs.id, unregistered.id));
+  check(
+    'worker dead-letters a poison job and leaves unregistered kinds pending',
+    poisonRun.deadLettered === 1 &&
+      poisonRow?.status === 'dead_letter' &&
+      poisonRow.lastError === 'smoke poison handler' &&
+      unregisteredRow?.status === 'pending',
+    `poison=${poison.id} unregistered=${unregistered.id}`,
+  );
+
+  // --- Async account erasure (database.md §2): recheck + audit -----
+  process.env.DOCKFLOW_USER_WORKSPACE_DIR = path.join(blobRoot, 'user-roots');
+  const neighbourId = `dbwiring-neighbour-${suffix}`;
+  await db.insert(user).values({
+    id: neighbourId,
+    name: 'DB Neighbour',
+    email: `${neighbourId}@test.invalid`,
+    emailVerified: true,
+  });
+
+  // Execution re-check: sole-member at enqueue, neighbour joins
+  // while queued without a transfer — the job must refuse whole.
+  const refusedAccountId = `dbwiring-refused-${suffix}`;
+  await db.insert(user).values({
+    id: refusedAccountId,
+    name: 'DB Refused',
+    email: `${refusedAccountId}@test.invalid`,
+    emailVerified: true,
+  });
+  const [refusedShared] = await db
+    .insert(workspaces)
+    .values({ ownerId: refusedAccountId, name: 'Refused', slug: `refused-${suffix}` })
+    .returning();
+  if (!refusedShared) throw new Error('refused workspace seed failed');
+  await db
+    .insert(workspaceMembers)
+    .values([{ workspaceId: refusedShared.id, userId: refusedAccountId, role: 'owner' }]);
+  const refusedAccountJob = await enqueueAccountErasure(db, { userId: refusedAccountId });
+  await db
+    .insert(workspaceMembers)
+    .values({ workspaceId: refusedShared.id, userId: neighbourId, role: 'member' });
+  await runWorker();
+  const [refusedAccountRow] = await db.select().from(jobs).where(eq(jobs.id, refusedAccountJob.id));
+  const [refusedStillThere] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, refusedAccountId));
+  check(
+    'account erasure handler re-plans at execution and refuses a newly-shared workspace',
+    refusedAccountRow?.status === 'pending' &&
+      (refusedAccountRow.lastError ?? '').includes(
+        'refused at execution: shared-workspace-owner',
+      ) &&
+      refusedStillThere?.id === refusedAccountId,
+    `lastError=${refusedAccountRow?.lastError}`,
+  );
+  await db.delete(jobs).where(eq(jobs.id, refusedAccountJob.id));
+  await db.delete(user).where(eq(user.id, refusedAccountId));
+
+  // Owner re-check: promoted to install owner while queued (here:
+  // enqueued directly as owner) — erasure refuses, account intact.
+  const ownerAccountId = `dbwiring-owner-${suffix}`;
+  await db.insert(user).values({
+    id: ownerAccountId,
+    name: 'DB Owner',
+    email: `${ownerAccountId}@test.invalid`,
+    emailVerified: true,
+    role: 'owner',
+  });
+  const ownerJob = await enqueueAccountErasure(db, { userId: ownerAccountId });
+  await runWorker();
+  const [ownerJobRow] = await db.select().from(jobs).where(eq(jobs.id, ownerJob.id));
+  const [ownerStillThere] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, ownerAccountId));
+  check(
+    'account erasure handler re-checks install ownership at execution',
+    ownerJobRow?.status === 'pending' &&
+      (ownerJobRow.lastError ?? '').includes('refused at execution: install-owner') &&
+      ownerStillThere?.id === ownerAccountId,
+    `lastError=${ownerJobRow?.lastError}`,
+  );
+  await db.delete(jobs).where(eq(jobs.id, ownerJob.id));
+  await db.delete(user).where(eq(user.id, ownerAccountId));
+
+  // Happy path: personal workspace erases, shared transfers to the
+  // named member, neighbour and audit trail survive.
+  const victimId = `dbwiring-victim-${suffix}`;
+  await db.insert(user).values({
+    id: victimId,
+    name: 'DB Victim',
+    email: `${victimId}@test.invalid`,
+    emailVerified: true,
+  });
+  const [victimPersonal] = await db
+    .insert(workspaces)
+    .values({
+      ownerId: victimId,
+      name: 'Personal',
+      slug: `personal-${suffix}`,
+      kind: 'personal',
+    })
+    .returning();
+  const [victimShared] = await db
+    .insert(workspaces)
+    .values({ ownerId: victimId, name: 'Shared', slug: `shared-${suffix}` })
+    .returning();
+  if (!victimPersonal || !victimShared) throw new Error('victim workspace seed failed');
+  await db.insert(workspaceMembers).values([
+    { workspaceId: victimPersonal.id, userId: victimId, role: 'owner' },
+    { workspaceId: victimShared.id, userId: victimId, role: 'owner' },
+    { workspaceId: victimShared.id, userId: neighbourId, role: 'member' },
+  ]);
+  const victimRoot = await ensureUserWorkspace(victimId);
+  await writeFile(path.join(victimRoot.files, 'note.txt'), 'erase me');
+  // Enqueue + queued audit in one transaction, exactly as
+  // admin.eraseMyAccountAsync does after its confirmation gate.
+  const accountJob = await db.transaction(async (tx) => {
+    const queued = await enqueueAccountErasure(tx, {
+      userId: victimId,
+      transfers: [{ workspaceId: victimShared.id, toUserId: neighbourId }],
+    });
+    await writeAuditAndOutbox(tx, {
+      userId: victimId,
+      actorType: 'user',
+      actorId: victimId,
+      action: 'account.erasure.queued',
+      entityType: 'user',
+      entityId: victimId,
+      metadata: { jobId: queued.id, deduped: queued.deduped },
+      topic: 'account.erasure.queued',
+      payload: { userId: victimId, jobId: queued.id },
+    });
+    return queued;
+  });
+  const accountTwin = await enqueueAccountErasure(db, {
+    userId: victimId,
+    transfers: [{ workspaceId: victimShared.id, toUserId: neighbourId }],
+  });
+  await runWorker();
+  const [accountJobRow] = await db.select().from(jobs).where(eq(jobs.id, accountJob.id));
+  const [victimAfter] = await db.select({ id: user.id }).from(user).where(eq(user.id, victimId));
+  const [personalAfter] = await db
+    .select({ id: workspaces.id })
+    .from(workspaces)
+    .where(eq(workspaces.id, victimPersonal.id));
+  const [sharedAfter] = await db
+    .select({ ownerId: workspaces.ownerId })
+    .from(workspaces)
+    .where(eq(workspaces.id, victimShared.id));
+  const [neighbourAfter] = await db
+    .select({ id: user.id })
+    .from(user)
+    .where(eq(user.id, neighbourId));
+  const accountAudits = await db
+    .select()
+    .from(auditEvents)
+    .where(eq(auditEvents.entityId, victimId))
+    .orderBy(asc(auditEvents.id));
+  const queuedAudit = accountAudits.find((row) => row.action === 'account.erasure.queued');
+  const erasedAudit = accountAudits.find((row) => row.action === 'account.erased');
+  const erasedOutbox = await db
+    .select()
+    .from(outboxEvents)
+    .where(eq(outboxEvents.topic, 'account.erased'));
+  const victimRootGone = await access(victimRoot.root).then(
+    () => false,
+    () => true,
+  );
+  check(
+    'worker erases account async: personal gone, shared transferred, neighbour intact, deduped',
+    accountTwin.deduped &&
+      accountTwin.id === accountJob.id &&
+      accountJobRow?.status === 'completed' &&
+      accountJobRow.userId === null &&
+      !victimAfter &&
+      !personalAfter &&
+      sharedAfter?.ownerId === neighbourId &&
+      neighbourAfter?.id === neighbourId &&
+      victimRootGone,
+    `job=${accountJob.id} status=${accountJobRow?.status} sharedOwner=${sharedAfter?.ownerId}`,
+  );
+  check(
+    'account erasure audit survives set-null with no erased identity, outbox trail kept',
+    queuedAudit?.userId === null &&
+      queuedAudit.actorId === null &&
+      erasedAudit?.userId === null &&
+      erasedAudit.actorType === 'system' &&
+      erasedAudit.actorId === `job:${accountJob.id}` &&
+      erasedOutbox.some(
+        (row) =>
+          (row.payload as Record<string, unknown>)?.userId === victimId && row.userId === null,
+      ),
+    `audits=${accountAudits.map((row) => row.action).join(',')}`,
+  );
+  // At-least-once: a re-claim after the erasure commit carries a
+  // set-null user_id; the payload id still finishes file removal
+  // and completes as a no-op.
+  await mkdir(victimRoot.files, { recursive: true });
+  await writeFile(path.join(victimRoot.files, 'leftover.txt'), 'erase me too');
+  await accountErasureHandler.handle(
+    {
+      id: accountJob.id,
+      workspaceId: null,
+      userId: null,
+      kind: 'account.erase',
+      payload: {
+        userId: victimId,
+        transfers: [{ workspaceId: victimShared.id, toUserId: neighbourId }],
+      },
+      priority: 10,
+      attempts: 2,
+      maxAttempts: 5,
+      dedupeKey: null,
+      requestId: null,
+      runAt: new Date(),
+      createdAt: new Date(),
+    },
+    workerContext,
+  );
+  const leftoverGone = await access(victimRoot.root).then(
+    () => false,
+    () => true,
+  );
+  check('re-claimed account erasure job no-ops and finishes file removal', leftoverGone);
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
+    await tx.delete(auditEvents).where(eq(auditEvents.entityId, victimId));
+  });
+  await db.execute(sql`delete from outbox_events where payload->>'userId' = ${victimId}`);
+  await db.delete(jobs).where(eq(jobs.id, accountJob.id));
+  await db.delete(user).where(eq(user.id, neighbourId));
+  delete process.env.DOCKFLOW_USER_WORKSPACE_DIR;
+
+  // --- Storage quota + clipboard blobs + audit indexes + api tokens --
+  // (database.md §9 quota/clipboard, §10 audit indexes, §22/§23 tokens)
+  const logicalRows = await db.execute(sql`
+    select
+      coalesce((select sum(b.size_bytes) from file_versions fv
+        join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = ${workspace.id}), 0)
+      + coalesce((select sum(b.size_bytes) from media_derivatives md
+        join blobs b on b.sha256 = md.blob_sha where md.workspace_id = ${workspace.id}), 0)
+      + coalesce((select sum(b.size_bytes) from doc_versions dv
+        join blobs b on b.sha256 = dv.blob_sha where dv.workspace_id = ${workspace.id}), 0)
+      as total,
+      coalesce((select sum(b.size_bytes) from file_versions fv
+        join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = ${workspace.id}), 0)
+      as file_only`);
+  const logicalTotal = Number((logicalRows.rows[0] as { total: string }).total);
+  const fileOnlyTotal = Number((logicalRows.rows[0] as { file_only: string }).file_only);
+  await db
+    .update(workspaces)
+    .set({ storageBytes: logicalTotal + 999_999 })
+    .where(eq(workspaces.id, workspace.id));
+  const reconciled = await reconcileWorkspaceStorage(db);
+  const [storageRow] = await db
+    .select({ storageBytes: workspaces.storageBytes })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspace.id));
+  check(
+    'storage reconcile corrects drifted storage_bytes to the logical sum',
+    reconciled.corrected >= 1 && storageRow?.storageBytes === logicalTotal,
+    `${storageRow?.storageBytes} vs logical ${logicalTotal}`,
+  );
+  // Quota enforcement charges derivatives/doc versions too: a quota
+  // that only fits file-version bytes must refuse the next upload
+  // whenever non-file logical bytes exist in the workspace.
+  let quotaRefused = false;
+  try {
+    await uploadBlob(db, store, {
+      userId,
+      workspaceId: workspace.id,
+      name: 'quota.txt',
+      bytes: new TextEncoder().encode(`quota ${suffix}`),
+      quotaBytes: fileOnlyTotal + 64,
+    });
+  } catch (error) {
+    quotaRefused = String(error).includes('quota');
+  }
+  check(
+    'upload quota charges the full logical sum, not file versions alone',
+    logicalTotal > fileOnlyTotal ? quotaRefused : !quotaRefused,
+    `logical=${logicalTotal} fileOnly=${fileOnlyTotal} refused=${quotaRefused}`,
+  );
+
+  const clipBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, ...new TextEncoder().encode(suffix)]);
+  const [legacyClip] = await db
+    .insert(clipboardItems)
+    .values({
+      userId,
+      kind: 'image',
+      imageDataUrl: `data:image/png;base64,${clipBytes.toString('base64')}`,
+      preview: 'legacy image',
+      hash: `legacy-${suffix}`,
+    })
+    .returning();
+  const [brokenClip] = await db
+    .insert(clipboardItems)
+    .values({
+      userId,
+      kind: 'image',
+      imageDataUrl: 'data:image/png;base64,!!!broken!!!',
+      preview: 'broken image',
+      hash: `broken-${suffix}`,
+    })
+    .returning();
+  const clipBackfill = await backfillClipboardImages(db, store);
+  const [movedClip] = await db
+    .select()
+    .from(clipboardItems)
+    .where(eq(clipboardItems.id, legacyClip!.id));
+  const [keptClip] = await db
+    .select()
+    .from(clipboardItems)
+    .where(eq(clipboardItems.id, brokenClip!.id));
+  if (movedClip?.imageBlobSha) createdShas.push(movedClip.imageBlobSha);
+  check(
+    'clipboard backfill moves image bytes to blobs and clears the data URL',
+    clipBackfill.moved >= 1 &&
+      movedClip?.imageDataUrl === null &&
+      movedClip?.imageBlobSha === sha256Hex(clipBytes) &&
+      Buffer.from(await store.get(movedClip.imageBlobSha)).equals(clipBytes),
+  );
+  check(
+    'unparseable clipboard data URL is left in place, never destroyed',
+    clipBackfill.skipped >= 1 && keptClip?.imageDataUrl === 'data:image/png;base64,!!!broken!!!',
+  );
+  await db
+    .update(blobs)
+    .set({ createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) })
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
+  await runBlobGc(db, store, { graceMs: 7 * 24 * 60 * 60 * 1000 });
+  const clipBlobLeft = await db
+    .select()
+    .from(blobs)
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
+  check('blob GC keeps clipboard-referenced image bytes', clipBlobLeft.length === 1);
+  await db.delete(clipboardItems).where(eq(clipboardItems.userId, userId));
+
+  const auditIndexes = await db.execute(sql`
+    select indexname, indexdef from pg_indexes
+    where tablename = 'audit_events'
+      and indexname in ('audit_events_workspace_idx', 'audit_events_entity_idx')
+    order by indexname`);
+  const auditDefs = (auditIndexes.rows as Array<{ indexname: string; indexdef: string }>).map(
+    (row) => row.indexdef,
+  );
+  check(
+    'audit indexes are newest-first per workspace and per entity (§10)',
+    auditDefs.length === 2 &&
+      auditDefs.every((def) => def.includes('created_at DESC')) &&
+      auditDefs.some((def) => def.includes('entity_type') && def.includes('entity_id')),
+    auditDefs.join(' | '),
+  );
+
+  const tokenHash = sha256Hex(new TextEncoder().encode(`token-${suffix}`));
+  const [boundWorkspace] = await db
+    .insert(workspaces)
+    .values({ ownerId: userId, name: 'Bound', slug: `bound-${suffix}` })
+    .returning();
+  await db.insert(mcpTokens).values({
+    id: `tok-${suffix}`,
+    userId,
+    name: 'smoke',
+    tokenHash,
+    prefix: 'dfmcp_smoke',
+    scopes: ['read'],
+    workspaceId: boundWorkspace!.id,
+    workspaceRole: 'owner',
+  });
+  const tokenRefusals: Array<[string, () => Promise<unknown>]> = [
+    [
+      'duplicate token hash is refused',
+      () =>
+        db.insert(mcpTokens).values({
+          id: `tok-dup-${suffix}`,
+          userId,
+          name: 'dup',
+          tokenHash,
+          prefix: 'dfmcp_dup',
+        }),
+    ],
+    [
+      'non-sha256 token hash is refused',
+      () =>
+        db.insert(mcpTokens).values({
+          id: `tok-bad-${suffix}`,
+          userId,
+          name: 'bad',
+          tokenHash: 'not-a-hash',
+          prefix: 'dfmcp_bad',
+        }),
+    ],
+    [
+      'out-of-set token scope is refused',
+      () =>
+        db.insert(mcpTokens).values({
+          id: `tok-scope-${suffix}`,
+          userId,
+          name: 'scope',
+          tokenHash: sha256Hex(new TextEncoder().encode(`scope-${suffix}`)),
+          prefix: 'dfmcp_scope',
+          scopes: ['admin'],
+        }),
+    ],
+    [
+      'workspace binding without role snapshot is refused',
+      () =>
+        db.insert(mcpTokens).values({
+          id: `tok-pair-${suffix}`,
+          userId,
+          name: 'pair',
+          tokenHash: sha256Hex(new TextEncoder().encode(`pair-${suffix}`)),
+          prefix: 'dfmcp_pair',
+          workspaceId: boundWorkspace!.id,
+        }),
+    ],
+  ];
+  for (const [name, attempt] of tokenRefusals) {
+    let refusedToken = false;
+    try {
+      await attempt();
+    } catch {
+      refusedToken = true;
+    }
+    check(name, refusedToken);
+  }
+  await db.delete(workspaces).where(eq(workspaces.id, boundWorkspace!.id));
+  const boundTokensLeft = await db
+    .select()
+    .from(mcpTokens)
+    .where(eq(mcpTokens.id, `tok-${suffix}`));
+  check('deleting a workspace cascades its bound api tokens', boundTokensLeft.length === 0);
+
+  // --- Observability snapshot (database.md §21) against live PG -----
+  const snapshot = await collectDbObservability({
+    query: async (text) => {
+      const result = await db.execute(sql.raw(text));
+      return { rows: result.rows as Array<Record<string, unknown>> };
+    },
+    pool: { total: 1, idle: 1, waiting: 0 },
+  });
+  check(
+    'observability snapshot reads live connections/cache/autovacuum facts',
+    snapshot.connections >= 1 &&
+      snapshot.maxConnections > 0 &&
+      snapshot.cacheHitRatio > 0 &&
+      snapshot.autovacuumLaggingTables >= 0 &&
+      snapshot.databaseBytes > 0 &&
+      snapshot.indexBloatEstimated &&
+      snapshot.bloatedIndexes >= 0,
+    `conn=${snapshot.connections}/${snapshot.maxConnections} cache=${snapshot.cacheHitRatio.toFixed(3)} lagging=${snapshot.autovacuumLaggingTables} bloatedIdx=${snapshot.bloatedIndexes}/${snapshot.indexBloatBytes}B`,
+  );
+  check(
+    'observability reports job queue depth and dead letters',
+    snapshot.jobsPending >= 1 && snapshot.jobsDeadLettered >= 1 && snapshot.jobsRunning >= 0,
+    `pending=${snapshot.jobsPending} running=${snapshot.jobsRunning} dead=${snapshot.jobsDeadLettered} oldestDue=${snapshot.jobsOldestDueSeconds}`,
+  );
+  const preload = await db.execute<{ setting: string }>(
+    sql`select setting from pg_settings where name = 'shared_preload_libraries'`,
+  );
+  const preloaded = (preload.rows[0]?.setting ?? '').includes('pg_stat_statements');
+  check(
+    preloaded
+      ? 'pg_stat_statements preloaded and ranked by total exec time'
+      : 'pg_stat_statements absent raises the preload alert',
+    preloaded
+      ? snapshot.pgStatStatements && snapshot.topStatements.length > 0
+      : snapshot.alerts.includes('pg_stat_statements not enabled (shared_preload_libraries)'),
+    preload.rows[0]?.setting,
+  );
 } finally {
   await db
     .delete(idempotencyKeys)
@@ -590,6 +1970,16 @@ try {
       await tx.execute(sql`select set_config('app.append_only_purge', 'on', true)`);
       await tx.delete(auditEvents).where(eq(auditEvents.userId, userId));
     })
+    .catch(() => undefined);
+  if (smokeWorkspaceId) {
+    await db
+      .delete(mediaDerivatives)
+      .where(eq(mediaDerivatives.workspaceId, smokeWorkspaceId))
+      .catch(() => undefined);
+  }
+  await db
+    .delete(jobs)
+    .where(eq(jobs.userId, userId))
     .catch(() => undefined);
   await db
     .delete(outboxEvents)

@@ -391,11 +391,25 @@ describe('workspace_id registry classification (row 49)', () => {
       'doc_updates',
       'doc_versions',
       'file_versions',
+      'idempotency_keys',
       'media_derivatives',
       'workspace_invites',
       'workspace_members',
     ];
+    // System tables with a nullable workspace_id by design (jobs:
+    // system jobs belong to no tenant, FK set-null on erasure;
+    // mcp_tokens: null binding = account-wide token, cascade on
+    // workspace delete) are neither backfilled nor stamped; writers
+    // supply it or leave null.
+    const systemNullable = ['jobs', 'mcp_tokens'];
+    // Self-stamped contract tables created after the registry froze
+    // (db_export_schedules: writer stamps the owner's personal
+    // workspace, its creating migration carries the stamp trigger +
+    // not-null CHECK, so no backfill can ever be owed).
+    const selfStamped = ['db_export_schedules'];
     const classified = new Map<string, boolean>();
+    for (const table of systemNullable) classified.set(table, false);
+    for (const table of selfStamped) classified.set(table, false);
     for (const { table } of WORKSPACE_BACKFILL_TABLES) classified.set(table, false);
     // Parent-derived children (row 9 expand) backfill from their parent.
     for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) classified.set(table, false);

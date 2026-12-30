@@ -64,7 +64,7 @@ describe('migration replay duplicates (row 20)', () => {
       migrationReplayDuplicates([
         {
           tag: '0000_first',
-          sql: 'CREATE TABLE "t" ("id" uuid); CREATE INDEX "t_id_idx" ON "t" ("id");',
+          sql: 'CREATE TABLE "t" ("id" uuid); CREATE INDEX "t_id_idx" ON "t" ("id"); ALTER TABLE "t" ADD CONSTRAINT "t_id_check" CHECK (true);',
         },
         {
           tag: '0001_second',
@@ -73,6 +73,8 @@ describe('migration replay duplicates (row 20)', () => {
             'CREATE INDEX IF NOT EXISTS "t_id_idx" ON "t" ("id");',
             'DROP INDEX "t_id_idx";',
             'CREATE INDEX "t_id_idx" ON "t" ("id");',
+            'ALTER TABLE "t" DROP CONSTRAINT IF EXISTS "t_id_check";',
+            'ALTER TABLE "t" ADD CONSTRAINT "t_id_check" CHECK (true);',
           ].join('\n'),
         },
       ]),
@@ -128,9 +130,9 @@ describe('shard-readiness ratchet (row 18)', () => {
     expect(result.workspaceScopedCount).toBe(1);
   });
 
-  test('real schema: 40 workspace-scoped, 22 legacy, zero errors', () => {
-    expect(LEGACY_NON_WORKSPACE_TABLES.length).toBe(22);
-    expect(new Set(LEGACY_NON_WORKSPACE_TABLES).size).toBe(22);
+  test('real schema: 42 workspace-scoped, 21 legacy, zero errors', () => {
+    expect(LEGACY_NON_WORKSPACE_TABLES.length).toBe(21);
+    expect(new Set(LEGACY_NON_WORKSPACE_TABLES).size).toBe(21);
     const dir = path.join(root, 'packages/client/src/db');
     const sources = [
       ...readdirSync(dir)
@@ -145,6 +147,6 @@ describe('shard-readiness ratchet (row 18)', () => {
     ];
     const result = auditDbSources(sources);
     expect(result.errors).toEqual([]);
-    expect(result.workspaceScopedCount).toBe(40);
+    expect(result.workspaceScopedCount).toBe(42);
   });
 });

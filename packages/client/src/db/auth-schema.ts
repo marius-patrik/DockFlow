@@ -143,7 +143,7 @@ export const twoFactor = pgTable(
   ],
 );
 
-// Better Auth passkey plugin (.agents/notes/plans/passkeys.md). Additive;
+// Better Auth passkey plugin (.agents/notes/requirements/passkeys.md). Additive;
 // created by db:push on merge even when PASSKEY_* env is unset.
 export const passkey = pgTable(
   'passkey',

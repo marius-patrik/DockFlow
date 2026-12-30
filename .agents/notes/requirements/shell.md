@@ -139,7 +139,7 @@ console.
 - Plans: [desktop-tiling](../plans/desktop-tiling.md),
   [global-toolbar](../requirements/global-toolbar.md),
   [declarative-layout](../plans/declarative-layout.md),
-  [layout-edit-everything](../plans/layout-edit-everything.md),
+  [layout-edit-everything](layout-edit-everything.md),
   [motion-and-focus](../requirements/motion-and-focus.md)
 - Sibling contracts: [settings-theme.md](settings-theme.md),
   [data-server-api.md](data-server-api.md),

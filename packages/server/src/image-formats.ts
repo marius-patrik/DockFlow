@@ -27,13 +27,27 @@ import {
   type HdrExportOptions,
   type ImageDocument,
   newId,
+  openPsd,
   savePsd,
 } from './image-core';
 import { decodeExrToFloatTiff, decodeExternalImage, needsExternalDecoder } from './image-decoders';
 import { depth16MasterTiff, previewPngBase64 } from './image-depth';
 import { decodeRadianceHdr } from './image-exr-hdr';
 import { floatTiff, floatTiffInfo, floatTiffPixels } from './image-hdr';
+import {
+  applyIccExportPolicy,
+  type ColourPolicy,
+  convertDocForIccExport,
+  embedProfileInExport,
+  honourProfileOnOpen,
+  ICC_EXPORT_FORMATS,
+  type IccExportOptions,
+  iccExportSpace,
+  type ProfileOnOpenAction,
+  stripEmbeddedProfile,
+} from './image-icc';
 import { encodeJpeg2000, type Jpeg2000WriteOptions } from './image-jpeg2000';
+import { encodeJxlFromPng, type JxlWriteOptions } from './image-jxl';
 import {
   decodeLegacyFormat,
   encodeLegacyFormat,
@@ -97,6 +111,7 @@ export const EXPORT_FORMATS = [
   'sgi',
   'iff',
   'jp2',
+  'jxl',
 ] as const;
 export type ExportFormatId = (typeof EXPORT_FORMATS)[number];
 
@@ -125,6 +140,7 @@ const MIME: Record<string, string> = {
   sgi: 'image/x-rgb',
   iff: 'image/x-ilbm',
   jp2: 'image/jp2',
+  jxl: 'image/jxl',
 };
 
 async function compositeImage(doc: ImageDocument): Promise<RawImage> {
@@ -139,9 +155,42 @@ export async function exportDocumentFormat(
   hdr: HdrExportOptions = {},
   legacy: LegacyWriteOptions = {},
   jpeg2000: Jpeg2000WriteOptions = {},
-): Promise<{ name: string; mimeType: string; dataBase64: string; bytes: number }> {
+  icc: IccExportOptions = {},
+  jxl: JxlWriteOptions = {},
+): Promise<{
+  name: string;
+  mimeType: string;
+  dataBase64: string;
+  bytes: number;
+  icc: { embedded: boolean; space: string | null };
+}> {
+  // ICC policy: PSD/PSB/TIFF/WebP/AVIF/JPEG/PNG/JXL embed the authored
+  // profile for the document (or chosen) space by default, converting
+  // pixels when the space differs; embedding explicitly requested
+  // for a format with no carrier refuses by name.
+  if (icc.embed === true && format === 'jp2')
+    throw new Error(
+      'ICC profile embed refused for JP2 via icc options: JPEG 2000 carries its profile through the jp2EmbedProfile option.',
+    );
+  const iccDoc = ICC_EXPORT_FORMATS.includes(format)
+    ? await convertDocForIccExport(doc, format, icc)
+    : doc;
   let buffer: Buffer;
-  if (format === 'jp2') {
+  if (format === 'jxl') {
+    // JPEG XL encodes through ffmpeg/libjxl from the PNG composite
+    // (16-bit for 16/32-bit documents); the authored profile rides
+    // the PNG iCCP chunk into the codestream metadata. Lossless,
+    // quality (distance) and alpha are configurable.
+    const png = await exportImage(iccDoc, 'png', quality, 1, hdr);
+    const tagged =
+      icc.embed === false ? png : embedProfileInExport('png', png, iccExportSpace(doc, icc));
+    buffer = await encodeJxlFromPng(tagged, {
+      lossless: jxl.lossless,
+      quality: jxl.lossless === false ? (jxl.quality ?? quality) : jxl.quality,
+      alpha: jxl.alpha,
+      effort: jxl.effort,
+    });
+  } else if (format === 'jp2') {
     // JPEG 2000 exports from the float composite via ffmpeg/
     // libopenjpeg; 16-bit documents keep their depth by default.
     const rgba = await compositeFloatLayers(doc.layers, doc.width, doc.height);
@@ -162,9 +211,9 @@ export async function exportDocumentFormat(
       dpxTransfer: legacy.dpxTransfer,
     });
   } else if (format === 'psd' || format === 'psb')
-    buffer = await savePsd(doc, { psb: format === 'psb' });
+    buffer = await savePsd(iccDoc, { psb: format === 'psb', embedProfile: icc.embed ?? true });
   else if (['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif', 'exr', 'hdr'].includes(format)) {
-    buffer = await exportImage(doc, format as 'png', quality, 1, hdr);
+    buffer = await exportImage(iccDoc, format as 'png', quality, 1, hdr);
   } else {
     const img = await compositeImage(doc);
     const encoded =
@@ -190,6 +239,8 @@ export async function exportDocumentFormat(
               : encodePnm(img, format as 'ppm' | 'pgm' | 'pbm' | 'pam');
     buffer = Buffer.from(encoded);
   }
+  if (format !== 'psd' && format !== 'psb')
+    buffer = applyIccExportPolicy(format, buffer, iccDoc, icc);
   const ext =
     format === 'jpeg'
       ? 'jpg'
@@ -200,9 +251,21 @@ export async function exportDocumentFormat(
           : format;
   return {
     name: `${doc.name.replace(/\.[^.]+$/, '')}.${ext}`,
-    mimeType: MIME[format] ?? '',
+    mimeType:
+      format === 'jp2' && jpeg2000.container === 'jpx'
+        ? 'image/jpx'
+        : format === 'jp2' && jpeg2000.container === 'j2k'
+          ? 'image/j2k'
+          : (MIME[format] ?? ''),
     dataBase64: buffer.toString('base64'),
     bytes: buffer.length,
+    icc: {
+      embedded: ICC_EXPORT_FORMATS.includes(format) && icc.embed !== false,
+      space:
+        ICC_EXPORT_FORMATS.includes(format) && icc.embed !== false
+          ? iccExportSpace(doc, icc)
+          : null,
+    },
   };
 }
 
@@ -221,10 +284,36 @@ async function rawToPngBase64(img: RawImage): Promise<string> {
 export async function importDocumentFormat(
   name: string,
   buffer: Buffer,
+  options: {
+    profileAction?: ProfileOnOpenAction | undefined;
+    workingSpaceId?: 'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3' | undefined;
+    policy?: ColourPolicy | undefined;
+  } = {},
+): Promise<{
+  doc: ImageDocument;
+  format: string | null;
+  profile: Awaited<ReturnType<typeof honourProfileOnOpen>>['profile'];
+}> {
+  const imported = await importDocumentFormatInner(name, buffer);
+  if (!imported.format) return { ...imported, profile: null };
+  const honoured = await honourProfileOnOpen(imported.doc, imported.format, buffer, {
+    action: options.profileAction,
+    workingSpaceId: options.workingSpaceId,
+    policy: options.policy,
+  });
+  return { doc: honoured.doc, format: imported.format, profile: honoured.profile };
+}
+
+async function importDocumentFormatInner(
+  name: string,
+  buffer: Buffer,
 ): Promise<{ doc: ImageDocument; format: string | null }> {
   const detected = detectFormat(new Uint8Array(buffer));
   const byExt = formatByExtension(name.split('.').pop() ?? '')?.id ?? null;
   const format = detected ?? byExt;
+  if (format === 'psd' || format === 'psb') {
+    return { format, doc: await openPsd(name, buffer) };
+  }
   if (format === 'exr' || format === 'hdr') {
     // HDR imports land as 32-bit documents with a float master; the
     // layer PNG is the clamped preview cache, never the record.
@@ -354,7 +443,14 @@ export async function importDocumentFormat(
     // the master lands on the layer at its depth (16-bit integer
     // or 32-bit float), the PNG is its clamped preview cache —
     // the same landing as place/import, never spent to 8-bit.
-    const decoded = await decodeExternalImage(format, buffer);
+    const rawDecoded = await decodeExternalImage(format, buffer);
+    // The decoder intermediate may carry the source profile (JXL
+    // codestream ICC arrives as PNG iCCP); strip it so libvips
+    // decodes stored values and the open decision owns conversion.
+    const decoded =
+      rawDecoded[0] === 0x89 && rawDecoded[1] === 0x50
+        ? stripEmbeddedProfile('png', rawDecoded)
+        : rawDecoded;
     const float = floatTiffInfo(decoded);
     const isFloat = float?.bitsPerSample === 32 && float?.sampleFormat === 3;
     const master = isFloat ? decoded : await depth16MasterTiff(decoded);
@@ -411,7 +507,11 @@ export async function importDocumentFormat(
     img = { width: info.width, height: info.height, data: new Uint8Array(data) };
   }
   if (!img) {
-    const { data, info } = await sharp(buffer)
+    // Decode stored values: the wrapper honours/converts the
+    // embedded profile explicitly, so libvips must not convert
+    // to sRGB first and double-convert.
+    const decodeBuffer = format ? stripEmbeddedProfile(format, buffer) : buffer;
+    const { data, info } = await sharp(decodeBuffer)
       .ensureAlpha()
       .raw()
       .toBuffer({ resolveWithObject: true });

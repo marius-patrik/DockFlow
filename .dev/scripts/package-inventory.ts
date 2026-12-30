@@ -178,6 +178,7 @@ const COMPONENT_NAME_PLUGIN: [string, string][] = [
   ['SourceControl', 'git'],
   ['Ssh', 'remote'],
   ['Theme', 'appearance'],
+  ['WorkspaceData', 'preferences'],
   ['WorkspaceSearch', 'explorer'],
 ];
 
@@ -190,6 +191,7 @@ const LIB_SEGMENTS = new Set([
   'account-mirror',
   'app-search-input-visible.ts',
   'apply-shell-layout.ts',
+  'async-data-jobs',
   'auth-client.ts',
   'auth-form',
   'background-notifications',

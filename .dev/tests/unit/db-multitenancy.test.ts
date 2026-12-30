@@ -330,6 +330,7 @@ describe('account erasure planning', () => {
 
   test('erasure and export are MCP confirmation-gated', () => {
     expect(classifyTool('admin.eraseMyAccount', 'mutation')).toBe('gated');
+    expect(classifyTool('admin.eraseMyAccountAsync', 'mutation')).toBe('gated');
     expect(classifyTool('workspaces.erase', 'mutation')).toBe('gated');
     expect(classifyTool('workspaces.exportData', 'mutation')).toBe('gated');
     expect(classifyTool('admin.accountErasurePreview', 'query')).toBe('read');

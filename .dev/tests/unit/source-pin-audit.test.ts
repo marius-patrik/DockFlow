@@ -105,6 +105,11 @@ describe('source-snippet pin audit (PLAN row 34)', () => {
     expect(countAbsenceAssertions('// expect(css).not.toContain(x)')).toBe(0);
     expect(countAbsenceAssertions('const s = `a $' + '{expect(x).not.toContain(y)} b`;')).toBe(1);
     expect(countAbsenceAssertions("expect(batch).toEqual(['a']);")).toBe(0);
+    // Regex literals containing quotes/backticks are data, not string
+    // starts: code after them still counts (2026-12-30 blind spot).
+    expect(countAbsenceAssertions('const r = /`([^`]+)`/g; expect(x).not.toContain(1);')).toBe(1);
+    expect(countAbsenceAssertions("const r = /'/; expect(x).not.toMatch(/y/);")).toBe(1);
+    expect(countAbsenceAssertions('const q = a / b; expect(x).not.toContain(1);')).toBe(1);
   });
 
   test('absence-assertion gate: every unit test asserts exact positive results', () => {

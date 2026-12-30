@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveRequestId } from '../../../packages/server/src/request-id';
+import { resolveRequestId, withRequestIdHeader } from '../../../packages/server/src/request-id';
 import { trpcErrorLogLine } from '../../../packages/server/src/trpc-error-log';
 
 /**
@@ -63,5 +63,26 @@ describe('trpcErrorLogLine request_id (§21)', () => {
         type: 'query',
       }),
     ).toBe('tRPC query settings.get failed: boom');
+  });
+});
+
+describe('withRequestIdHeader (§21 response echo)', () => {
+  test('echoes the resolved id, preserving status and body', async () => {
+    const echoed = withRequestIdHeader(
+      Response.json({ ok: true }, { status: 201, headers: { 'x-other': 'kept' } }),
+      'req-42',
+    );
+    expect(echoed.status).toBe(201);
+    expect(echoed.headers.get('x-request-id')).toBe('req-42');
+    expect(echoed.headers.get('x-other')).toBe('kept');
+    expect(await echoed.json()).toEqual({ ok: true });
+  });
+
+  test('overwrites a stale downstream header with the resolved id', () => {
+    const echoed = withRequestIdHeader(
+      new Response(null, { headers: { 'x-request-id': 'stale' } }),
+      'req-43',
+    );
+    expect(echoed.headers.get('x-request-id')).toBe('req-43');
   });
 });

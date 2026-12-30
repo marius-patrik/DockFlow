@@ -1,13 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  absorbContained,
+  applyCiCheck,
   applyCiObservation,
   claimBatch,
+  daemonWatchdog,
   enqueueEntries,
   isEmptyPreCreated,
   pruneStaleHeld,
   type QueueState,
   queuePriority,
   requeueStaleClaims,
+  selectCiRun,
   settleEntries,
 } from '../../scripts/land-queue';
 
@@ -252,5 +256,249 @@ describe('land queue hygiene', () => {
         queueLanded: false,
       }),
     ).toBe(false);
+  });
+});
+
+describe('land queue ancestor absorption', () => {
+  const ancestry = new Map([
+    ['agent/base', ['agent/stack']],
+    ['agent/mid', ['agent/stack']],
+  ]);
+
+  test('enqueue absorbs a queued ancestor into its queued descendant', () => {
+    let s = enqueueEntries(state(), [{ branch: 'agent/base', sha: 'a', explicit: true }]);
+    s = enqueueEntries(
+      s,
+      [{ branch: 'agent/stack', sha: 'c', explicit: false }],
+      '2026-12-30T08:00:00.000Z',
+      ancestry,
+    );
+    expect(s.entries.map((e) => e.branch)).toEqual(['agent/stack']);
+    // The ancestor's explicit flag transfers to the descendant.
+    expect(s.entries[0]?.explicit).toBe(true);
+    expect(claimBatch(s, 'c1', 1, 12).claimed.map((e) => e.branch)).toEqual(['agent/stack']);
+  });
+
+  test('claimBatch filters contained tips and keeps the whole stack landing once', () => {
+    const s = enqueueEntries(state(), [
+      { branch: 'agent/base', sha: 'a', explicit: false },
+      { branch: 'agent/mid', sha: 'b', explicit: false },
+      { branch: 'agent/stack', sha: 'c', explicit: false },
+      { branch: 'agent/other', sha: 'd', explicit: false },
+    ]);
+    const { state: claimed, claimed: batch } = claimBatch(
+      s,
+      'c1',
+      1,
+      12,
+      '2026-12-30T08:00:00.000Z',
+      ancestry,
+    );
+    expect(batch.map((e) => e.branch)).toEqual(['agent/other', 'agent/stack']);
+    expect(claimed.entries.map((e) => e.branch).sort()).toEqual(['agent/other', 'agent/stack']);
+  });
+
+  test('a contained fix tip makes its descendant claim while dev is red', () => {
+    const s = {
+      ...enqueueEntries(state(), [
+        { branch: 'agent/fix-ci', sha: 'a', explicit: false },
+        { branch: 'agent/feature', sha: 'c', explicit: false },
+      ]),
+      ciRedSha: 'deadbeef',
+    };
+    const map = new Map([['agent/fix-ci', ['agent/feature']]]);
+    const { claimed } = claimBatch(s, 'c1', 1, 12, '2026-12-30T08:00:00.000Z', map);
+    expect(claimed.map((e) => e.branch)).toEqual(['agent/feature']);
+    expect(claimed[0]?.containsFix).toBe(true);
+  });
+
+  test('held descendant never absorbs, claimed ancestor stays in flight', () => {
+    let s = enqueueEntries(state(), [
+      { branch: 'agent/base', sha: 'a', explicit: false },
+      { branch: 'agent/stack', sha: 'c', explicit: false },
+    ]);
+    s = settleEntries(s, [], [{ branch: 'agent/stack', reason: 'conflicts: x.ts' }], undefined);
+    const heldDescendant = absorbContained(s, ancestry);
+    expect(heldDescendant.absorbed).toEqual([]);
+    expect(heldDescendant.state.entries.map((e) => e.branch)).toEqual([
+      'agent/base',
+      'agent/stack',
+    ]);
+    const { state: claimed } = claimBatch(
+      enqueueEntries(state(), [{ branch: 'agent/base', sha: 'a', explicit: false }]),
+      'c1',
+      1,
+      12,
+    );
+    const withDescendant = enqueueEntries(claimed, [
+      { branch: 'agent/stack', sha: 'c', explicit: false },
+    ]);
+    expect(absorbContained(withDescendant, ancestry).state.entries).toHaveLength(2);
+  });
+
+  test('same-SHA branches keep exactly one survivor, the earliest queued', () => {
+    const s = enqueueEntries(
+      enqueueEntries(
+        state(),
+        [{ branch: 'agent/first', sha: 'same', explicit: false }],
+        '2026-12-30T08:00:00.000Z',
+      ),
+      [{ branch: 'agent/second', sha: 'same', explicit: true }],
+      '2026-12-30T08:01:00.000Z',
+    );
+    const map = new Map([
+      ['agent/first', ['agent/second']],
+      ['agent/second', ['agent/first']],
+    ]);
+    const { state: absorbedState, absorbed } = absorbContained(s, map);
+    expect(absorbed).toEqual([{ branch: 'agent/second', into: 'agent/first' }]);
+    expect(absorbedState.entries.map((e) => e.branch)).toEqual(['agent/first']);
+    expect(absorbedState.entries[0]?.explicit).toBe(true);
+  });
+});
+
+describe('land queue daemon watchdog', () => {
+  const now = Date.parse('2026-12-30T08:00:00.000Z');
+  test('healthy, dead, stale and absent daemons decide exactly', () => {
+    expect(daemonWatchdog(null, now)).toBe('absent');
+    expect(
+      daemonWatchdog({ pid: 1, alive: true, heartbeatAt: '2026-12-30T07:59:50.000Z' }, now),
+    ).toBe('healthy');
+    expect(
+      daemonWatchdog({ pid: 1, alive: false, heartbeatAt: '2026-12-30T07:59:50.000Z' }, now),
+    ).toBe('dead');
+    expect(
+      daemonWatchdog({ pid: 1, alive: true, heartbeatAt: '2026-12-30T07:55:00.000Z' }, now),
+    ).toBe('stale-heartbeat');
+    expect(daemonWatchdog({ pid: 1, alive: true }, now)).toBe('stale-heartbeat');
+  });
+
+  test('the stale bound is at least four heartbeat intervals', () => {
+    const info = {
+      pid: 1,
+      alive: true,
+      heartbeatAt: '2026-12-30T07:57:00.000Z',
+      intervalMs: 60_000,
+    };
+    expect(daemonWatchdog(info, now)).toBe('healthy');
+    expect(daemonWatchdog({ ...info, heartbeatAt: '2026-12-30T07:55:00.000Z' }, now)).toBe(
+      'stale-heartbeat',
+    );
+  });
+});
+
+describe('land queue ciRed stale semantics', () => {
+  const red = () => ({ ...state(), ciRedSha: 'redhead' });
+  const t0 = '2026-12-30T08:00:00.000Z';
+  const cancelled = {
+    kind: 'run' as const,
+    run: { status: 'completed', conclusion: 'cancelled', jobs: [] },
+  };
+
+  test('cancelled run on the red head keeps the pause, grace never clears it', () => {
+    const first = applyCiCheck(red(), 'redhead', cancelled, t0, 600_000);
+    expect(first.verdict).toBe('inconclusive');
+    expect(first.state.ciRedSha).toBe('redhead');
+    const later = applyCiCheck(
+      first.state,
+      'redhead',
+      cancelled,
+      '2026-12-30T09:00:00.000Z',
+      600_000,
+    );
+    expect(later.verdict).toBe('inconclusive');
+    expect(later.state.ciRedSha).toBe('redhead');
+  });
+
+  test('superseded red clears after the new head stays inconclusive past grace', () => {
+    const first = applyCiCheck(red(), 'fixhead', { kind: 'no-run' }, t0, 600_000);
+    expect(first.verdict).toBe('inconclusive');
+    expect(first.state.ciRedSha).toBe('redhead');
+    expect(first.state.ciInconclusiveSince).toBe(t0);
+    const within = applyCiCheck(
+      first.state,
+      'fixhead',
+      cancelled,
+      '2026-12-30T08:05:00.000Z',
+      600_000,
+    );
+    expect(within.verdict).toBe('inconclusive');
+    expect(within.state.ciRedSha).toBe('redhead');
+    const after = applyCiCheck(
+      within.state,
+      'fixhead',
+      cancelled,
+      '2026-12-30T08:10:00.000Z',
+      600_000,
+    );
+    expect(after.verdict).toBe('superseded');
+    expect(after.state.ciRedSha).toBeUndefined();
+    expect(after.state.ciInconclusiveSha).toBeUndefined();
+  });
+
+  test('a pending run on the new head resets inconclusive grace, pause stands', () => {
+    const first = applyCiCheck(red(), 'fixhead', { kind: 'no-run' }, t0, 600_000);
+    const pending = applyCiCheck(
+      first.state,
+      'fixhead',
+      { kind: 'run', run: { status: 'in_progress', conclusion: null, jobs: [] } },
+      '2026-12-30T08:09:00.000Z',
+      600_000,
+    );
+    expect(pending.verdict).toBe('pending');
+    expect(pending.state.ciRedSha).toBe('redhead');
+    expect(pending.state.ciInconclusiveSha).toBeUndefined();
+  });
+
+  test('gh query failure clears nothing and starts no grace', () => {
+    const result = applyCiCheck(red(), 'fixhead', { kind: 'query-failed' }, t0, 600_000);
+    expect(result.verdict).toBe('query-failed');
+    expect(result.state).toEqual(red());
+    const noRun = applyCiCheck(
+      result.state,
+      'fixhead',
+      { kind: 'no-run' },
+      '2026-12-30T08:09:00.000Z',
+      600_000,
+    );
+    expect(noRun.state.ciInconclusiveSince).toBe('2026-12-30T08:09:00.000Z');
+    expect(noRun.state.ciRedSha).toBe('redhead');
+  });
+
+  test('green on the new head clears immediately; failed job in cancelled run is red', () => {
+    const green = applyCiCheck(
+      red(),
+      'fixhead',
+      { kind: 'run', run: { status: 'completed', conclusion: 'success', jobs: [] } },
+      t0,
+    );
+    expect(green.verdict).toBe('green');
+    expect(green.state.ciRedSha).toBeUndefined();
+    const failedInCancelled = applyCiCheck(
+      state(),
+      'devhead',
+      {
+        kind: 'run',
+        run: {
+          status: 'completed',
+          conclusion: 'cancelled',
+          jobs: [{ name: 'Typecheck', status: 'completed', conclusion: 'failure' }],
+        },
+      },
+      t0,
+    );
+    expect(failedInCancelled.verdict).toBe('red');
+    expect(failedInCancelled.state.ciRedSha).toBe('devhead');
+  });
+
+  test('run selection: success proves green, otherwise newest CI run decides', () => {
+    const runs = [
+      { workflowName: 'CI', status: 'completed', conclusion: 'cancelled', databaseId: 3 },
+      { workflowName: 'Other', status: 'completed', conclusion: 'success', databaseId: 2 },
+      { workflowName: 'CI', status: 'completed', conclusion: 'success', databaseId: 1 },
+    ];
+    expect(selectCiRun(runs)?.databaseId).toBe(1);
+    expect(selectCiRun(runs.slice(0, 2))?.databaseId).toBe(3);
+    expect(selectCiRun([runs[1] as (typeof runs)[number]])).toBeUndefined();
   });
 });

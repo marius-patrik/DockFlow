@@ -95,7 +95,7 @@ peers — one general layout system for every profile and user.
 
 - PRD §4, §5.23: [`../../PRD.md`](../../PRD.md)
 - Plans: [`../plans/desktop-tiling.md`](../plans/desktop-tiling.md),
-  [`../plans/layout-edit-everything.md`](../plans/layout-edit-everything.md),
+  [`layout-edit-everything.md`](layout-edit-everything.md),
   [`../plans/declarative-layout.md`](../plans/declarative-layout.md),
   [`../plans/one-shell-sidebar.md`](../plans/one-shell-sidebar.md),
   [`../requirements/global-toolbar.md`](../requirements/global-toolbar.md)

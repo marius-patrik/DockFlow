@@ -33,6 +33,7 @@ export const INTERNAL_TABLES = new Set([
   'doc_versions',
   'doc_snapshots',
   'audit_events',
+  'jobs',
   'outbox_events',
   'outbox_deliveries',
   'pdf_annotations',

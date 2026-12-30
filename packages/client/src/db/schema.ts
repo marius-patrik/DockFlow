@@ -8,6 +8,7 @@ export * from './doc-log-schema';
 export * from './document-schema';
 export * from './github-auth-schema';
 export * from './idempotency-schema';
+export * from './jobs-schema';
 export * from './keychain-schema';
 export * from './mcp-token-schema';
 export * from './nodes-schema';

@@ -2,6 +2,13 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import {
+  colourPolicyMode,
+  resolveMismatch,
+  workingSpace as workingSpaceInfo,
+} from '@/lib/image-colour';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -52,8 +59,36 @@ const EXPORT_FORMATS = [
   'sgi',
   'iff',
   'jp2',
+  'jxl',
 ] as const;
 const LEGACY_FORMATS: readonly string[] = ['cineon', 'dpx', 'pcx', 'sgi', 'iff'];
+const ICC_FORMATS: readonly string[] = ['png', 'jpeg', 'webp', 'tiff', 'avif', 'psd', 'psb', 'jxl'];
+type ProfileAction = 'use-embedded' | 'convert' | 'assign' | 'discard';
+const PROFILE_ACTIONS_KEY = 'dockflow:image-profile-actions';
+function rememberedProfileAction(name: string): ProfileAction | null {
+  try {
+    const map = JSON.parse(readScopedMirror(PROFILE_ACTIONS_KEY) ?? '{}') as Record<
+      string,
+      ProfileAction
+    >;
+    return map[name] ?? null;
+  } catch {
+    // Corrupt remembered-choice storage falls back to asking again.
+    return null;
+  }
+}
+function rememberProfileAction(name: string, action: ProfileAction) {
+  try {
+    const map = JSON.parse(readScopedMirror(PROFILE_ACTIONS_KEY) ?? '{}') as Record<
+      string,
+      ProfileAction
+    >;
+    map[name] = action;
+    writeScopedMirror(PROFILE_ACTIONS_KEY, JSON.stringify(map));
+  } catch {
+    // Remembering is best-effort; the import itself still proceeds.
+  }
+}
 
 /** Slice 14 panel section: accessibility, i18n & formats (§25/§26) —
  * accessibility preferences (high contrast, UI/panel scale, cursor,
@@ -101,8 +136,28 @@ export function AccessFormatsSection({
   );
   const [jp2Lossless, setJp2Lossless] = useState(true);
   const [jp2Ratio, setJp2Ratio] = useState(10);
-  const [jp2Container, setJp2Container] = useState<'jp2' | 'j2k'>('jp2');
+  const [jp2Container, setJp2Container] = useState<'jp2' | 'jpx' | 'j2k'>('jp2');
+  const [jp2ColourSpace, setJp2ColourSpace] = useState<
+    'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3' | 'sycc' | 'cmyk'
+  >('srgb');
+  const [jp2EmbedProfile, setJp2EmbedProfile] = useState(false);
+  const [jp2ResolutionDpi, setJp2ResolutionDpi] = useState(300);
   const [formatFilter, setFormatFilter] = useState('');
+  const [iccEmbed, setIccEmbed] = useState(true);
+  const [jxlLossless, setJxlLossless] = useState(true);
+  const [jxlAlpha, setJxlAlpha] = useState(true);
+  const colourPolicy = useQuery(trpc.image.colourPolicy.queryOptions());
+  const saveColourPolicy = useMutation(trpc.image.saveColourPolicy.mutationOptions());
+  const [iccSpace, setIccSpace] = useState<
+    'document' | 'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3'
+  >('document');
+  const [pendingImport, setPendingImport] = useState<{
+    name: string;
+    dataBase64: string;
+    profileName: string | null;
+    recognised: boolean;
+  } | null>(null);
+  const [rememberProfile, setRememberProfile] = useState(false);
   const [lutGrade, setLutGrade] = useState<'identity' | 'warm' | 'cool' | 'mono' | 'contrast'>(
     'warm',
   );
@@ -477,8 +532,53 @@ export function AccessFormatsSection({
                 onChange={(e) => setJp2Container(e.target.value as typeof jp2Container)}
               >
                 <option value="jp2">JP2 container</option>
+                <option value="jpx">JPX container</option>
                 <option value="j2k">J2K codestream</option>
               </select>
+              <select
+                className={inputCls}
+                value={jp2ColourSpace}
+                aria-label="JPEG 2000 colour space"
+                onChange={(e) => {
+                  const next = e.target.value as typeof jp2ColourSpace;
+                  setJp2ColourSpace(next);
+                  if (next !== 'srgb' && next !== 'sycc' && next !== 'cmyk')
+                    setJp2EmbedProfile(true);
+                  if (next === 'sycc' || next === 'cmyk') setJp2EmbedProfile(false);
+                  if (next !== 'srgb' && jp2Container === 'j2k') setJp2Container('jp2');
+                }}
+              >
+                <option value="srgb">sRGB</option>
+                <option value="adobe-rgb">Adobe RGB (ICC)</option>
+                <option value="prophoto">ProPhoto (ICC)</option>
+                <option value="display-p3">Display P3 (ICC)</option>
+                <option value="sycc">sYCC</option>
+                <option value="cmyk">CMYK</option>
+              </select>
+              {jp2ColourSpace !== 'sycc' && jp2ColourSpace !== 'cmyk' && (
+                <label className={rowCls}>
+                  <input
+                    type="checkbox"
+                    checked={jp2EmbedProfile}
+                    onChange={(e) => setJp2EmbedProfile(e.target.checked)}
+                  />
+                  Embed ICC profile
+                </label>
+              )}
+              {jp2Container !== 'j2k' && (
+                <label className={rowCls}>
+                  <span className={labelCls}>Resolution dpi</span>
+                  <input
+                    inputMode="numeric"
+                    className={inputCls}
+                    min={1}
+                    max={100000}
+                    value={jp2ResolutionDpi}
+                    aria-label="JPEG 2000 capture resolution dpi"
+                    onChange={(e) => setJp2ResolutionDpi(Number(e.target.value))}
+                  />
+                </label>
+              )}
               <label className={rowCls}>
                 <input
                   type="checkbox"
@@ -521,6 +621,52 @@ export function AccessFormatsSection({
               RLE scanlines
             </label>
           )}
+          {exportFormat === 'jxl' && (
+            <>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={jxlLossless}
+                  onChange={(e) => setJxlLossless(e.target.checked)}
+                />
+                Lossless
+              </label>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={jxlAlpha}
+                  onChange={(e) => setJxlAlpha(e.target.checked)}
+                />
+                Alpha
+              </label>
+            </>
+          )}
+          {ICC_FORMATS.includes(exportFormat) && (
+            <>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={iccEmbed}
+                  onChange={(e) => setIccEmbed(e.target.checked)}
+                />
+                Embed ICC profile
+              </label>
+              {iccEmbed && (
+                <select
+                  className={inputCls}
+                  value={iccSpace}
+                  aria-label="ICC export colour space"
+                  onChange={(e) => setIccSpace(e.target.value as typeof iccSpace)}
+                >
+                  <option value="document">Document space</option>
+                  <option value="srgb">sRGB</option>
+                  <option value="adobe-rgb">Adobe RGB (1998)</option>
+                  <option value="prophoto">ProPhoto RGB</option>
+                  <option value="display-p3">Display P3</option>
+                </select>
+              )}
+            </>
+          )}
           <Button
             size="sm"
             variant="outline"
@@ -538,14 +684,24 @@ export function AccessFormatsSection({
                 cineonMode,
                 dpxTransfer,
                 jp2BitDepth: legacyBitDepth === 16 ? 16 : 8,
-                jp2Alpha: legacyAlpha,
+                jp2Alpha: jp2ColourSpace === 'cmyk' ? false : legacyAlpha,
                 jp2Lossless,
                 jp2CompressionRatio: jp2Ratio,
                 jp2Container,
+                jp2ColourSpace,
+                jp2EmbedProfile:
+                  jp2ColourSpace === 'sycc' || jp2ColourSpace === 'cmyk' ? false : jp2EmbedProfile,
+                jp2ResolutionDpi: jp2Container === 'j2k' ? undefined : jp2ResolutionDpi,
+                iccEmbed: ICC_FORMATS.includes(exportFormat) ? iccEmbed : undefined,
+                iccSpace: ICC_FORMATS.includes(exportFormat) ? iccSpace : undefined,
+                jxlLossless: exportFormat === 'jxl' ? jxlLossless : undefined,
+                jxlAlpha: exportFormat === 'jxl' ? jxlAlpha : undefined,
               });
               if (r) {
                 download(r.name, b64Bytes(r.dataBase64), r.mimeType);
-                say(`Exported ${r.name} (${r.bytes} B)`);
+                say(
+                  `Exported ${r.name} (${r.bytes} B)${r.icc.embedded ? ` with ${r.icc.space} ICC` : ''}`,
+                );
               }
             }}
           >
@@ -560,14 +716,147 @@ export function AccessFormatsSection({
               onChange={async (e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
-                importFormat.mutate(
-                  { name: file.name, dataBase64: await toB64(file) },
-                  { onSuccess: (r) => say(`Imported ${file.name} as ${r.format ?? 'image'}`) },
-                );
+                const dataBase64 = await toB64(file);
+                const workingSpace = doc.profile ?? 'srgb';
+                const parsed = await client.image.parseProfile
+                  .query({ base64: dataBase64 })
+                  .catch(() => null);
+                const profileName = parsed?.profile?.name ?? null;
+                const runImport = (profileAction?: ProfileAction) =>
+                  importFormat.mutate(
+                    { name: file.name, dataBase64, profileAction, workingSpace },
+                    {
+                      onSuccess: (r) =>
+                        say(
+                          `Imported ${file.name} as ${r.format ?? 'image'}${r.profile ? ` — ${r.profile.note}` : ''}`,
+                        ),
+                    },
+                  );
+                const policy = colourPolicy.data;
+                if (!profileName) {
+                  if (policy?.askOnMissing) {
+                    setPendingImport({
+                      name: file.name,
+                      dataBase64,
+                      profileName: null,
+                      recognised: false,
+                    });
+                  } else runImport();
+                  return;
+                }
+                if (parsed?.recognisedSpaceId === workingSpace) {
+                  runImport();
+                  return;
+                }
+                const remembered =
+                  rememberedProfileAction(profileName) ??
+                  (policy?.exceptions[profileName] as ProfileAction | undefined);
+                if (remembered && remembered !== ('ask' as ProfileAction)) {
+                  runImport(remembered);
+                  return;
+                }
+                const resolved = policy
+                  ? resolveMismatch(
+                      policy,
+                      colourPolicyMode(parsed?.profile?.colourSpace),
+                      profileName,
+                      workingSpaceInfo(workingSpace).name,
+                    )
+                  : null;
+                if (resolved && !resolved.needsDialog) {
+                  runImport(
+                    resolved.action === 'ask' ? 'use-embedded' : (resolved.action as ProfileAction),
+                  );
+                  return;
+                }
+                setPendingImport({
+                  name: file.name,
+                  dataBase64,
+                  profileName,
+                  recognised: parsed?.recognisedSpaceId !== null,
+                });
               }}
             />
           </label>
         </div>
+
+        {pendingImport && (
+          <div className={rowCls} role="dialog" aria-label="Embedded profile mismatch">
+            <span>
+              {pendingImport.profileName
+                ? `${pendingImport.name} embeds ${pendingImport.profileName}; working space is ${doc.profile ?? 'srgb'}.`
+                : `${pendingImport.name} has no embedded profile; working space is ${doc.profile ?? 'srgb'}.`}
+            </span>
+            {(
+              [
+                ['use-embedded', 'Use embedded'],
+                ['convert', 'Convert to working'],
+                ['assign', 'Assign working'],
+                ['discard', 'Discard profile'],
+              ] as [ProfileAction, string][]
+            ).map(([action, label]) => (
+              <Button
+                key={action}
+                size="sm"
+                variant="outline"
+                disabled={
+                  (action === 'convert' && !pendingImport.recognised) ||
+                  (!pendingImport.profileName &&
+                    (action === 'convert' || action === 'use-embedded'))
+                }
+                title={
+                  action === 'convert' && !pendingImport.recognised
+                    ? 'Conversion needs a recognised matrix profile'
+                    : undefined
+                }
+                onClick={() => {
+                  if (rememberProfile && pendingImport.profileName) {
+                    rememberProfileAction(pendingImport.profileName, action);
+                    if (colourPolicy.data)
+                      saveColourPolicy.mutate({
+                        policy: {
+                          ...colourPolicy.data,
+                          exceptions: {
+                            ...colourPolicy.data.exceptions,
+                            [pendingImport.profileName]: action,
+                          },
+                        },
+                      });
+                  }
+                  const pending = pendingImport;
+                  setPendingImport(null);
+                  importFormat.mutate(
+                    {
+                      name: pending.name,
+                      dataBase64: pending.dataBase64,
+                      profileAction: action,
+                      workingSpace: doc.profile ?? 'srgb',
+                    },
+                    {
+                      onSuccess: (r) =>
+                        say(
+                          `Imported ${pending.name} as ${r.format ?? 'image'}${r.profile ? ` — ${r.profile.note}` : ''}`,
+                        ),
+                    },
+                  );
+                }}
+              >
+                {label}
+              </Button>
+            ))}
+            <label className={rowCls}>
+              <input
+                type="checkbox"
+                checked={rememberProfile}
+                onChange={(e) => setRememberProfile(e.target.checked)}
+              />
+              Remember for this profile
+            </label>
+            <Button size="sm" variant="outline" onClick={() => setPendingImport(null)}>
+              Cancel
+            </Button>
+          </div>
+        )}
 
         {fidelity.data && (
           <div className="text-caption opacity-80">
