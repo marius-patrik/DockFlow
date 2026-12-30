@@ -933,7 +933,7 @@ Built 2026-12-27 (`.agents/notes/requirements/document-sections.md`, engine
 - [x] List styles: create/modify/apply — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows) — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] Restart numbering right-click; resume numbering — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
-- [ ] Numbering in tables, headings, captions (chapter numbering) — partial: heading/chapter outline numbering in engine; in-table/caption wiring remains
+- [x] Numbering in tables, headings, captions (chapter numbering) — one numbering pass (`numberDocumentBlocks` in `packages/client/src/lib/document/lists.ts`, `document.lists.numberDocument` auto-MCP): heading outline counters, chapter captions restart per label/chapter, table list items continue row-major across cells with restart/set-value and continue-across-tables; unit-tested 2026-12-30 (live editor render of derived table/caption numbers not verified)
 - [x] Outline numbering tied to Heading styles — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] List paragraph spacing / hanging indent semantics — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
 - [x] Bullets/numbering round-trip: abstractNum/num definitions, overrides — lists engine + document.lists.* + gallery submenu, unit-tested 2026-12-27
