@@ -28,7 +28,7 @@ import {
   themeById,
   themeContrastReport,
   validateBinding,
-} from '@dockflow/client/lib/kicad/customisation';
+} from '@dockflow/plugin-pcb/functions/customisation';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

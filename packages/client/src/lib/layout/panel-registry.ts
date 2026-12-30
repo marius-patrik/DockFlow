@@ -202,7 +202,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   kicad: {
     id: 'kicad',
     titleKey: 'kicad',
-    loader: () => import('@/panels/KicadPanel').then((m) => ({ default: m.KicadPanel })),
+    loader: () =>
+      import('@/store/register-pcb-host')
+        .then(() => import('@dockflow/plugin-pcb/components/KicadPanel'))
+        .then((m) => ({ default: m.KicadPanel })),
     loadingLabel: 'Loading PCB…',
   },
   cad: {
@@ -448,7 +451,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   github: () => import('@/panels/GitHubPanel'),
   illustrator: () => import('@dockflow/plugin-vector/components/IllustratorPanel'),
   image: () => import('@dockflow/plugin-image/components/ImagePanel'),
-  kicad: () => import('@/panels/KicadPanel'),
+  kicad: () =>
+    import('@/store/register-pcb-host').then(
+      () => import('@dockflow/plugin-pcb/components/KicadPanel'),
+    ),
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),
   sheet: () =>

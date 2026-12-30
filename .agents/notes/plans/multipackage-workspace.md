@@ -87,6 +87,20 @@ output types projected from the router) and i18n translate reach
 the panel through a vector-host registry the client registers
 before the panel loads, and the server illustrator procedures
 import the plugin functions. Issue #319.
+Pcb tranche (2026-12-30)
+moved the KiCad panel/components and the kicad functions into
+`plugins/pcb` (`@dockflow/plugin-pcb`) importing
+`@dockflow/lib/...` directly, with its shell closure (profile-sync
+read/write/resolve, number-format percent points, PanelSkeleton +
+loading explanation) moved into `packages/lib` behind shims;
+session, the server kicad API, the imperative view3d client and
+browser tab opening reach the panel through a typed pcb-host
+registry the client registers before the panel loads, the server
+kicad procedures and the CAD electronics consumer import the
+plugin functions, and the plugin carries an in-tree
+`manifest.json` (client/server entries projected into the
+generated plugin index; apply registers no kernel contributions
+until kernel panel/api services exist). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

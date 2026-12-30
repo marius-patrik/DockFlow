@@ -23,7 +23,7 @@ import {
   schematicBounds,
   schematicItems,
   zoomPreset,
-} from '@dockflow/client/lib/kicad/schematic-editor';
+} from '@dockflow/plugin-pcb/functions/schematic-editor';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

@@ -420,10 +420,7 @@ const ROOT_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/WindowModeIndicator.tsx': 1,
   'packages/client/src/components/status-elements.tsx': 1,
 };
-const ZERO_CLUSTER_DIRS = [
-  'packages/client/src/components/kicad',
-  'packages/client/src/components/video',
-];
+const ZERO_CLUSTER_DIRS = ['plugins/pcb/components/kicad', 'packages/client/src/components/video'];
 
 /**
  * Illustrator/source-control/settings/agent/blender/cad clusters
@@ -505,7 +502,7 @@ const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/panels/BlenderPanel.tsx': 2,
   'plugins/diagram/components/DiagramVisualEditor.tsx': 2,
   'plugins/diagram/components/diagram/DiagramCursorLayer.tsx': 1,
-  'packages/client/src/panels/KicadSchematicSection.tsx': 1,
+  'plugins/pcb/components/KicadSchematicSection.tsx': 1,
   'packages/client/src/panels/SettingsPanel.tsx': 1,
   'packages/client/src/panels/illustrator-canvas.tsx': 3,
   'packages/client/src/panels/illustrator-view.tsx': 2,

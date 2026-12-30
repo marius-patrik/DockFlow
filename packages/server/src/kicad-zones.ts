@@ -5,7 +5,7 @@
  * `kicad.zones.*`, auto-projected as MCP tools.
  */
 
-import type { ZoneClipper } from '@dockflow/client/lib/kicad/zones';
+import type { ZoneClipper } from '@dockflow/plugin-pcb/functions/zones';
 import {
   copperShape,
   copyZoneSettings,
@@ -23,7 +23,7 @@ import {
   zoneDrc,
   zoneLayers,
   zoneManager,
-} from '@dockflow/client/lib/kicad/zones';
+} from '@dockflow/plugin-pcb/functions/zones';
 import { z } from 'zod';
 import { boardInput, pointInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';

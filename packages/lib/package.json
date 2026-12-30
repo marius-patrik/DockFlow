@@ -430,6 +430,10 @@
     "./perf/*": {
       "types": "./src/perf/*.ts",
       "default": "./src/perf/*.ts"
+    },
+    "./clipper-boolean": {
+      "types": "./src/clipper-boolean.ts",
+      "default": "./src/clipper-boolean.ts"
     }
   },
   "files": [

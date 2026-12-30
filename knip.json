@@ -125,7 +125,8 @@
         "src/prompt/*.ts",
         "src/confirm/*.ts",
         "src/profile-sync/*.ts",
-        "src/perf/*.ts"
+        "src/perf/*.ts",
+        "src/clipper-boolean.ts"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -159,6 +160,14 @@
     },
     "plugins/vector": {
       "entry": ["components/IllustratorPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/pcb": {
+      "entry": [
+        "components/KicadPanel.tsx",
+        "components/client-entry.ts",
+        "functions/server-entry.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

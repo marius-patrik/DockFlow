@@ -1,12 +1,12 @@
 import { describe, expect, test } from 'bun:test';
+import { BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
+import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
 import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
 import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { ToggleChips } from '../../../packages/client/src/components/github/shared';
-import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
 import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
-import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
 import {
   findingsByFile,
   isGated,

@@ -3,7 +3,7 @@
 ## Implemented requirements
 
 Status: partial (PRD §5.16). Panel id `kicad`, component
-`packages/client/src/panels/KicadPanel.tsx`. KiCad parity 456/531 in
+`plugins/pcb/components/KicadPanel.tsx`. KiCad parity 456/531 in
 [`kicad.md`](kicad.md); parity work is
 deferred behind the client-working freeze.
 
