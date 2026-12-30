@@ -141,6 +141,8 @@ export function BlenderPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
   const saveTimer = useRef<number | null>(null);
   const baseUpdatedAt = useRef<string | undefined>(undefined);
+  const saveChain = useRef<Promise<void>>(Promise.resolve());
+  const pendingDocument = useRef<BlenderSceneDocument | null>(null);
 
   const list = useQuery({
     queryKey: trpc.blender.list.queryKey(),
@@ -258,25 +260,36 @@ export function BlenderPanel() {
 
   const applyScene = (scene: { document: BlenderSceneDocument; updatedAt: string }) => {
     setDocument(scene.document);
+    pendingDocument.current = null;
     baseUpdatedAt.current = scene.updatedAt;
     writeScopedMirror('dockflow:blender:scene', JSON.stringify(scene));
   };
 
   const scheduleSave = (next: BlenderSceneDocument) => {
     setDocument(next);
+    pendingDocument.current = next;
     if (sceneId === null) return;
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(async () => {
-      try {
-        const saved = await save.mutateAsync({
-          id: sceneId,
-          document: next,
-          baseUpdatedAt: baseUpdatedAt.current,
-        });
-        baseUpdatedAt.current = saved.updatedAt;
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Save failed');
-      }
+    saveTimer.current = window.setTimeout(() => {
+      // Serialise saves and read the latest document/base at fire
+      // time: overlapping debounced saves (or a save racing an
+      // operator mutation) otherwise send a stale baseUpdatedAt and
+      // the server rightly refuses with CONFLICT.
+      saveChain.current = saveChain.current.then(async () => {
+        const documentToSave = pendingDocument.current;
+        if (!documentToSave) return;
+        pendingDocument.current = null;
+        try {
+          const saved = await save.mutateAsync({
+            id: sceneId,
+            document: documentToSave,
+            baseUpdatedAt: baseUpdatedAt.current,
+          });
+          baseUpdatedAt.current = saved.updatedAt;
+        } catch (e) {
+          setError(e instanceof Error ? e.message : 'Save failed');
+        }
+      });
     }, 600);
   };
 

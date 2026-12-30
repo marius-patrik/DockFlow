@@ -24,10 +24,11 @@ def gh(*args):
     return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
 
 def queued_jobs():
-    runs = gh(f"repos/{REPO}/actions/workflows/ci.yml/runs?status=queued&per_page=5") or {}
-    runs2 = gh(f"repos/{REPO}/actions/workflows/ci.yml/runs?status=in_progress&per_page=5") or {}
+    runs = gh(f"repos/{REPO}/actions/workflows/ci.yml/runs?per_page=10") or {}
     n = 0
-    for run in (runs.get("workflow_runs", []) + runs2.get("workflow_runs", [])):
+    for run in runs.get("workflow_runs", []):
+        if run["status"] not in ("queued", "in_progress"):
+            continue
         jobs = gh(f"repos/{REPO}/actions/runs/{run['id']}/jobs?per_page=100") or {}
         n += sum(1 for j in jobs.get("jobs", []) if j["status"] == "queued" and LABEL in j.get("labels", []))
     return n
@@ -45,6 +46,8 @@ def spawn():
     dest = os.path.join(os.path.dirname(TEMPLATE.rstrip("/\\")), "runner-instances", name)
     shutil.copytree(TEMPLATE, dest, ignore=shutil.ignore_patterns(
         "_work", "_diag", ".credentials*", ".runner", ".env", "runner-instances"))
+    for f in os.listdir(dest):
+        if f.startswith((".runner", ".credentials")): os.remove(os.path.join(dest, f))
     cfg = os.path.join(dest, "config.cmd") if WINDOWS else "./config.sh"
     r = subprocess.run([cfg, "--unattended", "--ephemeral", "--url", f"https://github.com/{REPO}",
                         "--token", token, "--name", name, "--labels", LABEL, "--replace"],
