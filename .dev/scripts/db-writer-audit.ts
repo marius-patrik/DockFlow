@@ -70,12 +70,21 @@ function parseSchemaTables(sources: readonly DbSource[]): Map<string, TableInfo>
   return byExport;
 }
 
-/** Same-file `const table = MAP[...]` expansion to the map's tables. */
+/** Same-file dynamic-table expansion: `const table = MAP[...]` or a
+ * ternary between concrete tables (`kind === 'doc' ? docVersions :
+ * fileVersions`) expands to every concrete table it can name. */
 function dynamicMapTables(
   src: string,
   ident: string,
   byExport: Map<string, TableInfo>,
 ): string[] | null {
+  const ternary = src.match(new RegExp(`const ${ident} = [^;?]*\\?\\s*(\\w+)\\s*:\\s*(\\w+)\\s*;`));
+  if (ternary) {
+    const tables = [ternary[1], ternary[2]].filter(
+      (name): name is string => name !== undefined && byExport.has(name),
+    );
+    return tables.length === 2 ? tables : null;
+  }
   const assign = src.match(new RegExp(`const ${ident} = (\\w+)\\[`));
   if (!assign) return null;
   const map = src.match(new RegExp(`const ${assign[1]} = \\{([^}]*)\\}`));
@@ -153,7 +162,9 @@ function scanDrizzleWriters(state: AuditState, file: string, src: string): void 
       // A parameter-typed table (backup restore's insertNamed): its
       // callers pass concrete tables in the same file.
       const callers = [
-        ...src.matchAll(new RegExp(`\\b\\w+\\((${[...state.byExport.keys()].join('|')}),`, 'g')),
+        ...src.matchAll(
+          new RegExp(`\\b\\w+\\((?:'[^']+',\\s*)?(${[...state.byExport.keys()].join('|')}),`, 'g'),
+        ),
       ];
       if (callers.length === 0) {
         state.errors.push(

@@ -3388,6 +3388,24 @@ sections:
         danger:
           when: true
           consequence: Covered update-log rows are deleted at compaction; the snapshot and named versions remain, per-update history does not.
+      - key: database.docUpdateCoalesceMs
+        label: Coalesce document history appends
+        description: Fold unnamed document saves inside this window into the latest history append instead of writing a full-state row per save. 0 appends every save; named versions always append.
+        type: slider
+        unit: " ms"
+        default: 0
+        min: 0
+        max: 3600000
+        step: 100
+      - key: database.bulkImportStagingThreshold
+        label: Bulk import staging threshold
+        description: Stage backup imports at or above this many rows through an unlogged temp table before inserting. Below it, imports insert directly in chunks.
+        type: slider
+        unit: " rows"
+        default: 1000
+        min: 1
+        max: 100000
+        step: 1
   - id: keychain
     title: Keychain
     description: Password manager vault behaviour.
