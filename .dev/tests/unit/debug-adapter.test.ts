@@ -1,323 +1,147 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  applyDapResponse,
-  buildDapRequest,
-  createDapClient,
-  DapFrameDecoder,
-  dapCommandSupported,
-  dapHandshakePlan,
-  disconnectArgs,
-  encodeDapMessage,
-  evaluateArgs,
-  initializeArgs,
-  isKnownDapEvent,
-  launchArgs,
-  parseBreakpointResults,
-  parseEvaluate,
-  parseScopes,
-  parseStackTrace,
-  parseThreads,
-  parseVariables,
-  scopesArgs,
-  setBreakpointsArgs,
-  setExceptionBreakpointsArgs,
-  setFunctionBreakpointsArgs,
-  stackTraceArgs,
-  threadArgs,
-  validateDapMessage,
-  variablesArgs,
-  type DapCapabilities,
-  type DapResponse,
+  type DebugAdapterDescriptor,
+  debugAdapterTypesForLanguage,
+  effectiveAdapter,
+  resolveDebugAdapter,
+  validateDebugAdapters,
+  visibleDebugAdapters,
 } from '../../../packages/client/src/lib/debug-adapter';
-import type { Breakpoint } from '../../../packages/client/src/lib/debug-breakpoints';
 
-const caps: DapCapabilities = {
-  supportsConfigurationDoneRequest: true,
-  supportsFunctionBreakpoints: true,
-  supportsConditionalBreakpoints: true,
-  supportsHitConditionalBreakpoints: true,
-  supportsLogPoints: true,
-  supportsDataBreakpoints: true,
-  exceptionBreakpointFilters: [
-    { filter: 'uncaught', label: 'Uncaught Exceptions', default: true },
-    { filter: 'caught', label: 'Caught Exceptions' },
-  ],
+const node: DebugAdapterDescriptor = {
+  type: 'node',
+  label: 'Node.js',
+  languages: ['javascript', 'typescript'],
+  program: '${extensionFolder}/debugAdapter.js',
+  runtime: 'node',
+  runtimeArgs: ['--nolazy'],
+  env: { NODE_ENV: 'development', DROP_ME: null },
+  windows: { runtime: 'node.exe', env: { NODE_ENV: 'production' } },
 };
 
-const line = (id: string, source: string, at: number, extra?: Partial<Breakpoint>): Breakpoint => ({
-  id,
-  kind: 'line',
-  enabled: true,
-  source,
-  line: at,
-  ...extra,
-});
+const remote: DebugAdapterDescriptor = { type: 'remote', label: 'Remote', port: 4711 };
 
-describe('debug adapter protocol engine (PLAN 48)', () => {
-  test('framing round-trips, Content-Length counts UTF-8 bytes', () => {
-    const frame = encodeDapMessage({
-      seq: 1,
-      type: 'event',
-      event: 'output',
-      body: { output: 'příliš žluťoučký\n' },
+describe('debug adapter registry (PLAN 45)', () => {
+  test('valid executable, server and pipe descriptors pass', () => {
+    expect(
+      validateDebugAdapters([node, remote, { type: 'pipe', pipeName: '/tmp/dap.sock' }]),
+    ).toEqual([]);
+  });
+
+  test('named issues: type, duplicate, transport, runtime, port, pipe, env', () => {
+    const codes = validateDebugAdapters([
+      { type: '' },
+      { type: 'a' },
+      { type: 'a', program: 'x', port: 1 },
+      { type: 'b', runtime: 'node' },
+      { type: 'c', port: 70000 },
+      { type: 'd', pipeName: '  ' },
+      { type: 'e', program: 'x', env: { 'not-a-key': '1' } },
+      { type: 'f', program: 'x', windows: { runtime: 'node.exe', program: undefined, port: 0 } },
+    ]).map((i) => i.code);
+    expect(codes).toContain('missing-type');
+    expect(codes).toContain('duplicate-type');
+    expect(codes).toContain('no-transport');
+    expect(codes).toContain('conflicting-transports');
+    expect(codes).toContain('runtime-without-program');
+    expect(codes).toContain('invalid-port');
+    expect(codes).toContain('empty-pipe-name');
+    expect(codes).toContain('invalid-env-key');
+  });
+
+  test('executable plan: runtime wraps program, env null deletes, variables substitute', () => {
+    const result = resolveDebugAdapter([node], 'node', 'linux', {
+      extensionFolder: '/ext/node-debug',
     });
-    const declared = Number(/Content-Length: (\d+)/.exec(frame)?.[1]);
-    expect(declared).toBe(new TextEncoder().encode(frame.split('\r\n\r\n')[1] ?? '').length);
-    const decoded = new DapFrameDecoder().push(frame);
-    expect(decoded.issues).toEqual([]);
-    expect(decoded.messages).toEqual([
-      { seq: 1, type: 'event', event: 'output', body: { output: 'příliš žluťoučký\n' } },
-    ]);
-  });
-
-  test('decoder reassembles split headers, split bodies and batched frames', () => {
-    const a = encodeDapMessage({ seq: 1, type: 'request', command: 'threads' });
-    const b = encodeDapMessage({ seq: 2, type: 'event', event: 'initialized' });
-    const wire = a + b;
-    const decoder = new DapFrameDecoder();
-    const seen: string[] = [];
-    for (const ch of wire) {
-      for (const message of decoder.push(ch).messages) {
-        seen.push(message.type === 'event' ? message.event : message.command);
-      }
-    }
-    expect(seen).toEqual(['threads', 'initialized']);
-    expect(decoder.pendingBytes).toBe(0);
-  });
-
-  test('malformed frames and messages are named issues', () => {
-    expect(new DapFrameDecoder().push('Content-Length: nope\r\n\r\n{}').issues[0]?.code).toBe(
-      'invalid-content-length',
-    );
-    expect(new DapFrameDecoder().push('Content-Length: 5\r\n\r\n{oops').issues[0]?.code).toBe(
-      'invalid-json',
-    );
-    expect(validateDapMessage({ seq: 0, type: 'request', command: 'x' }).issues[0]?.code).toBe(
-      'invalid-seq',
-    );
-    expect(validateDapMessage({ seq: 1, type: 'response', command: 'x' }).issues.map((i) => i.code)).toEqual([
-      'missing-request-seq',
-      'invalid-message',
-    ]);
-    expect(validateDapMessage({ seq: 1, type: 'event' }).issues[0]?.code).toBe('missing-event');
-  });
-
-  test('request/response correlation, initialize captures capabilities', () => {
-    let state = createDapClient();
-    const init = buildDapRequest(state, 'initialize', initializeArgs('node').arguments);
-    expect(init.request?.seq).toBe(1);
-    expect(init.frame).toContain('"command":"initialize"');
-    state = init.state;
-    const applied = applyDapResponse(state, {
-      seq: 1,
-      type: 'response',
-      request_seq: 1,
-      command: 'initialize',
-      success: true,
-      body: { ...caps },
+    expect(result).toEqual({
+      ok: true,
+      plan: {
+        kind: 'executable',
+        type: 'node',
+        command: 'node',
+        args: ['--nolazy', '/ext/node-debug/debugAdapter.js'],
+        env: { NODE_ENV: 'development' },
+      },
     });
-    expect(applied.command).toBe('initialize');
-    expect(applied.state.capabilities?.supportsLogPoints).toBe(true);
-    state = applied.state;
-
-    // Unsupported gated command refused by name; core command allowed.
-    expect(buildDapRequest(state, 'stepBack').issues[0]?.code).toBe('unsupported-command');
-    const threads = buildDapRequest(state, 'threads');
-    expect(threads.request?.seq).toBe(2);
-    state = threads.state;
-
-    const unknown = applyDapResponse(state, {
-      seq: 9,
-      type: 'response',
-      request_seq: 99,
-      command: 'threads',
-      success: true,
-    });
-    expect(unknown.issues[0]?.code).toBe('unknown-response');
-
-    const done = applyDapResponse(state, {
-      seq: 2,
-      type: 'response',
-      request_seq: 2,
-      command: 'threads',
-      success: true,
-    });
-    expect(done.command).toBe('threads');
-    const again = applyDapResponse(done.state, {
-      seq: 3,
-      type: 'response',
-      request_seq: 2,
-      command: 'threads',
-      success: true,
-    });
-    expect(again.issues[0]?.code).toBe('duplicate-response');
   });
 
-  test('capability gating: core always, gated by flag, unknown refused', () => {
-    expect(dapCommandSupported({}, 'continue')).toBe(true);
-    expect(dapCommandSupported({}, 'configurationDone')).toBe(false);
-    expect(dapCommandSupported(caps, 'configurationDone')).toBe(true);
-    expect(dapCommandSupported(caps, 'teleport')).toBe(false);
+  test('platform override layers field by field and merges env', () => {
+    const effective = effectiveAdapter(node, 'windows');
+    expect(effective.runtime).toBe('node.exe');
+    expect(effective.program).toBe(node.program);
+    expect(effective.env).toEqual({ NODE_ENV: 'production', DROP_ME: null });
+    const result = resolveDebugAdapter([node], 'node', 'windows', { extensionFolder: 'C:/ext' });
+    expect(result.ok && result.plan.kind === 'executable' && result.plan.command).toBe('node.exe');
+    expect(result.ok && result.plan.kind === 'executable' && result.plan.env).toEqual({
+      NODE_ENV: 'production',
+    });
   });
 
-  test('handshake plan follows advertised capabilities and breakpoint kinds', () => {
-    const bps: Breakpoint[] = [
-      line('a', 'src/main.ts', 1),
-      { id: 'b', kind: 'function', enabled: true, functionName: 'main' },
-      { id: 'c', kind: 'exception', enabled: true, exceptionFilters: ['uncaught'] },
-      { id: 'd', kind: 'data', enabled: true, dataId: 'x' },
-    ];
-    expect(dapHandshakePlan(caps, 'launch', bps)).toEqual([
-      'initialize',
-      'launch',
-      'setBreakpoints',
-      'setFunctionBreakpoints',
-      'setExceptionBreakpoints',
-      'setDataBreakpoints',
-      'configurationDone',
-    ]);
-    expect(dapHandshakePlan({}, 'attach', bps)).toEqual([
-      'initialize',
-      'attach',
-      'setBreakpoints',
-      'setExceptionBreakpoints',
-    ]);
-  });
-
-  test('setBreakpoints groups by source, sorts lines, gates fields by capability', () => {
-    const results = setBreakpointsArgs(
+  test('no-runtime executable runs the program directly with its args and cwd', () => {
+    const result = resolveDebugAdapter(
       [
-        line('a', 'src/b.ts', 10, { condition: 'x>1', hitCondition: '>=2', logMessage: 'x={x}' }),
-        line('b', 'src/a.ts', 5),
-        line('c', 'src/b.ts', 2),
-        { ...line('d', 'src/a.ts', 9), enabled: false },
+        {
+          type: 'lldb',
+          program: '/usr/bin/lldb-dap',
+          args: ['--port=0'],
+          cwd: '${workspaceFolder}',
+        },
       ],
-      caps,
+      'lldb',
+      'osx',
+      { workspaceFolder: '/work/app' },
     );
-    expect(results.map((r) => (r.arguments?.source as { path: string }).path)).toEqual([
-      'src/a.ts',
-      'src/b.ts',
-    ]);
-    expect(results[1]?.arguments?.breakpoints).toEqual([
-      { line: 2 },
-      { line: 10, condition: 'x>1', hitCondition: '>=2', logMessage: 'x={x}' },
-    ]);
-    const refused = setBreakpointsArgs([line('a', 'src/b.ts', 10, { logMessage: 'hi' })], {});
-    expect(refused[0]?.arguments).toBeUndefined();
-    expect(refused[0]?.issues[0]?.message).toContain('supportsLogPoints');
+    expect(result).toEqual({
+      ok: true,
+      plan: {
+        kind: 'executable',
+        type: 'lldb',
+        command: '/usr/bin/lldb-dap',
+        args: ['--port=0'],
+        cwd: '/work/app',
+        env: {},
+      },
+    });
   });
 
-  test('function/exception breakpoint args validate against the adapter', () => {
+  test('server plan defaults host to loopback, pipe plan passes the name', () => {
+    expect(resolveDebugAdapter([remote], 'remote', 'linux')).toEqual({
+      ok: true,
+      plan: { kind: 'server', type: 'remote', host: '127.0.0.1', port: 4711 },
+    });
     expect(
-      setFunctionBreakpointsArgs([
-        { id: 'f', kind: 'function', enabled: true, functionName: 'main', condition: 'n>0' },
-      ]).arguments,
-    ).toEqual({ breakpoints: [{ name: 'main', condition: 'n>0' }] });
-    expect(
-      setExceptionBreakpointsArgs(
-        [{ id: 'e', kind: 'exception', enabled: true, exceptionFilters: ['uncaught', 'uncaught'] }],
-        caps,
-      ).arguments,
-    ).toEqual({ filters: ['uncaught'] });
-    expect(
-      setExceptionBreakpointsArgs(
-        [{ id: 'e', kind: 'exception', enabled: true, exceptionFilters: ['everything'] }],
-        caps,
-      ).issues[0]?.message,
-    ).toContain('everything');
+      resolveDebugAdapter([{ type: 'p', pipeName: '\\\\.\\pipe\\dap' }], 'p', 'windows'),
+    ).toEqual({ ok: true, plan: { kind: 'pipe', type: 'p', pipeName: '\\\\.\\pipe\\dap' } });
   });
 
-  test('argument builders validate ids and expressions', () => {
-    expect(threadArgs('continue', 1).arguments).toEqual({ threadId: 1, singleThread: false });
-    expect(threadArgs('next', 0).issues[0]?.code).toBe('invalid-argument');
-    expect(stackTraceArgs(1, 0, 20).arguments).toEqual({ threadId: 1, startFrame: 0, levels: 20 });
-    expect(scopesArgs(-1).issues[0]?.code).toBe('invalid-argument');
-    expect(variablesArgs(100, 0, 50, 'indexed').arguments).toEqual({
-      variablesReference: 100,
-      start: 0,
-      count: 50,
-      filter: 'indexed',
-    });
-    expect(variablesArgs(100, 0).issues[0]?.message).toContain('together');
-    expect(evaluateArgs('x + 1', 7, 'watch').arguments).toEqual({
-      expression: 'x + 1',
-      frameId: 7,
-      context: 'watch',
-    });
-    expect(evaluateArgs('  ').issues[0]?.code).toBe('invalid-argument');
-    expect(disconnectArgs(false, true).arguments).toEqual({
-      restart: false,
-      terminateDebuggee: true,
-      suspendDebuggee: false,
-    });
-    expect(launchArgs({ name: 'Run', type: 'node', request: 'launch', program: 'a.js' }, 'launch').arguments).toEqual({
-      type: 'node',
-      request: 'launch',
-      program: 'a.js',
-      noDebug: false,
-    });
-    expect(launchArgs({ type: 'node', request: 'attach' }, 'launch').issues[0]?.code).toBe(
-      'invalid-argument',
-    );
+  test('unknown type and unresolved variable refuse by name', () => {
+    const unknown = resolveDebugAdapter([node], 'python', 'linux');
+    expect(unknown.ok).toBe(false);
+    if (!unknown.ok) expect(unknown.issues[0]?.code).toBe('unknown-type');
+
+    const unresolved = resolveDebugAdapter([node], 'node', 'linux');
+    expect(unresolved.ok).toBe(false);
+    if (!unresolved.ok) {
+      expect(unresolved.issues.map((i) => i.code)).toEqual(['unresolved-variable']);
+      expect(unresolved.issues[0]?.message).toContain('${extensionFolder}');
+    }
   });
 
-  test('response body parsers map exact shapes and name malformed entries', () => {
-    const response = (command: string, body: Record<string, unknown>): DapResponse => ({
-      seq: 1,
-      type: 'response',
-      request_seq: 1,
-      command,
-      success: true,
-      body,
-    });
-    expect(parseThreads(response('threads', { threads: [{ id: 1, name: 'main' }] })).items).toEqual([
-      { id: 1, name: 'main' },
-    ]);
-    const trace = parseStackTrace(
-      response('stackTrace', {
-        totalFrames: 2,
-        stackFrames: [
-          { id: 7, name: 'main', source: { path: 'src/main.ts' }, line: 42, column: 3 },
-          { id: 'junk' },
-        ],
-      }),
-    );
-    expect(trace.items).toEqual([
-      { id: 7, name: 'main', sourcePath: 'src/main.ts', line: 42, column: 3 },
-    ]);
-    expect(trace.totalFrames).toBe(2);
-    expect(trace.issues[0]?.message).toContain('stackFrames[1]');
-    expect(
-      parseScopes(response('scopes', { scopes: [{ name: 'Locals', variablesReference: 5 }] })).items,
-    ).toEqual([{ name: 'Locals', variablesReference: 5, expensive: false }]);
-    expect(
-      parseVariables(
-        response('variables', {
-          variables: [{ name: 'x', value: '42', type: 'number', variablesReference: 0 }],
-        }),
-      ).items,
-    ).toEqual([{ name: 'x', value: '42', type: 'number', variablesReference: 0 }]);
-    expect(
-      parseBreakpointResults(
-        response('setBreakpoints', { breakpoints: [{ verified: true, line: 10 }] }),
-      ).items,
-    ).toEqual([{ verified: true, line: 10, message: undefined }]);
-    expect(parseEvaluate(response('evaluate', { result: '42', variablesReference: 0 }))).toEqual({
-      result: '42',
-      type: undefined,
-      variablesReference: 0,
-      issues: [],
-    });
-    const failed = parseThreads({
-      seq: 1,
-      type: 'response',
-      request_seq: 1,
-      command: 'threads',
-      success: false,
-      message: 'not stopped',
-    });
-    expect(failed.issues[0]?.message).toContain('not stopped');
-    expect(isKnownDapEvent('stopped')).toBe(true);
-    expect(isKnownDapEvent('customThing')).toBe(false);
+  test('invalid descriptor refuses resolution instead of launching', () => {
+    const result = resolveDebugAdapter([{ type: 'bad', program: 'x', port: 1 }], 'bad', 'linux');
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.map((i) => i.code)).toContain('conflicting-transports');
+  });
+
+  test('pickers: hidden excluded, label order, language filter', () => {
+    const all: DebugAdapterDescriptor[] = [
+      { type: 'z', label: 'Zebra', program: 'z', languages: ['typescript'] },
+      { type: 'a', label: 'Alpha', program: 'a', languages: ['typescript', 'rust'] },
+      { type: 'h', label: 'Hidden', program: 'h', hidden: true, languages: ['typescript'] },
+    ];
+    expect(visibleDebugAdapters(all).map((d) => d.type)).toEqual(['a', 'z']);
+    expect(debugAdapterTypesForLanguage(all, 'typescript')).toEqual(['z', 'a']);
+    expect(debugAdapterTypesForLanguage(all, 'rust')).toEqual(['a']);
+    expect(debugAdapterTypesForLanguage(all, 'go')).toEqual([]);
   });
 });
