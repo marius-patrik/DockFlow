@@ -46,6 +46,8 @@ def spawn():
     dest = os.path.join(os.path.dirname(TEMPLATE.rstrip("/\\")), "runner-instances", name)
     shutil.copytree(TEMPLATE, dest, ignore=shutil.ignore_patterns(
         "_work", "_diag", ".credentials*", ".runner", ".env", "runner-instances"))
+    for f in os.listdir(dest):
+        if f.startswith((".runner", ".credentials")): os.remove(os.path.join(dest, f))
     cfg = os.path.join(dest, "config.cmd") if WINDOWS else "./config.sh"
     r = subprocess.run([cfg, "--unattended", "--ephemeral", "--url", f"https://github.com/{REPO}",
                         "--token", token, "--name", name, "--labels", LABEL, "--replace"],
