@@ -82,21 +82,7 @@ registerBrowserHost({
     return useMemo<BrowserApi>(
       () => ({
         history: {
-          // Router list is keyset-paginated ({ items, nextCursor });
-          // the declared panel shape is the item array. A caller
-          // limit/query/cursor stays a single page; otherwise the
-          // full set is walked.
-          list: {
-            query: (input) =>
-              input &&
-              (input.limit !== undefined || input.query !== undefined || input.cursor !== undefined)
-                ? client.browser.history.list
-                    .query(input as { limit?: number; query?: string; cursor?: string })
-                    .then((page) => page.items)
-                : fetchAllKeysetItems((cursor) =>
-                    client.browser.history.list.query(cursor ? { cursor } : undefined),
-                  ),
-          },
+          list: query(client.browser.history.list),
           add: mutation(client.browser.history.add),
           remove: mutation(client.browser.history.remove),
           clear: mutation(client.browser.history.clear),
@@ -117,16 +103,7 @@ registerBrowserHost({
           remove: mutation(client.browser.bookmarks.remove),
         },
         downloads: {
-          list: {
-            query: (input) =>
-              input && (input.limit !== undefined || input.cursor !== undefined)
-                ? client.browser.downloads.list
-                    .query(input as { limit?: number; cursor?: string })
-                    .then((page) => page.items)
-                : fetchAllKeysetItems((cursor) =>
-                    client.browser.downloads.list.query(cursor ? { cursor } : undefined),
-                  ),
-          },
+          list: query(client.browser.downloads.list),
           create: mutation(client.browser.downloads.create),
           remove: mutation(client.browser.downloads.remove),
         },

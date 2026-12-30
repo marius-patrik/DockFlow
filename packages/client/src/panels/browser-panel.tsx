@@ -201,9 +201,9 @@ export function BrowserPanel(props: BrowserPanelProps) {
     enabled: enabled && restoreSession && !isPrivate,
   });
 
-  const history = historyQuery.data ?? [];
+  const history = historyQuery.data?.items ?? [];
   const bookmarks = bookmarksQuery.data ?? [];
-  const downloads = downloadsQuery.data ?? [];
+  const downloads = downloadsQuery.data?.items ?? [];
   const isBookmarked = bookmarks.some((bookmark) => bookmark.url === url);
   const permissions = resolveSitePermissions(permissionOverrides, url);
   const changePermission = useCallback(

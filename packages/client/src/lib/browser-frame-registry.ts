@@ -1,8 +1,3 @@
-import {
-  frames,
-  type RegisteredBrowserFrame,
-} from '@dockflow/plugin-browser/functions/browser-frame-registry';
-
 /**
  * Registry of live Browser-panel iframes — the source-binding anchor for
  * every page→shell bridge. A message counts as coming from a proxied
@@ -10,14 +5,16 @@ import {
  * panel-known navigated URL registered here is the authoritative page
  * identity (payload url/origin/host fields are advisory).
  * Contract: .agents/requirements/browser-keychain-trust-boundary.md
- *
- * The `frames` map itself lives in the browser plugin
- * (`@dockflow/plugin-browser/functions/browser-frame-registry`) so the
- * plugin panel and the client panel register into one registry; this
- * module re-exports it and owns the register/find helpers the client
- * host wires into the keychain bridge.
  */
-export { frames, type RegisteredBrowserFrame };
+
+export interface RegisteredBrowserFrame {
+  tabId: string;
+  iframe: HTMLIFrameElement;
+  /** Panel-known current navigated URL (authoritative page identity). */
+  url: string;
+}
+
+export const frames = new Map<string, { iframe: HTMLIFrameElement; getUrl: () => string }>();
 
 /** Register (or refresh) a Browser panel's iframe. Returns an unregister. */
 export function registerBrowserFrame(
