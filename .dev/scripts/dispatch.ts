@@ -33,7 +33,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { admissionDecision } from './admission-decision';
 import { classifyBranches } from './classify-branches';
-import { wipDecision } from './efficiency';
+import { wipDecision } from './efficiency-wip-decision';
 import { evaluateLoad } from './evaluate-load';
 import { parseLoadThresholds } from './parse-load-thresholds';
 import { readLoadSample } from './read-load-sample';

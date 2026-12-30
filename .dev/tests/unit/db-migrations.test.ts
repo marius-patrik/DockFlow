@@ -1,12 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import {
-  analyzeMigrationSql,
-  hasContractMarker,
-  migrationGateFailures,
-} from '../../scripts/db-migration-safety';
-import { parseSqlStatements } from './sql-statements';
+import { analyzeMigrationSql } from '../../scripts/analyze-migration-sql';
+import { hasContractMarker } from '../../scripts/has-contract-marker';
+import { migrationGateFailures } from '../../scripts/migration-gate-failures';
 
 /**
  * Row 121 / issue #337: production migrations. Every pgTable in
@@ -60,12 +57,10 @@ describe('db migrations', () => {
   });
 });
 
-import {
-  migrationCreatedTables,
-  migrationHash,
-  migratorChildEnv,
-  planRecordApplied,
-} from '../../scripts/db-migrate';
+import { migrationCreatedTables } from '../../scripts/migration-created-tables';
+import { migrationHash } from '../../scripts/migration-hash';
+import { migratorChildEnv } from '../../scripts/migrator-child-env';
+import { planRecordApplied } from '../../scripts/plan-record-applied';
 
 describe('expand-contract migration safety (#337)', () => {
   test('additive expand migration passes the gate', () => {
