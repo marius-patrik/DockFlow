@@ -1,3 +1,7 @@
+import { normalizeSearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/normalize-search-editor-spec';
+import type { SearchEditorSpec } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-spec';
+import { searchEditorTitle } from '@dockflow/plugin-explorer/functions/workspace-search/search-editor-title';
+import type { WorkspaceSearchOptions } from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { RefreshCw } from 'lucide-react';
@@ -20,10 +24,6 @@ import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-
 import { useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
-import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
-import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
-import type { WorkspaceSearchOptions } from '@/lib/workspace-search/search-options';
 
 interface SearchEditorPanelProps {
   api?: {

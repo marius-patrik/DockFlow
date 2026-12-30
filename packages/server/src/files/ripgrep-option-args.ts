@@ -1,5 +1,5 @@
-import { parseGlobList } from '@dockflow/client/lib/workspace-search/parse-glob-list';
-import type { WorkspaceSearchOptions } from '@dockflow/client/lib/workspace-search/search-options';
+import { parseGlobList } from '@dockflow/plugin-explorer/functions/workspace-search/parse-glob-list';
+import type { WorkspaceSearchOptions } from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
 
 export function ripgrepOptionArgs(options: WorkspaceSearchOptions): string[] {
   return [

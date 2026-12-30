@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
  */
 
 import { isExcludedPath } from '@dockflow/lib/workbench-options/match-files-exclude';
+import { fileHoverPreviewLines } from '@dockflow/plugin-explorer/functions/file-tree/file-hover-preview';
 import { compactFolderChild } from '@dockflow/plugin-preferences/functions/compact-folder-chain';
 import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
 import type { FileNestingPattern } from '@dockflow/plugin-preferences/functions/parse-file-nesting-patterns';
@@ -25,7 +26,6 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/component
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
 import { FolderTypeIcon } from '@/lib/file-icons';
-import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';

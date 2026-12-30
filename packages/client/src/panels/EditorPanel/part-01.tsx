@@ -9,6 +9,7 @@ import {
 } from '@dockflow/lib/editor-status';
 import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
 import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
+import { findMatchRanges } from '@dockflow/plugin-explorer/functions/workspace-search/find-match-ranges';
 import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
 import {
   applyFileSaveOptions,
@@ -60,7 +61,6 @@ import {
 } from '@/lib/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
 import { useAppStore } from '@/store/app-store';
 
 export type RevealableEditor = {

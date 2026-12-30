@@ -1,0 +1,32 @@
+{
+  "name": "@dockflow/plugin-explorer",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json",
+    "./functions/file-tree/*": {
+      "types": "./functions/file-tree/*.ts",
+      "default": "./functions/file-tree/*.ts"
+    },
+    "./functions/workspace-search/*": {
+      "types": "./functions/workspace-search/*.ts",
+      "default": "./functions/workspace-search/*.ts"
+    }
+  },
+  "files": [
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*"
+  }
+}

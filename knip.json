@@ -261,6 +261,10 @@
         "functions/**/*.ts"
       ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/explorer": {
+      "entry": ["functions/**/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

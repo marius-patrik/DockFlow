@@ -1,3 +1,8 @@
+import { effectiveCaseSensitive } from '@dockflow/plugin-explorer/functions/workspace-search/effective-case-sensitive';
+import { filterOpenEditors } from '@dockflow/plugin-explorer/functions/workspace-search/filter-open-editors';
+import { nextSearchResultIndex } from '@dockflow/plugin-explorer/functions/workspace-search/next-search-result-index';
+import { resolveSearchSettings } from '@dockflow/plugin-explorer/functions/workspace-search/resolve-search-settings';
+import type { WorkspaceSearchOptions } from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useState } from 'react';
@@ -17,11 +22,6 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { openSearchEditor } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
-import { effectiveCaseSensitive } from '@/lib/workspace-search/effective-case-sensitive';
-import { filterOpenEditors } from '@/lib/workspace-search/filter-open-editors';
-import { nextSearchResultIndex } from '@/lib/workspace-search/next-search-result-index';
-import { resolveSearchSettings } from '@/lib/workspace-search/resolve-search-settings';
-import type { WorkspaceSearchOptions } from '@/lib/workspace-search/search-options';
 import { useAppStore } from '@/store/app-store';
 
 const HISTORY_KEY = 'dockflow-search-history-v1';

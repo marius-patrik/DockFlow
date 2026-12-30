@@ -3,6 +3,16 @@ import {
   parseFilesExclude,
 } from '@dockflow/lib/workbench-options/match-files-exclude';
 import { resolveWorkbenchOptions } from '@dockflow/lib/workbench-options/resolve-workbench-options';
+import { canDropFileEntry } from '@dockflow/plugin-explorer/functions/file-tree/can-drop-file-entry';
+import { explorerActionGroup } from '@dockflow/plugin-explorer/functions/file-tree/explorer-action-group';
+import { fileHoverPreviewLines } from '@dockflow/plugin-explorer/functions/file-tree/file-hover-preview';
+import { parseFileFavourites } from '@dockflow/plugin-explorer/functions/file-tree/parse-file-favourites';
+import { parseFileTags } from '@dockflow/plugin-explorer/functions/file-tree/parse-file-tags';
+import { resolveInlineEdit } from '@dockflow/plugin-explorer/functions/file-tree/resolve-inline-edit';
+import { setFileTags } from '@dockflow/plugin-explorer/functions/file-tree/set-file-tags';
+import { toggleFileFavourite } from '@dockflow/plugin-explorer/functions/file-tree/toggle-file-favourite';
+import { toggleFileSelection } from '@dockflow/plugin-explorer/functions/file-tree/toggle-file-selection';
+import { validateFileEntryName } from '@dockflow/plugin-explorer/functions/file-tree/validate-file-entry-name';
 import { incrementalName } from '@dockflow/plugin-preferences/functions/incremental-name';
 import { keyboardNavMatch } from '@dockflow/plugin-preferences/functions/keyboard-nav-match';
 import type { NestedEntry } from '@dockflow/plugin-preferences/functions/nest-file-entries';
@@ -56,16 +66,6 @@ import {
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
-import { canDropFileEntry } from '@/lib/file-tree/can-drop-file-entry';
-import { explorerActionGroup } from '@/lib/file-tree/explorer-action-group';
-import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
-import { parseFileFavourites } from '@/lib/file-tree/parse-file-favourites';
-import { parseFileTags } from '@/lib/file-tree/parse-file-tags';
-import { resolveInlineEdit } from '@/lib/file-tree/resolve-inline-edit';
-import { setFileTags } from '@/lib/file-tree/set-file-tags';
-import { toggleFileFavourite } from '@/lib/file-tree/toggle-file-favourite';
-import { toggleFileSelection } from '@/lib/file-tree/toggle-file-selection';
-import { validateFileEntryName } from '@/lib/file-tree/validate-file-entry-name';
 import { isBinaryFileName } from '@/lib/is-binary-file-name';
 import { isMusicAudioPath } from '@/lib/music-shell';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';

@@ -68,6 +68,7 @@
         "@dockflow/plugin-diagram": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
+        "@dockflow/plugin-explorer": "workspace:*",
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
@@ -205,6 +206,7 @@
         "@dockflow/plugin-browser": "workspace:*",
         "@dockflow/plugin-cad": "workspace:*",
         "@dockflow/plugin-document": "workspace:*",
+        "@dockflow/plugin-explorer": "workspace:*",
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
         "@dockflow/plugin-image": "workspace:*",
@@ -359,6 +361,13 @@
     },
     "plugins/image": {
       "name": "@dockflow/plugin-image",
+    "plugins/explorer": {
+      "name": "@dockflow/plugin-explorer",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+      },
+    },
     "plugins/forge": {
       "name": "@dockflow/plugin-forge",
       "version": "0.1.6241",
@@ -715,6 +724,8 @@
     "@dockflow/plugin-document": ["@dockflow/plugin-document@workspace:plugins/document"],
 
     "@dockflow/plugin-image": ["@dockflow/plugin-image@workspace:plugins/image"],
+    "@dockflow/plugin-explorer": ["@dockflow/plugin-explorer@workspace:plugins/explorer"],
+
     "@dockflow/plugin-forge": ["@dockflow/plugin-forge@workspace:plugins/forge"],
 
     "@dockflow/plugin-git": ["@dockflow/plugin-git@workspace:plugins/git"],

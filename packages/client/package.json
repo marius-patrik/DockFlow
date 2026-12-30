@@ -156,6 +156,7 @@
     "@dockflow/plugin-browser": "workspace:*",
     "@dockflow/plugin-slide": "workspace:*",
     "@dockflow/plugin-remote": "workspace:*",
+    "@dockflow/plugin-explorer": "workspace:*",
     "@dockflow/plugin-vector": "workspace:*"
   },
   "devDependencies": {

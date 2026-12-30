@@ -5,6 +5,8 @@
  * on every card/row; context actions come from the tree's registry
  * via ctxAttrs, so both views share one menu.
  */
+
+import { formatPreviewSize } from '@dockflow/plugin-explorer/functions/file-tree/format-preview-size';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ChevronLeft, ChevronRight, Star } from 'lucide-react';
@@ -15,7 +17,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
 import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
-import { formatPreviewSize } from '@/lib/file-tree/format-preview-size';
 import { useTRPC } from '@/lib/trpc';
 import type { FileEntry } from './FileTreeShared';
 

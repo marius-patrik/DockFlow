@@ -423,6 +423,16 @@ shell-element/account-menu surfaces, App and preferences
 loaders). Live Tailscale auth remains a human action; per-user
 SSH identity is preserved server-side. Client remote inventory
 7 → 0.
+Explorer functions tranche (2026-12-30) moved the
+lib/file-tree and lib/workspace-search clusters (28 files)
+into `plugins/explorer` (`@dockflow/plugin-explorer`)
+importing `@dockflow/lib/...` directly (caught-error and
+is-control-character already live in `packages/lib`);
+explorer components (8), the FileExplorerPanel and
+SearchEditorPanel files and lib/file-icons stay in client
+importing the plugin functions, and server imports the
+workspace-search functions. Client explorer inventory
+40 → 12.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

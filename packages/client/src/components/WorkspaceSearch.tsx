@@ -1,3 +1,10 @@
+import { applyReplacement } from '@dockflow/plugin-explorer/functions/workspace-search/apply-replacement';
+import { groupSearchResults } from '@dockflow/plugin-explorer/functions/workspace-search/group-search-results';
+import { highlightSegments } from '@dockflow/plugin-explorer/functions/workspace-search/highlight-segments';
+import type {
+  SearchMatchResult,
+  WorkspaceSearchOptions,
+} from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useRef, useState } from 'react';
@@ -14,13 +21,6 @@ import { requestLineReveal } from '@/lib/outline';
 import { nextRenderCount, RENDER_CHUNK } from '@/lib/perf/next-render-count';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
-import { applyReplacement } from '@/lib/workspace-search/apply-replacement';
-import { groupSearchResults } from '@/lib/workspace-search/group-search-results';
-import { highlightSegments } from '@/lib/workspace-search/highlight-segments';
-import type {
-  SearchMatchResult,
-  WorkspaceSearchOptions,
-} from '@/lib/workspace-search/search-options';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
 export type DensityVariant = 'compact' | 'comfortable';

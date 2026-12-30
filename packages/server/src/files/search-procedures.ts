@@ -1,6 +1,6 @@
 import { readFile, stat, writeFile } from 'node:fs/promises';
-import { applyReplacement } from '@dockflow/client/lib/workspace-search/apply-replacement';
-import { applyReplacementOnLine } from '@dockflow/client/lib/workspace-search/apply-replacement-on-line';
+import { applyReplacement } from '@dockflow/plugin-explorer/functions/workspace-search/apply-replacement';
+import { applyReplacementOnLine } from '@dockflow/plugin-explorer/functions/workspace-search/apply-replacement-on-line';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo';
