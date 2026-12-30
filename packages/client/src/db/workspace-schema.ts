@@ -40,6 +40,29 @@ export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number];
 /** Transaction-local GUC carrying the authenticated user id for RLS. */
 export const APP_USER_ID_GUC = 'app.user_id';
 
+/** Transaction-local GUC narrowing RLS to one workspace (the shard key). */
+export const APP_WORKSPACE_ID_GUC = 'app.workspace_id';
+
+/**
+ * Transaction-local GUC marking the audited system path
+ * (`app.system_actor = 'on'`): background jobs (outbox relay) and
+ * system-actor audit/outbox writes set it via `setRlsSystemActor`;
+ * audit/outbox policies (`db/audit-outbox-rls-sql.ts`) admit system
+ * rows only under it. Panel SQL can never reach those tables (the
+ * panel role has no grant on internal tables), so the GUC is a
+ * forgotten-filter guard, not a privilege boundary against app code.
+ */
+export const APP_SYSTEM_ACTOR_GUC = 'app.system_actor';
+
+/**
+ * Transaction-local GUC carrying the SHA-256 hash of a presented
+ * share-link token (CAD guest link, `db/share-rls-sql.ts`): the
+ * share-path SELECT policy admits exactly the design whose live
+ * link matches the hash, nothing else. Only the hash ever reaches
+ * Postgres, mirroring `app.invite_token_hash` for workspace invites.
+ */
+export const APP_SHARE_TOKEN_HASH_GUC = 'app.share_token_hash';
+
 /** SQL fragment: the RLS principal, empty string when unset. */
 export const rlsUserId = sql`nullif(current_setting('app.user_id', true), '')`;
 

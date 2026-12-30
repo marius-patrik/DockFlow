@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { checkDatabase } from '@dockflow/client/db/index';
+import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import watcher from '@parcel/watcher';
@@ -353,7 +354,9 @@ const server = Bun.serve<SocketData>({
         withRequestIdHeader(
           capped instanceof Response
             ? capped
-            : await handleAgentRequest(capped, { session, headers: request.headers, requestId }),
+            : await runWithRlsContext({ userId: session.user.id }, () =>
+                handleAgentRequest(capped, { session, headers: request.headers, requestId }),
+              ),
           requestId,
         ),
       );
@@ -384,23 +387,24 @@ const server = Bun.serve<SocketData>({
       );
     }
 
-    if (url.pathname.startsWith('/api/music/stream/')) {
-      const response = await handleMusicStream(request);
-      if (response) return cors(response);
-    }
-
-    if (url.pathname.startsWith('/api/music/artwork/')) {
-      const response = await handleMusicArtwork(request);
-      if (response) return cors(response);
-    }
-
-    if (url.pathname.startsWith('/api/music/radio/')) {
-      const response = await handleMusicRadioStream(request);
-      if (response) return cors(response);
-    }
-
-    if (url.pathname.startsWith('/api/music/podcast-episode/')) {
-      const response = await handleMusicPodcastEpisode(request);
+    // Direct-HTTP music surfaces read tenant tables outside tRPC:
+    // establish the verified session's RLS context (database.md
+    // §15) around the handler; handlers still resolve the session
+    // themselves for their 401 contract.
+    const musicHandler = url.pathname.startsWith('/api/music/stream/')
+      ? handleMusicStream
+      : url.pathname.startsWith('/api/music/artwork/')
+        ? handleMusicArtwork
+        : url.pathname.startsWith('/api/music/radio/')
+          ? handleMusicRadioStream
+          : url.pathname.startsWith('/api/music/podcast-episode/')
+            ? handleMusicPodcastEpisode
+            : null;
+    if (musicHandler) {
+      const session = await getAuth().api.getSession({ headers: request.headers });
+      const response = session
+        ? await runWithRlsContext({ userId: session.user.id }, () => musicHandler(request))
+        : await musicHandler(request);
       if (response) return cors(response);
     }
 

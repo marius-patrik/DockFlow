@@ -6,9 +6,14 @@ import {
   workspaces,
 } from '../../../packages/client/src/db/workspace-schema';
 import {
+  setRlsContext,
+  setRlsSystemActor,
   setRlsUserId,
+  setRlsWorkspaceId,
   validateWorkspaceInput,
   validateWorkspaceRole,
+  withSystemActor,
+  withWorkspace,
   workspaceRoleAtLeast,
 } from '../../../packages/server/src/workspace-rls';
 
@@ -91,5 +96,68 @@ describe('workspace validation', () => {
     expect(executed).toBe(false);
     await setRlsUserId(tx, 'u1');
     expect(executed).toBe(true);
+  });
+
+  test('setRlsWorkspaceId accepts a uuid and refuses anything else', async () => {
+    let executed = false;
+    const tx = {
+      execute: async () => {
+        executed = true;
+      },
+    };
+    await expect(setRlsWorkspaceId(tx, 'not-a-uuid')).rejects.toThrow();
+    expect(executed).toBe(false);
+    await setRlsWorkspaceId(tx, '123e4567-e89b-12d3-a456-426614174000');
+    expect(executed).toBe(true);
+  });
+
+  test('setRlsContext stamps user, workspace pin and system path in one statement', async () => {
+    const statements: unknown[] = [];
+    const tx = {
+      execute: async (query: unknown) => {
+        statements.push(query);
+      },
+    };
+    await setRlsContext(tx, {
+      userId: 'u1',
+      workspaceId: '123e4567-e89b-12d3-a456-426614174000',
+      systemActor: true,
+    });
+    expect(statements).toHaveLength(1);
+    await setRlsSystemActor(tx);
+    expect(statements).toHaveLength(2);
+  });
+
+  test('setRlsContext refuses an anonymous or malformed context before executing', async () => {
+    let executed = false;
+    const tx = {
+      execute: async () => {
+        executed = true;
+      },
+    };
+    await expect(setRlsContext(tx, {})).rejects.toThrow('system path');
+    await expect(setRlsContext(tx, { userId: '  ' })).rejects.toThrow();
+    await expect(setRlsContext(tx, { userId: 'u1', workspaceId: 'nope' })).rejects.toThrow('uuid');
+    expect(executed).toBe(false);
+  });
+
+  test('withWorkspace/withSystemActor set context inside the transaction', async () => {
+    const order: string[] = [];
+    const tx = {
+      execute: async () => {
+        order.push('context');
+      },
+    };
+    const db = {
+      transaction: async <T>(run: (txArg: typeof tx) => Promise<T>): Promise<T> => {
+        order.push('begin');
+        const result = await run(tx);
+        order.push('commit');
+        return result;
+      },
+    };
+    expect(await withWorkspace(db, { userId: 'u1' }, async () => 'done')).toBe('done');
+    expect(await withSystemActor(db, async () => 'relayed')).toBe('relayed');
+    expect(order).toEqual(['begin', 'context', 'commit', 'begin', 'context', 'commit']);
   });
 });
