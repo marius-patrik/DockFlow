@@ -130,6 +130,12 @@ export emits real `#outline`, `#footnote`, figure captions and
 Index/TOA page refs in Typst are emitted as generated lists without
 page numbers (stated in parity annotations).
 
+- Researcher / Smart Lookup engine (`researcher.ts`, pure): query
+  normalisation + DOI/ISBN/URL detection, provider catalogue by lookup
+  kind, result junk-repair/dedupe/rank/group, result→`SourceRecord`
+  (citable providers only), quote/citation/link/text insert plans and
+  MRU history. Provider search and the pane UI remain open (§7).
+
 ## Server (`document.references.*`, auto-MCP)
 
 `catalogue` (styles/formats/labels), `analyse` (doc JSON → TOC,

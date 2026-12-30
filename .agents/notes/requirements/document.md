@@ -590,7 +590,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 ### Research / other
 
-- [ ] Researcher / Smart Lookup pane (sources, insert citation)
+- [ ] Researcher / Smart Lookup pane (sources, insert citation) — partial: pure engine `packages/client/src/lib/document/researcher.ts` (query/identifier detection, provider catalogue, result dedupe/rank/group, result→source, quote/citation/link/text insert plans, history) unit-tested; pane + provider search remain
 - [x] Footnote/endnote, caption, TOC fields update on print/export — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 
 ## 8. Mailings
