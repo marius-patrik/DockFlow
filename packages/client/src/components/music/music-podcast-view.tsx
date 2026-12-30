@@ -231,7 +231,8 @@ export function MusicPodcastView({
             {(subscriptions.data ?? []).map((podcast) => (
               <li
                 key={podcast.id}
-                className={`flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted ${selectedId === podcast.id ? 'bg-muted' : ''}`}
+                data-highlight-active={selectedId === podcast.id || undefined}
+                className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
               >
                 {podcast.artworkUrl ? (
                   <img
@@ -320,7 +321,8 @@ export function MusicPodcastView({
                 key={value}
                 type="button"
                 aria-pressed={filter === value}
-                className={`inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm ${filter === value ? 'bg-muted font-medium' : ''}`}
+                data-highlight-active={filter === value || undefined}
+                className="inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-sm"
                 onClick={() => setFilter(value)}
               >
                 {t(
