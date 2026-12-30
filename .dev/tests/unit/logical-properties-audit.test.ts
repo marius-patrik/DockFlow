@@ -422,6 +422,62 @@ const ZERO_CLUSTER_DIRS = [
   'packages/client/src/components/video',
 ];
 
+/**
+ * Illustrator/source-control/settings/agent/blender/cad clusters
+ * (recursive) convert the files no active stack is touching: row
+ * labels `text-left` -> `text-start`, numeric values `text-right`
+ * -> `text-end`, trailing controls `ml-auto` -> `ms-auto`, search
+ * icon+input `left-2`/`pl-7` -> `start-2`/`ps-7`, list indents
+ * `pl-5` -> `ps-5`, aside inner edge `border-r` -> `border-e`,
+ * editor-preview indent guide/cursor `border-l`/`border-l-2` ->
+ * `border-s`/`border-s-2`, and the swatch corner dot `right-0` ->
+ * `end-0`, so `dir="rtl"` mirrors this chrome.
+ * The exact allowance is keyed to mechanisms: identifiers/prose
+ * the classifier counts (the `pr-base`/`pr-title`/`pr-body` DOM
+ * ids and field ids in GitHubSection, `right-click` and
+ * `left-anchored` prose in SettingsForm), markdown table alignment
+ * the author specified physically with delimiter colons
+ * (`:---`/`---:` in agent/markdown), and files the active
+ * strangler/one-function/colour-book stacks are editing or moving,
+ * left untouched this tranche (illustrator BrushesPanel,
+ * ColourPanel, PrepressPanel, StructurePanel, SymbolsPanel;
+ * source-control GitHubSection; settings PluginListSections;
+ * agent composer, message-view; blender ArmatureProperties,
+ * GeometryNodesProperties, GreasePencilProperties,
+ * PaintProperties; cad CollaborationSection, DocumentsSection,
+ * MaterialsSection, SketchSection, ViewportSection).
+ */
+const PANEL_CLUSTER_DIRS = [
+  'packages/client/src/components/illustrator',
+  'packages/client/src/components/source-control',
+  'packages/client/src/components/settings',
+  'packages/client/src/components/agent',
+  'packages/client/src/components/blender',
+  'packages/client/src/components/cad',
+];
+const PANEL_CLUSTER_ALLOWANCE: Record<string, number> = {
+  'packages/client/src/components/agent/composer.tsx': 5,
+  'packages/client/src/components/agent/markdown.tsx': 4,
+  'packages/client/src/components/agent/message-view.tsx': 3,
+  'packages/client/src/components/blender/ArmatureProperties.tsx': 1,
+  'packages/client/src/components/blender/GeometryNodesProperties.tsx': 9,
+  'packages/client/src/components/blender/GreasePencilProperties.tsx': 1,
+  'packages/client/src/components/blender/PaintProperties.tsx': 1,
+  'packages/client/src/components/cad/CollaborationSection.tsx': 9,
+  'packages/client/src/components/cad/DocumentsSection.tsx': 2,
+  'packages/client/src/components/cad/MaterialsSection.tsx': 1,
+  'packages/client/src/components/cad/SketchSection.tsx': 1,
+  'packages/client/src/components/cad/ViewportSection.tsx': 1,
+  'packages/client/src/components/illustrator/BrushesPanel.tsx': 3,
+  'packages/client/src/components/illustrator/ColourPanel.tsx': 3,
+  'packages/client/src/components/illustrator/PrepressPanel.tsx': 2,
+  'packages/client/src/components/illustrator/StructurePanel.tsx': 3,
+  'packages/client/src/components/illustrator/SymbolsPanel.tsx': 1,
+  'packages/client/src/components/settings/PluginListSections.tsx': 3,
+  'packages/client/src/components/settings/SettingsForm.tsx': 2,
+  'packages/client/src/components/source-control/GitHubSection.tsx': 23,
+};
+
 function countPhysicalUtilities(source: string, pattern: RegExp = PHYSICAL): number {
   let count = 0;
   for (const token of source.split(/[\s"'`]+/)) {
@@ -563,6 +619,28 @@ describe('logical properties audit (PLAN 54)', () => {
       }
       expect(zeroActual).toEqual({});
     }
+  });
+
+  test('illustrator/source-control/settings/agent/blender/cad clusters hold the exact allowance', () => {
+    expect(
+      countPhysicalUtilities(
+        'text-start text-end ms-auto start-2 ps-7 ps-5 border-e border-s border-s-2 end-0 me-1',
+      ),
+    ).toBe(0);
+    const root = path.join(import.meta.dir, '..', '..', '..');
+    const actual: Record<string, number> = {};
+    for (const dir of PANEL_CLUSTER_DIRS) {
+      const entries = readdirSync(path.join(root, dir), {
+        recursive: true,
+      }) as string[];
+      for (const file of entries.sort()) {
+        if (!file.endsWith('.tsx')) continue;
+        const surface = `${dir}/${file}`;
+        const count = countPhysicalUtilities(readFileSync(path.join(root, surface), 'utf8'));
+        if (count > 0) actual[surface] = count;
+      }
+    }
+    expect(actual).toEqual(PANEL_CLUSTER_ALLOWANCE);
   });
 
   test('ui primitives mirror under rtl: switch thumb, toast corner, inline slide-in', () => {

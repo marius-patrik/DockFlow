@@ -140,7 +140,7 @@ export function ShaderNodeProperties({
             size="sm"
             key={node.id}
             type="button"
-            className={`block w-full truncate inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-left text-xs ${
+            className={`block w-full truncate inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50 text-start text-xs ${
               selected?.id === node.id ? 'border-primary' : 'border-border'
             } ${node.muted ? 'opacity-50' : ''}`}
             onClick={() => setSelectedId(node.id)}

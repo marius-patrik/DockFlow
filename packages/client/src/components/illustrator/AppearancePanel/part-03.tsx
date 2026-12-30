@@ -149,7 +149,7 @@ export function SwatchesPanel({
               onDoubleClick={() => setEditingId(editingId === swatch.id ? null : swatch.id)}
             >
               {swatch.global && (
-                <span className="absolute right-0 bottom-0 size-1.5 rounded-full bg-white ring-(length:--border-width) ring-black/40" />
+                <span className="absolute end-0 bottom-0 size-1.5 rounded-full bg-white ring-(length:--border-width) ring-black/40" />
               )}
             </Button>
           </Tip>
@@ -411,7 +411,7 @@ export function GraphicStylesPanel({
                 variant="row"
                 size="sm"
                 type="button"
-                className="w-full text-left"
+                className="w-full text-start"
                 aria-label={`Graphic style ${style.name}${style.library ? `, library ${style.library}` : ''}`}
                 onClick={(event) => apply(style, event.altKey)}
               >

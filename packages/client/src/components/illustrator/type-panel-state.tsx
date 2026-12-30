@@ -72,7 +72,7 @@ export function Num({
         aria-label={label}
         step={step}
         value={value}
-        className="h-7 w-20 px-1 py-0.5 text-right text-xs"
+        className="h-7 w-20 px-1 py-0.5 text-end text-xs"
         onChange={(v) => {
           if (v !== value) onCommit(v);
         }}
