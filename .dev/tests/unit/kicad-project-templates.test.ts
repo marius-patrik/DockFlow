@@ -1,22 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  checkArchiveEntries,
-  safeArchivePath,
-} from '../../../packages/client/src/lib/kicad/project-archive';
-import {
-  addRecentProject,
-  BUILTIN_TEMPLATES,
-  clearRecentProjects,
-  instantiateTemplate,
-  markRecentMissing,
-  parseUserTemplate,
-  removeRecentProject,
-  saveAsTemplate,
-  templateBoard,
-  templateById,
-  templatesByCategory,
-  toggleRecentPin,
-} from '../../../packages/client/src/lib/kicad/project-templates';
+import { addRecentProject } from '../../../packages/client/src/lib/kicad/add-recent-project';
+import { checkArchiveEntries } from '../../../packages/client/src/lib/kicad/check-archive-entries';
+import { clearRecentProjects } from '../../../packages/client/src/lib/kicad/clear-recent-projects';
+import { instantiateTemplate } from '../../../packages/client/src/lib/kicad/instantiate-template';
+import { markRecentMissing } from '../../../packages/client/src/lib/kicad/mark-recent-missing';
+import { parseUserTemplate } from '../../../packages/client/src/lib/kicad/parse-user-template';
+import { BUILTIN_TEMPLATES } from '../../../packages/client/src/lib/kicad/project-templates';
+import { removeRecentProject } from '../../../packages/client/src/lib/kicad/remove-recent-project';
+import { safeArchivePath } from '../../../packages/client/src/lib/kicad/safe-archive-path';
+import { saveAsTemplate } from '../../../packages/client/src/lib/kicad/save-as-template';
+import { templateBoard } from '../../../packages/client/src/lib/kicad/template-board';
+import { templateById } from '../../../packages/client/src/lib/kicad/template-by-id';
+import { templatesByCategory } from '../../../packages/client/src/lib/kicad/templates-by-category';
+import { toggleRecentPin } from '../../../packages/client/src/lib/kicad/toggle-recent-pin';
 
 describe('kicad project templates', () => {
   test('built-in gallery covers shield, HAT, Eurocard and fab categories', () => {

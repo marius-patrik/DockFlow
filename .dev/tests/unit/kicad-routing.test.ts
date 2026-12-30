@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { type Board, emptyBoard, type Track } from '../../../packages/client/src/lib/kicad/board';
-import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/board-setup';
+import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/default-board-design-setup';
 import {
   arcTrack,
   breakTrack,

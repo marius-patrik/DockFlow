@@ -4,27 +4,28 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { normalizeDocument, type VectorDocument } from '../../functions/illustrator/model';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { deletePrintPreset } from '@/lib/illustrator/delete-print-preset';
+import { exportPrintPresets } from '@/lib/illustrator/export-print-presets';
+import { importPrintPresets } from '@/lib/illustrator/import-print-presets';
+import { normalizeDocument, type VectorDocument } from '@/lib/illustrator/model';
+import { normalizePrintPresets } from '@/lib/illustrator/normalize-print-presets';
 import {
   convertColorMode,
   defaultPrintSettings,
   documentStatistics,
   preflight,
   separations,
-} from '../../functions/illustrator/prepress';
-import {
-  deletePrintPreset,
-  exportPrintPresets,
-  importPrintPresets,
-  MEDIA_PRESETS,
-  normalizePrintPresets,
-  type PrintPreset,
-  printSummary,
-  readAttributes,
-  setAttributes,
-  upsertPrintPreset,
-} from '../../functions/illustrator/print-system';
-import { getVectorHost } from '../vector-host/get-vector-host';
+} from '@/lib/illustrator/prepress';
+import { printSummary } from '@/lib/illustrator/print-summary';
+import { MEDIA_PRESETS, type PrintPreset } from '@/lib/illustrator/print-system';
+import { readAttributes } from '@/lib/illustrator/read-attributes';
+import { setAttributes } from '@/lib/illustrator/set-attributes';
+import { upsertPrintPreset } from '@/lib/illustrator/upsert-print-preset';
+import { useTRPCClient } from '@/lib/trpc';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 /** Prepress panel (slice 7, parity §1/§21/§26): document setup,

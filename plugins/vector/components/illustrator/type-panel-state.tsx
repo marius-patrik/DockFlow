@@ -6,9 +6,9 @@ import type {
   ParagraphAttrs,
   TextNode,
   VectorDocument,
-} from '../../functions/illustrator/model';
-import { resolveTextAttrs } from '../../functions/illustrator/text';
-import { getVectorHost } from '../vector-host/get-vector-host';
+} from '@/lib/illustrator/model';
+import { resolveTextAttrs } from '@/lib/illustrator/resolve-text-attrs';
+import { useTRPC } from '@/lib/trpc';
 import { panelHeading, panelSection } from './panel-controls';
 
 /** Type panel helpers and state/handlers. Split from TypePanel.tsx

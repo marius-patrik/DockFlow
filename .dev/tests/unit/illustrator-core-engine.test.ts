@@ -1,20 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  autosavePlan,
-  CORE_CATALOGUE,
-  coalesceHistory,
-  deterministicExport,
-  evaluationOrder,
-  hitTest,
-  performanceBudget,
-  queryRect,
-  resolveConflicts,
-  sceneGraphAudit,
-  spatialIndex,
-  undoableFor,
-  virtualisationPlan,
-} from '@dockflow/plugin-vector/functions/illustrator/core-engine';
-import { createDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { autosavePlan } from '../../../packages/client/src/lib/illustrator/autosave-plan';
+import { coalesceHistory } from '../../../packages/client/src/lib/illustrator/coalesce-history';
+import { CORE_CATALOGUE } from '../../../packages/client/src/lib/illustrator/core-engine';
+import { hitTest } from '../../../packages/client/src/lib/illustrator/core-engine-hit-test';
+import { deterministicExport } from '../../../packages/client/src/lib/illustrator/deterministic-export';
+import { evaluationOrder } from '../../../packages/client/src/lib/illustrator/evaluation-order';
+import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
+import { performanceBudget } from '../../../packages/client/src/lib/illustrator/performance-budget';
+import { queryRect } from '../../../packages/client/src/lib/illustrator/query-rect';
+import { resolveConflicts } from '../../../packages/client/src/lib/illustrator/resolve-conflicts';
+import { sceneGraphAudit } from '../../../packages/client/src/lib/illustrator/scene-graph-audit';
+import { spatialIndex } from '../../../packages/client/src/lib/illustrator/spatial-index';
+import { undoableFor } from '../../../packages/client/src/lib/illustrator/undoable-for';
+import { virtualisationPlan } from '../../../packages/client/src/lib/illustrator/virtualisation-plan';
 
 const shape = (id: string, x: number, y: number) => ({
   kind: 'shape',

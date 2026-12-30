@@ -2,13 +2,12 @@ import { useMutation } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { assemblyDrawing } from '@/lib/kicad/assembly-drawing';
 import type { Board } from '@/lib/kicad/board';
+import { boardFingerprint } from '@/lib/kicad/board-fingerprint';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import { boardFingerprint, preflight } from '@/lib/kicad/manufacturing';
 import { BUILTIN_JOBS, FAB_PRESETS, type FabPresetId } from '@/lib/kicad/manufacturing-outputs';
-import { assemblyDrawing } from '@/lib/kicad/manufacturing-plots';
-import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
-import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
+import { preflight } from '@/lib/kicad/preflight';
 import type { Schematic } from '@/lib/kicad/schematic';
 import { useTRPC } from '@/lib/trpc';
 

@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  attenuator,
-  coax,
-  electricalSpacing,
-  eSeriesFinder,
-  microstrip,
-  reflection,
-  regulatorDivider,
-  resistorColourDecode,
-  resistorColourEncode,
-  rfConversions,
-  trackCurrentCapacity,
-  trackWidth,
-  viaProperties,
-} from '../../../packages/client/src/lib/kicad/calculators';
+import { attenuator } from '../../../packages/client/src/lib/kicad/attenuator';
+import { coax } from '../../../packages/client/src/lib/kicad/coax';
+import { eSeriesFinder } from '../../../packages/client/src/lib/kicad/e-series-finder';
+import { electricalSpacing } from '../../../packages/client/src/lib/kicad/electrical-spacing';
+import { microstrip } from '../../../packages/client/src/lib/kicad/microstrip';
+import { reflection } from '../../../packages/client/src/lib/kicad/reflection';
+import { regulatorDivider } from '../../../packages/client/src/lib/kicad/regulator-divider';
+import { resistorColourDecode } from '../../../packages/client/src/lib/kicad/resistor-colour-decode';
+import { resistorColourEncode } from '../../../packages/client/src/lib/kicad/resistor-colour-encode';
+import { rfConversions } from '../../../packages/client/src/lib/kicad/rf-conversions';
+import { trackCurrentCapacity } from '../../../packages/client/src/lib/kicad/track-current-capacity';
+import { trackWidth } from '../../../packages/client/src/lib/kicad/track-width';
+import { viaProperties } from '../../../packages/client/src/lib/kicad/via-properties';
 
 describe('kicad calculators', () => {
   test('track width IPC-2221 known point: 1A, 10C, 1oz external ≈ 0.3mm', () => {

@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  collate,
-  diacriticsCoverage,
-  formatMeasurement,
-  formatNumber,
-  hyphenate,
-  languageMetadata,
-  localizeName,
-  lookupTerm,
-  missingTranslations,
-  normalizeLocale,
-  parseMeasurement,
-  punctuationSpacing,
-  shortcutDisplay,
-  smartQuotes,
-  spellCheck,
-  textDirection,
-} from '@dockflow/plugin-vector/functions/illustrator/i18n';
+import { collate } from '../../../packages/client/src/lib/illustrator/collate';
+import { diacriticsCoverage } from '../../../packages/client/src/lib/illustrator/diacritics-coverage';
+import { formatMeasurement } from '../../../packages/client/src/lib/illustrator/format-measurement';
+import { formatNumber } from '../../../packages/client/src/lib/illustrator/format-number';
+import { hyphenate } from '../../../packages/client/src/lib/illustrator/hyphenate';
+import { languageMetadata } from '../../../packages/client/src/lib/illustrator/language-metadata';
+import { localizeName } from '../../../packages/client/src/lib/illustrator/localize-name';
+import { lookupTerm } from '../../../packages/client/src/lib/illustrator/lookup-term';
+import { missingTranslations } from '../../../packages/client/src/lib/illustrator/missing-translations';
+import { normalizeLocale } from '../../../packages/client/src/lib/illustrator/normalize-locale';
+import { parseMeasurement } from '../../../packages/client/src/lib/illustrator/parse-measurement';
+import { punctuationSpacing } from '../../../packages/client/src/lib/illustrator/punctuation-spacing';
+import { shortcutDisplay } from '../../../packages/client/src/lib/illustrator/shortcut-display';
+import { smartQuotes } from '../../../packages/client/src/lib/illustrator/smart-quotes';
+import { spellCheck } from '../../../packages/client/src/lib/illustrator/spell-check';
+import { textDirection } from '../../../packages/client/src/lib/illustrator/text-direction';
 
 describe('vector i18n §25', () => {
   test('locale normalisation and terms with fallback', () => {

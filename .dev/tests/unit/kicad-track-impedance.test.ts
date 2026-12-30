@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { STACKUP_PRESETS } from '../../../packages/client/src/lib/kicad/board-setup';
-import {
-  trackImpedanceReadout,
-  trackSegmentsImpedanceReadout,
-} from '../../../packages/client/src/lib/kicad/track-impedance';
+import { trackImpedanceReadout } from '../../../packages/client/src/lib/kicad/track-impedance-readout';
+import { trackSegmentsImpedanceReadout } from '../../../packages/client/src/lib/kicad/track-segments-impedance-readout';
 
 const preset = (id: string) => {
   const found = STACKUP_PRESETS.find((entry) => entry.id === id);

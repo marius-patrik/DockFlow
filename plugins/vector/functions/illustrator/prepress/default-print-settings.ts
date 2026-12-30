@@ -1,0 +1,33 @@
+import { defaultScreening } from './default-screening';
+import type { ResolvedPrintSettings } from './prepress-types';
+
+export const defaultPrintSettings = (): ResolvedPrintSettings => ({
+  copies: 1,
+  collate: true,
+  reverseOrder: false,
+  range: 'all',
+  ignoreArtboards: false,
+  mediaWidth: 595,
+  mediaHeight: 842,
+  orientation: 'portrait',
+  scaleMode: 'fit',
+  scalePercent: 100,
+  tileOverlap: 18,
+  marks: { trim: true, registration: false, colorBars: false, pageInfo: false },
+  markOffset: 18,
+  useDocumentBleed: true,
+  output: 'composite',
+  convertSpotToProcess: false,
+  overprint: 'preserve',
+  flattener: 'high',
+  placement: 'center',
+  placementOffsetX: 0,
+  placementOffsetY: 0,
+  tileMode: 'full',
+  imageableMargin: 36,
+  overprintBlack: false,
+  screening: defaultScreening(),
+  emulsion: 'up',
+  polarity: 'positive',
+  printerResolutionDpi: 2400,
+});

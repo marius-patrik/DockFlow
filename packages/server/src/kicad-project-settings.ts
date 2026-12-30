@@ -5,15 +5,14 @@
  * Spread into the kicad router as `kicad.projectSettings.*`, auto-MCP.
  */
 
-import { defaultProject, parseProject, serializeProject } from '@dockflow/client/lib/kicad/project';
-import {
-  libraryTablesView,
-  readProjectSettings,
-  resolveSearchPaths,
-  validateProjectSettings,
-  writeProjectSettings,
-} from '@dockflow/client/lib/kicad/project-settings';
-import type { SimulationSetup } from '@dockflow/client/lib/kicad/spice';
+import { defaultProject } from '@dockflow/client/lib/kicad/default-project';
+import { libraryTablesView } from '@dockflow/client/lib/kicad/library-tables-view';
+import { parseProject } from '@dockflow/client/lib/kicad/parse-project';
+import { readProjectSettings } from '@dockflow/client/lib/kicad/read-project-settings';
+import { resolveSearchPaths } from '@dockflow/client/lib/kicad/resolve-search-paths';
+import { serializeProject } from '@dockflow/client/lib/kicad/serialize-project';
+import { validateProjectSettings } from '@dockflow/client/lib/kicad/validate-project-settings';
+import { writeProjectSettings } from '@dockflow/client/lib/kicad/write-project-settings';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';

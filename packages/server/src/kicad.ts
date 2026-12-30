@@ -4,6 +4,9 @@
  * the same schematic control as the panel.
  */
 
+import { addRecentProject } from '@dockflow/client/lib/kicad/add-recent-project';
+import { annotateSchematic } from '@dockflow/client/lib/kicad/annotate-schematic';
+import { archiveManifest } from '@dockflow/client/lib/kicad/archive-manifest';
 import {
   boardFromSchematic,
   emptyBoard,
@@ -17,35 +20,28 @@ import {
   serializeBoard,
   updateBoardFromSchematic,
 } from '@dockflow/client/lib/kicad/board';
+import { checkArchiveEntries } from '@dockflow/client/lib/kicad/check-archive-entries';
+import { clearRecentProjects } from '@dockflow/client/lib/kicad/clear-recent-projects';
+import { defaultProject } from '@dockflow/client/lib/kicad/default-project';
+import { ercReport } from '@dockflow/client/lib/kicad/erc-report';
+import { expandPathVariables } from '@dockflow/client/lib/kicad/expand-path-variables';
+import { exportNetlist } from '@dockflow/client/lib/kicad/export-netlist';
+import { instantiateTemplate } from '@dockflow/client/lib/kicad/instantiate-template';
+import { markRecentMissing } from '@dockflow/client/lib/kicad/mark-recent-missing';
+import { newProjectFiles } from '@dockflow/client/lib/kicad/new-project-files';
+import { parseProject } from '@dockflow/client/lib/kicad/parse-project';
+import { parseProjectLocal } from '@dockflow/client/lib/kicad/parse-project-local';
+import { parseSexpr } from '@dockflow/client/lib/kicad/parse-sexpr';
+import { parseUserTemplate } from '@dockflow/client/lib/kicad/parse-user-template';
 import {
-  archiveManifest,
-  defaultProject,
-  expandPathVariables,
-  newProjectFiles,
-  parseProject,
-  parseProjectLocal,
-  projectTree,
-  serializeProject,
-  serializeProjectLocal,
-  setTextVariable,
-  substituteTextVariables,
-  textVariables,
-} from '@dockflow/client/lib/kicad/project';
-import { checkArchiveEntries, safeArchivePath } from '@dockflow/client/lib/kicad/project-archive';
-import {
-  addRecentProject,
   BUILTIN_TEMPLATES,
-  clearRecentProjects,
-  instantiateTemplate,
-  markRecentMissing,
-  parseUserTemplate,
   type RecentProject,
-  removeRecentProject,
-  saveAsTemplate,
-  templateById,
-  templatesByCategory,
-  toggleRecentPin,
 } from '@dockflow/client/lib/kicad/project-templates';
+import { projectTree } from '@dockflow/client/lib/kicad/project-tree';
+import { removeRecentProject } from '@dockflow/client/lib/kicad/remove-recent-project';
+import { runErcFull } from '@dockflow/client/lib/kicad/run-erc-full';
+import { safeArchivePath } from '@dockflow/client/lib/kicad/safe-archive-path';
+import { saveAsTemplate } from '@dockflow/client/lib/kicad/save-as-template';
 import {
   compileNets,
   emptySchematic,
@@ -55,13 +51,10 @@ import {
   runErc,
   serializeSchematic,
 } from '@dockflow/client/lib/kicad/schematic';
-import {
-  annotateSchematic,
-  ercReport,
-  exportNetlist,
-  runErcFull,
-} from '@dockflow/client/lib/kicad/schematic-checks';
-import { parseSexpr } from '@dockflow/client/lib/kicad/sexpr';
+import { serializeProject } from '@dockflow/client/lib/kicad/serialize-project';
+import { serializeProjectLocal } from '@dockflow/client/lib/kicad/serialize-project-local';
+import { setTextVariable } from '@dockflow/client/lib/kicad/set-text-variable';
+import { substituteTextVariables } from '@dockflow/client/lib/kicad/substitute-text-variables';
 import {
   BUILTIN_SYMBOLS,
   parseSymbolLibrary,
@@ -70,6 +63,10 @@ import {
   symbolBodyStyles,
   symbolUnitCount,
 } from '@dockflow/client/lib/kicad/symbol-library';
+import { templateById } from '@dockflow/client/lib/kicad/template-by-id';
+import { templatesByCategory } from '@dockflow/client/lib/kicad/templates-by-category';
+import { textVariables } from '@dockflow/client/lib/kicad/text-variables';
+import { toggleRecentPin } from '@dockflow/client/lib/kicad/toggle-recent-pin';
 import JSZip from 'jszip';
 import { z } from 'zod';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';

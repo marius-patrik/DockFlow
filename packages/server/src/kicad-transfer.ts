@@ -5,30 +5,28 @@
  * returns the conversion report alongside the converted document.
  */
 
+import { applyNetlistToBoard } from '@dockflow/client/lib/kicad/apply-netlist-to-board';
+import { detectForeignFormat } from '@dockflow/client/lib/kicad/detect-foreign-format';
+import { exportBoardDxf } from '@dockflow/client/lib/kicad/export-board-dxf';
+import { exportBoardSvg } from '@dockflow/client/lib/kicad/export-board-svg';
+import { exportIdf } from '@dockflow/client/lib/kicad/export-idf';
+import { exportSchematicSvg } from '@dockflow/client/lib/kicad/export-schematic-svg';
+import { exportStep } from '@dockflow/client/lib/kicad/export-step';
+import { importAltiumProject } from '@dockflow/client/lib/kicad/import-altium-project';
+import { importDxf } from '@dockflow/client/lib/kicad/import-dxf';
+import { importEasyEda } from '@dockflow/client/lib/kicad/import-easy-eda';
 import {
-  applyNetlistToBoard,
-  detectForeignFormat,
-  importAltiumProject,
   importEagleBoard,
   importEagleLibrary,
   importEagleSchematic,
-  importEasyEda,
-  importGedaSchematic,
-  importPadsBoard,
-  parseNetlist,
-  reportText,
 } from '@dockflow/client/lib/kicad/import-export';
-import {
-  exportBoardDxf,
-  exportBoardSvg,
-  exportIdf,
-  exportSchematicSvg,
-  exportStep,
-  importDxf,
-  importIdf,
-  importImageGraphic,
-  importStepOutline,
-} from '@dockflow/client/lib/kicad/interchange';
+import { importGedaSchematic } from '@dockflow/client/lib/kicad/import-geda-schematic';
+import { importIdf } from '@dockflow/client/lib/kicad/import-idf';
+import { importImageGraphic } from '@dockflow/client/lib/kicad/import-image-graphic';
+import { importPadsBoard } from '@dockflow/client/lib/kicad/import-pads-board';
+import { importStepOutline } from '@dockflow/client/lib/kicad/import-step-outline';
+import { parseNetlist } from '@dockflow/client/lib/kicad/parse-netlist';
+import { reportText } from '@dockflow/client/lib/kicad/report-text';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { schematicInput, toSchematic } from './kicad-schematic-input';

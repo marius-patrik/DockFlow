@@ -1,25 +1,25 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
-import { allArtboardsBounds } from '../../functions/illustrator/artboard-view';
-import type { Vec, VectorDocument } from '../../functions/illustrator/model';
-import { ILLUSTRATOR_OVERLAY_STROKE_WIDTH } from '../../functions/illustrator/overlay-stroke-widths';
-import {
-  alignNodeToPixelGrid,
-  applyPerspectivePreset,
-  definePerspectiveGrid,
-  deletePerspectivePreset,
-  guidesFromSelection,
-  infoReadout,
-  moveInPlane,
-  navigatorCentre,
-  navigatorGeometry,
-  previewStatus,
-  releaseGuides,
-  savePerspectivePreset,
-  type ViewState,
-  zoomAtPoint,
-} from '../../functions/illustrator/view-system';
+import { ColorPicker } from '@/components/ColorPicker';
+import { Button } from '@/components/ui/button';
+import { alignNodeToPixelGrid } from '@/lib/illustrator/align-node-to-pixel-grid';
+import { allArtboardsBounds } from '@/lib/illustrator/all-artboards-bounds';
+import { applyPerspectivePreset } from '@/lib/illustrator/apply-perspective-preset';
+import { definePerspectiveGrid } from '@/lib/illustrator/define-perspective-grid';
+import { deletePerspectivePreset } from '@/lib/illustrator/delete-perspective-preset';
+import { guidesFromSelection } from '@/lib/illustrator/guides-from-selection';
+import { infoReadout } from '@/lib/illustrator/info-readout';
+import type { Vec, VectorDocument } from '@/lib/illustrator/model';
+import { moveInPlane } from '@/lib/illustrator/move-in-plane';
+import { navigatorCentre } from '@/lib/illustrator/navigator-centre';
+import { navigatorGeometry } from '@/lib/illustrator/navigator-geometry';
+import { ILLUSTRATOR_OVERLAY_STROKE_WIDTH } from '@/lib/illustrator/overlay-stroke-widths';
+import { previewStatus } from '@/lib/illustrator/preview-status';
+import { releaseGuides } from '@/lib/illustrator/release-guides';
+import { savePerspectivePreset } from '@/lib/illustrator/save-perspective-preset';
+import type { ViewState } from '@/lib/illustrator/view-system';
+import { zoomAtPoint } from '@/lib/illustrator/zoom-at-point';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 function Toggle({

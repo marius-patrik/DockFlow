@@ -1,30 +1,15 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
-import {
-  defaultBlend,
-  defaultEnvelope,
-  defaultRepeat,
-  makeBlend,
-  makeEnvelope,
-  makeRepeat,
-  releaseEnvelope,
-  reverseBlend,
-  updateBlend,
-  updateEnvelope,
-  updateRepeat,
-} from '../../functions/illustrator/containers';
-import {
-  defaultEffect,
-  EFFECT_CATALOG,
-  EFFECT_LABELS,
-} from '../../functions/illustrator/effect-catalog';
-import {
-  applyEffectToSelection,
-  moveEffect,
-  removeEffect,
-  updateEffect,
-} from '../../functions/illustrator/effects';
-import { expandAppearance } from '../../functions/illustrator/evaluate';
+import { Button } from '@/components/ui/button';
+import { applyEffectToSelection } from '@/lib/illustrator/apply-effect-to-selection';
+import { defaultBlend } from '@/lib/illustrator/default-blend';
+import { defaultEnvelope } from '@/lib/illustrator/default-envelope';
+import { defaultRepeat } from '@/lib/illustrator/default-repeat';
+import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
+import { expandAppearance } from '@/lib/illustrator/evaluate';
+import { makeBlend } from '@/lib/illustrator/make-blend';
+import { makeEnvelope } from '@/lib/illustrator/make-envelope';
+import { makeRepeat } from '@/lib/illustrator/make-repeat';
 import {
   BLEND_MODES,
   type LiveEffect,
@@ -32,9 +17,17 @@ import {
   type VectorDocument,
   type VectorNode,
   WARP_STYLES,
-} from '../../functions/illustrator/model';
-import { THREE_D_POSITION_PRESETS } from '../../functions/illustrator/three-d';
-import type { WarpBrushTool } from '../../functions/illustrator/warp-brush';
+} from '@/lib/illustrator/model';
+import { moveEffect } from '@/lib/illustrator/move-effect';
+import { releaseEnvelope } from '@/lib/illustrator/release-envelope';
+import { removeEffect } from '@/lib/illustrator/remove-effect';
+import { reverseBlend } from '@/lib/illustrator/reverse-blend';
+import { THREE_D_POSITION_PRESETS } from '@/lib/illustrator/three-d';
+import { updateBlend } from '@/lib/illustrator/update-blend';
+import { updateEffect } from '@/lib/illustrator/update-effect';
+import { updateEnvelope } from '@/lib/illustrator/update-envelope';
+import { updateRepeat } from '@/lib/illustrator/update-repeat';
+import type { WarpBrushTool } from '@/lib/illustrator/warp-brush';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 const THREE_D_NUMERIC: [string, string, number][] = [

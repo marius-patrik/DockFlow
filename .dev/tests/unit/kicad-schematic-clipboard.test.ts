@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
+import { clipboardCounts } from '../../../packages/client/src/lib/kicad/clipboard-counts';
+import { clipboardToText } from '../../../packages/client/src/lib/kicad/clipboard-to-text';
+import { copyToClipboard } from '../../../packages/client/src/lib/kicad/copy-to-clipboard';
+import { cutToClipboard } from '../../../packages/client/src/lib/kicad/cut-to-clipboard';
+import { dragSelection } from '../../../packages/client/src/lib/kicad/drag-selection';
+import { parseClipboardText } from '../../../packages/client/src/lib/kicad/parse-clipboard-text';
+import { pasteClipboard } from '../../../packages/client/src/lib/kicad/paste-clipboard';
 import {
   compileNets,
   emptySchematic,
   type PlacedSymbol,
   type Schematic,
 } from '../../../packages/client/src/lib/kicad/schematic';
-import {
-  clipboardCounts,
-  clipboardToText,
-  copyToClipboard,
-  cutToClipboard,
-  dragSelection,
-  parseClipboardText,
-  pasteClipboard,
-} from '../../../packages/client/src/lib/kicad/schematic-clipboard';
 import type { SymbolDef } from '../../../packages/client/src/lib/kicad/symbol-library';
 
 function symbol(partial: Partial<PlacedSymbol>): PlacedSymbol {

@@ -8,8 +8,13 @@ import {
 import {
   buildEffectMenuItem,
   buildEnvelopeBlendRepeatMenuItems,
-} from './illustrator/effects-menus';
-import { buildVectorMenuItems } from './illustrator/vector-menus';
+} from '@/components/illustrator/effects-menus';
+import { buildVectorMenuItems } from '@/components/illustrator/vector-menus';
+import { expandAppearance } from '@/lib/illustrator/evaluate';
+import { makeClippingMask } from '@/lib/illustrator/make-clipping-mask';
+import { makeOpacityMask } from '@/lib/illustrator/make-opacity-mask';
+import { releaseClippingMask } from '@/lib/illustrator/release-clipping-mask';
+import { useToolbarContributions } from '@/lib/toolbar';
 import type { useIllustratorFileOps } from './illustrator-file-ops';
 import { TOOLS } from './illustrator-state';
 

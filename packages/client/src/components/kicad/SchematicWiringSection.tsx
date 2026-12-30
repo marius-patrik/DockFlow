@@ -6,19 +6,17 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { addBusEntry } from '@/lib/kicad/add-bus-entry';
+import { assignNetColor } from '@/lib/kicad/assign-net-color';
+import { breakWireAt } from '@/lib/kicad/break-wire-at';
+import { busNameInfo } from '@/lib/kicad/bus-name-info';
+import { deleteWireChain } from '@/lib/kicad/delete-wire-chain';
+import { deleteWireSegment } from '@/lib/kicad/delete-wire-segment';
 import { compileNets, type LabelShape, type Schematic } from '@/lib/kicad/schematic';
-import {
-  addBusEntry,
-  assignNetColor,
-  breakWireAt,
-  busNameInfo,
-  deleteWireChain,
-  deleteWireSegment,
-  type RouteMode,
-  setBusAlias,
-  toggleJunction,
-  toggleNoConnect,
-} from '@/lib/kicad/schematic-wiring';
+import type { RouteMode } from '@/lib/kicad/schematic-wiring';
+import { setBusAlias } from '@/lib/kicad/set-bus-alias';
+import { toggleJunction } from '@/lib/kicad/toggle-junction';
+import { toggleNoConnect } from '@/lib/kicad/toggle-no-connect';
 
 export type WiringTool = 'select' | 'wire' | 'bus' | 'label' | 'junction' | 'no-connect' | 'delete';
 

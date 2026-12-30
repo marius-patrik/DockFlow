@@ -20,7 +20,7 @@ import {
   outlineFromGraphics,
   stackupTable,
 } from '@dockflow/client/lib/kicad/board-graphics';
-import { importDxf } from '@dockflow/client/lib/kicad/interchange';
+import { importDxf } from '@dockflow/client/lib/kicad/import-dxf';
 import QRCode from 'qrcode';
 import { z } from 'zod';
 import { boardInput, pointInput, toBoard } from './kicad-board-input';

@@ -6,13 +6,9 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import type { Board } from '@/lib/kicad/board';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { scanScriptSafety } from '@/lib/kicad/scan-script-safety';
 import type { Schematic } from '@/lib/kicad/schematic';
-import {
-  CLI_COMMANDS,
-  EXAMPLE_SCRIPTS,
-  PCBNEW_API_SURFACE,
-  scanScriptSafety,
-} from '@/lib/kicad/scripting';
+import { CLI_COMMANDS, EXAMPLE_SCRIPTS, PCBNEW_API_SURFACE } from '@/lib/kicad/scripting';
 import { useTRPC } from '@/lib/trpc';
 
 /**

@@ -7,20 +7,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { annotateProject } from '@/lib/kicad/annotate-project';
+import { ercReport } from '@/lib/kicad/erc-report';
+import { excludeMarker } from '@/lib/kicad/exclude-marker';
+import { normalizeErcSettings } from '@/lib/kicad/normalize-erc-settings';
+import { pinConflictMatrix } from '@/lib/kicad/pin-conflict-matrix';
+import { removeExclusion } from '@/lib/kicad/remove-exclusion';
+import { runErcProject } from '@/lib/kicad/run-erc-project';
 import type { ErcMarker, Schematic } from '@/lib/kicad/schematic';
-import {
-  annotateProject,
-  excludeMarker,
-  normalizeErcSettings,
-  PIN_ELECTRICAL_TYPES,
-  pinConflictMatrix,
-  removeExclusion,
-  runErcProject,
-  setPinConflict,
-  setReference,
-  setRuleSeverity,
-} from '@/lib/kicad/schematic-annotation-erc';
-import { ercReport } from '@/lib/kicad/schematic-checks';
+import { PIN_ELECTRICAL_TYPES } from '@/lib/kicad/schematic-annotation-erc';
+import { setPinConflict } from '@/lib/kicad/set-pin-conflict';
+import { setReference } from '@/lib/kicad/set-reference';
+import { setRuleSeverity } from '@/lib/kicad/set-rule-severity';
 import { useTRPC } from '@/lib/trpc';
 
 interface Props {

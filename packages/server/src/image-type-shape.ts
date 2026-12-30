@@ -1,4 +1,4 @@
-import { defaultCharacterAttrs } from '@dockflow/plugin-vector/functions/illustrator/text';
+import { defaultCharacterAttrs } from '@dockflow/client/lib/illustrator/default-character-attrs';
 import sharp from 'sharp';
 import { listFonts, listGlyphs, shapeRun } from './illustrator-text';
 import type { ImageDocument } from './image-core';

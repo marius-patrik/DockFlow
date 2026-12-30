@@ -13,29 +13,26 @@ import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ctxAttrs } from '@/lib/context-target';
-import {
-  applySymbolProperties,
-  changeSymbol,
-  chooserEntries,
-  displayReference,
-  type FieldMergeMode,
-  normalizeSymbolChooserState,
-  pinTable,
-  recordRecentSymbol,
-  type SymbolChooserState,
-  swapGates,
-  symbolLinkStatus,
-  symbolProperties,
-  toggleFavouriteSymbol,
-  unitSuffix,
-  updateSymbolsFromLibrary,
-} from '@/lib/kicad/schematic-symbols';
+import { applySymbolProperties } from '@/lib/kicad/apply-symbol-properties';
+import { changeSymbol } from '@/lib/kicad/change-symbol';
+import { chooserEntries } from '@/lib/kicad/chooser-entries';
+import { displayReference } from '@/lib/kicad/display-reference';
+import { normalizeSymbolChooserState } from '@/lib/kicad/normalize-symbol-chooser-state';
+import { pinTable } from '@/lib/kicad/pin-table';
+import { recordRecentSymbol } from '@/lib/kicad/record-recent-symbol';
+import type { FieldMergeMode, SymbolChooserState } from '@/lib/kicad/schematic-symbols';
+import { swapGates } from '@/lib/kicad/swap-gates';
 import {
   BUILTIN_SYMBOLS,
   type SymbolDef,
   symbolBodyStyles,
   symbolUnitCount,
 } from '@/lib/kicad/symbol-library';
+import { symbolLinkStatus } from '@/lib/kicad/symbol-link-status';
+import { symbolProperties } from '@/lib/kicad/symbol-properties';
+import { toggleFavouriteSymbol } from '@/lib/kicad/toggle-favourite-symbol';
+import { unitSuffix } from '@/lib/kicad/unit-suffix';
+import { updateSymbolsFromLibrary } from '@/lib/kicad/update-symbols-from-library';
 import type { Props } from './part-01';
 import { SymbolPreview } from './part-01';
 

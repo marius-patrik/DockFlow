@@ -5,18 +5,16 @@
  * Spread into the kicad router as `kicad.projectHome.*`, auto-MCP.
  */
 
-import {
-  applyTitleBlockEdit,
-  normalizeRecentProjects,
-  projectHomeSummary,
-  projectTreeGroups,
-  recentProjectSummary,
-  scanUserTemplates,
-  searchRecentProjects,
-  templateGallery,
-  titleBlockDiff,
-} from '@dockflow/client/lib/kicad/project-home';
+import { applyTitleBlockEdit } from '@dockflow/client/lib/kicad/apply-title-block-edit';
+import { normalizeRecentProjects } from '@dockflow/client/lib/kicad/normalize-recent-projects';
+import { projectHomeSummary } from '@dockflow/client/lib/kicad/project-home-summary';
+import { projectTreeGroups } from '@dockflow/client/lib/kicad/project-tree-groups';
+import { recentProjectSummary } from '@dockflow/client/lib/kicad/recent-project-summary';
+import { scanUserTemplates } from '@dockflow/client/lib/kicad/scan-user-templates';
 import { normalizePageSetup } from '@dockflow/client/lib/kicad/schematic-graphics';
+import { searchRecentProjects } from '@dockflow/client/lib/kicad/search-recent-projects';
+import { templateGallery } from '@dockflow/client/lib/kicad/template-gallery';
+import { titleBlockDiff } from '@dockflow/client/lib/kicad/title-block-diff';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';

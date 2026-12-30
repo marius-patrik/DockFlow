@@ -4,34 +4,30 @@
  * router as `kicad.placement.*`, auto-projected as MCP tools.
  */
 
-import { resolveNetClass } from '@dockflow/client/lib/kicad/board-setup';
-import {
-  alignFootprints,
-  arrangeCircle,
-  arrangeGrid,
-  arrayFootprint,
-  distributeFootprints,
-  dragFootprintWithConnectedTracks,
-  duplicateFootprint,
-  footprintBounds,
-  nextReference,
-  setFootprintPosition,
-  setFootprintsLocked,
-} from '@dockflow/client/lib/kicad/placement';
-import {
-  copyGroup,
-  courtyardHalos,
-  createGroup,
-  deleteGroup,
-  moveGroup,
-  ratsnestView,
-  rotateGroup,
-  setFootprintProperties,
-  setItemsLocked,
-  swapFootprint,
-  updateFootprintsFromLibrary,
-  updateGroup,
-} from '@dockflow/client/lib/kicad/placement-depth';
+import { alignFootprints } from '@dockflow/client/lib/kicad/align-footprints';
+import { arrangeCircle } from '@dockflow/client/lib/kicad/arrange-circle';
+import { arrangeGrid } from '@dockflow/client/lib/kicad/arrange-grid';
+import { arrayFootprint } from '@dockflow/client/lib/kicad/array-footprint';
+import { copyGroup } from '@dockflow/client/lib/kicad/copy-group';
+import { courtyardHalos } from '@dockflow/client/lib/kicad/courtyard-halos';
+import { createGroup } from '@dockflow/client/lib/kicad/create-group';
+import { deleteGroup } from '@dockflow/client/lib/kicad/delete-group';
+import { distributeFootprints } from '@dockflow/client/lib/kicad/distribute-footprints';
+import { dragFootprintWithConnectedTracks } from '@dockflow/client/lib/kicad/drag-footprint-with-connected-tracks';
+import { duplicateFootprint } from '@dockflow/client/lib/kicad/duplicate-footprint';
+import { moveGroup } from '@dockflow/client/lib/kicad/move-group';
+import { nextReference } from '@dockflow/client/lib/kicad/next-reference';
+import { footprintBounds } from '@dockflow/client/lib/kicad/placement-footprint-bounds';
+import { ratsnestView } from '@dockflow/client/lib/kicad/ratsnest-view';
+import { resolveNetClass } from '@dockflow/client/lib/kicad/resolve-net-class';
+import { rotateGroup } from '@dockflow/client/lib/kicad/rotate-group';
+import { setFootprintPosition } from '@dockflow/client/lib/kicad/set-footprint-position';
+import { setFootprintProperties } from '@dockflow/client/lib/kicad/set-footprint-properties';
+import { setFootprintsLocked } from '@dockflow/client/lib/kicad/set-footprints-locked';
+import { setItemsLocked } from '@dockflow/client/lib/kicad/set-items-locked';
+import { swapFootprint } from '@dockflow/client/lib/kicad/swap-footprint';
+import { updateFootprintsFromLibrary } from '@dockflow/client/lib/kicad/update-footprints-from-library';
+import { updateGroup } from '@dockflow/client/lib/kicad/update-group';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';

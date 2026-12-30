@@ -5,19 +5,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Board, Zone } from '@/lib/kicad/board';
 import { netName } from '@/lib/kicad/board';
-import { type BoardDesignSetup, copperLayerNames } from '@/lib/kicad/board-setup';
-import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
-import { KICAD_REFILL_POLICY_MIRROR_KEY } from '@/lib/kicad/zone-refill-policy-settings';
-import {
-  copyZoneSettings,
-  keepoutViolations,
-  normalizeZoneSettings,
-  reorderZonePriorities,
-  zoneLayers,
-  zoneManager,
-} from '@/lib/kicad/zones';
-import { KICAD_ZONE_REFILL_POLICY_KEY } from '@/lib/profile-sync/synced-setting-keys';
-import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
+import type { BoardDesignSetup } from '@/lib/kicad/board-setup';
+import { copperLayerNames } from '@/lib/kicad/copper-layer-names';
+import { copyZoneSettings } from '@/lib/kicad/copy-zone-settings';
+import { keepoutViolations } from '@/lib/kicad/keepout-violations';
+import { normalizeRefillPolicy } from '@/lib/kicad/normalize-refill-policy';
+import { normalizeZoneSettings } from '@/lib/kicad/normalize-zone-settings';
+import { reorderZonePriorities } from '@/lib/kicad/reorder-zone-priorities';
+import { zoneLayers } from '@/lib/kicad/zone-layers';
+import { zoneManager } from '@/lib/kicad/zone-manager';
 import { useTRPC } from '@/lib/trpc';
 
 /**

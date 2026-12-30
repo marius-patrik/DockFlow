@@ -6,34 +6,34 @@
  * upstream fetch with a size cap.
  */
 
+import { applyPcmPlan } from '@dockflow/client/lib/kicad/apply-pcm-plan';
+import { buildCatalogue } from '@dockflow/client/lib/kicad/build-catalogue';
+import { checkLibraryIntegrity } from '@dockflow/client/lib/kicad/check-library-integrity';
+import { checkPcmUpdates } from '@dockflow/client/lib/kicad/check-pcm-updates';
+import { embeddedLibraryCopy } from '@dockflow/client/lib/kicad/embedded-library-copy';
 import { builtinEditableFootprints } from '@dockflow/client/lib/kicad/footprint-editor';
-import { parseSymbolLibraryText } from '@dockflow/client/lib/kicad/library-files';
+import { libraryEntryFromSource } from '@dockflow/client/lib/kicad/library-entry-from-source';
 import {
-  applyPcmPlan,
-  buildCatalogue,
-  checkLibraryIntegrity,
-  checkPcmUpdates,
-  embeddedLibraryCopy,
   type InstalledPackage,
   type LibraryTableEntry,
-  libraryEntryFromSource,
   migrateLegacyFootprintLibrary,
   migrateLegacySymbolLibrary,
-  officialLibraryIndex,
   type PcmPackage,
-  parseLibraryTable,
-  parsePcmRepository,
-  planPcmOperation,
-  recordRecent,
-  removeLibraryEntry,
-  resolveLibraryTables,
-  searchCatalogue,
-  serializeLibraryTable,
-  toggleFavourite,
   type UsageState,
-  upsertLibraryEntry,
 } from '@dockflow/client/lib/kicad/library-manager';
+import { officialLibraryIndex } from '@dockflow/client/lib/kicad/official-library-index';
+import { parseLibraryTable } from '@dockflow/client/lib/kicad/parse-library-table';
+import { parsePcmRepository } from '@dockflow/client/lib/kicad/parse-pcm-repository';
+import { parseSymbolLibraryText } from '@dockflow/client/lib/kicad/parse-symbol-library-text';
+import { planPcmOperation } from '@dockflow/client/lib/kicad/plan-pcm-operation';
+import { recordRecent } from '@dockflow/client/lib/kicad/record-recent';
+import { removeLibraryEntry } from '@dockflow/client/lib/kicad/remove-library-entry';
+import { resolveLibraryTables } from '@dockflow/client/lib/kicad/resolve-library-tables';
+import { searchCatalogue } from '@dockflow/client/lib/kicad/search-catalogue';
+import { serializeLibraryTable } from '@dockflow/client/lib/kicad/serialize-library-table';
 import { builtinEditableSymbols } from '@dockflow/client/lib/kicad/symbol-editor';
+import { toggleFavourite } from '@dockflow/client/lib/kicad/toggle-favourite';
+import { upsertLibraryEntry } from '@dockflow/client/lib/kicad/upsert-library-entry';
 import { z } from 'zod';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, t } from './procedure';

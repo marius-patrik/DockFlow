@@ -1,15 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { applyForwardAnnotation } from '@/lib/kicad/apply-forward-annotation';
+import { backAnnotate } from '@/lib/kicad/back-annotate';
 import type { Board } from '@/lib/kicad/board';
-import {
-  applyForwardAnnotation,
-  backAnnotate,
-  footprintForSymbol,
-  planForwardAnnotation,
-  syncReportText,
-} from '@/lib/kicad/board-sync';
+import { footprintForSymbol } from '@/lib/kicad/footprint-for-symbol';
+import { planForwardAnnotation } from '@/lib/kicad/plan-forward-annotation';
 import type { PlacedSymbol, Schematic } from '@/lib/kicad/schematic';
+import { syncReportText } from '@/lib/kicad/sync-report-text';
 
 interface Props {
   board: Board;

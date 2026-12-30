@@ -1,19 +1,16 @@
 import { useId, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { alignFootprints } from '@/lib/kicad/align-footprints';
+import { arrangeCircle } from '@/lib/kicad/arrange-circle';
+import { arrangeGrid } from '@/lib/kicad/arrange-grid';
+import { arrayFootprint } from '@/lib/kicad/array-footprint';
 import type { Board } from '@/lib/kicad/board';
-import {
-  type AlignMode,
-  alignFootprints,
-  arrangeCircle,
-  arrangeGrid,
-  arrayFootprint,
-  distributeFootprints,
-  duplicateFootprint,
-  type PlacementResult,
-  setFootprintPosition,
-  setFootprintsLocked,
-} from '@/lib/kicad/placement';
+import { distributeFootprints } from '@/lib/kicad/distribute-footprints';
+import { duplicateFootprint } from '@/lib/kicad/duplicate-footprint';
+import type { AlignMode, PlacementResult } from '@/lib/kicad/placement';
+import { setFootprintPosition } from '@/lib/kicad/set-footprint-position';
+import { setFootprintsLocked } from '@/lib/kicad/set-footprints-locked';
 
 /**
  * Placement sidebar section (slice 10): exact position (X/Y/any angle/

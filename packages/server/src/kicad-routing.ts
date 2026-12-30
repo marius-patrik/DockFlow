@@ -8,7 +8,7 @@
  * kicad router as `kicad.routing.*`, auto-projected as MCP tools.
  */
 
-import { copperLayerNames } from '@dockflow/client/lib/kicad/board-setup';
+import { copperLayerNames } from '@dockflow/client/lib/kicad/copper-layer-names';
 import {
   arcTrack,
   breakTrack,

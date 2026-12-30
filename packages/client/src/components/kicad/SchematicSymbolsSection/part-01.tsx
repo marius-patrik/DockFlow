@@ -1,8 +1,8 @@
 import type { RefObject } from 'react';
 import { KICAD_SCHEMATIC_SYMBOL_PREVIEW_STROKE_WIDTH_MM } from '@/lib/kicad/canvas-stroke-widths';
 import type { Schematic } from '@/lib/kicad/schematic';
-import { unitSuffix } from '@/lib/kicad/schematic-symbols';
 import { type SymbolDef, symbolGraphicsFor, symbolPinsFor } from '@/lib/kicad/symbol-library';
+import { unitSuffix } from '@/lib/kicad/unit-suffix';
 
 export interface PlacingSymbol {
   def: SymbolDef;

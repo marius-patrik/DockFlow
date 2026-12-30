@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
+import { dimensionArtwork } from '@/lib/illustrator/dimension-artwork';
+import { measurePoints } from '@/lib/illustrator/measure-points';
 import {
   type ActionStep,
   type GraphType,
@@ -7,9 +9,8 @@ import {
   normalizeDocument,
   type VectorDocument,
   type VectorNode,
-} from '../../functions/illustrator/model';
-import { dimensionArtwork, measurePoints } from '../../functions/illustrator/perspective';
-import { getVectorHost } from '../vector-host/get-vector-host';
+} from '@/lib/illustrator/model';
+import { useTRPCClient } from '@/lib/trpc';
 
 /** Data panel state/handlers. Split from DataPanel.tsx (ratchet
  * god-file split); behaviour is unchanged. */

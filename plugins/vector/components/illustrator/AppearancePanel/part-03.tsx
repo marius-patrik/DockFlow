@@ -13,26 +13,24 @@ import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-erro
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  paintBaseColor,
-  proxyPaint,
-  setProxyPaint,
-} from '../../../functions/illustrator/appearance';
-import {
-  allGraphicStyles,
-  applyGraphicStyleToNodes,
-  createGraphicStyle,
-  deleteGraphicStyle,
-  duplicateGraphicStyle,
-  exportGraphicStyleLibrary,
-  filterGraphicStyles,
-  GRAPHIC_STYLE_LIBRARIES,
-  importGraphicStyleLibrary,
-  openGraphicStyleLibrary,
-  redefineGraphicStyle,
-  setGraphicStyleOptions,
-} from '../../../functions/illustrator/appearance-stack';
-import { type HarmonyRule, harmonyColors } from '../../../functions/illustrator/colour';
+import { ColorPicker } from '@/components/ColorPicker';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { allGraphicStyles } from '@/lib/illustrator/all-graphic-styles';
+import { GRAPHIC_STYLE_LIBRARIES } from '@/lib/illustrator/appearance-stack';
+import { applyGraphicStyleToNodes } from '@/lib/illustrator/apply-graphic-style-to-nodes';
+import type { HarmonyRule } from '@/lib/illustrator/colour';
+import { createGraphicStyle } from '@/lib/illustrator/create-graphic-style';
+import { deleteGraphicStyle } from '@/lib/illustrator/delete-graphic-style';
+import { duplicateGraphicStyle } from '@/lib/illustrator/duplicate-graphic-style';
+import { exportGraphicStyleLibrary } from '@/lib/illustrator/export-graphic-style-library';
+import { filterGraphicStyles } from '@/lib/illustrator/filter-graphic-styles';
+import { harmonyColors } from '@/lib/illustrator/harmony-colors';
+import { importGraphicStyleLibrary } from '@/lib/illustrator/import-graphic-style-library';
 import {
   type Appearance,
   type GraphicStyle,
@@ -42,7 +40,13 @@ import {
   solidPaint,
   type VectorDocument,
   type VectorNode,
-} from '../../../functions/illustrator/model';
+} from '@/lib/illustrator/model';
+import { openGraphicStyleLibrary } from '@/lib/illustrator/open-graphic-style-library';
+import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
+import { proxyPaint } from '@/lib/illustrator/proxy-paint';
+import { redefineGraphicStyle } from '@/lib/illustrator/redefine-graphic-style';
+import { setGraphicStyleOptions } from '@/lib/illustrator/set-graphic-style-options';
+import { setProxyPaint } from '@/lib/illustrator/set-proxy-paint';
 import { ColourReadout, HARMONY_RULES } from './part-01';
 
 export function SwatchesPanel({

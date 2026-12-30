@@ -1,25 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { createDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  addEntry,
-  autoSlices,
-  batchAdvance,
-  batchCancel,
-  batchPlan,
-  batchProgress,
-  colourTable,
-  deleteEntry,
-  divideSlice,
-  editEntryColour,
-  pdfLinkAnnotationDict,
-  pdfLinkAnnotations,
-  remapToTable,
-  setEntryLocked,
-  setSliceOptions,
-  sliceFromDrag,
-  sortColourTable,
-  webSafeEntry,
-} from '@dockflow/plugin-vector/functions/illustrator/web-depth';
+import { addEntry } from '../../../packages/client/src/lib/illustrator/add-entry';
+import { autoSlices } from '../../../packages/client/src/lib/illustrator/auto-slices';
+import { batchAdvance } from '../../../packages/client/src/lib/illustrator/batch-advance';
+import { batchCancel } from '../../../packages/client/src/lib/illustrator/batch-cancel';
+import { batchPlan } from '../../../packages/client/src/lib/illustrator/batch-plan';
+import { batchProgress } from '../../../packages/client/src/lib/illustrator/batch-progress';
+import { colourTable } from '../../../packages/client/src/lib/illustrator/colour-table';
+import { deleteEntry } from '../../../packages/client/src/lib/illustrator/delete-entry';
+import { divideSlice } from '../../../packages/client/src/lib/illustrator/divide-slice';
+import { editEntryColour } from '../../../packages/client/src/lib/illustrator/edit-entry-colour';
+import { createDocument } from '../../../packages/client/src/lib/illustrator/model';
+import { pdfLinkAnnotationDict } from '../../../packages/client/src/lib/illustrator/pdf-link-annotation-dict';
+import { pdfLinkAnnotations } from '../../../packages/client/src/lib/illustrator/pdf-link-annotations';
+import { remapToTable } from '../../../packages/client/src/lib/illustrator/remap-to-table';
+import { setEntryLocked } from '../../../packages/client/src/lib/illustrator/set-entry-locked';
+import { setSliceOptions } from '../../../packages/client/src/lib/illustrator/set-slice-options';
+import { sliceFromDrag } from '../../../packages/client/src/lib/illustrator/slice-from-drag';
+import { sortColourTable } from '../../../packages/client/src/lib/illustrator/sort-colour-table';
+import { webSafeEntry } from '../../../packages/client/src/lib/illustrator/web-safe-entry';
 
 const docWithSlice = () => {
   const doc = createDocument('Web');

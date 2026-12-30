@@ -7,9 +7,9 @@
  * resolve only inside the workspace through the shared path guard.
  */
 import { readFile, stat } from 'node:fs/promises';
+import { expandPathVariables } from '@dockflow/client/lib/kicad/expand-path-variables';
 import type { ModelMesh } from '@dockflow/client/lib/kicad/model-mesh';
-import { expandPathVariables } from '@dockflow/client/lib/kicad/project';
-import { parseStepModel } from '@dockflow/client/lib/kicad/step-model';
+import { parseStepModel } from '@dockflow/client/lib/kicad/parse-step-model';
 import {
   buildBoardScene,
   componentCollisions,

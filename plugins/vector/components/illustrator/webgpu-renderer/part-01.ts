@@ -1,14 +1,9 @@
 /** Part 1 of 3 — split from ../webgpu-renderer.ts; entry re-exports all parts. */
-import {
-  colorToRgba01,
-  paintColorAt,
-  type Rgba01,
-} from '../../../functions/illustrator/appearance';
-import {
-  type EvaluatedNode,
-  evaluateDocument,
-  type MaskShape,
-} from '../../../functions/illustrator/evaluate';
+
+import type { Rgba01 } from '@/lib/illustrator/appearance';
+import { colorToRgba01 } from '@/lib/illustrator/color-to-rgba01';
+import { dashRuns } from '@/lib/illustrator/dash-runs';
+import { type EvaluatedNode, evaluateDocument, type MaskShape } from '@/lib/illustrator/evaluate';
 import {
   type BlendMode,
   flattenSubpath,
@@ -17,8 +12,8 @@ import {
   type StrokeStyle,
   type Vec,
   type VectorDocument,
-} from '../../../functions/illustrator/model';
-import { dashRuns } from '../../../functions/illustrator/stroke-system';
+} from '@/lib/illustrator/model';
+import { paintColorAt } from '@/lib/illustrator/paint-color-at';
 
 /** Index read with fallback: loop bounds guarantee presence, so this
  * file is clean under noUncheckedIndexedAccess. */

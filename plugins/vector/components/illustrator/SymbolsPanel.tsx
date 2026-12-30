@@ -1,19 +1,19 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useState } from 'react';
-import { expandSymbolInstance } from '../../functions/illustrator/evaluate';
-import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
-import {
-  breakSymbolLink,
-  createSymbolFromSelection,
-  deleteUnusedSymbols,
-  duplicateSymbol,
-  expandSymbolSet,
-  redefineSymbol,
-  replaceSymbolInstances,
-  type SymbolismTool,
-  symbolInstanceCount,
-} from '../../functions/illustrator/symbols';
+import { Button } from '@/components/ui/button';
+import { breakSymbolLink } from '@/lib/illustrator/break-symbol-link';
+import { createSymbolFromSelection } from '@/lib/illustrator/create-symbol-from-selection';
+import { deleteUnusedSymbols } from '@/lib/illustrator/delete-unused-symbols';
+import { duplicateSymbol } from '@/lib/illustrator/duplicate-symbol';
+import { expandSymbolInstance } from '@/lib/illustrator/evaluate';
+import { expandSymbolSet } from '@/lib/illustrator/expand-symbol-set';
+import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import { redefineSymbol } from '@/lib/illustrator/redefine-symbol';
+import { replaceSymbolInstances } from '@/lib/illustrator/replace-symbol-instances';
+import { symbolInstanceCount } from '@/lib/illustrator/symbol-instance-count';
+import type { SymbolismTool } from '@/lib/illustrator/symbols';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 /** Symbols panel (parity §12). */

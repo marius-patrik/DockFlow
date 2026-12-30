@@ -18,7 +18,8 @@ import {
   themeById,
   themeContrastReport,
 } from '@/lib/kicad/customisation';
-import { gridSpacingInUnit, gridStepMm } from '@/lib/kicad/schematic-canvas';
+import { gridSpacingInUnit } from '@/lib/kicad/grid-spacing-in-unit';
+import { gridStepMm } from '@/lib/kicad/grid-step-mm';
 
 /**
  * Preferences sub-editor (slice 19, §13): keymap preset (Dockflow /

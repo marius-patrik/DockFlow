@@ -1,5 +1,5 @@
+import { defaultThreeDParams } from './default-three-d-params';
 import { type LiveEffect, type LiveEffectKind, newId } from './model';
-import { defaultThreeDParams } from './three-d';
 
 /** Live-effect catalogue + defaults (parity §17 menu structure). */
 

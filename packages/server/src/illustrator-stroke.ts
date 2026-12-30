@@ -1,15 +1,13 @@
+import { dashRuns } from '@dockflow/client/lib/illustrator/dash-runs';
+import { flattenSubpath } from '@dockflow/client/lib/illustrator/flatten-subpath';
 import {
   nodeSubpaths,
   normalizeDocument,
   type StrokeStyle,
   type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  dashRuns,
-  flattenSubpath,
-  outlineStrokeFull,
-  strokePreviewBounds,
-} from '@dockflow/plugin-vector/functions/illustrator/stroke-system';
+} from '@dockflow/client/lib/illustrator/model';
+import { outlineStrokeFull } from '@dockflow/client/lib/illustrator/outline-stroke-full';
+import { strokePreviewBounds } from '@dockflow/client/lib/illustrator/stroke-preview-bounds';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

@@ -12,13 +12,19 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import type { Board } from '@/lib/kicad/board';
 import { emptyBoard, serializeBoard } from '@/lib/kicad/board';
+import { clipboardToText } from '@/lib/kicad/clipboard-to-text';
+import { copyToClipboard } from '@/lib/kicad/copy-to-clipboard';
 import type { PcbPreferences } from '@/lib/kicad/customisation';
 import { nearestPinSnap, normalizePcbPreferences } from '@/lib/kicad/customisation';
+import { cutToClipboard } from '@/lib/kicad/cut-to-clipboard';
+import { displayReference } from '@/lib/kicad/display-reference';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { EditableFootprint } from '@/lib/kicad/footprint-editor';
-import { instantiateTemplate, templateById } from '@/lib/kicad/project-templates';
-import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
-import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
+import { instantiateTemplate } from '@/lib/kicad/instantiate-template';
+import { parseClipboardText } from '@/lib/kicad/parse-clipboard-text';
+import { pasteClipboard } from '@/lib/kicad/paste-clipboard';
+import { placeSymbolUnit } from '@/lib/kicad/place-symbol-unit';
+import { runErcProject } from '@/lib/kicad/run-erc-project';
 import type { LabelShape, Schematic } from '@/lib/kicad/schematic';
 import {
   compileNets,
@@ -27,16 +33,7 @@ import {
   placedPins,
   serializeSchematic,
 } from '@/lib/kicad/schematic';
-import { runErcProject } from '@/lib/kicad/schematic-annotation-erc';
-import { snapSheetPoint } from '@/lib/kicad/schematic-canvas';
 import type { PasteAnnotation } from '@/lib/kicad/schematic-clipboard';
-import {
-  clipboardToText,
-  copyToClipboard,
-  cutToClipboard,
-  parseClipboardText,
-  pasteClipboard,
-} from '@/lib/kicad/schematic-clipboard';
 import type { SchematicHistory, SchematicItemKind } from '@/lib/kicad/schematic-editor';
 import {
   deleteSelection,
@@ -46,9 +43,10 @@ import {
   redoHistory,
   undoHistory,
 } from '@/lib/kicad/schematic-editor';
-import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols';
 import type { RouteMode } from '@/lib/kicad/schematic-wiring';
+import { snapSheetPoint } from '@/lib/kicad/snap-sheet-point';
 import type { SymbolDef } from '@/lib/kicad/symbol-library';
+import { templateById } from '@/lib/kicad/template-by-id';
 import { useTRPC } from '@/lib/trpc';
 
 type Tool = WiringTool;

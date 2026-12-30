@@ -5,24 +5,22 @@
  * kicad router as `kicad.schematicSymbols.*`, auto-MCP.
  */
 
-import {
-  applySymbolProperties,
-  changeSymbol,
-  chooserEntries,
-  normalizeSymbolChooserState,
-  pinTable,
-  placeSymbolUnit,
-  swapGates,
-  swapUnits,
-  symbolLinkStatus,
-  symbolProperties,
-  updateSymbolsFromLibrary,
-} from '@dockflow/client/lib/kicad/schematic-symbols';
+import { applySymbolProperties } from '@dockflow/client/lib/kicad/apply-symbol-properties';
+import { changeSymbol } from '@dockflow/client/lib/kicad/change-symbol';
+import { chooserEntries } from '@dockflow/client/lib/kicad/chooser-entries';
+import { normalizeSymbolChooserState } from '@dockflow/client/lib/kicad/normalize-symbol-chooser-state';
+import { pinTable } from '@dockflow/client/lib/kicad/pin-table';
+import { placeSymbolUnit } from '@dockflow/client/lib/kicad/place-symbol-unit';
+import { swapGates } from '@dockflow/client/lib/kicad/swap-gates';
+import { swapUnits } from '@dockflow/client/lib/kicad/swap-units';
 import {
   BUILTIN_SYMBOLS,
   symbolBodyStyles,
   symbolUnitCount,
 } from '@dockflow/client/lib/kicad/symbol-library';
+import { symbolLinkStatus } from '@dockflow/client/lib/kicad/symbol-link-status';
+import { symbolProperties } from '@dockflow/client/lib/kicad/symbol-properties';
+import { updateSymbolsFromLibrary } from '@dockflow/client/lib/kicad/update-symbols-from-library';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

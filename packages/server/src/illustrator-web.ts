@@ -1,17 +1,22 @@
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import {
-  remapDocumentColors,
-  usedColors,
-} from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { announcementText } from '@dockflow/client/lib/illustrator/announcement-text';
+import { controlPanelContents } from '@dockflow/client/lib/illustrator/control-panel-contents';
+import { defaultVectorPreferences } from '@dockflow/client/lib/illustrator/default-vector-preferences';
+import { exportShortcutSet } from '@dockflow/client/lib/illustrator/export-shortcut-set';
+import { findShortcutConflicts } from '@dockflow/client/lib/illustrator/find-shortcut-conflicts';
+import { importShortcutSet } from '@dockflow/client/lib/illustrator/import-shortcut-set';
 import {
   type ExportFormatRow,
   type ExportHistoryEntry,
   newId,
   normalizeDocument,
   type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
-import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+} from '@dockflow/client/lib/illustrator/model';
+import { normalizeVectorPreferences } from '@dockflow/client/lib/illustrator/normalize-vector-preferences';
+import { addPdfLinkAnnotations } from '@dockflow/client/lib/illustrator/pdf-links';
+import { propertiesSectionsFor } from '@dockflow/client/lib/illustrator/properties-sections-for';
+import { remapDocumentColors } from '@dockflow/client/lib/illustrator/remap-document-colors';
+import { exportSvg, importSvg } from '@dockflow/client/lib/illustrator/svg';
+import { usedColors } from '@dockflow/client/lib/illustrator/used-colors';
 import {
   accessibilityTree,
   addSliceFromDrag,
@@ -36,19 +41,9 @@ import {
   slicesFromSelection,
   textContrastReport,
   updateSliceOptions,
-} from '@dockflow/plugin-vector/functions/illustrator/web-export';
-import {
-  announcementText,
-  controlPanelContents,
-  DEFAULT_SHORTCUTS,
-  defaultVectorPreferences,
-  exportShortcutSet,
-  findShortcutConflicts,
-  importShortcutSet,
-  normalizeVectorPreferences,
-  propertiesSectionsFor,
-  WORKSPACE_PRESETS,
-} from '@dockflow/plugin-vector/functions/illustrator/workspace';
+} from '@dockflow/client/lib/illustrator/web-export';
+import { DEFAULT_SHORTCUTS, WORKSPACE_PRESETS } from '@dockflow/client/lib/illustrator/workspace';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import JSZip from 'jszip';
 import { PDFDocument, rgb } from 'pdf-lib';
 import sharp from 'sharp';

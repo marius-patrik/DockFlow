@@ -4,22 +4,19 @@ import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { alignSchematicToGrid } from '@/lib/kicad/align-schematic-to-grid';
+import { cleanupSchematic } from '@/lib/kicad/cleanup-schematic';
+import { createDesignBlock } from '@/lib/kicad/create-design-block';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { gridAlignmentReport } from '@/lib/kicad/grid-alignment-report';
+import { parseDesignBlockLibrary } from '@/lib/kicad/parse-design-block-library';
+import { placeDesignBlock } from '@/lib/kicad/place-design-block';
+import { removeDesignBlock } from '@/lib/kicad/remove-design-block';
 import type { Schematic } from '@/lib/kicad/schematic';
-import {
-  alignSchematicToGrid,
-  cleanupSchematic,
-  createDesignBlock,
-  type DesignBlock,
-  type DesignBlockScope,
-  gridAlignmentReport,
-  parseDesignBlockLibrary,
-  placeDesignBlock,
-  removeDesignBlock,
-  searchDesignBlocks,
-  serializeDesignBlockLibrary,
-  upsertDesignBlock,
-} from '@/lib/kicad/schematic-design-blocks';
+import type { DesignBlock, DesignBlockScope } from '@/lib/kicad/schematic-design-blocks';
+import { searchDesignBlocks } from '@/lib/kicad/search-design-blocks';
+import { serializeDesignBlockLibrary } from '@/lib/kicad/serialize-design-block-library';
+import { upsertDesignBlock } from '@/lib/kicad/upsert-design-block';
 
 interface Props {
   schematic: Schematic;

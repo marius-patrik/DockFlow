@@ -6,25 +6,23 @@
  * `kicad.schematicWiring.*`, auto-MCP.
  */
 
-import {
-  addBusEntry,
-  addWire,
-  assignNetColor,
-  breakWireAt,
-  busMembersAt,
-  busNameInfo,
-  deleteWireChain,
-  deleteWireSegment,
-  dragWireEndpoint,
-  dragWireSegment,
-  netAtPoint,
-  placeLabel,
-  routeWire,
-  setBusAlias,
-  snapEndpoint,
-  toggleJunction,
-  toggleNoConnect,
-} from '@dockflow/client/lib/kicad/schematic-wiring';
+import { addBusEntry } from '@dockflow/client/lib/kicad/add-bus-entry';
+import { addWire } from '@dockflow/client/lib/kicad/add-wire';
+import { assignNetColor } from '@dockflow/client/lib/kicad/assign-net-color';
+import { breakWireAt } from '@dockflow/client/lib/kicad/break-wire-at';
+import { busMembersAt } from '@dockflow/client/lib/kicad/bus-members-at';
+import { busNameInfo } from '@dockflow/client/lib/kicad/bus-name-info';
+import { deleteWireChain } from '@dockflow/client/lib/kicad/delete-wire-chain';
+import { deleteWireSegment } from '@dockflow/client/lib/kicad/delete-wire-segment';
+import { dragWireEndpoint } from '@dockflow/client/lib/kicad/drag-wire-endpoint';
+import { dragWireSegment } from '@dockflow/client/lib/kicad/drag-wire-segment';
+import { netAtPoint } from '@dockflow/client/lib/kicad/net-at-point';
+import { placeLabel } from '@dockflow/client/lib/kicad/place-label';
+import { routeWire } from '@dockflow/client/lib/kicad/route-wire';
+import { setBusAlias } from '@dockflow/client/lib/kicad/set-bus-alias';
+import { snapEndpoint } from '@dockflow/client/lib/kicad/snap-endpoint';
+import { toggleJunction } from '@dockflow/client/lib/kicad/toggle-junction';
+import { toggleNoConnect } from '@dockflow/client/lib/kicad/toggle-no-connect';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';

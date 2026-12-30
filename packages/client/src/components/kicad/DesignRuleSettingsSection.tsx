@@ -8,11 +8,9 @@ import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { Board } from '@/lib/kicad/board';
 import type { BoardDesignSetup, DesignRuleSettings } from '@/lib/kicad/board-setup';
-import {
-  designRuleSettingsReport,
-  normalizeDesignRuleSettings,
-  VIA_PROTECTION_FIELDS,
-} from '@/lib/kicad/design-rule-settings';
+import { VIA_PROTECTION_FIELDS } from '@/lib/kicad/design-rule-settings';
+import { designRuleSettingsReport } from '@/lib/kicad/design-rule-settings-report';
+import { normalizeDesignRuleSettings } from '@/lib/kicad/normalize-design-rule-settings';
 
 /**
  * Design-rule settings (slice 36): teardrops, tuning profiles and via

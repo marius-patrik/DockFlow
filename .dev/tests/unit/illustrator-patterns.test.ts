@@ -1,25 +1,23 @@
 import { describe, expect, test } from 'bun:test';
-import { paintColorAt } from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { applyPatternToSelection } from '../../../packages/client/src/lib/illustrator/apply-pattern-to-selection';
+import { builtinPatternLibraries } from '../../../packages/client/src/lib/illustrator/builtin-pattern-libraries';
+import { defaultPatternPaint } from '../../../packages/client/src/lib/illustrator/default-pattern-paint';
+import { expandPattern } from '../../../packages/client/src/lib/illustrator/expand-pattern';
+import { exportPatternLibrary } from '../../../packages/client/src/lib/illustrator/export-pattern-library';
+import { importPatternLibrary } from '../../../packages/client/src/lib/illustrator/import-pattern-library';
 import {
   createDocument,
   normalizePaint,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  applyPatternToSelection,
-  builtinPatternLibraries,
-  defaultPatternPaint,
-  expandPattern,
-  exportPatternLibrary,
-  importPatternLibrary,
-  patternFromSelection,
-  patternLocalPoint,
-  patternPitch,
-  patternPlacements,
-  transformPatternOnly,
-  updatePatternSwatch,
-} from '@dockflow/plugin-vector/functions/illustrator/patterns';
-import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { paintColorAt } from '../../../packages/client/src/lib/illustrator/paint-color-at';
+import { patternFromSelection } from '../../../packages/client/src/lib/illustrator/pattern-from-selection';
+import { patternLocalPoint } from '../../../packages/client/src/lib/illustrator/pattern-local-point';
+import { patternPitch } from '../../../packages/client/src/lib/illustrator/pattern-pitch';
+import { patternPlacements } from '../../../packages/client/src/lib/illustrator/pattern-placements';
+import { exportSvg, importSvg } from '../../../packages/client/src/lib/illustrator/svg';
+import { transformPatternOnly } from '../../../packages/client/src/lib/illustrator/transform-pattern-only';
+import { updatePatternSwatch } from '../../../packages/client/src/lib/illustrator/update-pattern-swatch';
 
 function rect(id: string, x = 0, y = 0): VectorNode {
   return {

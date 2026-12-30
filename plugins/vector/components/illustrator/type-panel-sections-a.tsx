@@ -1,22 +1,18 @@
-import { Button } from '@dockflow/lib/components/ui/button';
-import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { Button } from '@/components/ui/button';
+import { breakThread } from '@/lib/illustrator/break-thread';
+import { convertTextMode } from '@/lib/illustrator/convert-text-mode';
+import { createOutlines } from '@/lib/illustrator/create-outlines';
+import { linkThread } from '@/lib/illustrator/link-thread';
 import {
   type CharacterAttrs,
   newId,
   type ParagraphAlign,
   type ParagraphAttrs,
   type TextNode,
-} from '../../functions/illustrator/model';
-import {
-  breakThread,
-  convertTextMode,
-  createOutlines,
-  linkThread,
-} from '../../functions/illustrator/text';
-import {
-  redefineCharacterStyle,
-  redefineParagraphStyle,
-} from '../../functions/illustrator/type-system';
+} from '@/lib/illustrator/model';
+import { redefineCharacterStyle } from '@/lib/illustrator/redefine-character-style';
+import { redefineParagraphStyle } from '@/lib/illustrator/redefine-paragraph-style';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { Check, FEATURES, Num, Section, Sel, type TypePanelReadyCtx } from './type-panel-state';
 
 /** Type object, Character, Paragraph, OpenType and Styles sections.

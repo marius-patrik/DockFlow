@@ -5,27 +5,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { addRecentProject } from '@/lib/kicad/add-recent-project';
+import { applyTitleBlockToBoard } from '@/lib/kicad/apply-title-block-to-board';
+import { applyTitleBlockToSchematic } from '@/lib/kicad/apply-title-block-to-schematic';
 import type { Board } from '@/lib/kicad/board';
-import {
-  applyTitleBlockToBoard,
-  applyTitleBlockToSchematic,
-  normalizeRecentProjects,
-  projectTreeGroups,
-  recentProjectSummary,
-  searchRecentProjects,
-  type TitleBlockEdit,
-  templateGallery,
-} from '@/lib/kicad/project-home';
-import {
-  addRecentProject,
-  clearRecentProjects,
-  type ProjectTemplate,
-  type RecentProject,
-  removeRecentProject,
-  toggleRecentPin,
-} from '@/lib/kicad/project-templates';
+import { clearRecentProjects } from '@/lib/kicad/clear-recent-projects';
+import { normalizeRecentProjects } from '@/lib/kicad/normalize-recent-projects';
+import type { TitleBlockEdit } from '@/lib/kicad/project-home';
+import type { ProjectTemplate, RecentProject } from '@/lib/kicad/project-templates';
+import { projectTreeGroups } from '@/lib/kicad/project-tree-groups';
+import { recentProjectSummary } from '@/lib/kicad/recent-project-summary';
+import { removeRecentProject } from '@/lib/kicad/remove-recent-project';
 import type { Schematic } from '@/lib/kicad/schematic';
 import { PAPER_SIZES_MM } from '@/lib/kicad/schematic-graphics';
+import { searchRecentProjects } from '@/lib/kicad/search-recent-projects';
+import { templateGallery } from '@/lib/kicad/template-gallery';
+import { toggleRecentPin } from '@/lib/kicad/toggle-recent-pin';
 import { useTRPC } from '@/lib/trpc';
 
 /**

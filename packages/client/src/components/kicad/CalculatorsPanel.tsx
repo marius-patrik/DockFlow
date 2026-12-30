@@ -1,32 +1,28 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { type CalculatorSetups, parseCalculatorSetups } from '@/lib/kicad/calculator-setups';
-import {
-  attenuator,
-  boardProperties,
-  calculatorSummary,
-  chipLandPattern,
-  coax,
-  coplanarWaveguide,
-  electricalSpacing,
-  eSeriesFinder,
-  fixedRegulator,
-  microstrip,
-  rectangularWaveguide,
-  reflection,
-  regulatorDivider,
-  resistorColourDecode,
-  resistorColourEncode,
-  rfConversions,
-  stripline,
-  trackWidth,
-  twistedPair,
-  viaProperties,
-} from '@/lib/kicad/calculators';
-import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
-import { KICAD_CALCULATOR_SETUPS_KEY } from '@/lib/profile-sync/synced-setting-keys';
-import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { attenuator } from '@/lib/kicad/attenuator';
+import { boardProperties } from '@/lib/kicad/board-properties';
+import { calculatorSummary } from '@/lib/kicad/calculator-summary';
+import { chipLandPattern } from '@/lib/kicad/chip-land-pattern';
+import { coax } from '@/lib/kicad/coax';
+import { coplanarWaveguide } from '@/lib/kicad/coplanar-waveguide';
+import { eSeriesFinder } from '@/lib/kicad/e-series-finder';
+import { electricalSpacing } from '@/lib/kicad/electrical-spacing';
+import { fixedRegulator } from '@/lib/kicad/fixed-regulator';
+import { microstrip } from '@/lib/kicad/microstrip';
+import { rectangularWaveguide } from '@/lib/kicad/rectangular-waveguide';
+import { reflection } from '@/lib/kicad/reflection';
+import { regulatorDivider } from '@/lib/kicad/regulator-divider';
+import { resistorColourDecode } from '@/lib/kicad/resistor-colour-decode';
+import { resistorColourEncode } from '@/lib/kicad/resistor-colour-encode';
+import { rfConversions } from '@/lib/kicad/rf-conversions';
+import { stripline } from '@/lib/kicad/stripline';
+import { trackWidth } from '@/lib/kicad/track-width';
+import { twistedPair } from '@/lib/kicad/twisted-pair';
+import { viaProperties } from '@/lib/kicad/via-properties';
 
 type Field = { key: string; label: string; defaultValue: string };
 type CalculatorDef = {

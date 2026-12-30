@@ -1,17 +1,26 @@
-import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
-import {
-  defaultVectorPreferences,
-  normalizeVectorPreferences,
-  type VectorPreferences,
-} from './workspace';
+import { defaultVectorPreferences } from './default-vector-preferences';
+import { fieldKind } from './preferences-field-kind';
 
-/**
- * Preferences depth engine (parity §23, slice 29). The catalogue is
- * the single source the panel renders from and normalisation clamps
- * against: every section/field of VectorPreferences as data, with
- * kind, range, options and search keywords. Pure functions only;
- * persistence stays with the panel (localStorage + settings path).
- */
+function buildCatalogue(): PreferenceSection[] {
+  const defaults = defaultVectorPreferences() as unknown as Record<string, Record<string, unknown>>;
+  return Object.entries(defaults).map(([section, fields]) => ({
+    id: section,
+    label: SECTION_LABELS[section] ?? section,
+    fields: Object.entries(fields).map(([key, value]) => {
+      const kind = fieldKind(key, value);
+      const range = RANGES[key];
+      return {
+        section,
+        key,
+        label: LABELS[key] ?? key,
+        kind,
+        ...(kind === 'number' && range ? { min: range[0], max: range[1], step: range[2] } : {}),
+        ...(OPTIONS[key] ? { options: OPTIONS[key] } : {}),
+        keywords: `${section} ${key} ${LABELS[key] ?? ''}`.toLowerCase(),
+      };
+    }),
+  }));
+}
 
 export type PreferenceKind = 'boolean' | 'number' | 'select' | 'color' | 'text';
 
@@ -140,7 +149,7 @@ const RANGES: Record<string, [number, number, number]> = {
   storageQuotaMb: [64, 1048576, 64],
 };
 
-const OPTIONS: Record<string, [string, string][]> = {
+export const OPTIONS: Record<string, [string, string][]> = {
   anchorStyle: [
     ['square', 'Square'],
     ['round', 'Round'],
@@ -200,68 +209,7 @@ const OPTIONS: Record<string, [string, string][]> = {
   ],
 };
 
-function fieldKind(key: string, value: unknown): PreferenceKind {
-  if (OPTIONS[key]) return 'select';
-  if (typeof value === 'boolean') return 'boolean';
-  if (typeof value === 'number') return 'number';
-  if (typeof value === 'string' && value.startsWith('#')) return 'color';
-  return 'text';
-}
-
-function buildCatalogue(): PreferenceSection[] {
-  const defaults = defaultVectorPreferences() as unknown as Record<string, Record<string, unknown>>;
-  return Object.entries(defaults).map(([section, fields]) => ({
-    id: section,
-    label: SECTION_LABELS[section] ?? section,
-    fields: Object.entries(fields).map(([key, value]) => {
-      const kind = fieldKind(key, value);
-      const range = RANGES[key];
-      return {
-        section,
-        key,
-        label: LABELS[key] ?? key,
-        kind,
-        ...(kind === 'number' && range ? { min: range[0], max: range[1], step: range[2] } : {}),
-        ...(OPTIONS[key] ? { options: OPTIONS[key] } : {}),
-        keywords: `${section} ${key} ${LABELS[key] ?? ''}`.toLowerCase(),
-      };
-    }),
-  }));
-}
-
 export const PREFERENCE_CATALOGUE: PreferenceSection[] = buildCatalogue();
-
-export const preferenceFieldCount = (): number =>
-  PREFERENCE_CATALOGUE.reduce((n, s) => n + s.fields.length, 0);
-
-/** Strict normalisation: shape-checked, then catalogue-clamped. */
-export function normalizePreferencesStrict(input: unknown): VectorPreferences {
-  const prefs = normalizeVectorPreferences(input) as unknown as Record<
-    string,
-    Record<string, unknown>
-  >;
-  const defaults = defaultVectorPreferences() as unknown as Record<string, Record<string, unknown>>;
-  for (const section of PREFERENCE_CATALOGUE) {
-    const sectionPrefs = prefs[section.id];
-    const sectionDefaults = defaults[section.id];
-    if (!sectionPrefs) continue;
-    for (const field of section.fields) {
-      const value = sectionPrefs[field.key];
-      if (field.kind === 'number' && typeof value === 'number') {
-        sectionPrefs[field.key] = Math.min(field.max ?? value, Math.max(field.min ?? value, value));
-      } else if (
-        field.kind === 'select' &&
-        field.options &&
-        !field.options.some(([v]) => v === value)
-      ) {
-        sectionPrefs[field.key] = sectionDefaults?.[field.key];
-      } else if (field.kind === 'text' && typeof value === 'string') {
-        sectionPrefs[field.key] = value.slice(0, 200);
-      }
-    }
-  }
-  return prefs as unknown as VectorPreferences;
-}
 
 export interface PreferenceChange {
   section: string;
@@ -271,99 +219,7 @@ export interface PreferenceChange {
   defaultValue: unknown;
 }
 
-/** Fields differing from defaults, in catalogue order. */
-export function preferenceDiff(prefs: VectorPreferences): PreferenceChange[] {
-  const current = normalizePreferencesStrict(prefs) as unknown as Record<
-    string,
-    Record<string, unknown>
-  >;
-  const defaults = defaultVectorPreferences() as unknown as Record<string, Record<string, unknown>>;
-  const changes: PreferenceChange[] = [];
-  for (const section of PREFERENCE_CATALOGUE) {
-    for (const field of section.fields) {
-      const value = current[section.id]?.[field.key];
-      const defaultValue = defaults[section.id]?.[field.key];
-      if (value !== defaultValue) {
-        changes.push({
-          section: section.id,
-          key: field.key,
-          label: field.label,
-          value,
-          defaultValue,
-        });
-      }
-    }
-  }
-  return changes;
-}
-
-export function resetPreferences(prefs: VectorPreferences, sectionId?: string): VectorPreferences {
-  const defaults = defaultVectorPreferences();
-  if (!sectionId) return defaults;
-  const current = normalizePreferencesStrict(prefs);
-  if (!(sectionId in defaults)) return current;
-  return {
-    ...current,
-    [sectionId]: (defaults as unknown as Record<string, unknown>)[sectionId],
-  } as VectorPreferences;
-}
-
-export const exportPreferences = (prefs: VectorPreferences): string =>
-  JSON.stringify(
-    {
-      kind: 'dockflow-vector-preferences',
-      version: 1,
-      preferences: normalizePreferencesStrict(prefs),
-    },
-    null,
-    2,
-  );
-
-export function importPreferences(json: string): VectorPreferences {
-  const parsed = JSON.parse(json) as { preferences?: unknown };
-  return normalizePreferencesStrict(parsed.preferences ?? parsed);
-}
-
-const fold = (s: string): string => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
-/** Diacritics-folded search over section/field labels + keywords. */
-export function searchPreferences(query: string): PreferenceField[] {
-  const q = fold(query.trim());
-  if (!q) return PREFERENCE_CATALOGUE.flatMap((s) => s.fields);
-  return PREFERENCE_CATALOGUE.flatMap((section) =>
-    section.fields.filter((f) => fold(`${section.label} ${f.label} ${f.keywords}`).includes(q)),
-  );
-}
-
-/** Arrow-key nudge distance; Shift multiplies by 10 (Illustrator). */
-export const nudgeDistance = (prefs: VectorPreferences, shift: boolean): number =>
-  prefs.general.keyboardIncrement * (shift ? 10 : 1);
-
-/** Snap an angle to the constrain-angle grid (0 = free). */
-export function constrainSnapAngle(prefs: VectorPreferences, angle: number): number {
-  const step = Math.abs(prefs.general.constrainAngle);
-  if (!step || !Number.isFinite(angle)) return angle;
-  return Math.round(angle / step) * step;
-}
-
-/** Type greeking: text below the threshold renders as grey bars. */
-export const isGreeked = (prefs: VectorPreferences, fontSizePt: number): boolean =>
-  prefs.type.greekingBelow > 0 && fontSizePt < prefs.type.greekingBelow;
-
-export const historyCap = (prefs: VectorPreferences): number =>
-  Math.max(1, Math.round(prefs.performance.historyStates));
-
-/** Rich vs accurate black as CMYK percentages. */
-export function richBlack(
-  prefs: VectorPreferences,
-  mode: 'display' | 'export',
-): { c: number; m: number; y: number; k: number } {
-  return prefs.appearanceOfBlack[mode] === 'rich'
-    ? { c: 60, m: 40, y: 40, k: 100 }
-    : { c: 0, m: 0, y: 0, k: 100 };
-}
-
-const UNIT_TO_PT: Record<string, number> = {
+export const UNIT_TO_PT: Record<string, number> = {
   pt: 1,
   px: 0.75,
   mm: 72 / 25.4,
@@ -373,110 +229,8 @@ const UNIT_TO_PT: Record<string, number> = {
   h: 0.25 * (72 / 25.4),
 };
 
-export function convertUnit(value: number, from: string, to: string): number {
-  const a = UNIT_TO_PT[from];
-  const b = UNIT_TO_PT[to];
-  if (!a || !b || !Number.isFinite(value)) return value;
-  return (value * a) / b;
-}
-
-export function scratchQuotaCheck(
-  prefs: VectorPreferences,
-  usedMb: number,
-): { quotaMb: number; usedMb: number; over: boolean; remainingMb: number } {
-  const quotaMb = prefs.scratch.storageQuotaMb;
-  const used = Math.max(0, Number.isFinite(usedMb) ? usedMb : 0);
-  return { quotaMb, usedMb: used, over: used > quotaMb, remainingMb: Math.max(0, quotaMb - used) };
-}
-
 /** localStorage key WorkspacePanel persists preferences under. */
 export const VECTOR_WORKSPACE_STORAGE_KEY = 'dockflow-vector-workspace-v1';
+
 /** Same-tab event WorkspacePanel dispatches after a preference edit. */
 export const VECTOR_PREFERENCES_EVENT = 'dockflow:vector-preferences';
-
-/** Live preferences for the canvas panel (defaults when unset/corrupt). */
-export function loadVectorPreferences(): VectorPreferences {
-  try {
-    const raw = readScopedMirror(VECTOR_WORKSPACE_STORAGE_KEY);
-    if (!raw) return defaultVectorPreferences();
-    const parsed = JSON.parse(raw) as { preferences?: unknown };
-    return normalizePreferencesStrict(parsed.preferences);
-  } catch {
-    return defaultVectorPreferences();
-  }
-}
-
-/** Canvas surround colour (stock #2b2b2e). */
-export function vectorCanvasColor(prefs: VectorPreferences): string {
-  const value = prefs.userInterface.canvasColor;
-  return /^#[0-9a-f]{6}$/i.test(value) ? value : '#2b2b2e';
-}
-
-/** Precise-cursors preference forces a crosshair over the canvas. */
-export function vectorCanvasCursor(
-  prefs: VectorPreferences,
-  toolCursor: string | undefined,
-): string | undefined {
-  return prefs.general.preciseCursors ? 'crosshair' : toolCursor;
-}
-
-/* settings-dead-b2: guides/grid, smart guides, UI prefs wired.
- * Catalogue defaults equal the document viewPrefs defaults, so a
- * non-default preference wins and stock behaviour is unchanged. */
-
-export function vectorGuideColor(prefs: VectorPreferences, docColor: string): string {
-  const value = prefs.guidesGrid.guideColor;
-  return value !== '#4dabf7' && /^#[0-9a-f]{6}$/i.test(value) ? value : docColor;
-}
-
-/** Guide dash pattern: dots preference wins, else the document style. */
-export function vectorGuideDash(prefs: VectorPreferences, docStyle: string): string | undefined {
-  if (prefs.guidesGrid.guideStyle === 'dots') return '0.1 4';
-  return docStyle === 'dashed' ? '6 4' : undefined;
-}
-
-export function vectorGridSpacing(prefs: VectorPreferences, docSpacing: number): number {
-  const value = prefs.guidesGrid.gridlineEvery;
-  return value !== 36 && value > 0 ? value : docSpacing;
-}
-
-export function vectorGridSubdivisions(prefs: VectorPreferences, docValue: number): number {
-  const value = Math.round(prefs.guidesGrid.subdivisions);
-  return value !== 4 && value >= 1 ? Math.min(100, value) : docValue;
-}
-
-/** Grid behind artwork unless preference or document puts it in front. */
-export function vectorGridInFront(prefs: VectorPreferences, docInFront: boolean): boolean {
-  return !prefs.guidesGrid.gridsInBack || docInFront;
-}
-
-export function vectorSmartGuidesEnabled(
-  prefs: VectorPreferences,
-  drawingEnabled: boolean,
-): boolean {
-  return prefs.guidesGrid.smartGuides && drawingEnabled;
-}
-
-export function vectorSmartGuideColor(prefs: VectorPreferences): string {
-  const value = prefs.guidesGrid.smartGuideColor;
-  return /^#[0-9a-f]{6}$/i.test(value) ? value : '#e8590c';
-}
-
-/** Constrain angle: non-zero preference wins over drawing options. */
-export function vectorConstrainAngle(prefs: VectorPreferences, drawingAngle: number): number {
-  return prefs.general.constrainAngle !== 0 ? prefs.general.constrainAngle : drawingAngle;
-}
-
-/** UI brightness filter for the canvas surround (stock dark = none). */
-export function vectorBrightnessFilter(prefs: VectorPreferences): string | undefined {
-  switch (prefs.userInterface.brightness) {
-    case 'medium-dark':
-      return 'brightness(1.15)';
-    case 'medium-light':
-      return 'brightness(1.35)';
-    case 'light':
-      return 'brightness(1.6)';
-    default:
-      return undefined;
-  }
-}

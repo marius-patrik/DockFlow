@@ -1,41 +1,39 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addVersion,
-  applyDocumentSetup,
-  autosaveDue,
-  builtinTemplates,
-  changeColourProfile,
-  clearRecents,
-  closeDecision,
-  compareVersions,
-  createFromSpec,
-  type DocumentSession,
-  defaultAutosave,
-  documentFonts,
-  formatLength,
-  instantiateTemplate,
-  intentPresets,
-  makeRecoverySnapshot,
-  makeUserTemplate,
-  normalizeNewDocumentSpec,
-  parseLength,
-  planSave,
-  pointsToUnit,
-  reconcileRecents,
-  recordRecent,
-  recoveryOffer,
-  removeRecent,
-  replaceFont,
-  saveFilename,
-  specFromPreset,
-  templateCategories,
-  toggleRecentPin,
-  unitToPoints,
-} from '@dockflow/plugin-vector/functions/illustrator/lifecycle';
+import { addVersion } from '../../../packages/client/src/lib/illustrator/add-version';
+import { applyDocumentSetup } from '../../../packages/client/src/lib/illustrator/apply-document-setup';
+import { autosaveDue } from '../../../packages/client/src/lib/illustrator/autosave-due';
+import { builtinTemplates } from '../../../packages/client/src/lib/illustrator/builtin-templates';
+import { changeColourProfile } from '../../../packages/client/src/lib/illustrator/change-colour-profile';
+import { clearRecents } from '../../../packages/client/src/lib/illustrator/clear-recents';
+import { closeDecision } from '../../../packages/client/src/lib/illustrator/close-decision';
+import { compareVersions } from '../../../packages/client/src/lib/illustrator/compare-versions';
+import { createFromSpec } from '../../../packages/client/src/lib/illustrator/create-from-spec';
+import { defaultAutosave } from '../../../packages/client/src/lib/illustrator/default-autosave';
+import { documentFonts } from '../../../packages/client/src/lib/illustrator/document-fonts';
+import { formatLength } from '../../../packages/client/src/lib/illustrator/format-length';
+import { instantiateTemplate } from '../../../packages/client/src/lib/illustrator/instantiate-template';
+import { intentPresets } from '../../../packages/client/src/lib/illustrator/intent-presets';
+import type { DocumentSession } from '../../../packages/client/src/lib/illustrator/lifecycle';
+import { replaceFont } from '../../../packages/client/src/lib/illustrator/lifecycle-replace-font';
+import { makeRecoverySnapshot } from '../../../packages/client/src/lib/illustrator/make-recovery-snapshot';
+import { makeUserTemplate } from '../../../packages/client/src/lib/illustrator/make-user-template';
 import {
   createDocument,
   defaultAppearance,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { normalizeNewDocumentSpec } from '../../../packages/client/src/lib/illustrator/normalize-new-document-spec';
+import { parseLength } from '../../../packages/client/src/lib/illustrator/parse-length';
+import { planSave } from '../../../packages/client/src/lib/illustrator/plan-save';
+import { pointsToUnit } from '../../../packages/client/src/lib/illustrator/points-to-unit';
+import { reconcileRecents } from '../../../packages/client/src/lib/illustrator/reconcile-recents';
+import { recordRecent } from '../../../packages/client/src/lib/illustrator/record-recent';
+import { recoveryOffer } from '../../../packages/client/src/lib/illustrator/recovery-offer';
+import { removeRecent } from '../../../packages/client/src/lib/illustrator/remove-recent';
+import { saveFilename } from '../../../packages/client/src/lib/illustrator/save-filename';
+import { specFromPreset } from '../../../packages/client/src/lib/illustrator/spec-from-preset';
+import { templateCategories } from '../../../packages/client/src/lib/illustrator/template-categories';
+import { toggleRecentPin } from '../../../packages/client/src/lib/illustrator/toggle-recent-pin';
+import { unitToPoints } from '../../../packages/client/src/lib/illustrator/unit-to-points';
 
 const session = (over: Partial<DocumentSession> = {}): DocumentSession => ({
   documentId: 7,

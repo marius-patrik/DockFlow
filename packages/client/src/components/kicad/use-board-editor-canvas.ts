@@ -1,13 +1,18 @@
 import { useEffect } from 'react';
 import type { BoardEditorState } from '@/components/kicad/use-board-editor-state';
 import { padLayer, padPosition } from '@/lib/kicad/board';
-import { magneticSnap, normalizeGrid } from '@/lib/kicad/board-appearance';
 import { expandGraphicForPlot, originMarkers } from '@/lib/kicad/board-graphics';
-import { resolveNetClass } from '@/lib/kicad/board-setup';
-import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
-import { routePath, trackAtPoint, viaAtPoint } from '@/lib/kicad/routing';
+import { courtyardHalos } from '@/lib/kicad/courtyard-halos';
+import { hatchLines } from '@/lib/kicad/hatch-lines';
+import { isKeepoutZone } from '@/lib/kicad/is-keepout-zone';
+import { magneticSnap } from '@/lib/kicad/magnetic-snap';
+import { normalizeGrid } from '@/lib/kicad/normalize-grid';
+import { normalizeZoneSettings } from '@/lib/kicad/normalize-zone-settings';
+import { ratsnestView } from '@/lib/kicad/ratsnest-view';
+import { resolveNetClass } from '@/lib/kicad/resolve-net-class';
+import { routePath } from '@/lib/kicad/routing';
 import { newUuid } from '@/lib/kicad/schematic';
-import { hatchLines, isKeepoutZone, normalizeZoneSettings, zoneLayers } from '@/lib/kicad/zones';
+import { zoneLayers } from '@/lib/kicad/zone-layers';
 
 export function useBoardEditorCanvas(state: BoardEditorState) {
   const {

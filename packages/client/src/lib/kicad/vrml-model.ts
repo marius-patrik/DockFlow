@@ -7,13 +7,9 @@
  * are skipped and counted in diagnostics; corrupt input yields
  * diagnostics + no meshes so the scene keeps its placeholder box.
  */
-import {
-  boxMesh,
-  type ModelMesh,
-  type ParsedModel,
-  triangulatePolygon,
-  type Vec3,
-} from './model-mesh';
+import { boxMesh } from './box-mesh';
+import type { ModelMesh, ParsedModel, Vec3 } from './model-mesh';
+import { triangulatePolygon } from './triangulate-polygon';
 
 interface VrmlNode {
   type: string;

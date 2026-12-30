@@ -7,33 +7,33 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { addStackupCopperLayer } from '@/lib/kicad/add-stackup-copper-layer';
+import { applyBoardTheme } from '@/lib/kicad/apply-board-theme';
+import { applyLayerPreset } from '@/lib/kicad/apply-layer-preset';
 import {
-  addStackupCopperLayer,
-  applyBoardTheme,
-  applyLayerPreset,
   BOARD_THEMES,
-  builtinLayerPresets,
   COPPER_FINISHES,
-  exportBoardTheme,
   GRID_PRESETS,
   MASK_COLOURS,
-  normalizeAppearance,
-  normalizeGrid,
-  parseBoardTheme,
-  removeStackupEntry,
   SILK_COLOURS,
-  saveLayerPreset,
-  themeColours,
-  updateStackupEntry,
 } from '@/lib/kicad/board-appearance';
+import { boardLayersForSetup } from '@/lib/kicad/board-layers-for-setup';
 import {
   type BoardDesignSetup,
-  boardLayersForSetup,
   type CopperLayerType,
-  copperLayerNames,
   TECHNICAL_LAYERS,
 } from '@/lib/kicad/board-setup';
+import { builtinLayerPresets } from '@/lib/kicad/builtin-layer-presets';
+import { copperLayerNames } from '@/lib/kicad/copper-layer-names';
 import { downloadBoardFiles as downloadFiles } from '@/lib/kicad/download-board-files';
+import { exportBoardTheme } from '@/lib/kicad/export-board-theme';
+import { normalizeAppearance } from '@/lib/kicad/normalize-appearance';
+import { normalizeGrid } from '@/lib/kicad/normalize-grid';
+import { parseBoardTheme } from '@/lib/kicad/parse-board-theme';
+import { removeStackupEntry } from '@/lib/kicad/remove-stackup-entry';
+import { saveLayerPreset } from '@/lib/kicad/save-layer-preset';
+import { themeColours } from '@/lib/kicad/theme-colours';
+import { updateStackupEntry } from '@/lib/kicad/update-stackup-entry';
 
 /**
  * Board appearance + stackup editor (slice 33): layer types/user names,

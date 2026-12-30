@@ -14,7 +14,10 @@ import {
 import { useEffect, useMemo, useRef } from 'react';
 import { useContextActions } from '@/lib/context-target';
 import { registerCommand } from '@/lib/keybindings';
+import { annotateSchematic } from '@/lib/kicad/annotate-schematic';
 import { FOOTPRINT_LIBRARY, updateBoardFromSchematic } from '@/lib/kicad/board';
+import { bomFile } from '@/lib/kicad/bom-file';
+import { coordinateReadout } from '@/lib/kicad/coordinate-readout';
 import {
   contextCommandIdsFor,
   formatMeasurement,
@@ -25,12 +28,13 @@ import {
   searchPcbOmnibar,
   selectionAnnouncement,
 } from '@/lib/kicad/customisation';
-import { bomFile } from '@/lib/kicad/manufacturing';
-import { BUILTIN_TEMPLATES, templateBoard } from '@/lib/kicad/project-templates';
+import { ercReport } from '@/lib/kicad/erc-report';
+import { exportNetlist } from '@/lib/kicad/export-netlist';
+import { BUILTIN_TEMPLATES } from '@/lib/kicad/project-templates';
 import { emptySchematic, newUuid, nextReference } from '@/lib/kicad/schematic';
-import { coordinateReadout, zoomPercent } from '@/lib/kicad/schematic-canvas';
-import { annotateSchematic, ercReport, exportNetlist } from '@/lib/kicad/schematic-checks';
 import { BUILTIN_SYMBOLS, searchSymbols } from '@/lib/kicad/symbol-library';
+import { templateBoard } from '@/lib/kicad/template-board';
+import { zoomPercent } from '@/lib/kicad/zoom-percent';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';

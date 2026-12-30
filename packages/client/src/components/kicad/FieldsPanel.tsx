@@ -6,20 +6,16 @@ import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { bulkEditFields } from '@/lib/kicad/bulk-edit-fields';
+import { fieldsTable } from '@/lib/kicad/fields-table';
+import { groupSymbols } from '@/lib/kicad/group-symbols';
+import { normalizeVariants } from '@/lib/kicad/normalize-variants';
 import type { Schematic } from '@/lib/kicad/schematic';
-import {
-  type AssemblyVariant,
-  BOM_PRESETS,
-  type BomPresetId,
-  bulkEditFields,
-  fieldsTable,
-  groupSymbols,
-  normalizeVariants,
-  supplierLinks,
-  variantBomFile,
-  variantSummary,
-  withSymbolField,
-} from '@/lib/kicad/schematic-fields';
+import { type AssemblyVariant, BOM_PRESETS, type BomPresetId } from '@/lib/kicad/schematic-fields';
+import { supplierLinks } from '@/lib/kicad/supplier-links';
+import { variantBomFile } from '@/lib/kicad/variant-bom-file';
+import { variantSummary } from '@/lib/kicad/variant-summary';
+import { withSymbolField } from '@/lib/kicad/with-symbol-field';
 
 /**
  * Fields & BOM sub-editor (slice 22, §2): spreadsheet over all symbols

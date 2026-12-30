@@ -1,25 +1,20 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultNetClass } from '../../../packages/client/src/lib/kicad/board-setup';
-import {
-  defaultProject,
-  parseProject,
-  serializeProject,
-} from '../../../packages/client/src/lib/kicad/project';
-import {
-  addFieldTemplate,
-  libraryTablesView,
-  moveFieldTemplate,
-  normalizePaths,
-  readProjectSettings,
-  removeFieldTemplate,
-  removeNetClass,
-  renameNetClass,
-  resolveSearchPaths,
-  upsertNetClass,
-  validateProjectSettings,
-  writeProjectSettings,
-} from '../../../packages/client/src/lib/kicad/project-settings';
-import { readProjectSimulationSetups } from '../../../packages/client/src/lib/kicad/read-project-simulation-setups';
+import { addFieldTemplate } from '../../../packages/client/src/lib/kicad/add-field-template';
+import { defaultNetClass } from '../../../packages/client/src/lib/kicad/default-net-class';
+import { defaultProject } from '../../../packages/client/src/lib/kicad/default-project';
+import { libraryTablesView } from '../../../packages/client/src/lib/kicad/library-tables-view';
+import { moveFieldTemplate } from '../../../packages/client/src/lib/kicad/move-field-template';
+import { normalizePaths } from '../../../packages/client/src/lib/kicad/normalize-paths';
+import { parseProject } from '../../../packages/client/src/lib/kicad/parse-project';
+import { readProjectSettings } from '../../../packages/client/src/lib/kicad/read-project-settings';
+import { removeFieldTemplate } from '../../../packages/client/src/lib/kicad/remove-field-template';
+import { removeNetClass } from '../../../packages/client/src/lib/kicad/remove-net-class';
+import { renameNetClass } from '../../../packages/client/src/lib/kicad/rename-net-class';
+import { resolveSearchPaths } from '../../../packages/client/src/lib/kicad/resolve-search-paths';
+import { serializeProject } from '../../../packages/client/src/lib/kicad/serialize-project';
+import { upsertNetClass } from '../../../packages/client/src/lib/kicad/upsert-net-class';
+import { validateProjectSettings } from '../../../packages/client/src/lib/kicad/validate-project-settings';
+import { writeProjectSettings } from '../../../packages/client/src/lib/kicad/write-project-settings';
 
 describe('kicad project settings (slice 39)', () => {
   test('defaults round-trip through .kicad_pro text', () => {

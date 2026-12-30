@@ -13,9 +13,13 @@ import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ctxAttrs } from '@/lib/context-target';
+import { addWire } from '@/lib/kicad/add-wire';
+import { coordinateReadout } from '@/lib/kicad/coordinate-readout';
 import { cycleSelection, formatMeasurement } from '@/lib/kicad/customisation';
-import { coordinateReadout, pinchView, wheelView, zoomPercent } from '@/lib/kicad/schematic-canvas';
-import { dragSelection } from '@/lib/kicad/schematic-clipboard';
+import { dragSelection } from '@/lib/kicad/drag-selection';
+import { pinchView } from '@/lib/kicad/pinch-view';
+import { placeLabel } from '@/lib/kicad/place-label';
+import { routeWire } from '@/lib/kicad/route-wire';
 import {
   boxSelect,
   deleteSelection,
@@ -24,14 +28,11 @@ import {
   pushHistory,
   zoomPreset,
 } from '@/lib/kicad/schematic-editor';
-import {
-  addWire,
-  placeLabel,
-  routeWire,
-  snapEndpoint,
-  toggleJunction,
-  toggleNoConnect,
-} from '@/lib/kicad/schematic-wiring';
+import { snapEndpoint } from '@/lib/kicad/snap-endpoint';
+import { toggleJunction } from '@/lib/kicad/toggle-junction';
+import { toggleNoConnect } from '@/lib/kicad/toggle-no-connect';
+import { wheelView } from '@/lib/kicad/wheel-view';
+import { zoomPercent } from '@/lib/kicad/zoom-percent';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 
 export function KicadSchematicSection({ state }: { state: KicadPanelState }) {

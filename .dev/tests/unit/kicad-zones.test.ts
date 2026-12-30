@@ -5,23 +5,21 @@ import {
   parseBoard,
   serializeBoard,
 } from '../../../packages/client/src/lib/kicad/board';
-import {
-  copyZoneSettings,
-  createZone,
-  hatchLines,
-  keepoutViolations,
-  netTieNets,
-  normalizeZoneSettings,
-  pointInPolygon,
-  polygonArea,
-  refillZones,
-  reorderZonePriorities,
-  smoothPolygon,
-  thermalSpokes,
-  type ZoneClipper,
-  zoneDrc,
-  zoneManager,
-} from '../../../packages/client/src/lib/kicad/zones';
+import { copyZoneSettings } from '../../../packages/client/src/lib/kicad/copy-zone-settings';
+import { createZone } from '../../../packages/client/src/lib/kicad/create-zone';
+import { hatchLines } from '../../../packages/client/src/lib/kicad/hatch-lines';
+import { keepoutViolations } from '../../../packages/client/src/lib/kicad/keepout-violations';
+import { netTieNets } from '../../../packages/client/src/lib/kicad/net-tie-nets';
+import { normalizeZoneSettings } from '../../../packages/client/src/lib/kicad/normalize-zone-settings';
+import { pointInPolygon } from '../../../packages/client/src/lib/kicad/point-in-polygon';
+import { polygonArea } from '../../../packages/client/src/lib/kicad/polygon-area';
+import { refillZones } from '../../../packages/client/src/lib/kicad/refill-zones';
+import { reorderZonePriorities } from '../../../packages/client/src/lib/kicad/reorder-zone-priorities';
+import { smoothPolygon } from '../../../packages/client/src/lib/kicad/smooth-polygon';
+import { thermalSpokes } from '../../../packages/client/src/lib/kicad/thermal-spokes';
+import { zoneDrc } from '../../../packages/client/src/lib/kicad/zone-drc';
+import { zoneManager } from '../../../packages/client/src/lib/kicad/zone-manager';
+import type { ZoneClipper } from '../../../packages/client/src/lib/kicad/zones';
 
 const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';
 const clipperModule = (await import(clipperSpecifier)) as {

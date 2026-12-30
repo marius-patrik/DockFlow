@@ -12,35 +12,33 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { applyScriptMutations } from '@dockflow/client/lib/kicad/apply-script-mutations';
 import { type Board, parseBoard, runDrc, serializeBoard } from '@dockflow/client/lib/kicad/board';
-import { drcReport, runDrcFull } from '@dockflow/client/lib/kicad/board-drc';
-import {
-  exportBoardSvg,
-  exportSchematicSvg,
-  exportStep,
-} from '@dockflow/client/lib/kicad/interchange';
-import {
-  bomFile,
-  gerberJobFile,
-  type OutputFile,
-  plotDrill,
-  plotGerbers,
-  positionFile,
-} from '@dockflow/client/lib/kicad/manufacturing';
-import { BUILTIN_JOBS, runOutputJob } from '@dockflow/client/lib/kicad/manufacturing-outputs';
-import { fabricationDrawing } from '@dockflow/client/lib/kicad/manufacturing-plots';
+import { bomFile } from '@dockflow/client/lib/kicad/bom-file';
+import { cliHelp } from '@dockflow/client/lib/kicad/cli-help';
+import { drcReport } from '@dockflow/client/lib/kicad/drc-report';
+import { ercReport } from '@dockflow/client/lib/kicad/erc-report';
+import { exportBoardSvg } from '@dockflow/client/lib/kicad/export-board-svg';
+import { exportNetlist } from '@dockflow/client/lib/kicad/export-netlist';
+import { exportSchematicSvg } from '@dockflow/client/lib/kicad/export-schematic-svg';
+import { exportStep } from '@dockflow/client/lib/kicad/export-step';
+import { fabricationDrawing } from '@dockflow/client/lib/kicad/fabrication-drawing';
+import { gerberJobFile } from '@dockflow/client/lib/kicad/gerber-job-file';
+import type { OutputFile } from '@dockflow/client/lib/kicad/manufacturing';
+import { BUILTIN_JOBS } from '@dockflow/client/lib/kicad/manufacturing-outputs';
+import { parseCliCommand } from '@dockflow/client/lib/kicad/parse-cli-command';
+import { plotDrill } from '@dockflow/client/lib/kicad/plot-drill';
+import { plotGerbers } from '@dockflow/client/lib/kicad/plot-gerbers';
+import { positionFile } from '@dockflow/client/lib/kicad/position-file';
+import { runDrcFull } from '@dockflow/client/lib/kicad/run-drc-full';
+import { runErcFull } from '@dockflow/client/lib/kicad/run-erc-full';
+import { runOutputJob } from '@dockflow/client/lib/kicad/run-output-job';
 import {
   parseSchematic,
   type Schematic,
   serializeSchematic,
 } from '@dockflow/client/lib/kicad/schematic';
-import { ercReport, exportNetlist, runErcFull } from '@dockflow/client/lib/kicad/schematic-checks';
-import {
-  applyScriptMutations,
-  cliHelp,
-  parseCliCommand,
-  type ScriptMutation,
-} from '@dockflow/client/lib/kicad/scripting';
+import type { ScriptMutation } from '@dockflow/client/lib/kicad/scripting';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 const PYTHON = process.env.DOCKFLOW_PYTHON ?? 'python3';

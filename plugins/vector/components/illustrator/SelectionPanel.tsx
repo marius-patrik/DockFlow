@@ -1,42 +1,42 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import { useState } from 'react';
-import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
-import {
-  applySavedSelection,
-  type ClipboardPayload,
-  copyNodes,
-  cutNodes,
-  defaultMagicWand,
-  deleteSavedSelection,
-  hideSelected,
-  lockSelected,
-  type MagicWandOptions,
-  magicWand,
-  type ObjectCriterion,
-  type PasteMode,
-  pasteClipboard,
-  renameSavedSelection,
-  type SameCriterion,
-  saveSelection,
-  selectAll,
-  selectInverse,
-  selectObject,
-  selectOnActiveArtboard,
-  selectSame,
-  showAll,
-  unlockAll,
-} from '../../functions/illustrator/selection';
-import {
-  applyTransformSpec,
-  findByName,
-  identityTransform,
-  moveFromDistanceAngle,
-  selectionHighlights,
-  setSelectionTransform,
-  type TransformSpec,
-} from '../../functions/illustrator/selection-transform';
-import { boundsOf } from '../../functions/illustrator/structure';
+import { Button } from '@/components/ui/button';
+import { applySavedSelection } from '@/lib/illustrator/apply-saved-selection';
+import { applyTransformSpec } from '@/lib/illustrator/apply-transform-spec';
+import { boundsOf } from '@/lib/illustrator/bounds-of';
+import { copyNodes } from '@/lib/illustrator/copy-nodes';
+import { cutNodes } from '@/lib/illustrator/cut-nodes';
+import { defaultMagicWand } from '@/lib/illustrator/default-magic-wand';
+import { deleteSavedSelection } from '@/lib/illustrator/delete-saved-selection';
+import { findByName } from '@/lib/illustrator/find-by-name';
+import { hideSelected } from '@/lib/illustrator/hide-selected';
+import { identityTransform } from '@/lib/illustrator/identity-transform';
+import { lockSelected } from '@/lib/illustrator/lock-selected';
+import { magicWand } from '@/lib/illustrator/magic-wand';
+import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import { moveFromDistanceAngle } from '@/lib/illustrator/move-from-distance-angle';
+import { pasteClipboard } from '@/lib/illustrator/paste-clipboard';
+import { renameSavedSelection } from '@/lib/illustrator/rename-saved-selection';
+import { saveSelection } from '@/lib/illustrator/save-selection';
+import { selectAll } from '@/lib/illustrator/select-all';
+import { selectInverse } from '@/lib/illustrator/select-inverse';
+import { selectObject } from '@/lib/illustrator/select-object';
+import { selectOnActiveArtboard } from '@/lib/illustrator/select-on-active-artboard';
+import { selectSame } from '@/lib/illustrator/select-same';
+import type {
+  ClipboardPayload,
+  MagicWandOptions,
+  ObjectCriterion,
+  PasteMode,
+  SameCriterion,
+} from '@/lib/illustrator/selection';
+import { selectionHighlights } from '@/lib/illustrator/selection-highlights';
+import type { TransformSpec } from '@/lib/illustrator/selection-transform';
+import { setSelectionTransform } from '@/lib/illustrator/set-selection-transform';
+import { showAll } from '@/lib/illustrator/show-all';
+import { unlockAll } from '@/lib/illustrator/unlock-all';
+import { promptText } from '@/lib/prompt/prompt-text';
 import { Num, panelHeading } from './panel-controls';
 import { TransformPanel } from './TransformPanel';
 

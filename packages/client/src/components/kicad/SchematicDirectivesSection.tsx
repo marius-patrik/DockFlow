@@ -2,17 +2,15 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { autoPlaceRemainingUnits } from '@/lib/kicad/auto-place-remaining-units';
+import { clearPinSwaps } from '@/lib/kicad/clear-pin-swaps';
+import { directiveInventory } from '@/lib/kicad/directive-inventory';
+import { netClassAssignments } from '@/lib/kicad/net-class-assignments';
+import { placeNetClassDirective } from '@/lib/kicad/place-net-class-directive';
+import { removeNetClassDirective } from '@/lib/kicad/remove-net-class-directive';
 import type { Schematic } from '@/lib/kicad/schematic';
-import {
-  autoPlaceRemainingUnits,
-  clearPinSwaps,
-  directiveInventory,
-  netClassAssignments,
-  placeNetClassDirective,
-  removeNetClassDirective,
-  swapPins,
-  swappablePinGroups,
-} from '@/lib/kicad/schematic-directives';
+import { swapPins } from '@/lib/kicad/swap-pins';
+import { swappablePinGroups } from '@/lib/kicad/swappable-pin-groups';
 
 interface Props {
   schematic: Schematic;

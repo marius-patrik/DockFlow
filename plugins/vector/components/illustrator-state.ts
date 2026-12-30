@@ -6,8 +6,17 @@ import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-settin
 import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchAllIllustratorPages } from '../functions/fetch-all-illustrator-pages';
-import type { selectionBoundsOf } from '../functions/illustrator/direct-selection';
+import type { WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
+import { defaultPaintOptions, type PaintOptions } from '@/components/illustrator/PaintPanel';
+import type { IsolationState } from '@/components/illustrator/use-vector-slice5';
+import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
+import i18n from '@/i18n';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { autosaveDue } from '@/lib/illustrator/autosave-due';
+import { defaultAutosave } from '@/lib/illustrator/default-autosave';
 import {
   type DrawingMode,
   type DrawingOptions,
@@ -15,16 +24,12 @@ import {
   normalizeDrawingOptions,
   type PenAnchorInput,
   type StylusSample,
-} from '../functions/illustrator/drawing';
-import type { FreeTransformHandle } from '../functions/illustrator/drawing-finish';
-import {
-  autosaveDue,
-  type DocumentSession,
-  defaultAutosave,
-  makeRecoverySnapshot,
-  normalizeRecovery,
-  recoveryOffer,
-} from '../functions/illustrator/lifecycle';
+} from '@/lib/illustrator/drawing';
+import type { FreeTransformHandle } from '@/lib/illustrator/drawing-finish';
+import { effectiveLayerState } from '@/lib/illustrator/effective-layer-state';
+import type { DocumentSession } from '@/lib/illustrator/lifecycle';
+import { loadVectorPreferences } from '@/lib/illustrator/load-vector-preferences';
+import { makeRecoverySnapshot } from '@/lib/illustrator/make-recovery-snapshot';
 import {
   createDocument,
   nodeBounds,
@@ -33,25 +38,18 @@ import {
   type Vec,
   type VectorDocument,
   type VectorNode,
-} from '../functions/illustrator/model';
-import {
-  loadVectorPreferences,
-  VECTOR_PREFERENCES_EVENT,
-  VECTOR_WORKSPACE_STORAGE_KEY,
-} from '../functions/illustrator/preferences';
-import type { AnchorRef, ClipboardPayload } from '../functions/illustrator/selection';
-import type { BoundsHandle, TransformSpec } from '../functions/illustrator/selection-transform';
-import type { ShapeWidget } from '../functions/illustrator/shape-widgets';
-import type { ShapeSpec } from '../functions/illustrator/shapes';
-import { effectiveLayerState } from '../functions/illustrator/structure';
-import type { SymbolismTool } from '../functions/illustrator/symbols';
-import type { WarpBrushTool } from '../functions/illustrator/warp-brush';
-import { parseIllustratorWorkspaceSettings } from '../functions/illustrator/workspace-settings';
-import type { WarpBrushOptions } from './illustrator/EffectsPanel';
-import { defaultPaintOptions, type PaintOptions } from './illustrator/PaintPanel';
-import type { IsolationState } from './illustrator/use-vector-slice5';
-import { IllustratorRenderer, type ViewTransform } from './illustrator/webgpu-renderer';
-import { getVectorHost } from './vector-host/get-vector-host';
+} from '@/lib/illustrator/model';
+import { normalizeRecovery } from '@/lib/illustrator/normalize-recovery';
+import { VECTOR_PREFERENCES_EVENT } from '@/lib/illustrator/preferences';
+import { recoveryOffer } from '@/lib/illustrator/recovery-offer';
+import type { AnchorRef, ClipboardPayload } from '@/lib/illustrator/selection';
+import type { selectionBoundsOf } from '@/lib/illustrator/selection-bounds-of';
+import type { BoundsHandle, TransformSpec } from '@/lib/illustrator/selection-transform';
+import type { ShapeWidget } from '@/lib/illustrator/shape-widgets';
+import type { ShapeSpec } from '@/lib/illustrator/shapes';
+import type { SymbolismTool } from '@/lib/illustrator/symbols';
+import type { WarpBrushTool } from '@/lib/illustrator/warp-brush';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /** Illustrator panel state: document, tool, selection, view, session and
  * persistence effects. Split from IllustratorPanel.tsx (ratchet god-file

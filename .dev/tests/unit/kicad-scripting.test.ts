@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
+import { actionPluginClasses } from '../../../packages/client/src/lib/kicad/action-plugin-classes';
+import { applyScriptMutations } from '../../../packages/client/src/lib/kicad/apply-script-mutations';
 import { emptyBoard } from '../../../packages/client/src/lib/kicad/board';
+import { discoverPlugins } from '../../../packages/client/src/lib/kicad/discover-plugins';
+import { mergePluginScopes } from '../../../packages/client/src/lib/kicad/merge-plugin-scopes';
+import { parseCliCommand } from '../../../packages/client/src/lib/kicad/parse-cli-command';
+import { parsePluginMetadata } from '../../../packages/client/src/lib/kicad/parse-plugin-metadata';
+import { scanScriptSafety } from '../../../packages/client/src/lib/kicad/scan-script-safety';
 import { emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
-import {
-  actionPluginClasses,
-  applyScriptMutations,
-  discoverPlugins,
-  EXAMPLE_SCRIPTS,
-  mergePluginScopes,
-  parseCliCommand,
-  parsePluginMetadata,
-  scanScriptSafety,
-  splitCommandLine,
-} from '../../../packages/client/src/lib/kicad/scripting';
+import { EXAMPLE_SCRIPTS } from '../../../packages/client/src/lib/kicad/scripting';
+import { splitCommandLine } from '../../../packages/client/src/lib/kicad/split-command-line';
 import { executeCli, runPythonScript } from '../../../packages/server/src/kicad-script-runner';
 
 const boardWithR1 = () => {

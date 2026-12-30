@@ -1,4 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { applyVariant } from '../../../packages/client/src/lib/kicad/apply-variant';
+import { bomRows } from '../../../packages/client/src/lib/kicad/bom-rows';
+import { bulkEditFields } from '../../../packages/client/src/lib/kicad/bulk-edit-fields';
+import { dnpReferences } from '../../../packages/client/src/lib/kicad/dnp-references';
+import { fieldsTable } from '../../../packages/client/src/lib/kicad/fields-table';
+import { groupSymbols } from '../../../packages/client/src/lib/kicad/group-symbols';
+import { normalizeVariants } from '../../../packages/client/src/lib/kicad/normalize-variants';
 import {
   emptySchematic,
   newUuid,
@@ -6,18 +13,9 @@ import {
   type Schematic,
   serializeSchematic,
 } from '../../../packages/client/src/lib/kicad/schematic';
-import {
-  applyVariant,
-  bomRows,
-  bulkEditFields,
-  dnpReferences,
-  fieldsTable,
-  groupSymbols,
-  normalizeVariants,
-  supplierLinks,
-  variantBomFile,
-  variantSummary,
-} from '../../../packages/client/src/lib/kicad/schematic-fields';
+import { supplierLinks } from '../../../packages/client/src/lib/kicad/supplier-links';
+import { variantBomFile } from '../../../packages/client/src/lib/kicad/variant-bom-file';
+import { variantSummary } from '../../../packages/client/src/lib/kicad/variant-summary';
 
 function board(): Schematic {
   const schematic = emptySchematic();

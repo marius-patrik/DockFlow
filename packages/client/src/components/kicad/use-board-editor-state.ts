@@ -4,15 +4,9 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useContextActions } from '@/lib/context-target';
 import type { Board, FootprintInstance } from '@/lib/kicad/board';
 import { LAYER_COLOURS, ratsnest, serializeBoard } from '@/lib/kicad/board';
-import { resolveLayerDisplay, themeColours } from '@/lib/kicad/board-appearance';
-import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
+import { boardLayersForSetup } from '@/lib/kicad/board-layers-for-setup';
 import type { BoardDesignSetup } from '@/lib/kicad/board-setup';
-import {
-  boardLayersForSetup,
-  copperLayerNames,
-  defaultBoardDesignSetup,
-  stackupThicknessMm,
-} from '@/lib/kicad/board-setup';
+import { copperLayerNames } from '@/lib/kicad/copper-layer-names';
 import type { PcbPreferences } from '@/lib/kicad/customisation';
 import {
   assignLayerColours,
@@ -25,11 +19,15 @@ import {
   snapValue,
   themeById,
 } from '@/lib/kicad/customisation';
+import { defaultBoardDesignSetup } from '@/lib/kicad/default-board-design-setup';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import { fabricationBundle } from '@/lib/kicad/manufacturing';
-import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
-import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
+import { drcReport } from '@/lib/kicad/drc-report';
+import { fabricationBundle } from '@/lib/kicad/fabrication-bundle';
+import { resolveLayerDisplay } from '@/lib/kicad/resolve-layer-display';
 import type { CornerMode, RouterMode, ViaSize, ViaType } from '@/lib/kicad/routing';
+import { runDrcFull } from '@/lib/kicad/run-drc-full';
+import { stackupThicknessMm } from '@/lib/kicad/stackup-thickness-mm';
+import { themeColours } from '@/lib/kicad/theme-colours';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 

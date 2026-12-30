@@ -1,36 +1,22 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addAppearanceItem,
-  clearAppearance,
-  duplicateAppearanceItem,
-  moveAppearanceItem,
-  removeAppearanceItem,
-} from '@dockflow/plugin-vector/functions/illustrator/appearance';
-import {
-  appearanceRows,
-  appearanceTarget,
-  applyGraphicStyleToNodes,
-  breakGraphicStyleLink,
-  copyAppearanceRowToNode,
-  copyAppearanceToNode,
-  createGraphicStyle,
-  deleteGraphicStyle,
-  documentDefaultAppearance,
-  duplicateAppearanceRow,
-  exportGraphicStyleLibrary,
-  filterGraphicStyles,
-  GRAPHIC_STYLE_LIBRARIES,
-  importGraphicStyleLibrary,
-  moveAppearanceRow,
-  openGraphicStyleLibrary,
-  redefineGraphicStyle,
-  removeAppearanceRow,
-  reorderAppearanceRow,
-  setAppearanceTarget,
-  setDefaultAppearance,
-  setGraphicStyleOptions,
-} from '@dockflow/plugin-vector/functions/illustrator/appearance-stack';
-import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { addAppearanceItem } from '../../../packages/client/src/lib/illustrator/add-appearance-item';
+import { appearanceRows } from '../../../packages/client/src/lib/illustrator/appearance-rows';
+import { GRAPHIC_STYLE_LIBRARIES } from '../../../packages/client/src/lib/illustrator/appearance-stack';
+import { appearanceTarget } from '../../../packages/client/src/lib/illustrator/appearance-target';
+import { applyGraphicStyleToNodes } from '../../../packages/client/src/lib/illustrator/apply-graphic-style-to-nodes';
+import { breakGraphicStyleLink } from '../../../packages/client/src/lib/illustrator/break-graphic-style-link';
+import { clearAppearance } from '../../../packages/client/src/lib/illustrator/clear-appearance';
+import { copyAppearanceRowToNode } from '../../../packages/client/src/lib/illustrator/copy-appearance-row-to-node';
+import { copyAppearanceToNode } from '../../../packages/client/src/lib/illustrator/copy-appearance-to-node';
+import { createGraphicStyle } from '../../../packages/client/src/lib/illustrator/create-graphic-style';
+import { deleteGraphicStyle } from '../../../packages/client/src/lib/illustrator/delete-graphic-style';
+import { documentDefaultAppearance } from '../../../packages/client/src/lib/illustrator/document-default-appearance';
+import { duplicateAppearanceItem } from '../../../packages/client/src/lib/illustrator/duplicate-appearance-item';
+import { duplicateAppearanceRow } from '../../../packages/client/src/lib/illustrator/duplicate-appearance-row';
+import { evaluateDocument } from '../../../packages/client/src/lib/illustrator/evaluate';
+import { exportGraphicStyleLibrary } from '../../../packages/client/src/lib/illustrator/export-graphic-style-library';
+import { filterGraphicStyles } from '../../../packages/client/src/lib/illustrator/filter-graphic-styles';
+import { importGraphicStyleLibrary } from '../../../packages/client/src/lib/illustrator/import-graphic-style-library';
 import {
   type Appearance,
   createDocument,
@@ -40,7 +26,17 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { moveAppearanceItem } from '../../../packages/client/src/lib/illustrator/move-appearance-item';
+import { moveAppearanceRow } from '../../../packages/client/src/lib/illustrator/move-appearance-row';
+import { openGraphicStyleLibrary } from '../../../packages/client/src/lib/illustrator/open-graphic-style-library';
+import { redefineGraphicStyle } from '../../../packages/client/src/lib/illustrator/redefine-graphic-style';
+import { removeAppearanceItem } from '../../../packages/client/src/lib/illustrator/remove-appearance-item';
+import { removeAppearanceRow } from '../../../packages/client/src/lib/illustrator/remove-appearance-row';
+import { reorderAppearanceRow } from '../../../packages/client/src/lib/illustrator/reorder-appearance-row';
+import { setAppearanceTarget } from '../../../packages/client/src/lib/illustrator/set-appearance-target';
+import { setDefaultAppearance } from '../../../packages/client/src/lib/illustrator/set-default-appearance';
+import { setGraphicStyleOptions } from '../../../packages/client/src/lib/illustrator/set-graphic-style-options';
 
 const rect = (id: string, x = 0): VectorNode => ({
   kind: 'path',

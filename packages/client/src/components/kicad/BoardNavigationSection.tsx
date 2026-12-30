@@ -3,23 +3,23 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Board } from '@/lib/kicad/board';
+import { boardCatalogueBounds } from '@/lib/kicad/board-catalogue-bounds';
+import { boardItems } from '@/lib/kicad/board-items';
 import {
   BOARD_ITEM_KINDS,
   type BoardItemKind,
   type BoardVisibility,
-  boardCatalogueBounds,
-  boardItems,
   type FindHit,
-  findOnBoard,
-  inspectClearance,
-  inspectLengths,
-  inspectNet,
-  itemCounts,
-  measure,
-  normalizeBoardVisibility,
-  normalizeSelectionFilter,
-  zoomFit,
 } from '@/lib/kicad/board-navigation';
+import { findOnBoard } from '@/lib/kicad/find-on-board';
+import { inspectClearance } from '@/lib/kicad/inspect-clearance';
+import { inspectLengths } from '@/lib/kicad/inspect-lengths';
+import { inspectNet } from '@/lib/kicad/inspect-net';
+import { itemCounts } from '@/lib/kicad/item-counts';
+import { measure } from '@/lib/kicad/measure';
+import { normalizeBoardVisibility } from '@/lib/kicad/normalize-board-visibility';
+import { normalizeSelectionFilter } from '@/lib/kicad/normalize-selection-filter';
+import { zoomFit } from '@/lib/kicad/zoom-fit';
 
 /**
  * Navigate & inspect section (slice 40): find footprint/net/text with

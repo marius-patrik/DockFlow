@@ -1,22 +1,20 @@
 import { describe, expect, test } from 'bun:test';
+import { applyForwardAnnotation } from '../../../packages/client/src/lib/kicad/apply-forward-annotation';
+import { backAnnotate } from '../../../packages/client/src/lib/kicad/back-annotate';
 import {
   emptyBoard,
   instantiateFootprint,
   parseBoard,
   serializeBoard,
 } from '../../../packages/client/src/lib/kicad/board';
-import {
-  applyForwardAnnotation,
-  backAnnotate,
-  footprintForSymbol,
-  planForwardAnnotation,
-  symbolForFootprint,
-  syncReportText,
-} from '../../../packages/client/src/lib/kicad/board-sync';
+import { footprintForSymbol } from '../../../packages/client/src/lib/kicad/footprint-for-symbol';
+import { planForwardAnnotation } from '../../../packages/client/src/lib/kicad/plan-forward-annotation';
 import {
   emptySchematic,
   type PlacedSymbol,
 } from '../../../packages/client/src/lib/kicad/schematic';
+import { symbolForFootprint } from '../../../packages/client/src/lib/kicad/symbol-for-footprint';
+import { syncReportText } from '../../../packages/client/src/lib/kicad/sync-report-text';
 
 const R = 'Resistor_SMD:R_0603_1608Metric';
 const C = 'Capacitor_SMD:C_0603_1608Metric';

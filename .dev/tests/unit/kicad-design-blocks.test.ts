@@ -1,21 +1,19 @@
 import { describe, expect, test } from 'bun:test';
+import { alignSchematicToGrid } from '../../../packages/client/src/lib/kicad/align-schematic-to-grid';
+import { cleanupSchematic } from '../../../packages/client/src/lib/kicad/cleanup-schematic';
+import { createDesignBlock } from '../../../packages/client/src/lib/kicad/create-design-block';
+import { gridAlignmentReport } from '../../../packages/client/src/lib/kicad/grid-alignment-report';
+import { parseDesignBlockLibrary } from '../../../packages/client/src/lib/kicad/parse-design-block-library';
+import { placeDesignBlock } from '../../../packages/client/src/lib/kicad/place-design-block';
+import { removeDesignBlock } from '../../../packages/client/src/lib/kicad/remove-design-block';
 import {
   emptySchematic,
   placedPins,
   type Schematic,
 } from '../../../packages/client/src/lib/kicad/schematic';
-import {
-  alignSchematicToGrid,
-  cleanupSchematic,
-  createDesignBlock,
-  gridAlignmentReport,
-  parseDesignBlockLibrary,
-  placeDesignBlock,
-  removeDesignBlock,
-  searchDesignBlocks,
-  serializeDesignBlockLibrary,
-  upsertDesignBlock,
-} from '../../../packages/client/src/lib/kicad/schematic-design-blocks';
+import { searchDesignBlocks } from '../../../packages/client/src/lib/kicad/search-design-blocks';
+import { serializeDesignBlockLibrary } from '../../../packages/client/src/lib/kicad/serialize-design-block-library';
+import { upsertDesignBlock } from '../../../packages/client/src/lib/kicad/upsert-design-block';
 
 function fixture(): Schematic {
   const schematic = emptySchematic();

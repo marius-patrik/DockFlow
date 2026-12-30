@@ -9,20 +9,16 @@ import i18n from '@/i18n';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { applyStackupPreset } from '@/lib/kicad/apply-stackup-preset';
 import type { Board } from '@/lib/kicad/board';
-import {
-  applyStackupPreset,
-  type BoardDesignSetup,
-  boardStatistics,
-  defaultNetClass,
-  formatLength,
-  type LengthUnit,
-  parseLengthMm,
-  resolveNetClass,
-  STACKUP_PRESETS,
-  stackupThicknessMm,
-  validateBoardDesignSetup,
-} from '@/lib/kicad/board-setup';
+import { type BoardDesignSetup, type LengthUnit, STACKUP_PRESETS } from '@/lib/kicad/board-setup';
+import { boardStatistics } from '@/lib/kicad/board-statistics';
+import { defaultNetClass } from '@/lib/kicad/default-net-class';
+import { formatLength } from '@/lib/kicad/format-length';
+import { parseLengthMm } from '@/lib/kicad/parse-length-mm';
+import { resolveNetClass } from '@/lib/kicad/resolve-net-class';
+import { stackupThicknessMm } from '@/lib/kicad/stackup-thickness-mm';
+import { validateBoardDesignSetup } from '@/lib/kicad/validate-board-design-setup';
 import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { BoardAppearanceSection } from './BoardAppearanceSection';
 import { CustomRulesSection } from './CustomRulesSection';

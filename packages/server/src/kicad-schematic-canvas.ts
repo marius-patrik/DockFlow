@@ -6,20 +6,18 @@
  * `kicad.schematicCanvas.*`, auto-MCP.
  */
 
-import {
-  coordinateReadout,
-  cursorGeometry,
-  gridSpacingInUnit,
-  gridStepMm,
-  panView,
-  pinchView,
-  rulerTicks,
-  snapSheetPoint,
-  visibleGrid,
-  wheelView,
-  zoomAtPoint,
-  zoomPercent,
-} from '@dockflow/client/lib/kicad/schematic-canvas';
+import { coordinateReadout } from '@dockflow/client/lib/kicad/coordinate-readout';
+import { cursorGeometry } from '@dockflow/client/lib/kicad/cursor-geometry';
+import { gridSpacingInUnit } from '@dockflow/client/lib/kicad/grid-spacing-in-unit';
+import { gridStepMm } from '@dockflow/client/lib/kicad/grid-step-mm';
+import { panView } from '@dockflow/client/lib/kicad/pan-view';
+import { pinchView } from '@dockflow/client/lib/kicad/pinch-view';
+import { rulerTicks } from '@dockflow/client/lib/kicad/ruler-ticks';
+import { zoomAtPoint } from '@dockflow/client/lib/kicad/schematic-canvas-zoom-at-point';
+import { snapSheetPoint } from '@dockflow/client/lib/kicad/snap-sheet-point';
+import { visibleGrid } from '@dockflow/client/lib/kicad/visible-grid';
+import { wheelView } from '@dockflow/client/lib/kicad/wheel-view';
+import { zoomPercent } from '@dockflow/client/lib/kicad/zoom-percent';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

@@ -1,16 +1,13 @@
 /** Part 3 of 3 — split from ../illustrator-formats.ts; entry re-exports all parts. */
 import { gunzipSync, gzipSync } from 'node:zlib';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import {
-  exportDxf,
-  exportEps,
-  importDxf,
-  importEps,
-} from '@dockflow/plugin-vector/functions/illustrator/formats';
-import {
-  createDocument,
-  normalizeDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
+import { encodeBmp } from '@dockflow/client/lib/illustrator/encode-bmp';
+import { encodeTga } from '@dockflow/client/lib/illustrator/encode-tga';
+import { exportDxf } from '@dockflow/client/lib/illustrator/export-dxf';
+import { exportEps } from '@dockflow/client/lib/illustrator/export-eps';
+import { importDxf } from '@dockflow/client/lib/illustrator/import-dxf';
+import { importEps } from '@dockflow/client/lib/illustrator/import-eps';
+import { createDocument, normalizeDocument } from '@dockflow/client/lib/illustrator/model';
+import { normalizePrintSettings } from '@dockflow/client/lib/illustrator/normalize-print-settings';
 import {
   buildXmp,
   convertColorMode,
@@ -21,10 +18,9 @@ import {
   planPrintPages,
   preflight,
   separations,
-} from '@dockflow/plugin-vector/functions/illustrator/prepress';
-import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/print-system';
-import { encodeBmp, encodeTga } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
-import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
+} from '@dockflow/client/lib/illustrator/prepress';
+import { exportSvg, importSvg } from '@dockflow/client/lib/illustrator/svg';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';

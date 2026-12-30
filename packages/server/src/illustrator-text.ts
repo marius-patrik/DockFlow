@@ -6,23 +6,21 @@
  * text node origin. Client renders; all processing stays server-side.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { leadingOf } from '@dockflow/client/lib/illustrator/leading-of';
+import { listPrefix } from '@dockflow/client/lib/illustrator/list-prefix';
 import type {
   CharacterAttrs,
   ParagraphAttrs,
   Subpath,
   TextNode,
   VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import { parsePathData } from '@dockflow/plugin-vector/functions/illustrator/svg';
-import {
-  leadingOf,
-  listPrefix,
-  placeGlyphsOnPath,
-  resolveTextAttrs,
-  type ShapedGlyph,
-  wrapText,
-} from '@dockflow/plugin-vector/functions/illustrator/text';
+} from '@dockflow/client/lib/illustrator/model';
+import { placeGlyphsOnPath } from '@dockflow/client/lib/illustrator/place-glyphs-on-path';
+import { resolveTextAttrs } from '@dockflow/client/lib/illustrator/resolve-text-attrs';
+import { parsePathData } from '@dockflow/client/lib/illustrator/svg';
+import type { ShapedGlyph } from '@dockflow/client/lib/illustrator/text';
+import { wrapText } from '@dockflow/client/lib/illustrator/wrap-text';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 
 export interface FontFamily {

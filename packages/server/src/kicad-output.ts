@@ -5,30 +5,28 @@
  * Every procedure auto-projects as an MCP tool.
  */
 
-import {
-  bomFile,
-  fabricationBundle,
-  gerberJobFile,
-  ipc356File,
-  type OutputFile,
-  plotDrill,
-  plotGerbers,
-  positionFile,
-  preflight,
-} from '@dockflow/client/lib/kicad/manufacturing';
+import { bomFile } from '@dockflow/client/lib/kicad/bom-file';
+import { fabBundle } from '@dockflow/client/lib/kicad/fab-bundle';
+import { fabricationBundle } from '@dockflow/client/lib/kicad/fabrication-bundle';
+import { gerberJobFile } from '@dockflow/client/lib/kicad/gerber-job-file';
+import { interactiveBomHtml } from '@dockflow/client/lib/kicad/interactive-bom-html';
+import { ipc356File } from '@dockflow/client/lib/kicad/ipc356-file';
+import { ipc2581File } from '@dockflow/client/lib/kicad/ipc2581-file';
+import type { OutputFile } from '@dockflow/client/lib/kicad/manufacturing';
 import {
   assemblyDrawing,
   BUILTIN_JOBS,
   FAB_PRESETS,
-  fabBundle,
   fabricationDrawing,
-  interactiveBomHtml,
-  ipc2581File,
-  odbPlusFiles,
   plotLayer,
-  runOutputJob,
-  variantBundle,
 } from '@dockflow/client/lib/kicad/manufacturing-outputs';
+import { odbPlusFiles } from '@dockflow/client/lib/kicad/odb-plus-files';
+import { plotDrill } from '@dockflow/client/lib/kicad/plot-drill';
+import { plotGerbers } from '@dockflow/client/lib/kicad/plot-gerbers';
+import { positionFile } from '@dockflow/client/lib/kicad/position-file';
+import { preflight } from '@dockflow/client/lib/kicad/preflight';
+import { runOutputJob } from '@dockflow/client/lib/kicad/run-output-job';
+import { variantBundle } from '@dockflow/client/lib/kicad/variant-bundle';
 import JSZip from 'jszip';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';

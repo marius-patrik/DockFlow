@@ -1,28 +1,26 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  autosaveDue,
-  autosavePath,
-  changeLogFromRuns,
-  embeddedFiles,
-  externalChangeState,
-  hashProjectText,
-  lockPresence,
-  makeSnapshot,
-  mergePathVariables,
-  normalizeAutosavePolicy,
-  openModeFor,
-  planBackup,
-  planLegacyMigration,
-  planNewProject,
-  planSaveAll,
-  planSaveAs,
-  planSnapshotRestore,
-  projectNotes,
-  recoveryOffers,
-  revisionDiff,
-  sanitizeProjectName,
-  saveCopyPath,
-} from '../../../packages/client/src/lib/kicad/project-lifecycle';
+import { autosaveDue } from '../../../packages/client/src/lib/kicad/autosave-due';
+import { autosavePath } from '../../../packages/client/src/lib/kicad/autosave-path';
+import { changeLogFromRuns } from '../../../packages/client/src/lib/kicad/change-log-from-runs';
+import { embeddedFiles } from '../../../packages/client/src/lib/kicad/embedded-files';
+import { externalChangeState } from '../../../packages/client/src/lib/kicad/external-change-state';
+import { hashProjectText } from '../../../packages/client/src/lib/kicad/hash-project-text';
+import { lockPresence } from '../../../packages/client/src/lib/kicad/lock-presence';
+import { makeSnapshot } from '../../../packages/client/src/lib/kicad/make-snapshot';
+import { mergePathVariables } from '../../../packages/client/src/lib/kicad/merge-path-variables';
+import { normalizeAutosavePolicy } from '../../../packages/client/src/lib/kicad/normalize-autosave-policy';
+import { openModeFor } from '../../../packages/client/src/lib/kicad/open-mode-for';
+import { planBackup } from '../../../packages/client/src/lib/kicad/plan-backup';
+import { planLegacyMigration } from '../../../packages/client/src/lib/kicad/plan-legacy-migration';
+import { planNewProject } from '../../../packages/client/src/lib/kicad/plan-new-project';
+import { planSaveAll } from '../../../packages/client/src/lib/kicad/plan-save-all';
+import { planSaveAs } from '../../../packages/client/src/lib/kicad/plan-save-as';
+import { planSnapshotRestore } from '../../../packages/client/src/lib/kicad/plan-snapshot-restore';
+import { projectNotes } from '../../../packages/client/src/lib/kicad/project-notes';
+import { recoveryOffers } from '../../../packages/client/src/lib/kicad/recovery-offers';
+import { revisionDiff } from '../../../packages/client/src/lib/kicad/revision-diff';
+import { sanitizeProjectName } from '../../../packages/client/src/lib/kicad/sanitize-project-name';
+import { saveCopyPath } from '../../../packages/client/src/lib/kicad/save-copy-path';
 
 describe('new project wizard', () => {
   test('sanitises names and plans the file set', () => {

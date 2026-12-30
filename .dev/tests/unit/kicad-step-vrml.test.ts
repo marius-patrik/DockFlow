@@ -1,10 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { emptyBoard, type FootprintInstance } from '../../../packages/client/src/lib/kicad/board';
-import { boxMesh, meshBounds } from '../../../packages/client/src/lib/kicad/model-mesh';
-import {
-  exportStepMeshes,
-  parseStepModel,
-} from '../../../packages/client/src/lib/kicad/step-model';
+import { boxMesh } from '../../../packages/client/src/lib/kicad/box-mesh';
+import { exportStepMeshes } from '../../../packages/client/src/lib/kicad/export-step-meshes';
+import { meshBounds } from '../../../packages/client/src/lib/kicad/mesh-bounds';
+import { parseStepModel } from '../../../packages/client/src/lib/kicad/parse-step-model';
 import {
   buildBoardScene,
   crossProbeTarget,

@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
+import { annotateSchematic } from '../../../packages/client/src/lib/kicad/annotate-schematic';
+import { ercReport } from '../../../packages/client/src/lib/kicad/erc-report';
+import { exportNetlist } from '../../../packages/client/src/lib/kicad/export-netlist';
+import { runErcFull } from '../../../packages/client/src/lib/kicad/run-erc-full';
 import {
   emptySchematic,
   newUuid,
   type Schematic,
 } from '../../../packages/client/src/lib/kicad/schematic';
-import {
-  annotateSchematic,
-  ercReport,
-  exportNetlist,
-  runErcFull,
-} from '../../../packages/client/src/lib/kicad/schematic-checks';
 
 function divider(): Schematic {
   const schematic = emptySchematic();

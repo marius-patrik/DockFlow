@@ -1,33 +1,31 @@
 import { describe, expect, test } from 'bun:test';
-import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { applyPathfinderOptions } from '../../../packages/client/src/lib/illustrator/apply-pathfinder-options';
+import { defaultPathfinderOptions } from '../../../packages/client/src/lib/illustrator/default-pathfinder-options';
+import { evaluateDocument } from '../../../packages/client/src/lib/illustrator/evaluate';
+import { expandCompoundShape } from '../../../packages/client/src/lib/illustrator/expand-compound-shape';
+import { expandGradientBands } from '../../../packages/client/src/lib/illustrator/expand-gradient-bands';
+import { gradientColorAt } from '../../../packages/client/src/lib/illustrator/gradient-color-at';
+import { guidesFromNodes } from '../../../packages/client/src/lib/illustrator/guides-from-nodes';
 import {
   createDocument,
   defaultAppearance,
   fillItem,
   normalizeDocument,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  applyPathfinderOptions,
-  defaultPathfinderOptions,
-  expandCompoundShape,
-  expandGradientBands,
-  gradientColorAt,
-  guidesFromNodes,
-  nodesFromGuides,
-  normalizePathfinderOptions,
-  pathDirection,
-  releaseCompoundShape,
-  sanitizeRings,
-  simplifyWithOptions,
-  splitIntoGrid,
-  trimMarkSubpaths,
-} from '@dockflow/plugin-vector/functions/illustrator/path-operations';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { nodesFromGuides } from '../../../packages/client/src/lib/illustrator/nodes-from-guides';
+import { normalizePathfinderOptions } from '../../../packages/client/src/lib/illustrator/normalize-pathfinder-options';
+import { pathDirection } from '../../../packages/client/src/lib/illustrator/path-direction';
+import { sanitizeRings } from '../../../packages/client/src/lib/illustrator/path-operations';
 import {
   type ClipperLike,
   pathfinder,
   type Ring,
-} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+} from '../../../packages/client/src/lib/illustrator/pathfinder';
+import { releaseCompoundShape } from '../../../packages/client/src/lib/illustrator/release-compound-shape';
+import { simplifyWithOptions } from '../../../packages/client/src/lib/illustrator/simplify-with-options';
+import { splitIntoGrid } from '../../../packages/client/src/lib/illustrator/split-into-grid';
+import { trimMarkSubpaths } from '../../../packages/client/src/lib/illustrator/trim-mark-subpaths';
 
 // Real Clipper2 WASM, same module the server router loads.
 const clipperSpecifier: string = 'clipper2-wasm/dist/es/clipper2z.js';

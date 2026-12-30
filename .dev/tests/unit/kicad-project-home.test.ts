@@ -1,28 +1,26 @@
 import { describe, expect, test } from 'bun:test';
+import { applyTitleBlockToBoard } from '../../../packages/client/src/lib/kicad/apply-title-block-to-board';
+import { applyTitleBlockToSchematic } from '../../../packages/client/src/lib/kicad/apply-title-block-to-schematic';
 import {
   emptyBoard,
   parseBoard,
   serializeBoard,
 } from '../../../packages/client/src/lib/kicad/board';
-import {
-  applyTitleBlockToBoard,
-  applyTitleBlockToSchematic,
-  normalizeRecentProjects,
-  projectHomeSummary,
-  projectTreeGroups,
-  recentProjectSummary,
-  scanUserTemplates,
-  searchRecentProjects,
-  templateGallery,
-  templatePreview,
-  titleBlockDiff,
-} from '../../../packages/client/src/lib/kicad/project-home';
-import { saveAsTemplate } from '../../../packages/client/src/lib/kicad/project-templates';
+import { normalizeRecentProjects } from '../../../packages/client/src/lib/kicad/normalize-recent-projects';
+import { projectHomeSummary } from '../../../packages/client/src/lib/kicad/project-home-summary';
+import { projectTreeGroups } from '../../../packages/client/src/lib/kicad/project-tree-groups';
+import { recentProjectSummary } from '../../../packages/client/src/lib/kicad/recent-project-summary';
+import { saveAsTemplate } from '../../../packages/client/src/lib/kicad/save-as-template';
+import { scanUserTemplates } from '../../../packages/client/src/lib/kicad/scan-user-templates';
 import {
   emptySchematic,
   parseSchematic,
   serializeSchematic,
 } from '../../../packages/client/src/lib/kicad/schematic';
+import { searchRecentProjects } from '../../../packages/client/src/lib/kicad/search-recent-projects';
+import { templateGallery } from '../../../packages/client/src/lib/kicad/template-gallery';
+import { templatePreview } from '../../../packages/client/src/lib/kicad/template-preview';
+import { titleBlockDiff } from '../../../packages/client/src/lib/kicad/title-block-diff';
 
 describe('kicad project home (slice 41)', () => {
   test('recent: junk-tolerant, dedupe, pinned first, missing recomputed', () => {

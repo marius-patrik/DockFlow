@@ -1,5 +1,8 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { createShapeNode } from '@/lib/illustrator/create-shape-node';
+import { expandShape } from '@/lib/illustrator/expand-shape';
 import {
   type CornerType,
   defaultAppearance,
@@ -7,18 +10,12 @@ import {
   type VectorDocument,
   type VectorNode,
   widestStrokeWidth,
-} from '../../functions/illustrator/model';
-import {
-  createShapeNode,
-  expandShape,
-  type PrimitiveKind,
-  type ShapeNode,
-  type ShapeSpec,
-  shapeBounds,
-  shapeProperties,
-  shapeSvgElement,
-  updateLiveShape,
-} from '../../functions/illustrator/shapes';
+} from '@/lib/illustrator/model';
+import { shapeBounds } from '@/lib/illustrator/shape-bounds';
+import { shapeProperties } from '@/lib/illustrator/shape-properties';
+import { shapeSvgElement } from '@/lib/illustrator/shape-svg-element';
+import type { PrimitiveKind, ShapeNode, ShapeSpec } from '@/lib/illustrator/shapes';
+import { updateLiveShape } from '@/lib/illustrator/update-live-shape';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 const KINDS: [PrimitiveKind, string][] = [

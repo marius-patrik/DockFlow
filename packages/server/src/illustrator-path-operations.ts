@@ -1,4 +1,9 @@
-import { cloneAppearance } from '@dockflow/plugin-vector/functions/illustrator/appearance';
+import { applyPathfinderOptions } from '@dockflow/client/lib/illustrator/apply-pathfinder-options';
+import { averageAnchors } from '@dockflow/client/lib/illustrator/average-anchors';
+import { cloneAppearance } from '@dockflow/client/lib/illustrator/clone-appearance';
+import { expandCompoundShape } from '@dockflow/client/lib/illustrator/expand-compound-shape';
+import { expandGradientBands } from '@dockflow/client/lib/illustrator/expand-gradient-bands';
+import { guidesFromNodes } from '@dockflow/client/lib/illustrator/guides-from-nodes';
 import {
   flattenSubpath,
   newId,
@@ -9,32 +14,23 @@ import {
   strokeItem,
   type VectorDocument,
   type VectorNode,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  applyPathfinderOptions,
-  expandCompoundShape,
-  expandGradientBands,
-  guidesFromNodes,
-  nodesFromGuides,
-  normalizePathfinderOptions,
-  normalizeSimplifyOptions,
-  normalizeSplitGridOptions,
-  normalizeTrimMarkOptions,
-  pathDirection,
-  releaseCompoundShape,
-  simplifyWithOptions,
-  splitIntoGrid,
-  trimMarkSubpaths,
-} from '@dockflow/plugin-vector/functions/illustrator/path-operations';
-import {
-  averageAnchors,
-  reverseSubpaths,
-} from '@dockflow/plugin-vector/functions/illustrator/path-ops';
+} from '@dockflow/client/lib/illustrator/model';
+import { nodesFromGuides } from '@dockflow/client/lib/illustrator/nodes-from-guides';
+import { normalizePathfinderOptions } from '@dockflow/client/lib/illustrator/normalize-pathfinder-options';
+import { normalizeSimplifyOptions } from '@dockflow/client/lib/illustrator/normalize-simplify-options';
+import { normalizeSplitGridOptions } from '@dockflow/client/lib/illustrator/normalize-split-grid-options';
+import { normalizeTrimMarkOptions } from '@dockflow/client/lib/illustrator/normalize-trim-mark-options';
+import { pathDirection } from '@dockflow/client/lib/illustrator/path-direction';
 import {
   type ClipperLike,
   pathfinder,
   type Ring,
-} from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
+} from '@dockflow/client/lib/illustrator/pathfinder';
+import { releaseCompoundShape } from '@dockflow/client/lib/illustrator/release-compound-shape';
+import { reverseSubpaths } from '@dockflow/client/lib/illustrator/reverse-subpaths';
+import { simplifyWithOptions } from '@dockflow/client/lib/illustrator/simplify-with-options';
+import { splitIntoGrid } from '@dockflow/client/lib/illustrator/split-into-grid';
+import { trimMarkSubpaths } from '@dockflow/client/lib/illustrator/trim-mark-subpaths';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

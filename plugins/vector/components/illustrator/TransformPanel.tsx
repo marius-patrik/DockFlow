@@ -1,23 +1,17 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
-import {
-  type AlignBounds,
-  type AlignMode,
-  type AlignTarget,
-  alignObjects,
-  distributeObjects,
-  snapToPixelGrid,
-} from '../../functions/illustrator/align-system';
-import type { VectorDocument } from '../../functions/illustrator/model';
-import {
-  applyDialogTransform,
-  applyTransformEach,
-  type DialogTransform,
-  parseUnitExpression,
-  type ReferencePoint,
-  transformEachPreview,
-  transformFillsOnly,
-} from '../../functions/illustrator/transform-system';
+import { Button } from '@/components/ui/button';
+import { alignObjects } from '@/lib/illustrator/align-objects';
+import type { AlignBounds, AlignMode, AlignTarget } from '@/lib/illustrator/align-system';
+import { applyDialogTransform } from '@/lib/illustrator/apply-dialog-transform';
+import { applyTransformEach } from '@/lib/illustrator/apply-transform-each';
+import { distributeObjects } from '@/lib/illustrator/distribute-objects';
+import type { VectorDocument } from '@/lib/illustrator/model';
+import { parseUnitExpression } from '@/lib/illustrator/parse-unit-expression';
+import { snapToPixelGrid } from '@/lib/illustrator/snap-to-pixel-grid';
+import { transformEachPreview } from '@/lib/illustrator/transform-each-preview';
+import { transformFillsOnly } from '@/lib/illustrator/transform-fills-only';
+import type { DialogTransform, ReferencePoint } from '@/lib/illustrator/transform-system';
 import { panelHeading } from './panel-controls';
 
 /** Transform dialogs section (parity §14): rotate/reflect/scale/shear/each. */

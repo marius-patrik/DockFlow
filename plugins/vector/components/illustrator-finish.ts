@@ -13,8 +13,7 @@ import {
   pencilSubpath,
   type StylusSample,
   smoothSubpaths,
-} from '../functions/illustrator/drawing';
-import { pencilWidthPoints } from '../functions/illustrator/drawing-finish';
+} from '@/lib/illustrator/drawing';
 import {
   fillItem,
   newId,
@@ -25,11 +24,10 @@ import {
   type Vec,
   type VectorDocument,
   type VectorNode,
-} from '../functions/illustrator/model';
-import { recogniseShape } from '../functions/illustrator/path-ops';
-import { ILLUSTRATOR_TEXT_FONT_SIZE } from '../functions/illustrator/text';
-import { useVectorOps } from './illustrator/use-vector-ops';
-import { useVectorSlice5 } from './illustrator/use-vector-slice5';
+} from '@/lib/illustrator/model';
+import { pencilWidthPoints } from '@/lib/illustrator/pencil-width-points';
+import { recogniseShape } from '@/lib/illustrator/recognise-shape';
+import { ILLUSTRATOR_TEXT_FONT_SIZE } from '@/lib/illustrator/text';
 import type { useIllustratorSelection } from './illustrator-selection';
 import { hitNode, type Tool } from './illustrator-state';
 

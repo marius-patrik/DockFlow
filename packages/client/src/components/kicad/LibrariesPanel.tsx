@@ -4,28 +4,28 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { applyPcmPlan } from '@/lib/kicad/apply-pcm-plan';
+import { checkLibraryIntegrity } from '@/lib/kicad/check-library-integrity';
+import { checkPcmUpdates } from '@/lib/kicad/check-pcm-updates';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import {
-  applyPcmPlan,
-  checkLibraryIntegrity,
-  checkPcmUpdates,
-  type InstalledPackage,
-  type LibraryKind,
-  type LibraryScope,
-  type LibraryTableEntry,
-  officialLibraryIndex,
-  type PcmPackage,
-  parseLibraryTable,
-  parsePcmRepository,
-  planPcmOperation,
-  recordRecent,
-  removeLibraryEntry,
-  resolveLibraryTables,
-  serializeLibraryTable,
-  toggleFavourite,
-  type UsageState,
-  upsertLibraryEntry,
+import type {
+  InstalledPackage,
+  LibraryKind,
+  LibraryScope,
+  LibraryTableEntry,
+  PcmPackage,
+  UsageState,
 } from '@/lib/kicad/library-manager';
+import { officialLibraryIndex } from '@/lib/kicad/official-library-index';
+import { parseLibraryTable } from '@/lib/kicad/parse-library-table';
+import { parsePcmRepository } from '@/lib/kicad/parse-pcm-repository';
+import { planPcmOperation } from '@/lib/kicad/plan-pcm-operation';
+import { recordRecent } from '@/lib/kicad/record-recent';
+import { removeLibraryEntry } from '@/lib/kicad/remove-library-entry';
+import { resolveLibraryTables } from '@/lib/kicad/resolve-library-tables';
+import { serializeLibraryTable } from '@/lib/kicad/serialize-library-table';
+import { toggleFavourite } from '@/lib/kicad/toggle-favourite';
+import { upsertLibraryEntry } from '@/lib/kicad/upsert-library-entry';
 import { useTRPC } from '@/lib/trpc';
 
 /**

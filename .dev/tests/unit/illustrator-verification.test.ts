@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  budgetVerdict,
-  corpusCoverage,
-  performanceFixture,
-  plateDiff,
-  roundTripHarness,
-  typeDiff,
-  validateLedger,
-  visualDiff,
-} from '@dockflow/plugin-vector/functions/illustrator/verification';
+import { budgetVerdict } from '../../../packages/client/src/lib/illustrator/budget-verdict';
+import { corpusCoverage } from '../../../packages/client/src/lib/illustrator/corpus-coverage';
+import { performanceFixture } from '../../../packages/client/src/lib/illustrator/performance-fixture';
+import { plateDiff } from '../../../packages/client/src/lib/illustrator/plate-diff';
+import { roundTripHarness } from '../../../packages/client/src/lib/illustrator/round-trip-harness';
+import { typeDiff } from '../../../packages/client/src/lib/illustrator/type-diff';
+import { validateLedger } from '../../../packages/client/src/lib/illustrator/validate-ledger';
+import { visualDiff } from '../../../packages/client/src/lib/illustrator/visual-diff';
 
 describe('illustrator verification (§28)', () => {
   test('corpus covers sections and formats', () => {

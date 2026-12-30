@@ -3,39 +3,21 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { adoptUnscopedSimulationSetups } from '@/lib/kicad/adopt-unscoped-simulation-setups';
-import { defaultNetClass, type GlobalConstraints } from '@/lib/kicad/board-setup';
+import { addFieldTemplate } from '@/lib/kicad/add-field-template';
+import type { GlobalConstraints } from '@/lib/kicad/board-setup';
+import { defaultNetClass } from '@/lib/kicad/default-net-class';
+import { defaultProject } from '@/lib/kicad/default-project';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
-import { mergeSimulationSetups } from '@/lib/kicad/merge-simulation-setups';
-import { defaultProject, parseProject, serializeProject } from '@/lib/kicad/project';
-import {
-  addFieldTemplate,
-  moveFieldTemplate,
-  type ProjectSettings,
-  readProjectSettings,
-  removeFieldTemplate,
-  removeNetClass,
-  upsertNetClass,
-  validateProjectSettings,
-  writeProjectSettings,
-} from '@/lib/kicad/project-settings';
-import { readProjectSimulationSetups } from '@/lib/kicad/read-project-simulation-setups';
-import {
-  parseSimulationSetupsByProject,
-  type SimulationSetupsByProject,
-} from '@/lib/kicad/simulation-setups-by-project';
-import {
-  KICAD_SIMULATION_SETUPS_PROJECT_FILE_MIRROR_KEY,
-  parseSimulationSetupsInProjectFile,
-} from '@/lib/kicad/simulation-setups-project-file-settings';
-import type { SimulationSetup } from '@/lib/kicad/spice';
-import { withSimulationSetupsForProject } from '@/lib/kicad/with-simulation-setups-for-project';
-import { readSyncedSetting } from '@/lib/profile-sync/read-synced-setting';
-import {
-  KICAD_SIMULATION_SETUPS_IN_PROJECT_FILE_KEY,
-  KICAD_SIMULATION_SETUPS_KEY,
-} from '@/lib/profile-sync/synced-setting-keys';
-import { writeSyncedSetting } from '@/lib/profile-sync/write-synced-setting';
+import { moveFieldTemplate } from '@/lib/kicad/move-field-template';
+import { parseProject } from '@/lib/kicad/parse-project';
+import type { ProjectSettings } from '@/lib/kicad/project-settings';
+import { readProjectSettings } from '@/lib/kicad/read-project-settings';
+import { removeFieldTemplate } from '@/lib/kicad/remove-field-template';
+import { removeNetClass } from '@/lib/kicad/remove-net-class';
+import { serializeProject } from '@/lib/kicad/serialize-project';
+import { upsertNetClass } from '@/lib/kicad/upsert-net-class';
+import { validateProjectSettings } from '@/lib/kicad/validate-project-settings';
+import { writeProjectSettings } from '@/lib/kicad/write-project-settings';
 
 const CONSTRAINT_LABELS: Array<[keyof GlobalConstraints, string]> = [
   ['minClearance', 'minClearance'],

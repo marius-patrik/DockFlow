@@ -1,6 +1,7 @@
 import type { CadElectronicsLink } from '../cad-types';
 import type { Board } from '../kicad/board';
-import { exportIdf, exportStep } from '../kicad/interchange';
+import { exportIdf } from '../kicad/export-idf';
+import { exportStep } from '../kicad/export-step';
 
 /** ECAD exchange: populated-board STEP + IDF from the link snapshot. */
 export function ecadExchange(link: CadElectronicsLink, board: Board | null) {

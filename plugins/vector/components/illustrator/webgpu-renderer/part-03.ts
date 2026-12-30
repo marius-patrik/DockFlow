@@ -1,11 +1,8 @@
 /** Part 3 of 3 — split from ../webgpu-renderer.ts; entry re-exports all parts. */
-import { paintBaseColor, paintColorAt } from '../../../functions/illustrator/appearance';
-import { type EvaluatedNode, evaluateDocument } from '../../../functions/illustrator/evaluate';
-import {
-  gradientStopColor,
-  gradientVector,
-  sampleGradientAt,
-} from '../../../functions/illustrator/gradients';
+
+import { type EvaluatedNode, evaluateDocument } from '@/lib/illustrator/evaluate';
+import { gradientStopColor } from '@/lib/illustrator/gradient-stop-color';
+import { gradientVector } from '@/lib/illustrator/gradient-vector';
 import {
   type AppearanceItem,
   BLEND_MODES,
@@ -16,7 +13,10 @@ import {
   type Vec,
   type VectorDocument,
   type VectorNode,
-} from '../../../functions/illustrator/model';
+} from '@/lib/illustrator/model';
+import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
+import { paintColorAt } from '@/lib/illustrator/paint-color-at';
+import { sampleGradientAt } from '@/lib/illustrator/sample-gradient-at';
 import type { ViewTransform } from './part-01';
 import { buildVertexBatches, strokePolygons } from './part-01';
 import { blendState, COMPOSITE, SHADER } from './part-02';

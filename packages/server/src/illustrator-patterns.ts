@@ -1,22 +1,20 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { applyPatternToSelection } from '@dockflow/client/lib/illustrator/apply-pattern-to-selection';
+import { builtinPatternLibraries } from '@dockflow/client/lib/illustrator/builtin-pattern-libraries';
+import { defaultPatternPaint } from '@dockflow/client/lib/illustrator/default-pattern-paint';
+import { expandPattern } from '@dockflow/client/lib/illustrator/expand-pattern';
+import { exportPatternLibrary } from '@dockflow/client/lib/illustrator/export-pattern-library';
+import { importPatternLibrary } from '@dockflow/client/lib/illustrator/import-pattern-library';
 import {
   normalizeDocument,
   normalizePaint,
   type PatternPaint,
   type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  applyPatternToSelection,
-  builtinPatternLibraries,
-  defaultPatternPaint,
-  expandPattern,
-  exportPatternLibrary,
-  importPatternLibrary,
-  patternFromSelection,
-  patternPlacements,
-  transformPatternOnly,
-  updatePatternSwatch,
-} from '@dockflow/plugin-vector/functions/illustrator/patterns';
+} from '@dockflow/client/lib/illustrator/model';
+import { patternFromSelection } from '@dockflow/client/lib/illustrator/pattern-from-selection';
+import { patternPlacements } from '@dockflow/client/lib/illustrator/pattern-placements';
+import { transformPatternOnly } from '@dockflow/client/lib/illustrator/transform-pattern-only';
+import { updatePatternSwatch } from '@dockflow/client/lib/illustrator/update-pattern-swatch';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';

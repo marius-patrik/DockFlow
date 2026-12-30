@@ -5,29 +5,26 @@
  * heads round-trip through parse/serialize in schematic.ts.
  */
 
+export { applyGraphicOp } from './schematic-graphics/apply-graphic-op';
+/** Split into declaration parts under ./schematic-graphics/ so no single file is a god-file. */
+export { defaultPageSetup } from './schematic-graphics/default-page-setup';
+export { drawingSheetFrame } from './schematic-graphics/drawing-sheet-frame';
+export { graphicHyperlinks } from './schematic-graphics/graphic-hyperlinks';
+export { graphicToSexpr } from './schematic-graphics/graphic-to-sexpr';
+export { normalizePageSetup } from './schematic-graphics/normalize-page-setup';
+export { pageDimensions } from './schematic-graphics/page-dimensions';
+export { pageSetupToSexpr } from './schematic-graphics/page-setup-to-sexpr';
+export { parseGraphic } from './schematic-graphics/parse-graphic';
+export { parsePageSetup } from './schematic-graphics/parse-page-setup';
+export { plotSchematic } from './schematic-graphics/plot-schematic';
 export type {
   GraphicOp,
   PageSetup,
   SchematicGraphic,
   TitleBlockFields,
-} from './schematic-graphics/part-01';
-/** Split into declaration parts under ./schematic-graphics/ so no single file is a god-file. */
+} from './schematic-graphics/schematic-graphics-types';
 export {
-  defaultPageSetup,
-  drawingSheetFrame,
   GRAPHIC_HEADS,
-  graphicToSexpr,
-  normalizePageSetup,
   PAPER_SIZES_MM,
-  pageDimensions,
-  pageSetupToSexpr,
-  parseGraphic,
-  parsePageSetup,
   SCHEMATIC_TEXT_FONT_SIZE_MM,
-} from './schematic-graphics/part-01';
-
-export {
-  applyGraphicOp,
-  graphicHyperlinks,
-  plotSchematic,
-} from './schematic-graphics/part-02';
+} from './schematic-graphics/schematic-graphics-types';

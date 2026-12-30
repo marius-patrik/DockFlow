@@ -3,15 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { clipboardToText } from '@/lib/kicad/clipboard-to-text';
+import { copyToClipboard } from '@/lib/kicad/copy-to-clipboard';
+import { cutToClipboard } from '@/lib/kicad/cut-to-clipboard';
+import { parseClipboardText } from '@/lib/kicad/parse-clipboard-text';
+import { pasteClipboard } from '@/lib/kicad/paste-clipboard';
 import type { Schematic } from '@/lib/kicad/schematic';
-import {
-  clipboardToText,
-  copyToClipboard,
-  cutToClipboard,
-  type PasteAnnotation,
-  parseClipboardText,
-  pasteClipboard,
-} from '@/lib/kicad/schematic-clipboard';
+import type { PasteAnnotation } from '@/lib/kicad/schematic-clipboard';
 import {
   alignSelection,
   applyInspectorEdit,

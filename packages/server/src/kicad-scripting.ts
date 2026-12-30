@@ -6,14 +6,14 @@
  * `kicad-script-runner.ts`.
  */
 
+import { discoverPlugins } from '@dockflow/client/lib/kicad/discover-plugins';
+import { mergePluginScopes } from '@dockflow/client/lib/kicad/merge-plugin-scopes';
+import { parsePluginMetadata } from '@dockflow/client/lib/kicad/parse-plugin-metadata';
+import { scanScriptSafety } from '@dockflow/client/lib/kicad/scan-script-safety';
 import {
   CLI_COMMANDS,
-  discoverPlugins,
   EXAMPLE_SCRIPTS,
-  mergePluginScopes,
   PCBNEW_API_SURFACE,
-  parsePluginMetadata,
-  scanScriptSafety,
 } from '@dockflow/client/lib/kicad/scripting';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';

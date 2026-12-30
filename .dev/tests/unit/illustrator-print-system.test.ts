@@ -1,11 +1,18 @@
 import { describe, expect, test } from 'bun:test';
+import { deletePrintPreset } from '../../../packages/client/src/lib/illustrator/delete-print-preset';
+import { exportPrintPresets } from '../../../packages/client/src/lib/illustrator/export-print-presets';
+import { flattenerDecision } from '../../../packages/client/src/lib/illustrator/flattener-decision';
+import { flattenerRegions } from '../../../packages/client/src/lib/illustrator/flattener-regions';
+import { importPrintPresets } from '../../../packages/client/src/lib/illustrator/import-print-presets';
 import {
   createDocument,
   fillItem,
   solidPaint,
   strokeItem,
   type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
+} from '../../../packages/client/src/lib/illustrator/model';
+import { normalizePrintPresets } from '../../../packages/client/src/lib/illustrator/normalize-print-presets';
+import { normalizePrintSettings } from '../../../packages/client/src/lib/illustrator/normalize-print-settings';
 import {
   defaultPrintSettings,
   linkInventory,
@@ -13,23 +20,14 @@ import {
   placementOrigin,
   planPrintPages,
   preflight,
-} from '@dockflow/plugin-vector/functions/illustrator/prepress';
-import {
-  deletePrintPreset,
-  exportPrintPresets,
-  flattenerDecision,
-  flattenerRegions,
-  importPrintPresets,
-  MEDIA_PRESETS,
-  normalizePrintPresets,
-  normalizePrintSettings,
-  printSummary,
-  readAttributes,
-  screeningTable,
-  separationsReport,
-  setAttributes,
-  upsertPrintPreset,
-} from '@dockflow/plugin-vector/functions/illustrator/print-system';
+} from '../../../packages/client/src/lib/illustrator/prepress';
+import { printSummary } from '../../../packages/client/src/lib/illustrator/print-summary';
+import { MEDIA_PRESETS } from '../../../packages/client/src/lib/illustrator/print-system';
+import { readAttributes } from '../../../packages/client/src/lib/illustrator/read-attributes';
+import { screeningTable } from '../../../packages/client/src/lib/illustrator/screening-table';
+import { separationsReport } from '../../../packages/client/src/lib/illustrator/separations-report';
+import { setAttributes } from '../../../packages/client/src/lib/illustrator/set-attributes';
+import { upsertPrintPreset } from '../../../packages/client/src/lib/illustrator/upsert-print-preset';
 
 function fixture(): VectorDocument {
   const doc = createDocument('Print fixture');

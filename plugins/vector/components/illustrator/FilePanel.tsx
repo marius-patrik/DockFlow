@@ -3,71 +3,70 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
 import { Button } from '@dockflow/lib/components/ui/button';
 import { getAccountLocale } from '@dockflow/lib/date-time/account-locale';
 import { useEffect, useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { addVersion } from '@/lib/illustrator/add-version';
+import { applyDocumentSetup } from '@/lib/illustrator/apply-document-setup';
+import { bestClipboardFormat } from '@/lib/illustrator/best-clipboard-format';
+import { builtinTemplates } from '@/lib/illustrator/builtin-templates';
+import { changeColourProfile } from '@/lib/illustrator/change-colour-profile';
+import { clearRecents } from '@/lib/illustrator/clear-recents';
+import { compareVersions } from '@/lib/illustrator/compare-versions';
+import { contentHash } from '@/lib/illustrator/content-hash';
+import { CORE_CATALOGUE } from '@/lib/illustrator/core-engine';
+import { corpusCoverage } from '@/lib/illustrator/corpus-coverage';
+import { createFromSpec } from '@/lib/illustrator/create-from-spec';
+import { defaultAutosave } from '@/lib/illustrator/default-autosave';
+import { defaultSaveOptions } from '@/lib/illustrator/default-save-options';
+import { deterministicExport } from '@/lib/illustrator/deterministic-export';
+import { documentFonts } from '@/lib/illustrator/document-fonts';
+import { documentSetup } from '@/lib/illustrator/document-setup';
+import { CLIPBOARD_FORMATS, FORMAT_MATRIX } from '@/lib/illustrator/format-fidelity';
+import { formatLength } from '@/lib/illustrator/format-length';
+import { instantiateTemplate } from '@/lib/illustrator/instantiate-template';
+import { intentPresets } from '@/lib/illustrator/intent-presets';
 import {
-  CORE_CATALOGUE,
-  deterministicExport,
-  performanceBudget,
-  sceneGraphAudit,
-  spatialIndex,
-  virtualisationPlan,
-} from '../../functions/illustrator/core-engine';
-import {
-  bestClipboardFormat,
-  CLIPBOARD_FORMATS,
-  contentHash,
-  FORMAT_MATRIX,
-  placedFileMatrix,
-  roundTripDiff,
-} from '../../functions/illustrator/format-fidelity';
-import {
-  addVersion,
-  applyDocumentSetup,
-  builtinTemplates,
   COLOUR_PROFILES,
-  changeColourProfile,
-  clearRecents,
-  compareVersions,
-  createFromSpec,
   DOCUMENT_UNITS,
   type DocumentIntent,
   type DocumentSession,
   type DocumentUnit,
-  type DocumentVersion,
-  defaultAutosave,
-  defaultSaveOptions,
-  documentFonts,
-  documentSetup,
-  formatLength,
   INTENT_PRESETS,
-  instantiateTemplate,
-  intentPresets,
-  makeUserTemplate,
-  normalizeRecents,
-  normalizeTemplates,
-  normalizeVersions,
-  planSave,
-  pointsToUnit,
-  type RecentEntry,
-  reconcileRecents,
-  recordRecent,
-  removeRecent,
-  replaceFont,
   SAVE_FORMATS,
   type SaveFormat,
   type SaveOptions,
-  specFromPreset,
-  type TemplateDef,
-  templateCategories,
-  toggleRecentPin,
-  unitToPoints,
-} from '../../functions/illustrator/lifecycle';
-import type { VectorDocument } from '../../functions/illustrator/model';
-import {
-  corpusCoverage,
-  performanceFixture,
-  REGRESSION_SUITE,
-  roundTripHarness,
-} from '../../functions/illustrator/verification';
+} from '@/lib/illustrator/lifecycle';
+import { replaceFont } from '@/lib/illustrator/lifecycle-replace-font';
+import type {
+  DocumentVersion,
+  RecentEntry,
+  TemplateDef,
+} from '@/lib/illustrator/lifecycle-templates';
+import { makeUserTemplate } from '@/lib/illustrator/make-user-template';
+import type { VectorDocument } from '@/lib/illustrator/model';
+import { normalizeRecents } from '@/lib/illustrator/normalize-recents';
+import { normalizeTemplates } from '@/lib/illustrator/normalize-templates';
+import { normalizeVersions } from '@/lib/illustrator/normalize-versions';
+import { performanceBudget } from '@/lib/illustrator/performance-budget';
+import { performanceFixture } from '@/lib/illustrator/performance-fixture';
+import { placedFileMatrix } from '@/lib/illustrator/placed-file-matrix';
+import { planSave } from '@/lib/illustrator/plan-save';
+import { pointsToUnit } from '@/lib/illustrator/points-to-unit';
+import { reconcileRecents } from '@/lib/illustrator/reconcile-recents';
+import { recordRecent } from '@/lib/illustrator/record-recent';
+import { removeRecent } from '@/lib/illustrator/remove-recent';
+import { roundTripDiff } from '@/lib/illustrator/round-trip-diff';
+import { roundTripHarness } from '@/lib/illustrator/round-trip-harness';
+import { sceneGraphAudit } from '@/lib/illustrator/scene-graph-audit';
+import { spatialIndex } from '@/lib/illustrator/spatial-index';
+import { specFromPreset } from '@/lib/illustrator/spec-from-preset';
+import { templateCategories } from '@/lib/illustrator/template-categories';
+import { toggleRecentPin } from '@/lib/illustrator/toggle-recent-pin';
+import { unitToPoints } from '@/lib/illustrator/unit-to-points';
+import { REGRESSION_SUITE } from '@/lib/illustrator/verification';
+import { virtualisationPlan } from '@/lib/illustrator/virtualisation-plan';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
 const RECENTS_KEY = 'dockflow:illustrator:recents';

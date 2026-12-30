@@ -5,25 +5,23 @@
  * `kicad.zones.*`, auto-projected as MCP tools.
  */
 
+import { copperShape } from '@dockflow/client/lib/kicad/copper-shape';
+import { copyZoneSettings } from '@dockflow/client/lib/kicad/copy-zone-settings';
+import { createZone } from '@dockflow/client/lib/kicad/create-zone';
+import { fillZoneLayer } from '@dockflow/client/lib/kicad/fill-zone-layer';
+import { hatchLines } from '@dockflow/client/lib/kicad/hatch-lines';
+import { keepoutViolations } from '@dockflow/client/lib/kicad/keepout-violations';
+import { netTieNets } from '@dockflow/client/lib/kicad/net-tie-nets';
+import { normalizeRefillPolicy } from '@dockflow/client/lib/kicad/normalize-refill-policy';
+import { normalizeZoneSettings } from '@dockflow/client/lib/kicad/normalize-zone-settings';
+import { refillZones } from '@dockflow/client/lib/kicad/refill-zones';
+import { reorderZonePriorities } from '@dockflow/client/lib/kicad/reorder-zone-priorities';
+import { smoothPolygon } from '@dockflow/client/lib/kicad/smooth-polygon';
+import { thermalSpokes } from '@dockflow/client/lib/kicad/thermal-spokes';
+import { zoneDrc } from '@dockflow/client/lib/kicad/zone-drc';
+import { zoneLayers } from '@dockflow/client/lib/kicad/zone-layers';
+import { zoneManager } from '@dockflow/client/lib/kicad/zone-manager';
 import type { ZoneClipper } from '@dockflow/client/lib/kicad/zones';
-import {
-  copperShape,
-  copyZoneSettings,
-  createZone,
-  fillZoneLayer,
-  hatchLines,
-  keepoutViolations,
-  netTieNets,
-  normalizeRefillPolicy,
-  normalizeZoneSettings,
-  refillZones,
-  reorderZonePriorities,
-  smoothPolygon,
-  thermalSpokes,
-  zoneDrc,
-  zoneLayers,
-  zoneManager,
-} from '@dockflow/client/lib/kicad/zones';
 import { z } from 'zod';
 import { boardInput, pointInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';

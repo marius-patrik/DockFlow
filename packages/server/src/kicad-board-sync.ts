@@ -5,14 +5,12 @@
  * `kicad.boardSync.*`, auto-MCP.
  */
 
-import {
-  applyForwardAnnotation,
-  backAnnotate,
-  footprintForSymbol,
-  planForwardAnnotation,
-  symbolForFootprint,
-  syncReportText,
-} from '@dockflow/client/lib/kicad/board-sync';
+import { applyForwardAnnotation } from '@dockflow/client/lib/kicad/apply-forward-annotation';
+import { backAnnotate } from '@dockflow/client/lib/kicad/back-annotate';
+import { footprintForSymbol } from '@dockflow/client/lib/kicad/footprint-for-symbol';
+import { planForwardAnnotation } from '@dockflow/client/lib/kicad/plan-forward-annotation';
+import { symbolForFootprint } from '@dockflow/client/lib/kicad/symbol-for-footprint';
+import { syncReportText } from '@dockflow/client/lib/kicad/sync-report-text';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { schematicInput, toSchematic } from './kicad-schematic-input';

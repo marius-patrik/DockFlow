@@ -5,18 +5,16 @@
  * MCP tools over the same pure engine the panel uses.
  */
 
+import { applyVariant } from '@dockflow/client/lib/kicad/apply-variant';
+import { bulkEditFields } from '@dockflow/client/lib/kicad/bulk-edit-fields';
+import { fieldsTable } from '@dockflow/client/lib/kicad/fields-table';
+import { groupSymbols } from '@dockflow/client/lib/kicad/group-symbols';
+import { normalizeVariants } from '@dockflow/client/lib/kicad/normalize-variants';
 import { serializeSchematic } from '@dockflow/client/lib/kicad/schematic';
-import {
-  applyVariant,
-  BOM_PRESETS,
-  bulkEditFields,
-  fieldsTable,
-  groupSymbols,
-  normalizeVariants,
-  supplierLinks,
-  variantBomFile,
-  variantSummary,
-} from '@dockflow/client/lib/kicad/schematic-fields';
+import { BOM_PRESETS } from '@dockflow/client/lib/kicad/schematic-fields';
+import { supplierLinks } from '@dockflow/client/lib/kicad/supplier-links';
+import { variantBomFile } from '@dockflow/client/lib/kicad/variant-bom-file';
+import { variantSummary } from '@dockflow/client/lib/kicad/variant-summary';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

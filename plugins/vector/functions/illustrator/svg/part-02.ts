@@ -1,12 +1,8 @@
-import { paintBaseColor } from '../appearance';
 import { expandStrokeItem } from '../brushes';
+import { effectiveLayerState } from '../effective-layer-state';
 import { evaluateDocument } from '../evaluate';
-import {
-  gradientStopColor,
-  gradientVector,
-  sampleGradientAt,
-  sampleGradientStops,
-} from '../gradients';
+import { gradientStopColor } from '../gradient-stop-color';
+import { gradientVector } from '../gradient-vector';
 import {
   defaultStrokeStyle,
   nodeBounds,
@@ -17,11 +13,14 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../model';
-import { shapeSvgElement } from '../shapes';
-import { effectiveLayerState } from '../structure';
+import { paintBaseColor } from '../paint-base-color';
+import { sampleGradientAt } from '../sample-gradient-at';
+import { sampleGradientStops } from '../sample-gradient-stops';
+import { shapeSvgElement } from '../shape-svg-element';
 import { svgSlug } from '../web-export';
-import type { ExportSvgOptions } from './part-01';
-import { esc, strokeAttrs } from './part-01';
+import { esc } from './esc';
+import { strokeAttrs } from './stroke-attrs';
+import type { ExportSvgOptions } from './svg-types';
 
 export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): string {
   const board = options.viewBox ??

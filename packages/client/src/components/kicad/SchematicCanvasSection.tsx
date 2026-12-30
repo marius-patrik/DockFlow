@@ -1,7 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { coordinateReadout } from '@/lib/kicad/coordinate-readout';
 import type { PcbPreferences } from '@/lib/kicad/customisation';
-import { coordinateReadout, type SchematicView, zoomPercent } from '@/lib/kicad/schematic-canvas';
+import type { SchematicView } from '@/lib/kicad/schematic-editor/schematic-view';
+import { zoomPercent } from '@/lib/kicad/zoom-percent';
 
 /**
  * Canvas section (slice 42): grid style/visibility, rulers, cursor

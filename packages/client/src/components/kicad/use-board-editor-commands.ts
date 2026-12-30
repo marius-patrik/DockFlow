@@ -11,10 +11,13 @@ import {
   Waypoints,
 } from 'lucide-react';
 import type { BoardEditorState } from '@/components/kicad/use-board-editor-state';
-import { drcReport } from '@/lib/kicad/board-drc';
-import { serializeStackup } from '@/lib/kicad/board-setup';
 import { formatMeasurement } from '@/lib/kicad/customisation';
-import { plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
+import { drcReport } from '@/lib/kicad/drc-report';
+import { fabricationBundle } from '@/lib/kicad/fabrication-bundle';
+import { plotDrill } from '@/lib/kicad/plot-drill';
+import { positionFile } from '@/lib/kicad/position-file';
+import { preflight } from '@/lib/kicad/preflight';
+import { serializeStackup } from '@/lib/kicad/serialize-stackup';
 import { useToolbarContributions } from '@/lib/toolbar';
 
 export function useBoardEditorCommands(state: BoardEditorState) {

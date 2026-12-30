@@ -1,29 +1,22 @@
+import { alignNodeToPixelGrid } from '@dockflow/client/lib/illustrator/align-node-to-pixel-grid';
+import { applyPerspectivePreset } from '@dockflow/client/lib/illustrator/apply-perspective-preset';
+import { definePerspectiveGrid } from '@dockflow/client/lib/illustrator/define-perspective-grid';
+import { deletePerspectivePreset } from '@dockflow/client/lib/illustrator/delete-perspective-preset';
+import { gridLines } from '@dockflow/client/lib/illustrator/grid-lines';
+import { guidesFromSelection } from '@dockflow/client/lib/illustrator/guides-from-selection';
+import { infoReadout } from '@dockflow/client/lib/illustrator/info-readout';
+import { normalizeDocument, type VectorDocument } from '@dockflow/client/lib/illustrator/model';
+import { moveInPlane } from '@dockflow/client/lib/illustrator/move-in-plane';
+import { movePerspectiveHandle } from '@dockflow/client/lib/illustrator/move-perspective-handle';
+import { previewStatus } from '@dockflow/client/lib/illustrator/preview-status';
+import { releaseGuides } from '@dockflow/client/lib/illustrator/release-guides';
+import { resolveContextMenu } from '@dockflow/client/lib/illustrator/resolve-context-menu';
+import { rulerOrigin } from '@dockflow/client/lib/illustrator/ruler-origin';
+import { rulerTicks } from '@dockflow/client/lib/illustrator/ruler-ticks';
+import { savePerspectivePreset } from '@dockflow/client/lib/illustrator/save-perspective-preset';
+import { validateContextMenuConfig } from '@dockflow/client/lib/illustrator/validate-context-menu-config';
+import { VIEW_CATALOGUE } from '@dockflow/client/lib/illustrator/view-system';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import {
-  resolveContextMenu,
-  validateContextMenuConfig,
-} from '@dockflow/plugin-vector/functions/illustrator/context-menu';
-import {
-  normalizeDocument,
-  type VectorDocument,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  alignNodeToPixelGrid,
-  applyPerspectivePreset,
-  definePerspectiveGrid,
-  deletePerspectivePreset,
-  gridLines,
-  guidesFromSelection,
-  infoReadout,
-  moveInPlane,
-  movePerspectiveHandle,
-  previewStatus,
-  releaseGuides,
-  rulerOrigin,
-  rulerTicks,
-  savePerspectivePreset,
-  VIEW_CATALOGUE,
-} from '@dockflow/plugin-vector/functions/illustrator/view-system';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';

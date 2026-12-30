@@ -1,23 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  defaultAppearance,
-  nodeBounds,
-  solidPaint,
-  strokeItem,
-} from '@dockflow/plugin-vector/functions/illustrator/model';
-import {
-  applyShapeWidgetDrag,
-  cycleShapeCornerType,
-  hitShapeWidget,
-  shapeWidgets,
-  starCreationRatio,
-  starStraightSideRatio,
-} from '@dockflow/plugin-vector/functions/illustrator/shape-widgets';
-import {
-  createShapeNode,
-  type ShapeNode,
-} from '@dockflow/plugin-vector/functions/illustrator/shapes';
-import { boundsOf } from '@dockflow/plugin-vector/functions/illustrator/structure';
+import { applyShapeWidgetDrag } from '@/lib/illustrator/apply-shape-widget-drag';
+import { boundsOf } from '@/lib/illustrator/bounds-of';
+import { createShapeNode } from '@/lib/illustrator/create-shape-node';
+import { cycleShapeCornerType } from '@/lib/illustrator/cycle-shape-corner-type';
+import { hitShapeWidget } from '@/lib/illustrator/hit-shape-widget';
+import { defaultAppearance, nodeBounds, solidPaint, strokeItem } from '@/lib/illustrator/model';
+import { shapeWidgets } from '@/lib/illustrator/shape-widgets';
+import type { ShapeNode } from '@/lib/illustrator/shapes';
+import { starCreationRatio } from '@/lib/illustrator/star-creation-ratio';
+import { starStraightSideRatio } from '@/lib/illustrator/star-straight-side-ratio';
 
 let seq = 0;
 const make = (spec: Parameters<typeof createShapeNode>[0]): ShapeNode =>

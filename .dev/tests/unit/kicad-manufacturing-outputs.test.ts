@@ -4,26 +4,24 @@ import {
   instantiateFootprint,
   netIdFor,
 } from '../../../packages/client/src/lib/kicad/board';
-import {
-  boardFingerprint,
-  plotDrill,
-  plotGerbers,
-  positionFile,
-  preflight,
-} from '../../../packages/client/src/lib/kicad/manufacturing';
+import { boardFingerprint } from '../../../packages/client/src/lib/kicad/board-fingerprint';
+import { fabBundle } from '../../../packages/client/src/lib/kicad/fab-bundle';
+import { interactiveBomHtml } from '../../../packages/client/src/lib/kicad/interactive-bom-html';
+import { ipc2581File } from '../../../packages/client/src/lib/kicad/ipc2581-file';
 import {
   assemblyDrawing,
   BUILTIN_JOBS,
-  fabBundle,
   fabricationDrawing,
-  interactiveBomHtml,
-  ipc2581File,
-  odbPlusFiles,
   plotLayer,
-  runOutputJob,
-  variantBundle,
 } from '../../../packages/client/src/lib/kicad/manufacturing-outputs';
+import { odbPlusFiles } from '../../../packages/client/src/lib/kicad/odb-plus-files';
+import { plotDrill } from '../../../packages/client/src/lib/kicad/plot-drill';
+import { plotGerbers } from '../../../packages/client/src/lib/kicad/plot-gerbers';
+import { positionFile } from '../../../packages/client/src/lib/kicad/position-file';
+import { preflight } from '../../../packages/client/src/lib/kicad/preflight';
+import { runOutputJob } from '../../../packages/client/src/lib/kicad/run-output-job';
 import { emptySchematic } from '../../../packages/client/src/lib/kicad/schematic';
+import { variantBundle } from '../../../packages/client/src/lib/kicad/variant-bundle';
 
 function fixtureBoard() {
   const board = emptyBoard();

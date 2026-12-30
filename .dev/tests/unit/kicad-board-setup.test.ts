@@ -1,26 +1,25 @@
 import { describe, expect, test } from 'bun:test';
+import { applyStackupPreset } from '../../../packages/client/src/lib/kicad/apply-stackup-preset';
 import { emptyBoard, netIdFor } from '../../../packages/client/src/lib/kicad/board';
-import { drcReport, runDrcFull } from '../../../packages/client/src/lib/kicad/board-drc';
-import {
-  applyStackupPreset,
-  boardLayersForSetup,
-  boardStatistics,
-  connectivitySummary,
-  copperLayerId,
-  copperLayerNames,
-  defaultBoardDesignSetup,
-  defaultNetClass,
-  diffPairs,
-  effectiveClearanceMm,
-  formatLength,
-  netPatternMatches,
-  parseLengthMm,
-  parseStackup,
-  resolveNetClass,
-  serializeStackup,
-  stackupThicknessMm,
-  validateBoardDesignSetup,
-} from '../../../packages/client/src/lib/kicad/board-setup';
+import { boardLayersForSetup } from '../../../packages/client/src/lib/kicad/board-layers-for-setup';
+import { boardStatistics } from '../../../packages/client/src/lib/kicad/board-statistics';
+import { connectivitySummary } from '../../../packages/client/src/lib/kicad/connectivity-summary';
+import { copperLayerId } from '../../../packages/client/src/lib/kicad/copper-layer-id';
+import { copperLayerNames } from '../../../packages/client/src/lib/kicad/copper-layer-names';
+import { defaultBoardDesignSetup } from '../../../packages/client/src/lib/kicad/default-board-design-setup';
+import { defaultNetClass } from '../../../packages/client/src/lib/kicad/default-net-class';
+import { diffPairs } from '../../../packages/client/src/lib/kicad/diff-pairs';
+import { drcReport } from '../../../packages/client/src/lib/kicad/drc-report';
+import { effectiveClearanceMm } from '../../../packages/client/src/lib/kicad/effective-clearance-mm';
+import { formatLength } from '../../../packages/client/src/lib/kicad/format-length';
+import { netPatternMatches } from '../../../packages/client/src/lib/kicad/net-pattern-matches';
+import { parseLengthMm } from '../../../packages/client/src/lib/kicad/parse-length-mm';
+import { parseStackup } from '../../../packages/client/src/lib/kicad/parse-stackup';
+import { resolveNetClass } from '../../../packages/client/src/lib/kicad/resolve-net-class';
+import { runDrcFull } from '../../../packages/client/src/lib/kicad/run-drc-full';
+import { serializeStackup } from '../../../packages/client/src/lib/kicad/serialize-stackup';
+import { stackupThicknessMm } from '../../../packages/client/src/lib/kicad/stackup-thickness-mm';
+import { validateBoardDesignSetup } from '../../../packages/client/src/lib/kicad/validate-board-design-setup';
 
 describe('layers + stackup', () => {
   test('copper layer names/ids 1-32', () => {

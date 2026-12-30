@@ -1,28 +1,34 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { cn } from 'cn';
-import { allArtboardsBounds, zoomToFit } from '../functions/illustrator/artboard-view';
-import { normalizeDocument, solidPaint, type VectorDocument } from '../functions/illustrator/model';
-import { zoomToSelection } from '../functions/illustrator/selection-transform';
-import { activeArtboard } from '../functions/illustrator/structure';
-import { AppearanceStack, GraphicStylesPanel, SwatchesPanel } from './illustrator/AppearancePanel';
-import { BrushesPanel } from './illustrator/BrushesPanel';
-import { ColourPanel } from './illustrator/ColourPanel';
-import { DataPanel } from './illustrator/DataPanel';
-import { DrawingPanel } from './illustrator/DrawingPanel';
-import { EffectsPanel } from './illustrator/EffectsPanel';
-import { ExportPanel } from './illustrator/ExportPanel';
-import { FilePanel } from './illustrator/FilePanel';
-import { PaintPanel } from './illustrator/PaintPanel';
-import { PathOpsPanel } from './illustrator/PathOpsPanel';
-import { PrepressPanel } from './illustrator/PrepressPanel';
-import { SelectionPanel } from './illustrator/SelectionPanel';
-import { ShapesPanel } from './illustrator/ShapesPanel';
-import { StructurePanel } from './illustrator/StructurePanel';
-import { SymbolsPanel } from './illustrator/SymbolsPanel';
-import { TransparencyPanel } from './illustrator/TransparencyPanel';
-import { TypePanel } from './illustrator/TypePanel';
-import { ViewPanel } from './illustrator/ViewPanel';
-import { WorkspacePanel } from './illustrator/WorkspacePanel';
+import {
+  AppearanceStack,
+  GraphicStylesPanel,
+  SwatchesPanel,
+} from '@/components/illustrator/AppearancePanel';
+import { BrushesPanel } from '@/components/illustrator/BrushesPanel';
+import { ColourPanel } from '@/components/illustrator/ColourPanel';
+import { DataPanel } from '@/components/illustrator/DataPanel';
+import { DrawingPanel } from '@/components/illustrator/DrawingPanel';
+import { EffectsPanel } from '@/components/illustrator/EffectsPanel';
+import { ExportPanel } from '@/components/illustrator/ExportPanel';
+import { FilePanel } from '@/components/illustrator/FilePanel';
+import { PaintPanel } from '@/components/illustrator/PaintPanel';
+import { PathOpsPanel } from '@/components/illustrator/PathOpsPanel';
+import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
+import { SelectionPanel } from '@/components/illustrator/SelectionPanel';
+import { ShapesPanel } from '@/components/illustrator/ShapesPanel';
+import { StructurePanel } from '@/components/illustrator/StructurePanel';
+import { SymbolsPanel } from '@/components/illustrator/SymbolsPanel';
+import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
+import { TypePanel } from '@/components/illustrator/TypePanel';
+import { ViewPanel } from '@/components/illustrator/ViewPanel';
+import { WorkspacePanel } from '@/components/illustrator/WorkspacePanel';
+import { Button } from '@/components/ui/button';
+import { activeArtboard } from '@/lib/illustrator/active-artboard';
+import { allArtboardsBounds } from '@/lib/illustrator/all-artboards-bounds';
+import { normalizeDocument, solidPaint, type VectorDocument } from '@/lib/illustrator/model';
+import { zoomToFit } from '@/lib/illustrator/zoom-to-fit';
+import { zoomToSelection } from '@/lib/illustrator/zoom-to-selection';
 import type { IllustratorCtx } from './illustrator-toolbar';
 
 /** Right sidebar: tab strip, active panel and status footer.

@@ -5,15 +5,16 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { useId } from 'react';
-import { paintBaseColor } from '../../../functions/illustrator/appearance';
-import { WIDTH_PROFILES } from '../../../functions/illustrator/brushes';
-import {
-  contrastRatio,
-  type HarmonyRule,
-  hexToCmyk,
-  hexToHsb,
-  hexToLab,
-} from '../../../functions/illustrator/colour';
+import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { WIDTH_PROFILES } from '@/lib/illustrator/brushes';
+import type { HarmonyRule } from '@/lib/illustrator/colour';
+import { contrastRatio } from '@/lib/illustrator/colour-contrast-ratio';
+import { hexToCmyk } from '@/lib/illustrator/hex-to-cmyk';
+import { hexToHsb } from '@/lib/illustrator/hex-to-hsb';
+import { hexToLab } from '@/lib/illustrator/hex-to-lab';
 import {
   type AppearanceItem,
   type BlendMode,
@@ -21,7 +22,8 @@ import {
   type Swatch,
   solidPaint,
   type VectorDocument,
-} from '../../../functions/illustrator/model';
+} from '@/lib/illustrator/model';
+import { paintBaseColor } from '@/lib/illustrator/paint-base-color';
 import { GradientEditor } from '../GradientEditor';
 import { PatternEditor } from '../PatternEditor';
 

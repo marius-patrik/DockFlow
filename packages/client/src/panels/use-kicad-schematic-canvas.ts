@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
+import { cursorGeometry } from '@/lib/kicad/cursor-geometry';
 import { themeById } from '@/lib/kicad/customisation';
+import { displayReference } from '@/lib/kicad/display-reference';
+import { routeWire } from '@/lib/kicad/route-wire';
+import { rulerTicks } from '@/lib/kicad/ruler-ticks';
 import { placedPins, symbolDefFor } from '@/lib/kicad/schematic';
-import { cursorGeometry, rulerTicks, visibleGrid } from '@/lib/kicad/schematic-canvas';
-import { displayReference } from '@/lib/kicad/schematic-symbols';
-import { routeWire } from '@/lib/kicad/schematic-wiring';
 import { symbolGraphicsFor } from '@/lib/kicad/symbol-library';
+import { visibleGrid } from '@/lib/kicad/visible-grid';
 import type { KicadPanelState } from '@/panels/use-kicad-panel-state';
 
 export function useKicadSchematicCanvas(state: KicadPanelState) {

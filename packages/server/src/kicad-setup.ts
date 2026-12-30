@@ -5,48 +5,27 @@
  * MCP tools so agents configure boards exactly like the panel.
  */
 
+import { addStackupCopperLayer } from '@dockflow/client/lib/kicad/add-stackup-copper-layer';
+import { applyBoardTheme } from '@dockflow/client/lib/kicad/apply-board-theme';
+import { applyLayerPreset } from '@dockflow/client/lib/kicad/apply-layer-preset';
+import { applyStackupPreset } from '@dockflow/client/lib/kicad/apply-stackup-preset';
 import {
-  addStackupCopperLayer,
-  applyBoardTheme,
-  applyLayerPreset,
   BOARD_THEMES,
-  builtinLayerPresets,
   COPPER_FINISHES,
-  exportBoardTheme,
   GRID_PRESETS,
   MASK_COLOURS,
-  magneticSnap,
-  normalizeAppearance,
-  normalizeGrid,
-  parseBoardTheme,
-  removeStackupEntry,
-  resolveLayerDisplay,
   SILK_COLOURS,
-  saveLayerPreset,
-  themeColours,
-  updateStackupEntry,
 } from '@dockflow/client/lib/kicad/board-appearance';
-import { drcReport, runDrcFull } from '@dockflow/client/lib/kicad/board-drc';
+import { boardLayersForSetup } from '@dockflow/client/lib/kicad/board-layers-for-setup';
 import {
-  applyStackupPreset,
   type BoardDesignSetup,
-  boardLayersForSetup,
-  boardStatistics,
-  connectivitySummary,
-  copperLayerNames,
-  defaultBoardDesignSetup,
-  diffPairs,
-  effectiveClearanceMm,
-  formatLength,
-  parseLengthMm,
-  parseStackup,
-  resolveNetClass,
   STACKUP_PRESETS,
-  serializeStackup,
-  stackupThicknessMm,
   TECHNICAL_LAYERS,
-  validateBoardDesignSetup,
 } from '@dockflow/client/lib/kicad/board-setup';
+import { boardStatistics } from '@dockflow/client/lib/kicad/board-statistics';
+import { builtinLayerPresets } from '@dockflow/client/lib/kicad/builtin-layer-presets';
+import { connectivitySummary } from '@dockflow/client/lib/kicad/connectivity-summary';
+import { copperLayerNames } from '@dockflow/client/lib/kicad/copper-layer-names';
 import {
   boardRuleItems,
   CONDITION_FUNCTIONS,
@@ -59,19 +38,41 @@ import {
   resolveCustomConstraints,
   serializeCustomRules,
 } from '@dockflow/client/lib/kicad/custom-rules';
+import { defaultBoardDesignSetup } from '@dockflow/client/lib/kicad/default-board-design-setup';
+import { defaultDesignRuleSettings } from '@dockflow/client/lib/kicad/default-design-rule-settings';
 import {
-  defaultDesignRuleSettings,
-  designRuleSettingsReport,
   FALLBACK_DELAY_PS_PER_MM,
-  netDelayPs,
-  normalizeDesignRuleSettings,
-  resolveNetDisplay,
-  resolveTeardropSettings,
-  resolveTuningProfile,
-  resolveViaProtection,
   VIA_PROTECTION_FIELDS,
-  validateDesignRuleSettings,
 } from '@dockflow/client/lib/kicad/design-rule-settings';
+import { designRuleSettingsReport } from '@dockflow/client/lib/kicad/design-rule-settings-report';
+import { diffPairs } from '@dockflow/client/lib/kicad/diff-pairs';
+import { drcReport } from '@dockflow/client/lib/kicad/drc-report';
+import { effectiveClearanceMm } from '@dockflow/client/lib/kicad/effective-clearance-mm';
+import { exportBoardTheme } from '@dockflow/client/lib/kicad/export-board-theme';
+import { formatLength } from '@dockflow/client/lib/kicad/format-length';
+import { magneticSnap } from '@dockflow/client/lib/kicad/magnetic-snap';
+import { netDelayPs } from '@dockflow/client/lib/kicad/net-delay-ps';
+import { normalizeAppearance } from '@dockflow/client/lib/kicad/normalize-appearance';
+import { normalizeDesignRuleSettings } from '@dockflow/client/lib/kicad/normalize-design-rule-settings';
+import { normalizeGrid } from '@dockflow/client/lib/kicad/normalize-grid';
+import { parseBoardTheme } from '@dockflow/client/lib/kicad/parse-board-theme';
+import { parseLengthMm } from '@dockflow/client/lib/kicad/parse-length-mm';
+import { parseStackup } from '@dockflow/client/lib/kicad/parse-stackup';
+import { removeStackupEntry } from '@dockflow/client/lib/kicad/remove-stackup-entry';
+import { resolveLayerDisplay } from '@dockflow/client/lib/kicad/resolve-layer-display';
+import { resolveNetClass } from '@dockflow/client/lib/kicad/resolve-net-class';
+import { resolveNetDisplay } from '@dockflow/client/lib/kicad/resolve-net-display';
+import { resolveTeardropSettings } from '@dockflow/client/lib/kicad/resolve-teardrop-settings';
+import { resolveTuningProfile } from '@dockflow/client/lib/kicad/resolve-tuning-profile';
+import { resolveViaProtection } from '@dockflow/client/lib/kicad/resolve-via-protection';
+import { runDrcFull } from '@dockflow/client/lib/kicad/run-drc-full';
+import { saveLayerPreset } from '@dockflow/client/lib/kicad/save-layer-preset';
+import { serializeStackup } from '@dockflow/client/lib/kicad/serialize-stackup';
+import { stackupThicknessMm } from '@dockflow/client/lib/kicad/stackup-thickness-mm';
+import { themeColours } from '@dockflow/client/lib/kicad/theme-colours';
+import { updateStackupEntry } from '@dockflow/client/lib/kicad/update-stackup-entry';
+import { validateBoardDesignSetup } from '@dockflow/client/lib/kicad/validate-board-design-setup';
+import { validateDesignRuleSettings } from '@dockflow/client/lib/kicad/validate-design-rule-settings';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';

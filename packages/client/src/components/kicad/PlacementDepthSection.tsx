@@ -6,20 +6,19 @@ import { Input } from '@/components/ui/input';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { type Board, FOOTPRINT_LIBRARY, type FootprintInstance } from '@/lib/kicad/board';
-import { type BoardDesignSetup, resolveNetClass } from '@/lib/kicad/board-setup';
-import {
-  copyGroup,
-  courtyardHalos,
-  createGroup,
-  deleteGroup,
-  moveGroup,
-  ratsnestView,
-  rotateGroup,
-  setFootprintProperties,
-  setItemsLocked,
-  swapFootprint,
-  updateFootprintsFromLibrary,
-} from '@/lib/kicad/placement-depth';
+import type { BoardDesignSetup } from '@/lib/kicad/board-setup';
+import { copyGroup } from '@/lib/kicad/copy-group';
+import { courtyardHalos } from '@/lib/kicad/courtyard-halos';
+import { createGroup } from '@/lib/kicad/create-group';
+import { deleteGroup } from '@/lib/kicad/delete-group';
+import { moveGroup } from '@/lib/kicad/move-group';
+import { ratsnestView } from '@/lib/kicad/ratsnest-view';
+import { resolveNetClass } from '@/lib/kicad/resolve-net-class';
+import { rotateGroup } from '@/lib/kicad/rotate-group';
+import { setFootprintProperties } from '@/lib/kicad/set-footprint-properties';
+import { setItemsLocked } from '@/lib/kicad/set-items-locked';
+import { swapFootprint } from '@/lib/kicad/swap-footprint';
+import { updateFootprintsFromLibrary } from '@/lib/kicad/update-footprints-from-library';
 
 /**
  * Placement depth sidebar (slice 37): footprint properties/flags,

@@ -1,22 +1,16 @@
-import type { ToolbarAction } from '@dockflow/lib/toolbar';
-import {
-  defaultBlend,
-  defaultEnvelope,
-  defaultRepeat,
-  makeBlend,
-  makeEnvelope,
-  makeRepeat,
-  releaseEnvelope,
-  reverseBlend,
-} from '../../functions/illustrator/containers';
-import {
-  defaultEffect,
-  EFFECT_CATALOG,
-  EFFECT_LABELS,
-} from '../../functions/illustrator/effect-catalog';
-import { applyEffectToSelection } from '../../functions/illustrator/effects';
-import { expandAppearance } from '../../functions/illustrator/evaluate';
-import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
+import { applyEffectToSelection } from '@/lib/illustrator/apply-effect-to-selection';
+import { defaultBlend } from '@/lib/illustrator/default-blend';
+import { defaultEnvelope } from '@/lib/illustrator/default-envelope';
+import { defaultRepeat } from '@/lib/illustrator/default-repeat';
+import { defaultEffect, EFFECT_CATALOG, EFFECT_LABELS } from '@/lib/illustrator/effect-catalog';
+import { expandAppearance } from '@/lib/illustrator/evaluate';
+import { makeBlend } from '@/lib/illustrator/make-blend';
+import { makeEnvelope } from '@/lib/illustrator/make-envelope';
+import { makeRepeat } from '@/lib/illustrator/make-repeat';
+import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import { releaseEnvelope } from '@/lib/illustrator/release-envelope';
+import { reverseBlend } from '@/lib/illustrator/reverse-blend';
+import type { ToolbarAction } from '@/lib/toolbar';
 
 export interface EffectMenuContext {
   doc: VectorDocument;
