@@ -541,7 +541,19 @@ jobs:
   # shell, so the required set cannot drift from its tests.
   verify:
     name: Verify
-    needs: [changes, docs, static-tests, build, smoke-container, headless, typecheck, lint, format, dead-code]
+    needs:
+      [
+        changes,
+        docs,
+        static-tests,
+        build,
+        smoke-container,
+        headless,
+        typecheck,
+        lint,
+        format,
+        dead-code,
+      ]
     if: >-
       always() && !cancelled() &&
       ((github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/land-') || startsWith(github.head_ref, 'agent/batch-') || github.base_ref == 'main') && !github.event.pull_request.draft)
