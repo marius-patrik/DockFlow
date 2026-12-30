@@ -1,12 +1,14 @@
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { fireAndForget } from '@dockflow/lib/lib/caught-error/fire-and-forget';
 import {
   cloneAppearance,
   paintBaseColor,
   proxyPaint,
   setProxyPaint,
 } from '../functions/illustrator/appearance';
-import { defaultBlend, makeBlend } from '../functions/illustrator/containers';
+import {
+  defaultBlend,
+  makeBlend,
+} from '../functions/illustrator/containers';
 import {
   boundingBoxHit,
   directHitTest,
@@ -40,6 +42,7 @@ import {
   type VectorDocument,
 } from '../functions/illustrator/model';
 import { scissorsCut } from '../functions/illustrator/path-ops';
+import { resolveVectorCornerRadius } from '../functions/illustrator/resolve-vector-corner-radius';
 import {
   copyNodes,
   flattenNodes,
@@ -47,12 +50,15 @@ import {
   magicWand,
   pasteClipboard,
 } from '../functions/illustrator/selection';
-import { hitShapeWidget, type ShapeWidget } from '../functions/illustrator/shape-widgets';
+import {
+  hitShapeWidget,
+  type ShapeWidget,
+} from '../functions/illustrator/shape-widgets';
 import { duplicateArtboard } from '../functions/illustrator/structure';
 import { applySymbolismTool } from '../functions/illustrator/symbols';
+import { promptText } from '@dockflow/lib/lib/prompt/prompt-text';
 import type { useIllustratorFinish } from './illustrator-finish';
 import { hitNode } from './illustrator-state';
-
 /** Canvas pointer-down tool dispatch.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour
  * is unchanged, stages chain via ReturnType. */
@@ -100,6 +106,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
     editGroup,
     addText,
     addTextOnPath,
+    vectorPrefs,
   } = prev;
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
@@ -706,7 +713,7 @@ export function useIllustratorPointerDown(prev: ReturnType<typeof useIllustrator
         shapeSpec: {
           kind: ToolKind[tool] ?? 'rectangle',
           sides: tool === 'star' ? 5 : 6,
-          cornerRadius: 16,
+          cornerRadius: resolveVectorCornerRadius(vectorPrefs),
         },
         lastPoint: point,
       };

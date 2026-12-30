@@ -1,10 +1,18 @@
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
-import { paintBaseColor, proxyPaint, setProxyPaint } from '../functions/illustrator/appearance';
+import {
+  paintBaseColor,
+  proxyPaint,
+  setProxyPaint,
+} from '../functions/illustrator/appearance';
 import { makeClippingMask } from '../functions/illustrator/masks';
 import { defaultAppearance } from '../functions/illustrator/model';
-import { transformNode, translateMatrix } from '../functions/illustrator/path-ops';
+import {
+  transformNode,
+  translateMatrix,
+} from '../functions/illustrator/path-ops';
 import { nudgeDistance } from '../functions/illustrator/preferences';
+import { resolveVectorToolTip } from '../functions/illustrator/resolve-vector-tool-tip';
 import {
   copyNodes,
   cutNodes,
@@ -17,12 +25,14 @@ import {
 } from '../functions/illustrator/selection';
 import { applyTransformSpec } from '../functions/illustrator/selection-transform';
 import { arrowAdjustShape } from '../functions/illustrator/shapes';
-import { groupNodes, ungroupNode } from '../functions/illustrator/structure';
+import {
+  groupNodes,
+  ungroupNode,
+} from '../functions/illustrator/structure';
 import { IllustratorCanvas } from './illustrator-canvas';
 import { IllustratorSidebar } from './illustrator-sidebar';
 import { TOOLS } from './illustrator-state';
 import type { IllustratorCtx } from './illustrator-toolbar';
-
 /** Panel root: keyboard shortcuts and the tool palette column.
  * Split from IllustratorPanel.tsx (ratchet god-file split). */
 export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
@@ -266,7 +276,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
         aria-label="Tools"
       >
         {TOOLS.map((t) => (
-          <Tip key={t.id} content={`${t.label} (${t.shortcut})`}>
+          <Tip key={t.id} content={resolveVectorToolTip(vectorPrefs, t.label, t.shortcut)}>
             <Button
               variant={tool === t.id ? 'default' : 'ghost'}
               size="sm"
@@ -280,7 +290,9 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
           </Tip>
         ))}
         <div className="relative mt-3 h-12 w-10 shrink-0">
-          <Tip content="Stroke (Alt-click a swatch applies here)">
+          <Tip
+            content={resolveVectorToolTip(vectorPrefs, 'Stroke', 'Alt-click a swatch applies here')}
+          >
             <Button
               variant="plain"
               size="none"
@@ -296,7 +308,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
               onClick={() => setSidebarTab('appearance')}
             />
           </Tip>
-          <Tip content="Fill">
+          <Tip content={resolveVectorToolTip(vectorPrefs, 'Fill')}>
             <Button
               variant="plain"
               size="none"
@@ -313,7 +325,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
             />
           </Tip>
         </div>
-        <Tip content="Swap fill and stroke (X)">
+        <Tip content={resolveVectorToolTip(vectorPrefs, 'Swap fill and stroke', 'X')}>
           <Button
             size="sm"
             variant="ghost"
@@ -323,7 +335,7 @@ export function IllustratorView({ ctx }: { ctx: IllustratorCtx }) {
             ⇄
           </Button>
         </Tip>
-        <Tip content="Default fill/stroke (D)">
+        <Tip content={resolveVectorToolTip(vectorPrefs, 'Default fill/stroke', 'D')}>
           <Button
             size="sm"
             variant="ghost"
