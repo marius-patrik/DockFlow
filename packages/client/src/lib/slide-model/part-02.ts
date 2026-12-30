@@ -193,7 +193,28 @@ export const slideMasterTextStyleSchema = z.object({
   italic: z.boolean().default(false),
   listType: z.enum(['none', 'bullet', 'number']).default('bullet'),
   bulletChar: z.string().max(8).default('•'),
+  /** Empty = follow text colour. Mirrors the shape list fields (§2.4). */
+  bulletColor: z.string().max(32).default(''),
+  bulletSizePct: z.number().min(25).max(400).default(100),
+  bulletIndentIn: z.number().min(0).max(2).default(0.25),
+  numberStyle: z
+    .enum([
+      'decimalPeriod',
+      'decimalParen',
+      'decimalParenBoth',
+      'lowerAlphaPeriod',
+      'upperAlphaPeriod',
+      'lowerRomanPeriod',
+      'upperRomanPeriod',
+      'lowerAlphaParen',
+      'upperAlphaParen',
+      'lowerRomanParen',
+      'upperRomanParen',
+    ])
+    .default('decimalPeriod'),
+  numberStart: z.number().int().min(0).max(9999).default(1),
 });
+export type SlideMasterTextStyle = z.infer<typeof slideMasterTextStyleSchema>;
 
 /** Set-as-default style captured from a shape (text box / shape / line). */
 export const slideDefaultStyleSchema = z.object({
