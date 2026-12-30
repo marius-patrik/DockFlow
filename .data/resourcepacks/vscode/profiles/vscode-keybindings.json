@@ -113,7 +113,21 @@
       "editor.action.smartSelect.expand": "alt+shift+arrowright",
       "editor.action.smartSelect.shrink": "alt+shift+arrowleft",
       "expandLineSelection": "mod+l",
-      "cursorUndo": "mod+u"
+      "cursorUndo": "mod+u",
+      "editor.action.nextMatchFindAction": "f3",
+      "editor.action.previousMatchFindAction": "shift+f3",
+      "editor.action.nextSelectionMatchFindAction": "mod+f3",
+      "editor.action.previousSelectionMatchFindAction": "mod+shift+f3",
+      "editor.action.refactor": "mod+shift+r",
+      "editor.action.toggleTabFocusMode": "mod+m",
+      "editor.action.inlineSuggest.trigger": "alt+\\",
+      "editor.foldAllBlockComments": "mod+k mod+/",
+      "editor.foldAllMarkerRegions": "mod+k mod+8",
+      "editor.unfoldAllMarkerRegions": "mod+k mod+9",
+      "scrollLineUp": "mod+arrowup",
+      "scrollLineDown": "mod+arrowdown",
+      "scrollPageUp": "alt+pageup",
+      "scrollPageDown": "alt+pagedown"
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -122,7 +136,15 @@
       "editor.action.smartSelect.expand": "editorTextFocus",
       "editor.action.smartSelect.shrink": "editorTextFocus",
       "expandLineSelection": "editorTextFocus",
-      "cursorUndo": "editorTextFocus"
+      "cursorUndo": "editorTextFocus",
+      "editor.action.nextMatchFindAction": "editorTextFocus",
+      "editor.action.previousMatchFindAction": "editorTextFocus",
+      "editor.action.refactor": "editorTextFocus",
+      "editor.action.toggleTabFocusMode": "editorTextFocus",
+      "scrollLineUp": "editorTextFocus",
+      "scrollLineDown": "editorTextFocus",
+      "scrollPageUp": "editorTextFocus",
+      "scrollPageDown": "editorTextFocus"
     }
   }
 }

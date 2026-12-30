@@ -53,28 +53,23 @@ export const EDITOR_ACTION_COMMANDS: ReadonlyArray<readonly [string, string]> = 
   // listing it here too would double-register the command id.
   ['editor.action.gotoLine', 'Go to line'],
   ['editor.action.quickOutline', 'Go to symbol in editor'],
-  // next27: bracket/comment/fold/cursor/selection long tail. Ids are
-  // Monaco's own (folding lives under editor.fold*, line selection and
-  // cursor undo under bare expandLineSelection/cursorUndo).
-  ['editor.action.jumpToBracket', 'Go to bracket'],
-  ['editor.action.addCommentLine', 'Add line comment'],
-  ['editor.action.removeCommentLine', 'Remove line comment'],
-  ['editor.foldAll', 'Fold all'],
-  ['editor.unfoldAll', 'Unfold all'],
-  ['editor.toggleFold', 'Toggle fold'],
-  ['editor.foldRecursively', 'Fold recursively'],
-  ['editor.unfoldRecursively', 'Unfold recursively'],
-  ['editor.action.insertCursorAtEndOfEachLineSelected', 'Add cursors to line ends'],
-  ['editor.action.changeAll', 'Change all occurrences'],
-  ['editor.action.moveSelectionToNextFindMatch', 'Move selection to next find match'],
-  ['editor.action.revealDefinitionAside', 'Open definition to the side'],
-  ['editor.action.goToImplementation', 'Go to implementation'],
-  ['editor.action.marker.nextInFiles', 'Go to next problem in files'],
-  ['editor.action.marker.prevInFiles', 'Go to previous problem in files'],
-  ['editor.action.smartSelect.expand', 'Expand selection'],
-  ['editor.action.smartSelect.shrink', 'Shrink selection'],
-  ['expandLineSelection', 'Expand line selection'],
-  ['cursorUndo', 'Cursor undo'],
+  // next29: find-match/refactor/tab-focus/inline-suggest/fold-region/
+  // scroll long tail. Ids are Monaco's own (fold regions live under
+  // editor.foldAll*, scrolling under bare scrollLine*/scrollPage*).
+  ['editor.action.nextMatchFindAction', 'Find next'],
+  ['editor.action.previousMatchFindAction', 'Find previous'],
+  ['editor.action.nextSelectionMatchFindAction', 'Find next selection'],
+  ['editor.action.previousSelectionMatchFindAction', 'Find previous selection'],
+  ['editor.action.refactor', 'Refactor'],
+  ['editor.action.toggleTabFocusMode', 'Toggle tab key moves focus'],
+  ['editor.action.inlineSuggest.trigger', 'Trigger inline suggestion'],
+  ['editor.foldAllBlockComments', 'Fold all block comments'],
+  ['editor.foldAllMarkerRegions', 'Fold all regions'],
+  ['editor.unfoldAllMarkerRegions', 'Unfold all regions'],
+  ['scrollLineUp', 'Scroll line up'],
+  ['scrollLineDown', 'Scroll line down'],
+  ['scrollPageUp', 'Scroll page up'],
+  ['scrollPageDown', 'Scroll page down'],
 ];
 
 const runners = new Map<string, EditorActionRunner>();
