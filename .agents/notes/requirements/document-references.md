@@ -60,6 +60,18 @@ document state, mirror, and export paths that already exist:
   below notes that continue); DOCX special-note entries (id -1/0/1)
   round-trip including deleted separators; bridge into `NoteOptions`
   for render/export consumers. Bar editing UI consumes the model.
+- Footnote/endnote options per kind (`note-options.ts`): kind-valid
+  locations (footnote page-bottom/below-text, endnote
+  end-of-section/end-of-document), layout columns 1–4 or
+  match-section, number format, start-at, restart
+  continuous/each-section (footnotes also each-page); strict dialog
+  edits with whole-document/this-section scope and named refusals;
+  numbering assignment honouring restart boundaries (missing boundary
+  data named, numbering continues) and custom marks excluded from the
+  sequence; bridge to the legacy combined `NoteOptions` with named
+  coercions/losses; OOXML sectPr `footnotePr`/`endnotePr`
+  serialise/parse round-trip (layout columns have no notePr
+  representation and are a named loss).
 - Caption numbering incl. chapter prefix, table-of-figures entries.
 - Cross-reference to caption: `captionCrossReferenceTargets` +
   `collectAllCrossReferenceTargets` (merged with links.ts targets in
