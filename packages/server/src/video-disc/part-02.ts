@@ -18,6 +18,7 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { getAuth } from '../auth';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
+import { fetchUpstream } from '../fetch-upstream';
 import { hasHostAccess } from '../host-access';
 import { hostProcedure, protectedProcedure } from '../procedure';
 import { resolveWorkspacePath } from '../workspace-path';
@@ -304,11 +305,11 @@ export const videoDiscProcedures = {
     const offsets = starts.map((s) => Math.round((s + 2) * 75)).join('+');
     const query = `cddb+query+${discId}+${starts.length}+${offsets}+${Math.round(totalSec + 2)}`;
     try {
-      const response = await fetch(
+      const response = await fetchUpstream(
         `https://gnudb.gnudb.org/~cddb/cddb.cgi?cmd=${query}&hello=dockflow+localhost+dockflow+1.0&proto=6`,
-        { signal: AbortSignal.timeout(8000) },
+        { timeoutMs: 8000, maxBytes: 256 * 1024 },
       );
-      const text = (await response.text()).slice(0, 4000);
+      const text = new TextDecoder().decode(response.body).slice(0, 4000);
       const first = text.split('\n')[0] ?? '';
       const matches = text
         .split('\n')

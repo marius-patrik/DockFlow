@@ -13,15 +13,27 @@ Status: implemented. This file is the module contract code links to; parity stat
   by the one SSRF guard (`assertUpstreamUrlAllowed`,
   `packages/server/src/upstream-url.ts`), response body read via `readBodyWithCap`,
   declared `content-length` over cap refused before reading, timeout +
-  caller `AbortSignal` honoured.
+  caller `AbortSignal` honoured. `followRedirects: false` returns the
+  redirect response itself (status, `location` header, capped body) for
+  `latest`-Location resolution without downloading the target.
+  `fetchUpstreamStream(url, options)` shares the same core and hands
+  the body stream to the caller (radio/podcast proxies, episode
+  download); its `timeoutMs`/`signal` bound the whole transfer, so
+  unbounded streams pass only the caller's signal. No other server
+  source fetches directly — bare `fetch(`, `Bun.fetch`,
+  `http(s).get/request` and third-party HTTP clients are held at zero
+  outside the fetcher by `.dev/tests/unit/upstream-fetch-gate.test.ts`.
 - Redirect credential policy: `Authorization`, `Cookie` and embedded URL
   credentials are sent only to the origin they were issued for. A hop that
   changes origin — or downgrades https→http — drops them. Same-origin hops
   keep them. Fixed-host API calls (provider APIs, GitHub identity, HIBP,
-  LiteLLM models) go through the same fetcher with public-only SSRF policy
-  where the host is public; the loopback LiteLLM gateway keeps a plain
-  fetch with the same redirect policy via `redirect: 'manual'` handling in
-  the shared fetcher's `allowLoopback` policy.
+  LiteLLM models, the Tailscale binary download, the gnudb CDDB lookup,
+  the GitHub social-preview image) go through the same fetcher with
+  public-only SSRF policy where the host is public; LAN/loopback
+  surfaces (webhook hooks, DLNA/SOAP renderers, host-gated stream
+  sources, a loopback gateway) use the shared fetcher's
+  `allowPrivateNetwork`/`allowLoopback` policy, with metadata and
+  link-local blocked under every policy.
 - SSRF guard classifies every embedded-IPv4 IPv6 form by its embedded
   address: IPv4-mapped, IPv4-compatible (`::a.b.c.d`), NAT64
   (`64:ff9b::/96` and local-use `64:ff9b:1::/48`), 6to4 (`2002::/16`),
@@ -51,3 +63,6 @@ Status: implemented. This file is the module contract code links to; parity stat
 credential stripping (cross-origin, downgrade, same-origin keep), SSRF
 embedded-IPv4 table under each policy, request-body cap, base64 cap,
 clipboard combined cap, ACP limit clamp.
+`.dev/tests/unit/upstream-fetch-gate.test.ts`: direct-fetch scanner over
+server source, `followRedirects: false` vs default-follow behaviour and
+the body cap, against a real local server.
