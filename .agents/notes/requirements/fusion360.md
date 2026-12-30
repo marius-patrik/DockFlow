@@ -549,9 +549,9 @@
 ### Motion and analysis
 
 - [ ] Drag component with joints solving live (partial: joint drive slider recomputes live; viewport drag pending)
-- [ ] Motion study: joint positions keyframed over time
+- [ ] Motion study: joint positions keyframed over time (engine `cad.bodies.motionStudy*` — per-joint keyframe tracks, storyboard easing, joint-limit validation with named refusals, sample/apply poses the design; viewport keyframe editing pending)
 - [x] Motion link: ratio coupling between two joints (gear/belt relation)
-- [ ] Animate model: play joint motion, loop, speed control
+- [ ] Animate model: play joint motion, loop, speed control (playback clock `cad.bodies.motionPlayback` — elapsed × speed, once/loop/ping-pong, cycle + direction, frame times; viewport play controls pending)
 - [x] Interference check: all-pairs or selected, overlap volume reported
 - [x] Clearance check: minimum gap below threshold flagged
 - [ ] Section view through assembly (§2)
