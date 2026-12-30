@@ -335,7 +335,6 @@ settings:
     cursorLineStartSelect: editorTextFocus
     editor.action.quickCommand: editorTextFocus
 
-
     cursorLineEndSelect: mod+shift+e
     lineBreakInsert: mod+o
     editor.action.joinLines: mod+j
@@ -346,10 +345,8 @@ settings:
     editor.action.joinLines: editorTextFocus
     editor.action.transposeLetters: editorTextFocus
 
-
     editor.action.gotoLine: mod+g
     editor.action.quickOutline: mod+shift+o
   keybindings.whenClauses:
     editor.action.gotoLine: editorTextFocus
     editor.action.quickOutline: editorTextFocus
-
