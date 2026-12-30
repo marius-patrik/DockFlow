@@ -212,13 +212,13 @@ export function MusicQueueView({
               variant="plain"
               size="none"
               type="button"
-              className="min-w-0 flex-1 text-left"
+              className="min-w-0 flex-1 text-start"
               onClick={() => onPlayItem(index, item)}
             >
               <span className="block truncate text-sm">
                 {item.title}
                 {prefs.showOriginBadges && item.origin === 'queued' && (
-                  <span className="ml-2 rounded-full border px-1.5 py-0.5 text-mini font-normal text-muted-foreground">
+                  <span className="ms-2 rounded-full border px-1.5 py-0.5 text-mini font-normal text-muted-foreground">
                     {t('music.queueQueuedBadge')}
                   </span>
                 )}

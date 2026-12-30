@@ -125,10 +125,20 @@ describe('ON CONFLICT predicates repeat partial-unique predicates (§11)', () =>
   }
 
   test('partial uniques are inventoried from the live schema', () => {
-    expect(partialUniques.map((entry) => entry.name).sort()).toContain(
+    expect(partialUniques.map((entry) => entry.name).sort()).toEqual([
+      'chat_messages_sender_client_idx',
+      'jobs_dedupe_active_idx',
+      'music_stations_user_source_external_unique',
+      'node_comments_source_key_idx',
+      'node_shares_live_user_idx',
+      'node_shares_live_workspace_idx',
       'nodes_live_parent_lower_name_idx',
-    );
-    expect(partialUniques.length).toBeGreaterThan(5);
+      'plugin_scope_state_account_idx',
+      'plugin_scope_state_install_idx',
+      'tags_live_workspace_name_idx',
+      'workspaces_owner_slug_idx',
+      'workspaces_personal_owner_idx',
+    ]);
   });
 
   test('drizzle onConflict targets on partial uniques carry targetWhere', () => {

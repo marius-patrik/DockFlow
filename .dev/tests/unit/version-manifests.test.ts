@@ -36,7 +36,10 @@ describe('one version scheme across every manifest', () => {
       'apps/tui/Cargo.toml',
       'package.json',
       'packages/client/package.json',
+      'packages/core/package.json',
+      'packages/framework/package.json',
       'packages/lib/package.json',
+      'packages/sdk/package.json',
       'packages/server/package.json',
     ]);
     const stamped = new Set(Object.values(versions));
@@ -45,13 +48,13 @@ describe('one version scheme across every manifest', () => {
     // Parts sum to a real commit count, and bun.lock records the same
     // workspace versions so frozen installs stay green.
     expect(commitCountFromVersion(version)).toBeGreaterThan(0);
-    const lock = readFileSync(path.join(repoRoot, 'bun.lock'), 'utf8');
-    const lockVersions = [
-      ...lock.matchAll(
-        /"packages\/[^"]+": \{\s*\n\s*"name": "[^"]+",\s*\n\s*"version": "([^"]*)"/g,
-      ),
-    ].map((match) => match[1]);
-    expect(lockVersions).toEqual([version, version, version]);
+    const lock = JSON.parse(
+      readFileSync(path.join(repoRoot, 'bun.lock'), 'utf8').replace(/,\s*([}\]])/g, '$1'),
+    ) as { workspaces: Record<string, { name?: string; version?: string }> };
+    const lockVersions = Object.entries(lock.workspaces)
+      .filter(([workspace]) => workspace.startsWith('packages/'))
+      .map(([, entry]) => entry.version);
+    expect(lockVersions).toEqual([version, version, version, version, version, version]);
   });
 
   test('stamp discovers new packages/apps and rewrites every manifest + bun.lock', () => {
@@ -80,10 +83,13 @@ describe('one version scheme across every manifest', () => {
     expect(stamped).toContain('bun.lock');
     expect(new Set(Object.values(manifestVersions(root)))).toEqual(new Set(['3.6340.4']));
     // Dependency versions are not the package version and stay put.
-    const cargo = readFileSync(path.join(root, 'apps/newapp/Cargo.toml'), 'utf8');
-    const dependencies = cargo.slice(cargo.indexOf('[dependencies]'));
-    const clapVersion = dependencies.match(/^clap = \{ version = "([^"]*)" \}$/m)?.[1];
-    expect(clapVersion).toBe('4');
+    const cargoLines = readFileSync(path.join(root, 'apps/newapp/Cargo.toml'), 'utf8')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    expect(cargoLines.slice(cargoLines.indexOf('[dependencies]') + 1)).toEqual([
+      'clap = { version = "4" }',
+    ]);
     const lock = JSON.parse(
       readFileSync(path.join(root, 'bun.lock'), 'utf8').replace(/,\s*([}\]])/g, '$1'),
     ) as { workspaces: Record<string, { version: string }> };

@@ -35,7 +35,7 @@ export function TableView({ shape, accent }: { shape: SlideShape; accent: string
                 return (
                   <Tag
                     key={key}
-                    className="border border-border px-2 py-1 text-left align-middle"
+                    className="border border-border px-2 py-1 text-start align-middle"
                     style={{
                       background: header
                         ? accent

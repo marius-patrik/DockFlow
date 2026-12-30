@@ -18,6 +18,7 @@ import {
 import { assembleSettingsObject } from '../../../packages/server/src/settings-rows/assemble-settings-object';
 import { diffSettingsObject } from '../../../packages/server/src/settings-rows/diff-settings-object';
 import { SETTINGS_VERSION_KEY } from '../../../packages/server/src/settings-rows/settings-version-key';
+import { parseSqlStatements } from './sql-statements';
 
 /**
  * Settings/layouts named rows (database.md §1, PLAN rows 20+21,
@@ -83,8 +84,13 @@ describe('settings/layouts schema shape (§1)', () => {
   test('row 21 sharing tables exist once and 0057 does not recreate them', () => {
     expect(getTableConfig(nodeShares).name).toBe('node_shares');
     expect(getTableConfig(shareLinks).name).toBe('share_links');
-    expect(migration).not.toContain('CREATE TABLE "node_shares"');
-    expect(migration).not.toContain('CREATE TABLE "share_links"');
+    // Exact CREATE TABLE set for 0068: the sharing tables landed in
+    // 0052 and are not recreated here.
+    const createdTables = parseSqlStatements(migration).flatMap((statement) => {
+      const match = /^CREATE TABLE "([^"]+)"/.exec(statement);
+      return match?.[1] ? [match[1]] : [];
+    });
+    expect(createdTables).toEqual(['user_settings_rows', 'workspace_settings']);
   });
 });
 
@@ -133,15 +139,34 @@ describe('migration 0068 carries transform + RLS verbatim', () => {
     expect(migration.split(SETTINGS_LAYOUTS_TRANSFORM_SQL.trim())).toHaveLength(2);
     expect(migration.split(WORKSPACE_SETTINGS_RLS_SQL.trim())).toHaveLength(2);
     expect(migration.split('-- data-migration:')).toHaveLength(2);
-    for (const policy of WORKSPACE_SETTINGS_RLS_POLICIES) {
-      expect(WORKSPACE_SETTINGS_RLS_SQL).toContain(policy);
-    }
+    const createdPolicies = Array.from(
+      WORKSPACE_SETTINGS_RLS_SQL.matchAll(/create policy (\w+) on/g),
+      (match) => match[1],
+    );
+    expect(createdPolicies).toEqual([...WORKSPACE_SETTINGS_RLS_POLICIES]);
   });
 
   test('transform explodes the blob, seeds the sentinel, names the Default layout', () => {
-    expect(SETTINGS_LAYOUTS_TRANSFORM_SQL).toContain('jsonb_each(s."data")');
-    expect(SETTINGS_LAYOUTS_TRANSFORM_SQL).toContain(SETTINGS_VERSION_KEY);
-    expect(SETTINGS_LAYOUTS_TRANSFORM_SQL).toContain('"name" = \'Default\'');
-    expect(SETTINGS_LAYOUTS_TRANSFORM_SQL).toContain('layouts_user_name_lower_idx');
+    const statements = parseSqlStatements(SETTINGS_LAYOUTS_TRANSFORM_SQL);
+    expect(statements).toContain(
+      'INSERT INTO "user_settings_rows" ("user_id", "key", "value", "schema_version", "version", "updated_at") ' +
+        'SELECT s."user_id", entry."key", entry."value", s."schema_version", s."version", s."updated_at" ' +
+        'FROM "user_settings" s, jsonb_each(s."data") AS entry ' +
+        `WHERE jsonb_typeof(s."data") = 'object' AND entry."key" <> '${SETTINGS_VERSION_KEY}'`,
+    );
+    expect(statements).toContain(
+      'INSERT INTO "user_settings_rows" ("user_id", "key", "value", "schema_version", "version", "updated_at") ' +
+        `SELECT "user_id", '${SETTINGS_VERSION_KEY}', to_jsonb("version"), "schema_version", "version", "updated_at" ` +
+        'FROM "user_settings"',
+    );
+    const layoutBackfill = statements.find((statement) =>
+      statement.startsWith('UPDATE "layouts" SET'),
+    );
+    expect(
+      Array.from((layoutBackfill ?? '').matchAll(/"name" = '([^']+)'/g), (match) => match[1]),
+    ).toEqual([DEFAULT_LAYOUT_NAME]);
+    expect(statements).toContain(
+      'CREATE UNIQUE INDEX "layouts_user_name_lower_idx" ON "layouts" USING btree ("user_id", lower("name"))',
+    );
   });
 });

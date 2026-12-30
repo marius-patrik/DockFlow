@@ -1,6 +1,7 @@
-import { type OutboxEvent, outboxEvents } from './db/audit-schema';
 import { and, asc, eq, gt } from 'drizzle-orm';
+import { type OutboxEvent, outboxEvents } from './db/audit-schema';
 import type { Db } from './outbox-relay';
+import { withSystemActor, withWorkspace } from './workspace-rls';
 
 /**
  * Reconnect catch-up: events after `afterId` in id order, keyset
@@ -23,12 +24,11 @@ export async function listOutboxAfter(
   const scope = input.userId
     ? and(gt(outboxEvents.id, input.afterId), eq(outboxEvents.userId, input.userId))
     : gt(outboxEvents.id, input.afterId);
-  const events = await db
-    .select()
-    .from(outboxEvents)
-    .where(scope)
-    .orderBy(asc(outboxEvents.id))
-    .limit(limit);
+  const read = (tx: Pick<Db, 'select'>) =>
+    tx.select().from(outboxEvents).where(scope).orderBy(asc(outboxEvents.id)).limit(limit);
+  const events = input.userId
+    ? await withWorkspace(db, { userId: input.userId }, read)
+    : await withSystemActor(db, read);
   const last = events[events.length - 1];
   return { events, nextCursor: events.length === limit && last ? last.id : null };
 }

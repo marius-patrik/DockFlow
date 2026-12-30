@@ -2,11 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { nodeComments, nodeTags, tags } from '../../../packages/server/src/db/schema';
 import {
   NODE_COMMENTS_TAGS_RLS_POLICIES,
   NODE_COMMENTS_TAGS_RLS_SQL,
 } from '../../../packages/server/src/db/node-comments-tags-rls-sql';
+import { nodeComments, nodeTags, tags } from '../../../packages/server/src/db/schema';
 import {
   combineNodeCapabilities,
   nodeCapabilityAllows,
@@ -33,6 +33,23 @@ const migration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0067_node-comments-tags.sql'),
   'utf8',
 );
+const parsedPolicies = (sql: string) =>
+  [...sql.matchAll(/create policy (\w+)/gi)].map((match) => match[1]!);
+const parsedTables = (sql: string) =>
+  [...sql.matchAll(/CREATE TABLE "(\w+)"/g)].map((match) => match[1]!);
+const parsedForeignKeys = (sql: string) =>
+  [
+    ...sql.matchAll(
+      /ADD CONSTRAINT "([^"]+)" FOREIGN KEY \("([^"]+)"\) REFERENCES "([^"]+)"\."([^"]+)"\("([^"]+)"\) ON DELETE (cascade|set null|set default|restrict|no action)/g,
+    ),
+  ].map((match) => ({
+    name: match[1],
+    column: match[2],
+    referencedSchema: match[3],
+    referencedTable: match[4],
+    referencedColumn: match[5],
+    onDelete: match[6],
+  }));
 
 describe('single node permission check (§1)', () => {
   test('workspace roles map to capabilities', () => {
@@ -122,22 +139,34 @@ describe('node comments/tags schema shape (§1)', () => {
 describe('migration 0067 carries RLS verbatim', () => {
   test('all eight RLS policies ride the migration and the module', () => {
     expect(NODE_COMMENTS_TAGS_RLS_POLICIES).toHaveLength(8);
-    for (const policy of NODE_COMMENTS_TAGS_RLS_POLICIES) {
-      expect(NODE_COMMENTS_TAGS_RLS_SQL).toContain(policy);
-      expect(migration).toContain(policy);
-    }
-    expect(migration).toContain(NODE_COMMENTS_TAGS_RLS_SQL.trim());
+    expect(parsedPolicies(NODE_COMMENTS_TAGS_RLS_SQL)).toEqual([
+      ...NODE_COMMENTS_TAGS_RLS_POLICIES,
+    ]);
+    expect(
+      parsedPolicies(migration).filter((policy) =>
+        NODE_COMMENTS_TAGS_RLS_POLICIES.includes(policy),
+      ),
+    ).toEqual([...NODE_COMMENTS_TAGS_RLS_POLICIES]);
+    expect(migration.split(NODE_COMMENTS_TAGS_RLS_SQL.trim())).toHaveLength(2);
   });
 
   test('migration creates the three tables FKd to nodes', () => {
-    expect(migration).toContain('CREATE TABLE "node_comments"');
-    expect(migration).toContain('CREATE TABLE "tags"');
-    expect(migration).toContain('CREATE TABLE "node_tags"');
-    expect(migration).toContain(
-      '"node_comments_node_id_nodes_id_fk" FOREIGN KEY ("node_id") REFERENCES "app"."nodes"("id") ON DELETE cascade',
-    );
-    expect(migration).toContain(
-      '"node_tags_node_id_nodes_id_fk" FOREIGN KEY ("node_id") REFERENCES "app"."nodes"("id") ON DELETE cascade',
-    );
+    expect(parsedTables(migration).sort()).toEqual(['node_comments', 'node_tags', 'tags']);
+    expect(parsedForeignKeys(migration)).toContainEqual({
+      name: 'node_comments_node_id_nodes_id_fk',
+      column: 'node_id',
+      referencedSchema: 'app',
+      referencedTable: 'nodes',
+      referencedColumn: 'id',
+      onDelete: 'cascade',
+    });
+    expect(parsedForeignKeys(migration)).toContainEqual({
+      name: 'node_tags_node_id_nodes_id_fk',
+      column: 'node_id',
+      referencedSchema: 'app',
+      referencedTable: 'nodes',
+      referencedColumn: 'id',
+      onDelete: 'cascade',
+    });
   });
 });

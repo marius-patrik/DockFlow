@@ -36,7 +36,7 @@ export function PendingDeployments({ fullName, runId }: { fullName: string; runI
           <span className="min-w-0 flex-1 truncate">
             {item.environmentName}
             {item.waitTimer > 0 ? (
-              <span className="ml-2 text-xs text-muted-foreground">
+              <span className="ms-2 text-xs text-muted-foreground">
                 {t('repository.actions.waitTimer', { minutes: item.waitTimer })}
               </span>
             ) : null}

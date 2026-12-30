@@ -109,7 +109,7 @@ describe('blob store (DB-8)', () => {
         '..',
         '..',
         'packages',
-        'client',
+        'server',
         'src',
         'db',
         'blob-schema.ts',

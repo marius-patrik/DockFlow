@@ -76,7 +76,7 @@ export function CodeSearchBox({
                 size="default"
                 key={`${item.repoFullName}:${item.path}:${item.sha}`}
                 type="button"
-                className="grid gap-0.5 rounded-md px-2 py-1.5 text-left hover:bg-accent"
+                className="grid gap-0.5 rounded-md px-2 py-1.5 text-start hover:bg-accent"
                 onClick={() =>
                   navigate({
                     kind: 'file',

@@ -19,7 +19,7 @@ export function MusicSmartPlaylistTemplates({
           key={template.id}
           type="button"
           onClick={() => onCreate(template.id, template.name)}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
+          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-muted"
         >
           <Sparkles className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{template.name}</span>

@@ -15,7 +15,7 @@ export const generatedServerPlugins: readonly GeneratedPluginEntry[] = [
     inject: [],
     provides: [],
     permissions: ["db:settings"],
-    load: () => import("../../../plugins/appearance/functions/plugin-entry"),
+    load: () => import("@dockflow/plugin-appearance/functions/plugin-entry"),
   },
   {
     id: "browser",
@@ -24,7 +24,7 @@ export const generatedServerPlugins: readonly GeneratedPluginEntry[] = [
     inject: [],
     provides: [],
     permissions: ["db:browser"],
-    load: () => import("../../../plugins/browser/functions/plugin-entry"),
+    load: () => import("@dockflow/plugin-browser/functions/plugin-entry"),
   },
   {
     id: "code",
@@ -33,7 +33,7 @@ export const generatedServerPlugins: readonly GeneratedPluginEntry[] = [
     inject: [],
     provides: [],
     permissions: ["db:code"],
-    load: () => import("../../../plugins/code/functions/plugin-entry"),
+    load: () => import("@dockflow/plugin-code/functions/plugin-entry"),
   },
   {
     id: "image",
@@ -42,7 +42,7 @@ export const generatedServerPlugins: readonly GeneratedPluginEntry[] = [
     inject: [],
     provides: [],
     permissions: ["db:image"],
-    load: () => import("../../../plugins/image/functions/plugin-entry"),
+    load: () => import("@dockflow/plugin-image/functions/plugin-entry"),
   },
   {
     id: "music",
@@ -51,7 +51,7 @@ export const generatedServerPlugins: readonly GeneratedPluginEntry[] = [
     inject: [],
     provides: [],
     permissions: ["db:music_tracks","db:music_playlists","fs:workspace","net","shell"],
-    load: () => import("../../../plugins/music/functions/server-entry"),
+    load: () => import("@dockflow/plugin-music/functions/server-entry"),
   },
   {
     id: "pcb",
@@ -60,7 +60,7 @@ export const generatedServerPlugins: readonly GeneratedPluginEntry[] = [
     inject: [],
     provides: [],
     permissions: ["fs:workspace","shell"],
-    load: () => import("../../../plugins/pcb/functions/server-entry"),
+    load: () => import("@dockflow/plugin-pcb/functions/server-entry"),
   },
   {
     id: "preferences",
@@ -69,7 +69,7 @@ export const generatedServerPlugins: readonly GeneratedPluginEntry[] = [
     inject: [],
     provides: [],
     permissions: ["db:settings"],
-    load: () => import("../../../plugins/preferences/functions/plugin-entry"),
+    load: () => import("@dockflow/plugin-preferences/functions/plugin-entry"),
   },
   {
     id: "terminal",
@@ -78,7 +78,7 @@ export const generatedServerPlugins: readonly GeneratedPluginEntry[] = [
     inject: [],
     provides: [],
     permissions: ["shell"],
-    load: () => import("../../../plugins/terminal/functions/plugin-entry"),
+    load: () => import("@dockflow/plugin-terminal/functions/plugin-entry"),
   },
   {
     id: "vector",
@@ -87,6 +87,6 @@ export const generatedServerPlugins: readonly GeneratedPluginEntry[] = [
     inject: [],
     provides: [],
     permissions: ["db:illustrator"],
-    load: () => import("../../../plugins/vector/functions/plugin-entry"),
+    load: () => import("@dockflow/plugin-vector/functions/plugin-entry"),
   },
 ];

@@ -1,3 +1,4 @@
+import { stripCredentials } from './strip-credentials';
 import type { M3uEntry } from './video-library';
 
 export function parseM3u(text: string): M3uEntry[] {
@@ -18,7 +19,7 @@ export function parseM3u(text: string): M3uEntry[] {
         title: comma >= 0 ? rest.slice(comma + 1).trim() || null : null,
       };
     } else if (!line.startsWith('#')) {
-      entries.push({ path: line, ...pending });
+      entries.push({ path: stripCredentials(line), ...pending });
       pending = { title: null, durationSec: null };
     }
   }

@@ -1,6 +1,5 @@
 /** Pure video library helpers (slice 3): filename parsing, smart
  * playlist rules, M3U import/export. Server + client share these. */
-import { stripStreamUrlCredentials } from './video-privacy';
 
 export interface ParsedVideoName {
   title: string;

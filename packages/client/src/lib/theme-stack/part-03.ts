@@ -1,18 +1,3 @@
-import { EMPTY_CONTEXT_MENU_CONFIG } from '@/lib/context-menu-config';
-import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
-import { dockflowLayout, type ThemeLayerDoc, type ProfileFolder, type ProfileSettingsSnapshot, type ProfileState, type StackLayerRef, THEME_LAYER_KINDS } from './part-01';
-import { allProfiles, expandedProfileStack, parseProfileFolder, parseProfileState } from '.';
-import { parseYaml } from '../parse-yaml';
-import { stringifyYaml } from '../stringify-yaml';
-import { baseCoversResolved } from './base-covers-resolved';
-import { findProfile } from './find-profile';
-import { isRecord } from './is-record';
-import { mergeLayerSettings } from './merge-layer-settings';
-import { MANAGED, PROFILE_META_KEYS, SCHEMA_DEFAULTS, THEME_MANAGED_KEYS } from './part-02';
-import { resolveStack } from './resolve-stack';
-import { sameValue } from './same-value';
-import { settingsBucketId } from './settings-bucket-id';
-import { userOverrides } from './user-overrides';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { ImportedTheme } from '@dockflow/lib/theme-import/imported-theme';
 import { isLightHex } from '@dockflow/lib/theme-import/is-light-hex';
@@ -21,7 +6,38 @@ import { parseWindowsTerminalScheme } from '@dockflow/lib/theme-import/parse-win
 import { parseWindowsTheme } from '@dockflow/lib/theme-import/parse-windows-theme';
 import { parseZedTheme } from '@dockflow/lib/theme-import/parse-zed-theme';
 import { VSCODE_COLOR_MAP } from '@dockflow/lib/vscode-color-map';
-import { normaliseVscodeThemePath, parseVscodeThemeJsonc, resolveVscodeThemeInclude, vscodeThemeIncludeTargets } from '@dockflow/lib/vscode-theme-include';
+import {
+  normaliseVscodeThemePath,
+  parseVscodeThemeJsonc,
+  resolveVscodeThemeInclude,
+  vscodeThemeIncludeTargets,
+} from '@dockflow/lib/vscode-theme-include';
+import { EMPTY_CONTEXT_MENU_CONFIG } from '@/lib/context-menu-config';
+import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
+import { parseYaml } from '../parse-yaml';
+import { stringifyYaml } from '../stringify-yaml';
+import { allProfiles } from './all-profiles';
+import { baseCoversResolved } from './base-covers-resolved';
+import { expandedProfileStack } from './expanded-profile-stack';
+import { findProfile } from './find-profile';
+import { isRecord } from './is-record';
+import { mergeLayerSettings } from './merge-layer-settings';
+import { parseProfileFolder } from './parse-profile-folder';
+import { parseProfileState } from './parse-profile-state';
+import {
+  dockflowLayout,
+  type ProfileFolder,
+  type ProfileSettingsSnapshot,
+  type ProfileState,
+  type StackLayerRef,
+  THEME_LAYER_KINDS,
+  type ThemeLayerDoc,
+} from './part-01';
+import { MANAGED, PROFILE_META_KEYS, SCHEMA_DEFAULTS, THEME_MANAGED_KEYS } from './part-02';
+import { resolveStack } from './resolve-stack';
+import { sameValue } from './same-value';
+import { settingsBucketId } from './settings-bucket-id';
+import { userOverrides } from './user-overrides';
 
 /**
  * Stock defaults for non-schema extras, applied on a profile switch

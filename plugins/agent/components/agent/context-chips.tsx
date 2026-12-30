@@ -19,7 +19,7 @@ export function ContextChips() {
         {chips.map((chip) => (
           <span
             key={chip.id}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pr-1 pl-2 text-xs"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pe-1 ps-2 text-xs"
           >
             <Button
               variant="plain"

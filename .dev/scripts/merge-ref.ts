@@ -55,6 +55,7 @@ export async function mergeRef(dir: string, ref: string): Promise<MergeOutcome> 
       return null;
     }
   };
+  const renumber = await migrationRenumberPlanFor(dir, 'HEAD', ref);
   const writes: { file: string; text: string }[] = [];
   const unresolved: string[] = [];
   for (const file of conflicted) {

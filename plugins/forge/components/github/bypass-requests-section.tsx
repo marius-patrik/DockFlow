@@ -152,7 +152,7 @@ export function BypassRequestsSection({ fullName }: { fullName: string }) {
                     {secretType}
                   </Badge>
                 ))}
-                <span className="ml-auto text-xs text-muted-foreground">
+                <span className="ms-auto text-xs text-muted-foreground">
                   {relativeTime(request.createdAt)}
                   {request.expiresAt
                     ? ` · ${t('repository.security.expires', { time: relativeTime(request.expiresAt) })}`

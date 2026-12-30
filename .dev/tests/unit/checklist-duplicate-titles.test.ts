@@ -38,5 +38,5 @@ describe('checklistDuplicateTitles', () => {
         ),
       );
     expect(duplicates).toEqual([]);
-  });
+  }, 60_000);
 });

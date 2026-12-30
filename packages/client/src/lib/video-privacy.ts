@@ -60,6 +60,8 @@ export const SENSITIVE_KEY_SUFFIXES = [
   'keyid',
 ];
 export const MASK = '\u2022\u2022\u2022';
+export { isSensitiveQueryKey } from './is-sensitive-query-key';
+export { stripCredentials as stripStreamUrlCredentials } from './strip-credentials';
 export type MetadataFetchKind = 'poster' | 'subtitle' | 'cddb' | 'metadata' | 'local' | 'embedded';
 export const VIDEO_RATINGS = ['g', 'pg', 'pg13', 'r', 'nc17'] as const;
 export type VideoRating = (typeof VIDEO_RATINGS)[number];

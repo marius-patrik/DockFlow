@@ -169,7 +169,7 @@ export function AgentComposer({
                 size="default"
                 key={file}
                 type="button"
-                className="rounded px-2 py-1 text-left hover:bg-muted"
+                className="rounded px-2 py-1 text-start hover:bg-muted"
                 onClick={() => pickMention(file)}
               >
                 @{file}

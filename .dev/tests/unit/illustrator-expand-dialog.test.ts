@@ -100,9 +100,10 @@ describe('previewExpand', () => {
       meshRows: 4,
     });
     expect(result.ok).toBe(true);
-    expect(result.warnings.join()).toContain('Specify objects is ignored');
-    expect(result.warnings.join()).toContain('Mesh rows/columns are ignored');
-    expect(result.warnings.join()).not.toContain('Gradient is checked');
+    expect(result.warnings).toEqual([
+      'Specify objects is ignored unless Gradient expands to objects',
+      'Mesh rows/columns are ignored unless Gradient expands to a gradient mesh',
+    ]);
   });
 });
 
@@ -118,7 +119,7 @@ describe('applyExpand', () => {
     expect(stroke?.appearance.items[0]?.paint).toEqual({ type: 'solid', color: '#1c1c1e' });
     if (stroke?.kind === 'path') {
       expect(stroke.subpaths[0]?.closed).toBe(true);
-      expect(stroke.subpaths[0]?.anchors.length).toBeGreaterThan(4);
+      expect(stroke.subpaths[0]?.anchors).toHaveLength(10);
     } else throw new Error('stroke result is not a path');
     expect(result.resultIds).toHaveLength(2);
   });

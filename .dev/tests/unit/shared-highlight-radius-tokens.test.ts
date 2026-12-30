@@ -43,7 +43,7 @@ describe('shared highlight/radius tokens', () => {
   });
 
   test('shell surfaces use radius tokens, not fixed rounded utilities', () => {
-    const offenders = [
+    const shellSurfaces = [
       'packages/client/src/components/Omnibar-omnibar-bar.tsx',
       'packages/client/src/components/floating-omnibar.tsx',
       'packages/client/src/components/activity-bar-omnibar.tsx',
@@ -53,10 +53,29 @@ describe('shared highlight/radius tokens', () => {
       'packages/client/src/components/ConnectionBanner.tsx',
       'plugins/layout/components/ShellEditPanel.tsx',
       'plugins/browser/components/browser/NewTabPage.tsx',
-    ].flatMap((path) =>
-      [...read(path).matchAll(/rounded-(?:full|xl|2xl)\b/g)].map((match) => `${path}: ${match[0]}`),
-    );
-    expect(offenders).toEqual([]);
+    ];
+    // Exact rounded-utility set across the shell surfaces: radius
+    // tokens plus the small fixed scale (xs/md/lg) — the large
+    // fixed utilities (full/xl/2xl) are excluded by exactness.
+    const roundedUtilities = Array.from(
+      new Set(
+        shellSurfaces.flatMap((path) =>
+          Array.from(read(path).matchAll(/rounded-[\w()\]-]+/g), (match) => match[0]),
+        ),
+      ),
+    ).sort();
+    expect(roundedUtilities).toEqual([
+      'rounded-(--input-radius)',
+      'rounded-(--omnibar-chip-radius)',
+      'rounded-(--omnibar-radius)',
+      'rounded-(--panel-menu-row-radius)',
+      'rounded-(--popover-radius)',
+      'rounded-(--radius)',
+      'rounded-(--segmented-trigger-radius)',
+      'rounded-lg',
+      'rounded-md',
+      'rounded-xs',
+    ]);
   });
 
   test('omnibar and tabs paint through their radius/highlight tokens', () => {
@@ -88,11 +107,16 @@ describe('shared highlight/radius tokens', () => {
       '--segmented-radius',
       '--segmented-trigger-radius',
     ]);
-    // Active tab paint comes from the highlight system, never a
-    // surface-specific data-active background utility.
-    const activeBackgrounds = [...read(tabs).matchAll(/data-active:bg-[\w-]+/g)].map(
-      (match) => match[0],
-    );
-    expect(activeBackgrounds).toEqual([]);
+    // Active tab paint comes from the highlight system: the exact
+    // data-active utility set carries shadow/underline only, never
+    // a surface-specific background utility.
+    const activeUtilities = Array.from(
+      new Set(Array.from(read(tabs).matchAll(/data-active:[\w-]+/g), (match) => match[0])),
+    ).sort();
+    expect(activeUtilities).toEqual([
+      'data-active:after',
+      'data-active:shadow-none',
+      'data-active:shadow-sm',
+    ]);
   });
 });

@@ -36,7 +36,7 @@ export function AccountHostMenu() {
       <DropdownMenuSubTrigger>
         {active?.kind === 'ssh' ? <Server className="size-4" /> : <Monitor className="size-4" />}
         {t('hosts.switch')}
-        <span className="ml-auto text-xs text-muted-foreground">{active?.name ?? 'Local'}</span>
+        <span className="ms-auto text-xs text-muted-foreground">{active?.name ?? 'Local'}</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent>
         <DropdownMenuRadioGroup

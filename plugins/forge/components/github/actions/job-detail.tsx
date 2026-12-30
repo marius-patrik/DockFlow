@@ -54,14 +54,14 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
       {job.steps.map((step) => (
         <span
           key={step.number}
-          className="ml-6 flex items-center gap-2 text-xs text-muted-foreground"
+          className="ms-6 flex items-center gap-2 text-xs text-muted-foreground"
         >
           <RunIcon status={step.status} conclusion={step.conclusion} />
           {step.name}
         </span>
       ))}
       {showLogs ? (
-        <div className="ml-6 grid gap-2 py-1">
+        <div className="ms-6 grid gap-2 py-1">
           {annotations.data && annotations.data.length > 0 ? (
             <div className="grid gap-1">
               {annotations.data.map((annotation) => (
@@ -71,7 +71,7 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
                 >
                   <Badge
                     variant={annotation.level === 'failure' ? 'destructive' : 'secondary'}
-                    className="mr-2 px-1.5 text-mini"
+                    className="me-2 px-1.5 text-mini"
                   >
                     {annotation.level === 'failure'
                       ? t('repository.actions.levelFailure')
@@ -94,13 +94,13 @@ export function JobDetail({ fullName, job }: { fullName: string; job: JobShape }
           ) : null}
           <div className="flex flex-wrap items-center gap-2">
             <span className="relative min-w-0 flex-1">
-              <Search className="absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Search className="absolute top-1/2 start-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={logSearch}
                 onChange={(event) => setLogSearch(event.target.value)}
                 placeholder={t('repository.actions.searchLogsPlaceholder')}
                 aria-label={t('repository.actions.searchLogs')}
-                className="h-7 pl-7 text-xs"
+                className="h-7 ps-7 text-xs"
               />
             </span>
             {logSearch.trim() ? (

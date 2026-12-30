@@ -28,7 +28,7 @@ export function AcpPlanPart({ entries }: { entries: unknown }) {
               >
                 {asString(entry.content) ?? ''}
                 {asString(entry.priority) && entry.priority !== 'medium' ? (
-                  <span className="ml-1.5 text-xs text-muted-foreground">
+                  <span className="ms-1.5 text-xs text-muted-foreground">
                     ({String(entry.priority)})
                   </span>
                 ) : null}

@@ -163,7 +163,7 @@ export function GistList({ navigate }: { navigate: (route: GitHubRoute) => void 
           aria-label={t('repository.gist.filterGists')}
           className="h-7 w-44"
         />
-        <Button size="sm" className="ml-auto h-7" onClick={() => setCreateOpen(true)}>
+        <Button size="sm" className="ms-auto h-7" onClick={() => setCreateOpen(true)}>
           <Plus className="size-3.5" /> {t('repository.gist.newGist')}
         </Button>
       </div>
@@ -192,7 +192,7 @@ export function GistList({ navigate }: { navigate: (route: GitHubRoute) => void 
                 size="default"
                 key={gist.id}
                 type="button"
-                className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
+                className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-start hover:bg-accent"
                 onClick={() => navigate({ kind: 'gist', id: gist.id })}
               >
                 <Code2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

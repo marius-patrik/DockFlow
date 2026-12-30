@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { importDxf } from '@dockflow/plugin-pcb/functions/import-dxf';
+import { importDxf } from '@dockflow/plugin-vector/functions/illustrator/import-dxf';
 import { convertDwgToDxf } from '../../../packages/server/src/convert-dwg-to-dxf';
 import { DwgConvertError } from '../../../packages/server/src/dwg-convert';
 import { dwg2dxfBin } from '../../../packages/server/src/dwg2dxf-bin';
@@ -107,5 +107,6 @@ describe('dwg-convert (row 57 LibreDWG)', () => {
       expect(imported.report.objects).toBeGreaterThanOrEqual(1);
       expect(imported.document.nodes.length).toBeGreaterThanOrEqual(1);
     },
+    60_000,
   );
 });

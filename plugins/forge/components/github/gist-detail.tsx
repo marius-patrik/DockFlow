@@ -165,7 +165,7 @@ export function GistDetail({
         >
           <ArrowLeft className="size-3.5" /> {t('repository.gist.gists')}
         </Button>
-        <span className="ml-auto flex flex-wrap items-center gap-1">
+        <span className="ms-auto flex flex-wrap items-center gap-1">
           <Button
             size="sm"
             variant="ghost"
@@ -277,7 +277,7 @@ export function GistDetail({
                 <div className="flex min-w-0 items-center gap-2 border-b border-border bg-muted/40 px-3 py-1.5 text-xs">
                   <span className="min-w-0 truncate font-mono font-medium">{file.filename}</span>
                   {file.language ? <Badge variant="outline">{file.language}</Badge> : null}
-                  <span className="ml-auto shrink-0 text-muted-foreground">{file.size} B</span>
+                  <span className="ms-auto shrink-0 text-muted-foreground">{file.size} B</span>
                 </div>
                 <div className="min-w-0 px-3 py-2">
                   {file.truncated ? (

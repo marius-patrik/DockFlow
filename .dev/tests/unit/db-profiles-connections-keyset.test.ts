@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { dbConnections } from '../../../packages/server/src/db/schema';
 import { fetchAllKeysetItems } from '../../../packages/client/src/lib/fetch-all-keyset-items';
+import { dbConnections } from '../../../packages/server/src/db/schema';
 import { dbConnectionKeysetPage } from '../../../packages/server/src/db-connection-keyset-page';
 import { decodeDbConnectionCursor } from '../../../packages/server/src/decode-db-connection-cursor';
 import { decodeProfileCursor } from '../../../packages/server/src/decode-profile-cursor';
@@ -12,6 +12,7 @@ import { encodeProfileCursor } from '../../../packages/server/src/encode-profile
 import { keysetListInput } from '../../../packages/server/src/keyset-list-input';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 import { profileKeysetPage } from '../../../packages/server/src/profile-keyset-page';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * database.md §22: keyset pagination on the profiles and
@@ -28,6 +29,26 @@ import { profileKeysetPage } from '../../../packages/server/src/profile-keyset-p
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
+const structure = (rel: string) => tsStructure(read(rel));
+const methodCalls = (rel: string) =>
+  [...read(rel).matchAll(/\.(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)].map(
+    (match) => `${match[1]}(${match[2]!.replace(/\s+/g, ' ').trim()})`,
+  );
+const parseCreateIndexes = (sql: string) =>
+  [...sql.matchAll(/CREATE INDEX "([^"]+)" ON "([^"]+)" USING btree \(([^)]+)\)/g)].map(
+    (match) => ({
+      name: match[1],
+      table: match[2],
+      columns: match[3]!.split(',').map((column) => {
+        const parsed = /"([^"]+)"\s*(DESC)?/.exec(column.trim());
+        return { name: parsed![1], order: parsed![2] ? 'desc' : 'asc' };
+      }),
+    }),
+  );
+const objectReturns = (rel: string) =>
+  [...read(rel).matchAll(/return \{([^}]*)\}/g)].map((match) =>
+    match[1]!.replace(/\s+/g, ' ').trim(),
+  );
 
 // Equal names pin the id tie-break; the other account's row and
 // the invalid profile folder are excluded before paging, so
@@ -140,25 +161,33 @@ describe('profiles + db connections keyset pagination (§22)', () => {
   });
 
   test('both procedures page through the shared shape with limit + 1', () => {
-    const profiles = read('packages/server/src/profiles.ts');
-    expect(profiles).toContain('requireTupleCursor(input?.cursor)');
-    expect(profiles).toContain('keysetPage(');
-    expect(profiles).toContain('nextCursor: page.nextCursor');
-    expect(profiles).toContain('return { profiles, nextCursor: page.nextCursor }');
-    const connectionsSource = read('packages/server/src/database/connection-procedures.ts');
-    expect(connectionsSource).toContain('keysetListInput');
-    expect(connectionsSource).toContain('decodeDbConnectionCursor(input?.cursor)');
-    expect(connectionsSource).toContain('gt(dbConnections.name, cursor.name)');
-    expect(connectionsSource).toContain('gt(dbConnections.id, cursor.id)');
-    expect(connectionsSource).toContain('.limit(limit + 1)');
-    expect(connectionsSource).toContain('nextCursor: page.nextCursor');
+    const profiles = structure('packages/server/src/profiles.ts');
+    expect(profiles.callArgs).toContain('requireTupleCursor(input?.cursor)');
+    expect(profiles.calls).toContain('keysetPage');
+    expect(methodCalls('packages/server/src/profiles.ts')).toContain('slice(0, limit + 1)');
+    expect(profiles.memberChains).toContain('page.nextCursor');
+    expect(objectReturns('packages/server/src/profiles.ts')).toContain(
+      'profiles, nextCursor: page.nextCursor',
+    );
+    const connectionsParsed = structure('packages/server/src/database/connection-procedures.ts');
+    expect(connectionsParsed.imports).toContain('../keyset-list-input:keysetListInput');
+    expect(connectionsParsed.callArgs).toContain('protectedProcedure.input(keysetListInput)');
+    expect(connectionsParsed.callArgs).toContain('decodeDbConnectionCursor(input?.cursor)');
+    expect(connectionsParsed.callArgs).toContain('gt(dbConnections.name, cursor.name)');
+    expect(connectionsParsed.callArgs).toContain('gt(dbConnections.id, cursor.id)');
+    expect(methodCalls('packages/server/src/database/connection-procedures.ts')).toContain(
+      'limit(limit + 1)',
+    );
+    expect(objectReturns('packages/server/src/database/connection-procedures.ts')).toContain(
+      'items: page.items.map(publicConnection), nextCursor: page.nextCursor',
+    );
   });
 
   test('database panel walks all connection pages under the list query key', () => {
-    const panel = read('packages/client/src/panels/DatabasePanel.tsx');
-    expect(panel).toContain('fetchAllKeysetItems');
-    expect(panel).toContain('client.db.connections.list.query');
-    expect(panel).toContain('trpc.db.connections.list.queryKey()');
+    const panel = structure('packages/client/src/panels/DatabasePanel.tsx');
+    expect(panel.calls).toContain('fetchAllKeysetItems');
+    expect(panel.calls).toContain('client.db.connections.list.query');
+    expect(panel.callArgs).toContain('trpc.db.connections.list.queryKey()');
   });
 
   test('MCP auto-projection classifies both lists as read', () => {
@@ -178,9 +207,15 @@ describe('profiles + db connections keyset pagination (§22)', () => {
     const migration = read(
       'packages/server/src/db/migrations/0061_db-connections-keyset-index.sql',
     );
-    expect(migration).toContain(
-      'CREATE INDEX "db_connections_user_idx" ON "db_connections" USING btree ("user_id","name","id")',
-    );
+    expect(parseCreateIndexes(migration)).toContainEqual({
+      name: 'db_connections_user_idx',
+      table: 'db_connections',
+      columns: [
+        { name: 'user_id', order: 'asc' },
+        { name: 'name', order: 'asc' },
+        { name: 'id', order: 'asc' },
+      ],
+    });
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };

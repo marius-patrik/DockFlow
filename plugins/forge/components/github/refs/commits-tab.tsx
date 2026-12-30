@@ -42,7 +42,7 @@ export function CommitsTab({
             size="default"
             key={commit.sha}
             type="button"
-            className="flex min-w-0 items-start gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
+            className="flex min-w-0 items-start gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-accent"
             onClick={() => setSelected(commit.sha)}
           >
             <GitCommitHorizontal className="mt-0.5 size-4 shrink-0 text-muted-foreground" />

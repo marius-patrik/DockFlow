@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import { moveInk } from '@dockflow/plugin-document/functions/move-ink';
-import { replayDurationMs } from '@dockflow/plugin-document/functions/replay-duration-ms';
 import { inkBounds } from '../../../packages/client/src/lib/ink-bounds';
 import { isInk } from '../../../packages/client/src/lib/is-ink';
 import { lassoSelectIds } from '../../../packages/client/src/lib/lasso-select-ids';
 import { makeInkShape } from '../../../packages/client/src/lib/make-ink-shape';
+import { moveInk } from '../../../packages/client/src/lib/move-ink';
 import { pointErase } from '../../../packages/client/src/lib/point-erase';
+import { replayDurationMs } from '../../../packages/client/src/lib/replay-duration-ms';
 import { replayPointsAt } from '../../../packages/client/src/lib/replay-points-at';
 import { resizeInk } from '../../../packages/client/src/lib/resize-ink';
 import { rulerSnap } from '../../../packages/client/src/lib/ruler-snap';

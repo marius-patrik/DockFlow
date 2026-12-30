@@ -37,7 +37,7 @@ export function OrgList({ navigate }: { navigate: (route: GitHubRoute) => void }
                 size="default"
                 key={org.login}
                 type="button"
-                className="flex min-w-0 items-center gap-2.5 rounded-md px-2 py-2 text-left hover:bg-accent"
+                className="flex min-w-0 items-center gap-2.5 rounded-md px-2 py-2 text-start hover:bg-accent"
                 onClick={() => navigate({ kind: 'org', org: org.login })}
               >
                 <Avatar className="size-8 shrink-0 rounded-md">

@@ -8,11 +8,17 @@ import type { RemoteSessionState } from '@dockflow/plugin-remote/functions/remot
 import { disconnectRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/disconnect-remote-server';
 import { moveRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/move-remote-server';
 import { planRemoteServerLogin } from '@dockflow/plugin-remote/functions/remote-servers/plan-remote-server-login';
-import { RemoteServerEntry, RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
+import {
+  RemoteServerEntry,
+  RemoteServerRegistry,
+} from '@dockflow/lib/remote-servers/remote-server-types';
 import { removeRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/remove-remote-server';
 import { forgetKnownHostKey } from '@dockflow/plugin-remote/functions/remote-servers/ssh-login/forget-known-host-key';
 import { upsertRemoteServer } from '@dockflow/plugin-remote/functions/remote-servers/upsert-remote-server';
-import { EMPTY_FORM, type ServerForm } from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
+import {
+  EMPTY_FORM,
+  type ServerForm,
+} from '@dockflow/plugin-remote/components/RemoteServerSwitcher';
 import { formFromEntry } from './RemoteServerSwitcher-form-from-entry';
 import { useProbeToast } from './RemoteServerSwitcher-use-probe-toast';
 
@@ -113,7 +119,7 @@ export function ManageRemoteServers({
                 variant="plain"
                 size="none"
                 type="button"
-                className="min-w-0 flex-1 truncate text-left"
+                className="min-w-0 flex-1 truncate text-start"
                 aria-label={t('remoteServers.select', { name: server.name })}
                 onClick={() => void onChoose(server)}
               >

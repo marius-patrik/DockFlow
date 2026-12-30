@@ -1,7 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { pgTable, text } from 'drizzle-orm/pg-core';
+import { getTableConfig, pgTable, text } from 'drizzle-orm/pg-core';
+import * as schema from '../../../packages/server/src/db/schema';
 import { agentMessages } from '../../../packages/server/src/db/tables/agent-messages';
 import { diagrams } from '../../../packages/server/src/db/tables/diagrams';
 import { videoBookmarks } from '../../../packages/server/src/db/tables/video-bookmarks';
@@ -434,22 +435,31 @@ describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
   });
 
   test('every legacy table schema carries the expand column + unique index', () => {
-    const dir = path.resolve(import.meta.dir, '../../../packages/server/src/db');
-    const sources = [
-      ...readdirSync(dir)
-        .filter((f) => f.endsWith('-schema.ts'))
-        .map((file) => readFileSync(path.join(dir, file), 'utf8')),
-      ...readdirSync(path.join(dir, 'tables'))
-        .filter((f) => f.endsWith('.ts'))
-        .map((file) => readFileSync(path.join(dir, 'tables', file), 'utf8')),
-    ].join('\n');
+    // Parsed drizzle config for every exported table, by SQL name:
+    // the expand column is a real uuid column and its unique index
+    // covers exactly that column (not a spelling in source text).
+    const configs = new Map<string, ReturnType<typeof getTableConfig>>();
+    for (const value of Object.values(schema)) {
+      try {
+        const config = getTableConfig(value as never);
+        if (config?.name) configs.set(config.name, config);
+      } catch {
+        // Non-table exports (enums, relations, helpers) have no config.
+      }
+    }
+    expect([...configs.keys()].sort()).toEqual(
+      expect.arrayContaining(UUIDV7_EXPAND_TABLES.map(({ table }) => table)),
+    );
     for (const { table } of UUIDV7_EXPAND_TABLES) {
-      const block = sources.slice(
-        sources.search(new RegExp(`(?:app|auth|system)Schema\\.table\\(\\s*'${table}'`)),
-      );
-      const tableBlock = block.slice(0, block.indexOf('\nexport const', 1));
-      expect(tableBlock, table).toContain('uuidId: uuidv7ExpandColumn()');
-      expect(tableBlock, table).toContain(`uniqueIndex('${table}_uuid_id_idx').on(table.uuidId)`);
+      const config = configs.get(table);
+      const uuidId = config?.columns.find((column) => column.name === 'uuid_id');
+      expect(uuidId?.columnType, table).toBe('PgUUID');
+      const index = config?.indexes.find((entry) => entry.config.name === `${table}_uuid_id_idx`);
+      expect(index?.config.unique, table).toBe(true);
+      expect(
+        index?.config.columns.map((column) => (column as { name: string }).name),
+        table,
+      ).toEqual(['uuid_id']);
     }
   });
 

@@ -60,8 +60,8 @@ describe('reserved space (CLS, UX §10)', () => {
         '@dockflow/lib/components/ui/progress:HonestProgress',
       ],
       [
-        'packages/client/src/panels/MusicPanel/music-panel-sidebar.tsx',
-        '@/components/ui/progress:HonestProgress',
+        'plugins/music/components/MusicPanel/music-panel-sidebar.tsx',
+        '@dockflow/lib/components/ui/progress:HonestProgress',
       ],
     ] as const) {
       const panel = structure(file);

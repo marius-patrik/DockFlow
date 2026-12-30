@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { signedArea } from '@dockflow/plugin-cad/functions/cam/signed-area';
 import { dashPolyline } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer/dash-polyline';
 import { earClip } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer/ear-clip';
+import { signedArea } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer/signed-area';
 import { triangulateRings } from '@dockflow/plugin-vector/components/illustrator/webgpu-renderer/triangulate-rings';
 
 const square = [

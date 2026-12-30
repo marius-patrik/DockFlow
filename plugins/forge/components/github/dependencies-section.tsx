@@ -137,7 +137,7 @@ export function DependenciesSection({ fullName }: { fullName: string }) {
               <Input
                 aria-label={t('repository.security.filterPackages')}
                 placeholder={t('repository.security.filterPackagesPlaceholder')}
-                className="ml-auto w-52"
+                className="ms-auto w-52"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />

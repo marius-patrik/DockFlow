@@ -1,8 +1,9 @@
-import { auditEvents, outboxEvents } from './db/audit-schema';
 import { sql } from 'drizzle-orm';
 import { ACTOR_TYPES, type AuditOutboxInput, type AuditOutboxTx } from './audit-outbox';
+import { auditEvents, outboxEvents } from './db/audit-schema';
 import { notifyPayload } from './notify-payload';
 import { redactAuditValue } from './redact-audit-value';
+import { setRlsContext } from './workspace-rls';
 
 export async function writeAuditAndOutbox(
   tx: AuditOutboxTx,
@@ -13,6 +14,11 @@ export async function writeAuditAndOutbox(
   }
   if (!input.action.trim()) throw new Error('audit-outbox: action must not be empty');
   if (!input.topic.trim()) throw new Error('audit-outbox: topic must not be empty');
+  await setRlsContext(tx, {
+    userId: input.userId ?? null,
+    workspaceId: input.workspaceId ?? null,
+    systemActor: input.actorType === 'system' || !input.userId,
+  });
   await tx.insert(auditEvents).values({
     userId: input.userId ?? null,
     workspaceId: input.workspaceId ?? null,

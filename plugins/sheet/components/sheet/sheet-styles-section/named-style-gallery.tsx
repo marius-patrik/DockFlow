@@ -135,7 +135,7 @@ export function NamedStyleGallery({
                   key={style.name}
                   type="button"
                   aria-pressed={selected === style.name}
-                  className={`min-w-0 shrink truncate rounded-md border text-left text-xs ${swatchPadding} ${
+                  className={`min-w-0 shrink truncate rounded-md border text-start text-xs ${swatchPadding} ${
                     selected === style.name ? 'ring-2 ring-ring' : ''
                   }`}
                   style={{

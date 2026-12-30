@@ -2,11 +2,13 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { clipboardItems } from '../../../packages/server/src/db/clipboard-schema';
 import { fetchAllKeysetItems } from '../../../packages/client/src/lib/fetch-all-keyset-items';
 import { clipboardKeysetPage } from '../../../packages/server/src/clipboard-keyset-page';
+import { clipboardItems } from '../../../packages/server/src/db/clipboard-schema';
 import { decodeClipboardCursor } from '../../../packages/server/src/decode-clipboard-cursor';
 import { encodeClipboardCursor } from '../../../packages/server/src/encode-clipboard-cursor';
+import { tsStructure } from '../../scripts/ts-structure';
+import { parseSqlStatements } from './sql-statements';
 
 /**
  * database.md §22: keyset pagination on `clipboard.list` —
@@ -172,9 +174,10 @@ describe('clipboard keyset pagination (§22)', () => {
       'id',
     ]);
     const migration = read('packages/server/src/db/migrations/0059_clipboard-keyset-index.sql');
-    expect(migration).toContain(
+    expect(parseSqlStatements(migration)).toEqual([
+      'DROP INDEX "clipboard_items_user_idx"',
       'CREATE INDEX "clipboard_items_user_idx" ON "clipboard_items" USING btree ("user_id","pinned" DESC,"updated_at" DESC,"id" DESC)',
-    );
+    ]);
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
@@ -191,14 +194,23 @@ describe('clipboard keyset pagination (§22)', () => {
   });
 
   test('router exposes cursor input and { items, nextCursor } shape', () => {
-    const router = read('packages/server/src/clipboard.ts');
-    expect(router).toContain('listClipboardItems(requireDb(), ctx.session.user.id, input ?? {})');
-    const list = read('packages/server/src/list-clipboard-items.ts');
-    expect(list).toContain('.limit(limit + 1)');
-    expect(list).toContain(
-      'desc(clipboardItems.pinned), desc(clipboardItems.updatedAt), desc(clipboardItems.id)',
+    const router = tsStructure(read('packages/server/src/clipboard.ts'));
+    expect(router.callArgs).toContain(
+      'listClipboardItems(requireDb(), ctx.session.user.id, input ?? { })',
     );
-    const sync = read('packages/client/src/components/ClipboardSync.tsx');
-    expect(sync).toContain('fetchAllClipboardItems');
+    const list = read('packages/server/src/list-clipboard-items.ts');
+    // Parsed query shape, in order: the limit+1 probe and the
+    // pinned/updated_at/id descending keyset ordering.
+    expect(Array.from(list.matchAll(/\.limit\(([^)]*)\)/g), (match) => match[1])).toEqual([
+      'limit + 1',
+    ]);
+    expect(
+      Array.from(list.matchAll(/desc\(clipboardItems\.(\w+)\)/g), (match) => match[1]),
+    ).toEqual(['pinned', 'updatedAt', 'id']);
+    const sync = tsStructure(read('packages/client/src/components/ClipboardSync.tsx'));
+    expect(sync.calls).toContain('fetchAllClipboardItems');
+    expect(sync.callArgs).toContain(
+      'client.clipboard.list.query({ limit : 500, ...(cursor ? { cursor } : { }) })',
+    );
   });
 });

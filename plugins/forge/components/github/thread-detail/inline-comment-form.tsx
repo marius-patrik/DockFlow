@@ -160,7 +160,7 @@ export function InlineCommentForm({
         <Button
           size="sm"
           variant="ghost"
-          className="mr-auto h-7 px-1.5"
+          className="me-auto h-7 px-1.5"
           onClick={() =>
             setBody((current) =>
               current.includes('```suggestion')

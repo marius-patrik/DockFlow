@@ -9,8 +9,7 @@ export function streamUrlHasCredentials(input: string): boolean {
   if (!url)
     return (
       /\/\/[^/@\s]+:[^/@\s]+@/.test(input) ||
-      (/[#?&][^=\s&]+=[^&\s]+/.test(input) &&
-        [...input.matchAll(/[#?&]([^=\s&]+)=/g)].some((m) => isSensitiveQueryKey(m[1] ?? '')))
+      [...input.matchAll(/[#?&;]([^=\s&;?#]+)=/g)].some((m) => isSensitiveQueryKey(m[1] ?? ''))
     );
   if (url.password) return true;
   if (paramsHaveCredentials(url.searchParams)) return true;

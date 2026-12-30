@@ -121,3 +121,25 @@ export interface MidiRenderVoice extends MidiNote {
   /** Linear gain from velocity: (velocity / 127)^2. */
   gain: number;
 }
+
+export interface MidiPcmOptions {
+  /** Frames per second, 8000..192000. Default 44100. */
+  sampleRate?: number;
+  /** Overall gain before soft clipping, clamped to 0..2. Default 0.9. */
+  masterGain?: number;
+  /** Release tail rendered past the last note end, seconds. Default 0.25. */
+  releaseSeconds?: number;
+  /** Refuse (named issue, no audio) past this duration. Default 1800. */
+  maxDurationSeconds?: number;
+}
+
+export interface MidiPcmRender {
+  sampleRate: number;
+  channels: 2;
+  /** Interleaved stereo frames, each sample in -1..1. */
+  samples: Float32Array;
+  durationSeconds: number;
+  /** Loudest absolute sample, 0..1. */
+  peak: number;
+  issues: MidiIssue[];
+}

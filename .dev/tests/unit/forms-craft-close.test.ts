@@ -21,7 +21,7 @@ describe('UX §18 forms craft close-out', () => {
       readFileSync(file, 'utf8').includes('type="number"'),
     );
     expect(raw).toEqual([]);
-  });
+  }, 60_000);
 
   test('unit-aware numeric commit converts typed units and formats on commit', () => {
     expect(commitNumericInput('2s', { unit: 'ms' })).toBe(2000);

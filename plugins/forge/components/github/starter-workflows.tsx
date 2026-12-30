@@ -42,7 +42,7 @@ export function StarterWorkflows({
         <Button
           size="sm"
           variant="outline"
-          className="ml-auto"
+          className="ms-auto"
           onClick={() =>
             onPick({
               path: '.github/workflows/blank.yml',

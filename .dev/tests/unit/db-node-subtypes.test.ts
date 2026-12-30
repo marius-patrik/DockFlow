@@ -23,6 +23,7 @@ import {
   planSheetProjection,
 } from '../../../packages/server/src/node-subtypes';
 import { fileNodeId } from '../../../packages/server/src/nodes-backfill';
+import { parseSqlStatements } from './sql-statements';
 
 const root = path.resolve(import.meta.dir, '../../..');
 const migration = readFileSync(
@@ -96,9 +97,21 @@ describe('node subtype schema (rows 12-13)', () => {
     expect(getTableConfig(nodeComments).indexes.map((index) => index.config.name)).toContain(
       'node_comments_source_key_idx',
     );
-    const searchColumns = getTableConfig(searchChunks).columns.map((column) => column.name);
-    expect(searchColumns).not.toContain('entity_type');
-    expect(searchColumns).not.toContain('entity_id');
+    // Exact column set: the polymorphic (entity_type, entity_id)
+    // key is gone, replaced by the node_id FK asserted below.
+    expect(getTableConfig(searchChunks).columns.map((column) => column.name)).toEqual([
+      'id',
+      'user_id',
+      'workspace_id',
+      'node_id',
+      'chunk_index',
+      'title',
+      'body',
+      'embedding',
+      'embedding_model',
+      'search_vector',
+      'updated_at',
+    ]);
     const nodeId = getTableConfig(searchChunks).columns.find((column) => column.name === 'node_id');
     expect(nodeId?.notNull).toBe(true);
   });
@@ -156,11 +169,19 @@ describe('subtype planners', () => {
 
 describe('migration 0071', () => {
   test('carries contract + data-migration markers and RLS verbatim', () => {
-    expect(migration).toContain('-- contract:');
-    expect(migration).toContain('-- data-migration:');
-    expect(migration).toContain(NODE_SUBTYPES_RLS_SQL.trim().replace(/;$/, ''));
-    expect(migration).toContain('DROP COLUMN "entity_type"');
-    expect(migration).toContain('search_chunks_node_chunk_idx');
+    const markers = Array.from(
+      migration.matchAll(/^-- (contract|data-migration):/gm),
+      (match) => match[1],
+    );
+    expect(markers).toEqual(['data-migration', 'contract']);
+    // The RLS convergence SQL rides the migration verbatim, once.
+    expect(migration.split(NODE_SUBTYPES_RLS_SQL.trim())).toHaveLength(2);
+    const statements = parseSqlStatements(migration);
+    expect(statements).toContain('ALTER TABLE "search_chunks" DROP COLUMN "entity_type"');
+    expect(statements).toContain('ALTER TABLE "search_chunks" DROP COLUMN "entity_id"');
+    expect(statements).toContain(
+      'CREATE UNIQUE INDEX "search_chunks_node_chunk_idx" ON "search_chunks" USING btree ("user_id","node_id","chunk_index")',
+    );
   });
 
   test('deterministic node ids are stable and kind-scoped', () => {

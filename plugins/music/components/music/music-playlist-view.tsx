@@ -103,7 +103,7 @@ export function MusicPlaylistView({
               variant="plain"
               size="none"
               type="button"
-              className="min-w-0 flex-1 text-left"
+              className="min-w-0 flex-1 text-start"
               onClick={() => onPlay(index)}
             >
               <span className="block truncate text-sm">{track.title}</span>

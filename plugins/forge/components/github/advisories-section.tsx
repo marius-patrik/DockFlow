@@ -209,7 +209,7 @@ export function AdvisoriesSection({ fullName }: { fullName: string }) {
                 size="sm"
                 type="button"
                 aria-expanded={expanded === advisory.ghsaId}
-                className="flex w-full min-w-0 items-start gap-2 px-3 py-2 text-left hover:bg-accent"
+                className="flex w-full min-w-0 items-start gap-2 px-3 py-2 text-start hover:bg-accent"
                 onClick={() => setExpanded(expanded === advisory.ghsaId ? null : advisory.ghsaId)}
               >
                 <span className="min-w-0 flex-1">

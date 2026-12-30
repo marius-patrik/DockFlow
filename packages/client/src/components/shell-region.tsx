@@ -88,7 +88,7 @@ function SortableElement({
           size="default"
           type="button"
           aria-label={`Drag ${def?.label ?? instance.elementId}`}
-          className="absolute -top-2.5 -left-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pr-1.5 pl-0.5 text-micro font-medium whitespace-nowrap text-primary-foreground shadow-(--menu-shadow) active:cursor-grabbing"
+          className="absolute -top-2.5 -start-1 z-30 flex h-5 cursor-grab items-center gap-0.5 rounded-full bg-primary pe-1.5 ps-0.5 text-micro font-medium whitespace-nowrap text-primary-foreground shadow-(--menu-shadow) active:cursor-grabbing"
           {...attributes}
           {...listeners}
           onClick={(event) => event.stopPropagation()}
@@ -209,7 +209,7 @@ export function ShellRegion({
         </>
       ) : null}
       {editMode ? (
-        <span className="pointer-events-none absolute top-0 left-1 z-30 -translate-y-1/2 rounded bg-primary px-1 text-micro font-medium tracking-wide text-primary-foreground uppercase">
+        <span className="pointer-events-none absolute top-0 start-1 z-30 -translate-y-1/2 rounded bg-primary px-1 text-micro font-medium tracking-wide text-primary-foreground uppercase">
           {label}
         </span>
       ) : null}

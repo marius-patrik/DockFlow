@@ -1,8 +1,9 @@
-import { type OutboxEvent, outboxDeliveries } from './db/audit-schema';
 import { sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
-import { type Db, type OutboxStore } from './outbox-relay';
+import { type OutboxEvent, outboxDeliveries } from './db/audit-schema';
+import type { Db, OutboxStore } from './outbox-relay';
 import { dateOrNull } from './outbox-relay-date-or-null';
+import { withSystemActor } from './workspace-rls';
 
 function rowToEvent(row: Record<string, unknown>): OutboxEvent {
   return {
@@ -38,7 +39,8 @@ export function createDrizzleOutboxStore(db: Db): OutboxStore {
               topics.map((topic) => sql`${topic}`),
               sql`, `,
             )})`;
-      const result = await db.execute(sql`
+      const result = await withSystemActor(db, (tx) =>
+        tx.execute(sql`
         update outbox_events e
         set status = 'claimed',
             claimed_by = ${workerId},
@@ -55,35 +57,43 @@ export function createDrizzleOutboxStore(db: Db): OutboxStore {
           for update skip locked
         )
         returning e.*
-      `);
+      `),
+      );
       return (result.rows as Array<Record<string, unknown>>).map(rowToEvent);
     },
     async deliver(consumer, event) {
-      return db.transaction(async (tx) => {
-        const inserted = await tx
-          .insert(outboxDeliveries)
-          .values({ eventId: event.id, consumer: consumer.name })
-          .onConflictDoNothing()
-          .returning({ eventId: outboxDeliveries.eventId });
-        if (inserted.length === 0) return 'duplicate' as const;
-        await consumer.handle(event, tx as AuditOutboxTx);
-        return 'delivered' as const;
-      });
+      return withSystemActor(
+        db,
+        async (tx) => {
+          const inserted = await tx
+            .insert(outboxDeliveries)
+            .values({ eventId: event.id, consumer: consumer.name })
+            .onConflictDoNothing()
+            .returning({ eventId: outboxDeliveries.eventId });
+          if (inserted.length === 0) return 'duplicate' as const;
+          await consumer.handle(event, tx as AuditOutboxTx);
+          return 'delivered' as const;
+        },
+        { userId: event.userId, workspaceId: event.workspaceId },
+      );
     },
     async markDelivered(eventId, workerId, now) {
-      const result = await db.execute(sql`
+      const result = await withSystemActor(db, (tx) =>
+        tx.execute(sql`
         update outbox_events
         set status = 'delivered', delivered_at = ${now},
             claimed_by = null, claimed_at = null, lease_expires_at = null,
             last_error = null
         where id = ${eventId} and status = 'claimed' and claimed_by = ${workerId}
         returning id
-      `);
+      `),
+      );
       return result.rows.length > 0;
     },
     async markFailed(eventId, workerId, { now, nextAttemptAt, error }) {
       const dead = nextAttemptAt === null;
-      const result = await db.execute(sql`
+      const result = await withSystemActor(db, (tx) =>
+        tx.execute(sql`
         update outbox_events
         set status = ${dead ? 'dead_letter' : 'pending'},
             dead_lettered_at = ${dead ? now : null},
@@ -92,7 +102,8 @@ export function createDrizzleOutboxStore(db: Db): OutboxStore {
             last_error = ${error}
         where id = ${eventId} and status = 'claimed' and claimed_by = ${workerId}
         returning id
-      `);
+      `),
+      );
       return result.rows.length > 0;
     },
   };

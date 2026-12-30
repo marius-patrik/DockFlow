@@ -15,10 +15,11 @@ import {
   mediaDerivatives,
 } from '../../../packages/server/src/db/schema';
 import { parseGitForEachRef } from '../../../packages/server/src/git-repo-mirror';
+import { parseSqlStatements } from './sql-statements';
 
 /**
  * CAD/git metadata tables (database.md §1, PLAN row 17, migration
- * 0053): extraction + ref parsing behaviour, schema shape (node-keyed
+ * 0072): extraction + ref parsing behaviour, schema shape (node-keyed
  * subtypes, bbox/oid checks), and the migration carrying the RLS
  * convergence SQL verbatim. Live-Postgres proof is in
  * `.dev/scripts/db-wiring-smoke.ts`.
@@ -26,7 +27,7 @@ import { parseGitForEachRef } from '../../../packages/server/src/git-repo-mirror
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0071_cad-git-metadata.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0072_cad-git-metadata.sql'),
   'utf8',
 );
 
@@ -118,17 +119,26 @@ describe('metadata schema shape (§1)', () => {
   });
 });
 
-describe('migration 0071 carries RLS verbatim', () => {
+describe('migration 0072 carries RLS verbatim', () => {
   test('RLS convergence SQL appears exactly once', () => {
     expect(migration.split(METADATA_RLS_SQL.trim())).toHaveLength(2);
     expect(METADATA_RLS_POLICIES).toHaveLength(3);
-    for (const policy of METADATA_RLS_POLICIES) expect(migration).toContain(policy);
+    const createdPolicies = Array.from(
+      migration.matchAll(/create policy (\w+) on/g),
+      (match) => match[1],
+    ).sort();
+    expect(createdPolicies).toEqual([...METADATA_RLS_POLICIES].sort());
   });
 
   test('updated_at triggers for all three tables ride the migration', () => {
-    for (const table of ['cad_projects', 'git_refs', 'git_repos']) {
-      expect(migration).toContain(`CREATE TRIGGER ${table}_set_updated_at`);
-    }
+    const triggers = parseSqlStatements(migration).filter((statement) =>
+      statement.includes('CREATE TRIGGER'),
+    );
+    expect(triggers).toEqual([
+      'DROP TRIGGER IF EXISTS cad_projects_set_updated_at ON "cad_projects"; CREATE TRIGGER cad_projects_set_updated_at BEFORE UPDATE ON "cad_projects" FOR EACH ROW EXECUTE FUNCTION public.dockflow_set_updated_at()',
+      'DROP TRIGGER IF EXISTS git_refs_set_updated_at ON "git_refs"; CREATE TRIGGER git_refs_set_updated_at BEFORE UPDATE ON "git_refs" FOR EACH ROW EXECUTE FUNCTION public.dockflow_set_updated_at()',
+      'DROP TRIGGER IF EXISTS git_repos_set_updated_at ON "git_repos"; CREATE TRIGGER git_repos_set_updated_at BEFORE UPDATE ON "git_repos" FOR EACH ROW EXECUTE FUNCTION public.dockflow_set_updated_at()',
+    ]);
   });
 });
 
@@ -146,16 +156,25 @@ describe('files domain FKs (§1, PLAN row 19)', () => {
     }
   });
 
-  test('migration 0072 recovers orphan nodes before adding FKs', () => {
+  test('migration 0071 deletes orphans before adding the FKs, in order', () => {
     const sql = readFileSync(
-      path.join(root, 'packages/server/src/db/migrations/0072_file-versions-node-fks.sql'),
+      path.join(root, 'packages/server/src/db/migrations/0071_node-subtypes-polymorphic.sql'),
       'utf8',
     );
-    const recover = sql.indexOf('recovered-');
-    const addFk = sql.indexOf('file_versions_node_id_nodes_id_fk');
-    expect(recover).toBeGreaterThan(0);
-    expect(addFk).toBeGreaterThan(recover);
-    // 3 adds: media_derivatives node FK already landed in 0066.
-    expect(sql.split('ADD CONSTRAINT')).toHaveLength(4);
+    // Exact relevant statement sequence: orphan rows (node/workspace
+    // already gone, unreachable) delete first, then the 3 FK adds
+    // (media_derivatives node FK already landed in 0066).
+    const relevant = parseSqlStatements(sql).filter((statement) =>
+      /^(?:select set_config\('app\.append_only_purge'|delete from (?:file_versions|media_derivatives) |ALTER TABLE "(?:file_versions|media_derivatives)" ADD CONSTRAINT)/.test(
+        statement,
+      ),
+    );
+    expect(relevant).toEqual([
+      "select set_config('app.append_only_purge', 'on', true); delete from file_versions fv where not exists (select 1 from nodes n where n.id = fv.node_id) or not exists (select 1 from workspaces w where w.id = fv.workspace_id)",
+      'delete from media_derivatives md where not exists (select 1 from nodes n where n.id = md.node_id) or not exists (select 1 from workspaces w where w.id = md.workspace_id)',
+      'ALTER TABLE "file_versions" ADD CONSTRAINT "file_versions_node_id_nodes_id_fk" FOREIGN KEY ("node_id") REFERENCES "app"."nodes"("id") ON DELETE cascade ON UPDATE no action',
+      'ALTER TABLE "file_versions" ADD CONSTRAINT "file_versions_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "app"."workspaces"("id") ON DELETE cascade ON UPDATE no action',
+      'ALTER TABLE "media_derivatives" ADD CONSTRAINT "media_derivatives_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "app"."workspaces"("id") ON DELETE cascade ON UPDATE no action',
+    ]);
   });
 });

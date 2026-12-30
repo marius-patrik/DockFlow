@@ -6,6 +6,8 @@
  * Shapes bar, the shape node view and the server document.insert.*
  * procedures (auto-MCP). Contract: .agents/requirements/document-shapes-icons.md.
  */
+import { icon } from './shapes-icon';
+import { shape } from './shapes-shape';
 
 export const SHAPE_CATEGORIES = [
   'lines',

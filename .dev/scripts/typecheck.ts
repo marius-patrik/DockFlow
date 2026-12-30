@@ -125,7 +125,7 @@ export const SHARDS: Record<string, string[]> = {
   components: ['packages/client/src/components'],
   'client-lib': ['packages/client/src/lib'],
   lib: ['packages/lib/src'],
-  server: ['packages/server/src', 'packages/client/src/db'],
+  server: ['packages/server/src'],
   app: [
     'packages/client/src/panels',
     'packages/client/src/i18n',
@@ -136,6 +136,7 @@ export const SHARDS: Record<string, string[]> = {
     'packages/client/src/rsbuild-env.d.ts',
     'packages/client/src/untyped-packages.d.ts',
   ],
+  plugins: ['plugins'],
   scripts: ['.dev/scripts'],
   tests: ['.dev/tests', 'rsbuild.config.ts', 'drizzle.config.ts'],
 };

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parsePluginManifest } from '@dockflow/lib/plugin';
+import { tsStructure } from '../../scripts/ts-structure';
 
 // Preferences + Appearance plugin packages (rows 63+64, issue #319):
 // manifests parse, client/server entries exist and load as named
@@ -38,15 +39,15 @@ describe.each([
   });
 
   test('id present in generated client and server indexes', () => {
-    const clientIndex = readFileSync(
-      join(root, 'packages/client/src/lib/plugins.generated.client.ts'),
-      'utf8',
+    const clientIndex = tsStructure(
+      readFileSync(join(root, 'packages/client/src/lib/plugins.generated.client.ts'), 'utf8'),
     );
-    const serverIndex = readFileSync(
-      join(root, 'packages/server/src/plugins.generated.server.ts'),
-      'utf8',
+    const serverIndex = tsStructure(
+      readFileSync(join(root, 'packages/server/src/plugins.generated.server.ts'), 'utf8'),
     );
-    expect(clientIndex).toContain(`id: "${id}"`);
-    expect(serverIndex).toContain(`id: "${id}"`);
+    // The generated indexes register the plugin by its exact id
+    // property (a mention in a comment or path does not count).
+    expect(clientIndex.stringProperties.id).toContain(id);
+    expect(serverIndex.stringProperties.id).toContain(id);
   });
 });

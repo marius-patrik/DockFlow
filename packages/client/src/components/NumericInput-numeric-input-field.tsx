@@ -86,7 +86,7 @@ export function NumericInputField({
         aria-required={ariaRequired || undefined}
         aria-invalid={invalid || ariaInvalid || undefined}
         aria-describedby={invalid ? `${id}-error` : ariaDescribedBy}
-        className={`${unit ? 'pr-10 ' : ''}tabular-nums${className ? ` ${className}` : ''}`}
+        className={`${unit ? 'pe-10 ' : ''}tabular-nums${className ? ` ${className}` : ''}`}
         value={draft ?? formatted}
         placeholder={placeholder}
         onFocus={(event) => {
@@ -136,7 +136,7 @@ export function NumericInputField({
       {unit ? (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-2.5 flex items-center text-sm text-muted-foreground"
+          className="pointer-events-none absolute inset-y-0 end-2.5 flex items-center text-sm text-muted-foreground"
         >
           {unit}
         </span>

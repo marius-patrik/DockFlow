@@ -2,16 +2,17 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { conversations } from '../../../packages/server/src/db/tables/conversations';
-import { videoBookmarks } from '../../../packages/server/src/db/tables/video-bookmarks';
 import { fetchAllKeysetItems } from '../../../packages/client/src/lib/fetch-all-keyset-items';
 import { conversationTrashKeysetPage } from '../../../packages/server/src/agent/conversation-trash-keyset-page';
 import { decodeConversationTrashCursor } from '../../../packages/server/src/agent/decode-conversation-trash-cursor';
 import { encodeConversationTrashCursor } from '../../../packages/server/src/agent/encode-conversation-trash-cursor';
+import { conversations } from '../../../packages/server/src/db/tables/conversations';
+import { videoBookmarks } from '../../../packages/server/src/db/tables/video-bookmarks';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 import { decodeVideoBookmarkCursor } from '../../../packages/server/src/video/decode-video-bookmark-cursor';
 import { encodeVideoBookmarkCursor } from '../../../packages/server/src/video/encode-video-bookmark-cursor';
 import { videoBookmarkKeysetPage } from '../../../packages/server/src/video/video-bookmark-keyset-page';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * database.md §22: keyset pagination on the video bookmarks
@@ -28,6 +29,78 @@ import { videoBookmarkKeysetPage } from '../../../packages/server/src/video/vide
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
+
+const structure = (rel: string) => tsStructure(read(rel));
+
+/** Index just past a balanced scan from `start`: strings skipped,
+ * brackets tracked; stops after the closing bracket that returns
+ * depth to zero, or at a top-level comma when `stopAtComma`. */
+function balancedEnd(
+  text: string,
+  start: number,
+  initialDepth: number,
+  stopAtComma: boolean,
+): number {
+  let depth = initialDepth;
+  let quote = '';
+  let i = start;
+  while (i < text.length) {
+    const ch = text[i] as string;
+    if (quote) {
+      if (ch === '\\') i += 1;
+      else if (ch === quote) quote = '';
+    } else if (ch === "'" || ch === '"' || ch === '`') quote = ch;
+    else if (ch === '(' || ch === '[' || ch === '{') depth += 1;
+    else if (ch === ')' || ch === ']' || ch === '}') {
+      depth -= 1;
+      if (depth === 0) return i + 1;
+      if (depth < 0) return i;
+    } else if (ch === ',' && stopAtComma && depth === 0) return i;
+    i += 1;
+  }
+  return i;
+}
+
+/** Chained method calls (`limit(limit + 1)`, `orderBy(asc(x))`)
+ * parsed with balanced parens and whitespace-normalised arguments;
+ * tsStructure records free/member-chain calls, not query-builder
+ * chains hanging off a previous call. */
+function chainedCalls(rel: string): string[] {
+  const text = read(rel);
+  return [...text.matchAll(/\.([A-Za-z_$][\w$]*)\(/g)].map((match) => {
+    const start = (match.index ?? 0) + match[0].length;
+    const end = balancedEnd(text, start, 1, false);
+    return `${match[1]}(${text
+      .slice(start, end - 1)
+      .trim()
+      .replace(/\s+/g, ' ')})`;
+  });
+}
+
+/** Values assigned to an object property, whitespace-normalised. */
+function propertyValues(rel: string, name: string): string[] {
+  const text = read(rel);
+  return [...text.matchAll(new RegExp(`\\b${name}:\\s*`, 'g'))].map((match) => {
+    const start = (match.index ?? 0) + match[0].length;
+    const end = balancedEnd(text, start, 0, true);
+    return text.slice(start, end).trim().replace(/\s+/g, ' ');
+  });
+}
+
+/** SQL parsed into whitespace-normalised statements. */
+function sqlStatements(sql: string): string[] {
+  return sql
+    .replace(/^--.*$/gm, '')
+    .replaceAll('--> statement-breakpoint', '')
+    .split(';')
+    .map((statement) => statement.trim().replace(/\s+/g, ' '))
+    .filter(Boolean);
+}
+
+/** Call names in source order (imports carry no call parens). */
+function callNames(rel: string): string[] {
+  return [...read(rel).matchAll(/\b([A-Za-z_$][\w$]*)\s*\(/g)].map((match) => match[1] as string);
+}
 
 // Equal positions pin the id tie-break; the other account's
 // row and another file's row show owner+file filtering
@@ -141,36 +214,73 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
   });
 
   test('procedures page through the shared shape with limit + 1, purge preserved', () => {
-    const videoSource = read('packages/server/src/video-library.ts');
-    expect(videoSource).toContain('requireTupleCursor(input.cursor)');
-    expect(videoSource).toContain('sortedKeysetPage(rows, {');
-    expect(videoSource).toContain('asc(videoBookmarks.positionSec), asc(videoBookmarks.id)');
-    expect(videoSource).toContain('limit: input.limit ?? 50');
-    expect(videoSource).toContain('return sortedKeysetPage(rows, {');
-    const trashSource = read('packages/server/src/agent/conversation-procedures.ts');
-    expect(trashSource).toContain('requireKeysetCursor(input?.cursor)');
-    expect(trashSource).toContain('lt(conversations.deletedAt, new Date(cursor.createdAt))');
-    expect(trashSource).toContain('lt(conversations.id, Number(cursor.id))');
-    expect(trashSource).toContain('.limit(limit + 1)');
-    expect(trashSource).toContain('items: page.items.map(serializeConversation)');
-    // Retention purge still precedes the page read.
-    expect(trashSource.indexOf('trashRetentionDaysForUser')).toBeLessThan(
-      trashSource.indexOf('keysetPage(rows, limit'),
+    const videoPath = 'packages/server/src/video-library.ts';
+    const video = structure(videoPath);
+    expect(video.callArgs).toContain('requireTupleCursor(input.cursor)');
+    expect(video.calls).toContain('sortedKeysetPage');
+    expect(video.callArgs).toContain('asc(videoBookmarks.positionSec)');
+    expect(video.callArgs).toContain('asc(videoBookmarks.id)');
+    expect(chainedCalls(videoPath)).toContain(
+      'orderBy(asc(videoBookmarks.positionSec), asc(videoBookmarks.id))',
     );
+    expect(propertyValues(videoPath, 'limit')).toContain('input.limit ?? 50');
+    expect(propertyValues(videoPath, 'direction')).toContain("'asc'");
+    expect(propertyValues(videoPath, 'cursor')).toContain('requireTupleCursor(input.cursor)');
+    const trashPath = 'packages/server/src/agent/conversation-procedures.ts';
+    const trash = structure(trashPath);
+    expect(trash.callArgs).toContain('requireKeysetCursor(input?.cursor)');
+    expect(trash.callArgs).toContain('lt(conversations.deletedAt, new Date(cursor.createdAt))');
+    expect(trash.callArgs).toContain('lt(conversations.id, Number(cursor.id))');
+    expect(trash.callArgs).toContain('desc(conversations.deletedAt)');
+    expect(trash.callArgs).toContain('desc(conversations.id)');
+    expect(trash.callArgs).toContain(
+      'keysetPage(rows, limit, (row) =>({ createdAt :(row.deletedAt as Date).toISOString(), id : String(row.id), }))',
+    );
+    expect(chainedCalls(trashPath)).toContain('limit(limit + 1)');
+    expect(chainedCalls(trashPath)).toContain(
+      'orderBy(desc(conversations.deletedAt), desc(conversations.id))',
+    );
+    expect(propertyValues(trashPath, 'items')).toContain('page.items.map(serializeConversation)');
+    // Retention purge still precedes the page read: the purge call
+    // comes before the trash keysetPage call in call order, and
+    // the delete it drives is scoped to trashed rows past cutoff.
+    expect(trash.callArgs).toContain('trashRetentionDaysForUser(ctx.session.user.id)');
+    expect(trash.callArgs).toContain('lt(conversations.deletedAt, cutoff)');
+    const names = callNames(trashPath);
+    expect(names.indexOf('trashRetentionDaysForUser')).toBeLessThan(names.indexOf('keysetPage'));
   });
 
   test('client callers walk every page via fetchAllKeysetPages under the same keys', () => {
-    const sidebar = read('packages/client/src/components/video/VideoLibrarySidebar.tsx');
-    expect(sidebar).toContain('queryKey: trpc.video.bookmarks.queryKey({ path: currentPath })');
-    expect(sidebar).toContain('fetchAllKeysetPages((cursor) =>');
-    const playlist = read('packages/client/src/components/video/VideoPlaylistSection.tsx');
-    expect(playlist).toContain(
-      'queryKey: trpc.video.bookmarks.queryKey({ path: props.currentPath })',
+    const sidebarPath = 'packages/client/src/components/video/VideoLibrarySidebar.tsx';
+    const sidebar = structure(sidebarPath);
+    expect(sidebar.imports).toContain('../../lib/fetch-all-keyset-pages:fetchAllKeysetPages');
+    expect(propertyValues(sidebarPath, 'queryKey')).toContain(
+      'trpc.video.bookmarks.queryKey({ path: currentPath })',
     );
-    expect(playlist).toContain('client.video.bookmarks.query({');
-    const panel = read('packages/client/src/panels/AgentPanel.tsx');
-    expect(panel).toContain('queryKey: trpc.agent.conversations.trash.queryKey()');
-    expect(panel).toContain('fetchAllKeysetPages((cursor) =>');
+    expect(sidebar.callArgs).toContain(
+      'fetchAllKeysetPages((cursor) => client.video.bookmarks.query({ path : currentPath, limit : 50, ...(cursor ? { cursor } : { }), }),)',
+    );
+    const playlistPath = 'packages/client/src/components/video/VideoPlaylistSection.tsx';
+    const playlist = structure(playlistPath);
+    expect(playlist.imports).toContain('../../lib/fetch-all-keyset-pages:fetchAllKeysetPages');
+    expect(propertyValues(playlistPath, 'queryKey')).toContain(
+      'trpc.video.bookmarks.queryKey({ path: props.currentPath })',
+    );
+    expect(playlist.callArgs).toContain(
+      'client.video.bookmarks.query({ path : props.currentPath, limit : 50, ...(cursor ? { cursor } : { }), })',
+    );
+    expect(playlist.callArgs).toContain(
+      'fetchAllKeysetPages((cursor) => client.video.bookmarks.query({ path : props.currentPath, limit : 50, ...(cursor ? { cursor } : { }), }),)',
+    );
+    const panelPath = 'plugins/agent/components/AgentPanel.tsx';
+    const panel = structure(panelPath);
+    expect(panel.imports).toContain('@/lib/fetch-all-keyset-pages:fetchAllKeysetPages');
+    expect(propertyValues(panelPath, 'queryKey')).toContain(
+      'trpc.agent.conversations.trash.queryKey()',
+    );
+    expect(panel.callArgs).toContain(
+      'fetchAllKeysetPages((cursor) => client.agent.conversations.trash.query({ limit : 50, ...(cursor ? { cursor } : { }) }),)',
+    );
   });
 
   test('MCP classification: both lists are read queries', () => {
@@ -198,9 +308,10 @@ describe('video bookmarks + conversations trash keyset pagination (§22)', () =>
     const migration = read(
       'packages/server/src/db/migrations/0063_video-bookmarks-keyset-index.sql',
     );
-    expect(migration).toContain(
+    expect(sqlStatements(migration)).toEqual([
+      'DROP INDEX "video_bookmarks_user_path_idx"',
       'CREATE INDEX "video_bookmarks_user_path_idx" ON "video_bookmarks" USING btree ("user_id","path","position_sec","id")',
-    );
+    ]);
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };

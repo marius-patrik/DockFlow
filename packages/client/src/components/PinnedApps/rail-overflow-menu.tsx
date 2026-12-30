@@ -55,7 +55,7 @@ export function RailOverflowMenu({
               style={{ width: buttonSize, height: buttonSize }}
             >
               <Chevron size={iconSize} animateOnHover />
-              <span className="absolute top-1 right-1 rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">
+              <span className="absolute top-1 end-1 rounded-full bg-primary px-1 text-micro leading-badge text-primary-foreground">
                 {overflow.length}
               </span>
             </Button>

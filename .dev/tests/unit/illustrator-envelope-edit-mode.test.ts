@@ -59,8 +59,16 @@ describe('envelope edit mode (PLAN row 40, parity §14)', () => {
     const envelope = toggleEnvelopeEdit(doc, contents.state);
     expect(envelope.state?.mode).toBe('envelope');
     expect(envelope.editableChildIds).toEqual([]);
-    expect(envelope.editableSpecFields).toContain('meshPoints');
-    expect(envelope.editableSpecFields).not.toContain('bend');
+    expect(envelope.editableSpecFields).toEqual([
+      'rows',
+      'columns',
+      'meshPoints',
+      'fidelity',
+      'preserveShape',
+      'distortAppearance',
+      'distortPattern',
+      'distortGradient',
+    ]);
     if (!envelope.state) throw new Error('expected state');
     expect(toggleEnvelopeEdit(doc, envelope.state).state?.mode).toBe('contents');
     expect(exitEnvelopeEdit(envelope.state)).toEqual({ selectionIds: ['env'] });

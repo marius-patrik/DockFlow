@@ -116,7 +116,7 @@ export function PanelSidebar({
           'bg-(--panel-sidebar-handle-background) transition-colors',
           'hover:bg-(--panel-sidebar-handle-hover-background) focus-visible:bg-(--panel-sidebar-handle-hover-background)',
           // Inside the edge: scrollable sidebars clip anything outside.
-          side === 'left' ? 'right-0' : 'left-0',
+          side === 'left' ? 'end-0' : 'start-0',
         )}
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}

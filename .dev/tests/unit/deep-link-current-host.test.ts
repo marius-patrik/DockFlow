@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildDockflowLink } from '@/lib/deep-links/build-dockflow-link';
 import { buildHttpsDockflowLink } from '@/lib/deep-links/build-https-dockflow-link';
+import { executeDeepLink } from '@/lib/deep-links/execute-deep-link';
 import { parseDockflowLink } from '@/lib/deep-links/parse-dockflow-link';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const ROOT = path.join(import.meta.dir, '..', '..', '..');
 const CURRENT = 'https://desktop.example:8443';
@@ -76,17 +78,64 @@ describe('deep links resolve against the current host only (PLAN row 26)', () =>
     }
   });
 
-  test('executor binds parsing to the active host and refuses unknown UI intents', () => {
-    const host = readFileSync(
-      path.join(ROOT, 'packages/client/src/components/DeepLinkHost.tsx'),
-      'utf8',
+  test('executor binds parsing to the active host and refuses unknown UI intents', async () => {
+    const host = tsStructure(
+      readFileSync(path.join(ROOT, 'packages/client/src/components/DeepLinkHost.tsx'), 'utf8'),
     );
-    expect(host).toContain('getActiveRemoteServer()?.origin ?? window.location.origin');
-    expect(host).toContain("path.startsWith('ui.')");
-    expect(host).toContain('Unknown panel');
-    expect(host).toContain("path === 'ui.openSettingsField'");
+    // Parsing is bound to the active server origin, falling back to
+    // the serving origin — never to a host named inside the link.
+    expect(host.callArgs).toContain(
+      'parseDockflowLink(raw, getActiveRemoteServer()?.origin ?? window.location.origin)',
+    );
+    expect(host.calls).toContain("link.path.startsWith('ui.')");
+    expect(host.templates).toContain('Unknown panel "${}"');
+    const executor = tsStructure(
+      readFileSync(
+        path.join(ROOT, 'packages/client/src/lib/deep-links/execute-deep-link.ts'),
+        'utf8',
+      ),
+    );
+    expect(executor.comparisons.filter((entry) => entry.startsWith('path ==='))).toEqual([
+      "path === 'ui.openPanel'",
+      "path === 'ui.openSettingsField'",
+      "path === 'ui.openSettingsTab'",
+      "path === 'ui.runCommand'",
+      "path === 'ui.runToolbarAction'",
+    ]);
+    // Behaviour: the settings-field intent records the field request
+    // before opening Settings; an unknown ui.* intent refuses by name.
+    const routed: string[] = [];
+    await executeDeepLink(
+      'ui.openSettingsField',
+      { fieldKey: 'general.language', sectionId: 'general' },
+      {
+        openPanel: (panelId) => routed.push(`panel:${panelId}`),
+        requestSettingsTab: (tab) => routed.push(`tab:${tab}`),
+        requestSettingsField: (request) =>
+          routed.push(`field:${request.sectionId ?? ''}:${request.fieldKey}`),
+        runCommand: () => true,
+        runToolbarAction: () => true,
+        trpc: {},
+      },
+    );
+    expect(routed).toEqual(['field:general:general.language', 'panel:settings']);
+    await expect(
+      executeDeepLink(
+        'ui.bogusIntent',
+        {},
+        {
+          openPanel: () => {},
+          requestSettingsTab: () => {},
+          requestSettingsField: () => {},
+          runCommand: () => true,
+          runToolbarAction: () => true,
+          trpc: {},
+        },
+      ),
+    ).rejects.toThrow('Unknown action "ui.bogusIntent"');
     const native = readFileSync(path.join(ROOT, 'apps/native/src/lib.rs'), 'utf8');
-    expect(native).toContain('is_canonical_deep_link');
-    expect(native).toContain('host_in_link_and_unknown_forms_drop');
+    const rustFunctions = Array.from(native.matchAll(/\bfn\s+(\w+)\s*\(/g), (match) => match[1]);
+    expect(rustFunctions).toContain('is_canonical_deep_link');
+    expect(rustFunctions).toContain('host_in_link_and_unknown_forms_drop');
   });
 });

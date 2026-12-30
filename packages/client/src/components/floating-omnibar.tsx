@@ -42,7 +42,7 @@ export function FloatingOmnibar() {
   return (
     <div
       ref={rootRef}
-      className="fixed z-40 flex w-80 items-center gap-1 rounded-(--omnibar-radius) border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-(--popover-shadow)"
+      className="fixed z-40 flex w-80 items-center gap-1 rounded-(--omnibar-radius) border border-border bg-popover py-0.5 pe-2 ps-1 text-popover-foreground shadow-(--popover-shadow)"
       style={{ left: pos.x, top: pos.y }}
     >
       <Button

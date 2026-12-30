@@ -141,9 +141,14 @@ describe('ops argument validation fails closed (PLAN row 102)', () => {
       'no-autostart',
       'status',
     ]);
-    const defaultArm = hostPs1.split('  default {')[1] ?? '';
-    const errorLine = defaultArm.match(/\[Console\]::Error\.WriteLine\("([^"]*)"\)/)?.[1];
-    expect(errorLine).toBe('unknown command: $Command');
-    expect(defaultArm.match(/^\s*exit (\d+)$/m)?.[1]).toBe('2');
+    const lines = hostPs1.split('\n').map((line) => line.trim());
+    const defaultAt = lines.indexOf('default {');
+    expect(lines.slice(defaultAt, defaultAt + 5)).toEqual([
+      'default {',
+      '[Console]::Error.WriteLine("unknown command: $Command")',
+      "[Console]::Error.WriteLine('usage: dockflow-host.ps1 <install|start|stop|restart|status|update|watchdog|supervise|autostart|no-autostart|seed-e2e> [branch] [-Apply] [-ConfirmLiveHost]')",
+      'exit 2',
+      '}',
+    ]);
   });
 });

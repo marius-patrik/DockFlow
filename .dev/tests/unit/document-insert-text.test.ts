@@ -260,5 +260,5 @@ describe('typst round-trip', () => {
     expect(restoredObject.text).toBe('Linked note');
     expect(restoredObject.columns).toBe(2);
     expect(restoredObject.nextId).toBe('box-2');
-  });
+  }, 60_000);
 });

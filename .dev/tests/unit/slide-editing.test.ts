@@ -1,17 +1,17 @@
 import { describe, expect, test } from 'bun:test';
-import { autoCorrectText } from '@dockflow/plugin-document/functions/auto-correct-text';
-import { paragraphRangeAt } from '@dockflow/plugin-document/functions/paragraph-range-at';
-import { smartPasteSpacing } from '@dockflow/plugin-document/functions/smart-paste-spacing';
-import { wordRangeAt } from '@dockflow/plugin-document/functions/word-range-at';
-import { highlightSegments } from '@dockflow/plugin-explorer/functions/workspace-search/highlight-segments';
+import { autoCorrectText } from '../../../packages/client/src/lib/auto-correct-text';
 import { autoFormatLine } from '../../../packages/client/src/lib/auto-format-line';
 import { autoFormatText } from '../../../packages/client/src/lib/auto-format-text';
 import { detectHyperlink } from '../../../packages/client/src/lib/detect-hyperlink';
 import { findSlideText } from '../../../packages/client/src/lib/find-slide-text';
+import { highlightSegments } from '../../../packages/client/src/lib/highlight-segments';
+import { paragraphRangeAt } from '../../../packages/client/src/lib/paragraph-range-at';
 import { replaceSlideMatches } from '../../../packages/client/src/lib/replace-slide-matches';
 import { selectAllShapeIds } from '../../../packages/client/src/lib/select-all-shape-ids';
 import { selectObjectIds } from '../../../packages/client/src/lib/select-object-ids';
 import { smartCutSpacing } from '../../../packages/client/src/lib/smart-cut-spacing';
+import { smartPasteSpacing } from '../../../packages/client/src/lib/smart-paste-spacing';
+import { wordRangeAt } from '../../../packages/client/src/lib/word-range-at';
 import { DEFAULT_AUTOCORRECT } from '../../../plugins/slide/functions/slide-editing';
 import { blankDeck, makeSlideShape } from '../../../plugins/slide/functions/slide-model';
 

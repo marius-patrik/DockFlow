@@ -10,7 +10,16 @@ import {
 import { capScrollbackLines } from '@dockflow/plugin-terminal/functions/cap-scrollback-lines';
 import { parseScrollback } from '@dockflow/plugin-terminal/functions/parse-scrollback';
 import { serializeScrollback } from '@dockflow/plugin-terminal/functions/serialize-scrollback';
-import { setCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
+import { setCurrentAccount as setLibCurrentAccount } from '@dockflow/lib/account-epoch';
+import { setCurrentAccount as setClientCurrentAccount } from '../../../packages/client/src/lib/set-current-account';
+
+// Two account-identity copies exist (client + @dockflow/lib); the
+// hot-exit key reads the lib copy, so sign-in stamps both, exactly
+// as the app shell does (see account-scoped-mirror.test.ts).
+function setCurrentAccount(userId: string | null): void {
+  setClientCurrentAccount(userId);
+  setLibCurrentAccount(userId);
+}
 import { isTrashEntryId } from '../../../packages/server/src/file-trash/is-trash-entry-id';
 import { isTrashExpired } from '../../../packages/server/src/file-trash/is-trash-expired';
 import { moveToTrash } from '../../../packages/server/src/file-trash/move-to-trash';

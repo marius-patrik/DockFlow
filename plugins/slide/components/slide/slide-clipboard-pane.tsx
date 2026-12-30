@@ -38,7 +38,7 @@ export function SlideClipboardPane({
   return (
     <section
       aria-label="Clipboard"
-      className="flex w-56 shrink-0 flex-col gap-2 overflow-y-auto border-r bg-background p-2"
+      className="flex w-56 shrink-0 flex-col gap-2 overflow-y-auto border-e bg-background p-2"
     >
       <div className="flex items-center gap-1 text-sm font-medium">
         <ClipboardPaste className="h-4 w-4" /> {t('slide.clipboard')}
@@ -46,7 +46,7 @@ export function SlideClipboardPane({
           variant="ghost"
           size="icon-sm"
           type="button"
-          className="ml-auto rounded p-1 hover:bg-accent"
+          className="ms-auto rounded p-1 hover:bg-accent"
           aria-label="Close clipboard pane"
           onClick={onClose}
         >

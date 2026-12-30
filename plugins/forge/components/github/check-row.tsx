@@ -79,7 +79,7 @@ export function CheckRow({
           size="none"
           type="button"
           aria-expanded={expanded}
-          className="flex min-w-0 items-center gap-1 text-left hover:underline"
+          className="flex min-w-0 items-center gap-1 text-start hover:underline"
           onClick={() => setExpanded((current) => !current)}
         >
           {expanded ? (
@@ -89,7 +89,7 @@ export function CheckRow({
           )}
           <span className="min-w-0 truncate">{check.name}</span>
         </Button>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5">
+        <span className="ms-auto flex shrink-0 items-center gap-1.5">
           {check.completedAt ? (
             <span className="text-xs text-muted-foreground">{relativeTime(check.completedAt)}</span>
           ) : null}

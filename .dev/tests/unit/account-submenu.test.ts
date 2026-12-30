@@ -10,7 +10,7 @@ import { readSourceWithParts } from './read-source-with-parts';
  * the items render there unconditionally; signed out keeps the rows
  * beside Sign in because there is no account menu yet.
  */
-const auth = readSourceWithParts('packages/client/src/components/AuthControls.tsx');
+const auth = readSourceWithParts('packages/client/src/components/AuthControls/account-menu.tsx');
 const usages = tsStructure(auth).jsxUsages;
 
 function occurrences(tag: string): number {

@@ -41,7 +41,7 @@ export function SearchResultRow({
       variant="ghost"
       size="default"
       type="button"
-      className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
+      className="flex min-w-0 items-start gap-2 rounded-md px-2 py-2 text-start hover:bg-accent"
       onClick={open}
     >
       {item.avatarUrl ? (

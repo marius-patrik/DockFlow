@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { formatNumber } from '@dockflow/plugin-pcb/functions/format-number';
 import { collate } from '@dockflow/plugin-vector/functions/illustrator/collate';
 import { diacriticsCoverage } from '@dockflow/plugin-vector/functions/illustrator/diacritics-coverage';
 import { formatMeasurement } from '@dockflow/plugin-vector/functions/illustrator/format-measurement';
+import { formatNumber } from '@dockflow/plugin-vector/functions/illustrator/format-number';
 import { hyphenate } from '@dockflow/plugin-vector/functions/illustrator/hyphenate';
 import { languageMetadata } from '@dockflow/plugin-vector/functions/illustrator/language-metadata';
 import { localizeName } from '@dockflow/plugin-vector/functions/illustrator/localize-name';

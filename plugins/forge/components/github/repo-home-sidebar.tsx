@@ -169,14 +169,14 @@ export function RepoHomeSidebar({
   const data = home.data;
 
   return (
-    <aside className="grid w-64 shrink-0 content-start gap-4 border-l border-border px-3 py-3 max-lg:hidden">
+    <aside className="grid w-64 shrink-0 content-start gap-4 border-s border-border px-3 py-3 max-lg:hidden">
       <section className="grid gap-1.5">
         <h3 className="flex items-center text-xs font-semibold">
           {t('repository.homePage.about')}
           <Button
             size="sm"
             variant="ghost"
-            className="ml-auto h-6 w-6 p-0"
+            className="ms-auto h-6 w-6 p-0"
             aria-label={t('repository.homePage.editAbout')}
             onClick={() => setAboutOpen(true)}
           >
@@ -321,7 +321,7 @@ export function RepoHomeSidebar({
                       style={{ backgroundColor: languageColor(language.name) }}
                     />
                     <span className="min-w-0 truncate">{language.name}</span>
-                    <span className="ml-auto text-muted-foreground">{language.percent}%</span>
+                    <span className="ms-auto text-muted-foreground">{language.percent}%</span>
                   </li>
                 ))}
               </ul>
@@ -335,7 +335,7 @@ export function RepoHomeSidebar({
                 variant="plain"
                 size="none"
                 type="button"
-                className="text-left hover:underline"
+                className="text-start hover:underline"
                 onClick={() => navigate({ kind: 'repo', repo: fullName, tab: 'releases' })}
               >
                 {data.latestRelease.name || data.latestRelease.tagName}
@@ -352,7 +352,7 @@ export function RepoHomeSidebar({
                 {data.contributors.slice(0, 10).map((contributor, index) => (
                   <li key={contributor.user?.login ?? index} className="flex items-center gap-1.5">
                     <UserChip user={contributor.user} />
-                    <span className="ml-auto text-muted-foreground">
+                    <span className="ms-auto text-muted-foreground">
                       {contributor.contributions}
                     </span>
                   </li>

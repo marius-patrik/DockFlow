@@ -102,12 +102,21 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
       'SHARE_RLS_SQL',
       'CONVERSATION_PARTICIPANT_BACKFILL_SQL',
       'NODE_SHARING_RLS_SQL',
+      'METADATA_RLS_SQL',
+      'NODE_SUBTYPES_RLS_SQL',
+      'WORKSPACE_SETTINGS_RLS_SQL',
       'SEARCH_EMBEDDING_HNSW_SQL',
+      'NODE_COMMENTS_TAGS_RLS_SQL',
+      'MEDIA_ASSET_SQL',
+      'MEDIA_ASSET_BACKFILL_SQL',
     ]);
   });
 
   test('writer and relay stamp the RLS context their rows need', () => {
-    const writer = readFileSync(path.join(root, 'packages/server/src/audit-outbox.ts'), 'utf8');
+    const writer = readFileSync(
+      path.join(root, 'packages/server/src/write-audit-and-outbox.ts'),
+      'utf8',
+    );
     expect(
       [...writer.matchAll(/setRlsContext\(tx, \{([\s\S]*?)\}\);/g)].map((match) =>
         match[1]!
@@ -122,7 +131,12 @@ describe('audit/outbox RLS policies (rows 9/18/47)', () => {
         "systemActor: input.actorType === 'system' || !input.userId,",
       ],
     ]);
-    const relay = readFileSync(path.join(root, 'packages/server/src/outbox-relay.ts'), 'utf8');
+    const relay = [
+      'packages/server/src/create-drizzle-outbox-store.ts',
+      'packages/server/src/list-outbox-after.ts',
+    ]
+      .map((file) => readFileSync(path.join(root, file), 'utf8'))
+      .join('\n');
     expect(contextArgs(relay, 'withWorkspace')).toEqual(['userId: input.userId']);
     expect([...relay.matchAll(/withSystemActor\(\s*db,/g)]).toHaveLength(5);
     expect([...relay.matchAll(/\{ userId: ([^}]+) \}/g)].map((match) => match[1])).toEqual([

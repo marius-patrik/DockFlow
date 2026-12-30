@@ -121,9 +121,9 @@ describe('offset path geometry', () => {
   test('round join arcs at the offset radius', () => {
     const result = offsetPolygon(square, true, opts({ offset: 10, join: 'round' }));
     const points = result.points as Vec[];
-    expect(points.length).toBeGreaterThan(8);
+    expect(points).toHaveLength(28);
     const cornerArc = points.filter((p) => p.x < 0 && p.y < 0);
-    expect(cornerArc.length).toBeGreaterThan(1);
+    expect(cornerArc).toHaveLength(6);
     for (const p of cornerArc) {
       expect(Math.hypot(p.x, p.y)).toBeCloseTo(10, 6);
     }

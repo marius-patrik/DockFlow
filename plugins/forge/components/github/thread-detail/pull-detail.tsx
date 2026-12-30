@@ -82,7 +82,7 @@ export function PullDetail({
       <BackBar fullName={fullName} tab="pulls" navigate={navigate}>
         <StateBadge state={data.merged ? 'merged' : data.state} draft={data.draft} />
         {data.state === 'open' && !data.merged ? (
-          <span className="ml-auto flex items-center gap-1.5">
+          <span className="ms-auto flex items-center gap-1.5">
             <select
               aria-label={t('repository.thread.mergeMethod')}
               className={selectClassName}

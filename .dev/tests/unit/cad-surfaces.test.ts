@@ -7,7 +7,7 @@ import { resolveRuled } from '@dockflow/plugin-cad/functions/resolve-ruled';
 import { resolveSweepSurface } from '@dockflow/plugin-cad/functions/resolve-sweep-surface';
 import { resolveTrim } from '@dockflow/plugin-cad/functions/resolve-trim';
 import { samplePolyline } from '@dockflow/plugin-cad/functions/sample-polyline';
-import { surfaceCatalogue } from '@dockflow/plugin-cad/functions/surface-surface-catalogue';
+import { surfaceCatalogue } from '@dockflow/plugin-cad/functions/surfaces-surface-catalogue';
 import { sweepSections } from '@dockflow/plugin-cad/functions/sweep-sections';
 
 describe('cad surfaces (slice 32)', () => {

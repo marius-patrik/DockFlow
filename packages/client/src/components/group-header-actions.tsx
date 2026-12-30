@@ -224,7 +224,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       ref={headerRef}
       /* Leading margin = the same gap as between pills/controls, so
          the last pill and the first control are spaced like pills. */
-      className="ml-(--tabbar-control-gap) flex h-full shrink-0 flex-nowrap items-center gap-(--tabbar-control-gap) self-stretch [&_svg]:block"
+      className="ms-(--tabbar-control-gap) flex h-full shrink-0 flex-nowrap items-center gap-(--tabbar-control-gap) self-stretch [&_svg]:block"
       data-group-id={group.id}
     >
       {alignment === 'right' ? <NewTabMenu group={group} align="end" /> : null}

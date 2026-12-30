@@ -18,7 +18,7 @@ export function AttachmentChips({
         ({ key, item: attachment }, index) => (
           <span
             key={key}
-            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pr-1 pl-2 text-xs"
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted/40 py-1 pe-1 ps-2 text-xs"
           >
             {attachment.mediaType.startsWith('image/') ? (
               <img src={attachment.url} alt="" className="size-6 rounded object-cover" />

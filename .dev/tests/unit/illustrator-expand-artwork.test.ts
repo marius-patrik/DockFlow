@@ -78,7 +78,7 @@ describe('expand pattern/brush/symbol/live effect §6', () => {
     expect(result.ok).toBe(true);
     expect(result.plan).toEqual(preview.plan);
     expect(result.resultIds).toHaveLength(1);
-    expect(paints(result.document)).not.toContain('pattern');
+    expect([...new Set(paints(result.document))]).toEqual(['solid']);
     const wrapper = at(result.document.nodes, 0);
     expect(wrapper.kind).toBe('group');
     if (wrapper.kind !== 'group') throw new Error('wrapper');
@@ -139,7 +139,7 @@ describe('expand pattern/brush/symbol/live effect §6', () => {
     expect(result.plan[0]?.kinds).toContain('symbol');
     expect(result.plan[0]?.kinds).toContain('pattern');
     expect(walk(result.document.nodes).some((n) => n.kind === 'symbol')).toBe(false);
-    expect(paints(result.document)).not.toContain('pattern');
+    expect([...new Set(paints(result.document))]).toEqual(['solid']);
     expect(result.document.nodes[0]?.appearance.opacity).toBe(0.5);
   });
 
@@ -222,7 +222,7 @@ describe('expand artwork toggles and refusals §6', () => {
     expect(result.ok).toBe(true);
     expect(result.warnings.join(' ')).toContain('already covered');
     expect(result.warnings.join(' ')).toContain('duplicate');
-    expect(paints(result.document)).not.toContain('pattern');
+    expect([...new Set(paints(result.document))]).toEqual(['solid']);
     expect(walk(result.document.nodes).some((n) => n.id === 'locked-plain')).toBe(true);
   });
 

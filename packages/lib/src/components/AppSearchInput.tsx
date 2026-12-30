@@ -30,7 +30,7 @@ export function AppSearchInput({
   ariaLabel?: string | undefined;
   /** Wrapper layout (flex-1 in a toolbar row, block in a sidebar). */
   className?: string | undefined;
-  /** Extra input classes, e.g. pr-20 for trailing overlay toggles. */
+  /** Extra input classes, e.g. pe-20 for trailing overlay toggles. */
   inputClassName?: string | undefined;
   list?: string | undefined;
   onKeyDown?: React.KeyboardEventHandler<HTMLInputElement> | undefined;
@@ -39,7 +39,7 @@ export function AppSearchInput({
 }) {
   return (
     <div className={cn('relative min-w-0', className)} data-app-search-input>
-      <Search className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute top-1/2 start-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
       <Input
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
@@ -48,7 +48,7 @@ export function AppSearchInput({
         placeholder={placeholder}
         aria-label={ariaLabel}
         list={list}
-        className={cn('pl-7 text-sm', inputClassName)}
+        className={cn('ps-7 text-sm', inputClassName)}
       />
       {children}
     </div>

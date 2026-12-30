@@ -20,7 +20,7 @@ export function MultiStepSummary({
         {summary.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between gap-3">
             <dt className="text-muted-foreground">{row.label}</dt>
-            <dd className="text-right font-medium">{row.value}</dd>
+            <dd className="text-end font-medium">{row.value}</dd>
           </div>
         ))}
       </dl>

@@ -20,7 +20,7 @@ export function AllSettingsForm() {
         >
           <summary className="cursor-pointer px-2.5 py-2 text-xs font-medium">
             {section.title}
-            <span className="ml-1.5 text-muted-foreground">{section.fields.length}</span>
+            <span className="ms-1.5 text-muted-foreground">{section.fields.length}</span>
           </summary>
           <div className="grid gap-3 border-t border-border px-2.5 py-2.5">
             {section.fields.map((field) => (

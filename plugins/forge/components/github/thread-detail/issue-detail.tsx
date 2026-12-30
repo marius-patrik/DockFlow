@@ -59,7 +59,7 @@ export function IssueDetail({
         <Button
           size="sm"
           variant="outline"
-          className="ml-auto h-7"
+          className="ms-auto h-7"
           disabled={update.isPending}
           onClick={() =>
             update.mutate({

@@ -272,6 +272,7 @@ export const LIB_SEGMENTS = new Set([
   'fetch-all-diagram-pages.ts',
   'fetch-all-host-pages.ts',
   'fetch-all-illustrator-pages.ts',
+  'fetch-all-keyset-items.ts',
   'fetch-all-keyset-pages.ts',
   'fetch-all-music-playlist-pages.ts',
   'fetch-all-presentation-pages.ts',

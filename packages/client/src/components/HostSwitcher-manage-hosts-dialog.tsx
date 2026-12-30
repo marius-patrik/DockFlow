@@ -159,7 +159,7 @@ export function ManageHostsDialog({
             {field('defaultPath', t('hosts.defaultPath'), '~/projects')}
           </div>
         </div>
-        <div className="max-h-[50vh] min-w-0 overflow-x-hidden overflow-y-auto pr-1">
+        <div className="max-h-[50vh] min-w-0 overflow-x-hidden overflow-y-auto pe-1">
           <SshIdentitySettings />
         </div>
         <DialogFooter>

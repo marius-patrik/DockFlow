@@ -2,17 +2,18 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import {
-  browserBookmarks,
-  browserDownloads,
-  browserHistory,
-} from '../../../packages/server/src/db/browser-schema';
 import { browserBookmarkKeysetPage } from '../../../packages/server/src/browser/browser-bookmark-keyset-page';
 import { browserKeysetPage } from '../../../packages/server/src/browser/browser-keyset-page';
 import { decodeBrowserBookmarkCursor } from '../../../packages/server/src/browser/decode-browser-bookmark-cursor';
 import { decodeBrowserKeysetCursor } from '../../../packages/server/src/browser/decode-browser-keyset-cursor';
 import { encodeBrowserBookmarkCursor } from '../../../packages/server/src/browser/encode-browser-bookmark-cursor';
+import {
+  browserBookmarks,
+  browserDownloads,
+  browserHistory,
+} from '../../../packages/server/src/db/browser-schema';
 import { encodeKeysetCursor } from '../../../packages/server/src/encode-keyset-cursor';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * database.md §22: keyset pagination on the browser history and
@@ -25,6 +26,22 @@ import { encodeKeysetCursor } from '../../../packages/server/src/encode-keyset-c
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
+const structure = (rel: string) => tsStructure(read(rel));
+const methodCalls = (rel: string) =>
+  [...read(rel).matchAll(/\.(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)].map(
+    (match) => `${match[1]}(${match[2]!.replace(/\s+/g, ' ').trim()})`,
+  );
+const parseCreateIndexes = (sql: string) =>
+  [...sql.matchAll(/CREATE INDEX "([^"]+)" ON "([^"]+)" USING btree \(([^)]+)\)/g)].map(
+    (match) => ({
+      name: match[1],
+      table: match[2],
+      columns: match[3]!.split(',').map((column) => {
+        const parsed = /"([^"]+)"\s*(DESC)?/.exec(column.trim());
+        return { name: parsed![1], order: parsed![2] ? 'desc' : 'asc' };
+      }),
+    }),
+  );
 
 interface Row {
   id: number;
@@ -120,9 +137,15 @@ describe('browser keyset pagination (§22)', () => {
     const migration = read(
       'packages/server/src/db/migrations/0057_browser-downloads-keyset-index.sql',
     );
-    expect(migration).toContain(
-      'CREATE INDEX "browser_downloads_user_idx" ON "browser_downloads" USING btree ("user_id","created_at","id")',
-    );
+    expect(parseCreateIndexes(migration)).toContainEqual({
+      name: 'browser_downloads_user_idx',
+      table: 'browser_downloads',
+      columns: [
+        { name: 'user_id', order: 'asc' },
+        { name: 'created_at', order: 'asc' },
+        { name: 'id', order: 'asc' },
+      ],
+    });
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };
@@ -132,15 +155,23 @@ describe('browser keyset pagination (§22)', () => {
   });
 
   test('router exposes cursor input and { items, nextCursor } shape', () => {
-    const router = read('packages/server/src/browser/browser-router.ts');
-    expect(router).toContain('listBrowserHistory(requireDb(), ctx.session.user.id, input ?? {})');
-    expect(router).toContain('listBrowserDownloads(requireDb(), ctx.session.user.id, input ?? {})');
-    const history = read('packages/server/src/browser/list-browser-history.ts');
-    expect(history).toContain('.limit(limit + 1)');
-    expect(history).toContain('desc(browserHistory.lastVisitedAt), desc(browserHistory.id)');
-    const downloads = read('packages/server/src/browser/list-browser-downloads.ts');
-    expect(downloads).toContain('.limit(limit + 1)');
-    expect(downloads).toContain('desc(browserDownloads.createdAt), desc(browserDownloads.id)');
+    const router = structure('packages/server/src/browser/browser-router.ts');
+    expect(router.callArgs).toContain(
+      'listBrowserHistory(requireDb(), ctx.session.user.id, input ?? { })',
+    );
+    expect(router.callArgs).toContain(
+      'listBrowserDownloads(requireDb(), ctx.session.user.id, input ?? { })',
+    );
+    const historyMethods = methodCalls('packages/server/src/browser/list-browser-history.ts');
+    expect(historyMethods).toContain('limit(limit + 1)');
+    expect(historyMethods).toContain(
+      'orderBy(desc(browserHistory.lastVisitedAt), desc(browserHistory.id))',
+    );
+    const downloadMethods = methodCalls('packages/server/src/browser/list-browser-downloads.ts');
+    expect(downloadMethods).toContain('limit(limit + 1)');
+    expect(downloadMethods).toContain(
+      'orderBy(desc(browserDownloads.createdAt), desc(browserDownloads.id))',
+    );
   });
 });
 
@@ -256,8 +287,14 @@ describe('browser bookmarks keyset pagination (§22)', () => {
     const migration = read(
       'packages/server/src/db/migrations/0058_browser-bookmarks-keyset-index.sql',
     );
-    expect(migration).toContain(
-      'CREATE INDEX "browser_bookmarks_user_idx" ON "browser_bookmarks" USING btree ("user_id","sort_order","id" DESC)',
-    );
+    expect(parseCreateIndexes(migration)).toContainEqual({
+      name: 'browser_bookmarks_user_idx',
+      table: 'browser_bookmarks',
+      columns: [
+        { name: 'user_id', order: 'asc' },
+        { name: 'sort_order', order: 'asc' },
+        { name: 'id', order: 'desc' },
+      ],
+    });
   });
 });

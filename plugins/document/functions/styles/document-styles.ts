@@ -1,17 +1,9 @@
 /** Part 1 of 2 — split from ../styles.ts; entry re-exports all parts. */
 import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
-import {
-  type CharacterFormat,
-  characterFormatStyle,
-  EMPTY_CHARACTER_FORMAT,
-  normalizeCharacterFormat,
-} from '../character-format';
-import {
-  EMPTY_PARAGRAPH_FORMAT,
-  normalizeParagraphFormat,
-  type ParagraphFormat,
-  paragraphFormatStyle,
-} from '../paragraph-format';
+import type { CharacterFormat } from '../character-format';
+import type { ParagraphFormat } from '../paragraph-format';
+import { characterStyle } from './character-style';
+import { paragraphStyle } from './paragraph-style';
 
 export type DocumentStyleKind = 'paragraph' | 'character';
 

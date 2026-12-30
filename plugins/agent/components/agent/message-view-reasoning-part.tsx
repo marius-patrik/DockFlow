@@ -16,7 +16,7 @@ export function ReasoningPart({
         {streaming ? 'Thinking…' : 'Thought'}
         <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
       </summary>
-      <div className="mt-1.5 border-l-2 border-border pl-3 text-muted-foreground italic [&_*]:text-sm">
+      <div className="mt-1.5 border-s-2 border-border ps-3 text-muted-foreground italic [&_*]:text-sm">
         <Markdown text={text} streaming={streaming} />
       </div>
     </details>

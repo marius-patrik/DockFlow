@@ -23,7 +23,7 @@ export function DiscoveryRepoRows({
           key={repo.id}
           type="button"
           onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
-          className="rounded-md px-2 py-1.5 text-left hover:bg-accent"
+          className="rounded-md px-2 py-1.5 text-start hover:bg-accent"
         >
           <span className="block truncate text-sm font-medium">{repo.fullName}</span>
           {repo.description ? (

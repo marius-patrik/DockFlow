@@ -8,7 +8,7 @@ import { workspaceIdColumn } from '../workspace-id-column';
 
 /** Blender editor scenes, per user. `document` is the authoritative
  * scene document (.agents/plans/blender-editor.md §2) as jsonb. */
-export const blenderScenes = pgTable(
+export const blenderScenes = appSchema.table(
   'blender_scenes',
   {
     id: serial('id').primaryKey(),

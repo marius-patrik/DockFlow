@@ -125,7 +125,7 @@ describe('standing rules: structural placement', () => {
 describe('standing rules: single probe, single wrapper, single colour input', () => {
   test('detectShellKind is the only Tauri probe', () => {
     const probes = sourceFiles().filter((file) => read(file).includes('__TAURI'));
-    expect(probes).toEqual(['packages/client/src/lib/detect-shell-kind.ts']);
+    expect(probes).toEqual(['packages/lib/src/detect-shell-kind.ts']);
   });
 
   test('context menus register providers, never per-component wrappers', () => {

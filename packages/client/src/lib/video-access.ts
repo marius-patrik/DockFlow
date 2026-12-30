@@ -1,11 +1,9 @@
-import { stripCredentials } from './strip-credentials';
 /**
  * Video slice 33 (parity §36): access modules & protocols as data.
  * Every VLC access module carries an honest status; any URL/path
  * classifies to its module; raw access errors map to a human
  * message plus concrete actions (retry / edit URL / credentials).
  */
-
 
 export type AccessStatus = 'ready' | 'partial' | 'host' | 'status-only';
 

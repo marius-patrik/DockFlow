@@ -6,6 +6,7 @@ import type {
   ThemeColours,
   ThemeEffects,
 } from '@dockflow/lib/document-types';
+import { colours } from './colours';
 
 export interface DocumentTheme {
   id: string;

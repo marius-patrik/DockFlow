@@ -45,7 +45,9 @@ function classifyLib(segment: string): PackageTarget {
   // layout-editor panels are plugins. Language/icon packs are
   // resourcepack layers.
   if (segment.startsWith('theme-var-editor')) return pluginTarget('appearance');
-  if (segment.startsWith('layout') || segment.startsWith('declarative-layout')) {
+  // declarative-layout is the shared shell engine (packages/lib,
+  // in LIB_SEGMENTS); layout* is the layout-editor plugin.
+  if (segment.startsWith('layout')) {
     return pluginTarget('layout');
   }
   if (segment.startsWith('language-pack') || segment.startsWith('icon-pack')) {

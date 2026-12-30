@@ -1,5 +1,8 @@
+import { stripCredentials } from './strip-credentials';
+
 /** Validate a library import payload; returns sanitised rows or throws
- * with a named reason. Unknown fields are dropped, caps enforced. */
+ * with a named reason. Unknown fields are dropped, caps enforced and
+ * stream credentials stripped from every imported path. */
 export function parseLibraryImport(payload: unknown): {
   items: Array<{
     path: string;
@@ -27,12 +30,13 @@ export function parseLibraryImport(payload: unknown): {
     if (typeof raw !== 'object' || raw === null) return [];
     const row = raw as Record<string, unknown>;
     if (typeof row.path !== 'string' || !row.path) return [];
+    const path = stripCredentials(row.path.slice(0, 1024));
     const num = (value: unknown): number | null =>
       typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : null;
     return [
       {
-        path: row.path.slice(0, 1024),
-        title: typeof row.title === 'string' && row.title ? row.title.slice(0, 512) : row.path,
+        path,
+        title: typeof row.title === 'string' && row.title ? row.title.slice(0, 512) : path,
         kind: typeof row.kind === 'string' ? row.kind.slice(0, 32) : 'other',
         year: num(row.year),
         season: num(row.season),
@@ -52,7 +56,14 @@ export function parseLibraryImport(payload: unknown): {
     const row = raw as Record<string, unknown>;
     if (typeof row.name !== 'string' || !row.name) return [];
     const paths = Array.isArray(row.paths)
-      ? row.paths.filter((p): p is string => typeof p === 'string').slice(0, 10_000)
+      ? [
+          ...new Set(
+            row.paths
+              .filter((p): p is string => typeof p === 'string')
+              .slice(0, 10_000)
+              .map((p) => stripCredentials(p)),
+          ),
+        ]
       : [];
     return [{ name: row.name.slice(0, 256), paths }];
   });
@@ -63,7 +74,7 @@ export function parseLibraryImport(payload: unknown): {
     if (typeof row.path !== 'string' || typeof row.positionSec !== 'number') return [];
     return [
       {
-        path: row.path.slice(0, 1024),
+        path: stripCredentials(row.path.slice(0, 1024)),
         positionSec: Math.max(0, Math.round(row.positionSec)),
         name: typeof row.name === 'string' ? row.name.slice(0, 256) : '',
       },

@@ -43,13 +43,11 @@ describe('resumeAudioContext', () => {
   test('music wiring: guarded resume, closed graph dropped, deferred close', () => {
     const structure = (file: string) =>
       tsStructure(readFileSync(path.join(process.cwd(), file), 'utf8'));
-    const playback = structure(
-      'packages/client/src/panels/MusicPanel/use-music-panel-playback.tsx',
-    );
+    const playback = structure('plugins/music/components/MusicPanel/use-music-panel-playback.tsx');
     expect(playback.callArgs).toContain('resumeAudioContext(graphRef.current?.ctx)');
-    const core = structure('packages/client/src/panels/MusicPanel/use-music-panel-core.tsx');
+    const core = structure('plugins/music/components/MusicPanel/use-music-panel-core.tsx');
     expect(core.comparisons).toContain("graphRef.current?.ctx.state === 'closed'");
-    const shell = structure('packages/client/src/panels/MusicPanel/use-music-panel-shell.tsx');
+    const shell = structure('plugins/music/components/MusicPanel/use-music-panel-shell.tsx');
     // StrictMode remount cancels the pending close instead of
     // closing the live graph the media element is bound to.
     expect(shell.identifiers).toContain('pendingGraphCloseRef');

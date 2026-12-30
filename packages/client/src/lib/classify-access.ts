@@ -1,3 +1,4 @@
+import { stripCredentials } from './strip-credentials';
 import {
   ACCESS_MODULES,
   type AccessClassification,
@@ -31,20 +32,9 @@ export function classifyAccess(raw: string): AccessClassification {
     else if (ISO_EXT.test(input)) scheme = 'iso';
   }
   const found = ACCESS_MODULES.find((m) => m.schemes.includes(scheme)) ?? null;
-  let displayUrl = input;
-  let hasCredentials = false;
-  try {
-    const url = new URL(input);
-    if (url.username || url.password) {
-      hasCredentials = true;
-      url.username = '';
-      url.password = '';
-      displayUrl = url.toString();
-    }
-  } catch {
-    displayUrl = input.replace(/\/\/[^/@\s]+@/, '//');
-    hasCredentials = displayUrl !== input;
-  }
+  // Display form never carries userinfo or signed/token parameters.
+  const displayUrl = stripCredentials(input);
+  const hasCredentials = displayUrl !== input;
   if (!found) {
     return {
       module: null,

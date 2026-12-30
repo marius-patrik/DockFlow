@@ -286,7 +286,7 @@ export function ToolbarRow({
         ref={measureRef}
         aria-hidden="true"
         inert
-        className="pointer-events-none invisible absolute top-0 left-0 flex items-center gap-0.5"
+        className="pointer-events-none invisible absolute top-0 start-0 flex items-center gap-0.5"
       >
         {actions.map((action) => (
           <span key={action.id} className="flex shrink-0 items-center gap-0.5">

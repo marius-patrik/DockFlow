@@ -2,7 +2,11 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
+import { fetchAllKeysetItems } from '../../../packages/client/src/lib/fetch-all-keyset-items';
+import { creatorKeysetPage } from '../../../packages/server/src/creator-keyset-page';
+import { creatorListInput } from '../../../packages/server/src/creator-list-input';
 import { documentStates } from '../../../packages/server/src/db/document-schema';
+import { LEGACY_NODE_ID_SQL } from '../../../packages/server/src/db/legacy-node-id-sql';
 import {
   blenderScenes,
   cadDesigns,
@@ -11,13 +15,10 @@ import {
   presentations,
   sheetWorkbooks,
 } from '../../../packages/server/src/db/schema';
-import { fetchAllKeysetItems } from '../../../packages/client/src/lib/fetch-all-keyset-items';
-import { creatorKeysetPage } from '../../../packages/server/src/creator-keyset-page';
-import { creatorListInput } from '../../../packages/server/src/creator-list-input';
-import { LEGACY_NODE_ID_SQL } from '../../../packages/server/src/db/legacy-node-id-sql';
 import { decodeCreatorCursor } from '../../../packages/server/src/decode-creator-cursor';
 import { encodeCreatorCursor } from '../../../packages/server/src/encode-creator-cursor';
 import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * database.md §22: keyset pagination on the creator lists —
@@ -32,6 +33,24 @@ import { classifyTool } from '../../../packages/server/src/mcp/classify-tool';
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const read = (rel: string) => readFileSync(path.join(root, rel), 'utf8');
+const structure = (rel: string) => tsStructure(read(rel));
+const methodCalls = (rel: string) =>
+  [...read(rel).matchAll(/\.(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)].map(
+    (match) => `${match[1]}(${match[2]!.replace(/\s+/g, ' ').trim()})`,
+  );
+const parseCreateIndexes = (sql: string) =>
+  [...sql.matchAll(/CREATE INDEX "([^"]+)" ON "([^"]+)" USING btree \(([^)]+)\)/g)].map(
+    (match) => ({
+      name: match[1],
+      table: match[2],
+      columns: match[3]!.split(',').map((column) => {
+        const parsed = /"([^"]+)"\s*(DESC)?/.exec(column.trim());
+        return { name: parsed![1], order: parsed![2] ? 'desc' : 'asc' };
+      }),
+    }),
+  );
+const normalizedTemplates = (rel: string) =>
+  structure(rel).templates.map((template) => template.replace(/\s+/g, ' ').trim());
 
 interface Row {
   id: number;
@@ -142,8 +161,9 @@ describe('creator keyset pagination (§22)', () => {
     );
     expect(() => decodeCreatorCursor(bad({ id: 1 }))).toThrow('Invalid pagination cursor');
     // A cursor without pinned cannot resume the slide list.
-    const where = read('packages/server/src/creator-list-where.ts');
-    expect(where).toContain('if (cursor.pinned === undefined) throw new Error');
+    const where = structure('packages/server/src/creator-list-where.ts');
+    expect(where.comparisons).toContain('cursor.pinned === undefined');
+    expect(where.calls).toContain("Error('Invalid pagination cursor')");
   });
 
   test('shared input bounds cursor and limit, bare call is page one', () => {
@@ -161,56 +181,92 @@ describe('creator keyset pagination (§22)', () => {
   });
 
   test('every family pages through the shared helper with its kind', () => {
-    const families: [string, string][] = [
-      ['packages/server/src/diagrams.ts', "kind: 'diagram'"],
-      ['packages/server/src/sheet.ts', "kind: 'sheet'"],
-      ['packages/server/src/presentations/part-01.ts', "kind: 'slide'"],
-      ['packages/server/src/illustrator.ts', "kind: 'vector'"],
-      ['packages/server/src/blender/part-02.ts', "kind: 'blender'"],
-      ['packages/server/src/cad/part-01.ts', "kind: 'cad'"],
-      ['packages/server/src/document/part-03.ts', "kind: 'document'"],
+    const families: [string, string, string][] = [
+      ['packages/server/src/diagrams.ts', 'diagram', './creator-list-input:creatorListInput'],
+      ['packages/server/src/sheet.ts', 'sheet', './creator-list-input:creatorListInput'],
+      [
+        'packages/server/src/presentations/part-01.ts',
+        'slide',
+        '../creator-list-input:creatorListInput',
+      ],
+      ['packages/server/src/illustrator.ts', 'vector', './creator-list-input:creatorListInput'],
+      [
+        'packages/server/src/blender/blender-router.ts',
+        'blender',
+        '../creator-list-input:creatorListInput',
+      ],
+      ['packages/server/src/cad/part-01.ts', 'cad', '../creator-list-input:creatorListInput'],
+      [
+        'packages/server/src/document/part-03.ts',
+        'document',
+        '../creator-list-input:creatorListInput',
+      ],
     ];
-    for (const [file, kind] of families) {
-      const source = read(file);
-      expect(source).toContain('creatorListInput');
-      expect(source).toContain('creatorListWhere({');
-      expect(source).toContain(kind);
-      expect(source).toContain('.limit(limit + 1)');
-      expect(source).toContain('nextCursor: page.nextCursor');
+    for (const [file, kind, inputImport] of families) {
+      const parsed = structure(file);
+      expect(parsed.imports).toContain(inputImport);
+      expect(parsed.callArgs).toContain('protectedProcedure.input(creatorListInput)');
+      expect(parsed.calls).toContain('creatorListWhere');
+      expect(parsed.stringProperties.kind).toContain(kind);
+      expect(methodCalls(file)).toContain('limit(limit + 1)');
+      expect(parsed.memberChains).toContain('page.nextCursor');
     }
-    const where = read('packages/server/src/creator-list-where.ts');
-    expect(where).toContain('dockflow_legacy_node_id');
-    expect(where).toContain('is not null');
+    expect(normalizedTemplates('packages/server/src/creator-list-where.ts')).toContain(
+      'not exists ( select 1 from ${} where ${} = dockflow_legacy_node_id(${}, ${}, ${}) and ${} is not null )',
+    );
     // CAD hidden/meta-trashed rows and the library aggregate
     // exclude in SQL too.
-    const cad = read('packages/server/src/cad/part-01.ts');
-    expect(cad).toContain('starts_with');
-    expect(cad).toContain("'documentMeta' ->> 'trashedAt'");
-    const library = read('packages/server/src/cad-documents.ts');
-    expect(library).toContain('ownedRows(ctx.session.user.id, !input.includeTrashed)');
+    const cadTemplates = normalizedTemplates('packages/server/src/cad/part-01.ts');
+    expect(cadTemplates).toContain('not starts_with(${}, ${})');
+    expect(cadTemplates).toContain("coalesce(${} -> 'documentMeta' ->> 'trashedAt', '') = ''");
+    expect(structure('packages/server/src/cad-documents.ts').callArgs).toContain(
+      'ownedRows(ctx.session.user.id, ! input.includeTrashed)',
+    );
   });
 
   test('client callers walk all pages under the list query key', () => {
-    const callers: [string, string][] = [
-      ['packages/client/src/components/LocationSwitcher.tsx', 'client.diagrams.list.query'],
-      ['packages/client/src/store/register-diagram-host.ts', 'client.diagrams.list.query'],
+    const callers: [string, string, string][] = [
       [
-        'packages/client/src/components/slide/SlideFileSection.tsx',
+        'packages/client/src/components/LocationSwitcher.tsx',
+        'fetchAllKeysetItems',
+        'client.diagrams.list.query',
+      ],
+      [
+        'packages/client/src/store/register-diagram-host.ts',
+        'fetchAllKeysetItems',
+        'client.diagrams.list.query',
+      ],
+      [
+        'plugins/slide/components/slide/SlideFileSection.tsx',
+        'fetchAllKeysetItems',
         'client.presentations.list.query',
       ],
       [
-        'packages/client/src/panels/SlidePanel/use-slide-panel-core.tsx',
+        'plugins/slide/components/SlidePanel/use-slide-panel-core.tsx',
+        'fetchAllKeysetItems',
         'client.presentations.list.query',
       ],
-      ['packages/client/src/panels/BlenderPanel.tsx', 'client.blender.list.query'],
-      ['packages/client/src/panels/CadPanel.tsx', 'client.cad.list.query'],
-      ['packages/client/src/store/register-sheet-host.ts', 'client.sheet.list.query'],
-      ['plugins/vector/components/illustrator-state.ts', 'client.illustrator.list.query'],
+      [
+        'plugins/3d/components/BlenderPanel.tsx',
+        'fetchAllBlenderPages',
+        'client.blender.list.query',
+      ],
+      ['plugins/cad/components/CadPanel.tsx', 'fetchAllCadPages', 'trpc.cad.list.queryOptions'],
+      [
+        'packages/client/src/store/register-sheet-host.ts',
+        'fetchAllKeysetItems',
+        'client.sheet.list.query',
+      ],
+      [
+        'plugins/vector/components/illustrator-state.ts',
+        'fetchAllIllustratorPages',
+        'client.illustrator.list.query',
+      ],
     ];
-    for (const [file, call] of callers) {
-      const source = read(file);
-      expect(source).toMatch(/fetchAll(KeysetItems|KeysetPages|IllustratorPages|DiagramPages|SheetPages|PresentationPages|BlenderPages|CadPages)/);
-      expect(source).toContain(call);
+    for (const [file, walker, call] of callers) {
+      const parsed = structure(file);
+      expect(parsed.identifiers).toContain(walker);
+      expect(parsed.calls).toContain(call);
     }
   });
 
@@ -246,14 +302,22 @@ describe('creator keyset pagination (§22)', () => {
         'updated_at',
         'id',
       ]);
-      expect(migration).toContain(
-        `CREATE INDEX "${name}" ON "${getTableConfig(table).name}" USING btree ("user_id","updated_at" DESC,"id" DESC)`,
-      );
+      expect(parseCreateIndexes(migration)).toContainEqual({
+        name,
+        table: getTableConfig(table).name,
+        columns: [
+          { name: 'user_id', order: 'asc' },
+          { name: 'updated_at', order: 'desc' },
+          { name: 'id', order: 'desc' },
+        ],
+      });
     }
     // The SQL identity twin is verbatim in the migration and
     // re-applied by db-push for push-only hosts.
-    expect(migration).toContain(LEGACY_NODE_ID_SQL);
-    expect(read('.dev/scripts/db-push.ts')).toContain('LEGACY_NODE_ID_SQL');
+    expect(migration.split(LEGACY_NODE_ID_SQL)).toHaveLength(2);
+    expect(structure('.dev/scripts/db-push.ts').callArgs).toContain(
+      'pool.query(LEGACY_NODE_ID_SQL)',
+    );
     const journal = JSON.parse(read('packages/server/src/db/migrations/meta/_journal.json')) as {
       entries: { idx: number; tag: string }[];
     };

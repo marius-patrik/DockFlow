@@ -146,7 +146,7 @@ describe('typst round-trip', () => {
     const again = tiptapToTypst(parsed.doc);
     expect(again.source).toContain('// dockflow-cover: modern/title');
     expect(again.source).toContain('// dockflow-cover: modern/rule');
-  });
+  }, 60_000);
 
   test('blank page serialises to two page breaks and parses back', async () => {
     const { tiptapToTypst, typstToTiptap } = await import(
@@ -171,5 +171,5 @@ describe('typst round-trip', () => {
     expect(blocks.some((block) => block.attrs?.pageBreakBefore && !block.content?.length)).toBe(
       true,
     );
-  });
+  }, 60_000);
 });

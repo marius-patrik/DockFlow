@@ -1,3 +1,4 @@
+import { stripCredentials } from './strip-credentials';
 import type { PlaylistRow } from './video-playlist';
 import { escapeXml } from './video-playlist-escape-xml';
 
@@ -6,7 +7,7 @@ export function serializeXspf(name: string, rows: PlaylistRow[]): string {
   const tracks = rows
     .map((row) => {
       const parts = [
-        `      <location>${escapeXml(row.target)}</location>`,
+        `      <location>${escapeXml(stripCredentials(row.target))}</location>`,
         `      <title>${escapeXml(row.title)}</title>`,
       ];
       if (row.artist) parts.push(`      <creator>${escapeXml(row.artist)}</creator>`);

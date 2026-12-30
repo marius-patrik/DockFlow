@@ -93,13 +93,20 @@ describe('share-path RLS policies (rows 9/18/47)', () => {
 
   test('db:push converges share policies after audit/outbox', () => {
     const push = readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8');
-    expect(poolQueryConstants(push).slice(-6)).toEqual([
+    const calls = poolQueryConstants(push);
+    expect(calls.slice(calls.indexOf('TENANT_RLS_SQL'))).toEqual([
       'TENANT_RLS_SQL',
       'AUDIT_OUTBOX_RLS_SQL',
       'SHARE_RLS_SQL',
       'CONVERSATION_PARTICIPANT_BACKFILL_SQL',
       'NODE_SHARING_RLS_SQL',
+      'METADATA_RLS_SQL',
+      'NODE_SUBTYPES_RLS_SQL',
+      'WORKSPACE_SETTINGS_RLS_SQL',
       'SEARCH_EMBEDDING_HNSW_SQL',
+      'NODE_COMMENTS_TAGS_RLS_SQL',
+      'MEDIA_ASSET_SQL',
+      'MEDIA_ASSET_BACKFILL_SQL',
     ]);
   });
 

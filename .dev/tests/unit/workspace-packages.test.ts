@@ -29,7 +29,10 @@ describe('workspace packages', () => {
   test('root declares the workspace packages and isolated linker', () => {
     expect(workspaceDirs).toEqual([
       'packages/client',
+      'packages/core',
+      'packages/framework',
       'packages/lib',
+      'packages/sdk',
       'packages/server',
       'plugins/diagram',
       'plugins/layout',
@@ -42,12 +45,10 @@ describe('workspace packages', () => {
       'plugins/appearance',
       'plugins/git',
       'plugins/forge',
-      'plugins/vector',
       'plugins/pcb',
       'plugins/keychain',
       'plugins/3d',
       'plugins/preferences',
-      'plugins/image',
       'plugins/cad',
       'plugins/browser',
       'plugins/slide',
@@ -55,6 +56,7 @@ describe('workspace packages', () => {
       'plugins/explorer',
       'plugins/agent',
       'plugins/database',
+      'plugins/music',
     ]);
     // Parsed TOML: section -> key -> value.
     const bunfig: Record<string, Record<string, string>> = {};

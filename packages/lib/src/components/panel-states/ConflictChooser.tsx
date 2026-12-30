@@ -45,7 +45,7 @@ export function ConflictChooser(props: {
             <p className="text-sm font-medium">
               {version.heading}
               {version.at ? (
-                <span className="ml-2 text-xs font-normal text-muted-foreground">{version.at}</span>
+                <span className="ms-2 text-xs font-normal text-muted-foreground">{version.at}</span>
               ) : null}
             </p>
             {version.summary ? (

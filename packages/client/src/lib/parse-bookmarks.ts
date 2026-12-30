@@ -1,3 +1,4 @@
+import { stripCredentials } from './strip-credentials';
 import type { BookmarkLike } from './video-playlist';
 
 export function parseBookmarks(text: string): BookmarkLike[] {
@@ -7,7 +8,7 @@ export function parseBookmarks(text: string): BookmarkLike[] {
   const out: BookmarkLike[] = [];
   for (const entry of list.slice(0, 5000)) {
     const record = entry as Record<string, unknown>;
-    const path = typeof record.path === 'string' ? record.path.trim() : '';
+    const path = typeof record.path === 'string' ? stripCredentials(record.path.trim()) : '';
     const positionSec = Number(record.positionSec);
     if (!path || !Number.isFinite(positionSec) || positionSec < 0) continue;
     out.push({

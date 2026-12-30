@@ -95,9 +95,9 @@ describe('chat sender contract (§12)', () => {
 
   test('every client append site mints a clientId', () => {
     const sites = [
-      'packages/client/src/components/agent/agent-view.tsx',
-      'packages/client/src/components/agent/acp-view/part-02.tsx',
-      'packages/client/src/components/agent/assistant-view.tsx',
+      'plugins/agent/components/agent/agent-view.tsx',
+      'plugins/agent/components/agent/acp-view/part-02.tsx',
+      'plugins/agent/components/agent/assistant-view.tsx',
     ];
     for (const site of sites) {
       const source = readFileSync(path.resolve(import.meta.dir, '../../../', site), 'utf8');

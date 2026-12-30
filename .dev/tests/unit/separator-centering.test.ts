@@ -8,7 +8,7 @@ const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.m
 describe('separator centering', () => {
   test('generic separator centres on the cross axis at full length by default', () => {
     const classes =
-      read('packages/client/src/components/ui/separator.tsx').match(/[\w\-()[\]:,%./=]+/g) ?? [];
+      read('packages/lib/src/components/ui/separator.tsx').match(/[\w\-()[\]:,%./=]+/g) ?? [];
     const centering = classes.filter((token) =>
       ['self-center', 'data-vertical:h-full', 'data-horizontal:w-full'].includes(token),
     );

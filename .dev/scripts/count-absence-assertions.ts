@@ -1,24 +1,17 @@
 import type { StripCursor } from './source-pin-audit';
 import { consumeTemplate } from './source-pin-audit-consume-template';
-import { skipComment } from './source-pin-audit-skip-comment';
-import { skipQuoted } from './source-pin-audit-skip-quoted';
+import { skipLiteral } from './source-pin-audit-skip-literal';
 
-/** Source text with string literals and comments blanked out. */
+/** Source text with literals (strings, templates, regexes) and
+ * comments blanked out; template substitutions stay as code. */
 function stripStringsAndComments(text: string): string {
   const cursor: StripCursor = { i: 0, out: '' };
   // Brace depth inside each open template substitution.
   const substitutions: number[] = [];
   while (cursor.i < text.length) {
     const ch = text[cursor.i] as string;
-    const next = text[cursor.i + 1] ?? '';
-    if (ch === '/' && (next === '/' || next === '*')) {
-      skipComment(text, cursor);
-    } else if (ch === "'" || ch === '"') {
-      skipQuoted(text, cursor);
-    } else if (ch === '`') {
-      cursor.i++;
-      cursor.out += "''";
-      if (consumeTemplate(text, cursor)) substitutions.push(1);
+    if (skipLiteral(text, cursor, substitutions)) {
+      continue;
     } else if (ch === '{' && substitutions.length > 0) {
       substitutions[substitutions.length - 1] = (substitutions.at(-1) as number) + 1;
       cursor.out += ch;

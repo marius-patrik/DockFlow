@@ -13,7 +13,7 @@ export function GroupHeaderLeftActions(props: IDockviewHeaderActionsProps) {
   if (alignment !== 'after-tabs') return null;
   return (
     <div
-      className="tab-plus-after-tabs ml-(--tabbar-control-gap) flex h-full shrink-0 flex-nowrap items-center self-stretch [&_svg]:block"
+      className="tab-plus-after-tabs ms-(--tabbar-control-gap) flex h-full shrink-0 flex-nowrap items-center self-stretch [&_svg]:block"
       data-group-id={props.group.id}
     >
       <NewTabMenu group={props.group} align="start" />

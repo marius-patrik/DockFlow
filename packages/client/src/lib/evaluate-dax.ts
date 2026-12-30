@@ -1,6 +1,7 @@
 import {
   type DataModel,
   type DataModelData,
+  type DataModelRelationship,
   type DaxContext,
   DaxError,
   type DaxFilter,
@@ -8,6 +9,8 @@ import {
   type DaxResult,
   type DaxValue,
 } from '@dockflow/plugin-sheet/functions/sheet-data-model';
+import { daxReferences } from './dax-references';
+import { calculatedColumnCycleLabels } from './validate-data-model';
 
 function tokenizeDax(expression: string): string[] {
   const tokens: string[] = [];
@@ -55,11 +58,13 @@ function tokenizeDax(expression: string): string[] {
     } else if (
       expression.startsWith('<>', index) ||
       expression.startsWith('>=', index) ||
-      expression.startsWith('<=', index)
+      expression.startsWith('<=', index) ||
+      expression.startsWith('&&', index) ||
+      expression.startsWith('||', index)
     ) {
       tokens.push(expression.slice(index, index + 2));
       index += 2;
-    } else if ('(),+-*/=<>'.includes(char)) {
+    } else if ('(),+-*/=<>&'.includes(char)) {
       tokens.push(char);
       index += 1;
     } else {
@@ -83,6 +88,23 @@ function parseDax(expression: string): DaxNode {
     if (next() !== token) throw new DaxError(`dax-parse:expected:${token}`);
   };
 
+  // DAX precedence, loosest first: ||, &&, comparison, + - & , * /.
+  const parseOr = (): DaxNode => {
+    let node = parseAnd();
+    while (peek() === '||') {
+      next();
+      node = { kind: 'binary', op: '||', left: node, right: parseAnd() };
+    }
+    return node;
+  };
+  const parseAnd = (): DaxNode => {
+    let node = parseComparison();
+    while (peek() === '&&') {
+      next();
+      node = { kind: 'binary', op: '&&', left: node, right: parseComparison() };
+    }
+    return node;
+  };
   const parseComparison = (): DaxNode => {
     const left = parseAdditive();
     const op = peek();
@@ -94,7 +116,7 @@ function parseDax(expression: string): DaxNode {
   };
   const parseAdditive = (): DaxNode => {
     let node = parseMultiplicative();
-    while (peek() === '+' || peek() === '-') {
+    while (peek() === '+' || peek() === '-' || peek() === '&') {
       const op = next();
       node = { kind: 'binary', op, left: node, right: parseMultiplicative() };
     }
@@ -118,7 +140,7 @@ function parseDax(expression: string): DaxNode {
   const parsePrimary = (): DaxNode => {
     const token = next();
     if (token === '(') {
-      const node = parseComparison();
+      const node = parseOr();
       expect(')');
       return node;
     }
@@ -136,10 +158,10 @@ function parseDax(expression: string): DaxNode {
       next();
       const args: DaxNode[] = [];
       if (peek() !== ')') {
-        args.push(parseComparison());
+        args.push(parseOr());
         while (peek() === ',') {
           next();
-          args.push(parseComparison());
+          args.push(parseOr());
         }
       }
       expect(')');
@@ -148,28 +170,62 @@ function parseDax(expression: string): DaxNode {
     return { kind: 'table', table: name };
   };
 
-  const node = parseComparison();
+  const node = parseOr();
   if (pos !== tokens.length) throw new DaxError(`dax-parse:trailing:${tokens[pos]}`);
   return node;
 }
 
-function canonicalTable(ctx: DaxContext, table: string): string {
-  const found = ctx.model.tables.find(
-    (candidate) => candidate.name.toLowerCase() === table.toLowerCase(),
+function canonicalTableName(model: DataModel, table: string): string | null {
+  return (
+    model.tables.find((candidate) => candidate.name.toLowerCase() === table.toLowerCase())?.name ??
+    null
   );
+}
+
+function canonicalTable(ctx: DaxContext, table: string): string {
+  const found = canonicalTableName(ctx.model, table);
   if (!found) throw new DaxError(`unknown-table:${table}`);
-  return found.name;
+  return found;
+}
+
+/** Base or calculated column declared on a table (case-insensitive). */
+function isDeclaredColumn(model: DataModel, table: string, column: string): boolean {
+  const base =
+    model.tables
+      .find((candidate) => candidate.name.toLowerCase() === table.toLowerCase())
+      ?.columns.some((candidate) => candidate.toLowerCase() === column.toLowerCase()) ?? false;
+  return (
+    base ||
+    model.calculatedColumns.some(
+      (candidate) =>
+        candidate.table.toLowerCase() === table.toLowerCase() &&
+        candidate.name.toLowerCase() === column.toLowerCase(),
+    )
+  );
+}
+
+/** Rows for a table name, matching the data key case-insensitively. */
+function dataRows(data: DataModelData, table: string): Array<Record<string, DaxValue>> {
+  return (
+    data[table] ??
+    Object.entries(data).find(([name]) => name.toLowerCase() === table.toLowerCase())?.[1] ??
+    []
+  );
+}
+
+/** Cell value by column name, matching the row key case-insensitively;
+ * a missing key is blank. */
+function rowValue(row: Record<string, DaxValue>, column: string): DaxValue {
+  if (column in row) return row[column] ?? null;
+  const key = Object.keys(row).find(
+    (candidate) => candidate.toLowerCase() === column.toLowerCase(),
+  );
+  return key ? (row[key] ?? null) : null;
 }
 
 function rowsFor(ctx: DaxContext, table: string): Array<Record<string, DaxValue>> {
   const canonical = canonicalTable(ctx, table);
-  const rows =
-    ctx.data[canonical] ??
-    Object.entries(ctx.data).find(
-      ([name]) => name.toLowerCase() === canonical.toLowerCase(),
-    )?.[1] ??
-    [];
-  return rows.filter((row) =>
+  return dataRows(ctx.data, canonical).filter((row) =>
     ctx.filters.every((filter) => rowPassesFilter(ctx, canonical, row, filter)),
   );
 }
@@ -209,7 +265,7 @@ function rowPassesFilter(
   filter: DaxFilter,
 ): boolean {
   if (filter.table.toLowerCase() === table.toLowerCase()) {
-    return compareDax(row[filter.column] ?? null, filter.op, filter.value);
+    return compareDax(rowValue(row, filter.column), filter.op, filter.value);
   }
   for (const rel of ctx.model.relationships) {
     if (!rel.active) continue;
@@ -217,20 +273,20 @@ function rowPassesFilter(
       rel.fromTable.toLowerCase() === table.toLowerCase() &&
       rel.toTable.toLowerCase() === filter.table.toLowerCase()
     ) {
-      const lookup = (ctx.data[rel.toTable] ?? []).find(
-        (candidate) => candidate[rel.toColumn] === row[rel.fromColumn],
+      const lookup = dataRows(ctx.data, rel.toTable).find(
+        (candidate) => rowValue(candidate, rel.toColumn) === rowValue(row, rel.fromColumn),
       );
-      return lookup ? compareDax(lookup[filter.column] ?? null, filter.op, filter.value) : false;
+      return lookup ? compareDax(rowValue(lookup, filter.column), filter.op, filter.value) : false;
     }
     if (
       rel.crossFilter === 'both' &&
       rel.toTable.toLowerCase() === table.toLowerCase() &&
       rel.fromTable.toLowerCase() === filter.table.toLowerCase()
     ) {
-      return (ctx.data[rel.fromTable] ?? []).some(
+      return dataRows(ctx.data, rel.fromTable).some(
         (candidate) =>
-          candidate[rel.fromColumn] === row[rel.toColumn] &&
-          compareDax(candidate[filter.column] ?? null, filter.op, filter.value),
+          rowValue(candidate, rel.fromColumn) === rowValue(row, rel.toColumn) &&
+          compareDax(rowValue(candidate, filter.column), filter.op, filter.value),
       );
     }
   }
@@ -240,11 +296,10 @@ function rowPassesFilter(
 function columnValues(ctx: DaxContext, node: DaxNode): DaxValue[] {
   if (node.kind !== 'column') throw new DaxError('dax-argument:expected-column');
   const table = canonicalTable(ctx, node.table);
-  const declared = ctx.model.tables
-    .find((candidate) => candidate.name === table)
-    ?.columns.some((column) => column.toLowerCase() === node.column.toLowerCase());
-  if (!declared) throw new DaxError(`unknown-column:${node.table}[${node.column}]`);
-  return rowsFor(ctx, table).map((row) => row[node.column] ?? null);
+  if (!isDeclaredColumn(ctx.model, table, node.column)) {
+    throw new DaxError(`unknown-column:${node.table}[${node.column}]`);
+  }
+  return rowsFor(ctx, table).map((row) => rowValue(row, node.column));
 }
 
 function aggregate(ctx: DaxContext, name: string, arg: DaxNode | undefined): DaxValue {
@@ -277,6 +332,108 @@ function aggregate(ctx: DaxContext, name: string, arg: DaxNode | undefined): Dax
   }
 }
 
+/** Binary operator semantics shared by measure and row context.
+ * Blank propagates through arithmetic (this engine's subset rule);
+ * `&` concatenates with blank as empty text; division by zero is
+ * blank, matching DIVIDE without an alternate result. */
+function applyBinary(op: string, left: DaxValue, right: DaxValue): DaxValue {
+  if (['=', '<>', '>', '>=', '<', '<='].includes(op)) return compareDax(left, op, right);
+  if (op === '&') {
+    const text = (value: DaxValue) => (value === null ? '' : String(value));
+    return text(left) + text(right);
+  }
+  if (typeof left !== 'number' || typeof right !== 'number') return null;
+  switch (op) {
+    case '+':
+      return left + right;
+    case '-':
+      return left - right;
+    case '*':
+      return left * right;
+    case '/':
+      return right === 0 ? null : left / right;
+    default:
+      throw new DaxError(`unknown-operator:${op}`);
+  }
+}
+
+const SCALAR_FUNCTIONS = [
+  'IF',
+  'DIVIDE',
+  'BLANK',
+  'ISBLANK',
+  'ABS',
+  'ROUND',
+  'AND',
+  'OR',
+  'NOT',
+] as const;
+
+/** Scalar DAX functions, evaluated through the caller's context so
+ * measure and row context share them. Returns undefined when `name`
+ * is not a scalar function; IF/DIVIDE/AND/OR stay lazy. */
+function evaluateScalarCall(
+  name: string,
+  args: DaxNode[],
+  evaluateArg: (node: DaxNode) => DaxValue,
+): DaxValue | undefined {
+  switch (name) {
+    case 'IF': {
+      if (args.length < 2 || args.length > 3) throw new DaxError('dax-argument:IF');
+      return evaluateArg(args[0] as DaxNode) === true
+        ? evaluateArg(args[1] as DaxNode)
+        : args[2]
+          ? evaluateArg(args[2])
+          : null;
+    }
+    case 'DIVIDE': {
+      if (args.length < 2 || args.length > 3) throw new DaxError('dax-argument:DIVIDE');
+      const numerator = evaluateArg(args[0] as DaxNode);
+      const denominator = evaluateArg(args[1] as DaxNode);
+      if (typeof numerator !== 'number' || typeof denominator !== 'number' || denominator === 0) {
+        return args[2] ? evaluateArg(args[2]) : null;
+      }
+      return numerator / denominator;
+    }
+    case 'BLANK': {
+      if (args.length !== 0) throw new DaxError('dax-argument:BLANK');
+      return null;
+    }
+    case 'ISBLANK': {
+      if (args.length !== 1) throw new DaxError('dax-argument:ISBLANK');
+      return evaluateArg(args[0] as DaxNode) === null;
+    }
+    case 'ABS': {
+      if (args.length !== 1) throw new DaxError('dax-argument:ABS');
+      const value = evaluateArg(args[0] as DaxNode);
+      return typeof value === 'number' ? Math.abs(value) : null;
+    }
+    case 'ROUND': {
+      if (args.length < 1 || args.length > 2) throw new DaxError('dax-argument:ROUND');
+      const value = evaluateArg(args[0] as DaxNode);
+      const digits = args[1] ? evaluateArg(args[1]) : 0;
+      if (typeof value !== 'number' || typeof digits !== 'number') return null;
+      const factor = 10 ** Math.trunc(digits);
+      // DAX rounds half away from zero.
+      return (Math.sign(value) * Math.round(Math.abs(value) * factor)) / factor;
+    }
+    case 'AND': {
+      if (args.length < 2) throw new DaxError('dax-argument:AND');
+      return args.every((arg) => evaluateArg(arg) === true);
+    }
+    case 'OR': {
+      if (args.length < 2) throw new DaxError('dax-argument:OR');
+      return args.some((arg) => evaluateArg(arg) === true);
+    }
+    case 'NOT': {
+      if (args.length !== 1) throw new DaxError('dax-argument:NOT');
+      return evaluateArg(args[0] as DaxNode) !== true;
+    }
+    default:
+      return undefined;
+  }
+}
+
 function evaluateNode(ctx: DaxContext, node: DaxNode): DaxValue {
   switch (node.kind) {
     case 'literal':
@@ -304,24 +461,13 @@ function evaluateNode(ctx: DaxContext, node: DaxNode): DaxValue {
       return typeof value === 'number' ? -value : null;
     }
     case 'binary': {
-      const left = evaluateNode(ctx, node.left);
-      const right = evaluateNode(ctx, node.right);
-      if (['=', '<>', '>', '>=', '<', '<='].includes(node.op)) {
-        return compareDax(left, node.op, right);
+      if (node.op === '&&') {
+        return evaluateNode(ctx, node.left) === true && evaluateNode(ctx, node.right) === true;
       }
-      if (typeof left !== 'number' || typeof right !== 'number') return null;
-      switch (node.op) {
-        case '+':
-          return left + right;
-        case '-':
-          return left - right;
-        case '*':
-          return left * right;
-        case '/':
-          return right === 0 ? null : left / right;
-        default:
-          throw new DaxError(`unknown-operator:${node.op}`);
+      if (node.op === '||') {
+        return evaluateNode(ctx, node.left) === true || evaluateNode(ctx, node.right) === true;
       }
+      return applyBinary(node.op, evaluateNode(ctx, node.left), evaluateNode(ctx, node.right));
     }
     case 'call':
       return evaluateCall(ctx, node);
@@ -336,24 +482,9 @@ function evaluateCall(ctx: DaxContext, node: Extract<DaxNode, { kind: 'call' }>)
     if (args.length !== 1) throw new DaxError(`dax-argument:${name}`);
     return aggregate(ctx, name, args[0]);
   }
+  const scalar = evaluateScalarCall(name, args, (arg) => evaluateNode(ctx, arg));
+  if (scalar !== undefined) return scalar;
   switch (name) {
-    case 'DIVIDE': {
-      if (args.length < 2 || args.length > 3) throw new DaxError('dax-argument:DIVIDE');
-      const numerator = evaluateNode(ctx, args[0] as DaxNode);
-      const denominator = evaluateNode(ctx, args[1] as DaxNode);
-      if (typeof numerator !== 'number' || typeof denominator !== 'number' || denominator === 0) {
-        return args[2] ? evaluateNode(ctx, args[2]) : null;
-      }
-      return numerator / denominator;
-    }
-    case 'IF': {
-      if (args.length < 2 || args.length > 3) throw new DaxError('dax-argument:IF');
-      return evaluateNode(ctx, args[0] as DaxNode) === true
-        ? evaluateNode(ctx, args[1] as DaxNode)
-        : args[2]
-          ? evaluateNode(ctx, args[2])
-          : null;
-    }
     case 'CALCULATE': {
       if (args.length < 1) throw new DaxError('dax-argument:CALCULATE');
       let filters = [...ctx.filters];
@@ -381,9 +512,13 @@ function evaluateCall(ctx: DaxContext, node: Extract<DaxNode, { kind: 'call' }>)
           arg.left.kind === 'column' &&
           ['=', '<>', '>', '>=', '<', '<='].includes(arg.op)
         ) {
+          const table = canonicalTable(ctx, arg.left.table);
+          if (!isDeclaredColumn(ctx.model, table, arg.left.column)) {
+            throw new DaxError(`unknown-column:${arg.left.table}[${arg.left.column}]`);
+          }
           const value = evaluateNode(ctx, arg.right);
           const filter: DaxFilter = {
-            table: canonicalTable(ctx, arg.left.table),
+            table,
             column: arg.left.column,
             op: arg.op as DaxFilter['op'],
             value,
@@ -409,9 +544,293 @@ function evaluateCall(ctx: DaxContext, node: Extract<DaxNode, { kind: 'call' }>)
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Calculated-column materialisation (PLAN 86, Data Tools).          */
+/*                                                                    */
+/* A calculated column is evaluated once per row of its table (row   */
+/* context): own-table columns (bare `[Name]` shorthand included),   */
+/* scalar functions, arithmetic/comparison/concatenation/logic, and  */
+/* RELATED(Table[Column]) along the active many-to-one relationship. */
+/* Aggregations, CALCULATE and measure references (context           */
+/* transition) are outside this subset and refuse by name. Columns   */
+/* materialise in dependency order — a column may reference another  */
+/* calculated column, on its own table or through RELATED — and a    */
+/* reference cycle refuses every column on it.                        */
+/* ------------------------------------------------------------------ */
+
+export interface MaterializedDataModel {
+  /** Copy of the input data with calculated columns written in;
+   * the input rows are never mutated. A column that refuses is
+   * absent from its rows and named in `errors`. */
+  data: DataModelData;
+  errors: string[];
+}
+
+interface RowContext {
+  model: DataModel;
+  data: DataModelData;
+  /** Canonical name of the table whose row is being evaluated. */
+  table: string;
+  row: Record<string, DaxValue>;
+}
+
+const AGGREGATE_FUNCTIONS = [
+  'SUM',
+  'AVERAGE',
+  'MIN',
+  'MAX',
+  'COUNT',
+  'COUNTA',
+  'DISTINCTCOUNT',
+  'COUNTROWS',
+  'CALCULATE',
+  'ALL',
+];
+
+function relatedRelationship(
+  model: DataModel,
+  fromTable: string,
+  toTable: string,
+): DataModelRelationship {
+  const rel = model.relationships.find(
+    (candidate) =>
+      candidate.active &&
+      candidate.fromTable.toLowerCase() === fromTable.toLowerCase() &&
+      candidate.toTable.toLowerCase() === toTable.toLowerCase(),
+  );
+  if (!rel) throw new DaxError(`related-no-active-relationship:${fromTable}->${toTable}`);
+  return rel;
+}
+
+/** Static row-context check, so a broken calculated column refuses
+ * even when its table currently has no rows. */
+function checkRowExpression(model: DataModel, table: string, node: DaxNode): void {
+  switch (node.kind) {
+    case 'literal':
+      return;
+    case 'measure': {
+      if (isDeclaredColumn(model, table, node.name)) return;
+      if (
+        model.measures.some((measure) => measure.name.toLowerCase() === node.name.toLowerCase())
+      ) {
+        throw new DaxError(`calculated-column-measure:[${node.name}]`);
+      }
+      throw new DaxError(`unknown-column:${table}[${node.name}]`);
+    }
+    case 'column': {
+      const target = canonicalTableName(model, node.table);
+      if (!target) throw new DaxError(`unknown-table:${node.table}`);
+      if (target.toLowerCase() !== table.toLowerCase()) {
+        throw new DaxError(`calculated-column-cross-table:${table}->${target}[${node.column}]`);
+      }
+      if (!isDeclaredColumn(model, target, node.column)) {
+        throw new DaxError(`unknown-column:${node.table}[${node.column}]`);
+      }
+      return;
+    }
+    case 'table':
+      throw new DaxError(`calculated-column-table:${node.table}`);
+    case 'negate':
+      checkRowExpression(model, table, node.node);
+      return;
+    case 'binary':
+      checkRowExpression(model, table, node.left);
+      checkRowExpression(model, table, node.right);
+      return;
+    case 'call': {
+      if (node.name === 'RELATED') {
+        const arg = node.args[0];
+        if (node.args.length !== 1 || !arg || arg.kind !== 'column') {
+          throw new DaxError('dax-argument:RELATED');
+        }
+        const target = canonicalTableName(model, arg.table);
+        if (!target) throw new DaxError(`unknown-table:${arg.table}`);
+        if (!isDeclaredColumn(model, target, arg.column)) {
+          throw new DaxError(`unknown-column:${arg.table}[${arg.column}]`);
+        }
+        relatedRelationship(model, table, target);
+        return;
+      }
+      if (AGGREGATE_FUNCTIONS.includes(node.name)) {
+        throw new DaxError(`calculated-column-aggregation:${node.name}`);
+      }
+      if (!(SCALAR_FUNCTIONS as readonly string[]).includes(node.name)) {
+        throw new DaxError(`unknown-function:${node.name}`);
+      }
+      for (const arg of node.args) checkRowExpression(model, table, arg);
+      return;
+    }
+  }
+}
+
+function evaluateRowNode(ctx: RowContext, node: DaxNode): DaxValue {
+  switch (node.kind) {
+    case 'literal':
+      return node.value;
+    case 'measure':
+      // Own-table column shorthand; checkRowExpression already
+      // refused measure references and unknown names.
+      return rowValue(ctx.row, node.name);
+    case 'column':
+      return rowValue(ctx.row, node.column);
+    case 'table':
+      throw new DaxError(`calculated-column-table:${node.table}`);
+    case 'negate': {
+      const value = evaluateRowNode(ctx, node.node);
+      return typeof value === 'number' ? -value : null;
+    }
+    case 'binary': {
+      if (node.op === '&&') {
+        return (
+          evaluateRowNode(ctx, node.left) === true && evaluateRowNode(ctx, node.right) === true
+        );
+      }
+      if (node.op === '||') {
+        return (
+          evaluateRowNode(ctx, node.left) === true || evaluateRowNode(ctx, node.right) === true
+        );
+      }
+      return applyBinary(
+        node.op,
+        evaluateRowNode(ctx, node.left),
+        evaluateRowNode(ctx, node.right),
+      );
+    }
+    case 'call': {
+      if (node.name === 'RELATED') {
+        const arg = node.args[0] as Extract<DaxNode, { kind: 'column' }>;
+        const target = canonicalTableName(ctx.model, arg.table) as string;
+        const rel = relatedRelationship(ctx.model, ctx.table, target);
+        const key = rowValue(ctx.row, rel.fromColumn);
+        if (key === null) return null;
+        const lookup = dataRows(ctx.data, target).find(
+          (candidate) => rowValue(candidate, rel.toColumn) === key,
+        );
+        return lookup ? rowValue(lookup, arg.column) : null;
+      }
+      const scalar = evaluateScalarCall(node.name, node.args, (arg) => evaluateRowNode(ctx, arg));
+      if (scalar !== undefined) return scalar;
+      throw new DaxError(`unknown-function:${node.name}`);
+    }
+  }
+}
+
+/** Materialise every calculated column into a copy of `data`, in
+ * dependency order. Fail-closed per column: a refusing column is
+ * left absent and named in `errors`; independent columns still
+ * materialise. */
+export function materializeCalculatedColumns(
+  model: DataModel,
+  data: DataModelData,
+): MaterializedDataModel {
+  const out: DataModelData = Object.fromEntries(
+    Object.entries(data).map(([table, rows]) => [table, rows.map((row) => ({ ...row }))]),
+  );
+  const errors: string[] = [];
+  const keyOf = (table: string, name: string) => `${table.toLowerCase()}|${name.toLowerCase()}`;
+  const columns = new Map<string, { column: DataModelCalculatedColumn; table: string }>();
+  for (const column of model.calculatedColumns) {
+    const table = canonicalTableName(model, column.table);
+    if (!table) {
+      errors.push(`unknown-table:${column.table}`);
+      continue;
+    }
+    const key = keyOf(table, column.name);
+    if (columns.has(key)) {
+      errors.push(`duplicate-column:${table}[${column.name}]`);
+      continue;
+    }
+    columns.set(key, { column, table });
+  }
+  const cycleLabels = new Set(calculatedColumnCycleLabels(model));
+  const state = new Map<string, 'done' | 'failed'>();
+  const materialize = (key: string): boolean => {
+    const settled = state.get(key);
+    if (settled) return settled === 'done';
+    const { column, table } = columns.get(key) as {
+      column: DataModelCalculatedColumn;
+      table: string;
+    };
+    const label = `${table}[${column.name}]`;
+    const fail = (error: string): boolean => {
+      errors.push(error);
+      state.set(key, 'failed');
+      return false;
+    };
+    if (cycleLabels.has(label)) return fail(`calculated-column-cycle:${label}`);
+    // Dependencies first, so referenced calculated columns (own table
+    // or through RELATED) are present in the rows being read.
+    const refs = daxReferences(column.expression);
+    const dependencies = [
+      ...refs.columns.map((ref) => keyOf(ref.table, ref.column)),
+      ...refs.measures.map((name) => keyOf(table, name)),
+    ].filter((dependency) => columns.has(dependency));
+    for (const dependency of dependencies) {
+      if (!materialize(dependency)) {
+        return fail(`calculated-column-dependency-failed:${label}`);
+      }
+    }
+    try {
+      const node = parseDax(column.expression);
+      checkRowExpression(model, table, node);
+      const rows = dataRows(out, table);
+      const values = rows.map((row) => evaluateRowNode({ model, data: out, table, row }, node));
+      rows.forEach((row, index) => {
+        row[column.name] = values[index] as DaxValue;
+      });
+      if (!(table in out)) out[table] = rows;
+      state.set(key, 'done');
+      return true;
+    } catch (error) {
+      const reason = error instanceof DaxError ? error.message : `dax-error:${String(error)}`;
+      return fail(`calculated-column:${label}:${reason}`);
+    }
+  };
+  for (const key of columns.keys()) materialize(key);
+  return { data: out, errors: [...new Set(errors)] };
+}
+
+/** Calculated columns an expression reads, following measure
+ * references, as `Table[Name]` labels. */
+function referencedCalculatedColumns(
+  expression: string,
+  model: DataModel,
+  seenMeasures = new Set<string>(),
+): Set<string> {
+  const labels = new Set<string>();
+  const refs = daxReferences(expression);
+  for (const ref of refs.columns) {
+    const match = model.calculatedColumns.find(
+      (column) =>
+        column.table.toLowerCase() === ref.table.toLowerCase() &&
+        column.name.toLowerCase() === ref.column.toLowerCase(),
+    );
+    if (match) {
+      const table = canonicalTableName(model, match.table) ?? match.table;
+      labels.add(`${table}[${match.name}]`);
+    }
+  }
+  for (const name of refs.measures) {
+    const measure = model.measures.find(
+      (candidate) => candidate.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (measure && !seenMeasures.has(measure.name.toLowerCase())) {
+      seenMeasures.add(measure.name.toLowerCase());
+      for (const label of referencedCalculatedColumns(measure.expression, model, seenMeasures)) {
+        labels.add(label);
+      }
+    }
+  }
+  return labels;
+}
+
 /** Evaluate a DAX measure expression against model data under an
- * optional filter context. Fail-closed: `{ value: null, error }`
- * names the problem instead of returning a guessed number. */
+ * optional filter context. Calculated columns are materialised
+ * first, so aggregations and filters may name them; a broken
+ * calculated column the expression actually reads refuses by name,
+ * an unrelated broken one does not block the measure. Fail-closed:
+ * `{ value: null, error }` names the problem instead of returning a
+ * guessed number. */
 export function evaluateDax(
   expression: string,
   model: DataModel,
@@ -419,8 +838,21 @@ export function evaluateDax(
   filters: DaxFilter[] = [],
 ): DaxResult {
   try {
+    const materialized = materializeCalculatedColumns(model, data);
+    if (materialized.errors.length > 0) {
+      const referenced = referencedCalculatedColumns(expression, model);
+      const blocking = materialized.errors.find((error) =>
+        [...referenced].some(
+          (label) =>
+            error === `calculated-column-cycle:${label}` ||
+            error.startsWith(`calculated-column:${label}:`) ||
+            error === `calculated-column-dependency-failed:${label}`,
+        ),
+      );
+      if (blocking) return { value: null, error: blocking };
+    }
     const value = evaluateNode(
-      { model, data, filters, evaluating: new Set() },
+      { model, data: materialized.data, filters, evaluating: new Set() },
       parseDax(expression),
     );
     return { value, error: null };

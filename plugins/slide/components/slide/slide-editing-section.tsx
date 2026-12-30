@@ -201,7 +201,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
               type="button"
               aria-current={i === activeMatch || undefined}
               data-highlight-active={i === activeMatch || undefined}
-              className="rounded px-1.5 py-0.5 text-left text-xs"
+              className="rounded px-1.5 py-0.5 text-start text-xs"
               onClick={() => jump(i)}
             >
               <span className="text-muted-foreground">
@@ -254,7 +254,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
         variant="outline"
         size="sm"
         type="button"
-        className={`${buttonClass} text-left`}
+        className={`${buttonClass} text-start`}
         onClick={() => setHistoryOpen(!historyOpen)}
       >
         {t('slide.undoHistory', { defaultValue: 'Undo history' })} (
@@ -269,7 +269,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
                 size="none"
                 key={`future-${key}`}
                 type="button"
-                className="rounded px-1.5 py-0.5 text-left text-xs text-muted-foreground"
+                className="rounded px-1.5 py-0.5 text-start text-xs text-muted-foreground"
                 onClick={() => props.onHistoryJump(props.historyLabels.future.length - i)}
               >
                 ↷ {label}
@@ -286,7 +286,7 @@ export function SlideEditingSection(props: SlideEditingSectionProps) {
                 size="none"
                 key={`past-${key}`}
                 type="button"
-                className="rounded px-1.5 py-0.5 text-left text-xs"
+                className="rounded px-1.5 py-0.5 text-start text-xs"
                 onClick={() => props.onHistoryJump(-(i + 1))}
               >
                 ↶ {label}

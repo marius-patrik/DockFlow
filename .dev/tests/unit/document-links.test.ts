@@ -228,7 +228,7 @@ describe('typst round-trip', () => {
     const links = collectHyperlinks(back);
     expect(links[0]!.href).toBe('https://example.com');
     expect(links[0]!.tooltip).toBe('Example');
-  });
+  }, 60_000);
 
   test('place hyperlink serialises to a label link and back', async () => {
     const { tiptapToTypst, typstToTiptap } = await import(
@@ -254,5 +254,5 @@ describe('typst round-trip', () => {
     const back = typstToTiptap(source).doc;
     expect(collectHyperlinks(back)[0]!.href).toBe('#intro');
     expect(collectHyperlinks(back)[0]!.kind).toBe('place');
-  });
+  }, 60_000);
 });

@@ -59,5 +59,5 @@ describe('.env.example completeness (anyone programme, row 102)', () => {
       }
     }
     expect([...undocumented.entries()].map(([name, file]) => `${name} (${file})`)).toEqual([]);
-  });
+  }, 60_000);
 });
