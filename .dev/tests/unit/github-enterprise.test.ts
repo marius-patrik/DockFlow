@@ -255,3 +255,57 @@ describe('clone URL path segments', () => {
     }
   });
 });
+
+describe('clone/wiki owner-repo segments', () => {
+  test('valid edge shapes build exact URLs', () => {
+    expect(githubCloneUrl('github.com', 'a', 'b')).toBe('https://github.com/a/b.git');
+    // Enterprise Managed User login (user_shortcode) and the '.github' repo.
+    expect(githubCloneUrl('github.example.com', 'monalisa_octo', '.github')).toBe(
+      'https://github.example.com/monalisa_octo/.github.git',
+    );
+    expect(githubWikiCloneUrl('github.com', 'acme-inc', 'my.app_v2-beta')).toBe(
+      'https://github.com/acme-inc/my.app_v2-beta.wiki.git',
+    );
+  });
+  test('separators, dot segments and markers never retarget the URL', () => {
+    for (const owner of [
+      '',
+      'a/b',
+      'a\\b',
+      '..',
+      '-acme',
+      'acme-',
+      'a b',
+      'a@b',
+      'a?b',
+      'a#b',
+      'a%b',
+      'a\nb',
+      'a'.repeat(101),
+    ]) {
+      expect(() => githubCloneUrl('github.com', owner, 'app')).toThrow(/owner/);
+      expect(() => githubWikiCloneUrl('github.com', owner, 'app')).toThrow(/owner/);
+    }
+    for (const repo of [
+      '',
+      '.',
+      '..',
+      '...',
+      'a/b',
+      '../app',
+      'a\\b',
+      'a b',
+      'a@b',
+      'a?b',
+      'a#b',
+      '%2e%2e',
+      'app.git',
+      'app.GIT',
+      '.git',
+      'a'.repeat(101),
+    ]) {
+      expect(() => githubCloneUrl('github.com', 'acme', repo)).toThrow(/repository name/);
+      expect(() => githubWikiCloneUrl('github.com', 'acme', repo)).toThrow(/repository name/);
+    }
+  });
+});

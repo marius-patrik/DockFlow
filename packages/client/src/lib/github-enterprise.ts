@@ -164,30 +164,32 @@ export function githubSecurityLogUrl(hostname: string): string {
   return `${githubWebOrigin(hostname)}/settings/security-log`;
 }
 
-/**
- * Owner/repo path segments for clone URLs, which callers hand to git.
- * Fail closed: anything outside GitHub's login/repository character
- * sets (slashes, `..`, query/fragment, whitespace, percent-escapes)
- * is refused instead of being interpolated into the URL path, where
- * it could point git at a different repository than the one named.
- */
-function clonePath(owner: string, repo: string): string {
-  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(owner)) {
-    throw new Error(`"${owner}" is not a valid GitHub owner.`);
+// Clone URLs are handed to git (clone, wiki sync, import mirror-push),
+// so owner/repo must each be exactly one URL path segment: a separator,
+// dot segment, query/fragment marker or percent-escape in either would
+// silently retarget the URL at a different path on the connected host.
+// Owner allows '_' for Enterprise Managed User logins (user_shortcode);
+// repo allows the '.'/'_'/'-' GitHub permits (incl. the '.github' repo),
+// but never a '.git' suffix, which the builder appends itself.
+const CLONE_OWNER = /^[A-Za-z0-9](?:[A-Za-z0-9_-]{0,98}[A-Za-z0-9])?$/;
+const CLONE_REPO = /^[A-Za-z0-9_.-]{1,100}$/;
+
+function assertCloneSegments(owner: string, repo: string): void {
+  if (!CLONE_OWNER.test(owner)) throw new Error('Invalid GitHub repository owner.');
+  if (!CLONE_REPO.test(repo) || !/[A-Za-z0-9]/.test(repo) || /\.git$/i.test(repo)) {
+    throw new Error('Invalid GitHub repository name.');
   }
-  if (!/^[A-Za-z0-9._-]{1,100}$/.test(repo) || /^\.+$/.test(repo)) {
-    throw new Error(`"${repo}" is not a valid GitHub repository name.`);
-  }
-  return `${owner}/${repo}`;
 }
 
 /** HTTPS clone URL for owner/repo on the connected host. */
 export function githubCloneUrl(hostname: string, owner: string, repo: string): string {
+  assertCloneSegments(owner, repo);
   return `${githubWebOrigin(hostname)}/${clonePath(owner, repo)}.git`;
 }
 
 /** Wiki clone URL (<repo>.wiki.git) on the connected host. */
 export function githubWikiCloneUrl(hostname: string, owner: string, repo: string): string {
+  assertCloneSegments(owner, repo);
   return `${githubWebOrigin(hostname)}/${clonePath(owner, repo)}.wiki.git`;
 }
 
