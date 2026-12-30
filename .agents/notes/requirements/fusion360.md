@@ -266,15 +266,15 @@
 - [x] Collinear
 - [x] Concentric
 - [x] Midpoint
-- [ ] Tangent (endpoint tangent, curve-curve tangent)
+- [ ] Tangent (endpoint tangent, curve-curve tangent) — continuity engine `cad.sketch.continuity`: endpoint tangent deviation + curve-curve external/internal tangency residuals, unit-tested; solver constraint kind remains (curve-curve external only in solver)
 - [x] Equal (length/radius)
 - [x] Parallel
 - [x] Perpendicular
 - [x] Horizontal / Vertical
 - [x] Fix / lock point or entity
 - [x] Symmetry about a line/point
-- [ ] Smooth (G2 curvature continuity, spline joins)
-- [ ] Curvature constraint (equal curvature at join)
+- [ ] Smooth (G2 curvature continuity, spline joins) — continuity engine reports G0/G1/G2 with signed curvature per side (`cad.sketch.continuity`, unit-tested); solver smooth constraint kind remains
+- [ ] Curvature constraint (equal curvature at join) — continuity engine reports signed curvature difference residual (`cad.sketch.continuity`, unit-tested); solver curvature constraint kind remains
 - [x] Horizontal/vertical distance dimension as constraint (§ dimensions)
 - [x] Constraint inference while drawing (snap glyphs, auto-constrain) — slice 27: inference engine (coincident/h/v/parallel/perpendicular/equal/concentric/midpoint/tangent, confidence + reason, apply on click) + glyph catalogue/placement; in-canvas snap glyphs during drawing pending viewport interaction
 - [x] Constraint glyphs display, hover highlights constrained entities — slice 27, `cad.sketch.dimensions/autoDimension/inferConstraints/glyphs` + unit tests + cad-smoke 2026-12-27

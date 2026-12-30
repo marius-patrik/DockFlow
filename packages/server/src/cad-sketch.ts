@@ -1,3 +1,4 @@
+import { sketchContinuity } from '@dockflow/client/lib/cad/sketch-continuity';
 import {
   autoDimension,
   constraintGlyphs,
@@ -58,8 +59,9 @@ import { protectedProcedure, t } from './procedure';
  * health analysis and snap candidates over line/arc/circle entities.
  * Auto-MCP (dockflow_cad_sketch_*). Slice 26 adds hosts/lifecycle,
  * entity roles, sketch text, projection/section and DXF/SVG curve
- * import (.agents/notes/requirements/cad-sketch-planes.md); 3D sketch mode and
- * tangent/smooth/curvature constraints stay status-only.
+ * import (.agents/notes/requirements/cad-sketch-planes.md); 3D sketch mode stays
+ * status-only, tangent/smooth/curvature continuity measures via
+ * cad.sketch.continuity (solver constraint kinds remain).
  */
 
 const pt = z.tuple([num, num]);
@@ -86,7 +88,7 @@ export const cadSketchRouter = t.router({
       },
       {
         feature: 'Tangent / smooth / curvature constraints',
-        note: 'Solver follow-up; tangent arc builder ships in this slice.',
+        note: 'Continuity engine ships (cad.sketch.continuity: endpoint G0/G1/G2, signed curvature, curve-curve external/internal tangency residuals); solver constraint kinds for smooth/curvature remain.',
       },
     ],
   })),
@@ -530,4 +532,24 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => ({ guides: inferenceGuides(input) })),
+
+  continuity: protectedProcedure
+    .input(
+      z.object({
+        a: entityInput,
+        b: entityInput,
+        gapTolerance: num.positive().max(100).optional(),
+        tangentToleranceDeg: num.positive().max(45).optional(),
+        curvatureTolerance: num.positive().max(10).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      continuity: sketchContinuity({
+        a: omitUndefined(input.a),
+        b: omitUndefined(input.b),
+        gapTolerance: input.gapTolerance,
+        tangentToleranceDeg: input.tangentToleranceDeg,
+        curvatureTolerance: input.curvatureTolerance,
+      }),
+    })),
 });
