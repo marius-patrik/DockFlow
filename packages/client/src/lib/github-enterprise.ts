@@ -118,8 +118,6 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
     if (host.endsWith('.')) host = host.slice(0, -1);
   }
   const labels = host.split('.');
-
-  const labels = host.split('.');
   if (
     host === 'localhost' ||
     host.endsWith('.localhost') ||

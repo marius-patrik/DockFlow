@@ -38,7 +38,10 @@ runs:
     - name: Verify installed Bun (Linux self-hosted)
       if: runner.environment != 'github-hosted' && runner.os != 'Windows'
       shell: bash
-      run: bun --version
+      run: |
+        export PATH="$HOME/.bun/bin:$PATH"
+        echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+        bun --version
 
     - name: Restore node_modules cache
       if: runner.environment == 'github-hosted'
