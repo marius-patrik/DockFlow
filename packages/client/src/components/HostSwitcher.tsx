@@ -30,11 +30,12 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { HostInfo } from '@/lib/host-types';
 import { openPanel } from '@/lib/layout';
 import { isShellElementVisible } from '@/lib/shell-layout';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { validateHostDraft } from '@/lib/validate-host-draft';
 import { useAppStore } from '@/store/app-store';
 
@@ -49,9 +50,17 @@ import { useAppStore } from '@/store/app-store';
 function useHosts() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
-  const list = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
+  const list = useQuery({
+    queryKey: trpc.hosts.list.queryKey(),
+    queryFn: () =>
+      fetchAllHostPages((cursor) =>
+        client.hosts.list.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+    enabled: Boolean(session),
+  });
   const invalidate = () => {
     fireAndForget(
       'invalidate hosts queries',

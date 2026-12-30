@@ -260,8 +260,9 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   goes through `readBodyWithCap`; `fetchUpstream`
   (`packages/server/src/fetch-upstream.ts`) is the one upstream fetch (manual
   redirects, per-hop SSRF guard, credentials stripped on origin change/
-  downgrade, declared content-length refused pre-read); request bodies
-  capped at the edge; base64 length-checked pre-decode.
+  downgrade, declared content-length refused pre-read; direct-fetch
+  bypasses held at zero by `.dev/tests/unit/upstream-fetch-gate.test.ts`);
+  request bodies capped at the edge; base64 length-checked pre-decode.
   Checks: `.dev/scripts/streaming-caps-smoke.ts`.
 - `<p>` phrasing only: AnimatedIcon/HoverAnimatedIcon/ui/skeleton in `<p>` = hydration error (lucide-animated renders `<div><svg/></div>`); icon+text rows are `<div>`. Gate: `.dev/tests/unit/p-nesting.test.ts`.
 - systemd services inherit no proxy and no HOME: units pin the egress
