@@ -540,7 +540,7 @@
 - [x] As-built joint (capture current positions, no snap move)
 - [ ] Joint limits: min/max, rest, stiffness/damping for motion study (partial: limits/rest enforced, stiffness/damping stored; motion-study dynamics pending)
 - [x] Joint drive: animate single joint through its range
-- [ ] Contact sets: components collide and push during drag/motion (partial: interference + clearance detection exact; push-apart solving pending)
+- [ ] Contact sets: components collide and push during drag/motion (partial: interference + clearance detection exact; push-apart solving engine `solveContactSets` + `cad.contactSets.solve` auto-MCP — pairs sharing an enabled set separate along the minimum-overlap axis by inverse mass, grounded never moves, dragged component is kinematic and reports `blockedBy`, residual penetration per contact, velocity impulse with restitution, degenerate input refused by name; viewport drag wiring pending)
 - [x] Ground / pin component, unground
 - [x] Joint conflict diagnostics: over-constrained assembly report
 - [ ] Edit joint type/origin/limits from timeline or browser (partial: drive/suppress/delete in browser; type/origin/limits inspector pending)

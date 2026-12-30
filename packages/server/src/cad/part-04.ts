@@ -28,6 +28,7 @@ import { z } from 'zod';
 import { assemblyRequest } from '../cad-assembly';
 import { cadBodiesRouter } from '../cad-bodies';
 import { cadCollaborationRouter } from '../cad-collaboration';
+import { cadContactSetsRouter } from '../cad-contact-sets';
 import { cadDocumentsRouter } from '../cad-documents';
 import { cadDressUpRouter } from '../cad-dress-up';
 import { cadEmbossRouter } from '../cad-emboss';
@@ -261,8 +262,8 @@ export const cadProceduresPart04 = {
   dressUp: cadDressUpRouter,
   /** Patterns & mirror depth (§4): catalogue, resolution. */
   pattern: cadPatternRouter,
-  /** Joint origin placement (§8): face/edge/vertex/hole-axis snap. */
-  jointOrigin: cadJointOriginRouter,
+  /** Contact sets (§8): collide-and-push solving for drag/motion. */
+  contactSets: cadContactSetsRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({
