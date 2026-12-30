@@ -100,7 +100,13 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   // the dot when no port follows. One dot only — ".." stays invalid.
   if (host.endsWith('.')) host = host.slice(0, -1);
 
-  if (host === 'localhost' || host.endsWith('.localhost') || isPrivateIpLiteral(host)) {
+  const labels = host.split('.');
+  if (
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    isPrivateIpLiteral(host) ||
+    _isNonCanonicalNumericHost(labels)
+  ) {
     throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
   }
   if (labels.length < 2 || labels.some((label) => !LABEL.test(label)) || host.length > 253) {
