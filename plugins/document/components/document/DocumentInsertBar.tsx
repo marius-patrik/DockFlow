@@ -4,19 +4,19 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { applyCoverProperties } from '../../functions/apply-cover-properties';
+import { blankPageBlocks } from '../../functions/blank-page-blocks';
+import { buildCoverPage } from '../../functions/build-cover-page';
+import { coverPageRange } from '../../functions/cover-page-range';
+import { coverPropertiesFromBlocks } from '../../functions/cover-properties-from-blocks';
 import {
-  applyCoverProperties,
-  blankPageBlocks,
-  buildCoverPage,
   COVER_TEMPLATES,
   type CoverBlock,
   type CoverProperties,
   type CoverTemplateId,
-  coverPageRange,
-  coverPropertiesFromBlocks,
-  normalizeCoverProperties,
-  removeCoverPage,
 } from '../../functions/insert-pages';
+import { normalizeCoverProperties } from '../../functions/normalize-cover-properties';
+import { removeCoverPage } from '../../functions/remove-cover-page';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /**

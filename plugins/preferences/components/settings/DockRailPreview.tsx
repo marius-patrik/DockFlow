@@ -7,7 +7,7 @@ import { useSetting } from '@dockflow/lib/settings';
 import { LayoutGrid, Settings } from 'lucide-react';
 import { type CSSProperties, memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getPreferencesHost } from './preferences-host/get-preferences-host';
+import { getPreferencesHost } from '../preferences-host/get-preferences-host';
 
 /**
  * Live miniature of the pinned-apps surface (styling §X): a scaled

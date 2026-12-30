@@ -1,4 +1,9 @@
-import { PLAN_KEYS } from './codespaces-copilot';
+const PLAN_KEYS: Record<string, string> = {
+  business: 'planBusiness',
+  enterprise: 'planEnterprise',
+  individual: 'planIndividual',
+  free: 'planFree',
+};
 
 /** Localise a Copilot plan; unknown values pass through raw. */
 export function copilotPlanLabel(

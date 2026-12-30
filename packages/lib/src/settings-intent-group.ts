@@ -4,7 +4,7 @@
  * subsystem owns the keys. Order here is navigation order; a section
  * with no intent group yet lands in `More` so it stays reachable.
  */
-const INTENT_GROUPS: readonly { label: string; sections: readonly string[] }[] = [
+export const INTENT_GROUPS: readonly { label: string; sections: readonly string[] }[] = [
   { label: 'Everyday', sections: ['general'] },
   { label: 'Look & layout', sections: ['layout', 'appearance'] },
   { label: 'Editing & files', sections: ['editor', 'workspace', 'document', 'diagram'] },

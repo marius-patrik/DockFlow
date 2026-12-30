@@ -1,4 +1,5 @@
 import { realpath } from 'node:fs/promises';
+import path from 'node:path';
 export const WORKSPACE_ROOT = process.cwd();
 
 export const INTERNAL_ROOT_DIRS = new Set(['data', '.git', '.postgres-data']);

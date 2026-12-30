@@ -14,8 +14,8 @@ import { PINNED_PLACEMENTS } from '@dockflow/lib/pinned-placement';
 import { updateSettingsValues, useSetting } from '@dockflow/lib/settings';
 import { Pin, PinOff } from 'lucide-react';
 import { memo } from 'react';
+import { getPreferencesHost } from '../preferences-host/get-preferences-host';
 import { DockRailPreview } from './DockRailPreview';
-import { getPreferencesHost } from './preferences-host/get-preferences-host';
 
 export const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
   const host = getPreferencesHost();

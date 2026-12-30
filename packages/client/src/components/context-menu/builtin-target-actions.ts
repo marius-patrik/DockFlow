@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Copy, FolderOpen, X } from '@/components/AnimatedIcon';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
 import { bindingLabel } from '@/lib/binding-label';
 import { writeClipboardText } from '@/lib/clipboard';
 import type { ContextTarget } from '@/lib/context-target';
@@ -27,7 +28,7 @@ import {
   reopenClosedEditor,
   togglePinPanelById,
 } from '@/lib/layout';
-import { ToolbarAction } from '@/lib/toolbar';
+import type { ToolbarAction } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
 
 /** Built-in actions for tab / link / image targets. */

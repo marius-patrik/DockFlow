@@ -1,7 +1,15 @@
+import { registerCommand as registerLibCommand } from '@dockflow/lib/keybindings';
 import { commands, type KeyCommand } from './keybindings';
 import { emit } from './keybindings-emit';
 
+/**
+ * Register in both registries while the shell migrates to
+ * `@dockflow/lib/keybindings`: shell key handling reads the client
+ * registry, extracted panels (keybindings editor) read the lib one.
+ * One registration must be visible to both, and disposal removes both.
+ */
 export function registerCommand(command: KeyCommand): () => void {
+  const disposeLib = registerLibCommand(command);
   const existing = commands.get(command.id);
   commands.set(command.id, command);
   // useKeyCommand re-registers on every render to keep the handler
@@ -18,6 +26,7 @@ export function registerCommand(command: KeyCommand): () => void {
     emit();
   }
   return () => {
+    disposeLib();
     if (commands.get(command.id) === command) {
       commands.delete(command.id);
       emit();

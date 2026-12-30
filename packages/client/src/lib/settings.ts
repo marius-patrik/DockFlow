@@ -1,6 +1,6 @@
+import { formatWindowTitle } from '@dockflow/lib/workbench-options/format-window-title';
 import { defaultValues } from '@/lib/default-values';
 import type { SettingsValues } from '@/lib/settings-values';
-import { formatWindowTitle } from '@dockflow/lib/workbench-options/format-window-title';
 import { activeFilePathFromPanelId } from '@/store/active-file-path-from-panel-id';
 import { useAppStore } from '@/store/app-store';
 
@@ -41,3 +41,10 @@ export const WALLPAPER_KEYS = [
   'appearance.wallpaperBlur',
   'appearance.wallpaperScrim',
 ] as const;
+
+export { applySettings } from '@/lib/apply-settings';
+export { confirmDestructiveEnabled } from '@/lib/confirm-destructive-enabled';
+export { getSettingsValues } from '@/lib/get-settings-values';
+export { subscribeSettings } from '@/lib/subscribe-settings';
+export { updateSettingsValues } from '@/lib/update-settings-values';
+export { useSetting } from '@/lib/use-setting';

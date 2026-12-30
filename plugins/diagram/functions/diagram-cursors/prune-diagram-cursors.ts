@@ -5,5 +5,5 @@ export function pruneDiagramCursors(
   now: number,
   staleMs: number,
 ): DiagramCursor[] {
-  return cursors.filter((cursor) => now - cursor.updatedAt <= staleMs);
+  return cursors.filter((cursor) => Math.abs(now - cursor.updatedAt) <= staleMs);
 }

@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { sha256Hex } from '../blob-store';
+import { sha256Hex } from '../sha256-hex';
 import type { DerivativeProducer } from './media-derivative-handler';
 
 /**

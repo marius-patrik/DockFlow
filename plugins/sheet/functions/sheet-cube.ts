@@ -21,14 +21,9 @@
  * value. OLAP/MDX execution against an external cube remains open;
  * this executes against the workbook data model only. */
 
-import {
-  type DataModel,
-  type DataModelData,
-  type DaxFilter,
-  type DaxValue,
-  evaluateDax,
-  parseCubeCall,
-} from './sheet-data-model';
+import { evaluateDax } from './evaluate-dax';
+import { parseCubeCall } from './parse-cube-call';
+import type { DataModel, DataModelData, DaxFilter, DaxValue } from './sheet-data-model';
 
 export interface CubeMember {
   kind: 'measure' | 'dimension';

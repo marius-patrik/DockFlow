@@ -30,7 +30,7 @@ export interface DbWriterAuditResult {
   writersByClass: Record<WriterClass, number>;
   /** Distinct legacy tables that still have writers, sorted. */
   legacyWriterTables: string[];
-  /** Dynamic-table write sites expanded through a same-file table map. */
+  /** Dynamic-table write sites expanded through a table map (same-file or imported). */
   dynamicWriters: string[];
   joinCount: number;
   /** Joins onto legacy/exempt tables: the named cross-shard surface. */
@@ -74,13 +74,41 @@ function parseSchemaTables(sources: readonly DbSource[]): Map<string, TableInfo>
   return byExport;
 }
 
-/** Same-file dynamic-table expansion: `const table = MAP[...]` or a
+/** Table maps defined anywhere in the audited sources:
+ * `const MAP = { kind: concreteTable, ... }` where every value is a
+ * schema table. A name defined with conflicting tables is dropped
+ * (fail closed: the writer stays unresolved). */
+function parseTableMaps(
+  sources: readonly DbSource[],
+  byExport: Map<string, TableInfo>,
+): Map<string, string[]> {
+  const maps = new Map<string, string[]>();
+  const conflicts = new Set<string>();
+  for (const { src } of sources) {
+    for (const m of src.matchAll(/(?:export\s+)?const (\w+) = \{([^}]*)\}/g)) {
+      const name = m[1] as string;
+      const entries = [...(m[2] ?? '').matchAll(/(\w+)\s*:\s*(\w+)/g)];
+      if (entries.length === 0) continue;
+      const tables = entries.map((e) => e[2] as string);
+      if (!tables.every((t) => byExport.has(t))) continue;
+      const existing = maps.get(name);
+      if (existing && existing.join(',') !== tables.join(',')) conflicts.add(name);
+      else maps.set(name, tables);
+    }
+  }
+  for (const name of conflicts) maps.delete(name);
+  return maps;
+}
+
+/** Dynamic-table expansion: `const table = MAP[...]` (map defined in
+ * the same file or imported from another audited source) or a
  * ternary between concrete tables (`kind === 'doc' ? docVersions :
  * fileVersions`) expands to every concrete table it can name. */
 function dynamicMapTables(
   src: string,
   ident: string,
   byExport: Map<string, TableInfo>,
+  tableMaps: Map<string, string[]>,
 ): string[] | null {
   const ternary = src.match(new RegExp(`const ${ident} = [^;?]*\\?\\s*(\\w+)\\s*:\\s*(\\w+)\\s*;`));
   if (ternary) {
@@ -91,6 +119,8 @@ function dynamicMapTables(
   }
   const assign = src.match(new RegExp(`const ${ident} = (\\w+)\\[`));
   if (!assign) return null;
+  const imported = tableMaps.get(assign[1] as string);
+  if (imported) return imported;
   const map = src.match(new RegExp(`const ${assign[1]} = \\{([^}]*)\\}`));
   if (!map) return null;
   const tables = [...(map[1] ?? '').matchAll(/:\s*(\w+)/g)]
@@ -101,6 +131,7 @@ function dynamicMapTables(
 
 interface AuditState {
   byExport: Map<string, TableInfo>;
+  tableMaps: Map<string, string[]>;
   byTable: Map<string, TableInfo>;
   errors: string[];
   writersByClass: Record<WriterClass, number>;
@@ -139,7 +170,7 @@ function scanDrizzleWriters(state: AuditState, file: string, src: string): void 
     } else if (isBatchedInsertDef && ident === 'table') {
       state.dynamicWriters.push(`${file}: batchedInsert definition (callers inventoried)`);
     } else {
-      const expanded = dynamicMapTables(src, ident, state.byExport);
+      const expanded = dynamicMapTables(src, ident, state.byExport, state.tableMaps);
       if (expanded) {
         state.dynamicWriters.push(
           `${file}: dynamic ${ident} expands to ${expanded
@@ -260,6 +291,7 @@ export function auditDbWriters(
   const byExport = parseSchemaTables(schemaSources);
   const state: AuditState = {
     byExport,
+    tableMaps: parseTableMaps(serverSources, byExport),
     byTable: new Map([...byExport.values()].map((info) => [info.table, info])),
     errors: [],
     writersByClass: { scoped: 0, legacy: 0, exempt: 0 },

@@ -31,7 +31,7 @@ export function connectDiagramCursorRelay(options: {
   /** First reconnect delay; doubles per attempt, capped at 30s. Injectable for tests. */
   reconnectBaseMs?: number;
 }): DiagramCursorRelay {
-  const baseMs = options.reconnectBaseMs ?? 1000;
+  const baseMs = options.reconnectBaseMs ?? 2000;
   let socket: WebSocket | null = null;
   let closed = false;
   let attempt = 0;

@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
-import { blobs } from './db/blob-schema';
-import { docUpdates, docVersions } from './db/doc-log-schema';
 import { desc, eq, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
-import { type AppendDocUpdateInput, type AppendDocUpdateResult } from './doc-log';
+import { blobs } from './db/blob-schema';
+import { docUpdates, docVersions } from './db/doc-log-schema';
+import type { AppendDocUpdateInput, AppendDocUpdateResult } from './doc-log';
+import { shouldCoalesceDocUpdate } from './should-coalesce-doc-update';
 import { shouldRecordDocVersion } from './should-record-doc-version';
 
 export async function appendDocUpdate(
@@ -13,13 +14,23 @@ export async function appendDocUpdate(
   const bytes = Buffer.from(input.payload, 'utf8');
   const contentHash = createHash('sha256').update(bytes).digest('hex');
   const [latest] = await tx
-    .select({ contentHash: docUpdates.contentHash })
+    .select({ contentHash: docUpdates.contentHash, createdAt: docUpdates.createdAt })
     .from(docUpdates)
     .where(eq(docUpdates.nodeId, input.nodeId))
     .orderBy(desc(docUpdates.seq))
     .limit(1);
   if (latest?.contentHash === contentHash && !input.name?.trim()) {
     return { appended: false, versionNo: null, contentHash };
+  }
+  if (
+    shouldCoalesceDocUpdate({
+      lastAppendAt: latest?.createdAt ?? null,
+      now: input.now ?? new Date(),
+      name: input.name,
+      coalesceMs: input.coalesceMs ?? 0,
+    })
+  ) {
+    return { appended: false, coalesced: true, versionNo: null, contentHash };
   }
   await tx.insert(docUpdates).values({
     nodeId: input.nodeId,

@@ -5,9 +5,6 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
-import { useSetting } from '@dockflow/lib/settings';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
   buildPluginRows,
   type PluginRow,
@@ -15,9 +12,12 @@ import {
   type PluginUiScope,
 } from '@dockflow/lib/plugins/build-plugin-rows';
 import { reorderPluginOrder } from '@dockflow/lib/plugins/reorder-plugin-order';
+import { useSetting } from '@dockflow/lib/settings';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getPreferencesHost } from '../preferences-host/get-preferences-host';
 import { PluginListSections } from './PluginListSections';
-import { getPreferencesHost } from './preferences-host/get-preferences-host';
 
 /**
  * Preferences → Plugins (Cordis plan D3, issue #570): every plugin

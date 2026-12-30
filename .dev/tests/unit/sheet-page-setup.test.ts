@@ -12,6 +12,7 @@ import { paperSizeFromCode } from '../../../packages/client/src/lib/paper-size-f
 import { renderHeaderFooter } from '../../../packages/client/src/lib/render-header-footer';
 import { renderHeaderFooterText } from '../../../packages/client/src/lib/render-header-footer-text';
 import { resetPageBreaks } from '../../../packages/client/src/lib/reset-page-breaks';
+import { setBackgroundPicture } from '../../../packages/client/src/lib/set-background-picture';
 import { setHeaderFooter } from '../../../packages/client/src/lib/set-header-footer';
 import { setPageBreak } from '../../../packages/client/src/lib/set-page-break';
 import { setPageSetup } from '../../../packages/client/src/lib/set-page-setup';

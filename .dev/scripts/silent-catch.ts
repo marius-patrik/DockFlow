@@ -28,7 +28,11 @@ export const GATED_SCOPES: string[] = [
   'apps/',
 ];
 
-export const EXCLUDED = [
+/** The only exclusions inside gated scopes: vendored component trees
+ * (upstream code, not edited here), checked-in db migrations, and
+ * node_modules. Pinned by the audit gate test so the exclusion set
+ * cannot silently grow. */
+export const EXCLUDED_SCOPES: string[] = [
   'components/hairline/',
   'components/react-bits/',
   'src/db/migrations/',
@@ -564,7 +568,7 @@ export function scanTree(paths?: string[]): SilentCatchFinding[] {
       : globSync('packages/**/*.{ts,tsx}', { cwd: root })
   )
     .map(toPosixPath)
-    .filter((f) => !EXCLUDED.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
+    .filter((f) => !EXCLUDED_SCOPES.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
   return files.flatMap((f) => scanSource(f, readFileSync(path.join(root, f), 'utf8')));
 }
 

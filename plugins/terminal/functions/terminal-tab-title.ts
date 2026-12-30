@@ -1,4 +1,4 @@
-import { cwdBasename } from './cwd-basename';
+import { cwdBasename } from '@dockflow/lib/terminal-sessions/cwd-basename';
 
 export type TerminalTabTitleMode = 'name' | 'name-cwd' | 'cwd';
 

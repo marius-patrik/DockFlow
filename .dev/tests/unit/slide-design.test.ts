@@ -10,9 +10,9 @@ import { parseThemeXml } from '../../../packages/client/src/lib/parse-theme-xml'
 import { resetSlideBackground } from '../../../packages/client/src/lib/reset-slide-background';
 import { resizeDeck } from '../../../packages/client/src/lib/resize-deck';
 import { rotateHue } from '../../../packages/client/src/lib/rotate-hue';
-import { saveCustomTheme } from '../../../packages/client/src/lib/save-custom-theme';
+import { saveCustomTheme } from '../../../packages/client/src/lib/slide-design-save-custom-theme';
+import { themeToXml } from '../../../packages/client/src/lib/slide-design-theme-to-xml';
 import { themeColors } from '../../../packages/client/src/lib/theme-colors';
-import { themeToXml } from '../../../packages/client/src/lib/theme-to-xml';
 import { visibleSlideShapes } from '../../../packages/client/src/lib/visible-slide-shapes';
 import { withThemeColors } from '../../../packages/client/src/lib/with-theme-colors';
 import { DESIGN_THEMES } from '../../../plugins/slide/functions/slide-design';

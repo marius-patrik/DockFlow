@@ -16,10 +16,8 @@ import {
   type DiagramCursorPresence,
 } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor-presence';
 import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
-import {
-  pruneDiagramCursors,
-  upsertDiagramCursor,
-} from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
+import { pruneDiagramCursors } from '@dockflow/plugin-diagram/functions/diagram-cursors/prune-diagram-cursors';
+import { upsertDiagramCursor } from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
 import { useReactFlow, ViewportPortal } from '@xyflow/react';
 import { useEffect, useRef, useState } from 'react';
 import { leaveDiagramCursorMessage } from '../../functions/diagram-cursors/leave-diagram-cursor-message';

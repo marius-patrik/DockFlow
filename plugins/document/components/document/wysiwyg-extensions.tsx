@@ -12,7 +12,8 @@ import {
 } from '../../functions/character-format';
 import type { PageSetup } from '../../functions/document';
 import { DEFAULT_FIND_OPTIONS } from '../../functions/find-replace';
-import { listFormatStyle, normalizeListFormat } from '../../functions/list-format';
+import { listFormatStyle } from '../../functions/list-format-style';
+import { normalizeListFormat } from '../../functions/normalize-list-format';
 import {
   MAX_INDENT_LEVEL,
   normalizeParagraphFormat,

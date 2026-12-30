@@ -5,7 +5,7 @@ import {
   type SectionProperties,
   type SectionStartType,
   type TiptapNode,
-} from '../document-types';
+} from '@dockflow/lib/document-types';
 import { normalizeHeaderFooter, withHeaderFooter } from './header-footer';
 import {
   addressBlock,

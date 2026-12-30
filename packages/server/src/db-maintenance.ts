@@ -1,16 +1,17 @@
-import { user } from './db/auth-schema';
-import { getDb } from './db';
+import { backfillClipboardImages } from './backfill-clipboard-images';
 import { backfillNodes } from './backfill-nodes';
 import { LocalBlobStore } from './blob-store';
+import { getDb } from './db';
+import { user } from './db/auth-schema';
+import { reconcileWorkspaceStorage } from './db/reconcile-workspace-storage';
+import { runWithRlsContext } from './db/run-with-rls-context';
 import { NODE_TRASH_DEFAULT_RETENTION_DAYS } from './node-trash';
 import { purgeExpiredTrashedNodes } from './purge-expired-trashed-nodes';
 import { registerMediaBlobs } from './register-media-blobs';
 import { runBlobGc } from './run-blob-gc';
-import { sweepExpiredIdempotencyKeys } from './sweep-expired-idempotency-keys';
-import { backfillClipboardImages } from './backfill-clipboard-images';
-import { reconcileWorkspaceStorage } from './db/reconcile-workspace-storage';
-import { runWithRlsContext } from './db/run-with-rls-context';
 import { resolveBlobStore } from './s3-blob-store';
+import { sweepExpiredIdempotencyKeys } from './sweep-expired-idempotency-keys';
+import { sweepStaleMultipartUploads } from './sweep-stale-multipart-uploads';
 
 /**
  * Periodic database maintenance (DB wiring): nodes backfill for

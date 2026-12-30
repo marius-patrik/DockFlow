@@ -30,3 +30,12 @@ export interface CopilotSeatSummary {
   inactive: number;
   pendingCancellation: number;
 }
+
+export {
+  codespaceCanStart,
+  codespaceCanStop,
+  machineLabel,
+  parseOwnerRepo,
+  summarizeCopilotSeats,
+  validateCodespaceSecretName,
+} from '@dockflow/lib/github-codespaces-copilot';

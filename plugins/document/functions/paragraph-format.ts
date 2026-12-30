@@ -158,3 +158,7 @@ export const INDENT_PRESETS_CM = [0, 1.27, 2.54] as const;
 export const FIRST_LINE_INDENT_CM = 1.27;
 
 export const OUTLINE_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
+export { normalizeParagraphFormat } from './normalize-paragraph-format';
+export { paragraphFormatStyle } from './paragraph-format-style';
+export { typstLeading } from './typst-leading';

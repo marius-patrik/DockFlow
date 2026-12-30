@@ -19,24 +19,24 @@ import {
   EDITOR_FILE_COMPONENT,
   PANEL_IDS,
   type PanelId,
-  panelTitle,
-  pathFromPanelId,
   SEARCH_EDITOR_PREFIX,
   TERMINAL_SESSION_COMPONENT,
   TERMINAL_SESSION_PREFIX,
-} from '@/lib/layout/panel-registry';
+} from '@/lib/layout/panel-ids';
+import { panelTitle, pathFromPanelId } from '@/lib/layout/panel-registry';
 import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
 import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
 import { loadLocalSettings } from '@/lib/settings';
-import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
-import { globalSlot } from './core';
-import { ensureAreaGroup } from './ensure-area-group';
-import { type EdgeArea, panelArea, sidebarArea } from './edge-areas';
-import { openDocumentFile, openFileInEditor, openPanel } from './panels';
+import { type LayoutBlob, useAppStore } from '@/store/app-store';
+import { registerEditorOpener } from '@/store/register-editor-opener';
 import { parseWindowsMeta } from '../window-manager/parse-windows-meta';
 import { areaGroup } from './area-group';
+import { globalSlot } from './core';
+import { type EdgeArea, panelArea, sidebarArea } from './edge-areas';
+import { ensureAreaGroup } from './ensure-area-group';
 import { groupPosition } from './group-position';
+import { openDocumentFile, openFileInEditor, openPanel } from './panels';
 import { saveLayout } from './save-layout';
 import { schedulePersist } from './schedule-persist';
 import { api, setApi } from './set-api';

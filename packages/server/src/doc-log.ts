@@ -17,6 +17,8 @@ import { docUpdates, docVersions } from './db/doc-log-schema';
 
 export const DOC_VERSION_THROTTLE_MS = 10 * 60 * 1000;
 
+export { shouldCoalesceDocUpdate } from './should-coalesce-doc-update';
+
 export interface AppendDocUpdateInput {
   nodeId: string;
   workspaceId: string;

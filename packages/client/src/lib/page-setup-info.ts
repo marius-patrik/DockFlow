@@ -1,6 +1,7 @@
-import { formatA1Range } from './format-a1-range';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { PAPER_SIZES, type PageSetupInfo } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
+import { base64ByteLength } from './base64-byte-length';
+import { formatA1Range } from './format-a1-range';
 import { pickSheet } from './sheet-page-setup-pick-sheet';
 
 export function pageSetupInfo(
@@ -18,6 +19,13 @@ export function pageSetupInfo(
     setup: structuredClone(setup),
     rowBreaks: [...(sheet.outline.rowBreaks ?? [])].sort((a, b) => a - b),
     printAreaRefs: setup.printArea.map(formatA1Range),
+    backgroundPicture: setup.backgroundPicture
+      ? {
+          name: setup.backgroundPicture.name,
+          mediaType: setup.backgroundPicture.mediaType,
+          bytes: base64ByteLength(setup.backgroundPicture.dataBase64),
+        }
+      : undefined,
     summary: `${paper} ${setup.orientation}, ${scaling}`,
   };
 }

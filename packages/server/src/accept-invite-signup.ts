@@ -1,7 +1,8 @@
-import { workspaceInvites, workspaceMembers, workspaces } from './db/workspace-schema';
-import { and, eq, isNull, gt } from 'drizzle-orm';
+import { and, eq, gt, isNull } from 'drizzle-orm';
 import { consumeInviteSignupGrant } from './consume-invite-signup-grant';
+import { workspaceInvites, workspaceMembers, workspaces } from './db/workspace-schema';
 import type { requireDb } from './require-db';
+import { restoreInviteSignupGrant } from './restore-invite-signup-grant';
 import { workspaceInviteRejection } from './workspace-invite-rejection';
 import { setRlsInviteTokenHash, setRlsUserId } from './workspace-rls';
 import { writeAuditAndOutbox } from './write-audit-and-outbox';

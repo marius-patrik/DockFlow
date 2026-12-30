@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { PAPER_SIZES } from '@dockflow/plugin-pcb/functions/library-files';
 import { handoutGrid } from '../../../packages/client/src/lib/handout-grid';
 import { handoutPages } from '../../../packages/client/src/lib/handout-pages';
 import { parseSlideRange } from '../../../packages/client/src/lib/parse-slide-range';
@@ -8,6 +7,7 @@ import { resolvePrintSlides } from '../../../packages/client/src/lib/resolve-pri
 import {
   fitSlideToPage,
   HANDOUT_PER_PAGE,
+  PAPER_SIZES,
   printPageSetup,
 } from '../../../plugins/slide/functions/slide-print';
 

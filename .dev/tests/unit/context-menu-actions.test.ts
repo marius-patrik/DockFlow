@@ -66,6 +66,9 @@ mock.module('@/lib/settings', () => ({
   applySettings: () => {},
   updateSettingsValues: () => {},
   confirmDestructiveEnabled: () => false,
+  settingsListeners: new Set(),
+  settingsState: { currentValues: {} },
+  WALLPAPER_KEYS: [],
 }));
 mock.module('@/components/ui/toast', () => ({ toast: { add: () => {} } }));
 

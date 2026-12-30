@@ -1,4 +1,5 @@
 import type { AccountRole, RoleAccount } from './account-role';
+import { effectiveAccountRoleFromFacts } from './effective-account-role-from-facts';
 import { storedAccountRole } from './stored-account-role';
 
 /**
@@ -11,14 +12,11 @@ export function effectiveAccountRole(
   accountsOldestFirst: readonly RoleAccount[],
   configuredOwnerEmail: string | null,
 ): AccountRole {
-  const stored = storedAccountRole(account.role);
-  if (stored !== 'member') return stored;
-  if (accountsOldestFirst.some((other) => storedAccountRole(other.role) === 'owner')) {
-    return 'member';
-  }
-  const configured = configuredOwnerEmail?.trim().toLowerCase();
-  if (configured) {
-    return account.email.trim().toLowerCase() === configured ? 'owner' : 'member';
-  }
-  return accountsOldestFirst[0]?.id === account.id ? 'owner' : 'member';
+  return effectiveAccountRoleFromFacts(account, {
+    storedOwnerExists: accountsOldestFirst.some(
+      (other) => storedAccountRole(other.role) === 'owner',
+    ),
+    oldestAccountId: accountsOldestFirst[0]?.id ?? null,
+    configuredOwnerEmail,
+  });
 }

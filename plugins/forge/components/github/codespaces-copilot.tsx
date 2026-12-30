@@ -4,6 +4,11 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import {
+  codespaceStateLabel as englishCodespaceStateLabel,
+  copilotPlanLabel as englishCopilotPlanLabel,
+  copilotPolicyLabel as englishCopilotPolicyLabel,
+} from '@dockflow/lib/github-codespaces-copilot';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Cloud, ExternalLink, Play, Plus, Sparkles, Square, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -40,9 +45,16 @@ const STATE_KEYS: Record<string, string> = {
 };
 
 /** Localise a GitHub codespace state; unknown values pass through raw. */
-export function codespaceStateLabel(t: (key: string) => string, state: string): string {
+export function codespaceStateLabel(state: string): string;
+export function codespaceStateLabel(t: (key: string) => string, state: string): string;
+export function codespaceStateLabel(
+  tOrState: ((key: string) => string) | string,
+  maybeState?: string,
+): string {
+  if (typeof tOrState === 'string') return englishCodespaceStateLabel(tOrState);
+  const state = maybeState ?? '';
   const key = STATE_KEYS[state];
-  return key ? t(`repository.codespaces.${key}`) : state;
+  return key ? tOrState(`repository.codespaces.${key}`) : state;
 }
 
 const PLAN_KEYS: Record<string, string> = {
@@ -53,13 +65,20 @@ const PLAN_KEYS: Record<string, string> = {
 };
 
 /** Localise a Copilot plan; unknown values pass through raw. */
+export function copilotPlanLabel(plan: string | null | undefined): string;
 export function copilotPlanLabel(
   t: (key: string) => string,
   plan: string | null | undefined,
+): string;
+export function copilotPlanLabel(
+  tOrPlan: ((key: string) => string) | string | null | undefined,
+  maybePlan?: string | null | undefined,
 ): string {
-  if (!plan) return t('repository.copilot.planNone');
+  if (typeof tOrPlan !== 'function') return englishCopilotPlanLabel(tOrPlan);
+  const plan = maybePlan;
+  if (!plan) return tOrPlan('repository.copilot.planNone');
   const key = PLAN_KEYS[plan];
-  return key ? t(`repository.copilot.${key}`) : plan;
+  return key ? tOrPlan(`repository.copilot.${key}`) : plan;
 }
 
 const POLICY_KEYS: Record<string, string> = {
@@ -72,13 +91,20 @@ const POLICY_KEYS: Record<string, string> = {
 };
 
 /** Localise a Copilot policy value; unknown values pass through raw. */
+export function copilotPolicyLabel(policy: string | null | undefined): string;
 export function copilotPolicyLabel(
   t: (key: string) => string,
   policy: string | null | undefined,
+): string;
+export function copilotPolicyLabel(
+  tOrPolicy: ((key: string) => string) | string | null | undefined,
+  maybePolicy?: string | null | undefined,
 ): string {
-  if (!policy) return t('repository.copilot.policyNotConfigured');
+  if (typeof tOrPolicy !== 'function') return englishCopilotPolicyLabel(tOrPolicy);
+  const policy = maybePolicy;
+  if (!policy) return tOrPolicy('repository.copilot.policyNotConfigured');
   const key = POLICY_KEYS[policy];
-  return key ? t(`repository.copilot.${key}`) : policy;
+  return key ? tOrPolicy(`repository.copilot.${key}`) : policy;
 }
 
 const SECRET_ERROR_KEYS: Array<[string, string]> = [

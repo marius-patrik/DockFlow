@@ -33,6 +33,7 @@ import { listBrowserDownloads } from '../../packages/server/src/browser/list-bro
 import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
 import { cadRouter } from '../../packages/server/src/cad';
 import { compactDocNode } from '../../packages/server/src/compact-doc-node';
+import { completeMultipartBlobUpload } from '../../packages/server/src/complete-multipart-blob-upload';
 import {
   advanceParticipantReadCursor,
   setParticipantMuted,
@@ -106,8 +107,10 @@ import { diagramsRouter } from '../../packages/server/src/diagrams';
 import { docSnapshotStatus } from '../../packages/server/src/doc-snapshot-status';
 import { documentRouter } from '../../packages/server/src/document';
 import { ensureUserWorkspace } from '../../packages/server/src/ensure-user-workspace';
+import { fileNodeId } from '../../packages/server/src/file-node-id';
 import { syncGitRepoMirror } from '../../packages/server/src/git-repo-mirror';
 import { illustratorRouter } from '../../packages/server/src/illustrator';
+import { initiateMultipartBlobUpload } from '../../packages/server/src/initiate-multipart-blob-upload';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
 import { builtInJobHandlers } from '../../packages/server/src/jobs/built-in-job-handlers';
 import { claimJobs } from '../../packages/server/src/jobs/claim-jobs';

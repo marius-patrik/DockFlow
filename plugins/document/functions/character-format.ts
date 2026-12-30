@@ -184,3 +184,8 @@ export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
   fitTextWidthCm: null,
   eastAsianLayout: null,
 };
+
+export { characterFormatStyle } from './character-format-style';
+export { growFontSize } from './grow-font-size';
+export { isEmptyCharacterFormat } from './is-empty-character-format';
+export { normalizeCharacterFormat } from './normalize-character-format';

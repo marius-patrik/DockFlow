@@ -105,7 +105,6 @@ describe('selected surfaces use the highlight token hooks', () => {
     );
     expect(findings.map((f) => f.line)).toEqual([1, 3, 5]);
     expect(isGated('packages/client/src/components/github/wiki.tsx')).toBe(true);
-    expect(findings.map((f) => f.line)).toEqual([1, 3]);
     expect(isGated('plugins/forge/components/github/wiki.tsx')).toBe(true);
     expect(isGated('plugins/slide/components/slide/SlideDrawSection.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/sheet/sheet-tables-section.tsx')).toBe(true);

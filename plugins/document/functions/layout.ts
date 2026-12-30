@@ -70,3 +70,11 @@ export interface ResolvedLayout {
   headerDistanceCm: number;
   footerDistanceCm: number;
 }
+
+export { gutterMarginAdjust } from './gutter-margin-adjust';
+export { hyphenationCandidates } from './hyphenation-candidates';
+export { layoutTypst } from './layout-typst';
+export { normalizeColumns } from './normalize-columns';
+export { normalizeHyphenation } from './normalize-hyphenation';
+export { normalizeLineNumbers } from './normalize-line-numbers';
+export { resolveLayout } from './resolve-layout';

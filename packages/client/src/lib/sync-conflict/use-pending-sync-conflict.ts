@@ -1,13 +1,4 @@
-import { useSyncExternalStore } from 'react';
-import { listeners, type PendingSyncConflict, pendingState } from './pending-sync-conflict';
-
-export function usePendingSyncConflict(): PendingSyncConflict | null {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => pendingState.current,
-    () => null,
-  );
-}
+/** Strangler shim: canonical implementation (and the one pending-conflict
+ * store) lives in @dockflow/lib/sync-conflict/pending-sync-conflict.
+ * Import from there in new code. */
+export { usePendingSyncConflict } from '@dockflow/lib/sync-conflict/pending-sync-conflict';

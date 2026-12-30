@@ -207,13 +207,9 @@ interface AppState {
  * The layout module registers how to open/focus the editor panel here, so the
  * store does not need to import the layout module (which imports the store).
  */
-let editorOpener: ((path: string, options?: { permanent?: boolean }) => void) | null = null;
-
-export function registerEditorOpener(
-  opener: ((path: string, options?: { permanent?: boolean }) => void) | null,
-) {
-  editorOpener = opener;
-}
+export const editorOpenerState: {
+  current: ((path: string, options?: { permanent?: boolean }) => void) | null;
+} = { current: null };
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -317,7 +313,7 @@ export const useAppStore = create<AppState>()(
           selectedFile: path,
           recentFiles: [path, ...state.recentFiles.filter((entry) => entry !== path)].slice(0, 20),
         }));
-        editorOpener?.(path, options);
+        editorOpenerState.current?.(path, options);
       },
       setLayoutBlob: (blob, updatedAt) =>
         set({

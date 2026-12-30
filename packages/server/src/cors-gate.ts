@@ -7,6 +7,7 @@ import {
 } from './cors';
 import { appendVary } from './cors-append-vary';
 import { setCorsHeaders } from './cors-set-cors-headers';
+import { isOauthPublicPath } from './is-oauth-public-path';
 
 function isPreflight(request: Request): boolean {
   return (
@@ -29,6 +30,21 @@ function isCredentialedStream(request: Request, pathname: string): boolean {
  */
 export function corsGate(request: Request, allowedOrigins: readonly string[]): Response | null {
   const { pathname } = new URL(request.url);
+  if (isOauthPublicPath(pathname)) {
+    if (isPreflight(request)) {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'access-control-allow-origin': '*',
+          'access-control-allow-methods': 'POST, OPTIONS',
+          'access-control-allow-headers': 'content-type, authorization',
+          'access-control-max-age': String(PREFLIGHT_MAX_AGE_SECONDS),
+          vary: 'Origin',
+        },
+      });
+    }
+    return null;
+  }
   if (!pathname.startsWith('/api/')) return null;
   const decision = classifyOrigin(request, allowedOrigins);
 

@@ -21,7 +21,7 @@ import {
 import type { SnapZone } from '@dockflow/lib/window-manager/window-types';
 import { memo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getPreferencesHost } from './preferences-host/get-preferences-host';
+import { getPreferencesHost } from '../preferences-host/get-preferences-host';
 
 const NONE = '__none__';
 

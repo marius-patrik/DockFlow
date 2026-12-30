@@ -49,3 +49,5 @@ export const EXPOSED_HEADERS = 'accept-ranges, content-disposition, content-leng
 export const PREFLIGHT_MAX_AGE_SECONDS = 600;
 
 export type OriginDecision = 'no-origin' | 'same-origin' | 'allowed' | 'denied';
+
+export { isOauthPublicPath } from './is-oauth-public-path';

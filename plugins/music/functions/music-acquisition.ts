@@ -13,6 +13,7 @@
  * reserved, stream-only) needs the user's rights attestation.
  */
 import { foldCatalogueText } from '@dockflow/lib/fold-catalogue-text';
+import { ccLicenceBadge } from './cc-licence-badge';
 
 // ------------------------------------------------------------ classify
 

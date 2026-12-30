@@ -3,8 +3,12 @@
 export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number }[]> = {
   '--accent': [
     {
+      area: 'pcb',
+      count: 2,
+    },
+    {
       area: 'client',
-      count: 3,
+      count: 1,
     },
     {
       area: 'index.css',
@@ -31,14 +35,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--activitybar-active-background': [
     {
-      area: 'client',
-      count: 1,
+      area: 'preferences',
+      count: 2,
     },
   ],
   '--activitybar-background': [
     {
-      area: 'client',
+      area: 'preferences',
       count: 2,
+    },
+    {
+      area: 'client',
+      count: 1,
     },
   ],
   '--activitybar-badge-background': [
@@ -79,8 +87,8 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 2,
     },
     {
-      area: 'client',
-      count: 1,
+      area: 'preferences',
+      count: 2,
     },
   ],
   '--activitybar-button-size': [
@@ -95,14 +103,18 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
       count: 3,
     },
     {
-      area: 'client',
-      count: 1,
+      area: 'preferences',
+      count: 2,
     },
   ],
   '--activitybar-gap': [
     {
       area: 'client',
-      count: 5,
+      count: 4,
+    },
+    {
+      area: 'preferences',
+      count: 2,
     },
   ],
   '--activitybar-horizontal-height': [
@@ -329,16 +341,32 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--background': [
     {
+      area: 'vector',
+      count: 14,
+    },
+    {
       area: 'client',
-      count: 3,
+      count: 4,
     },
     {
       area: 'index.css',
       count: 3,
     },
     {
+      area: 'diagram',
+      count: 2,
+    },
+    {
       area: 'lib',
       count: 2,
+    },
+    {
+      area: 'pcb',
+      count: 1,
+    },
+    {
+      area: 'sheet',
+      count: 1,
     },
   ],
   '--badge-font-size': [
@@ -373,12 +401,20 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   ],
   '--border': [
     {
-      area: 'client',
-      count: 9,
-    },
-    {
       area: 'index.css',
       count: 6,
+    },
+    {
+      area: 'client',
+      count: 5,
+    },
+    {
+      area: 'document',
+      count: 4,
+    },
+    {
+      area: 'diagram',
+      count: 3,
     },
     {
       area: 'lib',
@@ -398,11 +434,15 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
   '--border-width': [
     {
       area: 'client',
-      count: 22,
+      count: 21,
     },
     {
       area: 'index.css',
       count: 17,
+    },
+    {
+      area: 'document',
+      count: 1,
     },
   ],
   '--breadcrumb-active-foreground': [
@@ -460,36 +500,6 @@ export const THEME_VAR_USAGE_PART: Record<string, { area: string; count: number 
     },
   ],
   '--breadcrumb-hover-foreground': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--breadcrumb-item-padding-x': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--breadcrumb-item-radius': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--breadcrumb-padding-x': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--breadcrumb-separator-color': [
-    {
-      area: 'index.css',
-      count: 1,
-    },
-  ],
-  '--button-font-size': [
     {
       area: 'index.css',
       count: 1,

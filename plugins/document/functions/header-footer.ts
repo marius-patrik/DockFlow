@@ -27,11 +27,17 @@ export const DEFAULT_PAGE_NUMBER: PageNumberSettings = {
   chapterSeparator: '-',
 };
 
-const ZONE_MAX = 500;
-const POSITIONS = ['top', 'bottom', 'margin-left', 'margin-right'] as const;
-const ALIGNMENTS = ['left', 'center', 'right'] as const;
-const FORMATS = ['decimal', 'roman-lower', 'roman-upper', 'letter-lower', 'letter-upper'] as const;
-const SEPARATORS = ['-', '.', ':', '–'] as const;
+export const ZONE_MAX = 500;
+export const POSITIONS = ['top', 'bottom', 'margin-left', 'margin-right'] as const;
+export const ALIGNMENTS = ['left', 'center', 'right'] as const;
+export const FORMATS = [
+  'decimal',
+  'roman-lower',
+  'roman-upper',
+  'letter-lower',
+  'letter-upper',
+] as const;
+export const SEPARATORS = ['-', '.', ':', '–'] as const;
 
 function zoneText(value: unknown): string {
   return typeof value === 'string' ? value.slice(0, ZONE_MAX) : '';
@@ -274,7 +280,7 @@ export function removePageNumbers(config: HeaderFooterConfig): HeaderFooterConfi
 // Page-number formatting + resolution
 // ---------------------------------------------------------------------------
 
-const ROMAN: Array<[number, string]> = [
+export const ROMAN: Array<[number, string]> = [
   [1000, 'M'],
   [900, 'CM'],
   [500, 'D'],
@@ -450,7 +456,7 @@ export function resolveHeaderFooter(
 // Typst emission
 // ---------------------------------------------------------------------------
 
-const TYPST_PATTERNS: Record<PageNumberFormat, string> = {
+export const TYPST_PATTERNS: Record<PageNumberFormat, string> = {
   decimal: '1',
   'roman-lower': 'i',
   'roman-upper': 'I',

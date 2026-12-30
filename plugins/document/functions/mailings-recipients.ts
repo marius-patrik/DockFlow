@@ -58,4 +58,15 @@ export interface AddressListResult {
   issues: string[];
 }
 
+export { addAddressField } from './add-address-field';
+export { addAddressRecord } from './add-address-record';
+export { classifyExistingList } from './classify-existing-list';
+export { contactsToRecipientTable } from './contacts-to-recipient-table';
+export { moveAddressField } from './move-address-field';
+export { newAddressList } from './new-address-list';
 export { planRecipientSource } from './plan-recipient-source';
+export { recipientTableFromExistingList } from './recipient-table-from-existing-list';
+export { removeAddressField } from './remove-address-field';
+export { removeAddressRecord } from './remove-address-record';
+export { renameAddressField } from './rename-address-field';
+export { setAddressCell } from './set-address-cell';

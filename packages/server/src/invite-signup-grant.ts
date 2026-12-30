@@ -22,3 +22,5 @@ export interface InviteSignupGrant {
 }
 
 export const grants = new Map<string, InviteSignupGrant>();
+
+export { restoreInviteSignupGrant } from './restore-invite-signup-grant';

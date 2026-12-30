@@ -167,3 +167,20 @@ export interface ProtectSettings {
   hasPassword: boolean;
   trackChangesLocked: boolean;
 }
+
+export { adjacentCommentIndex } from './adjacent-comment-index';
+export { applyCommentOp } from './apply-comment-op';
+export { canEdit } from './can-edit';
+export { combineRevisions } from './combine-revisions';
+export { compareDocuments } from './compare-documents';
+export { extractMentions } from './extract-mentions';
+export { normalizeComment } from './normalize-comment';
+export { normalizeProofingOptions } from './normalize-proofing-options';
+export { normalizeProtect } from './normalize-protect';
+export { normalizeRevision } from './normalize-revision';
+export { reviewCatalogue } from './review-catalogue';
+export { reviewingSummary } from './reviewing-summary';
+export { revisionOutcome } from './revision-outcome';
+export { thesaurusLookup } from './thesaurus-lookup';
+export { visibleRevisions } from './visible-revisions';
+export { wordCountStats } from './word-count-stats';

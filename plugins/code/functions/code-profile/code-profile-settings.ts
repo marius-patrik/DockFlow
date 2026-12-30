@@ -1,5 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { stripJsonc } from '../keybindings-json/strip-jsonc';
+import { stripJsonc } from '@dockflow/lib/keybindings-json/strip-jsonc';
 import type { CodeProfile } from './code-profile-types';
 
 /**

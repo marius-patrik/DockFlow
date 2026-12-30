@@ -1,4 +1,5 @@
-import { type PlaylistDetails, sortPlaylistsForSidebar } from './music-playlist-depth';
+import type { PlaylistDetails } from './music-playlist-depth';
+import { sortPlaylistsForSidebar } from './sort-playlists-for-sidebar';
 
 /**
  * Page through the whole music-playlist list (database.md §22

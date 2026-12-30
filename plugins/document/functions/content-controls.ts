@@ -116,3 +116,18 @@ export type CustomXmlMap = Record<string, string>;
 export type ContentControlAction = 'edit-value' | 'delete' | 'edit-properties';
 
 export const LEGACY_FORM_FIELDS = ['FORMTEXT', 'FORMCHECKBOX', 'FORMDROPDOWN'] as const;
+
+export { addRepeatingItem } from './add-repeating-item';
+export { applyXmlMapping } from './apply-xml-mapping';
+export { canEditContentControl } from './can-edit-content-control';
+export { canEditLegacyFormField } from './can-edit-legacy-form-field';
+export { collectContentControls } from './collect-content-controls';
+export { contentControlCatalogue } from './content-control-catalogue';
+export { contentControlDisplayText } from './content-control-display-text';
+export { createContentControl } from './create-content-control';
+export { normalizeContentControl } from './normalize-content-control';
+export { normalizeXmlMappingPath } from './normalize-xml-mapping-path';
+export { protectionViolation } from './protection-violation';
+export { removeRepeatingItem } from './remove-repeating-item';
+export { setRepeatingItem } from './set-repeating-item';
+export { validateContentControl } from './validate-content-control';

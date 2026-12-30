@@ -62,18 +62,15 @@ runs:
       id: node-modules
       uses: actions/cache/restore@v4
       with:
+        # Glob every workspace: an explicit list drifted when plugins
+        # were extracted (only 6 of 23 listed), so a cache hit skipped
+        # install with most plugins/*/node_modules missing and the
+        # router import failed in CI (lazy-auth) while passing locally.
         path: |
           node_modules
-          packages/client/node_modules
-          packages/lib/node_modules
-          packages/server/node_modules
-          plugins/diagram/node_modules
-          plugins/document/node_modules
-          plugins/layout/node_modules
-          plugins/sheet/node_modules
-          plugins/image/node_modules
-          plugins/vector/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+          packages/*/node_modules
+          plugins/*/node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v2-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
 
     - name: Cache Bun dependencies
       if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
@@ -108,15 +105,12 @@ runs:
       if: runner.environment == 'github-hosted' && steps.node-modules.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4
       with:
+        # Glob every workspace: an explicit list drifted when plugins
+        # were extracted (only 6 of 23 listed), so a cache hit skipped
+        # install with most plugins/*/node_modules missing and the
+        # router import failed in CI (lazy-auth) while passing locally.
         path: |
           node_modules
-          packages/client/node_modules
-          packages/lib/node_modules
-          packages/server/node_modules
-          plugins/diagram/node_modules
-          plugins/document/node_modules
-          plugins/layout/node_modules
-          plugins/sheet/node_modules
-          plugins/image/node_modules
-          plugins/vector/node_modules
-        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}
+          packages/*/node_modules
+          plugins/*/node_modules
+        key: ${{ runner.os }}-${{ runner.arch }}-node-modules-workspaces-plugins-v2-bun-${{ inputs.bun-version }}-${{ hashFiles('bun.lock') }}

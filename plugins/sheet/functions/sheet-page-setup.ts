@@ -54,6 +54,12 @@ export type PageSetupPatch = PartialUndefined<
   margins?: PartialUndefined<SheetPageSetup['margins']> | undefined;
 };
 
+export type SheetBackgroundPicture = NonNullable<SheetPageSetup['backgroundPicture']>;
+
+/** Decoded-size cap for a sheet background picture (Excel has none;
+ * the workbook JSON carries the bytes, so keep it bounded). */
+export const BACKGROUND_PICTURE_MAX_BYTES = 8 * 1024 * 1024;
+
 export interface HeaderFooterContext {
   page: number;
   pages: number;

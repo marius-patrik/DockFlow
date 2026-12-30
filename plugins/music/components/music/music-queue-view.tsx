@@ -201,7 +201,9 @@ export function MusicQueueView({
               if (dragIndex != null) onQueueChange(moveQueueItem(queue, dragIndex, index));
               setDragIndex(null);
             }}
-            className={`flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted ${index === queue.currentIndex ? 'bg-muted font-medium' : ''}`}
+            aria-current={index === queue.currentIndex || undefined}
+            data-highlight-active={index === queue.currentIndex || undefined}
+            className={`flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted ${index === queue.currentIndex ? 'font-medium' : ''}`}
           >
             {item.artworkUrl ? (
               <img src={endpointMediaUrl(item.artworkUrl)} alt="" className="size-8 rounded" />

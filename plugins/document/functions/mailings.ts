@@ -131,3 +131,6 @@ export const LABELS: LabelSize[] = [
     rows: 5,
   },
 ];
+
+export { mailingsCatalogue } from './mailings-catalogue';
+export { parseRecipientText } from './parse-recipient-text';

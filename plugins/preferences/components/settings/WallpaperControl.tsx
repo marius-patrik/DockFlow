@@ -7,7 +7,7 @@ import { resolveWallpaperVars } from '@dockflow/lib/wallpaper/resolve-wallpaper-
 import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getPreferencesHost } from './preferences-host/get-preferences-host';
+import { getPreferencesHost } from '../preferences-host/get-preferences-host';
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 

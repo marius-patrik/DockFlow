@@ -16,6 +16,10 @@ export interface DiagramCursor {
 
 export const DIAGRAM_CURSOR_CHANNEL = 'dockflow:diagram-cursors';
 
+/** Caps on untrusted presence ids (parse + server relay room key). */
+export const DIAGRAM_CURSOR_MAX_PEER_ID_CHARS = 128;
+export const DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS = 512;
+
 export const PALETTE = [
   '#2563eb',
   '#dc2626',
@@ -25,3 +29,6 @@ export const PALETTE = [
   '#db2777',
   '#0891b2',
 ];
+
+export { diagramCursorColor } from './diagram-cursor-color';
+export { diagramCursorInitials } from './diagram-cursor-initials';

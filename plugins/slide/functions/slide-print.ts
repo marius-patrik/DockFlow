@@ -43,3 +43,13 @@ export interface HandoutCell {
   row: number;
   col: number;
 }
+
+export { type FittedSlide, fitSlideToPage } from './fit-slide-to-page';
+export {
+  PAPER_SIZES,
+  type PageMargins,
+  type PageOrientation,
+  type PaperSize,
+  type PrintPageSetup,
+  printPageSetup,
+} from './print-page-setup';
