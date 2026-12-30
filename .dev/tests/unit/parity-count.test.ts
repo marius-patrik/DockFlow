@@ -34,10 +34,7 @@ describe('collectParityCounts', () => {
     writeFileSync(path.join(root, '.agents/requirements/alpha.md'), '- [x] a\n- [ ] b\n');
     writeFileSync(path.join(root, '.agents/requirements/beta.md'), '- [ ] c\n');
     writeFileSync(path.join(root, '.agents/requirements/notes.txt'), '- [x] ignored\n');
-    writeFileSync(
-      path.join(root, '.agents/requirements/styling-engine.md'),
-      '- [x] s\n- [x] t\n',
-    );
+    writeFileSync(path.join(root, '.agents/requirements/styling-engine.md'), '- [x] s\n- [x] t\n');
     const counts = collectParityCounts(root);
     expect(counts.map((c) => c.file)).toEqual([
       '.agents/requirements/alpha.md',
@@ -56,9 +53,7 @@ describe('collectParityCounts', () => {
     expect(counts.map((c) => c.file).sort()).toEqual(
       discovered.map((f) => `.agents/requirements/${f}`).sort(),
     );
-    expect(counts.some((c) => c.file === '.agents/requirements/styling-engine.md')).toBe(
-      true,
-    );
+    expect(counts.some((c) => c.file === '.agents/requirements/styling-engine.md')).toBe(true);
     expect(counts.some((c) => c.file === '.agents/requirements/ux.md')).toBe(true);
     for (const c of counts) expect(c.total).toBe(c.done + c.open);
   });

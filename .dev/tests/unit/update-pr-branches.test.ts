@@ -3,7 +3,6 @@ import {
   decideUpdate,
   formattableFiles,
   type PullRequestSummary,
-  parseBranchCommand,
 } from '../../scripts/update-pr-branches';
 
 const repo = 'example-org/example-repo';
@@ -16,15 +15,6 @@ const pr: PullRequestSummary = {
   baseRef: 'dev',
   labels: [],
 };
-
-describe('parseBranchCommand', () => {
-  test('recognises update and rebase commands', () => {
-    expect(parseBranchCommand('/update-branch')).toBe('update');
-    expect(parseBranchCommand('  /rebase please')).toBe('rebase');
-    expect(parseBranchCommand('/rebase-please')).toBeNull();
-    expect(parseBranchCommand('looks good')).toBeNull();
-  });
-});
 
 describe('decideUpdate', () => {
   test('updates a behind same-repo PR', () => {

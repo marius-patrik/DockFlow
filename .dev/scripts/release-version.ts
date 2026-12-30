@@ -57,7 +57,11 @@ export function releaseVersionFromCommitCount(
         'increment major/minor so the remainder drops',
     );
   }
-  return { commitCount, version, tag: channel === 'dev' ? `v${commitCount}-dev` : `v${commitCount}` };
+  return {
+    commitCount,
+    version,
+    tag: channel === 'dev' ? `v${commitCount}-dev` : `v${commitCount}`,
+  };
 }
 
 export function parseReleaseTag(tag: string): number | null {

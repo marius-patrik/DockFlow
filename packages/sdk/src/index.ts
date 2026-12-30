@@ -1,1 +1,1 @@
-export const packageName = "@dockflow/sdk" as const;
+export const packageName = '@dockflow/sdk' as const;

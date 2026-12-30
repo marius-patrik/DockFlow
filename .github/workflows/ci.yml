@@ -13,26 +13,10 @@
 # included (--require-headless in the headless shard). Add or
 # change checks in .dev/scripts/verify.ts, not here.
 #
-# Docs-only changes (every file Markdown, .dev/scripts/ci-changes.ts)
-# fast-path: only the dependency-free docs shard + aggregator run;
-# heavy shards and named jobs skip (skipped required checks pass,
-# and the aggregator enforces the docs shard actually succeeded).
-# The workflow itself always triggers — path filters would leave
-# required checks pending forever.
-#
-# Landing-efficiency pass (2026-12-28, 90 open PRs / 73 BEHIND,
-# CI median ~12-15m wall on runner queue): draft PRs run nothing
-# (job-level `if`, so every required name reports skipped;
-# ready_for_review triggers the full run), and PRs whose head does
-# not contain the base tip (compare behind/diverged) skip the heavy
-# shards + named jobs — strict protection + the required
-# Up-to-date check still block the merge, and updating the branch
-# creates a new head SHA that re-runs full CI, so no stale-head
-# green can ever land. Round 2: the docs shard skips when behind
-# too (68% of runner-minutes were DIRTY/BEHIND PRs; the aggregator
-# accepts docs skipped only when behind), and dev/main push runs
-# cancel in progress — only the newest tree needs proof.
-# No gate weakened, no check renamed.
+# Every non-draft PR to dev/main and every dev/main push runs the
+# full job set: a required check that skips proves nothing, so no
+# docs-only or behind-base fast path exists. Draft PRs run nothing
+# (they cannot merge); ready_for_review triggers the full run.
 #
 # Dev branch protection (2026-12-30): PR required to merge to dev
 # with required checks Verify, Typecheck, Lint, Format, Dead code
@@ -58,11 +42,6 @@ name: CI
     branches: [dev, main]
     types: [opened, synchronize, reopened, ready_for_review, edited]
   workflow_dispatch:
-    inputs:
-      desktop_trial:
-        description: Also run the self-hosted runner trial job (non-required)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -93,8 +72,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      docs_only: ${{ steps.classify.outputs.docs_only }}
-      behind: ${{ steps.classify.outputs.behind }}
       headless_matrix: ${{ steps.classify.outputs.headless_matrix }}
       portable_runner: ${{ steps.classify.outputs.portable_runner }}
     steps:
@@ -106,28 +83,18 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
-      # Fail-safe classifier: unknown/huge => full CI; behind/diverged => heavy skip (see header).
-      - name: Classify change (docs-only?)
+      - name: Allocate runners and headless matrix
         id: classify
         env:
-          GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           CI_POOL_VAR: ${{ vars.DOCKFLOW_CI_POOL }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
         run: bun .dev/scripts/ci-changes.ts
 
   docs:
     name: Verify (docs)
-    # Needs Changes so behind-base PRs skip the docs shard too
-    # (round 2): a stale head's docs verdict proves nothing the
-    # updated head will not re-prove, and Up-to-date blocks the
-    # merge meanwhile. Docs-only PRs pay one short Changes wait.
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 10
     steps:
@@ -165,10 +132,7 @@ jobs:
   static:
     name: Verify (static)
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 20
     env:
@@ -187,10 +151,7 @@ jobs:
   tests:
     name: Verify (tests)
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
@@ -271,10 +232,7 @@ jobs:
   build:
     name: Verify (build)
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 20
     # Build + bundle measurement only. The smoke suite this job
@@ -303,10 +261,7 @@ jobs:
   smoke-container:
     name: Smoke (app container)
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -351,10 +306,7 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.changes.outputs.headless_matrix) }}
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -478,10 +430,7 @@ jobs:
   typecheck:
     name: Typecheck
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     # Dynamic runner allocation (ci-runner-allocator.ts): no job
     # is fixed to a runner or fixed-size pool. Every self-hosted
     # runner shares the dockflow-ci label and every portable job
@@ -505,10 +454,7 @@ jobs:
   lint:
     name: Lint
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
@@ -524,10 +470,7 @@ jobs:
   format:
     name: Format
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
@@ -543,10 +486,7 @@ jobs:
   dead-code:
     name: Dead code
     needs: changes
-    if: >-
-      (!github.event.pull_request.draft) &&
-      needs.changes.outputs.docs_only != 'true' &&
-      needs.changes.outputs.behind != 'true'
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
     timeout-minutes: 15
     steps:
@@ -559,59 +499,10 @@ jobs:
       - name: Dead code
         run: bun run dead-code
 
-  # Self-hosted runner trial (non-required, workflow_dispatch opt-in):
-  # proves the exact Typecheck provisioning (bun-deps composite,
-  # incl. its Windows caches), tsc, biome and LF line endings on
-  # the self-hosted Windows runner before DOCKFLOW_CI_POOL routes
-  # Typecheck there; set that variable only after a green trial.
-  # Dispatch needs write access, and the head-repo guard keeps it
-  # non-fork even if the trigger ever widens: untrusted code never
-  # runs on the self-hosted runner. Not in the Verify aggregator's needs;
-  # never a required check.
-  desktop-trial:
-    name: Self-hosted runner trial
-    if: >-
-      github.event_name == 'workflow_dispatch' && inputs.desktop_trial &&
-      (github.event_name != 'pull_request' ||
-      github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: [self-hosted, Windows, X64, dockflow-desktop]
-    timeout-minutes: 20
-    steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Bun + dependencies
-        uses: ./.github/actions/bun-deps
-        with:
-          bun-version: ${{ env.BUN_VERSION }}
-      # PowerShell, not bash: `shell: bash` on Windows is the WSL
-      # stub (no distro on the self-hosted runner). Native exit codes
-      # do not stop PowerShell 5.1, so check each one.
-      - name: Validate bun, tsc, biome, line endings
-        shell: powershell
-        run: |
-          bun --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          bun run typecheck; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          bunx biome --version; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # .gitattributes forces eol=lf except declared eol=crlf
-          # files (.dev/ops/host/*.ps1); any other CRLF in the working
-          # tree means the checkout did not honour it.
-          $crlf = git ls-files --eol | Select-String 'w/crlf' |
-            Where-Object { $_.Line -notmatch 'eol=crlf' } | Select-Object -First 20
-          if ($crlf) {
-            Write-Output "::error::CRLF files in working tree:"
-            $crlf | ForEach-Object { Write-Output $_.Line }
-            exit 1
-          }
-          Write-Output "self-hosted trial: bun + tsc + biome + LF endings OK"
-
   # Required status check. Green only when every shard, named job
-  # and the app-container smoke job succeeded — or, for docs-only
-  # changes, when the docs shard succeeded and the rest skipped; or,
-  # for behind-base PRs, when every shard (docs included) skipped.
-  # Behind-base green cannot land: Up-to-date still fails, and the
-  # branch update re-runs full CI on the new head. The verdict logic
-  # is .dev/scripts/verify-aggregator.ts (unit-tested), not inline
-  # shell, so the required set cannot drift from its tests.
+  # and the app-container smoke job succeeded; skipped is failure.
+  # The verdict logic is .dev/scripts/verify-aggregator.ts
+  # (unit-tested), not inline shell.
   verify:
     name: Verify
     needs:
@@ -634,8 +525,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     env:
-      DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
-      BEHIND: ${{ needs.changes.outputs.behind }}
       NEEDS: ${{ toJSON(needs) }}
     steps:
       - name: Check out repository
