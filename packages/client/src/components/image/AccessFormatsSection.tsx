@@ -568,7 +568,7 @@ export function AccessFormatsSection({
                 </label>
               )}
               {jp2Container !== 'j2k' && (
-                <label className={rowCls}>
+                <span className={rowCls}>
                   <span className={labelCls}>Resolution dpi</span>
                   <NumericInput
                     className={inputCls}
@@ -578,7 +578,7 @@ export function AccessFormatsSection({
                     aria-label="JPEG 2000 capture resolution dpi"
                     onChange={setJp2ResolutionDpi}
                   />
-                </label>
+                </span>
               )}
               <label className={rowCls}>
                 <input

@@ -418,7 +418,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
                 onChange={(e) => setWhite(e.target.value)}
               />
             </label>
-            <label className="flex items-center gap-1">
+            <span className="flex items-center gap-1">
               Gamma
               <NumericInput
                 aria-label="Custom RGB gamma"
@@ -429,7 +429,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
                 value={customGamma}
                 onChange={setCustomGamma}
               />
-            </label>
+            </span>
           </div>
         )}
         {embedSpace.startsWith('dockflow-cmyk') && (
@@ -469,7 +469,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
                 ['Spot dot gain %', spotDotGain, setSpotDotGain],
               ] as const
             ).map(([label, value, set]) => (
-              <label key={label} className="flex items-center gap-1">
+              <span key={label} className="flex items-center gap-1">
                 {label}
                 <NumericInput
                   aria-label={label}
@@ -479,7 +479,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
                   value={value}
                   onChange={(next) => set(next)}
                 />
-              </label>
+              </span>
             ))}
           </div>
         )}
