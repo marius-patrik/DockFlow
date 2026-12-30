@@ -45,6 +45,12 @@ discovery and listening history, for anyone.
   `music_acquisitions`, `music_stations`, `music_podcasts`,
   `music_podcast_episodes`, `music_podcast_bookmarks` and the social
   tables (`packages/client/src/db/tables/music-*.ts`), with localStorage mirrors.
+- `music.playlists` is a keyset page on `(created_at, id)`
+  (database.md §22): trashed playlists excluded from `items`, smart
+  track ids resolved per page, client surfaces page through the
+  whole set (`fetchAllMusicPlaylistPages`) and apply sidebar order
+  (pinned first, then name) over it; gate
+  `music-playlists-keyset.test.ts`.
 - Catalogue lookup, analysis, residency resolution and acquisition
   run server-side. Per-user service keys live in Keychain → Service
   keys, encrypted per account (`service_keys`, plan
