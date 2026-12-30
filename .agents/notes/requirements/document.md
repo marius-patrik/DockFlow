@@ -611,7 +611,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Finish & merge: print documents (record range)
 - [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain)
 - [ ] Merge to new document preserves formatting/sections per record
-- [ ] Main document ↔ data source link saved; reopen prompts; remove merge data
+- [ ] Main document ↔ data source link saved; reopen prompts; remove merge data (partial: saved-link/reopen-decision/drift/refresh/relink/remove-merge-data engine `mailings-data-source-link.ts` unit-tested; document persistence + prompt UI remain)
 - [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE)
 - [x] Server-side merge run (batch render, progress, cancel)
 

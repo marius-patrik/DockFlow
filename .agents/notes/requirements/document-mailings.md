@@ -22,6 +22,11 @@ prompts, no prompting UI in the engine. Server
 `document.mailings.*` (auto-MCP): catalogue, parseRecipients,
 validate, preview, merge, prompts, mergeWithRules, envelope,
 labels. Panel: Mailings bar (wizard steps, recipients,
+`{{Field}}`), rules (If…Then…Else, Next Record, Skip Record If,
+Merge Record #), finish merge to per-record documents, saved main-document ↔ data-source link (reopen prompt decision, field drift, refresh/relink, remove merge data) in `mailings-data-source-link.ts`, envelope and
+label catalogues with geometry. Server `document.mailings.*`
+(auto-MCP): catalogue, parseRecipients, validate, preview, merge,
+envelope, labels. Panel: Mailings bar (wizard steps, recipients,
 fields, preview navigation, envelopes/labels). No new dependencies,
 no profile special cases. Email sending/print are status-only
 (no mail transport in Dockflow); merged output is documents/text.
