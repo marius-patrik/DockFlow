@@ -1,4 +1,4 @@
-import { scanSymbols } from '@/lib/scan-symbols';
+import { scanSymbols } from '../outline';
 
 /**
  * Fallback document symbols for Go to Symbol (Ctrl+Shift+O) when no
