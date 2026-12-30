@@ -274,6 +274,13 @@
       "when": 1798614363964,
       "tag": "0038_jobs-updated-at-rls-refresh",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798614763964,
+      "tag": "0042_drop_prefix_redundant_indexes",
+      "breakpoints": true
     }
   ]
 }

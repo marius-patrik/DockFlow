@@ -72,7 +72,6 @@ export const workspaces = pgTable(
       .where(sql`${table.kind} = 'personal' and ${table.deletedAt} is null`),
     check('workspaces_kind', sql`${table.kind} in ('personal', 'shared')`),
     check('workspaces_storage_bytes_nonnegative', sql`${table.storageBytes} >= 0`),
-    index('workspaces_owner_idx').on(table.ownerId),
     check('workspaces_name_nonempty', sql`length(btrim(${table.name})) > 0`),
     check('workspaces_slug_kebab', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
     pgPolicy('workspaces_owner_all', {

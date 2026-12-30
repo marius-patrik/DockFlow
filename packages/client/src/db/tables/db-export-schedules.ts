@@ -52,7 +52,6 @@ export const dbExportSchedules = pgTable(
   (table) => [
     index('db_export_schedules_workspace_idx').on(table.workspaceId, table.userId),
     workspaceIdNotNullCheck('db_export_schedules', table.workspaceId),
-    index('db_export_schedules_user_idx').on(table.userId),
     index('db_export_schedules_connection_idx').on(table.connectionId),
     index('db_export_schedules_blob_idx').on(table.lastBlobSha),
     uniqueIndex('db_export_schedules_unique_idx').on(
