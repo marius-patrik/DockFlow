@@ -30,8 +30,10 @@ import type {
 import { blankPng, newId } from './part-01';
 import type { Raw } from './part-02';
 import {
+  adjustmentSpatialRadius,
   applyAdjustmentPixel,
   blendPixelMode,
+  blurredLuminance,
   blurredSilhouette,
   clamp255,
   compositeOver,
@@ -533,6 +535,18 @@ export async function compositeFloatLayers(
     const clip = layer.clipped ? clipBaseAlpha : undefined;
     const mask = await maskAlphaOf(layer, width, height);
     if (layer.kind === 'adjustment' && layer.adjustment) {
+      const spatialRadius = adjustmentSpatialRadius(layer.adjustment.type, layer.adjustment.params);
+      let localGray: Float32Array | undefined;
+      if (spatialRadius > 0) {
+        const plane = new Float32Array(width * height);
+        for (let p = 0, i = 0; i < out.length; i += 4, p++)
+          plane[p] =
+            (0.299 * linearToSrgbEncoded(out[i] ?? 0) +
+              0.587 * linearToSrgbEncoded(out[i + 1] ?? 0) +
+              0.114 * linearToSrgbEncoded(out[i + 2] ?? 0)) *
+            255;
+        localGray = blurredLuminance(plane, width, height, spatialRadius);
+      }
       for (let p = 0, i = 0; i < out.length; i += 4, p++) {
         if (!out[i + 3]) continue;
         let a = layer.opacity;
@@ -547,6 +561,7 @@ export async function compositeFloatLayers(
           encoded[1] ?? 0,
           encoded[2] ?? 0,
           true,
+          localGray?.[p],
         );
         for (let c = 0; c < 3; c++)
           out[i + c] = srgbToLinear(((encoded[c] ?? 0) * (1 - a) + (adjusted[c] ?? 0) * a) / 255);
@@ -596,6 +611,14 @@ export async function compositeRaw(doc: ImageDocument): Promise<Raw> {
       let mask: Raw | undefined;
       if (layer.maskPngBase64 && layer.maskEnabled !== false)
         mask = await rawPng(layer.maskPngBase64);
+      const spatialRadius = adjustmentSpatialRadius(layer.adjustment.type, layer.adjustment.params);
+      let localGray: Float32Array | undefined;
+      if (spatialRadius > 0) {
+        const plane = new Float32Array(doc.width * doc.height);
+        for (let p = 0, i = 0; i < out.data.length; i += 4, p++)
+          plane[p] = 0.299 * out.data[i]! + 0.587 * out.data[i + 1]! + 0.114 * out.data[i + 2]!;
+        localGray = blurredLuminance(plane, doc.width, doc.height, spatialRadius);
+      }
       for (let p = 0, i = 0; i < out.data.length; i += 4, p++) {
         if (!out.data[i + 3]) continue;
         let a = layer.opacity;
@@ -608,6 +631,8 @@ export async function compositeRaw(doc: ImageDocument): Promise<Raw> {
           out.data[i]!,
           out.data[i + 1]!,
           out.data[i + 2]!,
+          false,
+          localGray?.[p],
         );
         out.data[i] = clamp255(out.data[i]! * (1 - a) + r * a);
         out.data[i + 1] = clamp255(out.data[i + 1]! * (1 - a) + g * a);

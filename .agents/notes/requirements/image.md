@@ -120,6 +120,13 @@ processing on the server.
   layer kind. TIFF export is float at 32-bit and 16-bit
   integer at 16-bit, PNG export is 16-bit at either depth, and
   bit-depth conversion clamps/drops/gains masters per layer.
+  Shadows/Highlights tone masks and HDR Toning local adaptation
+  read radius-blurred luminance (separable box blur, edge-clamped)
+  in both the preview and float compositors; HDR Toning carries
+  exposure & gamma, highlight compression, equalize histogram,
+  local adaptation (base/detail, strength/detail/shadow/highlight/
+  vibrance/saturation) and a toning curve that extrapolates past
+  white on float masters.
 - Layers with masks, adjustment/fill layers, clipping, blend modes and
   layer styles; brush and retouch tools; selections; destructive and
   smart filters; colour modes and proofing; type/shapes/paths; Camera

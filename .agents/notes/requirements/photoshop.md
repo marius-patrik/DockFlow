@@ -345,8 +345,8 @@
 - [ ] Colour Lookup: 3DLUT file, abstract profile, device link profile presets
 - [ ] Invert; Posterize levels; Threshold level + histogram; Gradient Map (gradient, dither, reverse)
 - [ ] Selective Colour: colours (reds…neutrals/blacks), CMYK sliders, relative/absolute
-- [ ] Shadows/Highlights: shadows/highlights amount, tone, radius, colour correction, midtone contrast, black/white clip, save defaults
-- [ ] HDR Toning: method (exposure & gamma, highlight compression, equalize histogram, local adaptation with radius/strength/detail/shadow/highlight/vibrance/saturation, curve) — PLAN 27: float master/compositor now carries HDR into toning unclamped; remains: local-adaptation fidelity (radius/strength/detail/shadow/highlight/vibrance/saturation) and curve method at Photoshop parity
+- [ ] Shadows/Highlights: shadows/highlights amount, tone, radius, colour correction, midtone contrast, black/white clip, save defaults — PLAN 27: amount/tone/radius (tone masks read radius-blurred luminance in preview + float compositors), colour correction, midtone contrast and black/white clip live; remains: save defaults
+- [ ] HDR Toning: method (exposure & gamma, highlight compression, equalize histogram, local adaptation with radius/strength/detail/shadow/highlight/vibrance/saturation, curve) — PLAN 27: all five methods live on the float master unclamped, local adaptation as base/detail decomposition over radius-blurred luminance, curve extrapolates past white; remains: Photoshop-exact local-adaptation fidelity
 - [ ] Desaturate; Match Colour (source image/layer, luminance/colour intensity/fade, neutralize, target stats); Replace Colour (fuzziness, selection preview, hue/sat/lightness transform); Equalize; Variations dialog (fine/coarse, shadows/midtones/highlights/saturation, clip)
 - [ ] Apply Image: source document/layer/channel, invert, blending mode, opacity, preserve transparency, mask channel
 - [ ] Calculations: two sources, blending, opacity, mask, result (new channel/selection/document)
@@ -966,7 +966,7 @@
 - [ ] Black & White per-colour mix/tint/preset filters; Photo Filter density (mix model partial)
 - [ ] Channel Mixer matrix/constant/monochrome; Selective Colour relative/absolute; Colour Lookup trilinear (LUT parsing partial)
 - [ ] Invert; Posterize; Threshold; Gradient Map stops/reverse
-- [ ] Shadows/Highlights amount/tone/colour/midtone/clip (radius blur partial); HDR Toning methods (local adaptation partial) — PLAN 27: both now run on the float master unclamped; remains: radius-blur and local-adaptation fidelity
+- [ ] Shadows/Highlights amount/tone/radius/colour/midtone/clip; HDR Toning methods incl. curve + local adaptation — PLAN 27: both run on the float master unclamped with radius-blurred luminance masks/base; remains: Photoshop-exact fidelity and save defaults
 - [ ] Match Colour stats/intensity/fade/neutralize, Replace Colour fuzziness, Equalize CDF, Auto Tone/Contrast/Colour, Variations, Desaturate
 - [ ] Apply Image/Calculations channel/invert/blend/opacity/mask/preserve transparency; adjustment-layer clip/mask/blend/opacity mix; split test-chart preview
 
