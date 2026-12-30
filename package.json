@@ -30,7 +30,8 @@
     "plugins/remote",
     "plugins/explorer",
     "plugins/agent",
-    "plugins/database"
+    "plugins/database",
+    "plugins/music"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {
