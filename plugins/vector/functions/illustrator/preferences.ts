@@ -746,3 +746,46 @@ export function vectorPluginsFolder(prefs: VectorPreferences): string {
   if (/[\u0000-\u001f\u007f]/.test(value)) return '';
   return value.slice(0, 200);
 }
+
+export interface VectorAnchorDisplay {
+  /** Half-size (px) of an anchor mark; stock 3.5. */
+  anchorHalf: number;
+  /** Half-size (px) of a direction-handle mark; stock 3.5. */
+  handleHalf: number;
+  anchorStyle: 'square' | 'round';
+  handleStyle: 'square' | 'round';
+  /** Anchor mark colour; stock is the theme ring token. */
+  anchorColor: string;
+  showHandles: boolean;
+  highlightOnHover: boolean;
+  /** Hover hit tolerance in screen px; stock 8. */
+  hoverTolerancePx: number;
+}
+
+/**
+ * Selection & Anchor Display preferences resolved for the direct-
+ * selection overlay. Catalogue defaults reproduce the stock overlay
+ * exactly (7px square anchors, round handles, ring colour, handles
+ * and hover highlight shown, 8px hover tolerance); a non-default
+ * preference wins, mirroring the guides/grid wiring above.
+ */
+export function vectorAnchorDisplay(prefs: VectorPreferences): VectorAnchorDisplay {
+  const sel = prefs.selectionAnchor;
+  const half = (value: number): number =>
+    (Number.isFinite(value) ? Math.min(12, Math.max(1, value)) : 3) + 0.5;
+  const color = sel.anchorColor;
+  return {
+    anchorHalf: half(sel.anchorSize),
+    handleHalf: half(sel.handleSize),
+    anchorStyle: sel.anchorStyle === 'round' ? 'round' : 'square',
+    handleStyle: sel.handleStyle === 'square' ? 'square' : 'round',
+    anchorColor:
+      /^#[0-9a-f]{6}$/i.test(color) && color.toLowerCase() !== '#1971c2' ? color : 'var(--ring)',
+    showHandles: sel.showHandles !== false,
+    highlightOnHover: sel.highlightOnHover !== false,
+    hoverTolerancePx:
+      Number.isFinite(sel.tolerance) && sel.tolerance !== 3
+        ? Math.min(20, Math.max(0, sel.tolerance))
+        : 8,
+  };
+}
