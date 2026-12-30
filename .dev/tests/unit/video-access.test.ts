@@ -63,6 +63,16 @@ describe('video access modules (§36)', () => {
     expect(result.displayUrl).toBe('https://x.test/v.mp4');
   });
 
+  test('signed/token parameters are stripped from displayUrl (row 62)', () => {
+    const signed = classifyAccess('https://h/live.m3u8?token=abc&v=2#access_token=q');
+    expect(signed.hasCredentials).toBe(true);
+    expect(signed.displayUrl).toBe('https://h/live.m3u8?v=2');
+    expect(signed.module?.id).toBe('hls');
+    const clean = classifyAccess('https://h/v.mp4?quality=hd');
+    expect(clean.hasCredentials).toBe(false);
+    expect(clean.displayUrl).toBe('https://h/v.mp4?quality=hd');
+  });
+
   test('errors map to human messages with actions', () => {
     expect(mapAccessError('HTTP 401 Unauthorized').actions).toContain('credentials');
     expect(mapAccessError('connect ETIMEDOUT').code).toBe('timeout');

@@ -5,6 +5,8 @@
  * message plus concrete actions (retry / edit URL / credentials).
  */
 
+import { stripCredentials } from './video-session';
+
 export type AccessStatus = 'ready' | 'partial' | 'host' | 'status-only';
 export type AccessKind =
   'file' | 'network' | 'stream' | 'disc' | 'capture' | 'discovery' | 'archive';
@@ -232,20 +234,10 @@ export function classifyAccess(raw: string): AccessClassification {
     else if (ISO_EXT.test(input)) scheme = 'iso';
   }
   const found = ACCESS_MODULES.find((m) => m.schemes.includes(scheme)) ?? null;
-  let displayUrl = input;
-  let hasCredentials = false;
-  try {
-    const url = new URL(input);
-    if (url.username || url.password) {
-      hasCredentials = true;
-      url.username = '';
-      url.password = '';
-      displayUrl = url.toString();
-    }
-  } catch {
-    displayUrl = input.replace(/\/\/[^/@\s]+@/, '//');
-    hasCredentials = displayUrl !== input;
-  }
+  // displayUrl is shown/logged: strip userinfo AND sensitive
+  // query/fragment parameters (signed URLs, tokens), not just userinfo.
+  const displayUrl = stripCredentials(input);
+  const hasCredentials = displayUrl !== input;
   if (!found) {
     return {
       module: null,
