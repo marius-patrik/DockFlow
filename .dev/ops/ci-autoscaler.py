@@ -78,7 +78,7 @@ def main():
             reap()
             q = queued_jobs()
             want = min(q - idle_runners(), CAPACITY - len(children))
-            if q or children:
+            if True:
                 print(f"queued={q} running={len(children)} spawn={max(want,0)}", flush=True)
             import threading
             ts=[threading.Thread(target=spawn) for _ in range(max(want,0))]
