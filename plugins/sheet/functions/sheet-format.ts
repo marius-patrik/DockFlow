@@ -179,3 +179,8 @@ export const SHEET_NUMBER_FORMATS: { id: string; label: string; pattern: string 
 ];
 
 export type BorderEdge = 't' | 'r' | 'b' | 'l' | 'tl_br' | 'bl_tr';
+
+export { applyCellFormat } from './apply-cell-format';
+export { mergeCells } from './merge-cells';
+export { previewNumberFormat } from './preview-number-format';
+export { unmergeCells } from './unmerge-cells';

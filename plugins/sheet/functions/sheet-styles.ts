@@ -84,3 +84,12 @@ export interface TableStyleOptions {
   lastColumn?: boolean | undefined;
   filterButtons?: boolean | undefined;
 }
+
+export { applyTableStyle } from './apply-table-style';
+export { deleteTableStyle } from './delete-table-style';
+export { applyCellStyle } from './sheet-styles-apply-cell-style';
+export { deleteCellStyle } from './sheet-styles-delete-cell-style';
+export { duplicateCellStyle } from './sheet-styles-duplicate-cell-style';
+export { mergeCellStyles } from './sheet-styles-merge-cell-styles';
+export { upsertCellStyle } from './sheet-styles-upsert-cell-style';
+export { upsertTableStyle } from './upsert-table-style';
