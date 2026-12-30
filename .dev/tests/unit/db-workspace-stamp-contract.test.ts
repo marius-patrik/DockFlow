@@ -41,7 +41,7 @@ const expandMigration = readFileSync(
   'utf8',
 );
 const outboxMigration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0045_outbox_deliveries_workspace.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0046_outbox_deliveries_workspace.sql'),
   'utf8',
 );
 
@@ -289,7 +289,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     );
     expect(flip.split('-- contract:')).toHaveLength(2);
     // 0039 predates outbox_deliveries joining the parent backfill
-    // registry (0045); scope that later line out of the verbatim SQL.
+    // registry (0046); scope that later line out of the verbatim SQL.
     const preOutbox = WORKSPACE_BACKFILL_SQL.split('\n')
       .filter((line) => !line.includes('outbox_deliveries'))
       .join('\n');
