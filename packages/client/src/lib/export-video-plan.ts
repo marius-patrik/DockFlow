@@ -1,7 +1,7 @@
 import { captionsToWebVtt } from './captions-to-web-vtt';
 import { normalizeRecordSettings } from './normalize-record-settings';
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { ExportSlidePlan } from '@dockflow/plugin-slide/functions/slide-record';
+import { type ExportSlidePlan } from '@dockflow/plugin-slide/functions/slide-record';
 
 /** Video export plan: durations, resolution, cameo rect, caption track. */
 export function exportVideoPlan(deck: SlideDeck) {

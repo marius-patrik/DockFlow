@@ -1,5 +1,5 @@
 import type { InspectorFinding } from '@dockflow/plugin-slide/functions/slide-file';
-import { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
+import { type SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Remove-all for one inspector category; returns a new deck. */
 export function cleanSlideDeck(deck: SlideDeck, kind: InspectorFinding['kind']): SlideDeck {

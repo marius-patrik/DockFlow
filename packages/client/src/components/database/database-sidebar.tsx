@@ -20,6 +20,9 @@ import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/ctx-attrs';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { databaseConnectionState } from '@dockflow/lib/panel-ux/database-connection-state';
+import { filterSchemaEntries } from '@dockflow/lib/panel-ux/filter-schema-entries';
 
 export function DatabaseSidebar({
   width,

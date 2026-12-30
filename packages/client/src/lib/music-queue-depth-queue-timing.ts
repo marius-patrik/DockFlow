@@ -1,5 +1,5 @@
 import type { MusicQueueState } from './music-queue';
-import { MusicQueueTiming } from '@dockflow/plugin-music/functions/music-queue-depth';
+import { type MusicQueueTiming } from '@dockflow/plugin-music/functions/music-queue-depth';
 import { queueDurationMs } from './queue-duration-ms';
 
 /** Queue total duration and end time. `positionMs` is the playhead inside

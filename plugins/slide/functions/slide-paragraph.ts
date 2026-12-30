@@ -36,7 +36,7 @@ export const NUMBER_STYLES: { id: NumberStyle; label: string; sample: string }[]
   { id: 'upperRomanParen', label: 'I) II) III)', sample: 'I)' },
 ];
 
-const ROMAN: [number, string][] = [
+export const ROMAN: [number, string][] = [
   [1000, 'M'],
   [900, 'CM'],
   [500, 'D'],
@@ -241,7 +241,7 @@ export function rulerTicks(widthIn: number): RulerTick[] {
   return ticks;
 }
 
-const LEADER_CHARS = { none: ' ', dot: '.', dash: '-', underscore: '_' } as const;
+export const LEADER_CHARS = { none: ' ', dot: '.', dash: '-', underscore: '_' } as const;
 
 /** Expand tab characters to the next tab stop (default every 0.5in),
  * honouring stop alignment and leaders. charWidthIn is the average
@@ -313,7 +313,7 @@ export interface SmartArtConversionPreview {
   skippedLines: number;
 }
 
-const CONVERTIBLE_KINDS: SlideShape['kind'][] = [
+export const CONVERTIBLE_KINDS: SlideShape['kind'][] = [
   'text',
   'rect',
   'ellipse',
@@ -327,7 +327,7 @@ export function canConvertToSmartArt(shape: SlideShape): boolean {
   return CONVERTIBLE_KINDS.includes(shape.kind) && shape.text.trim().length > 0;
 }
 
-interface SourceParagraph {
+export interface SourceParagraph {
   text: string;
   level: number;
 }

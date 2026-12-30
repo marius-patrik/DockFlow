@@ -1,7 +1,9 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { AudioLines } from 'lucide-react';
 import { type RefObject, useEffect, useRef } from 'react';
-import { spectrumBars, type VisualisationMode, vuLevel } from '@/lib/video-audio';
+import { type VisualisationMode } from '@/lib/video-audio';
+import { spectrumBars } from '../../../lib/spectrum-bars';
+import { vuLevel } from '../../../lib/vu-level';
 
 export interface AnalyserGraph {
   context: AudioContext;

@@ -141,7 +141,7 @@ export function nextRepeatMode(mode: 'off' | 'all' | 'one'): 'off' | 'all' | 'on
 }
 
 /** Omnibar submit verbs: "pause", "next", "shuffle", … (EN + CS/SK). */
-const COMMAND_VERBS: Record<string, MusicShellCommand> = {
+export const COMMAND_VERBS: Record<string, MusicShellCommand> = {
   play: 'toggle',
   pause: 'toggle',
   resume: 'toggle',
@@ -270,7 +270,7 @@ export function musicContextBody(input: {
 
 let snapshot: MusicNowPlayingSnapshot | null = null;
 let handler: ((command: MusicShellCommand) => void) | null = null;
-const listeners = new Set<() => void>();
+export const listeners = new Set<() => void>();
 
 function emit() {
   for (const listener of listeners) listener();

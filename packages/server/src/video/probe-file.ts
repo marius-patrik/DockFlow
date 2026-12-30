@@ -8,7 +8,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { parseFrameRate } from './parse-frame-rate';
 import { FFPROBE, run } from './session-store';
-import { VideoProbe, VideoStreamInfo } from './video-types';
+import { type VideoProbe, type VideoStreamInfo } from './video-types';
 
 interface RawStream {
   index: number;

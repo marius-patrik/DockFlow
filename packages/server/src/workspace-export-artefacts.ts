@@ -1,4 +1,4 @@
-import { isSha256 } from './blob-store';
+import { isSha256 } from './is-sha256';
 
 /**
  * Export-artefact discovery (database.md §2/§9): the async export

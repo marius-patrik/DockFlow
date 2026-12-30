@@ -1,6 +1,7 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import type { requireDb } from './require-db';
 import { setRlsUserId } from './workspace-rls';
+import { workspaceMembers, workspaces } from './db/workspace-schema';
 
 /**
  * Personal workspace ensure (DB slice 5, PLAN row 27): every account

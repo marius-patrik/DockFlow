@@ -1,20 +1,18 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { parseGlobList } from '@dockflow/plugin-explorer/functions/workspace-search/parse-glob-list';
 import { parseRemoteSearchOutput } from '@dockflow/plugin-explorer/functions/workspace-search/parse-remote-search-output';
-import { SearchMatchResult, WorkspaceSearchOptions } from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
+import { type SearchMatchResult, type WorkspaceSearchOptions } from '@dockflow/plugin-explorer/functions/workspace-search/search-options';
 import { TRPCError } from '@trpc/server';
-import {
-  decodeFileBuffer,
-  detectFileEncoding,
-  encodeFileContent,
-  type FileEncoding,
-} from '../file-encoding';
+import { type FileEncoding } from '../file-encoding';
 import { isEnvFile } from '../workspace-path';
 import { remoteExec, remoteGuard, remotePathExpr, validateRemoteRel } from './remote-workspace';
-import { shellQuote } from './ssh-args';
+import { decodeFileBuffer } from '../decode-file-buffer';
+import { detectFileEncoding } from '../detect-file-encoding';
+import { encodeFileContent } from '../encode-file-content';
+import { shellQuote } from './shell-quote';
 
-const IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist']);
-const MAX_READ = 1024 * 1024;
+export const IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist']);
+export const MAX_READ = 1024 * 1024;
 
 export async function remoteList(host: HostInfo, inputPath: string) {
   const rel = validateRemoteRel(inputPath);

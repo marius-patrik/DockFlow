@@ -1,6 +1,6 @@
 import { parseCustomListEntries } from './parse-custom-list-entries';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { SheetCustomList } from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
+import { type SheetCustomList } from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
 import { clone } from './sheet-sort-filter-clone';
 
 /**

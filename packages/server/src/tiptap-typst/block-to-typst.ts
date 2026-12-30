@@ -1,18 +1,9 @@
 import type { TiptapNode } from '@dockflow/lib/document-types';
 import {
-  arrangeTypst,
-  isDefaultArrange,
-  normalizeObjectArrange,
-} from '@dockflow/plugin-document/functions/arrange';
-import { chartToText, normalizeChart } from '@dockflow/plugin-document/functions/chart';
-import { drawingTypst, normalizeDocumentDrawing } from '@dockflow/plugin-document/functions/draw';
-import { coverTemplate } from '@dockflow/plugin-document/functions/insert-pages';
-import {
   normalizeTextObject,
   textObjectToText,
 } from '@dockflow/plugin-document/functions/insert-text';
 import { documentNodeText } from '@dockflow/plugin-document/functions/links';
-import { normalizeParagraphFormat } from '@dockflow/plugin-document/functions/paragraph-format';
 import {
   bibliographyEntries,
   buildAuthorities,
@@ -22,12 +13,9 @@ import {
   collectIndexMarks,
   normalizeTocOptions,
 } from '@dockflow/plugin-document/functions/references';
-import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/shapes';
 import { normalizeSmartArt, smartArtToText } from '@dockflow/plugin-document/functions/smartart';
 import { normalizeStyleId, typstStyleFunction } from '@dockflow/plugin-document/functions/styles';
-import { getActiveCatalogue } from './active-catalogue';
 import { nextHeadingLabel } from './active-heading-labels';
-import { getActiveDocument } from './active-references';
 import { coverMarker } from './cover-marker';
 import { escapeTypst } from './escape-typst';
 import { inlineToTypst } from './inline-to-typst';
@@ -35,6 +23,18 @@ import { inlinesToTypst } from './inlines-to-typst';
 import { listToTypst } from './list-to-typst';
 import { paragraphFormatted } from './paragraph-formatted';
 import { tableToTypst } from './table-to-typst';
+import { getActiveCatalogue } from './get-active-catalogue';
+import { getActiveDocument } from './get-active-document';
+import { arrangeTypst } from '@dockflow/plugin-document/functions/arrange-typst';
+import { chartToText } from '@dockflow/plugin-document/functions/chart-to-text';
+import { coverTemplate } from '@dockflow/plugin-document/functions/cover-template';
+import { drawingTypst } from '@dockflow/plugin-document/functions/drawing-typst';
+import { isDefaultArrange } from '@dockflow/plugin-document/functions/is-default-arrange';
+import { normalizeChart } from '@dockflow/plugin-document/functions/normalize-chart';
+import { normalizeDocumentDrawing } from '@dockflow/plugin-document/functions/normalize-document-drawing';
+import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/normalize-document-shape';
+import { normalizeObjectArrange } from '@dockflow/plugin-document/functions/normalize-object-arrange';
+import { normalizeParagraphFormat } from '@dockflow/plugin-document/functions/normalize-paragraph-format';
 
 /** Arrange marker (round-trip) + Typst wrap clause around an object. */
 function arranged(node: TiptapNode, body: string): string {

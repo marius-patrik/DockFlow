@@ -1,5 +1,5 @@
 import type { AccountRole } from './account-role';
-import { WorkspaceRole } from './db/workspace-schema';
+import { type WorkspaceRole } from './db/workspace-schema';
 
 /**
  * Ownership transfer planning (anyone programme, TODO row 45).

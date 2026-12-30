@@ -7,6 +7,10 @@ import { purgeExpiredTrashedNodes } from './purge-expired-trashed-nodes';
 import { registerMediaBlobs } from './register-media-blobs';
 import { runBlobGc } from './run-blob-gc';
 import { sweepExpiredIdempotencyKeys } from './sweep-expired-idempotency-keys';
+import { backfillClipboardImages } from './backfill-clipboard-images';
+import { reconcileWorkspaceStorage } from './db/reconcile-workspace-storage';
+import { runWithRlsContext } from './db/run-with-rls-context';
+import { resolveBlobStore } from './s3-blob-store';
 
 /**
  * Periodic database maintenance (DB wiring): nodes backfill for

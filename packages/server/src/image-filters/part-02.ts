@@ -1,31 +1,9 @@
 /** Part 2 of 3 — split from ../image-filters.ts; entry re-exports all parts. */
 import type { ImageLayer } from '../image-core';
-import {
-  allocPixels,
-  clonePixels,
-  loadLayerPixels,
-  type PixelData,
-  quantizer,
-} from '../image-depth';
-import {
-  applyGalleryFilterRaw,
-  GALLERY_FILTER_IDS,
-  type GalleryFilterId,
-} from '../image-filter-gallery';
-import { FilterId, FilterParams } from './part-01';
-import {
-  boxKernel,
-  cellFilter,
-  clamp01,
-  clouds,
-  convolve,
-  gaussianKernel,
-  medianFilter,
-  remap,
-  rng,
-  sampleBilinear,
-  separable,
-} from './part-01';
+import { allocPixels, clonePixels, loadLayerPixels, type PixelData, quantizer } from '../image-depth';
+import { applyGalleryFilterRaw, GALLERY_FILTER_IDS, type GalleryFilterId } from '../image-filter-gallery';
+import { type FilterId, type FilterParams } from './part-01';
+import { boxKernel, cellFilter, clamp01, clouds, convolve, gaussianKernel, medianFilter, remap, rng, sampleBilinear, separable } from './part-01';
 
 export function filterRaw(
   src: PixelData,

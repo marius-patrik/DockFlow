@@ -140,7 +140,7 @@ export interface TransitionPlan {
   effectiveKind: TransitionKind;
 }
 
-const DIR_VECTOR: Record<SlideTransition['direction'], [number, number]> = {
+export const DIR_VECTOR: Record<SlideTransition['direction'], [number, number]> = {
   left: [-1, 0],
   right: [1, 0],
   top: [0, -1],
@@ -301,7 +301,7 @@ export const transitionSound = (id: string): TransitionSound | undefined =>
 
 /* ---------------- Deck ops ---------------- */
 
-const clampIndex = (deck: SlideDeck, i: number) =>
+export const clampIndex = (deck: SlideDeck, i: number) =>
   Math.min(deck.slides.length - 1, Math.max(0, Math.trunc(i) || 0));
 
 export function applyTransition(

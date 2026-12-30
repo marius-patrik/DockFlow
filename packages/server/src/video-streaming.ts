@@ -29,6 +29,7 @@ import { hostProcedure, protectedProcedure } from './procedure';
 import { resolveTool } from './resolve-tool';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 import { sanitizeHeaders } from './sanitize-headers';
+import { fetchUpstream } from './fetch-upstream';
 
 /**
  * Video slice 15 (parity §15 remainder + §16): manual quality

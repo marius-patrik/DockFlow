@@ -1,10 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import {
-  buildActivityFeed,
-  normalizeComment,
-  type ShareKind,
-  shareCardSvg,
-} from '@dockflow/plugin-music/functions/music-social';
+import { normalizeComment, type ShareKind } from '@dockflow/plugin-music/functions/music-social';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import sharp from 'sharp';
@@ -28,6 +23,10 @@ import { assertShareAccess } from './assert-share-access';
 import { loadShare } from './load-share';
 import { shareTracks } from './share-tracks';
 import { userNames } from './user-names';
+import { requireTupleCursor } from '../require-keyset-cursor';
+import { sortedKeysetPage } from '../sorted-keyset-page';
+import { buildActivityFeed } from '@dockflow/client/lib/build-activity-feed';
+import { shareCardSvg } from '@dockflow/client/lib/share-card-svg';
 
 export const musicSocialShareInteractionProcedures = {
   likeShare: protectedProcedure

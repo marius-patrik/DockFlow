@@ -1,7 +1,7 @@
 import { docUpdates } from './db/doc-log-schema';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
-import { TailStats } from './doc-snapshot';
+import { type TailStats } from './doc-snapshot';
 
 export async function tailStats(
   tx: AuditOutboxTx,

@@ -1,5 +1,6 @@
 import { REMOTE_SERVER_REGISTRY_KEY } from '@dockflow/plugin-remote/functions/remote-servers/remote-server-store';
-import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
+import { accountMirrorKey } from '../account-mirror-key';
+import { currentAccountId } from '../current-account-id';
 
 /**
  * A backup export carries the current account's local entries plus

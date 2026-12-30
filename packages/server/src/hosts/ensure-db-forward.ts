@@ -1,6 +1,7 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { listPortForwards } from './list-port-forwards';
 import { startPortForward } from './start-port-forward';
+import type { HostInfo } from '@dockflow/client/lib/host-types';
 
 async function freeLocalPort(): Promise<number> {
   const server = Bun.listen({

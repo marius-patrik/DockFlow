@@ -26,9 +26,9 @@ export interface ParsedLyrics {
   wordSynced: boolean;
 }
 
-const STAMP = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
-const WORD_STAMP = /<(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?>/g;
-const META_TAG = /^\[([a-zA-Z#]+):([^\]]*)\]\s*$/;
+export const STAMP = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+export const WORD_STAMP = /<(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?>/g;
+export const META_TAG = /^\[([a-zA-Z#]+):([^\]]*)\]\s*$/;
 
 function stampMs(minutes: string, seconds: string, fraction?: string): number {
   const frac = fraction ? Number(fraction.padEnd(3, '0')) : 0;
@@ -134,7 +134,7 @@ export function karaokeProgress(
   };
 }
 
-const EMBEDDED_FIELDS = [
+export const EMBEDDED_FIELDS = [
   'SYLT',
   'USLT',
   'LYRICS',
@@ -256,7 +256,7 @@ export function alignLyricsTranslation(
   };
 }
 
-const CYRILLIC: Record<string, string> = {
+export const CYRILLIC: Record<string, string> = {
   а: 'a',
   б: 'b',
   в: 'v',
@@ -295,7 +295,7 @@ const CYRILLIC: Record<string, string> = {
   ї: 'yi',
   ґ: 'g',
 };
-const GREEK: Record<string, string> = {
+export const GREEK: Record<string, string> = {
   α: 'a',
   β: 'v',
   γ: 'g',

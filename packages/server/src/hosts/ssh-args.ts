@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { ensureUserSshDirSync } from './ensure-user-ssh-dir-sync';
 import { resolveIdentityFile } from './resolve-identity-file';
+import { validateSshConfigText } from './validate-ssh-config-text';
 
 /**
  * OpenSSH argv for a host, under the owning account's SSH identity

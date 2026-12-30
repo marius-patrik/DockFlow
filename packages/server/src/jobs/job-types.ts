@@ -1,5 +1,5 @@
 import type { SQL } from 'drizzle-orm';
-import { BlobStore } from '../blob-store';
+import { type BlobStore } from '../blob-store';
 import { getDb } from '../db/index';
 
 /**

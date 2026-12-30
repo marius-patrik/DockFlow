@@ -7,22 +7,18 @@ import type {
   MeasurementEntry,
   MeasurementScale,
 } from '@dockflow/plugin-image/functions/image-analysis';
-import { AutomationState } from '@dockflow/plugin-image/functions/image-automation';
-import {
-  extractPsdIcc,
-  parseIccProfile,
-  recognisedIccSpaceId,
-} from '@dockflow/plugin-image/functions/image-colour';
-import { DataSet, ImageTimeline, ImageVariable } from '@dockflow/plugin-image/functions/image-timeline';
+import { type AutomationState } from '@dockflow/plugin-image/functions/image-automation';
+import { extractPsdIcc, parseIccProfile, recognisedIccSpaceId } from '@dockflow/plugin-image/functions/image-colour';
+import { type DataSet, type ImageTimeline, type ImageVariable } from '@dockflow/plugin-image/functions/image-timeline';
 import { type Layer as PsdLayer, readPsd } from 'ag-psd';
 import sharp from 'sharp';
 import { ensureAgPsdCanvas } from '../ensure-ag-psd-canvas';
-import { GenerativeParams, ProvenanceRecord } from '../image-ai-types';
-import { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from '../image-color';
+import { type GenerativeParams, type ProvenanceRecord } from '../image-ai-types';
+import { type BitDepth, type ColorMode, type DuotoneInk, type ProofSetup, type WorkingProfile } from '../image-color';
 import { loadLayerPixels, type MasterBitDepth } from '../image-depth';
-import { SmartFilter } from '../image-filters';
-import { RawMask, RawPreset, RawSettings } from '../image-raw';
-import { FrameParams, ShapeParams, TextParams, WorkPath } from '../image-type-shape';
+import { type SmartFilter } from '../image-filters';
+import { type RawMask, type RawPreset, type RawSettings } from '../image-raw';
+import { type FrameParams, type ShapeParams, type TextParams, type WorkPath } from '../image-type-shape';
 import { selectionAlpha } from './part-03';
 
 export type BlendMode =

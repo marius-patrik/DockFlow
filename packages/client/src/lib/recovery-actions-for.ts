@@ -1,5 +1,5 @@
 import type { LocationAvailability, LocationKind } from './music-residency';
-import { RecoveryAction } from './music-residency-depth';
+import { type RecoveryAction } from './music-residency-depth';
 
 /** One-click recovery for an unavailable copy, most direct first. */
 export function recoveryActionsFor(input: {

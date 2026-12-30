@@ -7,8 +7,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { getSettingsValues, useSetting } from '@/lib/settings';
 import { watchReconnectDelay } from '@/lib/watch-reconnect-delay';
+import { getSettingsValues } from './get-settings-values';
+import { useSetting } from './use-setting';
 
 /** A socket must stay open this long before the backoff counter resets. */
 const STABLE_OPEN_MS = 5_000;

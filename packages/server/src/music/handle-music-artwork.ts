@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { getAuth } from '../get-auth';
 import { requireDb } from '../require-db';
 import { artworkObjectPath } from './artwork-object-path';
+import { musicTracks } from '../db/schema';
 
 /**
  * Same-origin artwork for server-stored images:

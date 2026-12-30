@@ -1,5 +1,5 @@
 import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-import { ArrangeMode } from '@dockflow/plugin-slide/functions/slide-operations';
+import { type ArrangeMode } from '@dockflow/plugin-slide/functions/slide-operations';
 
 export function arrangeShape(shapes: SlideShape[], id: string, mode: ArrangeMode): SlideShape[] {
   const index = shapes.findIndex((s) => s.id === id);

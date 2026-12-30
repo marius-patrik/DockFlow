@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { readBodyWithCap } from '../read-body-with-cap';
 import { tailscaleBinDir } from './tailscale-bin-dir';
+import { fetchUpstream } from '../fetch-upstream';
 
 const ARCH: Record<string, string> = { x64: 'amd64', arm64: 'arm64', ia32: '386', arm: 'arm' };
 

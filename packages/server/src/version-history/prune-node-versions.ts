@@ -1,9 +1,10 @@
 import { and, eq, inArray, sql } from 'drizzle-orm';
-import { type AuditOutboxTx, writeAuditAndOutbox } from '../audit-outbox';
+import { type AuditOutboxTx } from '../audit-outbox';
 import { blobs, fileVersions } from '../db/blob-schema';
 import { docVersions } from '../db/doc-log-schema';
 import type { VersionHistoryKind } from './list-node-versions';
 import { selectPrunableVersions } from './select-prunable-versions';
+import { writeAuditAndOutbox } from '../write-audit-and-outbox';
 
 /**
  * Explicit prune (database.md §10): deletes only the versions

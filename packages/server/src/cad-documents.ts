@@ -22,9 +22,9 @@ import { designInput, documentMetaInput } from './cad-input';
 import { syncCadProject } from './cad-project-metadata';
 import { creatorListWhere } from './creator-list-where';
 import { restoreNode } from './node-trash';
-import { legacyNodeId } from './nodes-backfill';
 import { removeNodeIdentity, syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { legacyNodeId } from './legacy-node-id';
 
 /**
  * Documents & projects procedures (Fusion parity §1): templates,

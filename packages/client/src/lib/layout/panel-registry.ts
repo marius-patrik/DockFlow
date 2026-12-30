@@ -5,12 +5,7 @@
  * `@/lib/layout` imports keep working.
  */
 
-import {
-  isTerminalPanelId,
-  TERMINAL_SESSION_COMPONENT,
-  TERMINAL_SESSION_PREFIX,
-  terminalSessionNumber,
-} from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
+import { isTerminalPanelId, TERMINAL_SESSION_COMPONENT, TERMINAL_SESSION_PREFIX } from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
 import type { IDockviewPanelProps } from 'dockview-react';
 import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
@@ -27,6 +22,7 @@ import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-ids';
 import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
 import { takeMotionOrigin } from '@/lib/motion-origin/take-motion-origin';
 import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/prefetch-policy';
+import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
 
 export { PANEL_IDS, type PanelId };
 
@@ -39,7 +35,7 @@ export interface PanelSource {
   loadingLabel: string;
 }
 
-const lazyComponentCache = new Map<PanelLoader, ComponentType<Record<string, unknown>>>();
+export const lazyComponentCache = new Map<PanelLoader, ComponentType<Record<string, unknown>>>();
 
 /** The React.lazy component for a loader, created once per loader so its
  * identity (and loaded chunk) is stable across renders and panels. */
@@ -271,7 +267,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
 /** Dynamic panel sources, keyed by the id pattern that selects them.
  * Legacy Code/PDF panels (saved layouts) restore as the unified Document
  * app in code mode (see .agents/requirements/document-code-merge.md). */
-const DYNAMIC_PANEL_SOURCES = {
+export const DYNAMIC_PANEL_SOURCES = {
   browserPage: {
     loader: () =>
       import('@/store/register-browser-host')
@@ -454,7 +450,7 @@ export const dockviewTabComponents = {
  */
 export type { PrefetchStrategy };
 
-const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
+export const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@dockflow/plugin-explorer/components/FileExplorerPanel'),
   settings: () =>
     import('@/store/register-preferences-host').then(
@@ -511,7 +507,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
     ),
 };
 
-const prefetchedPanels = new Set<PanelId>();
+export const prefetchedPanels = new Set<PanelId>();
 
 /** Hover/focus intent prefetch: load one panel chunk right now.
  * Resolves when the chunk settles so idle warming can stay sequential. */

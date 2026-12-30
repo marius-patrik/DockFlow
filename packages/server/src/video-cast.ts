@@ -46,6 +46,7 @@ import { fetchGuardedText } from './fetch-guarded-text';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
+import { fetchUpstream } from './fetch-upstream';
 
 /**
  * Video slice 20 (parity §24): SSDP discovery, DLNA renderer control

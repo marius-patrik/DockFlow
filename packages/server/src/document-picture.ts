@@ -1,8 +1,6 @@
-import {
-  compressPlan,
-  validatePictureInsert,
-} from '@dockflow/plugin-document/functions/picture-format';
 import sharp from 'sharp';
+import { compressPlan } from '@dockflow/plugin-document/functions/compress-plan';
+import { validatePictureInsert } from '@dockflow/plugin-document/functions/validate-picture-insert';
 
 /**
  * Insert > Pictures server side (.agents/requirements/document-insert-pictures.md):

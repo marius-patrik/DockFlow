@@ -6,6 +6,10 @@ import { requireDb } from '../require-db';
 import { itemToClient } from './item-to-client';
 import { idInput, itemFields, MAX_BULK_ITEMS } from './keychain-inputs';
 import { requireOwnVault } from './require-own-vault';
+import { keychainItems } from '../db/keychain-schema';
+import { keychainItemKeysetPage } from '../keychain-item-keyset-page';
+import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
+import { decodeKeychainItemCursor } from './decode-keychain-item-cursor';
 
 export const itemProcedures = t.router({
   /**

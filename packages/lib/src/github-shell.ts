@@ -104,7 +104,7 @@ export function routeLabel(route: GitHubRoute): string {
  *  `dockflow-github-last-route:<userId>` key, so nothing migrates. */
 export const PERSISTED_ROUTE_STORAGE_KEY = 'dockflow-github-last-route';
 
-const REPO_TABS = new Set<string>([
+export const REPO_TABS = new Set<string>([
   'overview',
   'files',
   'branches',

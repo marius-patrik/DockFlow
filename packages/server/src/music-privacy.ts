@@ -10,15 +10,7 @@
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import {
-  buildMusicDataExport,
-  MUSIC_RATE_LIMITS,
-  MUSIC_UPLOAD_FORMATS,
-  MUSIC_UPLOAD_MAX_BYTES,
-  REMOTE_SOURCE_LICENCES,
-  TokenBucket,
-  validateMusicUpload,
-} from '@dockflow/plugin-music/functions/music-privacy';
+import { MUSIC_RATE_LIMITS, MUSIC_UPLOAD_FORMATS, MUSIC_UPLOAD_MAX_BYTES, REMOTE_SOURCE_LICENCES, TokenBucket } from '@dockflow/plugin-music/functions/music-privacy';
 import { TRPCError } from '@trpc/server';
 import { eq, inArray, ne } from 'drizzle-orm';
 import { z } from 'zod';
@@ -44,6 +36,8 @@ import { OBJECTS_DIR } from './music/music-store-constants';
 import { musicRateLimitState } from './music-rate-limit-state';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
+import { buildMusicDataExport } from '@dockflow/client/lib/build-music-data-export';
+import { validateMusicUpload } from '@dockflow/client/lib/validate-music-upload';
 
 export const buckets = new Map<string, TokenBucket>();
 

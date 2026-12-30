@@ -2,16 +2,19 @@ import { execFile } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { githubCloneUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
 import { TRPCError } from '@trpc/server';
-import { CLONES_DIR, resolveRepoRoot, writeActiveRepo } from '../active-repo';
+import { CLONES_DIR } from '../active-repo';
 import { activeHost } from '../hosts/active-host';
-import { cloneRemoteRepo, remoteRepoExists } from '../hosts/remote-repos';
 import { hostProcedure } from '../procedure';
 import { WORKSPACE_ROOT } from '../workspace-path';
 import { assertOwnerRepo } from './assert-owner-repo';
 import { ownerRepoInput } from './repos-inputs';
 import { resolveGithubConnection } from './resolve-github-connection';
+import { cloneRemoteRepo } from '../hosts/clone-remote-repo';
+import { remoteRepoExists } from '../hosts/remote-repo-exists';
+import { resolveRepoRoot } from '../resolve-repo-root';
+import { writeActiveRepo } from '../write-active-repo';
+import { githubCloneUrl } from '@dockflow/client/lib/github-clone-url';
 
 export const cloneProcedure = {
   /** Clone a GitHub repo into data/repos/<owner>/<repo> and activate it. */

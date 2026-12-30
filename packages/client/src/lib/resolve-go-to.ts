@@ -2,7 +2,7 @@ import type { SheetGoToTarget } from '@dockflow/plugin-sheet/functions/sheet-fin
 import { parseRef } from './sheet-find-replace-parse-ref';
 import { rangeRef } from './sheet-find-replace-range-ref';
 import { sheetByName } from './sheet-find-replace-sheet-by-name';
-import { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Resolve "A1", "A1:B2", "Sheet2!A1", "'My Sheet'!A1:B2" or a defined name. */
 export function resolveGoTo(workbook: SheetWorkbook, target: string): SheetGoToTarget | null {

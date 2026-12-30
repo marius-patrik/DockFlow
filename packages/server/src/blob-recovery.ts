@@ -1,4 +1,5 @@
-import { BLOB_GC_GRACE_MS, isSha256 } from './blob-store';
+import { BLOB_GC_GRACE_MS } from './blob-store';
+import { isSha256 } from './is-sha256';
 
 /**
  * Object-storage recovery consistency (database.md §18, row 39).

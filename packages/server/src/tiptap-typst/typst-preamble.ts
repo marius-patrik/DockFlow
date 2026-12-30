@@ -4,9 +4,10 @@ import {
   headerFooterTypst,
   normalizeHeaderFooter,
 } from '@dockflow/plugin-document/functions/header-footer';
-import { gutterMarginAdjust, layoutTypst } from '@dockflow/plugin-document/functions/layout';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
+import { gutterMarginAdjust } from '@dockflow/plugin-document/functions/gutter-margin-adjust';
+import { layoutTypst } from '@dockflow/plugin-document/functions/layout-typst';
 
 export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
   const { pageClauses, lines: layoutLines } = layoutTypst(setup);

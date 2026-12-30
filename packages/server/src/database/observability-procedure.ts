@@ -4,6 +4,10 @@ import { hostProcedure } from '../procedure';
 import { settingsCache } from '../settings-cache';
 import { collectDbObservability } from './collect-db-observability';
 import { base } from './database-inputs';
+import { getPool } from '../db';
+import { poolBudget } from '../db/pool-budget';
+import { resolvePoolConfig } from '../db/resolve-pool-config';
+import { jobsWorkerStatus } from '../jobs/start-jobs-worker';
 
 /**
  * DB observability for the built-in Postgres (database.md §21),

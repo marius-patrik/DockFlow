@@ -1,6 +1,6 @@
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { SheetCalculator } from './sheet-calc';
-import { ParsedRef } from './sheet-what-if';
+import { type ParsedRef } from './sheet-what-if';
 import { writeCell } from './sheet-what-if-write-cell';
 
 /** Evaluate one cell on a workbook copy with overrides applied. */

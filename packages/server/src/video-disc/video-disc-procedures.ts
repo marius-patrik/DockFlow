@@ -18,6 +18,7 @@ import { publicCapture } from './public-capture';
 import { run } from './run';
 import { startCapture } from './start-capture';
 import { stopCapture } from './stop-capture';
+import { fetchUpstream } from '../fetch-upstream';
 
 export interface CaptureSession {
   id: string;

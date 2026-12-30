@@ -27,7 +27,8 @@ import { parseVrmlModel } from '@dockflow/plugin-pcb/functions/vrml-model';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
+import { assertWorkspacePathAllowed } from './assert-workspace-path-allowed';
+import { resolveWorkspacePath } from './resolve-workspace-path';
 
 const vec3 = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
 const meshInput = z.object({

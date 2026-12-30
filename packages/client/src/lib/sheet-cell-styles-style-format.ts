@@ -1,5 +1,5 @@
 import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
-import { SheetCellStyle } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { type SheetCellStyle } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Effective format: a non-empty `format` wins, else the slice-12 `patch`. */
 export function styleFormat(style: SheetCellStyle): SheetFormatPatch {

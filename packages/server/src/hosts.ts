@@ -1,4 +1,3 @@
-import { type HostInfo, LOCAL_HOST } from '@dockflow/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
@@ -22,6 +21,11 @@ import { SSH_CONFIG_MAX_BYTES } from './hosts/user-ssh-dir';
 import { writeUserSshConfig } from './hosts/write-user-ssh-config';
 import { hostProcedure, t } from './procedure';
 import { requireDb } from './require-db';
+import { sshHosts } from './db/tables/ssh-hosts';
+import { userActiveHost } from './db/tables/user-active-host';
+import { decodeKeysetCursor } from './decode-keyset-cursor';
+import { hostsKeysetPage } from './hosts-keyset-page';
+import { type HostInfo, LOCAL_HOST } from '@dockflow/client/lib/host-types';
 
 // Host values land in ssh argv: never option-shaped, never whitespace.
 const hostToken = (max: number) =>

@@ -1,17 +1,8 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import {
-  batchFileName,
-  bindingsForEvent,
-  SCRIPT_EVENTS,
-  validatePluginManifest,
-} from '@dockflow/plugin-image/functions/image-automation';
-import {
-  pluginLifecycle,
-  SCRIPT_API_AREAS,
-  SCRIPT_API_VERSION,
-} from '@dockflow/plugin-image/functions/image-scripting';
+import { batchFileName, bindingsForEvent, SCRIPT_EVENTS, validatePluginManifest } from '@dockflow/plugin-image/functions/image-automation';
+import { pluginLifecycle, SCRIPT_API_AREAS, SCRIPT_API_VERSION } from '@dockflow/plugin-image/functions/image-scripting';
 import type { ImageDocument } from '../image-core';
-import { ScriptApiProbeResult } from './part-02';
+import { type ScriptApiProbeResult } from './part-02';
 import { fixtureDocument, runImageScript, runPlugin } from './part-02';
 
 export const PROBES: {

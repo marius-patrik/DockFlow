@@ -1,5 +1,5 @@
 import type { MetadataFieldMap } from '@dockflow/plugin-music/functions/music-metadata-depth';
-import { ProbeResult } from './metadata-snapshot';
+import { type ProbeResult } from './metadata-snapshot';
 
 /** Flat core+extended map of what the file tags say. */
 export function fileMetadataSnapshot(probe: ProbeResult): MetadataFieldMap {

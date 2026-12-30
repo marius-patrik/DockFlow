@@ -28,8 +28,8 @@ import { DEINTERLACE_MODES, FIT_MODES } from '@/lib/video-display';
 import { VIDEO_CONTROL_ACTIONS } from '@/lib/video-extensions';
 import { VIDEO_HOTKEY_WHEN, VIDEO_HOTKEYS } from '@/lib/video-hotkeys';
 import type { VideoPanelControls } from './use-video-panel-controls';
-import { VideoPanelCore } from './use-video-panel-core';
-import { VideoPanelOpen } from './use-video-panel-open';
+import { type VideoPanelCore } from './use-video-panel-core';
+import { type VideoPanelOpen } from './use-video-panel-open';
 
 export function useVideoPanelHotkeys(ctx: VideoPanelCore & VideoPanelOpen & VideoPanelControls) {
   const { t } = useTranslation();

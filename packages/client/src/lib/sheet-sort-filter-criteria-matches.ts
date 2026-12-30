@@ -1,5 +1,5 @@
 import type { SheetCell, SheetWorkbook, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { SheetFilterCriteria } from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
+import { type SheetFilterCriteria } from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
 import { cellAt } from './sheet-sort-filter-cell-at';
 import { colorOf } from './sheet-sort-filter-color-of';
 import { isBlank } from './sheet-sort-filter-is-blank';

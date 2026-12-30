@@ -6,7 +6,7 @@ import { parseSbv } from './parse-sbv';
 import { parseSrtVtt } from './parse-srt-vtt';
 import { parseSubViewer } from './parse-sub-viewer';
 import { parseTtml } from './parse-ttml';
-import { SubtitleFormat } from './part-01';
+import { type SubtitleFormat } from './part-01';
 
 /** Parse any supported external subtitle format into sorted cues. */
 export function parseSubtitleText(

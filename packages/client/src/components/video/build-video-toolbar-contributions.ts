@@ -1,29 +1,10 @@
-import {
-  AudioLines,
-  Camera,
-  Captions,
-  Cast,
-  Gauge,
-  ListVideo,
-  Maximize,
-  Pause,
-  PictureInPicture2,
-  Play,
-  SlidersHorizontal,
-  Square,
-} from 'lucide-react';
+import { AudioLines, Camera, Captions, Cast, Gauge, ListVideo, Maximize, Pause, PictureInPicture2, Play, SlidersHorizontal, Square } from 'lucide-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { formatAudioTrackLabel } from '@/lib/format-audio-track-label';
 import { formatPlaybackTime } from '@/lib/format-playback-time';
 import type { ToolbarContributions } from '@/lib/toolbar';
-import { AudioEffectsState } from '@/lib/video-audio';
-import {
-  DEFAULT_EFFECTS,
-  DEINTERLACE_MODES,
-  type DeinterlaceMode,
-  type DisplayState,
-  type EffectsState,
-} from '@/lib/video-display';
+import { type AudioEffectsState } from '@/lib/video-audio';
+import { DEFAULT_EFFECTS, DEINTERLACE_MODES, type DeinterlaceMode, type DisplayState, type EffectsState } from '@/lib/video-display';
 import { type AbLoop, type JumpConfig, RATE_PRESETS } from '@/lib/video-playback';
 
 /**

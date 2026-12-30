@@ -1,6 +1,6 @@
 import { locationsForTrack } from './locations-for-track';
 import type { ResidencyTrackLike } from './music-residency';
-import { ClientSourceMode, DevicePermission, DeviceSource } from './music-residency-depth';
+import { type ClientSourceMode, type DevicePermission, type DeviceSource } from './music-residency-depth';
 
 /** Per-device source registry derived from the library's copies. */
 export function deviceRegistryFromTracks(tracks: ResidencyTrackLike[]): DeviceSource[] {

@@ -41,7 +41,7 @@ export const PASTE_MODES: PasteMode[] = [
   'unformatted-text',
 ];
 
-const MARKER = 'dockflow-slide-clipboard:';
+export const MARKER = 'dockflow-slide-clipboard:';
 
 export function serializeClipboardPayload(payload: SlideClipboardPayload): string {
   return MARKER + JSON.stringify(payload);

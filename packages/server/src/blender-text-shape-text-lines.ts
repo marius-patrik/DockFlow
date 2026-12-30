@@ -1,5 +1,5 @@
 import type { ShapedTextGlyph, ShapedTextLine } from '@dockflow/client/lib/blender/evaluate-text';
-import { BlenderText } from '@dockflow/client/lib/blender/scene-types';
+import { type BlenderText } from '@dockflow/client/lib/blender/scene-types';
 import { wrapGlyphParagraph } from '@dockflow/plugin-3d/functions/wrap-glyph-paragraph';
 import { UNIT_FONT_SIZE } from './blender-text';
 import { shapeRun } from './shape-run';

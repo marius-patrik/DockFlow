@@ -7,10 +7,11 @@ import {
   stylesInUse,
   typstStyleDefinitions,
 } from '@dockflow/plugin-document/functions/styles';
-import { getActiveCatalogue, setActiveCatalogue } from './active-catalogue';
 import { resetHeadingLabels } from './active-heading-labels';
-import { setActiveDocument } from './active-references';
 import { blockToTypst } from './block-to-typst';
+import { getActiveCatalogue } from './get-active-catalogue';
+import { setActiveCatalogue } from './set-active-catalogue';
+import { setActiveDocument } from './set-active-document';
 
 export interface TypstSerializeResult {
   source: string;

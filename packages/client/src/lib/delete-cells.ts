@@ -1,5 +1,5 @@
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
+import { type AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
 import { applyEdit } from './sheet-structure-apply-edit';
 import { requireRange } from './sheet-structure-require-range';
 

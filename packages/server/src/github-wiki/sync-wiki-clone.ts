@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { githubWikiCloneUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
 import { runWikiGit } from './run-wiki-git';
 import type { WikiClone } from './wiki-clone';
 import { wikiCloneDir } from './wiki-clone-dir';
+import { githubWikiCloneUrl } from '@dockflow/client/lib/github-wiki-clone-url';
 
 export async function syncWikiClone(
   userId: string,

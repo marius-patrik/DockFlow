@@ -1,8 +1,8 @@
-import type { HostInfo } from '@dockflow/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import { isEnvFile } from '../workspace-path';
 import { runOnHost } from './run-on-host';
-import { shellQuote } from './ssh-args';
+import { shellQuote } from './shell-quote';
+import type { HostInfo } from '@dockflow/client/lib/host-types';
 
 /**
  * Remote workspace routing (SSH slice 2, .agents/plans/ssh-hosts.md):

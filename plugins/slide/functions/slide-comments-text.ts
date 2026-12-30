@@ -15,7 +15,7 @@ import {
  * linear→professional conversion, symbol subsets, emoji search, OLE
  * verdicts. No profile special cases; styles are data. */
 
-const fold = (s: string) =>
+export const fold = (s: string) =>
   s
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -359,7 +359,7 @@ export const EQUATION_STRUCTURES: { id: string; label: string; template: string 
   { id: 'operator', label: 'Operators', template: 'a ≤ b ≠ c ≈ d → ∞' },
 ];
 
-const SUPER: Record<string, string> = {
+export const SUPER: Record<string, string> = {
   '0': '⁰',
   '1': '¹',
   '2': '²',
@@ -401,7 +401,7 @@ const SUPER: Record<string, string> = {
   y: 'ʸ',
   z: 'ᶻ',
 };
-const SUB: Record<string, string> = {
+export const SUB: Record<string, string> = {
   '0': '₀',
   '1': '₁',
   '2': '₂',
@@ -435,7 +435,7 @@ const SUB: Record<string, string> = {
   v: 'ᵥ',
   x: 'ₓ',
 };
-const GREEK: Record<string, string> = {
+export const GREEK: Record<string, string> = {
   alpha: 'α',
   beta: 'β',
   gamma: 'γ',

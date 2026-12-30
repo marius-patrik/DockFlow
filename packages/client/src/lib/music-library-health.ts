@@ -26,7 +26,7 @@ export interface HealthTrack {
   artworkUrl: string | null;
 }
 
-const LOSSLESS_FORMATS = new Set([
+export const LOSSLESS_FORMATS = new Set([
   'flac',
   'alac',
   'wav',

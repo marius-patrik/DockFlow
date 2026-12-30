@@ -29,23 +29,23 @@ import { parseLayoutHistory } from '@/lib/layout-history/parse-layout-history';
 import { LAYOUT_HISTORY_KEY } from '@/lib/layout-history/record-layout-snapshot';
 import { stepLayoutHistory } from '@/lib/layout-history/step-layout-history';
 import { loadLocalSettings } from '@/lib/settings';
-import { parseWindowsMeta } from '@/lib/window-manager/workspace-model';
 import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
-import {
-  api,
-  disposables,
-  globalSlot,
-  preservingWindowsMeta,
-  setApi,
-  setApplying,
-  setDisposables,
-  setLastOpenTarget,
-  setWindowsMeta,
-} from './core';
+import { globalSlot } from './core';
 import { ensureAreaGroup } from './ensure-area-group';
-import { areaGroup, type EdgeArea, groupPosition, panelArea, sidebarArea } from './edge-areas';
+import { type EdgeArea, panelArea, sidebarArea } from './edge-areas';
 import { openDocumentFile, openFileInEditor, openPanel } from './panels';
-import { saveLayout, schedulePersist, syncStore } from './sync';
+import { parseWindowsMeta } from '../window-manager/parse-windows-meta';
+import { areaGroup } from './area-group';
+import { groupPosition } from './group-position';
+import { saveLayout } from './save-layout';
+import { schedulePersist } from './schedule-persist';
+import { api, setApi } from './set-api';
+import { setApplying } from './set-applying';
+import { disposables, setDisposables } from './set-disposables';
+import { setLastOpenTarget } from './set-last-open-target';
+import { preservingWindowsMeta } from './set-preserving-windows-meta';
+import { setWindowsMeta } from './set-windows-meta';
+import { syncStore } from './sync-store';
 
 export function isValidBlob(value: unknown): value is LayoutBlob {
   if (!value || typeof value !== 'object') return false;
@@ -53,7 +53,7 @@ export function isValidBlob(value: unknown): value is LayoutBlob {
   return blob.version === 1 && Boolean(blob.layout) && typeof blob.layout === 'object';
 }
 
-const KNOWN_COMPONENTS = new Set<string>([
+export const KNOWN_COMPONENTS = new Set<string>([
   ...PANEL_IDS,
   EDITOR_FILE_COMPONENT,
   BROWSER_PAGE_COMPONENT,
@@ -63,7 +63,7 @@ const KNOWN_COMPONENTS = new Set<string>([
   'pdf',
 ]);
 
-type SerializedNode = {
+export type SerializedNode = {
   type?: string | undefined;
   data?: unknown | undefined;
   [key: string]: unknown;

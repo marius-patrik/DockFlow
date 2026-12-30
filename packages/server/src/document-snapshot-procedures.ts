@@ -7,6 +7,9 @@ import { loadDocSnapshotTail } from './load-doc-snapshot-tail';
 import { protectedProcedure, t } from './procedure';
 import { requireDb } from './require-db';
 import { resolveDocSnapshotPolicy } from './resolve-doc-snapshot-policy';
+import { nodes } from './db/schema';
+import { workspaceMembers } from './db/workspace-schema';
+import { readUserSettings } from './settings-rows/read-user-settings';
 
 /**
  * Document snapshot/compaction API (database.md §22): status, load

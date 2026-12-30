@@ -16,6 +16,9 @@ import { upsertPrintPreset } from '@dockflow/plugin-vector/functions/illustrator
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
+import { separations } from './image-color';
+import { planFlattenTransparency } from '@dockflow/plugin-vector/functions/illustrator/flatten-transparency-options';
+import { resolveInkAliases } from '@dockflow/plugin-vector/functions/illustrator/resolve-ink-aliases';
 
 /** Illustrator slice-35 procedures (parity §21 Print & Prepress depth),
  * auto-MCP. Pure computation over supplied JSON; no host/DB access. */

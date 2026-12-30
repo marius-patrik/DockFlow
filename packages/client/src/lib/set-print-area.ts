@@ -1,7 +1,7 @@
 import { formatA1Range } from './format-a1-range';
 import { parseA1Range } from './parse-a1-range';
 import type { SheetRange } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
-import { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { clone } from './sheet-page-setup-clone';
 import { pickSheet } from './sheet-page-setup-pick-sheet';
 

@@ -1,6 +1,6 @@
 import type { ShellLayoutConfig, ShellRegionId } from '../shell-layout';
 import { isShellRegionHidden, SHELL_REGIONS } from '../shell-layout';
-import { JsonValue, LayoutContainerNode, LayoutDocument, LayoutNode } from './types';
+import { type JsonValue, type LayoutContainerNode, type LayoutDocument, type LayoutNode } from './types';
 
 export function shellRegionNode(
   config: ShellLayoutConfig,

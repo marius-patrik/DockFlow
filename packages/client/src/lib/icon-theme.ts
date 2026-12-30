@@ -18,8 +18,8 @@ import {
   resolveIconThemeVariant,
 } from '@/lib/icon-pack/resolve-icon-theme-variant';
 import { sanitizeSvg } from '@/lib/sanitize-svg';
-import { useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
+import { useSetting } from './use-setting';
 
 export { sanitizeSvg };
 

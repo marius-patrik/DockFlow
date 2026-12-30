@@ -1,5 +1,5 @@
-import type { HostInfo } from '@dockflow/lib/host-types';
 import { effectiveHost } from '../hosts/effective-host';
+import type { HostInfo } from '@dockflow/client/lib/host-types';
 
 /** Selected SSH host, or null for Local fast paths. */
 export async function remoteHost(userId: string): Promise<HostInfo | null> {

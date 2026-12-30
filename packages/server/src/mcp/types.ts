@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { Context } from '../procedure';
+import { type Context } from '../procedure';
 
 /** Contract: .agents/plans/mcp-app-api.md. */
 

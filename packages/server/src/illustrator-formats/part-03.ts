@@ -29,6 +29,9 @@ import { protectedProcedure } from '../procedure';
 import { documentInput, marksInput, PDF_PRESETS } from './part-01';
 import { importPdf, printSettingsInput } from './part-02';
 import { renderPdf } from './render-pdf';
+import { encodePsd } from '@dockflow/plugin-vector/functions/illustrator/encode-psd';
+import type { PsdLayer } from '@dockflow/plugin-vector/functions/illustrator/psd-types';
+import type { RasterImage } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
 
 export const illustratorFormatsProcedures = {
   /** Export PDF with a preset, marks/bleed, XMP (§26). */

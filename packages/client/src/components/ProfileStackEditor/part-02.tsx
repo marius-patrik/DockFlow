@@ -48,8 +48,6 @@ import { buildSuccessToast } from '@/lib/panel-states/build-success-toast';
 import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
 import { buildProfileImportReport } from '@/lib/profile-import/build-profile-import-report';
 import { profilePreviewSwatches } from '@/lib/profile-preview/profile-preview-swatches';
-import { unzipFiles, zipFiles } from '@/lib/profile-zip';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   allProfiles,
   BUILTIN_PROFILES,
@@ -74,6 +72,14 @@ import { useTRPC } from '@/lib/trpc';
 import { profileSyncInput } from './part-01';
 import { AddLayerRow } from './part-03';
 import { snapshotProfileLayers } from './snapshot-profile-layers';
+import { getSettingsValues } from '../../lib/get-settings-values';
+import { unzipFiles } from '../../lib/unzip-files';
+import { updateSettingsValues } from '../../lib/update-settings-values';
+import { useSetting } from '../../lib/use-setting';
+import { zipFiles } from '../../lib/zip-files';
+import { parseVsCodeIconThemeDocuments } from '@dockflow/lib/vscode-format/icon-theme-document';
+import { serializeVsCodeFileIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-file-icon-theme';
+import { serializeVsCodeProductIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-product-icon-theme';
 
 export function ProfileStackEditor() {
   const { t } = useTranslation();

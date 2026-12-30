@@ -17,7 +17,7 @@ function originFor(hostname?: string | null): string {
   }
 }
 
-const LANGUAGE_BY_EXTENSION: Record<string, string> = {
+export const LANGUAGE_BY_EXTENSION: Record<string, string> = {
   ts: 'typescript',
   tsx: 'typescript',
   mts: 'typescript',
@@ -81,7 +81,7 @@ const LANGUAGE_BY_EXTENSION: Record<string, string> = {
   gql: 'graphql',
 };
 
-const LANGUAGE_BY_FILENAME: Record<string, string> = {
+export const LANGUAGE_BY_FILENAME: Record<string, string> = {
   dockerfile: 'dockerfile',
   makefile: 'makefile',
   'cmakelists.txt': 'cmake',
@@ -102,7 +102,7 @@ export function monacoLanguageForPath(path: string): string {
 export type FilePreviewKind =
   'markdown' | 'image' | 'csv' | 'notebook' | 'pdf' | 'geojson' | 'stl' | 'code' | 'binary';
 
-const IMAGE_EXTENSIONS = new Set([
+export const IMAGE_EXTENSIONS = new Set([
   'png',
   'jpg',
   'jpeg',

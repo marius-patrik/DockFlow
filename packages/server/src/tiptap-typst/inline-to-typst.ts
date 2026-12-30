@@ -1,17 +1,15 @@
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type { TiptapNode } from '@dockflow/lib/document-types';
-import {
-  normalizeCharacterFormat,
-  openTypeFeatures,
-  typstUnderlineDash,
-} from '@dockflow/plugin-document/functions/character-format';
-import { contentControlTypst } from '@dockflow/plugin-document/functions/content-controls';
 import { formatCitation, normalizeSource } from '@dockflow/plugin-document/functions/references';
 import { normalizeStyleId, typstStyleFunction } from '@dockflow/plugin-document/functions/styles';
 import { equationTypst, normalizeEquation } from '@dockflow/plugin-document/functions/symbols';
-import { getActiveCatalogue } from './active-catalogue';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
+import { getActiveCatalogue } from './get-active-catalogue';
+import { contentControlTypst } from '@dockflow/plugin-document/functions/content-control-typst';
+import { normalizeCharacterFormat } from '@dockflow/plugin-document/functions/normalize-character-format';
+import { openTypeFeatures } from '@dockflow/plugin-document/functions/open-type-features';
+import { typstUnderlineDash } from '@dockflow/plugin-document/functions/typst-underline-dash';
 
 export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
   if (node.type === 'hardBreak') return ' \\\n';

@@ -39,7 +39,7 @@ export function matchHost(urls: string[], pageHost: string): HostMatch {
   return best;
 }
 
-const MATCH_RANK: Record<HostMatch, number> = { exact: 0, subdomain: 1, none: 2 };
+export const MATCH_RANK: Record<HostMatch, number> = { exact: 0, subdomain: 1, none: 2 };
 
 /** Login items that match a host, best match first, favourites first. */
 export function matchLoginsForHost(items: DecryptedItem[], pageHost: string): DecryptedItem[] {

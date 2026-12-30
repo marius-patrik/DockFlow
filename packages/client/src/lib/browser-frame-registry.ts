@@ -14,7 +14,7 @@ export interface RegisteredBrowserFrame {
   url: string;
 }
 
-const frames = new Map<string, { iframe: HTMLIFrameElement; getUrl: () => string }>();
+export const frames = new Map<string, { iframe: HTMLIFrameElement; getUrl: () => string }>();
 
 /** Register (or refresh) a Browser panel's iframe. Returns an unregister. */
 export function registerBrowserFrame(

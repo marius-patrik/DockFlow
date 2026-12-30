@@ -14,6 +14,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { useTRPC } from '@/lib/trpc';
+import { type RowsDiff, diffRows } from '@dockflow/lib/panel-ux/diff-rows';
 
 const DIFF_ROW_CAP = 5000;
 const DIFF_RENDER_CAP = 100;

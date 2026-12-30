@@ -1,7 +1,7 @@
 import { accountMirrorKey } from '@dockflow/lib/account-epoch';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { ContextItem } from '@dockflow/lib/context-bus-core';
 import { parsePersistedChips } from './parse-persisted-chips';
+import type { ContextItem } from '../context-bus-core';
 
 /**
  * Account-scoped persistence for @-context chips (TODO row 63):

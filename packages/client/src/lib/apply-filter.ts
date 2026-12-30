@@ -1,5 +1,5 @@
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { SheetFilterCriteria } from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
+import { type SheetFilterCriteria } from '@dockflow/plugin-sheet/functions/sheet-sort-filter';
 import { clone } from './sheet-sort-filter-clone';
 import { pickSheet } from './sheet-sort-filter-pick-sheet';
 import { reapplyFilter } from './sheet-sort-filter-reapply-filter';

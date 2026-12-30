@@ -1,7 +1,7 @@
 import type { ImageLayer } from '../image-core';
 import { clonePixels, loadLayerPixels, quantizer } from '../image-depth';
 import { clamp01, gaussianKernel, sampleBilinear, separable } from './part-01';
-import { RetouchStroke } from './part-02';
+import { type RetouchStroke } from './part-02';
 import { filterRaw, localMean } from './part-02';
 
 /**

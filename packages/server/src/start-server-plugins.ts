@@ -2,7 +2,7 @@ import { watch } from 'node:fs';
 import path from 'node:path';
 import { EMPTY_PLUGIN_SCOPE_STATE, type PluginScopeState } from '@dockflow/lib/plugin';
 import type { PluginLoader } from './plugin-loader';
-import { PluginFolderRoots } from './plugin-scan';
+import { type PluginFolderRoots } from './plugin-scan';
 import { startPluginLoader } from './start-plugin-loader';
 
 /**

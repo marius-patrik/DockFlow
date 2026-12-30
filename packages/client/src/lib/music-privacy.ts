@@ -33,7 +33,7 @@ export const MUSIC_UPLOAD_FORMATS: Record<string, string> = {
   '.midi': 'midi',
 };
 
-const DANGEROUS_EXTENSIONS = new Set([
+export const DANGEROUS_EXTENSIONS = new Set([
   '.exe',
   '.dll',
   '.so',

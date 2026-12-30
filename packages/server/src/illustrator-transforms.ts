@@ -59,6 +59,12 @@ import type {
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
+import { applyPuppetPinEditToDocument, puppetPinHandles, resolvePuppetPinClick } from '@dockflow/plugin-vector/functions/illustrator/puppet-pin-edit';
+import { dragRepeatHandle, hitTestRepeatHandle, nudgeRepeatHandle, repeatOverlay } from '@dockflow/plugin-vector/functions/illustrator/repeat-canvas-edit';
+import { applyScaleWithToggles } from '@dockflow/plugin-vector/functions/illustrator/scale-corners-effects';
+import { invokeTransformAgain, normalizeTransformAgainSession, recordSessionTransform, resolveTransformAgainKey, switchTransformAgainDocument, transformAgainMenuState } from '@dockflow/plugin-vector/functions/illustrator/transform-again-session';
+import { formatTransformDialogFields, previewTransformDialog, resolveTransformDialogFields } from '@dockflow/plugin-vector/functions/illustrator/transform-dialog-fields';
+import { applyTransformToolDrag, resolveTransformToolClick, resolveTransformToolDrag } from '@dockflow/plugin-vector/functions/illustrator/transform-tool-drag';
 
 /** Illustrator slice-26 procedures (parity §14 Transforms), auto-MCP. */
 const documentInput = jsonObjectWithinBytes(16 * 1024 * 1024);

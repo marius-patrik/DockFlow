@@ -62,7 +62,7 @@ export function normalizeFeedUrl(raw: string): string | null {
   }
 }
 
-const NAMED_ENTITIES: Record<string, string> = {
+export const NAMED_ENTITIES: Record<string, string> = {
   amp: '&',
   lt: '<',
   gt: '>',

@@ -82,7 +82,6 @@ import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStrokeProcedures } from './illustrator-stroke';
 import { illustratorStructureProcedures } from './illustrator-structure';
-import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorTransformProcedures } from './illustrator-transforms';
 import { illustratorTypeProcedures } from './illustrator-type';
 import { illustratorVerificationProcedures } from './illustrator-verification';
@@ -91,6 +90,10 @@ import { illustratorWebProcedures } from './illustrator-web';
 import { illustratorWebDepthProcedures } from './illustrator-web-depth';
 import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { layoutTextNode } from './layout-text-node';
+import { listFonts } from './list-fonts';
+import { listGlyphs } from './list-glyphs';
+import { shapeTextSimple } from './shape-text-simple';
 
 /**
  * Illustrator editor server (.agents/plans/illustrator-editor.md): document

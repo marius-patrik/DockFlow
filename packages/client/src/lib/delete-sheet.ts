@@ -1,6 +1,6 @@
 import { rewriteFormulaForEdit } from './rewrite-formula-for-edit';
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
+import { type AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
 import { MAX_ROWS } from '@dockflow/plugin-sheet/functions/sheet-structure';
 import { clone } from './sheet-structure-clone';
 import { requireSheet } from './sheet-structure-require-sheet';

@@ -10,6 +10,8 @@
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { foldLibraryText } from './music-library';
 import type { SmartPlaylistRules, SmartRule } from './music-smart-playlist';
+import { periodDays } from './music-automation-period-days';
+import { GENRES, type SmartPlaylistRequest } from '@dockflow/plugin-music/functions/music-automation';
 
 /**
  * Parse a natural-language smart-playlist request into rules.

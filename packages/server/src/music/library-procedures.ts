@@ -34,6 +34,8 @@ import { metadataUndoEntry } from './metadata-undo';
 import { AUDIO_EXTENSIONS, MAX_AUDIO_BYTES, STAGING_DIR } from './music-store-constants';
 import { ownedTrackIds } from './owned-track-ids';
 import { trackInput } from './track-input';
+import { keysetPage } from '../keyset-page';
+import { requireKeysetCursor } from '../require-keyset-cursor';
 
 /** Library residency, host import/upload, metadata and facets procedures. */
 export const musicLibraryProcedures = {

@@ -1,13 +1,15 @@
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
-import { writeAuditAndOutbox } from './audit-outbox';
 import { hasHostAccess } from './has-host-access';
-import {
-  type CapabilityGrant,
-  capabilityAllows,
-  userWorkspaceRoot,
-  validateCapabilityGrant,
-} from './user-workspace-data';
+import { type CapabilityGrant } from './user-workspace-data';
+import { capabilityAllows } from './capability-allows';
+import { getDb } from './db';
+import { type HostCapabilityAccess, hostCapabilityGrants } from './db/tables/host-capability-grants';
+import { type TupleCursor, encodeTupleCursor } from './encode-tuple-cursor';
+import { keysetPage } from './keyset-page';
+import { userWorkspaceRoot } from './user-workspace-root';
+import { validateCapabilityGrant } from './validate-capability-grant';
+import { writeAuditAndOutbox } from './write-audit-and-outbox';
 
 /**
  * Host capability resolution (TODO row 43): scoped per-host/path

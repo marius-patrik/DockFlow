@@ -2,7 +2,7 @@ import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { ContextItem } from '@/lib/context-bus-core';
 import { parsePersistedChips } from './parse-persisted-chips';
 import { persistedChipsKey } from './persisted-chips-key';
-import { ChipStorage } from './persisted-chips-storage';
+import { type ChipStorage } from './persisted-chips-storage';
 import { defaultStorage } from './persisted-chips-storage-default-storage';
 
 export function loadPersistedChips(

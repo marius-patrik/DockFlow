@@ -35,6 +35,7 @@ import { cadKernelInstalled } from './cad-kernel-installed';
 import { callCadKernel } from './call-cad-kernel';
 import { protectedProcedure, t } from './procedure';
 import { requireDb } from './require-db';
+import { cadDesigns } from './db/schema';
 
 /**
  * Import procedures (Fusion parity §1): format catalogue with honest

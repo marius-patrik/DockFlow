@@ -1,10 +1,10 @@
 import type { NodeShareRole } from './db/schema';
 import { nodes } from './db/schema';
-import { WorkspaceRole } from './db/workspace-schema';
+import { type WorkspaceRole } from './db/workspace-schema';
 import { eq } from 'drizzle-orm';
-import { resolveNodeAccess } from './node-permissions';
 import { effectiveNodeShareRole, shareRoleRank, strongestShareRole } from './node-sharing';
 import { requireDb } from './procedure';
+import { resolveNodeAccess } from './resolve-node-access';
 
 /**
  * The single node permission check (database.md §1: comments, shares,

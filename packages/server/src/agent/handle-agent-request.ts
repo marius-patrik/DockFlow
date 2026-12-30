@@ -1,13 +1,7 @@
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import {
-  convertToModelMessages,
-  createUIMessageStreamResponse,
-  stepCountIs,
-  streamText,
-  toUIMessageStream,
-} from 'ai';
+import { convertToModelMessages, createUIMessageStreamResponse, stepCountIs, streamText, toUIMessageStream } from 'ai';
 import { and, eq } from 'drizzle-orm';
 import { conversations } from '../db/schema';
 import { DOCKFLOW_AGENT_SYSTEM_NOTE, dockflowAgentTools } from '../mcp/agent-tools';
@@ -15,7 +9,7 @@ import type { Context } from '../procedure';
 import { readBodyWithCap } from '../read-body-with-cap';
 import { requireDb } from '../require-db';
 import { agentMessageMetadata } from './agent-message-metadata';
-import { AgentRequestBody } from './agent-request-body';
+import { type AgentRequestBody } from './agent-request-body';
 import { fetchGatewayModels } from './fetch-gateway-models';
 import { litellmBaseUrl } from './litellm-base-url';
 import { resolveAiProvider } from './resolve-ai-provider';

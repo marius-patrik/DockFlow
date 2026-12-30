@@ -14,6 +14,8 @@ import { importAudioFile } from './import-audio-file';
 import { MAX_AUDIO_BYTES, STAGING_DIR } from './music-store-constants';
 import { runCommand } from './run-command';
 import { ytDlpPath } from './yt-dlp-path';
+import { musicTracks } from '../db/schema';
+import { musicAcquisitions } from '../db/tables/music-acquisitions';
 
 export async function acquire(
   userId: string,

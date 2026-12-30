@@ -27,7 +27,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
  *   apart from "server down"; it carries no session data.
  */
 
-const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+export const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 /** Headers the auth/tRPC/agent clients actually send cross-origin. */
 export const ALLOWED_REQUEST_HEADERS = new Set([

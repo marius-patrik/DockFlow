@@ -1,6 +1,6 @@
 import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { SheetCalculator } from './sheet-calc';
-import { RangeRef } from './sheet-forecast';
+import { type RangeRef } from './sheet-forecast';
 
 export function readRange(workbook: SheetWorkbook, range: RangeRef): (number | null)[] {
   const calculator = new SheetCalculator(workbook);

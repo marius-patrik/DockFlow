@@ -1,5 +1,5 @@
 import type { EncodingOptions } from './video-encoding';
-import { LogoPosition } from './video-recording';
+import { type LogoPosition } from './video-recording';
 
 export interface ConvertProfile {
   id: string;

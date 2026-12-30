@@ -1,5 +1,5 @@
 import type { SlideViewSettings } from '@dockflow/plugin-slide/functions/slide-model';
-import { GrayscaleSetting } from '@dockflow/plugin-slide/functions/slide-view';
+import { type GrayscaleSetting } from '@dockflow/plugin-slide/functions/slide-view';
 
 /* ---------------- Colour / grayscale (§11.3) ---------------- */
 

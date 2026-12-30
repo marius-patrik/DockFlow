@@ -1,5 +1,5 @@
 import type { MusicQueueItem, MusicQueueState } from './music-queue';
-import { MusicQueueDepthPrefs } from '@dockflow/plugin-music/functions/music-queue-depth';
+import { type MusicQueueDepthPrefs } from '@dockflow/plugin-music/functions/music-queue-depth';
 
 /** Insert explicitly queued items. `next` inserts after the current item
  * (fifo: after the already-queued run, so earlier play-next items keep

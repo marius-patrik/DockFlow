@@ -17,6 +17,8 @@ import { fileMetadataSnapshot } from './file-metadata-snapshot';
 import { MAX_AUDIO_BYTES, OBJECTS_DIR } from './music-store-constants';
 import { probeAudio } from './probe-audio';
 import { storeArtworkBytes } from './store-artwork-bytes';
+import { resolveBlobStore } from '../s3-blob-store';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface ImportAudioFallback {
   title: string;

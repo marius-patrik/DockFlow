@@ -22,13 +22,10 @@ import { resolveDisplayPrefs } from '@/lib/resolve-display-prefs';
 import { shufflePlaylistOrder } from '@/lib/shuffle-playlist-order';
 import type { OpenWithOptions, QueueItem } from '@/lib/video-open';
 import { EMPTY_AB_LOOP } from '@/lib/video-playback';
-import {
-  deriveVideoPreferenceEffects,
-  videoPreferencesFromSettings,
-} from '@/lib/video-preferences';
+import { deriveVideoPreferenceEffects, videoPreferencesFromSettings } from '@/lib/video-preferences';
 import { chooseSubtitleTrack } from '@/lib/video-subtitles';
 import { clientCapabilities, type SubtitleTrack, type VideoOptionsState } from './shared';
-import { VideoPanelCore } from './use-video-panel-core';
+import { type VideoPanelCore } from './use-video-panel-core';
 
 export function useVideoPanelOpen(ctx: VideoPanelCore) {
   const {

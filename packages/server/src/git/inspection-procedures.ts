@@ -6,7 +6,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { parseBlamePorcelain } from '@dockflow/plugin-git/functions/git-blame/parse-blame-porcelain';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { remoteGit, remoteGitBranches, remoteGitLog, remoteGitStatus } from '../hosts/remote-git';
+import { remoteGit } from '../hosts/remote-git';
 import { hostProcedure } from '../procedure';
 import { isEnvFile, isInternalWorkspacePath } from '../workspace-path';
 import { filterEnvFileDiffSections } from './filter-env-file-diff-sections';
@@ -17,6 +17,9 @@ import { runGit } from './run-git';
 import { validateGitRef } from './validate-git-ref';
 import { validateRepoPath } from './validate-repo-path';
 import { workspaceRoot } from './workspace-root';
+import { remoteGitBranches } from '../hosts/remote-git-branches';
+import { remoteGitLog } from '../hosts/remote-git-log';
+import { remoteGitStatus } from '../hosts/remote-git-status';
 
 export const gitInspectionProcedures = {
   status: hostProcedure.query(async ({ ctx }) => {

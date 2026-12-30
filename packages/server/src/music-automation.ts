@@ -23,6 +23,7 @@ import { enrichedLibraryTracks } from './music/enriched-library-tracks';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { queueMusicDeviceCommand } from './queue-music-device-command';
 import { requireDb } from './require-db';
+import { fetchUpstreamStream } from './fetch-upstream';
 
 /**
  * Music slice 23: MCP & automation (.agents/requirements/music-mcp-automation.md).

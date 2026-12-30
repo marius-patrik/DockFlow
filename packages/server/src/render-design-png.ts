@@ -1,8 +1,8 @@
 import { normalizeRenderScene } from '@dockflow/plugin-cad/functions/normalize-render-scene';
 import type { CadRenderEnvironment, CadRenderTexture } from '@dockflow/plugin-cad/functions/render';
 import { renderCadScene } from '@dockflow/plugin-cad/functions/render-cad-scene';
-import { CadDesign, CadRecomputeResult, CadRenderScene } from '@dockflow/plugin-cad/functions/cad-types';
-import { RenderFrameOptions } from './cad-render';
+import { type CadDesign, type CadRecomputeResult, type CadRenderScene } from '@dockflow/plugin-cad/functions/cad-types';
+import { type RenderFrameOptions } from './cad-render';
 import { decodeTexture } from './cad-render-decode-texture';
 import { encodePng } from './encode-png';
 

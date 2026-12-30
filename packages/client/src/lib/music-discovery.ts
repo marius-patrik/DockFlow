@@ -101,7 +101,7 @@ export function scoreDiscoveryField(field: string, tokens: string[]): number {
   return total / tokens.length;
 }
 
-const LOSSLESS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'wv', 'dsf', 'dff']);
+export const LOSSLESS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'wv', 'dsf', 'dff']);
 
 export function isLosslessFormat(format: string | null): boolean {
   return format != null && LOSSLESS.has(format.toLowerCase().replace(/^\./, ''));
@@ -263,7 +263,7 @@ export function searchMusicLibrary(
   };
 }
 
-interface TasteProfile {
+export interface TasteProfile {
   artistPlays: Map<string, number>;
   genrePlays: Map<string, number>;
   albumPlays: Map<string, number>;

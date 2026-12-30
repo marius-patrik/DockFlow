@@ -272,7 +272,7 @@ export function parseArchiveSearch(payload: unknown): RemoteTrack[] {
   return out;
 }
 
-const ARCHIVE_AUDIO_EXT = /\.(mp3|flac|ogg|opus|m4a|wav|aiff?)$/i;
+export const ARCHIVE_AUDIO_EXT = /\.(mp3|flac|ogg|opus|m4a|wav|aiff?)$/i;
 
 /** Expand an Archive item's metadata into playable file-level tracks. */
 export function parseArchiveItem(payload: unknown, identifier: string): RemoteTrack[] {

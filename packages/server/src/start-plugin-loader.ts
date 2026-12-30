@@ -1,18 +1,9 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import {
-  composePluginIndex,
-  createPluginContext,
-  EMPTY_PLUGIN_SCOPE_STATE,
-  loadPluginEntry,
-  type PluginHandle,
-  type PluginIndex,
-  type PluginIndexDiagnostic,
-  type PluginScopeState,
-} from '@dockflow/lib/plugin';
+import { composePluginIndex, createPluginContext, EMPTY_PLUGIN_SCOPE_STATE, loadPluginEntry, type PluginHandle, type PluginIndex, type PluginIndexDiagnostic, type PluginScopeState } from '@dockflow/lib/plugin';
 import type { PluginCatalogEntry } from './plugin-availability';
-import { PluginLoader, PluginLoaderOptions } from './plugin-loader';
+import { type PluginLoader, type PluginLoaderOptions } from './plugin-loader';
 import { scanPluginFolders } from './plugin-scan';
 import { generatedServerPlugins } from './plugins.generated.server';
 import { registerPluginAvailability } from './register-plugin-availability';

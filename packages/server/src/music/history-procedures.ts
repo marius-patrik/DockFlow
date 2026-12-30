@@ -10,6 +10,9 @@ import { protectedProcedure } from '../procedure';
 import { requireDb } from '../require-db';
 import { submitScrobbles } from '../scrobble/submit-scrobbles';
 import { readUserSettingValues } from '../settings-rows/read-user-setting-values';
+import { musicHistoryKeysetPage } from '../music-history-keyset-page';
+import { musicHistoryWhere } from '../music-history-where';
+import { requireMusicHistoryCursor } from '../require-music-history-cursor';
 
 /** Play recording, history listing/export/deletion procedures. */
 export const musicHistoryProcedures = {

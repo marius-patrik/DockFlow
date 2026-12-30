@@ -1,5 +1,5 @@
 import { useSession } from '@/lib/auth-client';
-import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { makeContextItem } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import './music-host-wire-check';
@@ -9,6 +9,7 @@ import type {
   MusicClient,
 } from '@dockflow/plugin-music/components/music-host/music-host-types';
 import { registerMusicHost } from '@dockflow/plugin-music/components/music-host/register-music-host';
+import { sendItemsToComposer } from '../lib/send-items-to-composer';
 
 /**
  * Client glue for the music plugin host (issue #319): registers the real

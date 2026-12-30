@@ -1,5 +1,5 @@
 import type { PanelId } from '@/lib/layout/panel-registry';
-import { EdgeArea } from './edge-areas';
+import { type EdgeArea } from './edge-areas';
 import { ensureAreaGroup } from './ensure-area-group';
 import { isSecondaryAreaEnabled } from './is-secondary-area-enabled';
 import { openPanel } from './open-panel';

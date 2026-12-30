@@ -1,7 +1,7 @@
 import type { FormRecoveryStorage } from './form-recovery-storage';
 import { defaultStorage } from './form-recovery-storage-default-storage';
 import { formRecoveryStorageKey } from './form-recovery-storage-key';
-import { FormRecoveryMap } from './form-recovery-types';
+import { type FormRecoveryMap } from './form-recovery-types';
 
 /** Persist the recovery map; quota/private-mode failures are silent. */
 export function saveFormRecovery(

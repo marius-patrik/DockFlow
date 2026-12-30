@@ -74,7 +74,7 @@ const PRIVATE_SUFFIXES = new Set([
   'stackblitz.io',
 ]);
 
-const PUBLIC_SUFFIXES = new Set([...TWO_LEVEL_SUFFIXES, ...PRIVATE_SUFFIXES]);
+export const PUBLIC_SUFFIXES = new Set([...TWO_LEVEL_SUFFIXES, ...PRIVATE_SUFFIXES]);
 
 /** Normalise a host: IDNA/punycode via URL, lowercase, no trailing dot. */
 export function normalizeHost(host: string): string | null {

@@ -43,7 +43,7 @@ export interface TrackLocation {
   primary: boolean;
 }
 
-const LOSSLESS_FORMATS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'wv', 'dsd', 'tta']);
+export const LOSSLESS_FORMATS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'wv', 'dsd', 'tta']);
 
 export function isLosslessFormat(format: string | null | undefined): boolean {
   return LOSSLESS_FORMATS.has((format ?? '').toLowerCase().replace(/^\./, ''));
@@ -273,7 +273,7 @@ export interface ResolvedCandidate {
   reason: string;
 }
 
-const KIND_BASE: Record<LocationKind, number> = {
+export const KIND_BASE: Record<LocationKind, number> = {
   client: 500,
   server: 400,
   remote: 300,

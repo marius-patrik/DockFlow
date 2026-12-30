@@ -1,10 +1,8 @@
 import type { TiptapNode } from '@dockflow/lib/document-types';
-import {
-  normalizeListFormat,
-  typstListSetRule,
-} from '@dockflow/plugin-document/functions/list-format';
 import { blockToTypst } from './block-to-typst';
 import { inlinesToTypst } from './inlines-to-typst';
+import { normalizeListFormat } from '@dockflow/plugin-document/functions/normalize-list-format';
+import { typstListSetRule } from '@dockflow/plugin-document/functions/typst-list-set-rule';
 
 export function listToTypst(node: TiptapNode, unsupported: Set<string>, depth: number): string {
   const ordered = node.type === 'orderedList';

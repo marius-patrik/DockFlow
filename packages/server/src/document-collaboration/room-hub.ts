@@ -7,25 +7,17 @@
  * rooms are dropped. Form follows function.
  */
 
-import {
-  type AuthorIdentity,
-  acquireLock,
-  type EditOp,
-  heartbeat,
-  joinPresence,
-  leavePresence,
-  makeAuthor,
-  type PresenceSession,
-  prunePresence,
-  type RangeLock,
-  releaseLock,
-  transformAgainst,
-} from '@dockflow/plugin-document/functions/collaboration';
-import {
-  type CollaborationClientMessage,
-  type CollaborationServerMessage,
-  parseCollaborationClientMessage,
-} from '@dockflow/plugin-document/functions/collaboration-transport';
+import { type AuthorIdentity, type EditOp, type PresenceSession, type RangeLock } from '@dockflow/plugin-document/functions/collaboration';
+import { type CollaborationClientMessage, type CollaborationServerMessage } from '@dockflow/plugin-document/functions/collaboration-transport';
+import { acquireLock } from '@dockflow/plugin-document/functions/acquire-lock';
+import { heartbeat } from '@dockflow/plugin-document/functions/heartbeat';
+import { joinPresence } from '@dockflow/plugin-document/functions/join-presence';
+import { leavePresence } from '@dockflow/plugin-document/functions/leave-presence';
+import { makeAuthor } from '@dockflow/plugin-document/functions/make-author';
+import { parseCollaborationClientMessage } from '@dockflow/plugin-document/functions/parse-collaboration-client-message';
+import { prunePresence } from '@dockflow/plugin-document/functions/prune-presence';
+import { releaseLock } from '@dockflow/plugin-document/functions/release-lock';
+import { transformAgainst } from '@dockflow/plugin-document/functions/transform-against';
 
 export interface CollaborationSocketData {
   kind: 'document-collaboration';
@@ -49,7 +41,7 @@ interface Room {
 }
 
 const HISTORY_CAP = 1000;
-const rooms = new Map<string, Room>();
+export const rooms = new Map<string, Room>();
 
 function roomFor(documentId: string): Room {
   let room = rooms.get(documentId);

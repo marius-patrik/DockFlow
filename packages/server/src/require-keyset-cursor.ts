@@ -2,7 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { decodeTupleCursor } from './decode-tuple-cursor';
 import type { KeysetCursor } from './encode-keyset-cursor';
-import { TupleCursor } from './encode-tuple-cursor';
+import { type TupleCursor } from './encode-tuple-cursor';
 
 /**
  * Decode an optional keyset cursor input (database.md §22):

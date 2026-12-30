@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { HostCapabilityAccess } from './db/tables/host-capability-grants';
-import { CapabilityGrant } from './user-workspace-data';
+import { type CapabilityGrant } from './user-workspace-data';
 
 function isWithin(prefix: string, candidate: string): boolean {
   const root = path.normalize(prefix);

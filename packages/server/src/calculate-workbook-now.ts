@@ -2,7 +2,7 @@ import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model
 import { calculationSettings } from './calculation-settings';
 import { dependencyOrder } from './dependency-order';
 import { type CellValue, SheetCalculator } from './sheet-calc';
-import { CalculateOptions, CalculationStats, FormulaCellRef } from './sheet-calculation';
+import { type CalculateOptions, type CalculationStats, type FormulaCellRef } from './sheet-calculation';
 import { keyOf } from './sheet-calculation-key-of';
 import { FormulaError } from './sheet-formula-parser';
 

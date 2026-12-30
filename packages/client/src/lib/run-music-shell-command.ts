@@ -1,4 +1,5 @@
-import { type MusicShellCommand, musicShellState } from './music-shell';
+import { type MusicShellCommand } from './music-shell';
+import { musicShellState } from '@dockflow/plugin-music/functions/music-shell';
 
 /** Run a transport command; false when no Music panel is mounted. */
 export function runMusicShellCommand(command: MusicShellCommand): boolean {

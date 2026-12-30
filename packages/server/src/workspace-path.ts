@@ -1,3 +1,4 @@
+import { realpath } from 'node:fs/promises';
 export const WORKSPACE_ROOT = process.cwd();
 
 export const INTERNAL_ROOT_DIRS = new Set(['data', '.git', '.postgres-data']);
@@ -22,7 +23,7 @@ export function isInternalWorkspacePath(
   return first !== undefined && internalRootDirs(root).has(first);
 }
 
-const rootRealPaths = new Map<string, Promise<string>>();
+export const rootRealPaths = new Map<string, Promise<string>>();
 function getRootRealPath(root: string = WORKSPACE_ROOT): Promise<string> {
   let cached = rootRealPaths.get(root);
   if (!cached) {

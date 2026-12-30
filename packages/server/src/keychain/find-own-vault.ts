@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 import type { requireDb } from '../require-db';
+import { keychainVaults } from '../db/keychain-schema';
 
 export async function findOwnVault(db: ReturnType<typeof requireDb>, userId: string) {
   const [row] = await db

@@ -1,6 +1,6 @@
 import { areaGroup } from './area-group';
 import type { DockGroup } from './core';
-import { EdgeArea } from './edge-areas';
+import { type EdgeArea } from './edge-areas';
 import { groupPosition } from './group-position';
 import { isSecondaryAreaEnabled } from './is-secondary-area-enabled';
 import { api } from './set-api';

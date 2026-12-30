@@ -33,7 +33,7 @@ export interface LibrarySourceDescriptor {
   note: string;
 }
 
-const CATALOGUE: LibrarySourceDescriptor[] = [
+export const CATALOGUE: LibrarySourceDescriptor[] = [
   {
     kind: 'local-folder',
     label: 'Local folder (server host)',
@@ -228,7 +228,7 @@ export function dedupeLibrarySources(sources: readonly LibrarySource[]): Library
 
 // --- Ingest classification ---------------------------------------------------
 
-const AUDIO_EXT = new Set([
+export const AUDIO_EXT = new Set([
   'mp3',
   'm4a',
   'aac',
@@ -250,10 +250,10 @@ const AUDIO_EXT = new Set([
   'dff',
   'm4b',
 ]);
-const PLAYLIST_EXT = new Set(['m3u', 'm3u8', 'pls', 'xspf', 'cue']);
-const ARTWORK_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
-const LYRICS_EXT = new Set(['lrc', 'txt']);
-const EXECUTABLE_EXT = new Set(['exe', 'bat', 'cmd', 'sh', 'com', 'scr', 'msi', 'dll', 'jar']);
+export const PLAYLIST_EXT = new Set(['m3u', 'm3u8', 'pls', 'xspf', 'cue']);
+export const ARTWORK_EXT = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp']);
+export const LYRICS_EXT = new Set(['lrc', 'txt']);
+export const EXECUTABLE_EXT = new Set(['exe', 'bat', 'cmd', 'sh', 'com', 'scr', 'msi', 'dll', 'jar']);
 
 export type IngestBucket = 'audio' | 'playlist' | 'artwork' | 'lyrics' | 'ignored';
 

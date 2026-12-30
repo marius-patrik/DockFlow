@@ -1,5 +1,5 @@
 import type { ScratchpadEntry } from './scratchpad';
-import { WindowRect } from './window-types';
+import { type WindowRect } from './window-types';
 
 function isRect(value: unknown): value is WindowRect {
   if (!value || typeof value !== 'object') return false;

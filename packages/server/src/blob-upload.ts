@@ -1,4 +1,5 @@
 import type { requireDb } from './require-db';
+import type { DerivativeKind } from './jobs/derivative-plan';
 
 export type Db = ReturnType<typeof requireDb>;
 

@@ -8,7 +8,7 @@ import { normalizePreferencesStrict } from '@dockflow/plugin-vector/functions/il
 import { nudgeDistance } from '@dockflow/plugin-vector/functions/illustrator/nudge-distance';
 import { preferenceDiff } from '@dockflow/plugin-vector/functions/illustrator/preference-diff';
 import { preferenceFieldCount } from '@dockflow/plugin-vector/functions/illustrator/preference-field-count';
-import { PREFERENCE_CATALOGUE } from '@dockflow/plugin-vector/functions/illustrator/preferences';
+import { PREFERENCE_CATALOGUE, vectorHyphenation, vectorPluginsFolder } from '@dockflow/plugin-vector/functions/illustrator/preferences';
 import { resetPreferences } from '@dockflow/plugin-vector/functions/illustrator/reset-preferences';
 import { richBlack } from '@dockflow/plugin-vector/functions/illustrator/rich-black';
 import { scratchQuotaCheck } from '@dockflow/plugin-vector/functions/illustrator/scratch-quota-check';

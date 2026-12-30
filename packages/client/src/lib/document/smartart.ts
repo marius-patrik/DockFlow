@@ -1,3 +1,6 @@
+import { smartArtBoxStyle } from '@dockflow/plugin-document/functions/smartart/smart-art-box-style';
+import { smartArtSvg } from '@dockflow/plugin-document/functions/smartart/smart-art-svg';
+import { smartArtToShapes } from '@dockflow/plugin-document/functions/smartart/smart-art-to-shapes';
 /**
  * Word Insert > Illustrations > SmartArt engine (parity §3): layout
  * catalogue as data (8 categories × 3 layouts), the DocumentSmartArt

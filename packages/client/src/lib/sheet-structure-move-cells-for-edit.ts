@@ -1,6 +1,6 @@
 import { adjustSpan } from './adjust-span';
 import type { SheetCell, SheetWorksheet } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
+import { type AxisEdit } from '@dockflow/plugin-sheet/functions/sheet-reference-rewrite';
 import { MAX_COLUMNS, MAX_ROWS } from '@dockflow/plugin-sheet/functions/sheet-structure';
 
 /* ------------------------------------------------------------------ */

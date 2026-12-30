@@ -180,7 +180,7 @@ function dateBucket(iso: string, now: Date): string {
   return 'Older';
 }
 
-const DATE_BUCKET_ORDER = ['Today', 'Yesterday', 'This week', 'This month', 'Older'];
+export const DATE_BUCKET_ORDER = ['Today', 'Yesterday', 'This week', 'This month', 'Older'];
 
 export function groupNotifications<T extends NotificationLike>(
   items: T[],

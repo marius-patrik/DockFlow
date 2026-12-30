@@ -20,6 +20,11 @@ import { CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
 import { sql } from 'drizzle-orm';
 import { protectedProcedure, t } from './procedure';
 import { requireDb } from './require-db';
+import { stagedBulkInsert } from './db/staged-bulk-insert';
+import { readUserSettingValues } from './settings-rows/read-user-setting-values';
+import { readUserSettings } from './settings-rows/read-user-settings';
+import { writeUserSettings } from './settings-rows/write-user-settings';
+import { upsertNamedLayout } from './upsert-named-layout';
 
 /**
  * Workspace backup (UX §12): one-click export of the account's

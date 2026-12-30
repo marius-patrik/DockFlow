@@ -1,5 +1,17 @@
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from '../json-object-within-bytes';
+import { rgb01 } from './rgb01';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate/evaluate-document';
+import { flattenerDecision } from '@dockflow/plugin-vector/functions/illustrator/flattener-decision';
+import { nodeSubpaths, normalizeDocument } from '@dockflow/plugin-vector/functions/illustrator/model';
+import { normalizePrintSettings } from '@dockflow/plugin-vector/functions/illustrator/normalize-print-settings';
+import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/paint-base-color';
+import { addPdfLinkAnnotations } from '@dockflow/plugin-vector/functions/illustrator/pdf-links';
+import { buildXmp, defaultPrintSettings, planPrintPages } from '@dockflow/plugin-vector/functions/illustrator/prepress';
+import { printerMarks } from '@dockflow/plugin-vector/functions/illustrator/prepress/printer-marks';
+import { type VectorBlackExport, cmykForVectorExport } from '@dockflow/plugin-vector/functions/illustrator/resolve-vector-black-export';
+import { PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFString, StandardFonts, decodePDFRawStream, rgb } from 'pdf-lib';
 
 export const documentInput = jsonObjectWithinBytes(4 * 1024 * 1024);
 

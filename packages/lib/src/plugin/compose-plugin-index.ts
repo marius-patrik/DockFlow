@@ -1,6 +1,6 @@
 import type { PluginEnableState } from './enable-state-types';
 import { isPluginId } from './is-plugin-id';
-import { DiscoveredPlugin, PluginIndex, PluginIndexDiagnostic, PluginIndexEntry } from './plugin-index-types';
+import { type DiscoveredPlugin, type PluginIndex, type PluginIndexDiagnostic, type PluginIndexEntry } from './plugin-index-types';
 import { resolvePluginLoadOrder } from './resolve-plugin-load-order';
 
 /**

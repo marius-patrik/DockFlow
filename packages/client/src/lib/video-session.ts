@@ -5,7 +5,7 @@
  * policy, sleep timer, wake status and state export/import.
  */
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { isSensitiveQueryKey } from './video-privacy';
+import { isSensitiveQueryKey } from './is-sensitive-query-key';
 
 export interface SessionPlayer {
   id: string;

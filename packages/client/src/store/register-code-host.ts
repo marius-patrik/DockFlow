@@ -3,9 +3,9 @@ import { FileTypeIcon, FolderTypeIcon } from '@dockflow/plugin-explorer/componen
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { openFileInEditor, openPanel } from '@/lib/layout';
-import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
+import { requestLineReveal } from '../lib/request-line-reveal';
 import './register-shell-host';
 
 /**

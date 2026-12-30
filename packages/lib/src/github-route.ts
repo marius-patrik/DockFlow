@@ -71,7 +71,7 @@ export type GitHubRoute =
     }
   | { kind: 'project'; id?: string | undefined; owner?: string; number?: number | undefined };
 
-const RESERVED_PROFILE_SEGMENTS = new Set([
+export const RESERVED_PROFILE_SEGMENTS = new Set([
   'about',
   'account',
   'apps',
@@ -99,7 +99,7 @@ const RESERVED_PROFILE_SEGMENTS = new Set([
   'trending',
 ]);
 
-const REPO_TABS: Record<string, GitHubRepoTab> = {
+export const REPO_TABS: Record<string, GitHubRepoTab> = {
   '': 'overview',
   tree: 'files',
   blob: 'files',

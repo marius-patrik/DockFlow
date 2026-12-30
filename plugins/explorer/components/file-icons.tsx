@@ -50,7 +50,7 @@ import { File, FileCode2, FileImage, FileJson2, FileText, Folder, FolderOpen } f
 import { useEffect, useState } from 'react';
 import { getExplorerHost } from './explorer-host/get-explorer-host';
 
-const byExtension: Record<string, SimpleIcon> = {
+export const byExtension: Record<string, SimpleIcon> = {
   ts: siTypescript,
   mts: siTypescript,
   cts: siTypescript,
@@ -74,7 +74,7 @@ const byExtension: Record<string, SimpleIcon> = {
   sql: siPostgresql,
 };
 
-const byFilename: Record<string, SimpleIcon> = {
+export const byFilename: Record<string, SimpleIcon> = {
   dockerfile: siDocker,
   'docker-compose.yml': siDocker,
   'docker-compose.yaml': siDocker,
@@ -164,7 +164,7 @@ export function BrandIcon({
   );
 }
 
-type SetiIcon = { svg: string; color: string };
+export type SetiIcon = { svg: string; color: string };
 let setiModule: Promise<typeof import('seti-icons')> | undefined;
 
 /** Lazy Seti pack: null until loaded (generic glyph shows meanwhile). */
@@ -196,8 +196,8 @@ function useSetiIcon(name: string | null): SetiIcon | null {
   return name ? icon : null;
 }
 
-const imageExtensions = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico', 'avif']);
-const textExtensions = new Set(['txt', 'log', 'env', 'example', 'lock', 'gitignore']);
+export const imageExtensions = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico', 'avif']);
+export const textExtensions = new Set(['txt', 'log', 'env', 'example', 'lock', 'gitignore']);
 
 export function FileTypeIcon({
   name,

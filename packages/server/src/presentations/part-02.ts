@@ -22,25 +22,8 @@ import {
   setCommentResolved,
   symbolFromCode,
 } from '@dockflow/plugin-slide/functions/slide-comments-text';
-import {
-  alignShapes,
-  distributeShapes,
-  groupShapes,
-  makeGalleryShape,
-  QUICK_STYLES,
-  quickStylePatch,
-  rotateShapes,
-  SHAPE_CATEGORIES,
-  SHAPE_GALLERY,
-  ungroupShapes,
-} from '@dockflow/plugin-slide/functions/slide-drawing';
-import {
-  autoCorrectText,
-  DEFAULT_AUTOCORRECT,
-  EDITING_CATALOGUE,
-  findSlideText,
-  replaceSlideMatches,
-} from '@dockflow/plugin-slide/functions/slide-editing';
+import { QUICK_STYLES, SHAPE_CATEGORIES, SHAPE_GALLERY } from '@dockflow/plugin-slide/functions/slide-drawing';
+import { autoCorrectText, DEFAULT_AUTOCORRECT, EDITING_CATALOGUE } from '@dockflow/plugin-slide/functions/slide-editing';
 import { stepFontSize } from '@dockflow/plugin-slide/functions/slide-font';
 import {
   actionVerdict,
@@ -89,6 +72,15 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchUpstream } from '../fetch-upstream';
 import { protectedProcedure } from '../procedure';
+import { alignShapes } from '@dockflow/client/lib/align-shapes';
+import { distributeShapes } from '@dockflow/client/lib/distribute-shapes';
+import { findSlideText } from '@dockflow/client/lib/find-slide-text';
+import { groupShapes } from '@dockflow/client/lib/group-shapes';
+import { makeGalleryShape } from '@dockflow/client/lib/make-gallery-shape';
+import { quickStylePatch } from '@dockflow/client/lib/quick-style-patch';
+import { replaceSlideMatches } from '@dockflow/client/lib/replace-slide-matches';
+import { rotateShapes } from '@dockflow/client/lib/rotate-shapes';
+import { ungroupShapes } from '@dockflow/client/lib/ungroup-shapes';
 
 export const presentationsProceduresPart02 = {
   /** Convert a SmartArt graphic back to paragraphs (§2.4 inverse). */

@@ -14,15 +14,11 @@ import { parseStylesXml } from '@dockflow/plugin-document/functions/style-sets/p
 import { resetToStyleSet } from '@dockflow/plugin-document/functions/style-sets/reset-to-style-set';
 import { resolveWithDirect } from '@dockflow/plugin-document/functions/style-sets/resolve-with-direct';
 import { saveAsStyleSet } from '@dockflow/plugin-document/functions/style-sets/save-as-style-set';
-import { DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
+import { type DocumentStyleSet } from '@dockflow/plugin-document/functions/style-sets/style-set-types';
 import { stylesXml } from '@dockflow/plugin-document/functions/style-sets/styles-xml';
 import { visibleStyles } from '@dockflow/plugin-document/functions/style-sets/visible-styles';
 import { withStyleSeparator } from '@dockflow/plugin-document/functions/style-sets/with-style-separator';
-import {
-  DOCUMENT_STYLES,
-  normalizeCustomStyles,
-  styleCatalogue,
-} from '@dockflow/plugin-document/functions/styles';
+import { DOCUMENT_STYLES, normalizeCustomStyles, styleCatalogue } from '@dockflow/plugin-document/functions/styles';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonValueInput } from '../../bounded-json';

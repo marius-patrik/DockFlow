@@ -1,7 +1,7 @@
 import { formatRowsExport, type RowsExportFormat } from '@dockflow/lib/panel-ux/format-rows-export';
 import { wholeTableExportFileName } from '@dockflow/lib/panel-ux/whole-table-export-file-name';
 import type { BlobStore } from '../../blob-store';
-import { Driver } from '../../db-drivers';
+import { type Driver } from '../../db-drivers';
 
 /**
  * One server-side scheduled export (PLAN row 55): page the whole

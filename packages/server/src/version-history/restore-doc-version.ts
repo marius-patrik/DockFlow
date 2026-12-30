@@ -1,7 +1,7 @@
 import { and, desc, eq } from 'drizzle-orm';
 import type { AuditOutboxTx } from '../audit-outbox';
 import { docSnapshots, docUpdates, docVersions } from '../db/doc-log-schema';
-import { appendDocUpdate } from '../doc-log';
+import { appendDocUpdate } from '../append-doc-update';
 
 /**
  * Restore a document version (database.md §10): restore is a new

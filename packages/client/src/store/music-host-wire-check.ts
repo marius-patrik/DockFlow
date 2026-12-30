@@ -2,7 +2,7 @@ import type {
   MusicInputs,
   MusicOutputs,
 } from '@dockflow/plugin-music/components/music-host/music-host-types';
-import { RouterInputs, RouterOutputs } from '@/lib/trpc';
+import { type RouterInputs, type RouterOutputs } from '@/lib/trpc';
 
 /**
  * Wire-shape drift check for the music plugin host (issue #319), kept in

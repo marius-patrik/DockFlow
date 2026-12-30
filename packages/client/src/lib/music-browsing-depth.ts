@@ -22,7 +22,7 @@ export interface BrowsingTrack extends LibraryTrackLike {
   bitrateKbps?: number | null;
 }
 
-const LOSSLESS_FORMATS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'dsf', 'dff', 'wv', 'tta']);
+export const LOSSLESS_FORMATS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'dsf', 'dff', 'wv', 'tta']);
 export function isLosslessTrack(track: BrowsingTrack): boolean {
   return LOSSLESS_FORMATS.has((track.format ?? '').toLowerCase().replace(/^\./, ''));
 }

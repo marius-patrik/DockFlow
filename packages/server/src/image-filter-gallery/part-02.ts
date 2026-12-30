@@ -1,26 +1,8 @@
 /** Part 2 of 2 — split from ../image-filter-gallery.ts; entry re-exports all parts. */
 import { clonePixels, type PixelData, quantizer } from '../image-depth';
 import type { FilterParams } from '../image-filters';
-import { GalleryFilterId } from './part-01';
-import {
-  blendField,
-  boxBlur,
-  cellAverage,
-  cellBorders,
-  clamp01,
-  edgeField,
-  embossGray,
-  lum,
-  mapPixels,
-  noiseField,
-  paperize,
-  posterize,
-  remap,
-  rng,
-  sample,
-  saturate,
-  smear,
-} from './part-01';
+import { type GalleryFilterId } from './part-01';
+import { blendField, boxBlur, cellAverage, cellBorders, clamp01, edgeField, embossGray, lum, mapPixels, noiseField, paperize, posterize, remap, rng, sample, saturate, smear } from './part-01';
 
 export function applyGalleryFilterRaw(
   src: PixelData,

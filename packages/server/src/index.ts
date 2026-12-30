@@ -1,6 +1,5 @@
 import path from 'node:path';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
-import type { HostInfo } from '@dockflow/lib/host-types';
 import { DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
@@ -16,15 +15,8 @@ import { checkDatabase } from './db/index';
 import { runWithRlsContext } from './db/run-with-rls-context';
 import { startDbMaintenance } from './db-maintenance';
 import { collaborationSocketData } from './document-collaboration/collaboration-socket-data';
-import {
-  type DiagramCursorSocketData,
-  diagramCursorHandlers,
-  diagramCursorSocketData,
-} from './diagram-cursors/relay-hub';
-import {
-  type CollaborationSocketData,
-  documentCollaborationHandlers,
-} from './document-collaboration/room-hub';
+import { type DiagramCursorSocketData, diagramCursorHandlers, diagramCursorSocketData } from './diagram-cursors/relay-hub';
+import { type CollaborationSocketData, documentCollaborationHandlers } from './document-collaboration/room-hub';
 import { getAuth } from './get-auth';
 import { getServerConfig } from './get-server-config';
 import { hasHostAccess } from './has-host-access';
@@ -33,7 +25,7 @@ import { effectiveHost } from './hosts/effective-host';
 import { getHostCredential } from './hosts/get-host-credential';
 import { materialiseCredential } from './hosts/materialise-credential';
 import { ownedHostById } from './hosts/owned-host-by-id';
-import { WatchSnapshot } from './hosts/remote-watch';
+import { type WatchSnapshot } from './hosts/remote-watch';
 import { remoteWatchSnapshot } from './hosts/remote-watch-snapshot';
 import { shellQuote } from './hosts/shell-quote';
 import { sshArgs } from './hosts/ssh-args';
@@ -51,7 +43,7 @@ import { builtInOutboxConsumers } from './outbox-consumers';
 import { parseTerminalArgsParam } from './parse-terminal-args-param';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
-import { resolveRequestId } from './request-id';
+import { resolveRequestId, withRequestIdHeader } from './request-id';
 import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
 import { resolveTerminalShell } from './resolve-terminal-shell';
@@ -66,6 +58,8 @@ import { trpcErrorLogLine } from './trpc-error-log';
 import { handleVideoRequest } from './video';
 import { handleWallpaperRequest } from './wallpaper/handle-wallpaper-request';
 import { withCorsHeaders } from './with-cors-headers';
+import { resolveCollabRoute } from './collab-routing/resolve-collab-route';
+import type { HostInfo } from '@dockflow/client/lib/host-types';
 
 const _port = Number(process.env.API_PORT ?? 3001);
 // Fail fast at startup when DATABASE_URL/env is unconfigured; auth and

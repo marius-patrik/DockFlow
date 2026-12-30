@@ -40,6 +40,7 @@ import {
   type RepeatMode,
 } from '@/lib/video-playlist';
 import { chapterStepTarget } from '@/lib/video-playlist-chapter-step-target';
+import { fetchAllKeysetPages } from '../../lib/fetch-all-keyset-pages';
 
 /** Video slice 13 (parity §11 + §14): playlist table (virtualised,
  * column sort, filter, drag-reorder, duplicates, dead-entry clean,

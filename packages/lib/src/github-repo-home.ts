@@ -20,7 +20,7 @@ export interface GeoJsonPreview {
   sampleProperties: Record<string, string> | null;
 }
 
-type Position = [number, number];
+export type Position = [number, number];
 
 function collectGeometry(
   geometry:
@@ -174,7 +174,7 @@ export interface StlPreview {
   format: 'binary' | 'ascii';
 }
 
-type Vec3 = [number, number, number];
+export type Vec3 = [number, number, number];
 
 function stlTriangles(bytes: Uint8Array): { triangles: Vec3[][]; format: 'binary' | 'ascii' } {
   if (bytes.length >= 84) {
@@ -265,7 +265,7 @@ export interface FileSymbol {
   line: number;
 }
 
-const SYMBOL_PATTERNS: Array<{ kind: string; pattern: RegExp }> = [
+export const SYMBOL_PATTERNS: Array<{ kind: string; pattern: RegExp }> = [
   {
     kind: 'class',
     pattern: /^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+([A-Za-z_$][\w$]*)/,

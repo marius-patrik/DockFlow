@@ -8,7 +8,7 @@ import { buildRowsWhere } from './build-rows-where';
 import { checkedValues } from './checked-values';
 import { columnDdl } from './column-ddl';
 import { MAX_QUERY_ROWS, STATEMENT_TIMEOUT_MS } from './driver-limits';
-import { ColumnInput, ColumnMeta, Driver, QueryOptions, QueryOutput, RowsInput } from './driver-types';
+import { type ColumnInput, type ColumnMeta, type Driver, type QueryOptions, type QueryOutput, type RowsInput } from './driver-types';
 import { engineError } from './engine-error';
 import { jsonSafeRow } from './json-safe-row';
 import { pkNames } from './pk-names';

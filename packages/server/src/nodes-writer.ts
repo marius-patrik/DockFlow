@@ -1,5 +1,9 @@
 import type { NodeBackfillKind } from './nodes-backfill';
 import { requireDb } from './require-db';
+import { nodes } from './db/schema';
+import { legacyNodeId } from './legacy-node-id';
+import { allocateNodeSiblingName, liveSiblingNamesLower, lockNodeSiblingScope } from './node-sibling-name';
+import { and, eq, sql } from 'drizzle-orm';
 
 export type Db = ReturnType<typeof requireDb>;
 

@@ -13,7 +13,7 @@ import type { LayoutNode } from './types';
  * Contract: .agents/plans/declarative-layout.md
  */
 
-interface Located {
+export interface Located {
   node: LayoutNode;
   path: string;
   parent: LayoutNode | null;

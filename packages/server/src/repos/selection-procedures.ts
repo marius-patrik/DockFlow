@@ -10,6 +10,9 @@ import { hostProcedure, protectedProcedure } from '../procedure';
 import { readActiveRepoRecord } from '../read-active-repo-record';
 import { resolveRepoRoot } from '../resolve-repo-root';
 import { writeActiveRepo } from '../write-active-repo';
+import { parseGitForEachRef, syncGitRepoMirror } from '../git-repo-mirror';
+import { gitInstanceForRoot } from '../git/git-instance-for-root';
+import { requireDb } from '../require-db';
 
 export const selectionProcedures = {
   active: protectedProcedure.query(async ({ ctx }) => {

@@ -1,5 +1,5 @@
 import type { SheetCalculation } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { CellValue } from './sheet-calc';
+import { type CellValue } from './sheet-calc';
 
 /**
  * Formulas > Calculation (slice 19, .agents/requirements/sheet-calculation.md):

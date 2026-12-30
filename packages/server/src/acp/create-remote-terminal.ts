@@ -1,14 +1,14 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import type { HostInfo } from '@dockflow/lib/host-types';
 import { clampAcpOutputByteLimit } from '../clamp-acp-output-byte-limit';
 import { remotePathExpr } from '../hosts/remote-path-expr';
 import { shellQuote } from '../hosts/shell-quote';
 import { sshArgs } from '../hosts/ssh-args';
 import { userSshHome } from '../hosts/user-ssh-home';
 import { TERMINAL_TIMEOUT_MS } from './acp-constants';
-import { AcpSession, AcpTerminal } from './acp-types';
+import { type AcpSession, type AcpTerminal } from './acp-types';
 import { remoteRel } from './remote-rel';
+import type { HostInfo } from '@dockflow/client/lib/host-types';
 
 export async function createRemoteTerminal(
   session: AcpSession,

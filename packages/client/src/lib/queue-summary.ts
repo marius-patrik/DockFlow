@@ -1,5 +1,5 @@
 import type { MusicQueueState } from './music-queue';
-import { MusicQueueSummary } from '@dockflow/plugin-music/functions/music-queue-depth';
+import { type MusicQueueSummary } from '@dockflow/plugin-music/functions/music-queue-depth';
 import { nextQueueIndex } from './music-queue-next-queue-index';
 import { returnToContextIndex } from './return-to-context-index';
 

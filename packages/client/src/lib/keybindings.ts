@@ -1,4 +1,9 @@
 import type { CommandArgument } from './palette/command-argument';
+import { whenClauseMatches } from './keybinding-when/evaluate-when-clause';
+import { getContextKeys } from './keybinding-when/get-context-keys';
+import { whenClausesAreDisjoint } from './keybinding-when/when-clauses-are-disjoint';
+import { emit } from './notifications-emit';
+import { useSyncExternalStore } from 'react';
 
 export interface KeyCommand {
   id: string;

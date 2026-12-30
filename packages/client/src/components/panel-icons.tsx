@@ -1,38 +1,17 @@
 import { ImagePanelIcon } from '@dockflow/plugin-image/components/ImagePanelIcon';
 import { cn } from 'cn';
-import {
-  Box,
-  CircleAlert,
-  CircuitBoard,
-  Clapperboard,
-  Compass,
-  Database,
-  FilePenLine,
-  FileText,
-  FolderTree,
-  GitBranch,
-  Image,
-  KeyRound,
-  LayoutDashboard,
-  MessageSquare,
-  Music2,
-  PenTool,
-  Presentation,
-  Settings,
-  Table2,
-  Terminal,
-  Workflow,
-} from 'lucide-react';
+import { Box, CircleAlert, CircuitBoard, Clapperboard, Compass, Database, FilePenLine, FileText, FolderTree, GitBranch, Image, KeyRound, LayoutDashboard, MessageSquare, Music2, PenTool, Presentation, Settings, Table2, Terminal, Workflow } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { type IconProps, lazyAnimatedIcon } from '@/components/AnimatedIcon';
+import { type IconProps } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
 import { siGithub } from '@/lib/brand-icons';
 import { codiconName } from '@/lib/icon-pack/codicon-name';
 import { loadCodiconsCss } from '@/lib/icon-pack/load-codicons-css';
-import { iconSizeTokenClass } from '@/lib/icon-size-token';
 import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
-import { PanelId } from '@/lib/layout';
+import { type PanelId } from '@/lib/layout';
 import { opticalIconStrokeWidth } from '@/lib/optical-icon-stroke';
+import { iconSizeTokenClass } from '../lib/icon-size-token-class';
+import { lazyAnimatedIcon } from './lazy-animated-icon';
 
 /**
  * Panel icons honour the icon theme (ui-icons.json layer): pack

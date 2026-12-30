@@ -1,6 +1,6 @@
 import { diffVideoPreferences } from './diff-video-preferences';
 import type { VideoPreferenceValues } from './video-preference-catalogue';
-import { VideoPreferencesExport } from './video-preference-types';
+import { type VideoPreferencesExport } from './video-preference-types';
 
 export function exportVideoPreferences(
   values: VideoPreferenceValues,

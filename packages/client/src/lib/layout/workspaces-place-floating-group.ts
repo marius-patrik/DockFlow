@@ -1,5 +1,5 @@
 import type { WindowRect } from '@/lib/window-manager/window-types';
-import { DockGroup } from './core';
+import { type DockGroup } from './core';
 import { api } from './set-api';
 import { setWindowsMeta, windowsMeta } from './set-windows-meta';
 

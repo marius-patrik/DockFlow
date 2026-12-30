@@ -52,11 +52,11 @@ import {
   type ScriptMutation,
 } from '@dockflow/plugin-pcb/functions/scripting';
 
-const PYTHON = process.env.DOCKFLOW_PYTHON ?? 'python3';
-const RESULT_MARKER = '__DOCKFLOW_RESULT__';
+export const PYTHON = process.env.DOCKFLOW_PYTHON ?? 'python3';
+export const RESULT_MARKER = '__DOCKFLOW_RESULT__';
 
 /** Python harness: pcbnew/dockflow shims + sandbox, then user code. */
-const HARNESS = String.raw`
+export const HARNESS = String.raw`
 import io, json, math, sys, types
 
 payload = json.loads(sys.stdin.read())

@@ -25,7 +25,6 @@ import {
   moveZOrder,
   normalizeObjectArrange,
 } from '@dockflow/client/lib/document/arrange';
-import { dictationLanguages, parseDictation } from '@dockflow/plugin-document/functions/dictation';
 import {
   BUILTIN_PENS,
   DRAWING_WRAPS,
@@ -37,7 +36,6 @@ import {
   PEN_KINDS,
   parseInkMl,
 } from '@dockflow/client/lib/document/draw';
-import { recognizeMath, recognizeText } from '@dockflow/plugin-document/functions/draw-recognition';
 import {
   applyMathAutoCorrect,
   convertEquationFormat,
@@ -116,13 +114,6 @@ import { listMailingRules, runMailingRules } from '@dockflow/plugin-document/fun
 import { updateLabels } from '@dockflow/plugin-document/functions/mailings-update-labels';
 import { analyzeProofing } from '@dockflow/plugin-document/functions/proofing';
 import {
-  canEditRestricted,
-  editableRangesFor,
-  normalizeRestrictEditing,
-  restrictEditingSummary,
-  validateRestrictEditing,
-} from '@dockflow/plugin-document/functions/restrict-editing';
-import {
   applyCommentOp,
   canEdit,
   combineRevisions,
@@ -152,6 +143,15 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure, t } from '../procedure';
 import { pdfProcedures, stylesProcedures, typstProcedures } from './shared';
+import { canEditRestricted } from '@dockflow/plugin-document/functions/can-edit-restricted';
+import { dictationLanguages } from '@dockflow/plugin-document/functions/dictation-languages';
+import { editableRangesFor } from '@dockflow/plugin-document/functions/editable-ranges-for';
+import { normalizeRestrictEditing } from '@dockflow/plugin-document/functions/normalize-restrict-editing';
+import { parseDictation } from '@dockflow/plugin-document/functions/parse-dictation';
+import { recognizeMath } from '@dockflow/plugin-document/functions/recognize-math';
+import { recognizeText } from '@dockflow/plugin-document/functions/recognize-text';
+import { restrictEditingSummary } from '@dockflow/plugin-document/functions/restrict-editing-summary';
+import { validateRestrictEditing } from '@dockflow/plugin-document/functions/validate-restrict-editing';
 
 type MailingsSelection =
   | { kind: 'all' }

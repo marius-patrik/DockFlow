@@ -1,7 +1,7 @@
 import { type OutboxEvent, outboxDeliveries } from './db/audit-schema';
 import { sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
-import { Db, OutboxStore } from './outbox-relay';
+import { type Db, type OutboxStore } from './outbox-relay';
 import { dateOrNull } from './outbox-relay-date-or-null';
 
 function rowToEvent(row: Record<string, unknown>): OutboxEvent {

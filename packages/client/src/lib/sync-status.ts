@@ -5,6 +5,7 @@
  * The sync-status shell element renders it; failures stop being silent.
  */
 import { useSyncExternalStore } from 'react';
+import { emit } from './notifications-emit';
 
 export type SyncState = 'saved' | 'syncing' | 'offline' | 'conflict';
 

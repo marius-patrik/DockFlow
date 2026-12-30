@@ -1,6 +1,6 @@
 import type { nodes } from './db/schema';
 import { legacyNodeId } from './legacy-node-id';
-import { NodeIdentityInput } from './nodes-writer';
+import { type NodeIdentityInput } from './nodes-writer';
 
 /** Pure planning: writer input → the exact node row the upsert writes. */
 export function planNodeIdentity(input: NodeIdentityInput): typeof nodes.$inferInsert {

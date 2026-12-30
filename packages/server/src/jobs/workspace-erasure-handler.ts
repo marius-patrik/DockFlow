@@ -1,10 +1,11 @@
-import { writeAuditAndOutbox } from '../audit-outbox';
 import { nodePermissionCache } from '../node-permissions';
-import { eraseWorkspaceData, workspaceErasureRefusal } from '../workspace-data';
 import { setRlsUserId } from '../workspace-rls';
 import { jobPayloadUuid, jobRequestingUserId } from './job-payload';
 import { JOB_KINDS, type JobHandler } from './job-types';
 import { loadJobWorkspace } from './load-job-workspace';
+import { eraseWorkspaceData } from '../erase-workspace-data';
+import { workspaceErasureRefusal } from '../workspace-erasure-refusal';
+import { writeAuditAndOutbox } from '../write-audit-and-outbox';
 
 /**
  * Async per-workspace erasure (database.md §2): the hard-delete

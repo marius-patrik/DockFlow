@@ -18,12 +18,8 @@ import { positionFile } from '@dockflow/plugin-pcb/functions/position-file';
 import { runDrcFull } from '@dockflow/plugin-pcb/functions/run-drc-full';
 import { runErcFull } from '@dockflow/plugin-pcb/functions/run-erc-full';
 import { runOutputJob } from '@dockflow/plugin-pcb/functions/run-output-job';
-import {
-  parseSchematic,
-  type Schematic,
-  serializeSchematic,
-} from '@dockflow/plugin-pcb/functions/schematic';
-import { CliResult } from './kicad-script-runner';
+import { parseSchematic, type Schematic, serializeSchematic } from '@dockflow/plugin-pcb/functions/schematic';
+import { type CliResult } from './kicad-script-runner';
 
 export function executeCli(input: {
   commandLine: string;

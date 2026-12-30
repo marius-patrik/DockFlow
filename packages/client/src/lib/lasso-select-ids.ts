@@ -1,7 +1,7 @@
 import { isInk } from './is-ink';
 import { pointInPolygon } from './point-in-polygon';
 import type { InkPoint } from '@dockflow/plugin-slide/functions/slide-ink';
-import { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
+import { type SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
 
 /** Lasso: ink shapes whose centre (or any point) falls inside the loop. */
 export function lassoSelectIds(shapes: SlideShape[], loop: InkPoint[]): string[] {

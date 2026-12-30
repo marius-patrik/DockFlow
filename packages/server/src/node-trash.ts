@@ -17,8 +17,13 @@ import {
 } from 'drizzle-orm';
 import { nodePermissionCache } from './node-permissions';
 import { lockNodeSiblingScope } from './node-sibling-name';
-import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';
+import { type NodeBackfillKind } from './nodes-backfill';
 import type { requireDb } from './procedure';
+import { docUpdates, docVersions } from './db/doc-log-schema';
+import { documentStates } from './db/document-schema';
+import { blenderScenes, cadDesigns, diagrams, fileVersions, illustratorDocuments, mediaDerivatives, nodes, presentations, sheetWorkbooks } from './db/schema';
+import { searchChunks } from './db/search-schema';
+import { legacyNodeId } from './legacy-node-id';
 
 /**
  * Node soft delete (database.md §11): `nodes.deleted_at` is the trash
@@ -48,7 +53,7 @@ import type { requireDb } from './procedure';
  * (it counts `doc_versions` among the referencing tables).
  */
 
-type Db = ReturnType<typeof requireDb>;
+export type Db = ReturnType<typeof requireDb>;
 
 export const NODE_TRASH_DEFAULT_RETENTION_DAYS = 30;
 export const NODE_TRASH_PURGE_MAX_BATCH = 1000;
@@ -237,7 +242,7 @@ export interface NodePurgeCascade {
   docUpdates: number;
 }
 
-const EMPTY_CASCADE: NodePurgeCascade = {
+export const EMPTY_CASCADE: NodePurgeCascade = {
   nodes: 0,
   sourceRows: 0,
   searchChunks: 0,
@@ -274,7 +279,7 @@ async function collectSubtreeIds(db: Db, rootIds: readonly string[]): Promise<st
  * maintenance blob GC collects the bytes after its grace period.
  */
 /** Kind source tables: every one is owner-keyed by `user_id` + serial `id`. */
-const SOURCE_TABLES = {
+export const SOURCE_TABLES = {
   document: documentStates,
   diagram: diagrams,
   slide: presentations,
@@ -284,9 +289,9 @@ const SOURCE_TABLES = {
   blender: blenderScenes,
 } as const;
 
-type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
-interface SourceGroup {
+export interface SourceGroup {
   ownerId: string;
   kind: NodeBackfillKind;
   nodeIds: Set<string>;

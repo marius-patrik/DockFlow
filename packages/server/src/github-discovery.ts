@@ -24,14 +24,15 @@ import {
   socialPreviewUploadPlan,
   trendingQuery,
 } from '@dockflow/plugin-forge/functions/github-discovery';
-import { githubCloneUrl } from '@dockflow/plugin-forge/functions/github-enterprise';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { fetchUpstreamStream } from './fetch-upstream';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
 import { getStoredGitHubConnection } from './github-auth';
-import { hostProcedure, protectedProcedure, providerAccessToken } from './procedure';
+import { hostProcedure, protectedProcedure } from './procedure';
 import { WORKSPACE_ROOT } from './workspace-path';
+import { providerAccessToken } from './provider-access-token';
+import { githubCloneUrl } from '@dockflow/client/lib/github-clone-url';
 
 /**
  * GitHub discovery procedures (Repository parity slice 23,

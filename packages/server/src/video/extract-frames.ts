@@ -6,12 +6,12 @@ import { normalizeSnapshotOptions } from '@dockflow/client/lib/normalize-snapsho
 import { planFrameExtraction } from '@dockflow/client/lib/plan-frame-extraction';
 import { snapshotExtension } from '@dockflow/client/lib/snapshot-extension';
 import type { DisplayState } from '@dockflow/client/lib/video-display';
-import { SnapshotOptions } from '@dockflow/client/lib/video-snapshot';
+import { type SnapshotOptions } from '@dockflow/client/lib/video-snapshot';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { saveSnapshotToFolder } from './save-snapshot-to-folder';
 import { CACHE_DIR, FFMPEG, run, type VideoSession } from './session-store';
-import { SnapshotResult } from './snapshot';
+import { type SnapshotResult } from './snapshot';
 import { imageDimensions } from './snapshot-image-dimensions';
 import { snapshotFilterArgs } from './snapshot-snapshot-filter-args';
 import { takeSnapshot } from './take-snapshot';

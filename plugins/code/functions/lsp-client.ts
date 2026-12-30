@@ -17,7 +17,7 @@ import { requestLineReveal } from '@/lib/outline';
 // Primary registry server per Monaco languageId (slice 3 tier-1).
 // When that server is not installed the socket fails and Monaco's
 // built-in workers remain the fallback; lsp.install adds it.
-const LSP_LANGUAGES: Record<string, string> = {
+export const LSP_LANGUAGES: Record<string, string> = {
   typescript: 'typescript',
   typescriptreact: 'typescript',
   javascript: 'typescript',
@@ -39,9 +39,9 @@ const LSP_LANGUAGES: Record<string, string> = {
   markdown: 'marksman',
 };
 
-const clients = new Map<string, Promise<boolean>>();
-const sockets = new Map<string, WebSocket>();
-const connectedServers = new Set<string>();
+export const clients = new Map<string, Promise<boolean>>();
+export const sockets = new Map<string, WebSocket>();
+export const connectedServers = new Set<string>();
 
 /** Whether a language server socket is currently open. */
 export function isLspConnected(serverId: string): boolean {

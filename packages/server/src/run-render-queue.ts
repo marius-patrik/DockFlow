@@ -1,5 +1,5 @@
 import type { CadDesign, CadRecomputeResult, CadRenderScene } from '@dockflow/plugin-cad/functions/cad-types';
-import { CadRenderJob } from './cad-render';
+import { type CadRenderJob } from './cad-render';
 import { renderDesignPng } from './render-design-png';
 
 export async function runRenderQueue(

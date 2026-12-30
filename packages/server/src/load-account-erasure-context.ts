@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { AccountErasureWorkspace } from './account-erasure';
-import { effectiveAccountRole } from './account-role';
-import { configuredOwnerEmail } from './assistant';
+import { configuredOwnerEmail } from './configured-owner-email';
+import { effectiveAccountRole } from './effective-account-role';
 
 /**
  * Everything account erasure planning needs, read inside the caller's

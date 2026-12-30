@@ -7,12 +7,9 @@
  * trash state, version diffs and collaborator access.
  */
 import { normalizeForMatch } from './normalize-for-match';
-import {
-  type ExportableTrack,
-  type PlaylistSortField,
-  playlistStats,
-  sortPlaylistTracks,
-} from '@dockflow/plugin-music/functions/music-playlist-tools';
+import { type ExportableTrack, type PlaylistSortField } from '@dockflow/plugin-music/functions/music-playlist-tools';
+import { playlistStats } from './playlist-stats';
+import { sortPlaylistTracks } from './sort-playlist-tracks';
 
 export type PlaylistVisibility = 'private' | 'public';
 export type CollaboratorRole = 'editor' | 'viewer';
@@ -63,8 +60,8 @@ export const emptyPlaylistDetails: PlaylistDetails = {
   activity: [],
 };
 
-const HISTORY_CAP = 50;
-const ACTIVITY_CAP = 100;
+export const HISTORY_CAP = 50;
+export const ACTIVITY_CAP = 100;
 export const TRASH_RETENTION_DAYS = 30;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

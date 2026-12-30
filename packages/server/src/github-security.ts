@@ -4,19 +4,16 @@ import {
   dependabotFixBranchName,
   dependabotFixPrText,
 } from '@dockflow/plugin-forge/functions/github-dependabot-fix';
-import {
-  DEPENDABOT_CONFIG_PATH,
-  mapBypassRequest,
-  parseCweIds,
-  parseSbom,
-  SECURITY_POLICY_PATHS,
-  summariseDependencyChanges,
-  validateDependabotConfig,
-} from '@dockflow/plugin-forge/functions/github-security';
+import { DEPENDABOT_CONFIG_PATH, SECURITY_POLICY_PATHS } from '@dockflow/plugin-forge/functions/github-security';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
+import { mapBypassRequest } from '@dockflow/client/lib/map-bypass-request';
+import { parseCweIds } from '@dockflow/client/lib/parse-cwe-ids';
+import { parseSbom } from '@dockflow/client/lib/parse-sbom';
+import { summariseDependencyChanges } from '@dockflow/client/lib/summarise-dependency-changes';
+import { validateDependabotConfig } from '@dockflow/client/lib/validate-dependabot-config';
 
 /**
  * GitHub security surfaces (parity slice 12, .agents/requirements/github.md §15;

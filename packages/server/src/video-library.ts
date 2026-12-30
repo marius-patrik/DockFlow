@@ -20,6 +20,9 @@ import { hostProcedure, protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
 import { syncVideoPlaylistItems } from './video/sync-video-playlist-items';
+import { planPlaylistMove } from './playlist-order/plan-playlist-move';
+import { requireTupleCursor } from './require-keyset-cursor';
+import { sortedKeysetPage } from './sorted-keyset-page';
 
 /** Video slice 3: library scan, playlists (manual + smart + M3U),
  * watch state, bookmarks. Auto-MCP via video.* (ADR-0028). */

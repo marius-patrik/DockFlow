@@ -1,5 +1,5 @@
 import type { ConnectionConfig } from '../db-drivers';
-import { ConnectionRow } from './connection-row';
+import { type ConnectionRow } from './connection-row';
 
 export function publicConnection(row: ConnectionRow) {
   return {

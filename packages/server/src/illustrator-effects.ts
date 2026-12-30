@@ -33,6 +33,7 @@ import type { WarpBrushTool } from '@dockflow/plugin-vector/functions/illustrato
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
+import { blendReleaseAvailability, releaseBlend } from '@dockflow/plugin-vector/functions/illustrator/blend-release';
 
 /**
  * Illustrator slice-6 procedures (parity §14/§17): live effects,

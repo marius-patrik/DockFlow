@@ -80,15 +80,7 @@ import {
 } from '@dockflow/client/lib/document/picture-format';
 import { collectAllCrossReferenceTargets } from '@dockflow/plugin-document/functions/references';
 import { normalizeProtect } from '@dockflow/client/lib/document/review';
-import {
-  ICON_CATALOGUE,
-  normalizeDocumentShape,
-  SHAPE_CATALOGUE,
-  SHAPE_CATEGORIES,
-  SHAPE_STYLES,
-  searchIcons,
-  shapeSvg,
-} from '@dockflow/plugin-document/functions/shapes';
+import { ICON_CATALOGUE, SHAPE_CATALOGUE, SHAPE_CATEGORIES, SHAPE_STYLES, searchIcons } from '@dockflow/plugin-document/functions/shapes';
 import {
   normalizeSmartArt,
   SMARTART_CATEGORIES,
@@ -137,7 +129,10 @@ import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
 import { preparePicture } from '../document-picture';
 import { hostProcedure, protectedProcedure, t } from '../procedure';
-import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
+import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
+import { resolveWorkspacePath } from '../resolve-workspace-path';
+import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/normalize-document-shape';
+import { shapeSvg } from '@dockflow/plugin-document/functions/shape-svg';
 
 export const documentProceduresPart02 = {
   /** Content controls (.agents/requirements/document-content-controls.md); pure. */

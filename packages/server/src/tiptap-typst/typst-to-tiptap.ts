@@ -6,8 +6,8 @@ import {
   normalizeCustomStyles,
   styleCatalogue,
 } from '@dockflow/plugin-document/functions/styles';
-import { setActiveCatalogue } from './active-catalogue';
 import { parseTypstDocument } from './parse-typst-document';
+import { setActiveCatalogue } from './set-active-catalogue';
 
 export function typstToTiptap(source: string): {
   doc: TiptapNode;

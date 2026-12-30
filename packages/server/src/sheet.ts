@@ -76,6 +76,10 @@ import { trashNodeIdentity } from './trash-node-identity';
 import { trashedNodeSourceIds } from './trashed-node-source-ids';
 import { workbookFromTemplate } from './workbook-from-template';
 import { workbookToDelimited } from './workbook-to-delimited';
+import { decodeCreatorCursor } from './decode-creator-cursor';
+import { type SheetWorkbookLike, syncSheetSubtype } from './node-subtypes';
+import { ensurePersonalWorkspaceId } from './personal-workspace';
+import { replaceSearchChunks } from './replace-search-chunks';
 
 const nameInput = z.string().trim().min(1).max(300);
 

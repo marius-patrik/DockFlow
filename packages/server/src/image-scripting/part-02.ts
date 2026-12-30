@@ -4,32 +4,12 @@ import type {
   AutomationStep,
   PluginManifest,
 } from '@dockflow/plugin-image/functions/image-automation';
-import {
-  missingPermissions,
-  SCRIPT_API_VERSION,
-} from '@dockflow/plugin-image/functions/image-scripting';
+import { missingPermissions, SCRIPT_API_VERSION } from '@dockflow/plugin-image/functions/image-scripting';
 import sharp from 'sharp';
 import { applyAutomationStep } from '../image-automation';
-import {
-  blankLayer,
-  createDocument,
-  type ImageDocument,
-  type ImageLayer,
-  newId,
-  resizeCanvas,
-  selectionMask,
-} from '../image-core';
-import { ApplyState, ScriptExtras, ScriptOp, ScriptResult } from './part-01';
-import {
-  BOOTSTRAP,
-  clamp,
-  layerByName,
-  morphSelection,
-  paintSelection,
-  parseColor,
-  scriptDocumentSummary,
-  str,
-} from './part-01';
+import { blankLayer, createDocument, type ImageDocument, type ImageLayer, newId, resizeCanvas, selectionMask } from '../image-core';
+import { type ApplyState, type ScriptExtras, type ScriptOp, type ScriptResult } from './part-01';
+import { BOOTSTRAP, clamp, layerByName, morphSelection, paintSelection, parseColor, scriptDocumentSummary, str } from './part-01';
 
 export async function applyScriptOp(
   doc: ImageDocument,

@@ -1,4 +1,3 @@
-import { parseSocialPrivacy, topArtists } from '@dockflow/plugin-music/functions/music-social';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, or } from 'drizzle-orm';
 import { z } from 'zod';
@@ -15,6 +14,10 @@ import { requireDb } from '../require-db';
 import { blockedPair } from './blocked-pair';
 import { privacyOf } from './privacy-of';
 import { publicShare } from './public-share';
+import { requireTupleCursor } from '../require-keyset-cursor';
+import { sortedKeysetPage } from '../sorted-keyset-page';
+import { parseSocialPrivacy } from '@dockflow/client/lib/parse-social-privacy';
+import { topArtists } from '@dockflow/client/lib/top-artists';
 
 const privacyInput = z.object({
   profilePublic: z.boolean(),

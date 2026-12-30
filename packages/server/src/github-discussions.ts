@@ -1,10 +1,8 @@
-import {
-  DISCUSSION_REACTIONS,
-  labelDiff,
-} from '@dockflow/plugin-forge/functions/github-discussion';
+import { DISCUSSION_REACTIONS } from '@dockflow/plugin-forge/functions/github-discussion';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
+import { labelDiff } from '@dockflow/client/lib/label-diff';
 
 /**
  * Discussion depth (slice 42): labels, reactions, upvotes, poll votes,

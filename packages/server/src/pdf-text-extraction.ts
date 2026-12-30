@@ -1,3 +1,4 @@
+import { type ExtractedPdfPage } from '@dockflow/client/lib/document-types';
 export type { ExtractedPdfPage } from '@dockflow/client/lib/document-types';
 
 export type { ExtractedPdfPage };
@@ -9,7 +10,7 @@ export type { ExtractedPdfPage };
  * highlighting stay client-side in packages/client/src/lib/pdf-engine.ts.
  */
 
-interface TextItemLike {
+export interface TextItemLike {
   str: string;
   transform: number[];
   width: number;

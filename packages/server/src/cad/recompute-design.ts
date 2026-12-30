@@ -5,7 +5,7 @@ import { hasAssembly } from '../has-assembly';
 import { kernelUnavailableResult } from '../kernel-unavailable-result';
 import { kernel } from './kernel';
 import { prepareDesign } from './prepare-design';
-import { PreparedDesign } from './shared';
+import { type PreparedDesign } from './shared';
 
 export async function recomputeDesign(
   userId: string,

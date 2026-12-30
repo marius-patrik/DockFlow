@@ -1,6 +1,6 @@
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
 import { isKnownFont } from './is-known-font';
-import { MissingFont } from '@dockflow/plugin-slide/functions/slide-font';
+import { type MissingFont } from '@dockflow/plugin-slide/functions/slide-font';
 import { substituteFont } from './substitute-font';
 
 /** Fonts used by the deck that the catalogue cannot render exactly. */

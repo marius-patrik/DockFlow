@@ -7,10 +7,11 @@ import {
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
-import { pushMru } from '@/lib/mru-tabs';
-import { keepPreviewOpen } from '@/lib/preview-tabs';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
+import { keepPreviewOpen } from '../lib/keep-preview-open';
+import { pushMru } from '../lib/push-mru';
+import { toggleReadonlyPath } from '../lib/toggle-readonly-path';
 
 /** Where the secondary panel area (Dockview edge group) sits. */
 export type SecondaryPanelLocation = 'bottom' | 'right' | 'left' | 'top';

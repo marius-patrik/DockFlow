@@ -117,7 +117,7 @@ export const BROWSER_BLOCKED_HOSTNAMES: readonly string[] = [
   'bat.bing.com',
 ];
 
-const ALL_BLOCKED: readonly string[] = [...BROWSER_BLOCKED_DOMAINS, ...BROWSER_BLOCKED_HOSTNAMES];
+export const ALL_BLOCKED: readonly string[] = [...BROWSER_BLOCKED_DOMAINS, ...BROWSER_BLOCKED_HOSTNAMES];
 
 /** True when `hostname` is a blocked domain or a subdomain of one. */
 export function isBlockedHostname(hostname: string, extra: readonly string[] = []): boolean {

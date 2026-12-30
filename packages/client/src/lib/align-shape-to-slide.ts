@@ -1,5 +1,5 @@
 import type { SlideDeck, SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-import { AlignMode } from '@dockflow/plugin-slide/functions/slide-operations';
+import { type AlignMode } from '@dockflow/plugin-slide/functions/slide-operations';
 
 /** Align one shape against the slide (PowerPoint Align relative to slide). */
 export function alignShapeToSlide(

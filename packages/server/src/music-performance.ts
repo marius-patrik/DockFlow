@@ -27,6 +27,9 @@ import { STAGING_DIR } from './music/music-store-constants';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
 import { resolveWorkspacePath } from './resolve-workspace-path';
+import { musicTracks } from './db/schema';
+import { decodeMusicLibraryCursor } from './decode-music-library-cursor';
+import { musicLibraryKeysetPage } from './music-library-keyset-page';
 
 const ARTWORK_CACHE_DIR = path.join(process.cwd(), 'data', 'music', 'artwork-cache');
 

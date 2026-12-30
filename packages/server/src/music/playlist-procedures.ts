@@ -19,6 +19,8 @@ import { ownedTrackIds } from './owned-track-ids';
 import { resolvedPlaylistTrackIds } from './resolved-playlist-track-ids';
 import { smartRulesInput } from './smart-rules-input';
 import { syncMusicPlaylistItems } from './sync-music-playlist-items';
+import { musicPlaylistsKeysetPage } from '../music-playlists-keyset-page';
+import { planPlaylistMove } from '../playlist-order/plan-playlist-move';
 
 /** Manual + smart playlist procedures. */
 export const musicPlaylistProcedures = {

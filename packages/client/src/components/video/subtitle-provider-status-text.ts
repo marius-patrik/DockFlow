@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next';
-import { ProviderConfigStatus } from '@/lib/video-subtitles/part-02';
+import { type ProviderConfigStatus } from '@/lib/video-subtitles/part-02';
 
 export function subtitleProviderStatusText(
   t: TFunction,

@@ -1,6 +1,6 @@
 import type { OutboxEvent } from './db/audit-schema';
 import { getDb } from './db';
-import { AuditOutboxTx } from './audit-outbox';
+import { type AuditOutboxTx } from './audit-outbox';
 import { outboxDeliveries, outboxEvents } from './db/audit-schema';
 import { createDirectClient } from './db/create-direct-client';
 import { withSystemActor, withWorkspace } from './workspace-rls';

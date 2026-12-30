@@ -4,45 +4,38 @@ import { formatValue } from '@dockflow/plugin-database/functions/format-value';
 import Editor from '@monaco-editor/react';
 import { useMutation } from '@tanstack/react-query';
 import { flexRender } from '@tanstack/react-table';
-import {
-  getCoreRowModel,
-  type LegacyColumnDef,
-  useLegacyTable,
-} from '@tanstack/react-table/legacy';
+import { getCoreRowModel, type LegacyColumnDef, useLegacyTable } from '@tanstack/react-table/legacy';
 import { TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Play } from '@/components/AnimatedIcon';
-import { PanelEmpty, PanelError } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import i18n from '@/i18n';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
 import { formatCount } from '@dockflow/lib/number-format/format-count';
 import { classifySqlRisk } from '@dockflow/lib/panel-ux/classify-sql-risk';
 import { explainPlanSql } from '@dockflow/lib/panel-ux/explain-plan-sql';
 import { type ExplainPlanNode, parseExplainPlan } from '@dockflow/lib/panel-ux/parse-explain-plan';
-import { loadQueryHistoryStore, saveQueryHistoryStore } from '@dockflow/lib/panel-ux/query-history-storage';
-import { QueryHistoryStore } from '@dockflow/lib/panel-ux/query-history-types';
+import { type QueryHistoryStore } from '@dockflow/lib/panel-ux/query-history-types';
 import { recordQueryRun } from '@dockflow/lib/panel-ux/record-query-run';
 import { removeSavedQuery } from '@dockflow/lib/panel-ux/remove-saved-query';
 import { savedQueryName } from '@dockflow/lib/panel-ux/saved-query-name';
 import { sqlRowCountPreview } from '@dockflow/lib/panel-ux/sql-row-count-preview';
 import { upsertSavedQuery } from '@dockflow/lib/panel-ux/upsert-saved-query';
-import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { ExplainPlanView } from './explain-plan-view';
 import { useInvalidateDb } from './use-invalidate-db';
+import { confirmDestructiveEnabled } from '../../lib/confirm-destructive-enabled';
+import { registerMonacoClipboard } from '../../lib/register-monaco-clipboard';
+import { useMonacoOptions } from '../../lib/use-monaco-options';
+import { useMonacoTheme } from '../../lib/use-monaco-theme';
+import { useToolbarContributions } from '../../lib/use-toolbar-contributions';
+import { PanelEmpty } from '../panel-empty';
+import { PanelError } from '../panel-error';
+import { loadQueryHistoryStore } from '@dockflow/lib/panel-ux/load-query-history-store';
+import { saveQueryHistoryStore } from '@dockflow/lib/panel-ux/save-query-history-store';
 
 interface QueryResult {
   columns: string[];

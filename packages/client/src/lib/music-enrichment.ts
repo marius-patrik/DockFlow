@@ -53,7 +53,7 @@ export type ReleaseVariantKind =
   | 'live'
   | 'acoustic';
 
-const VARIANT_PATTERNS: { kind: ReleaseVariantKind; pattern: RegExp }[] = [
+export const VARIANT_PATTERNS: { kind: ReleaseVariantKind; pattern: RegExp }[] = [
   { kind: 'deluxe', pattern: /\bdeluxe\b/i },
   { kind: 'remaster', pattern: /\bremaster(?:ed)?\b/i },
   { kind: 'expanded', pattern: /\bexpanded\b/i },
@@ -201,7 +201,7 @@ export interface MbArtist {
   score: number;
 }
 
-interface MbArtistJson {
+export interface MbArtistJson {
   id?: string | undefined;
   name?: string | undefined;
   'sort-name'?: string;

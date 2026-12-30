@@ -1,4 +1,5 @@
-import { type MusicPlaybackRequest, musicShellState } from './music-shell';
+import { type MusicPlaybackRequest } from './music-shell';
+import { musicShellState } from '@dockflow/plugin-music/functions/music-shell';
 
 /** Panel registers its playback handler; drains any pending request. */
 export function registerMusicPlaybackHandler(

@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { redactAuditValue } from '../audit-outbox';
 import { notifyPayload } from '../notify-payload';
 import type { EnqueueJobInput, JobsExecutor } from './job-types';
+import { redactAuditValue } from '../redact-audit-value';
 
 /**
  * Enqueue one background job. Callable on the pool or inside the

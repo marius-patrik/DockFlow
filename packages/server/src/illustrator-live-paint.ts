@@ -15,8 +15,8 @@ import {
 import { normalizeDocument, type Paint } from '@dockflow/plugin-vector/functions/illustrator/model';
 import type { ClipperLike } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 import { z } from 'zod';
-import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 
 /**
  * Illustrator slice-15 procedures (parity §3 remainder): Shape Builder,

@@ -24,6 +24,9 @@ import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 import { requireDb } from './require-db';
+import { planRelayStream } from '@dockflow/client/lib/music-relay';
+import { planTagWriteback } from '@dockflow/plugin-music/functions/music-tag-writeback';
+import { planTransientTranscode } from '@dockflow/plugin-music/functions/music-transient-transcode';
 
 /**
  * Music library residency (slice 34, contract

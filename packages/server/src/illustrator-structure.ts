@@ -44,6 +44,8 @@ import { visibleArtboards } from '@dockflow/plugin-vector/functions/illustrator/
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './json-object-within-bytes';
 import { protectedProcedure } from './procedure';
+import { arrangeAvailability, arrangeSelection } from '@dockflow/plugin-vector/functions/illustrator/arrange-selection';
+import { applyArtboardResize, artboardResizeHandles, artboardResizeReadout } from '@dockflow/plugin-vector/functions/illustrator/artboard-resize';
 
 /**
  * Illustrator slice-10 procedures (parity §2 artboards, §13 layers):

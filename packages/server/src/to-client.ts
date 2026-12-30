@@ -1,5 +1,5 @@
 import type { blenderScenes } from './db/schema';
-import { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
+import { type BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
 
 export function toClient(row: typeof blenderScenes.$inferSelect) {
   return {

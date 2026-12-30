@@ -2,7 +2,7 @@ import type { Session } from '../auth';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { PayloadTooLargeError, readBodyWithCap } from '../read-body-with-cap';
 import { ASSET_FILES } from './browser-assets';
-import { BrowserSocketData } from './browser-socket-data';
+import { type BrowserSocketData } from './browser-socket-data';
 import { fetchErrorStatus } from './fetch-error-status';
 import { frameFetchResult } from './frame-fetch-result';
 import { resolveAssetPath } from './resolve-asset-path';

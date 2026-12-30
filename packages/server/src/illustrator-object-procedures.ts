@@ -31,6 +31,9 @@ import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { documentInput, nameInput } from './illustrator-inputs';
 import { protectedProcedure } from './procedure';
+import { expandArtworkPlan } from '@dockflow/plugin-vector/functions/illustrator/expand-artwork';
+import { applyRasterize, planRasterize } from '@dockflow/plugin-vector/functions/illustrator/rasterize-object';
+import { unusedBrushIds } from '@dockflow/plugin-vector/functions/illustrator/unused-brush-ids';
 /** Illustrator brush, symbol, mask and transparency procedures
  * (see illustrator.ts for the combined router). */
 export const illustratorObjectProcedures = {

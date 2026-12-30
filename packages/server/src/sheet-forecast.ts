@@ -6,7 +6,7 @@ import {
   sheetChartSchema,
 } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
-import { parseSheetRef } from './sheet-what-if';
+import { parseSheetRef } from './parse-sheet-ref';
 
 /**
  * Data > Forecast (slice 21, .agents/requirements/sheet-forecast.md): additive

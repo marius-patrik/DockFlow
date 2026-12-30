@@ -1,5 +1,5 @@
 import type { CadRecomputeResult } from '@dockflow/plugin-cad/functions/cad-types';
-import { PreparedDesign } from './shared';
+import { type PreparedDesign } from './shared';
 
 /** Merge history warnings / rolled-back / warning states into a result. */
 export function withHistoryStates(

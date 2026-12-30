@@ -12,11 +12,14 @@ import { Button } from '@/components/ui/button';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { disambiguatedTabLabel } from '@/lib/disambiguated-tab-label';
-import { PanelId } from '@/lib/layout';
+import { type PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
-import { getSettingsValues, useSetting } from '@/lib/settings';
-import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
 import { useAppStore } from '@/store/app-store';
+import { getSettingsValues } from '../lib/get-settings-values';
+import { shouldCloseOnMiddleClick } from '../lib/should-close-on-middle-click';
+import { useSetting } from '../lib/use-setting';
+import { panelIconId } from '@dockflow/lib/panel-ux/panel-icon-id';
+import { tabHoverPreview } from '@dockflow/lib/panel-ux/tab-hover-preview';
 
 /**
  * Custom Dockview tab renderer for every panel: panel icon (or file icon for

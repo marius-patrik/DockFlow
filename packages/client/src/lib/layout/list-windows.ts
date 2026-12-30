@@ -1,11 +1,11 @@
 import { normalizeStackingOrder } from '@/lib/window-manager/normalize-stacking-order';
 import { stackingPosition } from '@/lib/window-manager/stacking-position';
 import type { WindowMode } from '@/lib/window-manager/window-types';
-import { DockGroup } from './core';
+import { type DockGroup } from './core';
 import { groupRect } from './group-rect';
 import { api } from './set-api';
 import { windowsMeta } from './set-windows-meta';
-import { WindowInfo } from './windows';
+import { type WindowInfo } from './windows';
 import { floatingWindowKeys } from './windows-floating-window-keys';
 
 function groupMode(group: DockGroup): WindowMode {

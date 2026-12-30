@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { cadProjects, nodes } from './db/schema';
-import { legacyNodeId } from './nodes-backfill';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
 import type { requireDb } from './procedure';
+import { legacyNodeId } from './legacy-node-id';
 
 /**
  * CAD subtype sync (database.md §1, PLAN row 17): every CAD save

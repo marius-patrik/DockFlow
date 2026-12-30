@@ -8,9 +8,9 @@ import type {
 } from '@dockflow/plugin-pcb/components/pcb-host/pcb-host-types';
 import { registerPcbHost } from '@dockflow/plugin-pcb/components/pcb-host/register-pcb-host';
 import { useMemo } from 'react';
-import { PanelEmpty } from '@/components/PanelStates';
 import { useSession } from '@/lib/auth-client';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
+import { PanelEmpty } from '../components/panel-empty';
 import './register-shell-host';
 
 /**

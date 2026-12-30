@@ -26,6 +26,9 @@ import { readUserSettings } from './settings-rows/read-user-settings';
 import { readWorkspaceSettings } from './settings-rows/read-workspace-settings';
 import { writeUserSettings } from './settings-rows/write-user-settings';
 import { writeWorkspaceSettings } from './settings-rows/write-workspace-settings';
+import { workspaceMembers } from './db/workspace-schema';
+import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
+import { clearIgnoredExtensionUpdate, ignoreExtensionUpdate, planExtensionUpdates } from '@dockflow/client/lib/vscode-extension-updates';
 
 const MAX_SETTINGS_BYTES = 256 * 1024;
 

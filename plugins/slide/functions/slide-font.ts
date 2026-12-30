@@ -62,7 +62,7 @@ export const FONT_CATALOGUE = [
 ] as const;
 
 /** Substitute used when a deck font is outside the catalogue. */
-const FONT_SUBSTITUTES: Record<string, string> = {
+export const FONT_SUBSTITUTES: Record<string, string> = {
   'calibri light': 'Calibri',
   helvetica: 'Arial',
   futura: 'Century Gothic',

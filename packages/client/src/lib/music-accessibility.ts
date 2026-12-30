@@ -29,7 +29,7 @@ export const DEFAULT_ACCESSIBILITY_PREFS: MusicAccessibilityPrefs = {
   captionsEnabled: true,
 };
 
-const PALETTE_IDS: MusicPaletteId[] = [
+export const PALETTE_IDS: MusicPaletteId[] = [
   'artwork',
   'accent',
   'okabe-ito',
@@ -224,7 +224,7 @@ export type MusicVoiceCommand =
   | { kind: 'whats-playing' }
   | { kind: 'play-query'; query: string };
 
-const VOICE_EXACT: Record<string, MusicVoiceCommand> = {};
+export const VOICE_EXACT: Record<string, MusicVoiceCommand> = {};
 function voiceWords(words: string[], command: MusicVoiceCommand) {
   for (const word of words) VOICE_EXACT[foldDiacritics(word)] = command;
 }
@@ -322,7 +322,7 @@ export interface CaptionCue {
 
 export type CaptionFormat = 'vtt' | 'srt' | 'json' | 'plain';
 
-const MAX_CUES = 5000;
+export const MAX_CUES = 5000;
 
 function stripCaptionMarkup(text: string): string {
   return text

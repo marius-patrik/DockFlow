@@ -1,6 +1,6 @@
 import type { nodes } from './db/schema';
 import { legacyNodeId } from './legacy-node-id';
-import { NodeBackfillSource } from './nodes-backfill';
+import { type NodeBackfillSource } from './nodes-backfill';
 
 /** Pure planning: source rows → node inserts (deduped by node id). */
 export function planNodeBackfill(sources: readonly NodeBackfillSource[]) {

@@ -2,7 +2,7 @@ import { docSnapshots, docUpdates } from './db/doc-log-schema';
 import { and, eq, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
 import { docPlaintextProjection } from './doc-plaintext-projection';
-import { DocCompactionResult, DocSnapshotPolicy } from './doc-snapshot';
+import { type DocCompactionResult, type DocSnapshotPolicy } from './doc-snapshot';
 import { latestDocSnapshot } from './doc-snapshot-latest-doc-snapshot';
 import { tailStats } from './doc-snapshot-tail-stats';
 import { shouldCompactDoc } from './should-compact-doc';

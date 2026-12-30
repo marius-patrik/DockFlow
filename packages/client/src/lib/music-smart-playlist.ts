@@ -72,8 +72,8 @@ export interface SmartTrackLike extends LibraryTrackLike {
   lastPlayedAt?: string | Date | null;
 }
 
-const LOSSLESS_FORMATS = new Set(['flac', 'wav', 'wave', 'aiff', 'aif', 'alac', 'ape', 'wv']);
-const DAY_MS = 86_400_000;
+export const LOSSLESS_FORMATS = new Set(['flac', 'wav', 'wave', 'aiff', 'aif', 'alac', 'ape', 'wv']);
+export const DAY_MS = 86_400_000;
 
 export function isLosslessFormat(format: string | null | undefined): boolean {
   if (!format) return false;

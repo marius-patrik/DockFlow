@@ -1,3 +1,4 @@
+import type { ParticleOperator, ParticleOperatorOptions } from '@dockflow/plugin-3d/functions/particles/particle-operator-types';
 /** Particles & Hair engine (slice 28, parity §10). Pure +
  * deterministic: server evaluation is authoritative, the client runs
  * the same code as viewport echo. Contract:

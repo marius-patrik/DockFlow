@@ -1,8 +1,8 @@
-import type { HostInfo } from '@dockflow/lib/host-types';
 import { remotePathExpr } from '../hosts/remote-workspace';
 import { runOnHost } from '../hosts/run-on-host';
-import { LanguageServerDefinition } from './registry';
-import { ResolvedServerCommand } from './resolve-server-command';
+import { type LanguageServerDefinition } from './registry';
+import { type ResolvedServerCommand } from './resolve-server-command';
+import type { HostInfo } from '@dockflow/client/lib/host-types';
 
 /**
  * Remote workspace + server resolution (.agents/plans/lsp.md slice 4).

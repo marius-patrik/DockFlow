@@ -1,6 +1,6 @@
-import { waveformPeaks } from '@dockflow/plugin-music/functions/music-visualizer';
 import type { DerivativeProducer } from './media-derivative-handler';
 import { runFfmpegPipe } from './run-ffmpeg-pipe';
+import { waveformPeaks } from '@dockflow/client/lib/waveform-peaks';
 
 /**
  * Audio waveform derivative (database.md §9): recipe v1 decodes the

@@ -1,5 +1,5 @@
 import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { GrayscaleSetting } from '@dockflow/plugin-slide/functions/slide-view';
+import { type GrayscaleSetting } from '@dockflow/plugin-slide/functions/slide-view';
 
 export function setShapeGrayscale(
   deck: SlideDeck,

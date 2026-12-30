@@ -14,7 +14,9 @@ import { liveWorkspaceRole } from './live-workspace-role';
 import { mcpActor } from './mcp-actor';
 import { mcpScopeDenial } from './mcp-scope-denial';
 import { type McpWorkspaceSession, mcpWorkspaceDenial } from './mcp-workspace-denial';
-import { McpCallResult, McpToolDefinition } from './types';
+import { type McpCallResult, type McpToolDefinition } from './types';
+import { getDb } from '../db';
+import { ensurePersonalWorkspaceId } from '../personal-workspace';
 
 const MAX_RESULT_BYTES = 256 * 1024;
 

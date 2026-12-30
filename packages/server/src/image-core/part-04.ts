@@ -1,17 +1,10 @@
 import sharp from 'sharp';
-import {
-  encodeDepth16,
-  encodedToolPixels,
-  loadLayerPixels,
-  masterFields,
-  masterPixels,
-  resampleFloatRgba,
-} from '../image-depth';
+import { encodeDepth16, encodedToolPixels, loadLayerPixels, masterFields, masterPixels, resampleFloatRgba } from '../image-depth';
 import { type ExrCompression, encodeExrRgba, encodeRadianceHdr } from '../image-exr-hdr';
 import { floatTiff } from '../image-hdr';
 import type { ImageDocument, ImageLayer } from './part-01';
 import { newId } from './part-01';
-import { Rgb } from './part-03';
+import { type Rgb } from './part-03';
 import { compositeFloatLayers, exportPng, pngOf, rawOf, selectionAlpha } from './part-03';
 
 export async function sampleColor(

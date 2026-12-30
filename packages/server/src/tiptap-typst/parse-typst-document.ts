@@ -1,19 +1,17 @@
 import type { TiptapNode } from '@dockflow/lib/document-types';
-import {
-  isDefaultArrange,
-  normalizeObjectArrange,
-} from '@dockflow/plugin-document/functions/arrange';
-import { normalizeChart } from '@dockflow/plugin-document/functions/chart';
-import { normalizeDocumentDrawing } from '@dockflow/plugin-document/functions/draw';
-import { coverTemplate } from '@dockflow/plugin-document/functions/insert-pages';
 import { normalizeTextObject } from '@dockflow/plugin-document/functions/insert-text';
-import { listFormatFromTypstSet } from '@dockflow/plugin-document/functions/list-format';
-import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/shapes';
 import { normalizeSmartArt } from '@dockflow/plugin-document/functions/smartart';
 import { listNodeFromLines } from './list-node-from-lines';
 import { paragraphNode } from './paragraph-node';
 import { parseTypstInlines } from './parse-typst-inlines';
 import { unwrapParagraphFormat } from './unwrap-paragraph-format';
+import { coverTemplate } from '@dockflow/plugin-document/functions/cover-template';
+import { isDefaultArrange } from '@dockflow/plugin-document/functions/is-default-arrange';
+import { listFormatFromTypstSet } from '@dockflow/plugin-document/functions/list-format-from-typst-set';
+import { normalizeChart } from '@dockflow/plugin-document/functions/normalize-chart';
+import { normalizeDocumentDrawing } from '@dockflow/plugin-document/functions/normalize-document-drawing';
+import { normalizeDocumentShape } from '@dockflow/plugin-document/functions/normalize-document-shape';
+import { normalizeObjectArrange } from '@dockflow/plugin-document/functions/normalize-object-arrange';
 
 export function parseTypstDocument(source: string): { doc: TiptapNode; unsupported: string[] } {
   const unsupported = new Set<string>();

@@ -1,8 +1,8 @@
 import { applyCellFormat } from './apply-cell-format';
 import { parseA1Range } from './parse-a1-range';
 import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
-import { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
-import { TableStyleOptions } from '@dockflow/plugin-sheet/functions/sheet-styles';
+import { type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { type TableStyleOptions } from '@dockflow/plugin-sheet/functions/sheet-styles';
 import { clone } from './sheet-styles-clone';
 import { sameName } from './sheet-styles-same-name';
 import { tableStyleCatalogue } from './table-style-catalogue';

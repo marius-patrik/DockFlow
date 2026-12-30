@@ -126,7 +126,7 @@ export const STOCK_VIDEO_CATEGORIES = [
   'Travel',
 ];
 
-const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function searchStockVideos(query: string): { category: string; status: string }[] {
   const q = fold(query.trim());

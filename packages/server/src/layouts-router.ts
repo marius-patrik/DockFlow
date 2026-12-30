@@ -5,9 +5,10 @@ import { canonicalJson } from '@dockflow/client/lib/save-queue/canonical-json';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { jsonObjectInput, jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectInput } from './bounded-json';
 import { readValidatedPayload } from './db/read-validated-payload';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { jsonObjectWithinBytes } from './json-object-within-bytes';
 
 const MAX_LAYOUT_BYTES = 512 * 1024;
 const layoutNameInput = z.string().trim().min(1).max(120);

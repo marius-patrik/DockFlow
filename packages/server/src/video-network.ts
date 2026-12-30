@@ -13,8 +13,16 @@ import { assertStreamUrlAllowed } from './assert-stream-url-allowed';
 import { fetchGuardedText } from './fetch-guarded-text';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { PayloadTooLargeError } from './read-body-with-cap';
-import { assertUpstreamUrlAllowed, isAlwaysBlockedIp, isLoopbackIp } from './upstream-url';
-import { resolveWorkspacePath } from './workspace-path';
+import { assertUpstreamUrlAllowed } from './assert-upstream-url-allowed';
+import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
+import { isAlwaysBlockedIp } from './is-always-blocked-ip';
+import { isLoopbackIp } from './is-loopback-ip';
+import { resolveWorkspacePath } from './resolve-workspace-path';
+import { parseM3uPlaylist } from '@dockflow/client/lib/parse-m3u-playlist';
+import { parsePlsPlaylist } from '@dockflow/client/lib/parse-pls-playlist';
+import { relayWindowSegments } from '@dockflow/client/lib/relay-window-segments';
+import type { StreamClassification } from '@dockflow/client/lib/video-network';
+import { randomUUID } from 'node:crypto';
 
 /**
  * Video slice 5 (.agents/plans/video-player.md §9.5): network breadth.

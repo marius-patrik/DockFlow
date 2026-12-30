@@ -3,7 +3,7 @@
 import type { cadDesigns } from '../db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { normalizeStoryboard } from '@dockflow/plugin-cad/functions/animation';
-import { CadCamBounds, CadCamResult, CadCamSetup, CadConstraint, CadDesign, CadDrawing, CadGenerativeOutcome, CadGenerativeStudy, CadRecomputeResult, CadRenderScene, CadSimulationStudy, CadStoryboard } from '@dockflow/plugin-cad/functions/cad-types';
+import { type CadCamBounds, type CadCamResult, type CadCamSetup, type CadConstraint, type CadDesign, type CadDrawing, type CadGenerativeOutcome, type CadGenerativeStudy, type CadRecomputeResult, type CadRenderScene, type CadSimulationStudy, type CadStoryboard } from '@dockflow/plugin-cad/functions/cad-types';
 import { generateCamToolpaths } from '@dockflow/plugin-cad/functions/cam';
 import { camSetupSheet, simulateCamToolpaths } from '@dockflow/plugin-cad/functions/cam-post';
 import { drawingToPdf } from '@dockflow/plugin-cad/functions/drawing-export';

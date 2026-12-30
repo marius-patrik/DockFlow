@@ -1,6 +1,6 @@
 import type { StorageLike } from './language-pack-registry';
 import { defaultStorage } from './language-pack-registry-default-storage';
-import { LanguagePack } from './language-pack-types';
+import { type LanguagePack } from './language-pack-types';
 import { loadLanguagePacks } from './load-language-packs';
 import { saveLanguagePacks } from './save-language-packs';
 

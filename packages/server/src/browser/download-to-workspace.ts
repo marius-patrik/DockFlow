@@ -8,6 +8,7 @@ import { safeDownloadFilename } from './safe-download-filename';
 import { uniqueDownloadPath } from './unique-download-path';
 import { upstreamFetch } from './upstream-fetch';
 import { WORKSPACE_ROOT } from './workspace-root';
+import { browserDownloads } from '../db/browser-schema';
 
 const MAX_DOWNLOAD_BYTES = 100 * 1024 * 1024;
 

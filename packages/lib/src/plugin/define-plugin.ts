@@ -1,6 +1,6 @@
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { Service } from 'cordis';
-import { DockflowPlugin, PluginContext, PluginInject } from './types';
+import { type DockflowPlugin, type PluginContext, type PluginInject } from './types';
 
 export interface PluginDefinition<Config = void> {
   /** Stable plugin id, used in fiber diagnostics and the plugins UI. */

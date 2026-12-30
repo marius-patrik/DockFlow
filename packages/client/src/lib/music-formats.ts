@@ -214,7 +214,7 @@ export const AUDIO_FORMATS: AudioFormat[] = [
   },
 ];
 
-const byId = new Map(AUDIO_FORMATS.map((format) => [format.id, format]));
+export const byId = new Map(AUDIO_FORMATS.map((format) => [format.id, format]));
 
 /** Resolve a stored track to a catalogue entry. ffprobe codec wins
  *  (it disambiguates ALAC vs AAC in .m4a), then file extension,

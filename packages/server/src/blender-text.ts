@@ -18,8 +18,9 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { loadObject, saveDocument, uniqueName } from './blender-scene-store';
 import { textInput } from './blender-text-input';
-import { listFonts, shapeRun } from './illustrator-text';
 import { protectedProcedure } from './procedure';
+import { listFonts } from './list-fonts';
+import { shapeRun } from './shape-run';
 
 /** Text procedures (slice 9), spread into the blender router so they
  * auto-project as MCP tools. Shaping is server-side HarfBuzz via the
@@ -32,7 +33,7 @@ const objectRef = z.object({
 });
 
 /** Glyphs are shaped at unit size and scaled by the text object. */
-const UNIT_FONT_SIZE = 1;
+export const UNIT_FONT_SIZE = 1;
 
 async function shapeTextLines(text: BlenderText): Promise<ShapedTextLine[]> {
   const character = {

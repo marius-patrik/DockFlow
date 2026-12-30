@@ -4,7 +4,7 @@ import type {
   ImageTrpc,
 } from '@dockflow/plugin-image/components/image-host/image-host-types';
 import { registerImageHost } from '@dockflow/plugin-image/components/image-host/register-image-host';
-import { AppRouter } from '@dockflow/server/trpc';
+import { type AppRouter } from '@dockflow/server/trpc';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';

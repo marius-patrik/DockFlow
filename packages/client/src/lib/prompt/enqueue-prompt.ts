@@ -1,5 +1,6 @@
-import { type PromptOptions, queue, setQueue } from './prompt-store';
+import { type PromptOptions, setQueue } from './prompt-store';
 import { emit } from './prompt-store-emit';
+import { queue } from '@dockflow/server/video-convert/part-01';
 
 let nextId = 1;
 

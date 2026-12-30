@@ -1,7 +1,7 @@
-import { builtinCellStyles } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
 import type { SheetFormatPatch } from '@dockflow/plugin-sheet/functions/sheet-format';
 import { columnIndex, type SheetCellStyle } from '@dockflow/plugin-sheet/functions/sheet-model';
 import JSZip from 'jszip';
+import { builtinCellStyles } from '@dockflow/client/lib/builtin-cell-styles';
 
 /**
  * Named cell styles in OOXML (slice 15): definitions as

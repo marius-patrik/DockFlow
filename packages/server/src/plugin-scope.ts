@@ -22,6 +22,8 @@ import { protectedProcedure, t } from './procedure';
 import { reloadPluginsForInstallState } from './reload-plugins-for-install-state';
 import { requireDb } from './require-db';
 import { writeAuditAndOutbox } from './write-audit-and-outbox';
+import { CURRENT_PAYLOAD_SCHEMA_VERSION, assertReadableSchemaVersion } from './db/schema-version';
+import { pluginScopeState } from './db/tables/plugin-scope-state';
 
 /**
  * Plugin enable scope and load order (Cordis plan decision D3,
