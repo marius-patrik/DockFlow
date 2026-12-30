@@ -44,6 +44,16 @@ import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-mode
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
 import { planQuickPick } from '@dockflow/client/lib/vscode-quick-pick';
+import {
+  bundledThemePickerEntries,
+  cancelThemePicker,
+  commitThemePicker,
+  filterThemePickerEntries,
+  highlightTheme,
+  moveThemeHighlight,
+  openThemePicker,
+  themePickerOutcome,
+} from '@dockflow/client/lib/vscode-theme-picker';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -269,28 +279,40 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension colour contributions (parity §14, PLAN row 46):
-   * build the `contributes.colors` registry from extension manifests
-   * and resolve it for a theme kind plus user
-   * `workbench.colorCustomizations`. Pure computation; nothing is
-   * registered, painted or persisted.
+   * Theme picker with live preview (VS Code parity §17): drive one
+   * picker session step over the bundled colour / file-icon /
+   * product-icon entries — highlight previews without persisting,
+   * commit applies, cancel reverts to the theme in effect on open.
    */
-  extensionsColors: protectedProcedure
+  themePicker: protectedProcedure
     .input(
       z.object({
-        extensions: z
-          .array(
-            z.object({
-              extensionId: z.string().max(300),
-              colors: z.array(z.unknown()).max(1000).optional(),
-            }),
-          )
-          .max(1000)
-          .optional(),
-        kind: z.enum(['dark', 'light', 'highContrast', 'highContrastLight']).optional(),
-        themeName: z.string().max(200).optional(),
-        customizations: z.record(z.string().max(300), z.unknown()).optional(),
+        kind: z.enum(['color', 'fileIcon', 'productIcon']),
+        currentId: z.string().max(200),
+        highlightedId: z.string().max(200).optional(),
+        move: z.number().int().min(-100).max(100).optional(),
+        query: z.string().max(200).optional(),
+        action: z.enum(['preview', 'commit', 'cancel']).default('preview'),
       }),
     )
-    .mutation(({ input }) => planExtensionColors(input)),
+    .mutation(({ input }) => {
+      let session = openThemePicker(
+        input.kind,
+        bundledThemePickerEntries(input.kind),
+        input.currentId,
+      );
+      if (input.highlightedId) session = highlightTheme(session, input.highlightedId);
+      if (input.move) session = moveThemeHighlight(session, input.move);
+      if (input.action === 'commit') session = commitThemePicker(session);
+      if (input.action === 'cancel') session = cancelThemePicker(session);
+      return {
+        entries: filterThemePickerEntries(session.entries, input.query ?? ''),
+        originalId: session.originalId,
+        highlightedId: session.highlightedId,
+        committedId: session.committedId,
+        closed: session.closed,
+        issues: session.issues,
+        outcome: themePickerOutcome(session),
+      };
+    }),
 });

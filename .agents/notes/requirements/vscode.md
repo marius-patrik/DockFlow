@@ -324,7 +324,7 @@
 - [ ] workbench.colorCustomizations overrides per theme, editor.tokenColorCustomizations
 - [ ] File icon themes: Seti (default), Minimal, None; folder/file/extension/language associations, light/high-contrast variants
 - [ ] Product icon themes: Default codicons, customisable via extensions
-- [ ] Theme picker with live preview (Ctrl+K Ctrl+T), icon theme picker, product icon picker
+- [ ] Theme picker with live preview (Ctrl+K Ctrl+T), icon theme picker, product icon picker — session engine partial: `packages/client/src/lib/vscode-theme-picker.ts` (bundled colour/file-icon/product-icon entries, highlight previews without persisting, commit applies, cancel reverts to theme in effect on open, wrap-around arrows, type-ahead filter, named refusals; `settings.themePicker` auto-MCP, unit-tested); rendering the picker surface + Ctrl+K Ctrl+T binding remain
 - [x] Auto-detect colour scheme from OS — Theme = System (single source; duplicate auto-detect toggle removed 2026-12-28, stored value migrates), preferred dark/light themes activate on OS scheme
 - [ ] Import VS Code theme JSON into Dockflow profile (existing) + export
 
