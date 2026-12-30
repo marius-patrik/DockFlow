@@ -8,6 +8,7 @@ import {
   pageSetupInfo,
   renderHeaderFooter,
   resetPageBreaks,
+  setBackgroundPicture,
   setHeaderFooter,
   setPageBreak,
   setPageSetup,
@@ -131,6 +132,20 @@ export const sheetPageSetupProcedures = {
       }),
     )
     .query(({ input }) => renderHeaderFooter(input.workbook, input)),
+  setBackgroundPicture: protectedProcedure
+    .input(
+      z.object({
+        ...sheetInput,
+        picture: z
+          .object({
+            name: z.string().min(1).max(255),
+            mediaType: z.enum(['image/png', 'image/jpeg', 'image/gif', 'image/bmp']),
+            dataBase64: z.string().min(1).max(12_000_000),
+          })
+          .nullable(),
+      }),
+    )
+    .mutation(({ input }) => setBackgroundPicture(input.workbook, input)),
   copyPageSetup: protectedProcedure
     .input(
       z.object({

@@ -497,7 +497,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Print area set/clear (slice 16: multiple ranges each on own page, xlsx Print_Area defined name round-trip)
 - [x] Print titles (repeat rows at top, repeat columns at left) (slice 16: set/clear per axis, xlsx round-trip)
 - [x] Page breaks: insert/remove manual breaks, reset all breaks (slice 16: row breaks share slice-14 outline store, column breaks injected into sheet XML on export; both round-trip)
-- [ ] Background picture for sheet (screen only)
+- [x] Background picture for sheet (screen only) (sheet.setBackgroundPicture: PNG/JPEG/GIF/BMP validated by magic bytes + 8 MiB cap, tiled preview + delete in Page Setup sidebar, copy-page-setup carries it, xlsx `<picture>`/media-part round-trip; Univer grid tiling open)
 - [x] Print titles / headings toggle (row/col headings), gridlines print toggle (slice 16: printHeadings/printGridlines flags, xlsx round-trip)
 - [x] Page Setup dialog: page, margins, header/footer, sheet tabs (slice 16: sidebar section with the four dialog groups)
 - [x] Scaling: adjust to % normal size; fit to N pages wide x tall (slice 16: scale 10-400% or fit W×H with 0 = as many as needed, xlsx round-trip)

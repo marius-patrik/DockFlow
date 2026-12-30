@@ -11,6 +11,7 @@ import {
   type PageSetupPatch,
   pageSetupInfo,
   printTitlesRefs,
+  type SheetBackgroundPicture,
 } from '../../functions/sheet-page-setup';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
@@ -43,6 +44,7 @@ interface Props {
   copyPageSetup: (
     workbook: SheetWorkbook,
   ) => Promise<{ workbook: SheetWorkbook; copiedTo: string[] }>;
+  setBackgroundPicture: (workbook: SheetWorkbook, picture: SheetBackgroundPicture | null) => Result;
 }
 
 /**
@@ -432,6 +434,64 @@ export function SheetPageSetupSection(props: Props) {
         <option value="dash">{t('sheet.pageSetup.errorsDash')}</option>
         <option value="na">{t('sheet.pageSetup.errorsNa')}</option>
       </select>
+      <p className={headCls}>
+        {t('sheet.pageSetup.background', { defaultValue: 'Background picture (screen only)' })}
+      </p>
+      {setup.backgroundPicture && (
+        <>
+          <div
+            role="img"
+            aria-label={setup.backgroundPicture.name}
+            className="h-16 rounded-md border"
+            style={{
+              backgroundImage: `url(data:${setup.backgroundPicture.mediaType};base64,${setup.backgroundPicture.dataBase64})`,
+              backgroundRepeat: 'repeat',
+            }}
+          />
+          <p className="px-1 text-xs text-muted-foreground">
+            {setup.backgroundPicture.name}
+            {info.backgroundPicture ? ` · ${info.backgroundPicture.bytes} B` : ''}
+          </p>
+        </>
+      )}
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/gif,image/bmp"
+        className={inputCls}
+        aria-label={t('sheet.pageSetup.backgroundChoose', {
+          defaultValue: 'Choose background picture',
+        })}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          if (!file) return;
+          run(async (wb) => {
+            const mediaTypes = ['image/png', 'image/jpeg', 'image/gif', 'image/bmp'] as const;
+            const mediaType = mediaTypes.find((type) => type === file.type);
+            if (!mediaType) throw new Error(`Unsupported background picture type: ${file.type}`);
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            let binary = '';
+            for (let i = 0; i < bytes.length; i += 0x8000)
+              binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+            return props.setBackgroundPicture(wb, {
+              name: file.name,
+              mediaType,
+              dataBase64: btoa(binary),
+            });
+          });
+        }}
+      />
+      {setup.backgroundPicture && (
+        <Button
+          variant="outline"
+          size="sm"
+          type="button"
+          className={btnCls}
+          onClick={() => run((wb) => props.setBackgroundPicture(wb, null))}
+        >
+          {t('sheet.pageSetup.backgroundClear', { defaultValue: 'Delete background' })}
+        </Button>
+      )}
       <Button
         variant="outline"
         size="sm"
