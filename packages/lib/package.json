@@ -430,6 +430,18 @@
     "./perf/*": {
       "types": "./src/perf/*.ts",
       "default": "./src/perf/*.ts"
+    },
+    "./app-search-input-visible": {
+      "types": "./src/app-search-input-visible.ts",
+      "default": "./src/app-search-input-visible.ts"
+    },
+    "./resolve-app-search-inputs": {
+      "types": "./src/resolve-app-search-inputs.ts",
+      "default": "./src/resolve-app-search-inputs.ts"
+    },
+    "./use-app-search-input": {
+      "types": "./src/use-app-search-input.ts",
+      "default": "./src/use-app-search-input.ts"
     }
   },
   "files": [

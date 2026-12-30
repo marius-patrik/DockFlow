@@ -87,6 +87,17 @@ output types projected from the router) and i18n translate reach
 the panel through a vector-host registry the client registers
 before the panel loads, and the server illustrator procedures
 import the plugin functions. Issue #319.
+procedures import the plugin functions; code tranche (2026-12-30)
+moved the Problems panel (the smallest remaining panel, folded
+into `code` per the inventory) into `plugins/code`
+(`@dockflow/plugin-code`) importing `@dockflow/lib/...` directly,
+with its shell closure (AppSearchInput, the app-search-input
+visibility hook + resolvers) moved into `packages/lib` behind
+shims and the shell host gaining omnibar-location members;
+session, the server `lsp.diagnostics` API and editor navigation
+reach the panel through a typed code-host registry the client
+registers before the panel loads, and the severity/text filtering
+is a pure plugin function. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

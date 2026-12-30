@@ -24,6 +24,8 @@ export interface ShellHost {
   resolvedTheme: () => 'dark' | 'light';
   subscribeResolvedTheme: (listener: (theme: 'dark' | 'light') => void) => () => void;
   setOmnibarLocation: (location: OmnibarLocation) => void;
+  omnibarLocation: () => OmnibarLocation;
+  subscribeOmnibarLocation: (listener: (location: OmnibarLocation) => void) => () => void;
   setTabDisplay: (display: TabDisplay) => void;
   setPinnedPanels: (ids: string[]) => void;
   shellLayoutState: () => { config: ShellLayoutConfig; customized: boolean } | null;

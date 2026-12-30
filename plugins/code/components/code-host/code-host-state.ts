@@ -1,0 +1,19 @@
+import type { CodeHost } from './code-host-types';
+
+const unregistered = (): never => {
+  throw new Error('Code host not registered: server diagnostics API unavailable');
+};
+
+/** Mutable registry behind register/get (one module, so every plugin
+ * consumer shares the single registered host). */
+export const codeHostState: { host: CodeHost } = {
+  host: {
+    useSession: () => ({ data: null }),
+    useCodeApi: () => ({
+      diagnosticsQueryKey: ['code-host-unregistered'],
+      fetchDiagnostics: unregistered,
+    }),
+    openFileInEditor: () => {},
+    requestLineReveal: () => {},
+  },
+};

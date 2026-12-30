@@ -125,7 +125,10 @@
         "src/prompt/*.ts",
         "src/confirm/*.ts",
         "src/profile-sync/*.ts",
-        "src/perf/*.ts"
+        "src/perf/*.ts",
+        "src/app-search-input-visible.ts",
+        "src/resolve-app-search-inputs.ts",
+        "src/use-app-search-input.ts"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -159,6 +162,10 @@
     },
     "plugins/vector": {
       "entry": ["components/IllustratorPanel.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/code": {
+      "entry": ["components/ProblemsPanel.tsx", "functions/filter-problem-files.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

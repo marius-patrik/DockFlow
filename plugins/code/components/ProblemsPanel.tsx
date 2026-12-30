@@ -1,17 +1,21 @@
+import { AppSearchInput } from '@dockflow/lib/components/AppSearchInput';
+import {
+  isUnauthorized,
+  PanelError,
+  PanelLoading,
+  SignInRequired,
+} from '@dockflow/lib/components/PanelStates';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { useAppSearchInputVisible } from '@dockflow/lib/use-app-search-input';
 import { useQuery } from '@tanstack/react-query';
 import { CircleAlert, CircleCheck, Info, RefreshCw, TriangleAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppSearchInput } from '@/components/AppSearchInput';
-import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
-import { Button } from '@/components/ui/button';
-import { useSession } from '@/lib/auth-client';
-import { openFileInEditor } from '@/lib/layout';
-import { useOmnibarContribution } from '@/lib/omnibar';
-import { requestLineReveal } from '@/lib/outline';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
-import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
+import type { ProblemSeverityFilter } from '../functions/code-diagnostics-types';
+import { filterProblemFiles } from '../functions/filter-problem-files';
+import { getCodeHost } from './code-host/get-code-host';
 
 /**
  * Problems panel (.agents/notes/plans/lsp.md slice 2): every diagnostic from the
@@ -19,8 +23,6 @@ import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
  * and text; selecting one opens the file at the diagnostic. Same data
  * agents get from lsp.diagnostics.
  */
-
-type SeverityFilter = 'all' | 'error' | 'warning';
 
 const SEVERITY_ICON = {
   1: CircleAlert,
@@ -31,13 +33,15 @@ const SEVERITY_ICON = {
 
 export function ProblemsPanel() {
   const { t } = useTranslation();
-  const trpc = useTRPC();
-  const { data: session } = useSession();
-  const [filter, setFilter] = useState<SeverityFilter>('all');
+  const host = getCodeHost();
+  const { data: session } = host.useSession();
+  const codeApi = host.useCodeApi();
+  const [filter, setFilter] = useState<ProblemSeverityFilter>('all');
   const [search, setSearch] = useState('');
   const showSearchInput = useAppSearchInputVisible() || search.length > 0;
   const diagnostics = useQuery({
-    ...trpc.lsp.diagnostics.queryOptions({ severity: 'all' }),
+    queryKey: codeApi.diagnosticsQueryKey,
+    queryFn: codeApi.fetchDiagnostics,
     enabled: Boolean(session),
     refetchInterval: 5000,
   });
@@ -59,7 +63,7 @@ export function ProblemsPanel() {
       {
         id: 'problems.filter',
         label: t('problems.filter'),
-        submenu: (['all', 'error', 'warning'] as SeverityFilter[]).map((value) => ({
+        submenu: (['all', 'error', 'warning'] as ProblemSeverityFilter[]).map((value) => ({
           id: `problems.filter.${value}`,
           label: t(`problems.filter${value.charAt(0).toUpperCase()}${value.slice(1)}`),
           checked: filter === value,
@@ -77,22 +81,10 @@ export function ProblemsPanel() {
       : [],
   });
 
-  const files = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    const maxSeverity = filter === 'error' ? 1 : filter === 'warning' ? 2 : 4;
-    return (diagnostics.data?.files ?? [])
-      .map((file) => ({
-        path: file.path,
-        diagnostics: file.diagnostics.filter(
-          (item) =>
-            item.severity <= maxSeverity &&
-            (!needle ||
-              file.path.toLowerCase().includes(needle) ||
-              item.message.toLowerCase().includes(needle)),
-        ),
-      }))
-      .filter((file) => file.diagnostics.length > 0);
-  }, [diagnostics.data, filter, search]);
+  const files = useMemo(
+    () => filterProblemFiles(diagnostics.data?.files ?? [], filter, search),
+    [diagnostics.data, filter, search],
+  );
 
   if (!session || isUnauthorized(diagnostics.error)) return <SignInRequired />;
   if (diagnostics.isPending) return <PanelLoading label={t('problems.loading')} />;
@@ -143,8 +135,8 @@ export function ProblemsPanel() {
                     type="button"
                     className="flex w-full items-start gap-2 px-3 py-1 text-start text-sm hover:bg-accent"
                     onClick={() => {
-                      openFileInEditor(file.path);
-                      requestLineReveal(file.path, item.range.start.line + 1);
+                      host.openFileInEditor(file.path);
+                      host.requestLineReveal(file.path, item.range.start.line + 1);
                     }}
                   >
                     <Icon
