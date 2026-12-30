@@ -535,7 +535,7 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 
 - [x] Insert footnote (Ctrl+Alt+F) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Insert endnote (Ctrl+Alt+D) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
-- [ ] Next footnote/endnote navigation; show notes pane
+- [ ] Next footnote/endnote navigation; show notes pane — engine `packages/client/src/lib/document/note-navigation.ts` (document-order entries with jump paths/marks/anchor context, next/previous by note id or cursor path with kind filter + optional wrap, unknown/duplicate-id and malformed-path refusals, notes-pane rows/counts with diacritics-insensitive search and selection state) unit-tested incl. seeded property; References-bar/pane wiring remains
 - [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart — engine options + formats verified; bar UI for options pending; endnotes render as Typst footnotes (marker preserves kind)
 - [x] Convert footnotes ↔ endnotes (all / selected); swap — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified
 - [x] Custom footnote mark (symbol) — §7 References slice 2026-12-27, engine unit 5/5, Typst compile verified

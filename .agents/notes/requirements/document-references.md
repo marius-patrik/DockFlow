@@ -44,6 +44,12 @@ document state, mirror, and export paths that already exist:
   distinction in a derived model; both refresh).
 - Footnote/endnote collect, renumber formats (decimal, roman, letter,
   symbol sequence), convert kind, delete = remove node, custom marks.
+- Note navigation (`lib/document/note-navigation.ts`): document-order
+  entries with child-index jump paths, marks and anchor context;
+  next/previous stepping by note id or cursor path (kind filter,
+  optional wrap, named refusals for unknown/duplicate ids and
+  malformed paths); notes-pane rows/counts with diacritics-insensitive
+  search and selection state. Bar/pane rendering consumes the model.
 - Caption numbering incl. chapter prefix, table-of-figures entries.
 - Cross-reference to caption: `captionCrossReferenceTargets` +
   `collectAllCrossReferenceTargets` (merged with links.ts targets in
