@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   type CornerType,
@@ -8,6 +8,11 @@ import {
   type VectorNode,
   widestStrokeWidth,
 } from '@/lib/illustrator/model';
+import {
+  loadVectorPreferences,
+  VECTOR_PREFERENCES_EVENT,
+  vectorCornerRadius,
+} from '@/lib/illustrator/preferences';
 import {
   createShapeNode,
   expandShape,
@@ -59,14 +64,15 @@ export function ShapesPanel({
   commit: (doc: VectorDocument) => void;
   select: (id: string | null) => void;
 }) {
-  const [spec, setSpec] = useState<ShapeSpec>({
+  const cornerRadiusEdited = useRef(false);
+  const [spec, setSpec] = useState<ShapeSpec>(() => ({
     kind: 'rounded-rectangle',
     x: 100,
     y: 100,
     width: 200,
     height: 140,
     sides: 6,
-    cornerRadius: 16,
+    cornerRadius: vectorCornerRadius(loadVectorPreferences()),
     starInnerRatio: 0.5,
     length: 200,
     angle: -30,
@@ -80,8 +86,20 @@ export function ShapesPanel({
     haloRadius: 120,
     rings: 4,
     rays: 12,
-  });
+  }));
   const patch = (p: Partial<ShapeSpec>) => setSpec((s) => ({ ...s, ...p }));
+  // Corner-radius preference seeds new shapes live until the user
+  // edits the radius field directly in this panel.
+  useEffect(() => {
+    const sync = () => {
+      if (!cornerRadiusEdited.current) {
+        const cornerRadius = vectorCornerRadius(loadVectorPreferences());
+        setSpec((s) => ({ ...s, cornerRadius }));
+      }
+    };
+    window.addEventListener(VECTOR_PREFERENCES_EVENT, sync);
+    return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, sync);
+  }, []);
   const shape = selected?.kind === 'shape' ? (selected as ShapeNode) : null;
   const replace = (next: VectorNode) =>
     commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === next.id ? next : n)) });
@@ -112,7 +130,10 @@ export function ShapesPanel({
         <Num
           label="Corner radius"
           value={spec.cornerRadius ?? 0}
-          onCommit={(cornerRadius) => patch({ cornerRadius })}
+          onCommit={(cornerRadius) => {
+            cornerRadiusEdited.current = true;
+            patch({ cornerRadius });
+          }}
         />
       )}
       {spec.kind === 'ellipse' && (

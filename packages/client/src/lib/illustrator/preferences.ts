@@ -467,6 +467,17 @@ export function vectorConstrainAngle(prefs: VectorPreferences, drawingAngle: num
   return prefs.general.constrainAngle !== 0 ? prefs.general.constrainAngle : drawingAngle;
 }
 
+/**
+ * Corner-radius preference for new shapes. The catalogue default
+ * (9pt) differs from the stock new-shape radius, so only a
+ * non-default preference wins and stock behaviour is unchanged;
+ * values clamp to the catalogue range (0–200pt).
+ */
+export function vectorCornerRadius(prefs: VectorPreferences, stock = 16): number {
+  const value = prefs.general.cornerRadius;
+  return value !== 9 && Number.isFinite(value) ? Math.min(200, Math.max(0, value)) : stock;
+}
+
 /** UI brightness filter for the canvas surround (stock dark = none). */
 export function vectorBrightnessFilter(prefs: VectorPreferences): string | undefined {
   switch (prefs.userInterface.brightness) {
