@@ -537,3 +537,139 @@ export function documentTabLabel(input: {
   if (input.cloudState !== 'local') marks.push(input.cloudState);
   return `${parts[0]} (${marks.join(', ')})`;
 }
+
+export type CanvasGridStyle = 'lines' | 'dashed' | 'dots';
+
+export interface CanvasGridSettings {
+  colour: string;
+  style: CanvasGridStyle;
+  everyPx: number;
+  subdivisions: number;
+}
+
+/**
+ * Grid appearance from the stored `guidesGridSlices` preferences
+ * (Photoshop Guides, Grid & Slices): junk values fall back to the
+ * stock light-grey line grid every 25px with 4 subdivisions.
+ */
+export function resolveCanvasGridSettings(
+  prefs: Record<string, Record<string, unknown>> | undefined,
+): CanvasGridSettings {
+  const raw = prefs?.guidesGridSlices ?? {};
+  const colour =
+    typeof raw.gridColour === 'string' && /^#[0-9a-f]{6}$/i.test(raw.gridColour)
+      ? raw.gridColour
+      : '#c8c8c8';
+  const style: CanvasGridStyle =
+    raw.gridStyle === 'dashed' || raw.gridStyle === 'dots' ? raw.gridStyle : 'lines';
+  const everyPx =
+    typeof raw.gridlineEveryPx === 'number' && Number.isFinite(raw.gridlineEveryPx)
+      ? Math.min(1000, Math.max(1, raw.gridlineEveryPx))
+      : 25;
+  const subdivisions =
+    typeof raw.subdivisions === 'number' && Number.isFinite(raw.subdivisions)
+      ? Math.min(100, Math.max(1, Math.floor(raw.subdivisions)))
+      : 4;
+  return { colour, style, everyPx, subdivisions };
+}
+
+/** Stroke dash for a grid style; major lines dash longer than minor. */
+export function canvasGridDash(style: CanvasGridStyle, major: boolean): number[] {
+  if (style === 'dashed') return major ? [6, 4] : [3, 3];
+  if (style === 'dots') return [1, 3];
+  return [];
+}
+
+export interface CanvasOverlaySegment {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  major: boolean;
+}
+
+const clipRectToDocument = (document: CanvasSize, visible: CanvasRect): CanvasRect | null => {
+  const doc = positiveSize(document);
+  const x = Math.max(0, finiteOr(visible.x, 0));
+  const y = Math.max(0, finiteOr(visible.y, 0));
+  const right = Math.min(
+    doc.width,
+    finiteOr(visible.x, 0) + Math.max(0, finiteOr(visible.width, 0)),
+  );
+  const bottom = Math.min(
+    doc.height,
+    finiteOr(visible.y, 0) + Math.max(0, finiteOr(visible.height, 0)),
+  );
+  if (right <= x || bottom <= y) return null;
+  return { x, y, width: right - x, height: bottom - y };
+};
+
+/**
+ * Grid overlay segments in document coordinates, clipped to the
+ * visible rect so a huge document only draws what is on screen.
+ * Major lines sit every `everyPx`; minor lines divide each major
+ * cell into `subdivisions`. Density guard: minor lines whose screen
+ * spacing would fall under 4px are dropped, and the whole grid is
+ * dropped when even major spacing is under 2px on screen, so a
+ * fit-to-screen view of a large document never paints a solid wash.
+ */
+export function canvasGridSegments(
+  document: CanvasSize,
+  settings: Pick<CanvasGridSettings, 'everyPx' | 'subdivisions'>,
+  visible: CanvasRect,
+  scale: number,
+): CanvasOverlaySegment[] {
+  const clip = clipRectToDocument(document, visible);
+  if (!clip) return [];
+  const every = Math.max(1, finiteOr(settings.everyPx, 25));
+  const subdivisions = Math.max(1, Math.floor(finiteOr(settings.subdivisions, 1)));
+  const screenScale = Math.max(0, finiteOr(scale, 0));
+  if (every * screenScale < 2) return [];
+  const showMinor = subdivisions > 1 && (every / subdivisions) * screenScale >= 4;
+  const step = showMinor ? every / subdivisions : every;
+  const segments: CanvasOverlaySegment[] = [];
+  const axis = (
+    from: number,
+    to: number,
+    emit: (position: number, major: boolean) => void,
+  ): void => {
+    const firstIndex = Math.ceil(from / step);
+    for (let index = firstIndex; index * step < to; index += 1) {
+      const position = Math.round(index * step * 1000) / 1000;
+      if (position <= 0) continue;
+      emit(position, index % (showMinor ? subdivisions : 1) === 0);
+    }
+  };
+  axis(clip.x, clip.x + clip.width, (x, major) =>
+    segments.push({ x1: x, y1: clip.y, x2: x, y2: clip.y + clip.height, major }),
+  );
+  axis(clip.y, clip.y + clip.height, (y, major) =>
+    segments.push({ x1: clip.x, y1: y, x2: clip.x + clip.width, y2: y, major }),
+  );
+  return segments;
+}
+
+/**
+ * Pixel-grid segments (one line per document pixel boundary) for
+ * zooms above 500%, clipped to the visible rect. Returns no lines
+ * at or below 500%, and refuses by returning none when the visible
+ * span exceeds 4096px on an axis (junk view state, never a partial
+ * grid).
+ */
+export function canvasPixelGridSegments(
+  document: CanvasSize,
+  visible: CanvasRect,
+  scale: number,
+): CanvasOverlaySegment[] {
+  if (!canvasPixelGridVisible(scale)) return [];
+  const clip = clipRectToDocument(document, visible);
+  if (!clip || clip.width > 4096 || clip.height > 4096) return [];
+  const segments: CanvasOverlaySegment[] = [];
+  for (let x = Math.ceil(clip.x); x < clip.x + clip.width; x += 1) {
+    if (x > 0) segments.push({ x1: x, y1: clip.y, x2: x, y2: clip.y + clip.height, major: false });
+  }
+  for (let y = Math.ceil(clip.y); y < clip.y + clip.height; y += 1) {
+    if (y > 0) segments.push({ x1: clip.x, y1: y, x2: clip.x + clip.width, y2: y, major: false });
+  }
+  return segments;
+}

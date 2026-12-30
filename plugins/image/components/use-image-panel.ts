@@ -2,12 +2,34 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { imageChecker } from '../functions/image-workspace';
 import { getImageHost } from './image-host/get-image-host';
-import { download, hexToRgb, renderWebGpu } from './image-panel-webgpu';
 
+import { useSession } from '@dockflow/lib/auth-client';
+import {
+  canvasGridDash,
+  canvasGridSegments,
+  canvasPixelGridSegments,
+  resolveCanvasGridSettings,
+} from '../functions/image-canvas';
+
+import {
+  download,
+  hexToRgb,
+  renderWebGpu,
+} from './image-panel-webgpu';
 export function useImagePanel() {
   const trpc = getImageHost().useTrpc();
   const client = getImageHost().useClient();
@@ -39,6 +61,7 @@ export function useImagePanel() {
   const [tool, setTool] = useState<Tool>('brush');
   const [bgColor, setBgColor] = useState('#ffffff');
   const [view, setView] = useState({ zoom: 1, panX: 0, panY: 0 });
+  const [showGrid, setShowGrid] = useState(false);
   const [editTarget, setEditTarget] = useState<'layer' | 'mask'>('layer');
   const [gradientStyle, setGradientStyle] = useState<'linear' | 'radial'>('linear');
   const [feather, setFeather] = useState(0);
@@ -351,6 +374,13 @@ export function useImagePanel() {
         onSelect: () => docId && trim.mutate({ id: docId }),
       },
       {
+        id: 'image.toggleGrid',
+        label: 'Toggle grid',
+        shortcut: "mod+'",
+        disabled: !doc,
+        onSelect: () => setShowGrid((shown) => !shown),
+      },
+      {
         id: 'image.addLayer',
         label: 'New layer',
         disabled: !docId,
@@ -372,6 +402,9 @@ export function useImagePanel() {
           id: docId,
           selection: { kind: 'rect', x: 0, y: 0, width: doc.width, height: doc.height },
         });
+      } else if (mod && e.key === "'") {
+        e.preventDefault();
+        setShowGrid((shown) => !shown);
       } else if (mod && e.key.toLowerCase() === 'd' && docId) {
         e.preventDefault();
         setSelection.mutate({ id: docId, selection: null });
@@ -428,6 +461,55 @@ export function useImagePanel() {
       oy = (overlay.height - doc.height * scale) / 2 + view.panY;
     const px = (x: number) => ox + x * scale;
     const py = (y: number) => oy + y * scale;
+    // grid + pixel-grid extras (§2): geometry from the image-canvas
+    // engine, appearance from guidesGridSlices preferences; the pixel
+    // grid appears above 500% effective zoom, the document grid only
+    // while toggled on (Ctrl+' / toolbar / tool column).
+    const visible = {
+      x: -ox / scale,
+      y: -oy / scale,
+      width: overlay.width / scale,
+      height: overlay.height / scale,
+    };
+    const gridSettings = resolveCanvasGridSettings(imagePrefs);
+    const drawSegments = (
+      segments: ReturnType<typeof canvasGridSegments>,
+      stroke: string,
+      alpha: (major: boolean) => number,
+      dash: (major: boolean) => number[],
+    ) => {
+      for (const major of [false, true]) {
+        const lines = segments.filter((segment) => segment.major === major);
+        if (!lines.length) continue;
+        ctx.save();
+        ctx.strokeStyle = stroke;
+        ctx.globalAlpha = alpha(major);
+        ctx.lineWidth = 1;
+        ctx.lineCap = 'round';
+        ctx.setLineDash(dash(major));
+        ctx.beginPath();
+        for (const segment of lines) {
+          ctx.moveTo(px(segment.x1), py(segment.y1));
+          ctx.lineTo(px(segment.x2), py(segment.y2));
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    };
+    if (showGrid) {
+      drawSegments(
+        canvasGridSegments(doc, gridSettings, visible, scale),
+        gridSettings.colour,
+        (major) => (major ? 0.55 : 0.3),
+        (major) => canvasGridDash(gridSettings.style, major),
+      );
+    }
+    drawSegments(
+      canvasPixelGridSegments(doc, visible, scale),
+      gridSettings.colour,
+      () => 0.35,
+      () => [],
+    );
     // selection marching ants (dashed)
     const sel = doc.selection;
     if (sel) {
@@ -534,9 +616,9 @@ export function useImagePanel() {
     drawPreview();
   });
   useEffect(() => {
-    void [doc, view, collab.data]; // trigger only: event reads latest values
+    void [doc, view, collab.data, showGrid, imagePrefs]; // trigger only: event reads latest values
     redrawPreview();
-  }, [doc, view, collab.data]);
+  }, [doc, view, collab.data, showGrid, imagePrefs]);
   return {
     trpc,
     queryClient,
@@ -551,6 +633,8 @@ export function useImagePanel() {
     setBgColor,
     view,
     setView,
+    showGrid,
+    setShowGrid,
     editTarget,
     setEditTarget,
     gradientStyle,
