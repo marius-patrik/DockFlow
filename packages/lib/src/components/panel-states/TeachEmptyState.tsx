@@ -1,4 +1,8 @@
 import type { ReactNode } from 'react';
+import {
+  buildEmptyStateModel,
+  type EmptyStateActionModel,
+} from '../../panel-states/build-empty-state-model';
 import { Button } from '../ui/button';
 import {
   Empty,
@@ -9,10 +13,6 @@ import {
   EmptyTitle,
 } from '../ui/empty';
 import { Kbd } from '../ui/kbd';
-import {
-  buildEmptyStateModel,
-  type EmptyStateActionModel,
-} from '../../panel-states/build-empty-state-model';
 
 /**
  * Teaching empty state (UX §3): icon, one-line purpose, primary and

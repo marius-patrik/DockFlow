@@ -56,7 +56,10 @@ import {
   TOOL_GROUPS,
   validateShortcutSet,
 } from '@dockflow/plugin-image/functions/image-engine';
-import { searchToolOptions, TOOL_OPTIONS_CATALOGUE } from '@dockflow/plugin-image/functions/image-options';
+import {
+  searchToolOptions,
+  TOOL_OPTIONS_CATALOGUE,
+} from '@dockflow/plugin-image/functions/image-options';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {

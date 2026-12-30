@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import {
   appendJournal,
   COMPOSITE_ORDER,
@@ -18,7 +19,6 @@ import {
   tilesForRect,
   validateCanvasSize,
 } from '@dockflow/plugin-image/functions/image-engine';
-import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import sharp from 'sharp';
 import { compositeRaw, exportImage, type ImageDocument } from './image-core';
 

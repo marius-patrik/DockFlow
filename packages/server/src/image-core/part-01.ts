@@ -13,7 +13,11 @@ import {
   parseIccProfile,
   recognisedIccSpaceId,
 } from '@dockflow/plugin-image/functions/image-colour';
-import type { DataSet, ImageTimeline, ImageVariable } from '@dockflow/plugin-image/functions/image-timeline';
+import type {
+  DataSet,
+  ImageTimeline,
+  ImageVariable,
+} from '@dockflow/plugin-image/functions/image-timeline';
 import { type Layer as PsdLayer, readPsd } from 'ag-psd';
 import sharp from 'sharp';
 import { ensureAgPsdCanvas } from '../ensure-ag-psd-canvas';

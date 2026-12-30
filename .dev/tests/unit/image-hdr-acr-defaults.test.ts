@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import sharp from 'sharp';
 import { normalizeAdjustmentDefaults } from '@dockflow/plugin-image/functions/image-adjustment-defaults';
+import sharp from 'sharp';
 import { floatTiff, floatTiffPixels } from '../../../packages/server/src/image-hdr';
 import {
   applyHdrToningCurve,

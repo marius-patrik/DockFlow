@@ -5,6 +5,7 @@
  * Pure rules live in packages/client/src/lib/image-history.ts.
  */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   appendEditLog,
   applyEdit,
@@ -35,7 +36,6 @@ import {
   toggleUndoRedo,
   undoEdit,
 } from '@dockflow/plugin-image/functions/image-history';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import sharp from 'sharp';
 import type { ImageDocument } from './image-core';
 

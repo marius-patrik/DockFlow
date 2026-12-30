@@ -4,6 +4,7 @@
  * probes. Pure decisions live in packages/client/src/lib/image-edge-states.ts.
  */
 import { createHash } from 'node:crypto';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   conflictPlan,
   diagnoseOpen,
@@ -20,7 +21,6 @@ import {
   offlineQueuePlan,
   saveFailurePlan,
 } from '@dockflow/plugin-image/functions/image-edge-states';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { readPsd } from 'ag-psd';
 import sharp from 'sharp';
 import { ensureAgPsdCanvas } from './ensure-ag-psd-canvas';

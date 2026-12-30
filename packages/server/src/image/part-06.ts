@@ -1,3 +1,5 @@
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   bindingsForEvent,
   exportActionSetFile,
@@ -25,8 +27,6 @@ import {
   shortcutConflicts,
   toggleWorkspacePanel,
 } from '@dockflow/plugin-image/functions/image-workspace';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {

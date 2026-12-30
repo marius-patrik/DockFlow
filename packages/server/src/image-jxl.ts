@@ -17,13 +17,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { deflateSync, inflateSync } from 'node:zlib';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   embedPngIcc,
   extractPngIccCompressed,
   sniffIccContainer,
   stripPngIcc,
 } from '@dockflow/plugin-image/functions/image-colour';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { decodeExternalImage, decoderBin, pngBitDepth } from './image-decoders';
 
 const run = promisify(execFile);

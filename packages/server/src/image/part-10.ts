@@ -1,29 +1,51 @@
-import { adjustmentsSummary, searchAdjustmentsCases } from '@dockflow/plugin-image/functions/image-adjustments';
+import {
+  adjustmentsSummary,
+  searchAdjustmentsCases,
+} from '@dockflow/plugin-image/functions/image-adjustments';
 import { colourSummary, searchColourCases } from '@dockflow/plugin-image/functions/image-colour';
-import { detailSummary, PROOF_PRESETS, searchDetailCases } from '@dockflow/plugin-image/functions/image-detail';
+import {
+  detailSummary,
+  PROOF_PRESETS,
+  searchDetailCases,
+} from '@dockflow/plugin-image/functions/image-detail';
 import { edgeSummary, searchEdgeCases } from '@dockflow/plugin-image/functions/image-edge-states';
-import { interactiveSummary, searchInteractiveCases } from '@dockflow/plugin-image/functions/image-interactive';
+import {
+  interactiveSummary,
+  searchInteractiveCases,
+} from '@dockflow/plugin-image/functions/image-interactive';
 import {
   LAYER_BLEND_MODES,
   layersSummary,
   searchLayersCases,
 } from '@dockflow/plugin-image/functions/image-layers';
-import { metadataSummary, searchMetadataCases } from '@dockflow/plugin-image/functions/image-metadata';
+import {
+  metadataSummary,
+  searchMetadataCases,
+} from '@dockflow/plugin-image/functions/image-metadata';
 import {
   paintingSummary,
   type SymmetryMode,
   searchPaintingCases,
 } from '@dockflow/plugin-image/functions/image-painting';
-import { prepressSummary, searchPrepressCases } from '@dockflow/plugin-image/functions/image-prepress';
+import {
+  prepressSummary,
+  searchPrepressCases,
+} from '@dockflow/plugin-image/functions/image-prepress';
 import { retouchSummary, searchRetouchCases } from '@dockflow/plugin-image/functions/image-retouch';
-import { searchSelectionCases, selectionSummary } from '@dockflow/plugin-image/functions/image-selection';
+import {
+  searchSelectionCases,
+  selectionSummary,
+} from '@dockflow/plugin-image/functions/image-selection';
 import {
   searchTransformCases,
   transformSummary,
   WARP_PRESETS,
   type WarpPreset,
 } from '@dockflow/plugin-image/functions/image-transform';
-import { searchTypeShapeCases, typeShapeSummary } from '@dockflow/plugin-image/functions/image-typeshape';
+import {
+  searchTypeShapeCases,
+  typeShapeSummary,
+} from '@dockflow/plugin-image/functions/image-typeshape';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {

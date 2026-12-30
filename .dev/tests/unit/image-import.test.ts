@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import sharp from 'sharp';
 import {
   classifyBytes,
   classifyDrop,
@@ -12,6 +11,7 @@ import {
   scannerStatus,
   searchImportSources,
 } from '@dockflow/plugin-image/functions/image-import';
+import sharp from 'sharp';
 import { createDocument } from '../../../packages/server/src/image-core';
 import {
   decodeImportSource,

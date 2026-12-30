@@ -1,12 +1,12 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { freemem, totalmem } from 'node:os';
 import { join } from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   normalizeWorkspaceState,
   performanceEstimate,
   type WorkspaceState,
 } from '@dockflow/plugin-image/functions/image-workspace';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 /**
  * Slice 12 server side: per-account workspace + preferences state

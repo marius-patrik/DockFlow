@@ -1,6 +1,7 @@
 /** Image router procedures, part 7 of 11 — merged by ../image.ts. */
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   acquireLock,
   activePresence,
@@ -38,7 +39,6 @@ import {
   shortcutConflicts,
   simulateColourVision,
 } from '@dockflow/plugin-image/functions/image-workspace';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
