@@ -698,3 +698,43 @@ export function isGreekedAtScale(
   if (!Number.isFinite(fontSizePt) || !Number.isFinite(viewScale) || viewScale <= 0) return false;
   return isGreeked(prefs, fontSizePt * viewScale);
 }
+
+/* Hyphens + Plug-ins & Scratch Disks wiring (row 42).
+ * Stock preferences are hyphenate=true / language='en-GB', while a
+ * stock paragraph is hyphenate=false / language='en'. Applying the
+ * stock preference verbatim would therefore change existing
+ * documents, so only non-default preference values take effect:
+ * hyphenate=false is a global off switch, and a non-default valid
+ * language supplies the dictionary for stock-language paragraphs.
+ * An explicit non-stock paragraph language always wins. With stock
+ * preferences this resolver is an honest no-op. */
+
+export interface ParagraphHyphenation {
+  hyphenate: boolean;
+  language: string;
+}
+
+const LANGUAGE_TAG = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/;
+
+export function vectorHyphenation(
+  prefs: VectorPreferences,
+  paragraph: ParagraphHyphenation,
+): ParagraphHyphenation {
+  const prefLanguage = prefs.hyphens.language.trim();
+  const language =
+    prefLanguage !== 'en-GB' && paragraph.language === 'en' && LANGUAGE_TAG.test(prefLanguage)
+      ? prefLanguage
+      : paragraph.language;
+  return {
+    hyphenate: prefs.hyphens.hyphenate ? paragraph.hyphenate : false,
+    language,
+  };
+}
+
+/** Plug-ins folder: trimmed, control characters refused, '' = stock. */
+export function vectorPluginsFolder(prefs: VectorPreferences): string {
+  const value = prefs.scratch.pluginsFolder.trim();
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: refusing control characters is the point
+  if (/[\u0000-\u001f\u007f]/.test(value)) return '';
+  return value.slice(0, 200);
+}
