@@ -1,6 +1,6 @@
 {
-  "id": "952f80fa-5dce-4a01-8e74-ddb4bca052db",
-  "prevId": "a9002329-a70c-48c7-a118-c4ad1f200690",
+  "id": "a9002329-a70c-48c7-a118-c4ad1f200690",
+  "prevId": "d2065f4d-0a32-41cb-81d6-2e7601f76a1f",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -2328,13 +2328,6 @@
       "name": "idempotency_keys",
       "schema": "",
       "columns": {
-        "workspace_id": {
-          "name": "workspace_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "null"
-        },
         "actor_id": {
           "name": "actor_id",
           "type": "text",
@@ -2388,27 +2381,6 @@
         }
       },
       "indexes": {
-        "idempotency_keys_workspace_idx": {
-          "name": "idempotency_keys_workspace_idx",
-          "columns": [
-            {
-              "expression": "workspace_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "actor_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "idempotency_keys_expires_idx": {
           "name": "idempotency_keys_expires_idx",
           "columns": [
@@ -2425,21 +2397,11 @@
           "with": {}
         }
       },
-      "foreignKeys": {
-        "idempotency_keys_workspace_id_workspaces_id_fk": {
-          "name": "idempotency_keys_workspace_id_workspaces_id_fk",
-          "tableFrom": "idempotency_keys",
-          "tableTo": "workspaces",
-          "columnsFrom": ["workspace_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {
-        "idempotency_keys_workspace_id_actor_id_key_pk": {
-          "name": "idempotency_keys_workspace_id_actor_id_key_pk",
-          "columns": ["workspace_id", "actor_id", "key"]
+        "idempotency_keys_actor_id_key_pk": {
+          "name": "idempotency_keys_actor_id_key_pk",
+          "columns": ["actor_id", "key"]
         }
       },
       "uniqueConstraints": {},
