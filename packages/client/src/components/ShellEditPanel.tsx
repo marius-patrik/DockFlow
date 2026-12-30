@@ -460,7 +460,7 @@ function RegionElementRow({
         size="none"
         type="button"
         aria-pressed={selected}
-        className={`flex min-w-0 flex-1 items-center gap-2 py-0.5 text-left text-xs ${
+        className={`flex min-w-0 flex-1 items-center gap-2 py-0.5 text-start text-xs ${
           selected ? 'font-medium text-foreground' : 'text-muted-foreground hover:text-foreground'
         }`}
         onClick={() => setSelected(instance.instanceId)}
@@ -527,7 +527,7 @@ function RegionList() {
         size="sm"
         type="button"
         aria-pressed={selectedId === TAB_BAR_SELECTION_ID}
-        className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium ${
+        className={`rounded-lg border px-2.5 py-2 text-start text-xs font-medium ${
           selectedId === TAB_BAR_SELECTION_ID
             ? 'border-primary bg-primary/10'
             : 'border-border hover:bg-muted/60'
@@ -535,7 +535,7 @@ function RegionList() {
         onClick={() => setSelected(TAB_BAR_SELECTION_ID)}
       >
         Tab bar
-        <span className="ml-1.5 font-normal text-muted-foreground">
+        <span className="ms-1.5 font-normal text-muted-foreground">
           tab settings + theme variables
         </span>
       </Button>
