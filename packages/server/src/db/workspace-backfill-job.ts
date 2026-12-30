@@ -111,7 +111,7 @@ function parentEntry(entry: WorkspaceParentBackfillTable): BackfillEntry {
   return {
     table,
     contract: true,
-    systemNullable: entry.systemNullable,
+    systemNullable: entry.systemNullable ?? false,
     countSql:
       `select count(*)::int as nulls, ` +
       `count(*) filter (where not (${fillable}))::int as exempt ` +
