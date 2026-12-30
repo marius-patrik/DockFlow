@@ -223,7 +223,9 @@
       "cursorLineEndSelect": "mod+shift+e",
       "lineBreakInsert": "mod+o",
       "editor.action.joinLines": "mod+j",
-      "editor.action.transposeLetters": "mod+t"
+      "editor.action.transposeLetters": "mod+t",
+      "editor.action.gotoLine": "mod+g",
+      "editor.action.quickOutline": "mod+shift+o"
     },
     "keybindings.whenClauses": {
       "editor.action.insertLineAfter": "editorTextFocus",
@@ -332,7 +334,9 @@
       "cursorLineEndSelect": "editorTextFocus",
       "lineBreakInsert": "editorTextFocus",
       "editor.action.joinLines": "editorTextFocus",
-      "editor.action.transposeLetters": "editorTextFocus"
+      "editor.action.transposeLetters": "editorTextFocus",
+      "editor.action.gotoLine": "editorTextFocus",
+      "editor.action.quickOutline": "editorTextFocus"
     }
   }
 }
