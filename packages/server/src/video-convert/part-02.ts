@@ -2,14 +2,12 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { buildExtractArgs } from '@dockflow/client/lib/build-extract-args';
+import { concatListContent } from '@dockflow/client/lib/concat-list-content';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import {
-  buildExtractArgs,
-  CONVERT_PROFILES,
-  concatListContent,
-  outputNameFor,
-  validateSoutUrl,
-} from '@dockflow/client/lib/video-convert';
+import { outputNameFor } from '@dockflow/client/lib/output-name-for';
+import { validateSoutUrl } from '@dockflow/client/lib/validate-sout-url';
+import { CONVERT_PROFILES } from '@dockflow/client/lib/video-convert';
 import { MUXERS, VIDEO_ENCODERS } from '@dockflow/client/lib/video-encoding';
 import {
   applySoutUrlOptions,

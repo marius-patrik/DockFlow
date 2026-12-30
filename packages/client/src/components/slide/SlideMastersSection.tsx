@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { DESIGN_THEMES, resizeDeck, SLIDE_SIZE_PRESETS } from '@/lib/slide-design';
+import { resizeDeck } from '@/lib/resize-deck';
+import { DESIGN_THEMES, SLIDE_SIZE_PRESETS } from '@/lib/slide-design';
 import {
   applyLayoutDefToSlide,
   applyMaster,

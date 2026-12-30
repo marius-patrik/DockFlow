@@ -2,17 +2,15 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import {
-  breakMediaLink,
-  classifyMediaSource,
-  makeMediaShape,
-  mediaInventory,
-  parseWebVtt,
-  playbackPlan,
-  searchStockVideos,
-  svgToShapes,
-} from '@/lib/slide-media';
+import { breakMediaLink } from '@/lib/break-media-link';
+import { classifyMediaSource } from '@/lib/classify-media-source';
+import { makeMediaShape } from '@/lib/make-media-shape';
+import { mediaInventory } from '@/lib/media-inventory';
+import { parseWebVtt } from '@/lib/parse-web-vtt';
+import { playbackPlan } from '@/lib/playback-plan';
+import { searchStockVideos } from '@/lib/search-stock-videos';
 import type { SlideDeck, SlideShape } from '@/lib/slide-model';
+import { svgToShapes } from '@/lib/svg-to-shapes';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

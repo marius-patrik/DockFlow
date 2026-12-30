@@ -5,24 +5,24 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
+import { canConvertToSmartArt } from '@/lib/can-convert-to-smart-art';
+import { convertParagraphsToSmartArt } from '@/lib/convert-paragraphs-to-smart-art';
+import { convertSmartArtToParagraphs } from '@/lib/convert-smart-art-to-paragraphs';
 import { detectShellKind } from '@/lib/detect-shell-kind';
+import { paragraphLines } from '@/lib/paragraph-lines';
+import { rulerTicks } from '@/lib/ruler-ticks';
+import { shiftListLevels } from '@/lib/shift-list-levels';
 import { SMARTART_LAYOUTS } from '@/lib/slide-illustrations';
 import type { SlideShape } from '@/lib/slide-model';
 import {
   BULLET_GALLERY,
-  canConvertToSmartArt,
-  convertParagraphsToSmartArt,
-  convertSmartArtToParagraphs,
   LINE_SPACING_PRESETS,
   NUMBER_STYLES,
-  paragraphLines,
-  rulerTicks,
   type SmartArtGrouping,
-  shiftListLevels,
-  smartArtConversionPreview,
-  suggestSmartArtLayout,
-  toggleListType,
 } from '@/lib/slide-paragraph';
+import { smartArtConversionPreview } from '@/lib/smart-art-conversion-preview';
+import { suggestSmartArtLayout } from '@/lib/suggest-smart-art-layout';
+import { toggleListType } from '@/lib/toggle-list-type';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const btnClass =

@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
+import { applyTransition } from '../../../packages/client/src/lib/apply-transition';
+import { applyTransitionToSection } from '../../../packages/client/src/lib/apply-transition-to-section';
+import { blankTransition } from '../../../packages/client/src/lib/blank-transition';
+import { morphPairing } from '../../../packages/client/src/lib/morph-pairing';
+import { normalizeTransition } from '../../../packages/client/src/lib/normalize-transition';
+import { paintTransition } from '../../../packages/client/src/lib/paint-transition';
+import { removeTransition } from '../../../packages/client/src/lib/remove-transition';
 import { blankDeck } from '../../../packages/client/src/lib/slide-model';
-import {
-  applyTransition,
-  applyTransitionToSection,
-  blankTransition,
-  morphPairing,
-  normalizeTransition,
-  paintTransition,
-  removeTransition,
-  transitionPlan,
-  transitionSummary,
-  transitionsCatalogue,
-} from '../../../packages/client/src/lib/slide-transitions';
+import { transitionPlan } from '../../../packages/client/src/lib/transition-plan';
+import { transitionSummary } from '../../../packages/client/src/lib/transition-summary';
+import { transitionsCatalogue } from '../../../packages/client/src/lib/transitions-catalogue';
 
 describe('slide transitions', () => {
   test('catalogue covers subtle + exciting PowerPoint kinds', () => {

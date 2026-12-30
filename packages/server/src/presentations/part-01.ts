@@ -4,19 +4,19 @@ import { presentations } from '@dockflow/client/db/schema';
 import { changeCase } from '@dockflow/client/lib/change-case';
 import { cleanSlideDeck } from '@dockflow/client/lib/clean-slide-deck';
 import { clearFormatting } from '@dockflow/client/lib/clear-formatting';
+import { clipboardPreview } from '@dockflow/client/lib/clipboard-preview';
+import { convertParagraphsToSmartArt } from '@dockflow/client/lib/convert-paragraphs-to-smart-art';
 import { createDeckFromTemplate } from '@dockflow/client/lib/create-deck-from-template';
 import { deckFonts } from '@dockflow/client/lib/deck-fonts';
 import { inspectSlideDeck } from '@dockflow/client/lib/inspect-slide-deck';
 import { missingFonts } from '@dockflow/client/lib/missing-fonts';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { paragraphLines } from '@dockflow/client/lib/paragraph-lines';
+import { parseClipboardPayload } from '@dockflow/client/lib/parse-clipboard-payload';
+import { pastePayload } from '@dockflow/client/lib/paste-payload';
 import { searchSlideTemplates } from '@dockflow/client/lib/search-slide-templates';
-import {
-  clipboardPreview,
-  PASTE_MODES,
-  parseClipboardPayload,
-  pastePayload,
-  slideClipboardPayloadSchema,
-} from '@dockflow/client/lib/slide-clipboard';
+import { shiftListLevels } from '@dockflow/client/lib/shift-list-levels';
+import { PASTE_MODES, slideClipboardPayloadSchema } from '@dockflow/client/lib/slide-clipboard';
 import { slideDeckInfo } from '@dockflow/client/lib/slide-deck-info';
 import { FONT_CATALOGUE, FONT_SIZES } from '@dockflow/client/lib/slide-font';
 import {
@@ -26,14 +26,11 @@ import {
 } from '@dockflow/client/lib/slide-model';
 import {
   BULLET_GALLERY,
-  convertParagraphsToSmartArt,
   LINE_SPACING_PRESETS,
   NUMBER_STYLES,
-  paragraphLines,
-  shiftListLevels,
-  smartArtConversionPreview,
 } from '@dockflow/client/lib/slide-paragraph';
 import { slideStatistics } from '@dockflow/client/lib/slide-statistics';
+import { smartArtConversionPreview } from '@dockflow/client/lib/smart-art-conversion-preview';
 import { sortRecentPresentations } from '@dockflow/client/lib/sort-recent-presentations';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';

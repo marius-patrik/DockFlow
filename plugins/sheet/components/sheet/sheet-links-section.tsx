@@ -6,8 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { listHyperlinks } from '@/lib/list-hyperlinks';
 import { searchSymbols } from '@/lib/search-symbols';
-import { type HyperlinkAction, listHyperlinks } from '@/lib/sheet-links';
+import type { HyperlinkAction } from '@/lib/sheet-links';
 import type { SheetHyperlinkKind, SheetWorkbook } from '@/lib/sheet-model';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';

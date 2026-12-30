@@ -2,16 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
-import {
-  type DrawTool,
-  INK_WIDTHS_PT,
-  inkToShape,
-  isInk,
-  PEN_PRESETS,
-  type PenPreset,
-  recogniseInk,
-  replayDurationMs,
-} from '@/lib/slide-ink';
+import { inkToShape } from '@/lib/ink-to-shape';
+import { isInk } from '@/lib/is-ink';
+import { recogniseInk } from '@/lib/recognise-ink';
+import { replayDurationMs } from '@/lib/replay-duration-ms';
+import { type DrawTool, INK_WIDTHS_PT, PEN_PRESETS, type PenPreset } from '@/lib/slide-ink';
 import type { Slide, SlideShape } from '@/lib/slide-model';
 
 export interface DrawState {

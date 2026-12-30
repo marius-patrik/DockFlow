@@ -1,20 +1,18 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildPhotoAlbumDeck,
-  clipRect,
-  drawnTableShape,
-  eraseNearestDivider,
-  evaluateSheetCells,
-  fitPictureSize,
-  makeEmbeddedSheetShape,
-  makeIconPicture,
-  makeInsertTable,
-  makePicturePlaceholder,
-  parseOnlinePictureResults,
-  replacePicture,
-  STOCK_IMAGES,
-  searchStockImages,
-} from '../../../packages/client/src/lib/slide-insert';
+import { buildPhotoAlbumDeck } from '../../../packages/client/src/lib/build-photo-album-deck';
+import { clipRect } from '../../../packages/client/src/lib/clip-rect';
+import { drawnTableShape } from '../../../packages/client/src/lib/drawn-table-shape';
+import { eraseNearestDivider } from '../../../packages/client/src/lib/erase-nearest-divider';
+import { evaluateSheetCells } from '../../../packages/client/src/lib/evaluate-sheet-cells';
+import { fitPictureSize } from '../../../packages/client/src/lib/fit-picture-size';
+import { makeEmbeddedSheetShape } from '../../../packages/client/src/lib/make-embedded-sheet-shape';
+import { makeIconPicture } from '../../../packages/client/src/lib/make-icon-picture';
+import { makeInsertTable } from '../../../packages/client/src/lib/make-insert-table';
+import { makePicturePlaceholder } from '../../../packages/client/src/lib/make-picture-placeholder';
+import { parseOnlinePictureResults } from '../../../packages/client/src/lib/parse-online-picture-results';
+import { replacePicture } from '../../../packages/client/src/lib/replace-picture';
+import { searchStockImages } from '../../../packages/client/src/lib/search-stock-images';
+import { STOCK_IMAGES } from '../../../packages/client/src/lib/slide-insert';
 import { blankDeck } from '../../../packages/client/src/lib/slide-model';
 
 const deck = blankDeck();

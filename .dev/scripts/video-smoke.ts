@@ -6,23 +6,39 @@
  */
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { assessSamples } from '../../packages/client/src/lib/assess-samples';
+import { audioCodecPlan } from '../../packages/client/src/lib/audio-codec-plan';
+import { audioCodecsCatalogue } from '../../packages/client/src/lib/audio-codecs-catalogue';
+import { buildConvertArgs } from '../../packages/client/src/lib/build-convert-args';
+import { buildExtractArgs } from '../../packages/client/src/lib/build-extract-args';
+import { chainCost } from '../../packages/client/src/lib/chain-cost';
+import { classifyAccess } from '../../packages/client/src/lib/classify-access';
+import { classifyVideoCodec } from '../../packages/client/src/lib/classify-video-codec';
+import { codecsCatalogue } from '../../packages/client/src/lib/codecs-catalogue';
 import { continueWatchingRow } from '../../packages/client/src/lib/continue-watching-row';
+import { decidePipelineKind } from '../../packages/client/src/lib/decide-pipeline-kind';
+import { evaluateProfileDefaults } from '../../packages/client/src/lib/evaluate-profile-defaults';
+import { fairQueueOrder } from '../../packages/client/src/lib/fair-queue-order';
+import { ladderFallback } from '../../packages/client/src/lib/ladder-fallback';
+import { liveDvr } from '../../packages/client/src/lib/live-dvr';
+import { mapAccessError } from '../../packages/client/src/lib/map-access-error';
+import { multiViewLayout } from '../../packages/client/src/lib/multi-view-layout';
+import { nextQueueItem } from '../../packages/client/src/lib/next-queue-item';
+import { profileById } from '../../packages/client/src/lib/profile-by-id';
+import { recordingFileStem } from '../../packages/client/src/lib/recording-file-stem';
+import { resolveRangeRequest } from '../../packages/client/src/lib/resolve-range-request';
+import { selectAudioTrack } from '../../packages/client/src/lib/select-audio-track';
+import { stopPlan } from '../../packages/client/src/lib/stop-plan';
 import { storagePolicyPlan } from '../../packages/client/src/lib/storage-policy-plan';
-import { classifyAccess, mapAccessError } from '../../packages/client/src/lib/video-access';
-import {
-  evaluateProfileDefaults,
-  multiViewLayout,
-} from '../../packages/client/src/lib/video-and-more';
+import { timeshiftBufferStats } from '../../packages/client/src/lib/timeshift-buffer-stats';
+import { timeshiftExportSegments } from '../../packages/client/src/lib/timeshift-export-segments';
+import { validateCustomProfile } from '../../packages/client/src/lib/validate-custom-profile';
+import { validateSoutUrl } from '../../packages/client/src/lib/validate-sout-url';
 import {
   audioFilterChain,
   normalizeAudioEffects,
   parseReplayGain,
 } from '../../packages/client/src/lib/video-audio';
-import {
-  audioCodecPlan,
-  audioCodecsCatalogue,
-  selectAudioTrack,
-} from '../../packages/client/src/lib/video-audio-codecs';
 import {
   buildRendererTranscodeArgs,
   buildSsdpSearch,
@@ -36,24 +52,14 @@ import {
   normalizeChapters,
   orderedTimeline,
 } from '../../packages/client/src/lib/video-chapters';
-import {
-  classifyVideoCodec,
-  codecsCatalogue,
-  videoCodecPlan,
-} from '../../packages/client/src/lib/video-codecs';
+import { videoCodecPlan } from '../../packages/client/src/lib/video-codec-plan';
 import {
   classifyContainer,
   containerPlan,
   containersCatalogue,
 } from '../../packages/client/src/lib/video-containers';
-import {
-  buildConvertArgs,
-  buildExtractArgs,
-  profileById,
-  validateSoutUrl,
-} from '../../packages/client/src/lib/video-convert';
 import { DEFAULT_EFFECTS, normalizeEffects } from '../../packages/client/src/lib/video-display';
-import { chainCost, VIDEO_EFFECTS } from '../../packages/client/src/lib/video-effects';
+import { VIDEO_EFFECTS } from '../../packages/client/src/lib/video-effects';
 import { MUXERS, VIDEO_ENCODERS } from '../../packages/client/src/lib/video-encoding';
 import {
   BUILTIN_EXTENSIONS,
@@ -92,22 +98,8 @@ import {
   classifySourceHealth,
   parsePlaylistText,
 } from '../../packages/client/src/lib/video-open';
-import {
-  assessSamples,
-  fairQueueOrder,
-  ladderFallback,
-  VIDEO_PERFORMANCE_CATALOGUE,
-} from '../../packages/client/src/lib/video-performance';
-import {
-  decidePipelineKind,
-  resolveRangeRequest,
-  VIDEO_PIPELINE_CATALOGUE,
-} from '../../packages/client/src/lib/video-pipeline';
-import {
-  liveDvr,
-  nextQueueItem,
-  stopPlan,
-} from '../../packages/client/src/lib/video-playback-depth';
+import { VIDEO_PERFORMANCE_CATALOGUE } from '../../packages/client/src/lib/video-performance';
+import { VIDEO_PIPELINE_CATALOGUE } from '../../packages/client/src/lib/video-pipeline';
 import {
   nextPlayIndex,
   parseBookmarks,
@@ -127,12 +119,6 @@ import {
   redactStreamUrl,
   VIDEO_PRIVACY_CATALOGUE,
 } from '../../packages/client/src/lib/video-privacy';
-import {
-  recordingFileStem,
-  timeshiftBufferStats,
-  timeshiftExportSegments,
-  validateCustomProfile,
-} from '../../packages/client/src/lib/video-recording';
 import {
   recoverSession,
   sleepTimerPlan,

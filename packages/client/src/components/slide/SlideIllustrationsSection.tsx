@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
-import { makeGalleryShape, searchShapeGallery } from '@/lib/slide-drawing';
+import { makeGalleryShape } from '@/lib/make-gallery-shape';
+import { searchShapeGallery } from '@/lib/search-shape-gallery';
 import {
   actionVerdict,
   CHART_TYPES,

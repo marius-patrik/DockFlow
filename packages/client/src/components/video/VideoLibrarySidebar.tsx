@@ -33,10 +33,11 @@ import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
 import { VideoSessionSection } from '@/components/video/VideoSessionSection';
 import { VideoCastSection } from '@/components/video/video-cast-section';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { parseIdList } from '@/lib/parse-id-list';
 import { useSetting } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import type { RemoteCommand } from '@/lib/video-extensions';
-import { parseIdList, VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
+import { VIDEO_DOCKED_SECTIONS, type VideoStatusInput } from '@/lib/video-interface';
 
 /** Video library sidebar (slice 3): scan, continue watching, library
  * grid/list, playlists + smart playlists, bookmarks for current file. */

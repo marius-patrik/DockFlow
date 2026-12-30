@@ -1,9 +1,7 @@
 import path from 'node:path';
+import { normalizeSnapshotOptions } from '@dockflow/client/lib/normalize-snapshot-options';
 import type { DisplayState } from '@dockflow/client/lib/video-display';
-import {
-  normalizeSnapshotOptions,
-  type SnapshotOptions,
-} from '@dockflow/client/lib/video-snapshot';
+import type { SnapshotOptions } from '@dockflow/client/lib/video-snapshot';
 import { saveSnapshotToFolder } from './save-snapshot-to-folder';
 import { CACHE_DIR, type VideoSession } from './session-store';
 import type { SnapshotResult } from './snapshot';

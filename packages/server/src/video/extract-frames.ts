@@ -1,13 +1,11 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { normalizeSnapshotOptions } from '@dockflow/client/lib/normalize-snapshot-options';
+import { planFrameExtraction } from '@dockflow/client/lib/plan-frame-extraction';
+import { snapshotExtension } from '@dockflow/client/lib/snapshot-extension';
 import { type DisplayState, normalizeDisplay } from '@dockflow/client/lib/video-display';
-import {
-  normalizeSnapshotOptions,
-  planFrameExtraction,
-  type SnapshotOptions,
-  snapshotExtension,
-} from '@dockflow/client/lib/video-snapshot';
+import type { SnapshotOptions } from '@dockflow/client/lib/video-snapshot';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { saveSnapshotToFolder } from './save-snapshot-to-folder';

@@ -12,25 +12,23 @@ import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideIn
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { captionText } from '@/lib/caption-text';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { createSlideFromLayout } from '@/lib/create-slide-from-layout';
+import { keepShowInk } from '@/lib/keep-show-ink';
+import { normalizeShowSettings } from '@/lib/normalize-show-settings';
+import { rehearseKeep } from '@/lib/rehearse-keep';
+import { showSequence } from '@/lib/show-sequence';
 import { clickStepCount } from '@/lib/slide-animations';
 import { sortRecentPresentations } from '@/lib/slide-file';
 import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
 import type { InkPoint } from '@/lib/slide-ink';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
-import {
-  captionText,
-  keepShowInk,
-  normalizeShowSettings,
-  rehearseKeep,
-  type ShowInkStroke,
-  showSequence,
-} from '@/lib/slide-show';
-import { transitionSound } from '@/lib/slide-transitions';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import type { ShowInkStroke } from '@/lib/slide-show';
+import { transitionSound } from '@/lib/transition-sound';
+import { useTRPC } from '@/lib/trpc';
 
 export const RECOVERY_KEY = 'dockflow-slide-recovery';
 

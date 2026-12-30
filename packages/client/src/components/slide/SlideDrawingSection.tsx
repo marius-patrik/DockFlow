@@ -4,26 +4,22 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { alignShapes } from '@/lib/align-shapes';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  alignShapes,
-  distributeShapes,
-  EFFECT_PRESETS,
-  galleryShape,
-  groupMemberIds,
-  groupShapes,
-  moveShapeInZOrder,
-  pushRecentShape,
-  QUICK_STYLES,
-  quickStylePatch,
-  rotateShapes,
-  SHAPE_CATEGORIES,
-  searchShapeGallery,
-  selectionPaneRows,
-  ungroupShapes,
-} from '@/lib/slide-drawing';
+import { distributeShapes } from '@/lib/distribute-shapes';
+import { galleryShape } from '@/lib/gallery-shape';
+import { groupMemberIds } from '@/lib/group-member-ids';
+import { groupShapes } from '@/lib/group-shapes';
+import { moveShapeInZOrder } from '@/lib/move-shape-in-z-order';
+import { pushRecentShape } from '@/lib/push-recent-shape';
+import { quickStylePatch } from '@/lib/quick-style-patch';
+import { rotateShapes } from '@/lib/rotate-shapes';
+import { searchShapeGallery } from '@/lib/search-shape-gallery';
+import { selectionPaneRows } from '@/lib/selection-pane-rows';
+import { EFFECT_PRESETS, QUICK_STYLES, SHAPE_CATEGORIES } from '@/lib/slide-drawing';
 import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
 import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
+import { ungroupShapes } from '@/lib/ungroup-shapes';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const btnClass =

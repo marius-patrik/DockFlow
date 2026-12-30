@@ -2,29 +2,27 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { addRecordStroke } from '@/lib/add-record-stroke';
+import { captionsFromTranscript } from '@/lib/captions-from-transcript';
+import { captionsToWebVtt } from '@/lib/captions-to-web-vtt';
+import { clearNarration } from '@/lib/clear-narration';
+import { clearRecordInk } from '@/lib/clear-record-ink';
+import { clearRecordTiming } from '@/lib/clear-record-timing';
+import { editCaption } from '@/lib/edit-caption';
+import { exportVideoPlan } from '@/lib/export-video-plan';
+import { normalizeRecordSettings } from '@/lib/normalize-record-settings';
+import { recordSessionStep } from '@/lib/record-session-step';
+import { recordSummary } from '@/lib/record-summary';
+import { setCaptions } from '@/lib/set-captions';
+import { setNarration } from '@/lib/set-narration';
 import {
   makeSlideShape,
   type Slide,
   type SlideDeck,
   type SlideRecordSettings,
 } from '@/lib/slide-model';
-import {
-  addRecordStroke,
-  captionsFromTranscript,
-  captionsToWebVtt,
-  clearNarration,
-  clearRecordInk,
-  clearRecordTiming,
-  editCaption,
-  exportVideoPlan,
-  normalizeRecordSettings,
-  type RecordSession,
-  recordSessionStep,
-  recordSummary,
-  setCaptions,
-  setNarration,
-  teleprompterLines,
-} from '@/lib/slide-record';
+import type { RecordSession } from '@/lib/slide-record';
+import { teleprompterLines } from '@/lib/teleprompter-lines';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';

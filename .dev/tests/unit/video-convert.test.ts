@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildConvertArgs,
-  buildExtractArgs,
-  concatListContent,
-  outputNameFor,
-  parseProgressSec,
-  profileById,
-  validateSoutUrl,
-} from '../../../packages/client/src/lib/video-convert';
+import { buildConvertArgs } from '../../../packages/client/src/lib/build-convert-args';
+import { buildExtractArgs } from '../../../packages/client/src/lib/build-extract-args';
+import { concatListContent } from '../../../packages/client/src/lib/concat-list-content';
+import { outputNameFor } from '../../../packages/client/src/lib/output-name-for';
+import { parseProgressSec } from '../../../packages/client/src/lib/parse-progress-sec';
+import { profileById } from '../../../packages/client/src/lib/profile-by-id';
+import { validateSoutUrl } from '../../../packages/client/src/lib/validate-sout-url';
 
 describe('video convert profiles/args', () => {
   test('mp4 h264 trim + faststart + loudnorm', () => {

@@ -1,26 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  addComment,
-  applyWordArt,
-  charCodeOf,
-  commentCounts,
-  commentExcerpt,
-  deleteComment,
-  linearToProfessional,
-  makeEquationShape,
-  makeFieldShape,
-  makeOleShape,
-  makeTextBox,
-  oleVerdict,
-  pushRecentSymbol,
-  renderField,
-  replyToComment,
-  resolveHeaderFooter,
-  searchEmoji,
-  setCommentResolved,
-  symbolFromCode,
-} from '../../../packages/client/src/lib/slide-comments-text';
+import { addComment } from '../../../packages/client/src/lib/add-comment';
+import { applyWordArt } from '../../../packages/client/src/lib/apply-word-art';
+import { charCodeOf } from '../../../packages/client/src/lib/char-code-of';
+import { commentCounts } from '../../../packages/client/src/lib/comment-counts';
+import { commentExcerpt } from '../../../packages/client/src/lib/comment-excerpt';
+import { deleteComment } from '../../../packages/client/src/lib/delete-comment';
+import { linearToProfessional } from '../../../packages/client/src/lib/linear-to-professional';
+import { makeEquationShape } from '../../../packages/client/src/lib/make-equation-shape';
+import { makeFieldShape } from '../../../packages/client/src/lib/make-field-shape';
+import { makeOleShape } from '../../../packages/client/src/lib/make-ole-shape';
+import { makeTextBox } from '../../../packages/client/src/lib/make-text-box';
+import { oleVerdict } from '../../../packages/client/src/lib/ole-verdict';
+import { pushRecentSymbol } from '../../../packages/client/src/lib/push-recent-symbol';
+import { renderField } from '../../../packages/client/src/lib/render-field';
+import { replyToComment } from '../../../packages/client/src/lib/reply-to-comment';
+import { resolveHeaderFooter } from '../../../packages/client/src/lib/resolve-header-footer';
+import { searchEmoji } from '../../../packages/client/src/lib/search-emoji';
+import { setCommentResolved } from '../../../packages/client/src/lib/set-comment-resolved';
 import { blankDeck, slideDeckSchema } from '../../../packages/client/src/lib/slide-model';
+import { symbolFromCode } from '../../../packages/client/src/lib/symbol-from-code';
 
 describe('slide comments', () => {
   test('thread lifecycle on slide/object/text range', () => {

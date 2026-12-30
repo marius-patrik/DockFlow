@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  applyCellStyle,
-  builtinCellStyles,
-  cellStyleCatalogue,
-  cellStyleFromSelection,
-  deleteCellStyle,
-  duplicateCellStyle,
-  isValidCellStyleName,
-  listCellStyles,
-  mergeCellStyles,
-  upsertCellStyle,
-} from '../../../plugins/sheet/functions/sheet-cell-styles';
-import { applyCellFormat } from '../../../plugins/sheet/functions/sheet-format';
+import { applyCellFormat } from '../../../packages/client/src/lib/apply-cell-format';
+import { builtinCellStyles } from '../../../packages/client/src/lib/builtin-cell-styles';
+import { cellStyleFromSelection } from '../../../packages/client/src/lib/cell-style-from-selection';
+import { isValidCellStyleName } from '../../../packages/client/src/lib/is-valid-cell-style-name';
+import { listCellStyles } from '../../../packages/client/src/lib/list-cell-styles';
+import { applyCellStyle } from '../../../packages/client/src/lib/sheet-cell-styles-apply-cell-style';
+import { cellStyleCatalogue } from '../../../packages/client/src/lib/sheet-cell-styles-cell-style-catalogue';
+import { deleteCellStyle } from '../../../packages/client/src/lib/sheet-cell-styles-delete-cell-style';
+import { duplicateCellStyle } from '../../../packages/client/src/lib/sheet-cell-styles-duplicate-cell-style';
+import { mergeCellStyles } from '../../../packages/client/src/lib/sheet-cell-styles-merge-cell-styles';
+import { upsertCellStyle } from '../../../packages/client/src/lib/sheet-cell-styles-upsert-cell-style';
 import {
   blankWorkbook,
   type SheetWorkbook,

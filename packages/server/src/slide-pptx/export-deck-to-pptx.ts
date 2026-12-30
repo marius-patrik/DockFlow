@@ -1,3 +1,5 @@
+import { evaluateSheetCells } from '@dockflow/client/lib/evaluate-sheet-cells';
+import { paragraphLines } from '@dockflow/client/lib/paragraph-lines';
 import { SLIDE_FONT_SIZE } from '@dockflow/client/lib/slide-font';
 import {
   chartTypeInfo,
@@ -7,9 +9,7 @@ import {
   SMARTART_PALETTE,
   smartArtNodes,
 } from '@dockflow/client/lib/slide-illustrations';
-import { evaluateSheetCells } from '@dockflow/client/lib/slide-insert';
 import type { SlideDeck, SlideShape } from '@dockflow/client/lib/slide-model';
-import { paragraphLines } from '@dockflow/client/lib/slide-paragraph';
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
 import { escapeXml } from './escape-xml';

@@ -4,22 +4,22 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
+import { buildPhotoAlbumDeck } from '@/lib/build-photo-album-deck';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { clipRect } from '@/lib/clip-rect';
+import { makeEmbeddedSheetShape } from '@/lib/make-embedded-sheet-shape';
+import { makeIconPicture } from '@/lib/make-icon-picture';
+import { makeInsertTable } from '@/lib/make-insert-table';
+import { makePicturePlaceholder } from '@/lib/make-picture-placeholder';
+import { makePictureShape } from '@/lib/make-picture-shape';
+import { replacePicture } from '@/lib/replace-picture';
+import { searchStockImages } from '@/lib/search-stock-images';
 import {
-  buildPhotoAlbumDeck,
-  clipRect,
   ICON_PICTURES,
-  makeEmbeddedSheetShape,
-  makeIconPicture,
-  makeInsertTable,
-  makePicturePlaceholder,
-  makePictureShape,
   ONLINE_PICTURE_PROVIDERS,
   type PhotoAlbumImage,
-  replacePicture,
   STOCK_CATEGORIES,
-  searchStockImages,
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
 } from '@/lib/slide-insert';

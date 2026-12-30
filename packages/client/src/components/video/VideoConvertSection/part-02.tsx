@@ -21,11 +21,12 @@ import { openPanel } from '@/lib/layout/open-panel';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/background-notification-settings';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { validateCustomProfile } from '@/lib/validate-custom-profile';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
-import { LOGO_POSITIONS, type LogoPosition, validateCustomProfile } from '@/lib/video-recording';
+import { LOGO_POSITIONS, type LogoPosition } from '@/lib/video-recording';
 import { useAppStore } from '@/store/app-store';
 import { VideoWatchSection } from '../VideoWatchSection';
 import { AUDIO_CODECS, CONTAINERS, VIDEO_CODECS } from './part-01';

@@ -246,12 +246,10 @@ assert(
 console.log('sheet slice6 smoke: all ok');
 
 // Slice 7: Find & Replace, Go To, Go To Special.
-import {
-  findInWorkbook,
-  goToSpecial,
-  replaceInWorkbook,
-  resolveGoTo,
-} from '../../plugins/sheet/functions/sheet-find-replace';
+import { findInWorkbook } from '../../packages/client/src/lib/find-in-workbook';
+import { goToSpecial } from '../../packages/client/src/lib/go-to-special';
+import { replaceInWorkbook } from '../../packages/client/src/lib/replace-in-workbook';
+import { resolveGoTo } from '../../packages/client/src/lib/resolve-go-to';
 
 const wb7 = blankWorkbook('Slice7');
 const sheet7 = wb7.sheets[wb7.sheetOrder[0]!]!;
@@ -276,13 +274,11 @@ assert(
 console.log('sheet slice7 smoke: all ok');
 
 // Slice 8: Sort & Filter, Data Tools.
-import {
-  applyFilter,
-  removeDuplicates,
-  setAutoFilter,
-  sortRange,
-  textToColumns,
-} from '../../plugins/sheet/functions/sheet-sort-filter';
+import { applyFilter } from '../../packages/client/src/lib/apply-filter';
+import { removeDuplicates } from '../../packages/client/src/lib/remove-duplicates';
+import { setAutoFilter } from '../../packages/client/src/lib/set-auto-filter';
+import { sortRange } from '../../packages/client/src/lib/sort-range';
+import { textToColumns } from '../../packages/client/src/lib/text-to-columns';
 
 const wb8 = blankWorkbook('Slice8');
 const sheet8 = wb8.sheets[wb8.sheetOrder[0]!]!;
@@ -315,14 +311,12 @@ assert(
 console.log('sheet slice8 smoke: all ok');
 
 // Slice 9: Clipboard, Paste Special, Fill, Series, AutoSum.
-import {
-  autoSum,
-  copyCells,
-  cutCells,
-  fillRange,
-  pasteCells,
-  seriesFill,
-} from '../../plugins/sheet/functions/sheet-clipboard';
+import { autoSum } from '../../packages/client/src/lib/auto-sum';
+import { copyCells } from '../../packages/client/src/lib/copy-cells';
+import { cutCells } from '../../packages/client/src/lib/cut-cells';
+import { fillRange } from '../../packages/client/src/lib/fill-range';
+import { pasteCells } from '../../packages/client/src/lib/paste-cells';
+import { seriesFill } from '../../packages/client/src/lib/series-fill';
 
 const wb9 = blankWorkbook('Slice9');
 const sheet9 = wb9.sheets[wb9.sheetOrder[0]!]!;
@@ -354,16 +348,14 @@ assert(autoSum(wb9, { target: 'A3' }).formula === '=SUM(A1:A2)', 'slice9 autoSum
 console.log('sheet slice9 smoke: all ok');
 
 // Slice 10: Cells structural operations.
-import {
-  clearRange,
-  copySheet,
-  deleteRows,
-  insertRows,
-  insertSheet,
-  renameSheet,
-  setColumnWidth,
-  setSheetTabColor,
-} from '../../plugins/sheet/functions/sheet-structure';
+import { clearRange } from '../../packages/client/src/lib/clear-range';
+import { copySheet } from '../../packages/client/src/lib/copy-sheet';
+import { deleteRows } from '../../packages/client/src/lib/delete-rows';
+import { insertRows } from '../../packages/client/src/lib/insert-rows';
+import { insertSheet } from '../../packages/client/src/lib/insert-sheet';
+import { renameSheet } from '../../packages/client/src/lib/rename-sheet';
+import { setColumnWidth } from '../../packages/client/src/lib/set-column-width';
+import { setSheetTabColor } from '../../packages/client/src/lib/set-sheet-tab-color';
 
 const wb10 = blankWorkbook('Slice10');
 const sheet10 = wb10.sheets[wb10.sheetOrder[0]!]!;
@@ -404,12 +396,10 @@ assert(
 console.log('sheet slice10 smoke: all ok');
 
 // Slice 11: Home Font/Alignment/Number formatting.
-import {
-  applyCellFormat,
-  formatCatalogue,
-  mergeCells,
-  previewNumberFormat,
-} from '../../plugins/sheet/functions/sheet-format';
+import { applyCellFormat } from '../../packages/client/src/lib/apply-cell-format';
+import { formatCatalogue } from '../../packages/client/src/lib/format-catalogue';
+import { mergeCells } from '../../packages/client/src/lib/merge-cells';
+import { previewNumberFormat } from '../../packages/client/src/lib/preview-number-format';
 
 const wb11 = blankWorkbook('Slice11');
 const sheet11 = wb11.sheets[wb11.sheetOrder[0]!]!;
@@ -450,16 +440,14 @@ assert(
 );
 console.log('sheet slice11 smoke: all ok');
 
+import { applyTableStyle } from '../../packages/client/src/lib/apply-table-style';
 // Slice 12: Home Styles (cell styles + table styles).
-import {
-  applyCellStyle,
-  applyTableStyle,
-  cellStyleCatalogue,
-  mergeCellStyles,
-  tableStyleCatalogue,
-  upsertCellStyle,
-  upsertTableStyle,
-} from '../../plugins/sheet/functions/sheet-styles';
+import { applyCellStyle } from '../../packages/client/src/lib/sheet-styles-apply-cell-style';
+import { cellStyleCatalogue } from '../../packages/client/src/lib/sheet-styles-cell-style-catalogue';
+import { mergeCellStyles } from '../../packages/client/src/lib/sheet-styles-merge-cell-styles';
+import { upsertCellStyle } from '../../packages/client/src/lib/sheet-styles-upsert-cell-style';
+import { tableStyleCatalogue } from '../../packages/client/src/lib/table-style-catalogue';
+import { upsertTableStyle } from '../../packages/client/src/lib/upsert-table-style';
 
 const wb12 = blankWorkbook('Slice12');
 const sheet12 = wb12.sheets[wb12.sheetOrder[0]!]!;
@@ -539,13 +527,11 @@ assert(listTables(tableRoundTrip).tables[0]?.name === 'Sales', 'slice13 table xl
 console.log('sheet slice13 smoke: all ok');
 
 // Slice 14: Data > Outline & Subtotal.
-import {
-  applySubtotals,
-  groupRange,
-  outlineInfo,
-  removeSubtotals,
-  setGroupCollapsed,
-} from '../../plugins/sheet/functions/sheet-outline';
+import { applySubtotals } from '../../packages/client/src/lib/apply-subtotals';
+import { groupRange } from '../../packages/client/src/lib/group-range';
+import { outlineInfo } from '../../packages/client/src/lib/outline-info';
+import { removeSubtotals } from '../../packages/client/src/lib/remove-subtotals';
+import { setGroupCollapsed } from '../../packages/client/src/lib/set-group-collapsed';
 
 const wb14 = blankWorkbook('Slice14');
 const sheet14 = wb14.sheets[wb14.sheetOrder[0]!]!;
@@ -585,15 +571,13 @@ const removed14 = removeSubtotals(subtotal14.workbook);
 assert(removed14.removed === 3, 'slice14 remove subtotals');
 console.log('sheet slice14 smoke: all ok');
 
-import { insertSymbol } from '../../packages/client/src/lib/insert-symbol';
-import { searchSymbols } from '../../packages/client/src/lib/search-symbols';
 // Slice 15: Insert > Links & Symbols.
-import {
-  detectHyperlinks,
-  listHyperlinks,
-  resolveHyperlink,
-  setHyperlink,
-} from '../../packages/client/src/lib/sheet-links';
+import { detectHyperlinks } from '../../packages/client/src/lib/detect-hyperlinks';
+import { insertSymbol } from '../../packages/client/src/lib/insert-symbol';
+import { listHyperlinks } from '../../packages/client/src/lib/list-hyperlinks';
+import { resolveHyperlink } from '../../packages/client/src/lib/resolve-hyperlink';
+import { searchSymbols } from '../../packages/client/src/lib/search-symbols';
+import { setHyperlink } from '../../packages/client/src/lib/set-hyperlink';
 
 const wb15 = blankWorkbook('Slice15');
 const sheet15 = wb15.sheets[wb15.sheetOrder[0]!]!;
@@ -639,17 +623,15 @@ assert(
 console.log('sheet slice15 smoke: all ok');
 
 // Slice 16: Page Layout > Page Setup & Scale to Fit.
-import {
-  applyMarginPreset,
-  copyPageSetup,
-  pageSetupInfo,
-  renderHeaderFooter,
-  setHeaderFooter,
-  setPageBreak,
-  setPageSetup,
-  setPrintArea,
-  setPrintTitles,
-} from '../../plugins/sheet/functions/sheet-page-setup';
+import { applyMarginPreset } from '../../packages/client/src/lib/apply-margin-preset';
+import { copyPageSetup } from '../../packages/client/src/lib/copy-page-setup';
+import { pageSetupInfo } from '../../packages/client/src/lib/page-setup-info';
+import { renderHeaderFooter } from '../../packages/client/src/lib/render-header-footer';
+import { setHeaderFooter } from '../../packages/client/src/lib/set-header-footer';
+import { setPageBreak } from '../../packages/client/src/lib/set-page-break';
+import { setPageSetup } from '../../packages/client/src/lib/set-page-setup';
+import { setPrintArea } from '../../packages/client/src/lib/set-print-area';
+import { setPrintTitles } from '../../packages/client/src/lib/set-print-titles';
 
 const wb16 = blankWorkbook('Slice16');
 const sheet16 = wb16.sheets[wb16.sheetOrder[0]!]!;
@@ -733,21 +715,25 @@ assert(
 );
 console.log('sheet slice17 smoke: all ok');
 
+import { cellStyleFromSelection } from '../../packages/client/src/lib/cell-style-from-selection';
+import { listCellStyles } from '../../packages/client/src/lib/list-cell-styles';
 // Slice 15: Home Styles cell styles.
 // Home Styles: named cell styles core (.agents/notes/requirements/sheet-cell-styles.md).
 import {
   applyCellStyle as applyCellStyle15,
   applyCellStyle as applyNamedCellStyle,
-  cellStyleFromSelection,
-  deleteCellStyle,
-  duplicateCellStyle,
-  listCellStyles,
+} from '../../packages/client/src/lib/sheet-cell-styles-apply-cell-style';
+import { cellStyleCatalogue as namedCellStyleCatalogue } from '../../packages/client/src/lib/sheet-cell-styles-cell-style-catalogue';
+import { deleteCellStyle } from '../../packages/client/src/lib/sheet-cell-styles-delete-cell-style';
+import { duplicateCellStyle } from '../../packages/client/src/lib/sheet-cell-styles-duplicate-cell-style';
+import {
   mergeCellStyles as mergeCellStyles15,
   mergeCellStyles as mergeNamedCellStyles,
-  cellStyleCatalogue as namedCellStyleCatalogue,
+} from '../../packages/client/src/lib/sheet-cell-styles-merge-cell-styles';
+import {
   upsertCellStyle as upsertCellStyle15,
   upsertCellStyle as upsertNamedCellStyle,
-} from '../../plugins/sheet/functions/sheet-cell-styles';
+} from '../../packages/client/src/lib/sheet-cell-styles-upsert-cell-style';
 
 {
   const wb15 = blankWorkbook('Slice15');

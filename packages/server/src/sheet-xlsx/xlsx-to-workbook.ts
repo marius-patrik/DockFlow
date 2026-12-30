@@ -1,3 +1,4 @@
+import { paperSizeFromCode } from '@dockflow/client/lib/paper-size-from-code';
 import {
   blankPageSetup,
   columnLetters,
@@ -10,7 +11,6 @@ import {
   type SheetWorkbook,
   type SheetWorksheet,
 } from '@dockflow/client/lib/sheet-model';
-import { paperSizeFromCode } from '@dockflow/client/lib/sheet-page-setup';
 import { themeFromXml } from '@dockflow/client/lib/theme-from-xml';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';

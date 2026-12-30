@@ -1,15 +1,15 @@
 import { ChevronDown, ChevronUp, LayoutPanelLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { formatVideoStatus } from '@/lib/format-video-status';
+import { moveId } from '@/lib/move-id';
+import { parseIdList } from '@/lib/parse-id-list';
+import { parsePlaylistColumns } from '@/lib/parse-playlist-columns';
+import { serialiseIdList } from '@/lib/serialise-id-list';
+import { serialisePlaylistColumns } from '@/lib/serialise-playlist-columns';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { toggleId } from '@/lib/toggle-id';
 import {
-  formatVideoStatus,
-  moveId,
-  parseIdList,
-  parsePlaylistColumns,
-  serialiseIdList,
-  serialisePlaylistColumns,
-  toggleId,
   VIDEO_DOCKED_SECTIONS,
   VIDEO_PLAYLIST_COLUMNS,
   VIDEO_TOOLBAR_CONTROLS,

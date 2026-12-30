@@ -1,11 +1,9 @@
 import path from 'node:path';
 import { videoBookmarks, videoLibraryItems, videoPlaylists } from '@dockflow/client/db/schema';
-import {
-  matchesSmartRules,
-  parseVideoFilename,
-  type SmartRules,
-  serializeM3u,
-} from '@dockflow/client/lib/video-library';
+import { matchesSmartRules } from '@dockflow/client/lib/matches-smart-rules';
+import { parseVideoFilename } from '@dockflow/client/lib/parse-video-filename';
+import { serializeM3u } from '@dockflow/client/lib/serialize-m3u';
+import type { SmartRules } from '@dockflow/client/lib/video-library';
 import { parsePlaylistText } from '@dockflow/client/lib/video-open';
 import {
   dedupePlaylistRows,

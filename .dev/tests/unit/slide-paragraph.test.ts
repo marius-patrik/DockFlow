@@ -1,23 +1,21 @@
 import { describe, expect, test } from 'bun:test';
+import { autoFitHeightIn } from '../../../packages/client/src/lib/auto-fit-height-in';
+import { autoFitScale } from '../../../packages/client/src/lib/auto-fit-scale';
+import { canConvertToSmartArt } from '../../../packages/client/src/lib/can-convert-to-smart-art';
+import { convertParagraphsToSmartArt } from '../../../packages/client/src/lib/convert-paragraphs-to-smart-art';
+import { convertSmartArtToParagraphs } from '../../../packages/client/src/lib/convert-smart-art-to-paragraphs';
+import { expandTabStops } from '../../../packages/client/src/lib/expand-tab-stops';
+import { formatListNumber } from '../../../packages/client/src/lib/format-list-number';
+import { paragraphCss } from '../../../packages/client/src/lib/paragraph-css';
+import { paragraphLines } from '../../../packages/client/src/lib/paragraph-lines';
+import { rulerTicks } from '../../../packages/client/src/lib/ruler-ticks';
+import { shiftListLevels } from '../../../packages/client/src/lib/shift-list-levels';
 import { makeSlideShape } from '../../../packages/client/src/lib/slide-model';
-import {
-  autoFitHeightIn,
-  autoFitScale,
-  canConvertToSmartArt,
-  convertParagraphsToSmartArt,
-  convertSmartArtToParagraphs,
-  expandTabStops,
-  formatListNumber,
-  paragraphCss,
-  paragraphLines,
-  rulerTicks,
-  shiftListLevels,
-  smartArtConversionPreview,
-  suggestSmartArtLayout,
-  toAlpha,
-  toggleListType,
-  toRoman,
-} from '../../../packages/client/src/lib/slide-paragraph';
+import { smartArtConversionPreview } from '../../../packages/client/src/lib/smart-art-conversion-preview';
+import { suggestSmartArtLayout } from '../../../packages/client/src/lib/suggest-smart-art-layout';
+import { toAlpha } from '../../../packages/client/src/lib/to-alpha';
+import { toRoman } from '../../../packages/client/src/lib/to-roman';
+import { toggleListType } from '../../../packages/client/src/lib/toggle-list-type';
 
 const shape = (partial: Parameters<typeof makeSlideShape>[0]) =>
   makeSlideShape({ kind: 'text', w: 6, h: 2, ...partial });

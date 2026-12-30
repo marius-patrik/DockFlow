@@ -1,9 +1,10 @@
+import { snapshotDimensions } from '@dockflow/client/lib/snapshot-dimensions';
 import {
   DEFAULT_EFFECTS,
   type DisplayState,
   geometryFilters,
 } from '@dockflow/client/lib/video-display';
-import { type SnapshotOptions, snapshotDimensions } from '@dockflow/client/lib/video-snapshot';
+import type { SnapshotOptions } from '@dockflow/client/lib/video-snapshot';
 import { isBitmapSubtitle } from './is-bitmap-subtitle';
 import type { VideoSession } from './session-store';
 import { subtitleBurnFilter } from './snapshot-subtitle-burn-filter';

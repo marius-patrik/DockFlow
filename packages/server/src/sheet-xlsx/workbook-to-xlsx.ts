@@ -1,10 +1,11 @@
 import { formatA1Range } from '@dockflow/client/lib/format-a1-range';
+import { paperSizeCode } from '@dockflow/client/lib/paper-size-code';
+import { printTitlesRefs } from '@dockflow/client/lib/print-titles-refs';
 import {
   columnLetters,
   defaultCalculation,
   type SheetWorkbook,
 } from '@dockflow/client/lib/sheet-model';
-import { paperSizeCode, printTitlesRefs } from '@dockflow/client/lib/sheet-page-setup';
 import { themeToXml } from '@dockflow/client/lib/theme-to-xml';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';

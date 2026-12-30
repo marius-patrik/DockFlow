@@ -1,4 +1,15 @@
 import { describe, expect, test } from 'bun:test';
+import { chainAdd } from '../../../packages/client/src/lib/chain-add';
+import { chainCost } from '../../../packages/client/src/lib/chain-cost';
+import { chainMove } from '../../../packages/client/src/lib/chain-move';
+import { chainToggleBypass } from '../../../packages/client/src/lib/chain-toggle-bypass';
+import { liveAdjustmentCssFilter } from '../../../packages/client/src/lib/live-adjustment-css-filter';
+import { normaliseChain } from '../../../packages/client/src/lib/normalise-chain';
+import { parseChainPreset } from '../../../packages/client/src/lib/parse-chain-preset';
+import { searchVideoEffects } from '../../../packages/client/src/lib/search-video-effects';
+import { serialiseChainPreset } from '../../../packages/client/src/lib/serialise-chain-preset';
+import { splitPreviewPlan } from '../../../packages/client/src/lib/split-preview-plan';
+import { thresholdFilter } from '../../../packages/client/src/lib/threshold-filter';
 import {
   audioFilterChain,
   channelMatrixFilter,
@@ -10,21 +21,7 @@ import {
   effectFilters,
   normalizeEffects,
 } from '../../../packages/client/src/lib/video-display';
-import {
-  chainAdd,
-  chainCost,
-  chainMove,
-  chainToggleBypass,
-  liveAdjustmentCssFilter,
-  normaliseChain,
-  parseChainPreset,
-  searchVideoEffects,
-  serialiseChainPreset,
-  splitPreviewPlan,
-  thresholdFilter,
-  VIDEO_CHAIN_PRESETS,
-  VIDEO_EFFECTS,
-} from '../../../packages/client/src/lib/video-effects';
+import { VIDEO_CHAIN_PRESETS, VIDEO_EFFECTS } from '../../../packages/client/src/lib/video-effects';
 
 describe('video effects (§34)', () => {
   test('catalogue covers named audio + video set, ids unique', () => {

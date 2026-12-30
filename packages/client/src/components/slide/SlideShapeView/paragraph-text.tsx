@@ -1,15 +1,13 @@
 import type { CSSProperties } from 'react';
+import { autoFitScale } from '@/lib/auto-fit-scale';
 import { characterCss } from '@/lib/character-css';
-import { highlightSegments } from '@/lib/slide-editing';
+import { expandTabStops } from '@/lib/expand-tab-stops';
+import { highlightSegments } from '@/lib/highlight-segments';
+import { lineSpacingCss } from '@/lib/line-spacing-css';
+import { paragraphCss } from '@/lib/paragraph-css';
+import { paragraphLines } from '@/lib/paragraph-lines';
 import type { SlideShape } from '@/lib/slide-model';
-import {
-  autoFitScale,
-  expandTabStops,
-  lineSpacingCss,
-  paragraphCss,
-  paragraphLines,
-  textAlignCss,
-} from '@/lib/slide-paragraph';
+import { textAlignCss } from '@/lib/text-align-css';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 /** Paragraph-formatted text: per-line list markers/levels, spacing,

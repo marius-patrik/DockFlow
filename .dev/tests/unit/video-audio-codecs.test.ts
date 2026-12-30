@@ -1,16 +1,14 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  AUDIO_CODECS,
-  audioCodecPlan,
-  audioCodecsCatalogue,
-  channelLayoutPlan,
-  classifyAudioCodec,
-  externalAudioPlan,
-  formatAudioTrackLabel,
-  replayGainPlan,
-  sampleFmtFacts,
-  selectAudioTrack,
-} from '../../../packages/client/src/lib/video-audio-codecs';
+import { audioCodecPlan } from '../../../packages/client/src/lib/audio-codec-plan';
+import { audioCodecsCatalogue } from '../../../packages/client/src/lib/audio-codecs-catalogue';
+import { channelLayoutPlan } from '../../../packages/client/src/lib/channel-layout-plan';
+import { classifyAudioCodec } from '../../../packages/client/src/lib/classify-audio-codec';
+import { externalAudioPlan } from '../../../packages/client/src/lib/external-audio-plan';
+import { formatAudioTrackLabel } from '../../../packages/client/src/lib/format-audio-track-label';
+import { replayGainPlan } from '../../../packages/client/src/lib/replay-gain-plan';
+import { sampleFmtFacts } from '../../../packages/client/src/lib/sample-fmt-facts';
+import { selectAudioTrack } from '../../../packages/client/src/lib/select-audio-track';
+import { AUDIO_CODECS } from '../../../packages/client/src/lib/video-audio-codecs';
 
 describe('audio codecs & tracks (slice 39, §4)', () => {
   test('catalogue covers every §4 codec family', () => {

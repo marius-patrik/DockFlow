@@ -1,4 +1,4 @@
-import { evaluateSheetCells } from '@/lib/slide-insert';
+import { evaluateSheetCells } from '@/lib/evaluate-sheet-cells';
 import type { SlideShape } from '@/lib/slide-model';
 import { withContentKeys } from '@/lib/with-content-keys';
 

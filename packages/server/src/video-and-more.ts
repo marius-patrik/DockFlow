@@ -1,13 +1,11 @@
-import {
-  evaluateProfileDefaults,
-  hdrAnalysis,
-  multiViewLayout,
-  phoneRemotePairing,
-  releaseCalendar,
-  smartDownloadPlan,
-  theatrePlan,
-  validateRemoteCommand,
-} from '@dockflow/client/lib/video-and-more';
+import { evaluateProfileDefaults } from '@dockflow/client/lib/evaluate-profile-defaults';
+import { hdrAnalysis } from '@dockflow/client/lib/hdr-analysis';
+import { multiViewLayout } from '@dockflow/client/lib/multi-view-layout';
+import { phoneRemotePairing } from '@dockflow/client/lib/phone-remote-pairing';
+import { releaseCalendar } from '@dockflow/client/lib/release-calendar';
+import { smartDownloadPlan } from '@dockflow/client/lib/smart-download-plan';
+import { theatrePlan } from '@dockflow/client/lib/theatre-plan';
+import { validateRemoteCommand } from '@dockflow/client/lib/validate-remote-command';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

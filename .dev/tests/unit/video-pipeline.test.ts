@@ -1,16 +1,16 @@
 import { describe, expect, test } from 'bun:test';
+import { decidePipelineKind } from '../../../packages/client/src/lib/decide-pipeline-kind';
+import { etagFor } from '../../../packages/client/src/lib/etag-for';
+import { mergeWatchPosition } from '../../../packages/client/src/lib/merge-watch-position';
+import { orderPipelineJobs } from '../../../packages/client/src/lib/order-pipeline-jobs';
+import { probeCacheFresh } from '../../../packages/client/src/lib/probe-cache-fresh';
+import { probeCacheKey } from '../../../packages/client/src/lib/probe-cache-key';
+import { resolveRangeRequest } from '../../../packages/client/src/lib/resolve-range-request';
+import { segmentCacheEviction } from '../../../packages/client/src/lib/segment-cache-eviction';
+import { videoContextPayload } from '../../../packages/client/src/lib/video-context-payload';
 import {
-  decidePipelineKind,
-  etagFor,
-  mergeWatchPosition,
-  orderPipelineJobs,
-  probeCacheFresh,
-  probeCacheKey,
-  resolveRangeRequest,
-  segmentCacheEviction,
   VIDEO_PIPELINE_CATALOGUE,
   VIDEO_WORKER_CAPS,
-  videoContextPayload,
 } from '../../../packages/client/src/lib/video-pipeline';
 
 describe('video pipeline (§31)', () => {

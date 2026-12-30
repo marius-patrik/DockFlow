@@ -3,16 +3,14 @@ import { randomUUID } from 'node:crypto';
 import { createSocket } from 'node:dgram';
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  buildConvertArgs,
-  type ConvertOptions,
-  type ConvertProfile,
-  outputNameFor,
-  parseProgressSec,
-  profileById,
-} from '@dockflow/client/lib/video-convert';
-import { validateEncodingOptions } from '@dockflow/client/lib/video-encoding';
-import { recordingFileStem, validateCustomProfile } from '@dockflow/client/lib/video-recording';
+import { buildConvertArgs } from '@dockflow/client/lib/build-convert-args';
+import { outputNameFor } from '@dockflow/client/lib/output-name-for';
+import { parseProgressSec } from '@dockflow/client/lib/parse-progress-sec';
+import { profileById } from '@dockflow/client/lib/profile-by-id';
+import { recordingFileStem } from '@dockflow/client/lib/recording-file-stem';
+import { validateCustomProfile } from '@dockflow/client/lib/validate-custom-profile';
+import { validateEncodingOptions } from '@dockflow/client/lib/validate-encoding-options';
+import type { ConvertOptions, ConvertProfile } from '@dockflow/client/lib/video-convert';
 import { buildSapPacket, buildSdp } from '@dockflow/client/lib/video-sout';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';

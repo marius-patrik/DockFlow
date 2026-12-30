@@ -1,6 +1,7 @@
+import { deleteRows } from '../delete-rows';
+import { insertRows } from '../insert-rows';
 import { omitUndefined, type PartialUndefined } from '../omit-undefined';
 import { columnLetters, type SheetTable, type SheetWorkbook } from '../sheet-model';
-import { deleteRows, insertRows } from '../sheet-structure';
 import { clone } from './clone';
 import { findTable } from './find-table';
 import type { TableInfo } from './part-01';

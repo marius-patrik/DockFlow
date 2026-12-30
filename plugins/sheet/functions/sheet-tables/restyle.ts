@@ -1,6 +1,7 @@
+import { applyTableStyle } from '../apply-table-style';
 import { formatA1Range } from '../format-a1-range';
 import type { SheetTable, SheetWorkbook, SheetWorksheet } from '../sheet-model';
-import { applyTableStyle, type TableStyleOptions } from '../sheet-styles';
+import type { TableStyleOptions } from '../sheet-styles';
 import { overlaps } from './overlaps';
 import { pickSheet } from './pick-sheet';
 

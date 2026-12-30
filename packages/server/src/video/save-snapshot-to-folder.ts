@@ -1,6 +1,6 @@
 import { copyFile, mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { sequentialSnapshotName } from '@dockflow/client/lib/video-snapshot';
+import { sequentialSnapshotName } from '@dockflow/client/lib/sequential-snapshot-name';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';
 import { resolveWorkspacePath } from '../resolve-workspace-path';

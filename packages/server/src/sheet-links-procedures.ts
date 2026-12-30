@@ -1,12 +1,10 @@
+import { detectHyperlinks } from '@dockflow/client/lib/detect-hyperlinks';
 import { insertSymbol } from '@dockflow/client/lib/insert-symbol';
+import { listHyperlinks } from '@dockflow/client/lib/list-hyperlinks';
+import { removeHyperlinks } from '@dockflow/client/lib/remove-hyperlinks';
+import { resolveHyperlink } from '@dockflow/client/lib/resolve-hyperlink';
 import { searchSymbols } from '@dockflow/client/lib/search-symbols';
-import {
-  detectHyperlinks,
-  listHyperlinks,
-  removeHyperlinks,
-  resolveHyperlink,
-  setHyperlink,
-} from '@dockflow/client/lib/sheet-links';
+import { setHyperlink } from '@dockflow/client/lib/set-hyperlink';
 import { sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';

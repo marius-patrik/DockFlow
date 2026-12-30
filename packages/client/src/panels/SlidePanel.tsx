@@ -14,20 +14,20 @@ import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { alignShapeToSlide } from '@/lib/align-shape-to-slide';
 import { applyLayoutToSlide } from '@/lib/apply-layout-to-slide';
 import { arrangeShape } from '@/lib/arrange-shape';
+import { autoCorrectText } from '@/lib/auto-correct-text';
+import { autoFormatLine } from '@/lib/auto-format-line';
+import { autoFormatText } from '@/lib/auto-format-text';
+import { captureFormat } from '@/lib/capture-format';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
+import { detectHyperlink } from '@/lib/detect-hyperlink';
+import { drawnTableShape } from '@/lib/drawn-table-shape';
 import { duplicateSlide } from '@/lib/duplicate-slide';
-import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
-import {
-  autoCorrectText,
-  autoFormatLine,
-  autoFormatText,
-  detectHyperlink,
-  type SlideTextMatch,
-} from '@/lib/slide-editing';
-import { drawnTableShape } from '@/lib/slide-insert';
+import { formatShowClock } from '@/lib/format-show-clock';
+import { moveSlides } from '@/lib/move-slides';
+import type { SlideTextMatch } from '@/lib/slide-editing';
 import { makeSlideShape, type Slide, type SlideShape } from '@/lib/slide-model';
 import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
-import { formatShowClock, type ShowInkStroke } from '@/lib/slide-show';
+import type { ShowInkStroke } from '@/lib/slide-show';
 import { useSlidePanel } from './SlidePanel/use-slide-panel';
 import { RECOVERY_KEY, useSlidePanelCore } from './SlidePanel/use-slide-panel-core';
 export function SlidePanel() {

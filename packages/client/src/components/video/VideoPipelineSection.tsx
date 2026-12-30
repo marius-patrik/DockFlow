@@ -1,11 +1,8 @@
 import { ServerCog } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  decidePipelineKind,
-  VIDEO_PIPELINE_CATALOGUE,
-  VIDEO_WORKER_CAPS,
-} from '@/lib/video-pipeline';
+import { decidePipelineKind } from '@/lib/decide-pipeline-kind';
+import { VIDEO_PIPELINE_CATALOGUE, VIDEO_WORKER_CAPS } from '@/lib/video-pipeline';
 
 /**
  * Video slice 28 sidebar section (parity §31): server pipeline

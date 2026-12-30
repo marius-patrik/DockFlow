@@ -4,20 +4,20 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { deleteSlides } from '@/lib/delete-slides';
+import { parseClipboardPayload } from '@/lib/parse-clipboard-payload';
+import { pastePayload } from '@/lib/paste-payload';
+import { pushClipboardHistory } from '@/lib/push-clipboard-history';
+import { serializeClipboardPayload } from '@/lib/serialize-clipboard-payload';
+import { shapesPayload } from '@/lib/shapes-payload';
 import {
   PASTE_MODES,
   type PasteMode,
-  parseClipboardPayload,
-  pastePayload,
-  pushClipboardHistory,
   type SlideClipboardPayload,
   type SlideFormatPaint,
-  serializeClipboardPayload,
-  shapesPayload,
-  slidesPayload,
 } from '@/lib/slide-clipboard';
-import { smartPasteSpacing } from '@/lib/slide-editing';
 import { makeSlideShape, type SlideDeck, type SlideShape } from '@/lib/slide-model';
+import { slidesPayload } from '@/lib/slides-payload';
+import { smartPasteSpacing } from '@/lib/smart-paste-spacing';
 
 export const SLIDE_PASTE_MODE_KEY = 'dockflow-slide-default-paste-mode';
 

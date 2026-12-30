@@ -1,21 +1,90 @@
 import JSZip from 'jszip';
+import { addComment } from '../../packages/client/src/lib/add-comment';
 import { alignShapeToSlide } from '../../packages/client/src/lib/align-shape-to-slide';
+import { alignShapes } from '../../packages/client/src/lib/align-shapes';
+import { applyDesignIdea } from '../../packages/client/src/lib/apply-design-idea';
+import { applyFormat } from '../../packages/client/src/lib/apply-format';
 import { applyLayoutToSlide } from '../../packages/client/src/lib/apply-layout-to-slide';
 import { applyThemeToDeck } from '../../packages/client/src/lib/apply-theme-to-deck';
+import { applyTransition } from '../../packages/client/src/lib/apply-transition';
 import { arrangeShape } from '../../packages/client/src/lib/arrange-shape';
+import { autoCorrectText } from '../../packages/client/src/lib/auto-correct-text';
+import { autoFormatLine } from '../../packages/client/src/lib/auto-format-line';
+import { backgroundCss } from '../../packages/client/src/lib/background-css';
+import { backgroundStyleFill } from '../../packages/client/src/lib/background-style-fill';
+import { blankTransition } from '../../packages/client/src/lib/blank-transition';
+import { buildPhotoAlbumDeck } from '../../packages/client/src/lib/build-photo-album-deck';
+import { captionsFromTranscript } from '../../packages/client/src/lib/captions-from-transcript';
+import { captureFormat } from '../../packages/client/src/lib/capture-format';
 import { changeCase } from '../../packages/client/src/lib/change-case';
+import { classifyMediaSource } from '../../packages/client/src/lib/classify-media-source';
 import { clearFormatting } from '../../packages/client/src/lib/clear-formatting';
+import { clearNarration } from '../../packages/client/src/lib/clear-narration';
+import { commentCounts } from '../../packages/client/src/lib/comment-counts';
 import { countSlideTextMatches } from '../../packages/client/src/lib/count-slide-text-matches';
+import { createCustomShow } from '../../packages/client/src/lib/create-custom-show';
 import { createDeckFromTemplate } from '../../packages/client/src/lib/create-deck-from-template';
 import { createSlideFromLayout } from '../../packages/client/src/lib/create-slide-from-layout';
 import { deleteSlides } from '../../packages/client/src/lib/delete-slides';
+import { designIdeas } from '../../packages/client/src/lib/design-ideas';
+import { distributeShapes } from '../../packages/client/src/lib/distribute-shapes';
+import { drawnTableShape } from '../../packages/client/src/lib/drawn-table-shape';
+import { evaluateSheetCells } from '../../packages/client/src/lib/evaluate-sheet-cells';
+import { exportVideoPlan } from '../../packages/client/src/lib/export-video-plan';
+import { findSlideText } from '../../packages/client/src/lib/find-slide-text';
+import { formatListNumber } from '../../packages/client/src/lib/format-list-number';
+import { groupShapes } from '../../packages/client/src/lib/group-shapes';
+import { inkToShape } from '../../packages/client/src/lib/ink-to-shape';
 import { inspectSlideDeck } from '../../packages/client/src/lib/inspect-slide-deck';
+import { jumpToSlideNumber } from '../../packages/client/src/lib/jump-to-slide-number';
+import { lassoSelectIds } from '../../packages/client/src/lib/lasso-select-ids';
 import { makeChartShape } from '../../packages/client/src/lib/make-chart-shape';
+import { makeEmbeddedSheetShape } from '../../packages/client/src/lib/make-embedded-sheet-shape';
+import { makeEquationShape } from '../../packages/client/src/lib/make-equation-shape';
+import { makeFieldShape } from '../../packages/client/src/lib/make-field-shape';
+import { makeGalleryShape } from '../../packages/client/src/lib/make-gallery-shape';
+import { makeInkShape } from '../../packages/client/src/lib/make-ink-shape';
+import { makeInsertTable } from '../../packages/client/src/lib/make-insert-table';
+import { makeMediaShape } from '../../packages/client/src/lib/make-media-shape';
+import { makePicturePlaceholder } from '../../packages/client/src/lib/make-picture-placeholder';
 import { makeTableShape } from '../../packages/client/src/lib/make-table-shape';
+import { makeWordArtShape } from '../../packages/client/src/lib/make-word-art-shape';
+import { mediaInventory } from '../../packages/client/src/lib/media-inventory';
 import { missingFonts } from '../../packages/client/src/lib/missing-fonts';
+import { morphPairing } from '../../packages/client/src/lib/morph-pairing';
+import { moveSlides } from '../../packages/client/src/lib/move-slides';
+import { normalizeShowSettings } from '../../packages/client/src/lib/normalize-show-settings';
+import { paintTransition } from '../../packages/client/src/lib/paint-transition';
+import { paragraphLines } from '../../packages/client/src/lib/paragraph-lines';
+import { parseClipboardPayload } from '../../packages/client/src/lib/parse-clipboard-payload';
+import { parseThemeXml } from '../../packages/client/src/lib/parse-theme-xml';
+import { parseWebVtt } from '../../packages/client/src/lib/parse-web-vtt';
+import { pastePayload } from '../../packages/client/src/lib/paste-payload';
+import { pointErase } from '../../packages/client/src/lib/point-erase';
+import { presenterModel } from '../../packages/client/src/lib/presenter-model';
+import { quickStylePatch } from '../../packages/client/src/lib/quick-style-patch';
+import { recogniseInk } from '../../packages/client/src/lib/recognise-ink';
+import { recordSummary } from '../../packages/client/src/lib/record-summary';
+import { rehearseKeep } from '../../packages/client/src/lib/rehearse-keep';
+import { replacePicture } from '../../packages/client/src/lib/replace-picture';
+import { replaceSlideMatches } from '../../packages/client/src/lib/replace-slide-matches';
 import { replaceSlideText } from '../../packages/client/src/lib/replace-slide-text';
+import { replayDurationMs } from '../../packages/client/src/lib/replay-duration-ms';
+import { replyToComment } from '../../packages/client/src/lib/reply-to-comment';
 import { resetSlideToLayout } from '../../packages/client/src/lib/reset-slide-to-layout';
+import { resizeDeck } from '../../packages/client/src/lib/resize-deck';
+import { resolveHeaderFooter } from '../../packages/client/src/lib/resolve-header-footer';
+import { rulerSnap } from '../../packages/client/src/lib/ruler-snap';
 import { searchSlideTemplates } from '../../packages/client/src/lib/search-slide-templates';
+import { searchStockImages } from '../../packages/client/src/lib/search-stock-images';
+import { serializeClipboardPayload } from '../../packages/client/src/lib/serialize-clipboard-payload';
+import { setCaptions } from '../../packages/client/src/lib/set-captions';
+import { setCommentResolved } from '../../packages/client/src/lib/set-comment-resolved';
+import { setNarration } from '../../packages/client/src/lib/set-narration';
+import { shapesPayload } from '../../packages/client/src/lib/shapes-payload';
+import { showKeyAction } from '../../packages/client/src/lib/show-key-action';
+import { showSequence } from '../../packages/client/src/lib/show-sequence';
+import { simplifyInk } from '../../packages/client/src/lib/simplify-ink';
 import {
   addAnimation,
   animationPane,
@@ -25,52 +94,10 @@ import {
   paintAnimations,
   shapePlayback,
 } from '../../packages/client/src/lib/slide-animations';
-import {
-  applyFormat,
-  captureFormat,
-  moveSlides,
-  parseClipboardPayload,
-  pastePayload,
-  serializeClipboardPayload,
-  shapesPayload,
-  slidesPayload,
-} from '../../packages/client/src/lib/slide-clipboard';
-import {
-  addComment,
-  commentCounts,
-  makeEquationShape,
-  makeFieldShape,
-  makeWordArtShape,
-  replyToComment,
-  resolveHeaderFooter,
-  setCommentResolved,
-} from '../../packages/client/src/lib/slide-comments-text';
 import { slideDeckInfo } from '../../packages/client/src/lib/slide-deck-info';
-import {
-  applyDesignIdea,
-  backgroundCss,
-  backgroundStyleFill,
-  DESIGN_THEMES,
-  designIdeas,
-  parseThemeXml,
-  resizeDeck,
-  themeColors,
-  themeToXml,
-} from '../../packages/client/src/lib/slide-design';
-import {
-  alignShapes,
-  distributeShapes,
-  groupShapes,
-  makeGalleryShape,
-  quickStylePatch,
-  SHAPE_GALLERY,
-} from '../../packages/client/src/lib/slide-drawing';
-import {
-  autoCorrectText,
-  autoFormatLine,
-  findSlideText,
-  replaceSlideMatches,
-} from '../../packages/client/src/lib/slide-editing';
+import { DESIGN_THEMES } from '../../packages/client/src/lib/slide-design';
+import { themeToXml } from '../../packages/client/src/lib/slide-design-theme-to-xml';
+import { SHAPE_GALLERY } from '../../packages/client/src/lib/slide-drawing';
 import {
   chartToGrid,
   gridToChart,
@@ -82,28 +109,7 @@ import {
   resolveLink,
   searchIcons,
 } from '../../packages/client/src/lib/slide-illustrations';
-import {
-  inkToShape,
-  lassoSelectIds,
-  makeInkShape,
-  PEN_PRESETS,
-  pointErase,
-  recogniseInk,
-  replayDurationMs,
-  rulerSnap,
-  simplifyInk,
-  strokeEraseIds,
-} from '../../packages/client/src/lib/slide-ink';
-import {
-  buildPhotoAlbumDeck,
-  drawnTableShape,
-  evaluateSheetCells,
-  makeEmbeddedSheetShape,
-  makeInsertTable,
-  makePicturePlaceholder,
-  replacePicture,
-  searchStockImages,
-} from '../../packages/client/src/lib/slide-insert';
+import { PEN_PRESETS } from '../../packages/client/src/lib/slide-ink';
 import { SLIDE_THEMES } from '../../packages/client/src/lib/slide-layouts';
 import {
   applyMaster,
@@ -113,45 +119,18 @@ import {
   mastersSummary,
 } from '../../packages/client/src/lib/slide-masters';
 import {
-  classifyMediaSource,
-  makeMediaShape,
-  mediaInventory,
-  parseWebVtt,
-} from '../../packages/client/src/lib/slide-media';
-import {
   blankDeck,
   makeSlideShape,
   makeSlideTransition,
   slideDeckSchema,
 } from '../../packages/client/src/lib/slide-model';
-import { formatListNumber, paragraphLines } from '../../packages/client/src/lib/slide-paragraph';
-import {
-  captionsFromTranscript,
-  clearNarration,
-  exportVideoPlan,
-  recordSummary,
-  setCaptions,
-  setNarration,
-} from '../../packages/client/src/lib/slide-record';
-import {
-  createCustomShow,
-  jumpToSlideNumber,
-  normalizeShowSettings,
-  presenterModel,
-  rehearseKeep,
-  showKeyAction,
-  showSequence,
-} from '../../packages/client/src/lib/slide-show';
 import { slideStatistics } from '../../packages/client/src/lib/slide-statistics';
-import {
-  applyTransition,
-  blankTransition,
-  morphPairing,
-  paintTransition,
-  transitionPlan,
-  transitionsCatalogue,
-} from '../../packages/client/src/lib/slide-transitions';
+import { slidesPayload } from '../../packages/client/src/lib/slides-payload';
 import { stepFontSize } from '../../packages/client/src/lib/step-font-size';
+import { strokeEraseIds } from '../../packages/client/src/lib/stroke-erase-ids';
+import { themeColors } from '../../packages/client/src/lib/theme-colors';
+import { transitionPlan } from '../../packages/client/src/lib/transition-plan';
+import { transitionsCatalogue } from '../../packages/client/src/lib/transitions-catalogue';
 import { visibleSlideIndexes } from '../../packages/client/src/lib/visible-slide-indexes';
 import { exportDeckToPdf } from '../../packages/server/src/slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../../packages/server/src/slide-pptx';

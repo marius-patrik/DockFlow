@@ -1,4 +1,4 @@
-import { commentCounts } from '../slide-comments-text';
+import { commentCounts } from '../comment-counts';
 import type { SlideDeck } from '../slide-model';
 
 export function inspectDocument(deck: SlideDeck) {

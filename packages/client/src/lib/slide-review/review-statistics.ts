@@ -1,4 +1,4 @@
-import { commentCounts } from '../slide-comments-text';
+import { commentCounts } from '../comment-counts';
 import type { SlideDeck } from '../slide-model';
 import type { ReviewText } from './part-01';
 import { reviewTexts } from './review-texts';

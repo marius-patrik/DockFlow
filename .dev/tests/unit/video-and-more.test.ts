@@ -1,14 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  evaluateProfileDefaults,
-  hdrAnalysis,
-  multiViewLayout,
-  phoneRemotePairing,
-  releaseCalendar,
-  smartDownloadPlan,
-  theatrePlan,
-  validateRemoteCommand,
-} from '../../../packages/client/src/lib/video-and-more';
+import { evaluateProfileDefaults } from '../../../packages/client/src/lib/evaluate-profile-defaults';
+import { hdrAnalysis } from '../../../packages/client/src/lib/hdr-analysis';
+import { multiViewLayout } from '../../../packages/client/src/lib/multi-view-layout';
+import { phoneRemotePairing } from '../../../packages/client/src/lib/phone-remote-pairing';
+import { releaseCalendar } from '../../../packages/client/src/lib/release-calendar';
+import { smartDownloadPlan } from '../../../packages/client/src/lib/smart-download-plan';
+import { theatrePlan } from '../../../packages/client/src/lib/theatre-plan';
+import { validateRemoteCommand } from '../../../packages/client/src/lib/validate-remote-command';
 
 describe('video and-more (§32)', () => {
   test('multi-view grid + audio focus', () => {

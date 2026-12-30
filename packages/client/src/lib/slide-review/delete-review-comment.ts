@@ -1,4 +1,4 @@
-import { deleteComment } from '../slide-comments-text';
+import { deleteComment } from '../delete-comment';
 import type { SlideDeck } from '../slide-model';
 
 export function deleteReviewComment(

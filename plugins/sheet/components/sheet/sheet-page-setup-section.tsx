@@ -4,15 +4,14 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SheetPageSetup, SheetPaperSize, SheetWorkbook } from '../../functions/sheet-model';
-import {
-  type MarginPreset,
-  PAPER_SIZES,
-  type PageSetupPatch,
-  pageSetupInfo,
-  printTitlesRefs,
-  type SheetBackgroundPicture,
-} from '../../functions/sheet-page-setup';
+import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { pageSetupInfo } from '@/lib/page-setup-info';
+import { printTitlesRefs } from '@/lib/print-titles-refs';
+import type { SheetPageSetup, SheetPaperSize, SheetWorkbook } from '@/lib/sheet-model';
+import { type MarginPreset, PAPER_SIZES, type PageSetupPatch } from '@/lib/sheet-page-setup';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

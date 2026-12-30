@@ -1,22 +1,21 @@
 /** Part 2 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
 import type { CSSProperties } from 'react';
+import { autoFitHeightIn } from '@/lib/auto-fit-height-in';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { characterCss } from '@/lib/character-css';
-import { fillCss, galleryShape, shapeEffectCss, shapeTransform3d } from '@/lib/slide-drawing';
-import {
-  paragraphRangeAt,
-  smartCutSpacing,
-  smartPasteSpacing,
-  wordRangeAt,
-} from '@/lib/slide-editing';
+import { fillCss } from '@/lib/fill-css';
+import { galleryShape } from '@/lib/gallery-shape';
+import { lineSpacingCss } from '@/lib/line-spacing-css';
+import { paragraphRangeAt } from '@/lib/paragraph-range-at';
+import { shapeEffectCss } from '@/lib/shape-effect-css';
+import { shapeTransform3d } from '@/lib/shape-transform3d';
+import { shiftListLevels } from '@/lib/shift-list-levels';
 import { SLIDE_FONT_SIZE } from '@/lib/slide-font';
-import {
-  autoFitHeightIn,
-  lineSpacingCss,
-  shiftListLevels,
-  textAlignCss,
-} from '@/lib/slide-paragraph';
+import { smartCutSpacing } from '@/lib/smart-cut-spacing';
+import { smartPasteSpacing } from '@/lib/smart-paste-spacing';
+import { textAlignCss } from '@/lib/text-align-css';
 import { withContentKeys } from '@/lib/with-content-keys';
+import { wordRangeAt } from '@/lib/word-range-at';
 import { ChartView } from './chart-view';
 import { IconView } from './icon-view';
 import { ParagraphText } from './paragraph-text';

@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  classifyVideoCodec,
-  codecsCatalogue,
-  displayGeometryPlan,
-  hdrPlan,
-  pixFmtBitDepth,
-  pixFmtChroma,
-  pixFmtHasAlpha,
-  VIDEO_CODECS,
-  videoCodecPlan,
-} from '../../../packages/client/src/lib/video-codecs';
+import { classifyVideoCodec } from '../../../packages/client/src/lib/classify-video-codec';
+import { codecsCatalogue } from '../../../packages/client/src/lib/codecs-catalogue';
+import { displayGeometryPlan } from '../../../packages/client/src/lib/display-geometry-plan';
+import { hdrPlan } from '../../../packages/client/src/lib/hdr-plan';
+import { pixFmtBitDepth } from '../../../packages/client/src/lib/pix-fmt-bit-depth';
+import { pixFmtChroma } from '../../../packages/client/src/lib/pix-fmt-chroma';
+import { pixFmtHasAlpha } from '../../../packages/client/src/lib/pix-fmt-has-alpha';
+import { videoCodecPlan } from '../../../packages/client/src/lib/video-codec-plan';
+import { VIDEO_CODECS } from '../../../packages/client/src/lib/video-codecs';
 
 describe('video codecs (slice 38, §3)', () => {
   test('catalogue covers every §3 codec family', () => {

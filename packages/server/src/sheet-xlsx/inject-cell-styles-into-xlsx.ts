@@ -1,4 +1,4 @@
-import { cellStyleCatalogue } from '@dockflow/plugin-sheet/functions/sheet-cell-styles';
+import { cellStyleCatalogue } from '@dockflow/client/lib/sheet-cell-styles-cell-style-catalogue';
 import {
   columnLetters,
   type SheetCellStyle,

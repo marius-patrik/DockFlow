@@ -2,14 +2,12 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
+import { findSlideText } from '@/lib/find-slide-text';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import {
-  findSlideText,
-  replaceSlideMatches,
-  selectAllShapeIds,
-  selectObjectIds,
-} from '@/lib/slide-editing';
+import { replaceSlideMatches } from '@/lib/replace-slide-matches';
+import { selectAllShapeIds } from '@/lib/select-all-shape-ids';
+import { selectObjectIds } from '@/lib/select-object-ids';
 import { withContentKeys } from '@/lib/with-content-keys';
 import {
   buttonClass,

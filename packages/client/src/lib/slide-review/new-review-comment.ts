@@ -1,4 +1,4 @@
-import { addComment } from '../slide-comments-text';
+import { addComment } from '../add-comment';
 import type { SlideDeck } from '../slide-model';
 
 export function newReviewComment(

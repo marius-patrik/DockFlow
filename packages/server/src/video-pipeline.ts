@@ -1,14 +1,11 @@
 import { randomBytes } from 'node:crypto';
-import {
-  decidePipelineKind,
-  mergeWatchPosition,
-  orderPipelineJobs,
-  resolveRangeRequest,
-  segmentCacheEviction,
-  VIDEO_PIPELINE_CATALOGUE,
-  VIDEO_WORKER_CAPS,
-  videoContextPayload,
-} from '@dockflow/client/lib/video-pipeline';
+import { decidePipelineKind } from '@dockflow/client/lib/decide-pipeline-kind';
+import { mergeWatchPosition } from '@dockflow/client/lib/merge-watch-position';
+import { orderPipelineJobs } from '@dockflow/client/lib/order-pipeline-jobs';
+import { resolveRangeRequest } from '@dockflow/client/lib/resolve-range-request';
+import { segmentCacheEviction } from '@dockflow/client/lib/segment-cache-eviction';
+import { videoContextPayload } from '@dockflow/client/lib/video-context-payload';
+import { VIDEO_PIPELINE_CATALOGUE, VIDEO_WORKER_CAPS } from '@dockflow/client/lib/video-pipeline';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 import { signStreamToken } from './sign-stream-token';

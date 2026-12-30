@@ -5,35 +5,35 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
+import { applyBackgroundFill } from '@/lib/apply-background-fill';
+import { applyColorVariant } from '@/lib/apply-color-variant';
+import { applyDesignIdea } from '@/lib/apply-design-idea';
+import { applyEffectVariant } from '@/lib/apply-effect-variant';
+import { applyFontVariant } from '@/lib/apply-font-variant';
+import { applyThemeScope } from '@/lib/apply-theme-scope';
+import { backgroundCss } from '@/lib/background-css';
+import { backgroundStyleFill } from '@/lib/background-style-fill';
+import { designIdeas } from '@/lib/design-ideas';
+import { resetSlideBackground } from '@/lib/reset-slide-background';
+import { resizeDeck } from '@/lib/resize-deck';
 import {
-  applyBackgroundFill,
-  applyColorVariant,
-  applyDesignIdea,
-  applyEffectVariant,
-  applyFontVariant,
-  applyThemeScope,
   BACKGROUND_PATTERNS,
   BACKGROUND_STYLES,
   BACKGROUND_TEXTURES,
-  backgroundCss,
-  backgroundStyleFill,
   COLOR_VARIANTS,
   DESIGN_THEMES,
-  designIdeas,
   EFFECT_VARIANTS,
   FONT_VARIANTS,
   type ResizeMode,
-  resetSlideBackground,
-  resizeDeck,
   SLIDE_SIZE_PRESETS,
-  saveCustomTheme,
   THEME_COLOR_SLOTS,
-  themeColors,
-  themeToXml,
-  withThemeColors,
 } from '@/lib/slide-design';
+import { saveCustomTheme } from '@/lib/slide-design-save-custom-theme';
+import { themeToXml } from '@/lib/slide-design-theme-to-xml';
 import type { Slide, SlideBackgroundFill, SlideDeck, SlideShape } from '@/lib/slide-model';
+import { themeColors } from '@/lib/theme-colors';
 import { useTRPC } from '@/lib/trpc';
+import { withThemeColors } from '@/lib/with-theme-colors';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

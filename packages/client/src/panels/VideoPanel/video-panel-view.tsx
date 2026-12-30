@@ -15,11 +15,13 @@ import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection'
 import { VideoTransport } from '@/components/video/VideoTransport';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { formatVideoStatus } from '@/lib/format-video-status';
+import { liveAdjustmentCssFilter } from '@/lib/live-adjustment-css-filter';
+import { resolveAccessibility } from '@/lib/resolve-accessibility';
+import { resolveViewMode } from '@/lib/resolve-view-mode';
 import { getSettingsValues } from '@/lib/settings';
 import { fadeInFactor, fadeOutFactor, resolveAudioPrefs } from '@/lib/video-audio';
 import { displayStyle } from '@/lib/video-display';
-import { liveAdjustmentCssFilter } from '@/lib/video-effects';
-import { formatVideoStatus, resolveAccessibility, resolveViewMode } from '@/lib/video-interface';
 import { nextQueueIndex } from '@/lib/video-open';
 import {
   abLoopAction,

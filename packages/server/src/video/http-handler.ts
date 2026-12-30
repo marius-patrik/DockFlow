@@ -1,7 +1,7 @@
 /** Plain-HTTP video streaming surface (split from ../video.ts). */
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { resolveRangeRequest } from '@dockflow/client/lib/video-pipeline';
+import { resolveRangeRequest } from '@dockflow/client/lib/resolve-range-request';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { getAuth } from '../get-auth';
 import { handleNetworkRequest } from '../handle-network-request';

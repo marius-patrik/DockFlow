@@ -13,9 +13,9 @@ import {
   Square,
 } from 'lucide-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { formatAudioTrackLabel } from '@/lib/format-audio-track-label';
 import type { ToolbarContributions } from '@/lib/toolbar';
 import type { AudioEffectsState } from '@/lib/video-audio';
-import { formatAudioTrackLabel } from '@/lib/video-audio-codecs';
 import {
   DEFAULT_EFFECTS,
   DEINTERLACE_MODES,

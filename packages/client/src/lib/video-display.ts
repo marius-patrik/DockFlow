@@ -13,7 +13,7 @@
  * same state and applies geometry + effects to the still server-side.
  */
 
-import { thresholdFilter } from './video-effects';
+import { thresholdFilter } from './threshold-filter';
 import { validateFilterChain } from './video-extensions';
 
 // ---------------------------------------------------------------- geometry

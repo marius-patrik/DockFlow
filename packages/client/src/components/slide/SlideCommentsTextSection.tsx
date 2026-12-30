@@ -1,37 +1,37 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { addComment } from '@/lib/add-comment';
+import { applyWordArt } from '@/lib/apply-word-art';
+import { charCodeOf } from '@/lib/char-code-of';
+import { commentCounts } from '@/lib/comment-counts';
+import { commentExcerpt } from '@/lib/comment-excerpt';
+import { deleteComment } from '@/lib/delete-comment';
+import { linearToProfessional } from '@/lib/linear-to-professional';
+import { makeEquationShape } from '@/lib/make-equation-shape';
+import { makeFieldShape } from '@/lib/make-field-shape';
+import { makeOleShape } from '@/lib/make-ole-shape';
+import { makeTextBox } from '@/lib/make-text-box';
+import { makeWordArtShape } from '@/lib/make-word-art-shape';
+import { oleVerdict } from '@/lib/ole-verdict';
 import { omitUndefined } from '@/lib/omit-undefined';
+import { pushRecentSymbol } from '@/lib/push-recent-symbol';
+import { renderField } from '@/lib/render-field';
+import { replyToComment } from '@/lib/reply-to-comment';
+import { resolveHeaderFooter } from '@/lib/resolve-header-footer';
+import { searchEmoji } from '@/lib/search-emoji';
+import { setCommentResolved } from '@/lib/set-comment-resolved';
 import {
-  addComment,
-  applyWordArt,
-  charCodeOf,
-  commentCounts,
-  commentExcerpt,
   DATE_FORMATS,
-  deleteComment,
   EQUATION_GALLERY,
   EQUATION_STRUCTURES,
-  linearToProfessional,
-  makeEquationShape,
-  makeFieldShape,
-  makeOleShape,
-  makeTextBox,
-  makeWordArtShape,
   OLE_PROGRAMS,
-  oleVerdict,
-  pushRecentSymbol,
-  renderField,
-  replyToComment,
-  resolveHeaderFooter,
   SYMBOL_FONTS,
   SYMBOL_SUBSETS,
-  searchEmoji,
-  setCommentResolved,
-  symbolFromCode,
   WORDART_STYLES,
 } from '@/lib/slide-comments-text';
 import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
+import { symbolFromCode } from '@/lib/symbol-from-code';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

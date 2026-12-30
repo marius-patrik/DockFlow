@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  breakMediaLink,
-  captionAt,
-  classifyMediaSource,
-  makeMediaShape,
-  mediaInventory,
-  parseWebVtt,
-  playbackPlan,
-  searchStockVideos,
-  svgToShapes,
-  validateTrim,
-} from '../../../packages/client/src/lib/slide-media';
+import { breakMediaLink } from '../../../packages/client/src/lib/break-media-link';
+import { captionAt } from '../../../packages/client/src/lib/caption-at';
+import { classifyMediaSource } from '../../../packages/client/src/lib/classify-media-source';
+import { makeMediaShape } from '../../../packages/client/src/lib/make-media-shape';
+import { mediaInventory } from '../../../packages/client/src/lib/media-inventory';
+import { parseWebVtt } from '../../../packages/client/src/lib/parse-web-vtt';
+import { playbackPlan } from '../../../packages/client/src/lib/playback-plan';
+import { searchStockVideos } from '../../../packages/client/src/lib/search-stock-videos';
 import { blankDeck, slideDeckSchema } from '../../../packages/client/src/lib/slide-model';
+import { svgToShapes } from '../../../packages/client/src/lib/svg-to-shapes';
+import { validateTrim } from '../../../packages/client/src/lib/validate-trim';
 
 describe('slide media', () => {
   test('classifies youtube/vimeo/direct and refuses unsafe', () => {

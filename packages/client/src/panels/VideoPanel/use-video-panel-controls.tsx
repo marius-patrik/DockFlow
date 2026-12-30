@@ -11,6 +11,7 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
+import { describeSnapshot } from '@/lib/describe-snapshot';
 import { openPanel } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -27,7 +28,7 @@ import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
-import { describeSnapshot, type FrameExtractionMode } from '@/lib/video-snapshot';
+import type { FrameExtractionMode } from '@/lib/video-snapshot';
 import {
   type SubtitlePreferences,
   type SubtitleStyle,

@@ -1,13 +1,11 @@
 import { describe, expect, test } from 'bun:test';
+import { detectHyperlinks } from '../../../packages/client/src/lib/detect-hyperlinks';
 import { insertSymbol } from '../../../packages/client/src/lib/insert-symbol';
+import { listHyperlinks } from '../../../packages/client/src/lib/list-hyperlinks';
+import { removeHyperlinks } from '../../../packages/client/src/lib/remove-hyperlinks';
+import { resolveHyperlink } from '../../../packages/client/src/lib/resolve-hyperlink';
 import { searchSymbols } from '../../../packages/client/src/lib/search-symbols';
-import {
-  detectHyperlinks,
-  listHyperlinks,
-  removeHyperlinks,
-  resolveHyperlink,
-  setHyperlink,
-} from '../../../packages/client/src/lib/sheet-links';
+import { setHyperlink } from '../../../packages/client/src/lib/set-hyperlink';
 import { blankWorkbook, type SheetWorkbook } from '../../../packages/client/src/lib/sheet-model';
 
 function workbook(): SheetWorkbook {

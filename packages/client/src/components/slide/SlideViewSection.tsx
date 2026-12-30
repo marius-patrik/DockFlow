@@ -3,43 +3,43 @@ import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { addGuide } from '@/lib/add-guide';
+import { addSection } from '@/lib/add-section';
+import { clampZoom } from '@/lib/clamp-zoom';
+import { collapseAllOutline } from '@/lib/collapse-all-outline';
+import { collapseAllSections } from '@/lib/collapse-all-sections';
+import { deleteGuide } from '@/lib/delete-guide';
+import { fitZoomPercent } from '@/lib/fit-zoom-percent';
+import { grayscaleFilter } from '@/lib/grayscale-filter';
+import { moveGuide } from '@/lib/move-guide';
+import { moveSection } from '@/lib/move-section';
+import { moveSlide } from '@/lib/move-slide';
+import { normalizeViewSettings } from '@/lib/normalize-view-settings';
+import { notesPageModel } from '@/lib/notes-page-model';
+import { outlineDemote } from '@/lib/outline-demote';
+import { outlineLines } from '@/lib/outline-lines';
+import { outlinePromote } from '@/lib/outline-promote';
+import { readingViewModel } from '@/lib/reading-view-model';
+import { recolourGuide } from '@/lib/recolour-guide';
+import { removeSection } from '@/lib/remove-section';
+import { renameSection } from '@/lib/rename-section';
+import { sectionList } from '@/lib/section-list';
+import { setOutlineCollapsed } from '@/lib/set-outline-collapsed';
+import { setSectionCollapsed } from '@/lib/set-section-collapsed';
+import { setShapeGrayscale } from '@/lib/set-shape-grayscale';
+import { setViewSettings } from '@/lib/set-view-settings';
 import type { Slide, SlideDeck, SlideShape, SlideViewSettings } from '@/lib/slide-model';
 import {
-  addGuide,
-  addSection,
-  clampZoom,
-  collapseAllOutline,
-  collapseAllSections,
-  deleteGuide,
-  fitZoomPercent,
   GRAYSCALE_SETTINGS,
   type GrayscaleSetting,
-  grayscaleFilter,
-  moveGuide,
-  moveSection,
-  moveSlide,
-  normalizeViewSettings,
-  notesPageModel,
-  outlineDemote,
-  outlineLines,
-  outlinePromote,
-  readingViewModel,
-  recolourGuide,
-  removeSection,
-  renameSection,
-  sectionList,
-  setOutlineCollapsed,
-  setSectionCollapsed,
-  setShapeGrayscale,
-  setViewSettings,
-  sorterCells,
-  statusBarModel,
   VIEW_MODES,
   type ViewMode,
   ZOOM_PRESETS,
-  zoomLinks,
-  zoomToSelectionPercent,
 } from '@/lib/slide-view';
+import { sorterCells } from '@/lib/sorter-cells';
+import { statusBarModel } from '@/lib/status-bar-model';
+import { zoomLinks } from '@/lib/zoom-links';
+import { zoomToSelectionPercent } from '@/lib/zoom-to-selection-percent';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

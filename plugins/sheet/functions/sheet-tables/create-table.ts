@@ -1,7 +1,7 @@
+import { insertRows } from '../insert-rows';
 import { omitUndefined } from '../omit-undefined';
 import { parseA1Range } from '../parse-a1-range';
 import { columnLetters, type SheetTable, type SheetWorkbook } from '../sheet-model';
-import { insertRows } from '../sheet-structure';
 import { allTables } from './all-tables';
 import { cellAt } from './cell-at';
 import { clone } from './clone';

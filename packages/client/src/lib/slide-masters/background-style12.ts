@@ -1,5 +1,6 @@
-import { backgroundStyleFill, themeColors } from '../slide-design';
+import { backgroundStyleFill } from '../background-style-fill';
 import type { SlideTheme } from '../slide-model';
+import { themeColors } from '../theme-colors';
 
 /** Background styles 1-12 mapped to theme colours (PowerPoint order). */
 export function backgroundStyle12(theme: SlideTheme, style: number) {

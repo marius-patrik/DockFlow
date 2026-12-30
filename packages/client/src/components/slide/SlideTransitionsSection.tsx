@@ -2,18 +2,15 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { applyTransitionToAll } from '@/lib/apply-transition-to-all';
+import { applyTransitionToSection } from '@/lib/apply-transition-to-section';
+import { blankTransition } from '@/lib/blank-transition';
+import { morphPairing } from '@/lib/morph-pairing';
+import { normalizeTransition } from '@/lib/normalize-transition';
 import type { Slide, SlideDeck, SlideTransition, TransitionKind } from '@/lib/slide-model';
-import {
-  applyTransitionToAll,
-  applyTransitionToSection,
-  blankTransition,
-  morphPairing,
-  normalizeTransition,
-  TRANSITION_CATALOGUE,
-  TRANSITION_SOUNDS,
-  transitionInfo,
-  transitionSummary,
-} from '@/lib/slide-transitions';
+import { TRANSITION_CATALOGUE, TRANSITION_SOUNDS } from '@/lib/slide-transitions';
+import { transitionInfo } from '@/lib/transition-info';
+import { transitionSummary } from '@/lib/transition-summary';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

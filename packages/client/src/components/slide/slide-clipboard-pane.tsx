@@ -1,13 +1,9 @@
 import { ClipboardPaste, Paintbrush, Scissors, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import {
-  clipboardPreview,
-  PASTE_MODES,
-  type PasteMode,
-  type SlideClipboardPayload,
-  serializeClipboardPayload,
-} from '@/lib/slide-clipboard';
+import { clipboardPreview } from '@/lib/clipboard-preview';
+import { serializeClipboardPayload } from '@/lib/serialize-clipboard-payload';
+import { PASTE_MODES, type PasteMode, type SlideClipboardPayload } from '@/lib/slide-clipboard';
 import { pasteModeLabel } from './paste-mode-label';
 
 /** Office Clipboard pane (slice 5): history, Paste All, Clear All,
