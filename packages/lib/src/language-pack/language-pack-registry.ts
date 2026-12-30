@@ -9,6 +9,7 @@
  */
 
 import { ignoreCaughtError } from '../caught-error/ignore-caught-error';
+import { languageFallbackChain } from './fallback-chain';
 import type { LanguagePack } from './language-pack-types';
 
 export const LANGUAGE_PACK_REGISTRY_KEY = 'dockflow-language-packs';
@@ -40,10 +41,22 @@ function isPack(value: unknown): value is LanguagePack {
 }
 
 /** All installed packs, newest last; corrupt entries are dropped. */
+let cachedPacks: LanguagePack[] | null = null;
+
+/** Drop the in-memory registry cache (after external storage writes). */
+export function invalidateLanguagePackCache(): void {
+  cachedPacks = null;
+}
+
 export function loadLanguagePacks(storage: StorageLike | null = defaultStorage()): LanguagePack[] {
+  // The default-storage path is read on every translation lookup (ICU
+  // post-processor), so it caches; explicit storage (tests) bypasses.
+  if (storage !== null && storage === defaultStorage() && cachedPacks) return cachedPacks;
   try {
     const parsed = JSON.parse(storage?.getItem(LANGUAGE_PACK_REGISTRY_KEY) ?? '[]') as unknown;
-    return Array.isArray(parsed) ? parsed.filter(isPack) : [];
+    const packs = Array.isArray(parsed) ? parsed.filter(isPack) : [];
+    if (storage !== null && storage === defaultStorage()) cachedPacks = packs;
+    return packs;
   } catch (error) {
     ignoreCaughtError(
       'load language packs',
@@ -58,6 +71,7 @@ export function saveLanguagePacks(
   packs: LanguagePack[],
   storage: StorageLike | null = defaultStorage(),
 ): void {
+  if (storage !== null && storage === defaultStorage()) cachedPacks = packs;
   try {
     storage?.setItem(LANGUAGE_PACK_REGISTRY_KEY, JSON.stringify(packs));
   } catch {
@@ -91,6 +105,19 @@ export function removeLanguagePack(
   return next;
 }
 
+/** Enable/disable a pack by `publisher.name` without removing it. */
+export function setLanguagePackEnabled(
+  id: string,
+  enabled: boolean,
+  storage: StorageLike | null = defaultStorage(),
+): LanguagePack[] {
+  const next = loadLanguagePacks(storage).map((entry) =>
+    `${entry.manifest.publisher}.${entry.manifest.name}` === id ? { ...entry, enabled } : entry,
+  );
+  saveLanguagePacks(next, storage);
+  return next;
+}
+
 /** Languages offered by enabled installed packs, for the language menu. */
 export function installedPackLanguages(packs: LanguagePack[]): { code: string; label: string }[] {
   const byCode = new Map<string, string>();
@@ -104,8 +131,9 @@ export function installedPackLanguages(packs: LanguagePack[]): { code: string; l
 }
 
 /**
- * Layered message lookup (plan §4.3): later packs win per key, the
- * language falls back exact id -> language subtag. Returns the raw
+ * Layered message lookup (plan §4.3): language specificity first
+ * (exact id, truncation, declared fallback chain, English), later
+ * packs win per key within one language step. Returns the raw
  * message plus its format, or null when no pack carries the key.
  */
 export function resolvePackMessage(
@@ -113,18 +141,22 @@ export function resolvePackMessage(
   languageId: string,
   key: string,
 ): { message: string; format: LanguagePack['messageFormat']; locale: string } | null {
-  const candidates = [languageId, languageId.split('-')[0] as string];
-  let found: { message: string; format: LanguagePack['messageFormat']; locale: string } | null =
-    null;
-  for (const pack of packs) {
-    if (!pack.enabled) continue;
-    for (const candidate of candidates) {
-      const message = pack.messages[candidate]?.[key];
-      if (message !== undefined) {
+  for (const candidate of languageFallbackChain(languageId, packs)) {
+    let found: { message: string; format: LanguagePack['messageFormat']; locale: string } | null =
+      null;
+    for (const pack of packs) {
+      if (!pack.enabled) continue;
+      const messages =
+        pack.messages[candidate] ??
+        Object.entries(pack.messages).find(
+          ([id]) => id.toLowerCase() === candidate.toLowerCase(),
+        )?.[1];
+      const message = messages?.[key];
+      if (message !== undefined && message.trim()) {
         found = { message, format: pack.messageFormat, locale: candidate };
-        break;
       }
     }
+    if (found) return found;
   }
-  return found;
+  return null;
 }
