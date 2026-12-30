@@ -5,7 +5,7 @@ import {
   minimizedReasonKey,
   NOT_MINIMIZED,
   normalizeMinimizedReason,
-} from '@/lib/github-comment-minimize';
+} from '@dockflow/lib/github-comment-minimize';
 
 describe('github comment minimize', () => {
   test('classifiers are GitHub ReportedContentClassifiers in menu order', () => {

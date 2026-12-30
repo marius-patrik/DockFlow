@@ -1,4 +1,4 @@
-import type { HostInfo } from '@dockflow/client/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { remoteRead } from '../hosts/remote-files';
 import { remoteExec, remoteGuard, remotePathExpr } from '../hosts/remote-workspace';
 import { shellQuote } from '../hosts/ssh-args';

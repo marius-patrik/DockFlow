@@ -1,4 +1,3 @@
-import { musicHistory } from '@dockflow/client/db/schema';
 import {
   exportMusicHistory,
   filterMusicHistory,
@@ -7,6 +6,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, gte, lt } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory } from '../db/schema';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { musicHistoryKeysetPage } from '../music-history-keyset-page';
 import { musicHistoryWhere } from '../music-history-where';

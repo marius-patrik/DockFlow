@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Cast, Pause, Play, Radio, Square, Tv, Volume2, VolumeX } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -7,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { CAST_STATUS, RENDERER_PROFILES } from '@/lib/video-cast';

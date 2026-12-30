@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   clipFilterChain,
@@ -18,6 +17,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**

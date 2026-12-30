@@ -2,8 +2,10 @@
 import type {
   CollaborationState,
   EditLock,
+  MentionNotification,
   OfflineOp,
   PresenceEntry,
+  PresenceRect,
   SharedLibrary,
   VersionEntry,
 } from './part-01';
@@ -11,11 +13,13 @@ import {
   clamp01,
   effectiveRole,
   extractMentions,
+  guestAuthorId,
+  guestCommentLink,
   isEmail,
   normalizeEmail,
+  normalizePresenceRect,
   presenceColor,
 } from './part-01';
-
 export function replyToComment(
   state: CollaborationState,
   commentId: string,
@@ -47,6 +51,34 @@ export function replyToComment(
         : c,
     ),
   };
+}
+
+export function replyAsGuest(
+  state: CollaborationState,
+  commentId: string,
+  reply: {
+    tokenHash: string;
+    id: string;
+    guestName: string;
+    body: string;
+    now?: Date | undefined;
+  },
+): CollaborationState {
+  const now = reply.now ?? new Date();
+  const link = guestCommentLink(state, reply.tokenHash, now);
+  if (!link) throw new Error('Guest commenting is not enabled for this link');
+  if (!state.comments.some((c) => c.id === commentId)) {
+    throw new Error('Comment not found');
+  }
+  const name = reply.guestName.trim().slice(0, 92);
+  if (!name) throw new Error('Guest name is required');
+  return replyToComment(state, commentId, {
+    id: reply.id,
+    authorId: guestAuthorId(link.id),
+    authorName: `${name} (guest)`,
+    body: reply.body,
+    now,
+  });
 }
 
 export function setCommentResolved(
@@ -85,9 +117,142 @@ export const commentSummary = (state: CollaborationState) => ({
   ],
 });
 
+/** Handles a participant answers to: full email, email local-part and
+ * the dotted display-name slug ("Ada Lovelace" → "ada.lovelace"). */
+const mentionHandles = (email: string | null, displayName: string | null): string[] => {
+  const handles = new Set<string>();
+  if (email) {
+    handles.add(email);
+    const local = email.split('@')[0];
+    if (local) handles.add(local);
+  }
+  if (displayName) {
+    const slug = displayName
+      .toLowerCase()
+      .replace(/[^\w.+-]+/g, '.')
+      .replace(/^\.+|\.+$/g, '');
+    if (slug.length >= 2) handles.add(slug);
+  }
+  return [...handles];
+};
+
+/** Participants a mention list actually reaches: the owner plus
+ * accepted invitees with a bound account. Pending/declined/revoked
+ * invites and the author themselves never receive a notification, and
+ * each person is reached at most once however many handles matched. */
+export function mentionRecipients(
+  state: CollaborationState,
+  mentions: string[],
+  authorId: string,
+): { recipientId: string; recipientEmail: string | null }[] {
+  const wanted = new Set(mentions.map((m) => m.toLowerCase()));
+  const people = [
+    { recipientId: state.ownerId, recipientEmail: state.ownerEmail, displayName: null },
+    ...state.invites
+      .filter((i) => i.status === 'accepted' && i.userId)
+      .map((i) => ({
+        recipientId: i.userId as string,
+        recipientEmail: i.email,
+        displayName: i.displayName,
+      })),
+  ];
+  const seen = new Set<string>();
+  return people
+    .filter((person) => {
+      if (person.recipientId === authorId || seen.has(person.recipientId)) return false;
+      if (!mentionHandles(person.recipientEmail, person.displayName).some((h) => wanted.has(h))) {
+        return false;
+      }
+      seen.add(person.recipientId);
+      return true;
+    })
+    .map(({ recipientId, recipientEmail }) => ({ recipientId, recipientEmail }));
+}
+
+/** Deliver one notification per mentioned participant for a comment or
+ * reply. Ids are derived from comment/reply/recipient, so re-delivering
+ * the same mention (retry, replay) is a no-op rather than a duplicate. */
+export function deliverMentionNotifications(
+  state: CollaborationState,
+  input: {
+    commentId: string;
+    replyId?: string | null;
+    authorId: string;
+    authorName: string;
+    body: string;
+    now?: Date | undefined;
+  },
+): { state: CollaborationState; delivered: MentionNotification[] } {
+  const now = (input.now ?? new Date()).toISOString();
+  const existing = new Set(state.notifications.map((n) => n.id));
+  const delivered = mentionRecipients(state, extractMentions(input.body), input.authorId)
+    .map(
+      (recipient): MentionNotification => ({
+        id: `${input.commentId}:${input.replyId ?? 'pin'}:${recipient.recipientId}`,
+        recipientId: recipient.recipientId,
+        recipientEmail: recipient.recipientEmail,
+        commentId: input.commentId,
+        replyId: input.replyId ?? null,
+        authorId: input.authorId,
+        authorName: input.authorName.slice(0, 100) || 'Guest',
+        excerpt: input.body.trim().slice(0, 200),
+        createdAt: now,
+        readAt: null,
+      }),
+    )
+    .filter((n) => !existing.has(n.id));
+  if (delivered.length === 0) return { state, delivered };
+  return {
+    state: {
+      ...state,
+      notifications: [...state.notifications, ...delivered].slice(-500),
+      updatedAt: now,
+    },
+    delivered,
+  };
+}
+
+const ownsNotification = (n: MentionNotification, user: { id: string; email?: string | null }) =>
+  n.recipientId === user.id ||
+  (user.email != null && n.recipientEmail === normalizeEmail(user.email));
+
+/** The caller's own mention inbox, newest first, with unread count.
+ * Other participants' notifications are never included. */
+export function mentionInbox(
+  state: CollaborationState,
+  user: { id: string; email?: string | null },
+): { notifications: MentionNotification[]; unread: number } {
+  const notifications = state.notifications
+    .filter((n) => ownsNotification(n, user))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return { notifications, unread: notifications.filter((n) => !n.readAt).length };
+}
+
+/** Mark the caller's notifications read (all of them, or only the ids
+ * given). Already-read entries keep their original readAt. */
+export function markMentionNotificationsRead(
+  state: CollaborationState,
+  user: { id: string; email?: string | null },
+  ids?: string[],
+  now = new Date(),
+): { state: CollaborationState; marked: number } {
+  const wanted = ids ? new Set(ids) : null;
+  let marked = 0;
+  const notifications = state.notifications.map((n) => {
+    if (n.readAt || !ownsNotification(n, user) || (wanted && !wanted.has(n.id))) return n;
+    marked += 1;
+    return { ...n, readAt: now.toISOString() };
+  });
+  if (marked === 0) return { state, marked };
+  return { state: { ...state, notifications, updatedAt: now.toISOString() }, marked };
+}
+
 export function upsertPresence(
   state: CollaborationState,
-  entry: Omit<PresenceEntry, 'color' | 'updatedAt'> & { now?: Date | undefined },
+  entry: Omit<PresenceEntry, 'color' | 'updatedAt' | 'selection'> & {
+    selection?: PresenceRect | null | undefined;
+    now?: Date | undefined;
+  },
 ): CollaborationState {
   const now = (entry.now ?? new Date()).toISOString();
   const next: PresenceEntry = {
@@ -96,6 +261,7 @@ export function upsertPresence(
     color: presenceColor(entry.userId),
     cursor: entry.cursor ? { x: clamp01(entry.cursor.x), y: clamp01(entry.cursor.y) } : null,
     selectionLabel: entry.selectionLabel?.slice(0, 200) ?? null,
+    selection: normalizePresenceRect(entry.selection),
     layerId: entry.layerId,
     updatedAt: now,
   };
@@ -115,6 +281,37 @@ export const activePresence = (state: CollaborationState, now = new Date(), ttlM
     return age >= 0 && age <= ttl;
   });
 };
+
+/** Live remote peers for cursor/selection rendering: active heartbeats
+ * only, never the viewer's own entry. */
+export const remotePresence = (
+  state: CollaborationState,
+  selfUserId: string,
+  now = new Date(),
+  ttlMs = 45_000,
+) => activePresence(state, now, ttlMs).filter((p) => p.userId !== selfUserId);
+
+/** Follow-mode target: a peer's live cursor/selection/layer, or null once
+ * their heartbeat goes stale (follow detaches instead of chasing a ghost). */
+export function followTarget(
+  state: CollaborationState,
+  peerUserId: string,
+  now = new Date(),
+  ttlMs = 45_000,
+) {
+  const peer = activePresence(state, now, ttlMs).find((p) => p.userId === peerUserId);
+  return peer
+    ? {
+        userId: peer.userId,
+        name: peer.name,
+        color: peer.color,
+        cursor: peer.cursor,
+        selection: peer.selection,
+        selectionLabel: peer.selectionLabel,
+        layerId: peer.layerId,
+      }
+    : null;
+}
 
 /** Lock-based co-editing: one editor holds the lock; it expires so a
  * crashed tab never wedges the document. Same user re-acquiring renews. */

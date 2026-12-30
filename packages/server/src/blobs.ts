@@ -1,4 +1,3 @@
-import { blobs, fileVersions } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt } from 'drizzle-orm';
 import { z } from 'zod';
@@ -11,6 +10,7 @@ import {
   MULTIPART_MAX_BYTES,
   uploadBlob,
 } from './blob-upload';
+import { blobs, fileVersions } from './db/schema';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { encodeTupleCursor } from './encode-tuple-cursor';
 import { keysetPage } from './keyset-page';

@@ -6,7 +6,7 @@ import {
   isOrderKey,
   orderKeyBetween,
   orderKeysForCount,
-} from '../../../packages/client/src/db/order-key';
+} from '../../../packages/server/src/db/order-key';
 import {
   MEDIA_ASSET_BACKFILL_SQL,
   MEDIA_ASSET_SQL,
@@ -34,12 +34,12 @@ function readMigration(tag: string): string {
 function schemaTables(): { table: string; namespace: string }[] {
   const found: { table: string; namespace: string }[] = [];
   const files = [
-    ...readdirSync(path.join(root, 'packages/client/src/db'))
+    ...readdirSync(path.join(root, 'packages/server/src/db'))
       .filter((f) => f.endsWith('-schema.ts'))
-      .map((f) => path.join(root, 'packages/client/src/db', f)),
-    ...readdirSync(path.join(root, 'packages/client/src/db/tables'))
+      .map((f) => path.join(root, 'packages/server/src/db', f)),
+    ...readdirSync(path.join(root, 'packages/server/src/db/tables'))
       .filter((f) => f.endsWith('.ts'))
-      .map((f) => path.join(root, 'packages/client/src/db/tables', f)),
+      .map((f) => path.join(root, 'packages/server/src/db/tables', f)),
   ];
   for (const file of files) {
     const src = readFileSync(file, 'utf8');
@@ -78,9 +78,9 @@ describe('namespaces (row 14)', () => {
 
   test('sessions pin the namespace search_path', () => {
     for (const file of [
-      'packages/client/src/db/resolve-pool-config.ts',
-      'packages/client/src/db/resolve-direct-client-config.ts',
-      'packages/client/src/db/migrator-url.ts',
+      'packages/server/src/db/resolve-pool-config.ts',
+      'packages/server/src/db/resolve-direct-client-config.ts',
+      'packages/server/src/db/migrator-url.ts',
       'packages/server/src/db/migrate.ts',
     ]) {
       expect(readFileSync(path.join(root, file), 'utf8'), file).toContain(

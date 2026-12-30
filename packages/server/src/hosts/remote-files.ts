@@ -1,10 +1,10 @@
-import type { HostInfo } from '@dockflow/client/lib/host-types';
 import { parseGlobList } from '@dockflow/client/lib/workspace-search/parse-glob-list';
 import { parseRemoteSearchOutput } from '@dockflow/client/lib/workspace-search/parse-remote-search-output';
 import type {
   SearchMatchResult,
   WorkspaceSearchOptions,
-} from '@dockflow/lib/workspace-search/search-options';
+} from '@dockflow/client/lib/workspace-search/search-options';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import {
   decodeFileBuffer,
@@ -213,7 +213,7 @@ export async function remoteSearch(
   const [filesPart, contentPart = ''] = out.split('__CONTENT__\n');
   const results: RemoteSearchResult[] = [];
   const needle = query.toLowerCase();
-  for (const file of filesPart!.split('\n')) {
+  for (const file of (filesPart ?? '').split('\n')) {
     if (results.length >= 20) break;
     const clean = file.replace(/^\.\//, '').trim();
     if (clean && !isEnvFile(clean) && clean.toLowerCase().includes(needle))

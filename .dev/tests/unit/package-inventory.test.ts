@@ -1,11 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { join } from 'node:path';
-import {
-  classifyClientFile,
-  inventoryClientFiles,
-  inventoryClientTree,
-  PLUGIN_NAMES,
-} from '../../scripts/package-inventory';
+import { classifyClientFile } from '../../scripts/classify-client-file';
+import { inventoryClientFiles } from '../../scripts/inventory-client-files';
+import { inventoryClientTree } from '../../scripts/inventory-client-tree';
+import { PLUGIN_NAMES } from '../../scripts/package-inventory';
 
 // Phase-0 strangler inventory (multipackage-workspace.md step 0,
 // PLAN row 36): every packages/client/src file maps to exactly one
@@ -56,6 +54,13 @@ describe('package inventory classification', () => {
     );
   });
 
+  test('flat split files inherit their parent module target', () => {
+    expect(classifyClientFile('lib/apply-theme.ts')).toBe('plugins/sheet');
+    expect(classifyClientFile('lib/ab-loop-action.ts')).toBe('plugins/video');
+    expect(classifyClientFile('components/focus-form-field.tsx')).toBe('packages/lib');
+    expect(classifyClientFile('panels/hit-node.ts')).toBe('plugins/vector');
+  });
+
   test('a new unclassified domain segment is unmapped, by name', () => {
     const inventory = inventoryClientFiles([
       'lib/quantum-teleport/engine.ts',
@@ -81,8 +86,10 @@ describe('package inventory over the real client tree', () => {
     const expectedTargets = [
       'packages/client',
       'packages/lib',
-      'packages/server',
       'resourcepacks/dockflow',
+      // diagram, layout, vector, appearance and terminal are fully
+      // extracted into plugins/ and the db schema moved to
+      // packages/server: no client file maps to them any more.
       // diagram, layout, sheet, code, browser, pcb and music are fully
       // extracted into
       // plugins/: no client file maps to them any more.
@@ -90,7 +97,10 @@ describe('package inventory over the real client tree', () => {
         (name) =>
           name !== 'diagram' &&
           name !== 'layout' &&
-          name !== 'sheet' &&
+          name !== 'vector' &&
+          name !== 'appearance' &&
+          name !== 'terminal',
+        name !== 'sheet' &&
           name !== 'code' &&
           name !== 'browser' &&
           name !== 'pcb' &&

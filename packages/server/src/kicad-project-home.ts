@@ -5,7 +5,6 @@
  * Spread into the kicad router as `kicad.projectHome.*`, auto-MCP.
  */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   applyTitleBlockEdit,
   normalizeRecentProjects,
@@ -16,7 +15,8 @@ import {
   searchRecentProjects,
   templateGallery,
   titleBlockDiff,
-} from '@dockflow/plugin-pcb/functions/project-home';
+} from '@dockflow/client/lib/kicad/project-home';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { normalizePageSetup } from '@dockflow/plugin-pcb/functions/schematic-graphics';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';

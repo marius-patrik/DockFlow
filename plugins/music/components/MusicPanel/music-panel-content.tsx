@@ -10,14 +10,14 @@ import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { endpointMediaUrl } from '@dockflow/lib/remote-servers/endpoint-media-url';
 import { Music2, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
 import { Suspense } from 'react';
-import { abLoopJump, advanceAbLoop } from '../../functions/music-playback';
 import {
   introSkipDue,
   parseResumeMap,
   playbackRecoveryPlan,
   recordResume,
   sleepStopOnTrackEnd,
-} from '../../functions/music-playback-engine';
+} from '@/lib/music-playback-engine';
+import { abLoopJump, advanceAbLoop } from '../../functions/music-playback';
 import { nextQueueIndex } from '../../functions/music-queue';
 import { crossfadeInFactor, crossfadeOutFactor } from '../../functions/music-settings';
 import { MusicAccessibilityView } from '../music/music-accessibility-view';

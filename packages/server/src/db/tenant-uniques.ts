@@ -1,7 +1,8 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (88 tables incl. Better Auth, 59 carrying `workspace_id`):
+ * schema (91 tables incl. Better Auth, 62 carrying `workspace_id`):
+ * schema (91 tables incl. Better Auth, 62 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -63,7 +64,7 @@ const USER = 'no workspace_id on this table; the account is the tenant unit';
 const OWNER_PK = 'one row per account by design; workspace flip does not change cardinality';
 
 export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
-  // --- rekey-workspace: the per-tenant uniques proper (4) ---
+  // --- rekey-workspace: the per-tenant uniques proper (5) ---
   {
     table: 'document_states',
     name: 'document_states_user_file_idx',
@@ -101,6 +102,16 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: REKEY,
     newName: 'search_chunks_workspace_node_chunk_idx',
     newColumns: ['workspace_id', 'node_id', 'chunk_index'],
+  },
+  {
+    table: 'git_repos',
+    name: 'git_repos_owner_repo_idx',
+    columns: ['owner_id', 'repo_id'],
+    disposition: 'rekey-workspace',
+    reason: REKEY,
+    newName: 'git_repos_workspace_repo_idx',
+    newColumns: ['workspace_id', 'repo_id'],
+    callSites: ['packages/server/src/git-repo-mirror.ts onConflict target nodeId'],
   },
   // --- promote-to-unique: live sibling names (§1) ---
   {
@@ -232,6 +243,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'parent-scoped',
     reason: PARENT,
     partialWhere: 'revoked_at is null and subject_workspace_id is not null',
+  },
+  {
+    table: 'cad_projects',
+    name: 'cad_projects_cad_design_idx',
+    columns: ['cad_design_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
   },
   {
     table: 'nodes',
@@ -811,6 +829,13 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     reason: PARENT,
   },
   {
+    table: 'git_refs',
+    name: 'git_refs:pk(repo_node_id,name)',
+    columns: ['repo_node_id', 'name'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
+  {
     table: 'user_settings',
     name: 'user_settings:pk(user_id,key)',
     columns: ['user_id', 'key'],
@@ -857,6 +882,7 @@ export interface TenantFkInventoryEntry {
   child: string;
   column: string;
   parent: string;
+  /** Parent key column; `id` unless the parent is a node subtype. */
   /** Parent key column; subtype parents key by node_id, not id. */
   parentColumn?: string;
   disposition: TenantFkDisposition;
@@ -933,6 +959,7 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason: READY,
   },
+  // --- composite-ready: file versions node FK, migration 0072 (1) ---
   // --- missing-fk: plain reference columns on tenant tables (2) ---
   {
     child: 'file_versions',
@@ -943,6 +970,7 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     onDelete: 'cascade',
     reason: READY,
   },
+  // --- missing-fk: plain reference columns on tenant tables (2) ---
   {
     child: 'music_history',
     column: 'track_id',
@@ -1239,6 +1267,44 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     parent: 'nodes',
     disposition: 'composite-ready',
     currentFkName: 'pdf_annotations_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  // --- composite-ready: CAD/git metadata, migration 0072 (4) ---
+  {
+    child: 'cad_projects',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'cad_projects_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'cad_projects',
+    column: 'cad_design_id',
+    parent: 'cad_designs',
+    disposition: 'composite-ready',
+    currentFkName: 'cad_projects_cad_design_id_cad_designs_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'git_repos',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'git_repos_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'git_refs',
+    column: 'repo_node_id',
+    parent: 'git_repos',
+    parentColumn: 'node_id',
+    disposition: 'composite-ready',
+    currentFkName: 'git_refs_repo_node_id_git_repos_node_id_fk',
     onDelete: 'cascade',
     reason: READY,
   },

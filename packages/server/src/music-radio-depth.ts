@@ -1,4 +1,3 @@
-import { musicTracks } from '@dockflow/client/db/schema';
 import {
   buildRadioQueue,
   matchNowPlayingArtwork,
@@ -8,6 +7,7 @@ import {
 } from '@dockflow/plugin-music/functions/music-radio-depth';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /** Music slice 42: seeded radio + ICY artwork + recording plan (auto-MCP). */

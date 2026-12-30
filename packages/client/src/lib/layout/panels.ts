@@ -11,6 +11,8 @@ import {
   type EditorGroupLayoutId,
   editorGroupLayoutPreset,
 } from '@dockflow/plugin-code/functions/editor-group-layout';
+import { isTerminalPanelId } from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
+import { nextTerminalSessionId } from '@dockflow/plugin-terminal/functions/terminal-sessions/next-terminal-session-id';
 import { DOCUMENT_FILE_COMPONENT, documentPanelId } from '@/lib/document';
 import {
   EDITOR_FILE_COMPONENT,
@@ -35,8 +37,6 @@ import {
 } from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues } from '@/lib/settings';
-import { isTerminalPanelId } from '@/lib/terminal-sessions/is-terminal-panel-id';
-import { nextTerminalSessionId } from '@/lib/terminal-sessions/next-terminal-session-id';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';

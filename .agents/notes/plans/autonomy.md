@@ -170,7 +170,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    widened to `?: T | undefined` in hairline/react-bits (+ ToolbarAction
    / TooltipOptions), measured 864 → 521 diagnostics on the branch.
    Server-boundary slice 2026-12-27: `omitUndefined`
-   (`packages/client/src/lib/omit-undefined.ts`) strips explicit-undefined keys at
+   (`packages/lib/src/omit-undefined.ts`) strips explicit-undefined keys at
    Octokit/image/kicad/illustrator call boundaries, and the image,
    kicad and illustrator model interfaces accept `?: T | undefined`
    for zod-produced data; measured 648 → 460 on current main (the

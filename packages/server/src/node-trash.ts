@@ -1,18 +1,3 @@
-import {
-  blenderScenes,
-  cadDesigns,
-  diagrams,
-  docUpdates,
-  documentStates,
-  docVersions,
-  fileVersions,
-  illustratorDocuments,
-  mediaDerivatives,
-  nodes,
-  presentations,
-  searchChunks,
-  sheetWorkbooks,
-} from '@dockflow/client/db/schema';
 import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
 import { CAD_VERSION_PREFIX } from '@dockflow/client/lib/cad/versioning';
 import {
@@ -30,6 +15,21 @@ import {
   or,
   sql,
 } from 'drizzle-orm';
+import {
+  blenderScenes,
+  cadDesigns,
+  diagrams,
+  docUpdates,
+  documentStates,
+  docVersions,
+  fileVersions,
+  illustratorDocuments,
+  mediaDerivatives,
+  nodes,
+  presentations,
+  searchChunks,
+  sheetWorkbooks,
+} from './db/schema';
 import { nodePermissionCache } from './node-permissions';
 import { lockNodeSiblingScope } from './node-sibling-name';
 import { legacyNodeId, type NodeBackfillKind } from './nodes-backfill';

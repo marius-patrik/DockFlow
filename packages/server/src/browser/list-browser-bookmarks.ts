@@ -1,4 +1,4 @@
-import { browserBookmarks } from '@dockflow/client/db/browser-schema';
+import { browserBookmarks } from '../db/browser-schema';
 import { and, desc, eq, gt, lt, or } from 'drizzle-orm';
 import type { requireDb } from '../procedure';
 import { browserBookmarkKeysetPage } from './browser-bookmark-keyset-page';

@@ -2,10 +2,10 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
-import { nodes } from '../../../packages/client/src/db/nodes-schema';
-import { layouts } from '../../../packages/client/src/db/tables/layouts';
-import { userSettings } from '../../../packages/client/src/db/tables/user-settings';
 import { assertRecordVersionCurrent } from '../../../packages/server/src/assert-record-version-current';
+import { nodes } from '../../../packages/server/src/db/nodes-schema';
+import { layouts } from '../../../packages/server/src/db/tables/layouts';
+import { userSettings } from '../../../packages/server/src/db/tables/user-settings';
 import { tsStructure } from '../../scripts/ts-structure';
 
 /**

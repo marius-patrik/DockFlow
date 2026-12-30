@@ -1,4 +1,3 @@
-import { checkDatabase } from '@dockflow/client/db/index';
 import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { agentRouter } from './agent';
@@ -12,6 +11,7 @@ import { cadRouter } from './cad';
 import { clipboardRouter } from './clipboard';
 import { contextRouter } from './context-bus';
 import { databaseRouter } from './database';
+import { checkDatabase } from './db/index';
 import { diagramsRouter } from './diagrams';
 import { documentRouter } from './document';
 import { filesRouter } from './files';

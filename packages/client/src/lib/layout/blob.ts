@@ -2,10 +2,10 @@
  * Layout blob load/reset + Dockview init wiring. Split from layout.ts.
  */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { DockviewApi, DockviewReadyEvent, SerializedDockview } from 'dockview-react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   DOCUMENT_FILE_COMPONENT,
   documentPathFromPanelId,

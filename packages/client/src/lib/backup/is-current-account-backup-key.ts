@@ -1,4 +1,4 @@
-import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
+import { accountMirrorKey, currentAccountId } from '@dockflow/lib/account-epoch';
 import { REMOTE_SERVER_REGISTRY_KEY } from '@/lib/remote-servers/remote-server-store';
 
 /**

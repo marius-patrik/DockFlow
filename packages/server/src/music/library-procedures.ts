@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   groupMusicFacet,
@@ -24,6 +23,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from '../db/schema';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteList } from '../hosts/remote-files';
 import { fetchRemoteToCache, remoteStat } from '../hosts/remote-source';

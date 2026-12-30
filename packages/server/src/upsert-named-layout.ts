@@ -1,5 +1,5 @@
-import { layouts } from '@dockflow/client/db/schema';
-import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
+import { layouts } from './db/schema';
+import { CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
 import { and, eq, sql } from 'drizzle-orm';
 import type { requireDb } from './procedure';
 

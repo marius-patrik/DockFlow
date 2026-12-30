@@ -1,4 +1,4 @@
-import { browserDownloads } from '@dockflow/client/db/browser-schema';
+import { browserDownloads } from '../db/browser-schema';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import type { requireDb } from '../procedure';
 import { browserKeysetPage } from './browser-keyset-page';

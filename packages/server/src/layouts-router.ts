@@ -1,6 +1,6 @@
-import { DEFAULT_LAYOUT_NAME, layouts } from '@dockflow/client/db/schema';
-import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
-import { workspaceMembers } from '@dockflow/client/db/workspace-schema';
+import { DEFAULT_LAYOUT_NAME, layouts } from './db/schema';
+import { CURRENT_PAYLOAD_SCHEMA_VERSION } from './db/schema-version';
+import { workspaceMembers } from './db/workspace-schema';
 import { canonicalJson } from '@dockflow/client/lib/save-queue/canonical-json';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, sql } from 'drizzle-orm';

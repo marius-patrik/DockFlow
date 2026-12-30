@@ -7,21 +7,21 @@ import {
 } from '@dockflow/lib/clipboard';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { handleBinding, listActiveBindings } from '@dockflow/lib/keybindings';
-import type { BrowserPanelProps } from '@dockflow/plugin-browser/components/browser/browser-panel-props';
-import {
-  dispatchOpenPdf,
-  installCredentialsOverride,
-  onBrowserPageEvent,
-  sendBrowserCommand,
-  syncBrowserKeybindings,
-} from '@dockflow/plugin-browser/functions/browser-bridge';
 import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import type { SitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
 import { faviconUrlFor, hostnameOf } from '@dockflow/plugin-browser/functions/browser-url';
 import type { TFunction } from 'i18next';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useEffect, useRef } from 'react';
+import {
+  dispatchOpenPdf,
+  installCredentialsOverride,
+  onBrowserPageEvent,
+  sendBrowserCommand,
+  syncBrowserKeybindings,
+} from '@/lib/browser-bridge';
 import type { BrowserApi } from '../browser-host/browser-host-types';
+import type { BrowserPanelProps } from './browser-panel-props';
 
 interface BrowserPageEventsOptions {
   api: BrowserApi;

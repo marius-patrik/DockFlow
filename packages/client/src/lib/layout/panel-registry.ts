@@ -4,6 +4,13 @@
  * layout engine in layout.ts re-exports this module so existing
  * `@/lib/layout` imports keep working.
  */
+
+import {
+  isTerminalPanelId,
+  TERMINAL_SESSION_COMPONENT,
+  TERMINAL_SESSION_PREFIX,
+  terminalSessionNumber,
+} from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
 import type { IDockviewPanelProps } from 'dockview-react';
 import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
@@ -20,12 +27,6 @@ import { PANEL_IDS, type PanelId } from '@/lib/layout/panel-ids';
 import { animatePanelOrigin } from '@/lib/motion-origin/animate-panel-origin';
 import { takeMotionOrigin } from '@/lib/motion-origin/take-motion-origin';
 import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/prefetch-policy';
-import {
-  isTerminalPanelId,
-  TERMINAL_SESSION_COMPONENT,
-  TERMINAL_SESSION_PREFIX,
-  terminalSessionNumber,
-} from '@/lib/terminal-sessions/is-terminal-panel-id';
 
 export { PANEL_IDS, type PanelId };
 
@@ -181,7 +182,10 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   terminal: {
     id: 'terminal',
     titleKey: 'terminal',
-    loader: () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
+    loader: () =>
+      import('@/store/register-terminal-host')
+        .then(() => import('@dockflow/plugin-terminal/components/TerminalPanel'))
+        .then((m) => ({ default: m.TerminalPanel })),
     loadingLabel: 'Loading terminal…',
   },
   problems: {
@@ -239,16 +243,18 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'settings',
     titleKey: 'settings',
     loader: () =>
-      import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
+      import('@/store/register-preferences-host')
+        .then(() => import('@dockflow/plugin-preferences/components/SettingsPanel'))
+        .then((module) => ({ default: module.SettingsPanel })),
     loadingLabel: 'Loading preferences…',
   },
   appearance: {
     id: 'appearance',
     titleKey: 'appearance',
     loader: () =>
-      import('@/panels/AppearancePanel').then((module) => ({
-        default: module.AppearancePanel,
-      })),
+      import('@/store/register-preferences-host')
+        .then(() => import('@dockflow/plugin-appearance/components/AppearancePanel'))
+        .then((module) => ({ default: module.AppearancePanel })),
     loadingLabel: 'Loading appearance…',
   },
   layout: {
@@ -300,7 +306,10 @@ const DYNAMIC_PANEL_SOURCES = {
     loadingLabel: 'Loading Monaco…',
   },
   terminalSession: {
-    loader: () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
+    loader: () =>
+      import('@/store/register-terminal-host')
+        .then(() => import('@dockflow/plugin-terminal/components/TerminalPanel'))
+        .then((m) => ({ default: m.TerminalPanel })),
     loadingLabel: 'Loading terminal…',
   },
 } satisfies Record<string, PanelSource>;
@@ -447,10 +456,19 @@ export type { PrefetchStrategy };
 
 const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   files: () => import('@/panels/FileExplorerPanel'),
-  settings: () => import('@/panels/SettingsPanel'),
-  appearance: () => import('@/panels/AppearancePanel'),
+  settings: () =>
+    import('@/store/register-preferences-host').then(
+      () => import('@dockflow/plugin-preferences/components/SettingsPanel'),
+    ),
+  appearance: () =>
+    import('@/store/register-preferences-host').then(
+      () => import('@dockflow/plugin-appearance/components/AppearancePanel'),
+    ),
   git: () => import('@/panels/GitPanel'),
-  terminal: () => import('@/panels/TerminalPanel'),
+  terminal: () =>
+    import('@/store/register-terminal-host').then(
+      () => import('@dockflow/plugin-terminal/components/TerminalPanel'),
+    ),
   problems: () =>
     import('@/store/register-code-host').then(
       () => import('@dockflow/plugin-code/components/ProblemsPanel'),

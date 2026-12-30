@@ -1,12 +1,10 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  claimConflict,
-  firstError,
-  median,
-  parseTodo,
-  selectBatch,
-  wipDecision,
-} from '../../scripts/efficiency';
+import { claimConflict } from '../../scripts/claim-conflict';
+import { wipDecision } from '../../scripts/efficiency-wip-decision';
+import { firstError } from '../../scripts/first-error';
+import { median } from '../../scripts/median';
+import { parseTodo } from '../../scripts/parse-todo';
+import { selectBatch } from '../../scripts/select-batch';
 
 const plan = `# PLAN
 ## TODO

@@ -6,7 +6,7 @@ import {
   browserBookmarks,
   browserDownloads,
   browserHistory,
-} from '../../../packages/client/src/db/browser-schema';
+} from '../../../packages/server/src/db/browser-schema';
 import { browserBookmarkKeysetPage } from '../../../packages/server/src/browser/browser-bookmark-keyset-page';
 import { browserKeysetPage } from '../../../packages/server/src/browser/browser-keyset-page';
 import { decodeBrowserBookmarkCursor } from '../../../packages/server/src/browser/decode-browser-bookmark-cursor';

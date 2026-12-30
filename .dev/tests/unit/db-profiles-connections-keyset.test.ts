@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { dbConnections } from '../../../packages/client/src/db/schema';
+import { dbConnections } from '../../../packages/server/src/db/schema';
 import { fetchAllKeysetItems } from '../../../packages/client/src/lib/fetch-all-keyset-items';
 import { dbConnectionKeysetPage } from '../../../packages/server/src/db-connection-keyset-page';
 import { decodeDbConnectionCursor } from '../../../packages/server/src/decode-db-connection-cursor';

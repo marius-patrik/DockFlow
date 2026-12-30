@@ -1,11 +1,10 @@
 /** cad router procedures, part 1 of 4 — merged by ../cad.ts. */
 
-import { cadDesigns } from '@dockflow/client/db/schema';
 import { explodeAssembly } from '@dockflow/client/lib/cad/assembly';
 import { enrichBodyResults } from '@dockflow/client/lib/cad/bodies';
-import { CAD_COLLAB_PREFIX, isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
+import { CAD_COLLAB_PREFIX } from '@dockflow/client/lib/cad/collaboration';
 import { splitDecalAcrossChain } from '@dockflow/client/lib/cad/decal-chain';
-import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '@dockflow/client/lib/cad/documents';
+import { CAD_RECOVERY_PREFIX } from '@dockflow/client/lib/cad/documents';
 import { GENERATIVE_METHODS } from '@dockflow/client/lib/cad/generative';
 import {
   configurationsFromCsv,
@@ -41,8 +40,8 @@ import type {
   CadRecomputeResult,
   CadSimulationStudy,
 } from '@dockflow/client/lib/cad-types';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -62,10 +61,12 @@ import {
   simulationStudyInput,
 } from '../cad-input';
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
+import { syncCadProject } from '../cad-project-metadata';
 import { snapshotCadVersion } from '../cad-versioning';
 import { creatorKeysetPage } from '../creator-keyset-page';
 import { CREATOR_PAGE_DEFAULT, creatorListInput } from '../creator-list-input';
 import { creatorListWhere } from '../creator-list-where';
+import { cadDesigns } from '../db/schema';
 import { decodeCreatorCursor } from '../decode-creator-cursor';
 import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';
@@ -158,10 +159,15 @@ export const cadProceduresPart01 = {
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'cad',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row?.id,
+        name: row?.name,
       });
-      await snapshotCadVersion(ctx.session.user, row!.id, input.document as CadDesign, {
+      await syncCadProject(db, {
+        ownerId: ctx.session.user.id,
+        cadDesignId: row?.id,
+        document: row?.document,
+      });
+      await snapshotCadVersion(ctx.session.user, row?.id, input.document as CadDesign, {
         source: 'save',
       });
       return toClient(row!);
@@ -197,6 +203,11 @@ export const cadProceduresPart01 = {
         kind: 'cad',
         sourceId: row.id,
         name: row.name,
+      });
+      await syncCadProject(db, {
+        ownerId: row.userId,
+        cadDesignId: row.id,
+        document: row.document,
       });
       if (input.document !== undefined) {
         await snapshotCadVersion(

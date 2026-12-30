@@ -12,8 +12,13 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { frameTraceStats } from '../../packages/client/src/lib/perf/frame-trace-stats';
 import { latencyMedian } from '../../packages/client/src/lib/perf/latency-median';
-import type { LayoutShiftEntry } from '../../packages/client/src/lib/perf/sum-layout-shift';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
+import {
+  type LayoutShiftEntry,
+  sumLayoutShift,
+} from '../../packages/client/src/lib/perf/sum-layout-shift';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
+import { summariseLatencySamples } from './summarise-latency-samples';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();
@@ -28,12 +33,15 @@ const { chromium } = (await import(pathToFileURL(playwrightEntry).href)) as any;
 
 let failures = 0;
 function report(name: string, samples: number[]) {
-  const med = latencyMedian(samples);
-  if (!Number.isFinite(med)) failures++;
+  // Every planned sample must land: a median over the survivors would
+  // hide a missing target, an unrendered panel or a dropped keystroke.
+  const summary = summariseLatencySamples(samples);
+  if (!summary.ok) failures++;
   console.log(
-    `${Number.isFinite(med) ? 'ok  ' : 'FAIL'} latency ${name} — ` +
-      (Number.isFinite(med)
-        ? `median ${med.toFixed(1)}ms (samples ${samples.map((s) => s.toFixed(0)).join('/')})`
+    `${summary.ok ? 'ok  ' : 'FAIL'} latency ${name} — ` +
+      (summary.observed > 0
+        ? `median ${summary.medianMs.toFixed(1)}ms (samples ${samples.map((s) => s.toFixed(0)).join('/')}` +
+          `${summary.ok ? '' : `, ${summary.observed}/${summary.total} observed`})`
         : 'no samples (measurement target not found)'),
   );
 }
@@ -67,8 +75,12 @@ try {
   await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 180_000 });
   // Shell interactive (UX §10): first shell region painted and
   // answering input — proxied by the statusbar/titlebar mounting.
-  await page.waitForSelector('[data-shell-region]', { timeout: 60_000 }).catch(() => undefined);
-  report('shell interactive', [Date.now() - navStart]);
+  const shellMounted = await page
+    .waitForSelector('[data-shell-region]', { timeout: 60_000 })
+    .then(() => true)
+    .catch(() => false);
+  // A shell that never mounts is unobserved, not a fast sample.
+  report('shell interactive', [shellMounted ? Date.now() - navStart : Number.NaN]);
   await page.waitForTimeout(3000);
 
   // Load: navigation timing + transferred resource bytes, so a load
@@ -140,8 +152,11 @@ try {
       )
       .catch(() => undefined);
 
-  // Measure click → second animation frame (paint) in-page. A missing
-  // target yields NaN, which fails the check — never a no-op paint.
+  // Measure click → second animation frame (paint) in-page, and only
+  // count the sample when the panel actually rendered: its host
+  // (`data-panel-id`, panel-registry) is visibly sized and its tab is
+  // the selected one. A missing target or a click that paints without
+  // opening the panel yields NaN, which fails the check.
   const measureClick = (panelId: string) =>
     page
       .evaluate(async (id: string) => {
@@ -152,7 +167,18 @@ try {
         const start = performance.now();
         target.click();
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-        return performance.now() - start;
+        const host = document.querySelector<HTMLElement>(`[data-panel-id="${id}"]`);
+        const rect = host?.getBoundingClientRect();
+        const rendered =
+          host !== null &&
+          rect !== undefined &&
+          rect.width > 0 &&
+          rect.height > 0 &&
+          getComputedStyle(host).visibility !== 'hidden' &&
+          getComputedStyle(host).display !== 'none';
+        const tab = document.querySelector(`[data-ctx-type="tab"][data-ctx-panel-id="${id}"]`);
+        const active = tab?.getAttribute('aria-selected') === 'true';
+        return rendered && active ? performance.now() - start : Number.NaN;
       }, panelId)
       .catch(() => Number.NaN);
 
@@ -264,7 +290,9 @@ try {
           await new Promise((resolve) =>
             requestAnimationFrame(() => requestAnimationFrame(resolve)),
           );
-          return performance.now() - start;
+          // The sample counts only when the keystroke actually applied
+          // to the palette input; a dropped input event is unobserved.
+          return input.value === next ? performance.now() - start : Number.NaN;
         }, value)
         .catch(() => Number.NaN),
     );
@@ -323,9 +351,7 @@ try {
     )
     .catch(() => null);
   if (!shifts) failures++;
-  const cls = (shifts ?? [])
-    .filter((shift: LayoutShiftEntry) => !shift.hadRecentInput)
-    .reduce((sum: number, shift: LayoutShiftEntry) => sum + shift.value, 0);
+  const cls = sumLayoutShift(shifts ?? []);
   console.log(
     `${shifts ? 'ok  ' : 'FAIL'} layout shift — ` +
       (shifts

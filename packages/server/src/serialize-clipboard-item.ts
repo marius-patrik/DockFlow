@@ -1,4 +1,4 @@
-import type { clipboardItems } from '@dockflow/client/db/schema';
+import type { clipboardItems } from './db/schema';
 import { clipboardBlobStore } from './clipboard-blob-store';
 
 export type ClipboardRow = typeof clipboardItems.$inferSelect & {

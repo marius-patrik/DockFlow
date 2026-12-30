@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { freezeAllowsBranch, freezeAllowsPr, parseClientFreeze } from '../../scripts/client-freeze';
+import { freezeAllowsBranch } from '../../scripts/freeze-allows-branch';
+import { freezeAllowsPr } from '../../scripts/freeze-allows-pr';
+import { parseClientFreeze } from '../../scripts/parse-client-freeze';
 
 const freeze = parseClientFreeze(
   JSON.stringify({ active: true, allowedPrNumbers: [576, 587], heldPrNumbers: [596] }),

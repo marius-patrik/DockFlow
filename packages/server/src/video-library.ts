@@ -1,12 +1,6 @@
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import {
-  videoBookmarks,
-  videoLibraryItems,
-  videoPlaylistItems,
-  videoPlaylists,
-} from '@dockflow/client/db/schema';
-import {
   matchesSmartRules,
   parseM3u,
   parseVideoFilename,
@@ -18,6 +12,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { videoBookmarks, videoLibraryItems, videoPlaylistItems, videoPlaylists } from './db/schema';
 import { planPlaylistMove } from './playlist-order/plan-playlist-move';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 import { requireTupleCursor } from './require-keyset-cursor';

@@ -10,7 +10,7 @@
 /**
  * Extensions the schema's indexes depend on, created before
  * drizzle-kit push: the search projection's `gin_trgm_ops` GIN index
- * (packages/client/src/db/search-schema.ts) fails on a fresh database
+ * (packages/server/src/db/search-schema.ts) fails on a fresh database
  * with "operator class gin_trgm_ops does not exist" unless pg_trgm
  * exists first. Production gets the same DDL from migration 0025,
  * which creates the extension before the index.
@@ -348,7 +348,7 @@ if (import.meta.main) {
       // must land the same state, or its pre-expand rows stay null and
       // the contract phase can never verify zero nulls. Idempotent.
       const { uuidv7ExpandConvergenceSql } = await import(
-        '../../packages/client/src/db/uuidv7-expand-sql'
+        '../../packages/server/src/db/uuidv7-expand-sql'
       );
       await pool.query(WORKSPACE_STAMP_SQL);
       await pool.query(WORKSPACE_BACKFILL_SQL);
@@ -359,6 +359,10 @@ if (import.meta.main) {
       await pool.query(SHARE_RLS_SQL);
       await pool.query(CONVERSATION_PARTICIPANT_BACKFILL_SQL);
       await pool.query(NODE_SHARING_RLS_SQL);
+      // CAD/git metadata (migration 0072, PLAN row 17): tenant RLS
+      // converges the same way; idempotent.
+      const { METADATA_RLS_SQL } = await import('../../packages/server/src/db/metadata-rls-sql');
+      await pool.query(METADATA_RLS_SQL);
       // Node subtypes (rows 12–13): tenant RLS converges
       // the same way; idempotent.
       const { NODE_SUBTYPES_RLS_SQL } = await import(
@@ -376,7 +380,7 @@ if (import.meta.main) {
       // so a push-only host gets triggers for tables added since
       // 0011 (participants/sharing included); idempotent drop+create.
       const { updatedAtTriggerSql } = await import(
-        '../../packages/client/src/db/updated-at-trigger-sql'
+        '../../packages/server/src/db/updated-at-trigger-sql'
       );
       await pool.query(updatedAtTriggerSql());
       // pgvector HNSW expression index (row 26): created only where

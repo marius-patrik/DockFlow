@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   actionsRunIdFromDetailsUrl,
   distinctOwners,
@@ -7,9 +8,8 @@ import {
   parseCodeowners,
   reviewState,
   summariseAnnotations,
-} from '@dockflow/client/lib/github-pr-readiness';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/lib/github-pr-readiness';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, runGithub } from './github';

@@ -1,7 +1,7 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { BrowserTabState } from '@dockflow/plugin-browser/functions/browser-engine/browser-tab-state';
-import { SESSION_STORAGE_KEY } from '@dockflow/plugin-browser/functions/browser-engine/storage-keys';
+import type { BrowserTabState } from './browser-tab-state';
+import { SESSION_STORAGE_KEY } from './storage-keys';
 
 export function loadLocalBrowserSession(): BrowserTabState[] {
   try {

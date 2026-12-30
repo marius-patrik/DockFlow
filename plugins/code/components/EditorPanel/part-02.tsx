@@ -22,14 +22,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@dockflow/lib/components/ui/dialog';
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@dockflow/lib/components/ui/empty';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { Label } from '@dockflow/lib/components/ui/label';
 import { toast } from '@dockflow/lib/components/ui/toast';
@@ -57,6 +49,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Save, SaveAll } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { getCodeHost } from '../code-host/get-code-host';
 
 /**

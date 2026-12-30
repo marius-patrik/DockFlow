@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { nodes, validateNodeInput } from '../../../packages/client/src/db/nodes-schema';
-import { musicPlaylistItems, videoPlaylistItems } from '../../../packages/client/src/db/schema';
-import { isUuidv7 } from '../../../packages/client/src/db/uuidv7';
+import { nodes, validateNodeInput } from '../../../packages/server/src/db/nodes-schema';
+import { musicPlaylistItems, videoPlaylistItems } from '../../../packages/server/src/db/schema';
+import { isUuidv7 } from '../../../packages/server/src/db/uuidv7';
 
 /** DB slice 6 (issue #298, TODO row 119): nodes identity + playlist joins. */
 describe('nodes identity table', () => {

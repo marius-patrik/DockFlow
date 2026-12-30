@@ -13,6 +13,10 @@
       "types": "./src/auth.ts",
       "default": "./src/auth.ts"
     },
+    "./db/*": {
+      "types": "./src/db/*.ts",
+      "default": "./src/db/*.ts"
+    },
     "./host-capability": {
       "types": "./src/host-capability.ts",
       "default": "./src/host-capability.ts"
@@ -57,10 +61,12 @@
     "@better-auth/passkey": "1.7.32",
     "@dockflow/client": "workspace:*",
     "@dockflow/lib": "workspace:*",
-    "@dockflow/plugin-browser": "workspace:*",
-    "@dockflow/plugin-code": "workspace:*",
+    "@dockflow/plugin-appearance": "workspace:*",
     "@dockflow/plugin-diagram": "workspace:*",
     "@dockflow/plugin-image": "workspace:*",
+    "@dockflow/plugin-preferences": "workspace:*",
+    "@dockflow/plugin-browser": "workspace:*",
+    "@dockflow/plugin-code": "workspace:*",
     "@dockflow/plugin-music": "workspace:*",
     "@dockflow/plugin-pcb": "workspace:*",
     "@dockflow/plugin-sheet": "workspace:*",

@@ -1,16 +1,17 @@
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   applyBrush,
   createBrush,
   deleteUnusedBrushes,
   expandBrushStrokes,
+  unusedBrushIds,
 } from '@dockflow/plugin-vector/functions/illustrator/brushes';
 import {
   expandAppearance,
   expandSymbolInstance,
 } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
+import { expandArtworkPlan } from '@dockflow/plugin-vector/functions/illustrator/expand-artwork';
 import {
-  flattenTransparency,
   makeClippingMask,
   makeOpacityMask,
   releaseClippingMask,
@@ -23,6 +24,10 @@ import {
   type BrushDef,
   normalizeDocument,
 } from '@dockflow/plugin-vector/functions/illustrator/model';
+import {
+  applyRasterize,
+  planRasterize,
+} from '@dockflow/plugin-vector/functions/illustrator/rasterize-object';
 import {
   applySymbolismTool,
   breakSymbolLink,
@@ -38,7 +43,6 @@ import {
 import { z } from 'zod';
 import { documentInput, nameInput } from './illustrator-inputs';
 import { protectedProcedure } from './procedure';
-
 /** Illustrator brush, symbol, mask and transparency procedures
  * (see illustrator.ts for the combined router). */
 export const illustratorObjectProcedures = {
@@ -85,6 +89,12 @@ export const illustratorObjectProcedures = {
         },
       };
     }),
+  /** Select All Unused (§11): brush ids no artwork references. */
+  unusedBrushIds: protectedProcedure
+    .input(z.object({ document: documentInput }))
+    .mutation(async ({ input }) => ({
+      brushIds: unusedBrushIds(normalizeDocument(input.document)),
+    })),
   deleteUnusedBrushes: protectedProcedure
     .input(z.object({ document: documentInput }))
     .mutation(async ({ input }) => ({
@@ -331,14 +341,83 @@ export const illustratorObjectProcedures = {
     .mutation(async ({ input }) => ({
       document: expandAppearance(normalizeDocument(input.document), input.ids),
     })),
-  flattenTransparency: protectedProcedure
+  /** Expand pattern/brush/symbol/live effect to editable paths (§6):
+   * preview shares the apply validation pass; apply is all-or-nothing. */
+  expandArtworkPreview: protectedProcedure
     .input(
       z.object({
         document: documentInput,
-        preset: z.enum(['high', 'medium', 'low']).default('high'),
+        ids: z.array(z.string().max(200)).min(1).max(512),
+        pattern: z.boolean().optional(),
+        brush: z.boolean().optional(),
+        symbol: z.boolean().optional(),
+        liveEffect: z.boolean().optional(),
       }),
     )
-    .mutation(async ({ input }) => ({
-      document: flattenTransparency(normalizeDocument(input.document), input.preset),
-    })),
+    .mutation(async ({ input }) => {
+      const { document: _document, ...preview } = expandArtworkPlan(
+        normalizeDocument(input.document),
+        input.ids,
+        omitUndefined({
+          pattern: input.pattern,
+          brush: input.brush,
+          symbol: input.symbol,
+          liveEffect: input.liveEffect,
+        }),
+      );
+      return preview;
+    }),
+  /** Rasterize object command (§6/§17): plan, then apply rendered pixels. */
+  rasterizePlan: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        ids: z.array(z.string().max(200)).min(1).max(512),
+        resolutionPpi: z.number(),
+        colorModel: z.enum(['rgb', 'cmyk', 'grayscale', 'bitmap']),
+        background: z.enum(['transparent', 'white', 'black']),
+        antiAlias: z.enum(['none', 'art', 'type']),
+        paddingPt: z.number().optional(),
+        createClippingMask: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      planRasterize(normalizeDocument(input.document), input.ids, {
+        resolutionPpi: input.resolutionPpi,
+        colorModel: input.colorModel,
+        background: input.background,
+        antiAlias: input.antiAlias,
+        paddingPt: input.paddingPt,
+        createClippingMask: input.createClippingMask,
+      }),
+    ),
+  rasterizeApply: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        ids: z.array(z.string().max(200)).min(1).max(512),
+        resolutionPpi: z.number(),
+        colorModel: z.enum(['rgb', 'cmyk', 'grayscale', 'bitmap']),
+        background: z.enum(['transparent', 'white', 'black']),
+        antiAlias: z.enum(['none', 'art', 'type']),
+        paddingPt: z.number().optional(),
+        createClippingMask: z.boolean().optional(),
+        renderedSrc: z.string().max(64_000_000).optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      applyRasterize(
+        normalizeDocument(input.document),
+        input.ids,
+        {
+          resolutionPpi: input.resolutionPpi,
+          colorModel: input.colorModel,
+          background: input.background,
+          antiAlias: input.antiAlias,
+          paddingPt: input.paddingPt,
+          createClippingMask: input.createClippingMask,
+        },
+        input.renderedSrc,
+      ),
+    ),
 };

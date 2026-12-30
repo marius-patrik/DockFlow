@@ -1,19 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 import { BoardSidebarLists } from '@dockflow/plugin-pcb/components/kicad/BoardSidebarLists';
 import { FOOTPRINT_LIBRARY } from '@dockflow/plugin-pcb/functions/board';
+import { SettingsNav } from '@dockflow/plugin-preferences/components/settings/SettingsNav';
 import { DrawingPanel } from '@dockflow/plugin-vector/components/illustrator/DrawingPanel';
 import { defaultDrawingOptions } from '@dockflow/plugin-vector/functions/illustrator/drawing';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { ToggleChips } from '../../../packages/client/src/components/github/shared';
-import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
-import {
-  findingsByFile,
-  isGated,
-  KNOWN_FINDINGS,
-  scanSource,
-  scanTree,
-} from '../../scripts/highlight-surfaces';
+import { KNOWN_FINDINGS } from '../../scripts/highlight-surfaces';
+import { findingsByFile } from '../../scripts/highlight-surfaces-findings-by-file';
+import { isGated } from '../../scripts/highlight-surfaces-is-gated';
+import { scanSource } from '../../scripts/highlight-surfaces-scan-source';
+import { scanTree } from '../../scripts/highlight-surfaces-scan-tree';
 
 /** Selected surfaces paint through the one highlight token (PLAN
  * row 39): aria-current / data-highlight-active hooks, which the

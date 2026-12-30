@@ -659,6 +659,9 @@ export const rawMaskInput = z.object({
 export const publicCollaborationState = (state: CollaborationState) => ({
   ...state,
   links: state.links.map(({ tokenHash: _tokenHash, ...link }) => link),
+  // Mention notifications are per-recipient: the public state never
+  // carries them; each caller gets only their own inbox separately.
+  notifications: [],
 });
 export async function collabFor(
   user: { id: string; email?: string | null | undefined },

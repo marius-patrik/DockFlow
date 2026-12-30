@@ -1,8 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type {
-  CodeProfile,
-  CodeProfileParse,
-} from '@dockflow/plugin-code/functions/code-profile/code-profile-types';
+import type { CodeProfile, CodeProfileParse } from './code-profile-types';
 
 const TEXT_SLOTS = ['settings', 'keybindings', 'tasks'] as const;
 const KNOWN = new Set(['name', ...TEXT_SLOTS, 'snippets', 'extensions', 'globalState', 'dockflow']);

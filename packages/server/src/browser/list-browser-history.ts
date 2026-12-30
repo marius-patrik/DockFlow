@@ -1,4 +1,4 @@
-import { browserHistory } from '@dockflow/client/db/browser-schema';
+import { browserHistory } from '../db/browser-schema';
 import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
 import type { requireDb } from '../procedure';
 import { browserKeysetPage } from './browser-keyset-page';

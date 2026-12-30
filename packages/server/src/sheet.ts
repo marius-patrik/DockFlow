@@ -1,6 +1,5 @@
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { sheetWorkbooks } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   autoSum,
@@ -50,6 +49,7 @@ import type { AuditOutboxTx } from './audit-outbox';
 import { creatorKeysetPage } from './creator-keyset-page';
 import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
 import { creatorListWhere } from './creator-list-where';
+import { sheetWorkbooks } from './db/schema';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { decodeCreatorCursor } from './decode-creator-cursor';
 import { type SheetWorkbookLike, syncSheetSubtype } from './node-subtypes';
@@ -204,8 +204,8 @@ export const sheetRouter = t.router({
         await syncSheetSave(tx, {
           userId: ctx.session.user.id,
           workspaceId,
-          workbookId: inserted!.id,
-          name: inserted!.name,
+          workbookId: inserted?.id,
+          name: inserted?.name,
           workbook,
         });
         return inserted!;
@@ -252,9 +252,9 @@ export const sheetRouter = t.router({
         await syncSheetSave(tx, {
           userId: ctx.session.user.id,
           workspaceId,
-          workbookId: updated!.id,
-          name: updated!.name,
-          workbook: sheetWorkbookSchema.parse(updated!.workbook),
+          workbookId: updated?.id,
+          name: updated?.name,
+          workbook: sheetWorkbookSchema.parse(updated?.workbook),
         });
         return updated!;
       });
@@ -306,8 +306,8 @@ export const sheetRouter = t.router({
         await syncSheetSave(tx, {
           userId: ctx.session.user.id,
           workspaceId,
-          workbookId: inserted!.id,
-          name: inserted!.name,
+          workbookId: inserted?.id,
+          name: inserted?.name,
           workbook,
         });
         return inserted!;

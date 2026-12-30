@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { isMusicAudioPath } from '@dockflow/plugin-music/functions/music-shell';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
@@ -31,7 +32,6 @@ import { toast } from '@/components/ui/toast';
 import { type DensityVariant, WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   getFileClipboard,
   setFileClipboard,

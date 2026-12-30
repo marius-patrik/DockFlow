@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { requestLineReveal } from '@dockflow/plugin-code/functions/outline';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
@@ -7,7 +8,6 @@ import { PanelError } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -62,7 +62,7 @@ export function WorkspaceSearchResults({
   replacePreview?:
     | {
         replacement: string;
-        onReplaceSingle?: (result: SearchMatchResult) => void | undefined;
+        onReplaceSingle?: (result: SearchMatchResult) => undefined | undefined;
       }
     | undefined;
 }) {

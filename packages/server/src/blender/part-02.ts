@@ -1,6 +1,5 @@
 /** Part 2 of 2 — split from ../blender.ts; entry re-exports all parts. */
 import { randomUUID } from 'node:crypto';
-import { blenderScenes } from '@dockflow/client/db/schema';
 import {
   defaultConstraint,
   evaluateTransform,
@@ -85,6 +84,7 @@ import { worldProcedures } from '../blender-worlds';
 import { creatorKeysetPage } from '../creator-keyset-page';
 import { CREATOR_PAGE_DEFAULT, creatorListInput } from '../creator-list-input';
 import { creatorListWhere } from '../creator-list-where';
+import { blenderScenes } from '../db/schema';
 import { decodeCreatorCursor } from '../decode-creator-cursor';
 import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb, t } from '../procedure';
@@ -148,8 +148,8 @@ export const blenderRouter = t.router({
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'blender',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row?.id,
+        name: row?.name,
       });
       return toClient(row as typeof blenderScenes.$inferSelect);
     }),
@@ -179,8 +179,8 @@ export const blenderRouter = t.router({
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'blender',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row?.id,
+        name: row?.name,
       });
       return toClient(row as typeof blenderScenes.$inferSelect);
     }),

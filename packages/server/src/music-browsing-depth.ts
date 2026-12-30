@@ -1,4 +1,3 @@
-import { musicHistory, musicTracks } from '@dockflow/client/db/schema';
 import {
   albumPage,
   artistPage,
@@ -11,6 +10,7 @@ import {
 } from '@dockflow/plugin-music/functions/music-browsing-depth';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**

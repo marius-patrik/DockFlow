@@ -1,8 +1,8 @@
-import { nodes } from '@dockflow/client/db/nodes-schema';
-import { pdfAnnotations } from '@dockflow/client/db/pdf-schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { nodes } from '../db/nodes-schema';
+import { pdfAnnotations } from '../db/pdf-schema';
 import { decodePdfAnnotationCursor } from '../decode-pdf-annotation-cursor';
 import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';
 import {

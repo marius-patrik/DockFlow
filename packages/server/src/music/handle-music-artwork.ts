@@ -1,7 +1,7 @@
-import { musicTracks } from '@dockflow/client/db/schema';
 import { normalizeExtendedMetadata } from '@dockflow/plugin-music/functions/music-metadata-depth/index';
 import { and, eq } from 'drizzle-orm';
 import { getAuth } from '../auth';
+import { musicTracks } from '../db/schema';
 import { requireDb } from '../procedure';
 import { artworkObjectPath } from './artwork-store';
 

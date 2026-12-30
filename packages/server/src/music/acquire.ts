@@ -1,11 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicAcquisitions, musicTracks } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { archiveSafety } from '@dockflow/plugin-music/functions/music-acquisition';
 import { TRPCError } from '@trpc/server';
 import { and, eq, like } from 'drizzle-orm';
+import { musicAcquisitions, musicTracks } from '../db/schema';
 import { fetchUpstream } from '../fetch-upstream';
 import { classifyAcquisitionInput } from '../music-catalogue';
 import { requireDb } from '../procedure';

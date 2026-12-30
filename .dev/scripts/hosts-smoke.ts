@@ -1,4 +1,4 @@
-import { LOCAL_HOST } from '../../packages/client/src/lib/host-types';
+import { LOCAL_HOST } from '@dockflow/lib/host-types';
 import { defaultShellLayout, parseShellLayout } from '../../packages/client/src/lib/shell-layout';
 import { parseSshConfig } from '../../packages/server/src/hosts/parse-ssh-config';
 import { runOnHost } from '../../packages/server/src/hosts/run-on-host';

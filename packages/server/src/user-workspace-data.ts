@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import type { HostCapabilityAccess } from '@dockflow/client/db/tables/host-capability-grants';
+import type { HostCapabilityAccess } from './db/tables/host-capability-grants';
 
 /**
  * Per-user workspace roots + host capability grants (anyone programme,

@@ -1,6 +1,6 @@
 /** Part 3 of 3 — split from ../workspaces.ts; entry re-exports all parts. */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type {
   BlenderSceneDocument,
   BlenderWorkspacePreferences,

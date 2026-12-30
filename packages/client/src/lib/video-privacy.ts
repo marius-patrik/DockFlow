@@ -3,7 +3,7 @@
  * panel, the server procedures (auto-MCP) and the tests all read the
  * same redaction, fetch-policy and rating rules from here.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 const SENSITIVE_QUERY_KEYS = new Set([
   'token',

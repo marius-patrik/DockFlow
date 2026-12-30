@@ -1,6 +1,5 @@
 import {
   TENANT_FK_INVENTORY,
-  TENANT_FK_PARENTS,
   type TenantFkInventoryEntry,
   UNIQUE_INVENTORY,
 } from './tenant-uniques';
@@ -122,6 +121,19 @@ function compositeFkSql(): string[] {
         `ALTER TABLE ${q(entry.child)} DROP CONSTRAINT IF EXISTS ${q(entry.currentFkName)};${BP}`,
       );
     }
+  }
+  // file_versions / media_derivatives workspace FKs landed in
+  // migration 0073; the guarded add below is a replay no-op there.
+  for (const child of ['file_versions', 'media_derivatives']) {
+    statements.push(
+      ...addFkSql(
+        child,
+        `${child}_workspace_id_workspaces_id_fk`,
+        '"workspace_id"',
+        '"workspaces" ("id")',
+        'ON DELETE CASCADE',
+      ),
+    );
   }
   return statements;
 }

@@ -1,4 +1,3 @@
-import { musicTracks } from '@dockflow/client/db/schema';
 import {
   classifyIngestFiles,
   coalesceWatchEvents,
@@ -12,6 +11,7 @@ import {
 } from '@dockflow/plugin-music/functions/music-library-sources';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**

@@ -43,13 +43,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
 import { Pool, type PoolClient } from 'pg';
-import { applyRlsContextToPool } from '../../packages/client/src/db/apply-rls-context-to-pool';
-import { runWithRlsContext } from '../../packages/client/src/db/run-with-rls-context';
+import { applyRlsContextToPool } from '../../packages/server/src/db/apply-rls-context-to-pool';
 import {
   AUDIT_OUTBOX_RLS_SQL,
   AUDIT_OUTBOX_RLS_TABLES,
 } from '../../packages/server/src/db/audit-outbox-rls-sql';
 import { RLS_HELPERS_SQL } from '../../packages/server/src/db/rls-helpers';
+import { runWithRlsContext } from '../../packages/server/src/db/run-with-rls-context';
 import { SHARE_RLS_SQL } from '../../packages/server/src/db/share-rls-sql';
 import { TENANT_RLS_SQL, TENANT_RLS_TABLES } from '../../packages/server/src/db/tenant-rls-sql';
 import { WORKSPACE_CONTRACT_TABLES } from '../../packages/server/src/db/workspace-backfill-sql';

@@ -1,5 +1,5 @@
-import { type Conversation, conversations } from '@dockflow/client/db/schema';
 import { eq } from 'drizzle-orm';
+import { type Conversation, conversations } from '../db/schema';
 import { requireDb } from '../procedure';
 import { conversationAutoTitle } from './conversation-auto-title';
 

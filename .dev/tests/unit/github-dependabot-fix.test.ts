@@ -3,7 +3,7 @@ import {
   bumpManifestDependency,
   dependabotFixBranchName,
   dependabotFixPrText,
-} from '../../../packages/client/src/lib/github-dependabot-fix';
+} from '@dockflow/lib/github-dependabot-fix';
 
 const bump = (manifestPath: string, content: string, packageName = 'lodash', v = '4.17.21') =>
   bumpManifestDependency({

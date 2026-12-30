@@ -1,4 +1,4 @@
-import { getPool } from '@dockflow/client/db/index';
+import { getPool } from '../db/index';
 import { classifyRlsEnforcement } from './classify-rls-enforcement';
 import { collectRlsEnforcementFacts } from './collect-rls-enforcement-facts';
 import { resolveRlsEnforcement } from './resolve-rls-enforcement';

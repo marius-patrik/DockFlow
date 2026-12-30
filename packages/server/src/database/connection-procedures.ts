@@ -1,7 +1,7 @@
-import { dbConnections } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, eq, gt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { dbConnections } from '../db/schema';
 import { dbConnectionKeysetPage } from '../db-connection-keyset-page';
 import { createDriver, encryptPassword, evictDriver } from '../db-drivers';
 import { decodeDbConnectionCursor } from '../decode-db-connection-cursor';

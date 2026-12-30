@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useId, useMemo, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
@@ -17,7 +18,6 @@ import type {
   BlenderSceneDocument,
   Vec3,
 } from '@/lib/blender/scene-types';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 /** Geometry Nodes section (slice 27, §9): group data-block picker,
  * searchable node add, node list with socket editors + link

@@ -14,21 +14,6 @@ its own toolbar from the same registry. The
 default Dockflow layout hides the titlebar and puts the sidebar toggle
 at the right edge of the status bar, so panel toolbars are its norm.
 
-## Current state found by audit (2026-12-27)
-
-- The toolbar hook registry (`packages/client/src/lib/toolbar.ts`) already collects
-  per-panel `menus` / `actions` / `context` / `status` contributions and
-  the shell renders the active panel's set.
-- The `toolbar-actions` shell element renders `actions` as icon buttons,
-  and shell-layout edit mode can place it in any region — but the default
-  layout and every built-in profile omit it, so panel actions are
-  invisible until the user adds the element by hand.
-- Contributions key on the active panel only; there is no focused-target
-  layer inside a panel.
-- In-panel toolbars that remain: Browser slim nav row, Document mode
-  bar, PDF page bar (inside Document). Everything else already registers
-  contributions.
-
 ## Contract
 
 ### 1. The component

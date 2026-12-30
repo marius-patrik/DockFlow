@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { clipboardItems } from '../../../packages/client/src/db/clipboard-schema';
+import { clipboardItems } from '../../../packages/server/src/db/clipboard-schema';
 import { fetchAllKeysetItems } from '../../../packages/client/src/lib/fetch-all-keyset-items';
 import { clipboardKeysetPage } from '../../../packages/server/src/clipboard-keyset-page';
 import { decodeClipboardCursor } from '../../../packages/server/src/decode-clipboard-cursor';

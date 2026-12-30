@@ -1,15 +1,15 @@
-import { user } from '@dockflow/client/db/auth-schema';
+import { parseSocialPrivacy, topArtists } from '@dockflow/plugin-music/functions/music-social';
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, or } from 'drizzle-orm';
+import { z } from 'zod';
+import { user } from '../db/auth-schema';
 import {
   musicBlocks,
   musicFollows,
   musicHistory,
   musicShares,
   musicSocialProfiles,
-} from '@dockflow/client/db/schema';
-import { parseSocialPrivacy, topArtists } from '@dockflow/plugin-music/functions/music-social';
-import { TRPCError } from '@trpc/server';
-import { and, desc, eq, or } from 'drizzle-orm';
-import { z } from 'zod';
+} from '../db/schema';
 import { protectedProcedure, requireDb } from '../procedure';
 import { requireTupleCursor } from '../require-keyset-cursor';
 import { sortedKeysetPage } from '../sorted-keyset-page';

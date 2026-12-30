@@ -9,7 +9,7 @@ import {
   shareLinks,
   userSettings,
   workspaceSettings,
-} from '../../../packages/client/src/db/schema';
+} from '../../../packages/server/src/db/schema';
 import {
   SETTINGS_LAYOUTS_TRANSFORM_SQL,
   WORKSPACE_SETTINGS_RLS_POLICIES,

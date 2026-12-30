@@ -1,5 +1,4 @@
-import { illustratorDocuments } from '@dockflow/client/db/schema';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import {
   addUsedColorsToSwatches,
   deleteUnusedSwatches,
@@ -58,6 +57,7 @@ import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { creatorKeysetPage } from './creator-keyset-page';
 import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
 import { creatorListWhere } from './creator-list-where';
+import { illustratorDocuments } from './db/schema';
 import { decodeCreatorCursor } from './decode-creator-cursor';
 import { illustratorAccessibilityProcedures } from './illustrator-accessibility';
 import { illustratorAppearanceProcedures } from './illustrator-appearance';
@@ -193,8 +193,8 @@ export const illustratorRouter = t.router({
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'vector',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row?.id,
+        name: row?.name,
       });
       return toClient(row!);
     }),
@@ -556,7 +556,7 @@ export const illustratorRouter = t.router({
     .mutation(async ({ input }) => {
       const doc = normalizeDocument(input.document);
       const node = doc.nodes.find((n) => n.id === input.nodeId);
-      if (!node || node.kind !== 'text')
+      if (node?.kind !== 'text')
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Text node not found' });
       const layout = await layoutTextNode(doc, node);
       return {

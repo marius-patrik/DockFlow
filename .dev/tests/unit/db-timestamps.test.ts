@@ -3,14 +3,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns, getTableName, is } from 'drizzle-orm';
 import { PgTable } from 'drizzle-orm/pg-core';
-import * as authSchema from '../../../packages/client/src/db/auth-schema';
-import { migratorUrl } from '../../../packages/client/src/db/migrator-url';
-import * as schema from '../../../packages/client/src/db/schema';
+import * as authSchema from '../../../packages/server/src/db/auth-schema';
+import { migratorUrl } from '../../../packages/server/src/db/migrator-url';
+import * as schema from '../../../packages/server/src/db/schema';
 import {
   UPDATED_AT_TABLES,
   updatedAtTriggerSql,
-} from '../../../packages/client/src/db/updated-at-trigger-sql';
-import { migratorLockSql } from '../../scripts/db-migrate';
+} from '../../../packages/server/src/db/updated-at-trigger-sql';
+import { migratorLockSql } from '../../scripts/migrator-lock-sql';
 
 /**
  * database.md §13/§5/§21: auth instants are timestamptz, the migrator

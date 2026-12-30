@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { searchChunks } from '../../../packages/client/src/db/search-schema';
+import { searchChunks } from '../../../packages/server/src/db/search-schema';
 import { SEARCH_EMBEDDING_HNSW_SQL } from '../../../packages/server/src/db/search-embedding-sql';
 import {
   chunkSearchBody,

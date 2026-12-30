@@ -7,11 +7,6 @@
  * resolve only inside the workspace through the shared path guard.
  */
 import { readFile, stat } from 'node:fs/promises';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { ModelMesh } from '@dockflow/plugin-pcb/functions/model-mesh';
-import { expandPathVariables } from '@dockflow/plugin-pcb/functions/project';
-import { parseStepModel } from '@dockflow/plugin-pcb/functions/step-model';
 import {
   buildBoardScene,
   componentCollisions,
@@ -22,7 +17,12 @@ import {
   measure3d,
   normalizePresentation,
   PRESET_VIEWS,
-} from '@dockflow/plugin-pcb/functions/view3d';
+} from '@dockflow/client/lib/kicad/view3d';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
+import type { ModelMesh } from '@dockflow/plugin-pcb/functions/model-mesh';
+import { expandPathVariables } from '@dockflow/plugin-pcb/functions/project';
+import { parseStepModel } from '@dockflow/plugin-pcb/functions/step-model';
 import { parseVrmlModel } from '@dockflow/plugin-pcb/functions/vrml-model';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';

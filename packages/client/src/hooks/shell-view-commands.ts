@@ -2,6 +2,7 @@
  * Shell view/help/file/terminal commands, registered by DockflowShell in App.tsx after the window commands. Split from App.tsx; registration order preserved.
  */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   EDITOR_ACTION_COMMANDS,
   runEditorAction,
@@ -24,7 +25,6 @@ import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { collectAuditedElements } from '@/lib/accessibility/collect-audited-elements';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { registerCommand, runCommandById } from '@/lib/keybindings';

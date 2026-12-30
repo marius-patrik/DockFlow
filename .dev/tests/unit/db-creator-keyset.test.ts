@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { documentStates } from '../../../packages/client/src/db/document-schema';
+import { documentStates } from '../../../packages/server/src/db/document-schema';
 import {
   blenderScenes,
   cadDesigns,
@@ -10,7 +10,7 @@ import {
   illustratorDocuments,
   presentations,
   sheetWorkbooks,
-} from '../../../packages/client/src/db/schema';
+} from '../../../packages/server/src/db/schema';
 import { fetchAllKeysetItems } from '../../../packages/client/src/lib/fetch-all-keyset-items';
 import { creatorKeysetPage } from '../../../packages/server/src/creator-keyset-page';
 import { creatorListInput } from '../../../packages/server/src/creator-list-input';

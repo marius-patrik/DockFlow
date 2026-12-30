@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { musicTracks } from '@dockflow/client/db/schema';
 import { planRelayStream } from '@dockflow/client/lib/music-relay';
 import {
   diffClientManifest,
@@ -24,6 +23,7 @@ import { planChunkedUpload, uploadProgress } from '@dockflow/plugin-music/functi
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**

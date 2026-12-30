@@ -27,10 +27,11 @@
  *
  * Usage: bun .dev/scripts/highlight-surfaces.ts [--gate] [--json] [path...]
  */
-import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { findingsByFile } from './highlight-surfaces-findings-by-file';
+import { scanTree } from './highlight-surfaces-scan-tree';
 
-const root = path.resolve(import.meta.dir, '../..');
+export const root = path.resolve(import.meta.dir, '../..');
 
 export interface HighlightFinding {
   file: string;
@@ -57,54 +58,15 @@ export const GATED_SCOPES: string[] = [
  */
 export const KNOWN_FINDINGS: Record<string, number> = {};
 
-const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];
+export const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_modules/'];
 
 // A conditional class string: `cond && '… bg-accent …'`,
 // `cond ? '… bg-muted …'`, or the ternary branch on its own line
 // (`? '… bg-accent …'`). Bare paints only: alpha tints
 // (bg-accent/50) and bg-accent-foreground are different paints, and
 // variant-prefixed tints (hover:bg-accent) are stripped first.
-const CONDITIONAL_SELECTED_PAINT =
+export const CONDITIONAL_SELECTED_PAINT =
   /(?:&&|\?)\s*['"`][^'"`\n]*(?<![\w:/-])bg-(?:accent|muted)(?![\w/-])[^'"`\n]*['"`]/;
-
-export function isGated(file: string): boolean {
-  return GATED_SCOPES.some((scope) => file === scope || file.startsWith(scope));
-}
-
-export function scanSource(file: string, text: string): HighlightFinding[] {
-  const findings: HighlightFinding[] = [];
-  const lines = text.split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    const line = (lines[i] ?? '').replace(
-      /(?:hover|focus|focus-visible|active):bg-(?:accent|muted)/g,
-      '',
-    );
-    if (CONDITIONAL_SELECTED_PAINT.test(line)) {
-      findings.push({ file, line: i + 1, snippet: (lines[i] ?? '').trim().slice(0, 120) });
-    }
-  }
-  return findings;
-}
-
-export function scanTree(paths?: string[]): HighlightFinding[] {
-  const files = (
-    paths && paths.length > 0
-      ? paths.flatMap((p) =>
-          p.endsWith('.tsx') || p.endsWith('.ts')
-            ? [p]
-            : globSync(`${p.replace(/\/$/, '')}/**/*.tsx`, { cwd: root }),
-        )
-      : globSync('{packages/client/src,packages/lib/src,plugins,apps}/**/*.tsx', { cwd: root })
-  ).filter((f) => !EXCLUDED.some((x) => f.includes(x)));
-  return files.flatMap((f) => scanSource(f, readFileSync(path.join(root, f), 'utf8')));
-}
-
-/** Findings grouped as the exact file -> count map the gate pins. */
-export function findingsByFile(findings: HighlightFinding[]): Record<string, number> {
-  const byFile: Record<string, number> = {};
-  for (const finding of findings) byFile[finding.file] = (byFile[finding.file] ?? 0) + 1;
-  return Object.fromEntries(Object.entries(byFile).sort(([a], [b]) => a.localeCompare(b)));
-}
 
 if (import.meta.main) {
   const args = process.argv.slice(2);

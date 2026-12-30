@@ -1,7 +1,5 @@
 /** presentations router procedures, part 1 of 4 — merged by ../presentations.ts. */
 
-import { presentations } from '@dockflow/client/db/schema';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   clipboardPreview,
   PASTE_MODES,
@@ -34,6 +32,7 @@ import {
   smartArtConversionPreview,
 } from '@dockflow/client/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '@dockflow/client/lib/slide-templates';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -42,6 +41,7 @@ import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { creatorKeysetPage } from '../creator-keyset-page';
 import { CREATOR_PAGE_DEFAULT, creatorListInput } from '../creator-list-input';
 import { creatorListWhere } from '../creator-list-where';
+import { presentations } from '../db/schema';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { decodeCreatorCursor } from '../decode-creator-cursor';
 import { syncNodeIdentity, trashNodeIdentity } from '../nodes-writer';
@@ -124,8 +124,8 @@ export const presentationsProceduresPart01 = {
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'slide',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row?.id,
+        name: row?.name,
       });
       return toClient(row!);
     }),

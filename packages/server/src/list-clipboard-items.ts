@@ -1,4 +1,4 @@
-import { blobs, clipboardItems } from '@dockflow/client/db/schema';
+import { blobs, clipboardItems } from './db/schema';
 import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
 import { clipboardKeysetPage } from './clipboard-keyset-page';
 import { decodeClipboardCursor } from './decode-clipboard-cursor';

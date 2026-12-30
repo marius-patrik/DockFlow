@@ -14,11 +14,12 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { firstSuccessVerdict } from '../../packages/client/src/lib/measurement/first-success-verdict';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
-import { seedCoachMarksSeen } from './coach-mark-seed';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { defaultLayoutVerdict } from './e2e-default-layout';
-import { E2E_PANELS } from './e2e-panels';
+import { E2E_PANELS, type PanelRenderFacts, panelRenderVerdict } from './e2e-panels';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
+import { seedCoachMarksSeen } from './seed-coach-marks-seen';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
 const pwtest = pwtestDir();
@@ -627,11 +628,53 @@ try {
   // Desktop rows 3-4: panel by panel, screenshot evidence when
   // DOCKFLOW_E2E_SCREENSHOT_DIR is set, console blockers named per panel.
   const screenshotDir = process.env.DOCKFLOW_E2E_SCREENSHOT_DIR;
+  // Panel-render assertion: collect the panel host's own facts and
+  // let panelRenderVerdict decide — body text carries every panel
+  // title in the sidebar/tab strip, so it never proves a render.
+  const panelRendered = async (panel: (typeof E2E_PANELS)[number]): Promise<boolean> => {
+    const facts = (await page
+      .evaluate(
+        ({ id, probe }: { id: string; probe: string }): PanelRenderFacts => {
+          const host = document.querySelector<HTMLElement>(`[data-panel-id="${id}"]`);
+          const rect = host?.getBoundingClientRect();
+          const hostVisible =
+            host !== null &&
+            rect !== undefined &&
+            rect.width > 0 &&
+            rect.height > 0 &&
+            getComputedStyle(host).visibility !== 'hidden' &&
+            getComputedStyle(host).display !== 'none';
+          const tab = document.querySelector(`[data-ctx-type="tab"][data-ctx-panel-id="${id}"]`);
+          const text = host?.textContent ?? '';
+          const contentElements = host
+            ? [...host.querySelectorAll('*')].filter((el) => {
+                const box = el.getBoundingClientRect();
+                if (box.width === 0 || box.height === 0) return false;
+                return (
+                  (el.textContent?.trim().length ?? 0) > 0 ||
+                  el.matches('canvas, svg, input, button, select, textarea, [role]')
+                );
+              }).length
+            : 0;
+          return {
+            hostVisible,
+            tabSelected: tab?.getAttribute('aria-selected') === 'true',
+            loading: host?.querySelector('[role="status"][aria-label^="Loading"]') != null,
+            probeInHost: text.includes(probe),
+            errorFallback: text.includes(`Unknown panel: ${id}`),
+            contentElements,
+          };
+        },
+        { id: panel.id, probe: panel.probe },
+      )
+      .catch(() => null)) as PanelRenderFacts | null;
+    return facts !== null && panelRenderVerdict(facts);
+  };
   for (const panel of E2E_PANELS) {
     const pageBefore = pageErrors.length;
     const consoleBefore = consoleErrors.length;
     const badBefore = badResponses.length;
-    await openPanel(panel.title, async () => (await bodyText()).includes(panel.probe));
+    await openPanel(panel.title, () => panelRendered(panel));
     if (screenshotDir) {
       await page
         .screenshot({ path: path.join(screenshotDir, `panel-${panel.id}.png`) })

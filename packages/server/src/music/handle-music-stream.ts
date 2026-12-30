@@ -1,10 +1,10 @@
-import { musicTracks } from '@dockflow/client/db/schema';
 import {
   classifyAudioFormat,
   transcodeProfile,
 } from '@dockflow/plugin-music/functions/music-formats';
 import { and, eq } from 'drizzle-orm';
 import { getAuth } from '../auth';
+import { musicTracks } from '../db/schema';
 import { transcodeProfileFile } from '../music-formats';
 import { isOfflineQuality, transcodeCacheFile } from '../music-offline';
 import { requireDb } from '../procedure';
@@ -58,9 +58,7 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
   const downloadName =
     url.searchParams.get('download') === '1'
       ? `${track.artist ? `${track.artist} - ` : ''}${track.title}.${
-          profile && profile.extension
-            ? profile.extension
-            : (track.location.split('.').pop() ?? 'audio')
+          profile?.extension ? profile.extension : (track.location.split('.').pop() ?? 'audio')
         }`.replace(/[\\/:*?"<>|]/g, '_')
       : null;
   const disposition: Record<string, string> = downloadName

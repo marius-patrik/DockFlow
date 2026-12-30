@@ -1,5 +1,6 @@
 /** Extracted from ../KeychainPanel.tsx (ratchet split): keychain state, vault actions and contributions hook. Behavior preserved verbatim. */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ItemDraft } from '@/components/keychain/item-editor';
@@ -9,7 +10,6 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { getAccountLocale } from '@/lib/date-time/account-locale';

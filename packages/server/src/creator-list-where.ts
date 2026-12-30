@@ -1,4 +1,4 @@
-import { nodes } from '@dockflow/client/db/schema';
+import { nodes } from './db/schema';
 import { and, eq, lt, or, type SQL, sql } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import type { CreatorCursor } from './encode-creator-cursor';

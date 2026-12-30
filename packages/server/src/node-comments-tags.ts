@@ -1,5 +1,5 @@
-import { nodeComments, nodes, nodeTags, tags } from '@dockflow/client/db/schema';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { nodeComments, nodes, nodeTags, tags } from './db/schema';
 import { type NodeAccessDb, resolveNodeCapability } from './node-access';
 
 /**

@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { getTableColumns } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { musicTracks, videoLibraryItems } from '../../../packages/client/src/db/schema';
 import { mediaContentType } from '../../../packages/server/src/blob-register-media';
 import { blobStorageKey, LocalBlobStore, sha256Hex } from '../../../packages/server/src/blob-store';
+import { musicTracks, videoLibraryItems } from '../../../packages/server/src/db/schema';
 
 /**
  * Register music/video bytes (#323): existing media files enter the

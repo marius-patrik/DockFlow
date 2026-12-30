@@ -259,7 +259,7 @@ export async function assertMigratorRole(
  * Migrator connection string: `MIGRATION_DATABASE_URL` first, then
  * `DATABASE_URL`, in UTC with a stable `application_name` — the
  * same session contract as the checkout migrator
- * (`packages/client/src/db/migrator-url.ts`, which the raw archive
+ * (`packages/server/src/db/migrator-url.ts`, which the raw archive
  * file cannot import). `lock_timeout` makes a queued ACCESS
  * EXCLUSIVE fail fast instead of blocking the app behind it, and
  * `row_security=off` makes data migrations error instead of

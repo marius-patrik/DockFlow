@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { nodeComments, nodeTags, tags } from '../../../packages/client/src/db/schema';
+import { nodeComments, nodeTags, tags } from '../../../packages/server/src/db/schema';
 import {
   NODE_COMMENTS_TAGS_RLS_POLICIES,
   NODE_COMMENTS_TAGS_RLS_SQL,

@@ -1,9 +1,3 @@
-import {
-  musicHistory,
-  musicPodcastBookmarks,
-  musicPodcastEpisodes,
-  musicPodcasts,
-} from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   buildOpml,
@@ -18,6 +12,12 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { getAuth } from './auth';
+import {
+  musicHistory,
+  musicPodcastBookmarks,
+  musicPodcastEpisodes,
+  musicPodcasts,
+} from './db/schema';
 import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
 import { requireTupleCursor } from './require-keyset-cursor';

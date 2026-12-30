@@ -1,4 +1,4 @@
-import { AUTH_TABLES, SYSTEM_TABLES } from '@dockflow/client/db/namespaces';
+import { AUTH_TABLES, SYSTEM_TABLES } from './namespaces';
 import type { RlsRoleNames } from './rls-enforcement-sql';
 
 /**

@@ -1,4 +1,3 @@
-import { musicTracks } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   analyzePcm,
@@ -9,6 +8,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**
@@ -179,7 +179,7 @@ async function runAnalysisQueue(userId: string, trackIds: number[], job: Analysi
       .from(musicTracks)
       .where(and(eq(musicTracks.id, trackId), eq(musicTracks.userId, userId)))
       .limit(1);
-    if (!track || track.residency !== 'server' || !track.location) {
+    if (track?.residency !== 'server' || !track.location) {
       job.skipped++;
       job.done++;
       continue;

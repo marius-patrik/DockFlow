@@ -17,8 +17,42 @@ import path from 'node:path';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import sharp from 'sharp';
-import { user } from '../../packages/client/src/db/auth-schema';
-import { getDb } from '../../packages/client/src/db/index';
+import { blankDeck } from '../../packages/client/src/lib/slide-model';
+import { agentRouter } from '../../packages/server/src/agent/agent-router';
+import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
+import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
+import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
+import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
+import { blenderRouter } from '../../packages/server/src/blender';
+import {
+  type BlobStore,
+  blobStorageKey,
+  LocalBlobStore,
+  sha256Hex,
+} from '../../packages/server/src/blob-store';
+import {
+  completeMultipartBlobUpload,
+  initiateMultipartBlobUpload,
+  runBlobGc,
+  uploadBlob,
+} from '../../packages/server/src/blob-upload';
+import { listBrowserBookmarks } from '../../packages/server/src/browser/list-browser-bookmarks';
+import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
+import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
+import { cadRouter } from '../../packages/server/src/cad';
+import { syncCadProject } from '../../packages/server/src/cad-project-metadata';
+import {
+  advanceParticipantReadCursor,
+  ensureConversationParticipant,
+  listConversationParticipants,
+  setParticipantMuted,
+} from '../../packages/server/src/conversation-participants';
+import { databaseRouter } from '../../packages/server/src/database';
+import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
+import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
+import { user } from '../../packages/server/src/db/auth-schema';
+import { getDb } from '../../packages/server/src/db/index';
+import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import {
   agentMessages,
   auditEvents,
@@ -28,6 +62,7 @@ import {
   browserDownloads,
   browserHistory,
   cadDesigns,
+  cadProjects,
   clipboardItems,
   conversationParticipants,
   conversations,
@@ -39,6 +74,8 @@ import {
   documents,
   docVersions,
   fileVersions,
+  gitRefs,
+  gitRepos,
   idempotencyKeys,
   illustratorDocuments,
   jobs,
@@ -70,40 +107,7 @@ import {
   workspaceMembers,
   workspaceSettings,
   workspaces,
-} from '../../packages/client/src/db/schema';
-import { blankDeck } from '../../packages/client/src/lib/slide-model';
-import { agentRouter } from '../../packages/server/src/agent/agent-router';
-import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
-import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
-import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
-import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
-import { blenderRouter } from '../../packages/server/src/blender';
-import {
-  type BlobStore,
-  blobStorageKey,
-  LocalBlobStore,
-  sha256Hex,
-} from '../../packages/server/src/blob-store';
-import {
-  completeMultipartBlobUpload,
-  initiateMultipartBlobUpload,
-  runBlobGc,
-  uploadBlob,
-} from '../../packages/server/src/blob-upload';
-import { listBrowserBookmarks } from '../../packages/server/src/browser/list-browser-bookmarks';
-import { listBrowserDownloads } from '../../packages/server/src/browser/list-browser-downloads';
-import { listBrowserHistory } from '../../packages/server/src/browser/list-browser-history';
-import { cadRouter } from '../../packages/server/src/cad';
-import {
-  advanceParticipantReadCursor,
-  ensureConversationParticipant,
-  listConversationParticipants,
-  setParticipantMuted,
-} from '../../packages/server/src/conversation-participants';
-import { databaseRouter } from '../../packages/server/src/database';
-import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
-import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
-import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
+} from '../../packages/server/src/db/schema';
 import { SETTINGS_LAYOUTS_TRANSFORM_SQL } from '../../packages/server/src/db/settings-layouts-rows-sql';
 import { stagedBulkInsert } from '../../packages/server/src/db/staged-bulk-insert';
 import { diagramsRouter } from '../../packages/server/src/diagrams';
@@ -115,6 +119,7 @@ import {
   resolveDocSnapshotPolicy,
 } from '../../packages/server/src/doc-snapshot';
 import { documentRouter } from '../../packages/server/src/document';
+import { syncGitRepoMirror } from '../../packages/server/src/git-repo-mirror';
 import { sweepExpiredIdempotencyKeys } from '../../packages/server/src/idempotency';
 import { illustratorRouter } from '../../packages/server/src/illustrator';
 import { accountErasureHandler } from '../../packages/server/src/jobs/account-erasure-handler';
@@ -859,18 +864,18 @@ try {
     .returning();
   const [playlist] = await db
     .insert(musicPlaylists)
-    .values({ userId, name: 'Probe playlist', trackIds: [track!.id, track!.id] })
+    .values({ userId, name: 'Probe playlist', trackIds: [track?.id, track?.id] })
     .returning();
-  const synced = await syncMusicPlaylistItems(db as never, playlist!.id, playlist!.trackIds);
+  const synced = await syncMusicPlaylistItems(db as never, playlist?.id, playlist?.trackIds);
   const memberRows = await db
     .select()
     .from(musicPlaylistItems)
-    .where(eq(musicPlaylistItems.playlistId, playlist!.id));
+    .where(eq(musicPlaylistItems.playlistId, playlist?.id));
   check(
     'playlist membership promotes to one deduped join row with an order key',
     synced === 1 &&
       memberRows.length === 1 &&
-      memberRows[0]?.trackId === track!.id &&
+      memberRows[0]?.trackId === track?.id &&
       memberRows[0]?.orderKey === 'i',
     `${synced}/${memberRows.length}`,
   );
@@ -880,12 +885,12 @@ try {
     .where(
       and(
         eq(musicPlaylists.userId, userId),
-        sql`${musicPlaylists.trackIds} @> ${JSON.stringify([track!.id])}::jsonb`,
+        sql`${musicPlaylists.trackIds} @> ${JSON.stringify([track?.id])}::jsonb`,
       ),
     );
   check(
     'jsonb array containment (@>) finds the playlist by member id',
-    arrayContained.length === 1 && arrayContained[0]?.id === playlist!.id,
+    arrayContained.length === 1 && arrayContained[0]?.id === playlist?.id,
     `${arrayContained.length}`,
   );
   await replaceSearchChunks(db as never, {
@@ -2570,11 +2575,11 @@ try {
   const [movedClip] = await db
     .select()
     .from(clipboardItems)
-    .where(eq(clipboardItems.id, legacyClip!.id));
+    .where(eq(clipboardItems.id, legacyClip?.id));
   const [keptClip] = await db
     .select()
     .from(clipboardItems)
-    .where(eq(clipboardItems.id, brokenClip!.id));
+    .where(eq(clipboardItems.id, brokenClip?.id));
   if (movedClip?.imageBlobSha) createdShas.push(movedClip.imageBlobSha);
   check(
     'clipboard backfill moves image bytes to blobs and clears the data URL',
@@ -2590,12 +2595,12 @@ try {
   await db
     .update(blobs)
     .set({ createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) })
-    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha));
   await runBlobGc(db, store, { graceMs: 7 * 24 * 60 * 60 * 1000 });
   const clipBlobLeft = await db
     .select()
     .from(blobs)
-    .where(eq(blobs.sha256, movedClip!.imageBlobSha!));
+    .where(eq(blobs.sha256, movedClip!.imageBlobSha));
   check('blob GC keeps clipboard-referenced image bytes', clipBlobLeft.length === 1);
   await db.delete(clipboardItems).where(eq(clipboardItems.userId, userId));
 
@@ -2627,7 +2632,7 @@ try {
     tokenHash,
     prefix: 'dfmcp_smoke',
     scopes: ['read'],
-    workspaceId: boundWorkspace!.id,
+    workspaceId: boundWorkspace?.id,
     workspaceRole: 'owner',
   });
   const tokenRefusals: Array<[string, () => Promise<unknown>]> = [
@@ -2674,7 +2679,7 @@ try {
           name: 'pair',
           tokenHash: sha256Hex(new TextEncoder().encode(`pair-${suffix}`)),
           prefix: 'dfmcp_pair',
-          workspaceId: boundWorkspace!.id,
+          workspaceId: boundWorkspace?.id,
         }),
     ],
   ];
@@ -2687,7 +2692,7 @@ try {
     }
     check(name, refusedToken);
   }
-  await db.delete(workspaces).where(eq(workspaces.id, boundWorkspace!.id));
+  await db.delete(workspaces).where(eq(workspaces.id, boundWorkspace?.id));
   const boundTokensLeft = await db
     .select()
     .from(mcpTokens)
@@ -3353,6 +3358,101 @@ try {
       ),
   );
 
+  // --- CAD/git metadata + files FKs (database.md §1, rows 17/19) ----
+  const [cadRow] = await db
+    .insert(cadDesigns)
+    .values({
+      userId,
+      workspaceId: workspace.id,
+      name: `Meta-${suffix}`,
+      document: {
+        version: 1,
+        units: 'mm',
+        features: [{}, {}],
+        bbox: { min: [0, 0, 0], max: [10, 5, 2] },
+        documentMeta: { project: 'Smoke', folder: 'Parts', settings: { displayUnit: 'cm' } },
+      },
+    })
+    .returning();
+  if (!cadRow) throw new Error('cad design seed failed');
+  await syncNodeIdentity(db, {
+    ownerId: userId,
+    kind: 'cad',
+    sourceId: cadRow.id,
+    name: cadRow.name,
+    workspaceId: workspace.id,
+  });
+  const cadNodeId = await syncCadProject(db, {
+    ownerId: userId,
+    cadDesignId: cadRow.id,
+    document: cadRow.document,
+  });
+  const [cadProject] = await db.select().from(cadProjects).where(eq(cadProjects.nodeId, cadNodeId));
+  check(
+    'cad_projects extracts units/project/bbox on save (row 17)',
+    cadProject?.units === 'cm' &&
+      cadProject.project === 'Smoke' &&
+      cadProject.featureCount === 2 &&
+      cadProject.bboxMaxX === 10,
+    `${cadProject?.units}/${cadProject?.project}/${cadProject?.featureCount}`,
+  );
+  const mirrorOid = 'a'.repeat(40);
+  await syncGitRepoMirror(db, {
+    ownerId: userId,
+    repos: [
+      {
+        repoId: `local:smoke-${suffix}`,
+        label: `smoke-${suffix}`,
+        storagePath: `/tmp/smoke-${suffix}`,
+        githubFullName: null,
+        defaultBranch: 'dev',
+        headOid: mirrorOid,
+        refs: [{ name: 'refs/heads/dev', oid: mirrorOid, kind: 'branch' }],
+      },
+    ],
+  });
+  const [mirrored] = await db
+    .select()
+    .from(gitRepos)
+    .where(eq(gitRepos.repoId, `local:smoke-${suffix}`));
+  const mirroredRefs = mirrored
+    ? await db.select().from(gitRefs).where(eq(gitRefs.repoNodeId, mirrored.nodeId))
+    : [];
+  check(
+    'git_repos/git_refs mirror the repo scan (row 17)',
+    mirrored?.headOid === mirrorOid &&
+      mirroredRefs.length === 1 &&
+      mirroredRefs[0]?.name === 'refs/heads/dev',
+    `${mirrored?.repoId} refs=${mirroredRefs.length}`,
+  );
+  await syncGitRepoMirror(db, { ownerId: userId, repos: [] });
+  const pruned = await db
+    .select()
+    .from(gitRepos)
+    .where(eq(gitRepos.repoId, `local:smoke-${suffix}`));
+  check('git mirror prunes repos the scan no longer sees', pruned.length === 0);
+  let fileFkRefused = false;
+  try {
+    await db.insert(fileVersions).values({
+      nodeId: crypto.randomUUID(),
+      workspaceId: workspace.id,
+      versionNo: 1,
+      blobSha: 'f'.repeat(64),
+      createdBy: userId,
+    });
+  } catch {
+    fileFkRefused = true;
+  }
+  check('file_versions refuses a version for a missing node (row 19)', fileFkRefused);
+  const metadataPolicies = await db.execute<{ count: number }>(
+    sql`select count(*)::int as count from pg_policies where schemaname = 'app'
+      and tablename in ('cad_projects', 'git_repos', 'git_refs')`,
+  );
+  check(
+    'cad/git metadata RLS policies installed (3)',
+    metadataPolicies.rows[0]?.count === 3,
+    `${metadataPolicies.rows[0]?.count} policies`,
+  );
   // --- Node comments + tags (database.md §1, migration 0067) -------
   // The single permission check: owner resolves owner, a commenter
   // share on the folder resolves commenter on the child (inherited),
@@ -3921,11 +4021,11 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'diagram',
-    sourceId: seededDiagrams[2]!.id,
-    name: seededDiagrams[2]!.name,
+    sourceId: seededDiagrams[2]?.id,
+    name: seededDiagrams[2]?.name,
   });
   const expectedDiagrams = seededDiagrams
-    .filter((row) => row.id !== seededDiagrams[2]!.id)
+    .filter((row) => row.id !== seededDiagrams[2]?.id)
     .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime() || b.id - a.id)
     .map((row) => row.id);
   const walkedDiagrams = await walkCreator((input) =>
@@ -4020,13 +4120,13 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'cad',
-    sourceId: seededCad[6]!.id,
-    name: seededCad[6]!.name,
+    sourceId: seededCad[6]?.id,
+    name: seededCad[6]?.name,
   });
   const walkedCad = await walkCreator((input) => cadRouter.createCaller(creatorCtx).list(input));
   check(
     'creator cad walk: hidden, meta-trashed and node-trashed excluded in SQL',
-    JSON.stringify(walkedCad) === JSON.stringify([seededCad[0]!.id, seededCad[2]!.id]),
+    JSON.stringify(walkedCad) === JSON.stringify([seededCad[0]?.id, seededCad[2]?.id]),
     walkedCad.join(','),
   );
   // Document: default page stays 100, walk covers the rest.
@@ -4045,8 +4145,8 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'document',
-    sourceId: seededDocs[1]!.id,
-    name: seededDocs[1]!.title,
+    sourceId: seededDocs[1]?.id,
+    name: seededDocs[1]?.title,
   });
   const walkedDocs = await walkCreator((input) =>
     documentRouter.createCaller(creatorCtx).state.list(input),
@@ -4054,7 +4154,7 @@ try {
   check(
     'creator document walk: trashed excluded, fileKeys in order',
     JSON.stringify(walkedDocs) ===
-      JSON.stringify([seededDocs[0]!.fileKey, seededDocs[2]!.fileKey, seededDocs[3]!.fileKey]),
+      JSON.stringify([seededDocs[0]?.fileKey, seededDocs[2]?.fileKey, seededDocs[3]?.fileKey]),
     walkedDocs.join(','),
   );
   // Sheet/illustrator/blender share the helper; one live
@@ -4073,15 +4173,15 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'sheet',
-    sourceId: seededSheets[0]!.id,
-    name: seededSheets[0]!.name,
+    sourceId: seededSheets[0]?.id,
+    name: seededSheets[0]?.name,
   });
   const walkedSheets = await walkCreator((input) =>
     sheetRouter.createCaller(creatorCtx).list(input),
   );
   check(
     'creator sheet walk: trashed newest excluded, page stays full',
-    JSON.stringify(walkedSheets) === JSON.stringify([seededSheets[1]!.id, seededSheets[2]!.id]),
+    JSON.stringify(walkedSheets) === JSON.stringify([seededSheets[1]?.id, seededSheets[2]?.id]),
     walkedSheets.join(','),
   );
   const seededVectors = await db
@@ -4098,15 +4198,15 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'vector',
-    sourceId: seededVectors[1]!.id,
-    name: seededVectors[1]!.name,
+    sourceId: seededVectors[1]?.id,
+    name: seededVectors[1]?.name,
   });
   const walkedVectors = await walkCreator((input) =>
     illustratorRouter.createCaller(creatorCtx).list(input),
   );
   check(
     'creator illustrator walk: trashed excluded in SQL',
-    JSON.stringify(walkedVectors) === JSON.stringify([seededVectors[0]!.id, seededVectors[2]!.id]),
+    JSON.stringify(walkedVectors) === JSON.stringify([seededVectors[0]?.id, seededVectors[2]?.id]),
     walkedVectors.join(','),
   );
   const seededScenes = await db
@@ -4123,15 +4223,15 @@ try {
   await trashNodeIdentity(db, {
     ownerId: userId,
     kind: 'blender',
-    sourceId: seededScenes[2]!.id,
-    name: seededScenes[2]!.name,
+    sourceId: seededScenes[2]?.id,
+    name: seededScenes[2]?.name,
   });
   const walkedScenes = await walkCreator((input) =>
     blenderRouter.createCaller(creatorCtx).list(input),
   );
   check(
     'creator blender walk: trashed excluded in SQL',
-    JSON.stringify(walkedScenes) === JSON.stringify([seededScenes[0]!.id, seededScenes[1]!.id]),
+    JSON.stringify(walkedScenes) === JSON.stringify([seededScenes[0]?.id, seededScenes[1]?.id]),
     walkedScenes.join(','),
   );
   // Profiles + database connections (§22): name-ordered keysets.

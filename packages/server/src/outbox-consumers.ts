@@ -1,8 +1,8 @@
-import { auditEvents } from '@dockflow/client/db/audit-schema';
-import { blobs, fileVersions } from '@dockflow/client/db/blob-schema';
-import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
-import { nodes } from '@dockflow/client/db/nodes-schema';
 import { and, eq, sql } from 'drizzle-orm';
+import { auditEvents } from './db/audit-schema';
+import { blobs, fileVersions } from './db/blob-schema';
+import { mcpTokens } from './db/mcp-token-schema';
+import { nodes } from './db/nodes-schema';
 import type { OutboxConsumer } from './outbox-relay';
 import { deleteSearchChunks, replaceSearchChunks } from './search-projection';
 import { settingsCache, settingsCacheKey } from './settings-cache';

@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  batchBranchName,
-  batchCountDecision,
-  batchOverlaps,
-  classifyRateLimit,
-  colourBatches,
-  reconcileTodoFiles,
-  restPrToPr,
-  withRateLimitBackoff,
-} from '../../scripts/landing-automation';
+import { batchBranchName } from '../../scripts/batch-branch-name';
+import { batchCountDecision } from '../../scripts/batch-count-decision';
+import { batchOverlaps } from '../../scripts/batch-overlaps';
+import { classifyRateLimit } from '../../scripts/classify-rate-limit';
+import { colourBatches } from '../../scripts/colour-batches';
+import { reconcileTodoFiles } from '../../scripts/reconcile-todo-files';
+import { restPrToPr } from '../../scripts/rest-pr-to-pr';
 import { BACKLOG_LATER_MARKER, NEEDS_MAINTAINER_APPROVAL_MARKER } from '../../scripts/todo-table';
+import { withRateLimitBackoff } from '../../scripts/with-rate-limit-backoff';
 
 const tip = (branch: string, size: number, files: string[]) => ({ branch, size, files });
 

@@ -24,7 +24,7 @@ const CONVERTED_SURFACES = [
   'packages/lib/src/components/NumericInput.tsx',
   'packages/lib/src/components/PanelSidebar.tsx',
   'plugins/layout/components/ShellEditPanel.tsx',
-  'packages/client/src/components/ThemeEditor.tsx',
+  'plugins/appearance/components/ThemeEditor.tsx',
   'packages/client/src/components/WindowOverview.tsx',
   'packages/client/src/components/WorkspaceInvites.tsx',
   'plugins/layout/components/shell-edit-generated-forms.tsx',
@@ -447,7 +447,7 @@ const ZERO_CLUSTER_DIRS = ['plugins/pcb/components/kicad', 'packages/client/src/
 const PANEL_CLUSTER_DIRS = [
   'packages/client/src/components/illustrator',
   'packages/client/src/components/source-control',
-  'packages/client/src/components/settings',
+  'plugins/preferences/components/settings',
   'packages/client/src/components/agent',
   'packages/client/src/components/blender',
   'packages/client/src/components/cad',
@@ -456,7 +456,7 @@ const PANEL_CLUSTER_ALLOWANCE: Record<string, number> = {
   'packages/client/src/components/agent/markdown.tsx': 2,
   'packages/client/src/components/illustrator/BrushesPanel.tsx': 2,
   'packages/client/src/components/illustrator/ColourPanel.tsx': 1,
-  'packages/client/src/components/settings/SettingsForm.tsx': 2,
+  'plugins/preferences/components/settings/SettingsForm.tsx': 2,
   'packages/client/src/components/source-control/GitHubSection.tsx': 20,
 };
 
@@ -502,7 +502,7 @@ const SURFACE_CLUSTER_ALLOWANCE: Record<string, number> = {
   'plugins/diagram/components/DiagramVisualEditor.tsx': 2,
   'plugins/diagram/components/diagram/DiagramCursorLayer.tsx': 1,
   'plugins/pcb/components/KicadSchematicSection.tsx': 1,
-  'packages/client/src/panels/SettingsPanel.tsx': 1,
+  'plugins/preferences/components/SettingsPanel.tsx': 1,
   'packages/client/src/panels/illustrator-canvas.tsx': 3,
   'packages/client/src/panels/illustrator-view.tsx': 2,
   'packages/client/src/panels/terminal-panel/CommandHistoryOverlay.tsx': 1,

@@ -1,8 +1,8 @@
-import { nodes } from '@dockflow/client/db/nodes-schema';
-import { workspaceMembers } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { nodes } from './db/nodes-schema';
+import { workspaceMembers } from './db/workspace-schema';
 import {
   compactDocNode,
   docSnapshotStatus,
@@ -31,7 +31,7 @@ async function authorizeDocNode(db: Db, userId: string, nodeId: string) {
     .from(nodes)
     .where(eq(nodes.id, nodeId))
     .limit(1);
-  if (!node || !node.workspaceId) {
+  if (!node?.workspaceId) {
     throw new TRPCError({ code: 'NOT_FOUND', message: 'Document not found' });
   }
   if (node.ownerId === userId) return { nodeId: node.id, workspaceId: node.workspaceId };

@@ -1,3 +1,4 @@
+import { defaultSecurityPolicy, SECURITY_POLICY_PATHS } from '@dockflow/lib/github-security';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -12,7 +13,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { defaultSecurityPolicy, SECURITY_POLICY_PATHS } from '@/lib/github-security';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,

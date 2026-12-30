@@ -1,6 +1,5 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   buildLibraryBackup,
@@ -19,6 +18,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { OBJECTS_DIR } from './music/music-store-constants';
 import { probeAudio } from './music/probe-audio';
 import { protectedProcedure, requireDb } from './procedure';

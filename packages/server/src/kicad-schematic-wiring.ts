@@ -6,7 +6,6 @@
  * `kicad.schematicWiring.*`, auto-MCP.
  */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   addBusEntry,
   addWire,
@@ -25,7 +24,8 @@ import {
   snapEndpoint,
   toggleJunction,
   toggleNoConnect,
-} from '@dockflow/plugin-pcb/functions/schematic-wiring';
+} from '@dockflow/client/lib/kicad/schematic-wiring';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

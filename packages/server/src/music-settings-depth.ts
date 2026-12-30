@@ -6,7 +6,6 @@
  * Every procedure auto-projects as an MCP tool.
  */
 import { stat } from 'node:fs/promises';
-import { musicTracks } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { filterExplicit } from '@dockflow/plugin-music/functions/music-settings';
 import {
@@ -16,6 +15,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { findAudioFiles } from './music/find-audio-files';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';

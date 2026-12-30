@@ -1,5 +1,5 @@
-import { accountMirrorKey } from '@/lib/account-epoch';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { accountMirrorKey } from '@dockflow/lib/account-epoch';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 /**
  * Milestone once (UX §3): celebratory moments fire once per account,

@@ -1,4 +1,3 @@
-import { diagrams } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -6,6 +5,7 @@ import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { creatorKeysetPage } from './creator-keyset-page';
 import { CREATOR_PAGE_DEFAULT, creatorListInput } from './creator-list-input';
 import { creatorListWhere } from './creator-list-where';
+import { diagrams } from './db/schema';
 import { decodeCreatorCursor } from './decode-creator-cursor';
 import { syncNodeIdentity, trashNodeIdentity } from './nodes-writer';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -82,8 +82,8 @@ export const diagramsRouter = t.router({
       await syncNodeIdentity(db, {
         ownerId: ctx.session.user.id,
         kind: 'diagram',
-        sourceId: row!.id,
-        name: row!.name,
+        sourceId: row?.id,
+        name: row?.name,
       });
       return toClient(row!);
     }),

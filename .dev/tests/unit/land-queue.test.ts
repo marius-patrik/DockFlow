@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { isRuleResolvedConflictPath } from '../../scripts/is-rule-resolved-conflict-path';
 import {
   absorbContained,
   applyCiCheck,
@@ -16,7 +17,6 @@ import {
   selectCiRun,
   settleEntries,
 } from '../../scripts/land-queue';
-import { isRuleResolvedConflictPath } from '../../scripts/landing-merge';
 
 const state = (entries: QueueState['entries'] = []): QueueState => ({
   entries,

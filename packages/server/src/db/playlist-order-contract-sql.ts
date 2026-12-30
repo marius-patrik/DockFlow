@@ -2,7 +2,7 @@
  * Playlist fractional-order contract (database.md §1, migration
  * 0065): integer `position` (part of the PK, so every insert/move
  * renumbered siblings) becomes text `order_key` midpoint keys
- * (packages/client/src/db/order-key.ts). PK becomes
+ * (packages/server/src/db/order-key.ts). PK becomes
  * (playlist_id, track_id/item_id); unique (playlist_id, order_key)
  * carries the order. Backfill spreads keys by old position
  * (base36, width 6, step 36^3, never ending in '0').

@@ -39,7 +39,7 @@ const EXEMPT_FILES = new Set([
 /** Chrome files whose left/right anchors are plain placement. */
 const POSITIONING_FILES = new Set([
   'packages/client/src/components/database/rows-tab.tsx',
-  'packages/client/src/panels/TerminalPanel.tsx',
+  'plugins/terminal/components/TerminalPanel.tsx',
   'packages/client/src/panels/terminal-panel/CommandBlocksDrawer.tsx',
 ]);
 

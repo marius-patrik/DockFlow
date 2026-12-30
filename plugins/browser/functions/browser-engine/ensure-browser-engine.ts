@@ -1,15 +1,15 @@
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { BrowserEngineConfig } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-config';
-import { browserEngineState } from '@dockflow/plugin-browser/functions/browser-engine/browser-engine-state';
-import { installCookiePersistence } from '@dockflow/plugin-browser/functions/browser-engine/install-cookie-persistence';
-import { makeBrowserEngineError } from '@dockflow/plugin-browser/functions/browser-engine/make-browser-engine-error';
-import { postToServiceWorker } from '@dockflow/plugin-browser/functions/browser-engine/post-to-service-worker';
-import { probeServiceWorkerStatus } from '@dockflow/plugin-browser/functions/browser-engine/probe-service-worker-status';
-import { sendBrowserConfig } from '@dockflow/plugin-browser/functions/browser-engine/send-browser-config';
-import { COOKIE_STORAGE_KEY } from '@dockflow/plugin-browser/functions/browser-engine/storage-keys';
-import { waitForActiveWorker } from '@dockflow/plugin-browser/functions/browser-engine/wait-for-active-worker';
-import { BROWSER_SW_PATH, BROWSER_SW_SCOPE } from '@dockflow/plugin-browser/functions/browser-url';
+import { BROWSER_SW_PATH, BROWSER_SW_SCOPE } from '../browser-url';
+import type { BrowserEngineConfig } from './browser-engine-config';
+import { browserEngineState } from './browser-engine-state';
+import { installCookiePersistence } from './install-cookie-persistence';
+import { makeBrowserEngineError } from './make-browser-engine-error';
+import { postToServiceWorker } from './post-to-service-worker';
+import { probeServiceWorkerStatus } from './probe-service-worker-status';
+import { sendBrowserConfig } from './send-browser-config';
+import { COOKIE_STORAGE_KEY } from './storage-keys';
+import { waitForActiveWorker } from './wait-for-active-worker';
 
 /** Register the SW (once), push config + persisted cookies, start keepalive. */
 export function ensureBrowserEngine(

@@ -1,3 +1,4 @@
+import { summariseWorkflowYaml, validateWorkflowYaml } from '@dockflow/lib/github-actions';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { FileCode2, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -18,7 +19,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { summariseWorkflowYaml, validateWorkflowYaml } from '@/lib/github-actions';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, relativeTime, splitRepo, useInvalidateGitHub } from './shared';
 

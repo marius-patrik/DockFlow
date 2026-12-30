@@ -1,12 +1,5 @@
 import { randomBytes } from 'node:crypto';
 import {
-  musicPlaylists,
-  musicShareComments,
-  musicShareLikes,
-  musicShares,
-  musicTracks,
-} from '@dockflow/client/db/schema';
-import {
   evaluateSmartPlaylist,
   parseSmartPlaylistRules,
 } from '@dockflow/plugin-music/functions/music-smart-playlist';
@@ -17,6 +10,13 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import {
+  musicPlaylists,
+  musicShareComments,
+  musicShareLikes,
+  musicShares,
+  musicTracks,
+} from '../db/schema';
 import { protectedProcedure, requireDb } from '../procedure';
 import { requireTupleCursor } from '../require-keyset-cursor';
 import { sortedKeysetPage } from '../sorted-keyset-page';

@@ -1,7 +1,7 @@
-import { musicShares } from '@dockflow/client/db/schema';
 import { isShareToken } from '@dockflow/plugin-music/functions/music-social';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
+import { musicShares } from '../db/schema';
 import type { Db, ShareRow } from './social-types';
 
 export async function loadShare(db: Db, token: string): Promise<ShareRow> {

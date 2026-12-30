@@ -1,5 +1,5 @@
-import { userSettings } from '@dockflow/client/db/schema';
-import { assertReadableSchemaVersion } from '@dockflow/client/db/schema-version';
+import { userSettings } from '../db/schema';
+import { assertReadableSchemaVersion } from '../db/schema-version';
 import { eq } from 'drizzle-orm';
 import type { requireDb } from '../procedure';
 import { type AssembledSettings, assembleSettingsObject } from './assemble-settings-object';

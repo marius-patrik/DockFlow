@@ -31,286 +31,21 @@
  * Local: bun .dev/scripts/pr-screenshots.ts --base origin/dev --head HEAD
  *        bun .dev/scripts/pr-screenshots.ts --plan --files changed.txt
  */
+
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pwtestDir, resolveChromeBin } from './chrome-bin';
-import { seedCoachMarksSeen } from './coach-mark-seed';
+import { devScreenshotPrefix } from './dev-screenshot-prefix';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
-
-export interface ScreenshotSurface {
-  id: string;
-  /** User-visible panel/button label used to open it; null = shell. */
-  label: string | null;
-  aliases: string[];
-}
-
-/** Registry order is capture/comment order; shell always first. */
-export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
-  { id: 'shell', label: null, aliases: [] },
-  { id: 'explorer', label: 'Explorer', aliases: ['Files'] },
-  { id: 'source-control', label: 'Source Control', aliases: [] },
-  { id: 'repository', label: 'Repository', aliases: ['GitHub'] },
-  { id: 'diagram', label: 'Diagram', aliases: ['Diagrams'] },
-  { id: 'database', label: 'Database', aliases: [] },
-  { id: 'agent', label: 'Agent', aliases: ['Chat'] },
-  { id: 'browser', label: 'Browser', aliases: [] },
-  { id: 'keychain', label: 'Keychain', aliases: [] },
-  { id: 'document', label: 'Document', aliases: [] },
-  { id: 'image', label: 'Image', aliases: [] },
-  { id: 'slide', label: 'Slide', aliases: [] },
-  { id: 'sheet', label: 'Sheet', aliases: [] },
-  { id: 'vector', label: 'Vector', aliases: ['Illustrator'] },
-  { id: 'terminal', label: 'Terminal', aliases: [] },
-  { id: 'problems', label: 'Problems', aliases: [] },
-  { id: 'remote', label: 'Remote', aliases: [] },
-  { id: 'blender', label: '3D', aliases: ['3D Model', 'Blender'] },
-  { id: 'pcb', label: 'PCB', aliases: ['KiCad', 'Kicad'] },
-  { id: 'cad', label: 'CAD', aliases: [] },
-  { id: 'music', label: 'Music', aliases: [] },
-  { id: 'video', label: 'Video', aliases: [] },
-  { id: 'preferences', label: 'Preferences', aliases: ['Settings'] },
-  { id: 'appearance', label: 'Appearance', aliases: [] },
-  { id: 'layout', label: 'Layout', aliases: ['Layout editor', 'Edit shell layout'] },
-];
-
-export const MAX_SURFACES = 6;
-/**
- * Exact text only (same fix as e2e-flow.ts): the statusbar's
- * "sign in for git" contains "Sign in" as a case-insensitive
- * substring and opens no auth dialog, so a substring locator clicks
- * it and capture dies with "auth dialog did not open".
- */
-export const SIGN_IN_BUTTON_TEXT = /^Sign in$/;
-export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
-
-/**
- * Path-prefix rules: first match wins per file. Panel areas map to
- * their panel; shell/theme/design-system changes map to shell (plus
- * Appearance where the change is appearance-owned); everything else
- * under packages/client/src/components is a shell surface. Server/db/.dev/scripts/.dev/tests/
- * docs map to nothing — except this mechanism's own files, which map
- * to shell so the PR that changes screenshot capture proves itself.
- */
-const RULES: { prefix: string; surfaces: string[] }[] = [
-  { prefix: '.github/workflows/pr-screenshots.yml', surfaces: ['shell'] },
-  { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/panels/AppearancePanel', surfaces: ['appearance'] },
-  { prefix: 'packages/client/src/panels/SettingsPanel', surfaces: ['preferences'] },
-  { prefix: 'packages/client/src/panels/FileExplorerPanel', surfaces: ['explorer'] },
-  { prefix: 'packages/client/src/panels/GitHubPanel', surfaces: ['repository'] },
-  { prefix: 'packages/client/src/panels/GitPanel', surfaces: ['source-control'] },
-  { prefix: 'packages/client/src/panels/DatabasePanel', surfaces: ['database'] },
-  { prefix: 'packages/client/src/panels/ChatPanel', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/panels/AgentPanel', surfaces: ['agent'] },
-  { prefix: 'plugins/browser/components/BrowserPanel', surfaces: ['browser'] },
-  { prefix: 'packages/client/src/panels/KeychainPanel', surfaces: ['keychain'] },
-  { prefix: 'packages/client/src/panels/DocumentPanel', surfaces: ['document'] },
-  { prefix: 'plugins/image/components/ImagePanel', surfaces: ['image'] },
-  { prefix: 'packages/client/src/panels/SlidePanel', surfaces: ['slide'] },
-  { prefix: 'plugins/sheet/components/SheetPanel', surfaces: ['sheet'] },
-  { prefix: 'plugins/vector/components/IllustratorPanel', surfaces: ['vector'] },
-  { prefix: 'packages/client/src/panels/TerminalPanel', surfaces: ['terminal'] },
-  { prefix: 'plugins/code/components/ProblemsPanel', surfaces: ['problems'] },
-  { prefix: 'packages/client/src/panels/RemotePanel', surfaces: ['remote'] },
-  { prefix: 'packages/client/src/panels/BlenderPanel', surfaces: ['blender'] },
-  { prefix: 'packages/client/src/panels/CadPanel', surfaces: ['cad'] },
-  { prefix: 'packages/client/src/panels/MusicPanel', surfaces: ['music'] },
-  { prefix: 'packages/client/src/panels/VideoPanel', surfaces: ['video'] },
-  { prefix: 'plugins/code/components/EditorPanel', surfaces: ['explorer'] },
-  { prefix: 'packages/client/src/panels/SearchEditorPanel', surfaces: ['explorer'] },
-  { prefix: 'packages/client/src/components/settings/', surfaces: ['preferences', 'appearance'] },
-  { prefix: 'packages/client/src/components/github/', surfaces: ['repository'] },
-  { prefix: 'packages/client/src/components/document/', surfaces: ['document'] },
-  { prefix: 'packages/client/src/components/keychain/', surfaces: ['keychain'] },
-  { prefix: 'packages/client/src/components/video/', surfaces: ['video'] },
-  { prefix: 'packages/client/src/components/cad/', surfaces: ['cad'] },
-  { prefix: 'plugins/vector/', surfaces: ['vector'] },
-  { prefix: 'plugins/image/', surfaces: ['image'] },
-  { prefix: 'plugins/sheet/components/sheet/', surfaces: ['sheet'] },
-  { prefix: 'packages/client/src/components/slide/', surfaces: ['slide'] },
-  { prefix: 'packages/client/src/components/database/', surfaces: ['database'] },
-  { prefix: 'plugins/browser/components/browser/', surfaces: ['browser'] },
-  { prefix: 'packages/client/src/components/agent/', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/components/agent/', surfaces: ['agent'] },
-  { prefix: 'packages/client/src/components/terminal/', surfaces: ['terminal'] },
-  { prefix: 'packages/client/src/components/explorer/', surfaces: ['explorer'] },
-  { prefix: 'packages/client/src/components/remote/', surfaces: ['remote'] },
-  { prefix: 'packages/client/src/components/blender/', surfaces: ['blender'] },
-  { prefix: 'packages/client/src/lib/document/', surfaces: ['document'] },
-  { prefix: 'packages/client/src/lib/music/', surfaces: ['music'] },
-  { prefix: 'packages/client/src/lib/video/', surfaces: ['video'] },
-  { prefix: 'packages/client/src/lib/cad/', surfaces: ['cad'] },
-  { prefix: 'plugins/diagram/', surfaces: ['diagram'] },
-  { prefix: 'plugins/layout/', surfaces: ['layout'] },
-  { prefix: 'plugins/document/', surfaces: ['document'] },
-  { prefix: 'plugins/pcb/', surfaces: ['pcb'] },
-  { prefix: 'plugins/music/', surfaces: ['music'] },
-  { prefix: 'packages/client/src/lib/database/', surfaces: ['database'] },
-  { prefix: 'packages/client/src/lib/blender/', surfaces: ['blender'] },
-  { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'layout'] },
-  { prefix: '.data/resourcepacks/', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/theme', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/index.css', surfaces: ['shell', 'appearance'] },
-  { prefix: 'packages/client/src/i18n/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/components/ui/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/components/hairline/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/components/react-bits/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/components/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/panels/', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/App', surfaces: ['shell'] },
-  { prefix: 'packages/client/src/main', surfaces: ['shell'] },
-  { prefix: 'index.html', surfaces: ['shell'] },
-  { prefix: 'public/', surfaces: ['shell'] },
-];
-
-export interface ScreenshotPlan {
-  surfaces: ScreenshotSurface[];
-  /** Surface ids dropped by the cap, named so nothing hides. */
-  omitted: string[];
-  /** Changed files that mapped to a surface. */
-  uiFiles: string[];
-  /**
-   * Keep the first-use tour overlay in frame: only when the change
-   * itself touches the coach-mark surfaces. Every other capture
-   * seeds the tour as seen so it never obscures the changed surface.
-   */
-  keepTour: boolean;
-}
-
-const TOUR_FILES = [
-  'packages/client/src/components/CoachMarks.tsx',
-  'packages/client/src/lib/coach-marks/',
-];
-
-export function planScreenshots(files: string[]): ScreenshotPlan {
-  const wanted = new Set<string>();
-  const uiFiles: string[] = [];
-  for (const file of files) {
-    const rule = RULES.find((r) => file.startsWith(r.prefix));
-    if (!rule) continue;
-    uiFiles.push(file);
-    for (const id of rule.surfaces) wanted.add(id);
-  }
-  const ordered = SCREENSHOT_SURFACES.filter((s) => wanted.has(s.id));
-  return {
-    surfaces: ordered.slice(0, MAX_SURFACES),
-    omitted: ordered.slice(MAX_SURFACES).map((s) => s.id),
-    uiFiles,
-    keepTour: files.some((file) => TOUR_FILES.some((prefix) => file.startsWith(prefix))),
-  };
-}
-
-export interface CapturedSurface {
-  id: string;
-  label: string;
-  file: string | null;
-  errors: string[];
-}
-
-export function screenshotComment(input: {
-  repo: string;
-  pr: number;
-  sha: string;
-  captured: CapturedSurface[];
-  omitted: string[];
-  artifactUrl?: string | undefined;
-}): string {
-  const lines = [
-    COMMENT_MARKER,
-    '## PR screenshots',
-    '',
-    `Client surfaces changed by this PR, captured in CI at \`${input.sha.slice(0, 9)}\` (signed in as the e2e test account).`,
-    '',
-  ];
-  for (const shot of input.captured) {
-    lines.push(`### ${shot.label}`);
-    if (shot.file) {
-      const url = `https://raw.githubusercontent.com/${input.repo}/screenshots/pr-${input.pr}/${shot.file}?v=${input.sha}`;
-      lines.push(`![${shot.label}](${url})`);
-    } else {
-      lines.push('_Capture failed for this surface — see the workflow artifact/logs._');
-    }
-    if (shot.errors.length > 0)
-      lines.push(`Console errors: ${shot.errors.map((e) => `\`${e.slice(0, 160)}\``).join(', ')}`);
-    lines.push('');
-  }
-  if (input.omitted.length > 0)
-    lines.push(
-      `Capped at ${MAX_SURFACES} surfaces; also changed: ${input.omitted.join(', ')}.`,
-      '',
-    );
-  if (input.artifactUrl) lines.push(`[Workflow artifact](${input.artifactUrl})`, '');
-  lines.push('_Updated automatically on every push by the PR screenshots workflow._');
-  return lines.join('\n');
-}
-
-/** Screenshots-branch prefix a `dev` landing batch uploads under. */
-export function devScreenshotPrefix(sha: string): string {
-  return `dev-${sha.slice(0, 9)}`;
-}
-
-/**
- * Diff base for a capture run. A landing push reports the previous
- * `dev` tip as its base; a first push (or a missing base) reports
- * the all-zero SHA, which names no commit — diff the head commit
- * itself instead of failing the capture.
- */
-export function resolveDiffBase(base: string | undefined, head: string): string {
-  if (!base || /^0+$/.test(base)) return `${head}^`;
-  return base;
-}
-
-/** Step-summary markdown for a `dev` landing capture. */
-export function screenshotSummary(input: {
-  repo: string;
-  sha: string;
-  captured: CapturedSurface[];
-  omitted: string[];
-}): string {
-  const prefix = devScreenshotPrefix(input.sha);
-  const lines = [
-    '## Dev landing screenshots',
-    '',
-    `Client surfaces changed by this landing batch, captured in CI at \`${input.sha.slice(0, 9)}\` (signed in as the e2e test account).`,
-    '',
-  ];
-  for (const shot of input.captured) {
-    lines.push(`### ${shot.label}`);
-    if (shot.file) {
-      const url = `https://raw.githubusercontent.com/${input.repo}/screenshots/${prefix}/${shot.file}?v=${input.sha}`;
-      lines.push(`![${shot.label}](${url})`);
-    } else {
-      lines.push('_Capture failed for this surface — see the workflow artifact/logs._');
-    }
-    if (shot.errors.length > 0)
-      lines.push(`Console errors: ${shot.errors.map((e) => `\`${e.slice(0, 160)}\``).join(', ')}`);
-    lines.push('');
-  }
-  if (input.omitted.length > 0)
-    lines.push(
-      `Capped at ${MAX_SURFACES} surfaces; also changed: ${input.omitted.join(', ')}.`,
-      '',
-    );
-  return lines.join('\n');
-}
-
-// --- Capture ---------------------------------------------------------------
-
-async function gh(args: string[], stdin?: string): Promise<{ code: number; out: string }> {
-  const proc = Bun.spawn(['gh', ...args], {
-    stdin: stdin === undefined ? 'ignore' : 'pipe',
-    stdout: 'pipe',
-    stderr: 'pipe',
-  });
-  if (stdin !== undefined && proc.stdin) {
-    proc.stdin.write(stdin);
-    await proc.stdin.end();
-  }
-  const [out, code] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
-  return { code, out: out.trim() };
-}
+import { planScreenshots } from './plan-screenshots';
+import { gh } from './pr-screenshots-gh';
+import { uploadCaptures } from './pr-screenshots-upload-captures';
+import { pwtestDir } from './pwtest-dir';
+import { resolveChromeBin } from './resolve-chrome-bin';
+import { resolveDiffBase } from './resolve-diff-base';
+import { screenshotComment } from './screenshot-comment';
+import { screenshotSummary } from './screenshot-summary';
+import { seedCoachMarksSeen } from './seed-coach-marks-seen';
 
 function gitFiles(base: string, head: string): string[] {
   const proc = Bun.spawnSync(['git', 'diff', '--name-only', `${base}...${head}`], {
@@ -559,54 +294,6 @@ async function capture(plan: ScreenshotPlan, outDir: string): Promise<CapturedSu
   return captured;
 }
 
-// --- Publish captures --------------------------------------------------------
-
-/** Upload captures to the dedicated screenshots branch under a prefix. */
-async function uploadCaptures(input: {
-  repo: string;
-  prefix: string;
-  label: string;
-  sha: string;
-  outDir: string;
-  captured: CapturedSurface[];
-}): Promise<void> {
-  // Ensure the dedicated screenshots branch exists (orphan content
-  // only ever written by this script; based on dev tip once).
-  const branch = await gh(['api', `repos/${input.repo}/branches/screenshots`, '--jq', '.name']);
-  if (branch.code !== 0) {
-    const dev = await gh(['api', `repos/${input.repo}/git/ref/heads/dev`, '--jq', '.object.sha']);
-    if (dev.code !== 0) throw new Error('cannot read dev ref to create screenshots branch');
-    const created = await gh(
-      ['api', `repos/${input.repo}/git/refs`, '--input', '-'],
-      JSON.stringify({ ref: 'refs/heads/screenshots', sha: dev.out }),
-    );
-    if (created.code !== 0) throw new Error('cannot create screenshots branch');
-  }
-  for (const shot of input.captured) {
-    if (!shot.file) continue;
-    const content = readFileSync(path.join(input.outDir, shot.file)).toString('base64');
-    const filePath = `${input.prefix}/${shot.file}`;
-    const existing = await gh([
-      'api',
-      `repos/${input.repo}/contents/${filePath}?ref=screenshots`,
-      '--jq',
-      '.sha',
-    ]);
-    const body: Record<string, string> = {
-      message: `screenshots: ${input.label} ${shot.id} at ${input.sha.slice(0, 9)}`,
-      content,
-      branch: 'screenshots',
-    };
-    if (existing.code === 0 && existing.out) body.sha = existing.out;
-    const put = await gh(
-      ['api', '--method', 'PUT', `repos/${input.repo}/contents/${filePath}`, '--input', '-'],
-      JSON.stringify(body),
-    );
-    if (put.code !== 0) throw new Error(`upload ${filePath} failed`);
-    console.log(`pr-screenshots: uploaded ${filePath}`);
-  }
-}
-
 async function postToPr(input: {
   repo: string;
   pr: number;
@@ -671,6 +358,165 @@ async function postToDevLanding(input: {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
   }
   console.log(`pr-screenshots: published dev landing ${input.sha.slice(0, 9)} summary`);
+}
+
+export interface ScreenshotSurface {
+  id: string;
+  /** User-visible panel/button label used to open it; null = shell. */
+  label: string | null;
+  aliases: string[];
+}
+
+/** Registry order is capture/comment order; shell always first. */
+export const SCREENSHOT_SURFACES: ScreenshotSurface[] = [
+  { id: 'shell', label: null, aliases: [] },
+  { id: 'explorer', label: 'Explorer', aliases: ['Files'] },
+  { id: 'source-control', label: 'Source Control', aliases: [] },
+  { id: 'repository', label: 'Repository', aliases: ['GitHub'] },
+  { id: 'diagram', label: 'Diagram', aliases: ['Diagrams'] },
+  { id: 'database', label: 'Database', aliases: [] },
+  { id: 'agent', label: 'Agent', aliases: ['Chat'] },
+  { id: 'browser', label: 'Browser', aliases: [] },
+  { id: 'keychain', label: 'Keychain', aliases: [] },
+  { id: 'document', label: 'Document', aliases: [] },
+  { id: 'image', label: 'Image', aliases: [] },
+  { id: 'slide', label: 'Slide', aliases: [] },
+  { id: 'sheet', label: 'Sheet', aliases: [] },
+  { id: 'vector', label: 'Vector', aliases: ['Illustrator'] },
+  { id: 'terminal', label: 'Terminal', aliases: [] },
+  { id: 'problems', label: 'Problems', aliases: [] },
+  { id: 'remote', label: 'Remote', aliases: [] },
+  { id: 'blender', label: '3D', aliases: ['3D Model', 'Blender'] },
+  { id: 'pcb', label: 'PCB', aliases: ['KiCad', 'Kicad'] },
+  { id: 'cad', label: 'CAD', aliases: [] },
+  { id: 'music', label: 'Music', aliases: [] },
+  { id: 'video', label: 'Video', aliases: [] },
+  { id: 'preferences', label: 'Preferences', aliases: ['Settings'] },
+  { id: 'appearance', label: 'Appearance', aliases: [] },
+  { id: 'layout', label: 'Layout', aliases: ['Layout editor', 'Edit shell layout'] },
+];
+
+export const MAX_SURFACES = 6;
+
+/**
+ * Exact text only (same fix as e2e-flow.ts): the statusbar's
+ * "sign in for git" contains "Sign in" as a case-insensitive
+ * substring and opens no auth dialog, so a substring locator clicks
+ * it and capture dies with "auth dialog did not open".
+ */
+export const SIGN_IN_BUTTON_TEXT = /^Sign in$/;
+
+export const COMMENT_MARKER = '<!-- dockflow-pr-screenshots -->';
+
+/**
+ * Path-prefix rules: first match wins per file. Panel areas map to
+ * their panel; shell/theme/design-system changes map to shell (plus
+ * Appearance where the change is appearance-owned); everything else
+ * under packages/client/src/components is a shell surface. Server/db/.dev/scripts/.dev/tests/
+ * docs map to nothing — except this mechanism's own files, which map
+ * to shell so the PR that changes screenshot capture proves itself.
+ */
+export const RULES: { prefix: string; surfaces: string[] }[] = [
+  { prefix: '.github/workflows/pr-screenshots.yml', surfaces: ['shell'] },
+  { prefix: '.dev/scripts/pr-screenshots.ts', surfaces: ['shell'] },
+  { prefix: 'packages/client/src/panels/AppearancePanel', surfaces: ['appearance'] },
+  { prefix: 'plugins/appearance/', surfaces: ['appearance'] },
+  { prefix: 'packages/client/src/panels/SettingsPanel', surfaces: ['preferences'] },
+  { prefix: 'plugins/preferences/', surfaces: ['preferences'] },
+  { prefix: 'packages/client/src/panels/FileExplorerPanel', surfaces: ['explorer'] },
+  { prefix: 'packages/client/src/panels/GitHubPanel', surfaces: ['repository'] },
+  { prefix: 'packages/client/src/panels/GitPanel', surfaces: ['source-control'] },
+  { prefix: 'packages/client/src/panels/DatabasePanel', surfaces: ['database'] },
+  { prefix: 'packages/client/src/panels/ChatPanel', surfaces: ['agent'] },
+  { prefix: 'packages/client/src/panels/AgentPanel', surfaces: ['agent'] },
+  { prefix: 'packages/client/src/panels/BrowserPanel', surfaces: ['browser'] },
+  { prefix: 'packages/client/src/panels/KeychainPanel', surfaces: ['keychain'] },
+  { prefix: 'packages/client/src/panels/DocumentPanel', surfaces: ['document'] },
+  { prefix: 'plugins/image/components/ImagePanel', surfaces: ['image'] },
+  { prefix: 'packages/client/src/panels/SlidePanel', surfaces: ['slide'] },
+  { prefix: 'plugins/sheet/components/SheetPanel', surfaces: ['sheet'] },
+  { prefix: 'plugins/vector/components/IllustratorPanel', surfaces: ['vector'] },
+  { prefix: 'plugins/terminal/components/TerminalPanel', surfaces: ['terminal'] },
+  { prefix: 'packages/client/src/panels/ProblemsPanel', surfaces: ['problems'] },
+  { prefix: 'packages/client/src/panels/RemotePanel', surfaces: ['remote'] },
+  { prefix: 'packages/client/src/panels/BlenderPanel', surfaces: ['blender'] },
+  { prefix: 'packages/client/src/panels/KicadPanel', surfaces: ['pcb'] },
+  { prefix: 'packages/client/src/panels/CadPanel', surfaces: ['cad'] },
+  { prefix: 'packages/client/src/panels/MusicPanel', surfaces: ['music'] },
+  { prefix: 'packages/client/src/panels/VideoPanel', surfaces: ['video'] },
+  { prefix: 'packages/client/src/panels/EditorPanel', surfaces: ['explorer'] },
+  { prefix: 'packages/client/src/panels/SearchEditorPanel', surfaces: ['explorer'] },
+  { prefix: 'packages/client/src/components/settings/', surfaces: ['preferences', 'appearance'] },
+  { prefix: 'packages/client/src/components/github/', surfaces: ['repository'] },
+  { prefix: 'packages/client/src/components/document/', surfaces: ['document'] },
+  { prefix: 'packages/client/src/components/keychain/', surfaces: ['keychain'] },
+  { prefix: 'packages/client/src/components/music/', surfaces: ['music'] },
+  { prefix: 'packages/client/src/components/video/', surfaces: ['video'] },
+  { prefix: 'packages/client/src/components/cad/', surfaces: ['cad'] },
+  { prefix: 'packages/client/src/components/kicad/', surfaces: ['pcb'] },
+  { prefix: 'plugins/vector/', surfaces: ['vector'] },
+  { prefix: 'plugins/image/', surfaces: ['image'] },
+  { prefix: 'plugins/sheet/components/sheet/', surfaces: ['sheet'] },
+  { prefix: 'packages/client/src/components/slide/', surfaces: ['slide'] },
+  { prefix: 'packages/client/src/components/database/', surfaces: ['database'] },
+  { prefix: 'packages/client/src/components/browser/', surfaces: ['browser'] },
+  { prefix: 'packages/client/src/components/agent/', surfaces: ['agent'] },
+  { prefix: 'packages/client/src/components/agent/', surfaces: ['agent'] },
+  { prefix: 'packages/client/src/components/terminal/', surfaces: ['terminal'] },
+  { prefix: 'packages/client/src/components/explorer/', surfaces: ['explorer'] },
+  { prefix: 'packages/client/src/components/remote/', surfaces: ['remote'] },
+  { prefix: 'packages/client/src/components/blender/', surfaces: ['blender'] },
+  { prefix: 'packages/client/src/lib/document/', surfaces: ['document'] },
+  { prefix: 'packages/client/src/lib/music/', surfaces: ['music'] },
+  { prefix: 'packages/client/src/lib/video/', surfaces: ['video'] },
+  { prefix: 'packages/client/src/lib/cad/', surfaces: ['cad'] },
+  { prefix: 'packages/client/src/lib/kicad/', surfaces: ['pcb'] },
+  { prefix: 'plugins/diagram/', surfaces: ['diagram'] },
+  { prefix: 'plugins/layout/', surfaces: ['layout'] },
+  { prefix: 'plugins/document/', surfaces: ['document'] },
+  { prefix: 'packages/client/src/lib/database/', surfaces: ['database'] },
+  { prefix: 'packages/client/src/lib/blender/', surfaces: ['blender'] },
+  { prefix: 'packages/client/src/lib/layout/', surfaces: ['shell', 'layout'] },
+  { prefix: '.data/resourcepacks/', surfaces: ['shell', 'appearance'] },
+  { prefix: 'packages/client/src/lib/theme', surfaces: ['shell', 'appearance'] },
+  { prefix: 'packages/client/src/theme', surfaces: ['shell', 'appearance'] },
+  { prefix: 'packages/client/src/index.css', surfaces: ['shell', 'appearance'] },
+  { prefix: 'packages/client/src/i18n/', surfaces: ['shell'] },
+  { prefix: 'packages/client/src/components/ui/', surfaces: ['shell'] },
+  { prefix: 'packages/client/src/components/hairline/', surfaces: ['shell'] },
+  { prefix: 'packages/client/src/components/react-bits/', surfaces: ['shell'] },
+  { prefix: 'packages/client/src/components/', surfaces: ['shell'] },
+  { prefix: 'packages/client/src/panels/', surfaces: ['shell'] },
+  { prefix: 'packages/client/src/App', surfaces: ['shell'] },
+  { prefix: 'packages/client/src/main', surfaces: ['shell'] },
+  { prefix: 'index.html', surfaces: ['shell'] },
+  { prefix: 'public/', surfaces: ['shell'] },
+];
+
+export interface ScreenshotPlan {
+  surfaces: ScreenshotSurface[];
+  /** Surface ids dropped by the cap, named so nothing hides. */
+  omitted: string[];
+  /** Changed files that mapped to a surface. */
+  uiFiles: string[];
+  /**
+   * Keep the first-use tour overlay in frame: only when the change
+   * itself touches the coach-mark surfaces. Every other capture
+   * seeds the tour as seen so it never obscures the changed surface.
+   */
+  keepTour: boolean;
+}
+
+export const TOUR_FILES = [
+  'packages/client/src/components/CoachMarks.tsx',
+  'packages/client/src/lib/coach-marks/',
+];
+
+export interface CapturedSurface {
+  id: string;
+  label: string;
+  file: string | null;
+  errors: string[];
 }
 
 if (import.meta.main) {

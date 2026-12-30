@@ -1,6 +1,6 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { stripJsonc } from '@dockflow/lib/keybindings-json/strip-jsonc';
-import type { CodeProfile } from '@dockflow/plugin-code/functions/code-profile/code-profile-types';
+import { stripJsonc } from '../keybindings-json/strip-jsonc';
+import type { CodeProfile } from './code-profile-types';
 
 /**
  * The profile's settings as a flat dotted-key record. The raw JSONC

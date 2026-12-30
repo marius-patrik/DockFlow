@@ -2,14 +2,15 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableColumns, getTableName } from 'drizzle-orm';
-import * as schema from '../../../packages/client/src/db/schema';
+import * as schema from '../../../packages/server/src/db/schema';
 import {
   WORKSPACE_BACKFILL_TABLES,
   WORKSPACE_CONTRACT_TABLES,
   WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
 import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-stamp-sql';
-import { hasContractMarker, migrationGateFailures } from '../../scripts/db-migration-safety';
+import { hasContractMarker } from '../../scripts/has-contract-marker';
+import { migrationGateFailures } from '../../scripts/migration-gate-failures';
 
 /**
  * DB workspace_id NOT NULL flip (PLAN row 21, issue #322): the

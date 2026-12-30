@@ -1,15 +1,3 @@
-import {
-  blobs,
-  clipboardItems,
-  dbExportSchedules,
-  docVersions,
-  fileVersions,
-  mediaDerivatives,
-  musicTracks,
-  nodes,
-  videoLibraryItems,
-  workspaceMembers,
-} from '@dockflow/client/db/schema';
 import { and, eq, isNull, sql } from 'drizzle-orm';
 import { writeAuditAndOutbox } from './audit-outbox';
 import {
@@ -21,6 +9,18 @@ import {
   isSha256,
   sha256Hex,
 } from './blob-store';
+import {
+  blobs,
+  clipboardItems,
+  dbExportSchedules,
+  docVersions,
+  fileVersions,
+  mediaDerivatives,
+  musicTracks,
+  nodes,
+  videoLibraryItems,
+  workspaceMembers,
+} from './db/schema';
 import { type DerivativeKind, derivativeKindsForUpload } from './jobs/derivative-plan';
 import { enqueueMediaDerivative } from './jobs/enqueue-media-derivative';
 import {

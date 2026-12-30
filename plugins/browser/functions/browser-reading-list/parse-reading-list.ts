@@ -1,5 +1,5 @@
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
+import type { ReadingListEntry } from './reading-list-entry';
 
 /** Junk-tolerant parse of the persisted reading list (newest first). */
 export function parseReadingList(raw: string | null): ReadingListEntry[] {

@@ -1,4 +1,4 @@
-import { userSettings } from '@dockflow/client/db/schema';
+import { userSettings } from '../db/schema';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { requireDb } from '../procedure';
 

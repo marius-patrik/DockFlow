@@ -1,4 +1,3 @@
-import { musicTracks } from '@dockflow/client/db/schema';
 import { validateClientRelPath } from '@dockflow/plugin-music/functions/music-privacy';
 import {
   CLIENT_STATE_REF_PROVIDER,
@@ -18,6 +17,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**

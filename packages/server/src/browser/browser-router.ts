@@ -1,12 +1,12 @@
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq, lt } from 'drizzle-orm';
+import { z } from 'zod';
 import {
   browserBookmarks,
   browserDownloads,
   browserHistory,
   browserSessions,
-} from '@dockflow/client/db/browser-schema';
-import { TRPCError } from '@trpc/server';
-import { and, desc, eq, lt } from 'drizzle-orm';
-import { z } from 'zod';
+} from '../db/browser-schema';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { downloadToWorkspace } from './download-to-workspace';
 import { BROWSER_BOOKMARKS_PAGE_MAX, listBrowserBookmarks } from './list-browser-bookmarks';

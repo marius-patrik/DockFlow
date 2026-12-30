@@ -1,7 +1,7 @@
-import { keychainItems } from '@dockflow/client/db/keychain-schema';
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, isNotNull, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { keychainItems } from '../db/keychain-schema';
 import { decodeKeychainItemCursor } from '../decode-keychain-item-cursor';
 import { keychainItemKeysetPage } from '../keychain-item-keyset-page';
 import { KEYSET_PAGE_DEFAULT, KEYSET_PAGE_MAX } from '../keyset-list-input';

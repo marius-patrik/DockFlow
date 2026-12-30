@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
+import { validateSettings } from '@dockflow/plugin-preferences/functions/settings-validation';
 import { isCssColor } from '@/lib/color/is-css-color';
 import { NAMED_CSS_COLORS } from '@/lib/color/named-css-colors';
 import { parseCssColor } from '@/lib/color/parse-css-color';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
-import { validateSettings } from '@/lib/settings-validation';
 
 describe('colour format freedom (§A)', () => {
   test('hsl in every syntax and hue unit', () => {

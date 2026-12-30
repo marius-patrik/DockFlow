@@ -1,8 +1,8 @@
-import { workspaceSettings } from '@dockflow/client/db/schema';
+import { workspaceSettings } from '../db/schema';
 import {
   assertReadableSchemaVersion,
   CURRENT_PAYLOAD_SCHEMA_VERSION,
-} from '@dockflow/client/db/schema-version';
+} from '../db/schema-version';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { assertRecordVersionCurrent } from '../assert-record-version-current';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';

@@ -10,14 +10,14 @@ import {
   presentations,
   sheetWorkbooks,
   userSettings,
-} from '../../../packages/client/src/db/schema';
+} from '../../../packages/server/src/db/schema';
 import {
   assertReadableSchemaVersion,
   CURRENT_PAYLOAD_SCHEMA_VERSION,
   PayloadSchemaVersionError,
   readVersionedObjectPayload,
   readVersionedPayload,
-} from '../../../packages/client/src/db/schema-version';
+} from '../../../packages/server/src/db/schema-version';
 
 /**
  * Issue #295 (database-design D4): every jsonb document/payload table

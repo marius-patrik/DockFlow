@@ -1,3 +1,9 @@
+import {
+  isValidActionsName,
+  ORG_BASE_PERMISSIONS,
+  ORG_CREATION_TYPES,
+  ORG_PRIVILEGE_FIELDS,
+} from '@dockflow/lib/github-org-settings';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -9,12 +15,6 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import {
-  isValidActionsName,
-  ORG_BASE_PERMISSIONS,
-  ORG_CREATION_TYPES,
-  ORG_PRIVILEGE_FIELDS,
-} from '@/lib/github-org-settings';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,

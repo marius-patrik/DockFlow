@@ -59,5 +59,6 @@ children's FK columns have uuid counterparts:
   (user_active_host), video_playlists + video_library_items
   (video_playlist_items).
 
-The db-audit ratchet count in PLAN updates as contracts land; it
-stays 33 until the first contract removes a table.
+Each table is one expand slice + one contract slice. The db-audit
+ratchet count in PLAN updates as contracts land; it stays 33 until
+the first contract removes a table.

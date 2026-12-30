@@ -1,11 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  MUTATION_REQUIRED_PACKAGES,
-  MUTATION_TEST_FILES,
-  mutationConfig,
-  mutationDependencyDeclared,
-  mutationTestingStatus,
-} from '../../scripts/mutation-status';
+import { mutationConfig } from '../../scripts/mutation-config';
+import { mutationDependencyDeclared } from '../../scripts/mutation-dependency-declared';
+import { MUTATION_REQUIRED_PACKAGES, MUTATION_TEST_FILES } from '../../scripts/mutation-status';
+import { mutationTestingStatus } from '../../scripts/mutation-testing-status';
 
 const root = new URL('../../../', import.meta.url);
 

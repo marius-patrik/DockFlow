@@ -1,4 +1,3 @@
-import { workspaceMembers } from '@dockflow/client/db/workspace-schema';
 import { planExtensionColors } from '@dockflow/client/lib/vscode-extension-colors';
 import {
   clearIgnoredExtensionUpdate,
@@ -17,6 +16,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { isMachineOwner } from './assistant';
 import { jsonObjectWithinBytes } from './bounded-json';
+import { workspaceMembers } from './db/workspace-schema';
 import { notifyPayload } from './notify-payload';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
 import { protectedProcedure, requireDb, t } from './procedure';

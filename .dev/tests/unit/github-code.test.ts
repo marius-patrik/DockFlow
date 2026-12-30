@@ -9,7 +9,7 @@ import {
   parseDelimited,
   parseNotebook,
   rawFileUrl,
-} from '../../../packages/client/src/lib/github-code';
+} from '@dockflow/lib/github-code';
 
 describe('github code helpers', () => {
   test('language detection by extension and filename', () => {

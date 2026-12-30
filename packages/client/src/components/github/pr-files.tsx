@@ -1,11 +1,3 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { cn } from 'cn';
-import { ChevronDown, ChevronRight, FileDiff, Folder } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   buildDiffTree,
   type DiffLine,
@@ -15,7 +7,15 @@ import {
   splitRows,
   type ViewedState,
   viewedProgress,
-} from '@/lib/github-diff';
+} from '@dockflow/lib/github-diff';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
+import { ChevronDown, ChevronRight, FileDiff, Folder } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from './shared';
 

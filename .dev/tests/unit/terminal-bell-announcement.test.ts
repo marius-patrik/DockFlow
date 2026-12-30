@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { terminalBellAnnouncement } from '../../../packages/client/src/lib/accessibility/terminal-bell-announcement';
+import { terminalBellAnnouncement } from '@dockflow/plugin-terminal/functions/terminal-bell-announcement';
 import { SETTING_DEFAULTS } from '../../../packages/client/src/lib/settings-defaults';
 
 describe('terminal bell live region (UX §8, TODO row 43)', () => {

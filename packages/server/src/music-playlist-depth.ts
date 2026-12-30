@@ -1,4 +1,3 @@
-import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
 import {
   enhanceSuggestions,
   expandAddSelection,
@@ -22,6 +21,7 @@ import { PLAYLIST_SORT_FIELDS } from '@dockflow/plugin-music/functions/music-pla
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicTracks } from './db/schema';
 import { resolvedPlaylistTrackIds } from './music/resolved-playlist-track-ids';
 import { protectedProcedure, requireDb } from './procedure';
 

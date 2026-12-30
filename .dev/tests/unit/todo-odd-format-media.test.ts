@@ -14,7 +14,7 @@ import {
 import { createDocument, openPsd, savePsd } from '../../../packages/server/src/image-core';
 import { exportDocumentFormat } from '../../../packages/server/src/image-formats';
 import { decodeImportSource } from '../../../packages/server/src/image-import';
-import { mutationTestingStatus } from '../../scripts/mutation-status';
+import { mutationTestingStatus } from '../../scripts/mutation-testing-status';
 
 describe('VS Code profiles import/export (row 63)', () => {
   test('Dockflow profile exports native slots + dockflow layers and re-imports', () => {

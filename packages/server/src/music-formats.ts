@@ -9,7 +9,6 @@
 import { createHash } from 'node:crypto';
 import { mkdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { musicTracks } from '@dockflow/client/db/schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   AUDIO_FORMATS,
@@ -26,6 +25,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicTracks } from './db/schema';
 import { runCommand } from './music/run-command';
 import { TRANSCODE_CACHE_DIR } from './music-offline';
 import { protectedProcedure, requireDb } from './procedure';

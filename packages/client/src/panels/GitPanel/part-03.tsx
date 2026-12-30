@@ -1,11 +1,11 @@
 /** Part 3 of 3 — split from ../GitPanel.tsx; entry re-exports all parts. */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { DiffEditor } from '@monaco-editor/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import 'react-diff-view/style/index.css';
 import { useMonacoOptions, useMonacoTheme } from '@dockflow/plugin-code/functions/monaco';
 import { PanelEmpty, PanelError, PanelLoading } from '@/components/PanelStates';

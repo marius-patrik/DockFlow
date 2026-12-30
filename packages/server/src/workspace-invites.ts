@@ -3,7 +3,7 @@ import {
   WORKSPACE_INVITE_ROLES,
   type WorkspaceInviteRole,
   type WorkspaceRole,
-} from '@dockflow/client/db/workspace-schema';
+} from './db/workspace-schema';
 import { workspaceRoleAtLeast } from './workspace-rls';
 
 /**

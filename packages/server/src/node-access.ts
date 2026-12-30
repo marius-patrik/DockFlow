@@ -1,6 +1,6 @@
-import type { NodeShareRole } from '@dockflow/client/db/schema';
-import { nodes } from '@dockflow/client/db/schema';
-import type { WorkspaceRole } from '@dockflow/client/db/workspace-schema';
+import type { NodeShareRole } from './db/schema';
+import { nodes } from './db/schema';
+import type { WorkspaceRole } from './db/workspace-schema';
 import { eq } from 'drizzle-orm';
 import { resolveNodeAccess } from './node-permissions';
 import { effectiveNodeShareRole, shareRoleRank, strongestShareRole } from './node-sharing';

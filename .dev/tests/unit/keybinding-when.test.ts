@@ -124,7 +124,7 @@ describe('when-clause keybinding dispatch', () => {
     const { conflictsFor, handleBinding, registerCommand, setWhenClauseOverrides, whenClauseFor } =
       await import('@/lib/keybindings');
     const { findDuplicateBindings } = await import(
-      '@/lib/keybinding-conflict/find-duplicate-bindings'
+      '@dockflow/plugin-preferences/functions/keybinding-conflict/find-duplicate-bindings'
     );
     const ran: string[] = [];
     const disposers = [

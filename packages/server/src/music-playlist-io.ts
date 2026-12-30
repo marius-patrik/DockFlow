@@ -1,4 +1,3 @@
-import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
 import { exportTrackList } from '@dockflow/plugin-music/functions/music-library';
 import {
   matchPlaylistEntries,
@@ -21,6 +20,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicPlaylists, musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**
@@ -194,8 +194,8 @@ export const musicPlaylistIoProcedures = {
           .values({ userId, name, trackIds, kind: 'manual' })
           .returning();
         created.push({
-          id: row!.id,
-          name: row!.name,
+          id: row?.id,
+          name: row?.name,
           total: playlist.entries.length,
           matchedCount: trackIds.length,
           unmatchedCount: playlist.entries.length - matchedIds.length,

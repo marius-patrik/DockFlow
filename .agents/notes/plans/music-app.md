@@ -426,27 +426,6 @@ server-side audio analysis (loudness, BPM, key, stems). No commercial
 catalogue and no DRM circumvention — parity is in features and polish,
 not in licensed content.
 
-## Current state (audit, 2026-12-27)
-
-- No music/audio code, panel, router, tables, or dependencies exist yet.
-  No `ffmpeg` usage in the repo; binaries live in `~/workspace/tools/`
-  (typst, pandoc, headless Chrome) — ffmpeg would join them.
-- Panels register toolbar/context/keybinding/omnibar contributions;
-  content-only panels with in-panel sidebars are the established shape.
-  Playback must outlive the panel, so the engine is shell-level (like
-  the clipboard manager / MCP UI host), with the panel as one surface.
-- Server: Bun + tRPC + Postgres + websocket; heavy work already runs
-  server-side (pandoc/Typst/pdf, OCCT kernel worker). Binary payloads
-  travel base64 over tRPC today; audio streaming needs HTTP range
-  requests on a dedicated route (see §5), not tRPC.
-- Every `music.*` tRPC procedure becomes an MCP tool automatically
-  (ADR-0028); destructive ops get confirmation gates.
-- Host-access flag exists: server filesystem roots, uploads, downloads,
-  acquisition jobs, and tag write-back are host-gated; registration
-  stays open. Client-device folders are the user's own device: the
-  browser/Tauri permission prompt is the gate, handles never leave the
-  device (see §2.1).
-
 ## 1. Panel + shell contract
 
 - Panel id `music`; pinned app entry, icon, i18n EN/CS/SK, MCP panel

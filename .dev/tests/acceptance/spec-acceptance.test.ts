@@ -11,7 +11,7 @@ import {
   contextBodyBytes,
   isSensitiveContextItem,
   makeContextItem,
-} from '../../../packages/client/src/lib/context-bus-core';
+} from '@dockflow/lib/context-bus-core';
 
 const item = (body: string, path?: string) =>
   makeContextItem({

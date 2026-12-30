@@ -1,5 +1,6 @@
 /** Video panel snapshot, display/audio and control actions (split from ../VideoPanel.tsx). */
 
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useCallback, useEffect } from 'react';
 import { toast } from '@/components/ui/toast';
 import { buildVideoToolbarContributions } from '@/components/video/build-video-toolbar-contributions';
@@ -9,7 +10,6 @@ import type {
 } from '@/components/video/VideoSnapshotSection';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
 import { openPanel } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';

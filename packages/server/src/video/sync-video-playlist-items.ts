@@ -1,7 +1,7 @@
-import { orderKeysForCount } from '@dockflow/client/db/order-key';
-import { videoLibraryItems, videoPlaylistItems } from '@dockflow/client/db/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { orderKeysForCount } from '../db/order-key';
+import { videoLibraryItems, videoPlaylistItems } from '../db/schema';
 
 /**
  * Playlist membership promotion (database.md §3): mirror a video

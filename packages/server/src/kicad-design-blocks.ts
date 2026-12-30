@@ -5,7 +5,6 @@
  * `kicad.designBlocks.*`, auto-MCP.
  */
 
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   alignSchematicToGrid,
   cleanupSchematic,
@@ -18,7 +17,8 @@ import {
   searchDesignBlocks,
   serializeDesignBlockLibrary,
   upsertDesignBlock,
-} from '@dockflow/plugin-pcb/functions/schematic-design-blocks';
+} from '@dockflow/client/lib/kicad/schematic-design-blocks';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

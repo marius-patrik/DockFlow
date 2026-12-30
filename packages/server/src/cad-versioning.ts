@@ -1,4 +1,3 @@
-import { cadDesigns } from '@dockflow/client/db/schema';
 import {
   cadDesignThumbnailSvg,
   normalizeCadDocumentMeta,
@@ -21,6 +20,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
+import { cadDesigns } from './db/schema';
 import { encodeTupleCursor } from './encode-tuple-cursor';
 import { keysetPage } from './keyset-page';
 import { protectedProcedure, requireDb, t } from './procedure';

@@ -14,7 +14,6 @@ import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Board } from '../../functions/board';
 import {
   applyStackupPreset,
   type BoardDesignSetup,
@@ -27,7 +26,8 @@ import {
   STACKUP_PRESETS,
   stackupThicknessMm,
   validateBoardDesignSetup,
-} from '../../functions/board-setup';
+} from '@/lib/kicad/board-setup';
+import type { Board } from '../../functions/board';
 import { BoardAppearanceSection } from './BoardAppearanceSection';
 import { CustomRulesSection } from './CustomRulesSection';
 import { DesignRuleSettingsSection } from './DesignRuleSettingsSection';

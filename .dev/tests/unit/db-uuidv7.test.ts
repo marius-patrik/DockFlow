@@ -2,21 +2,21 @@ import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pgTable, text } from 'drizzle-orm/pg-core';
-import { agentMessages } from '../../../packages/client/src/db/tables/agent-messages';
-import { diagrams } from '../../../packages/client/src/db/tables/diagrams';
-import { videoBookmarks } from '../../../packages/client/src/db/tables/video-bookmarks';
+import { agentMessages } from '../../../packages/server/src/db/tables/agent-messages';
+import { diagrams } from '../../../packages/server/src/db/tables/diagrams';
+import { videoBookmarks } from '../../../packages/server/src/db/tables/video-bookmarks';
 import {
   isUuidv7,
   uuidv7,
   uuidv7ExpandColumn,
   uuidv7PrimaryKey,
   uuidv7TimestampMs,
-} from '../../../packages/client/src/db/uuidv7';
+} from '../../../packages/server/src/db/uuidv7';
 import {
   UUIDV7_EXPAND_TABLES,
   uuidv7ExpandConvergenceStatements,
   uuidv7ExpandSql,
-} from '../../../packages/client/src/db/uuidv7-expand-sql';
+} from '../../../packages/server/src/db/uuidv7-expand-sql';
 import { auditDbSources, LEGACY_SERIAL_TABLES } from '../../scripts/db-audit';
 
 /**
@@ -219,7 +219,7 @@ export const members = pgTable(
   });
 
   test('real schema: 32/32 legacy serial PKs, zero errors', () => {
-    const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
+    const dir = path.resolve(import.meta.dir, '../../../packages/server/src/db');
     const sources = [
       ...readdirSync(dir)
         .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
@@ -434,7 +434,7 @@ describe('serial -> UUIDv7 expand complete (migration 0043)', () => {
   });
 
   test('every legacy table schema carries the expand column + unique index', () => {
-    const dir = path.resolve(import.meta.dir, '../../../packages/client/src/db');
+    const dir = path.resolve(import.meta.dir, '../../../packages/server/src/db');
     const sources = [
       ...readdirSync(dir)
         .filter((f) => f.endsWith('-schema.ts'))
