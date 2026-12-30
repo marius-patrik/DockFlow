@@ -1,4 +1,6 @@
 /** Part 1 of 2 — split from ../cam.ts; entry re-exports all parts. */
+
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type {
   CadCamBounds,
   CadCamGeometry,
@@ -10,7 +12,6 @@ import type {
   CadCamTool,
   CadDesign,
 } from '../../cad-types';
-import { omitUndefined } from '../../omit-undefined';
 
 export const clamp = (v: number, min: number, max: number) =>
   Math.min(max, Math.max(min, Number.isFinite(v) ? v : min));

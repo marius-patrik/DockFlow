@@ -1,4 +1,4 @@
-import { omitUndefined } from './omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import type { SlideShape } from './slide-model';
 
 /** Shape gallery, part 1: lines, rectangles, basic shapes and

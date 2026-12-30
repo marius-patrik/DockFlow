@@ -6,6 +6,7 @@
  * Units are mm. Junk-tolerant: never throws on persisted shapes.
  */
 
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type {
   CadChamferFeature,
   CadChamferMode,
@@ -14,7 +15,6 @@ import type {
   CadFilletMode,
   CadFilletStation,
 } from '../cad-types';
-import type { PartialUndefined } from '../omit-undefined';
 
 export type { CadChamferMode, CadFaceSet, CadFilletMode, CadFilletStation };
 

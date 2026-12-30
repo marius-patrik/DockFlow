@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { Renderer, Program, Mesh, Triangle, RenderTarget, Texture } from 'ogl';
-import { omitUndefined } from '../../lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 
 type SwellPreset = 'swell' | 'tide' | 'storm' | 'signal';
 type Rgba = [number, number, number, number];

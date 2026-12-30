@@ -21,7 +21,7 @@ registerTerminalHost({
     const { data, isPending } = useSession();
     return { data: data ?? null, isPending };
   },
-  translate: (key, options) => i18n.t(key, options),
+  translate: (key, options) => i18n.t(key, options ?? {}),
   activePanelId: () => useAppStore.getState().activePanelId,
   openBrowserTab: (url) => {
     openBrowserTab({ url });

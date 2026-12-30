@@ -27,7 +27,7 @@ export interface TerminalBackgroundTask {
 export interface TerminalHost {
   useSession: () => { data: TerminalSession | null; isPending: boolean };
   translate: (key: string, options?: Record<string, unknown>) => string;
-  activePanelId: () => string;
+  activePanelId: () => string | null;
   openBrowserTab: (url: string) => void;
   openTerminalSession: (options?: {
     direction?: 'right' | 'below' | undefined;

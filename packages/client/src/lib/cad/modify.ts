@@ -6,6 +6,7 @@
  * geometry from the same fields. Units mm/degrees. Junk-tolerant.
  */
 
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import type {
   CadAlignFace,
   CadAlignFeature,
@@ -16,7 +17,6 @@ import type {
   CadMoveFeature,
   CadToolShape,
 } from '../cad-types';
-import type { PartialUndefined } from '../omit-undefined';
 
 export type { CadAlignFace, CadAxis, CadCombineOperation, CadToolShape };
 export type Vec3 = [number, number, number];
