@@ -59,7 +59,7 @@ function scratchUrl(name: string): string {
 
 async function applyMigrations(client: Client, subset: string[]): Promise<void> {
   // Through the real migrator path: transactional migrations commit
-  // whole, non-transactional concurrent-index migrations (0059)
+  // whole, non-transactional concurrent-index migrations (0070)
   // run outside a transaction — a whole-file query would wrap them
   // in an implicit transaction and Postgres would refuse.
   await client.query('create schema if not exists drizzle');
@@ -103,7 +103,7 @@ let emptyClient: Client | undefined;
 try {
   emptyClient = await replay(emptyName, tags);
   const tables = await emptyClient.query(
-    `select count(*)::int as n from information_schema.tables where table_schema = 'public'`,
+    `select count(*)::int as n from information_schema.tables where table_schema in ('app','auth','system')`,
   );
   check(
     `migration chain replays from empty (${tags.length} migrations)`,

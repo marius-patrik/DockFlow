@@ -1,22 +1,14 @@
 import { sql } from 'drizzle-orm';
-import {
-  check,
-  index,
-  jsonb,
-  pgTable,
-  serial,
-  text,
-  timestamp,
-  uniqueIndex,
-} from 'drizzle-orm/pg-core';
+import { check, index, jsonb, serial, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbGinIndex } from '../jsonb-gin-index';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 
-export const musicPlaylists = pgTable(
+export const musicPlaylists = appSchema.table(
   'music_playlists',
   {
     id: serial('id').primaryKey(),

@@ -36,6 +36,13 @@ interface BrowserSidebarProps {
   onRemoveHistory: (id: number) => void;
   onRemoveBookmark: (id: number) => void;
   onRemoveDownload: (id: number) => void;
+  /** Keyset pagination (§22): more history/bookmarks/downloads pages remain. */
+  hasMoreHistory: boolean;
+  onLoadMoreHistory: () => void;
+  hasMoreBookmarks: boolean;
+  onLoadMoreBookmarks: () => void;
+  hasMoreDownloads: boolean;
+  onLoadMoreDownloads: () => void;
   onClearHistory: () => void;
   onClose: () => void;
 }
@@ -112,6 +119,18 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
     </div>
   );
 
+  const loadMore = (onLoadMore: () => void) => (
+    <Button
+      variant="plain"
+      size="none"
+      type="button"
+      className="flex h-7 w-full items-center justify-center rounded-md px-2 text-xs text-(--shell-foreground)/60 hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground)"
+      onClick={onLoadMore}
+    >
+      {t('browser.loadMore', { defaultValue: 'Load more' })}
+    </Button>
+  );
+
   return (
     <PanelSidebar
       id="browser"
@@ -161,18 +180,21 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
           <Skeleton className="m-1 h-24" />
         ) : props.tab === 'history' ? (
           props.history.filter((entry) => matches(entry.title, entry.url)).length > 0 ? (
-            props.history
-              .filter((entry) => matches(entry.title, entry.url))
-              .map((entry) =>
-                row(
-                  `h-${entry.id}`,
-                  entry.title,
-                  entry.url,
-                  entry.faviconUrl,
-                  () => props.onRemoveHistory(entry.id),
-                  t('browser.removeHistoryEntry'),
-                ),
-              )
+            <>
+              {props.history
+                .filter((entry) => matches(entry.title, entry.url))
+                .map((entry) =>
+                  row(
+                    `h-${entry.id}`,
+                    entry.title,
+                    entry.url,
+                    entry.faviconUrl,
+                    () => props.onRemoveHistory(entry.id),
+                    t('browser.removeHistoryEntry'),
+                  ),
+                )}
+              {props.hasMoreHistory ? loadMore(props.onLoadMoreHistory) : null}
+            </>
           ) : (
             <p className="px-2.5 pt-2 text-xs text-(--shell-foreground)/50">
               {t('browser.noHistory')}
@@ -180,19 +202,22 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
           )
         ) : props.tab === 'bookmarks' ? (
           props.bookmarks.filter((entry) => matches(entry.title, entry.url)).length > 0 ? (
-            props.bookmarks
-              .filter((entry) => matches(entry.title, entry.url))
-              .map((entry) =>
-                row(
-                  `b-${entry.id}`,
-                  entry.title,
-                  entry.url,
-                  entry.faviconUrl,
-                  () => props.onRemoveBookmark(entry.id),
-                  t('browser.removeBookmark'),
-                  entry.folder || undefined,
-                ),
-              )
+            <>
+              {props.bookmarks
+                .filter((entry) => matches(entry.title, entry.url))
+                .map((entry) =>
+                  row(
+                    `b-${entry.id}`,
+                    entry.title,
+                    entry.url,
+                    entry.faviconUrl,
+                    () => props.onRemoveBookmark(entry.id),
+                    t('browser.removeBookmark'),
+                    entry.folder || undefined,
+                  ),
+                )}
+              {props.hasMoreBookmarks ? loadMore(props.onLoadMoreBookmarks) : null}
+            </>
           ) : (
             <p className="px-2.5 pt-2 text-xs text-(--shell-foreground)/50">
               {t('browser.noBookmarks')}
@@ -244,21 +269,24 @@ export function BrowserSidebar(props: BrowserSidebarProps) {
             </p>
           )
         ) : props.downloads.length > 0 ? (
-          props.downloads
-            .filter((entry) => matches(entry.filename, entry.url))
-            .map((entry) =>
-              row(
-                `d-${entry.id}`,
-                entry.filename,
-                entry.url,
-                null,
-                () => props.onRemoveDownload(entry.id),
-                t('browser.removeDownload'),
-                entry.sizeBytes != null
-                  ? `${Math.max(1, Math.round(entry.sizeBytes / 1024))} KB`
-                  : entry.status,
-              ),
-            )
+          <>
+            {props.downloads
+              .filter((entry) => matches(entry.filename, entry.url))
+              .map((entry) =>
+                row(
+                  `d-${entry.id}`,
+                  entry.filename,
+                  entry.url,
+                  null,
+                  () => props.onRemoveDownload(entry.id),
+                  t('browser.removeDownload'),
+                  entry.sizeBytes != null
+                    ? `${Math.max(1, Math.round(entry.sizeBytes / 1024))} KB`
+                    : entry.status,
+                ),
+              )}
+            {props.hasMoreDownloads ? loadMore(props.onLoadMoreDownloads) : null}
+          </>
         ) : (
           <p className="px-2.5 pt-2 text-xs text-(--shell-foreground)/50">
             {t('browser.noDownloads')}

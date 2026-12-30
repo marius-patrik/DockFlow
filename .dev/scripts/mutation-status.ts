@@ -1,15 +1,17 @@
 /**
  * Mutation testing status/adapter (autonomy plan: Stryker nightly on
- * critical modules; decision record ADR-0038, proposed).
+ * critical modules; decision record ADR-0038, accepted 2026-12-30).
  *
- * Stryker is a dependency decision for the maintainer and is not
- * installed yet, so this adapter states that plainly (exit 2, no
- * mutation score claimed) and carries the ready-to-use config; once
- * `@stryker-mutator/core` is approved, declared in package.json AND
- * present in node_modules, the same command (`bun run
- * test:mutation`) runs the local binary against the checked-in
- * `stryker.config.json`, which a unit test keeps identical to
- * `mutationConfig()` below. Declared is not installed: the CLI
+ * `@stryker-mutator/core` is a root devDependency and
+ * `bun run test:mutation` runs the local binary against the
+ * checked-in `stryker.config.json`, which a unit test keeps
+ * identical to `mutationConfig()` below. Extra CLI arguments
+ * forward to Stryker (for example
+ * `bun run test:mutation -- --concurrency 12` on a many-core host;
+ * concurrency changes wall time, never the score). If the
+ * dependency is ever removed, the adapter states that plainly
+ * (exit 2, no mutation score claimed). Declared is not installed:
+ * the CLI
  * probes node_modules and fails closed (exit 2) when the package or
  * its local `stryker` bin is missing, and it never falls back to
  * `bun x stryker`, which would fetch an unapproved, unpinned
@@ -22,7 +24,11 @@
  * the server DWG/image-provider validators — each covered by fast
  * targeted unit tests. The command runner reruns the whole test
  * command per mutant and provides no coverage, so the command lists
- * exactly the test files covering the scope, never the full suite.
+ * exactly the test files covering the scope, never the full suite,
+ * and bails on the first failure: a mutant is killed by the first
+ * failing test, so `--bail=1` keeps the exact pass/fail semantics
+ * (pass only when every scoped test passes) at a fraction of the
+ * wall time for killed mutants.
  *
  * The mutation score is reported, never gated: no thresholds, no
  * ratchet, no arbitrary number to reach. Surviving mutants are read
@@ -91,7 +97,7 @@ export function mutationConfig() {
       'packages/server/src/image-ai-provider.ts',
     ],
     testRunner: 'command',
-    commandRunner: { command: `bun test ${MUTATION_TEST_FILES.join(' ')}` },
+    commandRunner: { command: `bun test --bail=1 ${MUTATION_TEST_FILES.join(' ')}` },
     reporters: ['clear-text', 'progress', 'json'],
     jsonReporter: { fileName: 'reports/mutation/mutation.json' },
     coverageAnalysis: 'off',
@@ -140,7 +146,7 @@ export function mutationTestingStatus(packageJson: unknown, probe?: MutationProb
   const installed = state === 'ready' || state === 'declared-unverified';
   const detail =
     state === 'not-declared'
-      ? 'Stryker not installed: dependency approval needed (@stryker-mutator/core, ADR-0038). Config is ready in stryker.config.json; no mutation score is claimed.'
+      ? 'Stryker not installed: @stryker-mutator/core is missing from package.json (ADR-0038). Config is ready in stryker.config.json; no mutation score is claimed.'
       : state === 'declared-not-installed'
         ? `Stryker declared (${declaredVersion}) but not present in node_modules; run bun install --frozen-lockfile. Failing closed: no registry fetch, no mutation score is claimed.`
         : 'Stryker installed; run via bun run test:mutation (heavy-gate it locally).';
@@ -197,7 +203,7 @@ if (import.meta.main) {
     );
     process.exit(2);
   }
-  const proc = Bun.spawnSync([bin, 'run'], {
+  const proc = Bun.spawnSync([bin, 'run', ...process.argv.slice(2)], {
     cwd: root.pathname,
     stdout: 'inherit',
     stderr: 'inherit',

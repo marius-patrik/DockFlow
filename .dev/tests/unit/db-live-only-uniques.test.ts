@@ -40,11 +40,11 @@ describe('live-only partial uniques (§11)', () => {
       for (const index of config.indexes.filter((candidate) => candidate.config.unique)) {
         checked.push(`${getTableName(value as never)}.${index.config.name}`);
         const entry = UNIQUE_INVENTORY.find((candidate) => candidate.name === index.config.name);
-        // Composite parent keys (workspace_id, id) are identity too:
-        // a composite FK must resolve trashed parents, so the key
-        // spans live and trashed rows by design (§19).
+        // Composite parent keys ((workspace_id|node_id), id) are
+        // identity too: a composite FK must resolve trashed parents,
+        // so the key spans live and trashed rows by design (§19).
         const compositeParentKey =
-          entry?.disposition === 'parent-scoped' && entry.columns.join(',') === 'workspace_id,id';
+          entry?.disposition === 'parent-scoped' && entry.columns.at(-1) === 'id';
         if (entry?.disposition === 'global-identity' || compositeParentKey) {
           expect(index.config.where, index.config.name).toBeUndefined();
         } else {
@@ -54,8 +54,10 @@ describe('live-only partial uniques (§11)', () => {
     }
     expect(checked.sort()).toEqual([
       'conversations.conversations_uuid_id_idx',
+      'node_comments.node_comments_node_id_id_idx',
       'nodes.nodes_live_parent_lower_name_idx',
       'nodes.nodes_workspace_id_id_idx',
+      'tags.tags_live_workspace_name_idx',
       'workspaces.workspaces_owner_slug_idx',
       'workspaces.workspaces_personal_owner_idx',
     ]);

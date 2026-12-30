@@ -1,7 +1,8 @@
 import { sql } from 'drizzle-orm';
-import { check, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { check, jsonb, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { recordVersionCheck, recordVersionColumn } from '../record-version';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 
@@ -16,7 +17,7 @@ import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
  * (`packages/server/src/settings-rows.ts`). `workspace_settings` is
  * the shared-workspace-defaults sibling.
  */
-export const userSettings = pgTable(
+export const userSettings = appSchema.table(
   'user_settings',
   {
     userId: text('user_id')

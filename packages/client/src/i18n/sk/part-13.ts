@@ -438,6 +438,7 @@ export default {
     newTab: 'Nová karta',
     noBookmarks: 'Zatiaľ žiadne záložky — uložte stránku do záložiek a objaví sa tu.',
     noDownloads: 'Zatiaľ žiadne sťahovanie — stiahnuté súbory sa objavia tu.',
+    loadMore: 'Načítať ďalšie',
     noHistory: 'Zatiaľ žiadna história — navštívené stránky sa objavia tu.',
     privateDescription:
       'Stránky v súkromnej karte používajú oddelené cookies a neukladajú sa do histórie ani obnovenia relácie.',

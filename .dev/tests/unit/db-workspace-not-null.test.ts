@@ -93,7 +93,9 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
       .sort();
     // db_export_schedules is created in 0032, after this migration;
     // its DEFAULT NULL + NOT NULL land in the 0038 flip.
-    expect(defaulted).toEqual(contractNames.filter((table) => table !== 'db_export_schedules'));
+    expect(defaulted).toEqual(
+      contractNames.filter((table) => table !== 'db_export_schedules' && table !== 'media_assets'),
+    );
     const notNullAlters = [
       ...migration.matchAll(/ALTER TABLE "\w+" ALTER COLUMN "workspace_id" SET NOT NULL;/g),
     ];

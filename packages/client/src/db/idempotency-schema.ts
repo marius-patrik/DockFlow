@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { check, index, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
+import { check, index, jsonb, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 import { jsonbSizeCheck } from './jsonb-size-check';
+import { systemSchema } from './namespaces';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
 import { workspaceIdColumn } from './workspace-id-column';
 
@@ -25,7 +26,7 @@ import { workspaceIdColumn } from './workspace-id-column';
  * completed one so a concurrent duplicate never replays a
  * half-written response.
  */
-export const idempotencyKeys = pgTable(
+export const idempotencyKeys = systemSchema.table(
   'idempotency_keys',
   {
     workspaceId: workspaceIdColumn().notNull(),

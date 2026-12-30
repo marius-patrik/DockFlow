@@ -174,7 +174,13 @@ function checkIdColumn(
           `uuidv7PrimaryKey() from packages/client/src/db/uuidv7.ts; internal ` +
           `append-only tables use bigint identity`,
       );
-    } else if (kind === 'uuid' && !block.includes('uuidv7')) {
+    } else if (
+      kind === 'uuid' &&
+      !block.includes('uuidv7') &&
+      // Subtype PKs FK to nodes.id (UUIDv7) — the id is minted by
+      // the nodes row, never by this table (media_assets, §1).
+      !/\.primaryKey\(\)\s*\.references\(\(\) => nodes\.id/.test(block)
+    ) {
       errors.push(
         `${table}: uuid('${column}') PK must be UUIDv7 via uuidv7PrimaryKey() ` +
           `from packages/client/src/db/uuidv7.ts (defaultRandom() is UUIDv4)`,
@@ -319,9 +325,13 @@ export function auditDbSources(
       );
     }
     // Split into pgTable blocks by export const.
-    const blocks = src.split(/(?=export const \w+ = pgTable\()/);
+    const blocks = src.split(
+      /(?=export const \w+ = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\()/,
+    );
     for (const block of blocks) {
-      const head = block.match(/export const (\w+) = pgTable\(\s*'([^']+)'/);
+      const head = block.match(
+        /export const (\w+) = (?:pgTable|(?:app|auth|system)Schema\s*\.\s*table)\(\s*'([^']+)'/,
+      );
       const table = head?.[2];
       if (!table) continue;
       tableCount++;

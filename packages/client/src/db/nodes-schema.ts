@@ -4,13 +4,13 @@ import {
   check,
   index,
   integer,
-  pgTable,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { appSchema } from './namespaces';
 import { uuidv7PrimaryKey } from './uuidv7';
 import { workspaceIdColumn } from './workspace-id-column';
 
@@ -31,7 +31,7 @@ import { workspaceIdColumn } from './workspace-id-column';
  * only here; hard delete stays an explicit purge). `version` is the
  * optimistic-concurrency counter, starting at 1.
  */
-export const nodes = pgTable(
+export const nodes = appSchema.table(
   'nodes',
   {
     id: uuidv7PrimaryKey(),
@@ -54,7 +54,7 @@ export const nodes = pgTable(
     index('nodes_workspace_idx').on(table.workspaceId, table.ownerId),
     // Composite parent key (database.md §19 shard-readiness): child
     // rows composite-FK on (workspace_id, node_id) at the flip;
-    // created CONCURRENTLY by migration 0059.
+    // created CONCURRENTLY by migration 0070.
     uniqueIndex('nodes_workspace_id_id_idx').on(table.workspaceId, table.id),
     index('nodes_parent_idx').on(table.parentId),
     index('nodes_owner_parent_idx').on(table.ownerId, table.parentId),

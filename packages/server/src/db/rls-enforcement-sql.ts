@@ -79,10 +79,10 @@ do $$
 begin
   if exists (select from pg_roles where rolname = '${names.app}') then
     execute format('grant connect on database %I to ${app}', current_database());
-    grant usage on schema public to ${app};
-    grant select, insert, update, delete on all tables in schema public to ${app};
-    grant usage, select, update on all sequences in schema public to ${app};
-    grant execute on all functions in schema public to ${app};
+    grant usage on schema app, auth, system to ${app};
+    grant select, insert, update, delete on all tables in schema app, auth, system to ${app};
+    grant usage, select, update on all sequences in schema app, auth, system to ${app};
+    grant execute on all functions in schema app, auth, system to ${app};
     if exists (select 1 from pg_namespace where nspname = 'dockflow_private') then
       grant usage on schema dockflow_private to ${app};
       grant execute on all functions in schema dockflow_private to ${app};
@@ -90,13 +90,13 @@ begin
   end if;
   if exists (select from pg_roles where rolname = '${names.migrator}') then
     execute format('grant connect, create on database %I to ${migrator}', current_database());
-    grant usage, create on schema public to ${migrator};
+    grant usage, create on schema app, auth, system to ${migrator};
   end if;
   if exists (select from pg_roles where rolname = '${names.panel}') then
     execute format('grant connect on database %I to ${panel}', current_database());
-    grant usage, create on schema public to ${panel};
-    grant select, insert, update, delete on all tables in schema public to ${panel};
-    grant usage, select, update on all sequences in schema public to ${panel};
+    grant usage on schema app to ${panel};
+    grant select, insert, update, delete on all tables in schema app to ${panel};
+    grant usage, select, update on all sequences in schema app to ${panel};
   end if;
 exception when insufficient_privilege then
   raise notice 'dockflow rls: grants skipped (insufficient privilege); host provisioning required (db:roles)';
@@ -105,21 +105,27 @@ end $$;
 do $$
 begin
   revoke all on all tables in schema public from public;
+  revoke all on all tables in schema app from public;
+  revoke all on all tables in schema auth from public;
+  revoke all on all tables in schema system from public;
   revoke create on schema public from public;
+  revoke create on schema app from public;
+  revoke all on schema auth from public;
+  revoke all on schema system from public;
 exception when insufficient_privilege then
   raise notice 'dockflow rls: public grant revoke skipped (insufficient privilege)';
 end $$;
 
 do $$
 declare
-  t text;
+  t record;
 begin
   if exists (select from pg_roles where rolname = '${names.panel}') then
     for t in
-      select tablename from pg_tables
-       where schemaname = 'public' and tablename = any (array[${internal}])
+      select schemaname, tablename from pg_tables
+       where schemaname in ('app', 'auth', 'system') and tablename = any (array[${internal}])
     loop
-      execute format('revoke all on table public.%I from ${panel}', t);
+      execute format('revoke all on table %I.%I from ${panel}', t.schemaname, t.tablename);
     end loop;
   end if;
 exception when insufficient_privilege then
@@ -129,6 +135,7 @@ end $$;
 do $$
 declare
   creator text;
+  ns text;
 begin
   foreach creator in array array[current_user, '${names.migrator}', '${names.panel}'] loop
     if exists (select from pg_roles where rolname = creator)
@@ -137,22 +144,24 @@ begin
             or case when exists (select from pg_roles where rolname = creator)
                     then pg_has_role(current_user, creator, 'member') else false end) then
       if exists (select from pg_roles where rolname = '${names.app}') then
-        execute format(
-          'alter default privileges for role %I in schema public grant select, insert, update, delete on tables to ${app}',
-          creator);
-        execute format(
-          'alter default privileges for role %I in schema public grant usage, select, update on sequences to ${app}',
-          creator);
-        execute format(
-          'alter default privileges for role %I in schema public grant execute on functions to ${app}',
-          creator);
+        foreach ns in array array['app', 'auth', 'system'] loop
+          execute format(
+            'alter default privileges for role %I in schema %I grant select, insert, update, delete on tables to ${app}',
+            creator, ns);
+          execute format(
+            'alter default privileges for role %I in schema %I grant usage, select, update on sequences to ${app}',
+            creator, ns);
+          execute format(
+            'alter default privileges for role %I in schema %I grant execute on functions to ${app}',
+            creator, ns);
+        end loop;
       end if;
       if exists (select from pg_roles where rolname = '${names.panel}') then
         execute format(
-          'alter default privileges for role %I in schema public grant select, insert, update, delete on tables to ${panel}',
+          'alter default privileges for role %I in schema app grant select, insert, update, delete on tables to ${panel}',
           creator);
         execute format(
-          'alter default privileges for role %I in schema public grant usage, select, update on sequences to ${panel}',
+          'alter default privileges for role %I in schema app grant usage, select, update on sequences to ${panel}',
           creator);
       end if;
     end if;
@@ -176,46 +185,46 @@ end $$;
 
 do $$
 begin
-  if exists (select from pg_tables where schemaname = 'public' and tablename = 'workspaces')
-     and exists (select from pg_tables where schemaname = 'public' and tablename = 'workspace_members')
-     and exists (select from pg_tables where schemaname = 'public' and tablename = 'workspace_invites') then
-    drop policy if exists workspaces_owner_all on public.workspaces;
-    create policy workspaces_owner_all on public.workspaces as permissive for all to public
+  if exists (select from pg_tables where schemaname = 'app' and tablename = 'workspaces')
+     and exists (select from pg_tables where schemaname = 'app' and tablename = 'workspace_members')
+     and exists (select from pg_tables where schemaname = 'app' and tablename = 'workspace_invites') then
+    drop policy if exists workspaces_owner_all on app.workspaces;
+    create policy workspaces_owner_all on app.workspaces as permissive for all to public
       using (owner_id = nullif(current_setting('app.user_id', true), ''))
       with check (owner_id = nullif(current_setting('app.user_id', true), ''));
-    drop policy if exists workspaces_owner_transfer on public.workspaces;
-    create policy workspaces_owner_transfer on public.workspaces as permissive for update to public
+    drop policy if exists workspaces_owner_transfer on app.workspaces;
+    create policy workspaces_owner_transfer on app.workspaces as permissive for update to public
       using (owner_id = nullif(current_setting('app.user_id', true), ''))
       with check (dockflow_private.has_workspace_role(id, owner_id, array['owner']));
-    drop policy if exists workspaces_member_select on public.workspaces;
-    create policy workspaces_member_select on public.workspaces as permissive for select to public
+    drop policy if exists workspaces_member_select on app.workspaces;
+    create policy workspaces_member_select on app.workspaces as permissive for select to public
       using (dockflow_private.has_workspace_role(id, nullif(current_setting('app.user_id', true), ''), null));
-    drop policy if exists workspace_members_self_select on public.workspace_members;
-    create policy workspace_members_self_select on public.workspace_members as permissive for select to public
+    drop policy if exists workspace_members_self_select on app.workspace_members;
+    create policy workspace_members_self_select on app.workspace_members as permissive for select to public
       using (user_id = nullif(current_setting('app.user_id', true), ''));
-    drop policy if exists workspace_members_admin_all on public.workspace_members;
-    create policy workspace_members_admin_all on public.workspace_members as permissive for all to public
+    drop policy if exists workspace_members_admin_all on app.workspace_members;
+    create policy workspace_members_admin_all on app.workspace_members as permissive for all to public
       using (dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']))
       with check (dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']));
-    drop policy if exists workspace_members_self_insert on public.workspace_members;
-    create policy workspace_members_self_insert on public.workspace_members as permissive for insert to public
+    drop policy if exists workspace_members_self_insert on app.workspace_members;
+    create policy workspace_members_self_insert on app.workspace_members as permissive for insert to public
       with check (user_id = nullif(current_setting('app.user_id', true), '') and (
-        exists (select 1 from public.workspaces w
+        exists (select 1 from app.workspaces w
                  where w.id = workspace_id and w.owner_id = nullif(current_setting('app.user_id', true), ''))
-        or exists (select 1 from public.workspace_invites i
+        or exists (select 1 from app.workspace_invites i
                     where i.workspace_id = workspace_members.workspace_id
                       and i.accepted_by = nullif(current_setting('app.user_id', true), '')
                       and i.accepted_at is not null)
       ));
-    drop policy if exists workspace_invites_admin_all on public.workspace_invites;
-    create policy workspace_invites_admin_all on public.workspace_invites as permissive for all to public
+    drop policy if exists workspace_invites_admin_all on app.workspace_invites;
+    create policy workspace_invites_admin_all on app.workspace_invites as permissive for all to public
       using (dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']))
       with check (dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']));
-    drop policy if exists workspace_invites_token_select on public.workspace_invites;
-    create policy workspace_invites_token_select on public.workspace_invites as permissive for select to public
+    drop policy if exists workspace_invites_token_select on app.workspace_invites;
+    create policy workspace_invites_token_select on app.workspace_invites as permissive for select to public
       using (token_hash = nullif(current_setting('app.invite_token_hash', true), ''));
-    drop policy if exists workspace_invites_token_claim on public.workspace_invites;
-    create policy workspace_invites_token_claim on public.workspace_invites as permissive for update to public
+    drop policy if exists workspace_invites_token_claim on app.workspace_invites;
+    create policy workspace_invites_token_claim on app.workspace_invites as permissive for update to public
       using (token_hash = nullif(current_setting('app.invite_token_hash', true), ''))
       with check (token_hash = nullif(current_setting('app.invite_token_hash', true), ''));
   end if;
@@ -254,9 +263,9 @@ begin
    where n.nspname = 'dockflow_private' and p.proname = 'has_workspace_role';
   if helper_bypasses then
     foreach t in array array['workspaces', 'workspace_members', 'workspace_invites'] loop
-      if exists (select from pg_tables where schemaname = 'public' and tablename = t) then
-        execute format('alter table public.%I enable row level security', t);
-        execute format('alter table public.%I force row level security', t);
+      if exists (select from pg_tables where schemaname = 'app' and tablename = t) then
+        execute format('alter table app.%I enable row level security', t);
+        execute format('alter table app.%I force row level security', t);
       end if;
     end loop;
   else

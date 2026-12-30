@@ -86,7 +86,7 @@ describe('packaged migrator planning', () => {
     // data migrations error instead of silently updating 0 rows.
     expect(url.searchParams.get('options')).toBe(
       '-c TimeZone=UTC -c application_name=dockflow-migrator ' +
-        '-c lock_timeout=5000 -c row_security=off',
+        '-c search_path=app,auth,system,public,pg_temp -c lock_timeout=5000 -c row_security=off',
     );
     expect(() => migratorConnectionString({})).toThrow('set MIGRATION_DATABASE_URL');
   });

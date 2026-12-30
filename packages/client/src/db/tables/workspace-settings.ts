@@ -1,16 +1,8 @@
 import { sql } from 'drizzle-orm';
-import {
-  check,
-  index,
-  jsonb,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-  uuid,
-} from 'drizzle-orm/pg-core';
+import { check, index, jsonb, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { recordVersionCheck, recordVersionColumn } from '../record-version';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { workspaces } from '../workspace-schema';
@@ -23,7 +15,7 @@ import { workspaces } from '../workspace-schema';
  * `user_settings` row for the same key wins over the workspace
  * default at resolve time (`settings.resolve`).
  */
-export const workspaceSettings = pgTable(
+export const workspaceSettings = appSchema.table(
   'workspace_settings',
   {
     workspaceId: uuid('workspace_id')

@@ -1,6 +1,6 @@
 /**
  * Settings/layouts named-rows transform (database.md §1, PLAN row
- * 20, migration 0057): `user_settings` one blob per user becomes
+ * 20, migration 0068): `user_settings` one blob per user becomes
  * per-key rows `user_settings(user_id, key, value, version)` plus
  * the `workspace_settings` defaults table, and `layouts` one blob
  * per user becomes named rows
@@ -14,7 +14,7 @@
  * (see `settings-rows/settings-version-key.ts`). Layout ids mint as
  * UUIDv7 from `updated_at`, like the serial-PK expand backfill.
  *
- * Applied by migration 0057 for production and by `db:push` before
+ * Applied by migration 0068 for production and by `db:push` before
  * drizzle-kit when the old blob shape is present (the serving host
  * updates schema via push, so this is its migration path; a push
  * diff over live blob rows would otherwise prompt/drop). The
@@ -55,7 +55,7 @@ ALTER TABLE "user_settings_rows" RENAME TO "user_settings";
 --> statement-breakpoint
 ALTER TABLE "user_settings" RENAME CONSTRAINT "user_settings_rows_user_id_key_pk" TO "user_settings_user_id_key_pk";
 --> statement-breakpoint
-ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "auth"."user"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 CREATE TABLE "workspace_settings" (
 \t"workspace_id" uuid NOT NULL,
@@ -72,9 +72,9 @@ CREATE TABLE "workspace_settings" (
 \tCONSTRAINT "workspace_settings_value_size_cap" CHECK ("value" is null or pg_column_size("value") <= 1048576)
 );
 --> statement-breakpoint
-ALTER TABLE "workspace_settings" ADD CONSTRAINT "workspace_settings_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "workspace_settings" ADD CONSTRAINT "workspace_settings_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "app"."workspaces"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
-ALTER TABLE "workspace_settings" ADD CONSTRAINT "workspace_settings_updated_by_user_id_fk" FOREIGN KEY ("updated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "workspace_settings" ADD CONSTRAINT "workspace_settings_updated_by_user_id_fk" FOREIGN KEY ("updated_by") REFERENCES "auth"."user"("id") ON DELETE set null ON UPDATE no action;
 --> statement-breakpoint
 CREATE INDEX "workspace_settings_updated_by_idx" ON "workspace_settings" USING btree ("updated_by");
 --> statement-breakpoint
@@ -150,12 +150,12 @@ export const WORKSPACE_SETTINGS_RLS_POLICIES: readonly string[] = [
 export const WORKSPACE_SETTINGS_RLS_SQL = `
 do $$
 begin
-if exists (select from pg_tables where schemaname = 'public' and tablename = 'workspace_settings') then
-  execute 'alter table public.workspace_settings enable row level security';
-  execute 'drop policy if exists workspace_settings_member_select on public.workspace_settings';
-  execute format('create policy workspace_settings_member_select on public.workspace_settings as permissive for select to public using (%s)', $expr$${MEMBER}$expr$);
-  execute 'drop policy if exists workspace_settings_admin_all on public.workspace_settings';
-  execute format('create policy workspace_settings_admin_all on public.workspace_settings as permissive for all to public using (%s) with check (%s)', $expr$${ADMIN}$expr$, $expr$${ADMIN}$expr$);
+if exists (select from pg_tables where schemaname = 'app' and tablename = 'workspace_settings') then
+  execute 'alter table app.workspace_settings enable row level security';
+  execute 'drop policy if exists workspace_settings_member_select on app.workspace_settings';
+  execute format('create policy workspace_settings_member_select on app.workspace_settings as permissive for select to public using (%s)', $expr$${MEMBER}$expr$);
+  execute 'drop policy if exists workspace_settings_admin_all on app.workspace_settings';
+  execute format('create policy workspace_settings_admin_all on app.workspace_settings as permissive for all to public using (%s) with check (%s)', $expr$${ADMIN}$expr$, $expr$${ADMIN}$expr$);
 end if;
 end $$;
 `;

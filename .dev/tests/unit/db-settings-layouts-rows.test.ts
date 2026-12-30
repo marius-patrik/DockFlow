@@ -21,7 +21,7 @@ import { SETTINGS_VERSION_KEY } from '../../../packages/server/src/settings-rows
 
 /**
  * Settings/layouts named rows (database.md §1, PLAN rows 20+21,
- * migration 0057): per-key settings + workspace defaults, named
+ * migration 0068): per-key settings + workspace defaults, named
  * layouts, and the row-21 sharing tables verified already landed
  * (0052) with no duplicate in 0057. Live-Postgres proof (explode,
  * diff write, named-layout uniqueness, workspace RLS) is in
@@ -30,7 +30,7 @@ import { SETTINGS_VERSION_KEY } from '../../../packages/server/src/settings-rows
 
 const root = path.join(import.meta.dir, '..', '..', '..');
 const migration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0057_settings-layouts-named-rows.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0068_settings-layouts-named-rows.sql'),
   'utf8',
 );
 
@@ -128,7 +128,7 @@ describe('per-key settings assembly and diff', () => {
   });
 });
 
-describe('migration 0057 carries transform + RLS verbatim', () => {
+describe('migration 0068 carries transform + RLS verbatim', () => {
   test('transform and workspace-settings RLS ride the migration exactly once', () => {
     expect(migration.split(SETTINGS_LAYOUTS_TRANSFORM_SQL.trim())).toHaveLength(2);
     expect(migration.split(WORKSPACE_SETTINGS_RLS_SQL.trim())).toHaveLength(2);

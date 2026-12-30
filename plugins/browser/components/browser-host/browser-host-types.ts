@@ -76,7 +76,10 @@ export interface BrowserApi {
     clear: NoInputMutation<{ ok: boolean }>;
   };
   bookmarks: {
-    list: NoInputQuery<BrowserBookmark[]>;
+    list: Query<
+      { cursor?: string | undefined; limit?: number | undefined } | undefined,
+      { items: BrowserBookmark[]; nextCursor: string | null }
+    >;
     add: Mutation<
       {
         url: string;

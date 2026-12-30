@@ -39,9 +39,9 @@ import {
 } from '@/lib/cad-types';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { fetchAllCadPages } from '@/lib/fetch-all-cad-pages';
 
-import { useTRPC } from '@/lib/trpc';
+import { fetchAllKeysetItems } from '@/lib/fetch-all-keyset-items';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 import { nextConstraintId } from './CadToolbarContext';
 import { CadViewport } from './CadViewport';
@@ -62,6 +62,7 @@ export function CadPanel() {
   const { i18n } = useTranslation();
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [designId, setDesignId] = useState<number | null>(null);
   const [name, setName] = useState('Untitled design');
@@ -113,14 +114,10 @@ export function CadPanel() {
     }
   }, [solveResult, announce]);
 
+  // Keyset list (§22): walk every page, same query key.
   const list = useQuery({
     queryKey: trpc.cad.list.queryKey(),
-    queryFn: () =>
-      fetchAllCadPages<{ id: number; name: string; updatedAt: string }>((cursor) =>
-        queryClient.fetchQuery(
-          trpc.cad.list.queryOptions({ limit: 50, ...(cursor ? { cursor } : {}) }),
-        ),
-      ),
+    queryFn: () => fetchAllKeysetItems((cursor) => client.cad.list.query({ limit: 500, cursor })),
     enabled: !!session,
   });
   const kernel = useQuery({ ...trpc.cad.kernelStatus.queryOptions(), enabled: !!session });

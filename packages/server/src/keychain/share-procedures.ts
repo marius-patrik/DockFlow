@@ -94,6 +94,15 @@ export const shareProcedures = t.router({
       if (!row) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Share failed' });
       return shareToClient(row);
     }),
+  /**
+   * Keyset-paged in `(created_at, id)` desc (database.md
+   * §22) — the order this list already used. Owner and
+   * optional item filters plus the tuple resume are in the
+   * SQL WHERE before the `limit + 1` probe; expired/revoked
+   * shares stay listed with their computed status, as before.
+   * `shareToClient` redaction is unchanged: no token hash, no
+   * ciphertext in list rows.
+   */
   list: protectedProcedure
     .input(
       z

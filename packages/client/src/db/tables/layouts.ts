@@ -1,7 +1,8 @@
 import { sql } from 'drizzle-orm';
-import { check, index, jsonb, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, index, jsonb, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
+import { appSchema } from '../namespaces';
 import { recordVersionCheck, recordVersionColumn } from '../record-version';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
 import { uuidv7PrimaryKey } from '../uuidv7';
@@ -20,7 +21,7 @@ export const DEFAULT_LAYOUT_NAME = 'Default';
  * account case-insensitively; the shell's default sync reads/writes
  * the `Default` row, preserving the pre-existing get/save contract.
  */
-export const layouts = pgTable(
+export const layouts = appSchema.table(
   'layouts',
   {
     id: uuidv7PrimaryKey(),

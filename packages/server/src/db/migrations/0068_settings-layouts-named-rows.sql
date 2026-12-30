@@ -4,10 +4,17 @@
 -- verbatim from packages/server/src/db/settings-layouts-rows-sql.ts,
 -- which db:push also runs pre-push on the old blob shape. Row 21
 -- node_shares/share_links already landed in 0052 (verified, no
--- duplicate here). RLS enforcement refresh at the end gains
--- workspace_settings in the internal-table revoke list.
+-- duplicate here). Runs after the 0064 namespace move, so the blob
+-- tables live in app and FKs name auth/app; the namespace registry
+-- gain (workspace_settings) and the RLS enforcement refresh ride
+-- verbatim at the end.
 -- data-migration: settings blob explodes to per-key rows with a
 -- sentinel version row; layouts blob becomes the Default named row.
+-- contract: blob columns drop in the same change that ships the
+-- per-key/named-row readers and writers; the API object shape is
+-- unchanged, and db:push runs this transform before the new server
+-- serves, so no running version reads the old shape after it.
+SET search_path = app, auth, system, public, pg_temp;--> statement-breakpoint
 -- contract: blob columns drop in the same change that ships the
 -- per-key/named-row readers and writers; the API object shape is
 -- unchanged, and db:push runs this transform before the new server
@@ -41,7 +48,7 @@ ALTER TABLE "user_settings_rows" RENAME TO "user_settings";
 --> statement-breakpoint
 ALTER TABLE "user_settings" RENAME CONSTRAINT "user_settings_rows_user_id_key_pk" TO "user_settings_user_id_key_pk";
 --> statement-breakpoint
-ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "user_settings" ADD CONSTRAINT "user_settings_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "auth"."user"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
 CREATE TABLE "workspace_settings" (
 	"workspace_id" uuid NOT NULL,
@@ -58,9 +65,9 @@ CREATE TABLE "workspace_settings" (
 	CONSTRAINT "workspace_settings_value_size_cap" CHECK ("value" is null or pg_column_size("value") <= 1048576)
 );
 --> statement-breakpoint
-ALTER TABLE "workspace_settings" ADD CONSTRAINT "workspace_settings_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "public"."workspaces"("id") ON DELETE cascade ON UPDATE no action;
+ALTER TABLE "workspace_settings" ADD CONSTRAINT "workspace_settings_workspace_id_workspaces_id_fk" FOREIGN KEY ("workspace_id") REFERENCES "app"."workspaces"("id") ON DELETE cascade ON UPDATE no action;
 --> statement-breakpoint
-ALTER TABLE "workspace_settings" ADD CONSTRAINT "workspace_settings_updated_by_user_id_fk" FOREIGN KEY ("updated_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;
+ALTER TABLE "workspace_settings" ADD CONSTRAINT "workspace_settings_updated_by_user_id_fk" FOREIGN KEY ("updated_by") REFERENCES "auth"."user"("id") ON DELETE set null ON UPDATE no action;
 --> statement-breakpoint
 CREATE INDEX "workspace_settings_updated_by_idx" ON "workspace_settings" USING btree ("updated_by");
 --> statement-breakpoint
@@ -117,13 +124,78 @@ CREATE UNIQUE INDEX "layouts_user_name_lower_idx" ON "layouts" USING btree ("use
 --> statement-breakpoint
 do $$
 begin
-if exists (select from pg_tables where schemaname = 'public' and tablename = 'workspace_settings') then
-  execute 'alter table public.workspace_settings enable row level security';
-  execute 'drop policy if exists workspace_settings_member_select on public.workspace_settings';
-  execute format('create policy workspace_settings_member_select on public.workspace_settings as permissive for select to public using (%s)', $expr$dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), null) and ((select nullif(current_setting('app.workspace_id', true), '')::uuid) is null or workspace_id = (select nullif(current_setting('app.workspace_id', true), '')::uuid))$expr$);
-  execute 'drop policy if exists workspace_settings_admin_all on public.workspace_settings';
-  execute format('create policy workspace_settings_admin_all on public.workspace_settings as permissive for all to public using (%s) with check (%s)', $expr$dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']) and ((select nullif(current_setting('app.workspace_id', true), '')::uuid) is null or workspace_id = (select nullif(current_setting('app.workspace_id', true), '')::uuid))$expr$, $expr$dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']) and ((select nullif(current_setting('app.workspace_id', true), '')::uuid) is null or workspace_id = (select nullif(current_setting('app.workspace_id', true), '')::uuid))$expr$);
+if exists (select from pg_tables where schemaname = 'app' and tablename = 'workspace_settings') then
+  execute 'alter table app.workspace_settings enable row level security';
+  execute 'drop policy if exists workspace_settings_member_select on app.workspace_settings';
+  execute format('create policy workspace_settings_member_select on app.workspace_settings as permissive for select to public using (%s)', $expr$dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), null) and ((select nullif(current_setting('app.workspace_id', true), '')::uuid) is null or workspace_id = (select nullif(current_setting('app.workspace_id', true), '')::uuid))$expr$);
+  execute 'drop policy if exists workspace_settings_admin_all on app.workspace_settings';
+  execute format('create policy workspace_settings_admin_all on app.workspace_settings as permissive for all to public using (%s) with check (%s)', $expr$dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']) and ((select nullif(current_setting('app.workspace_id', true), '')::uuid) is null or workspace_id = (select nullif(current_setting('app.workspace_id', true), '')::uuid))$expr$, $expr$dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']) and ((select nullif(current_setting('app.workspace_id', true), '')::uuid) is null or workspace_id = (select nullif(current_setting('app.workspace_id', true), '')::uuid))$expr$);
 end if;
+end $$;
+--> statement-breakpoint
+-- Namespace registry refresh (workspace_settings joins app):
+create schema if not exists app;
+create schema if not exists auth;
+create schema if not exists system;
+revoke create on schema public from public;
+revoke create on schema app from public;
+revoke all on schema auth from public;
+revoke all on schema system from public;
+grant usage on schema app to public;
+
+do $$
+declare
+  pair record;
+begin
+  for pair in select * from (values ('account', 'auth'), ('audit_events', 'system'), ('blender_scenes', 'app'), ('blobs', 'app'), ('browser_bookmarks', 'app'), ('browser_downloads', 'app'), ('browser_history', 'app'), ('browser_sessions', 'app'), ('cad_designs', 'app'), ('chat_messages', 'app'), ('clipboard_items', 'app'), ('conversation_participants', 'app'), ('conversations', 'app'), ('db_connections', 'app'), ('db_export_schedules', 'app'), ('diagrams', 'app'), ('doc_snapshots', 'app'), ('doc_updates', 'app'), ('doc_versions', 'app'), ('document_states', 'app'), ('file_versions', 'app'), ('github_connections', 'auth'), ('host_capability_grants', 'app'), ('idempotency_keys', 'system'), ('illustrator_documents', 'app'), ('jobs', 'system'), ('keychain_items', 'app'), ('keychain_shares', 'app'), ('keychain_vaults', 'app'), ('layouts', 'app'), ('mcp_tokens', 'system'), ('media_assets', 'app'), ('media_derivatives', 'app'), ('music_acquisitions', 'app'), ('music_blocks', 'app'), ('music_follows', 'app'), ('music_history', 'app'), ('music_playlist_items', 'app'), ('music_playlists', 'app'), ('music_podcast_bookmarks', 'app'), ('music_podcast_episodes', 'app'), ('music_podcasts', 'app'), ('music_queue', 'app'), ('music_reports', 'app'), ('music_share_comments', 'app'), ('music_share_likes', 'app'), ('music_shares', 'app'), ('music_social_profiles', 'app'), ('music_stations', 'app'), ('music_tracks', 'app'), ('node_comments', 'app'), ('node_shares', 'app'), ('node_tags', 'app'), ('nodes', 'app'), ('oauth_authorization_codes', 'auth'), ('oauth_clients', 'auth'), ('oauth_grants', 'auth'), ('oauth_refresh_tokens', 'auth'), ('outbox_deliveries', 'system'), ('outbox_events', 'system'), ('passkey', 'auth'), ('pdf_annotations', 'app'), ('plugin_scope_state', 'app'), ('presentations', 'app'), ('search_chunks', 'system'), ('service_keys', 'auth'), ('session', 'auth'), ('share_links', 'app'), ('sheet_workbooks', 'app'), ('ssh_hosts', 'app'), ('tags', 'app'), ('two_factor', 'auth'), ('user', 'auth'), ('user_active_host', 'app'), ('user_settings', 'app'), ('verification', 'auth'), ('video_bookmarks', 'app'), ('video_library_items', 'app'), ('video_playlist_items', 'app'), ('video_playlists', 'app'), ('workspace_invites', 'app'), ('workspace_members', 'app'), ('workspace_settings', 'app'), ('workspaces', 'app')) as v(tablename, namespace) loop
+    if exists (select from pg_tables where schemaname = 'public' and tablename = pair.tablename)
+       and not exists (select from pg_tables where schemaname = pair.namespace and tablename = pair.tablename) then
+      execute format('alter table public.%I set schema %I', pair.tablename, pair.namespace);
+    end if;
+  end loop;
+end $$;
+
+do $$
+declare
+  fn record;
+begin
+  for fn in
+    select n.nspname as schema_name, p.proname as function_name,
+           pg_get_function_identity_arguments(p.oid) as args
+      from pg_proc p
+      join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'dockflow_private' or p.proname like 'dockflow_%'
+  loop
+    execute format('alter function %I.%I(%s) set search_path = app, auth, system, public, pg_temp',
+                   fn.schema_name, fn.function_name, fn.args);
+  end loop;
+exception when insufficient_privilege then
+  raise notice 'dockflow namespaces: function search_path skipped (insufficient privilege)';
+end $$;
+
+do $$
+begin
+  if exists (select from pg_roles where rolname = 'dockflow_migrator') then
+    execute 'alter schema app owner to "dockflow_migrator"';
+    execute 'alter schema auth owner to "dockflow_migrator"';
+    execute 'alter schema system owner to "dockflow_migrator"';
+    execute 'grant all on schema app, auth, system to "dockflow_migrator"';
+    execute 'alter role "dockflow_migrator" set search_path = app, auth, system, public, pg_temp';
+  end if;
+  if exists (select from pg_roles where rolname = 'dockflow_app') then
+    execute 'grant usage on schema app, auth, system to "dockflow_app"';
+    execute 'grant select, insert, update, delete on all tables in schema app, auth, system to "dockflow_app"';
+    execute 'grant usage, select on all sequences in schema app, auth, system to "dockflow_app"';
+    execute 'alter role "dockflow_app" set search_path = app, auth, system, public, pg_temp';
+  end if;
+  if exists (select from pg_roles where rolname = 'dockflow_panel') then
+    execute 'grant usage on schema app to "dockflow_panel"';
+    execute 'revoke all on schema auth from "dockflow_panel"';
+    execute 'revoke all on schema system from "dockflow_panel"';
+    execute 'alter role "dockflow_panel" set search_path = app, public, pg_temp';
+  end if;
+exception when insufficient_privilege then
+  raise notice 'dockflow namespaces: role grants skipped (insufficient privilege); host provisioning required (db:roles)';
 end $$;
 --> statement-breakpoint
 -- Canonical RLS enforcement refresh (internal-table revoke list
@@ -162,10 +234,10 @@ do $$
 begin
   if exists (select from pg_roles where rolname = 'dockflow_app') then
     execute format('grant connect on database %I to "dockflow_app"', current_database());
-    grant usage on schema public to "dockflow_app";
-    grant select, insert, update, delete on all tables in schema public to "dockflow_app";
-    grant usage, select, update on all sequences in schema public to "dockflow_app";
-    grant execute on all functions in schema public to "dockflow_app";
+    grant usage on schema app, auth, system to "dockflow_app";
+    grant select, insert, update, delete on all tables in schema app, auth, system to "dockflow_app";
+    grant usage, select, update on all sequences in schema app, auth, system to "dockflow_app";
+    grant execute on all functions in schema app, auth, system to "dockflow_app";
     if exists (select 1 from pg_namespace where nspname = 'dockflow_private') then
       grant usage on schema dockflow_private to "dockflow_app";
       grant execute on all functions in schema dockflow_private to "dockflow_app";
@@ -173,13 +245,13 @@ begin
   end if;
   if exists (select from pg_roles where rolname = 'dockflow_migrator') then
     execute format('grant connect, create on database %I to "dockflow_migrator"', current_database());
-    grant usage, create on schema public to "dockflow_migrator";
+    grant usage, create on schema app, auth, system to "dockflow_migrator";
   end if;
   if exists (select from pg_roles where rolname = 'dockflow_panel') then
     execute format('grant connect on database %I to "dockflow_panel"', current_database());
-    grant usage, create on schema public to "dockflow_panel";
-    grant select, insert, update, delete on all tables in schema public to "dockflow_panel";
-    grant usage, select, update on all sequences in schema public to "dockflow_panel";
+    grant usage on schema app to "dockflow_panel";
+    grant select, insert, update, delete on all tables in schema app to "dockflow_panel";
+    grant usage, select, update on all sequences in schema app to "dockflow_panel";
   end if;
 exception when insufficient_privilege then
   raise notice 'dockflow rls: grants skipped (insufficient privilege); host provisioning required (db:roles)';
@@ -188,21 +260,27 @@ end $$;
 do $$
 begin
   revoke all on all tables in schema public from public;
+  revoke all on all tables in schema app from public;
+  revoke all on all tables in schema auth from public;
+  revoke all on all tables in schema system from public;
   revoke create on schema public from public;
+  revoke create on schema app from public;
+  revoke all on schema auth from public;
+  revoke all on schema system from public;
 exception when insufficient_privilege then
   raise notice 'dockflow rls: public grant revoke skipped (insufficient privilege)';
 end $$;
 
 do $$
 declare
-  t text;
+  t record;
 begin
   if exists (select from pg_roles where rolname = 'dockflow_panel') then
     for t in
-      select tablename from pg_tables
-       where schemaname = 'public' and tablename = any (array['account', 'audit_events', 'blender_scenes', 'browser_bookmarks', 'browser_downloads', 'browser_history', 'browser_sessions', 'cad_designs', 'chat_messages', 'clipboard_items', 'conversation_participants', 'conversations', 'db_connections', 'db_export_schedules', 'diagrams', 'doc_snapshots', 'doc_updates', 'doc_versions', 'document_states', 'github_connections', 'jobs', 'keychain_items', 'keychain_vaults', 'layouts', 'music_acquisitions', 'music_history', 'music_playlists', 'music_podcast_bookmarks', 'music_podcast_episodes', 'music_podcasts', 'music_queue', 'music_stations', 'music_tracks', 'node_shares', 'outbox_deliveries', 'outbox_events', 'pdf_annotations', 'presentations', 'session', 'share_links', 'sheet_workbooks', 'ssh_hosts', 'user', 'user_active_host', 'user_settings', 'verification', 'video_bookmarks', 'video_library_items', 'video_playlists', 'workspace_settings'])
+      select schemaname, tablename from pg_tables
+       where schemaname in ('app', 'auth', 'system') and tablename = any (array['account', 'audit_events', 'blender_scenes', 'browser_bookmarks', 'browser_downloads', 'browser_history', 'browser_sessions', 'cad_designs', 'chat_messages', 'clipboard_items', 'conversation_participants', 'conversations', 'db_connections', 'db_export_schedules', 'diagrams', 'doc_snapshots', 'doc_updates', 'doc_versions', 'document_states', 'github_connections', 'jobs', 'keychain_items', 'keychain_vaults', 'layouts', 'media_assets', 'media_derivatives', 'music_acquisitions', 'music_history', 'music_playlists', 'music_podcast_bookmarks', 'music_podcast_episodes', 'music_podcasts', 'music_queue', 'music_stations', 'music_tracks', 'node_comments', 'node_shares', 'node_tags', 'outbox_deliveries', 'outbox_events', 'pdf_annotations', 'presentations', 'session', 'share_links', 'sheet_workbooks', 'ssh_hosts', 'tags', 'user', 'user_active_host', 'user_settings', 'verification', 'video_bookmarks', 'video_library_items', 'video_playlists', 'workspace_settings'])
     loop
-      execute format('revoke all on table public.%I from "dockflow_panel"', t);
+      execute format('revoke all on table %I.%I from "dockflow_panel"', t.schemaname, t.tablename);
     end loop;
   end if;
 exception when insufficient_privilege then
@@ -212,6 +290,7 @@ end $$;
 do $$
 declare
   creator text;
+  ns text;
 begin
   foreach creator in array array[current_user, 'dockflow_migrator', 'dockflow_panel'] loop
     if exists (select from pg_roles where rolname = creator)
@@ -220,22 +299,24 @@ begin
             or case when exists (select from pg_roles where rolname = creator)
                     then pg_has_role(current_user, creator, 'member') else false end) then
       if exists (select from pg_roles where rolname = 'dockflow_app') then
-        execute format(
-          'alter default privileges for role %I in schema public grant select, insert, update, delete on tables to "dockflow_app"',
-          creator);
-        execute format(
-          'alter default privileges for role %I in schema public grant usage, select, update on sequences to "dockflow_app"',
-          creator);
-        execute format(
-          'alter default privileges for role %I in schema public grant execute on functions to "dockflow_app"',
-          creator);
+        foreach ns in array array['app', 'auth', 'system'] loop
+          execute format(
+            'alter default privileges for role %I in schema %I grant select, insert, update, delete on tables to "dockflow_app"',
+            creator, ns);
+          execute format(
+            'alter default privileges for role %I in schema %I grant usage, select, update on sequences to "dockflow_app"',
+            creator, ns);
+          execute format(
+            'alter default privileges for role %I in schema %I grant execute on functions to "dockflow_app"',
+            creator, ns);
+        end loop;
       end if;
       if exists (select from pg_roles where rolname = 'dockflow_panel') then
         execute format(
-          'alter default privileges for role %I in schema public grant select, insert, update, delete on tables to "dockflow_panel"',
+          'alter default privileges for role %I in schema app grant select, insert, update, delete on tables to "dockflow_panel"',
           creator);
         execute format(
-          'alter default privileges for role %I in schema public grant usage, select, update on sequences to "dockflow_panel"',
+          'alter default privileges for role %I in schema app grant usage, select, update on sequences to "dockflow_panel"',
           creator);
       end if;
     end if;
@@ -259,46 +340,46 @@ end $$;
 
 do $$
 begin
-  if exists (select from pg_tables where schemaname = 'public' and tablename = 'workspaces')
-     and exists (select from pg_tables where schemaname = 'public' and tablename = 'workspace_members')
-     and exists (select from pg_tables where schemaname = 'public' and tablename = 'workspace_invites') then
-    drop policy if exists workspaces_owner_all on public.workspaces;
-    create policy workspaces_owner_all on public.workspaces as permissive for all to public
+  if exists (select from pg_tables where schemaname = 'app' and tablename = 'workspaces')
+     and exists (select from pg_tables where schemaname = 'app' and tablename = 'workspace_members')
+     and exists (select from pg_tables where schemaname = 'app' and tablename = 'workspace_invites') then
+    drop policy if exists workspaces_owner_all on app.workspaces;
+    create policy workspaces_owner_all on app.workspaces as permissive for all to public
       using (owner_id = nullif(current_setting('app.user_id', true), ''))
       with check (owner_id = nullif(current_setting('app.user_id', true), ''));
-    drop policy if exists workspaces_owner_transfer on public.workspaces;
-    create policy workspaces_owner_transfer on public.workspaces as permissive for update to public
+    drop policy if exists workspaces_owner_transfer on app.workspaces;
+    create policy workspaces_owner_transfer on app.workspaces as permissive for update to public
       using (owner_id = nullif(current_setting('app.user_id', true), ''))
       with check (dockflow_private.has_workspace_role(id, owner_id, array['owner']));
-    drop policy if exists workspaces_member_select on public.workspaces;
-    create policy workspaces_member_select on public.workspaces as permissive for select to public
+    drop policy if exists workspaces_member_select on app.workspaces;
+    create policy workspaces_member_select on app.workspaces as permissive for select to public
       using (dockflow_private.has_workspace_role(id, nullif(current_setting('app.user_id', true), ''), null));
-    drop policy if exists workspace_members_self_select on public.workspace_members;
-    create policy workspace_members_self_select on public.workspace_members as permissive for select to public
+    drop policy if exists workspace_members_self_select on app.workspace_members;
+    create policy workspace_members_self_select on app.workspace_members as permissive for select to public
       using (user_id = nullif(current_setting('app.user_id', true), ''));
-    drop policy if exists workspace_members_admin_all on public.workspace_members;
-    create policy workspace_members_admin_all on public.workspace_members as permissive for all to public
+    drop policy if exists workspace_members_admin_all on app.workspace_members;
+    create policy workspace_members_admin_all on app.workspace_members as permissive for all to public
       using (dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']))
       with check (dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']));
-    drop policy if exists workspace_members_self_insert on public.workspace_members;
-    create policy workspace_members_self_insert on public.workspace_members as permissive for insert to public
+    drop policy if exists workspace_members_self_insert on app.workspace_members;
+    create policy workspace_members_self_insert on app.workspace_members as permissive for insert to public
       with check (user_id = nullif(current_setting('app.user_id', true), '') and (
-        exists (select 1 from public.workspaces w
+        exists (select 1 from app.workspaces w
                  where w.id = workspace_id and w.owner_id = nullif(current_setting('app.user_id', true), ''))
-        or exists (select 1 from public.workspace_invites i
+        or exists (select 1 from app.workspace_invites i
                     where i.workspace_id = workspace_members.workspace_id
                       and i.accepted_by = nullif(current_setting('app.user_id', true), '')
                       and i.accepted_at is not null)
       ));
-    drop policy if exists workspace_invites_admin_all on public.workspace_invites;
-    create policy workspace_invites_admin_all on public.workspace_invites as permissive for all to public
+    drop policy if exists workspace_invites_admin_all on app.workspace_invites;
+    create policy workspace_invites_admin_all on app.workspace_invites as permissive for all to public
       using (dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']))
       with check (dockflow_private.has_workspace_role(workspace_id, nullif(current_setting('app.user_id', true), ''), array['owner', 'admin']));
-    drop policy if exists workspace_invites_token_select on public.workspace_invites;
-    create policy workspace_invites_token_select on public.workspace_invites as permissive for select to public
+    drop policy if exists workspace_invites_token_select on app.workspace_invites;
+    create policy workspace_invites_token_select on app.workspace_invites as permissive for select to public
       using (token_hash = nullif(current_setting('app.invite_token_hash', true), ''));
-    drop policy if exists workspace_invites_token_claim on public.workspace_invites;
-    create policy workspace_invites_token_claim on public.workspace_invites as permissive for update to public
+    drop policy if exists workspace_invites_token_claim on app.workspace_invites;
+    create policy workspace_invites_token_claim on app.workspace_invites as permissive for update to public
       using (token_hash = nullif(current_setting('app.invite_token_hash', true), ''))
       with check (token_hash = nullif(current_setting('app.invite_token_hash', true), ''));
   end if;
@@ -337,9 +418,9 @@ begin
    where n.nspname = 'dockflow_private' and p.proname = 'has_workspace_role';
   if helper_bypasses then
     foreach t in array array['workspaces', 'workspace_members', 'workspace_invites'] loop
-      if exists (select from pg_tables where schemaname = 'public' and tablename = t) then
-        execute format('alter table public.%I enable row level security', t);
-        execute format('alter table public.%I force row level security', t);
+      if exists (select from pg_tables where schemaname = 'app' and tablename = t) then
+        execute format('alter table app.%I enable row level security', t);
+        execute format('alter table app.%I force row level security', t);
       end if;
     end loop;
   else
@@ -353,8 +434,8 @@ end $$;
 -- db:push converges the same registry (updated-at-trigger-sql.ts).
 DROP TRIGGER IF EXISTS user_settings_set_updated_at ON "user_settings";
 --> statement-breakpoint
-CREATE TRIGGER user_settings_set_updated_at BEFORE UPDATE ON "user_settings" FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at();
+CREATE TRIGGER user_settings_set_updated_at BEFORE UPDATE ON "user_settings" FOR EACH ROW EXECUTE FUNCTION public.dockflow_set_updated_at();
 --> statement-breakpoint
 DROP TRIGGER IF EXISTS workspace_settings_set_updated_at ON "workspace_settings";
 --> statement-breakpoint
-CREATE TRIGGER workspace_settings_set_updated_at BEFORE UPDATE ON "workspace_settings" FOR EACH ROW EXECUTE FUNCTION dockflow_set_updated_at();
+CREATE TRIGGER workspace_settings_set_updated_at BEFORE UPDATE ON "workspace_settings" FOR EACH ROW EXECUTE FUNCTION public.dockflow_set_updated_at();

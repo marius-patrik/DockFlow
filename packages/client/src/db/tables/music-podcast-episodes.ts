@@ -4,20 +4,20 @@ import {
   check,
   index,
   integer,
-  pgTable,
   serial,
   text,
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7ExpandColumn } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 import { musicPodcasts } from './music-podcasts';
 
 /** Podcast episodes (music slice 9): feed snapshot + per-account resume
  *  position and played state; guid dedupes across refreshes. */
-export const musicPodcastEpisodes = pgTable(
+export const musicPodcastEpisodes = appSchema.table(
   'music_podcast_episodes',
   {
     id: serial('id').primaryKey(),

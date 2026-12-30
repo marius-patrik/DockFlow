@@ -88,7 +88,8 @@ export class PostgresDriver implements Driver {
          )
          and not exists (
            select from pg_class c
-            where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+            where c.relnamespace in (select oid from pg_namespace where nspname in ('app','auth','system'))
+              and c.relkind in ('r', 'p')
               and c.relname = any($2)
               and (
                 has_table_privilege($1, c.oid, 'select')
@@ -99,7 +100,7 @@ export class PostgresDriver implements Driver {
          )
          and not exists (
            select from pg_class c
-            where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p')
+            where c.relnamespace = 'app'::regnamespace and c.relkind in ('r', 'p')
               and not (c.relname = any($2))
               and not (
                 has_table_privilege($1, c.oid, 'select')
@@ -128,28 +129,28 @@ export class PostgresDriver implements Driver {
       `alter role ${quotePg(role)} nologin nosuperuser nocreatedb nocreaterole noreplication nobypassrls`,
     );
     await this.q(`grant connect on database ${quotePg(database)} to ${quotePg(role)}`);
-    await this.q(`grant usage, create on schema public to ${quotePg(role)}`);
+    await this.q(`grant usage on schema app to ${quotePg(role)}`);
     await this.q(
-      `grant select, insert, update, delete on all tables in schema public to ${quotePg(role)}`,
+      `grant select, insert, update, delete on all tables in schema app to ${quotePg(role)}`,
     );
+    await this.q(`grant usage, select, update on all sequences in schema app to ${quotePg(role)}`);
     await this.q(
-      `grant usage, select, update on all sequences in schema public to ${quotePg(role)}`,
-    );
-    await this.q(
-      `alter default privileges in schema public
+      `alter default privileges in schema app
          grant select, insert, update, delete on tables to ${quotePg(role)}`,
     );
     await this.q(
-      `alter default privileges in schema public
+      `alter default privileges in schema app
          grant usage, select, update on sequences to ${quotePg(role)}`,
     );
-    const { rows: existing } = await this.q<{ tablename: string }>(
-      `select tablename from pg_tables
-        where schemaname = 'public' and tablename = any($1)`,
+    const { rows: existing } = await this.q<{ schemaname: string; tablename: string }>(
+      `select schemaname, tablename from pg_tables
+        where schemaname in ('app', 'auth', 'system') and tablename = any($1)`,
       [[...internalTables]],
     );
     if (existing.length > 0) {
-      const targets = existing.map((row) => `public.${quotePg(row.tablename)}`).join(', ');
+      const targets = existing
+        .map((row) => `${quotePg(row.schemaname)}.${quotePg(row.tablename)}`)
+        .join(', ');
       await this.q(`revoke all on table ${targets} from ${quotePg(role)}`);
     }
   }

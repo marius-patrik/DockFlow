@@ -1,7 +1,8 @@
 import { sql } from 'drizzle-orm';
-import { check, index, integer, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
+import { check, index, integer, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { blobs } from '../blob-schema';
+import { appSchema } from '../namespaces';
 import { uuidv7PrimaryKey } from '../uuidv7';
 import { workspaceIdColumn } from '../workspace-id-column';
 import { dbConnections } from './db-connections';
@@ -22,7 +23,7 @@ import { dbConnections } from './db-connections';
  * workspace and the registry stamp trigger resolves omissions, like
  * every other contract table.
  */
-export const dbExportSchedules = pgTable(
+export const dbExportSchedules = appSchema.table(
   'db_export_schedules',
   {
     id: uuidv7PrimaryKey(),

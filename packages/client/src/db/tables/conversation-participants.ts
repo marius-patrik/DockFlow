@@ -5,13 +5,13 @@ import {
   check,
   index,
   integer,
-  pgTable,
   primaryKey,
   text,
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
+import { appSchema } from '../namespaces';
 import { workspaces } from '../workspace-schema';
 import { conversations } from './conversations';
 
@@ -30,7 +30,7 @@ import { conversations } from './conversations';
 export const CONVERSATION_PARTICIPANT_ROLES = ['owner', 'member'] as const;
 export type ConversationParticipantRole = (typeof CONVERSATION_PARTICIPANT_ROLES)[number];
 
-export const conversationParticipants = pgTable(
+export const conversationParticipants = appSchema.table(
   'conversation_participants',
   {
     conversationId: integer('conversation_id')

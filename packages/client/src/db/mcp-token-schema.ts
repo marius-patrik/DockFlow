@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, index, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { user } from './auth-schema';
+import { systemSchema } from './namespaces';
 import { oauthGrants } from './oauth-grant-schema';
 import { workspaces } from './workspace-schema';
 
@@ -13,7 +14,7 @@ import { workspaces } from './workspace-schema';
  * (fail-closed). The legacy `DOCKFLOW_MCP_TOKEN` env token remains
  * the operator/owner path.
  */
-export const mcpTokens = pgTable(
+export const mcpTokens = systemSchema.table(
   'mcp_tokens',
   {
     id: text('id').primaryKey(),

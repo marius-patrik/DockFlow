@@ -158,7 +158,7 @@ async function recordAppliedThrough(client: Client, throughTag: string): Promise
     existingHashes: existing.rows.map((row) => row.hash),
   });
   const present = await client.query<{ tablename: string }>(
-    "select tablename from pg_tables where schemaname = 'public'",
+    "select tablename from pg_tables where schemaname in ('app','auth','system','public')",
   );
   const presentTables = new Set(present.rows.map((row) => row.tablename));
   const missing = plan.requiredTables.filter((table) => !presentTables.has(table));

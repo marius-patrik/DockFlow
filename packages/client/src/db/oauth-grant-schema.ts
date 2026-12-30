@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { check, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { check, index, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { authSchema } from './namespaces';
 import { user } from './auth-schema';
 import { uuidv7PrimaryKey } from './uuidv7';
 import { workspaces } from './workspace-schema';
@@ -14,7 +15,7 @@ import { workspaces } from './workspace-schema';
  * filtering, expiry and revocation share the one token path. Only
  * SHA-256 hashes of codes and refresh tokens are stored.
  */
-export const oauthClients = pgTable(
+export const oauthClients = authSchema.table(
   'oauth_clients',
   {
     /** Public client id (`dfclient_…`), issued at registration. */
@@ -30,7 +31,7 @@ export const oauthClients = pgTable(
   ],
 );
 
-export const oauthGrants = pgTable(
+export const oauthGrants = authSchema.table(
   'oauth_grants',
   {
     id: uuidv7PrimaryKey(),
@@ -70,7 +71,7 @@ export const oauthGrants = pgTable(
   ],
 );
 
-export const oauthAuthorizationCodes = pgTable(
+export const oauthAuthorizationCodes = authSchema.table(
   'oauth_authorization_codes',
   {
     id: uuidv7PrimaryKey(),
@@ -107,7 +108,7 @@ export const oauthAuthorizationCodes = pgTable(
   ],
 );
 
-export const oauthRefreshTokens = pgTable(
+export const oauthRefreshTokens = authSchema.table(
   'oauth_refresh_tokens',
   {
     id: uuidv7PrimaryKey(),
