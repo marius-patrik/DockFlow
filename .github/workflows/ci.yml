@@ -22,7 +22,15 @@
 # with required checks Verify, Typecheck, Lint, Format, Dead code
 # and Up to date with base. Full CI therefore runs on every
 # non-draft PR to dev/main — a required check that skips proves
-# nothing. Autoscaling ephemeral runners absorb the parallel jobs.
+# nothing. Autoscaling ephemeral runners absorb the parallel jobs;
+# each host's autoscaler caps concurrency by RAM and spawns only
+# with memory/load headroom (.dev/ops/ci-autoscaler.py), so excess
+# portable jobs queue for a free host instead of thrashing every
+# running job. Portable timeouts are 30m: measured 2026-12-30
+# under multi-run contention, desktop jobs took 11-14m and a VM
+# Verify (static) step 15.5m while Typecheck was killed at its
+# old 15m timeout (PR #1576) — the timeout is a hung-job kill
+# switch above contended duration, not a speed budget.
 name: CI
 
 "on":
@@ -96,7 +104,7 @@ jobs:
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -134,7 +142,7 @@ jobs:
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       DATABASE_URL: postgres://dockflow:dockflow@127.0.0.1:5432/dockflow # test-only CI value
       BETTER_AUTH_SECRET: test-only-ci-throwaway-secret-not-used-anywhere-else
@@ -234,7 +242,7 @@ jobs:
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
-    timeout-minutes: 20
+    timeout-minutes: 30
     # Build + bundle measurement only. The smoke suite this job
     # used to repeat on the runner (Postgres service, document/media
     # tools, db:push) runs in the smoke-container job instead,
@@ -440,7 +448,7 @@ jobs:
     # service jobs (tests, smoke-container, headless) run on
     # elastic hosted runners.
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -456,7 +464,7 @@ jobs:
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -472,7 +480,7 @@ jobs:
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -488,7 +496,7 @@ jobs:
     needs: changes
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ${{ fromJSON(needs.changes.outputs.portable_runner) }}
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
