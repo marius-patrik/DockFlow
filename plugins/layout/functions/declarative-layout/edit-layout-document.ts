@@ -1,5 +1,5 @@
-import { layoutNodeId } from './layout-node-id';
-import type { JsonValue, LayoutDocument, LayoutNode } from './types';
+import { layoutNodeId } from '@dockflow/lib/declarative-layout/layout-node-id';
+import type { JsonValue, LayoutDocument, LayoutNode } from '@dockflow/lib/declarative-layout/types';
 
 /**
  * Edit mode on the declarative tree: pure, immutable operations

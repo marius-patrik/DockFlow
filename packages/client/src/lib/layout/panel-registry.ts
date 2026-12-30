@@ -232,9 +232,9 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     id: 'layout',
     titleKey: 'layoutEditor.title',
     loader: () =>
-      import('@/panels/LayoutEditorPanel').then((module) => ({
-        default: module.LayoutEditorPanel,
-      })),
+      import('@/store/register-shell-host')
+        .then(() => import('@dockflow/plugin-layout/components/LayoutEditorPanel'))
+        .then((module) => ({ default: module.LayoutEditorPanel })),
     loadingLabel: 'Loading layout editor…',
   },
 };
@@ -438,7 +438,10 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   slide: () => import('@/panels/SlidePanel'),
   music: () => import('@/panels/MusicPanel'),
   video: () => import('@/panels/VideoPanel'),
-  layout: () => import('@/panels/LayoutEditorPanel'),
+  layout: () =>
+    import('@/store/register-shell-host').then(
+      () => import('@dockflow/plugin-layout/components/LayoutEditorPanel'),
+    ),
 };
 
 const prefetchedPanels = new Set<PanelId>();

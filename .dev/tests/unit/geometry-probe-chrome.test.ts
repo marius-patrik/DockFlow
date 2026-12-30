@@ -23,7 +23,7 @@ describe('geometry probe measures the padding-owning chrome wrapper', () => {
   });
 
   test('overlay and headless probe prefer the chrome wrapper', () => {
-    expect(read('packages/client/src/components/GeometryProbeOverlay.tsx')).toContain(
+    expect(read('packages/lib/src/components/GeometryProbeOverlay.tsx')).toContain(
       'data-shell-region-chrome="${def.id}"',
     );
     expect(read('.dev/scripts/geometry-probe-headless.ts')).toContain(

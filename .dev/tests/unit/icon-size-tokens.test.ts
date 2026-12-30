@@ -5,7 +5,7 @@ import {
   iconSizeToken,
   iconSizeTokenClass,
 } from '../../../packages/client/src/lib/icon-size-token';
-import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
+import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
 
 const root = path.resolve(import.meta.dir, '../../..');
 const TOKENS = ['--icon-size-sm', '--icon-size', '--icon-size-lg'];
@@ -65,7 +65,7 @@ describe('icon size tokens', () => {
               /--icon-size-(?:sm|lg): calc\(var\(--icon-size\) \* [\d.]+\)/.test(line)) ||
             // Registry defaults carry the same canonical derivation, so
             // the editor shows sm/lg deriving from the base token.
-            (file.startsWith('packages/client/src/lib/theme-registry') &&
+            (file.startsWith('packages/lib/src/theme-registry') &&
               /^\s*'calc\(var\(--icon-size\) \* [\d.]+\)',?$/.test(line));
           if (!derivation) offenders.push(`${file}: ${line.trim()}`);
         }

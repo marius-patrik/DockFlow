@@ -17,7 +17,7 @@ describe('shared highlight/radius tokens', () => {
     expect(css.match(/--omnibar-radius: [^;]+;/g)).toEqual([
       '--omnibar-radius: var(--input-radius);',
     ]);
-    expect(read('packages/client/src/lib/theme-registry/part-02.ts')).toContain(
+    expect(read('packages/lib/src/theme-registry/part-02.ts')).toContain(
       "'omnibar-radius', 'Omnibar radius', 'var(--input-radius)'",
     );
   });
@@ -34,7 +34,7 @@ describe('shared highlight/radius tokens', () => {
       'packages/client/src/components/Omnibar.tsx',
       'packages/client/src/components/CoachMarks.tsx',
       'packages/client/src/components/ConnectionBanner.tsx',
-      'packages/client/src/components/ShellEditPanel.tsx',
+      'plugins/layout/components/ShellEditPanel.tsx',
       'packages/client/src/components/browser/NewTabPage.tsx',
     ]) {
       const source = read(path);

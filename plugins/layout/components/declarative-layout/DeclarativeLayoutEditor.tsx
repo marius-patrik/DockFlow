@@ -1,31 +1,31 @@
-import { useMemo, useState } from 'react';
-import { LayoutNodeView } from '@/components/declarative-layout/LayoutNodeView';
-import { Button } from '@/components/ui/button';
+import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { collectLayoutDiagnostics } from '@/lib/declarative-layout/collect-layout-diagnostics';
+} from '@dockflow/lib/components/ui/select';
+import { parseLayoutDocument } from '@dockflow/lib/declarative-layout/parse-layout-document';
+import type { LayoutDocument } from '@dockflow/lib/declarative-layout/types';
+import {
+  type WholeShellSeeds,
+  wholeShellLayoutDocument,
+} from '@dockflow/lib/declarative-layout/whole-shell-layout-document';
+import { PANEL_IDS } from '@dockflow/lib/panel-ids';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
+import { useMemo, useState } from 'react';
+import { collectLayoutDiagnostics } from '../../functions/declarative-layout/collect-layout-diagnostics';
 import {
   addLayoutElement,
   layoutContainerIds,
   moveLayoutNode,
   removeLayoutNode,
   restoreLayoutNode,
-} from '@/lib/declarative-layout/edit-layout-document';
-import { layoutElementCatalogue } from '@/lib/declarative-layout/layout-element-catalogue';
-import { parseLayoutDocument } from '@/lib/declarative-layout/parse-layout-document';
-import type { LayoutDocument } from '@/lib/declarative-layout/types';
-import {
-  type WholeShellSeeds,
-  wholeShellLayoutDocument,
-} from '@/lib/declarative-layout/whole-shell-layout-document';
-import { PANEL_IDS } from '@/lib/layout/panel-ids';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
-import { useAppStore } from '@/store/app-store';
+} from '../../functions/declarative-layout/edit-layout-document';
+import { layoutElementCatalogue } from '../../functions/declarative-layout/layout-element-catalogue';
+import { LayoutNodeView } from './LayoutNodeView';
 
 /**
  * Declarative layout edit mode: the whole-shell tree rendered by
@@ -67,7 +67,7 @@ function seedsFromSettings(): WholeShellSeeds {
 }
 
 export function DeclarativeLayoutEditor() {
-  const config = useAppStore((state) => state.shellLayout);
+  const config = useShellLayoutConfig();
   const stored = useSetting<unknown>('general.declarativeLayout');
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const [elementToAdd, setElementToAdd] = useState<string>('panel:terminal');

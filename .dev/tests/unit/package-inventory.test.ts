@@ -41,7 +41,7 @@ describe('package inventory classification', () => {
     expect(classifyClientFile('panels/use-kicad-panel-state.ts')).toBe('plugins/pcb');
     expect(classifyClientFile('lib/keychain-crypto/vault.ts')).toBe('plugins/keychain');
     expect(classifyClientFile('lib/theme-var-editor/vars.ts')).toBe('plugins/appearance');
-    expect(classifyClientFile('lib/declarative-layout/tree.ts')).toBe('plugins/layout');
+    expect(classifyClientFile('lib/declarative-layout/tree.ts')).toBe('packages/lib');
     expect(classifyClientFile('components/settings/row.tsx')).toBe('plugins/preferences');
   });
 
@@ -82,9 +82,11 @@ describe('package inventory over the real client tree', () => {
       'packages/lib',
       'packages/server',
       'resourcepacks/dockflow',
-      // diagram is fully extracted into plugins/diagram: no client
-      // file maps to it any more (the first plugin to reach zero).
-      ...PLUGIN_NAMES.filter((name) => name !== 'diagram').map((name) => `plugins/${name}`),
+      // diagram and layout are fully extracted into plugins/: no
+      // client file maps to them any more.
+      ...PLUGIN_NAMES.filter((name) => name !== 'diagram' && name !== 'layout').map(
+        (name) => `plugins/${name}`,
+      ),
     ].sort();
     expect(Object.keys(inventory.counts).sort()).toEqual(expectedTargets);
     for (const target of expectedTargets) {

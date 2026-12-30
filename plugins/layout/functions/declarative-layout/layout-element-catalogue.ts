@@ -1,6 +1,6 @@
-import { SHELL_ELEMENTS } from '../shell-layout';
-import { panelElementId } from './panel-element-id';
-import { WHOLE_SHELL_ELEMENT_IDS } from './whole-shell-layout-document';
+import { panelElementId } from '@dockflow/lib/declarative-layout/panel-element-id';
+import { WHOLE_SHELL_ELEMENT_IDS } from '@dockflow/lib/declarative-layout/whole-shell-layout-document';
+import { SHELL_ELEMENTS } from '@dockflow/lib/shell-layout';
 
 /**
  * The edit-mode catalogue: every element a layout document may

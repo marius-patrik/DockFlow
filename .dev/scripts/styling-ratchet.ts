@@ -24,7 +24,7 @@ const EXCLUDED = [
   'packages/client/src/components/hairline/',
   'packages/client/src/components/react-bits/',
   'packages/client/src/i18n/',
-  'packages/client/src/lib/theme-registry.ts',
+  'packages/lib/src/theme-registry.ts',
   'packages/client/src/lib/theme-var-usage-data.ts',
 ];
 

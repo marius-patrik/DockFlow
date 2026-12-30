@@ -1,13 +1,13 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
-import { layoutNodeId } from '@/lib/declarative-layout/layout-node-id';
-import { layoutNodeStyle } from '@/lib/declarative-layout/layout-node-style';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { layoutNodeId } from '@dockflow/lib/declarative-layout/layout-node-id';
+import { layoutNodeStyle } from '@dockflow/lib/declarative-layout/layout-node-style';
 import {
   type LayoutBindingSources,
   resolveLayoutProps,
-} from '@/lib/declarative-layout/resolve-layout-props';
-import type { LayoutElementNode, LayoutNode } from '@/lib/declarative-layout/types';
-import { whenClauseMatches } from '@/lib/keybinding-when/evaluate-when-clause';
+} from '@dockflow/lib/declarative-layout/resolve-layout-props';
+import type { LayoutElementNode, LayoutNode } from '@dockflow/lib/declarative-layout/types';
+import { whenClauseMatches } from '@dockflow/lib/keybinding-when/evaluate-when-clause';
+import type { CSSProperties, ReactNode } from 'react';
 
 /**
  * Declarative layout renderer: composition is data, this is the

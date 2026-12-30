@@ -322,6 +322,46 @@
       "types": "./src/version-history/*.ts",
       "default": "./src/version-history/*.ts"
     },
+    "./apply-shell-layout": {
+      "types": "./src/apply-shell-layout.ts",
+      "default": "./src/apply-shell-layout.ts"
+    },
+    "./geometry-probe/*": {
+      "types": "./src/geometry-probe/*.ts",
+      "default": "./src/geometry-probe/*.ts"
+    },
+    "./layout-edit-forms": {
+      "types": "./src/layout-edit-forms.ts",
+      "default": "./src/layout-edit-forms.ts"
+    },
+    "./layout-history/*": {
+      "types": "./src/layout-history/*.ts",
+      "default": "./src/layout-history/*.ts"
+    },
+    "./numeric-input/*": {
+      "types": "./src/numeric-input/*.ts",
+      "default": "./src/numeric-input/*.ts"
+    },
+    "./panel-ids": {
+      "types": "./src/panel-ids.ts",
+      "default": "./src/panel-ids.ts"
+    },
+    "./settings-schema": {
+      "types": "./src/settings-schema.ts",
+      "default": "./src/settings-schema.ts"
+    },
+    "./shell-layout-actions": {
+      "types": "./src/shell-layout-actions.ts",
+      "default": "./src/shell-layout-actions.ts"
+    },
+    "./theme-registry": {
+      "types": "./src/theme-registry.ts",
+      "default": "./src/theme-registry.ts"
+    },
+    "./theme-registry/*": {
+      "types": "./src/theme-registry/*.ts",
+      "default": "./src/theme-registry/*.ts"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -340,6 +380,7 @@
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-colorful": "^5.9.0",
+    "react-dom": "^19.3.1",
     "react-i18next": "^18.0.5",
     "react-resizable-panels": "^4.28.1",
     "yaml": "2.9.1"

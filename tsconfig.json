@@ -15,7 +15,9 @@
       "@dockflow/lib/*": ["./packages/lib/src/*"],
       "@dockflow/server/*": ["./packages/server/src/*"],
       "@dockflow/plugin-diagram/functions/*": ["./plugins/diagram/functions/*"],
-      "@dockflow/plugin-diagram/components/*": ["./plugins/diagram/components/*"]
+      "@dockflow/plugin-diagram/components/*": ["./plugins/diagram/components/*"],
+      "@dockflow/plugin-layout/functions/*": ["./plugins/layout/functions/*"],
+      "@dockflow/plugin-layout/components/*": ["./plugins/layout/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,

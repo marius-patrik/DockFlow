@@ -28,6 +28,11 @@ export interface ShellHost {
   setPinnedPanels: (ids: string[]) => void;
   shellLayoutState: () => { config: ShellLayoutConfig; customized: boolean } | null;
   setShellLayout: (config: ShellLayoutConfig, customized: boolean) => void;
+  subscribeShellLayout: (listener: (config: ShellLayoutConfig) => void) => () => void;
+  selectedShellInstance: () => string | null;
+  setSelectedShellInstance: (instanceId: string | null) => void;
+  subscribeSelectedShellInstance: (listener: (instanceId: string | null) => void) => () => void;
+  setShellEditMode: (edit: boolean) => void;
   language: () => string | undefined;
   ensureLanguage: (code: string) => Promise<void> | void;
 }

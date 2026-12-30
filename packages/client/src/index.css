@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "dockview-react/dist/styles/dockview.css";
-/* Registered theme-var defaults, generated from packages/client/src/lib/theme-registry.ts
+/* Registered theme-var defaults, generated from packages/lib/src/theme-registry.ts
    (bun run theme:css). index.css keeps only derived/unregistered vars and
    conditional mode bundles on top of these defaults. */
 @import "./theme-defaults.generated.css";
@@ -21,6 +21,7 @@
 /* Shell components extracted to @dockflow/lib: scan their classes. */
 @source "../../lib/src/components";
 @source "../../../plugins/diagram/components";
+@source "../../../plugins/layout/components";
 
 @custom-variant dark (&:is(.dark *));
 /* shadcn Base UI components style orientation via data-horizontal:/data-vertical:

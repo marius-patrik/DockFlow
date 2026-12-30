@@ -23,7 +23,7 @@ describe('roving tabindex resolution (UX §8)', () => {
 
   test('every custom tablist/menu uses the roving handler with one tab stop', () => {
     for (const file of [
-      'packages/client/src/components/ShellEditPanel.tsx',
+      'plugins/layout/components/ShellEditPanel.tsx',
       'packages/client/src/components/document/DocumentSidebar.tsx',
       'packages/client/src/components/pdf/PdfSidebar.tsx',
       'packages/client/src/components/document/DocumentShapesBar.tsx',

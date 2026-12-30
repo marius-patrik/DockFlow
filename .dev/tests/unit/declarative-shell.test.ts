@@ -3,10 +3,10 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { DeclarativeShell } from '../../../packages/client/src/components/declarative-layout/DeclarativeShell';
 import { parseLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/parse-layout-document';
-import { resolveDeclarativeShell } from '../../../packages/client/src/lib/declarative-layout/resolve-declarative-shell';
-import { shellSurfaceTokens } from '../../../packages/client/src/lib/declarative-layout/shell-surface-tokens';
 import { wholeShellLayoutDocument } from '../../../packages/client/src/lib/declarative-layout/whole-shell-layout-document';
 import { defaultShellLayout } from '../../../packages/client/src/lib/shell-layout';
+import { resolveDeclarativeShell } from '../../../packages/lib/src/declarative-layout/resolve-declarative-shell';
+import { shellSurfaceTokens } from '../../../packages/lib/src/declarative-layout/shell-surface-tokens';
 
 const derived = (seeds = {}) => wholeShellLayoutDocument(defaultShellLayout(), seeds);
 const storedJson = (seeds = {}) => JSON.parse(JSON.stringify(derived(seeds))) as unknown;

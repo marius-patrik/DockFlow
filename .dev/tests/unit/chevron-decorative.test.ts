@@ -21,7 +21,7 @@ describe('placeable chevrons are decorative by default', () => {
     expect(renderer).toContain('pointer-events-none');
   });
   test('inspector defaults to decorative, action still adjustable', () => {
-    const panel = readFileSync('packages/client/src/components/ShellEditPanel.tsx', 'utf8');
+    const panel = readFileSync('plugins/layout/components/ShellEditPanel.tsx', 'utf8');
     expect(panel).toContain("instance.props?.action ?? 'none'");
     expect(panel).toContain('<SelectItem value="none">Decorative</SelectItem>');
     expect(panel).toContain('<SelectItem value="toggle-sidebar">Toggle sidebar</SelectItem>');

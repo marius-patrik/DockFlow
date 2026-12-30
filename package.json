@@ -6,7 +6,8 @@
     "packages/client",
     "packages/lib",
     "packages/server",
-    "plugins/diagram"
+    "plugins/diagram",
+    "plugins/layout"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

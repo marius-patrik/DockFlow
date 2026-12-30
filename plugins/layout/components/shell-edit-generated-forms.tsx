@@ -4,34 +4,35 @@
  * so new entries are editable with no editor code change.
  * Contract: .agents/notes/plans/layout-edit-everything.md
  */
-import { useMemo, useState } from 'react';
-import { RotateCcw } from '@/components/AnimatedIcon';
-import { ColorPicker } from '@/components/ColorPicker';
-import { NumericInput } from '@/components/NumericInput';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+
+import { RotateCcw } from '@dockflow/lib/components/AnimatedIcon';
+import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { Textarea } from '@/components/ui/textarea';
+} from '@dockflow/lib/components/ui/select';
+import { Slider } from '@dockflow/lib/components/ui/slider';
+import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import {
   filterSettingSections,
   generatedFieldControlKind,
   groupThemeVariables,
   isTabThemeVariable,
   tabSettingFields,
-} from '@/lib/layout-edit-forms';
-import { type SettingField, updateSettingsValues, useSetting } from '@/lib/settings';
-import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
-import { parseThemeOverrides, type ThemeVariable, themeValue } from '@/lib/theme';
-import { THEME_VARIABLES } from '@/lib/theme-registry';
-import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/layout-edit-forms';
+import { type SettingField, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
+import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
+import { parseThemeOverrides, type ThemeVariable, themeValue } from '@dockflow/lib/theme';
+import { THEME_VARIABLES } from '@dockflow/lib/theme-registry';
+import { useMemo, useState } from 'react';
 
 /** One settings-schema field as a form control (all field types). */
 function settingFieldControl(
@@ -242,7 +243,7 @@ export function AllSettingsForm() {
 }
 
 function ThemeVariableField({ variable }: { variable: ThemeVariable }) {
-  const mode = useAppStore((state) => state.resolvedTheme);
+  const mode = useResolvedTheme();
   const rawOverrides = useSetting<unknown>('appearance.themeVars');
   const overrides = parseThemeOverrides(rawOverrides);
   const value = themeValue(variable, mode, overrides);

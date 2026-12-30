@@ -1,4 +1,4 @@
-import type { LayoutDocument, LayoutNode } from './types';
+import type { LayoutDocument, LayoutNode } from '@dockflow/lib/declarative-layout/types';
 
 export interface LayoutDiagnostic {
   kind: 'unknown-element' | 'duplicate-id' | 'missing-window-area';

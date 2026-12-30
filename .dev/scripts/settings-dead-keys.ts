@@ -1,6 +1,6 @@
 /**
  * Settings dead-key gate: a key defined in settings.yaml (the canonical
- * schema packages/client/src/lib/settings-schema.ts imports) must be consumed somewhere
+ * schema packages/lib/src/settings-schema.ts imports) must be consumed somewhere
  * in packages/client/src/ or packages/server/src/ — read and acted on — or it is a dead setting: the Settings
  * form renders it, the user changes it, nothing happens.
  *
@@ -48,7 +48,7 @@ export interface SourceFile {
 
 /** Files that define/default/translate/list keys without consuming them. */
 export const NON_CONSUMPTION_FILES: ReadonlySet<string> = new Set([
-  'packages/client/src/lib/settings-schema.ts',
+  'packages/lib/src/settings-schema.ts',
   'packages/lib/src/settings-defaults.ts',
   'packages/client/src/lib/settings-search/setting-synonyms.ts',
   'packages/client/src/lib/help/whats-new.ts',

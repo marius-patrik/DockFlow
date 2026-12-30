@@ -11,16 +11,15 @@ import { readSourceWithParts } from './read-source-with-parts';
 // registry); the registry re-exports it and carries the definitions.
 const registry =
   readSourceWithParts('packages/client/src/lib/layout/panel-registry.ts') +
-  readFileSync('packages/client/src/lib/layout/panel-ids.ts', 'utf8');
+  readFileSync('packages/lib/src/panel-ids.ts', 'utf8');
 const shellLayout = readSourceWithParts('packages/client/src/components/ShellLayout.tsx');
-const editPanel = readSourceWithParts('packages/client/src/components/ShellEditPanel.tsx');
+const editPanel = readSourceWithParts('plugins/layout/components/ShellEditPanel.tsx');
 
 describe('layout editor tab', () => {
   test('registered as a real Dockview panel', () => {
     expect(registry).toContain("  'layout',\n");
     expect(registry).toContain("titleKey: 'layoutEditor.title'");
-    expect(registry).toContain("import('@/panels/LayoutEditorPanel')");
-    expect(registry).toContain("layout: () => import('@/panels/LayoutEditorPanel')");
+    expect(registry).toContain("import('@dockflow/plugin-layout/components/LayoutEditorPanel')");
   });
 
   test('entering edit mode opens it floating, leaving closes it', () => {

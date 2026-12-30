@@ -32,6 +32,7 @@ describe('workspace packages', () => {
       'packages/lib',
       'packages/server',
       'plugins/diagram',
+      'plugins/layout',
     ]);
     const bunfig = readFileSync(join(root, 'bunfig.toml'), 'utf8');
     expect(bunfig).toContain('linker = "isolated"');

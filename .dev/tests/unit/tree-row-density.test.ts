@@ -24,8 +24,6 @@ describe('tree/list row density and alignment', () => {
     const css = read('packages/client/src/index.css');
     expect(css).toContain('height: var(--tree-row-height)');
     expect(css).toContain('justify-content: flex-start');
-    expect(read('packages/client/src/lib/theme-registry/part-02.ts')).toContain(
-      "'tree-row-height'",
-    );
+    expect(read('packages/lib/src/theme-registry/part-02.ts')).toContain("'tree-row-height'");
   });
 });

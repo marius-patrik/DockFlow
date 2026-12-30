@@ -18,20 +18,20 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { measureGeometry } from '../../packages/client/src/lib/geometry-probe/measure-geometry';
-import type {
-  ProbeInput,
-  ProbeMeasurement,
-} from '../../packages/client/src/lib/geometry-probe/probe-types';
-import {
-  type ProbeSummary,
-  summariseMeasurements,
-} from '../../packages/client/src/lib/geometry-probe/summarise-measurements';
 import {
   EMPTY_PROFILE_STATE,
   expandedProfileStack,
   resolveStack,
 } from '../../packages/client/src/lib/theme-stack';
+import { measureGeometry } from '../../packages/lib/src/geometry-probe/measure-geometry';
+import type {
+  ProbeInput,
+  ProbeMeasurement,
+} from '../../packages/lib/src/geometry-probe/probe-types';
+import {
+  type ProbeSummary,
+  summariseMeasurements,
+} from '../../packages/lib/src/geometry-probe/summarise-measurements';
 import { pwtestDir, resolveChromeBin } from './chrome-bin';
 import { E2E_EMAIL, E2E_PASSWORD } from './e2e-account';
 import { profileSeedSettings, VISUAL_PROFILE_IDS } from './visual-regression';

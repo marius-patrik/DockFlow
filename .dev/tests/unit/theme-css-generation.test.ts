@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { ThemeVariable } from '../../../packages/client/src/lib/theme';
-import { THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
+import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
 import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from '../../scripts/generate-theme-css';
 
 const read = (file: string) => readFileSync(path.join(import.meta.dir, '../../..', file), 'utf8');

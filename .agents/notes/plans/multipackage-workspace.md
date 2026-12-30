@@ -25,8 +25,18 @@ version-history + dialog, switcher recents, FormErrorSummary)
 moved into `packages/lib` the same way; session, the server
 diagrams API, open-diagram requests and lazy Monaco reach the
 panel through a diagram-host registry the client registers before
-the panel loads, and the shell host gained resolvedTheme). Issue
-#319.
+the panel loads, and the shell host gained resolvedTheme; layout
+tranche (2026-12-30) moved the layout editor (LayoutEditorPanel +
+ShellEditPanel + generated forms + declarative-layout editor) into
+`plugins/layout` (`@dockflow/plugin-layout`) importing
+`@dockflow/lib/...` directly, with its shell closure (NumericInput,
+GeometryProbeOverlay + geometry-probe, numeric-input, roving
+accessibility, layout-edit-forms, apply-shell-layout,
+shell-layout-actions, settings-schema, theme-registry, panel-ids,
+layout-history, declarative shell resolution) moved into
+`packages/lib` the same way; the shell host gained shell-layout
+config/selection/edit-mode members so the plugin never imports the
+app store). Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

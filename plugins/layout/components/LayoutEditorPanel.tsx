@@ -5,7 +5,7 @@
  * any other tab. Content is ShellEditPanel, rendered inside the
  * provider's DndContext so palette drags reach the shell regions.
  */
-import { ShellEditPanel } from '@/components/ShellEditPanel';
+import { ShellEditPanel } from './ShellEditPanel';
 
 export function LayoutEditorPanel() {
   return <ShellEditPanel />;

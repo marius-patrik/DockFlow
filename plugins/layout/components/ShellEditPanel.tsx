@@ -7,43 +7,48 @@
  * work across regions wherever the tab is docked or floating.
  */
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
-import { ColorPicker } from '@/components/ColorPicker';
-import { DeclarativeLayoutEditor } from '@/components/declarative-layout/DeclarativeLayoutEditor';
-import { GeometryProbeOverlay, type GeometryProbeReading } from '@/components/GeometryProbeOverlay';
-import { NumericInput } from '@/components/NumericInput';
+import { handleRovingKeyDown } from '@dockflow/lib/accessibility/handle-roving-key-down';
+import { applyShellLayout } from '@dockflow/lib/apply-shell-layout';
 import {
-  AllSettingsForm,
-  GeneratedSettingField,
-  TabBarInspector,
-  ThemeVariablesForm,
-} from '@/components/shell-edit-generated-forms';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+  Check,
+  Copy,
+  GripVertical,
+  Plus,
+  RotateCcw,
+  X,
+} from '@dockflow/lib/components/AnimatedIcon';
+import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
+import {
+  GeometryProbeOverlay,
+  type GeometryProbeReading,
+} from '@dockflow/lib/components/GeometryProbeOverlay';
+import { NumericInput } from '@dockflow/lib/components/NumericInput';
+import { Button } from '@dockflow/lib/components/ui/button';
+import { Input } from '@dockflow/lib/components/ui/input';
+import { Label } from '@dockflow/lib/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select';
-import { Slider } from '@/components/ui/slider';
-import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
-import { applyShellLayout } from '@/lib/apply-shell-layout';
+} from '@dockflow/lib/components/ui/select';
+import { Slider } from '@dockflow/lib/components/ui/slider';
 import {
   formatProbeValue,
   summariseMeasurements,
-} from '@/lib/geometry-probe/summarise-measurements';
+} from '@dockflow/lib/geometry-probe/summarise-measurements';
 import {
   matchesSearch,
   SHELL_STYLE_DESCRIPTORS,
   TAB_BAR_SELECTION_ID,
-} from '@/lib/layout-edit-forms';
-import { type SettingField, updateSettingsValues, useSetting } from '@/lib/settings';
-import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
+} from '@dockflow/lib/layout-edit-forms';
+import { type SettingField, updateSettingsValues, useSetting } from '@dockflow/lib/settings';
+import { SETTINGS_SCHEMA } from '@dockflow/lib/settings-schema';
+import { setSelectedShellInstance } from '@dockflow/lib/shell-host/set-selected-shell-instance';
+import { setShellEditMode } from '@dockflow/lib/shell-host/set-shell-edit-mode';
+import { useSelectedShellInstance } from '@dockflow/lib/shell-host/use-selected-shell-instance';
+import { useShellLayoutConfig } from '@dockflow/lib/shell-host/use-shell-layout-config';
 import {
   createShellInstance,
   findShellInstance,
@@ -54,19 +59,27 @@ import {
   type ShellElementInstance,
   type ShellRegionId,
   withShellRegionVisible,
-} from '@/lib/shell-layout';
+} from '@dockflow/lib/shell-layout';
 import {
   addShellElement,
   removeShellElementInstance,
   updateShellInstance,
-} from '@/lib/shell-layout-actions';
-import { useToolbarContributions } from '@/lib/toolbar';
-import { useAppStore } from '@/store/app-store';
+} from '@dockflow/lib/shell-layout-actions';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
+import { Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { DeclarativeLayoutEditor } from './declarative-layout/DeclarativeLayoutEditor';
+import {
+  AllSettingsForm,
+  GeneratedSettingField,
+  TabBarInspector,
+  ThemeVariablesForm,
+} from './shell-edit-generated-forms';
 
 function PaletteItem({ elementId }: { elementId: string }) {
   const def = SHELL_ELEMENT_MAP.get(elementId);
-  const config = useAppStore((state) => state.shellLayout);
-  const selectedId = useAppStore((state) => state.selectedShellInstance);
+  const config = useShellLayoutConfig();
+  const selectedId = useSelectedShellInstance();
   const placed = def && !def.multi && isShellElementPlaced(config, elementId);
   const { attributes, listeners, setNodeRef, isDragging } = useSortable({
     id: `palette:${elementId}`,
@@ -138,8 +151,8 @@ function ElementSettingField({ fieldKey }: { fieldKey: string }) {
 }
 
 function Inspector() {
-  const config = useAppStore((state) => state.shellLayout);
-  const selectedId = useAppStore((state) => state.selectedShellInstance);
+  const config = useShellLayoutConfig();
+  const selectedId = useSelectedShellInstance();
   const found = selectedId ? findShellInstance(config, selectedId) : null;
   if (selectedId === TAB_BAR_SELECTION_ID) return <TabBarInspector />;
   if (!found) {
@@ -213,7 +226,7 @@ function Inspector() {
               list.splice(found.index + 1, 0, copy);
               regions[region] = list;
               applyShellLayout({ ...config, regions });
-              useAppStore.getState().setSelectedShellInstance(copy.instanceId);
+              setSelectedShellInstance(copy.instanceId);
             }}
           >
             <Copy className="size-3.5" />
@@ -429,8 +442,8 @@ function RegionElementRow({
   instance: ShellElementInstance;
   region: ShellRegionId;
 }) {
-  const selectedId = useAppStore((state) => state.selectedShellInstance);
-  const setSelected = useAppStore((state) => state.setSelectedShellInstance);
+  const selectedId = useSelectedShellInstance();
+  const setSelected = setSelectedShellInstance;
   const def = SHELL_ELEMENT_MAP.get(instance.elementId);
   const selected = selectedId === instance.instanceId;
   const { attributes, listeners, setNodeRef, isDragging } = useSortable({
@@ -473,9 +486,9 @@ function RegionElementRow({
 }
 
 function RegionList() {
-  const config = useAppStore((state) => state.shellLayout);
-  const selectedId = useAppStore((state) => state.selectedShellInstance);
-  const setSelected = useAppStore((state) => state.setSelectedShellInstance);
+  const config = useShellLayoutConfig();
+  const selectedId = useSelectedShellInstance();
+  const setSelected = setSelectedShellInstance;
   const hidden = config.hiddenRegions ?? [];
   const toggle = (region: ShellRegionId, show: boolean) => {
     applyShellLayout(withShellRegionVisible(config, region, show));
@@ -643,8 +656,8 @@ function Palette() {
 }
 
 export function ShellEditPanel() {
-  const setEditMode = useAppStore((state) => state.setShellEditMode);
-  const selectedId = useAppStore((state) => state.selectedShellInstance);
+  const setEditMode = setShellEditMode;
+  const selectedId = useSelectedShellInstance();
   const [tab, setTab] = useState<EditTabId>('layout');
   // Selecting the tab bar (clicking it, or its region-list row) opens
   // its inspector tab.
@@ -659,7 +672,7 @@ export function ShellEditPanel() {
         icon: RotateCcw,
         onSelect: () => {
           updateSettingsValues({ 'general.shellLayout': null });
-          useAppStore.getState().setSelectedShellInstance(null);
+          setSelectedShellInstance(null);
         },
       },
       {
@@ -705,7 +718,7 @@ export function ShellEditPanel() {
             onClick={() => {
               setTab(entry.id);
               if (entry.id !== 'tab-bar' && selectedId === TAB_BAR_SELECTION_ID) {
-                useAppStore.getState().setSelectedShellInstance(null);
+                setSelectedShellInstance(null);
               }
             }}
           >

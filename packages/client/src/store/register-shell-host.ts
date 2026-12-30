@@ -27,4 +27,11 @@ registerShellHost({
     return { config: state.shellLayout, customized: state.shellLayoutCustomized };
   },
   setShellLayout: (config, customized) => useAppStore.getState().setShellLayout(config, customized),
+  subscribeShellLayout: (listener) => useAppStore.subscribe((state) => listener(state.shellLayout)),
+  selectedShellInstance: () => useAppStore.getState().selectedShellInstance,
+  setSelectedShellInstance: (instanceId) =>
+    useAppStore.getState().setSelectedShellInstance(instanceId),
+  subscribeSelectedShellInstance: (listener) =>
+    useAppStore.subscribe((state) => listener(state.selectedShellInstance)),
+  setShellEditMode: (edit) => useAppStore.getState().setShellEditMode(edit),
 });
