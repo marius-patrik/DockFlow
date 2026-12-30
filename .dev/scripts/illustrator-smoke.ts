@@ -1001,9 +1001,10 @@ check(
 );
 
 // Slice 7: formats + prepress.
-const { exportDxf, exportEps, importDxf, importEps } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/formats'
-);
+const { exportDxf } = await import('@dockflow/plugin-vector/functions/illustrator/export-dxf');
+const { exportEps } = await import('@dockflow/plugin-vector/functions/illustrator/export-eps');
+const { importDxf } = await import('@dockflow/plugin-vector/functions/illustrator/import-dxf');
+const { importEps } = await import('@dockflow/plugin-vector/functions/illustrator/import-eps');
 const { separations, preflight, planPrintPages, defaultPrintSettings } = await import(
   '@dockflow/plugin-vector/functions/illustrator/prepress'
 );
@@ -1146,11 +1147,15 @@ check(
 );
 
 // Slice 8: trace, perspective, variables, graphs, actions, script.
-const { tracePixels, defaultTraceOptions } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/trace'
+const { tracePixels } = await import('@dockflow/plugin-vector/functions/illustrator/trace-pixels');
+const { defaultTraceOptions } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/default-trace-options'
 );
-const { createGraph, playAction, runScript, captureDataSet } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/automation'
+const { createGraph } = await import('@dockflow/plugin-vector/functions/illustrator/create-graph');
+const { playAction } = await import('@dockflow/plugin-vector/functions/illustrator/play-action');
+const { runScript } = await import('@dockflow/plugin-vector/functions/illustrator/run-script');
+const { captureDataSet } = await import(
+  '@dockflow/plugin-vector/functions/illustrator/capture-data-set'
 );
 const { applyDataSet } = await import(
   '@dockflow/plugin-vector/functions/illustrator/apply-data-set'

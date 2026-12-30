@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { nodes } from './db/schema';
 import { listNodeAncestors } from './list-node-ancestors';
 import type { Db, MoveNodeResult } from './nodes-tree';
@@ -26,7 +26,7 @@ export async function moveNode(
     // same pair serialise instead of deadlocking.
     const lockIds = newParentId === null ? [nodeId] : [nodeId, newParentId].sort();
     const locked = await tx
-      .select({ id: nodes.id, deletedAt: nodes.deletedAt })
+      .select({ id: nodes.id, name: nodes.name, deletedAt: nodes.deletedAt })
       .from(nodes)
       .where(and(inArray(nodes.id, lockIds), eq(nodes.ownerId, ownerId)))
       .orderBy(nodes.id)
@@ -46,6 +46,22 @@ export async function moveNode(
         return { moved: false, reason: 'cycle' } as const;
       }
     }
+    const parentMatch =
+      newParentId === null ? isNull(nodes.parentId) : eq(nodes.parentId, newParentId);
+    const [conflict] = await tx
+      .select({ id: nodes.id })
+      .from(nodes)
+      .where(
+        and(
+          eq(nodes.ownerId, ownerId),
+          parentMatch,
+          ne(nodes.id, nodeId),
+          isNull(nodes.deletedAt),
+          sql`lower(${nodes.name}) = lower(${node.name})`,
+        ),
+      )
+      .limit(1);
+    if (conflict) return { moved: false, reason: 'name-conflict' } as const;
     const [updated] = await tx
       .update(nodes)
       .set({ parentId: newParentId, updatedAt: now, version: sql`${nodes.version} + 1` })

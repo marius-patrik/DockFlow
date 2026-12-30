@@ -823,7 +823,7 @@ check(
 check(
   'slice 25 enterprise hostname wired',
   await readSources([
-    '../../plugins/forge/functions/github-enterprise.ts',
+    '../../packages/lib/src/github-enterprise.ts',
     '../../packages/server/src/github-auth.ts',
     '../../packages/server/src/github/github-client.ts',
     '../../plugins/forge/components/GitHubConnectDialog.tsx',
@@ -843,7 +843,7 @@ check(
 check(
   'slice 26 codespaces + copilot wired',
   await readSources([
-    '../../plugins/forge/functions/github-codespaces-copilot.ts',
+    '../../packages/lib/src/github-codespaces-copilot.ts',
     '../../packages/server/src/github-codespaces.ts',
     '../../packages/server/src/trpc.ts',
     '../../plugins/forge/components/github/codespaces-copilot.tsx',
