@@ -14,11 +14,12 @@ import {
   richBlack,
   scratchQuotaCheck,
   searchPreferences,
+  vectorHyphenation,
+  vectorPluginsFolder,
 } from '@dockflow/plugin-vector/functions/illustrator/preferences';
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
-
 /** Illustrator slice-29 procedures (parity §23 Preferences), auto-MCP. */
 const preferencesInput = jsonObjectWithinBytes(256 * 1024);
 
@@ -72,6 +73,8 @@ export const illustratorPreferencesProcedures = {
             blackDisplay: richBlack(prefs, 'display'),
             blackExport: richBlack(prefs, 'export'),
             quota: scratchQuotaCheck(prefs, input.usedMb ?? 0),
+            hyphenation: vectorHyphenation(prefs, { hyphenate: false, language: 'en' }),
+            pluginsFolder: vectorPluginsFolder(prefs),
             converted: input.convert
               ? convertUnit(input.convert.value, input.convert.from, input.convert.to)
               : null,
