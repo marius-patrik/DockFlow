@@ -24,3 +24,4 @@ export {
   nearestPathPosition,
   setWidthPoints,
 } from './brushes/part-02';
+export { unusedBrushIds } from './unused-brush-ids';

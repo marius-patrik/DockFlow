@@ -3,6 +3,7 @@ import {
   createBrush,
   deleteUnusedBrushes,
   expandBrushStrokes,
+  unusedBrushIds,
 } from '@dockflow/plugin-vector/functions/illustrator/brushes';
 import {
   expandAppearance,
@@ -99,6 +100,12 @@ export const illustratorObjectProcedures = {
         },
       };
     }),
+  /** Select All Unused (§11): brush ids no artwork references. */
+  unusedBrushIds: protectedProcedure
+    .input(z.object({ document: documentInput }))
+    .mutation(async ({ input }) => ({
+      brushIds: unusedBrushIds(normalizeDocument(input.document)),
+    })),
   deleteUnusedBrushes: protectedProcedure
     .input(z.object({ document: documentInput }))
     .mutation(async ({ input }) => ({
