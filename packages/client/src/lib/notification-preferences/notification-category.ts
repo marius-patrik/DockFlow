@@ -1,11 +1,4 @@
-import type { NotificationCategory } from './notification-preferences';
-
-/**
- * Map a toast type to its preference category. Untyped toasts are the
- * plain confirmation style and `loading` is progress, so both count
- * as info; unknown types do too rather than escaping preferences.
- */
-export function notificationCategory(type: string | undefined): NotificationCategory {
-  if (type === 'success' || type === 'warning' || type === 'error') return type;
-  return 'info';
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/notification-preferences/notification-category' in new code. */
+export * from '@dockflow/lib/notification-preferences/notification-category';

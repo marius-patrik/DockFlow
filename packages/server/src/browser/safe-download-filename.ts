@@ -1,4 +1,4 @@
-import { isControlCharacter } from '@dockflow/client/lib/is-control-character';
+import { isControlCharacter } from '@dockflow/lib/is-control-character';
 
 const UNSAFE_FILENAME_CHARS = new Set([...'<>:"|?*']);
 

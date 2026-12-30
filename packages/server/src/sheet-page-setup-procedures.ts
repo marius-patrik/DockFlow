@@ -1,4 +1,7 @@
-import { sheetPaperSizeSchema, sheetWorkbookSchema } from '@dockflow/client/lib/sheet-model';
+import {
+  sheetPaperSizeSchema,
+  sheetWorkbookSchema,
+} from '@dockflow/plugin-sheet/functions/sheet-model';
 import {
   applyMarginPreset,
   copyPageSetup,
@@ -10,7 +13,7 @@ import {
   setPageSetup,
   setPrintArea,
   setPrintTitles,
-} from '@dockflow/client/lib/sheet-page-setup';
+} from '@dockflow/plugin-sheet/functions/sheet-page-setup';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

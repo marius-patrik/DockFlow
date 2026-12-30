@@ -94,7 +94,7 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
     expect(migrationGateFailures(migration)).toEqual([]);
   });
 
-  test('migration 0038 flip passes the migration safety gate', () => {
+  test('migration 0039 flip passes the migration safety gate', () => {
     const flip = readFileSync(
       path.join(root, 'packages/server/src/db/migrations/0039_workspace_id_not_null.sql'),
       'utf8',
@@ -106,7 +106,7 @@ describe('workspace_id NOT NULL flip (row 21)', () => {
     ) as { entries: { idx: number; tag: string }[] };
     const tags = journal.entries.map((entry) => entry.tag);
     expect(tags.indexOf('0039_workspace_id_not_null')).toBe(
-      tags.indexOf('0037_chat-seq-not-null') + 1,
+      tags.indexOf('0037_chat-seq-not-null') + 2,
     );
     expect(journal.entries.map((entry) => entry.idx)).toEqual(
       journal.entries.map((_, index) => index),

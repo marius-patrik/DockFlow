@@ -219,12 +219,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "workspace_id": {
-          "name": "workspace_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
         "delivered_at": {
           "name": "delivered_at",
           "type": "timestamp with time zone",
@@ -234,27 +228,6 @@
         }
       },
       "indexes": {
-        "outbox_deliveries_workspace_idx": {
-          "name": "outbox_deliveries_workspace_idx",
-          "columns": [
-            {
-              "expression": "workspace_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "event_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "outbox_deliveries_consumer_idx": {
           "name": "outbox_deliveries_consumer_idx",
           "columns": [
@@ -285,15 +258,6 @@
           "columnsFrom": ["event_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "outbox_deliveries_workspace_id_workspaces_id_fk": {
-          "name": "outbox_deliveries_workspace_id_workspaces_id_fk",
-          "tableFrom": "outbox_deliveries",
-          "tableTo": "workspaces",
-          "columnsFrom": ["workspace_id"],
-          "columnsTo": ["id"],
-          "onDelete": "set null",
           "onUpdate": "no action"
         }
       },
@@ -2242,21 +2206,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "document_states_user_idx": {
-          "name": "document_states_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -2646,21 +2595,6 @@
         }
       },
       "indexes": {
-        "keychain_items_user_idx": {
-          "name": "keychain_items_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "keychain_items_user_type_idx": {
           "name": "keychain_items_user_type_idx",
           "columns": [
@@ -3832,27 +3766,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "search_chunks_user_entity_idx": {
-          "name": "search_chunks_user_entity_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "entity_type",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -4851,21 +4764,6 @@
           "method": "btree",
           "with": {}
         },
-        "db_export_schedules_user_idx": {
-          "name": "db_export_schedules_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
         "db_export_schedules_connection_idx": {
           "name": "db_export_schedules_connection_idx",
           "columns": [
@@ -5214,21 +5112,6 @@
             }
           ],
           "isUnique": true,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "host_capability_grants_user_idx": {
-          "name": "host_capability_grants_user_idx",
-          "columns": [
-            {
-              "expression": "user_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -10381,21 +10264,6 @@
           "concurrently": false,
           "method": "btree",
           "with": {}
-        },
-        "workspaces_owner_idx": {
-          "name": "workspaces_owner_idx",
-          "columns": [
-            {
-              "expression": "owner_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
         }
       },
       "foreignKeys": {
@@ -11367,6 +11235,6 @@
     "schemas": {},
     "tables": {}
   },
-  "id": "96079848-2422-47f8-a44f-281ac0489624",
+  "id": "24d3fcb1-17fb-469e-a9f7-56959e3d671f",
   "prevId": "e3739e3e-3d2d-5556-b11c-5d965f595159"
 }

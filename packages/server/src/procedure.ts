@@ -77,7 +77,8 @@ export const protectedProcedure = t.procedure
     }
   })
   .use(({ ctx, next }) => {
-    if (!ctx.session) {
+    const session = ctx.session;
+    if (!session) {
       throw new TRPCError({ code: 'UNAUTHORIZED', message: 'Sign in required' });
     }
     // RLS principal (database.md §15): the verified session user is
@@ -87,10 +88,10 @@ export const protectedProcedure = t.procedure
     // statement, so every tenant writer runs under the GUCs with
     // no per-writer wiring. MCP tool calls enter through the same
     // middleware with their actor's session.
-    return runWithRlsContext({ userId: ctx.session.user.id }, () =>
+    return runWithRlsContext({ userId: session.user.id }, () =>
       next({
         ctx: {
-          session: ctx.session,
+          session,
           headers: ctx.headers,
           idempotencyKey: ctx.idempotencyKey,
           requestId: ctx.requestId,

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'bun:test';
+import { calculateWorkbook } from '../../../packages/server/src/sheet-calc';
 import {
   SHEET_FUNCTION_CATALOGUE,
   searchSheetFunctions,
-} from '../../../packages/client/src/lib/sheet-function-catalogue';
-import { blankWorkbook } from '../../../packages/client/src/lib/sheet-model';
-import { calculateWorkbook } from '../../../packages/server/src/sheet-calc';
+} from '../../../plugins/sheet/functions/sheet-function-catalogue';
+import { blankWorkbook } from '../../../plugins/sheet/functions/sheet-model';
 
 function calc(formula: string, cells: Record<string, number | string> = {}) {
   const wb = blankWorkbook('t');

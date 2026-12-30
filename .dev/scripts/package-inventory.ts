@@ -169,7 +169,6 @@ const COMPONENT_NAME_PLUGIN: [string, string][] = [
   ['Host', 'remote'],
   ['Image', 'image'],
   ['LanguageServers', 'preferences'],
-  ['Layout', 'layout'],
   ['Mcp', 'agent'],
   ['Music', 'music'],
   ['Remote', 'remote'],
@@ -216,6 +215,7 @@ const LIB_SEGMENTS = new Set([
   'context-target.ts',
   'contrast',
   'create-prefetch-scheduler.ts',
+  'declarative-layout',
   'dangerous-setting',
   'date-time',
   'dedupe-contribution-actions.ts',
@@ -230,6 +230,7 @@ const LIB_SEGMENTS = new Set([
   'dock-preview',
   'dock-rail',
   'dock-recents',
+  'document-types.ts',
   'drag',
   'feature-reachability',
   'feature-tips',
@@ -256,6 +257,11 @@ const LIB_SEGMENTS = new Set([
   'keybinding-when',
   'keybindings-json',
   'keybindings.ts',
+  'layout',
+  'layout.ts',
+  'layout-direction',
+  'layout-edit-forms.ts',
+  'layout-history',
   'labs',
   'launchpad',
   'locale-text',
@@ -430,6 +436,7 @@ const SHELL_COMPONENT_FILES = new Set([
   'InlineAiAssist.tsx',
   'InviteAcceptDialog.tsx',
   'LanguageMenu.tsx',
+  'LayoutControls.tsx',
   'LocationSwitcher.tsx',
   'MruSwitcher.tsx',
   'MultiStepProgress.tsx',
@@ -526,13 +533,11 @@ function classifyComponent(parts: string[]): PackageTarget {
 }
 
 function classifyLib(segment: string): PackageTarget {
-  // The settings/theme engines live in lib; the Appearance and
-  // layout-editor panels are plugins. Language/icon packs are
-  // resourcepack layers.
+  // The settings/theme/shell-layout engines live in lib; the
+  // Appearance panel is a plugin (the layout editor extracted to
+  // plugins/layout, its remaining client files are lib shims/shell).
+  // Language/icon packs are resourcepack layers.
   if (segment.startsWith('theme-var-editor')) return pluginTarget('appearance');
-  if (segment.startsWith('layout') || segment.startsWith('declarative-layout')) {
-    return pluginTarget('layout');
-  }
   if (segment.startsWith('language-pack') || segment.startsWith('icon-pack')) {
     return 'resourcepacks/dockflow';
   }

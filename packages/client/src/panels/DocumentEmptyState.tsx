@@ -1,11 +1,16 @@
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
+
+import {
+  HoverAnimatedIcon,
+  toolbarAnimatedIcon,
+} from '@dockflow/plugin-document/components/pdf/animated-icon';
+import { bytesToBase64 } from '@dockflow/plugin-document/functions/pdf';
 import { FileTextIcon, FolderOpenIcon, LinkIcon, UploadIcon } from 'lucide-animated';
 import { FilePlus2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { SignInRequired } from '@/components/PanelStates';
-import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
@@ -24,7 +29,6 @@ import {
   templatePreviewBlocks,
 } from '@/lib/document/templates';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { bytesToBase64 } from '@/lib/pdf';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';

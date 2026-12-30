@@ -58,16 +58,16 @@ describe('findConsumedKeys', () => {
   test('definition/defaults/i18n/metadata files do not consume', () => {
     const found = consumed([
       {
-        file: 'packages/client/src/lib/settings-defaults.ts',
+        file: 'packages/lib/src/settings-defaults.ts',
         content: "'video.osdPosition': 'bottom',",
       },
-      { file: 'packages/client/src/lib/settings-schema.ts', content: "'video.osdPosition'" },
+      { file: 'packages/lib/src/settings-schema.ts', content: "'video.osdPosition'" },
       { file: 'packages/client/src/i18n/cs.ts', content: "'video.osdPosition': 'Pozice'," },
       {
         file: 'packages/client/src/lib/settings-search/setting-synonyms.ts',
         content: "'video.osdPosition': 'osd position',",
       },
-      { file: 'packages/client/src/lib/theme-stack.ts', content: "'general.tilingLayout'," },
+      { file: 'packages/lib/src/theme-stack.ts', content: "'general.tilingLayout'," },
       { file: 'packages/client/src/lib/help/whats-new.ts', content: "'video.osdPosition' shipped" },
     ]);
     expect(found.size).toBe(0);
@@ -90,7 +90,7 @@ describe('findConsumedKeys', () => {
   test('last-segment template completion consumes completable keys', () => {
     const found = consumed([
       {
-        file: 'packages/client/src/lib/density/resolve-region-density.ts',
+        file: 'packages/lib/src/density/resolve-region-density.ts',
         content: ['return `appearance.density$', '{region}`;'].join(''),
       },
     ]);
@@ -116,7 +116,7 @@ describe('isNonConsumptionFile', () => {
     expect(
       isNonConsumptionFile('packages/client/src/lib/settings-search/score-setting-match.ts'),
     ).toBe(true);
-    expect(isNonConsumptionFile('packages/client/src/lib/settings.ts')).toBe(false);
+    expect(isNonConsumptionFile('packages/lib/src/settings.ts')).toBe(false);
     expect(isNonConsumptionFile('packages/client/src/panels/SettingsPanel.tsx')).toBe(false);
   });
 });

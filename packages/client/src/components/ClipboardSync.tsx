@@ -6,6 +6,7 @@ import {
   setClipboardAccount,
   setClipboardSyncHandler,
 } from '@/lib/clipboard';
+import { fetchAllClipboardItems } from '@/lib/clipboard/fetch-all-clipboard-items';
 import { useTRPCClient } from '@/lib/trpc';
 
 /** Account sync wiring for clipboard history. Kept separate from the
@@ -55,8 +56,11 @@ export function ClipboardSync() {
     });
     if (loadedFor.current !== userId) {
       loadedFor.current = userId;
-      client.clipboard.list
-        .query({ limit: 500 })
+      // Page through the whole server history (keyset cursor,
+      // database.md §22) so sync is not capped at the first page.
+      fetchAllClipboardItems((cursor) =>
+        client.clipboard.list.query({ limit: 500, ...(cursor ? { cursor } : {}) }),
+      )
         .then((rows) => {
           mergeServerClipboard(
             rows.map((row) => ({

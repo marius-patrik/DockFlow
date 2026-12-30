@@ -1,11 +1,11 @@
-import { formatA1Range } from '@dockflow/client/lib/sheet-a1-range';
+import { formatA1Range } from '@dockflow/plugin-sheet/functions/sheet-a1-range';
 import {
   columnLetters,
   defaultCalculation,
   type SheetWorkbook,
-} from '@dockflow/client/lib/sheet-model';
-import { paperSizeCode, printTitlesRefs } from '@dockflow/client/lib/sheet-page-setup';
-import { themeToXml } from '@dockflow/client/lib/sheet-theme-xml';
+} from '@dockflow/plugin-sheet/functions/sheet-model';
+import { paperSizeCode, printTitlesRefs } from '@dockflow/plugin-sheet/functions/sheet-page-setup';
+import { themeToXml } from '@dockflow/plugin-sheet/functions/sheet-theme-xml';
 import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import { withComputedValues } from '../sheet-calc';

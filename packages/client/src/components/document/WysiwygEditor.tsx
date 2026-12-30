@@ -1,3 +1,4 @@
+import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { Editor } from '@tiptap/react';
 import { BoldIcon, ItalicIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
@@ -18,7 +19,6 @@ import {
   loadAutoCorrectOptions,
   loadUserAutoText,
 } from '@/components/document/document-editing';
-import { toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PageSetup } from '@/lib/document';
 import type { AutoCorrectOptions } from '@/lib/document/autocorrect';

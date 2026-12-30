@@ -1,13 +1,4 @@
-/**
- * Monotonic optimistic-concurrency base: a save base only ever moves
- * forward. A stale query result landing after a successful save must
- * never regress the base, or the next save 409s against our own write.
- */
-export function advanceSaveBase(
-  current: string | undefined,
-  candidate: string | undefined,
-): string | undefined {
-  if (!candidate) return current;
-  if (!current) return candidate;
-  return new Date(candidate).getTime() > new Date(current).getTime() ? candidate : current;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/save-queue/advance-save-base' in new code. */
+export * from '@dockflow/lib/save-queue/advance-save-base';
