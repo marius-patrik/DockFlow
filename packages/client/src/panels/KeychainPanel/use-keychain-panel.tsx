@@ -560,7 +560,11 @@ export function useKeychainPanel() {
   // --- sharing with expiry (row 79) -------------------------------------------
   const refreshShares = useCallback(async () => {
     try {
-      setShares(await client.keychain.shares.list.query());
+      setShares(
+        await fetchAllKeysetPages((cursor) =>
+          client.keychain.shares.list.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+        ),
+      );
     } catch {
       setShares([]);
     }

@@ -18,12 +18,17 @@ import { accountRoleFor, accountsOldestFirst, configuredOwnerEmail } from './ass
 import { writeAuditAndOutbox } from './audit-outbox';
 import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { hasHostAccess } from './host-access';
-import { grantHostCapability, listCapabilityGrants, revokeHostCapability } from './host-capability';
+import {
+  grantHostCapability,
+  listCapabilityGrantsPage,
+  revokeHostCapability,
+} from './host-capability';
 import { enqueueAccountErasure } from './jobs/enqueue-account-erasure';
 import { loadAccountErasureContext } from './load-account-erasure-context';
 import { nodePermissionCache } from './node-permissions';
 import { type AccountTransferPlan, planAccountOwnershipTransfer } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { requireTupleCursor } from './require-keyset-cursor';
 import { userWorkspaceRoot } from './user-workspace-data';
 import { setRlsUserId } from './workspace-rls';
 
@@ -347,10 +352,20 @@ export const adminRouter = t.router({
 
   /** Scoped host capability grants (TODO row 43), owner/admin managed. */
   capabilityGrants: protectedProcedure
-    .input(z.object({ userId: z.string().min(1).max(200) }))
+    .input(
+      z.object({
+        userId: z.string().min(1).max(200),
+        cursor: z.string().min(1).max(512).optional(),
+        limit: z.number().int().min(1).max(200).optional(),
+      }),
+    )
     .query(async ({ ctx, input }) => {
       await requireAdmin(ctx.session.user);
-      return listCapabilityGrants(input.userId);
+      return listCapabilityGrantsPage(
+        input.userId,
+        requireTupleCursor(input.cursor),
+        input.limit ?? 50,
+      );
     }),
 
   grantCapability: protectedProcedure
