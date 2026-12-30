@@ -23,9 +23,9 @@ import {
   selectQualityVariant,
   timestampRecoveryArgs,
 } from '@dockflow/client/lib/video-streaming';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import { fetchUpstream } from './fetch-upstream';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { resolveTool } from './tool-path';
 import { assertStreamUrlAllowed, fetchGuardedText, sanitizeHeaders } from './video-network';
@@ -78,27 +78,33 @@ async function fetchAdvanced(
   rawUrl: string,
   advanced: ReturnType<typeof normalizeAdvancedOpen>,
   init: { method?: string; body?: string; extraHeaders?: Record<string, string> } = {},
-): Promise<Response> {
+): Promise<{ status: number; ok: boolean; headers: Headers; text: string }> {
   const url = await assertStreamUrlAllowed(rawUrl);
-  const options: RequestInit & { proxy?: string } = {
+  const response = await fetchUpstream(url.href, {
     method: init.method ?? 'GET',
-    headers: {
+    headers: Object.entries({
       'user-agent': 'Dockflow/1.0',
       ...sanitizeHeaders(advanced.headers),
       ...(init.extraHeaders ?? {}),
-    },
-    redirect: 'manual',
-    signal: AbortSignal.timeout(20_000),
-    ...(init.body ? { body: init.body } : {}),
-  };
-  // Bun fetch honours a per-request proxy; other runtimes ignore it.
-  if (advanced.proxyUrl) options.proxy = advanced.proxyUrl;
-  return fetch(url, options).catch((cause: unknown) => {
+    }),
+    followRedirects: false,
+    timeoutMs: 20_000,
+    maxBytes: 4 * 1024 * 1024,
+    policy: { allowPrivateNetwork: true, allowLoopback: true },
+    ...(init.body ? { body: new TextEncoder().encode(init.body) } : {}),
+    ...(advanced.proxyUrl ? { proxy: advanced.proxyUrl } : {}),
+  }).catch((cause: unknown) => {
     throw new TRPCError({
       code: 'BAD_GATEWAY',
       message: mapNetworkError(cause instanceof Error ? cause.message : String(cause)).message,
     });
   });
+  return {
+    status: response.status,
+    ok: response.status >= 200 && response.status < 300,
+    headers: new Headers(response.headers),
+    text: new TextDecoder().decode(response.body),
+  };
 }
 
 export interface DigestProbeInput {
@@ -164,16 +170,7 @@ export async function digestProbeUrl(input: DigestProbeInput) {
       authUsed = 'basic';
     }
   }
-  const text = (
-    await response.text().catch((error: unknown) => {
-      ignoreCaughtError(
-        'digest probe url in video streaming',
-        error,
-        'optional status query; the fallback reports unknown',
-      );
-      return '';
-    })
-  ).slice(0, 8192);
+  const text = response.text.slice(0, 8192);
   return {
     status: response.status,
     ok: response.ok,
@@ -384,7 +381,7 @@ export const videoStreamingProcedures = {
           soapaction: '"urn:schemas-upnp-org:service:ContentDirectory:1#Browse"',
         },
       });
-      const body = await response.text();
+      const body = response.text;
       if (!response.ok) {
         throw new TRPCError({
           code: 'BAD_GATEWAY',

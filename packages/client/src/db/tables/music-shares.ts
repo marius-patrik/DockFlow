@@ -9,10 +9,12 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 import { user } from '../auth-schema';
 import { jsonbSizeCheck } from '../jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from '../schema-version';
+import { uuidv7ExpandColumn } from '../uuidv7';
 
 /** Music share links (music slice 17): a snapshot of track/album/
  *  playlist metadata behind an unguessable token. Audio bytes are
@@ -21,6 +23,7 @@ export const musicShares = pgTable(
   'music_shares',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -39,6 +42,7 @@ export const musicShares = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('music_shares_uuid_id_idx').on(table.uuidId),
     index('music_shares_user_created_idx').on(table.userId, table.createdAt),
     index('music_shares_live_idx')
       .on(table.userId, table.createdAt)

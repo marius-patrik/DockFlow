@@ -129,9 +129,10 @@ export const TENANT_AUDIT_CHECKS: TenantAuditCheck[] = [
   ...UNIQUE_INVENTORY.filter(
     (entry) => entry.disposition === 'rekey-workspace' || entry.disposition === 'promote-to-unique',
   ).map(collisionCheck),
-  ...TENANT_FK_INVENTORY.filter((entry) => entry.disposition !== 'blocked-child-no-workspace').map(
-    crossTenantCheck,
-  ),
+  // Every candidate, including system-nullable outbox_deliveries:
+  // `is distinct from` passes system null=null and flags both
+  // tenant-event/null-delivery and system-event/workspace-delivery.
+  ...TENANT_FK_INVENTORY.map(crossTenantCheck),
   ...TENANT_FK_INVENTORY.filter((entry) => entry.disposition === 'missing-fk').map(orphanCheck),
   ...PARENT_MISMATCH_CHECKS,
 ];

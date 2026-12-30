@@ -1,24 +1,66 @@
 import { agentMessages, conversations } from '@dockflow/client/db/schema';
 import { branchTitle } from '@dockflow/client/lib/panel-ux/branch-title';
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq, isNotNull, isNull, lt } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, isNull, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { trashRetentionDaysForUser } from '../file-trash/trash-retention-days-for-user';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { ensureAgentSeq } from './agent-seq';
+import { conversationsKeysetPage } from './conversations-keyset-page';
 import { ownedConversation } from './owned-conversation';
 import { serializeConversation } from './serialize-conversation';
 
 export const conversationsRouter = t.router({
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(conversations)
-      .where(and(eq(conversations.userId, ctx.session.user.id), isNull(conversations.deletedAt)))
-      .orderBy(desc(conversations.updatedAt), desc(conversations.id));
-    return rows.map(serializeConversation);
-  }),
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(500).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (updated_at, id) desc (database.md
+      // §22): no OFFSET, so concurrent updates cannot shift a page.
+      // Malformed cursors fail closed, never restart at page one.
+      const limit = input?.limit ?? 200;
+      let cursor: { updatedAt: Date; id: number } | null = null;
+      if (input?.cursor) {
+        try {
+          const decoded = decodeKeysetCursor(input.cursor);
+          const id = Number(decoded.id);
+          if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid pagination cursor');
+          cursor = { updatedAt: new Date(decoded.createdAt), id };
+        } catch {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+        }
+      }
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(conversations)
+        .where(
+          and(
+            eq(conversations.userId, ctx.session.user.id),
+            isNull(conversations.deletedAt),
+            cursor
+              ? or(
+                  lt(conversations.updatedAt, cursor.updatedAt),
+                  and(
+                    eq(conversations.updatedAt, cursor.updatedAt),
+                    lt(conversations.id, cursor.id),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(conversations.updatedAt), desc(conversations.id))
+        .limit(limit + 1);
+      const page = conversationsKeysetPage(rows, limit);
+      return { items: page.items.map(serializeConversation), nextCursor: page.nextCursor };
+    }),
 
   create: protectedProcedure
     .input(

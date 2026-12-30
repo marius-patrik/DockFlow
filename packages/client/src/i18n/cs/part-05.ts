@@ -66,6 +66,7 @@ export default {
       'Prohledá celou knihovnu na serveru a ukáže čas; opakování do 5 sekund jde z cache.',
     perfSearchRun: 'Hledat',
     perfSearchResult: '{{total}} výsledků za {{ms}} ms ({{cached}})',
+    perfSearchMore: 'Načíst další',
     perfCached: 'z cache',
     perfFresh: 'čerstvé',
     perfArtworkTitle: 'Cache miniatur obalů',

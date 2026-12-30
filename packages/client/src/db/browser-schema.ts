@@ -15,6 +15,7 @@ import {
 import { user } from './auth-schema';
 import { jsonbSizeCheck } from './jsonb-size-check';
 import { schemaVersionCheck, schemaVersionColumn } from './schema-version';
+import { uuidv7ExpandColumn } from './uuidv7';
 
 /**
  * Browser panel tables (owner-scoped; every query in packages/server/src/browser.ts
@@ -27,6 +28,7 @@ export const browserHistory = pgTable(
   'browser_history',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -38,6 +40,7 @@ export const browserHistory = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('browser_history_uuid_id_idx').on(table.uuidId),
     // Trailing id makes the retention-prune select (id, last_visited_at)
     // index-only (§6 covering).
     index('browser_history_user_idx').on(table.userId, table.lastVisitedAt, table.id),
@@ -50,6 +53,7 @@ export const browserBookmarks = pgTable(
   'browser_bookmarks',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -61,13 +65,17 @@ export const browserBookmarks = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index('browser_bookmarks_user_idx').on(table.userId, table.sortOrder)],
+  (table) => [
+    uniqueIndex('browser_bookmarks_uuid_id_idx').on(table.uuidId),
+    index('browser_bookmarks_user_idx').on(table.userId, table.sortOrder),
+  ],
 );
 
 export const browserDownloads = pgTable(
   'browser_downloads',
   {
     id: serial('id').primaryKey(),
+    uuidId: uuidv7ExpandColumn(),
     userId: text('user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
@@ -84,6 +92,7 @@ export const browserDownloads = pgTable(
     completedAt: timestamp('completed_at', { withTimezone: true }),
   },
   (table) => [
+    uniqueIndex('browser_downloads_uuid_id_idx').on(table.uuidId),
     index('browser_downloads_user_idx').on(table.userId, table.createdAt),
     check(
       'browser_downloads_size_bytes_nonneg',

@@ -10,8 +10,10 @@ import {
 } from '@dockflow/client/lib/music-acquisition';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
+import { musicAcquisitionsKeysetPage } from '../music-acquisitions-keyset-page';
 import { trackWaveformPeaks } from '../music-waveform';
 import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
 import { acquire } from './acquire';
@@ -54,15 +56,55 @@ export const musicAcquisitionProcedures = {
       );
       return { peaks, residency: track.residency };
     }),
-  acquisitions: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    return db
-      .select()
-      .from(musicAcquisitions)
-      .where(eq(musicAcquisitions.userId, ctx.session.user.id))
-      .orderBy(desc(musicAcquisitions.createdAt), desc(musicAcquisitions.id))
-      .limit(50);
-  }),
+  acquisitions: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (created_at, id) desc (database.md
+      // §22): no OFFSET, so a new acquisition landing mid-page
+      // cannot shift or duplicate rows. Page size is the caller's
+      // choice (default 50, the previous fixed cap); malformed
+      // cursors fail closed, never restart at page one.
+      const limit = input?.limit ?? 50;
+      let cursor: { createdAt: Date; id: number } | null = null;
+      if (input?.cursor) {
+        try {
+          const decoded = decodeKeysetCursor(input.cursor);
+          const id = Number(decoded.id);
+          if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid pagination cursor');
+          cursor = { createdAt: new Date(decoded.createdAt), id };
+        } catch {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+        }
+      }
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(musicAcquisitions)
+        .where(
+          and(
+            eq(musicAcquisitions.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  lt(musicAcquisitions.createdAt, cursor.createdAt),
+                  and(
+                    eq(musicAcquisitions.createdAt, cursor.createdAt),
+                    lt(musicAcquisitions.id, cursor.id),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(musicAcquisitions.createdAt), desc(musicAcquisitions.id))
+        .limit(limit + 1);
+      return musicAcquisitionsKeysetPage(rows, limit);
+    }),
 
   // Slice 45 acquisition depth: classify + rights gate + import target
   // before any download; YouTube auto-match scoring; licence display.

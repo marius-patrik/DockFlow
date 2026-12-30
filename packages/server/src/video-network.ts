@@ -18,8 +18,10 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { getAuth } from './auth';
+import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
 import { hasHostAccess } from './host-access';
 import { hostProcedure, protectedProcedure } from './procedure';
+import { PayloadTooLargeError } from './read-body-with-cap';
 import { assertUpstreamUrlAllowed, isAlwaysBlockedIp, isLoopbackIp } from './upstream-url';
 import { resolveWorkspacePath } from './workspace-path';
 
@@ -104,59 +106,36 @@ export async function fetchGuardedText(
   headers: Record<string, string>,
   capBytes: number,
 ): Promise<{ text: string; contentType: string; finalUrl: string; status: number }> {
-  let current = rawUrl;
-  for (let hop = 0; hop <= 5; hop++) {
-    const url = await assertStreamUrlAllowed(current);
-    const response = await fetch(url, {
-      headers: { 'user-agent': 'Dockflow/1.0', ...sanitizeHeaders(headers) },
-      redirect: 'manual',
-      signal: AbortSignal.timeout(20_000),
-    }).catch((cause: unknown) => {
-      throw new TRPCError({
-        code: 'BAD_GATEWAY',
-        message: mapNetworkError(cause instanceof Error ? cause.message : String(cause)).message,
-      });
+  await assertStreamUrlAllowed(rawUrl);
+  const response = await fetchUpstream(rawUrl, {
+    headers: Object.entries({ 'user-agent': 'Dockflow/1.0', ...sanitizeHeaders(headers) }),
+    maxBytes: capBytes,
+    maxRedirects: 5,
+    timeoutMs: 20_000,
+    // Host-gated LAN/loopback stream sources are the point; metadata
+    // and link-local stay blocked under every policy.
+    policy: { allowPrivateNetwork: true, allowLoopback: true },
+  }).catch((cause: unknown) => {
+    if (cause instanceof PayloadTooLargeError) {
+      throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Response too large' });
+    }
+    throw new TRPCError({
+      code: 'BAD_GATEWAY',
+      message: mapNetworkError(cause instanceof Error ? cause.message : String(cause)).message,
     });
-    if (response.status >= 300 && response.status < 400) {
-      const location = response.headers.get('location');
-      if (!location) break;
-      current = new URL(location, url).toString();
-      continue;
-    }
-    if (!response.ok) {
-      throw new TRPCError({
-        code: 'BAD_GATEWAY',
-        message: mapNetworkError(`HTTP ${response.status}`).message,
-      });
-    }
-    const reader = response.body?.getReader();
-    if (!reader) return { text: '', contentType: '', finalUrl: current, status: response.status };
-    const chunks: Uint8Array[] = [];
-    let total = 0;
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > capBytes) {
-        await reader.cancel().catch((error: unknown) => {
-          ignoreCaughtError(
-            'fetch guarded text in video network',
-            error,
-            'best-effort teardown; the primary outcome is already decided',
-          );
-        });
-        throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Response too large' });
-      }
-      chunks.push(value);
-    }
-    return {
-      text: Buffer.concat(chunks).toString('utf8'),
-      contentType: response.headers.get('content-type') ?? '',
-      finalUrl: current,
-      status: response.status,
-    };
+  });
+  if (response.status < 200 || response.status >= 300) {
+    throw new TRPCError({
+      code: 'BAD_GATEWAY',
+      message: mapNetworkError(`HTTP ${response.status}`).message,
+    });
   }
-  throw new TRPCError({ code: 'BAD_GATEWAY', message: 'Too many redirects' });
+  return {
+    text: Buffer.from(response.body).toString('utf8'),
+    contentType: response.headers.find(([name]) => name === 'content-type')?.[1] ?? '',
+    finalUrl: response.finalUrl,
+    status: response.status,
+  };
 }
 
 // ------------------------------------------------------------- relay ----
@@ -493,10 +472,15 @@ export const videoNetworkProcedures = {
             },
             podcast: parsePodcastFeed(fetched.text),
           };
-        const head = await fetch(input.url, {
+        const head = await fetchUpstream(input.url, {
           method: 'HEAD',
-          headers: { 'user-agent': 'Dockflow/1.0', ...sanitizeHeaders(input.headers) },
-          signal: AbortSignal.timeout(15_000),
+          headers: Object.entries({
+            'user-agent': 'Dockflow/1.0',
+            ...sanitizeHeaders(input.headers),
+          }),
+          maxBytes: 64 * 1024,
+          timeoutMs: 15_000,
+          policy: { allowPrivateNetwork: true, allowLoopback: true },
         }).catch((error: unknown) => {
           ignoreCaughtError(
             'network probe in video network',
@@ -507,7 +491,9 @@ export const videoNetworkProcedures = {
         });
         return {
           ...base,
-          rangeSeek: head?.headers.get('accept-ranges')?.includes('bytes') ?? false,
+          rangeSeek:
+            head?.headers.find(([name]) => name === 'accept-ranges')?.[1].includes('bytes') ??
+            false,
         };
       }
       return base;
@@ -599,16 +585,17 @@ export const videoNetworkProcedures = {
       const relative = `video-output/podcasts/${safeTitle}${extension}`;
       const { abs } = resolveWorkspacePath(relative);
       await mkdir(path.dirname(abs), { recursive: true });
-      const response = await fetch(url, {
-        headers: { 'user-agent': 'Dockflow/1.0' },
-        signal: AbortSignal.timeout(120_000),
+      const response = await fetchUpstreamStream(url.href, {
+        headers: [['user-agent', 'Dockflow/1.0']],
+        timeoutMs: 120_000,
+        policy: { allowPrivateNetwork: true, allowLoopback: true },
       }).catch((cause: unknown) => {
         throw new TRPCError({
           code: 'BAD_GATEWAY',
           message: mapNetworkError(cause instanceof Error ? cause.message : String(cause)).message,
         });
       });
-      if (!response.ok || !response.body)
+      if (response.status < 200 || response.status >= 300 || !response.body)
         throw new TRPCError({
           code: 'BAD_GATEWAY',
           message: mapNetworkError(`HTTP ${response.status}`).message,

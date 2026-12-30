@@ -14,6 +14,7 @@ import { useSession } from '@/lib/auth-client';
 import { resolveDelightEggs } from '@/lib/delight/resolve-delight-eggs';
 import { resolveProfileEgg } from '@/lib/delight/resolve-profile-egg';
 import { resolveSeasonalEgg } from '@/lib/delight/resolve-seasonal-egg';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { buildLaunchpad } from '@/lib/launchpad/build-launchpad';
 import {
@@ -28,7 +29,7 @@ import { emptyHintVariant } from '@/lib/responsive/empty-hint-variant';
 import { useSetting } from '@/lib/settings';
 import { isShellRegionHidden } from '@/lib/shell-layout';
 import { allProfiles, parseProfileState } from '@/lib/theme-stack';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { welcomeExtrasVisible } from '@/lib/workbench-options/resolve-settings-batch4';
 import { useAppStore } from '@/store/app-store';
 
@@ -92,9 +93,14 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
   const { secondarySlotSize, secondarySidebarSlotSize } = useDockAreaState();
   const { data: session } = useSession();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const mirrorConversations = useMemo(() => loadMirror().conversations, []);
   const conversationsQuery = useQuery({
-    ...trpc.agent.conversations.list.queryOptions(),
+    queryKey: trpc.agent.conversations.list.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.agent.conversations.list.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
     enabled: Boolean(session),
     ...(mirrorConversations.length > 0 ? { placeholderData: mirrorConversations } : {}),
   });

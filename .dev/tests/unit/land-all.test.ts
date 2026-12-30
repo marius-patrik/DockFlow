@@ -5,6 +5,7 @@ import path from 'node:path';
 import {
   acquireIntegrationLock,
   isAppendOnlyPath,
+  isRuleResolvedConflictPath,
   prLandingRefusal,
   resolveConflict,
 } from '../../scripts/landing-merge';
@@ -195,6 +196,101 @@ describe('landing conflict resolution: 3-way, union only for named append-only f
       "export const P = [{ title: 'theirs' }];\n",
     );
     expect(code.kind).toBe('conflict');
+  });
+
+  test('database checklist unions keyset clauses on the same box and recomputes counts', () => {
+    const doc = (counts: string, keyset: string, other = '- [ ] Other box') =>
+      [
+        '# DB programme',
+        '',
+        `**Counts (measured 2026-12-30): ${counts}.**`,
+        'Per section (checked/open): §1 0/1 · §2 0/1. Prose tail.',
+        '',
+        '## 1. First',
+        '',
+        '- [x] Done box — evidence',
+        '',
+        '## 2. Second',
+        '',
+        keyset,
+        other,
+        '',
+      ].join('\n');
+    const base = doc(
+      '1 checked / 2 open / 3 total',
+      '- [ ] Cursor (keyset) pagination — mechanism landed; remaining list APIs remain',
+    );
+    const ours = doc(
+      '1 checked / 2 open / 3 total',
+      '- [ ] Cursor (keyset) pagination — mechanism landed; `sheet.list` pages (`sheet-keyset.ts`; limit 100); remaining list APIs remain',
+    );
+    const theirs = doc(
+      '2 checked / 1 open / 3 total',
+      '- [ ] Cursor (keyset) pagination — mechanism landed; `music.list` pages; remaining list APIs remain',
+      '- [x] Other box — verified',
+    );
+    const result = resolveConflict('.agents/notes/requirements/database.md', base, ours, theirs);
+    expect(result.kind).toBe('resolved');
+    if (result.kind !== 'resolved') return;
+    expect(result.via).toBe('database checklist semantic merge');
+    // Both clauses land once, before the remains clause; the
+    // flipped box and the recomputed counts agree with the boxes.
+    expect(result.text).toContain(
+      '- [ ] Cursor (keyset) pagination — mechanism landed; ' +
+        '`sheet.list` pages (`sheet-keyset.ts`; limit 100); `music.list` pages; ' +
+        'remaining list APIs remain',
+    );
+    expect(result.text).toContain('- [x] Other box — verified');
+    expect(result.text).toContain(
+      '**Counts (measured 2026-12-30): 2 checked / 1 open / 3 total.**',
+    );
+    expect(result.text).toContain('Per section (checked/open): §1 1/0 · §2 1/1. Prose tail.');
+    expect(isRuleResolvedConflictPath('.agents/notes/requirements/database.md')).toBe(true);
+    expect(isRuleResolvedConflictPath('packages/server/src/sheet.ts')).toBe(false);
+  });
+
+  test('database checklist holds only true same-box disagreements', () => {
+    const file = '.agents/notes/requirements/database.md';
+    const base = '## 1. S\n\n- [ ] Box — base evidence; remains: alpha\n';
+    // Opposite verdicts: one side checks it, the other keeps it
+    // open with new evidence.
+    const opposite = resolveConflict(
+      file,
+      base,
+      '## 1. S\n\n- [x] Box — base evidence; verified live\n',
+      '## 1. S\n\n- [ ] Box — base evidence; remains: alpha, beta\n',
+    );
+    expect(opposite.kind).toBe('conflict');
+    // Rival remainders for the same remains clause.
+    const rival = resolveConflict(
+      file,
+      base,
+      '## 1. S\n\n- [ ] Box — base evidence; alpha landed; remains: beta\n',
+      '## 1. S\n\n- [ ] Box — base evidence; alpha landed; remains: gamma\n',
+    );
+    expect(rival.kind).toBe('conflict');
+    // Prose both sides rewrote still conflicts outside the boxes.
+    const prose = resolveConflict(
+      file,
+      'Intro base.\n\n- [ ] Box — a\n',
+      'Intro ours.\n\n- [ ] Box — a; ours clause\n',
+      'Intro theirs.\n\n- [ ] Box — a; theirs clause\n',
+    );
+    expect(prose.kind).toBe('conflict');
+    // One side replacing the remains clause while the other adds
+    // evidence unions: evidence first, new remainder last.
+    const union = resolveConflict(
+      file,
+      base,
+      '## 1. S\n\n- [ ] Box — base evidence; alpha landed; remains: beta\n',
+      '## 1. S\n\n- [ ] Box — base evidence; gate added; remains: alpha\n',
+    );
+    expect(union).toMatchObject({ kind: 'resolved' });
+    if (union.kind === 'resolved') {
+      expect(union.text).toContain(
+        '- [ ] Box — base evidence; alpha landed; gate added; remains: beta',
+      );
+    }
   });
 
   test('clean 3-way merge keeps marker-looking content lines', () => {

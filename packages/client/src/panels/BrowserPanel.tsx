@@ -81,6 +81,7 @@ import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { isDocumentPath } from '@/lib/document';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { listActiveBindings, useKeybindingsVersion } from '@/lib/keybindings';
 import { openDocumentFile, openFileInEditor, openPanel } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
@@ -196,7 +197,8 @@ export function BrowserPanel(props: BrowserPanelProps) {
   });
   const downloadsQuery = useQuery({
     queryKey: ['browser', 'downloads'],
-    queryFn: () => api.downloads.list.query(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) => api.downloads.list.query(cursor ? { cursor } : undefined)),
     enabled,
   });
   const sessionQuery = useQuery({

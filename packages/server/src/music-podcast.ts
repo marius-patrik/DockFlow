@@ -18,9 +18,8 @@ import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { getAuth } from './auth';
-import { fetchUpstream } from './fetch-upstream';
+import { fetchUpstream, fetchUpstreamStream } from './fetch-upstream';
 import { protectedProcedure, requireDb } from './procedure';
-import { assertUpstreamUrlAllowed } from './upstream-url';
 
 /**
  * Music slice 9: podcasts (.agents/notes/plans/music-app.md). Subscribe by RSS/Atom
@@ -492,43 +491,37 @@ export async function handleMusicPodcastEpisode(request: Request): Promise<Respo
     .limit(1);
   if (!episode) return Response.json({ error: 'episode not found' }, { status: 404 });
 
-  let target = new URL(episode.audioUrl);
-  for (let hop = 0; hop <= 5; hop += 1) {
-    await assertUpstreamUrlAllowed(target);
-    const headers: Record<string, string> = { 'user-agent': 'Dockflow/0.1 (music podcasts)' };
-    const range = request.headers.get('range');
-    if (range) headers.range = range;
-    const response = await fetch(target, {
-      headers,
-      redirect: 'manual',
-      signal: request.signal,
-    });
-    const location = response.headers.get('location');
-    if ([301, 302, 303, 307, 308].includes(response.status) && location) {
-      await response.body?.cancel().catch((error: unknown) => {
-        ignoreCaughtError(
-          'handle music podcast episode in music podcast',
-          error,
-          'best-effort teardown; the primary outcome is already decided',
-        );
-      });
-      target = new URL(location, target);
-      continue;
-    }
-    if (!response.ok || !response.body) {
-      return Response.json({ error: `upstream ${response.status}` }, { status: 502 });
-    }
-    const out = new Headers({
-      'content-type': response.headers.get('content-type') ?? episode.audioType ?? 'audio/mpeg',
-      'cache-control': 'private, no-store',
-      'x-content-type-options': 'nosniff',
-      'accept-ranges': response.headers.get('accept-ranges') ?? 'bytes',
-    });
-    for (const name of ['content-length', 'content-range']) {
-      const value = response.headers.get(name);
-      if (value) out.set(name, value);
-    }
-    return new Response(response.body, { status: response.status, headers: out });
+  const headers: [string, string][] = [['user-agent', 'Dockflow/0.1 (music podcasts)']];
+  const range = request.headers.get('range');
+  if (range) headers.push(['range', range]);
+  const response = await fetchUpstreamStream(episode.audioUrl, {
+    headers,
+    maxRedirects: 5,
+    signal: request.signal,
+  }).catch((error: unknown) => {
+    ignoreCaughtError(
+      'handle music podcast episode in music podcast',
+      error,
+      'upstream unreachable; the 502 below is the outcome',
+    );
+    return null;
+  });
+  if (!response || response.status < 200 || response.status >= 300 || !response.body) {
+    return Response.json(
+      { error: response ? `upstream ${response.status}` : 'upstream unreachable' },
+      { status: 502 },
+    );
   }
-  return Response.json({ error: 'too many redirects' }, { status: 502 });
+  const upstreamHeader = (name: string) => response.headers.find(([key]) => key === name)?.[1];
+  const out = new Headers({
+    'content-type': upstreamHeader('content-type') ?? episode.audioType ?? 'audio/mpeg',
+    'cache-control': 'private, no-store',
+    'x-content-type-options': 'nosniff',
+    'accept-ranges': upstreamHeader('accept-ranges') ?? 'bytes',
+  });
+  for (const name of ['content-length', 'content-range']) {
+    const value = upstreamHeader(name);
+    if (value) out.set(name, value);
+  }
+  return new Response(response.body, { status: response.status, headers: out });
 }
