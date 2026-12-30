@@ -25,6 +25,8 @@
  * which keeps the first registration.
  */
 
+import { omitUndefined } from './omit-undefined';
+
 export const MAX_COLOR_EXTENSIONS = 1_000;
 export const MAX_COLORS_PER_EXTENSION = 1_000;
 export const MAX_COLOR_ID_CHARS = 200;
@@ -409,20 +411,19 @@ export function resolveExtensionColors(
 
 /** One-shot plan: build the registry and resolve it for a theme. */
 export function planExtensionColors(input: {
-  extensions?: { extensionId: unknown; colors?: unknown }[];
-  kind?: ExtensionColorThemeKind;
-  themeName?: string;
+  extensions?: { extensionId: unknown; colors?: unknown }[] | undefined;
+  kind?: ExtensionColorThemeKind | undefined;
+  themeName?: string | undefined;
   customizations?: unknown;
 }): ExtensionColorResolution & { registry: ExtensionColorRegistry } {
   const registry = buildExtensionColorRegistry(input.extensions ?? []);
   const kind = EXTENSION_COLOR_THEME_KINDS.includes(input.kind as ExtensionColorThemeKind)
     ? (input.kind as ExtensionColorThemeKind)
     : 'dark';
-  const resolved = resolveExtensionColors(registry, {
-    kind,
-    themeName: input.themeName,
-    customizations: input.customizations,
-  });
+  const resolved = resolveExtensionColors(
+    registry,
+    omitUndefined({ kind, themeName: input.themeName, customizations: input.customizations }),
+  );
   return {
     registry,
     colors: resolved.colors,

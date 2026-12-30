@@ -8,9 +8,9 @@ import { requireTupleCursor } from './require-keyset-cursor';
  * BAD_REQUEST instead of restarting from the first page.
  */
 export function requireMusicHistoryCursor(
-  cursor: string | undefined,
+  cursor: string | null | undefined,
 ): { playedAt: Date; id: number } | null {
-  const tuple = requireTupleCursor(cursor);
+  const tuple = requireTupleCursor(cursor ?? undefined);
   if (!tuple) return null;
   const playedAt = new Date(tuple.key);
   const id = Number(tuple.id);

@@ -231,9 +231,11 @@ function mergeInto(
     }
   }
   // First contributor wins for scalar fields; later ones only fill gaps.
-  target.firstLine ??= next.firstLine;
-  target.configuration ??= next.configuration;
-  target.icon ??= next.icon;
+  if (target.firstLine === undefined && next.firstLine !== undefined)
+    target.firstLine = next.firstLine;
+  if (target.configuration === undefined && next.configuration !== undefined)
+    target.configuration = next.configuration;
+  if (target.icon === undefined && next.icon !== undefined) target.icon = next.icon;
   if (!target.contributedBy.includes(extensionId)) target.contributedBy.push(extensionId);
 }
 
@@ -547,7 +549,7 @@ function parseAutoClosingPairs(raw: Record<string, unknown>, issues: Issues): Au
           message: 'notIn entries must be "string", "comment" or "regex"',
         });
       } else {
-        parsed.notIn = pair.notIn as AutoClosingPair['notIn'];
+        parsed.notIn = pair.notIn as NonNullable<AutoClosingPair['notIn']>;
       }
     }
     pairs.push(parsed);
@@ -606,12 +608,14 @@ function parseOnEnterRules(raw: Record<string, unknown>, issues: Issues): OnEnte
       return;
     }
     const parsed: OnEnterRule = { beforeText, action: { indent: indent as IndentAction } };
-    parsed.afterText = regexField(rule.afterText, `onEnterRules[${i}].afterText`, issues);
-    parsed.previousLineText = regexField(
+    const afterText = regexField(rule.afterText, `onEnterRules[${i}].afterText`, issues);
+    if (afterText !== undefined) parsed.afterText = afterText;
+    const previousLineText = regexField(
       rule.previousLineText,
       `onEnterRules[${i}].previousLineText`,
       issues,
     );
+    if (previousLineText !== undefined) parsed.previousLineText = previousLineText;
     if (typeof rule.action.appendText === 'string')
       parsed.action.appendText = rule.action.appendText;
     if (typeof rule.action.removeText === 'number' && rule.action.removeText >= 0) {
@@ -667,17 +671,21 @@ export function parseLanguageConfiguration(raw: unknown): {
       issues: [{ field: '(root)', message: 'language configuration must be an object' }],
     };
   }
-  configuration.comments = parseComments(raw, issues);
+  const comments = parseComments(raw, issues);
+  if (comments !== undefined) configuration.comments = comments;
   configuration.brackets = pairList(raw.brackets, 'brackets', issues);
   configuration.surroundingPairs = pairList(raw.surroundingPairs, 'surroundingPairs', issues);
   configuration.autoClosingPairs = parseAutoClosingPairs(raw, issues);
-  configuration.wordPattern = regexField(raw.wordPattern, 'wordPattern', issues);
+  const wordPattern = regexField(raw.wordPattern, 'wordPattern', issues);
+  if (wordPattern !== undefined) configuration.wordPattern = wordPattern;
   if (typeof raw.autoCloseBefore === 'string') configuration.autoCloseBefore = raw.autoCloseBefore;
   else if (raw.autoCloseBefore !== undefined) {
     issues.push({ field: 'autoCloseBefore', message: 'autoCloseBefore must be a string' });
   }
-  configuration.indentationRules = parseIndentationRules(raw, issues);
+  const indentationRules = parseIndentationRules(raw, issues);
+  if (indentationRules !== undefined) configuration.indentationRules = indentationRules;
   configuration.onEnterRules = parseOnEnterRules(raw, issues);
-  configuration.folding = parseFolding(raw, issues);
+  const folding = parseFolding(raw, issues);
+  if (folding !== undefined) configuration.folding = folding;
   return { configuration, issues };
 }

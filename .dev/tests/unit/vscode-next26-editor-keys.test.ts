@@ -91,7 +91,7 @@ describe('vscode next26 editor long-tail keys (§16)', () => {
       metaKey: false,
       ctrlKey: false,
     } as KeyboardEvent;
-    expect(bindingFromEvent(altShiftF)).toBe(overrides['editor.action.formatDocument']);
+    expect(bindingFromEvent(altShiftF)).toBe(overrides['editor.action.formatDocument'] ?? null);
     const altLeft = {
       key: 'ArrowLeft',
       code: 'ArrowLeft',
@@ -100,7 +100,7 @@ describe('vscode next26 editor long-tail keys (§16)', () => {
       metaKey: false,
       ctrlKey: false,
     } as KeyboardEvent;
-    expect(bindingFromEvent(altLeft)).toBe(overrides['workbench.action.navigateBack']);
+    expect(bindingFromEvent(altLeft)).toBe(overrides['workbench.action.navigateBack'] ?? null);
   });
 
   test('when-clauses keep shared keys on their own surface', () => {

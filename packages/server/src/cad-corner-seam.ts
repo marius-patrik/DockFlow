@@ -3,6 +3,7 @@ import {
   planCornerSeams,
   resolveCornerSeam,
 } from '@dockflow/client/lib/cad/corner-seam';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { z } from 'zod';
 import { num } from './cad-input';
 import { protectedProcedure, t } from './procedure';
@@ -27,8 +28,10 @@ const cornerSeamInput = z.object({
 
 export const cadCornerSeamRouter = t.router({
   catalogue: protectedProcedure.query(() => cornerSeamCatalogue()),
-  resolve: protectedProcedure.input(cornerSeamInput).query(({ input }) => resolveCornerSeam(input)),
+  resolve: protectedProcedure
+    .input(cornerSeamInput)
+    .query(({ input }) => resolveCornerSeam(omitUndefined(input))),
   plan: protectedProcedure
     .input(z.object({ corners: z.array(cornerSeamInput).max(64) }))
-    .query(({ input }) => planCornerSeams(input.corners)),
+    .query(({ input }) => planCornerSeams(input.corners.map((corner) => omitUndefined(corner)))),
 });

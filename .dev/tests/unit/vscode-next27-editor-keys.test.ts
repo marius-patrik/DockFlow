@@ -26,7 +26,7 @@ function keymap(path: string): KeymapDoc['settings'] {
 }
 
 /** VS Code defaults for the next27 editor long tail. */
-const EXPECTED: Record<string, string> = {
+const EXPECTED = {
   'editor.action.jumpToBracket': 'mod+shift+\\',
   'editor.action.addCommentLine': 'mod+k mod+c',
   'editor.action.removeCommentLine': 'mod+k mod+u',
@@ -46,7 +46,7 @@ const EXPECTED: Record<string, string> = {
   'editor.action.smartSelect.shrink': 'alt+shift+arrowleft',
   expandLineSelection: 'mod+l',
   cursorUndo: 'mod+u',
-};
+} as const;
 
 /** Shared keys keep their shell meaning off-editor. */
 const WHEN_CLAUSES: Record<string, string> = {
@@ -168,12 +168,12 @@ describe('vscode next27 editor keys (§16/§30)', () => {
     });
 
     const altShiftF = keyEvent({ key: 'F', code: 'KeyF', altKey: true, shiftKey: true });
-    expect(bindingFromEvent(altShiftF)).toBe(overrides['editor.action.formatDocument']);
+    expect(bindingFromEvent(altShiftF)).toBe(overrides['editor.action.formatDocument'] ?? null);
     const ctrlMinus = keyEvent({ key: '-', code: 'Minus', ctrlKey: true });
-    expect(bindingFromEvent(ctrlMinus)).toBe(overrides['workbench.action.navigateBack']);
+    expect(bindingFromEvent(ctrlMinus)).toBe(overrides['workbench.action.navigateBack'] ?? null);
     const ctrlBacktick = keyEvent({ key: '`', code: 'Backquote', ctrlKey: true });
     expect(bindingFromEvent(ctrlBacktick)).toBe(
-      overrides['workbench.action.terminal.toggleTerminal'],
+      overrides['workbench.action.terminal.toggleTerminal'] ?? null,
     );
   });
 
