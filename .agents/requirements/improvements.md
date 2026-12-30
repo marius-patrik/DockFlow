@@ -1,9 +1,8 @@
 # Improvements — current candidates
 
-`.agents/PLAN.md` is the canonical queue: TODO holds everything
-except editor parity checklist work, BACKLOG holds editor parity
-checklist work only, and DECISIONS holds approval-gated rows. This file keeps only improvement candidates that
-are not yet PLAN rows; when one starts, it becomes a PLAN row (plus a
+GitHub issues are the canonical queue, one task per issue.
+This file keeps only improvement candidates that
+are not yet issues; when one starts, it becomes an issue (plus a
 plan/contract in `.agents/plans/` where needed) and leaves here.
 
 Governing constraints for every candidate: everything configurable
@@ -15,7 +14,7 @@ global toolbar; app search inputs are a separate preference),
 direct-push `dev`, CI green with defect counts at zero and no
 budgets/baselines/ratchets — measure and report real numbers.
 
-## Candidates (not yet PLAN rows, in rough order)
+## Candidates (not yet issues, in rough order)
 
 1. **Customisation matrix completion.** Fonts, editor cursor, motion
    scale, panel status items, notification placement/duration and
@@ -39,7 +38,7 @@ budgets/baselines/ratchets — measure and report real numbers.
    `.agents/PRD.md`, contracts in `.agents/requirements/`, decisions in
    `.agents/decisions/`, requirements in `.agents/requirements/`,
    plans in `.agents/plans/`, templates in `.agents/templates/`, and
-   the queue in `.agents/PLAN.md`; artefacts state current facts/next
+   the queue in GitHub issues; artefacts state current facts/next
    actions and link instead of restating. Audited by reading, not
    string gates.
 

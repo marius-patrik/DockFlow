@@ -69,8 +69,8 @@ numbers are measured, timestamped, and reconciled before quoting.
 
 ## Data and persistence
 
-The work list is `.agents/PLAN.md` (TODO/BACKLOG/DECISIONS tables,
-one row one task, sequential numbering, done rows removed), updated
+The work list is GitHub issues (one task per issue, full plan,
+acceptance and progress on the issue), updated
 in the same change as every completion, merge, request, or decision.
 Product requirements live in `.agents/PRD.md`, binding rules in
 `.agents/AGENTS.md`, decisions in `.agents/decisions/`, requirements
@@ -114,7 +114,7 @@ to the total) in every status report.
 ## Links
 
 - Product: [PRD §3, §9–§10](../PRD.md); rules:
-  [AGENTS.md](../AGENTS.md); work list: [PLAN.md](../PLAN.md)
+  [AGENTS.md](../AGENTS.md); work list: GitHub issues
 - Decisions: [ADR-0022 parity checklists](../decisions/0022-parity-checklists.md),
   [ADR-0034 text-safe foregrounds](../decisions/0034-verify-gate-text-safe-foregrounds.md),
   [ADR-0035 CI verify environment](../decisions/0035-ci-verify-environment-and-icon-resolution.md),

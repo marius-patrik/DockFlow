@@ -104,7 +104,7 @@ verification.
 ## Links
 
 - Product: [PRD §2–§4](../PRD.md); rules: [AGENTS.md](../AGENTS.md);
-  work list: [PLAN.md](../PLAN.md)
+  work list: GitHub issues
 - Decisions: [ADR-0024 stacking themes](../decisions/0024-stacking-themes-profiles.md),
   [ADR-0019 settings schema](../decisions/0019-settings-schema-custom-renderer.md)
 - Plans: [language-pack-format](../plans/language-pack-format.md),

@@ -12,7 +12,7 @@ accent colours such as `--destructive`/`--warning`, which are surface
 colours, not text-on-background colours), the styling ratchet counted
 numeric icon-size props and document-content font-size literals, and
 merge artefacts had fused a second copy of the TODO table (428 rows)
-into `.agents/PLAN.md`.
+into the work list.
 
 ## Decision
 
