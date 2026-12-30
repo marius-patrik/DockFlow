@@ -27,6 +27,7 @@ import {
   resolveExtensionEnablement,
 } from '@dockflow/client/lib/vscode-extension-lifecycle';
 import { buildExtensionDetailPage } from '@dockflow/client/lib/vscode-extension-detail';
+import { planExtensionActivation } from '@dockflow/client/lib/vscode-extension-host';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { TRPCError } from '@trpc/server';
 import { eq, sql } from 'drizzle-orm';
@@ -253,54 +254,59 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension detail page (parity §14, PLAN row 49): build
-   * the canonical detail model (header, tabs, contribution summary,
-   * dependency/pack status, `@ext:` settings link, offered actions,
-   * version picker) from one extension payload plus installed
-   * state. Pure computation; no marketplace fetch, download,
-   * install or extension host.
+   * VS Code extension host model (parity §14, PLAN row 49): plan
+   * activation for one host trigger from manifest data alone —
+   * engines.vscode compatibility, declared/implicit activation
+   * events, contribution inventory and cross-extension conflicts.
+   * Pure computation; no extension code is loaded or run.
    */
-  extensionsDetail: protectedProcedure
+  extensionsHostPlan: protectedProcedure
     .input(
       z.object({
-        id: z.string().max(200),
-        displayName: z.string().max(200).optional(),
-        description: z.string().max(2000).optional(),
-        version: z.string().max(100).optional(),
-        categories: z.array(z.string().max(100)).max(50).optional(),
-        keywords: z.array(z.string().max(100)).max(50).optional(),
-        license: z.string().max(100).optional(),
-        repository: z.string().max(500).optional(),
-        homepage: z.string().max(500).optional(),
-        readme: z.string().max(100000).optional(),
-        changelog: z.string().max(100000).optional(),
-        extensionDependencies: z.array(z.string().max(200)).max(100).optional(),
-        extensionPack: z.array(z.string().max(200)).max(100).optional(),
-        contributes: z
-          .record(z.string().max(100), z.array(z.string().max(200)).max(500))
-          .optional(),
-        configurationKeys: z.array(z.string().max(200)).max(500).optional(),
-        versions: z
+        hostVersion: z.string().max(100),
+        trigger: z.object({
+          kind: z.enum([
+            'startup',
+            'startup-finished',
+            'language',
+            'command',
+            'view',
+            'uri',
+            'webview-panel',
+            'custom-editor',
+            'task-type',
+            'file-system',
+            'terminal-profile',
+            'notebook',
+            'authentication',
+            'walkthrough',
+            'search',
+            'chat-participant',
+            'language-model-tool',
+            'workspace-contains',
+          ]),
+          value: z.string().max(500).optional(),
+          workspaceFiles: z.array(z.string().max(1000)).max(5000).optional(),
+        }),
+        manifests: z
           .array(
             z.object({
-              version: z.string().max(100),
-              prerelease: z.boolean().optional(),
-              publishedAt: z.string().max(50).optional(),
+              id: z.string().max(200),
+              version: z.string().max(100).optional(),
+              enginesVscode: z.string().max(200).optional(),
+              activationEvents: z.array(z.string().max(500)).max(200).optional(),
+              contributes: z
+                .record(z.string().max(100), z.array(z.string().max(200)).max(500))
+                .optional(),
+              extensionKind: z.array(z.string().max(50)).max(10).optional(),
+              main: z.string().max(500).optional(),
+              browser: z.string().max(500).optional(),
             }),
           )
-          .max(200)
-          .optional(),
-        rating: z.number().optional(),
-        installCount: z.number().optional(),
-        installed: z
-          .object({
-            version: z.string().max(100).optional(),
-            enabled: z.boolean().optional(),
-            builtin: z.boolean().optional(),
-          })
-          .optional(),
-        installedIds: z.array(z.string().max(200)).max(1000).optional(),
+          .max(500),
       }),
     )
-    .mutation(({ input }) => buildExtensionDetailPage(input)),
+    .mutation(({ input }) =>
+      planExtensionActivation(input.manifests, input.hostVersion, input.trigger),
+    ),
 });
