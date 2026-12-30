@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
 import {
   formatTimestamp,
   parseShareLink,
@@ -12,7 +13,7 @@ import {
   type ShareKind,
   type ShareVisibility,
 } from '@/lib/music-social';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**
  * Music slice 17: Share & social view — per-surface privacy profile,
@@ -36,13 +37,20 @@ function downloadPng(filename: string, base64: string) {
 export function MusicSocialView() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const profile = useQuery({ ...trpc.music.socialProfile.queryOptions() });
   const directory = useQuery({ ...trpc.music.socialDirectory.queryOptions() });
   const myShares = useQuery({ ...trpc.music.myShares.queryOptions() });
   const feed = useQuery({ ...trpc.music.activityFeed.queryOptions() });
   const library = useQuery({ ...trpc.music.library.queryOptions() });
-  const playlists = useQuery({ ...trpc.music.playlists.queryOptions() });
+  const playlists = useQuery({
+    queryKey: trpc.music.playlists.queryKey(),
+    queryFn: () =>
+      fetchAllMusicPlaylistPages((cursor) =>
+        client.music.playlists.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
 
   const [privacy, setPrivacy] = useState({
     profilePublic: false,

@@ -39,6 +39,7 @@ import {
 } from '@/lib/cad-types';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { fetchAllCadPages } from '@/lib/fetch-all-cad-pages';
 
 import { useTRPC } from '@/lib/trpc';
 
@@ -112,7 +113,16 @@ export function CadPanel() {
     }
   }, [solveResult, announce]);
 
-  const list = useQuery({ ...trpc.cad.list.queryOptions(), enabled: !!session });
+  const list = useQuery({
+    queryKey: trpc.cad.list.queryKey(),
+    queryFn: () =>
+      fetchAllCadPages<{ id: number; name: string; updatedAt: string }>((cursor) =>
+        queryClient.fetchQuery(
+          trpc.cad.list.queryOptions({ limit: 50, ...(cursor ? { cursor } : {}) }),
+        ),
+      ),
+    enabled: !!session,
+  });
   const kernel = useQuery({ ...trpc.cad.kernelStatus.queryOptions(), enabled: !!session });
   const create = useMutation(trpc.cad.create.mutationOptions());
   const save = useMutation(trpc.cad.save.mutationOptions());

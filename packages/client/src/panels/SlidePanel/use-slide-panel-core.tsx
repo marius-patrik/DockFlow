@@ -14,7 +14,9 @@ import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
+import { fetchAllPresentationPages } from '@/lib/fetch-all-presentation-pages';
 import { clickStepCount } from '@/lib/slide-animations';
+import { sortRecentPresentations } from '@/lib/slide-file';
 import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
 import type { InkPoint } from '@/lib/slide-ink';
 import { createSlideFromLayout } from '@/lib/slide-layouts';
@@ -108,7 +110,18 @@ export function useSlidePanelCore() {
   const dragSlideRef = useRef<number | null>(null);
   const addShapeRef = useRef<(shape: SlideShape) => void>(() => {});
 
-  const list = useQuery({ ...trpc.presentations.list.queryOptions(), enabled: Boolean(session) });
+  const list = useQuery({
+    queryKey: trpc.presentations.list.queryKey(),
+    queryFn: async () =>
+      sortRecentPresentations(
+        await fetchAllPresentationPages((cursor) =>
+          queryClient.fetchQuery(
+            trpc.presentations.list.queryOptions({ limit: 50, ...(cursor ? { cursor } : {}) }),
+          ),
+        ),
+      ),
+    enabled: Boolean(session),
+  });
   const create = useMutation(trpc.presentations.create.mutationOptions());
   const update = useMutation(trpc.presentations.update.mutationOptions());
   const exportPptx = useMutation(trpc.presentations.exportPptx.mutationOptions());

@@ -16,12 +16,13 @@ import {
 import { toast } from '@/components/ui/toast';
 import { WorkspaceDataActions } from '@/components/WorkspaceDataActions';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllWorkspacePages } from '@/lib/fetch-all-workspace-pages';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { buildInviteLink } from '@/lib/invite-link/build-invite-link';
 import { parseInviteToken } from '@/lib/invite-link/parse-invite-token';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type WorkspaceRole = 'owner' | 'admin' | 'member';
 type InviteRole = 'admin' | 'member';
@@ -46,8 +47,17 @@ function slugFromName(name: string): string {
 export function WorkspaceInvites() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
-  const workspaces = useQuery(trpc.workspaces.list.queryOptions());
+  // Page through every workspace (keyset cursor, database.md §22)
+  // so the roster is never capped at the first page.
+  const workspaces = useQuery({
+    ...trpc.workspaces.list.queryOptions(),
+    queryFn: () =>
+      fetchAllWorkspacePages((cursor) =>
+        client.workspaces.list.query({ limit: 100, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [newSlug, setNewSlug] = useState('');
@@ -137,10 +147,26 @@ export function WorkspaceInvites() {
 
   const members = useQuery({
     ...trpc.workspaces.members.queryOptions({ workspaceId: selected?.id ?? '' }),
+    queryFn: () =>
+      fetchAllWorkspacePages((cursor) =>
+        client.workspaces.members.query({
+          workspaceId: selected?.id ?? '',
+          limit: 100,
+          ...(cursor ? { cursor } : {}),
+        }),
+      ),
     enabled: Boolean(selected),
   });
   const invites = useQuery({
     ...trpc.workspaces.listInvites.queryOptions({ workspaceId: selected?.id ?? '' }),
+    queryFn: () =>
+      fetchAllWorkspacePages((cursor) =>
+        client.workspaces.listInvites.query({
+          workspaceId: selected?.id ?? '',
+          limit: 100,
+          ...(cursor ? { cursor } : {}),
+        }),
+      ),
     enabled: Boolean(selected && canInvite),
   });
 

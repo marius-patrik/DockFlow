@@ -35,6 +35,14 @@
  * A migration-number collision is not a hold: the forecast
  * passes it and the merge renumbers the incoming migration
  * block after dev's last migration (migration-renumber.ts).
+ * The database requirements checklist merges semantically by
+ * checkbox clause with counts recomputed
+ * (database-requirements-merge.ts), so keyset/evidence slices
+ * appending to the same box land instead of holding. A tip held
+ * only on rule-resolved paths (PLAN, append-only union,
+ * database checklist, migration renumber) requeues once per dev
+ * advance — the resolving mechanism may have just landed — and
+ * re-holds against the new head if it still conflicts.
  * Queued/held tips contained in a queued descendant stack are
  * absorbed into it (absorbContained) instead of claiming both.
  * CI on the dev head is checked before every claim: the first
@@ -76,6 +84,7 @@ import {
   pruneStaleHeld,
   type QueueEntry,
   type QueueState,
+  requeueRuleResolvedHeld,
   requeueStaleClaims,
   selectCiRun,
   settleEntries,
@@ -84,6 +93,7 @@ import {
 import {
   acquireIntegrationLock,
   git,
+  isRuleResolvedConflictPath,
   landBranches,
   landingRemote,
   landingRoot,
@@ -105,12 +115,14 @@ export {
   effectivePriority,
   enqueueEntries,
   type HeldVerdict,
+  heldConflictFiles,
   isEmptyPreCreated,
   pruneStaleHeld,
   type QueueEntry,
   type QueueState,
   type QueueStatus,
   queuePriority,
+  requeueRuleResolvedHeld,
   requeueStaleClaims,
   selectCiRun,
   settleEntries,
@@ -584,22 +596,32 @@ async function forecastClaimed(
         conflictFiles.length > 0 && conflictFiles.some((f) => isMigrationCollisionPath(f))
           ? await migrationRenumberPlanFor(root, `${remote}/dev`, entry.sha)
           : null;
+      // Rule-resolved paths (PLAN, requests union, database
+      // checklist clauses) forecast clean; migration collisions
+      // only with a renumber plan covering them.
       const ruleResolvedOnly =
         conflictFiles.length > 0 &&
         conflictFiles.every(
           (f) =>
-            f === '.agents/PLAN.md' ||
-            f.startsWith('.agents/notes/requests/') ||
-            (renumber !== null && isMigrationCollisionPath(f)),
+            isRuleResolvedConflictPath(f) && (!isMigrationCollisionPath(f) || renumber !== null),
         );
-      return { entry, ok: result.code === 0 || ruleResolvedOnly, out: result.out };
+      return { entry, ok: result.code === 0 || ruleResolvedOnly, out: result.out, conflictFiles };
     }),
   );
   return {
     clean: verdicts.filter((v) => v.ok).map((v) => v.entry),
     held: verdicts
       .filter((v) => !v.ok)
-      .map((v) => ({ branch: v.entry.branch, reason: `conflict forecast: ${firstError(v.out)}` })),
+      .map((v) => ({
+        branch: v.entry.branch,
+        // Every conflict file, one per line: the requeue rule
+        // reads them back (heldConflictFiles), so a multi-file
+        // hold never looks like a database-only hold.
+        reason:
+          v.conflictFiles.length > 0
+            ? `conflict forecast: ${v.conflictFiles.map((f) => `Merge conflict in ${f}`).join('\n')}`
+            : `conflict forecast: ${firstError(v.out)}`,
+      })),
   };
 }
 
@@ -641,7 +663,10 @@ async function landClaimed(dir: string, claimedInput: QueueEntry[]): Promise<voi
       log(
         `parallel forecast held ${forecast.held.length}: ${forecast.held.map((h) => h.branch).join(', ')}`,
       );
-      await updateState(dir, (s) => settleEntries(s, [], forecast.held, undefined));
+      const heldDevSha =
+        (await git(['rev-parse', '--verify', '--quiet', `${remote}/dev`], root)).out.trim() ||
+        undefined;
+      await updateState(dir, (s) => settleEntries(s, [], forecast.held, heldDevSha));
     }
     claimed = forecast.clean;
     if (claimed.length === 0) return;
@@ -823,6 +848,22 @@ async function cycle(dir: string): Promise<void> {
   await cleanupMerged(dir);
   const discovered = await discover();
   await pruneHeld(dir);
+  // Rule-resolved holds retry once per dev advance (the
+  // resolving mechanism may have landed with it).
+  const devSha = (
+    await git(['rev-parse', '--verify', '--quiet', `${remote}/dev`], root)
+  ).out.trim();
+  if (devSha) {
+    const { requeued } = await withStateLock(dir, () => {
+      const result = requeueRuleResolvedHeld(readState(dir), devSha, isRuleResolvedConflictPath);
+      writeState(dir, result.state);
+      return result;
+    });
+    if (requeued.length > 0)
+      log(
+        `requeued ${requeued.length} rule-resolved held tip(s) on dev ${devSha.slice(0, 9)}: ${requeued.join(', ')}`,
+      );
+  }
   const ancestry = await ancestryAmong([...queueTips(readState(dir)), ...discovered]);
   if (discovered.length > 0) {
     await updateState(dir, (s) => enqueueEntries(s, discovered, undefined, ancestry));
@@ -868,6 +909,8 @@ function scriptHash(): string {
     'land-queue.ts',
     'land-queue-state.ts',
     'landing-merge.ts',
+    'database-requirements-merge.ts',
+    'merge-file.ts',
     'migration-renumber.ts',
     'todo-table.ts',
     'efficiency.ts',

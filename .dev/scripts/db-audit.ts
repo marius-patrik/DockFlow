@@ -185,9 +185,12 @@ function checkScoping(table: string, block: string, isAuth: boolean, errors: str
       /(\w+): (?:text|integer|uuid)\('(\w+)'\)(?:(?!\n {4}\w+:)[\s\S])*?\.references\(/g,
     ),
   ].map((m) => m[1]);
-  // A composite primaryKey/unique is an index starting with its first
-  // column too (idempotency_keys PK, service_keys unique), so dropping
-  // the prefix-redundant plain index keeps the FK/workspace rule met.
+  // A composite primary key / unique constraint is a btree whose
+  // first column serves the same searches as a standalone index
+  // (idempotency_keys PK (workspace_id, actor_id, key), service_keys
+  // unique (user_id, service)), so its first column counts as indexed
+  // and dropping a prefix-redundant plain index keeps the
+  // FK/workspace rule met.
   const indexedFirst = new Set([
     ...[...block.matchAll(/(?:index|uniqueIndex|unique)\('[^']+'\)\s*\.on\(\s*table\.(\w+)/g)].map(
       (m) => m[1],
@@ -354,7 +357,8 @@ export function auditDbSources(
 }
 
 if (import.meta.main) {
-  const dir = join(import.meta.dir, '..', '..', 'packages', 'client', 'src', 'db');
+  const root = join(import.meta.dir, '..', '..');
+  const dir = join(root, 'packages', 'client', 'src', 'db');
   const sources = [
     ...readdirSync(dir)
       .filter((f) => f === 'schema.ts' || f.endsWith('-schema.ts'))
@@ -367,12 +371,28 @@ if (import.meta.main) {
       })),
   ];
   const { tableCount, serialCount, workspaceScopedCount, errors } = auditDbSources(sources);
-  for (const error of errors) console.error(`ERROR ${error}`);
+  // Writer inventory + shard-readiness (database.md §19): every
+  // server write classified by shard key, unresolved targets fail.
+  const { auditDbWriters, loadDbWriterSources } = await import('./db-writer-audit');
+  const { schemaSources, serverSources } = loadDbWriterSources(root);
+  const writers = auditDbWriters(schemaSources, serverSources);
+  const allErrors = [...errors, ...writers.errors];
+  for (const error of allErrors) console.error(`ERROR ${error}`);
   console.log(
     `db-audit: ${tableCount} tables, ${serialCount}/${LEGACY_SERIAL_TABLES.length} ` +
       `legacy serial PKs (UUIDv7 ratchet, only shrinks), ${workspaceScopedCount} ` +
       `workspace-scoped / ${LEGACY_NON_WORKSPACE_TABLES.length} legacy without ` +
-      `workspace_id (shard ratchet, only shrinks), ${errors.length} errors`,
+      `workspace_id (shard ratchet, only shrinks), ${allErrors.length} errors`,
   );
-  process.exit(errors.length > 0 ? 1 : 0);
+  console.log(
+    `db-writers: ${writers.writerCount} writers ` +
+      `(${writers.writersByClass.scoped} workspace-scoped, ` +
+      `${writers.writersByClass.legacy} legacy across ${writers.legacyWriterTables.length} tables, ` +
+      `${writers.writersByClass.exempt} exempt), ${writers.dynamicWriters.length} dynamic, ` +
+      `${writers.joinCount} joins (${writers.crossShardJoins.length} cross-shard named), ` +
+      `${writers.crossTableTransactions.length} cross-table transactions named, ` +
+      `shard-ready: ${writers.shardReadiness.ready} ` +
+      `(missing: ${writers.shardReadiness.missing.join(', ')})`,
+  );
+  process.exit(allErrors.length > 0 ? 1 : 0);
 }

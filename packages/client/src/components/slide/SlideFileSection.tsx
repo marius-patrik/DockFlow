@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
-import { inspectSlideDeck, slideDeckInfo } from '@/lib/slide-file';
+import { fetchAllPresentationPages } from '@/lib/fetch-all-presentation-pages';
+import { inspectSlideDeck, slideDeckInfo, sortRecentPresentations } from '@/lib/slide-file';
 import type { SlideDeck } from '@/lib/slide-model';
 import { useTRPC } from '@/lib/trpc';
 
@@ -42,7 +43,17 @@ export function SlideFileSection(props: SlideFileSectionProps) {
   const [showInspector, setShowInspector] = useState(false);
   const info = slideDeckInfo(deck);
   const findings = inspectSlideDeck(deck);
-  const list = useQuery(trpc.presentations.list.queryOptions());
+  const list = useQuery({
+    queryKey: trpc.presentations.list.queryKey(),
+    queryFn: async () =>
+      sortRecentPresentations(
+        await fetchAllPresentationPages((cursor) =>
+          queryClient.fetchQuery(
+            trpc.presentations.list.queryOptions({ limit: 50, ...(cursor ? { cursor } : {}) }),
+          ),
+        ),
+      ),
+  });
   const saveAs = useMutation(trpc.presentations.saveAs.mutationOptions());
   const clean = useMutation(trpc.presentations.clean.mutationOptions());
   const setPinned = useMutation(trpc.presentations.setPinned.mutationOptions());

@@ -42,7 +42,7 @@ import type {
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
 import { assemblyRequest, hasAssembly } from '../cad-assembly';
@@ -60,7 +60,9 @@ import {
   simulationStudyInput,
 } from '../cad-input';
 import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
+import { cadKeysetPage } from '../cad-keyset-page';
 import { snapshotCadVersion } from '../cad-versioning';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';
 import { solveSketchPlanegcs } from './planegcs-solve';
@@ -92,33 +94,72 @@ export const cadProceduresPart01 = {
       return { installed: false, kernel: null };
     }
   }),
-  list: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const rows = await db
-      .select()
-      .from(cadDesigns)
-      .where(eq(cadDesigns.userId, ctx.session.user.id))
-      .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id));
-    const trashed = await trashedNodeSourceIds(db, {
-      ownerId: ctx.session.user.id,
-      kind: 'cad',
-      sourceIds: rows.map((row) => row.id),
-    });
-    return rows
-      .filter(
-        (row) =>
-          !trashed.has(row.id) &&
-          !row.name.startsWith(CAD_RECOVERY_PREFIX) &&
-          !isCadVersionRowName(row.name) &&
-          !isCadCollabRowName(row.name) &&
-          !normalizeCadDocumentMeta((row.document as CadDesign)?.documentMeta).trashedAt,
-      )
-      .map((row) => ({
-        id: row.id,
-        name: row.name,
-        updatedAt: row.updatedAt.toISOString(),
-      }));
-  }),
+  list: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      // Keyset pagination on (updated_at, id) desc (database.md
+      // §22): no OFFSET, so concurrent saves cannot shift a page.
+      // Rows carry their full design JSON, so the page cap is 100.
+      const limit = input?.limit ?? 50;
+      const cursor = input?.cursor ? decodeKeysetCursor(input.cursor) : null;
+      const cursorId = cursor ? Number(cursor.id) : null;
+      if (cursor && (!Number.isInteger(cursorId) || (cursorId as number) < 1)) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+      }
+      const db = requireDb();
+      const rows = await db
+        .select()
+        .from(cadDesigns)
+        .where(
+          and(
+            eq(cadDesigns.userId, ctx.session.user.id),
+            cursor
+              ? or(
+                  lt(cadDesigns.updatedAt, new Date(cursor.createdAt)),
+                  and(
+                    eq(cadDesigns.updatedAt, new Date(cursor.createdAt)),
+                    lt(cadDesigns.id, cursorId as number),
+                  ),
+                )
+              : undefined,
+          ),
+        )
+        .orderBy(desc(cadDesigns.updatedAt), desc(cadDesigns.id))
+        .limit(limit + 1);
+      const trashed = await trashedNodeSourceIds(db, {
+        ownerId: ctx.session.user.id,
+        kind: 'cad',
+        sourceIds: rows.map((row) => row.id),
+      });
+      const hidden = new Set(
+        rows
+          .filter(
+            (row) =>
+              trashed.has(row.id) ||
+              row.name.startsWith(CAD_RECOVERY_PREFIX) ||
+              isCadVersionRowName(row.name) ||
+              isCadCollabRowName(row.name) ||
+              normalizeCadDocumentMeta((row.document as CadDesign)?.documentMeta).trashedAt,
+          )
+          .map((row) => row.id),
+      );
+      const page = cadKeysetPage(rows, limit, hidden);
+      return {
+        items: page.items.map((row) => ({
+          id: row.id,
+          name: row.name,
+          updatedAt: row.updatedAt.toISOString(),
+        })),
+        nextCursor: page.nextCursor,
+      };
+    }),
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ ctx, input }) => {
