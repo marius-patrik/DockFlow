@@ -77,7 +77,12 @@ export function sanitizeInlineValuesSettings(raw: unknown): {
   if (typeof raw !== 'object' || Array.isArray(raw)) {
     return {
       settings,
-      issues: [issue('invalid-settings', 'Inline values settings were not an object; stock settings restored.')],
+      issues: [
+        issue(
+          'invalid-settings',
+          'Inline values settings were not an object; stock settings restored.',
+        ),
+      ],
     };
   }
   const issues: InlineValuesIssue[] = [];
@@ -86,7 +91,12 @@ export function sanitizeInlineValuesSettings(raw: unknown): {
     if (record.mode === 'auto' || record.mode === 'on' || record.mode === 'off') {
       settings.mode = record.mode;
     } else {
-      issues.push(issue('invalid-mode', `Unknown debug.inlineValues mode ${JSON.stringify(record.mode)}; stock "auto" restored.`));
+      issues.push(
+        issue(
+          'invalid-mode',
+          `Unknown debug.inlineValues mode ${JSON.stringify(record.mode)}; stock "auto" restored.`,
+        ),
+      );
     }
   }
   if (typeof record.hoverEnabled === 'boolean') settings.hoverEnabled = record.hoverEnabled;
@@ -216,7 +226,12 @@ export function planInlineValues(input: {
   if (!Number.isInteger(input.frameLine) || input.frameLine < 1) {
     return {
       ...empty,
-      issues: [issue('invalid-occurrence', `Frame line ${input.frameLine} is not a 1-based line; no inline values planned.`)],
+      issues: [
+        issue(
+          'invalid-occurrence',
+          `Frame line ${input.frameLine} is not a 1-based line; no inline values planned.`,
+        ),
+      ],
     };
   }
 
@@ -224,11 +239,21 @@ export function planInlineValues(input: {
   const byName = new Map<string, InlineVariable>();
   for (const variable of input.variables) {
     if (!IDENTIFIER.test(variable.name) || typeof variable.value !== 'string') {
-      issues.push(issue('invalid-variable', `Variable ${JSON.stringify(variable.name)} has no usable name/value; skipped.`));
+      issues.push(
+        issue(
+          'invalid-variable',
+          `Variable ${JSON.stringify(variable.name)} has no usable name/value; skipped.`,
+        ),
+      );
       continue;
     }
     if (byName.has(variable.name)) {
-      issues.push(issue('duplicate-variable', `Variable "${variable.name}" reported twice in scope; first value kept.`));
+      issues.push(
+        issue(
+          'duplicate-variable',
+          `Variable "${variable.name}" reported twice in scope; first value kept.`,
+        ),
+      );
       continue;
     }
     byName.set(variable.name, variable);
@@ -293,11 +318,44 @@ export function planInlineValues(input: {
 }
 
 const KEYWORDS = new Set([
-  'break', 'case', 'catch', 'class', 'const', 'continue', 'debugger', 'default',
-  'delete', 'do', 'else', 'export', 'extends', 'false', 'finally', 'for',
-  'function', 'if', 'import', 'in', 'instanceof', 'let', 'new', 'null',
-  'of', 'return', 'super', 'switch', 'this', 'throw', 'true', 'try',
-  'typeof', 'undefined', 'var', 'void', 'while', 'yield',
+  'break',
+  'case',
+  'catch',
+  'class',
+  'const',
+  'continue',
+  'debugger',
+  'default',
+  'delete',
+  'do',
+  'else',
+  'export',
+  'extends',
+  'false',
+  'finally',
+  'for',
+  'function',
+  'if',
+  'import',
+  'in',
+  'instanceof',
+  'let',
+  'new',
+  'null',
+  'of',
+  'return',
+  'super',
+  'switch',
+  'this',
+  'throw',
+  'true',
+  'try',
+  'typeof',
+  'undefined',
+  'var',
+  'void',
+  'while',
+  'yield',
 ]);
 
 export interface HoverExpression {
@@ -308,8 +366,7 @@ export interface HoverExpression {
 }
 
 export type HoverExpressionResult =
-  | { ok: true; hover: HoverExpression }
-  | { ok: false; issue: InlineValuesIssue };
+  { ok: true; hover: HoverExpression } | { ok: false; issue: InlineValuesIssue };
 
 function isIdentifierChar(char: string): boolean {
   return /[A-Za-z0-9_$]/.test(char);
@@ -325,7 +382,10 @@ export function extractHoverExpression(lineText: string, column: number): HoverE
   const index = column - 1;
   const char = lineText[index];
   if (!Number.isInteger(column) || char === undefined || !isIdentifierChar(char)) {
-    return { ok: false, issue: issue('no-expression', 'No identifier under the cursor; nothing to evaluate.') };
+    return {
+      ok: false,
+      issue: issue('no-expression', 'No identifier under the cursor; nothing to evaluate.'),
+    };
   }
   // Refuse inside a single/double/backtick string on this line.
   let quote: string | null = null;
@@ -335,14 +395,23 @@ export function extractHoverExpression(lineText: string, column: number): HoverE
     else if (quote === current && lineText[i - 1] !== '\\') quote = null;
   }
   if (quote !== null) {
-    return { ok: false, issue: issue('in-string', 'Cursor is inside a string literal; hover evaluation refused.') };
+    return {
+      ok: false,
+      issue: issue('in-string', 'Cursor is inside a string literal; hover evaluation refused.'),
+    };
   }
   let start = index;
-  while (start > 0 && (isIdentifierChar(lineText[start - 1] ?? '') || lineText[start - 1] === '.')) {
+  while (
+    start > 0 &&
+    (isIdentifierChar(lineText[start - 1] ?? '') || lineText[start - 1] === '.')
+  ) {
     start -= 1;
   }
   let end = index + 1;
-  while (end < lineText.length && (isIdentifierChar(lineText[end] ?? '') || lineText[end] === '.')) {
+  while (
+    end < lineText.length &&
+    (isIdentifierChar(lineText[end] ?? '') || lineText[end] === '.')
+  ) {
     end += 1;
   }
   // Trim chain edges: a leading/trailing dot is not part of the value.
@@ -351,13 +420,28 @@ export function extractHoverExpression(lineText: string, column: number): HoverE
   const expression = lineText.slice(start, end);
   const root = expression.split('.')[0] ?? '';
   if (!IDENTIFIER.test(root)) {
-    return { ok: false, issue: issue('no-expression', `"${expression}" does not start with an identifier; nothing to evaluate.`) };
+    return {
+      ok: false,
+      issue: issue(
+        'no-expression',
+        `"${expression}" does not start with an identifier; nothing to evaluate.`,
+      ),
+    };
   }
   if (root !== 'this' && KEYWORDS.has(root) && expression === root) {
-    return { ok: false, issue: issue('keyword-expression', `"${root}" is a keyword, not a value; hover evaluation refused.`) };
+    return {
+      ok: false,
+      issue: issue(
+        'keyword-expression',
+        `"${root}" is a keyword, not a value; hover evaluation refused.`,
+      ),
+    };
   }
   if (expression.includes('..')) {
-    return { ok: false, issue: issue('no-expression', `"${expression}" is not a member chain; nothing to evaluate.`) };
+    return {
+      ok: false,
+      issue: issue('no-expression', `"${expression}" is not a member chain; nothing to evaluate.`),
+    };
   }
   return { ok: true, hover: { expression, startColumn: start + 1, endColumn: end + 1 } };
 }
@@ -379,13 +463,25 @@ export function planHoverEvaluation(input: {
 }): HoverEvaluationPlan {
   const hoverEnabled = input.settings?.hoverEnabled ?? DEFAULT_INLINE_VALUES_SETTINGS.hoverEnabled;
   if (!hoverEnabled) {
-    return { request: null, hover: null, issues: [issue('hover-disabled', 'Hover evaluation is disabled in settings.')] };
+    return {
+      request: null,
+      hover: null,
+      issues: [issue('hover-disabled', 'Hover evaluation is disabled in settings.')],
+    };
   }
   if (!input.stopped) {
-    return { request: null, hover: null, issues: [issue('not-stopped', 'Session is not stopped; hover evaluation refused.')] };
+    return {
+      request: null,
+      hover: null,
+      issues: [issue('not-stopped', 'Session is not stopped; hover evaluation refused.')],
+    };
   }
   if (input.frameId === null || input.frameId === undefined || !Number.isInteger(input.frameId)) {
-    return { request: null, hover: null, issues: [issue('no-frame', 'No stack frame selected; hover evaluation refused.')] };
+    return {
+      request: null,
+      hover: null,
+      issues: [issue('no-frame', 'No stack frame selected; hover evaluation refused.')],
+    };
   }
   const extracted = extractHoverExpression(input.lineText, input.column);
   if (!extracted.ok) return { request: null, hover: null, issues: [extracted.issue] };
