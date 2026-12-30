@@ -1,5 +1,4 @@
-import type { CommandAlias } from '@/lib/keybindings';
-import { registerCommandAlias } from '@/lib/register-command-alias';
+import { type CommandAlias, registerCommandAlias } from '@dockflow/lib/keybindings';
 
 /**
  * VS Code command catalogue (parity §30): VS Code id/title/category as
