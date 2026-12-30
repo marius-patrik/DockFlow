@@ -1,7 +1,7 @@
 import { ScrollArea as ScrollAreaPrimitive } from '@base-ui/react/scroll-area';
-import { resolveScrollShadow, type ScrollShadow } from '@dockflow/lib/scroll/resolve-scroll-shadow';
 import { cn } from 'cn';
 import * as React from 'react';
+import { resolveScrollShadow, type ScrollShadow } from '../../scroll/resolve-scroll-shadow';
 
 /**
  * Shared scroll container. Edge shadows indicate more content

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
-import { codeProfileSettings } from '../../../packages/client/src/lib/code-profile/code-profile-settings';
-import { parseCodeProfile } from '../../../packages/client/src/lib/code-profile/parse-code-profile';
-import { serializeCodeProfile } from '../../../packages/client/src/lib/code-profile/serialize-code-profile';
+import { codeProfileSettings } from '@dockflow/plugin-code/functions/code-profile/code-profile-settings';
+import { parseCodeProfile } from '@dockflow/plugin-code/functions/code-profile/parse-code-profile';
+import { serializeCodeProfile } from '@dockflow/plugin-code/functions/code-profile/serialize-code-profile';
 
 const FIXTURE = JSON.stringify({
   name: 'Web Dev',

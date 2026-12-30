@@ -1,3 +1,4 @@
+import { TestingView } from '@dockflow/plugin-code/components/vscode/TestingView';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Music2 } from 'lucide-react';
@@ -49,14 +50,14 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { TestingView } from '@/components/vscode/TestingView';
+import '@/store/register-code-host';
+import { requestLineReveal, scanSymbols } from '@dockflow/plugin-code/functions/outline';
 import { useSession } from '@/lib/auth-client';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
 import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
-import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { moveSidebarSection } from '@/lib/sidebar-section-state/move-sidebar-section';
 import { orderSidebarSections } from '@/lib/sidebar-section-state/order-sidebar-sections';

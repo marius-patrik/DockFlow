@@ -36,7 +36,9 @@ describe('workspace packages', () => {
       'plugins/document',
       'plugins/sheet',
       'plugins/image',
-      'plugins/vector',,
+      'plugins/vector',
+      'plugins/code',
+      'plugins/browser',
       'plugins/pcb',
       'plugins/music',
     ]);

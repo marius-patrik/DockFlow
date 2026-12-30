@@ -431,6 +431,42 @@
       "types": "./src/perf/*.ts",
       "default": "./src/perf/*.ts"
     },
+    "./editor-status": {
+      "types": "./src/editor-status.ts",
+      "default": "./src/editor-status.ts"
+    },
+    "./sanitize-svg": {
+      "types": "./src/sanitize-svg.ts",
+      "default": "./src/sanitize-svg.ts"
+    },
+    "./use-app-search-input": {
+      "types": "./src/use-app-search-input.ts",
+      "default": "./src/use-app-search-input.ts"
+    },
+    "./app-search-input-visible": {
+      "types": "./src/app-search-input-visible.ts",
+      "default": "./src/app-search-input-visible.ts"
+    },
+    "./resolve-app-search-inputs": {
+      "types": "./src/resolve-app-search-inputs.ts",
+      "default": "./src/resolve-app-search-inputs.ts"
+    },
+    "./keybindings-json/*": {
+      "types": "./src/keybindings-json/*.ts",
+      "default": "./src/keybindings-json/*.ts"
+    },
+    "./workspace-search/*": {
+      "types": "./src/workspace-search/*.ts",
+      "default": "./src/workspace-search/*.ts"
+    },
+    "./git-blame/*": {
+      "types": "./src/git-blame/*.ts",
+      "default": "./src/git-blame/*.ts"
+    },
+    "./icon-pack/*": {
+      "types": "./src/icon-pack/*.ts",
+      "default": "./src/icon-pack/*.ts"
+    },
     "./clipper-boolean": {
       "types": "./src/clipper-boolean.ts",
       "default": "./src/clipper-boolean.ts"

@@ -9,7 +9,7 @@ import {
   taskGroup,
   taskPickerRows,
   validateTasks,
-} from '../../../packages/client/src/lib/tasks/task-run-plan';
+} from '../../../plugins/code/functions/tasks/task-run-plan';
 
 const build: TaskDefinition = {
   label: 'build',

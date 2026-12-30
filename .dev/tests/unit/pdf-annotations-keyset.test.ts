@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { fetchAllKeysetPages } from '../../../packages/client/src/lib/fetch-all-keyset-pages';
+import { fetchAllKeysetPages } from '@dockflow/lib/fetch-all-keyset-pages';
 import { decodePdfAnnotationCursor } from '../../../packages/server/src/decode-pdf-annotation-cursor';
 import { encodePdfAnnotationCursor } from '../../../packages/server/src/encode-pdf-annotation-cursor';
 import { pdfAnnotationsKeysetPage } from '../../../packages/server/src/pdf-annotations-keyset-page';

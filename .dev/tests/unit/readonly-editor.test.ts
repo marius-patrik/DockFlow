@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import {
   isReadonlyPath,
   toggleReadonlyPath,
-} from '../../../packages/client/src/lib/readonly-editor';
+} from '@dockflow/plugin-code/functions/readonly-editor';
 
 describe('toggleReadonlyPath', () => {
   test('clean file becomes readonly, then writable again', () => {

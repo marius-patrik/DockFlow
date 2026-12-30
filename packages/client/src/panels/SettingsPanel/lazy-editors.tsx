@@ -38,5 +38,5 @@ export const prefetchContextMenuEditor = () => void import('@/components/Context
 export const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
 export const prefetchJsonView = () => {
   fireAndForget('preload monaco editor module', import('@monaco-editor/react'));
-  fireAndForget('preload monaco module', import('@/lib/monaco'));
+  fireAndForget('preload monaco module', import('@dockflow/plugin-code/functions/monaco'));
 };

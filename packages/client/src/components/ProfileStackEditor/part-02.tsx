@@ -1,4 +1,12 @@
 /** Part 2 of 3 — split from ../ProfileStackEditor.tsx; entry re-exports all parts. */
+
+import { codeProfileFromProfile } from '@dockflow/plugin-code/functions/code-profile/code-profile-from-profile';
+import { parseCodeProfile } from '@dockflow/plugin-code/functions/code-profile/parse-code-profile';
+import { profileFromCodeProfile } from '@dockflow/plugin-code/functions/code-profile/profile-from-code-profile';
+import { serializeCodeProfile } from '@dockflow/plugin-code/functions/code-profile/serialize-code-profile';
+import { parseVsCodeIconThemeDocuments } from '@dockflow/plugin-code/functions/vscode-format/icon-theme-document';
+import { serializeVsCodeFileIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-file-icon-theme';
+import { serializeVsCodeProductIconTheme } from '@dockflow/plugin-code/functions/vscode-format/serialize-vscode-product-icon-theme';
 import { useMutation } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -33,10 +41,6 @@ import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { codeProfileFromProfile } from '@/lib/code-profile/code-profile-from-profile';
-import { parseCodeProfile } from '@/lib/code-profile/parse-code-profile';
-import { profileFromCodeProfile } from '@/lib/code-profile/profile-from-code-profile';
-import { serializeCodeProfile } from '@/lib/code-profile/serialize-code-profile';
 import { BRAND_ICONS, BrandIcon } from '@/lib/file-icons';
 import { buildIconPack } from '@/lib/icon-pack/build-icon-pack';
 import { mergeIconPack } from '@/lib/icon-pack/merge-icon-pack';
@@ -70,9 +74,6 @@ import {
   THEME_LAYER_KINDS,
 } from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
-import { parseVsCodeIconThemeDocuments } from '@/lib/vscode-format/icon-theme-document';
-import { serializeVsCodeFileIconTheme } from '@/lib/vscode-format/serialize-vscode-file-icon-theme';
-import { serializeVsCodeProductIconTheme } from '@/lib/vscode-format/serialize-vscode-product-icon-theme';
 import { profileSyncInput } from './part-01';
 import { AddLayerRow } from './part-03';
 import { snapshotProfileLayers } from './snapshot-profile-layers';

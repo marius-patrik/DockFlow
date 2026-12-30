@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-editor-settings-options';
+import { resolveEditorSettingsOptions } from '@dockflow/plugin-code/functions/editor-options/resolve-editor-settings-options';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';

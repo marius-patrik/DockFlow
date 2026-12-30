@@ -52,7 +52,7 @@ export const NON_CONSUMPTION_FILES: ReadonlySet<string> = new Set([
   'packages/lib/src/settings-defaults.ts',
   'packages/client/src/lib/settings-search/setting-synonyms.ts',
   'packages/client/src/lib/help/whats-new.ts',
-  'packages/client/src/lib/editor-options/editor-setting-keys.ts',
+  'plugins/code/functions/editor-options/editor-setting-keys.ts',
   'packages/client/src/lib/workbench-options/workspace-setting-keys.ts',
   'packages/lib/src/theme-stack.ts',
   'packages/lib/src/setting-key-aliases.ts',

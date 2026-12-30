@@ -1,15 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
-import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
-import { parseYaml } from '@/lib/parse-yaml';
-import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
+import { formatBlameDecoration } from '@dockflow/lib/git-blame/format-blame-decoration';
+import { parseBlamePorcelain } from '@dockflow/lib/git-blame/parse-blame-porcelain';
 import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
   serializeHotExitDraft,
-} from '@/lib/workbench-options/hot-exit-draft';
-import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
+} from '@dockflow/lib/workbench-options/hot-exit-draft';
+import { resolveFilesEncoding } from '@dockflow/lib/workbench-options/resolve-files-encoding';
+import { parseYaml } from '@/lib/parse-yaml';
+import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
 import schemaJsonYaml from '../../../settings.yaml';

@@ -7,7 +7,7 @@ import {
   parseHitCondition,
   renderLogMessage,
   validateBreakpoints,
-} from '../../../packages/client/src/lib/debug-breakpoints';
+} from '@dockflow/plugin-code/functions/debug-breakpoints';
 
 const line: Breakpoint = {
   id: 'bp1',
