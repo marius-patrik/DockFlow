@@ -12,3 +12,4 @@ export interface SortOptions {
 export const SORT_KEY_TYPES: SortKeyType[] = ['text', 'number', 'date'];
 
 export const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+export { sortIndices } from './sort-indices';

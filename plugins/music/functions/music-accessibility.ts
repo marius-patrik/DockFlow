@@ -121,3 +121,5 @@ export interface CaptionCue {
 }
 export type CaptionFormat = 'vtt' | 'srt' | 'json' | 'plain';
 export const MAX_CUES = 5000;
+export { nextListIndex } from '../../cad/functions/accessibility';
+export { typeaheadIndex } from '../../cad/functions/accessibility';

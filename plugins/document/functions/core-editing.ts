@@ -146,3 +146,7 @@ export const SQUIGGLE_STYLES: Record<SquiggleKind, { colour: string; style: stri
   grammar: { colour: 'blue', style: 'double-underline' },
   style: { colour: 'purple', style: 'dotted' },
 };
+export { autoFormatAsYouType } from './auto-format-as-you-type';
+export { detectSmartTags } from './detect-smart-tags';
+export { renderFormattingMarks } from './render-formatting-marks';
+export { wordCountWordRules } from './word-count-word-rules';

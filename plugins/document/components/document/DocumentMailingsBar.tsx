@@ -31,8 +31,8 @@ import {
   removeAddressRecord,
   renameAddressField,
   setAddressCell,
-} from '@/lib/document/mailings-recipients';
-import { applyRecipientSourceSelection } from '@/lib/document/mailings-select';
+} from '../../functions/mailings-recipients';
+import { applyRecipientSourceSelection } from '../../functions/mailings-select';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 /** Mailings bar (§8): wizard, recipients, fields, preview, finish, envelopes/labels. */

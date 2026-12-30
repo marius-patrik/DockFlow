@@ -25,3 +25,4 @@ export const PLAYLIST_SORT_FIELDS = [
 export type PlaylistSortField = (typeof PLAYLIST_SORT_FIELDS)[number];
 
 export const LOSSLESS_FORMATS = new Set(['flac', 'alac', 'wav', 'aiff', 'ape', 'wv', 'dsf', 'dff']);
+export { playlistStats } from '../../../packages/client/src/lib/playlist-stats';

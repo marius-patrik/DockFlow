@@ -1,12 +1,14 @@
+import type { PlayableStation } from '../music/music-radio-view.';
+import type { PlayableEpisode } from '../music/music-podcast-view.';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   buildContextQueue,
   insertQueuedItems,
   parseQueueDepthPrefs,
-} from '@/lib/music-queue-depth';
-import { resolveMusicSettings } from '@/lib/music-settings';
-import { autoplayPlan } from '@/lib/music-settings-depth';
+} from '../../functions/music-queue-depth';
+import { resolveMusicSettings } from '../../functions/music-settings';
+import { autoplayPlan } from '../../functions/music-settings-depth';
 import { nextRepeatMode } from '@/lib/music-shell';
 import { resumeAudioContext } from '@/lib/resume-audio-context';
 import { getSettingsValues } from '@/lib/settings';

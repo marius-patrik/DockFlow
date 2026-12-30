@@ -15,7 +15,7 @@ import {
   sortTable,
   type TableProperties,
   tableStyleGallery,
-} from '@/lib/document/tables';
+} from '../../functions/tables';
 import {
   buildEmptyTable,
   buildQuickTable,

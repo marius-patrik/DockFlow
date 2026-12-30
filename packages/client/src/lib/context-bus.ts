@@ -150,3 +150,4 @@ export const useContextBus = create<ContextBusState>((set, get) => ({
     set({ destination });
   },
 }));
+export { sendItemsToComposer } from './send-items-to-composer';

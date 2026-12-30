@@ -1,3 +1,5 @@
+import type { ImageOutputs } from '../image-host/image-host-types';
+import { getImageHost } from '../image-host/get-image-host';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
@@ -8,7 +10,7 @@ import { validateRequiredText } from '@dockflow/lib/form-errors/validate-require
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CollabRequiredField } from '@/components/image/collab-required-field';
+import { CollabRequiredField } from './collab-required-field.';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';

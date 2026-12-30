@@ -440,3 +440,10 @@ export const DASH_ARRAYS: Record<ShapeOutlineDash, string> = {
 
 export { iconDefinition } from './icon-definition';
 export { searchIcons } from './search-icons';
+export { defaultDocumentShape } from './default-document-shape';
+export { shapeSvg } from './shape-svg';
+export { applyShapeStyle } from './apply-shape-style';
+export { changeShape } from './change-shape';
+export { defaultDocumentIcon } from './default-document-icon';
+export { normalizeDocumentShape } from './normalize-document-shape';
+export { shapeBoxStyle } from './shape-box-style';

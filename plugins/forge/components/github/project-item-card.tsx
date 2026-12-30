@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import type { ProjectField, ProjectItem } from '@/lib/github-projects';
+import type { ProjectField, ProjectItem } from '../../functions/github-projects';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from './github-error-toast';
 import { LabelChips } from './label-chips';

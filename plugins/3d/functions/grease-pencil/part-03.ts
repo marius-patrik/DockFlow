@@ -419,3 +419,4 @@ export function applyGreasePencilOperator(
       throw new Error(`Unknown grease pencil operator ${operator}`);
   }
 }
+export { svgToStrokes } from './svg-to-strokes';

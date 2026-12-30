@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { commitSubject } from '@/lib/commit-subject';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '../../../functions/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { MarkdownBody } from '../markdown-body';
 import { prFileStatusLabel } from '../pr-file-status-label';

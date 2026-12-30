@@ -129,3 +129,10 @@ export const CROP_ASPECT_PRESETS: { id: string; label: string; ratio: number | n
 ];
 
 export const COMPRESS_PPI_PRESETS = [96, 150, 220, 330];
+export { altTextFromFilename } from './alt-text-from-filename';
+export { cropForAspect } from './crop-for-aspect';
+export { defaultPictureFormat } from './default-picture-format';
+export { normalizePictureFormat } from './normalize-picture-format';
+export { resetPictureFormat } from './reset-picture-format';
+export { resizePicture } from './resize-picture';
+export { pictureCssStyle } from './picture-css-style';

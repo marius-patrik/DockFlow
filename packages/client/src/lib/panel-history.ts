@@ -14,3 +14,4 @@ export const panelHistoryState: { shellHistory: PanelHistory; navigating: boolea
   navigating: false,
 };
 export { recordShellPanelActivation } from './record-shell-panel-activation';
+export { navigateShellPanelHistory } from './navigate-shell-panel-history';

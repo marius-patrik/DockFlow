@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import type { GitHubTemplate, TemplateField } from '@/lib/github-thread-discovery';
+import type { GitHubTemplate, TemplateField } from '../../functions/github-thread-discovery';
 import { selectClassName } from './shared';
 
 function FormField({

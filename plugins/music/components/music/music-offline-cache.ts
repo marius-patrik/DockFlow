@@ -10,7 +10,7 @@ import {
   type CachedDownload,
   normalizeCachedDownloads,
   offlineStreamUrl,
-} from '@/lib/music-offline';
+} from '../../functions/music-offline';
 
 /**
  * Music slice 19: client offline cache over the Cache Storage API.

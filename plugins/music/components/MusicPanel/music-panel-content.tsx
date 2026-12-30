@@ -1,3 +1,31 @@
+import { MusicPlaybackControls } from '../music/music-playback-controls.';
+import { MusicMetadataEditor } from '../music/music-metadata-editor.';
+import { MusicLibraryView } from '../music/music-library-views.';
+import { MusicRadioView } from '../music/music-radio-view.';
+import { MusicRemoteSourcesView } from '../music/music-remote-sources-view.';
+import { MusicResidencyView } from '../music/music-residency-view.';
+import { MusicCatalogueView } from '../music/music-catalogue-view.';
+import { MusicPagesView } from '../music/music-pages-view.';
+import { MusicPodcastView } from '../music/music-podcast-view.';
+import { MusicAnalysisView } from '../music/music-analysis-view.';
+import { MusicAutomixView } from '../music/music-automix-view.';
+import { MusicCreationView } from '../music/music-creation-view.';
+import { MusicPlaylistIoView } from '../music/music-playlist-io-view.';
+import { MusicPlaylistPagesView } from '../music/music-playlist-pages-view.';
+import { MusicMixesView } from '../music/music-mixes-view.';
+import { MusicSourcesView } from '../music/music-sources-view.';
+import { MusicLyricsView } from '../music/music-lyrics-view.';
+import { MusicDiscoveryView } from '../music/music-discovery-view.';
+import { MusicEnrichmentView } from '../music/music-enrichment-view.';
+import { MusicSocialView } from '../music/music-social-view.';
+import { MusicAutomationView } from '../music/music-automation-view.';
+import { MusicAccessibilityView } from '../music/music-accessibility-view.';
+import { MusicPrivacyView } from '../music/music-privacy-view.';
+import { MusicFormatsView } from '../music/music-formats-view.';
+import { MusicMetadataView } from '../music/music-metadata-view.';
+import { MusicHealthView } from '../music/music-health-view.';
+import { MusicOfflineView } from '../music/music-offline-view.';
+import { MusicStatsView } from '../music/music-stats-view.';
 /** Music panel now-playing and primary views (split from ../MusicPanel.tsx). */
 
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
@@ -11,7 +39,7 @@ import {
   sleepStopOnTrackEnd,
 } from '@/lib/music-playback-engine';
 import { nextQueueIndex } from '@/lib/music-queue';
-import { crossfadeInFactor, crossfadeOutFactor } from '@/lib/music-settings';
+import { crossfadeInFactor, crossfadeOutFactor } from '../../functions/music-settings';
 import { omitUndefined } from '@/lib/omit-undefined';
 import { MusicNowPlayingView, MusicPerformanceView } from './shared';
 import type { MusicPanelContext } from './use-music-panel';

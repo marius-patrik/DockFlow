@@ -30,9 +30,9 @@ import { relativeTime, selectClassName, useInvalidateGitHub } from './shared';
  * All data and actions go through integrations.github* procedures.
  */
 
-type MergeMethod = 'MERGE' | 'SQUASH' | 'REBASE';
+export type MergeMethod = 'MERGE' | 'SQUASH' | 'REBASE';
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+export type Translate = ReturnType<typeof useTranslation>['t'];
 
 /** Localise a GitHub enum value; unknown values pass through raw. */
 function enumLabel(t: Translate, prefix: string, value: string, known: Record<string, string>) {

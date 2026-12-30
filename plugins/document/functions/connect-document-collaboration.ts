@@ -13,7 +13,7 @@ import { endpointWsUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import type {
   CollaborationClientMessage,
   CollaborationServerMessage,
-} from '../document/collaboration-transport';
+} from './collaboration-transport';
 import { endpointCredentials, endpointUrl } from '../remote-servers/active-endpoint';
 import {
   type EditOp,

@@ -131,3 +131,16 @@ export const COLLABORATION_STATUS = {
     'No Teams-equivalent agent/meeting integration; comments + @mention task assignment are the collaboration surface.',
   versionHistory: 'Version history list/restore under collaboration depends on §1 version history.',
 } as const;
+export { acquireLock } from './acquire-lock';
+export { activityFor } from './activity-for';
+export { appendActivity } from './append-activity';
+export { canEditDocument } from './can-edit-document';
+export { defaultShareLink } from './default-share-link';
+export { joinPresence } from './join-presence';
+export { lockKey } from './lock-key';
+export { makeAuthor } from './make-author';
+export { releaseLock } from './release-lock';
+export { remoteCaretFlags } from './remote-caret-flags';
+export { shareLinkStatus } from './share-link-status';
+export { enqueueOffline } from './enqueue-offline';
+export { mergeOfflineQueue } from './merge-offline-queue';

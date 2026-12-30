@@ -2,7 +2,7 @@ import { CircleDot, GitCommitHorizontal, GitPullRequest, MessagesSquare, Star } 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '../../../functions/github-route';
 import { formatCount } from '@/lib/number-format/format-count';
 import { LabelChips } from '../label-chips';
 import { relativeTime } from '../relative-time';

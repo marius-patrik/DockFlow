@@ -332,3 +332,7 @@ export { padPosition } from './pad-position';
 export { pointSegmentDistance } from './point-segment-distance';
 export { ratsnest } from './ratsnest';
 export { segmentDistance } from './segment-distance';
+export { boardFromSchematic } from './board-from-schematic';
+export { instantiateFootprint } from './instantiate-footprint';
+export { netIdFor } from './net-id-for';
+export { updateBoardFromSchematic } from './update-board-from-schematic';

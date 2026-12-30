@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
-import { copySecret } from '@/lib/keychain-crypto';
+import { copySecret } from '../functions/keychain-crypto';
 import { countdownSeconds } from '@/lib/panel-ux/countdown-seconds';
 import { Check, Copy } from './icon';
 

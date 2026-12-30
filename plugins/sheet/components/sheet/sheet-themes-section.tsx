@@ -10,9 +10,9 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SHEET_FONTS } from '@/lib/sheet-format';
-import type { SheetTheme, SheetThemeColorSlot, SheetWorkbook } from '@/lib/sheet-model';
-import { THEME_COLOR_SLOTS } from '@/lib/sheet-themes';
+import { SHEET_FONTS } from '../../functions/sheet-format';
+import type { SheetTheme, SheetThemeColorSlot, SheetWorkbook } from '../../functions/sheet-model';
+import { THEME_COLOR_SLOTS } from '../../functions/sheet-themes';
 import { themeInfo } from '@/lib/theme-info';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';

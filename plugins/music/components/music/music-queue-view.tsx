@@ -8,7 +8,7 @@ import { clearQueuedItems } from '@/lib/clear-queued-items';
 import { dedupeQueue } from '@/lib/dedupe-queue';
 import { moveQueueItem } from '@/lib/move-queue-item';
 import { emptyQueue } from '@/lib/music-queue';
-import type { MusicQueueDepthPrefs } from '@/lib/music-queue-depth';
+import type { MusicQueueDepthPrefs } from '../../functions/music-queue-depth';
 import { queueTiming } from '@/lib/music-queue-queue-timing';
 import { parseQueueDepthPrefs } from '@/lib/parse-queue-depth-prefs';
 import { queueDurationMs } from '@/lib/queue-duration-ms';

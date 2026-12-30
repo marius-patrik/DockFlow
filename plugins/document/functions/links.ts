@@ -32,8 +32,8 @@ export interface NormalizedHyperlink {
   error: string | null;
 }
 
-const SAFE_SCHEMES = ['http:', 'https:', 'ftp:', 'mailto:', 'file:'];
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const SAFE_SCHEMES = ['http:', 'https:', 'ftp:', 'mailto:', 'file:'];
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function isSafeHref(href: string): boolean {
   const trimmed = href.trim();
@@ -276,7 +276,7 @@ export interface HeadingEntry {
   order: number;
 }
 
-interface WalkState {
+export interface WalkState {
   order: number;
 }
 
@@ -374,7 +374,7 @@ export interface CrossReferenceTarget {
   order: number;
 }
 
-const NUMBERED_LABELS: Partial<Record<CrossReferenceType, string>> = {
+export const NUMBERED_LABELS: Partial<Record<CrossReferenceType, string>> = {
   footnote: 'Footnote',
   endnote: 'Endnote',
   equation: 'Equation',

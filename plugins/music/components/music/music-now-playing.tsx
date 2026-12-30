@@ -25,7 +25,7 @@ import {
   VISUALIZER_PRESETS,
   type VisualizerPrefs,
   withLyricsOffset,
-} from '@/lib/music-visualizer';
+} from '../../functions/music-visualizer';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { withContentKeys } from '@/lib/with-content-keys';
 import {

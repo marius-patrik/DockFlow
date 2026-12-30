@@ -31,3 +31,7 @@ export const PROMPTS: Record<SlidePlaceholderType, string> = {
   footer: '<footer>',
   slideNumber: '<#> ',
 };
+export { backgroundStyle12 } from './background-style12';
+export { ensureMasters } from './ensure-masters';
+export { mapMaster } from './map-master';
+export { propagateMaster } from './propagate-master';

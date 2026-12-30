@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { cloneCommands } from '@/lib/clone-commands';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '../../functions/github-route';
 import { languageColor } from '@/lib/language-color';
 import { useTRPC } from '@/lib/trpc';
 import { relativeTime } from './relative-time';

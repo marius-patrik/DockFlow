@@ -10,7 +10,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '../../../functions/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { CheckRow } from '../check-row';
 import { CommentCard } from '../comment-card';

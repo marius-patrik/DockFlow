@@ -23,8 +23,8 @@ import {
   isValidEmail,
   parseSshPublicKey,
   shortenKeyBlob,
-} from '@/lib/github-account';
-import type { GitHubAccountSection } from '@/lib/github-route';
+} from '../../functions/github-account';
+import type { GitHubAccountSection } from '../../functions/github-route';
 import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
 import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
 import type { GitHubRoute } from '../../functions/github-route';

@@ -27,7 +27,7 @@ import { githubErrorToast } from './shared';
  * viewed state so it matches github.com.
  */
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+export type Translate = ReturnType<typeof useTranslation>['t'];
 
 /** Localise a GitHub file-status value; unknown values pass through raw. */
 export function prFileStatusLabel(t: Translate, value: string) {

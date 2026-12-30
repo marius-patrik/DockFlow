@@ -10,3 +10,7 @@ export interface ThemeEditHistory<T> {
 }
 
 export const THEME_HISTORY_LIMIT = 50;
+export { emptyThemeEditHistory } from './empty-theme-edit-history';
+export { recordThemeEdit } from './record-theme-edit';
+export { redoThemeEdit } from './redo-theme-edit';
+export { undoThemeEdit } from './undo-theme-edit';

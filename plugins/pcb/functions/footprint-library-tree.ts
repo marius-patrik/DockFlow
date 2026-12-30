@@ -27,3 +27,4 @@ export function footprintLibraryTree(footprints: EditableFootprint[]): Footprint
       footprints: entries.sort((a, b) => a.name.localeCompare(b.name)),
     }));
 }
+export { searchFootprints } from './search-footprints';

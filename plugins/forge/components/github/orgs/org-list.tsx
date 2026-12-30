@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '../../../functions/github-route';
 import { useTRPC } from '@/lib/trpc';
 
 export function OrgList({ navigate }: { navigate: (route: GitHubRoute) => void }) {

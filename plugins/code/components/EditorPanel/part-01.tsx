@@ -1,3 +1,4 @@
+import { getCodeHost } from '../code-host/get-code-host';
 /** Part 1 of 2 — split from ../EditorPanel.tsx; entry re-exports all parts. */
 
 import { FilePenLine, FileText, Lock, Redo, Undo } from '@dockflow/lib/components/AnimatedIcon';
@@ -43,25 +44,25 @@ import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
-import { externalChangeState } from '@/lib/editor/external-change-state';
-import { registerEditorActions } from '@/lib/editor-actions';
-import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
-import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
-import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
+import { externalChangeState } from '../../functions/editor/external-change-state';
+import { registerEditorActions } from '../../functions/editor-actions';
+import { editorScrollSync } from '../../functions/editor-scroll-sync/editor-scroll-sync';
+import { registerFallbackDocumentSymbols } from '../../functions/editor-symbols/register-fallback-document-symbols';
+import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '../../functions/lsp-client';
+import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '../../functions/monaco';
 import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
 import {
   consumePendingReveal,
   REVEAL_LINE_EVENT,
   type RevealLineRequest,
   scanSymbols,
-} from '@/lib/outline';
+} from '../../functions/outline';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
-import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
+import { parseCodeSnippets, SNIPPETS_PATH } from '../../functions/snippets/parse-code-snippets';
 import {
   registerSnippetCompletions,
   setUserSnippets,
-} from '@/lib/snippets/register-snippet-completions';
+} from '../../functions/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@/lib/toolbar';
 
 export type RevealableEditor = {

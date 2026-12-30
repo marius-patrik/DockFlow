@@ -6,7 +6,7 @@ import { highlightSegments } from '@/lib/highlight-segments';
 import { lineSpacingCss } from '@/lib/line-spacing-css';
 import { paragraphCss } from '@/lib/paragraph-css';
 import { paragraphLines } from '@/lib/paragraph-lines';
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '../../../functions/slide-model';
 import { textAlignCss } from '@/lib/text-align-css';
 import { withContentKeys } from '@/lib/with-content-keys';
 

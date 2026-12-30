@@ -139,3 +139,14 @@ export interface ObjectRect {
 export type AlignMode = 'left' | 'centre' | 'right' | 'top' | 'middle' | 'bottom';
 
 export type AlignTarget = 'selected' | 'page' | 'margin';
+export { alignRects } from './align-rects';
+export { applyPositionPreset } from './apply-position-preset';
+export { collectDocumentObjects } from './collect-document-objects';
+export { distributeRects } from './distribute-rects';
+export { flipArrange } from './flip-arrange';
+export { groupObjects } from './group-objects';
+export { isDefaultArrange } from './is-default-arrange';
+export { moveZOrder } from './move-z-order';
+export { normalizeObjectArrange } from './normalize-object-arrange';
+export { rotateArrange } from './rotate-arrange';
+export { arrangeCssStyle } from './arrange-css-style';

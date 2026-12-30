@@ -12,7 +12,7 @@ import { parseA1Range } from '@/lib/parse-a1-range';
 import { removeConditionalFormat } from '@/lib/remove-conditional-format';
 import { removeDataValidation } from '@/lib/remove-data-validation';
 import { removeDefinedName } from '@/lib/remove-defined-name';
-import type { SheetWorkbook } from '@/lib/sheet-model';
+import type { SheetWorkbook } from '../../functions/sheet-model';
 import { upsertDefinedName } from '@/lib/upsert-defined-name';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';

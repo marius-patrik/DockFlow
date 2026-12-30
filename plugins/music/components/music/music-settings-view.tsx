@@ -1,3 +1,4 @@
+import { getMusicHost } from '../music-host/get-music-host';
 import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
@@ -11,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { addLibraryRoot } from '@/lib/add-library-root';
 import { deleteCustomEqPreset } from '@/lib/delete-custom-eq-preset';
 import { moveTrackColumn } from '@/lib/move-track-column';
-import { OFFLINE_QUALITIES } from '@/lib/music-offline';
+import { OFFLINE_QUALITIES } from '../../functions/music-offline';
 import { moveSection } from '@/lib/music-settings-move-section';
 import { parseCustomEqPresets } from '@/lib/parse-custom-eq-presets';
 import { parseLibraryRoots } from '@/lib/parse-library-roots';

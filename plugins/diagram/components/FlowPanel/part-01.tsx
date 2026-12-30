@@ -57,20 +57,20 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { blankDiagram } from '@/components/flow/blank-diagram';
-import { DiagramLoading } from '@/components/flow/DiagramLoading';
-import { DiagramCommentsDialog } from '@/components/flow/diagram-comments-dialog';
-import type { DiagramItem } from '@/components/flow/diagram-item';
-import { DiagramTemplateGallery } from '@/components/flow/diagram-template-gallery';
+import { DiagramLoading } from '../flow/DiagramLoading.';
+import { DiagramCommentsDialog } from '../flow/diagram-comments-dialog.';
+import type { DiagramItem } from '../flow/diagram-item';
+import { DiagramTemplateGallery } from '../flow/diagram-template-gallery.';
 import { isUntouchedBlank } from '@/components/flow/is-untouched-blank';
 import { isUntouchedSample } from '@/components/flow/is-untouched-sample';
-import { loadDiagramMode } from '@/components/flow/load-diagram-mode';
+import { loadDiagramMode } from '../flow/load-diagram-mode';
 import { loadLocalDiagrams } from '@/components/flow/load-local-diagrams';
 import { newDiagramKey } from '@/components/flow/new-diagram-key';
-import { renderDiagramSvg } from '@/components/flow/render-diagram-svg';
+import { renderDiagramSvg } from '../flow/render-diagram-svg';
 import { saveLocalDiagrams } from '@/components/flow/save-local-diagrams';
-import { storeDiagramMode } from '@/components/flow/store-diagram-mode';
-import { useDiagramExport } from '@/components/flow/use-diagram-export';
-import { useFlowContributions } from '@/components/flow/use-flow-contributions';
+import { storeDiagramMode } from '../flow/store-diagram-mode';
+import { useDiagramExport } from '../flow/use-diagram-export';
+import { useFlowContributions } from '../flow/use-flow-contributions';
 
 export function FlowPanel() {
   const { t } = useTranslation();

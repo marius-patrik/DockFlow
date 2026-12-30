@@ -230,3 +230,9 @@ export const NOTATION_PRESETS: NotationPreset[] = [
     source: 'i\\hbar \\frac{\\partial}{\\partial t} \\psi = \\hat{H}\\psi',
   },
 ];
+export { applyMathAutoCorrect } from './apply-math-auto-correct';
+export { convertEquationFormat } from './convert-equation-format';
+export { equationNumberLabel } from './equation-number-label';
+export { equationToNormalText } from './equation-to-normal-text';
+export { normalizeEquationGallery } from './normalize-equation-gallery';
+export { saveEquationToGallery } from './save-equation-to-gallery';

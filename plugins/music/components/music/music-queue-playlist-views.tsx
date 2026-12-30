@@ -19,7 +19,7 @@ import {
   parseQueueDepthPrefs,
   queueSummary,
   returnToContextIndex,
-} from '@/lib/music-queue-depth';
+} from '../../functions/music-queue-depth';
 import {
   dedupeQueue,
   emptyQueue,
@@ -39,7 +39,7 @@ export function formatMusicDuration(ms: number | null | undefined): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-interface QueueViewProps {
+export interface QueueViewProps {
   queue: MusicQueueState;
   /** Playhead inside the current item, for remaining/end-time (slice 43). */
   positionMs?: number;
@@ -304,7 +304,7 @@ export interface MusicPlaylistTrack {
   durationMs: number | null;
 }
 
-interface PlaylistViewProps {
+export interface PlaylistViewProps {
   name: string;
   trackIds: number[];
   tracks: MusicPlaylistTrack[];

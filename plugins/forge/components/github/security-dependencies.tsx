@@ -522,7 +522,7 @@ export function CodeqlSection({ fullName }: { fullName: string }) {
   );
 }
 
-type BypassStatusFilter = 'all' | 'open' | 'approved' | 'denied' | 'expired';
+export type BypassStatusFilter = 'all' | 'open' | 'approved' | 'denied' | 'expired';
 
 export function BypassRequestsSection({ fullName }: { fullName: string }) {
   const { t } = useTranslation();

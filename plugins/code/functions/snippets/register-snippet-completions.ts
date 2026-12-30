@@ -41,3 +41,4 @@ export function registerSnippetCompletions(monaco: typeof Monaco): void {
     },
   });
 }
+export { setUserSnippets } from './set-user-snippets';

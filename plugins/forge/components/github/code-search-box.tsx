@@ -6,7 +6,7 @@ import { PanelError } from '@/components/panel-error';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '../../functions/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { splitRepo } from './split-repo';
 

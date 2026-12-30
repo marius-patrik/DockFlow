@@ -3,8 +3,8 @@ import {
   quartiles,
   SMARTART_PALETTE,
   waterfallSteps,
-} from '@/lib/slide-illustrations';
-import type { SlideShape } from '@/lib/slide-model';
+} from '../../../functions/slide-illustrations';
+import type { SlideShape } from '../../../functions/slide-model';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 export function ChartView({ shape }: { shape: SlideShape }) {

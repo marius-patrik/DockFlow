@@ -33,7 +33,7 @@ export const DEFAULT_EDITING_PREFS: SlideEditingPrefs = {
   autoFormat: true,
 };
 
-const PREFS_KEY = 'dockflow-slide-editing-prefs';
+export const PREFS_KEY = 'dockflow-slide-editing-prefs';
 
 export function loadEditingPrefs(): SlideEditingPrefs {
   try {
@@ -49,8 +49,8 @@ export function saveEditingPrefs(prefs: SlideEditingPrefs) {
   writeScopedMirror(PREFS_KEY, JSON.stringify(prefs));
 }
 
-const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
-const buttonClass =
+export const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
+export const buttonClass =
   'inline-flex h-7 items-center justify-center gap-1 rounded-(--button-radius) border border-border bg-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors hover:bg-secondary hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50';
 
 function Check({

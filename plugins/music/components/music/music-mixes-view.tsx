@@ -1,3 +1,4 @@
+import { getMusicHost } from '../music-host/get-music-host';
 import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
@@ -7,7 +8,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, Save, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MIX_MOODS, type MixMood } from '@/lib/music-dynamic-mixes';
+import { MIX_MOODS, type MixMood } from '../../functions/music-dynamic-mixes';
 import { requestMusicPlayback } from '@/lib/request-music-playback';
 import { formatMusicDuration } from './format-music-duration';
 

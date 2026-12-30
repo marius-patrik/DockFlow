@@ -18,7 +18,7 @@ import {
 
 /** Project item card + inline field editor (parity slice 11). */
 
-type Navigate = (route: import('../../functions/github-route').GitHubRoute) => void;
+export type Navigate = (route: import('../../functions/github-route').GitHubRoute) => void;
 
 function splitFullName(fullName: string): { owner: string; repo: string } | null {
   const [owner, repo] = fullName.trim().split('/');

@@ -48,3 +48,4 @@ export function applyPadTable(footprint: EditableFootprint, tsv: string): Editab
   });
   return { ...footprint, pads };
 }
+export { padTableTsv } from './pad-table-tsv';

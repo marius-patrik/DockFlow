@@ -1,6 +1,6 @@
 import { CONTRACT_PAPER_CM } from '@/lib/document/layout';
-import { normalizeColumns } from '@/lib/document/normalize-columns';
-import { normalizeHeaderFooter } from '@/lib/document/normalize-header-footer';
+import { normalizeColumns } from './normalize-columns';
+import { normalizeHeaderFooter } from './normalize-header-footer';
 import type {
   HeaderFooterConfig,
   PageSetup,

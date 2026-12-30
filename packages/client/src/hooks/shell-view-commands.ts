@@ -1,3 +1,4 @@
+import { requestLineReveal } from '../lib/request-line-reveal';
 /**
  * Shell view/help/file/terminal commands, registered by DockflowShell in App.tsx after the window commands. Split from App.tsx; registration order preserved.
  */

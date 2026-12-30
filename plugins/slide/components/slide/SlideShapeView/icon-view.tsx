@@ -1,6 +1,6 @@
 import { createElement, type ReactElement } from 'react';
-import { slideIcon } from '@/lib/slide-illustrations';
-import type { SlideShape } from '@/lib/slide-model';
+import { slideIcon } from '../../../functions/slide-illustrations';
+import type { SlideShape } from '../../../functions/slide-model';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { ICON_ATTRIBUTES, ICON_ELEMENTS } from './part-01';
 

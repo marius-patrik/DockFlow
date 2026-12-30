@@ -175,3 +175,16 @@ export const POS_LEXICON: Record<string, string> = {
   we: 'pronoun',
   they: 'pronoun',
 };
+export { adjacentBrowseTarget } from './adjacent-browse-target';
+export { browseTargets } from './browse-targets';
+export { immersiveTransform } from './immersive-transform';
+export { navigationSearch } from './navigation-search';
+export { outlineEntries } from './outline-entries';
+export { outlineLevelAfter } from './outline-level-after';
+export { outlineMoveTarget } from './outline-move-target';
+export { pageEstimates } from './page-estimates';
+export { visibleOutline } from './visible-outline';
+export { zoomFitPercent } from './zoom-fit-percent';
+export { normalizeViewSettings } from './normalize-view-settings';
+export { statusStats } from './status-stats';
+export { rulerTicks } from './ruler-ticks';

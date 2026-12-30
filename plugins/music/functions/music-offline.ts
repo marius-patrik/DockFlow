@@ -66,3 +66,10 @@ export interface OfflineStorageSummary {
   byQuality: Record<OfflineQuality, number>;
 }
 export const UNSAFE_PATH_CHARS = new Set('\\/:*?"<>|');
+export { normalizeCachedDownloads } from '../../../packages/client/src/lib/normalize-cached-downloads';
+export { offlineStreamUrl } from '../../../packages/client/src/lib/offline-stream-url';
+export { collectionRef } from '../../../packages/client/src/lib/collection-ref';
+export { connectionAllowsDownload } from '../../../packages/client/src/lib/connection-allows-download';
+export { formatOfflineBytes } from '../../../packages/client/src/lib/format-offline-bytes';
+export { planEviction } from '../../../packages/client/src/lib/plan-eviction';
+export { summarizeCachedDownloads } from '../../../packages/client/src/lib/summarize-cached-downloads';

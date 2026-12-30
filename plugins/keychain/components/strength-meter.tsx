@@ -1,6 +1,6 @@
 import { cn } from 'cn';
 import { useTranslation } from 'react-i18next';
-import { passwordStrength } from '@/lib/keychain-crypto';
+import { passwordStrength } from '../functions/keychain-crypto';
 import { STRENGTH_COLORS } from './fields';
 
 /** zxcvbn strength meter (score 0–4) with warning/suggestions. */

@@ -10,7 +10,7 @@ import {
   normalizeTocOptions,
 } from '@dockflow/plugin-document/functions/references';
 import { Node } from '@tiptap/react';
-import { normalizeCitationOptions } from '@/lib/document/citation-edit';
+import { normalizeCitationOptions } from '../../functions/citation-edit';
 
 /**
  * Reference nodes (Word parity §7): TOC, footnote/endnote reference,

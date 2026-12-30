@@ -1,3 +1,5 @@
+import type { MusicLibrarySection } from '../music/music-library-views.';
+import type { MusicLibraryTrack } from '../music/music-library-views.';
 import { getMusicHost } from '../music-host/get-music-host';
 
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */
@@ -11,10 +13,10 @@ import {
   lyricsSourcePlan,
   musicStreamUrl,
   resolveMusicSettings,
-} from '@/lib/music-settings';
-import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
+} from '../../functions/music-settings';
+import { parseLibraryRoots, scanDue } from '../../functions/music-settings-depth';
 import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
-import type { MusicStatsPeriod } from '@/lib/music-stats';
+import type { MusicStatsPeriod } from '../../functions/music-stats';
 import { getSettingsValues } from '@/lib/settings';
 import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
 import {

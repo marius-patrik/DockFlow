@@ -259,7 +259,7 @@ export function EditTextArea({
   );
 }
 
-const STRENGTH_COLORS = [
+export const STRENGTH_COLORS = [
   'bg-destructive',
   'bg-[color-mix(in_oklch,var(--destructive),var(--warning))]',
   'bg-warning',

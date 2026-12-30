@@ -277,8 +277,8 @@ export function ChartView({ shape }: { shape: SlideShape }) {
   );
 }
 
-const ICON_ELEMENTS = new Set(['path', 'circle', 'ellipse', 'rect']);
-const ICON_ATTRIBUTES = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'width', 'height']);
+export const ICON_ELEMENTS = new Set(['path', 'circle', 'ellipse', 'rect']);
+export const ICON_ATTRIBUTES = new Set(['d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'width', 'height']);
 
 /**
  * Render built-in catalogue icon markup as React elements through an

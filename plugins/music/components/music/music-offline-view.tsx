@@ -1,3 +1,4 @@
+import { getMusicHost } from '../music-host/get-music-host';
 import { endpointCredentials } from '@dockflow/lib/remote-servers/active-endpoint';
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,8 +16,8 @@ import {
   type OfflineScopeKind,
   planEviction,
   summarizeCachedDownloads,
-} from '@/lib/music-offline';
-import { resolveMusicSettings } from '@/lib/music-settings';
+} from '../../functions/music-offline';
+import { resolveMusicSettings } from '../../functions/music-settings';
 import { getSettingsValues } from '@/lib/settings';
 import {
   clearOfflineCache,

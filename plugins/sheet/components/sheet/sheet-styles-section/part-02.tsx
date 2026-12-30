@@ -1,5 +1,13 @@
-import type { SheetWorkbook } from '@/lib/sheet-model';
-import type { CellStyleEntry } from '@/lib/sheet-styles';
+import { previewStyle } from './preview-style.';
+import type { Props } from './part-01.';
+import type { CatalogueStyle } from './part-01.';
+import { DENSITY_KEY } from './part-01.';
+import { headCls } from './part-01.';
+import { inputCls } from './part-01.';
+import { btnCls } from './part-01.';
+import { CATEGORIES } from './part-01.';
+import type { SheetWorkbook } from '../../../functions/sheet-model';
+import type { CellStyleEntry } from '../../../functions/sheet-styles';
 
 export interface MergeControlsProps {
   onConflict: 'skip' | 'overwrite' | 'rename';

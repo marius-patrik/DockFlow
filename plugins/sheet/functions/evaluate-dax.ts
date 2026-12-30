@@ -1,6 +1,5 @@
 import { daxReferences } from './dax-references';
-import {
-  type DataModel,
+import { type DataModel,
   type DataModelData,
   type DataModelRelationship,
   type DaxContext,
@@ -8,8 +7,7 @@ import {
   type DaxFilter,
   type DaxNode,
   type DaxResult,
-  type DaxValue,
-} from './sheet-data-model';
+  type DaxValue, type DataModelCalculatedColumn } from './sheet-data-model';
 import { calculatedColumnCycleLabels } from './validate-data-model';
 
 function tokenizeDax(expression: string): string[] {

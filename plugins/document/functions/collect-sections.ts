@@ -1,5 +1,5 @@
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { normalizeHeaderFooter } from '@/lib/document/normalize-header-footer';
+import { normalizeHeaderFooter } from './normalize-header-footer';
 import type {
   HeaderFooterConfig,
   PageSetup,

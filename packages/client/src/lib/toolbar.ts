@@ -152,3 +152,5 @@ export { flattenToolbarActions } from './flatten-toolbar-actions';
 export { mergeMenuItems } from './merge-menu-items';
 export { runActiveToolbarAction } from './run-active-toolbar-action';
 export { useActiveToolbarContributions } from './use-active-toolbar-contributions';
+export { runToolbarAction } from './run-toolbar-action';
+export { useToolbarContributions } from './use-toolbar-contributions';

@@ -1,4 +1,4 @@
-import type { ShapeKind } from '@/lib/diagram-model';
+import type { ShapeKind } from '../../functions/diagram-model';
 import { DIAGRAM_PALETTE_GLYPH_STROKE_WIDTH } from '@/lib/svg-preview-stroke-widths';
 import { ShapeSvg } from './ShapeSvg';
 

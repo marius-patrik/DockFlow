@@ -20,7 +20,7 @@ import {
   conversationTitle,
   loadMirror,
   saveMirror,
-} from '@/components/agent/api';
+} from './agent/api';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { AcpView } from './agent/acp-view';
 import { AgentEmptyState } from './agent/agent-empty-state';

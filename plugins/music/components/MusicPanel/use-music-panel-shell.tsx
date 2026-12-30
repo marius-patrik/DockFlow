@@ -28,7 +28,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
-import { useMusicDevices } from '@/components/music/use-music-devices';
+import { useMusicDevices } from '../music/use-music-devices';
 import { buildMusicOmnibarSuggestions } from '@/lib/build-music-omnibar-suggestions';
 import { musicContextBody } from '@/lib/music-context-body';
 import { musicContextType } from '@/lib/music-context-type';

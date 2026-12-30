@@ -37,3 +37,4 @@ export interface RecoverySnapshot {
   savedAt: number;
   deck: SlideDeck;
 }
+export { shouldOfferRecovery } from '../../../packages/client/src/lib/should-offer-recovery';

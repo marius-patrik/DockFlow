@@ -11,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { defaultSecurityPolicy } from '@/lib/default-security-policy';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import { SECURITY_POLICY_PATHS } from '@/lib/github-security';
+import { SECURITY_POLICY_PATHS } from '../../functions/github-security';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast } from './github-error-toast';
 import { MarkdownBody } from './markdown-body';

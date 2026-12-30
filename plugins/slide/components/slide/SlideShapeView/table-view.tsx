@@ -1,5 +1,5 @@
 import { evaluateSheetCells } from '@/lib/evaluate-sheet-cells';
-import type { SlideShape } from '@/lib/slide-model';
+import type { SlideShape } from '../../../functions/slide-model';
 import { withContentKeys } from '@/lib/with-content-keys';
 
 export function TableView({ shape, accent }: { shape: SlideShape; accent: string }) {

@@ -1,3 +1,4 @@
+import { LayoutNodeView } from './LayoutNodeView.';
 import { Button } from '@dockflow/lib/components/ui/button';
 import {
   Select,
@@ -7,9 +8,9 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { addLayoutElement } from '@/lib/declarative-layout/add-layout-element';
-import { collectLayoutDiagnostics } from '@/lib/declarative-layout/collect-layout-diagnostics';
+import { collectLayoutDiagnostics } from '../../functions/declarative-layout/collect-layout-diagnostics';
 import { layoutContainerIds } from '@/lib/declarative-layout/layout-container-ids';
-import { layoutElementCatalogue } from '@/lib/declarative-layout/layout-element-catalogue';
+import { layoutElementCatalogue } from '../../functions/declarative-layout/layout-element-catalogue';
 import { moveLayoutNode } from '@/lib/declarative-layout/move-layout-node';
 import { parseLayoutDocument } from '@/lib/declarative-layout/parse-layout-document';
 import { removeLayoutNode } from '@/lib/declarative-layout/remove-layout-node';

@@ -89,3 +89,7 @@ export const PHRASES = Object.keys(COMMANDS).sort(
 );
 
 export const LITERAL = new Set(['literal', 'doslova', 'doslovně']);
+export { defaultDictationLanguage } from './default-dictation-language';
+export { dictationCommandHelp } from './dictation-command-help';
+export { dictationLanguages } from './dictation-languages';
+export { parseDictation } from './parse-dictation';

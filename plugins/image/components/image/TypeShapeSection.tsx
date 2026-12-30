@@ -1,3 +1,5 @@
+import type { ImageOutputs } from '../image-host/image-host-types';
+import { getImageHost } from '../image-host/get-image-host';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
