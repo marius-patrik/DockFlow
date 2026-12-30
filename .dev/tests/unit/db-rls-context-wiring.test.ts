@@ -1,0 +1,279 @@
+import { describe, expect, test } from 'bun:test';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import type { Pool, PoolClient } from 'pg';
+import { applyRlsContextToPool } from '../../../packages/client/src/db/apply-rls-context-to-pool';
+import { currentRlsContext } from '../../../packages/client/src/db/current-rls-context';
+import { runWithRlsContext } from '../../../packages/client/src/db/run-with-rls-context';
+
+/**
+ * Every-tenant-writer GUC wiring (database.md §15, rows 9/18/47):
+ * verified entry points establish the ambient RLS context and the
+ * app/read pools stamp it transaction-locally on every statement
+ * and transaction, so all tenant writers — single-statement or
+ * transactional, present and future — run under the GUCs. The
+ * writer audit below classifies every server file that inserts,
+ * updates or deletes a tenant/audit/outbox table by the entry
+ * point that establishes its context; a new writer file fails
+ * this gate until it is classified. Real-Postgres behaviour:
+ * `.dev/scripts/tenant-rls-smoke.ts` (wiring section).
+ */
+
+const root = path.join(import.meta.dir, '..', '..', '..');
+
+const TENANT_TABLES = [
+  'diagrams',
+  'illustratorDocuments',
+  'presentations',
+  'sheetWorkbooks',
+  'blenderScenes',
+  'cadDesigns',
+  'documentStates',
+  'musicPlaylists',
+  'videoPlaylists',
+  'musicTracks',
+  'musicPodcasts',
+  'musicPodcastEpisodes',
+  'musicStations',
+  'musicHistory',
+  'musicQueue',
+  'musicAcquisitions',
+  'videoLibraryItems',
+  'videoBookmarks',
+  'conversations',
+  'dbConnections',
+  'sshHosts',
+  'layouts',
+  'nodes',
+  'searchChunks',
+  'auditEvents',
+  'outboxEvents',
+  'outboxDeliveries',
+];
+
+/** Writer file -> entry point that establishes its RLS context. */
+const WRITER_AUDIT: Record<string, string> = {
+  'agent/agent-seq.ts': 'helper: conversation/message procedures',
+  'agent/conversation-procedures.ts': 'procedure: protected/host middleware context',
+  'agent/message-procedures.ts': 'procedure: protected/host middleware context',
+  'agent/touch-conversation.ts': 'helper: message procedures',
+  'audit-outbox.ts': 'explicit: setRlsContext in writer',
+  'backup.ts': 'procedure: protected/host middleware context',
+  'blender/part-02.ts': 'procedure: protected/host middleware context',
+  'blender-scene-store.ts': 'helper: blender procedures',
+  'blob-register-media.ts': 'maintenance: per-owner context',
+  'blob-upload.ts': 'helper: blobs procedure; GC on system path',
+  'cad/part-01.ts': 'procedure: protected/host middleware context',
+  'cad-collaboration.ts': 'procedure: protected/host middleware context',
+  'cad-documents.ts': 'procedure: protected/host middleware context',
+  'cad-versioning.ts': 'procedure: protected/host middleware context',
+  'context-bus/append-context-user-message.ts': 'helper: context-bus send procedure',
+  'context-bus/send-procedure.ts': 'procedure: protected/host middleware context',
+  'database/connection-procedures.ts': 'procedure: protected/host middleware context',
+  'diagrams.ts': 'procedure: protected/host middleware context',
+  'document/part-03.ts': 'procedure: protected/host middleware context',
+  'hosts.ts': 'procedure: protected/host middleware context',
+  'illustrator.ts': 'procedure: protected/host middleware context',
+  'music/acquire.ts': 'helper: acquisition procedures',
+  'music/history-procedures.ts': 'procedure: protected/host middleware context',
+  'music/import-audio-file.ts': 'helper: library/acquisition procedures',
+  'music/library-procedures.ts': 'procedure: protected/host middleware context',
+  'music/metadata-depth-procedures.ts': 'procedure: protected/host middleware context',
+  'music/playlist-procedures.ts': 'procedure: protected/host middleware context',
+  'music/queue-procedures.ts': 'procedure: protected/host middleware context',
+  'music-analysis.ts': 'procedure: protected/host middleware context',
+  'music-automation.ts': 'procedure: protected/host middleware context',
+  'music-automix.ts': 'procedure: protected/host middleware context',
+  'music-creation.ts': 'procedure: protected/host middleware context',
+  'music-dynamic-mixes.ts': 'procedure: protected/host middleware context',
+  'music-library-health.ts': 'procedure: protected/host middleware context',
+  'music-playlist-depth.ts': 'procedure: protected/host middleware context',
+  'music-playlist-io.ts': 'procedure: protected/host middleware context',
+  'music-podcast.ts': 'procedure: protected/host middleware context',
+  'music-privacy.ts': 'procedure: protected/host middleware context',
+  'music-radio.ts': 'procedure: protected/host middleware context',
+  'music-residency-depth.ts': 'procedure: protected/host middleware context',
+  'music-residency.ts': 'procedure: protected/host middleware context',
+  'music-social/share-interaction-procedures.ts': 'procedure: protected/host middleware context',
+  'node-trash.ts': 'helper: nodes procedures; retention purge per-owner maintenance',
+  'nodes-backfill.ts': 'maintenance: per-owner context',
+  'nodes-tree.ts': 'helper: no router caller yet; caller establishes context',
+  'nodes-writer.ts': 'helper: document writer procedures',
+  'outbox-relay.ts': 'explicit: withSystemActor/withWorkspace',
+  'presentations/part-01.ts': 'procedure: protected/host middleware context',
+  'remote.ts': 'procedure: protected/host middleware context',
+  'search-projection.ts': 'helper: search procedure + relay consumer tx',
+  'sheet.ts': 'procedure: protected/host middleware context',
+  'trpc.ts': 'procedure: protected/host middleware context',
+  'video-home.ts': 'procedure: protected/host middleware context',
+  'video-library.ts': 'procedure: protected/host middleware context',
+  'video-metadata.ts': 'procedure: protected/host middleware context',
+  'video-playlist.ts': 'procedure: protected/host middleware context',
+  'video-privacy.ts': 'procedure: protected/host middleware context',
+};
+
+function serverFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return serverFiles(full);
+    return entry.name.endsWith('.ts') ? [full] : [];
+  });
+}
+
+describe('tenant writer audit', () => {
+  test('every tenant writer file is classified by its context entry point', () => {
+    const pattern = new RegExp(`\\.(insert|update|delete)\\(\\s*(${TENANT_TABLES.join('|')})\\b`);
+    const base = path.join(root, 'packages/server/src');
+    const found = serverFiles(base)
+      .filter((file) => pattern.test(readFileSync(file, 'utf8')))
+      .map((file) => path.relative(base, file))
+      .sort();
+    expect(found).toEqual(Object.keys(WRITER_AUDIT).sort());
+  });
+
+  test('entry points establish the context; pools stamp it', () => {
+    const procedure = readFileSync(path.join(root, 'packages/server/src/procedure.ts'), 'utf8');
+    expect(procedure).toContain('runWithRlsContext({ userId: ctx.session.user.id }');
+    const index = readFileSync(path.join(root, 'packages/server/src/index.ts'), 'utf8');
+    expect(index).toContain('runWithRlsContext({ userId: session.user.id }');
+    const maintenance = readFileSync(
+      path.join(root, 'packages/server/src/db-maintenance.ts'),
+      'utf8',
+    );
+    expect(maintenance).toContain('runWithRlsContext({ userId: ownerId, systemActor: true }');
+    const dbIndex = readFileSync(path.join(root, 'packages/client/src/db/index.ts'), 'utf8');
+    expect(dbIndex).toContain('applyRlsContextToPool(makePool(connectionString))');
+    expect(dbIndex).toContain("applyRlsContextToPool(makePool(connectionString, 'dockflow-read'))");
+  });
+});
+
+describe('ambient RLS context', () => {
+  test('validates fail-closed and nests', () => {
+    expect(currentRlsContext()).toBeUndefined();
+    expect(() => runWithRlsContext({ userId: '  ' }, () => 1)).toThrow('must not be empty');
+    expect(() => runWithRlsContext({}, () => 1)).toThrow('system path');
+    expect(() => runWithRlsContext({ userId: 'u1', workspaceId: 'nope' }, () => 1)).toThrow('uuid');
+    const seen = runWithRlsContext({ userId: ' u1 ' }, () => {
+      const outer = currentRlsContext();
+      const inner = runWithRlsContext({ systemActor: true }, () => currentRlsContext());
+      return { outer, inner, after: currentRlsContext() };
+    });
+    expect(seen.outer).toEqual({ userId: 'u1', workspaceId: null, systemActor: false });
+    expect(seen.inner).toEqual({ userId: null, workspaceId: null, systemActor: true });
+    expect(seen.after).toEqual(seen.outer);
+  });
+});
+
+interface FakeClient {
+  statements: string[];
+  released: boolean;
+  query: (text: string) => Promise<{ rows: unknown[] }>;
+  release: () => void;
+}
+
+function fakePool(failOn?: string): {
+  pool: Pool;
+  clients: FakeClient[];
+  poolStatements: string[];
+} {
+  const clients: FakeClient[] = [];
+  const poolStatements: string[] = [];
+  const makeClient = (): FakeClient => {
+    const client: FakeClient = {
+      statements: [],
+      released: false,
+      query: async (text: string) => {
+        client.statements.push(text);
+        if (failOn && text.includes(failOn)) throw new Error('statement failed');
+        return { rows: [] };
+      },
+      release: () => {
+        client.released = true;
+      },
+    };
+    clients.push(client);
+    return client;
+  };
+  const pool = {
+    query: async (text: string) => {
+      poolStatements.push(text);
+      return { rows: [] };
+    },
+    connect: async () => makeClient(),
+  } as unknown as Pool;
+  return { pool: applyRlsContextToPool(pool), clients, poolStatements };
+}
+
+describe('pool GUC stamping', () => {
+  test('single statement runs in a context-stamped transaction', async () => {
+    const { pool, clients, poolStatements } = fakePool();
+    await runWithRlsContext({ userId: "u'1" }, () =>
+      pool.query('insert into diagrams (name) values ($1)', ['x']),
+    );
+    expect(poolStatements).toEqual([]);
+    expect(clients).toHaveLength(1);
+    expect(clients[0]?.statements).toEqual([
+      "begin; select set_config('app.user_id', 'u''1', true)",
+      'insert into diagrams (name) values ($1)',
+      'commit',
+    ]);
+    expect(clients[0]?.released).toBe(true);
+  });
+
+  test('statement error rolls back and rethrows', async () => {
+    const { pool, clients } = fakePool('insert into diagrams');
+    await expect(
+      runWithRlsContext({ userId: 'u1' }, () => pool.query('insert into diagrams default values')),
+    ).rejects.toThrow('statement failed');
+    expect(clients[0]?.statements.at(-1)).toBe('rollback');
+    expect(clients[0]?.released).toBe(true);
+  });
+
+  test('no ambient context passes through untouched', async () => {
+    const { pool, clients, poolStatements } = fakePool();
+    await pool.query('select 1');
+    expect(poolStatements).toEqual(['select 1']);
+    expect(clients).toHaveLength(0);
+  });
+
+  test('transaction begin stamps context once; inner statements ride it', async () => {
+    const { pool, clients } = fakePool();
+    await runWithRlsContext(
+      { userId: 'u1', workspaceId: '123e4567-e89b-42d3-a456-426614174000', systemActor: true },
+      async () => {
+        const client = (await pool.connect()) as PoolClient;
+        await client.query('begin');
+        await client.query('update nodes set name = $1', ['n']);
+        await client.query('savepoint sp1');
+        await client.query('rollback to savepoint sp1');
+        await client.query('update nodes set name = $1', ['m']);
+        await client.query('commit');
+        client.release();
+      },
+    );
+    expect(clients[0]?.statements).toEqual([
+      "begin; select set_config('app.user_id', 'u1', true), " +
+        "set_config('app.workspace_id', '123e4567-e89b-42d3-a456-426614174000', true), " +
+        "set_config('app.system_actor', 'on', true)",
+      'update nodes set name = $1',
+      'savepoint sp1',
+      'rollback to savepoint sp1',
+      'update nodes set name = $1',
+      'commit',
+    ]);
+  });
+
+  test('bare statement on a checked-out client is wrapped too', async () => {
+    const { pool, clients } = fakePool();
+    await runWithRlsContext({ userId: 'u1' }, async () => {
+      const client = (await pool.connect()) as PoolClient;
+      await client.query('delete from layouts where user_id = $1', ['u1']);
+      client.release();
+    });
+    expect(clients[0]?.statements).toEqual([
+      "begin; select set_config('app.user_id', 'u1', true)",
+      'delete from layouts where user_id = $1',
+      'commit',
+    ]);
+  });
+});

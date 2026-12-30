@@ -22,12 +22,22 @@
  * their path — system rows and the relay claim/complete updates
  * only under `app.system_actor = 'on'`, the delivery ledger scopes
  * through its parent event, unset principal fail-closed.
+ *
+ * GUC wiring rides it too: the real pool wrapper
+ * (`apply-rls-context-to-pool.ts`) + ambient context
+ * (`runWithRlsContext`, what `protectedProcedure` establishes)
+ * against a login non-owner role — single-statement and
+ * transaction writers succeed as their tenant, cross-tenant
+ * writes refuse, no-context statements see nothing, and a pooled
+ * connection leaks no principal into the next statement.
  */
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
 import { Pool, type PoolClient } from 'pg';
+import { applyRlsContextToPool } from '../../packages/client/src/db/apply-rls-context-to-pool';
+import { runWithRlsContext } from '../../packages/client/src/db/run-with-rls-context';
 import {
   AUDIT_OUTBOX_RLS_SQL,
   AUDIT_OUTBOX_RLS_TABLES,
@@ -362,6 +372,87 @@ try {
 
   const ownerRows = await pool.query('select id from diagrams where workspace_id = $1', [wsB]);
   check('owner connection bypasses in expand phase (no FORCE yet)', ownerRows.rowCount === 1);
+
+  // --- GUC wiring: ambient context + pool stamping, non-owner login ---
+  const appRole = `dockflow_tenant_rls_app_${process.pid}`;
+  await pool.query(`create role ${appRole} login password 'smoke' nosuperuser nobypassrls`);
+  await pool.query(
+    `grant select, insert, update, delete on ${[...TENANT_RLS_TABLES, ...AUDIT_OUTBOX_RLS_TABLES].join(', ')} to ${appRole}`,
+  );
+  await pool.query(`grant usage, select on all sequences in schema public to ${appRole}`);
+  const appUrl = new URL(connectionString);
+  appUrl.username = appRole;
+  appUrl.password = 'smoke';
+  // max 1: every statement reuses the same pooled connection, so a
+  // leaked principal would be visible to the next statement.
+  const appPool = applyRlsContextToPool(new Pool({ connectionString: appUrl.toString(), max: 1 }));
+  try {
+    const ownWrite = await runWithRlsContext({ userId: userA }, async () => {
+      const inserted = await appPool.query(
+        'insert into diagrams (user_id, workspace_id) values ($1, $2) returning workspace_id',
+        [userA, wsA],
+      );
+      const seen = await appPool.query('select workspace_id from diagrams');
+      return [inserted.rows[0]?.workspace_id, seen.rowCount];
+    });
+    check(
+      'wired single-statement writer inserts own row and sees own + shared only',
+      ownWrite[0] === wsA && ownWrite[1] === 4,
+      ownWrite.join(','),
+    );
+    let wiredCrossRefused = false;
+    try {
+      await runWithRlsContext({ userId: userA }, () =>
+        appPool.query('insert into diagrams (user_id, workspace_id) values ($1, $2)', [userA, wsB]),
+      );
+    } catch (error) {
+      wiredCrossRefused = error instanceof Error && error.message.includes('row-level security');
+    }
+    check('wired cross-tenant insert refused by WITH CHECK', wiredCrossRefused);
+    const txWrite = await runWithRlsContext({ userId: userB, workspaceId: wsB }, async () => {
+      const client = await appPool.connect();
+      try {
+        await client.query('begin');
+        const inserted = await client.query(
+          'insert into nodes (owner_id, workspace_id) values ($1, $2) returning workspace_id',
+          [userB, wsB],
+        );
+        const seen = await client.query('select workspace_id from nodes');
+        await client.query('commit');
+        return [inserted.rows[0]?.workspace_id, seen.rowCount];
+      } catch (error) {
+        await client.query('rollback').catch(() => undefined);
+        throw error;
+      } finally {
+        client.release();
+      }
+    });
+    check(
+      'wired transaction writer inserts and reads pinned to its workspace',
+      txWrite[0] === wsB && txWrite[1] === 2,
+      txWrite.join(','),
+    );
+    const leaked = await appPool.query(
+      "select current_setting('app.user_id', true) as principal, (select count(*)::int from diagrams) as rows",
+    );
+    check(
+      'pooled connection leaks no principal; no-context statement sees zero rows',
+      (leaked.rows[0]?.principal === '' || leaked.rows[0]?.principal === null) &&
+        leaked.rows[0]?.rows === 0,
+      JSON.stringify(leaked.rows[0]),
+    );
+    const systemWrite = await runWithRlsContext({ systemActor: true }, () =>
+      appPool.query(
+        "insert into audit_events (user_id, workspace_id, actor_type, action) values (null, null, 'system', 'sys.wired') returning action",
+      ),
+    );
+    check(
+      'wired system path writes system audit rows',
+      systemWrite.rows[0]?.action === 'sys.wired',
+    );
+  } finally {
+    await appPool.end().catch(() => undefined);
+  }
 } finally {
   await pool?.end().catch(() => undefined);
   if (adminPool) {

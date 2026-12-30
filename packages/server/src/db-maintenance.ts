@@ -1,4 +1,6 @@
+import { user } from '@dockflow/client/db/auth-schema';
 import { getDb } from '@dockflow/client/db/index';
+import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
 import { registerMediaBlobs } from './blob-register-media';
 import { LocalBlobStore } from './blob-store';
 import { runBlobGc } from './blob-upload';
@@ -15,6 +17,14 @@ import { backfillNodes } from './nodes-backfill';
  * the next tick retries — maintenance never takes the API down.
  * Interval is env-tunable (`DOCKFLOW_DB_MAINTENANCE_MS`, default
  * hourly; `0` disables, e.g. for a dedicated maintenance host).
+ *
+ * RLS (database.md §15): tenant-touching jobs run per owner under
+ * that owner's context (plus the audited system flag), enumerated
+ * from the auth table — tenant policies admit only the owner's
+ * rows under a non-owner role, so a cross-tenant scan would see
+ * nothing and a system-only context never opens tenant tables.
+ * Non-tenant jobs (blob GC, idempotency sweep) run on the system
+ * path.
  */
 
 interface DbMaintenanceResult {
@@ -37,11 +47,25 @@ async function runDbMaintenance(
     idempotencyDeleted: 0,
     nodesPurged: 0,
   };
+  const ownerIds = await db
+    .select({ id: user.id })
+    .from(user)
+    .then((rows) => rows.map((row) => row.id))
+    .catch((error: unknown) => {
+      console.error('[db-maintenance] owner enumeration failed:', error);
+      return [] as string[];
+    });
+  const asOwner = <T>(ownerId: string, run: () => Promise<T>): Promise<T> =>
+    runWithRlsContext({ userId: ownerId, systemActor: true }, run);
   try {
-    const backfill = await backfillNodes(db);
-    result.nodesInserted = backfill.inserted;
-    if (backfill.inserted > 0) {
-      log(`[db-maintenance] nodes backfill inserted ${backfill.inserted} of ${backfill.scanned}`);
+    let scanned = 0;
+    for (const ownerId of ownerIds) {
+      const backfill = await asOwner(ownerId, () => backfillNodes(db, { ownerId }));
+      scanned += backfill.scanned;
+      result.nodesInserted += backfill.inserted;
+    }
+    if (result.nodesInserted > 0) {
+      log(`[db-maintenance] nodes backfill inserted ${result.nodesInserted} of ${scanned}`);
     }
   } catch (error) {
     console.error('[db-maintenance] nodes backfill failed:', error);
@@ -49,20 +73,31 @@ async function runDbMaintenance(
   try {
     // Registration before GC: newly catalogued media bytes carry their
     // reference before any collection pass can see them (#323).
-    const registered = await registerMediaBlobs(db, new LocalBlobStore());
-    result.mediaRegistered = registered.registered;
-    if (registered.registered > 0) {
+    let music = 0;
+    let video = 0;
+    let missing = 0;
+    for (const ownerId of ownerIds) {
+      const registered = await asOwner(ownerId, () =>
+        registerMediaBlobs(db, new LocalBlobStore(), { ownerId }),
+      );
+      result.mediaRegistered += registered.registered;
+      music += registered.byKind.music.registered;
+      video += registered.byKind.video.registered;
+      missing += registered.missing;
+    }
+    if (result.mediaRegistered > 0) {
       log(
-        `[db-maintenance] registered ${registered.registered} media blobs ` +
-          `(music ${registered.byKind.music.registered}, video ${registered.byKind.video.registered}, ` +
-          `${registered.missing} missing files skipped)`,
+        `[db-maintenance] registered ${result.mediaRegistered} media blobs ` +
+          `(music ${music}, video ${video}, ${missing} missing files skipped)`,
       );
     }
   } catch (error) {
     console.error('[db-maintenance] media blob registration failed:', error);
   }
   try {
-    const gc = await runBlobGc(db, new LocalBlobStore());
+    const gc = await runWithRlsContext({ systemActor: true }, () =>
+      runBlobGc(db, new LocalBlobStore()),
+    );
     result.blobsDeleted = gc.deletedRows;
     if (gc.deletedRows > 0) {
       log(`[db-maintenance] blob GC deleted ${gc.deletedRows} rows, ${gc.deletedBytes} objects`);
@@ -71,7 +106,9 @@ async function runDbMaintenance(
     console.error('[db-maintenance] blob GC failed:', error);
   }
   try {
-    const sweep = await sweepExpiredIdempotencyKeys(db);
+    const sweep = await runWithRlsContext({ systemActor: true }, () =>
+      sweepExpiredIdempotencyKeys(db),
+    );
     result.idempotencyDeleted = sweep.deleted;
     if (sweep.deleted > 0) {
       log(`[db-maintenance] idempotency sweep deleted ${sweep.deleted} expired keys`);
@@ -91,10 +128,14 @@ async function runDbMaintenance(
         `[db-maintenance] node trash purge skipped: bad retention ${JSON.stringify(rawRetention)}`,
       );
     } else {
-      const purge = await purgeExpiredTrashedNodes(db, { retentionDays });
-      result.nodesPurged = purge.purged;
-      if (purge.purged > 0) {
-        log(`[db-maintenance] node trash purge deleted ${purge.purged} expired nodes`);
+      for (const ownerId of ownerIds) {
+        const purge = await asOwner(ownerId, () =>
+          purgeExpiredTrashedNodes(db, { retentionDays, ownerId }),
+        );
+        result.nodesPurged += purge.purged;
+      }
+      if (result.nodesPurged > 0) {
+        log(`[db-maintenance] node trash purge deleted ${result.nodesPurged} expired nodes`);
       }
     }
   } catch (error) {

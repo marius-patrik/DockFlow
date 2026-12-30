@@ -61,7 +61,7 @@ function isMissingFile(error: unknown): boolean {
 export async function registerMediaBlobs(
   db: Db,
   store: LocalBlobStore,
-  options: { limit?: number } = {},
+  options: { limit?: number; ownerId?: string } = {},
 ): Promise<MediaRegistrationResult> {
   const limit = options.limit ?? 50;
   if (!Number.isSafeInteger(limit) || limit < 1) {
@@ -115,6 +115,7 @@ export async function registerMediaBlobs(
     .from(musicTracks)
     .where(
       and(
+        options.ownerId ? eq(musicTracks.userId, options.ownerId) : undefined,
         eq(musicTracks.residency, 'server'),
         sql`${musicTracks.location} is not null`,
         isNull(musicTracks.blobSha),
@@ -144,7 +145,13 @@ export async function registerMediaBlobs(
   const video = await db
     .select({ id: videoLibraryItems.id, path: videoLibraryItems.path })
     .from(videoLibraryItems)
-    .where(and(eq(videoLibraryItems.missing, false), isNull(videoLibraryItems.blobSha)))
+    .where(
+      and(
+        options.ownerId ? eq(videoLibraryItems.userId, options.ownerId) : undefined,
+        eq(videoLibraryItems.missing, false),
+        isNull(videoLibraryItems.blobSha),
+      ),
+    )
     .orderBy(asc(videoLibraryItems.id))
     .limit(limit);
   for (const row of video) {

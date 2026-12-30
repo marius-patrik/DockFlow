@@ -1,3 +1,6 @@
+import type { RlsContext } from '@dockflow/client/db/rls-context';
+import { runWithRlsContext } from '@dockflow/client/db/run-with-rls-context';
+import { validateRlsContext } from '@dockflow/client/db/validate-rls-context';
 import {
   APP_SYSTEM_ACTOR_GUC,
   APP_USER_ID_GUC,
@@ -10,11 +13,16 @@ import { sql } from 'drizzle-orm';
 /**
  * Workspace RLS principal + input validation (TODO row 118).
  *
- * Every transaction that touches workspace-scoped tables must call
- * `setRlsUserId` first; the policies in `workspace-schema.ts` read
- * the transaction-local `app.user_id` GUC and deny everything when it
- * is unset. Validation is fail-closed: bad input throws before any
- * insert, never coerces to a permissive default.
+ * Every statement that touches workspace-scoped tables runs under
+ * an RLS context: verified entry points establish it ambiently
+ * (`runWithRlsContext`, re-exported below — `protectedProcedure`
+ * for the session user) and the pool stamps it transaction-locally
+ * on every statement/transaction; explicit transactions use
+ * `withWorkspace`/`withSystemActor`/`setRlsContext` here, which
+ * override the ambient context inside their transaction. Policies
+ * read the transaction-local `app.user_id` GUC and deny everything
+ * when it is unset. Validation is fail-closed: bad input throws
+ * before any insert, never coerces to a permissive default.
  */
 
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -101,13 +109,8 @@ export async function setRlsWorkspaceId(tx: TxExecutor, workspaceId: string): Pr
  * delivered), never from request input, and every GUC is
  * transaction-local so a pooled connection leaks nothing.
  */
-export interface RlsContext {
-  userId?: string | null;
-  workspaceId?: string | null;
-  systemActor?: boolean;
-}
-
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export type { RlsContext };
+export { runWithRlsContext };
 
 /**
  * Mark this transaction as the audited system path
@@ -129,19 +132,11 @@ export async function setRlsSystemActor(tx: TxExecutor): Promise<void> {
  * must say who it is.
  */
 export async function setRlsContext(tx: TxExecutor, context: RlsContext): Promise<void> {
-  const userId = context.userId?.trim() ? context.userId.trim() : null;
-  if (context.userId != null && !userId) throw new Error('RLS user id must not be empty');
-  const workspaceId = context.workspaceId?.trim() ? context.workspaceId.trim() : null;
-  if (context.workspaceId != null && (!workspaceId || !UUID_RE.test(workspaceId))) {
-    throw new Error('RLS workspace id must be a uuid');
-  }
-  if (!userId && !context.systemActor) {
-    throw new Error('RLS context needs a user id or the system path');
-  }
+  const { userId, workspaceId, systemActor } = validateRlsContext(context);
   const parts = [
     userId ? sql`set_config(${APP_USER_ID_GUC}, ${userId}, true)` : null,
     workspaceId ? sql`set_config(${APP_WORKSPACE_ID_GUC}, ${workspaceId}, true)` : null,
-    context.systemActor ? sql`set_config(${APP_SYSTEM_ACTOR_GUC}, 'on', true)` : null,
+    systemActor ? sql`set_config(${APP_SYSTEM_ACTOR_GUC}, 'on', true)` : null,
   ].filter((part) => part !== null);
   await tx.execute(sql`select ${sql.join(parts, sql`, `)}`);
 }
@@ -153,20 +148,21 @@ interface TransactionalDb<Tx extends TxExecutor> {
 /**
  * Run `run` in a transaction carrying the verified user's RLS
  * context (plus the workspace pin when the work serves one
- * workspace). This is the per-transaction GUC wiring tenant and
- * audit/outbox policies key on; FORCE flips with the host role
- * separation once every writer runs through here or
- * `withSystemActor`.
+ * workspace), ambiently and transaction-locally. This is the
+ * per-transaction GUC wiring tenant and audit/outbox policies key
+ * on; FORCE flips with the host role separation.
  */
 export async function withWorkspace<Tx extends TxExecutor, T>(
   db: TransactionalDb<Tx>,
   context: RlsContext & { userId: string },
   run: (tx: Tx) => Promise<T>,
 ): Promise<T> {
-  return db.transaction(async (tx) => {
-    await setRlsContext(tx, context);
-    return run(tx);
-  });
+  return runWithRlsContext(context, () =>
+    db.transaction(async (tx) => {
+      await setRlsContext(tx, context);
+      return run(tx);
+    }),
+  );
 }
 
 /**
@@ -180,8 +176,11 @@ export async function withSystemActor<Tx extends TxExecutor, T>(
   run: (tx: Tx) => Promise<T>,
   context: Omit<RlsContext, 'systemActor'> = {},
 ): Promise<T> {
-  return db.transaction(async (tx) => {
-    await setRlsContext(tx, { ...context, systemActor: true });
-    return run(tx);
-  });
+  const full = { ...context, systemActor: true };
+  return runWithRlsContext(full, () =>
+    db.transaction(async (tx) => {
+      await setRlsContext(tx, full);
+      return run(tx);
+    }),
+  );
 }
