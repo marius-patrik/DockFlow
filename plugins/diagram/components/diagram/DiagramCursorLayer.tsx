@@ -17,6 +17,7 @@ import {
 } from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
 import { useReactFlow, ViewportPortal } from '@xyflow/react';
 import { useEffect, useRef, useState } from 'react';
+import { leaveDiagramCursorMessage } from '../../functions/diagram-cursors/leave-diagram-cursor-message';
 
 interface DiagramCursorLayerProps {
   documentKey: string;
