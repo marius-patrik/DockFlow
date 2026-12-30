@@ -5,25 +5,21 @@ import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { cloneElement, isValidElement, type ReactElement, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  alignShapes,
-  distributeShapes,
-  EFFECT_PRESETS,
-  galleryShape,
-  groupMemberIds,
-  groupShapes,
-  moveShapeInZOrder,
-  pushRecentShape,
-  QUICK_STYLES,
-  quickStylePatch,
-  rotateShapes,
-  SHAPE_CATEGORIES,
-  searchShapeGallery,
-  selectionPaneRows,
-  ungroupShapes,
-} from '../../functions/slide-drawing';
+import { alignShapes } from '../../functions/align-shapes';
+import { distributeShapes } from '../../functions/distribute-shapes';
+import { galleryShape } from '../../functions/gallery-shape';
+import { groupMemberIds } from '../../functions/group-member-ids';
+import { groupShapes } from '../../functions/group-shapes';
+import { moveShapeInZOrder } from '../../functions/move-shape-in-z-order';
+import { pushRecentShape } from '../../functions/push-recent-shape';
+import { quickStylePatch } from '../../functions/quick-style-patch';
+import { rotateShapes } from '../../functions/rotate-shapes';
+import { searchShapeGallery } from '../../functions/search-shape-gallery';
+import { selectionPaneRows } from '../../functions/selection-pane-rows';
+import { EFFECT_PRESETS, QUICK_STYLES, SHAPE_CATEGORIES } from '../../functions/slide-drawing';
 import type { Slide, SlideDeck, SlideShape } from '../../functions/slide-model';
 import type { AlignMode, ArrangeMode } from '../../functions/slide-operations';
+import { ungroupShapes } from '../../functions/ungroup-shapes';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const btnClass =

@@ -4,20 +4,20 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, HardDrive, QrCode, Trash2, WifiOff } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getSettingsValues } from '@/lib/settings';
+import { collectionRef } from '../../functions/collection-ref';
+import { connectionAllowsDownload } from '../../functions/connection-allows-download';
+import { formatOfflineBytes } from '../../functions/format-offline-bytes';
+import { isOfflineQuality } from '../../functions/is-offline-quality';
 import {
   type CachedDownload,
-  collectionRef,
-  connectionAllowsDownload,
-  formatOfflineBytes,
-  isOfflineQuality,
   OFFLINE_QUALITIES,
   type OfflineQuality,
   type OfflineScopeKind,
-  planEviction,
-  summarizeCachedDownloads,
-} from '@/lib/music-offline';
-import { resolveMusicSettings } from '@/lib/music-settings';
-import { getSettingsValues } from '@/lib/settings';
+} from '../../functions/music-offline';
+import { planEviction } from '../../functions/plan-eviction';
+import { resolveMusicSettings } from '../../functions/resolve-music-settings';
+import { summarizeCachedDownloads } from '../../functions/summarize-cached-downloads';
 import {
   clearOfflineCache,
   downloadToOfflineCache,

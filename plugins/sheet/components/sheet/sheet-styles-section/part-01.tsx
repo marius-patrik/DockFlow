@@ -1,6 +1,6 @@
-import type { SheetFormatPatch } from '@/lib/sheet-format';
-import type { SheetCellStyle, SheetWorkbook } from '@/lib/sheet-model';
-import type { TableStyleOptions } from '@/lib/sheet-styles';
+import type { SheetFormatPatch } from '../../../functions/sheet-format';
+import type { SheetCellStyle, SheetWorkbook } from '../../../functions/sheet-model';
+import type { TableStyleOptions } from '../../../functions/sheet-styles';
 
 export const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 

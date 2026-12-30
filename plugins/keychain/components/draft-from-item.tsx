@@ -1,4 +1,4 @@
-import type { DecryptedItem } from '@/lib/keychain-types';
+import type { DecryptedItem } from '../functions/keychain-types';
 import type { ItemDraft } from './item-editor';
 
 export function draftFromItem(item: DecryptedItem): ItemDraft {

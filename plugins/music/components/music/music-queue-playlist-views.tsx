@@ -13,25 +13,19 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  clearQueuedItems,
-  type MusicQueueDepthPrefs,
-  parseQueueDepthPrefs,
-  queueSummary,
-  returnToContextIndex,
-} from '@/lib/music-queue-depth';
-import {
-  dedupeQueue,
-  emptyQueue,
-  type MusicQueueItem,
-  type MusicQueueState,
-  moveQueueItem,
-  queueDurationMs,
-  queueItemOrigin,
-  queueTiming,
-  removeQueueItem,
-  shuffleQueue,
-} from '../../functions/music-queue';
+import { clearQueuedItems } from '../../functions/clear-queued-items';
+import { dedupeQueue } from '../../functions/dedupe-queue';
+import { moveQueueItem } from '../../functions/move-queue-item';
+import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '../../functions/music-queue';
+import type { MusicQueueDepthPrefs } from '../../functions/music-queue-depth';
+import { parseQueueDepthPrefs } from '../../functions/parse-queue-depth-prefs';
+import { queueDurationMs } from '../../functions/queue-duration-ms';
+import { queueItemOrigin } from '../../functions/queue-item-origin';
+import { queueSummary } from '../../functions/queue-summary';
+import { queueTiming } from '../../functions/queue-timing';
+import { removeQueueItem } from '../../functions/remove-queue-item';
+import { returnToContextIndex } from '../../functions/return-to-context-index';
+import { shuffleQueue } from '../../functions/shuffle-queue';
 
 export function formatMusicDuration(ms: number | null | undefined): string {
   if (!ms) return '';
@@ -39,7 +33,7 @@ export function formatMusicDuration(ms: number | null | undefined): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-interface QueueViewProps {
+export interface QueueViewProps {
   queue: MusicQueueState;
   /** Playhead inside the current item, for remaining/end-time (slice 43). */
   positionMs?: number;
@@ -304,7 +298,7 @@ export interface MusicPlaylistTrack {
   durationMs: number | null;
 }
 
-interface PlaylistViewProps {
+export interface PlaylistViewProps {
   name: string;
   trackIds: number[];
   tracks: MusicPlaylistTrack[];

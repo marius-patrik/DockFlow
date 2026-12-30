@@ -2,7 +2,8 @@ import { GitFork, Star } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import type { DiscoveryRepo, Navigate } from './explore';
+import type { DiscoveryRepo } from './explore';
+import type { Navigate } from './projects/use-project-detail';
 
 export function DiscoveryRepoRows({
   items,

@@ -32,8 +32,8 @@ export interface NormalizedHyperlink {
   error: string | null;
 }
 
-const SAFE_SCHEMES = ['http:', 'https:', 'ftp:', 'mailto:', 'file:'];
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const SAFE_SCHEMES = ['http:', 'https:', 'ftp:', 'mailto:', 'file:'];
+export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function isSafeHref(href: string): boolean {
   const trimmed = href.trim();
@@ -83,8 +83,8 @@ function normalizeFileHref(address: string): string | null {
   // Windows drive path: C:\Users\… or C:/Users/…
   const windows = /^([a-z]):[\\/](.*)$/i.exec(value);
   if (windows) {
-    const rest = encodePathSegments(windows[2]!.replace(/\\/g, '/'));
-    return `file:///${windows[1]!.toUpperCase()}:/${rest}`;
+    const rest = encodePathSegments(windows[2]?.replace(/\\/g, '/'));
+    return `file:///${windows[1]?.toUpperCase()}:/${rest}`;
   }
   if (value.startsWith('\\\\')) {
     // UNC \\server\share\file
@@ -142,8 +142,8 @@ export function normalizeHyperlink(input: HyperlinkInput): NormalizedHyperlink {
   } else if (kind === 'email') {
     const email = address
       .replace(/^mailto:/i, '')
-      .split('?')[0]!
-      .trim();
+      .split('?')[0]
+      ?.trim();
     if (!EMAIL_PATTERN.test(email)) return fail('Enter a valid email address.');
     const subject = (input.subject ?? '').trim();
     href = `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
@@ -179,9 +179,9 @@ export function findAutoLink(
 ): { from: number; to: number; href: string; kind: HyperlinkKind } | null {
   const match = /(?:^|\s)(\S+)$/.exec(text);
   if (!match) return null;
-  const token = match[1]!.replace(/[.,;:!?)\]]+$/, '');
+  const token = match[1]?.replace(/[.,;:!?)\]]+$/, '');
   if (!token) return null;
-  const from = text.length - match[1]!.length;
+  const from = text.length - match[1]?.length;
   const isUrl =
     /^(https?:\/\/|ftp:\/\/|www\.)[^\s]+$/i.test(token) ||
     /^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(token);
@@ -276,7 +276,7 @@ export interface HeadingEntry {
   order: number;
 }
 
-interface WalkState {
+export interface WalkState {
   order: number;
 }
 
@@ -374,7 +374,7 @@ export interface CrossReferenceTarget {
   order: number;
 }
 
-const NUMBERED_LABELS: Partial<Record<CrossReferenceType, string>> = {
+export const NUMBERED_LABELS: Partial<Record<CrossReferenceType, string>> = {
   footnote: 'Footnote',
   endnote: 'Endnote',
   equation: 'Equation',

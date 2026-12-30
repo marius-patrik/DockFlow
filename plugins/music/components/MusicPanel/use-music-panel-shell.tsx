@@ -28,7 +28,6 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
-import { useMusicDevices } from '@/components/music/use-music-devices';
 import { buildMusicOmnibarSuggestions } from '@/lib/build-music-omnibar-suggestions';
 import { musicContextBody } from '@/lib/music-context-body';
 import { musicContextType } from '@/lib/music-context-type';
@@ -49,6 +48,7 @@ import { publishMusicNowPlaying } from '@/lib/publish-music-now-playing';
 import { registerMusicPlaybackHandler } from '@/lib/register-music-playback-handler';
 import { registerMusicShellHandler } from '@/lib/register-music-shell-handler';
 import { resolveMusicSettings } from '@/lib/resolve-music-settings';
+import { useMusicDevices } from '../music/use-music-devices';
 import { MusicCommandBinding } from './music-command-binding';
 import type { MusicPanelCore } from './use-music-panel-core';
 import type { MusicPanelPlayback } from './use-music-panel-playback';

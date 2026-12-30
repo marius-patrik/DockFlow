@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { CellStyleEntry } from '@/lib/sheet-styles';
+import type { CellStyleEntry } from '../../../functions/sheet-styles';
 
 export function previewStyle(style: CellStyleEntry): CSSProperties {
   const format = style.patch;

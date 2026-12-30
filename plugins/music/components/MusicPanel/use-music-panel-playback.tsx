@@ -1,26 +1,23 @@
+import { foldDiacritics } from '@dockflow/lib/fold-diacritics';
 import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import {
-  buildContextQueue,
-  insertQueuedItems,
-  parseQueueDepthPrefs,
-} from '@/lib/music-queue-depth';
-import { resolveMusicSettings } from '@/lib/music-settings';
-import { autoplayPlan } from '@/lib/music-settings-depth';
 import { nextRepeatMode } from '@/lib/music-shell';
 import { resumeAudioContext } from '@/lib/resume-audio-context';
 import { getSettingsValues } from '@/lib/settings';
-import { foldDiacritics, type MusicVoiceCommand } from '../../functions/music-accessibility';
-import { seekTarget } from '../../functions/music-playback';
-import { parseResumeMap, shouldResume } from '../../functions/music-playback-engine';
-import {
-  contextQueueItems,
-  enqueueQueueItem,
-  type MusicQueueContextKind,
-  type MusicQueueItem,
-  nextQueueIndex,
-  previousQueueIndex,
-} from '../../functions/music-queue';
+import { autoplayPlan } from '../../functions/autoplay-plan';
+import { buildContextQueue } from '../../functions/build-context-queue';
+import { contextQueueItems } from '../../functions/context-queue-items';
+import { enqueueQueueItem } from '../../functions/enqueue-queue-item';
+import { insertQueuedItems } from '../../functions/insert-queued-items';
+import type { MusicVoiceCommand } from '../../functions/music-accessibility';
+import type { MusicQueueContextKind, MusicQueueItem } from '../../functions/music-queue';
+import { nextQueueIndex } from '../../functions/next-queue-index';
+import { parseQueueDepthPrefs } from '../../functions/parse-queue-depth-prefs';
+import { parseResumeMap } from '../../functions/parse-resume-map';
+import { previousQueueIndex } from '../../functions/previous-queue-index';
+import { resolveMusicSettings } from '../../functions/resolve-music-settings';
+import { seekTarget } from '../../functions/seek-target';
+import { shouldResume } from '../../functions/should-resume';
 import type { Playable } from './shared';
 import type { MusicPanelCore } from './use-music-panel-core';
 

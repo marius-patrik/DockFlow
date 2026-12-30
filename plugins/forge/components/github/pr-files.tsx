@@ -1,21 +1,19 @@
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
+import {
+  buildDiffTree,
+  filterWhitespaceOnly,
+  parsePatch,
+  splitRows,
+  viewedProgress,
+} from '@dockflow/lib/github-diff';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ChevronDown, ChevronRight, FileDiff, Folder } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  buildDiffTree,
-  type DiffLine,
-  type DiffTreeNode,
-  filterWhitespaceOnly,
-  parsePatch,
-  splitRows,
-  type ViewedState,
-  viewedProgress,
-} from '../../functions/github-diff';
+import type { DiffLine, DiffTreeNode, ViewedState } from '../../functions/github-diff';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { githubErrorToast } from './shared';
 
@@ -27,7 +25,7 @@ import { githubErrorToast } from './shared';
  * viewed state so it matches github.com.
  */
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+export type Translate = ReturnType<typeof useTranslation>['t'];
 
 /** Localise a GitHub file-status value; unknown values pass through raw. */
 export function prFileStatusLabel(t: Translate, value: string) {

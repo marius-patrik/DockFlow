@@ -1,4 +1,4 @@
-import { KEY_ALIASES, MODIFIER_ORDER } from './keyboard-shortcuts';
+import { KEY_ALIASES, MODIFIER_ORDER } from '@dockflow/plugin-3d/functions/input/input-catalogue';
 
 /** Canonical binding (`Ctrl+Shift+W` → `mod+shift+w`), or null if invalid. */
 export function normalizeShortcutBinding(input: string): string | null {

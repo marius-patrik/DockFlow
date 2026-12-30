@@ -32,6 +32,13 @@ import {
   Upload,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { deleteSlides } from '../../functions/delete-slides';
+import { duplicateShape } from '../../functions/duplicate-shape';
+import { makeChartShape } from '../../functions/make-chart-shape';
+import { makeTableShape } from '../../functions/make-table-shape';
+import { resetSlideToLayout } from '../../functions/reset-slide-to-layout';
+import { selectAllShapeIds } from '../../functions/select-all-shape-ids';
+import { selectObjectIds } from '../../functions/select-object-ids';
 import {
   captureFormat,
   PASTE_MODES,
@@ -41,15 +48,8 @@ import {
   shapesPayload,
   shapeToSvgPicture,
 } from '../../functions/slide-clipboard';
-import { selectAllShapeIds, selectObjectIds } from '../../functions/slide-editing';
-import { resetSlideToLayout, SLIDE_LAYOUTS } from '../../functions/slide-layouts';
+import { SLIDE_LAYOUTS } from '../../functions/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '../../functions/slide-model';
-import {
-  deleteSlides,
-  duplicateShape,
-  makeChartShape,
-  makeTableShape,
-} from '../../functions/slide-operations';
 import { SLIDE_TEMPLATES } from '../../functions/slide-templates';
 import { pasteModeLabel } from './SlideClipboardPane';
 

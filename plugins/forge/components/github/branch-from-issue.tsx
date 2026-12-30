@@ -18,11 +18,11 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { useContextActions } from '@dockflow/lib/context-target';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { issueBranchName } from '@dockflow/lib/github-remote';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { githubCreatePrefill } from '../../functions/github-create-prefill';
-import { issueBranchName } from '../../functions/github-remote';
 import { getForgeHost } from '../forge-host/get-forge-host';
 
 /**

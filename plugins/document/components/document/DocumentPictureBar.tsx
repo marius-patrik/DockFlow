@@ -6,18 +6,18 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { altTextFromFilename } from '../../functions/alt-text-from-filename';
+import { cropForAspect } from '../../functions/crop-for-aspect';
+import { defaultPictureFormat } from '../../functions/default-picture-format';
+import { normalizePictureFormat } from '../../functions/normalize-picture-format';
 import {
-  altTextFromFilename,
   COMPRESS_PPI_PRESETS,
   CROP_ASPECT_PRESETS,
-  cropForAspect,
-  defaultPictureFormat,
-  normalizePictureFormat,
   PICTURE_ACCEPT,
   type PictureFormat,
-  resetPictureFormat,
-  resizePicture,
 } from '../../functions/picture-format';
+import { resetPictureFormat } from '../../functions/reset-picture-format';
+import { resizePicture } from '../../functions/resize-picture';
 import type { DocumentApi } from '../document-host/document-host-types';
 import { getDocumentHost } from '../document-host/get-document-host';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';

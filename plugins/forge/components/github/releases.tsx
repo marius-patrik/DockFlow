@@ -23,7 +23,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Package, Pencil, Plus, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { defaultCompareTag } from '../../functions/github-actions';
+import { defaultCompareTag } from '../../functions/default-compare-tag';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {
   formatBytes,

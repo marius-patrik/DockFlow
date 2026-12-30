@@ -6,56 +6,56 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { addDocumentVersion } from '../../functions/add-document-version';
 import {
-  addDocumentVersion,
   BACKSTAGE_TEMPLATES,
   type CustomProperty,
   type CustomPropertyType,
-  closeDecision,
-  compareVersions,
   DEFAULT_PDF_EXPORT,
   type DocumentProperties,
   type DocumentTemplate,
   type DocumentVersion,
-  documentStatistics,
-  editingAllowed,
   type FinalState,
   type InspectionFinding,
-  inspectDocument,
-  normalizeDocumentProperties,
-  normalizeRecentDocuments,
-  normalizeRecoverySnapshots,
-  normalizeTemplatePreviewSize,
-  normalizeTextEncoding,
   OPEN_MODES,
   type OpenMode,
   type PdfExportOptions,
   PROPERTY_FIELDS,
-  pushRecentDocument,
   type RecentDocument,
   type RecoverySnapshot,
-  recoveryNeeded,
-  registerUserTemplate,
-  removeCustomProperty,
-  removePersonalInformation,
-  removeRecentDocument,
-  searchCommands,
-  searchTemplates,
   TEMPLATE_PREVIEW_SIZES,
   TEXT_ENCODINGS,
   type TellMeCommand,
   type TemplatePreviewSize,
-  templateCategories,
-  templatePreviewLines,
-  templateStarterContent,
-  toggleMarkFinal,
-  togglePinRecent,
-  upsertCustomProperty,
-  upsertRecoverySnapshot,
-  validateCustomProperty,
-  validatePdfExportOptions,
-  versionById,
 } from '../../functions/backstage';
+import { closeDecision } from '../../functions/close-decision';
+import { compareVersions } from '../../functions/compare-versions';
+import { documentStatistics } from '../../functions/document-statistics';
+import { editingAllowed } from '../../functions/editing-allowed';
+import { inspectDocument } from '../../functions/inspect-document';
+import { normalizeDocumentProperties } from '../../functions/normalize-document-properties';
+import { normalizeRecentDocuments } from '../../functions/normalize-recent-documents';
+import { normalizeRecoverySnapshots } from '../../functions/normalize-recovery-snapshots';
+import { normalizeTemplatePreviewSize } from '../../functions/normalize-template-preview-size';
+import { normalizeTextEncoding } from '../../functions/normalize-text-encoding';
+import { pushRecentDocument } from '../../functions/push-recent-document';
+import { recoveryNeeded } from '../../functions/recovery-needed';
+import { registerUserTemplate } from '../../functions/register-user-template';
+import { removeCustomProperty } from '../../functions/remove-custom-property';
+import { removePersonalInformation } from '../../functions/remove-personal-information';
+import { removeRecentDocument } from '../../functions/remove-recent-document';
+import { searchCommands } from '../../functions/search-commands';
+import { searchTemplates } from '../../functions/search-templates';
+import { templateCategories } from '../../functions/template-categories';
+import { templatePreviewLines } from '../../functions/template-preview-lines';
+import { templateStarterContent } from '../../functions/template-starter-content';
+import { toggleMarkFinal } from '../../functions/toggle-mark-final';
+import { togglePinRecent } from '../../functions/toggle-pin-recent';
+import { upsertCustomProperty } from '../../functions/upsert-custom-property';
+import { upsertRecoverySnapshot } from '../../functions/upsert-recovery-snapshot';
+import { validateCustomProperty } from '../../functions/validate-custom-property';
+import { validatePdfExportOptions } from '../../functions/validate-pdf-export-options';
+import { versionById } from '../../functions/version-by-id';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 const KEYS = {

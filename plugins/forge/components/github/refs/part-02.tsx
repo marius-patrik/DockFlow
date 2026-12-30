@@ -21,16 +21,12 @@ import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { cherryPickGuidance, commitSubject, revertGuidance } from '@dockflow/lib/github-commit-ops';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { BadgeCheck, Plus, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  type CommitOpTarget,
-  cherryPickGuidance,
-  commitSubject,
-  revertGuidance,
-} from '../../../functions/github-commit-ops';
+import type { CommitOpTarget } from '../../../functions/github-commit-ops';
 import type { GitHubRoute } from '../../../functions/github-route';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { prFileStatusLabel } from '../pr-files';

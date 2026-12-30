@@ -3,13 +3,7 @@ import type { ToolbarAction } from '@dockflow/lib/toolbar';
 import { useToolbarFocus } from '@dockflow/lib/toolbar-focus';
 import { toolbarAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import type { AutoCorrectOptions } from '@dockflow/plugin-document/functions/autocorrect';
-import {
-  immersiveTransform,
-  normalizeViewSettings,
-  outlineEntries,
-  statusStats,
-  type ViewSettings,
-} from '@dockflow/plugin-document/functions/view';
+import type { ViewSettings } from '@dockflow/plugin-document/functions/view';
 import type { Editor } from '@tiptap/react';
 import { BoldIcon, ItalicIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
@@ -23,6 +17,10 @@ import {
 } from '../../functions/character-format';
 import { designStyleOverrides, normalizeDocumentDesign } from '../../functions/design';
 import type { PageSetup } from '../../functions/document';
+import { immersiveTransform } from '../../functions/immersive-transform';
+import { normalizeViewSettings } from '../../functions/normalize-view-settings';
+import { outlineEntries } from '../../functions/outline-entries';
+import { statusStats } from '../../functions/status-stats';
 import {
   type CapturedFormatting,
   type DocumentStyle,

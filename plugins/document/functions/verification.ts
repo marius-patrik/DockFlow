@@ -272,7 +272,7 @@ export function missingMarkers(item: DocumentFixture, text: string): string[] {
   return item.expectedText.filter((marker) => !haystack.includes(marker));
 }
 
-const VOLATILE_ATTRIBUTES = /^(w:rsid\w*|w14:paraId|w14:textId|w:docId)$/;
+export const VOLATILE_ATTRIBUTES = /^(w:rsid\w*|w14:paraId|w14:textId|w:docId)$/;
 
 /**
  * Canonicalise an OOXML part for semantic comparison: drop the XML
@@ -481,7 +481,7 @@ export function diffPageSets(
   };
 }
 
-const NAMED_VERIFICATION =
+export const NAMED_VERIFICATION =
   /(unit[- ]test|fixture|manual|verified|verification|smoke|headless|screenshot|parity \d|§\d+ .*slice|\d{4}-\d{2}-\d{2})/i;
 
 export interface ChecklistAudit {
@@ -507,7 +507,7 @@ export function auditParityChecklist(markdown: string): ChecklistAudit {
       open += 1;
     } else {
       checked += 1;
-      if (!NAMED_VERIFICATION.test(match[2] ?? '')) unnamed.push(match[2]!.trim());
+      if (!NAMED_VERIFICATION.test(match[2] ?? '')) unnamed.push(match[2]?.trim());
     }
   }
   return { checked, open, unnamed, pass: unnamed.length === 0 };

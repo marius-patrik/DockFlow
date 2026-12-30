@@ -1,45 +1,44 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { deleteGuide, moveGuide } from '@dockflow/plugin-image/functions/image-canvas';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { addGuide } from '../../functions/add-guide';
+import { addSection } from '../../functions/add-section';
+import { clampZoom } from '../../functions/clamp-zoom';
+import { collapseAllOutline } from '../../functions/collapse-all-outline';
+import { collapseAllSections } from '../../functions/collapse-all-sections';
+import { fitZoomPercent } from '../../functions/fit-zoom-percent';
+import { grayscaleFilter } from '../../functions/grayscale-filter';
+import { moveSection } from '../../functions/move-section';
+import { moveSlide } from '../../functions/move-slide';
+import { normalizeViewSettings } from '../../functions/normalize-view-settings';
+import { notesPageModel } from '../../functions/notes-page-model';
+import { outlineDemote } from '../../functions/outline-demote';
+import { outlineLines } from '../../functions/outline-lines';
+import { outlinePromote } from '../../functions/outline-promote';
+import { readingViewModel } from '../../functions/reading-view-model';
+import { recolourGuide } from '../../functions/recolour-guide';
+import { removeSection } from '../../functions/remove-section';
+import { renameSection } from '../../functions/rename-section';
+import { sectionList } from '../../functions/section-list';
+import { setOutlineCollapsed } from '../../functions/set-outline-collapsed';
+import { setSectionCollapsed } from '../../functions/set-section-collapsed';
+import { setShapeGrayscale } from '../../functions/set-shape-grayscale';
+import { setViewSettings } from '../../functions/set-view-settings';
 import type { Slide, SlideDeck, SlideShape, SlideViewSettings } from '../../functions/slide-model';
 import {
-  addGuide,
-  addSection,
-  clampZoom,
-  collapseAllOutline,
-  collapseAllSections,
-  deleteGuide,
-  fitZoomPercent,
   GRAYSCALE_SETTINGS,
   type GrayscaleSetting,
-  grayscaleFilter,
-  moveGuide,
-  moveSection,
-  moveSlide,
-  normalizeViewSettings,
-  notesPageModel,
-  outlineDemote,
-  outlineLines,
-  outlinePromote,
-  readingViewModel,
-  recolourGuide,
-  removeSection,
-  renameSection,
-  sectionList,
-  setOutlineCollapsed,
-  setSectionCollapsed,
-  setShapeGrayscale,
-  setViewSettings,
-  sorterCells,
-  statusBarModel,
   VIEW_MODES,
   type ViewMode,
   ZOOM_PRESETS,
-  zoomLinks,
-  zoomToSelectionPercent,
 } from '../../functions/slide-view';
+import { sorterCells } from '../../functions/sorter-cells';
+import { statusBarModel } from '../../functions/status-bar-model';
+import { zoomLinks } from '../../functions/zoom-links';
+import { zoomToSelectionPercent } from '../../functions/zoom-to-selection-percent';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 const buttonClass =

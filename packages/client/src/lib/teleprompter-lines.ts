@@ -1,8 +1,2 @@
-/** Teleprompter lines: notes split into readable chunks. */
-export function teleprompterLines(notes: string): string[] {
-  return notes
-    .split(/\n+/)
-    .flatMap((line) => line.split(/(?<=[.!?])\s+/))
-    .map((s) => s.trim())
-    .filter(Boolean);
-}
+/** Moved to plugins/slide/functions/teleprompter-lines.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { teleprompterLines } from '@dockflow/plugin-slide/functions/teleprompter-lines';

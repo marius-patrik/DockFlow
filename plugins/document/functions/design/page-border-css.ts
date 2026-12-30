@@ -1,4 +1,4 @@
-import type { DocumentPageBorder } from '../../document-types';
+import type { DocumentPageBorder } from '@dockflow/lib/document-types';
 
 /** Border frame descriptor for the editor overlay. */
 export function pageBorderCss(border: DocumentPageBorder): {

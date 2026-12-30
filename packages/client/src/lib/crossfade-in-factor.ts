@@ -1,7 +1,2 @@
-/** Equal-power fade-in factor for music.crossfadeSec (1 = full). */
-export function crossfadeInFactor(elapsedSec: number, crossfadeSec: number): number {
-  if (crossfadeSec <= 0 || !Number.isFinite(elapsedSec)) return 1;
-  if (elapsedSec >= crossfadeSec) return 1;
-  if (elapsedSec <= 0) return 0;
-  return Math.sin((Math.PI / 2) * (elapsedSec / crossfadeSec));
-}
+/** Moved to plugins/music/functions/crossfade-in-factor.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { crossfadeInFactor } from '@dockflow/plugin-music/functions/crossfade-in-factor';

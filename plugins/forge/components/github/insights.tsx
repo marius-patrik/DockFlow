@@ -2,9 +2,10 @@ import { PanelError } from '@dockflow/lib/components/PanelStates';
 import { Badge } from '@dockflow/lib/components/ui/badge';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
+import { barHeights } from '@dockflow/lib/github-insights';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { barHeights, PUNCH_CARD_DAYS } from '../../functions/github-insights';
+import { PUNCH_CARD_DAYS } from '../../functions/github-insights';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { relativeTime, splitRepo, UserChip } from './shared';
 

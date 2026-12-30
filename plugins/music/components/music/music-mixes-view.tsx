@@ -7,8 +7,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Play, Save, Sparkles } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MIX_MOODS, type MixMood } from '@/lib/music-dynamic-mixes';
 import { requestMusicPlayback } from '@/lib/request-music-playback';
+import { MIX_MOODS, type MixMood } from '../../functions/music-dynamic-mixes';
 import { formatMusicDuration } from './format-music-duration';
 
 const FOLLOWED_KEY = 'dockflow.music.followedArtists';

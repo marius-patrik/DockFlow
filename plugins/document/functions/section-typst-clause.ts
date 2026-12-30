@@ -1,5 +1,5 @@
 import { CONTRACT_PAPER_CM } from '@/lib/document/layout';
-import { normalizeColumns } from '@/lib/document/normalize-columns';
+import { normalizeColumns } from './normalize-columns';
 import type { DocumentSection } from './sections';
 
 /** Typst clause that opens a section (setup + start break). */

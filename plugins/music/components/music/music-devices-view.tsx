@@ -18,7 +18,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isWirelessOutput } from '@/lib/is-wireless-output';
-import type { MusicDeviceKind } from '@/lib/music-devices';
+import type { MusicDeviceKind } from '../../functions/music-devices';
 
 /**
  * Music slice 18: Devices & remote control view — every signed-in

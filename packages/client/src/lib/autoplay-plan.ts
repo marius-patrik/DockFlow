@@ -1,9 +1,2 @@
-/** Autoplay fires only on automatic queue end with repeat off. */
-export function autoplayPlan(options: {
-  enabled: boolean;
-  repeat: 'off' | 'all' | 'one';
-  auto: boolean;
-  queueLength: number;
-}): boolean {
-  return options.enabled && options.auto && options.repeat === 'off' && options.queueLength > 0;
-}
+/** Moved to plugins/music/functions/autoplay-plan.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { autoplayPlan } from '@dockflow/plugin-music/functions/autoplay-plan';

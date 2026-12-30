@@ -19,12 +19,12 @@ import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { rewriteWikiLinks } from '@dockflow/lib/github-wiki';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { BookOpen, History, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { rewriteWikiLinks } from '../../functions/github-wiki';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { githubErrorToast, MarkdownBody, relativeTime, splitRepo } from './shared';
 

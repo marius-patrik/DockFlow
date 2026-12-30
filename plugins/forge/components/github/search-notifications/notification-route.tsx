@@ -1,4 +1,4 @@
-import type { GitHubRoute } from '@/lib/github-route';
+import type { GitHubRoute } from '../../../functions/github-route';
 
 export function notificationRoute(item: {
   subjectType: string;

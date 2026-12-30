@@ -7,6 +7,7 @@
 import { toast } from '@dockflow/lib/components/ui/toast';
 import type { TiptapNode } from '@dockflow/lib/document-types';
 import { recordVersion } from '@dockflow/lib/version-history/version-history-store';
+import { bytesToBase64 } from '@dockflow/plugin-keychain/functions/keychain-crypto/bytes-to-base64';
 import { useCallback, useEffect, useRef } from 'react';
 import {
   type DocumentComment,
@@ -19,7 +20,6 @@ import {
   wirePageSetup,
 } from '../functions/document';
 import { nodePlainText } from '../functions/document-outline';
-import { bytesToBase64 } from '../functions/pdf';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import type { DocumentStyle } from '../functions/styles';
 import type { SaveStatus, SourceMode } from './DocumentPanel';

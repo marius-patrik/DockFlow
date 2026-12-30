@@ -5,24 +5,24 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { adjacentBrowseTarget } from '../../functions/adjacent-browse-target';
+import { browseTargets } from '../../functions/browse-targets';
+import { immersiveTransform } from '../../functions/immersive-transform';
+import { navigationSearch } from '../../functions/navigation-search';
+import { outlineEntries } from '../../functions/outline-entries';
+import { outlineLevelAfter } from '../../functions/outline-level-after';
+import { outlineMoveTarget } from '../../functions/outline-move-target';
+import { pageEstimates } from '../../functions/page-estimates';
 import {
-  adjacentBrowseTarget,
   BROWSE_KINDS,
-  browseTargets,
-  immersiveTransform,
   NAV_TABS,
-  navigationSearch,
-  outlineEntries,
-  outlineLevelAfter,
-  outlineMoveTarget,
-  pageEstimates,
   STATUS_ITEMS,
   VIEW_MODES,
   type ViewSettings,
-  visibleOutline,
   ZOOM_FIT_MODES,
-  zoomFitPercent,
 } from '../../functions/view';
+import { visibleOutline } from '../../functions/visible-outline';
+import { zoomFitPercent } from '../../functions/zoom-fit-percent';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 
 export const VIEW_SETTINGS_KEY = 'dockflow-document-view';

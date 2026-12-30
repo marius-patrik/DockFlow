@@ -11,7 +11,7 @@ import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-erro
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SheetWorkbook } from '@/lib/sheet-model';
+import type { SheetWorkbook } from '../../functions/sheet-model';
 
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
 const btnCls =

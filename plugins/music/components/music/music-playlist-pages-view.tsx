@@ -8,8 +8,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { filterPlaylistTracks } from '@/lib/filter-playlist-tracks';
 import type { PlaylistFolderNode } from '@/lib/music-playlist-depth';
-import { PLAYLIST_SORT_FIELDS } from '@/lib/music-playlist-tools';
 import { requestMusicPlayback } from '@/lib/request-music-playback';
+import { PLAYLIST_SORT_FIELDS } from '../../functions/music-playlist-tools';
 import { formatMusicDuration } from './format-music-duration';
 
 function FolderRows({

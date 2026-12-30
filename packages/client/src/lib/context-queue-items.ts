@@ -1,6 +1,2 @@
-import type { MusicQueueItem } from './music-queue';
-
-/** Mark a fresh context (album/playlist/artist/radio/library set). */
-export function contextQueueItems(items: MusicQueueItem[]): MusicQueueItem[] {
-  return items.map((item) => ({ ...item, origin: 'context' as const }));
-}
+/** Moved to plugins/music/functions/context-queue-items.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { contextQueueItems } from '@dockflow/plugin-music/functions/context-queue-items';

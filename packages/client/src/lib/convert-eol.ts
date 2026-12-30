@@ -1,6 +1,2 @@
-import type { Eol } from './editor-status';
-
-export function convertEol(content: string, eol: Eol): string {
-  const normalized = content.replace(/\r\n/g, '\n');
-  return eol === 'CRLF' ? normalized.replace(/\n/g, '\r\n') : normalized;
-}
+/** Moved to plugins/code/functions/convert-eol.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { convertEol } from '@dockflow/plugin-code/functions/convert-eol';

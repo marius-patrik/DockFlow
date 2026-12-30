@@ -1,7 +1,2 @@
-/** Join the halves left by a cut without doubled or missing spaces. */
-export function smartCutSpacing(before: string, after: string): string {
-  if (!before || !after) return before + after;
-  if (/\s$/.test(before) && /^\s/.test(after)) return before + after.replace(/^\s+/, '');
-  if (!/\s$/.test(before) && !/^[\s,.;:!?]/.test(after)) return `${before} ${after}`;
-  return before + after;
-}
+/** Moved to plugins/slide/functions/smart-cut-spacing.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { smartCutSpacing } from '@dockflow/plugin-slide/functions/smart-cut-spacing';

@@ -1,16 +1,16 @@
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { inkToShape } from '@dockflow/plugin-document/functions/ink-to-shape';
+import { replayDurationMs } from '@dockflow/plugin-document/functions/replay-duration-ms';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { isInk } from '../../functions/is-ink';
+import { recogniseInk } from '../../functions/recognise-ink';
 import {
   type DrawTool,
   INK_WIDTHS_PT,
-  inkToShape,
-  isInk,
   PEN_PRESETS,
   type PenPreset,
-  recogniseInk,
-  replayDurationMs,
 } from '../../functions/slide-ink';
 import type { Slide, SlideShape } from '../../functions/slide-model';
 

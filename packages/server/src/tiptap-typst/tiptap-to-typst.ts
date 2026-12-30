@@ -7,9 +7,9 @@ import {
   stylesInUse,
   typstStyleDefinitions,
 } from '@dockflow/plugin-document/functions/styles';
-import { resetHeadingLabels } from './active-heading-labels';
 import { blockToTypst } from './block-to-typst';
 import { getActiveCatalogue } from './get-active-catalogue';
+import { resetHeadingLabels } from './reset-heading-labels';
 import { setActiveCatalogue } from './set-active-catalogue';
 import { setActiveDocument } from './set-active-document';
 

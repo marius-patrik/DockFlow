@@ -1,5 +1,2 @@
-import type { MusicQueueItem } from './music-queue';
-
-export function queueDurationMs(items: MusicQueueItem[]): number {
-  return items.reduce((sum, item) => sum + (item.durationMs ?? 0), 0);
-}
+/** Moved to plugins/music/functions/queue-duration-ms.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { queueDurationMs } from '@dockflow/plugin-music/functions/queue-duration-ms';

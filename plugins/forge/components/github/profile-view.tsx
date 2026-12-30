@@ -16,8 +16,8 @@ import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { useTRPC } from '@/lib/trpc';
 import { withContentKeys } from '@/lib/with-content-keys';
 import { PinnedItemsNote } from './pinned-items-note';
+import type { Navigate } from './projects/use-project-detail';
 import { relativeTime } from './relative-time';
-import type { Navigate } from './social';
 
 function RepoRows({
   items,

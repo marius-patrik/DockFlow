@@ -1,15 +1,15 @@
+import { GRID } from '@dockflow/plugin-pcb/functions/symbol-editor/symbol-editor-types';
 import { bookletSides } from './booklet-sides';
 import { normalizePrintSettings } from './normalize-print-settings';
 import { parsePageRange } from './parse-page-range';
 import { printerById } from './printer-by-id';
-import {
-  GRID,
-  type PagePlacement,
-  type PagesPerSheet,
-  type PaperName,
-  type PrintDocInfo,
-  type PrintJobPlan,
-  type PrintSheet,
+import type {
+  PagePlacement,
+  PagesPerSheet,
+  PaperName,
+  PrintDocInfo,
+  PrintJobPlan,
+  PrintSheet,
 } from './printing';
 import { scaleToPaperPercent } from './scale-to-paper-percent';
 

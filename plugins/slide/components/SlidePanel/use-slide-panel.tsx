@@ -4,23 +4,28 @@ import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirro
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { paragraphAlignForKeyEvent } from '@dockflow/lib/paragraph-align-for-key-event';
+import { moveInk } from '@dockflow/plugin-document/functions/move-ink';
 import { useEffect } from 'react';
+import { createDeckFromTemplate } from '../../functions/create-deck-from-template';
+import { duplicateShape } from '../../functions/duplicate-shape';
+import { duplicateSlide } from '../../functions/duplicate-slide';
+import { groupMemberIds } from '../../functions/group-member-ids';
+import { isInk } from '../../functions/is-ink';
+import { jumpToSlideNumber } from '../../functions/jump-to-slide-number';
+import { makeGalleryShape } from '../../functions/make-gallery-shape';
+import { resizeInk } from '../../functions/resize-ink';
+import { selectAllShapeIds } from '../../functions/select-all-shape-ids';
+import { shouldOfferRecovery } from '../../functions/should-offer-recovery';
+import { showKeyAction } from '../../functions/show-key-action';
 import { applyFormat } from '../../functions/slide-clipboard';
-import { groupMemberIds, makeGalleryShape } from '../../functions/slide-drawing';
-import { selectAllShapeIds } from '../../functions/slide-editing';
-import { shouldOfferRecovery } from '../../functions/slide-file';
 import { SLIDE_FONT_SIZE, stepFontSize } from '../../functions/slide-font';
-import { isInk, moveInk, resizeInk } from '../../functions/slide-ink';
 import {
   blankDeck,
   makeSlideShape,
   type SlideShape,
   slideDeckSchema,
 } from '../../functions/slide-model';
-import { duplicateShape, duplicateSlide } from '../../functions/slide-operations';
 import { shiftListLevels } from '../../functions/slide-paragraph';
-import { jumpToSlideNumber, showKeyAction } from '../../functions/slide-show';
-import { createDeckFromTemplate } from '../../functions/slide-templates';
 import { persistSlideDeck } from '../slide/persist-slide-deck';
 import { useSlideClipboard } from '../slide/use-slide-clipboard';
 import { useSlideContributions } from '../slide/use-slide-contributions';

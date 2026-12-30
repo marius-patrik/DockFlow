@@ -19,7 +19,7 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { parseImportSource } from '@/lib/parse-import-source';
 import { useTRPC } from '@/lib/trpc';
-import type { Navigate } from './explore';
+import type { Navigate } from './projects/use-project-detail';
 
 /** Import an external git repository into GitHub (mirror clone + push). */
 export function ImportRepoButton({ navigate }: { navigate: Navigate }) {

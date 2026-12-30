@@ -9,21 +9,19 @@
  */
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
-import { endpointWsUrl } from '@dockflow/lib/remote-servers/active-endpoint';
+import {
+  endpointCredentials,
+  endpointUrl,
+  endpointWsUrl,
+} from '@dockflow/lib/remote-servers/active-endpoint';
+import type { EditOp, OfflineQueue, PresenceSession, RangeLock } from './collaboration';
 import type {
   CollaborationClientMessage,
   CollaborationServerMessage,
-} from '../document/collaboration-transport';
-import { endpointCredentials, endpointUrl } from '../remote-servers/active-endpoint';
-import {
-  type EditOp,
-  enqueueOffline,
-  mergeOfflineQueue,
-  type OfflineQueue,
-  type PresenceSession,
-  type RangeLock,
-} from './collaboration';
+} from './collaboration-transport';
 import { collaborationWsUrl } from './collaboration-ws-url';
+import { enqueueOffline } from './enqueue-offline';
+import { mergeOfflineQueue } from './merge-offline-queue';
 
 export interface DocumentCollaborationConnection {
   sendPresence(caret: number, selectionFrom: number, selectionTo: number, region?: string): void;

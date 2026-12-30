@@ -47,7 +47,7 @@ export interface TableProperties {
   allowRowBreakAcrossPages: boolean;
 }
 
-const DEFAULT_PROPERTIES: TableProperties = {
+export const DEFAULT_PROPERTIES: TableProperties = {
   alignment: 'left',
   indentCm: 0,
   textWrapping: 'none',
@@ -278,7 +278,7 @@ export function deleteCells(
     target.push(emptyCell());
   } else {
     for (let r = Math.max(0, row); r < next.length - 1; r += 1) {
-      next[r]![col] = { ...(next[r + 1]![col] ?? emptyCell()) };
+      next[r]![col] = { ...(next[r + 1]?.[col] ?? emptyCell()) };
     }
     next[next.length - 1]![col] = emptyCell();
   }
@@ -300,10 +300,10 @@ export function mergeCells(
   const c1 = Math.min((next[0]?.length ?? 1) - 1, Math.max(colFrom, colTo));
   const texts: string[] = [];
   for (let r = r0; r <= r1; r += 1) {
-    for (let c = c0; c <= c1; c += 1) if (next[r]![c]!.text) texts.push(next[r]![c]!.text);
+    for (let c = c0; c <= c1; c += 1) if (next[r]?.[c]?.text) texts.push(next[r]?.[c]?.text);
   }
   next[r0]![c0] = {
-    ...(next[r0]![c0] ?? emptyCell()),
+    ...(next[r0]?.[c0] ?? emptyCell()),
     text: texts.join(' '),
     colspan: c1 - c0 + 1,
     rowspan: r1 - r0 + 1,
@@ -322,7 +322,7 @@ export function splitCell(grid: TableCellModel[][], row: number, col: number): T
   const cell = next[row]?.[col];
   if (!cell) return next;
   for (let r = row; r < Math.min(next.length, row + cell.rowspan); r += 1) {
-    for (let c = col; c < Math.min(next[r]!.length, col + cell.colspan); c += 1) {
+    for (let c = col; c < Math.min(next[r]?.length, col + cell.colspan); c += 1) {
       if (r !== row || c !== col) next[r]![c] = emptyCell();
     }
   }
@@ -405,7 +405,7 @@ export function parseCellReference(reference: string): { row: number; col: numbe
   const match = /^([A-Z]+)([0-9]+)$/i.exec(reference.trim());
   if (!match) return null;
   let col = 0;
-  for (const char of match[1]!.toUpperCase()) col = col * 26 + (char.charCodeAt(0) - 64);
+  for (const char of match[1]?.toUpperCase()) col = col * 26 + (char.charCodeAt(0) - 64);
   return { row: Number(match[2]) - 1, col: col - 1 };
 }
 
@@ -415,7 +415,7 @@ export interface FormulaResult {
   error: string | null;
 }
 
-const FORMULA_FUNCTIONS = [
+export const FORMULA_FUNCTIONS = [
   'SUM',
   'AVERAGE',
   'COUNT',
@@ -583,7 +583,7 @@ export function evaluateTableFormula(
       const rangeMatch = /^([A-Z]+[0-9]+)\s*:\s*([A-Z]+[0-9]+)/i.exec(rest);
       if (positionalMatch) {
         pos += positionalMatch[0].length;
-        args.push(positional(positionalMatch[1]!.toUpperCase()));
+        args.push(positional(positionalMatch[1]?.toUpperCase()));
       } else if (rangeMatch) {
         pos += rangeMatch[0].length;
         args.push(rangeValues(rangeMatch[1] ?? '', rangeMatch[2] ?? ''));
@@ -659,7 +659,7 @@ export function evaluateTableFormula(
         case 'SIGN':
           return Math.sign(first);
         case 'DEFINED':
-          return args.length > 0 && args[0]!.length > 0 ? 1 : 0;
+          return args.length > 0 && args[0]?.length > 0 ? 1 : 0;
         case 'AND':
           return flat.every((value) => value !== 0) ? 1 : 0;
         case 'OR':

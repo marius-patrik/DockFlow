@@ -5,12 +5,12 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { isValidActionsName } from '@dockflow/lib/github-org-settings';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  isValidActionsName,
   ORG_BASE_PERMISSIONS,
   ORG_CREATION_TYPES,
   ORG_PRIVILEGE_FIELDS,

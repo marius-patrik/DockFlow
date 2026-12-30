@@ -21,7 +21,7 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { useTRPC } from '@/lib/trpc';
-import type { Navigate } from './social';
+import type { Navigate } from './projects/use-project-detail';
 
 /** Create-repository button + dialog for the repository list. */
 export function CreateRepoButton({ navigate }: { navigate: Navigate }) {

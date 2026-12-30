@@ -12,7 +12,6 @@ import { ImportMigrateCard } from '@/components/ImportMigrateCard';
 import { OnboardingProfilePicker } from '@/components/OnboardingProfilePicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { SampleWorkspaceCard } from '@/components/SampleWorkspaceCard';
-import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShortcutChips } from '@/components/ShortcutChips';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
@@ -37,6 +36,7 @@ import { isShellRegionHidden } from '@/lib/shell-layout';
 import { allProfiles, parseProfileState } from '@/lib/theme-stack';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
+import { SetupChecklist } from './setup-checklist';
 
 /**
  * Empty main area (UX phase 12, .agents/plans/ux-phase12.md): the tab bar

@@ -23,10 +23,6 @@ import {
   unlockVaultWithRecoveryKey,
 } from '@dockflow/plugin-keychain/functions/keychain-crypto';
 import {
-  buildKeychainShareLink,
-  sealKeychainShare,
-} from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share';
-import {
   type DecryptedItem,
   emptyPayload,
   type KeychainItemType,
@@ -42,6 +38,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { buildKeychainShareLink } from '../functions/keychain-sharing/build-keychain-share-link';
+import { sealKeychainShare } from '../functions/keychain-sharing/seal-keychain-share';
 import type { ItemDraft } from './item-editor';
 import { getKeychainHost } from './keychain-host/get-keychain-host';
 import { useKeychainContributions } from './use-keychain-contributions';

@@ -22,7 +22,7 @@ import { getForgeHost } from '../forge-host/get-forge-host';
 import { SocialPreviewSection } from './explore';
 import { relativeTime, saveBase64Download, splitRepo, UserChip } from './shared';
 
-type Translate = ReturnType<typeof useTranslation>['t'];
+export type Translate = ReturnType<typeof useTranslation>['t'];
 
 async function copyText(text: string, label: string, t: Translate) {
   try {

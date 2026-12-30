@@ -15,10 +15,8 @@ import { endpointWsUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useSetting } from '@dockflow/lib/settings';
 import { getShellHost } from '@dockflow/lib/shell-host/get-shell-host';
 import { useResolvedTheme } from '@dockflow/lib/shell-host/use-resolved-theme';
-import {
-  isTerminalPanelId,
-  terminalSessionNumber,
-} from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
+import { isTerminalPanelId } from '@dockflow/lib/terminal-sessions/is-terminal-panel-id';
+import { terminalSessionNumber } from '@dockflow/lib/terminal-sessions/terminal-session-number';
 import { computedThemeVar, themeColorHex } from '@dockflow/lib/theme';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import '@xterm/xterm/css/xterm.css';
@@ -40,6 +38,8 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { applyOsc7Cwd } from '../functions/apply-osc7-cwd';
+import { applyShellIntegrationOsc } from '../functions/apply-shell-integration-osc';
 import { commandHistoryStorageKey } from '../functions/command-history-storage-key';
 import { createBellAnnouncer } from '../functions/create-bell-announcer';
 import {
@@ -57,8 +57,6 @@ import { resolveTerminalScreenReaderMode } from '../functions/resolve-terminal-s
 import { scrollbackStorageKey } from '../functions/scrollback-storage-key';
 import { serializeScrollback } from '../functions/serialize-scrollback';
 import {
-  applyOsc7Cwd,
-  applyShellIntegrationOsc,
   EMPTY_SHELL_INTEGRATION_STATE,
   type ShellIntegrationState,
 } from '../functions/shell-integration-state';

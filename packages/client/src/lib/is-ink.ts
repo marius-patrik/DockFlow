@@ -1,5 +1,2 @@
-import type { SlideShape } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function isInk(shape: SlideShape): boolean {
-  return shape.kind === 'ink' && shape.inkPoints.length > 0;
-}
+/** Moved to plugins/slide/functions/is-ink.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { isInk } from '@dockflow/plugin-slide/functions/is-ink';

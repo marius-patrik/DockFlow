@@ -2,19 +2,14 @@
 
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { paragraphRangeAt } from '@dockflow/plugin-document/functions/paragraph-range-at';
+import { smartPasteSpacing } from '@dockflow/plugin-document/functions/smart-paste-spacing';
+import { wordRangeAt } from '@dockflow/plugin-document/functions/word-range-at';
 import type { CSSProperties } from 'react';
-import {
-  fillCss,
-  galleryShape,
-  shapeEffectCss,
-  shapeTransform3d,
-} from '../../../functions/slide-drawing';
-import {
-  paragraphRangeAt,
-  smartCutSpacing,
-  smartPasteSpacing,
-  wordRangeAt,
-} from '../../../functions/slide-editing';
+import { fillCss } from '../../../functions/fill-css';
+import { galleryShape } from '../../../functions/gallery-shape';
+import { shapeEffectCss } from '../../../functions/shape-effect-css';
+import { shapeTransform3d } from '../../../functions/shape-transform3d';
 import { characterCss, SLIDE_FONT_SIZE } from '../../../functions/slide-font';
 import {
   autoFitHeightIn,
@@ -22,6 +17,7 @@ import {
   shiftListLevels,
   textAlignCss,
 } from '../../../functions/slide-paragraph';
+import { smartCutSpacing } from '../../../functions/smart-cut-spacing';
 import type { SlideShapeViewProps } from './part-01';
 import { ChartView, CLIP_PATHS, IconView, ParagraphText, SmartArtView, TableView } from './part-01';
 

@@ -2,6 +2,7 @@
 
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { base64ToBytes } from '@dockflow/plugin-keychain/functions/keychain-crypto/base64-to-bytes';
 import { LoaderCircleIcon } from 'lucide-animated';
 import type {
   DocumentComment,
@@ -11,7 +12,7 @@ import type {
   PageSetup,
 } from '../functions/document';
 import type { outlineFromDoc } from '../functions/document-outline';
-import { base64ToBytes, type PdfSource } from '../functions/pdf';
+import type { PdfSource } from '../functions/pdf';
 import type { PDFDocumentProxy } from '../functions/pdf-engine';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import {

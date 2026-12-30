@@ -8,6 +8,12 @@ import { isAssistantOwner } from './is-assistant-owner';
 import { pollAssistantMessage } from './poll-assistant-message';
 import { protectedProcedure, t } from './procedure';
 
+export interface BridgeUser {
+  id: string;
+  email: string;
+  name: string;
+}
+
 async function requireOwner(candidate: BridgeUser): Promise<void> {
   if (!(await isAssistantOwner(candidate))) {
     throw new TRPCError({

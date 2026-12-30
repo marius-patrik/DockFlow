@@ -12,8 +12,8 @@ import {
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
-import type { RebaseAction } from '@/lib/git/build-rebase-todo';
 import { useTRPC } from '@/lib/trpc';
+import type { RebaseAction } from '../../functions/git/build-rebase-todo';
 import type { RebaseRow } from './GitDialogs';
 import { useInvalidateGit } from './GitDialogs-use-invalidate-git';
 

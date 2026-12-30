@@ -15,8 +15,8 @@ import type { RemoteServerStorage } from '../remote-server-store';
  */
 export const KNOWN_HOST_KEYS_KEY = 'dockflow.known-host-keys.v1';
 
-const FINGERPRINT = /^SHA256:[A-Za-z0-9+/]{20,}={0,2}$/;
-const MAX_KNOWN_HOST_KEYS = 50;
+export const FINGERPRINT = /^SHA256:[A-Za-z0-9+/]{20,}={0,2}$/;
+export const MAX_KNOWN_HOST_KEYS = 50;
 
 export interface KnownHostKey {
   serverId: string;

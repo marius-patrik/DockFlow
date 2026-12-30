@@ -39,9 +39,10 @@ import { outlineFromDoc, outlineFromSource } from '../functions/document-outline
 import { normalizePageSetup } from '../functions/page-setup';
 import type { PdfSource } from '../functions/pdf';
 import type { PDFDocumentProxy } from '../functions/pdf-engine';
+import { sourceStatistics } from '../functions/source-statistics';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import type { CapturedFormatting, DocumentStyle } from '../functions/styles';
-import { sourceStatistics, tiptapStatistics } from '../functions/templates';
+import { tiptapStatistics } from '../functions/tiptap-statistics';
 import { DocumentEmptyState } from './DocumentEmptyState';
 import { DocumentWorkspaceDialogs } from './DocumentWorkspaceDialogs';
 import { DocumentWorkspaceMain } from './DocumentWorkspaceMain';

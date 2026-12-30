@@ -1,4 +1,5 @@
 import { Button } from '@dockflow/lib/components/ui/button';
+import { minimizedReasonKey } from '@dockflow/lib/github-comment-minimize';
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
@@ -7,7 +8,6 @@ import {
   COMMENT_MINIMIZE_CLASSIFIERS,
   type CommentMinimizeClassifier,
   type CommentMinimizedState,
-  minimizedReasonKey,
 } from '../../functions/github-comment-minimize';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { githubErrorToast, selectClassName, useInvalidateGitHub } from './shared';

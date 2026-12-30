@@ -1,4 +1,4 @@
-import type { DocumentDesign } from '../../document-types';
+import type { DocumentDesign } from '@dockflow/lib/document-types';
 import type { DocumentTheme } from './design-catalogue';
 
 export function designFromTheme(theme: DocumentTheme, current: DocumentDesign): DocumentDesign {

@@ -22,7 +22,5 @@ export {
   greasePencilMesh,
   pressureFactor,
 } from '@dockflow/plugin-3d/functions/grease-pencil/part-02';
-export {
-  applyGreasePencilOperator,
-  svgToStrokes,
-} from '@dockflow/plugin-3d/functions/grease-pencil/part-03';
+export { applyGreasePencilOperator } from '@dockflow/plugin-3d/functions/grease-pencil/part-03';
+export { svgToStrokes } from '@dockflow/plugin-3d/functions/grease-pencil/svg-to-strokes';

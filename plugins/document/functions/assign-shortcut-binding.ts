@@ -1,4 +1,4 @@
-import { detectShellKind, type ShellKind } from '../detect-shell-kind';
+import { detectShellKind, type ShellKind } from '@dockflow/lib/detect-shell-kind';
 import { effectiveBinding } from './effective-binding';
 import { BY_ID, DOCUMENT_SHORTCUTS, type ShortcutOverrides } from './keyboard-shortcuts';
 import { normalizeShortcutBinding } from './normalize-shortcut-binding';

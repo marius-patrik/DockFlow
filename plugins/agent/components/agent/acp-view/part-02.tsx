@@ -37,8 +37,10 @@ import { DraftRestoredNotice } from '../draft-restored-notice';
 import { MessageView, TypingIndicator } from '../message-view';
 import { SuggestedPrompts } from '../suggested-prompts';
 import { useAgentDraft } from '../use-agent-draft';
+import { applyUpdate } from './apply-update';
+import { asRecord } from './as-record';
+import { blocksToParts } from './blocks-to-parts';
 import type { AcpViewProps, Block, PermissionRequest, Phase } from './part-01';
-import { applyUpdate, asRecord, blocksToParts } from './part-01';
 
 export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   const { t } = useTranslation();

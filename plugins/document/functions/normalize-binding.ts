@@ -1,4 +1,5 @@
-import { DISPLAY_MODIFIER_ORDER, MODIFIER_ALIASES } from './keyboard-shortcuts';
+import { MODIFIER_ALIASES } from '@dockflow/plugin-3d/functions/input/input-catalogue';
+import { DISPLAY_MODIFIER_ORDER } from './keyboard-shortcuts';
 
 /** Canonical binding: modifiers Ctrl, Alt, Shift in order, key last. */
 export function normalizeBinding(raw: unknown): string | null {

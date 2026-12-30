@@ -6,7 +6,10 @@
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
 import { useSetting } from '@dockflow/lib/settings';
+import { base64ToBytes } from '@dockflow/plugin-keychain/functions/keychain-crypto/base64-to-bytes';
+import { bytesToBase64 } from '@dockflow/plugin-keychain/functions/keychain-crypto/bytes-to-base64';
 import { useCallback } from 'react';
+import { checkCompatibility } from '../functions/check-compatibility';
 import {
   type DocumentComment,
   type DocumentMode,
@@ -20,12 +23,8 @@ import {
   type PandocFormat,
   type PandocInputFormat,
 } from '../functions/document';
-import {
-  checkCompatibility,
-  type FidelityFeature,
-  scanDocumentFeatures,
-} from '../functions/file-formats';
-import { base64ToBytes, bytesToBase64 } from '../functions/pdf';
+import type { FidelityFeature } from '../functions/file-formats';
+import { scanDocumentFeatures } from '../functions/scan-document-features';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';
 import type { DocumentStyle } from '../functions/styles';
 import type { SourceMode } from './DocumentPanel';

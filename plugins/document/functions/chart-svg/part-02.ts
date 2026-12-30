@@ -1,16 +1,22 @@
 /** Part 2 of 2 — split from ../chart-svg.ts; entry re-exports all parts. */
-import {
-  categoryColour,
-  chartSchemeColours,
-  type DocumentChart,
-  formatChartNumber,
-  normalizeChart,
-  seriesColour,
-  visibleCategories,
-  visibleSeries,
-} from '../chart';
-import type { Plot } from './part-01';
-import { cartesianSvg, esc, fillFor, H, labelText, num, pieSvg, radarSvg, W } from './part-01';
+
+import { categoryColour } from '../category-colour';
+import type { DocumentChart } from '../chart';
+import { chartSchemeColours } from '../chart-scheme-colours';
+import { formatChartNumber } from '../format-chart-number';
+import { normalizeChart } from '../normalize-chart';
+import { seriesColour } from '../series-colour';
+import { visibleCategories } from '../visible-categories';
+import { visibleSeries } from '../visible-series';
+import type { Plot } from './chart-plot';
+import { H, W } from './chart-plot';
+import { esc } from './esc';
+import { fillFor } from './fill-for';
+import { labelText } from './label-text';
+import { num } from './num';
+import { cartesianSvg } from './part-01';
+import { pieSvg } from './pie-svg';
+import { radarSvg } from './radar-svg';
 
 export function funnelSvg(chart: DocumentChart, plot: Plot): string {
   const cats = visibleCategories(chart);

@@ -10,7 +10,8 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { deriveSortName, splitArtists } from '@/lib/music-metadata-depth';
+import { deriveSortName } from '../../functions/music-metadata-depth/derive-sort-name';
+import { splitArtists } from '../../functions/music-metadata-depth/split-artists';
 
 type UndoEntries = Array<Record<string, unknown>>;
 

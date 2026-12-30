@@ -14,7 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
-import type { Navigate } from './social';
+import type { Navigate } from './projects/use-project-detail';
 import { splitRepo } from './split-repo';
 
 /** Star / watch / fork buttons for the repository header. */

@@ -25,13 +25,10 @@ import {
   Quote,
   Table as TableIcon,
 } from 'lucide-react';
-import {
-  BULLET_STYLES,
-  BULLET_SYMBOLS,
-  NUMBER_FORMATS,
-  normalizeListFormat,
-} from '../../functions/list-format';
-import { levelMarker, MULTILEVEL_GALLERY } from '../../functions/lists';
+import { levelMarker } from '../../functions/level-marker';
+import { BULLET_STYLES, BULLET_SYMBOLS, NUMBER_FORMATS } from '../../functions/list-format';
+import { MULTILEVEL_GALLERY } from '../../functions/lists';
+import { normalizeListFormat } from '../../functions/normalize-list-format';
 import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,

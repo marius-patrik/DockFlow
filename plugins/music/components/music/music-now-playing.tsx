@@ -11,34 +11,34 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getSettingsValues, useSetting } from '@/lib/settings';
+import { withContentKeys } from '@/lib/with-content-keys';
+import { activeLyricIndex } from '../../functions/active-lyric-index';
+import { artworkPalette } from '../../functions/artwork-palette';
+import { bassEnergy } from '../../functions/bass-energy';
+import { beatPulse } from '../../functions/beat-pulse';
+import { bestTextOn } from '../../functions/best-text-on';
+import { frameLevels } from '../../functions/frame-levels';
+import { isColourblindPalette } from '../../functions/is-colourblind-palette';
+import { lyricsOffsetKey } from '../../functions/lyrics-offset-key';
 import {
   type ArtworkPalette,
-  artworkPalette,
-  bassEnergy,
-  beatPulse,
-  frameLevels,
-  lyricsOffsetKey,
-  parseLyricsOffsets,
-  parseVisualizerPrefs,
-  spectrumBars,
   VISUALIZER_MODES,
   VISUALIZER_PRESETS,
   type VisualizerPrefs,
-  withLyricsOffset,
-} from '@/lib/music-visualizer';
-import { getSettingsValues, useSetting } from '@/lib/settings';
-import { withContentKeys } from '@/lib/with-content-keys';
-import {
-  bestTextOn,
-  isColourblindPalette,
-  paletteColourAt,
-  parseAccessibilityPrefs,
-  reducedMotionDecision,
-  scrimOpacityForContrast,
-} from '../../functions/music-accessibility';
-import { activeLyricIndex, parseSyncedLyrics } from '../../functions/music-library';
-import { seekBarModel } from '../../functions/music-playback-engine';
-import { resolveMusicSettings, visualizerModeForDefault } from '../../functions/music-settings';
+} from '../../functions/music-visualizer';
+import { paletteColourAt } from '../../functions/palette-colour-at';
+import { parseAccessibilityPrefs } from '../../functions/parse-accessibility-prefs';
+import { parseLyricsOffsets } from '../../functions/parse-lyrics-offsets';
+import { parseSyncedLyrics } from '../../functions/parse-synced-lyrics';
+import { parseVisualizerPrefs } from '../../functions/parse-visualizer-prefs';
+import { reducedMotionDecision } from '../../functions/reduced-motion-decision';
+import { resolveMusicSettings } from '../../functions/resolve-music-settings';
+import { scrimOpacityForContrast } from '../../functions/scrim-opacity-for-contrast';
+import { seekBarModel } from '../../functions/seek-bar-model';
+import { spectrumBars } from '../../functions/spectrum-bars';
+import { visualizerModeForDefault } from '../../functions/visualizer-mode-for-default';
+import { withLyricsOffset } from '../../functions/with-lyrics-offset';
 
 export interface NowPlayingTrack {
   trackId?: number | null | undefined;

@@ -1,3 +1,4 @@
+import { nextListIndex, typeaheadIndex } from '@dockflow/plugin-cad/functions/accessibility';
 import { endpointMediaUrl } from '@dockflow/plugin-remote/functions/remote-servers/endpoint-media-url';
 import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
@@ -10,14 +11,15 @@ import {
   searchLibrary,
   sortLibraryTracks,
 } from '@/lib/music-library';
-import { groupMusicFacet, type MusicFacet } from '@/lib/music-metadata';
 import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
-import { parseTrackColumns, trackColumnLine } from '@/lib/music-settings-depth';
 import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
 import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@/lib/perf/virtual-window';
 import { useSetting } from '@/lib/settings';
-import { nextListIndex, typeaheadIndex } from '../../functions/music-accessibility';
+import { groupMusicFacet } from '../../functions/group-music-facet';
+import type { MusicFacet } from '../../functions/music-metadata';
+import { parseTrackColumns } from '../../functions/parse-track-columns';
+import { trackColumnLine } from '../../functions/track-column-line';
 import { formatMusicDuration } from './music-queue-playlist-views';
 
 export type MusicLibrarySection =

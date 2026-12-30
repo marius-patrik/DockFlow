@@ -6,32 +6,30 @@ import { endpointUrl } from '@dockflow/lib/remote-servers/active-endpoint';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  effectiveStreamQuality,
-  lyricsSourcePlan,
-  musicStreamUrl,
-  resolveMusicSettings,
-} from '@/lib/music-settings';
-import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
 import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
-import type { MusicStatsPeriod } from '@/lib/music-stats';
 import { getSettingsValues } from '@/lib/settings';
+import { dspSpec } from '../../functions/dsp-spec';
+import { effectiveStreamQuality } from '../../functions/effective-stream-quality';
 import { fetchAllMusicPlaylistPages } from '../../functions/fetch-all-music-playlist-pages';
-import {
-  type MusicAccessibilityPrefs,
-  parseAccessibilityPrefs,
-} from '../../functions/music-accessibility';
+import { lyricsSourcePlan } from '../../functions/lyrics-source-plan';
+import type { MusicAccessibilityPrefs } from '../../functions/music-accessibility';
 import { normalizeExtendedMetadata } from '../../functions/music-metadata-depth/normalize-extended-metadata';
 import {
   type AbLoop,
   EQ_FREQUENCIES,
   type PlaybackPrefs,
-  parsePlaybackPrefs,
   type SleepTimer,
-  sleepTimerExpired,
 } from '../../functions/music-playback';
-import { dspSpec, resolvePlaybackGain } from '../../functions/music-playback-engine';
 import { emptyQueue, type MusicQueueItem, type MusicQueueState } from '../../functions/music-queue';
+import type { MusicStatsPeriod } from '../../functions/music-stats';
+import { musicStreamUrl } from '../../functions/music-stream-url';
+import { parseAccessibilityPrefs } from '../../functions/parse-accessibility-prefs';
+import { parseLibraryRoots } from '../../functions/parse-library-roots';
+import { parsePlaybackPrefs } from '../../functions/parse-playback-prefs';
+import { resolveMusicSettings } from '../../functions/resolve-music-settings';
+import { resolvePlaybackGain } from '../../functions/resolve-playback-gain';
+import { scanDue } from '../../functions/scan-due';
+import { sleepTimerExpired } from '../../functions/sleep-timer-expired';
 import type { Playable } from './shared';
 
 export function useMusicPanelCore() {

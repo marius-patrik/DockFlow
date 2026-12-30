@@ -8,7 +8,7 @@ import { validateRequiredText } from '@dockflow/lib/form-errors/validate-require
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CollabRequiredField } from '@/components/image/collab-required-field';
+import { CollabRequiredField } from './collab-required-field';
 
 type Doc = ImageOutputs['get'];
 const labelCls = 'text-caption opacity-70';

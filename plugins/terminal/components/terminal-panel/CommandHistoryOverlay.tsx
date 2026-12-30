@@ -3,7 +3,7 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { Play, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { filterCommandHistory } from '../functions/record-command-history';
+import { filterCommandHistory } from '../../functions/filter-command-history';
 
 /**
  * Command history search (Terminal UX P1): filter the account's

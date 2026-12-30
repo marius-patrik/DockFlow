@@ -137,7 +137,7 @@ export function evaluateTableFormula(
       const rangeMatch = /^([A-Z]+[0-9]+)\s*:\s*([A-Z]+[0-9]+)/i.exec(rest);
       if (positionalMatch) {
         pos += positionalMatch[0].length;
-        args.push(positional(positionalMatch[1]!.toUpperCase()));
+        args.push(positional(positionalMatch[1]?.toUpperCase()));
       } else if (rangeMatch) {
         pos += rangeMatch[0].length;
         args.push(rangeValues(rangeMatch[1] ?? '', rangeMatch[2] ?? ''));
@@ -213,7 +213,7 @@ export function evaluateTableFormula(
         case 'SIGN':
           return Math.sign(first);
         case 'DEFINED':
-          return args.length > 0 && args[0]!.length > 0 ? 1 : 0;
+          return args.length > 0 && args[0]?.length > 0 ? 1 : 0;
         case 'AND':
           return flat.every((value) => value !== 0) ? 1 : 0;
         case 'OR':

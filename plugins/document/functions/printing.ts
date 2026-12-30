@@ -541,7 +541,7 @@ export interface PrintWhatContent {
   lines: string[];
 }
 
-const PRINT_WHAT_TITLES: Record<PrintWhat, string> = {
+export const PRINT_WHAT_TITLES: Record<PrintWhat, string> = {
   document: 'Document',
   properties: 'Document properties',
   'tracked-changes': 'List of tracked changes',
@@ -596,7 +596,7 @@ export function printWhatContent(what: PrintWhat, data: PrintWhatData = {}): Pri
   return { what, title: PRINT_WHAT_TITLES[what], lines };
 }
 
-interface DocNode {
+export interface DocNode {
   type: string;
   attrs?: Record<string, unknown>;
   content?: DocNode[];

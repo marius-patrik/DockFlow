@@ -1,6 +1,2 @@
-import {
-  type SlideTransition,
-  slideTransitionSchema,
-} from '@dockflow/plugin-slide/functions/slide-model';
-
-export const blankTransition = (): SlideTransition => slideTransitionSchema.parse({});
+/** Moved to plugins/slide/functions/blank-transition.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { blankTransition } from '@dockflow/plugin-slide/functions/blank-transition';

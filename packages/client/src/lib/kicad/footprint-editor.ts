@@ -10,12 +10,8 @@
  * Dimensions mm, KiCad convention (x right, y down).
  */
 
+export { checkFootprint } from '@dockflow/plugin-pcb/functions/check-footprint';
 export { footprintBounds } from '@dockflow/plugin-pcb/functions/footprint-bounds';
-export {
-  checkFootprint,
-  ipc7351Name,
-  pinPadMapping,
-} from '@dockflow/plugin-pcb/functions/footprint-checks';
 export type {
   EditableFootprint,
   EditorPad,
@@ -46,11 +42,9 @@ export {
   importFootprintLibrary,
   padArrayPads,
 } from '@dockflow/plugin-pcb/functions/footprint-editor/part-02';
-export {
-  footprintLibraryTree,
-  searchFootprints,
-} from '@dockflow/plugin-pcb/functions/footprint-library-tree';
-export {
-  applyPadTable,
-  padTableTsv,
-} from '@dockflow/plugin-pcb/functions/footprint-pad-table';
+export { footprintLibraryTree } from '@dockflow/plugin-pcb/functions/footprint-library-tree';
+export { applyPadTable } from '@dockflow/plugin-pcb/functions/footprint-pad-table';
+export { ipc7351Name } from '@dockflow/plugin-pcb/functions/ipc7351-name';
+export { padTableTsv } from '@dockflow/plugin-pcb/functions/pad-table-tsv';
+export { pinPadMapping } from '@dockflow/plugin-pcb/functions/pin-pad-mapping';
+export { searchFootprints } from '@dockflow/plugin-pcb/functions/search-footprints';

@@ -1,8 +1,2 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-
-/** Typed number + Enter: hidden slides reachable by number. */
-export function jumpToSlideNumber(deck: SlideDeck, typed: string): number | null {
-  const n = Number.parseInt(typed, 10);
-  if (!Number.isFinite(n) || n < 1 || n > deck.slides.length) return null;
-  return n - 1;
-}
+/** Moved to plugins/slide/functions/jump-to-slide-number.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { jumpToSlideNumber } from '@dockflow/plugin-slide/functions/jump-to-slide-number';

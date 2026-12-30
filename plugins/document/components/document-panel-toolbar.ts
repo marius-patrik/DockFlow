@@ -25,11 +25,8 @@ import {
   PAPER_SIZES,
   type PaperSizeId,
 } from '../functions/document';
-import {
-  DOCUMENT_TEMPLATES,
-  type DocumentTemplateId,
-  type tiptapStatistics,
-} from '../functions/templates';
+import { DOCUMENT_TEMPLATES, type DocumentTemplateId } from '../functions/templates';
+import type { tiptapStatistics } from '../functions/tiptap-statistics';
 import type { SaveStatus } from './DocumentPanel';
 import type { DocumentSidebarTab } from './document/DocumentSidebar';
 import { toolbarAnimatedIcon } from './pdf/animated-icon';

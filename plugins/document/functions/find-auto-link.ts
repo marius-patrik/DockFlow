@@ -10,9 +10,9 @@ export function findAutoLink(
 ): { from: number; to: number; href: string; kind: HyperlinkKind } | null {
   const match = /(?:^|\s)(\S+)$/.exec(text);
   if (!match) return null;
-  const token = match[1]!.replace(/[.,;:!?)\]]+$/, '');
+  const token = match[1]?.replace(/[.,;:!?)\]]+$/, '');
   if (!token) return null;
-  const from = text.length - match[1]!.length;
+  const from = text.length - match[1]?.length;
   const isUrl =
     /^(https?:\/\/|ftp:\/\/|www\.)[^\s]+$/i.test(token) ||
     /^[\w-]+(\.[\w-]+)+([/?#]\S*)?$/.test(token);

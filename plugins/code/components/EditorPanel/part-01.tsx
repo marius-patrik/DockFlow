@@ -11,18 +11,16 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import {
   type CursorState,
   type EditorEncoding,
-  formatCursor,
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@dockflow/lib/editor-status';
+import { fileSearchSuggestions, useOmnibarContribution } from '@dockflow/lib/omnibar';
+import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { EditorBreadcrumbs } from '@dockflow/plugin-code/components/EditorBreadcrumbs';
 import { EditorExternalChangeBanner } from '@dockflow/plugin-code/components/EditorExternalChangeBanner';
 import { findMatchRanges } from '@dockflow/plugin-explorer/functions/workspace-search/find-match-ranges';
 import { formatBlameDecoration } from '@dockflow/plugin-git/functions/git-blame/format-blame-decoration';
-import {
-  applyFileSaveOptions,
-  resolveFileSaveOptions,
-} from '@dockflow/plugin-preferences/functions/apply-file-save-options';
+import { applyFileSaveOptions } from '@dockflow/plugin-preferences/functions/apply-file-save-options';
 import { associatedLanguage as associatedLanguageGlob } from '@dockflow/plugin-preferences/functions/associated-language';
 import {
   hotExitEnabled,
@@ -36,33 +34,33 @@ import {
   parseFileAssociations as parseFileAssociationsText,
 } from '@dockflow/plugin-preferences/functions/match-file-associations';
 import { parseFileAssociations } from '@dockflow/plugin-preferences/functions/parse-file-associations';
+import { resolveFileSaveOptions } from '@dockflow/plugin-preferences/functions/resolve-file-save-options';
 import { resolveFilesEncoding } from '@dockflow/plugin-preferences/functions/resolve-files-encoding';
 import Editor, { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Save } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { buildEditorStatusItems } from '@/components/editor-status-items';
-import { externalChangeState } from '@/lib/editor/external-change-state';
-import { registerEditorActions } from '@/lib/editor-actions';
-import { editorScrollSync } from '@/lib/editor-scroll-sync/editor-scroll-sync';
-import { registerFallbackDocumentSymbols } from '@/lib/editor-symbols/register-fallback-document-symbols';
-import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
-import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
-import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
-import {
-  consumePendingReveal,
-  REVEAL_LINE_EVENT,
-  type RevealLineRequest,
-  scanSymbols,
-} from '@/lib/outline';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
-import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
+import { consumePendingReveal } from '../../functions/consume-pending-reveal';
+import { externalChangeState } from '../../functions/editor/external-change-state';
+import { registerEditorActions } from '../../functions/editor-actions';
+import { editorScrollSync } from '../../functions/editor-scroll-sync/editor-scroll-sync';
+import { registerFallbackDocumentSymbols } from '../../functions/editor-symbols/register-fallback-document-symbols';
+import { formatCursor } from '../../functions/format-cursor';
 import {
-  registerSnippetCompletions,
-  setUserSnippets,
-} from '@/lib/snippets/register-snippet-completions';
-import { useToolbarContributions } from '@/lib/toolbar';
+  ensureLspClient,
+  lspServerForLanguage,
+  workspaceFileUri,
+} from '../../functions/lsp-client';
+import { REVEAL_LINE_EVENT, type RevealLineRequest, scanSymbols } from '../../functions/outline';
+import { registerMonacoClipboard } from '../../functions/register-monaco-clipboard';
+import { parseCodeSnippets, SNIPPETS_PATH } from '../../functions/snippets/parse-code-snippets';
+import { registerSnippetCompletions } from '../../functions/snippets/register-snippet-completions';
+import { setUserSnippets } from '../../functions/snippets/set-user-snippets';
+import { useMonacoOptions } from '../../functions/use-monaco-options';
+import { useMonacoTheme } from '../../functions/use-monaco-theme';
+import { buildEditorStatusItems } from '../editor-status-items';
 
 export type RevealableEditor = {
   revealLineInCenter: (line: number) => void;

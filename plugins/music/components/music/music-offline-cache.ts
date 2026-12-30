@@ -6,11 +6,9 @@ import {
   endpointUrl,
   getActiveRemoteServerId,
 } from '@dockflow/lib/remote-servers/active-endpoint';
-import {
-  type CachedDownload,
-  normalizeCachedDownloads,
-  offlineStreamUrl,
-} from '@/lib/music-offline';
+import type { CachedDownload } from '../../functions/music-offline';
+import { normalizeCachedDownloads } from '../../functions/normalize-cached-downloads';
+import { offlineStreamUrl } from '../../functions/offline-stream-url';
 
 /**
  * Music slice 19: client offline cache over the Cache Storage API.

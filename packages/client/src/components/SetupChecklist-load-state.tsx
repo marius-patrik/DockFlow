@@ -1,5 +1,6 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { type ChecklistState, STORAGE_KEY } from './SetupChecklist';
+import { STORAGE_KEY } from './FeatureTipLine';
+import type { ChecklistState } from './SetupChecklist';
 
 export function loadState(): ChecklistState {
   try {

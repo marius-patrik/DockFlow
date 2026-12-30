@@ -20,16 +20,13 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { useFormRecovery } from '@dockflow/lib/components/use-form-recovery';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { missingRequiredFields, renderIssueFormBody } from '@dockflow/lib/github-thread-discovery';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { type File, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GitHubRoute } from '../../../functions/github-route';
-import {
-  type GitHubTemplate,
-  missingRequiredFields,
-  renderIssueFormBody,
-} from '../../../functions/github-thread-discovery';
+import type { GitHubTemplate } from '../../../functions/github-thread-discovery';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { selectClassName, splitRepo } from '../shared';
 import { TemplateFormFields } from '../thread-discovery';

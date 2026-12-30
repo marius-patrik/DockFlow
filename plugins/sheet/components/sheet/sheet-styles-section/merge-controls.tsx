@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
-import type { SheetWorkbook } from '@/lib/sheet-model';
+import type { SheetWorkbook } from '../../../functions/sheet-model';
 import { btnCls, headCls, inputCls } from './part-01';
 import type { MergeControlsProps } from './part-02';
 

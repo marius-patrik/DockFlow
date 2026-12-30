@@ -19,17 +19,14 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { collectFormErrors } from '@dockflow/lib/form-errors/collect-form-errors';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
+import { bytesToBase64 } from '@dockflow/plugin-keychain/functions/keychain-crypto/bytes-to-base64';
 import { FileTextIcon, FolderOpenIcon, LinkIcon, UploadIcon } from 'lucide-animated';
 import { FilePlus2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DOCUMENT_EXTENSIONS, type DocumentSource, isDocumentPath } from '../functions/document';
-import { bytesToBase64 } from '../functions/pdf';
-import {
-  DOCUMENT_TEMPLATES,
-  type DocumentTemplateId,
-  templatePreviewBlocks,
-} from '../functions/templates';
+import { templatePreviewBlocks } from '../functions/template-preview-blocks';
+import { DOCUMENT_TEMPLATES, type DocumentTemplateId } from '../functions/templates';
 import { getDocumentHost } from './document-host/get-document-host';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from './pdf/animated-icon';
 

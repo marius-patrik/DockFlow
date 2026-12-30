@@ -5,7 +5,6 @@ import { Input } from '@dockflow/lib/components/ui/input';
 import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Textarea } from '@dockflow/lib/components/ui/textarea';
-import { KanbanSquare, Plus } from 'lucide-react';
 import {
   boardGroupField,
   groupItemsBySingleSelect,
@@ -13,7 +12,8 @@ import {
   projectProgress,
   roadmapBuckets,
   roadmapField,
-} from '../../functions/github-projects';
+} from '@dockflow/lib/github-projects';
+import { KanbanSquare, Plus } from 'lucide-react';
 import { ProjectFieldEditor, ProjectItemCard } from './project-items';
 import type { Navigate } from './projects/use-project-detail';
 import { useProjectDetail } from './projects/use-project-detail';

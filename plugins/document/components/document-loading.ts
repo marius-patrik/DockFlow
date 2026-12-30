@@ -6,6 +6,7 @@
  */
 
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
+import { bytesToBase64 } from '@dockflow/plugin-keychain/functions/keychain-crypto/bytes-to-base64';
 import { useEffect, useEffectEvent } from 'react';
 import {
   DEFAULT_DOCUMENT_PAGE_SETUP,
@@ -22,7 +23,6 @@ import {
   pandocFormatForExtension,
 } from '../functions/document';
 import { normalizePageSetup } from '../functions/page-setup';
-import { bytesToBase64 } from '../functions/pdf';
 import { sourceFallbackMode } from '../functions/source-fallback-mode';
 import { normalizeStyleSets } from '../functions/style-sets/normalize-style-sets';
 import type { DocumentStyleSet } from '../functions/style-sets/style-set-types';

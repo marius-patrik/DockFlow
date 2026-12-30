@@ -7,13 +7,14 @@ import { XIcon } from 'lucide-animated';
 import { useEffect, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
+import { applyShapeStyle } from '../../functions/apply-shape-style';
+import { changeShape } from '../../functions/change-shape';
+import { defaultDocumentIcon } from '../../functions/default-document-icon';
+import { defaultDocumentShape } from '../../functions/default-document-shape';
+import { normalizeDocumentShape } from '../../functions/normalize-document-shape';
+import { shapeSvg } from '../../functions/shape-svg';
 import {
-  applyShapeStyle,
-  changeShape,
   type DocumentShape,
-  defaultDocumentIcon,
-  defaultDocumentShape,
-  normalizeDocumentShape,
   SHAPE_CATALOGUE,
   SHAPE_CATEGORIES,
   SHAPE_EFFECTS,
@@ -22,7 +23,6 @@ import {
   SHAPE_STYLES,
   type ShapeCategory,
   searchIcons,
-  shapeSvg,
 } from '../../functions/shapes';
 import { HoverAnimatedIcon } from '../pdf/animated-icon';
 

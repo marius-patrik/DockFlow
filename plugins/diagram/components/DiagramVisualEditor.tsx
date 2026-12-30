@@ -19,11 +19,11 @@ import { absolutePosition } from './diagram/absolute-position';
 import { DiagramCursorLayer } from './diagram/DiagramCursorLayer';
 import { DiagramEdgeView } from './diagram/DiagramEdgeView';
 import { DiagramNodeView } from './diagram/DiagramNodeView';
+import { Palette } from './diagram/diagram-palette';
 import { type DEdge, type DNode, EditorContext } from './diagram/diagram-types';
 import { DIAGRAM_VISUAL_CSS } from './diagram/diagram-visual-css';
 import { Inspector } from './diagram/Inspector';
 import { marker } from './diagram/marker';
-import { Palette } from './diagram/Palette';
 
 export type { DiagramVisualEditorProps } from './DiagramVisualEditor/use-diagram-visual-editor';
 

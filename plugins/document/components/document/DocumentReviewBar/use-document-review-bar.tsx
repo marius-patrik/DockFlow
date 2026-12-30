@@ -5,6 +5,11 @@ import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mir
 import type { Editor } from '@tiptap/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { adjacentRevisionIndex } from '../../../functions/adjacent-revision-index';
+import { applyProofingAction } from '../../../functions/apply-proofing-action';
+import { normalizeProofingSession } from '../../../functions/normalize-proofing-session';
+import { normalizeProtectionSession } from '../../../functions/normalize-protection-session';
+import { normalizeTrackDisplay } from '../../../functions/normalize-track-display';
 import type { ProofingIssue } from '../../../functions/proofing';
 import {
   adjacentCommentIndex,
@@ -22,18 +27,13 @@ import {
   thesaurusLookup,
   wordCountStats,
 } from '../../../functions/review';
-import {
-  adjacentRevisionIndex,
-  applyProofingAction,
-  normalizeProofingSession,
-  normalizeProtectionSession,
-  normalizeTrackDisplay,
-  type ProofingAction,
-  type ProofingSessionOptions,
-  type ProtectionSession,
-  runProofingCheck,
-  type TrackChangesDisplay,
+import type {
+  ProofingAction,
+  ProofingSessionOptions,
+  ProtectionSession,
+  TrackChangesDisplay,
 } from '../../../functions/review-session';
+import { runProofingCheck } from '../../../functions/run-proofing-check';
 
 export const TRACK_CHANGES_KEY = 'dockflow-document-track-changes';
 export const REVIEW_AUTHOR_KEY = 'dockflow-document-review-author';

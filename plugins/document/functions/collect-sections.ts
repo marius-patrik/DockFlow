@@ -1,11 +1,11 @@
 import { omitUndefined } from '@dockflow/lib/omit-undefined';
-import { normalizeHeaderFooter } from '@/lib/document/normalize-header-footer';
 import type {
   HeaderFooterConfig,
   PageSetup,
   SectionProperties,
   SectionStartType,
 } from '@/lib/document-types';
+import { normalizeHeaderFooter } from './normalize-header-footer';
 import { normalizeSectionProperties } from './normalize-section-properties';
 import { normalizeStartType } from './normalize-start-type';
 import type { DocumentSection } from './sections';

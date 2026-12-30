@@ -1,9 +1,2 @@
-import { newSlideId, type Slide } from '@dockflow/plugin-slide/functions/slide-model';
-
-export function duplicateSlide(slide: Slide): Slide {
-  return {
-    ...slide,
-    id: newSlideId(),
-    shapes: slide.shapes.map((s) => ({ ...s, id: newSlideId() })),
-  };
-}
+/** Moved to plugins/slide/functions/duplicate-slide.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { duplicateSlide } from '@dockflow/plugin-slide/functions/duplicate-slide';

@@ -1,4 +1,4 @@
-import type { TiptapNode } from '../document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 import { classifyHref } from './classify-href';
 import type { HyperlinkEntry } from './links';
 import { walk } from './links-walk';

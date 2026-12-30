@@ -1,4 +1,4 @@
-import type { PageSetup } from '../document-types';
+import type { PageSetup } from '@dockflow/lib/document-types';
 import { clamp } from './layout-clamp';
 
 /** Extra margin the gutter adds, by position. */

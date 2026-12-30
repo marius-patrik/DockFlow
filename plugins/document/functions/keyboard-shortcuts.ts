@@ -43,7 +43,7 @@ export const DOCUMENT_SHORTCUTS: DocumentShortcut[] = CATALOGUE_SHORTCUTS.map((e
   }),
 );
 
-const DISPLAY_MODIFIER_ORDER = ['Ctrl', 'Alt', 'Shift'] as const;
+export const DISPLAY_MODIFIER_ORDER = ['Ctrl', 'Alt', 'Shift'] as const;
 const MODIFIER_ALIASES: Record<string, string> = {
   ctrl: 'Ctrl',
   control: 'Ctrl',
@@ -101,7 +101,7 @@ export interface ShortcutKeyEvent {
   key?: string;
 }
 
-const CODE_KEYS: Record<string, string> = {
+export const CODE_KEYS: Record<string, string> = {
   Space: 'Space',
   Enter: 'Enter',
   Tab: 'Tab',
@@ -327,7 +327,7 @@ export function commandForBinding(
   return hit?.command ?? null;
 }
 
-const BY_ID = new Map(DOCUMENT_SHORTCUTS.map((shortcut) => [shortcut.id, shortcut]));
+export const BY_ID = new Map(DOCUMENT_SHORTCUTS.map((shortcut) => [shortcut.id, shortcut]));
 export function shortcutById(id: string): DocumentShortcut | null {
   return BY_ID.get(id) ?? null;
 }
@@ -560,7 +560,7 @@ export function mergedShortcutOverrides(settingsOverrides: ShortcutOverrides): S
   return { ...normalizeShortcutOverrides(settingsOverrides), ...template };
 }
 // ---- Labels / printing ----------------------------------------------------
-const KEY_LABELS: Record<string, string> = {
+export const KEY_LABELS: Record<string, string> = {
   enter: 'Enter',
   escape: 'Esc',
   space: 'Space',

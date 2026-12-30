@@ -1,4 +1,4 @@
-import type { ShapeKind } from '@/lib/diagram-model';
+import type { ShapeKind } from '../../functions/diagram-model';
 
 export const SHAPE_OPTIONS: Array<{ value: ShapeKind; label: string }> = [
   { value: 'rect', label: 'Rectangle' },

@@ -1,4 +1,4 @@
-import type { DocumentDesign } from '../../document-types';
+import type { DocumentDesign } from '@dockflow/lib/document-types';
 import { DOCUMENT_STYLES, type DocumentStyle } from '../styles';
 import { spacingSetOf } from './spacing-set-of';
 import { styleSetOf } from './style-set-of';

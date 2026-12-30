@@ -1,11 +1,2 @@
-import type { MusicMotionPref } from './music-accessibility';
-
-// --- Reduced motion ------------------------------------------------------
-
-export function reducedMotionDecision(
-  pref: MusicMotionPref,
-  systemReduced: boolean,
-): { reduced: boolean; fpsCap: number } {
-  const reduced = pref === 'reduced' ? true : pref === 'full' ? false : systemReduced;
-  return { reduced, fpsCap: reduced ? 12 : 0 };
-}
+/** Moved to plugins/music/functions/reduced-motion-decision.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { reducedMotionDecision } from '@dockflow/plugin-music/functions/reduced-motion-decision';

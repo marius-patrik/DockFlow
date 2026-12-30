@@ -3,29 +3,27 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { withContentKeys } from '@dockflow/lib/with-content-keys';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { addRecordStroke } from '../../functions/add-record-stroke';
+import { captionsFromTranscript } from '../../functions/captions-from-transcript';
+import { captionsToWebVtt } from '../../functions/captions-to-web-vtt';
+import { clearNarration } from '../../functions/clear-narration';
+import { clearRecordInk } from '../../functions/clear-record-ink';
+import { clearRecordTiming } from '../../functions/clear-record-timing';
+import { editCaption } from '../../functions/edit-caption';
+import { exportVideoPlan } from '../../functions/export-video-plan';
+import { normalizeRecordSettings } from '../../functions/normalize-record-settings';
+import { recordSessionStep } from '../../functions/record-session-step';
+import { recordSummary } from '../../functions/record-summary';
+import { setCaptions } from '../../functions/set-captions';
+import { setNarration } from '../../functions/set-narration';
 import {
   makeSlideShape,
   type Slide,
   type SlideDeck,
   type SlideRecordSettings,
 } from '../../functions/slide-model';
-import {
-  addRecordStroke,
-  captionsFromTranscript,
-  captionsToWebVtt,
-  clearNarration,
-  clearRecordInk,
-  clearRecordTiming,
-  editCaption,
-  exportVideoPlan,
-  normalizeRecordSettings,
-  type RecordSession,
-  recordSessionStep,
-  recordSummary,
-  setCaptions,
-  setNarration,
-  teleprompterLines,
-} from '../../functions/slide-record';
+import type { RecordSession } from '../../functions/slide-record';
+import { teleprompterLines } from '../../functions/teleprompter-lines';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 /**

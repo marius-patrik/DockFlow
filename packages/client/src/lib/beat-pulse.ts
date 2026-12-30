@@ -1,8 +1,2 @@
-/**
- * Beat pulse 0..1: how far the current bass energy sits above its
- * rolling average. Stateless — caller keeps the average.
- */
-export function beatPulse(bassEnergy: number, rollingAverage: number): number {
-  if (rollingAverage <= 0.01) return 0;
-  return Math.min(1, Math.max(0, (bassEnergy / rollingAverage - 1.15) / 0.85));
-}
+/** Moved to plugins/music/functions/beat-pulse.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { beatPulse } from '@dockflow/plugin-music/functions/beat-pulse';

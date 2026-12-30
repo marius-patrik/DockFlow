@@ -9,16 +9,16 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { topicSearchQuery } from '@/lib/topic-search-query';
+import { useTRPC } from '@/lib/trpc';
 import {
   MARKETPLACE_CATEGORIES,
   TRENDING_WINDOWS,
   type TrendingWindow,
-} from '@/lib/github-discovery';
-import { topicSearchQuery } from '@/lib/topic-search-query';
-import { useTRPC } from '@/lib/trpc';
-import type { Navigate } from './explore';
+} from '../../functions/github-discovery';
 import { DiscoveryRepoRows } from './explore-discovery-repo-rows';
 import { ImportRepoButton } from './import-repo-button';
+import type { Navigate } from './projects/use-project-detail';
 import { selectClassName } from './shared';
 
 function TrendingTab({ navigate }: { navigate: Navigate }) {

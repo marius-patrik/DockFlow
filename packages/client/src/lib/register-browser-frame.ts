@@ -1,13 +1,2 @@
-import { frames } from './browser-frame-registry';
-
-/** Register (or refresh) a Browser panel's iframe. Returns an unregister. */
-export function registerBrowserFrame(
-  tabId: string,
-  iframe: HTMLIFrameElement,
-  getUrl: () => string,
-): () => void {
-  frames.set(tabId, { iframe, getUrl });
-  return () => {
-    if (frames.get(tabId)?.iframe === iframe) frames.delete(tabId);
-  };
-}
+/** Moved to plugins/browser/functions/register-browser-frame.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { registerBrowserFrame } from '@dockflow/plugin-browser/functions/register-browser-frame';

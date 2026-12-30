@@ -2,11 +2,12 @@ import { Badge } from '@dockflow/lib/components/ui/badge';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
+import { fieldValueOf } from '@dockflow/lib/github-projects';
 import { useMutation } from '@tanstack/react-query';
 import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { fieldValueOf, type ProjectField, type ProjectItem } from '../../functions/github-projects';
+import type { ProjectField, ProjectItem } from '../../functions/github-projects';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {
   githubErrorToast,

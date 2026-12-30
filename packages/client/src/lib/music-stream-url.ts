@@ -1,8 +1,2 @@
-import type { MusicQuality } from '@dockflow/plugin-music/functions/music-settings';
-
-/** Stream URL for a server-resident track at the effective quality. */
-export function musicStreamUrl(trackId: number, qualityTier: MusicQuality): string {
-  return qualityTier === 'original'
-    ? `/api/music/stream/${trackId}`
-    : `/api/music/stream/${trackId}?quality=${qualityTier}`;
-}
+/** Moved to plugins/music/functions/music-stream-url.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { musicStreamUrl } from '@dockflow/plugin-music/functions/music-stream-url';

@@ -7,9 +7,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { addLayoutElement } from '@/lib/declarative-layout/add-layout-element';
-import { collectLayoutDiagnostics } from '@/lib/declarative-layout/collect-layout-diagnostics';
 import { layoutContainerIds } from '@/lib/declarative-layout/layout-container-ids';
-import { layoutElementCatalogue } from '@/lib/declarative-layout/layout-element-catalogue';
 import { moveLayoutNode } from '@/lib/declarative-layout/move-layout-node';
 import { parseLayoutDocument } from '@/lib/declarative-layout/parse-layout-document';
 import { removeLayoutNode } from '@/lib/declarative-layout/remove-layout-node';
@@ -23,6 +21,8 @@ import { getSettingsValues } from '@/lib/get-settings-values';
 import { PANEL_IDS } from '@/lib/layout/panel-ids';
 import { updateSettingsValues } from '@/lib/update-settings-values';
 import { useSetting } from '@/lib/use-setting';
+import { collectLayoutDiagnostics } from '../../functions/declarative-layout/collect-layout-diagnostics';
+import { layoutElementCatalogue } from '../../functions/declarative-layout/layout-element-catalogue';
 
 /**
  * Declarative layout edit mode: the whole-shell tree rendered by

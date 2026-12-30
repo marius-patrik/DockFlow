@@ -30,8 +30,8 @@ function normalizeFileHref(address: string): string | null {
   // Windows drive path: C:\Users\… or C:/Users/…
   const windows = /^([a-z]):[\\/](.*)$/i.exec(value);
   if (windows) {
-    const rest = encodePathSegments(windows[2]!.replace(/\\/g, '/'));
-    return `file:///${windows[1]!.toUpperCase()}:/${rest}`;
+    const rest = encodePathSegments(windows[2]?.replace(/\\/g, '/'));
+    return `file:///${windows[1]?.toUpperCase()}:/${rest}`;
   }
   if (value.startsWith('\\\\')) {
     // UNC \\server\share\file
@@ -89,8 +89,8 @@ export function normalizeHyperlink(input: HyperlinkInput): NormalizedHyperlink {
   } else if (kind === 'email') {
     const email = address
       .replace(/^mailto:/i, '')
-      .split('?')[0]!
-      .trim();
+      .split('?')[0]
+      ?.trim();
     if (!EMAIL_PATTERN.test(email)) return fail('Enter a valid email address.');
     const subject = (input.subject ?? '').trim();
     href = `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;

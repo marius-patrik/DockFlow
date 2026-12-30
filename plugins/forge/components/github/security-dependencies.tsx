@@ -12,12 +12,12 @@ import { Textarea } from '@dockflow/lib/components/ui/textarea';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@dockflow/lib/form-errors/validate-required-text';
+import { defaultDependabotConfig, validateDependabotConfig } from '@dockflow/lib/github-security';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { defaultDependabotConfig, validateDependabotConfig } from '../../functions/github-security';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import {
   SecuritySectionScroll as SectionScroll,
@@ -522,7 +522,7 @@ export function CodeqlSection({ fullName }: { fullName: string }) {
   );
 }
 
-type BypassStatusFilter = 'all' | 'open' | 'approved' | 'denied' | 'expired';
+export type BypassStatusFilter = 'all' | 'open' | 'approved' | 'denied' | 'expired';
 
 export function BypassRequestsSection({ fullName }: { fullName: string }) {
   const { t } = useTranslation();

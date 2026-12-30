@@ -15,7 +15,7 @@ export function auditParityChecklist(markdown: string): ChecklistAudit {
       open += 1;
     } else {
       checked += 1;
-      if (!NAMED_VERIFICATION.test(match[2] ?? '')) unnamed.push(match[2]!.trim());
+      if (!NAMED_VERIFICATION.test(match[2] ?? '')) unnamed.push(match[2]?.trim());
     }
   }
   return { checked, open, unnamed, pass: unnamed.length === 0 };

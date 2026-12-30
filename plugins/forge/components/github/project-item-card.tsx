@@ -6,12 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import type { ProjectField, ProjectItem } from '@/lib/github-projects';
 import { useTRPC } from '@/lib/trpc';
+import type { ProjectField, ProjectItem } from '../../functions/github-projects';
 import { githubErrorToast } from './github-error-toast';
 import { LabelChips } from './label-chips';
 import { ProjectFieldEditor } from './project-field-editor';
-import type { Navigate } from './project-items';
+import type { Navigate } from './projects/use-project-detail';
 import { useInvalidateGitHub } from './use-invalidate-git-hub';
 import { UserChip } from './user-chip';
 

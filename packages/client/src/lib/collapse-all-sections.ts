@@ -1,9 +1,2 @@
-import type { SlideDeck } from '@dockflow/plugin-slide/functions/slide-model';
-import { sectionList } from './section-list';
-import { setViewSettings } from './set-view-settings';
-
-export function collapseAllSections(deck: SlideDeck, collapse: boolean): SlideDeck {
-  return setViewSettings(deck, {
-    collapsedSections: collapse ? sectionList(deck).map((s) => s.name) : [],
-  });
-}
+/** Moved to plugins/slide/functions/collapse-all-sections.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { collapseAllSections } from '@dockflow/plugin-slide/functions/collapse-all-sections';

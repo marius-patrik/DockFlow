@@ -1,4 +1,4 @@
-import { detectShellKind, type ShellKind } from '../detect-shell-kind';
+import { detectShellKind, type ShellKind } from '@dockflow/lib/detect-shell-kind';
 import type { ShortcutAssignments } from './keyboard-shortcuts';
 import { normalizeBinding } from './normalize-binding';
 import { resolveAssignments } from './resolve-assignments';

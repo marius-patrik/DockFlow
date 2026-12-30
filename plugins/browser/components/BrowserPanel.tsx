@@ -44,7 +44,6 @@ import {
   openBrowserTab,
   recordLocalBrowserTab,
 } from '../functions/browser-engine';
-import { registerBrowserFrame } from '../functions/browser-frame-registry';
 import { iframeAllow } from '../functions/browser-permissions/iframe-allow';
 import { parseSitePermissions } from '../functions/browser-permissions/parse-site-permissions';
 import { recordSitePermission } from '../functions/browser-permissions/record-site-permission';
@@ -66,6 +65,7 @@ import { groupBrowserTabs } from '../functions/browser-tab-groups/group-browser-
 import { parseBrowserTabGroups } from '../functions/browser-tab-groups/parse-browser-tab-groups';
 import { removeBrowserTabGroup } from '../functions/browser-tab-groups/remove-browser-tab-group';
 import { upsertBrowserTabGroup } from '../functions/browser-tab-groups/upsert-browser-tab-group';
+import { registerBrowserFrame } from '../functions/register-browser-frame';
 import { BrowserBookmarksBar } from './browser/BrowserBookmarksBar';
 import { BrowserClearDataDialog } from './browser/BrowserClearDataDialog';
 import { BrowserClearHistoryDialog } from './browser/BrowserClearHistoryDialog';

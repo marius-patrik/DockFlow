@@ -54,7 +54,7 @@ import { selectClassName, splitRepo } from './shared';
 
 type Navigate = (route: GitHubRoute) => void;
 
-interface DiscoveryRepo {
+export interface DiscoveryRepo {
   id: number;
   fullName: string;
   description: string | null;

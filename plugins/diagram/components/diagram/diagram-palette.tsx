@@ -1,7 +1,7 @@
 import { Code2, Grid3x3, Magnet, Map as MapIcon } from 'lucide-react';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import { PALETTE_SHAPES, type ShapeKind } from '@/lib/diagram-model';
+import { PALETTE_SHAPES, type ShapeKind } from '../../functions/diagram-model';
 import type { VisualPrefs } from './diagram-types';
 import { PaletteGlyph } from './palette-glyph';
 

@@ -25,7 +25,6 @@ import {
 } from '@dockflow/plugin-document/functions/references';
 import { normalizeSmartArt, smartArtToText } from '@dockflow/plugin-document/functions/smartart';
 import { normalizeStyleId, typstStyleFunction } from '@dockflow/plugin-document/functions/styles';
-import { nextHeadingLabel } from './active-heading-labels';
 import { coverMarker } from './cover-marker';
 import { escapeTypst } from './escape-typst';
 import { getActiveCatalogue } from './get-active-catalogue';
@@ -33,6 +32,7 @@ import { getActiveDocument } from './get-active-document';
 import { inlineToTypst } from './inline-to-typst';
 import { inlinesToTypst } from './inlines-to-typst';
 import { listToTypst } from './list-to-typst';
+import { nextHeadingLabel } from './next-heading-label';
 import { paragraphFormatted } from './paragraph-formatted';
 import { tableToTypst } from './table-to-typst';
 

@@ -5,8 +5,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { listHyperlinks } from '@/lib/list-hyperlinks';
 import { searchSymbols } from '@/lib/search-symbols';
-import type { HyperlinkAction } from '@/lib/sheet-links';
-import type { SheetHyperlinkKind, SheetWorkbook } from '@/lib/sheet-model';
+import type { HyperlinkAction } from '../../functions/sheet-links';
+import type { SheetHyperlinkKind, SheetWorkbook } from '../../functions/sheet-model';
 
 const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
 const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';

@@ -1,6 +1,2 @@
-export function bassEnergy(bars: ArrayLike<number>): number {
-  const count = Math.max(1, Math.floor(bars.length / 6));
-  let sum = 0;
-  for (let i = 0; i < count; i++) sum += bars[i] ?? 0;
-  return sum / count;
-}
+/** Moved to plugins/music/functions/bass-energy.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { bassEnergy } from '@dockflow/plugin-music/functions/bass-energy';

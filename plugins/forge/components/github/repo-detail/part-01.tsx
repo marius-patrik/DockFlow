@@ -7,6 +7,7 @@ import { ScrollArea } from '@dockflow/lib/components/ui/scroll-area';
 import { Skeleton } from '@dockflow/lib/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@dockflow/lib/components/ui/tabs';
 import { ctxAttrs } from '@dockflow/lib/context-target';
+import { hasThreadFilters } from '@dockflow/lib/github-thread-discovery';
 import { nextTriageIndex } from '@dockflow/lib/panel-ux/next-triage-index';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
@@ -24,7 +25,6 @@ import {
 import { type KeyboardEvent, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GitHubRepoTab, GitHubRoute } from '../../../functions/github-route';
-import { hasThreadFilters } from '../../../functions/github-thread-discovery';
 import { getForgeHost } from '../../forge-host/get-forge-host';
 import { ActionsTab } from '../actions';
 import { BranchFromIssueHost } from '../branch-from-issue';

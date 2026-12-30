@@ -1,6 +1,2 @@
-import type { Slide } from '@dockflow/plugin-slide/functions/slide-model';
-
-/** Select Objects: every object (non-placeholder) on the slide. */
-export function selectObjectIds(slide: Slide): string[] {
-  return slide.shapes.filter((s) => !s.hidden && s.role === 'none').map((s) => s.id);
-}
+/** Moved to plugins/slide/functions/select-object-ids.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { selectObjectIds } from '@dockflow/plugin-slide/functions/select-object-ids';

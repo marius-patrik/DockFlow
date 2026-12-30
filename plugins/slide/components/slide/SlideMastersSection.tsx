@@ -2,7 +2,8 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DESIGN_THEMES, resizeDeck, SLIDE_SIZE_PRESETS } from '../../functions/slide-design';
+import { resizeDeck } from '../../functions/resize-deck';
+import { DESIGN_THEMES, SLIDE_SIZE_PRESETS } from '../../functions/slide-design';
 import {
   applyLayoutDefToSlide,
   applyMaster,

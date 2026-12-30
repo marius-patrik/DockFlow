@@ -32,12 +32,13 @@ import { a11yAudit } from '@/lib/measurement/a11y-audit';
 import { requestPaletteOpen } from '@/lib/palette/palette-open-request';
 import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { requestSettingsTab } from '@/lib/palette/settings-tab-request';
-import { navigateShellPanelHistory } from '@/lib/panel-history';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
-import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
+import { runActiveToolbarAction } from '@/lib/toolbar';
 import type { AppClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { useAppStore } from '@/store/app-store';
+import { navigateShellPanelHistory } from '../lib/navigate-shell-panel-history';
+import { runToolbarAction } from '../lib/run-toolbar-action';
 
 export type ShellHelpSection =
   'context' | 'tour' | 'setup' | 'whats-new' | 'docs' | 'about' | 'report' | null;

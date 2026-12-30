@@ -1,4 +1,2 @@
-/** Recently-used gallery presets, most recent first, capped. */
-export function pushRecentShape(recent: string[], preset: string, cap = 8): string[] {
-  return [preset, ...recent.filter((p) => p !== preset)].slice(0, cap);
-}
+/** Moved to plugins/slide/functions/push-recent-shape.ts (plugin-owned engine); re-exported for client/.dev importers. */
+export { pushRecentShape } from '@dockflow/plugin-slide/functions/push-recent-shape';
