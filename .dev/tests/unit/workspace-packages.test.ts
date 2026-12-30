@@ -28,8 +28,20 @@ describe('workspace packages', () => {
 
   test('root declares the workspace packages and isolated linker', () => {
     expect(workspaceDirs).toEqual(['packages/client', 'packages/lib', 'packages/server']);
-    const bunfig = readFileSync(join(root, 'bunfig.toml'), 'utf8');
-    expect(bunfig).toContain('linker = "isolated"');
+    // Parsed TOML: section -> key -> value.
+    const bunfig: Record<string, Record<string, string>> = {};
+    let section = '';
+    for (const line of readFileSync(join(root, 'bunfig.toml'), 'utf8').split('\n')) {
+      const header = line.trim().match(/^\[(.+)\]$/);
+      if (header) {
+        section = header[1] ?? '';
+        bunfig[section] ??= {};
+        continue;
+      }
+      const entry = line.trim().match(/^(\w+) = "([^"]*)"$/);
+      if (entry && bunfig[section]) bunfig[section][entry[1] ?? ''] = entry[2] ?? '';
+    }
+    expect(bunfig).toEqual({ install: { linker: 'isolated' } });
   });
 
   test('every workspace package is private with clean exports', () => {

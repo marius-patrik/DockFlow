@@ -37,6 +37,23 @@ describe('source-snippet pin audit (PLAN row 34)', () => {
     });
   });
 
+  test('direct behavioural read assertions do not span into later toContain', () => {
+    const behavioural = [
+      "expect(readFileSync(path.join(dir, 'alpha.txt'), 'utf8')).toBe('alpha\\n');",
+      "expect(result.text).toContain('landed');",
+      "expect(readFileSync(path.join(dir, 'beta.txt'), 'utf8')).toBe('beta\\n');",
+    ].join('\n');
+    expect(auditSourcePins('behavioural.test.ts', behavioural).snippetPins).toBe(0);
+  });
+
+  test('split-lines bindings assert exact elements, not snippets', () => {
+    const parsed = [
+      "const lines = readFileSync(path.join(dir, 'log.md'), 'utf8').split('\\n');",
+      "expect(lines).toContain('> from branch');",
+    ].join('\n');
+    expect(auditSourcePins('parsed.test.ts', parsed).snippetPins).toBe(0);
+  });
+
   test('general scanner gates classify separately from snippet pins', () => {
     const scanner = [
       "const files = globSync('packages/client/src/**/*.tsx');",

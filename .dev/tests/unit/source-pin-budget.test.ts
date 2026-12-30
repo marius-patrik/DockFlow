@@ -4,7 +4,7 @@ import path from 'node:path';
 import { auditSourcePinFiles } from '../../scripts/source-pin-audit';
 
 /**
- * Burn-down gate for PLAN 34 (purge source-snippet test pins).
+ * Zero gate for PLAN 34 (source-snippet test pins purged).
  * A source pin is a unit test that reads a file from disk and asserts
  * on text snippets of it instead of behaviour, a registry, or real
  * output. The count comes from the source-pin classifier
@@ -12,22 +12,21 @@ import { auditSourcePinFiles } from '../../scripts/source-pin-audit';
  * count, so behavioural toContain on real output (SQL strings, audit
  * errors, rendered text) never trips this gate, and pins written
  * through a local `read()` helper count just like raw readFileSync.
- * Measured 2026-12-30 with that classifier: 45 pins in 13 files
- * (101 in 33 before the UI-wiring tranche; 463 in 63 before the
- * CSS tranche).
- * The budget only ever goes down: replacing a class of pins lowers
- * both numbers in the same change, and a new pin fails this gate.
+ * Measured 2026-12-30 with that classifier: 0 pins in 0 files.
+ * Tests assert behaviour, registries, parsed structure
+ * (ts-structure / css-rules) or parsed output (SQL segments, YAML,
+ * TOML, conf, markdown links) instead; a new pin fails this gate.
  * This file and source-pin-audit.test.ts are excluded: the audit
  * test's fixture literals are example pins, not real ones.
  */
-const PIN_BUDGET = 45;
-const FILE_BUDGET = 13;
+const PIN_BUDGET = 0;
+const FILE_BUDGET = 0;
 
 const unitDir = import.meta.dir;
 const EXCLUDED = new Set(['source-pin-budget.test.ts', 'source-pin-audit.test.ts']);
 
 describe('source-snippet test pin budget (PLAN 34)', () => {
-  test('pin count and file count stay at or below the burn-down budget', () => {
+  test('pin count and file count stay at zero', () => {
     const files = readdirSync(unitDir)
       .filter((name) => name.endsWith('.test.ts') && !EXCLUDED.has(name))
       .sort()

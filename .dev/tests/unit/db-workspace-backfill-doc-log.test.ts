@@ -71,10 +71,21 @@ describe('workspace_id expand (row 27)', () => {
   });
 
   test('migration 0014 is additive and carries backfill + guards verbatim', () => {
-    expect(migration).toContain('CREATE TABLE "doc_updates"');
-    expect(migration).toContain('CREATE TABLE "doc_versions"');
-    expect(migration).toContain(WORKSPACE_BACKFILL_SQL.trim());
-    expect(migration).toContain(APPEND_ONLY_SQL.trim());
+    // Parsed segments: created tables, then the backfill and
+    // append-only SQL as the final two segment bodies, verbatim.
+    const segments = migration.split('--> statement-breakpoint').map((chunk) =>
+      chunk
+        .split('\n')
+        .filter((line) => !line.startsWith('--'))
+        .join('\n')
+        .trim(),
+    );
+    const created = segments.flatMap((body) =>
+      [...body.matchAll(/CREATE TABLE "([^"]+)"/g)].map((match) => match[1]),
+    );
+    expect(created).toEqual(['doc_updates', 'doc_versions']);
+    expect(segments.at(-2)).toBe(WORKSPACE_BACKFILL_SQL.trim());
+    expect(segments.at(-1)).toBe(APPEND_ONLY_SQL.trim());
   });
 });
 

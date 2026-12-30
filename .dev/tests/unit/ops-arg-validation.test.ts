@@ -97,14 +97,49 @@ describe('ops argument validation fails closed (PLAN row 102)', () => {
   });
 
   test('dockflow-host.ps1 validates the command at binding and in the switch', () => {
-    expect(hostPs1).toContain('[CmdletBinding()]');
-    expect(hostPs1).toContain(
-      "[ValidateSet('install', 'start', 'stop', 'restart', 'status', 'update', " +
-        "'supervise', 'autostart', 'no-autostart')]",
+    // Parsed PowerShell: attributes, ValidateSet, param defaults,
+    // switch arms and the default arm's error + exit code.
+    const attributes = [...hostPs1.matchAll(/^\s*\[(\w+)(?:\(([^)]*)\))?\]/gm)].map((match) => ({
+      name: match[1],
+      args: match[2] ?? '',
+    }));
+    expect(attributes.map((attribute) => attribute.name)).toContain('CmdletBinding');
+    const validateSet = attributes.find((attribute) => attribute.name === 'ValidateSet');
+    expect([...(validateSet?.args.matchAll(/'([^']+)'/g) ?? [])].map((match) => match[1])).toEqual([
+      'install',
+      'start',
+      'stop',
+      'restart',
+      'status',
+      'update',
+      'supervise',
+      'autostart',
+      'no-autostart',
+    ]);
+    const defaults = new Map(
+      [...hostPs1.matchAll(/\[string\]\$(\w+) = '([^']*)'/g)].map(
+        (match) => [match[1], match[2]] as const,
+      ),
     );
-    expect(hostPs1).toContain("[string]$Command = 'status'");
-    expect(hostPs1).toContain("  'status' {");
-    expect(hostPs1).toContain('[Console]::Error.WriteLine("unknown command: $Command")');
-    expect(hostPs1).toContain('exit 2');
+    expect([...defaults]).toEqual([
+      ['Command', 'status'],
+      ['Branch', 'dev'],
+    ]);
+    const arms = [...hostPs1.matchAll(/^\s*'([\w-]+)'\s*\{/gm)].map((match) => match[1]);
+    expect(arms).toEqual([
+      'install',
+      'start',
+      'stop',
+      'restart',
+      'supervise',
+      'update',
+      'autostart',
+      'no-autostart',
+      'status',
+    ]);
+    const defaultArm = hostPs1.slice(hostPs1.indexOf('  default {'));
+    const errorLine = defaultArm.match(/\[Console\]::Error\.WriteLine\("([^"]*)"\)/)?.[1];
+    expect(errorLine).toBe('unknown command: $Command');
+    expect(defaultArm.match(/^\s*exit (\d+)$/m)?.[1]).toBe('2');
   });
 });

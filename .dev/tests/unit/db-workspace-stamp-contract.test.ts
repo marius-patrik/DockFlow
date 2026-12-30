@@ -11,6 +11,7 @@ import {
   WORKSPACE_CONTRACT_TABLES,
 } from '../../../packages/server/src/db/workspace-backfill-sql';
 import { WORKSPACE_STAMP_SQL } from '../../../packages/server/src/db/workspace-stamp-sql';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * DB slice 5 contract phase (PLAN row 21, issue #322): the stamp
@@ -28,6 +29,20 @@ const migration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0019_workspace-stamp-contract.sql'),
   'utf8',
 );
+
+/** Migration split into statement-breakpoint segments, each with
+ * its leading `--` comments separated from the SQL body. */
+function migrationSegments(text: string): { comments: string[]; body: string }[] {
+  return text.split('--> statement-breakpoint').map((chunk) => {
+    const lines = chunk.split('\n');
+    const comments = lines.filter((line) => line.startsWith('--'));
+    const body = lines
+      .filter((line) => !line.startsWith('--'))
+      .join('\n')
+      .trim();
+    return { comments, body };
+  });
+}
 
 function checkNamesByTable(): Map<string, string[]> {
   const byTable = new Map<string, string[]>();
@@ -100,31 +115,31 @@ describe('workspace_id contract CHECKs (row 21)', () => {
   });
 
   test('migration 0019 stamps, backfills, then validates each CHECK', () => {
-    expect(migration).toContain('-- contract:');
-    expect(migration).toContain(WORKSPACE_STAMP_SQL.trim());
-    expect(migration).toContain(WORKSPACE_BACKFILL_SQL.trim());
-    const stampAt = migration.indexOf('stamp_workspace_id()');
-    const backfillAt = migration.indexOf('insert into workspaces (id, owner_id, name, slug, kind)');
-    const firstCheckAt = migration.indexOf('ADD CONSTRAINT');
-    expect(stampAt).toBeGreaterThan(-1);
-    expect(backfillAt).toBeGreaterThan(stampAt);
-    expect(firstCheckAt).toBeGreaterThan(backfillAt);
-    for (const { table } of WORKSPACE_CONTRACT_TABLES) {
-      expect(migration).toContain(
+    const segments = migrationSegments(migration);
+    expect(segments[0]?.comments[0]).toBe(
+      '-- contract: workspace_id stamp trigger + validated not-null CHECKs (row 21).',
+    );
+    // Stamp segment first, backfill second, then exactly the
+    // ADD + VALIDATE pair per contract table, in registry order.
+    expect(segments[0]?.body).toBe(WORKSPACE_STAMP_SQL.trim());
+    expect(segments[1]?.body).toBe(WORKSPACE_BACKFILL_SQL.trim());
+    expect(segments.slice(2).map((segment) => segment.body)).toEqual(
+      WORKSPACE_CONTRACT_TABLES.flatMap(({ table }) => [
         `ALTER TABLE "${table}" ADD CONSTRAINT "${table}_workspace_id_not_null" ` +
-          `CHECK ("${table}"."workspace_id" is not null) NOT VALID`,
-      );
-      expect(migration).toContain(
-        `ALTER TABLE "${table}" VALIDATE CONSTRAINT "${table}_workspace_id_not_null"`,
-      );
-    }
+          `CHECK ("${table}"."workspace_id" is not null) NOT VALID;`,
+        `ALTER TABLE "${table}" VALIDATE CONSTRAINT "${table}_workspace_id_not_null";`,
+      ]),
+    );
   });
 
   test('db:push converges stamp+backfill before and after the push', () => {
-    const dbPush = readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8');
-    const stampUses = dbPush.split('WORKSPACE_STAMP_SQL').length - 1;
-    expect(stampUses).toBeGreaterThanOrEqual(3);
-    expect(dbPush).toContain('has_workspace_id');
+    const dbPush = tsStructure(readFileSync(path.join(root, '.dev/scripts/db-push.ts'), 'utf8'));
+    expect(dbPush.callArgs).toContain("import('../../packages/server/src/db/workspace-stamp-sql')");
+    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_STAMP_SQL)');
+    expect(dbPush.callArgs).toContain('pool.query(WORKSPACE_BACKFILL_SQL)');
+    expect(dbPush.stringLiterals).toContain(
+      "and column_name = 'workspace_id') as has_workspace_id",
+    );
   });
 });
 
