@@ -497,7 +497,7 @@ screenshots. Parity boxes flip only on end-to-end verification
 - [x] Print area set/clear (slice 16: multiple ranges each on own page, xlsx Print_Area defined name round-trip)
 - [x] Print titles (repeat rows at top, repeat columns at left) (slice 16: set/clear per axis, xlsx round-trip)
 - [x] Page breaks: insert/remove manual breaks, reset all breaks (slice 16: row breaks share slice-14 outline store, column breaks injected into sheet XML on export; both round-trip)
-- [ ] Background picture for sheet (screen only)
+- [x] Background picture for sheet (screen only) (sheet.setBackgroundPicture: PNG/JPEG/GIF/BMP validated by magic bytes + 8 MiB cap, tiled preview + delete in Page Setup sidebar, copy-page-setup carries it, xlsx `<picture>`/media-part round-trip; Univer grid tiling open)
 - [x] Print titles / headings toggle (row/col headings), gridlines print toggle (slice 16: printHeadings/printGridlines flags, xlsx round-trip)
 - [x] Page Setup dialog: page, margins, header/footer, sheet tabs (slice 16: sidebar section with the four dialog groups)
 - [x] Scaling: adjust to % normal size; fit to N pages wide x tall (slice 16: scale 10-400% or fit W×H with 0 = as many as needed, xlsx round-trip)
@@ -554,7 +554,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Information: CELL, INFO, ISBLANK, ISERR, ISERROR, ISEVEN, ISODD, ISFORMULA, ISLOGICAL, ISNA, ISNONTEXT, ISNUMBER, ISREF, ISTEXT, TYPE, ERROR.TYPE, NA, SHEET, SHEETS
 - [ ] Database: DAVERAGE, DCOUNT, DCOUNTA, DGET, DMAX, DMIN, DPRODUCT, DSTDEV, DSTDEVP, DSUM, DVAR, DVARP
 - [ ] Web: ENCODEURL, FILTERXML, WEBSERVICE
-- [ ] Cube: CUBEKPIMEMBER, CUBEMEMBER, CUBEMEMBERPROPERTY, CUBERANKEDMEMBER, CUBESET, CUBESETCOUNT, CUBEVALUE — partial 2026-12-29: `parseCubeCall` in `packages/client/src/lib/sheet-data-model.ts` on branch `agent/annie-even-82-86` (connection/member/caption split, argument-count and unknown-function refusal, unit-tested); execution against data model/OLAP remains
+- [ ] Cube: CUBEKPIMEMBER, CUBEMEMBER, CUBEMEMBERPROPERTY, CUBERANKEDMEMBER, CUBESET, CUBESETCOUNT, CUBEVALUE — partial 2026-12-29: `parseCubeCall` in `packages/client/src/lib/sheet-data-model.ts` on branch `agent/annie-even-82-86` (connection/member/caption split, argument-count and unknown-function refusal, unit-tested); execution against the data model landed 2026-12-30 (`evaluateCubeCall` in `packages/client/src/lib/sheet-cube.ts`: all seven functions, member/set resolution, CUBEVALUE filter context, CUBESET sort orders incl. by-measure, named refusals; KPI goal/status/trend refuse — no KPI model), external OLAP/MDX execution remains
 - [ ] Compatibility functions retained (BETADIST, BINOMDIST, CHIDIST, CONFIDENCE, COVAR, CRITBINOM, EXPONDIST, FDIST, FTEST, GAMMADIST, GAMMAINV, HYPGEOMDIST, LOGINV, LOGNORMDIST, MODE, NEGBINOMDIST, NORMDIST, NORMSDIST, NORMINV, NORMSINV, PERCENTILE, PERCENTRANK, POISSON, QUARTILE, RANK, STDEV, STDEVP, TDIST, TINV, TTEST, VAR, VARP, WEIBULL, ZTEST, CHISQDIST etc.)
 - [ ] Array constants in formulas ({1,2;3,4}), implicit intersection @ operator
 - [ ] Spill range reference operator (#), spill errors
@@ -667,7 +667,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Parameters (create/manage, parameter queries, type/allowed values)
 - [ ] Custom functions (create from query, invoke custom function)
 - [ ] Query dependencies view
-- [ ] Data profiling: column quality, column distribution, column profile (value distribution, statistics)
+- [ ] Data profiling: column quality, column distribution, column profile (value distribution, statistics) — partial: pure engine `plugins/sheet/functions/sheet-data-profile.ts` (valid/error/empty quality counts+shares, ranked value distribution with cap+other total, distinct/unique, type counts, numeric sum/min/max/average/median/sample-deviation and text-length statistics, table profiling over ragged rows, unit-tested); profiling pane remains
 - [ ] Query settings: name, description, load destinations (table, pivot, chart, connection only, data model)
 - [ ] Close & Load / Close & Load To
 - [ ] Refresh query / refresh all, background refresh, refresh on open, refresh every N minutes
@@ -725,9 +725,9 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [ ] Relationships (data model table relationships manage dialog) — partial 2026-12-29: data-model engine `packages/client/src/lib/sheet-data-model.ts` (many-to-one relationships, active/inactive, cross-filter direction, one active relationship per pair, active-cycle refusal, directed filter-propagation paths, unit-tested); manage dialog remains
 - [ ] Manage Data Model (Power Pivot window: diagram view, data view, measures, KPIs, hierarchies, perspectives, calculated columns, DAX formula bar) — partial 2026-12-29: model + validation engine `packages/client/src/lib/sheet-data-model.ts` (defensive normalise, named validation errors, unit-tested); Power Pivot window remains
 - [ ] DAX measure creation/editing, check formula — partial 2026-12-29: measure model with DAX reference-integrity check in `packages/client/src/lib/sheet-data-model.ts` (unknown table/column, empty/unbalanced expression, name collisions, unit-tested); editing UI remains; DAX evaluation (`evaluateDax`: aggregations, DIVIDE/IF, CALCULATE + ALL, measure refs, filter propagation, named refusals) on branch `agent/annie-even-82-86`, unit-tested
-- [ ] Calculated columns in data model — partial 2026-12-29: calculated-column model with the same DAX reference check in `packages/client/src/lib/sheet-data-model.ts`, unit-tested; materialisation and editing UI remain
+- [ ] Calculated columns in data model — partial 2026-12-29: calculated-column model with the same DAX reference check in `packages/client/src/lib/sheet-data-model.ts`, unit-tested; materialisation landed 2026-12-30 (`materializeCalculatedColumns`: row-context DAX with RELATED, dependency order, cycle refusal, measures/filters read calculated columns; aggregations/CALCULATE/measure refs in a calculated column refuse by name), editing UI remains
 - [ ] Manage measures dialog — partial 2026-12-29: measures registry model in `packages/client/src/lib/sheet-data-model.ts`, unit-tested; dialog remains
-- [ ] CUBE functions against data model/OLAP (see Formulas) — call parsing landed on branch `agent/annie-even-82-86` (`parseCubeCall`); execution remains
+- [ ] CUBE functions against data model/OLAP (see Formulas) — call parsing landed (`parseCubeCall`); execution against the data model landed 2026-12-30 (`evaluateCubeCall` in `packages/client/src/lib/sheet-cube.ts`, unit-tested), external OLAP/MDX remains
 
 ### Forecast
 

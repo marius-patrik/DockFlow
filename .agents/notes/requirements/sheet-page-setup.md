@@ -48,6 +48,14 @@ through the sheet procedures (auto-MCP), the panel renders.
   vertically.
 - Copy page setup to other sheets (one, several, or all sheets;
   print area/titles/breaks copy with it, Excel group behaviour).
+- Background picture (Page Layout > Background / Delete Background):
+  PNG/JPEG/GIF/BMP, validated by magic bytes against the declared
+  media type, 8 MiB decoded cap, stored base64 on the setup; screen
+  only (never printed), tiled preview + choose/delete in the sidebar
+  section, copies with copy-page-setup. xlsx round-trip as worksheet
+  `<picture r:id>` + `xl/media` part (deduped across sheets) +
+  image relationship; import resolves the same parts and skips
+  unsupported/oversize pictures. Univer grid tiling stays open.
 
 ## Contract
 
@@ -77,6 +85,7 @@ interface SheetPageSetup {
   errors: 'displayed' | 'blank' | 'dash' | 'na';
   horizontalCentered: boolean; verticalCentered: boolean;
   showGridLines: boolean; showHeadings: boolean; // view toggles
+  backgroundPicture?: { name; mediaType; dataBase64 }; // screen only
 }
 ```
 
@@ -99,6 +108,7 @@ resetPageBreaks(workbook, { sheetName? })
 setHeaderFooter(workbook, { sheetName?, patch })
 renderHeaderFooter(workbook, { sheetName?, page, pages, date?, ... })
 copyPageSetup(workbook, { fromSheetName?, toSheetNames? }) // omit = all others
+setBackgroundPicture(workbook, { sheetName?, picture }) // null clears
 ```
 
 xlsx round-trip via ExcelJS: `ws.pageSetup` (orientation, paperSize

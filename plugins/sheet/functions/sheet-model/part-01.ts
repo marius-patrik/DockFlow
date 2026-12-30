@@ -272,6 +272,18 @@ export const sheetPageSetupSchema = z.object({
   errors: z.enum(['displayed', 'blank', 'dash', 'na']).default('displayed'),
   horizontalCentered: z.boolean().default(false),
   verticalCentered: z.boolean().default(false),
+  /**
+   * Page Layout > Background picture: tiled behind the grid, screen
+   * only (never printed, Excel `<picture>` worksheet part). Image
+   * bytes ride the workbook as base64, capped at 8 MiB decoded.
+   */
+  backgroundPicture: z
+    .object({
+      name: z.string().min(1).max(255),
+      mediaType: z.enum(['image/png', 'image/jpeg', 'image/gif', 'image/bmp']),
+      dataBase64: z.string().min(1).max(12_000_000),
+    })
+    .optional(),
   /** View toggles (Page Layout > Sheet Options / View > Show). */
   showGridLines: z.boolean().default(true),
   showHeadings: z.boolean().default(true),

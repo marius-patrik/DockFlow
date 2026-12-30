@@ -94,6 +94,8 @@ export interface PageSetupInfo {
   /** Manual row breaks (0-based, break before the row), outline store. */
   rowBreaks: number[];
   printAreaRefs: string[];
+  /** Screen-only background picture readout (bytes decoded size). */
+  backgroundPicture?: { name: string; mediaType: string; bytes: number } | undefined;
   summary: string;
 }
 
@@ -112,12 +114,22 @@ export function pageSetupInfo(
     setup: structuredClone(setup),
     rowBreaks: [...(sheet.outline.rowBreaks ?? [])].sort((a, b) => a - b),
     printAreaRefs: setup.printArea.map(formatA1Range),
+    backgroundPicture: setup.backgroundPicture
+      ? {
+          name: setup.backgroundPicture.name,
+          mediaType: setup.backgroundPicture.mediaType,
+          bytes: base64ByteLength(setup.backgroundPicture.dataBase64),
+        }
+      : undefined,
     summary: `${paper} ${setup.orientation}, ${scaling}`,
   };
 }
 
 export type PageSetupPatch = PartialUndefined<
-  Omit<SheetPageSetup, 'margins' | 'printArea' | 'printTitles' | 'columnBreaks' | 'headerFooter'>
+  Omit<
+    SheetPageSetup,
+    'margins' | 'printArea' | 'printTitles' | 'columnBreaks' | 'headerFooter' | 'backgroundPicture'
+  >
 > & {
   margins?: PartialUndefined<SheetPageSetup['margins']> | undefined;
 };
@@ -404,4 +416,83 @@ export function copyPageSetup(
     copiedTo.push(target.name);
   }
   return { workbook: next, copiedTo };
+}
+
+export type SheetBackgroundPicture = NonNullable<SheetPageSetup['backgroundPicture']>;
+
+/** Decoded-size cap for a sheet background picture (Excel has none;
+ * the workbook JSON carries the bytes, so keep it bounded). */
+export const BACKGROUND_PICTURE_MAX_BYTES = 8 * 1024 * 1024;
+
+const BACKGROUND_MAGIC: Record<SheetBackgroundPicture['mediaType'], number[]> = {
+  'image/png': [0x89, 0x50, 0x4e, 0x47],
+  'image/jpeg': [0xff, 0xd8, 0xff],
+  'image/gif': [0x47, 0x49, 0x46, 0x38],
+  'image/bmp': [0x42, 0x4d],
+};
+
+function base64ByteLength(dataBase64: string): number {
+  const padding = dataBase64.endsWith('==') ? 2 : dataBase64.endsWith('=') ? 1 : 0;
+  return Math.max(0, Math.floor(dataBase64.length / 4) * 3 - padding);
+}
+
+/**
+ * Validate a background picture: supported raster type, strict
+ * base64, decoded size within the cap, and magic bytes matching the
+ * declared media type (a renamed file is refused by name).
+ */
+export function validateBackgroundPicture(picture: SheetBackgroundPicture): SheetBackgroundPicture {
+  const name = picture.name.trim();
+  if (!name) throw new Error('Background picture needs a file name');
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(picture.dataBase64) || picture.dataBase64.length % 4 !== 0)
+    throw new Error('Background picture data is not valid base64');
+  const bytes = base64ByteLength(picture.dataBase64);
+  if (bytes === 0) throw new Error('Background picture is empty');
+  if (bytes > BACKGROUND_PICTURE_MAX_BYTES)
+    throw new Error(
+      `Background picture is ${bytes} bytes; the limit is ${BACKGROUND_PICTURE_MAX_BYTES}`,
+    );
+  let head: string;
+  try {
+    head = atob(picture.dataBase64.slice(0, 16));
+  } catch {
+    throw new Error('Background picture data is not valid base64');
+  }
+  const magic = BACKGROUND_MAGIC[picture.mediaType];
+  if (!magic || magic.some((byte, i) => head.charCodeAt(i) !== byte))
+    throw new Error(`Background picture bytes do not match ${picture.mediaType}`);
+  return { name, mediaType: picture.mediaType, dataBase64: picture.dataBase64 };
+}
+
+/**
+ * Set (picture given) or clear (null) the sheet background picture
+ * (Page Layout > Background / Delete Background). Screen only: it
+ * tiles behind the grid and never prints.
+ */
+export function setBackgroundPicture(
+  workbook: SheetWorkbook,
+  options: {
+    sheetName?: string | undefined;
+    picture: SheetBackgroundPicture | null;
+  },
+): {
+  workbook: SheetWorkbook;
+  backgroundPicture: { name: string; mediaType: string; bytes: number } | null;
+} {
+  const next = clone(workbook);
+  const sheet = pickSheet(next, options.sheetName);
+  if (options.picture === null) {
+    delete sheet.pageSetup.backgroundPicture;
+    return { workbook: next, backgroundPicture: null };
+  }
+  const picture = validateBackgroundPicture(options.picture);
+  sheet.pageSetup.backgroundPicture = picture;
+  return {
+    workbook: next,
+    backgroundPicture: {
+      name: picture.name,
+      mediaType: picture.mediaType,
+      bytes: base64ByteLength(picture.dataBase64),
+    },
+  };
 }
