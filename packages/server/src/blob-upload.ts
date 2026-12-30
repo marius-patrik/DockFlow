@@ -160,6 +160,9 @@ async function assertUploadQuota(
         join blobs b on b.sha256 = fv.blob_sha where fv.workspace_id = ${input.workspaceId}), 0)
       + coalesce((select sum(b.size_bytes) from media_derivatives md
         join blobs b on b.sha256 = md.blob_sha where md.workspace_id = ${input.workspaceId}), 0)
+      + coalesce((select sum(b.size_bytes) from media_derivatives md
+        cross join lateral jsonb_array_elements(coalesce(md.metadata->'segments', '[]'::jsonb)) seg
+        join blobs b on b.sha256 = seg->>'sha256' where md.workspace_id = ${input.workspaceId}), 0)
       + coalesce((select sum(b.size_bytes) from doc_versions dv
         join blobs b on b.sha256 = dv.blob_sha where dv.workspace_id = ${input.workspaceId}), 0)
       as used`);
@@ -685,6 +688,14 @@ export async function runBlobGc(
     .from(clipboardItems)
     .where(sql`${clipboardItems.imageBlobSha} is not null`);
   for (const row of clipboardRefs) if (row.sha256) referenced.add(row.sha256);
+  // HLS segment blobs are referenced through the derivative manifest
+  // (metadata.segments), not a blob_sha column.
+  const segmentRefs = await db.execute(sql`
+    select distinct seg->>'sha256' as sha256
+    from media_derivatives md
+    cross join lateral jsonb_array_elements(coalesce(md.metadata->'segments', '[]'::jsonb)) seg
+    where seg->>'sha256' is not null`);
+  for (const row of segmentRefs.rows as { sha256: string }[]) referenced.add(row.sha256);
   const candidates = blobGcCandidates({
     catalogue,
     referencedShas: referenced,
@@ -710,6 +721,7 @@ export async function runBlobGc(
             sql`not exists (select 1 from ${videoLibraryItems} where ${videoLibraryItems.blobSha} = ${sha256})`,
             sql`not exists (select 1 from ${clipboardItems} where ${clipboardItems.imageBlobSha} = ${sha256})`,
             sql`not exists (select 1 from ${dbExportSchedules} where ${dbExportSchedules.lastBlobSha} = ${sha256})`,
+            sql`not exists (select 1 from ${mediaDerivatives} where ${mediaDerivatives.metadata} -> 'segments' @> jsonb_build_array(jsonb_build_object('sha256', ${sha256}::text)))`,
           ),
         )
         .returning({ sha256: blobs.sha256 });

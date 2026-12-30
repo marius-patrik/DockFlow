@@ -24,6 +24,12 @@ export interface DerivativeProducer {
     bytes: Uint8Array;
     contentType: string;
     metadata?: Record<string, unknown>;
+    /**
+     * Companion blobs the derivative references (HLS segments):
+     * catalogued in the same transaction; `metadata.segments`
+     * ({name, sha256, sizeBytes}) is their GC/export/quota reference.
+     */
+    extraBlobs?: readonly { name: string; bytes: Uint8Array; contentType: string }[];
   }>;
 }
 
@@ -98,6 +104,17 @@ export function createMediaDerivativeHandler(producers: readonly DerivativeProdu
       const sourceBytes = await context.blobStore.get(sourceSha);
       const produced = await producer.produce({ sourceBytes, sourceSha, recipeVersion });
       const put = await context.blobStore.put(produced.bytes);
+      const extraPuts: {
+        name: string;
+        sha256: string;
+        sizeBytes: number;
+        storageKey: string;
+        contentType: string;
+      }[] = [];
+      for (const extra of produced.extraBlobs ?? []) {
+        const extraPut = await context.blobStore.put(extra.bytes);
+        extraPuts.push({ name: extra.name, contentType: extra.contentType, ...extraPut });
+      }
       await context.db.transaction(async (tx) => {
         await tx
           .insert(blobs)
@@ -108,6 +125,17 @@ export function createMediaDerivativeHandler(producers: readonly DerivativeProdu
             storageKey: put.storageKey,
           })
           .onConflictDoNothing({ target: blobs.sha256 });
+        for (const extra of extraPuts) {
+          await tx
+            .insert(blobs)
+            .values({
+              sha256: extra.sha256,
+              sizeBytes: extra.sizeBytes,
+              contentType: extra.contentType,
+              storageKey: extra.storageKey,
+            })
+            .onConflictDoNothing({ target: blobs.sha256 });
+        }
         await tx
           .insert(mediaDerivatives)
           .values({
