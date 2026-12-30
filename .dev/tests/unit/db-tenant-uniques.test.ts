@@ -135,7 +135,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       }
     }
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(87);
+    expect(UNIQUE_INVENTORY).toHaveLength(89);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -174,7 +174,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'composite-pk': 8,
       'global-identity': 46,
       'owner-pk': 5,
-      'parent-scoped': 12,
+      'parent-scoped': 14,
       'promote-to-unique': 1,
       'rekey-workspace': 5,
       'tenant-defining': 2,

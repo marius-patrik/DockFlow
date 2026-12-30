@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (79 tables incl. Better Auth, 49 carrying `workspace_id`):
+ * schema (80 tables incl. Better Auth, 50 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -204,6 +204,20 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     disposition: 'parent-scoped',
     reason: PARENT,
     partialWhere: 'revoked_at is null and subject_workspace_id is not null',
+  },
+  {
+    table: 'nodes',
+    name: 'nodes_workspace_id_id_idx',
+    columns: ['workspace_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: 'composite parent key for child composite FKs (§19, migration 0059 concurrent)',
+  },
+  {
+    table: 'oauth_grants',
+    name: 'oauth_grants_workspace_id_idx',
+    columns: ['workspace_id', 'id'],
+    disposition: 'parent-scoped',
+    reason: 'composite parent key for refresh-token composite FK (§19, migration 0058)',
   },
   // --- global-identity ---
   {
