@@ -228,7 +228,7 @@ export function SheetViewSection({ snapshot, apply, run }: Props) {
       {summary && (
         <p className="px-1 pt-1 text-xs text-muted-foreground">
           {t('sheet.view.summaryLine', {
-            count: String(summary.count),
+            count: Number(summary.count ?? 0),
             sum: String(summary.sum),
             average: summary.average === null ? '—' : String(summary.average),
           })}

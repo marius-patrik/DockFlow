@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import i18next from 'i18next';
 import cs from '../../../packages/client/src/i18n/cs';
@@ -105,40 +105,131 @@ describe('i18n locale bundle reload', () => {
     }
   });
 
-  // Mechanical gate for the auth surface: every literal t('…') key
-  // without a defaultValue in the sign-in / account-security dialogs
-  // resolves in all shipped locales, so no raw key can ship there.
-  test('auth dialog literal keys resolve in EN/CS/SK', () => {
+  // Mechanical gate for the whole client: every literal t('…') key
+  // without a default (including ternary literals inside t(…) and
+  // i18nKey literals) resolves in all shipped locales, so no raw key
+  // can ship anywhere. Calls carrying a defaultValue or a string
+  // second argument render that default instead of the raw key.
+  test('whole-client literal keys resolve in EN/CS/SK', () => {
     const root = path.resolve(import.meta.dir, '../../..');
-    const files = [
-      'packages/client/src/components/AuthControls/part-01.tsx',
-      'packages/client/src/components/AuthControls/part-02.tsx',
-      'packages/client/src/components/TwoFactorDialog.tsx',
-    ];
     const flat = {
       en: flattenTranslations(en as TranslationTree),
       cs: flattenTranslations(cs as TranslationTree),
       sk: flattenTranslations(sk as TranslationTree),
     };
-    const keys = new Set<string>();
-    for (const file of files) {
-      const source = readFileSync(path.join(root, file), 'utf8');
-      for (const match of source.matchAll(/\bt\(\s*'([A-Za-z0-9_.-]+)'/g)) {
-        const key = match[1] as string;
-        const rest = source.slice(match.index, match.index + 220);
-        const hasDefault = /defaultValue/.test(rest) || /^\s*t\('[^']+',\s*'/.test(rest);
-        if (!hasDefault) keys.add(key);
-      }
-    }
+    const keys = collectLiteralKeys(path.join(root, 'packages/client/src'));
     expect(keys.has('accountSecurity.passkeyElsewhere')).toBe(true);
-    expect(keys.size).toBeGreaterThan(20);
+    expect(keys.has('sheet.calculation.title')).toBe(true);
+    expect(keys.has('sheet.view.title')).toBe(true);
+    expect(keys.has('music.residencyFolders')).toBe(true);
+    expect(keys.size).toBeGreaterThan(5000);
     for (const [lng, entries] of Object.entries(flat)) {
       const unresolved = [...keys].filter(
         (key) =>
           !(key in entries) &&
-          !Object.keys(entries).some((flatKey) => flatKey.startsWith(`${key}_`)),
+          !['one', 'few', 'many', 'other'].some((suffix) => `${key}_${suffix}` in entries),
       );
+      expect({ lng, unresolved }).toEqual({ lng, unresolved: [] });
+    }
+  }, 30000);
+
+  // Dynamic key families in the sheet view, CAD surfaces and music
+  // residency sections: every value those sections can interpolate
+  // into a template key resolves in all shipped locales.
+  test('dynamic key families resolve in EN/CS/SK', () => {
+    const flat = {
+      en: flattenTranslations(en as TranslationTree),
+      cs: flattenTranslations(cs as TranslationTree),
+      sk: flattenTranslations(sk as TranslationTree),
+    };
+    const keys = [
+      ...['normal', 'pageBreakPreview', 'pageLayout'].map((v) => `sheet.view.mode.${v}`),
+      ...['ruler', 'gridlines', 'formulaBar', 'headings', 'navigationPane', 'focusCell'].map(
+        (v) => `sheet.view.${v}`,
+      ),
+      ...['tiled', 'horizontal', 'vertical', 'cascade'].map((v) => `sheet.view.layout.${v}`),
+      ...['tangent', 'fixed'].map((v) => `cadSurfaces.orientation_${v}`),
+      ...['normal', 'tangent', 'sweep'].map((v) => `cadSurfaces.direction_${v}`),
+      ...['natural', 'linear'].map((v) => `cadSurfaces.extension_${v}`),
+      ...['granted', 'prompt', 'denied', 'unknown'].map((v) => `music.residencyPermission_${v}`),
+      ...[
+        'regrant_permission',
+        'rescan_folder',
+        'pick_folder_again',
+        'play_other_copy',
+        'remove_copy',
+      ].map((v) => `music.residencyRecovery_${v}`),
+    ];
+    for (const [lng, entries] of Object.entries(flat)) {
+      const unresolved = keys.filter((key) => !(key in entries));
       expect({ lng, unresolved }).toEqual({ lng, unresolved: [] });
     }
   });
 });
+
+/** End index of the call whose '(' is at `open`, respecting strings. */
+function callEnd(source: string, open: number): number {
+  let depth = 0;
+  let quote: string | null = null;
+  let escaped = false;
+  const templateDepths: number[] = [];
+  for (let i = open; i < source.length; i += 1) {
+    const char = source[i] as string;
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (quote === '`' && char === '$' && source[i + 1] === '{') {
+        templateDepths.push(depth);
+        quote = null;
+        depth += 1;
+        i += 1;
+      } else if (char === quote) quote = null;
+      continue;
+    }
+    if (char === "'" || char === '"' || char === '`') quote = char;
+    else if (char === '(' || char === '{' || char === '[') depth += 1;
+    else if (char === ')' || char === '}' || char === ']') {
+      depth -= 1;
+      if (depth === 0) return i;
+      if (templateDepths.length && depth === templateDepths[templateDepths.length - 1]) {
+        templateDepths.pop();
+        quote = '`';
+      }
+    }
+  }
+  return source.length;
+}
+
+/** Literal translation keys used under `dir`, defaults excluded. */
+function collectLiteralKeys(dir: string, keys = new Set<string>()): Set<string> {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== 'i18n') collectLiteralKeys(file, keys);
+      continue;
+    }
+    if (!/\.(ts|tsx)$/.test(entry.name)) continue;
+    const source = readFileSync(file, 'utf8');
+    for (const match of source.matchAll(/\bt\s*\(/g)) {
+      const open = (match.index as number) + match[0].length - 1;
+      const inner = source.slice(open + 1, callEnd(source, open));
+      const hasDefault =
+        /defaultValue\s*:/.test(inner) || /^\s*(['"`])(?:(?!\1).)*\1\s*,\s*(['"])/s.test(inner);
+      if (hasDefault) continue;
+      const direct = inner.match(/^\s*(['"])((?:(?!\1).)*)\1/s) ?? inner.match(/^\s*`([^`$]*)`/s);
+      if (direct) {
+        keys.add((direct[2] ?? direct[1]) as string);
+        continue;
+      }
+      // Ternary/expression first argument: its key-shaped literals.
+      for (const literal of inner.matchAll(/(['"])((?:(?!\1).)*)\1/g)) {
+        const key = literal[2] as string;
+        if (/^[A-Za-z][\w-]*(\.[\w-]+)+$/.test(key)) keys.add(key);
+      }
+    }
+    for (const match of source.matchAll(/i18nKey\s*=\s*(?:\{\s*)?(['"])((?:(?!\1).)*)\1/g)) {
+      keys.add(match[2] as string);
+    }
+  }
+  return keys;
+}
