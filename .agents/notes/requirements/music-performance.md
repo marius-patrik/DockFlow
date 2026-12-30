@@ -41,10 +41,14 @@ Pure engine `packages/client/src/lib/music-performance.ts` (no DOM, no I/O):
 Server `packages/server/src/music-performance.ts` (all auto-MCP):
 
 - `music.performanceCatalogue` — budgets and limits as data.
-- `music.libraryPage {query?, offset?, limit≤200, sort?,
+- `music.libraryPage {query?, cursor?, limit≤200, sort?,
   favouritesOnly?}` — server-side search (ILIKE across
-  title/artist/album/genre/composer), total count, `nextOffset`,
-  `elapsedMs`, `cached`. Results pass through a bounded in-memory
+  title/artist/album/genre/composer), total count, keyset
+  `nextCursor` (database.md §22: the cursor carries the sort and
+  the `(sort key, id)` tuple of the last row, resumes strictly
+  after it under the same sort, malformed or cross-sort cursors
+  fail closed; gate `music-library-keyset.test.ts`), `elapsedMs`,
+  `cached`. The Performance view pages with it (Load more). Results pass through a bounded in-memory
   LRU (128 entries, ~8 MB, 5 s TTL) so repeat searches are served
   from cache; the TTL bounds staleness after library mutations.
 - `music.artworkThumbnail {trackId, size}` — owned track only;
