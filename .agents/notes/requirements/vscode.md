@@ -190,7 +190,7 @@
 - [ ] Panel tabs: Problems, Output, Debug Console, Terminal, Ports, plus extension panels — uppercase tab labels, active underline
 - [ ] Problems panel: grouped by file, severity icons, counts, filter input, click navigates, quick fix action (panel shipped LSP slice 2; quick-fix action in panel remains)
 - [ ] Output panel: channel picker, log levels, word wrap, clear, lock scroll, open log file
-- [ ] Debug Console: REPL input, evaluated output, coloured types
+- [ ] Debug Console: REPL input, evaluated output, coloured types — partial: console engine `packages/client/src/lib/debug-console.ts` (per-category line-buffered output, REPL completeness/history/submit refusal by name, evaluated-value kind classification, source links, filter/copy/summary, junk-tolerant restore, unit-tested); panel rendering + adapter evaluate wiring remain
 - [ ] Ports panel: forwarded ports list, visibility, open in browser, copy address
 - [ ] Panel actions: maximise, close, move panel position, alignment, new terminal etc. per tab
 - [ ] Panel colours from theme (panel.*, panelTitle.*), border top
