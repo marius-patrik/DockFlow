@@ -9,6 +9,7 @@ import {
   serializeM3u,
   VIDEO_EXTENSIONS,
 } from '@dockflow/client/lib/video-library';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
@@ -46,7 +47,14 @@ export async function scanVideoLibraryFolder(
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) await walk(full, depth + 1);
       else if (VIDEO_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) {
-        const info = await stat(full).catch(() => null);
+        const info = await stat(full).catch((error: unknown) => {
+          ignoreCaughtError(
+            'walk in video library',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return null;
+        });
         if (info)
           found.push({
             abs: full,
@@ -69,7 +77,14 @@ export async function scanVideoLibraryFolder(
     let meta: Partial<typeof videoLibraryItems.$inferInsert> = {};
     if (probe) {
       const { probeFile } = await import('./video');
-      const probed = await probeFile(file.abs).catch(() => null);
+      const probed = await probeFile(file.abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'by path in video library',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (probed) {
         const video = probed.streams.find((s) => s.kind === 'video');
         meta = {

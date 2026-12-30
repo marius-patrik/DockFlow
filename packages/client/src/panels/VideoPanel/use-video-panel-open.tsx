@@ -1,9 +1,13 @@
 /** Video panel open/queue/subtitle-selection actions (split from ../VideoPanel.tsx). */
+
 import JASSUB from 'jassub';
 import { useCallback } from 'react';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { getSettingsValues } from '@/lib/settings';
 import { resolveAudioPrefs } from '@/lib/video-audio';
@@ -189,7 +193,14 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
         }
         // video.fullscreenDefault: open new media in fullscreen.
         if (resumeEffects.fullscreenDefault && !document.fullscreenElement) {
-          void containerRef.current?.requestFullscreen().catch(() => undefined);
+          void containerRef.current?.requestFullscreen().catch((error) => {
+            ignoreCaughtError(
+              'enter video fullscreen',
+              error,
+              'a denied fullscreen request leaves the panel windowed',
+            );
+            return undefined;
+          });
         }
         setSubtitleIndex(null);
         setSecondarySubtitleIndex(null);
@@ -212,12 +223,15 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
           !preferredAudio.isDefault &&
           effectiveOptions.audioStream !== preferredAudio.index
         ) {
-          void openPath(
-            { ...effectiveOptions, audioStream: preferredAudio.index },
-            resumeAt,
-            target,
-            withOverride,
-            false,
+          fireAndForget(
+            'open video path',
+            openPath(
+              { ...effectiveOptions, audioStream: preferredAudio.index },
+              resumeAt,
+              target,
+              withOverride,
+              false,
+            ),
           );
           return;
         }
@@ -235,7 +249,14 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
             setSinkId?: (deviceId: string) => Promise<void>;
           };
           if (audioClientPrefsRef.current.outputDeviceId && sink.setSinkId)
-            void sink.setSinkId(audioClientPrefsRef.current.outputDeviceId).catch(() => undefined);
+            void sink.setSinkId(audioClientPrefsRef.current.outputDeviceId).catch((error) => {
+              ignoreCaughtError(
+                'set video audio output device',
+                error,
+                'an unavailable output device keeps the default sink',
+              );
+              return undefined;
+            });
           setRate(initialRate);
           if (effectiveOpenWith.playAndPause) videoRef.current.pause();
         }
@@ -256,7 +277,14 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
                       | 'iso-8859-2'),
               fps: 25,
             })
-            .catch(() => null);
+            .catch((error) => {
+              ignoreCaughtError(
+                'load external subtitle',
+                error,
+                'the failure is surfaced by the subtitle toast',
+              );
+              return null;
+            });
           if (sub) {
             setExternalLabel(sub.path);
             setExternalVttUrl(URL.createObjectURL(new Blob([sub.vtt], { type: 'text/vtt' })));
@@ -281,7 +309,14 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
                 preferredLanguages: subtitlePrefsRef.current.languages,
                 loadBest: true,
               })
-              .catch(() => null);
+              .catch((error) => {
+                ignoreCaughtError(
+                  'auto-load subtitle',
+                  error,
+                  'no auto-loaded subtitle is the handled outcome',
+                );
+                return null;
+              });
             if (auto?.best) {
               setExternalLabel(auto.best.path);
               setExternalVttUrl(
@@ -445,7 +480,10 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
   );
   const enqueueTargets = useCallback(
     async (targets: string[]) => {
-      const result = await resolveTargetsMutation.mutateAsync({ targets }).catch(() => null);
+      const result = await resolveTargetsMutation.mutateAsync({ targets }).catch((error) => {
+        reportCaughtError('resolve video targets to enqueue', error);
+        return null;
+      });
       if (!result) return;
       for (const failure of result.errors) toast.add({ title: failure.message });
       setQueue((prior) => enqueueItems(prior, result.queue));
@@ -455,7 +493,10 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
   );
   const playNextTargets = useCallback(
     async (targets: string[]) => {
-      const result = await resolveTargetsMutation.mutateAsync({ targets }).catch(() => null);
+      const result = await resolveTargetsMutation.mutateAsync({ targets }).catch((error) => {
+        reportCaughtError('resolve video targets to play next', error);
+        return null;
+      });
       if (!result) return;
       for (const failure of result.errors) toast.add({ title: failure.message });
       if (queue.length === 0) {
@@ -534,7 +575,7 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
     }
     if (opened?.id) closeMutation.mutate({ id: opened.id });
     setOpened(null);
-    void destroyEngines();
+    fireAndForget('destroy video engines', destroyEngines());
   }, [opened, closeMutation, destroyEngines, videoRef.current, setOpened]);
 
   const applySubtitleSelection = useCallback(
@@ -542,7 +583,14 @@ export function useVideoPanelOpen(ctx: VideoPanelCore) {
       const video = videoRef.current;
       if (!video) return;
       if (jassubRef.current) {
-        await jassubRef.current.destroy().catch(() => undefined);
+        await jassubRef.current.destroy().catch((error) => {
+          ignoreCaughtError(
+            'destroy video subtitle engine',
+            error,
+            'teardown proceeds whether the engine already stopped',
+          );
+          return undefined;
+        });
         jassubRef.current = null;
       }
       for (const textTrack of Array.from(video.textTracks)) textTrack.mode = 'disabled';

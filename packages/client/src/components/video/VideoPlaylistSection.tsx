@@ -17,6 +17,7 @@ import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/For
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -259,7 +260,10 @@ export function VideoPlaylistSection(props: {
     if (activeId === null) return;
     const result = await queryClient
       .fetchQuery(trpc.video.playlistExport.queryOptions({ id: activeId, format }))
-      .catch(() => null);
+      .catch((error) => {
+        reportCaughtError('export video playlist', error);
+        return null;
+      });
     if (result) download(`${result.name}.${format}`, result.text);
   };
 
@@ -371,7 +375,9 @@ export function VideoPlaylistSection(props: {
                 props.onQueueChange(next, nextIndex);
                 setDragIndex(null);
               }}
-              className={`flex items-center gap-1 px-2 text-sm hover:bg-accent ${index === props.queueIndex ? 'bg-accent font-medium' : ''}`}
+              aria-current={index === props.queueIndex || undefined}
+              data-highlight-active={index === props.queueIndex || undefined}
+              className={`flex items-center gap-1 px-2 text-sm hover:bg-accent ${index === props.queueIndex ? 'font-medium' : ''}`}
               style={{ height: ROW_HEIGHT }}
             >
               <Button
@@ -487,7 +493,9 @@ export function VideoPlaylistSection(props: {
                   reorder.mutate({ id: activeId, itemIds: moved.map((entry) => entry.id) });
                   setDragIndex(null);
                 }}
-                className={`absolute inset-x-0 flex items-center gap-1 px-2 text-sm hover:bg-accent ${row.missing ? 'opacity-50' : ''} ${selectedRow?.id === row.id ? 'bg-accent' : ''}`}
+                aria-current={selectedRow?.id === row.id || undefined}
+                data-highlight-active={selectedRow?.id === row.id || undefined}
+                className={`absolute inset-x-0 flex items-center gap-1 px-2 text-sm hover:bg-accent ${row.missing ? 'opacity-50' : ''}`}
                 style={{ top: win.offsetTop + offset * ROW_HEIGHT, height: ROW_HEIGHT }}
               >
                 <Button
@@ -715,7 +723,9 @@ export function VideoPlaylistSection(props: {
               size="default"
               key={`${chapter.startSec}-${chapter.endSec}-${chapter.title ?? ''}`}
               type="button"
-              className={`flex px-2 py-1 text-left text-sm hover:bg-accent ${index === currentChapter ? 'bg-accent font-medium' : ''}`}
+              aria-current={index === currentChapter || undefined}
+              data-highlight-active={index === currentChapter || undefined}
+              className={`flex px-2 py-1 text-left text-sm hover:bg-accent ${index === currentChapter ? 'font-medium' : ''}`}
               onClick={() => props.onSeek(chapter.startSec)}
             >
               <span className="min-w-0 flex-1 truncate">
@@ -739,7 +749,10 @@ export function VideoPlaylistSection(props: {
           onClick={async () => {
             const result = await queryClient
               .fetchQuery(trpc.video.bookmarkExport.queryOptions({}))
-              .catch(() => null);
+              .catch((error) => {
+                reportCaughtError('export video bookmarks', error);
+                return null;
+              });
             if (result) download('video-bookmarks.json', result.text);
           }}
         >

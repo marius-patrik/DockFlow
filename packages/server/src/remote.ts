@@ -19,6 +19,7 @@ import { parseTaildropWaiting, parseWhois } from '@dockflow/client/lib/tailscale
 import { resolveTailscaleUpdateAction } from '@dockflow/client/lib/tailscale/resolve-update-action';
 import { parseCidrRouteList } from '@dockflow/client/lib/tailscale/validate-cidr-route';
 import { EMPTY_TAILSCALE_STATUS, type TailscaleStatus } from '@dockflow/client/lib/tailscale-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -53,7 +54,12 @@ async function readConfig(userId: string): Promise<RemoteConfig> {
     return JSON.parse(
       await readFile(path.join(tailscaleUserDir(userId), 'config.json'), 'utf8'),
     ) as RemoteConfig;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read config in remote',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return {};
   }
 }
@@ -193,7 +199,12 @@ export const remoteRouter = t.router({
     } else if (config.authKeyEncrypted) {
       try {
         authKey = decryptPassword(config.authKeyEncrypted);
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'tailscale up in remote',
+          error,
+          'malformed or absent input is an expected validation outcome',
+        );
         authKey = undefined;
       }
     }
@@ -460,10 +471,26 @@ export const remoteRouter = t.router({
     const userId = ctx.session.user.id;
     const dir = path.join(tailscaleUserDir(userId), 'taildrop-in');
     await mkdir(dir, { recursive: true, mode: 0o700 });
-    const before = new Set(await readdir(dir).catch(() => []));
+    const before = new Set(
+      await readdir(dir).catch((error: unknown) => {
+        ignoreCaughtError(
+          'taildrop receive in remote',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return [];
+      }),
+    );
     const result = await runTailscaleCli(userId, ['file', 'get', dir], 60_000);
     const received = [];
-    for (const name of await readdir(dir).catch(() => [])) {
+    for (const name of await readdir(dir).catch((error: unknown) => {
+      ignoreCaughtError(
+        'before in remote',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return [];
+    })) {
       if (!before.has(name)) received.push({ name, size: (await stat(path.join(dir, name))).size });
     }
     return {

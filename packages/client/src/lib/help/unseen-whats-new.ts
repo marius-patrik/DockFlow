@@ -1,5 +1,6 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { WhatsNewEntry } from './whats-new';
 import { whatsNewEntryKey } from './whats-new-entry-key';
 
@@ -50,7 +51,12 @@ export function unseenWhatsNewSinceDate(
 export function loadWhatsNewSeenDate(): string | null {
   try {
     return readScopedMirror(WHATS_NEW_SEEN_KEY);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load whats-new seen date',
+      error,
+      'an unreadable mirror reads as never seen, so whats-new shows again',
+    );
     return null;
   }
 }

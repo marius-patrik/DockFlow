@@ -26,6 +26,8 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
@@ -308,7 +310,7 @@ function AgentConversation({
       if (isError) return; // onError reports; nothing persisted for a failed turn
       editSnapshotRef.current = null;
       editDraftRef.current = null;
-      void persist(message, messages, isAbort);
+      fireAndForget('persist finished agent turn', persist(message, messages, isAbort));
       // Completion away from the panel notifies with a deep link
       // back to this conversation (UX §13), like ACP turns; the
       // toast manager's notification preferences gate it.
@@ -426,7 +428,13 @@ function AgentConversation({
   const regenerate = () => {
     setError(null);
     pendingRef.current = { kind: 'replace' };
-    void agent.regenerate().catch(() => {});
+    void agent.regenerate().catch((error) => {
+      ignoreCaughtError(
+        'regenerate agent reply',
+        error,
+        'the chat error state already surfaces the failure',
+      );
+    });
   };
 
   const retry = () => {
@@ -434,9 +442,21 @@ function AgentConversation({
     setError(null);
     pendingRef.current = lastPendingRef.current ?? { kind: 'replace' };
     if (last?.role === 'user') {
-      void agent.sendMessage({ parts: last.parts, messageId: last.id }).catch(() => {});
+      void agent.sendMessage({ parts: last.parts, messageId: last.id }).catch((error) => {
+        ignoreCaughtError(
+          'retry agent message',
+          error,
+          'the chat error state already surfaces the failure',
+        );
+      });
     } else {
-      void agent.regenerate().catch(() => {});
+      void agent.regenerate().catch((error) => {
+        ignoreCaughtError(
+          'retry agent reply',
+          error,
+          'the chat error state already surfaces the failure',
+        );
+      });
     }
   };
 

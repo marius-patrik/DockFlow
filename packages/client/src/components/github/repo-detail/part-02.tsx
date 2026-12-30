@@ -15,6 +15,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { GitHubRoute } from '@/lib/github-route';
@@ -509,7 +510,7 @@ export function CreateFileBar({
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
-        void uploadFiles(event.dataTransfer.files);
+        fireAndForget('upload dropped files to repository', uploadFiles(event.dataTransfer.files));
       }}
     >
       <Button

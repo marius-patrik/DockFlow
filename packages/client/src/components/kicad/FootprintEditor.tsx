@@ -122,11 +122,13 @@ export function FootprintEditor({
                   size="default"
                   key={entry.libId}
                   type="button"
+                  aria-pressed={selected?.libId === entry.libId}
+                  data-highlight-active={selected?.libId === entry.libId || undefined}
                   onClick={() => {
                     setSelectedId(entry.libId);
                     setPadText(null);
                   }}
-                  className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent ${selected?.libId === entry.libId ? 'bg-accent' : ''}`}
+                  className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
                 >
                   <span className="min-w-0 truncate">{entry.name}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">

@@ -1,4 +1,5 @@
 /** Part 2 of 3 — split from ../VideoAudioSection.tsx; entry re-exports all parts. */
+
 import { useMutation } from '@tanstack/react-query';
 import { AudioLines, Volume2 } from 'lucide-react';
 import { type RefObject, useCallback, useEffect, useState } from 'react';
@@ -6,6 +7,8 @@ import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 import {
@@ -77,11 +80,14 @@ export function VideoAudioSection({
       setDeviceStatus('Device enumeration unavailable in this browser.');
       return;
     }
-    const all = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+    const all = await navigator.mediaDevices.enumerateDevices().catch((error) => {
+      reportCaughtError('enumerate video audio output devices', error);
+      return [];
+    });
     setDevices(all.filter((device) => device.kind === 'audiooutput'));
   }, []);
   useEffect(() => {
-    void refreshDevices();
+    fireAndForget('refresh video audio output devices', refreshDevices());
   }, [refreshDevices]);
 
   const applyDevice = async (deviceId: string) => {

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { formatA1Range, parseA1Range, type SheetRange } from './sheet-a1-range';
 import type {
   SheetHyperlink,
@@ -292,7 +293,12 @@ function listedFromFormula(
       ref: formatA1Range(range),
       source: 'formula',
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse formula hyperlink',
+      error,
+      'an unparseable formula hyperlink is not listed',
+    );
     return null;
   }
 }

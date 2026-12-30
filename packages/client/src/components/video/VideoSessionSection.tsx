@@ -5,6 +5,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type AudioFocusPolicy,
   exportVideoState,
@@ -31,7 +32,12 @@ function loadPrefs(): SessionPrefs {
       sleepMode: raw.sleepMode ?? 'minutes',
       sleepMinutes: typeof raw.sleepMinutes === 'number' ? raw.sleepMinutes : 30,
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read video session settings',
+      error,
+      'unreadable saved session settings read as the defaults',
+    );
     return { focusPolicy: 'pause-others', duckLevel: 0.25, sleepMode: 'minutes', sleepMinutes: 30 };
   }
 }

@@ -1,3 +1,5 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { omitUndefined } from '../omit-undefined';
 import { getActiveRemoteServer, setActiveRemoteServer } from './active-endpoint';
 import { handshakeRemoteServer, type RemoteServerHandshake } from './handshake-remote-server';
@@ -151,7 +153,14 @@ async function defaultFetchSession(entry: RemoteServerEntry): Promise<RemoteSess
   );
   if (response.status === 401 || response.status === 403) return null;
   if (!response.ok) throw new Error(`Session check answered HTTP ${response.status}`);
-  const body: unknown = await response.json().catch(() => null);
+  const body: unknown = await response.json().catch((error) => {
+    ignoreCaughtError(
+      'parse remote session body',
+      error,
+      'a non-JSON session body reads as no signed-in user',
+    );
+    return null;
+  });
   const user = body && typeof body === 'object' ? (body as Record<string, unknown>).user : null;
   if (!user || typeof user !== 'object') return null;
   const record = user as Record<string, unknown>;
@@ -376,7 +385,9 @@ async function runSshBootstrapLeg(
     // A newer attempt owns the session; do not leak this tunnel
     // unless it is the one already serving the active endpoint.
     if (activeTunnel?.serverId !== entry.id) {
-      await runner.stopTunnel(entry.id).catch(() => {});
+      await runner.stopTunnel(entry.id).catch((error) => {
+        reportCaughtError('stop stale remote tunnel', error);
+      });
     }
     return 'stale';
   }
@@ -408,7 +419,9 @@ export async function connectRemoteServer(
   let candidateTunnel: { serverId: string; runner: SshRunner } | null = null;
   const abandonCandidate = async () => {
     if (candidateTunnel && activeTunnel?.serverId !== candidateTunnel.serverId) {
-      await candidateTunnel.runner.stopTunnel(candidateTunnel.serverId).catch(() => {});
+      await candidateTunnel.runner.stopTunnel(candidateTunnel.serverId).catch((error) => {
+        reportCaughtError('stop abandoned remote tunnel', error);
+      });
     }
     candidateTunnel = null;
   };
@@ -463,7 +476,9 @@ export async function connectRemoteServer(
   lastSwitch = { entry, effective, deps, verifiedUsername, version: handshake.version };
   setActiveRemoteServer(effective);
   if (previousTunnel && previousTunnel.serverId !== activeTunnel?.serverId) {
-    await previousTunnel.runner.stopTunnel(previousTunnel.serverId).catch(() => {});
+    await previousTunnel.runner.stopTunnel(previousTunnel.serverId).catch((error) => {
+      reportCaughtError('stop previous remote tunnel', error);
+    });
   }
   if (!user) {
     return setState({
@@ -537,7 +552,10 @@ export function disconnectRemoteServer(): RemoteSessionState {
   lastSwitch = null;
   const tunnel = activeTunnel;
   activeTunnel = null;
-  if (tunnel) void tunnel.runner.stopTunnel(tunnel.serverId).catch(() => {});
+  if (tunnel)
+    void tunnel.runner.stopTunnel(tunnel.serverId).catch((error) => {
+      reportCaughtError('stop remote tunnel on disconnect', error);
+    });
   setActiveRemoteServer(null);
   return setState({ status: 'same-origin' });
 }
@@ -572,7 +590,10 @@ export function resetRemoteSessionForTests(): void {
   lastSwitch = null;
   const tunnel = activeTunnel;
   activeTunnel = null;
-  if (tunnel) void tunnel.runner.stopTunnel(tunnel.serverId).catch(() => {});
+  if (tunnel)
+    void tunnel.runner.stopTunnel(tunnel.serverId).catch((error) => {
+      reportCaughtError('stop remote tunnel on reset', error);
+    });
   setActiveRemoteServer(null);
   setState({ status: 'same-origin' });
 }

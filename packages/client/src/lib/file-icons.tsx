@@ -30,6 +30,7 @@ import {
   siYaml,
   siYarn,
 } from '@/lib/brand-icons';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { monacoLanguageForPath } from '@/lib/github-code';
 import { legibleIconColour } from '@/lib/icon-pack/legible-icon-colour';
 import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';
@@ -165,13 +166,18 @@ function useSetiIcon(name: string | null): SetiIcon | null {
     }
     let live = true;
     setiModule ??= import('seti-icons');
-    void setiModule.then((mod) => {
-      if (!live) return;
-      const found = mod.getIcon(name);
-      setIcon(
-        found?.svg ? { svg: sanitizeSvg(setiSvg(found.svg)), color: setiColor(found.color) } : null,
-      );
-    });
+    fireAndForget(
+      'load file icon theme',
+      setiModule.then((mod) => {
+        if (!live) return;
+        const found = mod.getIcon(name);
+        setIcon(
+          found?.svg
+            ? { svg: sanitizeSvg(setiSvg(found.svg)), color: setiColor(found.color) }
+            : null,
+        );
+      }),
+    );
     return () => {
       live = false;
     };

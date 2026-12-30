@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type DocumentSmartArt,
   normalizeSmartArt,
@@ -31,7 +32,12 @@ export const DocumentSmartArtNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeSmartArt(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document smartart attribute',
+              error,
+              'a malformed SmartArt attribute reads as no graphic',
+            );
             return null;
           }
         },

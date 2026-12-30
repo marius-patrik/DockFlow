@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { DIAGRAM_COMMENT_PREFIX, type DiagramComment } from './diagram-comment';
 import type { VisualModel } from './types';
 
@@ -22,7 +23,13 @@ export function parseDiagramComments(model: VisualModel): DiagramComment[] {
         createdAt: typeof record.createdAt === 'string' ? record.createdAt : '',
         resolved: record.resolved === true,
       });
-    } catch {}
+    } catch (error) {
+      ignoreCaughtError(
+        'parse diagram comment',
+        error,
+        'a malformed comment line is skipped here and stays preserved verbatim in the code',
+      );
+    }
   }
   return comments;
 }

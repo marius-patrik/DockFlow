@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { stripJsonc } from '../keybindings-json/strip-jsonc';
 import type { CodeProfile } from './code-profile-types';
 
@@ -12,7 +13,12 @@ export function codeProfileSettings(profile: CodeProfile): Record<string, unknow
   let parsed: unknown;
   try {
     parsed = JSON.parse(stripJsonc(profile.settings));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse code profile settings',
+      error,
+      'malformed settings text fails closed as null instead of guessing',
+    );
     return null;
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {

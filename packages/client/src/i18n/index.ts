@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { packResourceBundle } from '@/lib/language-pack/format-pack-message';
 import { loadLanguagePacks } from '@/lib/language-pack/language-pack-registry';
 import { resolvePackDirection } from '@/lib/language-pack/resolve-pack-direction';
@@ -55,17 +56,20 @@ const detectedLanguage =
         .find((language) => ['en', 'cs', 'sk'].includes(language))
     : undefined;
 
-void i18n.use(initReactI18next).init({
-  resources: {},
-  lng: detectedLanguage ?? 'en',
-  fallbackLng: 'en',
-  interpolation: {
-    escapeValue: false,
-    // `{{count, number}}` uses i18next's built-in Intl formatter:
-    // count stays numeric for CLDR plural selection while digits
-    // group in the active locale (UX §19).
-  },
-});
+fireAndForget(
+  'initialise i18n in index',
+  i18n.use(initReactI18next).init({
+    resources: {},
+    lng: detectedLanguage ?? 'en',
+    fallbackLng: 'en',
+    interpolation: {
+      escapeValue: false,
+      // `{{count, number}}` uses i18next's built-in Intl formatter:
+      // count stays numeric for CLDR plural selection while digits
+      // group in the active locale (UX §19).
+    },
+  }),
+);
 
 /** Resolves once the detected locale + English fallback are registered. */
 export const i18nReady: Promise<void> = ensureLanguage(detectedLanguage ?? 'en');

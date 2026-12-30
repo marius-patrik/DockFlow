@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '../caught-error/ignore-caught-error';
 import { enablePlugin } from './enable-plugin';
 import type { DockflowPlugin, PluginContext, PluginHandle } from './types';
 
@@ -28,6 +29,7 @@ export async function loadPluginEntry(
   try {
     mod = await load();
   } catch (error) {
+    ignoreCaughtError('load plugin entry', error, 'load failure is returned as a named diagnostic');
     return {
       handle: null,
       error: `entry failed to load: ${error instanceof Error ? error.message : String(error)}`,
@@ -59,7 +61,13 @@ export async function loadPluginEntry(
     new Promise<null>((resolve) => setTimeout(() => resolve(null), 0)),
   ]);
   if (failure !== null) {
-    await handle.dispose().catch(() => undefined);
+    await handle.dispose().catch((error: unknown) => {
+      ignoreCaughtError(
+        'load plugin entry',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
     return {
       handle: null,
       error: `entry failed to activate: ${failure instanceof Error ? failure.message : String(failure)}`,

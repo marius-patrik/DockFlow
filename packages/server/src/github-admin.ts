@@ -1,4 +1,5 @@
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
@@ -138,10 +139,24 @@ export const githubAdminProcedures = {
       ),
       runGithub(() =>
         octokit.paginate(octokit.rest.repos.listInvitations, { ...input, per_page: 100 }),
-      ).catch(() => []),
+      ).catch((error: unknown) => {
+        ignoreCaughtError(
+          'github collaborators in github admin',
+          error,
+          'optional remote data; the fallback renders without it',
+        );
+        return [];
+      }),
       runGithub(() =>
         octokit.paginate(octokit.rest.repos.listTeams, { ...input, per_page: 100 }),
-      ).catch(() => []),
+      ).catch((error: unknown) => {
+        ignoreCaughtError(
+          'github collaborators in github admin',
+          error,
+          'optional remote data; the fallback renders without it',
+        );
+        return [];
+      }),
     ]);
     return {
       collaborators: collaborators.slice(0, 500).map((user) => ({

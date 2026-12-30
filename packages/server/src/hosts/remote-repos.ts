@@ -1,4 +1,5 @@
 import type { HostInfo } from '@dockflow/client/lib/host-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { LocalRepo } from '../active-repo';
 import { remoteExec, remotePathExpr } from './remote-workspace';
 import { shellQuote } from './ssh-args';
@@ -36,7 +37,14 @@ export async function listRemoteRepos(host: HostInfo): Promise<LocalRepo[]> {
       `g=0; [ -e "$n/.git" ] && g=1; printf 'w\\t%s\\t%s\\n' "$g" "$n"; done; ` +
       `if [ -d .dockflow/repos ]; then cd .dockflow/repos; for o in */; do [ -d "$o" ] || continue; ` +
       `for r in "$o"*/; do [ -d "$r" ] || continue; printf 'c\\t1\\t%s\\n' "\${r%/}"; done; done; fi`,
-  ).catch(() => '');
+  ).catch((error: unknown) => {
+    ignoreCaughtError(
+      'list remote repos in remote repos',
+      error,
+      'optional remote data; the fallback renders without it',
+    );
+    return '';
+  });
   const repos: LocalRepo[] = [
     {
       id: 'remote:.',
@@ -76,7 +84,14 @@ export async function remoteRepoExists(host: HostInfo, id: string): Promise<bool
   const out = await remoteExec(
     host,
     `[ -d ${remotePathExpr(host, rel)} ] && echo yes || echo no`,
-  ).catch(() => 'no');
+  ).catch((error: unknown) => {
+    ignoreCaughtError(
+      'remote repo exists in remote repos',
+      error,
+      'optional remote data; the fallback renders without it',
+    );
+    return 'no';
+  });
   return out.trim() === 'yes';
 }
 

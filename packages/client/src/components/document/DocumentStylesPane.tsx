@@ -5,6 +5,7 @@ import { OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { applyStyleSet } from '@/lib/document/style-sets/apply-style-set';
 import { BUILTIN_STYLE_SETS } from '@/lib/document/style-sets/builtin-style-sets';
 import { resetToStyleSet } from '@/lib/document/style-sets/reset-to-style-set';
@@ -724,10 +725,13 @@ export function DocumentStylesPane({
             const file = event.target.files?.[0];
             event.target.value = '';
             if (!file) return;
-            void file.text().then((text) => {
-              const imported = importStylesJson(text);
-              if (imported) onCustomStylesChange(mergeImportedStyles(customStyles, imported));
-            });
+            fireAndForget(
+              'import document styles file',
+              file.text().then((text) => {
+                const imported = importStylesJson(text);
+                if (imported) onCustomStylesChange(mergeImportedStyles(customStyles, imported));
+              }),
+            );
           }}
         />
       </div>

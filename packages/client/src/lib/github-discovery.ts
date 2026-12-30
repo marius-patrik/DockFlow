@@ -5,6 +5,7 @@
  * and pinned-item selection rules. Server + client share these;
  * unit-tested in .dev/tests/unit/github-discovery.test.ts.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export type TrendingWindow = 'day' | 'week' | 'month';
 
@@ -235,7 +236,12 @@ export function parseImportSource(raw: string): ImportSource | null {
   let url: URL;
   try {
     url = new URL(raw.trim());
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse import source',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return null;
   }
   if (url.protocol !== 'https:') return null;

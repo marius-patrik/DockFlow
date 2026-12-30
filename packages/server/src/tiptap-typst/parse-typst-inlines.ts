@@ -6,6 +6,7 @@ import { parseContentControlTypstMarker } from '@dockflow/client/lib/document/co
 import { normalizeStyleId } from '@dockflow/client/lib/document/styles';
 import { normalizeEquation } from '@dockflow/client/lib/document/symbols';
 import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { getActiveCatalogue } from './active-catalogue';
 import { textNode } from './text-node';
 import { unescapeTypst } from './unescape-typst';
@@ -74,7 +75,12 @@ export function parseTypstInlines(input: string): TiptapNode[] {
           if (m[3]) {
             try {
               title = decodeURIComponent(m[3].trim());
-            } catch {
+            } catch (error) {
+              ignoreCaughtError(
+                'push in parse typst inlines',
+                error,
+                'malformed or absent input is an expected validation outcome',
+              );
               title = undefined;
             }
           }

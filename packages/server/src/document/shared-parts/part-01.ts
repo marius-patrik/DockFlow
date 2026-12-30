@@ -26,6 +26,7 @@ import {
   type PageSetup,
   type TiptapNode,
 } from '@dockflow/client/lib/document-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { jsonValueWithinBytes } from '../../bounded-json';
@@ -305,7 +306,14 @@ export const pdfProcedures = t.router({
       try {
         const [pageCount, fields] = await Promise.all([
           pdfPageCount(bytes),
-          listPdfFormFields(bytes).catch(() => []),
+          listPdfFormFields(bytes).catch((error: unknown) => {
+            ignoreCaughtError(
+              'inspect in shared parts',
+              error,
+              'optional status query; the fallback reports unknown',
+            );
+            return [];
+          }),
         ]);
         return { pageCount, fields };
       } catch (error) {

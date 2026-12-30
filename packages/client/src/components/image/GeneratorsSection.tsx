@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -67,7 +68,7 @@ export function GeneratorsSection({ doc }: { doc: Doc }) {
   const onDone = <TResult,>() => ({
     onSuccess: (result: TResult) => {
       setNote(describe(result));
-      void plan.refetch();
+      fireAndForget('refresh image generator plan', plan.refetch());
     },
     onError: (error: { message: string }) => setNote(error.message),
   });

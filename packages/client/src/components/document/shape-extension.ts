@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type DocumentShape,
   normalizeDocumentShape,
@@ -30,7 +31,12 @@ export const DocumentShapeNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeDocumentShape(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document shape attribute',
+              error,
+              'a malformed shape attribute reads as no shape',
+            );
             return null;
           }
         },

@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { OtpSecretConfig } from '../keychain-types';
 import { defaultOtpConfig } from './default-otp-config';
 import { isValidSecret } from './is-valid-secret';
@@ -14,7 +15,12 @@ export function parseOtpInput(input: string, fallbackLabel = ''): OtpSecretConfi
   if (trimmed.toLowerCase().startsWith('otpauth://')) {
     try {
       return parseOtpAuthUri(trimmed);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'parse otpauth uri',
+        error,
+        'a malformed otpauth uri reads as no otp config',
+      );
       return null;
     }
   }

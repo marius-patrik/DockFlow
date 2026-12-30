@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { normalizeRemoteServerRegistry } from './normalize-remote-server-registry';
 import type { RemoteServerRegistry } from './remote-server-types';
 import { seedCurrentOriginServer } from './seed-current-origin-server';
@@ -19,7 +20,12 @@ export interface RemoteServerStorage {
 function defaultStorage(): RemoteServerStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'open remote server storage',
+      error,
+      'private-mode storage refusal leaves the registry in-memory only',
+    );
     return null;
   }
 }
@@ -32,7 +38,12 @@ function emptyRegistry(): RemoteServerRegistry {
 function currentOrigin(): string | null {
   try {
     return typeof location === 'undefined' ? null : location.origin;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read current origin',
+      error,
+      'an unavailable location reads as no current origin',
+    );
     return null;
   }
 }
@@ -67,7 +78,12 @@ export function saveRemoteServerRegistry(
       JSON.stringify(normalizeRemoteServerRegistry(registry)),
     );
     return true;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'save remote server registry',
+      error,
+      'the caller receives false and the registry stays in memory',
+    );
     return false;
   }
 }

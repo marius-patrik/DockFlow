@@ -23,6 +23,8 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   cancelPendingHostKey,
   confirmPendingHostKey,
@@ -164,7 +166,7 @@ export function RemoteServerSwitcher() {
   const chooseEntry = useChooseRemoteServer(commit);
 
   useEffect(() => {
-    void restorePersistedRemoteServer();
+    fireAndForget('restore persisted remote server', restorePersistedRemoteServer());
   }, []);
 
   const choose = async (serverId: string) => {
@@ -272,12 +274,17 @@ export function RemoteServerStartupGate() {
   const [dismissed, setDismissed] = useState(() => {
     try {
       return readScopedMirror(STARTUP_DISMISSED_KEY) === '1';
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read remote server picker dismissal',
+        error,
+        'an unreadable dismissal flag reads as not dismissed',
+      );
       return false;
     }
   });
   useEffect(() => {
-    void restorePersistedRemoteServer();
+    fireAndForget('restore persisted remote server', restorePersistedRemoteServer());
   }, []);
   const needsSelection = shouldAutoOpenServerPicker(
     registry,

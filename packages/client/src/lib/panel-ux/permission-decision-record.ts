@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { type PermissionScope, permissionOptionScope } from './permission-option-scope';
 
 /**
@@ -37,7 +38,12 @@ export function permissionDecisionRecord(input: {
       const text =
         typeof input.rawInput === 'string' ? input.rawInput : JSON.stringify(input.rawInput);
       if (text) rawInput = text.slice(0, RAW_INPUT_MAX_CHARS);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'serialize permission raw input',
+        error,
+        'an unserializable tool input is recorded without its payload',
+      );
       rawInput = undefined;
     }
   }

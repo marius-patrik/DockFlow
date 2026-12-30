@@ -6,6 +6,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { parseFeatureTipState } from '@/lib/feature-tips/parse-feature-tip-state';
 import { pickFeatureTip } from '@/lib/feature-tips/pick-feature-tip';
 import {
@@ -44,7 +45,8 @@ function loadState() {
 function loadUsedApps(): string[] {
   try {
     return parseUsedApps(readScopedMirror(USED_APPS_KEY));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('read used apps', error, 'an unreadable used-apps list reads as empty');
     return [];
   }
 }
@@ -52,7 +54,12 @@ function loadUsedApps(): string[] {
 function loadPersonalisedHidden(): boolean {
   try {
     return readScopedMirror(PERSONALISED_KEY) === 'hidden';
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read personalised start visibility',
+      error,
+      'an unreadable visibility flag reads as shown',
+    );
     return false;
   }
 }

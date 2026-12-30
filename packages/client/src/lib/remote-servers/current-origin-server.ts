@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { RemoteServerEntry, RemoteServerRegistry } from './remote-server-types';
 
 /**
@@ -14,14 +15,24 @@ export function currentOriginServer(
   let normalized: string;
   try {
     normalized = new URL(origin).origin;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse current origin',
+      error,
+      'a malformed origin matches no registered server',
+    );
     return null;
   }
   return (
     registry.servers.find((server) => {
       try {
         return new URL(server.origin).origin === normalized;
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'parse registered server origin',
+          error,
+          'a malformed stored origin never matches the current one',
+        );
         return false;
       }
     }) ?? null

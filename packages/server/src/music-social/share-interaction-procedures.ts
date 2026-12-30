@@ -16,6 +16,7 @@ import {
   type ShareKind,
   shareCardSvg,
 } from '@dockflow/client/lib/music-social';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import sharp from 'sharp';
@@ -196,7 +197,12 @@ export const musicSocialShareInteractionProcedures = {
               .toBuffer();
             artworkDataUri = `data:image/jpeg;base64,${jpeg.toString('base64')}`;
           }
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'share card in share interaction procedures',
+            error,
+            'unreadable media is an expected probe outcome',
+          );
           artworkDataUri = null;
         }
       }

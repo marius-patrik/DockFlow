@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type {
   CadDesign,
   CadDrawing,
@@ -64,7 +65,12 @@ export function drawingBendRows(design: CadDesign): DrawingBendRow[] {
       deductionMm: bend.deduction,
       direction: bend.direction,
     }));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'compute bend table',
+      error,
+      'a design without a sheet-metal flange sketch has an empty bend table',
+    );
     return [];
   }
 }
