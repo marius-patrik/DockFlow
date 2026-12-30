@@ -76,6 +76,18 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
     port = Number(portMatch[2]);
     if (port < 1 || port > 65_535) throw new Error(`Invalid port in hostname "${input}".`);
     if (port === 443) port = null;
+    // Every URL derived from the host is https, so port 80 (the http
+    // default, typically pasted from an http:// link) can never be
+    // right: keeping it would point the sessions/security-log
+    // handoff, device flow and API base at https://host:80, a TLS
+    // handshake against a plain-HTTP port. Refuse it by name instead
+    // of silently stripping it to a different endpoint than entered.
+    if (port === 80) {
+      throw new Error(
+        `GitHub hostname "${input}" uses port 80 (http); GitHub connections are https — ` +
+          'enter the hostname without :80, or with its https port.',
+      );
+    }
   } else if (value.includes(':')) {
     throw new Error(`"${input}" is not a valid hostname.`);
   }
