@@ -235,7 +235,7 @@
 - [x] Polygon: circumscribed, inscribed, edge-defined — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Slot: centre-to-centre, overall, centre-point, 3-point arc slot — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Spline: control-point spline, fit-point spline — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
-- [ ] Spline handles: tangent magnitude/direction drag
+- [ ] Spline handles: tangent magnitude/direction drag — kernel on branch `agent/annie-refill0921-row39r-cad18`: `lib/cad/spline-handles` drag resolution (symmetric/smooth/broken coupling, direction/magnitude locks, angle snap, Catmull-Rom defaults matching fit spline) + `cad.splineHandles.*` auto-MCP + unit tests; canvas drag wiring remains
 - [x] Conic curve (rho control) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Point (construction / reference) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [x] Text in sketch: font, height, bold/italic, alignment (stroke-font profile geometry; TrueType outlines are a font dependency decision) — slice 26, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27

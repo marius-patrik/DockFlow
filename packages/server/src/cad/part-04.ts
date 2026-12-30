@@ -45,6 +45,7 @@ import { cadModifyRouter } from '../cad-modify';
 import { cadPatternRouter } from '../cad-pattern';
 import { cadSketchRouter } from '../cad-sketch';
 import { cadSolidRouter } from '../cad-solid';
+import { cadSplineHandlesRouter } from '../cad-spline-handles';
 import { cadSurfaceRouter } from '../cad-surface';
 import { cadTangentPlaneRouter } from '../cad-tangent-plane';
 import { cadVersioningRouter } from '../cad-versioning';
@@ -256,6 +257,8 @@ export const cadProceduresPart04 = {
   viewport: cadViewportRouter,
   /** Sketch geometry (§3): builders, transforms, health, snaps. */
   sketch: cadSketchRouter,
+  /** Spline tangent handles (§3): magnitude/direction drag, modes. */
+  splineHandles: cadSplineHandlesRouter,
   /** Hole + thread depth (§4): catalogue, resolution, hole plans. */
   holeThread: cadHoleThreadRouter,
   /** Fillet + chamfer dress-up depth (§4): catalogue, resolution. */
