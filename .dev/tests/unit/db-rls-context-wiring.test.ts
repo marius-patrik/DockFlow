@@ -62,6 +62,7 @@ const TENANT_TABLES = [
 const WRITER_AUDIT: Record<string, string> = {
   'agent/agent-seq.ts': 'helper: conversation/message procedures',
   'agent/conversation-procedures.ts': 'procedure: protected/host middleware context',
+  'agent/message-procedures.ts': 'procedure: protected/host middleware context',
   'agent/touch-conversation.ts': 'helper: message procedures',
   'audit-outbox.ts': 'explicit: setRlsContext in writer',
   'backup.ts': 'procedure: protected/host middleware context',
@@ -113,7 +114,8 @@ const WRITER_AUDIT: Record<string, string> = {
   'remote.ts': 'procedure: protected/host middleware context',
   'search-projection.ts': 'helper: search procedure + relay consumer tx',
   'sheet.ts': 'procedure: protected/host middleware context',
-  'trpc.ts': 'procedure: protected/host middleware context',
+  'layouts-router.ts': 'procedure: protected/host middleware context',
+  'upsert-named-layout.ts': 'helper: backup restore procedure context',
   'video-home.ts': 'procedure: protected/host middleware context',
   'video-library.ts': 'procedure: protected/host middleware context',
   'video-metadata.ts': 'procedure: protected/host middleware context',

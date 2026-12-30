@@ -5,6 +5,7 @@
  * Run: bun run .dev/scripts/cad-smoke.ts
  */
 
+import { emptyBoard } from '@dockflow/plugin-pcb/functions/board';
 import {
   accessibleCadTree,
   cadAnnouncement,
@@ -184,7 +185,6 @@ import {
   type CadRecomputeResult,
   defaultCadDesign,
 } from '../../packages/client/src/lib/cad-types';
-import { emptyBoard } from '../../packages/client/src/lib/kicad/board';
 import { cadKernelInstalled, callCadKernel } from '../../packages/server/src/cad-kernel';
 import {
   publishStoryboard,

@@ -58,4 +58,5 @@ export * from './tables/video-bookmarks';
 export * from './tables/video-library-items';
 export * from './tables/video-playlist-items';
 export * from './tables/video-playlists';
+export * from './tables/workspace-settings';
 export * from './workspace-schema';

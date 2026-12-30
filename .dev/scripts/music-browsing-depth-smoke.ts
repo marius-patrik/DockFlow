@@ -10,7 +10,7 @@ import {
   browsingArtistGroups,
   folderTree,
   parseVisibleColumns,
-} from '../../packages/client/src/lib/music-browsing-depth';
+} from '@dockflow/plugin-music/functions/music-browsing-depth';
 import { musicBrowsingDepthProcedures } from '../../packages/server/src/music-browsing-depth';
 
 let failures = 0;

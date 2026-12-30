@@ -3,7 +3,7 @@
 Form follows function. Catalogue search & acquisition section, stacked
 on slice 44 (PR #134, residency depth).
 
-- `packages/client/src/lib/music-acquisition.ts` pure engine: paste-link classification
+- `plugins/music/functions/music-acquisition.ts` pure engine: paste-link classification
   (magnet info-hash, YouTube video/playlist, Jamendo/Internet
   Archive/Audius, direct HTTP audio; junk rejected with reason),
   rights-attestation gate (free providers pass with licence display,

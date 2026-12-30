@@ -1,5 +1,5 @@
+import { editorPreviewModel } from '@dockflow/plugin-code/functions/editor-options/editor-preview-model';
 import { useTranslation } from 'react-i18next';
-import { editorPreviewModel } from '@/lib/editor-options/editor-preview-model';
 import type { SettingsValues } from '@/lib/settings';
 
 /**

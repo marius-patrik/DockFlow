@@ -52,6 +52,7 @@ interface TableInfo {
 const EXPR_COLUMNS = new Map([
   ['user_email_lower_idx', 'lower(email)'],
   ['nodes_live_parent_lower_name_idx', 'lower(name)'],
+  ['layouts_user_name_lower_idx', 'lower(name)'],
 ]);
 
 function tableInfos(): Map<string, TableInfo> {
@@ -120,9 +121,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 83 tables, 53 workspace-carrying', () => {
-    expect(tables.size).toBe(83);
-    expect(workspaceTables.size).toBe(53);
+  test('measured schema shape: 84 tables, 54 workspace-carrying', () => {
+    expect(tables.size).toBe(84);
+    expect(workspaceTables.size).toBe(54);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {
@@ -135,7 +136,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       }
     }
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(93);
+    expect(UNIQUE_INVENTORY).toHaveLength(96);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -171,12 +172,12 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       counts.set(entry.disposition, (counts.get(entry.disposition) ?? 0) + 1);
     }
     expect(Object.fromEntries([...counts].sort())).toEqual({
-      'composite-pk': 7,
+      'composite-pk': 9,
       'global-identity': 48,
-      'owner-pk': 7,
-      'parent-scoped': 16,
+      'owner-pk': 5,
+      'parent-scoped': 18,
       'promote-to-unique': 1,
-      'rekey-workspace': 4,
+      'rekey-workspace': 5,
       'tenant-defining': 2,
       'user-scoped': 8,
     });
@@ -249,6 +250,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'doc_versions',
       'document_states',
       'file_versions',
+      'layouts',
       'media_assets',
       'media_derivatives',
       'music_acquisitions',
@@ -286,10 +288,10 @@ describe('tenant uniques dedupe audit (row 9)', () => {
     }
     expect(Object.fromEntries([...kinds].sort())).toEqual({
       'cross-tenant': 31,
-      'null-workspace': 35,
+      'null-workspace': 36,
       'orphan-reference': 3,
       'parent-mismatch': 2,
-      'unique-collision': 5,
+      'unique-collision': 6,
     });
     const ids = TENANT_AUDIT_CHECKS.map((check) => check.id);
     expect(new Set(ids).size).toBe(ids.length);

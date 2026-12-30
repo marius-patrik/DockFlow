@@ -59,6 +59,9 @@ export const oauthGrants = authSchema.table(
   (table) => [
     index('oauth_grants_user_idx').on(table.userId, table.createdAt),
     index('oauth_grants_workspace_idx').on(table.workspaceId),
+    // Composite parent key (database.md §19 shard-readiness): child
+    // rows (refresh tokens) composite-FK on (workspace_id, grant_id).
+    uniqueIndex('oauth_grants_workspace_id_idx').on(table.workspaceId, table.id),
     index('oauth_grants_client_idx').on(table.clientId),
     check('oauth_grants_workspace_role', sql`${table.workspaceRole} in ('owner','admin','member')`),
     check(
@@ -126,8 +129,8 @@ export const oauthRefreshTokens = authSchema.table(
   },
   (table) => [
     uniqueIndex('oauth_refresh_hash_idx').on(table.tokenHash),
-    index('oauth_refresh_grant_idx').on(table.grantId, table.createdAt),
     index('oauth_refresh_workspace_idx').on(table.workspaceId),
+    index('oauth_refresh_grant_idx').on(table.grantId, table.createdAt),
     check('oauth_refresh_hash_sha256', sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),
     check('oauth_refresh_expiry', sql`${table.expiresAt} > ${table.createdAt}`),
   ],

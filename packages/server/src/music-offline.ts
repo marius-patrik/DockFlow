@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   buildOfflinePlan,
   buildPortablePlaylist,
@@ -13,12 +14,11 @@ import {
   offlineCollections,
   playlistCollection,
   portableExportPaths,
-} from '@dockflow/client/lib/music-offline';
+} from '@dockflow/plugin-music/functions/music-offline';
 import {
   evaluateSmartPlaylist,
   parseSmartPlaylistRules,
-} from '@dockflow/client/lib/music-smart-playlist';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-smart-playlist';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

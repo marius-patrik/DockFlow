@@ -1,10 +1,10 @@
 import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
-import { exportTrackList } from '@dockflow/client/lib/music-library';
+import { exportTrackList } from '@dockflow/plugin-music/functions/music-library';
 import {
   matchPlaylistEntries,
   type ParsedPlaylistFile,
   parsePlaylistFile,
-} from '@dockflow/client/lib/music-playlist-io';
+} from '@dockflow/plugin-music/functions/music-playlist-io';
 import {
   dedupeTrackIds,
   exportPlaylistPls,
@@ -13,11 +13,11 @@ import {
   PLAYLIST_SORT_FIELDS,
   playlistStats,
   sortPlaylistTracks,
-} from '@dockflow/client/lib/music-playlist-tools';
+} from '@dockflow/plugin-music/functions/music-playlist-tools';
 import {
   evaluateSmartPlaylist,
   parseSmartPlaylistRules,
-} from '@dockflow/client/lib/music-smart-playlist';
+} from '@dockflow/plugin-music/functions/music-smart-playlist';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';

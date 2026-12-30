@@ -1,10 +1,15 @@
+import {
+  monaco,
+  registerMonacoClipboard,
+  useMonacoOptions,
+  useMonacoTheme,
+} from '@dockflow/plugin-code/functions/monaco';
 import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
 import Editor from '@monaco-editor/react';
 import { ExpandIcon, LoaderCircleIcon } from 'lucide-animated';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { monaco, registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 
 /**
  * Monaco source editor for Typst / LaTeX / Markdown modes. Typst gets a

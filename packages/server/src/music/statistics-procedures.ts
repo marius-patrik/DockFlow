@@ -3,12 +3,12 @@ import {
   exportTrackList,
   libraryStatistics,
   rankByPlays,
-} from '@dockflow/client/lib/music-library';
+} from '@dockflow/plugin-music/functions/music-library';
 import {
   filterMusicHistory,
   MUSIC_STATS_PERIODS,
   musicListeningStats,
-} from '@dockflow/client/lib/music-stats';
+} from '@dockflow/plugin-music/functions/music-stats';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';

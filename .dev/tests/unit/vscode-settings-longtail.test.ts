@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-editor-settings-options';
+import { resolveEditorSettingsOptions } from '@dockflow/plugin-code/functions/editor-options/resolve-editor-settings-options';
 import { parseYaml } from '@/lib/parse-yaml';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';

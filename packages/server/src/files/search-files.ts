@@ -3,7 +3,7 @@ import { parseRipgrepSearchOutput } from '@dockflow/client/lib/workspace-search/
 import type {
   SearchMatchResult,
   WorkspaceSearchOptions,
-} from '@dockflow/client/lib/workspace-search/search-options';
+} from '@dockflow/lib/workspace-search/search-options';
 import { isEnvFile, isInternalWorkspacePath } from '../workspace-path';
 import { FILENAME_CAP, SEARCH_CAP } from './files-constants';
 import { ripgrepExclusions } from './ripgrep-exclusions';

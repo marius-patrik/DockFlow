@@ -22,7 +22,7 @@ store.
   (constraint track_width (min 0.5mm) (opt 0.8mm)))
 ```
 
-## Engine (`packages/client/src/lib/kicad/custom-rules.ts`, pure)
+## Engine (`plugins/pcb/functions/custom-rules.ts`, pure)
 
 - `parseCustomRules(text)` → `{ version, rules, errors }`. Errors
   carry line/column and never throw: unknown constraint kinds,

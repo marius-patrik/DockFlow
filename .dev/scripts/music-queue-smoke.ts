@@ -10,7 +10,7 @@ import {
   queueDurationMs,
   removeQueueItem,
   shuffleQueue,
-} from '../../packages/client/src/lib/music-queue';
+} from '@dockflow/plugin-music/functions/music-queue';
 
 let failures = 0;
 function check(name: string, condition: boolean) {

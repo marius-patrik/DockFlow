@@ -1,11 +1,11 @@
 import { musicTracks } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   analyzePcm,
   type LoudnessResult,
   parseLoudnormJson,
   type TrackAnalysis,
-} from '@dockflow/client/lib/music-analysis';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-music/functions/music-analysis';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';

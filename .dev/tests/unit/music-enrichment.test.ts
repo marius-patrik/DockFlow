@@ -18,7 +18,7 @@ import {
   releaseVariantKind,
   toggleFollowedArtist,
   trackPopularity,
-} from '../../../packages/client/src/lib/music-enrichment';
+} from '@dockflow/plugin-music/functions/music-enrichment';
 
 function track(partial: Partial<EnrichmentTrack> & { id: number }): EnrichmentTrack {
   return {

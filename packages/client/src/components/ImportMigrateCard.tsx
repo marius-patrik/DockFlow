@@ -1,9 +1,9 @@
+import { fetchAllBrowserBookmarks } from '@dockflow/plugin-browser/functions/browser-bookmarks/fetch-all-browser-bookmarks';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { fetchAllBrowserBookmarks } from '@/lib/browser-bookmarks/fetch-all-browser-bookmarks';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   type ImportedBookmark,

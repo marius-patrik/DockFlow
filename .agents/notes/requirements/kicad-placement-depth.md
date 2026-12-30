@@ -2,7 +2,7 @@
 
 Status: implemented. This file is the module contract code links to; parity state and open clauses live in the owning requirements checklist.
 
-## Model (`packages/client/src/lib/kicad/board.ts`, all optional — old saves parse)
+## Model (`plugins/pcb/functions/board.ts`, all optional — old saves parse)
 
 - `FootprintInstance.fields?: Record<string,string>` — custom
   properties beyond Reference/Value; `dnp`, `excludeFromBom`,
@@ -16,7 +16,7 @@ Status: implemented. This file is the module contract code links to; parity stat
   (member item uuids: footprints/tracks/vias/graphics/zones).
   Round-trip `(group "name" (uuid …) (members uuid …))`.
 
-## Engine (`packages/client/src/lib/kicad/placement-depth.ts`, pure)
+## Engine (`plugins/pcb/functions/placement-depth.ts`, pure)
 
 - `setFootprintProperties(board, uuid, patch)` — reference (unique,
   non-empty), value, fields upsert/remove (null deletes), flag

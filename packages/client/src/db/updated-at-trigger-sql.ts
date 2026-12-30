@@ -55,6 +55,7 @@ export const UPDATED_AT_TABLES = [
   'verification',
   'video_library_items',
   'video_playlists',
+  'workspace_settings',
   'workspaces',
 ] as const;
 

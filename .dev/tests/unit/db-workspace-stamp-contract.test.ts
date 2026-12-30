@@ -32,6 +32,14 @@ import { tsStructure } from '../../scripts/ts-structure';
  */
 
 const root = path.join(import.meta.dir, '..', '..', '..');
+// The HLS segment-blob term joined the storage_bytes recompute with
+// media_assets (0066); historical migrations carry the backfill SQL
+// without it, so verbatim comparisons scope the 3-line term out.
+const stripHlsSegments = (sql: string): string =>
+  sql.replace(
+    /\n {2}\+ coalesce\(\(select sum\(b\.size_bytes\) from media_derivatives md\n {4}cross join lateral jsonb_array_elements\(coalesce\(md\.metadata->'segments', '\[\]'::jsonb\)\) seg\n {4}join blobs b on b\.sha256 = seg->>'sha256' where md\.workspace_id = w\.id\), 0\)/,
+    '',
+  );
 const migration = readFileSync(
   path.join(root, 'packages/server/src/db/migrations/0019_workspace-stamp-contract.sql'),
   'utf8',
@@ -172,7 +180,9 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
           'set search_path = public, pg_temp',
         );
     expect(segments[0]?.body).toBe(preExport(WORKSPACE_OWNER_STAMP_SQL).trim());
-    expect(segments[1]?.body).toBe(preExport(WORKSPACE_OWNER_BACKFILL_SQL).trim());
+    expect(segments[1]?.body).toBe(
+      stripHlsSegments(preExport(WORKSPACE_OWNER_BACKFILL_SQL)).trim(),
+    );
     expect(segments.slice(2).map((segment) => segment.body)).toEqual(
       WORKSPACE_CONTRACT_TABLES.filter(
         ({ table }) => table !== 'db_export_schedules' && table !== 'media_assets',
@@ -192,9 +202,14 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
       "import('../../packages/server/src/db/workspace-backfill-sql')",
       "import('../../packages/server/src/db/workspace-stamp-sql')",
     ]);
-    expect(dbPush.callArgs.filter((arg) => arg.startsWith('pool.query(WORKSPACE_'))).toEqual([
+    expect(
+      dbPush.callArgs.filter((arg) => arg.startsWith('pool.query(') && arg.includes('WORKSPACE_')),
+    ).toEqual([
       'pool.query(WORKSPACE_BACKFILL_SQL)',
+      'pool.query(WORKSPACE_SETTINGS_RLS_SQL)',
       'pool.query(WORKSPACE_STAMP_SQL)',
+      'pool.query(scoped(WORKSPACE_OWNER_BACKFILL_SQL))',
+      'pool.query(scoped(WORKSPACE_OWNER_STAMP_SQL))',
     ]);
     expect(dbPush.stringLiterals.filter((literal) => literal.includes('has_workspace_id'))).toEqual(
       ["and column_name = 'workspace_id') as has_workspace_id"],
@@ -296,9 +311,11 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     expect(flip.split('-- contract:')).toHaveLength(2);
     // 0039 predates outbox_deliveries joining the parent backfill
     // registry (0046); scope that later line out of the verbatim SQL.
-    const preOutbox = WORKSPACE_BACKFILL_SQL.split('\n')
-      .filter((line) => !line.includes('outbox_deliveries') && !line.includes('media_assets'))
-      .join('\n');
+    const preOutbox = stripHlsSegments(
+      WORKSPACE_BACKFILL_SQL.split('\n')
+        .filter((line) => !line.includes('outbox_deliveries') && !line.includes('media_assets'))
+        .join('\n'),
+    );
     expect(flip.split(preOutbox.trim())).toHaveLength(2);
     const contractNames = WORKSPACE_CONTRACT_TABLES.map(({ table }) => table)
       .filter((table) => table !== 'media_assets')
@@ -428,7 +445,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
           continue;
         kept.push(line);
       }
-      return kept.join('\n');
+      return stripHlsSegments(kept.join('\n'));
     };
     // Stamp segment: the parent-stamp function itself gained the
     // parent_found distinction for system-nullable children (0043),
@@ -482,7 +499,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
         )
         .trim();
     expect(segments[3]?.body).toBe(historical(WORKSPACE_STAMP_SQL));
-    expect(segments[4]?.body).toBe(historical(WORKSPACE_BACKFILL_SQL));
+    expect(segments[4]?.body).toBe(stripHlsSegments(historical(WORKSPACE_BACKFILL_SQL)));
   });
 });
 
@@ -637,6 +654,7 @@ describe('workspace_id registry classification (row 49)', () => {
       'tags',
       'workspace_invites',
       'workspace_members',
+      'workspace_settings',
     ];
     // System tables with a nullable workspace_id by design (jobs:
     // system jobs belong to no tenant, FK set-null on erasure;

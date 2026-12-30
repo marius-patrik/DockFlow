@@ -12,6 +12,7 @@ import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   buildSpiceNetlist,
   diagnoseNgspiceLog,
@@ -27,8 +28,7 @@ import {
   searchSpiceModels,
   validateSpiceText,
   waveformCsv,
-} from '@dockflow/client/lib/kicad/spice';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+} from '@dockflow/plugin-pcb/functions/spice';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { hostProcedure, protectedProcedure, t } from './procedure';

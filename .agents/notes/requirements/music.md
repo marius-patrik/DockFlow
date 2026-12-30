@@ -3,7 +3,7 @@
 ## Implemented requirements
 
 Status: partial (PRD §5.19). Panel id `music`, component
-`packages/client/src/panels/MusicPanel.tsx`. Parity 364/492 in
+`plugins/music/components/MusicPanel.tsx`. Parity 364/492 in
 [`music.md`](music.md); full MIDI
 parity is later direction. Parity work is deferred behind the
 client-working freeze.
@@ -599,7 +599,7 @@ discovery and listening history, for anyone.
 - [x] Loudness analysis (LUFS, true peak) for normalisation
 - [x] BPM detection
 - [x] Musical key detection (Camelot notation)
-- [x] Energy/danceability/valence estimation (open models) — heuristic estimator in `packages/client/src/lib/music-analysis.ts` (loudness/brightness/tempo/beat-regularity/mode), no model download
+- [x] Energy/danceability/valence estimation (open models) — heuristic estimator in `plugins/music/functions/music-analysis.ts` (loudness/brightness/tempo/beat-regularity/mode), no model download
 - [x] Waveform peaks generation (overview + detailed)
 - [ ] Fingerprinting for dedupe/identify
 - [ ] Stem separation (vocals/drums/bass/other) for karaoke/remix

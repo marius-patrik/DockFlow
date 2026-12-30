@@ -39,6 +39,7 @@ export const INTERNAL_TABLES = new Set([
   'pdf_annotations',
   'layouts',
   'user_settings',
+  'workspace_settings',
   'conversations',
   'conversation_participants',
   'node_shares',

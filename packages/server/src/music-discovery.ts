@@ -9,7 +9,7 @@ import {
   recommendTracks,
   searchMusicLibrary,
   similarArtists,
-} from '@dockflow/client/lib/music-discovery';
+} from '@dockflow/plugin-music/functions/music-discovery';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { protectedProcedure, requireDb } from './procedure';

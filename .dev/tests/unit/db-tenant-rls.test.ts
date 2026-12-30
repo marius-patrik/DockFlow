@@ -75,11 +75,15 @@ describe('tenant RLS policies (rows 9/47)', () => {
     const calls = poolQueryConstants(push);
     expect(calls.slice(calls.indexOf('APPEND_ONLY_SQL'))).toEqual([
       'APPEND_ONLY_SQL',
+      'LEGACY_NODE_ID_SQL',
       'TENANT_RLS_SQL',
       'AUDIT_OUTBOX_RLS_SQL',
       'SHARE_RLS_SQL',
       'CONVERSATION_PARTICIPANT_BACKFILL_SQL',
       'NODE_SHARING_RLS_SQL',
+      'WORKSPACE_SETTINGS_RLS_SQL',
+      'SEARCH_EMBEDDING_HNSW_SQL',
+      'NODE_COMMENTS_TAGS_RLS_SQL',
       'MEDIA_ASSET_SQL',
       'MEDIA_ASSET_BACKFILL_SQL',
     ]);

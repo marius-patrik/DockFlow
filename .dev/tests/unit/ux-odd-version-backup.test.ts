@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
 import { getTableConfig } from 'drizzle-orm/pg-core';
 import { conversations } from '../../../packages/client/src/db/tables/conversations';
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
-import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '../../../packages/client/src/lib/account-mirror/write-scoped-mirror';
 import { buildBackupExport } from '../../../packages/client/src/lib/backup/build-backup-export';
 import { verifyBackupRestore } from '../../../packages/client/src/lib/backup/verify-backup-restore';
@@ -245,9 +245,13 @@ describe('workspace backup (§12)', () => {
       './procedure:protectedProcedure',
       './procedure:requireDb',
       './procedure:t',
+      './settings-rows/read-user-setting-values:readUserSettingValues',
+      './settings-rows/read-user-settings:readUserSettings',
+      './settings-rows/write-user-settings:writeUserSettings',
+      './upsert-named-layout:upsertNamedLayout',
       '@dockflow/client/db/keychain-schema:keychainItems',
       '@dockflow/client/db/keychain-schema:keychainVaults',
-      '@dockflow/client/db/schema-version:CURRENT_PAYLOAD_SCHEMA_VERSION',
+      '@dockflow/client/db/schema:DEFAULT_LAYOUT_NAME',
       '@dockflow/client/db/schema:agentMessages',
       '@dockflow/client/db/schema:blenderScenes',
       '@dockflow/client/db/schema:cadDesigns',
@@ -257,10 +261,9 @@ describe('workspace backup (§12)', () => {
       '@dockflow/client/db/schema:layouts',
       '@dockflow/client/db/schema:presentations',
       '@dockflow/client/db/schema:sheetWorkbooks',
-      '@dockflow/client/db/schema:userSettings',
+      'drizzle-orm:asc',
       'drizzle-orm:eq',
       'drizzle-orm:inArray',
-      'drizzle-orm:sql',
       'zod:z',
     ]);
     expect(

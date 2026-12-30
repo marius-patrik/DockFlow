@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { fetchAllBrowserBookmarks } from '../../../packages/client/src/lib/browser-bookmarks/fetch-all-browser-bookmarks';
-import type { BrowserBookmark } from '../../../packages/client/src/lib/browser-client';
+import { fetchAllBrowserBookmarks } from '../../../plugins/browser/functions/browser-bookmarks/fetch-all-browser-bookmarks';
+import type { BrowserBookmark } from '../../../plugins/browser/functions/browser-client';
 
 /**
  * Import dedupe walks every bookmarks keyset page (§22):

@@ -15,7 +15,7 @@ import {
   parseCueSheet,
   qualityBadge,
   TRANSCODE_PROFILES,
-} from '../../packages/client/src/lib/music-formats';
+} from '@dockflow/plugin-music/functions/music-formats';
 import { transcodeProfileFile } from '../../packages/server/src/music-formats';
 
 let failures = 0;

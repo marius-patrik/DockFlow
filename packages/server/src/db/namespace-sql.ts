@@ -118,6 +118,7 @@ export const NAMESPACE_TABLES: readonly { table: string; namespace: 'app' | 'aut
     { table: 'video_playlists', namespace: 'app' },
     { table: 'workspace_invites', namespace: 'app' },
     { table: 'workspace_members', namespace: 'app' },
+    { table: 'workspace_settings', namespace: 'app' },
     { table: 'workspaces', namespace: 'app' },
   ];
 

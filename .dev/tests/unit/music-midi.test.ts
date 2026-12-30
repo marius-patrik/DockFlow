@@ -5,7 +5,7 @@ import {
   midiTimeline,
   parseMidiFile,
   renderMidiToPcm,
-} from '../../../packages/client/src/lib/music-midi';
+} from '@dockflow/plugin-music/functions/music-midi';
 
 function vlq(value: number): number[] {
   const bytes = [value & 0x7f];

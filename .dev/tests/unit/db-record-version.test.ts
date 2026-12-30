@@ -75,15 +75,23 @@ describe('version column on settings/layouts/metadata (§10)', () => {
     ]);
   });
   test('writers increment atomically and gate on baseVersion', () => {
-    const settings = tsStructure(read('packages/server/src/settings.ts'));
-    const trpc = tsStructure(read('packages/server/src/trpc.ts'));
-    const backup = tsStructure(read('packages/server/src/backup.ts'));
-    expect(settings.memberChains).toContain('userSettings.version');
-    expect(settings.callArgs).toContain('eq(userSettings.version, input.baseVersion)');
-    expect(trpc.memberChains).toContain('layouts.version');
-    expect(trpc.callArgs).toContain('eq(layouts.version, input.baseVersion)');
-    expect(backup.memberChains).toContain('userSettings.version');
-    expect(backup.memberChains).toContain('layouts.version');
+    // Per-key/named-row writers (§1, migration 0068): the settings
+    // diff write gates on the sentinel aggregate inside the account
+    // lock, the layouts router gates on the named row's version
+    // inside its lock, and backup restore bumps both.
+    const writeSettings = tsStructure(
+      read('packages/server/src/settings-rows/write-user-settings.ts'),
+    );
+    const layoutsRouter = tsStructure(read('packages/server/src/layouts-router.ts'));
+    const upsertLayout = tsStructure(read('packages/server/src/upsert-named-layout.ts'));
+    expect(writeSettings.memberChains).toContain('userSettings.version');
+    expect(writeSettings.callArgs).toContain(
+      'assertRecordVersionCurrent(options.baseVersion, current?.version)',
+    );
+    expect(layoutsRouter.memberChains).toContain('layouts.version');
+    expect(layoutsRouter.memberChains).toContain('input.baseVersion');
+    expect(layoutsRouter.memberChains).toContain('row.version');
+    expect(upsertLayout.memberChains).toContain('layouts.version');
   });
   test('§10 box is ticked with the evidence', () => {
     const line = databaseMd

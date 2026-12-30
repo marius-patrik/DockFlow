@@ -10,7 +10,7 @@ import {
   buildMusicSearchIndex,
   planScan,
   searchMusicIndex,
-} from '../../packages/client/src/lib/music-performance';
+} from '@dockflow/plugin-music/functions/music-performance';
 import { virtualWindow } from '../../packages/client/src/lib/perf/virtual-window';
 
 let failures = 0;

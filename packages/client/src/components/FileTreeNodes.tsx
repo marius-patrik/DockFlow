@@ -1,9 +1,11 @@
 import { ChunkedRows } from '@/components/ChunkedRows';
 import { Button } from '@/components/ui/button';
+
 /**
  * File-tree row nodes: directory (collapsible, compact-folder chains) and nested-file rows. Split from FileTree.tsx.
  */
 
+import { hidesExplorerArrows } from '@dockflow/plugin-code/functions/vscode-format/hides-explorer-arrows';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Star } from 'lucide-react';
@@ -19,7 +21,6 @@ import { fileHoverPreviewLines } from '@/lib/file-tree/file-hover-preview';
 import { createIntentPrefetch } from '@/lib/perf/create-intent-prefetch';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
-import { hidesExplorerArrows } from '@/lib/vscode-format/hides-explorer-arrows';
 import { compactFolderChild } from '@/lib/workbench-options/compact-folder-chain';
 import { isExcludedPath } from '@/lib/workbench-options/match-files-exclude';
 import type { NestedEntry } from '@/lib/workbench-options/nest-file-entries';

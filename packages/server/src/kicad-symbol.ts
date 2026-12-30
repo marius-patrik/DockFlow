@@ -26,7 +26,7 @@ import {
   symbolBounds,
   symbolFromPinList,
   wizardSymbol,
-} from '@dockflow/client/lib/kicad/symbol-editor';
+} from '@dockflow/plugin-pcb/functions/symbol-editor';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

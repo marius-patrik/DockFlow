@@ -4,7 +4,7 @@ import { parseRemoteSearchOutput } from '@dockflow/client/lib/workspace-search/p
 import type {
   SearchMatchResult,
   WorkspaceSearchOptions,
-} from '@dockflow/client/lib/workspace-search/search-options';
+} from '@dockflow/lib/workspace-search/search-options';
 import { TRPCError } from '@trpc/server';
 import {
   decodeFileBuffer,

@@ -6,7 +6,7 @@ import {
   parseCaptions,
   parseVoiceCommand,
   VOICE_COMMAND_EXAMPLES,
-} from '@dockflow/client/lib/music-accessibility';
+} from '@dockflow/plugin-music/functions/music-accessibility';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

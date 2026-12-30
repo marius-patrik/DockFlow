@@ -89,7 +89,12 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
  * Entries need the same justification; this is
  * not a way to skip scoping on tenant data.
  */
-export const GLOBAL_TABLES: readonly string[] = ['blobs', 'oauth_clients'];
+export const GLOBAL_TABLES: readonly string[] = [
+  'blobs',
+  // Dynamically registered OAuth public clients: no owner, no
+  // workspace; grants/codes carry the tenant binding (§22).
+  'oauth_clients',
+];
 
 /** Tables global by design or the shard root: no workspace_id. */
 export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];

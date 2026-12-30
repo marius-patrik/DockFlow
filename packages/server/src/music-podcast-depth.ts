@@ -7,7 +7,7 @@ import {
   retentionPlan,
   searchTranscript,
   speechPlaybackPlan,
-} from '@dockflow/client/lib/music-podcast-depth';
+} from '@dockflow/plugin-music/functions/music-podcast-depth';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

@@ -9,7 +9,7 @@ import {
   relinkSuggestions,
   restorePlan,
   sourceUsage,
-} from '../../../packages/client/src/lib/music-library-health';
+} from '@dockflow/plugin-music/functions/music-library-health';
 
 function track(partial: Partial<HealthTrack> & { id: number }): HealthTrack {
   return {
