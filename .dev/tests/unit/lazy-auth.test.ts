@@ -1,34 +1,46 @@
 import { describe, expect, test } from 'bun:test';
-import { configuredProviders, getAuth, getServerConfig } from '../../../packages/server/src/auth';
+import { configuredProviders } from '../../../packages/server/src/auth';
 
 // Regression: CI has no DATABASE_URL/.env, and smoke tests import the
 // tRPC router (which imports auth) just to enumerate procedures.
 // Importing auth must not throw; only constructing it may. (This file's
 // static import above is itself part of the regression check.)
 describe('lazy auth construction', () => {
+  // Subprocess: the full unit suite shares one process, and an earlier
+  // test file may already have constructed the auth singleton with CI's
+  // DATABASE_URL set — in-process, deleting the env var then cannot
+  // make getAuth() throw again. A fresh process owns the singleton.
   test('getAuth() requires DATABASE_URL, then constructs a stable singleton', () => {
-    const savedUrl = process.env.DATABASE_URL;
-    const savedSecret = process.env.BETTER_AUTH_SECRET;
-    delete process.env.DATABASE_URL;
-    try {
-      expect(configuredProviders.github).toBeBoolean();
-      expect(() => getAuth()).toThrow('DATABASE_URL is required for Better Auth');
-
-      // With a URL present (never connected to here: the pg pool is
-      // lazy), construction succeeds and the singleton is stable.
-      process.env.DATABASE_URL = 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';
-      process.env.BETTER_AUTH_SECRET = 'lazy-auth-test-secret';
-      const auth = getAuth();
-      expect(auth.api).toBeDefined();
-      expect(getAuth()).toBe(auth);
-      expect(getServerConfig()).toBe(getServerConfig());
-    } finally {
-      if (savedUrl === undefined) delete process.env.DATABASE_URL;
-      else process.env.DATABASE_URL = savedUrl;
-      if (savedSecret === undefined) delete process.env.BETTER_AUTH_SECRET;
-      else process.env.BETTER_AUTH_SECRET = savedSecret;
-    }
-  });
+    expect(configuredProviders.github).toBeBoolean();
+    const env: Record<string, string | undefined> = { ...process.env };
+    delete env.DATABASE_URL;
+    delete env.BETTER_AUTH_SECRET;
+    const authPath = `${import.meta.dir}/../../../packages/server/src/auth.ts`;
+    const proc = Bun.spawnSync(
+      [
+        process.execPath,
+        '-e',
+        `const m = await import(${JSON.stringify(authPath)});` +
+          'try { m.getAuth(); console.log("auth ok without url"); }' +
+          'catch (e) { console.log("auth throws:", e.message); }' +
+          // With a URL present (never connected to here: the pg pool is
+          // lazy), construction succeeds and the singleton is stable.
+          "process.env.DATABASE_URL = 'postgres://dockflow:dockflow@127.0.0.1:5432/dockflow';" +
+          "process.env.BETTER_AUTH_SECRET = 'lazy-auth-test-secret';" +
+          'const auth = m.getAuth();' +
+          'console.log("api defined:", auth.api !== undefined);' +
+          'console.log("singleton stable:", m.getAuth() === auth);' +
+          'console.log("config stable:", m.getServerConfig() === m.getServerConfig());',
+      ],
+      { cwd: '/tmp', env },
+    );
+    const out = proc.stdout.toString();
+    expect(proc.exitCode).toBe(0);
+    expect(out).toContain('auth throws: DATABASE_URL is required for Better Auth');
+    expect(out).toContain('api defined: true');
+    expect(out).toContain('singleton stable: true');
+    expect(out).toContain('config stable: true');
+  }, 120_000);
 
   // The actual CI smoke path: a fresh process with no DATABASE_URL (and
   // no .env for Bun to auto-load — cwd is a temp dir) imports the whole

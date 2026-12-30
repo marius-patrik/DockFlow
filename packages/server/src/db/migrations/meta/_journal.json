@@ -225,6 +225,13 @@
       "when": 1798603115958,
       "tag": "0031_mcp-token-workspace-binding",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798607569755,
+      "tag": "0032_db_export_schedules",
+      "breakpoints": true
     }
   ]
 }

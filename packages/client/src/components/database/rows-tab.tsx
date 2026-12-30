@@ -39,7 +39,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
@@ -48,7 +48,6 @@ import { rowsToCsv } from '@/lib/database/rows-to-csv';
 import { formatCount } from '@/lib/number-format/format-count';
 import { exportProgress as exportProgressCalc } from '@/lib/panel-ux/export-progress';
 import { exportScheduleNextRun } from '@/lib/panel-ux/export-schedule-next-run';
-import type { ExportSchedule } from '@/lib/panel-ux/export-schedule-types';
 import {
   formatRowCopy,
   ROW_COPY_FORMATS,
@@ -57,11 +56,8 @@ import {
 import { formatRowsExport, type RowsExportFormat } from '@/lib/panel-ux/format-rows-export';
 import { type GridCellPosition, gridCellTarget } from '@/lib/panel-ux/grid-cell-target';
 import { parseExportSchedules } from '@/lib/panel-ux/parse-export-schedules';
-import { removeExportSchedule } from '@/lib/panel-ux/remove-export-schedule';
-import { resolveScheduledExportRun } from '@/lib/panel-ux/resolve-scheduled-export-run';
 import type { RowFilterCondition } from '@/lib/panel-ux/row-filter-condition';
 import { rowsExportFileName } from '@/lib/panel-ux/rows-export-file-name';
-import { upsertExportSchedule } from '@/lib/panel-ux/upsert-export-schedule';
 import { wholeTableExportFileName } from '@/lib/panel-ux/whole-table-export-file-name';
 import { virtualWindow } from '@/lib/perf/virtual-window';
 import { confirmDestructiveEnabled } from '@/lib/settings';
@@ -185,13 +181,50 @@ export function RowsTab({
     null,
   );
   const exportCancelRef = useRef(false);
-  const [schedules, setSchedules] = useState<ExportSchedule[]>(() =>
-    parseExportSchedules(readScopedMirror('dockflow-db-export-schedules')),
+  // Scheduled exports are server-side (PLAN row 55): schedules live
+  // in Postgres, the server runner executes them whether or not this
+  // table is open, and the latest export downloads from the status
+  // line below. Schedules saved by the previous local-only runner
+  // migrate to the server once, then the local mirror is cleared.
+  const schedulesQuery = useQuery(trpc.db.exportSchedules.queryOptions());
+  const schedules = schedulesQuery.data ?? [];
+  const invalidateSchedules = useCallback(() => {
+    void queryClient.invalidateQueries({ queryKey: trpc.db.exportSchedules.queryKey() });
+  }, [queryClient, trpc]);
+  const { mutate: setScheduleMutate, mutateAsync: setScheduleAsync } = useMutation(
+    trpc.db.setExportSchedule.mutationOptions({
+      onSuccess: invalidateSchedules,
+      onError: (error) =>
+        toast.add({ title: i18n.t('panelUx.exportScheduleFailed'), description: error.message }),
+    }),
   );
-  const persistSchedules = useCallback((next: ExportSchedule[]) => {
-    setSchedules(next);
-    writeScopedMirror('dockflow-db-export-schedules', JSON.stringify(next));
-  }, []);
+  const { mutate: removeScheduleMutate } = useMutation(
+    trpc.db.removeExportSchedule.mutationOptions({
+      onSuccess: invalidateSchedules,
+      onError: (error) =>
+        toast.add({ title: i18n.t('panelUx.exportScheduleFailed'), description: error.message }),
+    }),
+  );
+  const localSchedulesMigratedRef = useRef(false);
+  useEffect(() => {
+    if (localSchedulesMigratedRef.current || !schedulesQuery.isSuccess) return;
+    localSchedulesMigratedRef.current = true;
+    const local = parseExportSchedules(readScopedMirror('dockflow-db-export-schedules'));
+    if (local.length === 0) return;
+    void (async () => {
+      for (const schedule of local) {
+        await setScheduleAsync({
+          connectionId: schedule.connectionId,
+          schema: schedule.schema,
+          table: schedule.table,
+          format: schedule.format,
+          intervalHours: schedule.intervalHours as 1 | 24 | 168,
+        }).catch(() => undefined);
+      }
+      removeScopedMirror('dockflow-db-export-schedules');
+      invalidateSchedules();
+    })();
+  }, [invalidateSchedules, schedulesQuery.isSuccess, setScheduleAsync]);
   const setConfirm = useCallback((next: ConfirmState | null) => {
     if (next && !confirmDestructiveEnabled()) next.run();
     else setConfirmState(next);
@@ -463,47 +496,6 @@ export function RowsTab({
       schedule.table === table &&
       schedule.format === 'csv',
   );
-
-  // Scheduled export runner: checked on open and every 30 s while this
-  // table is open; a due schedule exports the whole unfiltered table
-  // and records the run, collapsing missed intervals into one run.
-  const exportWholeRef = useRef(exportWholeTable);
-  exportWholeRef.current = exportWholeTable;
-  const scheduleAttemptRef = useRef(0);
-  const scheduleRunningRef = useRef(false);
-  useEffect(() => {
-    if (!currentSchedule) return;
-    let cancelled = false;
-    const check = async () => {
-      const decision = resolveScheduledExportRun({
-        schedule: currentSchedule,
-        now: Date.now(),
-        attemptedNextRun: scheduleAttemptRef.current,
-        running: scheduleRunningRef.current,
-      });
-      if (cancelled || decision !== 'run') return;
-      scheduleAttemptRef.current = exportScheduleNextRun(currentSchedule);
-      scheduleRunningRef.current = true;
-      const ok = await exportWholeRef.current('csv', true);
-      scheduleRunningRef.current = false;
-      if (ok && !cancelled) {
-        persistSchedules(
-          upsertExportSchedule(schedules, { ...currentSchedule, lastRunAt: Date.now() }),
-        );
-      } else if (!ok) {
-        // A failed scheduled export retries on the next check instead
-        // of being skipped until the table is reopened.
-        scheduleAttemptRef.current = 0;
-      }
-    };
-    fireAndForget('check scheduled database exports', check());
-    const timer = setInterval(() => void check(), 30_000);
-    return () => {
-      cancelled = true;
-      clearInterval(timer);
-    };
-    // schedules identity changes after a run, which re-arms the timer.
-  }, [currentSchedule, schedules, persistSchedules]);
 
   const columns = useMemo<LegacyColumnDef<Row>[]>(
     () => [
@@ -981,7 +973,7 @@ export function RowsTab({
             disabledReason: exportProgress ? 'Export already running' : 'Table is empty',
             onSelect: () => void exportWholeTable('json'),
           },
-          ...([1, 24, 24 * 7] as const).map((intervalHours) => ({
+          ...([1, 24, 168] as const).map((intervalHours) => ({
             id: `db.export-schedule-${intervalHours}`,
             label: i18n.t(
               intervalHours === 1
@@ -992,17 +984,7 @@ export function RowsTab({
             ),
             checked: currentSchedule?.intervalHours === intervalHours,
             onSelect: () =>
-              persistSchedules(
-                upsertExportSchedule(schedules, {
-                  connectionId,
-                  schema,
-                  table,
-                  format: 'csv',
-                  intervalHours,
-                  createdAt: currentSchedule?.createdAt ?? Date.now(),
-                  lastRunAt: currentSchedule?.lastRunAt ?? null,
-                }),
-              ),
+              setScheduleMutate({ connectionId, schema, table, format: 'csv', intervalHours }),
           })),
           ...(currentSchedule
             ? [
@@ -1010,14 +992,7 @@ export function RowsTab({
                   id: 'db.export-schedule-stop',
                   label: i18n.t('panelUx.exportScheduleStop'),
                   onSelect: () =>
-                    persistSchedules(
-                      removeExportSchedule(schedules, {
-                        connectionId,
-                        schema,
-                        table,
-                        format: 'csv',
-                      }),
-                    ),
+                    removeScheduleMutate({ connectionId, schema, table, format: 'csv' }),
                 },
               ]
             : []),
@@ -1145,11 +1120,49 @@ export function RowsTab({
           </Button>
         </div>
       ) : currentSchedule ? (
-        <p className="px-2 pb-1 text-xs text-muted-foreground">
-          {i18n.t('panelUx.exportScheduleActive', {
-            when: new Date(exportScheduleNextRun(currentSchedule)).toLocaleString(i18n.language),
-          })}
-        </p>
+        <div className="flex flex-wrap items-center gap-2 px-2 pb-1 text-xs text-muted-foreground">
+          <span>
+            {i18n.t('panelUx.exportScheduleActive', {
+              when: new Date(exportScheduleNextRun(currentSchedule)).toLocaleString(i18n.language),
+            })}
+          </span>
+          {currentSchedule.lastStatus === 'error' && currentSchedule.lastError ? (
+            <span className="text-destructive">
+              {i18n.t('panelUx.exportScheduleLastFailed', { error: currentSchedule.lastError })}
+            </span>
+          ) : null}
+          {currentSchedule.hasDownload ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 px-1.5 text-xs"
+              onClick={() => {
+                void (async () => {
+                  try {
+                    const download = await queryClient.fetchQuery(
+                      trpc.db.exportScheduleDownload.queryOptions({ id: currentSchedule.id }),
+                    );
+                    const url = URL.createObjectURL(
+                      new Blob([download.content], { type: download.contentType }),
+                    );
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = download.fileName;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                  } catch (error) {
+                    toast.add({
+                      title: i18n.t('panelUx.exportScheduleFailed'),
+                      description: error instanceof Error ? error.message : String(error),
+                    });
+                  }
+                })();
+              }}
+            >
+              {i18n.t('panelUx.exportScheduleDownload')}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
 
       {filterOpen ? (

@@ -17,6 +17,8 @@ import { nearestPinSnap, normalizePcbPreferences } from '@/lib/kicad/customisati
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import type { EditableFootprint } from '@/lib/kicad/footprint-editor';
 import { instantiateTemplate, templateById } from '@/lib/kicad/project-templates';
+import { readZoneRefillPolicy } from '@/lib/kicad/read-zone-refill-policy';
+import { refillZonesForHook } from '@/lib/kicad/refill-zones-for-hook';
 import type { LabelShape, Schematic } from '@/lib/kicad/schematic';
 import {
   compileNets,
@@ -418,12 +420,31 @@ export function useKicadPanelState() {
 
   const trpc = useTRPC();
   const archiveProject = useMutation(trpc.kicad.project.archive.mutationOptions());
+  const refillZones = useMutation(trpc.kicad.zones.refill.mutationOptions());
   const downloadArchive = useCallback(async () => {
+    // Refill-on-save hook: the archived board carries fresh zone fill
+    // when the policy asks; a refill failure aborts the save.
+    let saveBoard = board;
+    try {
+      const result = await refillZonesForHook(board, 'save', readZoneRefillPolicy(), (input) =>
+        refillZones.mutateAsync({ board: input as never }),
+      );
+      saveBoard = result.board;
+      if (result.refilled) {
+        setBoard(result.board);
+        setAnnouncement(`${result.reports.length} zone layer(s) refilled before save`);
+      }
+    } catch (error) {
+      setAnnouncement(
+        `Save aborted: zone refill failed (${error instanceof Error ? error.message : 'unknown error'})`,
+      );
+      return;
+    }
     const files = instantiateTemplate(templateById('blank'), 'dockflow').map((file) =>
       file.path.endsWith('.kicad_sch')
         ? { ...file, text: serializeSchematic(schematic) }
         : file.path.endsWith('.kicad_pcb')
-          ? { ...file, text: serializeBoard(board) }
+          ? { ...file, text: serializeBoard(saveBoard) }
           : file,
     );
     const result = await archiveProject.mutateAsync({ name: 'dockflow', files });
@@ -434,7 +455,7 @@ export function useKicadPanelState() {
     anchor.download = result.filename;
     anchor.click();
     URL.revokeObjectURL(url);
-  }, [archiveProject, board, schematic]);
+  }, [archiveProject, board, refillZones, schematic]);
 
   // --- Slice 19 (§13): command catalogue, keybindings, announcements ---
   const downloadText = useCallback((filename: string, content: string, type = 'text/plain') => {

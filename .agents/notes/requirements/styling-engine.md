@@ -891,7 +891,16 @@ parameter values. Every row must be a Dockflow parameter:
   budget: signed-out shell + every built-in profile seeded via
   profileState, reviewed reference images in
   `.dev/tests/visual/shell-<profile>.png`, `--surface` filter; profile ids
-  pinned to resourcepack manifests by unit test)
+  pinned to resourcepack manifests by unit test). A seeded capture
+  waits for the applied-profile stamp (`applySettings` stamps
+  `data-active-profile` + `data-profile-applied` on `<html>`, the
+  latter from `profileStackApplied`: every enabled stack layer's
+  document loaded) naming the seeded profile before screenshotting,
+  and fails plainly on timeout — a profile still rendering the
+  pre-load default look is never captured as that profile.
+  `applySettings` re-resolves as soon as the active stack's own
+  documents load (`ensureStackProfiles`), then again after the
+  all-built-ins pass; load failures surface via `fireAndForget`
 - [x] Geometry assertions: junction spacing equal, dock offset =
   setting, rail pitch = button + spacing, all profiles
   (`.dev/scripts/geometry-probe-headless.ts` in verify's headless section:

@@ -4,11 +4,7 @@
  */
 export {
   decodeExr,
-  type ExrChannel,
   type ExrCompression,
-  type ExrImage,
-  type ExrPixelType,
-  type ExrWriteOptions,
   encodeExr,
   encodeExrRgba,
   floatToHalf,
@@ -17,5 +13,4 @@ export {
 export {
   decodeRadianceHdr,
   encodeRadianceHdr,
-  type RadianceImage,
 } from './image-radiance-hdr';

@@ -62,8 +62,8 @@ describe('feature reachability (UX §2)', () => {
       }),
     );
     expect(featureReachabilityOrphans(entries)).toEqual([]);
-    expect(entries.length).toBe(468);
-    expect(new Set(entries.map((entry) => entry.id)).size).toBe(468);
+    expect(entries.length).toBe(472);
+    expect(new Set(entries.map((entry) => entry.id)).size).toBe(472);
   });
 
   test('setting reset explains itself when already at the default', () => {

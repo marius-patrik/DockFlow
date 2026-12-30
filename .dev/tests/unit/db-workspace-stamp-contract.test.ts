@@ -400,6 +400,10 @@ describe('workspace_id registry classification (row 49)', () => {
     // Parent-derived children (row 9 expand) backfill from their parent.
     for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) classified.set(table, false);
     for (const table of alreadyNotNull) classified.set(table, true);
+    // Optional-binding tables: workspace_id is a nullable restriction
+    // the owner chose (mcp_tokens null = account-wide token), never a
+    // tenant stamp — backfilling it would silently bind every token.
+    for (const table of ['mcp_tokens']) classified.set(table, false);
 
     const seen = new Map<string, boolean>();
     for (const value of Object.values(schema)) {

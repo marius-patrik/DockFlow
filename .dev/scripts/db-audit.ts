@@ -112,7 +112,6 @@ export const LEGACY_NON_WORKSPACE_TABLES: readonly string[] = [
   'keychain_items',
   'keychain_shares',
   'keychain_vaults',
-  'mcp_tokens',
   'music_blocks',
   'music_follows',
   'music_reports',

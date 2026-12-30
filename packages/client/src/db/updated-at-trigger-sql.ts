@@ -20,6 +20,7 @@ export const UPDATED_AT_TABLES = [
   'clipboard_items',
   'conversations',
   'db_connections',
+  'db_export_schedules',
   'diagrams',
   'document_states',
   'github_connections',

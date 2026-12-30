@@ -117,6 +117,28 @@ export interface AdjustmentParams {
   selectiveRelative?: boolean | undefined;
   shadowAmount?: number | undefined;
   highlightAmount?: number | undefined;
+  /** Shadows/Highlights (amounts 0..1, tone 0..100, radius px). */
+  shadowTone?: number | undefined;
+  highlightTone?: number | undefined;
+  shadowRadius?: number | undefined;
+  highlightRadius?: number | undefined;
+  colourCorrection?: number | undefined;
+  midtoneContrast?: number | undefined;
+  blackClip?: number | undefined;
+  whiteClip?: number | undefined;
+  /** HDR Toning method + local-adaptation controls (0..100 unless noted). */
+  hdrMethod?:
+    | 'exposure-gamma'
+    | 'highlight-compression'
+    | 'equalize-histogram'
+    | 'local-adaptation'
+    | 'curve'
+    | undefined;
+  hdrRadius?: number | undefined;
+  hdrStrength?: number | undefined;
+  hdrDetail?: number | undefined;
+  hdrShadow?: number | undefined;
+  hdrHighlight?: number | undefined;
   matchMean?: number[] | undefined;
   matchStd?: number[] | undefined;
   replaceFrom?: { r: number; g: number; b: number } | undefined;
@@ -285,6 +307,12 @@ export interface ImageLayer {
   /** Screen-reader description (slice 14, §25). */
   altText?: string | null | undefined;
   rawSourcePngBase64?: string | undefined;
+  /**
+   * Complete-in-ACR HDR layer: Camera Raw develop re-renders from
+   * the float radiance master (`floatTiffBase64`) instead of the
+   * 8-bit source PNG, so HDR headroom survives every re-edit.
+   */
+  rawFloatSource?: boolean | undefined;
   rawSettings?: RawSettings | undefined;
   rawMasks?: RawMask[] | undefined;
   groupId?: string | null | undefined;
