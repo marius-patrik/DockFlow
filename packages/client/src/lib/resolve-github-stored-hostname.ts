@@ -14,9 +14,7 @@ import { normalizeGithubHostname } from './github-enterprise';
  * through the same validation as every other GitHub URL, so
  * loopback/private/junk values throw for the caller to refuse.
  */
-export function resolveGithubStoredHostname(
-  hostname: string | null | undefined,
-): string | null {
+export function resolveGithubStoredHostname(hostname: string | null | undefined): string | null {
   if (!hostname?.trim()) return null;
   return normalizeGithubHostname(hostname);
 }
