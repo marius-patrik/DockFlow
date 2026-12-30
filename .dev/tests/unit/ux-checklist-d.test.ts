@@ -1,10 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { describeSessionDevice } from '../../../packages/client/src/lib/auth-form/describe-session-device';
+import { hasUnseenWhatsNew } from '../../../packages/client/src/lib/help/has-unseen-whats-new';
 import { LATEST_WHATS_NEW_DATE } from '../../../packages/client/src/lib/help/latest-whats-new-date';
-import {
-  hasUnseenWhatsNew,
-  unseenWhatsNewSinceDate,
-} from '../../../packages/client/src/lib/help/unseen-whats-new';
+import { unseenWhatsNewSinceDate } from '../../../packages/client/src/lib/help/unseen-whats-new-since-date';
 import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
 import { advanceChordCapture } from '../../../packages/client/src/lib/keybinding-conflict/advance-chord-capture';
 import { compareLocaleText } from '../../../packages/client/src/lib/locale-text/compare-locale-text';

@@ -1,9 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { APP_VERSION } from '../../../packages/client/src/lib/help/app-version';
-import {
-  buildDiagnosticsBundle,
-  redactDiagnosticsText,
-} from '../../../packages/client/src/lib/help/diagnostics-bundle';
+import { buildDiagnosticsBundle } from '../../../packages/client/src/lib/help/build-diagnostics-bundle';
+import { redactDiagnosticsText } from '../../../packages/client/src/lib/help/redact-diagnostics-text';
 import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
 
 describe('diagnostics bundle', () => {

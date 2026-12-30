@@ -32,12 +32,12 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@dockflow/lib/components/ui/select';
-import { Slider } from '@dockflow/lib/components/ui/slider';
-import {
-  formatProbeValue,
-  summariseMeasurements,
-} from '@dockflow/lib/geometry-probe/summarise-measurements';
+} from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
+import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
+import { applyShellLayout } from '@/lib/apply-shell-layout';
+import { formatProbeValue } from '@/lib/geometry-probe/format-probe-value';
+import { summariseMeasurements } from '@/lib/geometry-probe/summarise-measurements';
 import {
   matchesSearch,
   SHELL_STYLE_DESCRIPTORS,

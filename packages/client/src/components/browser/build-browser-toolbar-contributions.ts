@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { Dispatch, SetStateAction } from 'react';
-import { BrowserIcons, toolbarIcon } from '@/components/browser/icons';
+import { BrowserIcons } from '@/components/browser/icons';
+import { toolbarIcon } from '@/components/browser/toolbar-icon';
 import { displayUrl, siteIdentity } from '@/lib/browser-url';
 import { writeClipboardText } from '@/lib/clipboard';
 import type { ToolbarContributions } from '@/lib/toolbar';

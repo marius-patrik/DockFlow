@@ -28,7 +28,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { pasteModeLabel } from '@/components/slide/SlideClipboardPane';
+import { pasteModeLabel } from '@/components/slide/paste-mode-label';
 import { toast } from '@/components/ui/toast';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {

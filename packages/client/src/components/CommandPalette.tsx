@@ -30,7 +30,7 @@ import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { FileTypeIcon } from '@/lib/file-icons';

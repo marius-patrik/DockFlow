@@ -4,7 +4,7 @@ import { CodeBlock } from '@/components/hairline/code-block';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { openFileInEditor } from '@/lib/layout';
-import { openPanel } from '@/lib/layout/panels';
+import { openPanel } from '@/lib/layout/open-panel';
 import { splitMarkdownBlocks } from '@/lib/markdown/split-markdown-blocks';
 import { codeBlockRunCommand } from '@/lib/panel-ux/code-block-run-command';
 import { codeBlockScratchPaths } from '@/lib/panel-ux/code-block-scratch-paths';

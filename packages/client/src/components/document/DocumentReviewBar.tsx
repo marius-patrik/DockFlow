@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { compareDocuments } from '@/lib/document/compare-documents';
 import { detectProofingLanguage } from '@/lib/document/detect-proofing-language';
 import { extractMentions } from '@/lib/document/extract-mentions';

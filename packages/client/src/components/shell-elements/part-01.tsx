@@ -64,12 +64,10 @@ import {
 } from '@/lib/clipboard';
 import { ctxAttrs } from '@/lib/context-target';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
+import { hasUnseenWhatsNew } from '@/lib/help/has-unseen-whats-new';
 import { LATEST_WHATS_NEW_DATE } from '@/lib/help/latest-whats-new-date';
-import {
-  hasUnseenWhatsNew,
-  loadWhatsNewSeenDate,
-  WHATS_NEW_SEEN_KEY,
-} from '@/lib/help/unseen-whats-new';
+import { loadWhatsNewSeenDate } from '@/lib/help/load-whats-new-seen-date';
+import { WHATS_NEW_SEEN_KEY } from '@/lib/help/unseen-whats-new';
 import { whatsNewBadgeAfterHelpOpen } from '@/lib/help/whats-new-badge-after-help-open';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {

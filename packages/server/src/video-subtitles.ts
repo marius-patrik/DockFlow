@@ -21,15 +21,13 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { downloadOpenSubtitles } from './opensubtitles/download-opensubtitles';
+import { legacyOpenSubtitlesFile } from './opensubtitles/legacy-open-subtitles-file';
 import {
   OpenSubtitlesAccountRequiredError,
   OpenSubtitlesNotConfiguredError,
   OpenSubtitlesProviderError,
 } from './opensubtitles/provider-request';
-import {
-  legacyOpenSubtitlesFile,
-  readOpenSubtitlesUserCredentials,
-} from './opensubtitles/read-opensubtitles-credentials';
+import { readOpenSubtitlesUserCredentials } from './opensubtitles/read-open-subtitles-user-credentials';
 import { resolveOpenSubtitlesCredentials } from './opensubtitles/resolve-opensubtitles-credentials';
 import { searchOpenSubtitles } from './opensubtitles/search-opensubtitles';
 import { storeOpenSubtitlesCredentials } from './opensubtitles/store-opensubtitles-credentials';

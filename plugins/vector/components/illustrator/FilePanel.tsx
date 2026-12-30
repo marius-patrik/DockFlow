@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { addVersion } from '@/lib/illustrator/add-version';
 import { applyDocumentSetup } from '@/lib/illustrator/apply-document-setup';
 import { bestClipboardFormat } from '@/lib/illustrator/best-clipboard-format';

@@ -56,24 +56,60 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getDiagramHost } from '../diagram-host/get-diagram-host';
-import { DiagramLoading } from '../flow/DiagramLoading';
-import { DiagramCommentsDialog } from '../flow/diagram-comments-dialog';
-import type { DiagramItem } from '../flow/diagram-item';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { blankDiagram } from '@/components/flow/blank-diagram';
+import { DiagramLoading } from '@/components/flow/DiagramLoading';
+import { DiagramCommentsDialog } from '@/components/flow/diagram-comments-dialog';
+import type { DiagramItem } from '@/components/flow/diagram-item';
+import { DiagramTemplateGallery } from '@/components/flow/diagram-template-gallery';
+import { isUntouchedBlank } from '@/components/flow/is-untouched-blank';
+import { isUntouchedSample } from '@/components/flow/is-untouched-sample';
+import { loadDiagramMode } from '@/components/flow/load-diagram-mode';
+import { loadLocalDiagrams } from '@/components/flow/load-local-diagrams';
+import { newDiagramKey } from '@/components/flow/new-diagram-key';
+import { renderDiagramSvg } from '@/components/flow/render-diagram-svg';
+import { saveLocalDiagrams } from '@/components/flow/save-local-diagrams';
+import { storeDiagramMode } from '@/components/flow/store-diagram-mode';
+import { useDiagramExport } from '@/components/flow/use-diagram-export';
+import { useFlowContributions } from '@/components/flow/use-flow-contributions';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import {
-  blankDiagram,
-  isUntouchedBlank,
-  isUntouchedSample,
-  loadLocalDiagrams,
-  newDiagramKey,
-  saveLocalDiagrams,
-} from '../flow/diagram-storage';
-import { DiagramTemplateGallery } from '../flow/diagram-template-gallery';
-import { loadDiagramMode } from '../flow/load-diagram-mode';
-import { renderDiagramSvg } from '../flow/render-diagram-svg';
-import { storeDiagramMode } from '../flow/store-diagram-mode';
-import { useDiagramExport } from '../flow/use-diagram-export';
-import { useFlowContributions } from '../flow/use-flow-contributions';
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
+import { toast } from '@/components/ui/toast';
+import { VersionHistoryDialog } from '@/components/version-history-dialog';
+import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import {
+  applyDiagramStylePreset,
+  type DiagramComment,
+  generateMermaid,
+  parseDiagramComments,
+  parseMermaid,
+  removeDiagramComment,
+  upsertDiagramComment,
+  type VisualModel,
+} from '@/lib/diagram-model';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
+import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
+import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
+import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
+import { nextSaveState, type SaveState } from '@/lib/save-state/next-save-state';
+import { useSetting } from '@/lib/settings';
+import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { recordVersion } from '@/lib/version-history/version-history-store';
+import { useAppStore } from '@/store/app-store';
 
 export function FlowPanel() {
   const { t } = useTranslation();

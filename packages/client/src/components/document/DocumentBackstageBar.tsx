@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { addDocumentVersion } from '@/lib/document/add-document-version';
 import {
   BACKSTAGE_TEMPLATES,

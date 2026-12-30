@@ -2,7 +2,7 @@ import { CloudOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { staleDataInfo } from '@/lib/panel-states/stale-data-info';
 
 /**

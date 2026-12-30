@@ -18,7 +18,7 @@ import {
   reviewEventInput,
   teamSlugInput,
 } from './github-inputs';
-import { mapUser } from './github-mappers';
+import { mapUser } from './map-user';
 import { runGithub } from './run-github';
 
 export const githubReviewProcedures = {

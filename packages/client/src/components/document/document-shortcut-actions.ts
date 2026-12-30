@@ -9,7 +9,7 @@ import { insertPageBreak } from '@/components/document/DocumentInsertBar';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { adjacentBrowseTarget } from '@/lib/document/adjacent-browse-target';
 import { browseTargets } from '@/lib/document/browse-targets';
 import { growFontSize } from '@/lib/document/grow-font-size';

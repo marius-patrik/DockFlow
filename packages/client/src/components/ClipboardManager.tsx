@@ -35,7 +35,7 @@ import {
   useClipboardHistory,
   useClipboardManagerOpen,
 } from '@/lib/clipboard';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 
 /**

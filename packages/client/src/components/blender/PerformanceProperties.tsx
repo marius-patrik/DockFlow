@@ -7,7 +7,7 @@ import { normalizePerformance } from '@/lib/blender/normalize-performance';
 import type { PerformanceOperatorInput } from '@/lib/blender/performance-operators';
 import { performanceReadout } from '@/lib/blender/performance-readout';
 import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 
 /** Performance section (slice 39, §21): scene statistics, frame
  * budget, simplify/streaming/renderer/collaboration controls, job

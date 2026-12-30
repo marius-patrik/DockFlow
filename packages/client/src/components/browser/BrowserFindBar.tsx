@@ -1,6 +1,7 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
+import { BrowserIconButton } from '@/components/browser/browser-icon-button';
+import { BrowserIcons } from '@/components/browser/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { sendBrowserCommand } from '@/lib/browser-bridge';

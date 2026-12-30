@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { formatRelativeTime } from '@/lib/date-time/format-relative-time';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { useSetting } from '@/lib/settings';
 
 /**

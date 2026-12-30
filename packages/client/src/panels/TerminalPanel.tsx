@@ -31,8 +31,8 @@ import { notifyBackgroundTask } from '@/lib/background-notifications/notify-back
 import { openBrowserTab } from '@/lib/browser-engine';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { closeSocketQuietly } from '@/lib/close-socket-quietly';
+import { openTerminalSession } from '@/lib/layout/open-terminal-session';
 import type { PanelId } from '@/lib/layout/panel-ids';
-import { openTerminalSession } from '@/lib/layout/panels';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { terminalFindMatches } from '@/lib/panel-ux/terminal-find-matches';
 import { terminalLinkRanges } from '@/lib/panel-ux/terminal-link-ranges';

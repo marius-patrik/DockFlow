@@ -1,17 +1,17 @@
 import { ImagePlus } from 'lucide-react';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { SlideCanvas } from '@/components/slide/SlideCanvas';
-import { SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
-import { saveEditingPrefs } from '@/components/slide/SlideEditingSection';
 import { IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
 import { SlidePanelBanners } from '@/components/slide/SlidePanelBanners';
 import { SlideThumbnail } from '@/components/slide/SlideThumbnail';
+import { saveEditingPrefs } from '@/components/slide/save-editing-prefs';
+import { SlideClipboardPane } from '@/components/slide/slide-clipboard-pane';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { captureFormat, moveSlides } from '@/lib/slide-clipboard';
 import {
   autoCorrectText,

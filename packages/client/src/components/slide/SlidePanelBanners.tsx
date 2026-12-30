@@ -1,4 +1,4 @@
-import { pasteModeLabel } from '@/components/slide/SlideClipboardPane';
+import { pasteModeLabel } from '@/components/slide/paste-mode-label';
 import { Button } from '@/components/ui/button';
 import { PASTE_MODES, type PasteMode, type SlideClipboardPayload } from '@/lib/slide-clipboard';
 import type { SlideDeck } from '@/lib/slide-model';

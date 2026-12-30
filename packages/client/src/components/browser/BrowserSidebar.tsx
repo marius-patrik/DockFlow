@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
+import { BrowserIconButton } from '@/components/browser/browser-icon-button';
+import { BrowserIcons } from '@/components/browser/icons';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';

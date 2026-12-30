@@ -6,10 +6,7 @@ import { SlideCommentsTextSection } from '@/components/slide/SlideCommentsTextSe
 import { SlideDesignSection } from '@/components/slide/SlideDesignSection';
 import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
 import { type DrawState, SlideDrawSection } from '@/components/slide/SlideDrawSection';
-import {
-  type SlideEditingPrefs,
-  SlideEditingSection,
-} from '@/components/slide/SlideEditingSection';
+import type { SlideEditingPrefs } from '@/components/slide/SlideEditingSection';
 import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
 import { SlideIllustrationsSection } from '@/components/slide/SlideIllustrationsSection';
@@ -22,6 +19,7 @@ import { SlideReviewSection } from '@/components/slide/SlideReviewSection';
 import { SlideShowSection } from '@/components/slide/SlideShowSection';
 import { SlideTransitionsSection } from '@/components/slide/SlideTransitionsSection';
 import { SlideViewSection } from '@/components/slide/SlideViewSection';
+import { SlideEditingSection } from '@/components/slide/slide-editing-section';
 import type { SlideTextMatch } from '@/lib/slide-editing';
 import { CHART_TYPES } from '@/lib/slide-illustrations';
 import { SLIDE_LAYOUTS } from '@/lib/slide-layouts';

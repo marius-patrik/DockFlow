@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
+import { BrowserIconButton } from '@/components/browser/browser-icon-button';
+import { BrowserIcons } from '@/components/browser/icons';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 

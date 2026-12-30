@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { siGithub } from '@/lib/brand-icons';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { BrandIcon } from '@/lib/file-icons';
 import { canMoveRouteHistory } from '@/lib/github-shell';
 import type { GitHubTab } from './GitHubBrowser/use-github-browser';

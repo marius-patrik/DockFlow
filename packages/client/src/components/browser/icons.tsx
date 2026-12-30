@@ -31,17 +31,6 @@ import {
 } from 'lucide-animated';
 import type { ComponentType, ReactNode } from 'react';
 import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-
-/**
- * All Browser panel icons are lucide-animated via the shared
- * packages/client/src/components/AnimatedIcon.tsx wrapper (parent-button/row hover
- * trigger, sizing, reduced-motion + appearance.animateIcons). No static
- * lucide-react icons: star -> Bookmark/BookmarkCheck, trash -> X/Ban,
- * zoom -> Search + label, code -> FolderCode, devtools -> Terminal,
- * globe -> Earth/Compass.
- */
 
 export type BrowserIcon = ComponentType<IconProps>;
 
@@ -80,14 +69,7 @@ export const BrowserIcons = {
   loading: animatedIcon(LoaderCircleIcon, 'BrowserLoading'),
 } satisfies Record<string, BrowserIcon>;
 
-/** Adapt a wrapped animated icon to the toolbar contribution icon shape. */
-export function toolbarIcon(Icon: BrowserIcon): ComponentType<{ className?: string }> {
-  return function ToolbarAnimatedIcon({ className }: { className?: string }) {
-    return <Icon className="size-4" {...(className !== undefined ? { className } : {})} />;
-  };
-}
-
-interface BrowserIconButtonProps {
+export interface BrowserIconButtonProps {
   icon: BrowserIcon;
   label: string;
   onClick?: () => void;
@@ -95,31 +77,4 @@ interface BrowserIconButtonProps {
   active?: boolean;
   className?: string;
   children?: ReactNode;
-}
-
-/** Icon button; the AnimatedIcon wrapper animates on button hover/focus. */
-export function BrowserIconButton({
-  icon: Icon,
-  label,
-  onClick,
-  disabled,
-  active,
-  className,
-  children,
-}: BrowserIconButtonProps) {
-  return (
-    <Tip content={label}>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        aria-label={label}
-        disabled={disabled}
-        onClick={onClick}
-        className={`size-7 shrink-0 ${active ? 'bg-(--shell-accent) text-(--shell-accent-foreground)' : ''} ${className ?? ''}`}
-      >
-        <Icon className="size-4" />
-        {children}
-      </Button>
-    </Tip>
-  );
 }

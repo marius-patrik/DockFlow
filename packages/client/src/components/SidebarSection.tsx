@@ -51,7 +51,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { TestingView } from '@/components/vscode/TestingView';
 import { useSession } from '@/lib/auth-client';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
 import { useKeyCommand } from '@/lib/keybindings';

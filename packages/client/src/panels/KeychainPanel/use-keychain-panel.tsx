@@ -12,8 +12,7 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import {
   createVault,
   decryptItemPayload,

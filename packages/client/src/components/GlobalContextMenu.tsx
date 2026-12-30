@@ -12,20 +12,16 @@ import {
 } from 'lucide-react';
 import { Fragment, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { LayoutGrid } from '@/components/AnimatedIcon';
+import { buildAppActions } from '@/components/context-menu/build-app-actions';
+import { buildClipboardActions } from '@/components/context-menu/build-clipboard-actions';
+import { buildFindInFilesActions } from '@/components/context-menu/build-find-in-files-actions';
+import { buildLayoutActions } from '@/components/context-menu/build-layout-actions';
+import { buildViewActions } from '@/components/context-menu/build-view-actions';
 import { buildBuiltinTargetActions } from '@/components/context-menu/builtin-target-actions';
-import {
-  buildClipboardActions,
-  runClipboardAction,
-} from '@/components/context-menu/clipboard-actions';
 import { contextSubmenu } from '@/components/context-menu/context-submenu';
 import { buildCustomActions } from '@/components/context-menu/custom-actions';
 import type { MenuState } from '@/components/context-menu/menu-state';
-import {
-  buildAppActions,
-  buildFindInFilesActions,
-  buildLayoutActions,
-  buildViewActions,
-} from '@/components/context-menu/scoped-action-lists';
+import { runClipboardAction } from '@/components/context-menu/run-clipboard-action';
 import { buildShellElementActions } from '@/components/context-menu/shell-element-actions';
 import { buildWindowActions } from '@/components/context-menu/window-actions';
 import { ToolbarDropdownItems } from '@/components/toolbar-items';

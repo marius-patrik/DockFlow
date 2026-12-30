@@ -6,10 +6,12 @@ import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-erro
 import { z } from 'zod';
 import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
-import { githubClient, tryGithubClient } from './github-client';
+import { githubClient } from './github-client';
 import { bodyInput, ownerRepoInput, pageInput } from './github-inputs';
-import { mapLabels, mapUser } from './github-mappers';
+import { mapLabels } from './map-labels';
+import { mapUser } from './map-user';
 import { runGithub } from './run-github';
+import { tryGithubClient } from './try-github-client';
 
 export const githubPullProcedures = {
   githubPullRequests: protectedProcedure

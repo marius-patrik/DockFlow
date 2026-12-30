@@ -1,6 +1,6 @@
 import { toast } from '@/components/ui/toast';
+import { openPanel } from '@/lib/layout/open-panel';
 import type { PanelId } from '@/lib/layout/panel-ids';
-import { openPanel } from '@/lib/layout/panels';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/background-notification-settings';
 import { useAppStore } from '@/store/app-store';
 import {

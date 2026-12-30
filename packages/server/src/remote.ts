@@ -24,14 +24,13 @@ import { z } from 'zod';
 import { decryptPassword } from './db-drivers/decrypt-password';
 import { encryptPassword } from './db-drivers/encrypt-password';
 import { hostProcedure, requireDb, t } from './procedure';
+import { daemonInfo } from './tailscale/daemon-info';
+import { findTailscaleBinary } from './tailscale/find-tailscale-binary';
 import { installManagedTailscale } from './tailscale/install';
-import { findTailscaleBinary, tailscaleUserDir } from './tailscale/paths';
-import {
-  daemonInfo,
-  runTailscaleCli,
-  startTailscaleLogin,
-  stopManagedTailscaleDaemons,
-} from './tailscale/run-cli';
+import { runTailscaleCli } from './tailscale/run-tailscale-cli';
+import { startTailscaleLogin } from './tailscale/start-tailscale-login';
+import { stopManagedTailscaleDaemons } from './tailscale/stop-managed-tailscale-daemons';
+import { tailscaleUserDir } from './tailscale/tailscale-user-dir';
 
 /**
  * Remote: managed Tailscale client + peer→SSH-host bridge

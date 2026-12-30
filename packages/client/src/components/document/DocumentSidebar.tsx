@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { handleRovingKeyDown } from '@/lib/accessibility/handle-roving-key-down';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import type { DocumentComment, PageSetup } from '@/lib/document';
 import { headerFooterConfig } from '@/lib/document/header-footer-config';
 import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';

@@ -27,12 +27,10 @@ import {
   splitCue,
   validateCues,
 } from '@/lib/video-subtitles';
-import {
-  downloadTextFile,
-  subtitleProviderStatusText,
-  subtitleTrackLabel,
-  type VideoSubtitlesSectionProps,
-} from './video-subtitles-helpers';
+import { downloadTextFile } from './download-text-file';
+import { subtitleProviderStatusText } from './subtitle-provider-status-text';
+import { subtitleTrackLabel } from './subtitle-track-label';
+import type { VideoSubtitlesSectionProps } from './video-subtitles-helpers';
 
 /** Video subtitles sidebar section (parity §7); playback state stays panel-owned. */
 export function VideoSubtitlesSection({

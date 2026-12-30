@@ -3,10 +3,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { loadEditingPrefs } from '@/components/slide/load-editing-prefs';
 import { loadLocalSlideDeck } from '@/components/slide/load-local-slide-deck';
 import { persistSlideDeck } from '@/components/slide/persist-slide-deck';
 import { type DrawState, IDLE_DRAW } from '@/components/slide/SlideDrawSection';
-import { loadEditingPrefs, type SlideEditingPrefs } from '@/components/slide/SlideEditingSection';
+import type { SlideEditingPrefs } from '@/components/slide/SlideEditingSection';
 import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';

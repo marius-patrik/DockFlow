@@ -21,7 +21,7 @@ import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agen
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useContextBus } from '@/lib/context-bus';
-import { openPanel } from '@/lib/layout/panels';
+import { openPanel } from '@/lib/layout/open-panel';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/background-notification-settings';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';

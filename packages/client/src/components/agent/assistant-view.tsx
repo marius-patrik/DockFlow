@@ -17,7 +17,7 @@ import { toast } from '@/components/ui/toast';
 import { resolveAgentNotification } from '@/lib/agent-notifications/resolve-agent-notification';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useContextBus } from '@/lib/context-bus';
-import { openPanel } from '@/lib/layout/panels';
+import { openPanel } from '@/lib/layout/open-panel';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/background-notification-settings';
 import { quoteMessage } from '@/lib/panel-ux/quote-message';
 import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';

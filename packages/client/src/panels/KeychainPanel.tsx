@@ -33,8 +33,8 @@ import {
 } from '@/components/ui/empty';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ctxAttrs } from '@/lib/context-target';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
+import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { vaultHealth } from '@/lib/keychain-guidance/vault-health';
 import type { LoginPayload, VaultItemRecord } from '@/lib/keychain-types';
 import type { KeychainCategory } from '@/lib/keychain-vault';

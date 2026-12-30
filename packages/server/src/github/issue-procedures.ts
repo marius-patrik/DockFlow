@@ -5,7 +5,8 @@ import { fetchCommentMinimizedStates } from '../github-minimized-states';
 import { protectedProcedure } from '../procedure';
 import { githubClient } from './github-client';
 import { bodyInput, ownerInput, ownerRepoInput, pageInput } from './github-inputs';
-import { mapLabels, mapUser } from './github-mappers';
+import { mapLabels } from './map-labels';
+import { mapUser } from './map-user';
 import { runGithub } from './run-github';
 
 export const githubIssueProcedures = {
