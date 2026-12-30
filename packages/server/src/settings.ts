@@ -37,6 +37,7 @@ import { planInputBox } from '@dockflow/client/lib/vscode-input-box';
 import { planProgress } from '@dockflow/client/lib/vscode-extension-progress';
 import { planExtensionCommands } from '@dockflow/client/lib/vscode-extension-commands';
 import { planExtensionMenus } from '@dockflow/client/lib/vscode-extension-menus';
+import { planExtensionSnippets } from '@dockflow/client/lib/vscode-extension-snippets';
 import { auditLightModernSurfaces } from '@dockflow/client/lib/vscode-light-modern-suite';
 import { planMarketplaceTrustSurface } from '@dockflow/client/lib/vscode-marketplace-trust';
 import { planOutputChannelSurface } from '@dockflow/client/lib/vscode-output-channels';
@@ -266,32 +267,28 @@ export const settingsRouter = t.router({
     .input(z.object({ vars: z.record(z.string().max(200), z.string().max(200)) }))
     .mutation(({ input }) => auditLightModernSurfaces(input.vars)),
   /**
-   * VS Code extension menus (parity §14, PLAN row 49): parse
-   * contributes.menus/submenus, resolve the requested locations
-   * in one context, and project commandPalette visibility.
-   * Pure computation; no menu renders and nothing is persisted.
+   * VS Code extension snippets (parity §14, PLAN row 49): parse
+   * contributes.snippets plus the supplied snippet files, resolve
+   * what applies to a language, and optionally expand one prefix.
+   * Pure computation; nothing is inserted or persisted.
    */
-  extensionsMenus: protectedProcedure
+  extensionsSnippets: protectedProcedure
     .input(
       z.object({
         extensions: z
           .array(
             z.object({
               extensionId: z.string().max(300),
-              menus: z.record(z.string().max(300), z.array(z.unknown()).max(10000)).optional(),
-              submenus: z.array(z.unknown()).max(1000).optional(),
+              snippets: z.unknown().optional(),
+              files: z.record(z.string().max(500), z.unknown()).optional(),
             }),
           )
           .max(1000),
-        resolve: z.array(z.string().max(300)).max(100).optional(),
-        context: z
-          .record(
-            z.string().max(200),
-            z.union([z.string().max(2000), z.number(), z.boolean(), z.array(z.string().max(500))]),
-          )
-          .optional(),
-        altPressed: z.boolean().optional(),
+        language: z.string().max(100),
+        prefixQuery: z.string().max(200).optional(),
+        expandPrefix: z.string().max(200).optional(),
+        variables: z.record(z.string().max(100), z.string().max(10000)).optional(),
       }),
     )
-    .mutation(({ input }) => planExtensionMenus(input)),
+    .mutation(({ input }) => planExtensionSnippets(input)),
 });
