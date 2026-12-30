@@ -23,6 +23,8 @@
  * normalise to lowercase.
  */
 
+import { omitUndefined } from './omit-undefined';
+
 export type ExtensionDetailTab = 'details' | 'contributions' | 'changelog' | 'dependencies';
 
 export type ExtensionDetailActionKind =
@@ -489,7 +491,7 @@ function validateHeaderStats(
     }
   }
 
-  return { links, rating, installCount };
+  return omitUndefined({ links, rating, installCount });
 }
 
 /** Build the canonical detail-page model for one extension. */

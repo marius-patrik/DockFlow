@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
   applyDiagnosticOperations,
+  type DiagnosticIssueCode,
   normalizeDiagnostic,
   normalizeDiagnosticUri,
   parseDiagnosticCollections,
@@ -47,7 +48,7 @@ describe('diagnostic normalisation', () => {
   });
 
   test('core-field failures refuse the diagnostic by name', () => {
-    const cases: [unknown, string][] = [
+    const cases: [unknown, DiagnosticIssueCode][] = [
       ['junk', 'invalid-diagnostic'],
       [{ range: { ...range, endCharacter: 0 }, message: 'm' }, 'invalid-range'],
       [{ range: { ...range, startLine: -1 }, message: 'm' }, 'invalid-range'],

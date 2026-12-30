@@ -31,6 +31,8 @@
  * Unknown fields/bookmarks and malformed rules are named issues,
  * never silent blanks. Pure: prompt UI and ribbon wiring remain.
  */
+
+import { omitUndefined } from '../omit-undefined';
 import {
   addressBlock,
   greetingLine,
@@ -232,14 +234,14 @@ export function parseMailingRule(body: string): ParsedRule {
       if (!parts[0]) return { kind: 'unknown', raw };
       const once = parts.some((p) => fold(p) === 'once');
       const args = parts.filter((p) => fold(p) !== 'once');
-      return {
-        kind: 'ask',
+      return omitUndefined({
+        kind: 'ask' as const,
         raw,
         ...(args[0] !== undefined ? { bookmark: args[0] } : {}),
         prompt: args[1] ?? '',
         ...(args[2] !== undefined ? { defaultValue: args[2] } : {}),
         once,
-      };
+      });
     }
     case 'fillin': {
       const parts = tokenize(rest);
@@ -399,7 +401,7 @@ function resolveAnswer(
       ? state.answers(prompt, bookmark)
       : ((bookmark ? state.answers?.[bookmark] : undefined) ?? state.answers?.[prompt]);
   const answer = supplied ?? defaultValue ?? '';
-  const source =
+  const source: PromptEvent['source'] =
     supplied !== undefined ? 'answer' : defaultValue !== undefined ? 'default' : 'missing';
   if (source === 'missing') issue(state, 'missing-answer', prompt || bookmark || kind);
   state.prompts.push({

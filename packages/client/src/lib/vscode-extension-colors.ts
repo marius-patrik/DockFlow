@@ -25,6 +25,8 @@
  * which keeps the first registration.
  */
 
+import { omitUndefined } from './omit-undefined';
+
 export const MAX_COLOR_EXTENSIONS = 1_000;
 export const MAX_COLORS_PER_EXTENSION = 1_000;
 export const MAX_COLOR_ID_CHARS = 200;
@@ -418,11 +420,10 @@ export function planExtensionColors(input: {
   const kind = EXTENSION_COLOR_THEME_KINDS.includes(input.kind as ExtensionColorThemeKind)
     ? (input.kind as ExtensionColorThemeKind)
     : 'dark';
-  const resolved = resolveExtensionColors(registry, {
-    kind,
-    themeName: input.themeName,
-    customizations: input.customizations,
-  });
+  const resolved = resolveExtensionColors(
+    registry,
+    omitUndefined({ kind, themeName: input.themeName, customizations: input.customizations }),
+  );
   return {
     registry,
     colors: resolved.colors,

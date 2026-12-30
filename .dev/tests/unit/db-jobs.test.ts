@@ -427,7 +427,7 @@ describe('upload derivative plan and producers', () => {
     for (const [index, segment] of segments.entries()) {
       expect(playlist).toContain(segment.name);
       expect(segment.sha256).toMatch(/^[0-9a-f]{64}$/);
-      expect(segment.sizeBytes).toBe(produced.extraBlobs?.[index]?.bytes.byteLength);
+      expect(segment.sizeBytes).toBe(produced.extraBlobs?.[index]?.bytes.byteLength ?? -1);
       expect(produced.extraBlobs?.[index]?.contentType).toBe('video/mp2t');
     }
     await expect(

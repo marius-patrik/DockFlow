@@ -105,7 +105,10 @@ export interface ColorCustomizationsInput {
   customizations: unknown;
 }
 
-function scopeMatches(name: string, input: { themeId: string; themeLabel?: string }): boolean {
+function scopeMatches(
+  name: string,
+  input: { themeId: string; themeLabel?: string | undefined },
+): boolean {
   return name === input.themeId || (input.themeLabel !== undefined && name === input.themeLabel);
 }
 

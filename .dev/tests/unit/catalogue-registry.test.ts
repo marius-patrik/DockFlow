@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { panelCatalogueIds } from '../../../packages/client/src/lib/discoverability/panel-catalogue-ids';
-import { PANEL_IDS } from '../../../packages/lib/src/panel-ids';
+import { PANEL_IDS, type PanelId } from '../../../packages/lib/src/panel-ids';
 import { THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
 import { buildToolRegistry } from '../../../packages/server/src/mcp/build-tool-registry';
 import { PANEL_CATALOGUE } from '../../../packages/server/src/mcp/panel-catalogue';
@@ -17,7 +17,7 @@ import { tsStructure } from '../../scripts/ts-structure';
  */
 const root = path.resolve(import.meta.dir, '../../..');
 
-const EXPECTED_PANEL_IDS = [
+const EXPECTED_PANEL_IDS: PanelId[] = [
   'files',
   'git',
   'github',
