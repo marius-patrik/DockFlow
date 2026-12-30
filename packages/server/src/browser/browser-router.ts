@@ -7,6 +7,8 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { browserDownloadsKeysetPage } from '../browser-downloads-keyset-page';
+import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { downloadToWorkspace } from './download-to-workspace';
 
@@ -224,16 +226,54 @@ export const browserRouter = t.router({
   }),
 
   downloads: t.router({
-    list: protectedProcedure.query(async ({ ctx }) => {
-      const db = requireDb();
-      const rows = await db
-        .select()
-        .from(browserDownloads)
-        .where(eq(browserDownloads.userId, ctx.session.user.id))
-        .orderBy(desc(browserDownloads.createdAt), desc(browserDownloads.id))
-        .limit(200);
-      return rows.map(downloadRow);
-    }),
+    list: protectedProcedure
+      .input(
+        z
+          .object({
+            cursor: z.string().min(1).max(512).optional(),
+            limit: z.number().int().min(1).max(200).optional(),
+          })
+          .optional(),
+      )
+      .query(async ({ ctx, input }) => {
+        // Keyset pagination on (created_at, id) desc (database.md
+        // §22): no OFFSET, so concurrent downloads cannot shift a
+        // page. Malformed cursors fail closed.
+        const limit = input?.limit ?? 200;
+        let cursor: ReturnType<typeof decodeKeysetCursor> | null = null;
+        if (input?.cursor) {
+          try {
+            cursor = decodeKeysetCursor(input.cursor);
+          } catch {
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+          }
+          if (!Number.isInteger(Number(cursor.id))) {
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+          }
+        }
+        const db = requireDb();
+        const rows = await db
+          .select()
+          .from(browserDownloads)
+          .where(
+            and(
+              eq(browserDownloads.userId, ctx.session.user.id),
+              cursor
+                ? or(
+                    lt(browserDownloads.createdAt, new Date(cursor.createdAt)),
+                    and(
+                      eq(browserDownloads.createdAt, new Date(cursor.createdAt)),
+                      lt(browserDownloads.id, Number(cursor.id)),
+                    ),
+                  )
+                : undefined,
+            ),
+          )
+          .orderBy(desc(browserDownloads.createdAt), desc(browserDownloads.id))
+          .limit(limit + 1);
+        const page = browserDownloadsKeysetPage(rows, limit);
+        return { items: page.items.map(downloadRow), nextCursor: page.nextCursor };
+      }),
     create: protectedProcedure
       .input(
         z.object({
