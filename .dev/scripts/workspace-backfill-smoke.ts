@@ -32,6 +32,7 @@ import {
   WORKSPACE_BACKFILL_SQL,
   WORKSPACE_BACKFILL_TABLES,
   WORKSPACE_CONTRACT_TABLES,
+  WORKSPACE_PARENT_BACKFILL_TABLES,
 } from '../../packages/server/src/db/workspace-backfill-sql';
 import { WORKSPACE_STAMP_SQL } from '../../packages/server/src/db/workspace-stamp-sql';
 
@@ -114,6 +115,15 @@ try {
       `create table ${table} (
          id bigint generated always as identity primary key,
          ${ownerColumn} text ${table === 'audit_events' || table === 'outbox_events' ? '' : 'not null'},
+         workspace_id uuid references workspaces(id))`,
+    );
+  }
+  for (const { table, parentColumn, fallbackOwnerColumn } of WORKSPACE_PARENT_BACKFILL_TABLES) {
+    await query(
+      `create table ${table} (
+         id bigint generated always as identity primary key,
+         ${parentColumn} bigint,
+         ${fallbackOwnerColumn ? `${fallbackOwnerColumn} text,` : ''}
          workspace_id uuid references workspaces(id))`,
     );
   }
