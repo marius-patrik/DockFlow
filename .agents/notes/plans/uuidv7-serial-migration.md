@@ -1,8 +1,11 @@
 # Serial PK → UUIDv7 migration (issue #305)
+# Serial PK → UUIDv7 migration (PLAN row 20, issue #305)
 
 State: legacy serial PKs tracked by `bun .dev/scripts/db-audit.ts`
 (allowlist shrinks only); current counts live in PLAN. New tables use
 `uuidv7PrimaryKey()` (`packages/client/src/db/uuidv7.ts`).
+(allowlist shrinks only); current counts live in PLAN row 20. New tables use `uuidv7PrimaryKey()`
+(`packages/client/src/db/uuidv7.ts`).
 
 ## Mechanism (expand–contract, per table)
 
@@ -61,3 +64,5 @@ children's FK columns have uuid counterparts:
 
 The db-audit ratchet count in PLAN updates as contracts land; it
 stays 33 until the first contract removes a table.
+Each table is one expand slice + one contract slice; the db-audit
+ratchet count in PLAN row 20 updates as contracts land.

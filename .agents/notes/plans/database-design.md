@@ -1,7 +1,6 @@
 # Database design contract
 
-Status: governing contract; DB wiring is PLAN BACKLOG (rows 2-53)
-after TODO clears. Binding summary:
+Status: governing contract; DB wiring is PLAN TODO rows 3-13, 20, 22-23. Binding summary:
 `.agents/AGENTS.md` § Database design. This file is the
 full contract every schema change builds against. Source: deep research
 2026-12-27 (PostgreSQL + Drizzle + Bun/TypeScript for a multi-user

@@ -38,27 +38,35 @@ directory.
 ## Live plans (PLAN rows)
 
 Row numbers are PLAN positions at the last index update
-(2026-12-30, 126 plans retained); PLAN is canonical when
-they move. Every other retained plan is a governing contract or a
-module contract code or requirements link to (complete index
-below); implemented slice plans whose behaviour the requirements
-checklists and master plans carry inline are removed, with
-references stripped in the same change.
+(2026-12-30, 126 plans retained, PLAN rows 1-94); PLAN is
+canonical when they move. Every other retained plan is a
+governing contract, a future plan requirements link to
+(`github-without-gh-cli.md`, `vscode-theme-format.md`,
+`vscode-format-extended.md` — no dedicated PLAN row at this
+update), or a module contract code or requirements link to
+(complete index below); implemented slice plans whose behaviour
+the requirements checklists and master plans carry inline are
+removed, with references stripped in the same change. Audit
+2026-12-30 (row 21): no retained plan is both implemented and
+unreferenced — every plan except the three future plans above
+and `uuidv7-serial-migration.md` (PLAN row 20) is linked from
+code, requirements, PRD, AGENTS, or PLAN, so further retirement
+is conversion of code-linked module contracts to requirements
+(with code-link updates), not deletion.
 
 | Plan | PLAN rows |
 | --- | --- |
-| [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | 22, 52 |
-| [autonomy.md](autonomy.md) | 30 |
-| [cordis-plugin-system.md](cordis-plugin-system.md) | 3, 5, 33 |
-| [custom-links.md](custom-links.md) | 48, 103 |
-| [game-dev.md](game-dev.md) | 110-117 |
-| [github-without-gh-cli.md](github-without-gh-cli.md) | 4 |
-| [language-pack-format.md](language-pack-format.md) | 45 |
-| [multipackage-workspace.md](multipackage-workspace.md) | 33 |
-| [museic-signing-renewal.md](museic-signing-renewal.md) | 49 |
-| [project-management.md](project-management.md) | 109 |
-| [update-and-version-switching.md](update-and-version-switching.md) | 96 |
-| [vscode-format-extended.md](vscode-format-extended.md) | 26 |
+| [anyone-ssh-and-invites.md](anyone-ssh-and-invites.md) | 30 |
+| [autonomy.md](autonomy.md) | 17 |
+| [cordis-plugin-system.md](cordis-plugin-system.md) | 18 |
+| [custom-links.md](custom-links.md) | 26, 80 |
+| [game-dev.md](game-dev.md) | 87-94 |
+| [language-pack-format.md](language-pack-format.md) | 24 |
+| [multipackage-workspace.md](multipackage-workspace.md) | 18 |
+| [museic-signing-renewal.md](museic-signing-renewal.md) | 27 |
+| [project-management.md](project-management.md) | 86 |
+| [update-and-version-switching.md](update-and-version-switching.md) | 73 |
+| [uuidv7-serial-migration.md](uuidv7-serial-migration.md) | 20 |
 
 ## Governing entry points
 
