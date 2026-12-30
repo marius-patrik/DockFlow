@@ -1,9 +1,9 @@
+import { breachWarningVerdict } from '@dockflow/plugin-keychain/functions/keychain-guidance/breach-warning';
+import { shouldCheckBreach } from '@dockflow/plugin-keychain/functions/keychain-guidance/should-check-breach';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { breachWarningVerdict } from '@/lib/keychain-guidance/breach-warning';
-import { shouldCheckBreach } from '@/lib/keychain-guidance/should-check-breach';
 
 /**
  * Breach warning inside the item editor (TODO row 65): debounced check of

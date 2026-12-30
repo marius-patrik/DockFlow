@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { nextDiagramSelection } from '@dockflow/plugin-diagram/functions/diagram/next-diagram-selection';
+import { formatCountdown } from '@dockflow/plugin-keychain/functions/keychain-vault/format-countdown';
 import { classifyDestructiveSql } from '../../../packages/client/src/lib/database/classify-destructive-sql';
 import { rowsToCsv } from '../../../packages/client/src/lib/database/rows-to-csv';
 import { canDropFileEntry } from '../../../packages/client/src/lib/file-tree/can-drop-file-entry';
 import { toggleFileSelection } from '../../../packages/client/src/lib/file-tree/toggle-file-selection';
 import { validateFileEntryName } from '../../../packages/client/src/lib/file-tree/validate-file-entry-name';
-import { formatCountdown } from '../../../packages/client/src/lib/keychain-vault/format-countdown';
 import { nextSearchResultIndex } from '../../../packages/client/src/lib/workspace-search/next-search-result-index';
 import { validateCommitMessage } from '../../../plugins/git/functions/git/validate-commit-message';
 

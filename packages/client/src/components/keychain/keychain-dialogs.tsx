@@ -1,3 +1,8 @@
+import type {
+  DecryptedItem,
+  VaultItemRecord,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import type { ImportedItem } from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ImportExportDialog } from '@/components/keychain/import-export';
@@ -27,8 +32,6 @@ import {
   VAULT_PASSWORD_MIN_LENGTH,
   validateVaultPasswordChange,
 } from '@/lib/auth-form/validate-vault-password-change';
-import type { DecryptedItem, VaultItemRecord } from '@/lib/keychain-types';
-import type { ImportedItem } from '@/lib/keychain-vault';
 
 export interface KeychainDialogsProps {
   generatorOpen: boolean;

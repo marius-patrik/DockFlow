@@ -1,3 +1,5 @@
+import { parseOtpInput } from '@dockflow/plugin-keychain/functions/keychain-otp';
+import type { OtpSecretConfig } from '@dockflow/plugin-keychain/functions/keychain-types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField } from '@/components/FormErrorSummary';
@@ -12,8 +14,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { parseOtpInput } from '@/lib/keychain-otp';
-import type { OtpSecretConfig } from '@/lib/keychain-types';
 import { EditField } from './fields';
 import { OtpCodeView, OtpQrTools } from './otp-code';
 import { OtpTestCode } from './otp-test-code';

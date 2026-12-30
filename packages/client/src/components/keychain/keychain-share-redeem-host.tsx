@@ -1,3 +1,11 @@
+import {
+  openKeychainShare,
+  parseKeychainShareLink,
+} from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share';
+import {
+  type SharedItemView,
+  sharedItemView,
+} from '@dockflow/plugin-keychain/functions/keychain-sharing/shared-item-view';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
@@ -14,8 +22,6 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
-import { openKeychainShare, parseKeychainShareLink } from '@/lib/keychain-sharing/keychain-share';
-import { type SharedItemView, sharedItemView } from '@/lib/keychain-sharing/shared-item-view';
 import { useTRPCClient } from '@/lib/trpc';
 
 interface RedeemedShare {

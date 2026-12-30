@@ -1,3 +1,9 @@
+import {
+  DEFAULT_GENERATOR_OPTIONS,
+  type GeneratorOptions,
+  generatePassphrase,
+  generatePassword,
+} from '@dockflow/plugin-keychain/functions/keychain-crypto';
 import { Dices } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -14,12 +20,6 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  DEFAULT_GENERATOR_OPTIONS,
-  type GeneratorOptions,
-  generatePassphrase,
-  generatePassword,
-} from '@/lib/keychain-crypto';
 import { CopyButton, StrengthMeter } from './fields';
 import { RefreshCw } from './icon';
 

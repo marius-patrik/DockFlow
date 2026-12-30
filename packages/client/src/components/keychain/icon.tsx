@@ -1,3 +1,4 @@
+import type { KeychainItemType } from '@dockflow/plugin-keychain/functions/keychain-types';
 import {
   BookTextIcon,
   CheckIcon,
@@ -27,7 +28,6 @@ import {
 } from 'lucide-animated';
 import type { ComponentType } from 'react';
 import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
-import type { KeychainItemType } from '@/lib/keychain-types';
 
 /**
  * Keychain icons via the shared AnimatedIcon wrapper (parent-button hover

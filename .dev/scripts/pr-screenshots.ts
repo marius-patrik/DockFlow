@@ -146,6 +146,7 @@ const RULES: { prefix: string; surfaces: string[] }[] = [
   { prefix: 'packages/client/src/lib/cad/', surfaces: ['cad'] },
   { prefix: 'packages/client/src/lib/kicad/', surfaces: ['pcb'] },
   { prefix: 'plugins/pcb/functions/', surfaces: ['pcb'] },
+  { prefix: 'plugins/keychain/functions/', surfaces: ['keychain'] },
   { prefix: 'plugins/vector/functions/', surfaces: ['vector'] },
   { prefix: 'plugins/diagram/', surfaces: ['diagram'] },
   { prefix: 'plugins/layout/', surfaces: ['layout'] },

@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { OtpSecretConfig } from '../keychain-types';
 import { defaultOtpConfig } from './default-otp-config';
 import { isValidSecret } from './is-valid-secret';

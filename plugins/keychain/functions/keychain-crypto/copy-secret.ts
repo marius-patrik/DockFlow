@@ -1,5 +1,5 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 
 let clipboardTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -12,7 +12,7 @@ let clipboardTimer: ReturnType<typeof setTimeout> | null = null;
 export async function copySecret(text: string, clearAfterSeconds: number): Promise<void> {
   // Through the clipboard API with history disabled: secrets must never
   // land in clipboard history (localStorage/Postgres).
-  const { writeClipboardText, readClipboardText } = await import('../clipboard');
+  const { writeClipboardText, readClipboardText } = await import('@dockflow/lib/clipboard');
   await writeClipboardText(text, { history: false, quiet: true });
   if (clipboardTimer) clearTimeout(clipboardTimer);
   if (clearAfterSeconds <= 0) return;

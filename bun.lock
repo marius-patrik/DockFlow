@@ -67,6 +67,7 @@
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
+        "@dockflow/plugin-keychain": "workspace:*",
         "@dockflow/plugin-layout": "workspace:*",
         "@dockflow/plugin-pcb": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
@@ -193,6 +194,7 @@
         "@dockflow/plugin-image": "workspace:*",
         "@dockflow/plugin-forge": "workspace:*",
         "@dockflow/plugin-git": "workspace:*",
+        "@dockflow/plugin-keychain": "workspace:*",
         "@dockflow/plugin-pcb": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
@@ -309,6 +311,25 @@
         "monaco-editor": "^0.58.0",
         "react-diff-view": "^3.3.3",
         "react-i18next": "^18.0.5",
+      },
+    },
+    "plugins/keychain": {
+      "name": "@dockflow/plugin-keychain",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "@noble/ciphers": "^2.5.0",
+        "@noble/hashes": "^2.5.1",
+        "@zxcvbn-ts/core": "^4.3.0",
+        "cbor-x": "^1.6.12",
+        "jsqr": "^1.4.0",
+        "otpauth": "^9.6.0",
+        "qrcode": "^1.5.4",
+        "react": "^19.3.1",
+        "zustand": "^5.1.1",
+      },
+      "devDependencies": {
+        "@types/qrcode": "^1.5.6",
       },
     },
     "plugins/layout": {
@@ -543,6 +564,8 @@
     "@dockflow/plugin-forge": ["@dockflow/plugin-forge@workspace:plugins/forge"],
 
     "@dockflow/plugin-git": ["@dockflow/plugin-git@workspace:plugins/git"],
+
+    "@dockflow/plugin-keychain": ["@dockflow/plugin-keychain@workspace:plugins/keychain"],
 
     "@dockflow/plugin-layout": ["@dockflow/plugin-layout@workspace:plugins/layout"],
 

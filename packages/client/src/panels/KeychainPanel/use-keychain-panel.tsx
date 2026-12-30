@@ -1,5 +1,34 @@
 /** Extracted from ../KeychainPanel.tsx (ratchet split): keychain state, vault actions and contributions hook. Behavior preserved verbatim. */
 
+import {
+  createVault,
+  decryptItemPayload,
+  encryptItemPayload,
+  hibpCountInRange,
+  hibpRangeForPassword,
+  rewrapVaultKey,
+  rotateRecoveryKey,
+  startAutoLock,
+  unlockVault,
+  unlockVaultWithRecoveryKey,
+} from '@dockflow/plugin-keychain/functions/keychain-crypto';
+import {
+  buildKeychainShareLink,
+  sealKeychainShare,
+} from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share';
+import {
+  type DecryptedItem,
+  emptyPayload,
+  type KeychainItemType,
+  type LoginPayload,
+  type OtpPayload,
+  type VaultItemRecord,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import {
+  type ImportedItem,
+  useKeychainSearch,
+  useVaultStore,
+} from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ItemDraft } from '@/components/keychain/item-editor';
@@ -27,7 +56,6 @@ import {
   unlockVaultWithRecoveryKey,
 } from '@/lib/keychain-crypto';
 import { buildKeychainShareLink, sealKeychainShare } from '@/lib/keychain-sharing/keychain-share';
-import {
   type DecryptedItem,
   emptyPayload,
   type KeychainItemType,

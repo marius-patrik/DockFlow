@@ -1,8 +1,11 @@
+import {
+  type OtpCodeVerdict,
+  verifyOtpCode,
+} from '@dockflow/plugin-keychain/functions/keychain-otp';
+import type { OtpSecretConfig } from '@dockflow/plugin-keychain/functions/keychain-types';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
-import { type OtpCodeVerdict, verifyOtpCode } from '@/lib/keychain-otp';
-import type { OtpSecretConfig } from '@/lib/keychain-types';
 import { EditField } from './fields';
 
 /**

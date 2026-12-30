@@ -1,6 +1,6 @@
+import { itemCreationGuidance } from '@dockflow/plugin-keychain/functions/keychain-guidance/item-creation-guidance';
+import type { KeychainItemType } from '@dockflow/plugin-keychain/functions/keychain-types';
 import { useTranslation } from 'react-i18next';
-import { itemCreationGuidance } from '@/lib/keychain-guidance/item-creation-guidance';
-import type { KeychainItemType } from '@/lib/keychain-types';
 
 /** Per-type guidance at the top of the editor while an item is new. */
 export function CreationGuidance({ type }: { type: KeychainItemType }) {

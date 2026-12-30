@@ -1,3 +1,18 @@
+import {
+  buildEncryptedExport,
+  decryptItemPayload,
+  type EncryptedExport,
+  encryptItemPayload,
+  openEncryptedExport,
+} from '@dockflow/plugin-keychain/functions/keychain-crypto';
+import type { DecryptedItem } from '@dockflow/plugin-keychain/functions/keychain-types';
+import {
+  analyseImport,
+  type ImportedItem,
+  type ImportReport,
+  parseImport,
+  toPlaintextCsv,
+} from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -14,21 +29,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import {
-  buildEncryptedExport,
-  decryptItemPayload,
-  type EncryptedExport,
-  encryptItemPayload,
-  openEncryptedExport,
-} from '@/lib/keychain-crypto';
-import type { DecryptedItem } from '@/lib/keychain-types';
-import {
-  analyseImport,
-  type ImportedItem,
-  type ImportReport,
-  parseImport,
-  toPlaintextCsv,
-} from '@/lib/keychain-vault';
 import { Download, Upload } from './icon';
 
 function download(filename: string, content: string, mime = 'application/json') {

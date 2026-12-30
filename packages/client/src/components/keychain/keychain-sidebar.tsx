@@ -1,3 +1,12 @@
+import {
+  KEYCHAIN_ITEM_TYPES,
+  type KeychainItemType,
+  type VaultItemRecord,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import type {
+  KeychainCategory,
+  useKeychainSearch,
+} from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { cn } from 'cn';
 import { KeyRound, Trash2 } from 'lucide-react';
 import type React from 'react';
@@ -20,12 +29,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  KEYCHAIN_ITEM_TYPES,
-  type KeychainItemType,
-  type VaultItemRecord,
-} from '@/lib/keychain-types';
-import type { KeychainCategory, useKeychainSearch } from '@/lib/keychain-vault';
 
 export interface KeychainSidebarProps {
   records: VaultItemRecord[];

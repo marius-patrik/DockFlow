@@ -78,8 +78,8 @@ export function mutationConfig() {
     $schema:
       'https://raw.githubusercontent.com/stryker-mutator/stryker/master/packages/core/schema/stryker-schema.json',
     mutate: [
-      'packages/client/src/lib/keychain-crypto.ts',
-      'packages/client/src/lib/keychain-crypto/*.ts',
+      'plugins/keychain/functions/keychain-crypto.ts',
+      'plugins/keychain/functions/keychain-crypto/*.ts',
       'packages/lib/src/context-bus-core.ts',
       'plugins/sheet/functions/sheet-model.ts',
       'plugins/sheet/functions/sheet-model/*.ts',

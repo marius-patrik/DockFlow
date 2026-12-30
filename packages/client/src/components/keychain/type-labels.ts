@@ -1,4 +1,4 @@
-import type { KeychainItemType } from '@/lib/keychain-types';
+import type { KeychainItemType } from '@dockflow/plugin-keychain/functions/keychain-types';
 
 export const TYPE_LABELS: Record<KeychainItemType, { key: string; fallback: string }> = {
   login: { key: 'keychain.type.login', fallback: 'Logins' },

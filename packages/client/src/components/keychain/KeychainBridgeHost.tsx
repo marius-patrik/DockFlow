@@ -1,3 +1,37 @@
+import {
+  buildFillPayload,
+  detectSaveCandidate,
+  matchHost,
+  matchLoginsForHost,
+  type SaveLoginCandidate,
+} from '@dockflow/plugin-keychain/functions/keychain-autofill';
+import {
+  rpIdValidForHost,
+  trustedPageUrl,
+} from '@dockflow/plugin-keychain/functions/keychain-bridge-validation';
+import {
+  bytesToBase64Url,
+  encryptItemPayload,
+} from '@dockflow/plugin-keychain/functions/keychain-crypto';
+import { autofillFieldSpecs } from '@dockflow/plugin-keychain/functions/keychain-guidance/autofill-field-specs';
+import {
+  autofillPromptFor,
+  type OpportunityField,
+} from '@dockflow/plugin-keychain/functions/keychain-guidance/autofill-prompt-for';
+import {
+  createPasskeyCredential,
+  getPasskeyAssertion,
+  isKeychainBridgeMessage,
+  KEYCHAIN_HOST_SOURCE,
+  type PasskeyCreateRequest,
+  type PasskeyGetRequest,
+} from '@dockflow/plugin-keychain/functions/keychain-passkey';
+import type {
+  DecryptedItem,
+  LoginPayload,
+  PasskeyPayload,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import { useVaultStore } from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -13,30 +47,6 @@ import {
 import { respondToCredentialsRequest, sendBrowserCommand } from '@/lib/browser-bridge';
 import { findBrowserFrameByIframe, findBrowserFrameBySource } from '@/lib/browser-frame-registry';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import {
-  buildFillPayload,
-  detectSaveCandidate,
-  matchHost,
-  matchLoginsForHost,
-  type SaveLoginCandidate,
-} from '@/lib/keychain-autofill';
-import { rpIdValidForHost, trustedPageUrl } from '@/lib/keychain-bridge-validation';
-import { bytesToBase64Url, encryptItemPayload } from '@/lib/keychain-crypto';
-import { autofillFieldSpecs } from '@/lib/keychain-guidance/autofill-field-specs';
-import {
-  autofillPromptFor,
-  type OpportunityField,
-} from '@/lib/keychain-guidance/autofill-prompt-for';
-import {
-  createPasskeyCredential,
-  getPasskeyAssertion,
-  isKeychainBridgeMessage,
-  KEYCHAIN_HOST_SOURCE,
-  type PasskeyCreateRequest,
-  type PasskeyGetRequest,
-} from '@/lib/keychain-passkey';
-import type { DecryptedItem, LoginPayload, PasskeyPayload } from '@/lib/keychain-types';
-import { useVaultStore } from '@/lib/keychain-vault';
 import { useTRPCClient } from '@/lib/trpc';
 import { PasskeyConfirmDialog, type PasskeyConfirmRequest } from './passkey-confirm';
 import { SaveLoginPrompt } from './save-login-prompt';

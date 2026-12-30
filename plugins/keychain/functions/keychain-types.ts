@@ -10,14 +10,52 @@
  * sites/accounts exist, but no passwords, secrets, notes or keys.
  */
 
-import type { RouterInputs, RouterOutputs } from './trpc';
+/**
+ * Vault/item wire shapes, owned by the plugin (plugin code imports
+ * no client/server zones). Exactness against the inferred keychain
+ * router is asserted in .dev/tests/unit/keychain-server-helpers.test.ts
+ * (.agents/notes/plans/typed-trpc-boundaries.md).
+ */
+export interface VaultRecord {
+  id: string;
+  kdfSalt: string;
+  kdfParams: KdfParams;
+  wrappedKey: string;
+  recoverySalt: string;
+  recoveryWrappedKey: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface VaultItemRecord {
+  id: string;
+  vaultId: string;
+  type: KeychainItemType;
+  title: string;
+  username: string;
+  urls: string[];
+  folder: string;
+  tags: string[];
+  favourite: boolean;
+  encryptedPayload: string;
+  trashedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
 
 /** Vault/item rows derive from the inferred keychain router
  * (.agents/notes/requirements/typed-trpc-boundaries.md). */
 export type VaultRecord = NonNullable<RouterOutputs['keychain']['vault']['get']>;
 export type VaultItemRecord = RouterOutputs['keychain']['items']['list']['items'][number];
 /** Argon2id parameters, stored with the vault so they can be raised later. */
-export type KdfParams = RouterInputs['keychain']['vault']['create']['kdfParams'];
+export interface KdfParams {
+  algorithm: 'argon2id';
+  t: number;
+  m: number;
+  p: number;
+  dkLen: 32;
+  version: 1;
+}
 
 export const KEYCHAIN_ITEM_TYPES = [
   'login',

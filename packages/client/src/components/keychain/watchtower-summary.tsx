@@ -1,6 +1,6 @@
+import type { VaultHealth } from '@dockflow/plugin-keychain/functions/keychain-guidance/vault-health';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
-import type { VaultHealth } from '@/lib/keychain-guidance/vault-health';
 
 /**
  * Watchtower health strip above the vault list (TODO row 65): one score

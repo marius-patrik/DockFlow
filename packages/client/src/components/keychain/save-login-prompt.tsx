@@ -1,3 +1,4 @@
+import type { SaveLoginCandidate } from '@dockflow/plugin-keychain/functions/keychain-autofill';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,7 +9,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import type { SaveLoginCandidate } from '@/lib/keychain-autofill';
 import { Key } from './icon';
 
 /**

@@ -1,3 +1,4 @@
+import { copySecret, passwordStrength } from '@dockflow/plugin-keychain/functions/keychain-crypto';
 import { cn } from 'cn';
 import { type ReactNode, useEffect, useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import { copySecret, passwordStrength } from '@/lib/keychain-crypto';
 import { countdownSeconds } from '@/lib/panel-ux/countdown-seconds';
 import { Check, Copy, Eye, EyeOff } from './icon';
 

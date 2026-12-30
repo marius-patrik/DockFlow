@@ -1,3 +1,17 @@
+import { defaultOtpConfig } from '@dockflow/plugin-keychain/functions/keychain-otp';
+import type {
+  CardPayload,
+  DecryptedItem,
+  IdentityPayload,
+  ItemPayload,
+  KeychainItemType,
+  KeyPayload,
+  LoginPayload,
+  NotePayload,
+  OtpPayload,
+  OtpSecretConfig,
+  PasskeyPayload,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
 import { Dices } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -11,20 +25,6 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { defaultOtpConfig } from '@/lib/keychain-otp';
-import type {
-  CardPayload,
-  DecryptedItem,
-  IdentityPayload,
-  ItemPayload,
-  KeychainItemType,
-  KeyPayload,
-  LoginPayload,
-  NotePayload,
-  OtpPayload,
-  OtpSecretConfig,
-  PasskeyPayload,
-} from '@/lib/keychain-types';
 import { BreachWarning } from './breach-warning';
 import { CreationGuidance } from './creation-guidance';
 import { EditField, EditTextArea, SecretField, StrengthMeter } from './fields';

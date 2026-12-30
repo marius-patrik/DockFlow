@@ -6,7 +6,7 @@
  * attestation parsing + assertion signature verification.
  * Uses cheap Argon2id parameters so it runs in well under a second.
  */
-import { Decoder, decode } from 'cbor-x';
+
 import {
   base64UrlToBytes,
   buildEncryptedExport,
@@ -20,14 +20,15 @@ import {
   passwordStrength,
   unlockVault,
   unlockVaultWithRecoveryKey,
-} from '../../packages/client/src/lib/keychain-crypto';
-import { otpCode, parseOtpAuthUri } from '../../packages/client/src/lib/keychain-otp';
+} from '@dockflow/plugin-keychain/functions/keychain-crypto';
+import { otpCode, parseOtpAuthUri } from '@dockflow/plugin-keychain/functions/keychain-otp';
 import {
   createPasskeyCredential,
   getPasskeyAssertion,
   parseAuthenticatorData,
-} from '../../packages/client/src/lib/keychain-passkey';
-import type { KdfParams, LoginPayload } from '../../packages/client/src/lib/keychain-types';
+} from '@dockflow/plugin-keychain/functions/keychain-passkey';
+import type { KdfParams, LoginPayload } from '@dockflow/plugin-keychain/functions/keychain-types';
+import { Decoder, decode } from 'cbor-x';
 
 let failures = 0;
 function check(name: string, condition: boolean, detail = '') {

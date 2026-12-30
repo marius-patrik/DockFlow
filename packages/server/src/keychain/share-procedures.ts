@@ -13,7 +13,7 @@ import { keychainItems, keychainShares } from '@dockflow/client/db/keychain-sche
 import {
   keychainShareStatus,
   resolveShareLimits,
-} from '@dockflow/client/lib/keychain-sharing/keychain-share';
+} from '@dockflow/plugin-keychain/functions/keychain-sharing/keychain-share';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';

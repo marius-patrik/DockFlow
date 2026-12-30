@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { breachWarningVerdict } from '../../../packages/client/src/lib/keychain-guidance/breach-warning';
-import { shouldCheckBreach } from '../../../packages/client/src/lib/keychain-guidance/should-check-breach';
+import { breachWarningVerdict } from '@dockflow/plugin-keychain/functions/keychain-guidance/breach-warning';
+import { shouldCheckBreach } from '@dockflow/plugin-keychain/functions/keychain-guidance/should-check-breach';
 
 describe('breachWarningVerdict', () => {
   test('breached password warns with its count', () => {

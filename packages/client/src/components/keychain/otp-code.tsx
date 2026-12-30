@@ -1,10 +1,3 @@
-import { cn } from 'cn';
-import { Camera, QrCode } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
 import {
   decodeQrFromImageFile,
   formatOtpCode,
@@ -13,8 +6,15 @@ import {
   otpRemainingMs,
   parseOtpInput,
   startQrCameraScan,
-} from '@/lib/keychain-otp';
-import type { OtpSecretConfig } from '@/lib/keychain-types';
+} from '@dockflow/plugin-keychain/functions/keychain-otp';
+import type { OtpSecretConfig } from '@dockflow/plugin-keychain/functions/keychain-types';
+import { cn } from 'cn';
+import { Camera, QrCode } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
 import { CopyButton } from './fields';
 import { RefreshCw } from './icon';
 

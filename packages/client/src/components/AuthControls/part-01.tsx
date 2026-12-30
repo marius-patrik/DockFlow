@@ -513,7 +513,7 @@ export function PasswordStrengthMeter({ password }: { password: string }) {
       return;
     }
     let cancelled = false;
-    void import('@/lib/keychain-crypto/password-strength')
+    void import('@dockflow/plugin-keychain/functions/keychain-crypto/password-strength')
       .then((module) => {
         if (!cancelled) setZxcvbn(module.passwordStrength(password));
       })

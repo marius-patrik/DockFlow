@@ -1,3 +1,9 @@
+import { vaultHealth } from '@dockflow/plugin-keychain/functions/keychain-guidance/vault-health';
+import type {
+  LoginPayload,
+  VaultItemRecord,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import type { KeychainCategory } from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { cn } from 'cn';
 import { Dices, Folder, Link2, RotateCcw, Star, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -33,9 +39,6 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ctxAttrs } from '@/lib/context-target';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
-import { vaultHealth } from '@/lib/keychain-guidance/vault-health';
-import type { LoginPayload, VaultItemRecord } from '@/lib/keychain-types';
-import type { KeychainCategory } from '@/lib/keychain-vault';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';

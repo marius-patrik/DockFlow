@@ -1,5 +1,6 @@
 /** Extracted from ../RemotePanel.tsx (ratchet split): remote/Tailscale status, peers and actions hook. Behavior preserved verbatim. */
 
+import { useVaultStore } from '@dockflow/plugin-keychain/functions/keychain-vault/use-vault-store';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -9,7 +10,6 @@ import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
 import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
-import { useVaultStore } from '@/lib/keychain-vault/use-vault-store';
 import { openPanel } from '@/lib/layout';
 import { REMOTE_SERVE_TARGET_PORT } from '@/lib/tailscale/remote-login-serve-verification';
 import { useToolbarContributions } from '@/lib/toolbar';

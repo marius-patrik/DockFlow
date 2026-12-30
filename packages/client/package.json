@@ -148,6 +148,7 @@
     "@dockflow/plugin-forge": "workspace:*"
     "@dockflow/plugin-forge": "workspace:*",
     "@dockflow/plugin-pcb": "workspace:*",
+    "@dockflow/plugin-keychain": "workspace:*",
     "@dockflow/plugin-vector": "workspace:*"
   },
   "devDependencies": {

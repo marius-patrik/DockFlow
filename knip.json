@@ -210,6 +210,10 @@
     "plugins/pcb": {
       "entry": ["functions/*.ts"],
       "project": ["functions/**/*.ts"]
+    },
+    "plugins/keychain": {
+      "entry": ["functions/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

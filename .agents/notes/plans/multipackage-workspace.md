@@ -176,7 +176,13 @@ panel loads. Client vector inventory 54 → 0. Pcb functions tranche
 lib/kicad/zones stays in client (its Clipper2 pathfinder import is
 plugin-vector, and plugin→plugin edges stay zero) importing the
 pcb board/schematic functions, and client/server import the rest.
-Client pcb inventory 147 → 51. Issue #319.
+Client pcb inventory 147 → 51. Keychain functions tranche
+(2026-12-30) moved lib/keychain* + lib/service-keys (123 files)
+into `plugins/keychain` (`@dockflow/plugin-keychain`) importing
+`@dockflow/lib/...` directly; components + KeychainPanel stay in
+client importing the plugin functions, and server imports the
+service-keys/sharing functions. Client keychain inventory
+148 → 25. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

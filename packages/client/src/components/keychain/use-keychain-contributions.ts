@@ -1,3 +1,10 @@
+import {
+  type DecryptedItem,
+  KEYCHAIN_ITEM_TYPES,
+  type KeychainItemType,
+  type VaultItemRecord,
+} from '@dockflow/plugin-keychain/functions/keychain-types';
+import type { useKeychainSearch } from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { Dices, RotateCcw, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -19,13 +26,6 @@ import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { useContextActions } from '@/lib/context-target';
 import { useKeyCommand } from '@/lib/keybindings';
-import {
-  type DecryptedItem,
-  KEYCHAIN_ITEM_TYPES,
-  type KeychainItemType,
-  type VaultItemRecord,
-} from '@/lib/keychain-types';
-import type { useKeychainSearch } from '@/lib/keychain-vault';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';

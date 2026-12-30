@@ -1,5 +1,5 @@
-import type { VaultItemRecord } from '@/lib/keychain-types';
-import type { KeychainCategory } from '@/lib/keychain-vault';
+import type { VaultItemRecord } from '@dockflow/plugin-keychain/functions/keychain-types';
+import type { KeychainCategory } from '@dockflow/plugin-keychain/functions/keychain-vault';
 
 export function countKeychainCategory(
   records: VaultItemRecord[],

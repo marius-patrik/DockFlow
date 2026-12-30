@@ -1,3 +1,7 @@
+import type {
+  PasskeyCreateRequest,
+  PasskeyGetRequest,
+} from '@dockflow/plugin-keychain/functions/keychain-passkey';
 import { useTranslation } from 'react-i18next';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -9,7 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import type { PasskeyCreateRequest, PasskeyGetRequest } from '@/lib/keychain-passkey';
 import { Fingerprint, LockKeyhole } from './icon';
 
 export type PasskeyConfirmRequest =
