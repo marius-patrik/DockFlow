@@ -8,6 +8,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { browserDownloadsKeysetPage } from '../browser-downloads-keyset-page';
+import { browserHistoryKeysetPage } from '../browser-history-keyset-page';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { downloadToWorkspace } from './download-to-workspace';
@@ -45,30 +46,57 @@ export const browserRouter = t.router({
         z
           .object({
             query: z.string().max(256).optional(),
-            limit: z.number().int().min(1).max(500).default(100),
+            cursor: z.string().min(1).max(512).optional(),
+            limit: z.number().int().min(1).max(500).optional(),
           })
           .optional(),
       )
       .query(async ({ ctx, input }) => {
+        // Keyset pagination on (last_visited_at, id) desc
+        // (database.md §22): no OFFSET, so concurrent visits cannot
+        // shift a page. Malformed cursors fail closed. Search
+        // narrows in SQL before paging.
+        const limit = input?.limit ?? 100;
+        let cursor: ReturnType<typeof decodeKeysetCursor> | null = null;
+        if (input?.cursor) {
+          try {
+            cursor = decodeKeysetCursor(input.cursor);
+          } catch {
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+          }
+          if (!Number.isInteger(Number(cursor.id))) {
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+          }
+        }
         const db = requireDb();
         const query = input?.query?.trim();
         const rows = await db
           .select()
           .from(browserHistory)
           .where(
-            query
-              ? and(
-                  eq(browserHistory.userId, ctx.session.user.id),
-                  or(
+            and(
+              eq(browserHistory.userId, ctx.session.user.id),
+              query
+                ? or(
                     ilike(browserHistory.url, `%${query}%`),
                     ilike(browserHistory.title, `%${query}%`),
-                  ),
-                )
-              : eq(browserHistory.userId, ctx.session.user.id),
+                  )
+                : undefined,
+              cursor
+                ? or(
+                    lt(browserHistory.lastVisitedAt, new Date(cursor.createdAt)),
+                    and(
+                      eq(browserHistory.lastVisitedAt, new Date(cursor.createdAt)),
+                      lt(browserHistory.id, Number(cursor.id)),
+                    ),
+                  )
+                : undefined,
+            ),
           )
           .orderBy(desc(browserHistory.lastVisitedAt), desc(browserHistory.id))
-          .limit(input?.limit ?? 100);
-        return rows.map(historyRow);
+          .limit(limit + 1);
+        const page = browserHistoryKeysetPage(rows, limit);
+        return { items: page.items.map(historyRow), nextCursor: page.nextCursor };
       }),
     add: protectedProcedure
       .input(
