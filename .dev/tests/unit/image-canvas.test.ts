@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
   birdsEyeCanvasZoom,
+  canvasAbsoluteZoom,
+  canvasFitScale,
   canvasGridDash,
   canvasGridSegments,
   canvasPixelGridSegments,
-  canvasAbsoluteZoom,
-  canvasFitScale,
   canvasPixelGridVisible,
   canvasScreenModeChrome,
   canvasSizeAnchorOffset,
