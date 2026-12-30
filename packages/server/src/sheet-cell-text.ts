@@ -1,4 +1,4 @@
-import { columnLetters, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { columnLetters, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /**
  * Sheet-cell projection (database.md §3): flatten a workbook's cells to
