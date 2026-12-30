@@ -1,7 +1,7 @@
-import { user } from '@dockflow/client/db/auth-schema';
-import { getDb } from '@dockflow/client/db/index';
 import { TRPCError } from '@trpc/server';
 import { eq } from 'drizzle-orm';
+import { user } from './db/auth-schema';
+import { getDb } from './db/index';
 import { isMachineOwner } from './machine-owner';
 
 /**

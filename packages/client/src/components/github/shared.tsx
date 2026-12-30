@@ -1,3 +1,9 @@
+import {
+  parseSavedReplies,
+  removeSavedReply,
+  type SavedReply,
+  upsertSavedReply,
+} from '@dockflow/lib/github-issue-relations';
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useCallback, useId, useState } from 'react';
@@ -18,12 +24,6 @@ import { formatFileSize } from '@/lib/date-time/format-file-size';
 import { formatRelativeTime } from '@/lib/date-time/format-relative-time';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
-import {
-  parseSavedReplies,
-  removeSavedReply,
-  type SavedReply,
-  upsertSavedReply,
-} from '@/lib/github-issue-relations';
 import { useTRPC } from '@/lib/trpc';
 
 export interface GitHubUserRef {

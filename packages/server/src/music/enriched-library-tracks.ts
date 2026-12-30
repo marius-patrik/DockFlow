@@ -1,5 +1,5 @@
-import { musicHistory, musicTracks } from '@dockflow/client/db/schema';
 import { desc, eq } from 'drizzle-orm';
+import { musicHistory, musicTracks } from '../db/schema';
 import { requireDb } from '../procedure';
 
 /** Library tracks enriched with play count + last played (smart rules). */

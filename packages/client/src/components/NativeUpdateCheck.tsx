@@ -1,8 +1,8 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { captureMigrationSnapshot } from '@/lib/native-update/capture-migration-snapshot';
 import { checkNativeUpdate } from '@/lib/native-update/check-native-update';

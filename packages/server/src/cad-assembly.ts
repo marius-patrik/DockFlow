@@ -1,9 +1,9 @@
-import { cadDesigns } from '@dockflow/client/db/schema';
 import { evaluateAssembly } from '@dockflow/client/lib/cad/assembly';
 import { cadVersionRowName, normalizeCadVersioning } from '@dockflow/client/lib/cad/versioning';
 import type { CadDesign } from '@dockflow/client/lib/cad-types';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
+import { cadDesigns } from './db/schema';
 import { requireDb } from './procedure';
 
 /**

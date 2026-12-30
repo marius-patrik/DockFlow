@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { Client } from 'pg';
-import { migratorUrl } from '../../packages/client/src/db/migrator-url';
 import { SUPERSEDED_MIGRATION_HASHES } from '../../packages/server/src/db/migrate';
+import { migratorUrl } from '../../packages/server/src/db/migrator-url';
 
 /**
  * `bun run db:migrate` — reviewed migrations under a session advisory

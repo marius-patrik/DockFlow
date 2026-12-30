@@ -2,26 +2,29 @@ import { describe, expect, test } from 'bun:test';
 import {
   EMPTY_COMMAND_BLOCK_TRACKING,
   foldCommandBlock,
-} from '@/lib/terminal-blocks/fold-command-block';
+} from '@dockflow/plugin-terminal/functions/terminal-blocks/fold-command-block';
 import {
   filterCommandHistory,
   parseCommandHistory,
   recordCommandHistory,
-} from '@/lib/terminal-history/record-command-history';
-import { trackCommandLine } from '@/lib/terminal-history/track-command-line';
-import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
-import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
+} from '@dockflow/plugin-terminal/functions/terminal-history/record-command-history';
+import { trackCommandLine } from '@dockflow/plugin-terminal/functions/terminal-history/track-command-line';
+import { parseTerminalProfiles } from '@dockflow/plugin-terminal/functions/terminal-profiles/parse-terminal-profiles';
+import { resolveTerminalLaunch } from '@dockflow/plugin-terminal/functions/terminal-profiles/resolve-terminal-profile';
 import {
   applyShellIntegrationOsc,
   EMPTY_SHELL_INTEGRATION_STATE,
   unescapeOsc633Command,
-} from '@/lib/terminal-profiles/shell-integration-state';
+} from '@dockflow/plugin-terminal/functions/terminal-profiles/shell-integration-state';
 import {
   isTerminalPanelId,
   terminalSessionNumber,
-} from '@/lib/terminal-sessions/is-terminal-panel-id';
-import { nextTerminalSessionId } from '@/lib/terminal-sessions/next-terminal-session-id';
-import { cwdBasename, terminalTabTitle } from '@/lib/terminal-sessions/terminal-tab-title';
+} from '@dockflow/plugin-terminal/functions/terminal-sessions/is-terminal-panel-id';
+import { nextTerminalSessionId } from '@dockflow/plugin-terminal/functions/terminal-sessions/next-terminal-session-id';
+import {
+  cwdBasename,
+  terminalTabTitle,
+} from '@dockflow/plugin-terminal/functions/terminal-sessions/terminal-tab-title';
 import { parseTerminalEnvParam } from '../../../packages/server/src/parse-terminal-env-param';
 import { resolveTerminalCwd } from '../../../packages/server/src/resolve-terminal-cwd';
 

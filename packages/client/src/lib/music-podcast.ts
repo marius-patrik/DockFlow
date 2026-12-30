@@ -5,7 +5,7 @@
  * rules. The server fetches feeds through the shared SSRF guard; this
  * module only turns text into data.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export interface PodcastFeed {
   title: string;

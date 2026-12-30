@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * User snippets (VS Code `workbench.action.configureSnippets`): pure
  * parser for the VS Code `.code-snippets` format —

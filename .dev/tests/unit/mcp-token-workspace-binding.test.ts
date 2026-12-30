@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { mcpTokens } from '../../../packages/client/src/db/mcp-token-schema';
+import { mcpTokens } from '../../../packages/server/src/db/mcp-token-schema';
 import { extractWorkspaceIds } from '../../../packages/server/src/mcp/extract-workspace-ids';
 import { mcpWorkspaceDenial } from '../../../packages/server/src/mcp/mcp-workspace-denial';
 

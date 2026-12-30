@@ -2,18 +2,18 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
+import { extractCadProjectMetadata } from '../../../packages/server/src/cad-project-metadata';
+import {
+  METADATA_RLS_POLICIES,
+  METADATA_RLS_SQL,
+} from '../../../packages/server/src/db/metadata-rls-sql';
 import {
   cadProjects,
   fileVersions,
   gitRefs,
   gitRepos,
   mediaDerivatives,
-} from '../../../packages/client/src/db/schema';
-import { extractCadProjectMetadata } from '../../../packages/server/src/cad-project-metadata';
-import {
-  METADATA_RLS_POLICIES,
-  METADATA_RLS_SQL,
-} from '../../../packages/server/src/db/metadata-rls-sql';
+} from '../../../packages/server/src/db/schema';
 import { parseGitForEachRef } from '../../../packages/server/src/git-repo-mirror';
 
 /**

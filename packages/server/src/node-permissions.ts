@@ -1,5 +1,5 @@
-import type { WorkspaceRole } from '@dockflow/client/db/workspace-schema';
 import { sql } from 'drizzle-orm';
+import type { WorkspaceRole } from './db/workspace-schema';
 
 /**
  * Inherited node permissions (database.md §2, PLAN row: DB checklist:

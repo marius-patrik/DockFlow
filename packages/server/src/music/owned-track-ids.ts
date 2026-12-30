@@ -1,5 +1,5 @@
-import { musicTracks } from '@dockflow/client/db/schema';
 import { and, eq, inArray } from 'drizzle-orm';
+import { musicTracks } from '../db/schema';
 import { requireDb } from '../procedure';
 
 /** Keep only ids the account owns, preserving order and duplicates. */

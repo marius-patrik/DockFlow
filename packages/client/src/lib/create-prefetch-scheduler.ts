@@ -6,7 +6,7 @@
  * is off (strategy 'all'). Returns the start function; starting twice
  * is a no-op.
  */
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export function createPrefetchScheduler(options: {
   queue: readonly string[];

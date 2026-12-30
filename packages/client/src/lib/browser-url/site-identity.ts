@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 export type SiteIdentityKind = 'secure' | 'insecure' | 'local' | 'internal' | 'unknown';
 
 export interface SiteIdentity {

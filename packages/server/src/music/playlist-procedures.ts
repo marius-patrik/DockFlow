@@ -1,4 +1,3 @@
-import { musicPlaylistItems, musicPlaylists } from '@dockflow/client/db/schema';
 import {
   normalizePlaylistDetails,
   recordPlaylistChange,
@@ -11,6 +10,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, asc, eq, gt, inArray, or } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylistItems, musicPlaylists } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { emitMusicAutomationEvent } from '../music-automation';
 import { musicPlaylistsKeysetPage } from '../music-playlists-keyset-page';

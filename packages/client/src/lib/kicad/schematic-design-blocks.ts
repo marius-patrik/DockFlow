@@ -9,7 +9,7 @@
  * Schematic model; coordinates are KiCad millimetres.
  */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   newUuid,
   nextReference,

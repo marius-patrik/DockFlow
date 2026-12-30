@@ -14,7 +14,7 @@ import {
   writeProjectSettings,
 } from '@dockflow/client/lib/kicad/project-settings';
 import type { SimulationSetup } from '@dockflow/client/lib/kicad/spice';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { protectedProcedure, t } from './procedure';
 

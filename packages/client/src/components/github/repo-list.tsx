@@ -1,3 +1,4 @@
+import type { GitHubRoute } from '@dockflow/lib/github-route';
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Archive, CircleDot, GitFork, Lock, Star } from 'lucide-react';
@@ -12,7 +13,6 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
-import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { useAppSearchInputVisible } from '@/lib/use-app-search-input';
 import { ImportRepoButton } from './explore';

@@ -1,9 +1,9 @@
-import { user } from '@dockflow/client/db/auth-schema';
-import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
-import { WORKSPACE_ROLES, type WorkspaceRole } from '@dockflow/client/db/workspace-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, eq, isNull } from 'drizzle-orm';
 import type { Session } from '../auth';
+import { user } from '../db/auth-schema';
+import { mcpTokens } from '../db/mcp-token-schema';
+import { WORKSPACE_ROLES, type WorkspaceRole } from '../db/workspace-schema';
 import { requireDb } from '../procedure';
 import { workspaceRoleAtLeast } from '../workspace-rls';
 import { liveWorkspaceRole } from './live-workspace-role';

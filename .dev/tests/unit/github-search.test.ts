@@ -9,7 +9,7 @@ import {
   parseSavedSearches,
   qualifiersForType,
   upsertSavedSearch,
-} from '../../../packages/client/src/lib/github-search';
+} from '@dockflow/lib/github-search';
 
 describe('buildSearchQuery', () => {
   test('splits shared endpoints with type qualifiers', () => {

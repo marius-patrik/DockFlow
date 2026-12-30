@@ -1,5 +1,5 @@
-import { nodes } from '@dockflow/client/db/schema';
 import { and, eq, isNull, ne, sql } from 'drizzle-orm';
+import { nodes } from './db/schema';
 import type { requireDb } from './procedure';
 
 /**

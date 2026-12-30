@@ -71,7 +71,7 @@ describe('elevation scale (TODO row 41)', () => {
         'shadow-(--popover-shadow)',
       ],
       ['plugins/diagram/components/DiagramVisualEditor.tsx', 'shadow-(--popover-shadow)'],
-      ['packages/client/src/panels/TerminalPanel.tsx', 'shadow-(--popover-shadow)'],
+      ['plugins/terminal/components/TerminalPanel.tsx', 'shadow-(--popover-shadow)'],
     ];
     for (const [file, token] of surfaces) {
       const surface = tsStructure(read(file));

@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
+import { syncCadProject } from './cad-project-metadata';
 import {
   blenderScenes,
   cadDesigns,
@@ -8,9 +10,7 @@ import {
   nodes,
   presentations,
   sheetWorkbooks,
-} from '@dockflow/client/db/schema';
-import { and, asc, eq, inArray, isNull } from 'drizzle-orm';
-import { syncCadProject } from './cad-project-metadata';
+} from './db/schema';
 import { allocateNodeSiblingName, lockNodeSiblingScope } from './node-sibling-name';
 import type { requireDb } from './procedure';
 

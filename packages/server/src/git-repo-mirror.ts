@@ -1,5 +1,5 @@
-import { gitRefs, gitRepos, nodes } from '@dockflow/client/db/schema';
 import { and, eq, notInArray } from 'drizzle-orm';
+import { gitRefs, gitRepos, nodes } from './db/schema';
 import {
   allocateNodeSiblingName,
   liveSiblingNamesLower,

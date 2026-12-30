@@ -1,4 +1,4 @@
-import type { PartialUndefined } from '../omit-undefined';
+import type { PartialUndefined } from '@dockflow/lib/omit-undefined';
 import { hexToLinear, linearToHex } from './materials';
 import { normalizeNodeGroups } from './node-groups';
 import type {

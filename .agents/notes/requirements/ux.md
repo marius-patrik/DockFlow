@@ -1454,7 +1454,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   GitHub gist create/edit (visible labels, description optional,
   filename/content required, duplicate filenames explained,
   summary + inline + focus-first-error, pure
-  `packages/client/src/lib/github-gist-draft-errors.ts`), GitHub block-user,
+  `packages/lib/src/github-gist-draft-errors.ts`), GitHub block-user,
   Blender material preset Add and CAD sketch explode-text; submit
   disabled only while pending. Screenshot specimen
   `~/workspace/screenshots/todo21-forms/`.)
@@ -1717,13 +1717,13 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   GitHub `relativeTime`/`formatBytes` delegate so all call sites
   localise, repo list adopts the component — unit tests 8/8.
   Phase 20: number audit — pure
-  `packages/client/src/lib/number-format/` (`formatCount`, `formatPercentPoints`);
+  `packages/lib/src/number-format/` (`formatCount`, `formatPercentPoints`);
   every non-vendor bare `toLocaleString()` count (chat tokens,
   Repository stars/totals, database rows) now groups in the app
   locale instead of the browser locale, percent readouts use the
   locale decimal separator + pre-% space, and the last absolute
   timestamps carry their timezone — unit tests 8/8, grep gate
-  clean. Currency: `formatCurrency` in `packages/client/src/lib/number-format/`
+  clean. Currency: `formatCurrency` in `packages/lib/src/number-format/`
   (Intl currency style, junk-safe) ready for the first money surface;
   unit tests ux-checklist-d.)
 - [x] **P1** RTL readiness: logical properties, mirrored chrome option,
@@ -1778,7 +1778,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   tabs; tab hover preview (title/path/dirty); middle-click close.
   (Checklist J: searchable all-tabs overflow menu in the group header,
   hover preview carries title + path + unsaved state; pinned tabs and
-  middle-click close already shipped — `packages/client/src/lib/panel-ux/`, unit tests
+  middle-click close already shipped — `packages/lib/src/panel-ux/`, unit tests
   8/8. TODO row 55 completion: preview also names pinned/read-only/
   preview states and the tab pin/lock/close aria labels are localised
   EN/CS/SK instead of hardcoded English.)
@@ -1886,13 +1886,13 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   inbox, create issue/PR from context. (Saved filters + triage keys
   j/k/arrows/Home/End with roving tabindex and Enter-to-open shipped;
   named issue/PR filters save/apply/delete per kind, persisted
-  locally — `packages/client/src/lib/panel-ux/parse-saved-thread-filters.ts`;
+  locally — `packages/lib/src/panel-ux/parse-saved-thread-filters.ts`;
   create-from-context shipped: issue/PR row context menu opens a
   follow-up issue prefilled with title + source reference.
   Notifications inbox: list with unread state, mark read/all-read,
   done, unsubscribe, save, watch levels and open-target routing, now
   with the same triage keys (j/k/arrows/Home/End roving focus, Enter/o
-  open, e done, r mark read, s save — `packages/client/src/lib/github-triage/`,
+  open, e done, r mark read, s save — `packages/lib/src/github-triage/`,
   `useTriageList`) and filter/grouping persisted across sessions;
   EN/CS/SK copy, unit tests github-triage 5/5. Verified by code audit
   (slices 36-38 included); live GitHub account view not exercised.)
@@ -1900,7 +1900,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   viewer with per-job logs, annotations and download; search filters
   case-insensitively keeping two context lines and the log's own line
   numbers, with a matching-line count and clear action —
-  `packages/client/src/lib/panel-ux/filter-log-lines.ts`, unit tests
+  `packages/lib/src/panel-ux/filter-log-lines.ts`, unit tests
   filter-log-lines; EN/CS/SK copy.)
 
 ### Terminal
@@ -1955,7 +1955,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   Ctrl+Home/End/PageUp/PageDown move between cells, Enter/F2 opens the
   editor, Tab/Shift+Tab saves and walks cells in reading order,
   Escape cancels without the blur-save firing, Enter saves and
-  refocuses the cell — `packages/client/src/lib/panel-ux/next-grid-cell.ts`,
+  refocuses the cell — `packages/lib/src/panel-ux/next-grid-cell.ts`,
   unit-tested. Whole-table export CSV/JSON pages the rows procedure
   in 500-row chunks respecting applied filters/order, with a
   progress bar, row counts and cancel; EN/CS/SK.)
@@ -1970,19 +1970,19 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   Database menu/toolbar, plain EXPLAIN per engine — Postgres FORMAT
   JSON tree with cost/rows, SQLite QUERY PLAN nesting, statement
   never executed, always read-only;
-  `packages/client/src/lib/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
+  `packages/lib/src/panel-ux/explain-plan-sql.ts` + `parse-explain-plan.ts`,
   unit tests. ER diagram: Database view → ER diagram renders every
   visible table in the schema (server `db.erDiagram`, internal tables
   follow the reveal rule, capped at 100 tables with the cap stated)
   as PK/FK cards in dependency layers with labelled FK edges,
   references outside the schema named, click a table to open it —
-  `packages/client/src/lib/panel-ux/build-er-diagram.ts`, unit-tested; EN/CS/SK.)
+  `packages/lib/src/panel-ux/build-er-diagram.ts`, unit-tested; EN/CS/SK.)
 - [x] **P2** Data diff between environments; scheduled exports.
   (Data diff: Database view → Data diff compares the open table
   against another connection/schema, matched by primary key (all
   columns when keyless, stated), added/removed/changed rows with
   per-column before → after, paged reads capped at 5,000 rows/side
-  with the cap stated — `packages/client/src/lib/panel-ux/diff-rows.ts`,
+  with the cap stated — `packages/lib/src/panel-ux/diff-rows.ts`,
   unit-tested. Scheduled exports: hourly/daily/weekly CSV schedule
   per table from the Database menu, persisted server-side in
   `db_export_schedules` and run by the server runner whether or
@@ -2035,7 +2035,7 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   Retry resending the preserved prompt ship in the Agent view;
   model + token usage now attach as stream message metadata on
   finish and persist as a `data-usage` part, cost shown only when
-  the gateway reports one — `packages/client/src/lib/panel-ux/format-usage-label.ts`,
+  the gateway reports one — `packages/lib/src/panel-ux/format-usage-label.ts`,
   `packages/server/src/agent/agent-message-metadata.ts`, unit tests in
   `.dev/tests/unit/agent-keychain-ux.test.ts`; specimen screenshot
   `~/workspace/screenshots/ux-odd-agent-keychain/specimen-agent-keychain.png`.)
@@ -2054,21 +2054,21 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
   Copy + Open in editor ship; Run now writes the scratch snippet,
   confirms the exact interpreter command (confirm-destructive
   setting honoured) and runs it in the Terminal panel —
-  `packages/client/src/lib/panel-ux/code-block-run-command.ts`, EN/CS/SK, unit
+  `packages/lib/src/panel-ux/code-block-run-command.ts`, EN/CS/SK, unit
   tests in `.dev/tests/unit/agent-keychain-ux.test.ts`.)
 - [x] **P1** Agent permission requests: exact action, scope, remember
   choice, audit trail. (ACP requests show exact tool title + raw
   input and per-option scope/remembered state; answered decisions
   now record action, choice, scope and time in the persisted
   transcript and Markdown export —
-  `packages/client/src/lib/panel-ux/permission-decision-record.ts`, unit tests in
+  `packages/lib/src/panel-ux/permission-decision-record.ts`, unit tests in
   `.dev/tests/unit/agent-keychain-ux.test.ts`.)
 - [x] **P2** Suggested prompts per context; voice input. (TODO row 63:
   empty chat/assistant/ACP conversations offer prompts matched to the
   attached context-chip kinds — diff/terminal/db/page/issue/image/text
   — generic starters with no context, deduped and capped, EN/CS/SK,
   picking fills the composer draft for review and never sends;
-  `packages/client/src/lib/panel-ux/suggested-prompts.ts`. Voice input: the shared
+  `packages/lib/src/panel-ux/suggested-prompts.ts`. Voice input: the shared
   composer carries a mic where Web Speech recognition exists —
   interim words live, final transcripts appended to the draft for
   review and never sent, recognition locale follows the UI language,

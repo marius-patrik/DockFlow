@@ -1,5 +1,5 @@
-import { keychainVaults } from '@dockflow/client/db/keychain-schema';
 import { eq } from 'drizzle-orm';
+import { keychainVaults } from '../db/keychain-schema';
 import type { requireDb } from '../procedure';
 
 export async function findOwnVault(db: ReturnType<typeof requireDb>, userId: string) {

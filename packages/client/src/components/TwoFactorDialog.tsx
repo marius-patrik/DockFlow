@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -26,7 +27,6 @@ import {
   validateChangePassword,
 } from '@/lib/auth-form/validate-change-password';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { flowProgress } from '@/lib/multi-step-flow/flow-progress';
 import { previousStepId } from '@/lib/multi-step-flow/previous-step-id';
 import { useTRPC } from '@/lib/trpc';

@@ -1,3 +1,4 @@
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { normalizeHeaderFooter } from '@/lib/document/header-footer';
 import { CONTRACT_PAPER_CM, normalizeColumns, normalizeLineNumbers } from '@/lib/document/layout';
 import type {
@@ -8,7 +9,6 @@ import type {
   SubdocumentEntry,
   TiptapNode,
 } from '@/lib/document-types';
-import { omitUndefined } from '../omit-undefined';
 
 /**
  * Sections, Headers & Footers engine (.agents/notes/requirements/document-sections.md,

@@ -1,5 +1,5 @@
-import { nodes } from '@dockflow/client/db/schema';
 import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
+import { nodes } from './db/schema';
 import { lockNodeSiblingScope } from './node-sibling-name';
 import type { requireDb } from './procedure';
 

@@ -1,8 +1,8 @@
-import { nodes } from '@dockflow/client/db/nodes-schema';
-import { workspaceMembers } from '@dockflow/client/db/workspace-schema';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { nodes } from '../db/nodes-schema';
+import { workspaceMembers } from '../db/workspace-schema';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { listNodeVersions } from './list-node-versions';
 import { pruneNodeVersions } from './prune-node-versions';

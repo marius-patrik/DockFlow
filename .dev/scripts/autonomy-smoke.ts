@@ -34,7 +34,7 @@ check(
   'ordinary code is tier 1',
   classifyRisk(['packages/client/src/panels/FilesPanel.tsx']).tier === 1,
 );
-check('schema is tier 2', classifyRisk(['packages/client/src/db/schema.ts']).tier === 2);
+check('schema is tier 2', classifyRisk(['packages/server/src/db/schema.ts']).tier === 2);
 check('deps are tier 2', classifyRisk(['package.json']).tier === 2);
 check('verify gate is tier 3', classifyRisk(['.dev/scripts/verify.ts']).tier === 3);
 check('frozen tests are tier 3', classifyRisk(['.dev/tests/acceptance/a.test.ts']).tier === 3);

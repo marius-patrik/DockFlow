@@ -67,6 +67,7 @@
         "@dockflow/plugin-layout": "workspace:*",
         "@dockflow/plugin-preferences": "workspace:*",
         "@dockflow/plugin-sheet": "workspace:*",
+        "@dockflow/plugin-terminal": "workspace:*",
         "@dockflow/plugin-vector": "workspace:*",
         "@gsap/react": "^2.1.2",
         "@hugeicons/core-free-icons": "^4.3.3",
@@ -309,6 +310,19 @@
         "zod": "^4.6.7",
       },
     },
+    "plugins/terminal": {
+      "name": "@dockflow/plugin-terminal",
+      "version": "0.1.6241",
+      "dependencies": {
+        "@dockflow/lib": "workspace:*",
+        "@xterm/addon-fit": "^0.11.0",
+        "@xterm/addon-webgl": "^0.19.0",
+        "@xterm/xterm": "^6.0.0",
+        "lucide-react": "^1.96.0",
+        "react": "^19.3.1",
+        "react-i18next": "^18.0.5",
+      },
+    },
     "plugins/vector": {
       "name": "@dockflow/plugin-vector",
       "version": "0.1.6241",
@@ -506,6 +520,7 @@
 
     "@dockflow/plugin-sheet": ["@dockflow/plugin-sheet@workspace:plugins/sheet"],
 
+    "@dockflow/plugin-terminal": ["@dockflow/plugin-terminal@workspace:plugins/terminal"],
     "@dockflow/plugin-vector": ["@dockflow/plugin-vector@workspace:plugins/vector"],
 
     "@dockflow/server": ["@dockflow/server@workspace:packages/server"],

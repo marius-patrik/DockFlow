@@ -3,7 +3,7 @@ import {
   type ContextKind,
   capContextItems,
   isSensitiveContextItem,
-} from '@/lib/context-bus-core';
+} from '@dockflow/lib/context-bus-core';
 
 /**
  * Junk-tolerant parse of persisted @-context chips (TODO row 63):

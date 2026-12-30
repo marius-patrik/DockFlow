@@ -462,6 +462,150 @@
     "./pinned-placement": {
       "types": "./src/pinned-placement.ts",
       "default": "./src/pinned-placement.ts"
+    },
+    "./close-socket-quietly": {
+      "types": "./src/close-socket-quietly.ts",
+      "default": "./src/close-socket-quietly.ts"
+    },
+    "./panel-ux/*": {
+      "types": "./src/panel-ux/*.ts",
+      "default": "./src/panel-ux/*.ts"
+    },
+    "./service-keys/*": {
+      "types": "./src/service-keys/*.ts",
+      "default": "./src/service-keys/*.ts"
+    },
+    "./tailscale/*": {
+      "types": "./src/tailscale/*.ts",
+      "default": "./src/tailscale/*.ts"
+    },
+    "./github-pat/*": {
+      "types": "./src/github-pat/*.ts",
+      "default": "./src/github-pat/*.ts"
+    },
+    "./github-triage/*": {
+      "types": "./src/github-triage/*.ts",
+      "default": "./src/github-triage/*.ts"
+    },
+    "./host-types": {
+      "types": "./src/host-types.ts",
+      "default": "./src/host-types.ts"
+    },
+    "./tailscale-types": {
+      "types": "./src/tailscale-types.ts",
+      "default": "./src/tailscale-types.ts"
+    },
+    "./context-bus-core": {
+      "types": "./src/context-bus-core.ts",
+      "default": "./src/context-bus-core.ts"
+    },
+    "./github-account": {
+      "types": "./src/github-account.ts",
+      "default": "./src/github-account.ts"
+    },
+    "./github-actions": {
+      "types": "./src/github-actions.ts",
+      "default": "./src/github-actions.ts"
+    },
+    "./github-code": {
+      "types": "./src/github-code.ts",
+      "default": "./src/github-code.ts"
+    },
+    "./github-codespaces-copilot": {
+      "types": "./src/github-codespaces-copilot.ts",
+      "default": "./src/github-codespaces-copilot.ts"
+    },
+    "./github-comment-minimize": {
+      "types": "./src/github-comment-minimize.ts",
+      "default": "./src/github-comment-minimize.ts"
+    },
+    "./github-commit-ops": {
+      "types": "./src/github-commit-ops.ts",
+      "default": "./src/github-commit-ops.ts"
+    },
+    "./github-dependabot-fix": {
+      "types": "./src/github-dependabot-fix.ts",
+      "default": "./src/github-dependabot-fix.ts"
+    },
+    "./github-diff": {
+      "types": "./src/github-diff.ts",
+      "default": "./src/github-diff.ts"
+    },
+    "./github-discovery": {
+      "types": "./src/github-discovery.ts",
+      "default": "./src/github-discovery.ts"
+    },
+    "./github-discussion": {
+      "types": "./src/github-discussion.ts",
+      "default": "./src/github-discussion.ts"
+    },
+    "./github-enterprise": {
+      "types": "./src/github-enterprise.ts",
+      "default": "./src/github-enterprise.ts"
+    },
+    "./github-gist-draft-errors": {
+      "types": "./src/github-gist-draft-errors.ts",
+      "default": "./src/github-gist-draft-errors.ts"
+    },
+    "./github-insights": {
+      "types": "./src/github-insights.ts",
+      "default": "./src/github-insights.ts"
+    },
+    "./github-issue-relations": {
+      "types": "./src/github-issue-relations.ts",
+      "default": "./src/github-issue-relations.ts"
+    },
+    "./github-org-settings": {
+      "types": "./src/github-org-settings.ts",
+      "default": "./src/github-org-settings.ts"
+    },
+    "./github-pr-readiness": {
+      "types": "./src/github-pr-readiness.ts",
+      "default": "./src/github-pr-readiness.ts"
+    },
+    "./github-projects": {
+      "types": "./src/github-projects.ts",
+      "default": "./src/github-projects.ts"
+    },
+    "./github-remote": {
+      "types": "./src/github-remote.ts",
+      "default": "./src/github-remote.ts"
+    },
+    "./github-repo-home": {
+      "types": "./src/github-repo-home.ts",
+      "default": "./src/github-repo-home.ts"
+    },
+    "./github-review-threads": {
+      "types": "./src/github-review-threads.ts",
+      "default": "./src/github-review-threads.ts"
+    },
+    "./github-route": {
+      "types": "./src/github-route.ts",
+      "default": "./src/github-route.ts"
+    },
+    "./github-search": {
+      "types": "./src/github-search.ts",
+      "default": "./src/github-search.ts"
+    },
+    "./github-security": {
+      "types": "./src/github-security.ts",
+      "default": "./src/github-security.ts"
+    },
+    "./github-shell": {
+      "types": "./src/github-shell.ts",
+      "default": "./src/github-shell.ts"
+    },
+    "./github-thread-discovery": {
+      "types": "./src/github-thread-discovery.ts",
+      "default": "./src/github-thread-discovery.ts"
+    },
+    "./github-wiki": {
+      "types": "./src/github-wiki.ts",
+      "default": "./src/github-wiki.ts"
+    },
+    "./github-workflow-inputs": {
+      "types": "./src/github-workflow-inputs.ts",
+      "default": "./src/github-workflow-inputs.ts"
     }
   },
   "files": [

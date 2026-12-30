@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { formatCurrency } from '@dockflow/lib/number-format/format-currency';
 import {
   emptyThemeEditHistory,
   recordThemeEdit,
@@ -15,7 +16,6 @@ import {
 import { WHATS_NEW } from '../../../packages/client/src/lib/help/whats-new';
 import { compareLocaleText } from '../../../packages/client/src/lib/locale-text/compare-locale-text';
 import { layoutKeyLabel } from '../../../packages/client/src/lib/locale-text/layout-key-label';
-import { formatCurrency } from '../../../packages/client/src/lib/number-format/format-currency';
 import { buildProfileImportReport } from '../../../packages/client/src/lib/profile-import/build-profile-import-report';
 import {
   appendSettingsHistory,

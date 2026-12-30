@@ -6,8 +6,8 @@ import {
   sanitiseOrgPrivilegePatch,
   summariseAuditEntry,
   summariseSamlState,
-} from '@dockflow/client/lib/github-org-settings';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+} from '@dockflow/lib/github-org-settings';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, runGithub } from './github';

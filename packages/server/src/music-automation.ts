@@ -1,7 +1,6 @@
 import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { musicPlaylists, musicQueue, musicTracks } from '@dockflow/client/db/schema';
 import {
   buildAutomationEvent,
   MUSIC_AUTOMATION_EVENTS,
@@ -18,6 +17,7 @@ import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicPlaylists, musicQueue, musicTracks } from './db/schema';
 import { fetchUpstreamStream } from './fetch-upstream';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';
 import { listMusicDevices, queueMusicDeviceCommand } from './music-devices';

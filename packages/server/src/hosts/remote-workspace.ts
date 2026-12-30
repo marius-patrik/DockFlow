@@ -1,4 +1,4 @@
-import type { HostInfo } from '@dockflow/client/lib/host-types';
+import type { HostInfo } from '@dockflow/lib/host-types';
 import { TRPCError } from '@trpc/server';
 import { isEnvFile } from '../workspace-path';
 import { runOnHost } from './run-on-host';

@@ -1,7 +1,7 @@
-import { docSnapshots, docUpdates } from '@dockflow/client/db/doc-log-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, desc, eq, gt, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
+import { docSnapshots, docUpdates } from './db/doc-log-schema';
 
 /**
  * CRDT/update-log compaction (database.md §22, PLAN row 19): folds

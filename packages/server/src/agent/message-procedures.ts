@@ -1,9 +1,9 @@
-import { agentMessages } from '@dockflow/client/db/schema';
 import { isUuidv7 } from '@dockflow/client/lib/is-uuidv7';
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import { advanceParticipantReadCursor } from '../conversation-participants';
+import { agentMessages } from '../db/schema';
 import { protectedProcedure, requireDb, t } from '../procedure';
 import { partsInput, roleInput } from './agent-inputs';
 import {

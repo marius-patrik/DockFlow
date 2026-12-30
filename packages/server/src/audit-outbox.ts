@@ -1,5 +1,5 @@
-import { auditEvents, outboxEvents } from '@dockflow/client/db/audit-schema';
 import { sql } from 'drizzle-orm';
+import { auditEvents, outboxEvents } from './db/audit-schema';
 import { notifyPayload } from './notify-payload';
 import type { requireDb } from './procedure';
 import { setRlsContext } from './workspace-rls';

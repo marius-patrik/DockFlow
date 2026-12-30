@@ -1,7 +1,5 @@
 /** presentations router procedures, part 1 of 4 — merged by ../presentations.ts. */
 
-import { presentations } from '@dockflow/client/db/schema';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   clipboardPreview,
   PASTE_MODES,
@@ -39,11 +37,13 @@ import {
   smartArtConversionPreview,
 } from '@dockflow/client/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '@dockflow/client/lib/slide-templates';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { accountLocaleFor } from '../account-locale';
 import { assertWriteBaseCurrent } from '../assert-write-base-current';
+import { presentations } from '../db/schema';
 import { decodeBase64WithCap } from '../decode-base64-with-cap';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';

@@ -29,7 +29,9 @@
       "@dockflow/plugin-preferences/functions/*": ["./plugins/preferences/functions/*"],
       "@dockflow/plugin-preferences/components/*": ["./plugins/preferences/components/*"],
       "@dockflow/plugin-appearance/functions/*": ["./plugins/appearance/functions/*"],
-      "@dockflow/plugin-appearance/components/*": ["./plugins/appearance/components/*"]
+      "@dockflow/plugin-appearance/components/*": ["./plugins/appearance/components/*"],
+      "@dockflow/plugin-terminal/functions/*": ["./plugins/terminal/functions/*"],
+      "@dockflow/plugin-terminal/components/*": ["./plugins/terminal/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,

@@ -1,4 +1,3 @@
-import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
 import {
   artistTopTracks,
   audioFeatureNeighbours,
@@ -12,6 +11,7 @@ import {
 } from '@dockflow/client/lib/music-discovery';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicPlaylists, musicTracks } from './db/schema';
 import { protectedProcedure, requireDb } from './procedure';
 
 /**

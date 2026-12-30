@@ -1,4 +1,3 @@
-import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
 import {
   exportTrackList,
   libraryStatistics,
@@ -12,6 +11,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { musicHistory, musicPlaylists, musicTracks } from '../db/schema';
 import { protectedProcedure, requireDb } from '../procedure';
 import { resolvedPlaylistTrackIds } from './resolved-playlist-track-ids';
 

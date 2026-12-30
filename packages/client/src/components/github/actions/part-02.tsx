@@ -1,4 +1,7 @@
 /** Part 2 of 2 — split from ../actions.tsx; entry re-exports all parts. */
+
+import { formatCount } from '@dockflow/lib/number-format/format-count';
+import { filterLogLines } from '@dockflow/lib/panel-ux/filter-log-lines';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -19,8 +22,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { formatCount } from '@/lib/number-format/format-count';
-import { filterLogLines } from '@/lib/panel-ux/filter-log-lines';
 import { useTRPC } from '@/lib/trpc';
 import {
   githubErrorToast,

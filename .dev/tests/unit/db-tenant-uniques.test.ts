@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableName } from 'drizzle-orm';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import * as authSchema from '../../../packages/client/src/db/auth-schema';
-import * as schema from '../../../packages/client/src/db/schema';
+import * as authSchema from '../../../packages/server/src/db/auth-schema';
+import * as schema from '../../../packages/server/src/db/schema';
 import {
   TENANT_FK_INVENTORY,
   TENANT_FK_PARENTS,

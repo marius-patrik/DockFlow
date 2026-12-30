@@ -9,10 +9,10 @@
  *   bun .dev/scripts/oauth-grants-smoke.ts
  */
 import { eq } from 'drizzle-orm';
-import { user } from '../../packages/client/src/db/auth-schema';
-import { getDb } from '../../packages/client/src/db/index';
-import { workspaceMembers, workspaces } from '../../packages/client/src/db/workspace-schema';
 import { getAuth } from '../../packages/server/src/auth';
+import { user } from '../../packages/server/src/db/auth-schema';
+import { getDb } from '../../packages/server/src/db/index';
+import { workspaceMembers, workspaces } from '../../packages/server/src/db/workspace-schema';
 import { callDockflowTool } from '../../packages/server/src/mcp/call-tool';
 import { ownerSessionForBearer } from '../../packages/server/src/mcp/owner-session';
 import { handleOauthRequest } from '../../packages/server/src/oauth/handle-oauth-request';

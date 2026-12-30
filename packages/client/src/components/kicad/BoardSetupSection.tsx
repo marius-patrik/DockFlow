@@ -1,3 +1,5 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { formatPercentPoints } from '@dockflow/lib/number-format/format-percent-points';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -6,7 +8,6 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import type { Board } from '@/lib/kicad/board';
@@ -23,7 +24,6 @@ import {
   stackupThicknessMm,
   validateBoardDesignSetup,
 } from '@/lib/kicad/board-setup';
-import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { BoardAppearanceSection } from './BoardAppearanceSection';
 import { CustomRulesSection } from './CustomRulesSection';
 import { DesignRuleSettingsSection } from './DesignRuleSettingsSection';

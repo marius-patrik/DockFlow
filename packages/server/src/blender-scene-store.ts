@@ -1,7 +1,7 @@
-import { blenderScenes } from '@dockflow/client/db/schema';
 import type { BlenderSceneDocument } from '@dockflow/client/lib/blender/scene-types';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
+import { blenderScenes } from './db/schema';
 import { requireDb } from './procedure';
 
 /** Scene persistence helpers shared by the blender router and the

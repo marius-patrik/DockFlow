@@ -1,13 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { user } from '@dockflow/client/db/auth-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { asc } from 'drizzle-orm';
 import { z } from 'zod';
 import { effectiveAccountRole } from './account-role';
 import { assistantBridgeDir } from './assistant-bridge-dir';
+import { user } from './db/auth-schema';
 import { isMachineOwner } from './machine-owner';
 import { protectedProcedure, requireDb, t } from './procedure';
 

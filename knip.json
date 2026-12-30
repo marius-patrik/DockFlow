@@ -125,7 +125,17 @@
         "src/prompt/*.ts",
         "src/confirm/*.ts",
         "src/profile-sync/*.ts",
-        "src/perf/*.ts"
+        "src/perf/*.ts",
+        "src/close-socket-quietly.ts",
+        "src/panel-ux/*.ts",
+        "src/service-keys/*.ts",
+        "src/tailscale/*.ts",
+        "src/github-pat/*.ts",
+        "src/github-triage/*.ts",
+        "src/github-*.ts",
+        "src/host-types.ts",
+        "src/tailscale-types.ts",
+        "src/context-bus-core.ts"
       ],
       "project": ["src/**/*.{ts,tsx}"]
     },
@@ -167,6 +177,15 @@
     },
     "plugins/appearance": {
       "entry": ["components/AppearancePanel.tsx", "components/ThemeEditor.tsx"],
+      "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/terminal": {
+      "entry": [
+        "components/TerminalPanel.tsx",
+        "components/plugin-entry.ts",
+        "functions/plugin-entry.ts",
+        "functions/terminal-sessions/is-terminal-panel-id.ts"
+      ],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
     }
   },

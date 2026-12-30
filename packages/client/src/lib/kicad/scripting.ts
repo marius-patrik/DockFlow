@@ -9,7 +9,7 @@
  * Python subprocess; scripts never run in the client.
  */
 
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { Board } from './board';
 import { newUuid } from './schematic';
 

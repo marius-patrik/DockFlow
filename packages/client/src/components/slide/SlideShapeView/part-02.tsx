@@ -1,6 +1,7 @@
 /** Part 2 of 2 — split from ../SlideShapeView.tsx; entry re-exports all parts. */
+
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { CSSProperties } from 'react';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { fillCss, galleryShape, shapeEffectCss, shapeTransform3d } from '@/lib/slide-drawing';
 import {
   paragraphRangeAt,

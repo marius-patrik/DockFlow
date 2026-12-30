@@ -1,5 +1,5 @@
-import type { WorkspaceRole } from '@dockflow/client/db/workspace-schema';
 import type { AccountRole } from './account-role';
+import type { WorkspaceRole } from './db/workspace-schema';
 
 /**
  * Ownership transfer planning (anyone programme, TODO row 45).

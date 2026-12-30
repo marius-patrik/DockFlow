@@ -1,5 +1,5 @@
-import { cadProjects, nodes } from '@dockflow/client/db/schema';
 import { eq } from 'drizzle-orm';
+import { cadProjects, nodes } from './db/schema';
 import { legacyNodeId } from './nodes-backfill';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
 import type { requireDb } from './procedure';

@@ -1,7 +1,7 @@
 import path from 'node:path';
-import { blobs, musicTracks, videoLibraryItems } from '@dockflow/client/db/schema';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import type { BlobStore } from './blob-store';
+import { blobs, musicTracks, videoLibraryItems } from './db/schema';
 import type { requireDb } from './procedure';
 
 /**

@@ -1,3 +1,11 @@
+import {
+  codespaceCanStart,
+  codespaceCanStop,
+  machineLabel,
+  parseOwnerRepo,
+  summarizeCopilotSeats,
+  validateCodespaceSecretName,
+} from '@dockflow/lib/github-codespaces-copilot';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Cloud, ExternalLink, Play, Plus, Sparkles, Square, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -8,14 +16,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
-import {
-  codespaceCanStart,
-  codespaceCanStop,
-  machineLabel,
-  parseOwnerRepo,
-  summarizeCopilotSeats,
-  validateCodespaceSecretName,
-} from '@/lib/github-codespaces-copilot';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, relativeTime, SettingsSection, useInvalidateGitHub } from './shared';
 

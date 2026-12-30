@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { type HostMatch, matchItemHostToPageHost } from './keychain-bridge-validation';
 import { otpCode } from './keychain-otp';
 import type { DecryptedItem, LoginPayload } from './keychain-types';

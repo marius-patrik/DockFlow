@@ -117,7 +117,7 @@ try {
     delivered_at timestamptz not null default now(),
     primary key (event_id, consumer))`);
 
-  const { getDb, getPool } = await import('../../packages/client/src/db/index');
+  const { getDb, getPool } = await import('../../packages/server/src/db/index');
   const { writeAuditAndOutbox } = await import('../../packages/server/src/audit-outbox');
   const { listOutboxAfter, startOutboxRelay } = await import(
     '../../packages/server/src/outbox-relay'

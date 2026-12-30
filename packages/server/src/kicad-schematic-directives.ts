@@ -18,7 +18,7 @@ import {
   swappablePinGroups,
   updateNetClassDirective,
 } from '@dockflow/client/lib/kicad/schematic-directives';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { z } from 'zod';
 import { schematicInput, toSchematic } from './kicad-schematic-input';
 import { protectedProcedure, t } from './procedure';

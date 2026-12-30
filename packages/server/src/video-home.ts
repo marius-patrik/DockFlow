@@ -1,6 +1,5 @@
 import { readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { videoLibraryItems } from '@dockflow/client/db/schema';
 import {
   continueWatchingRow,
   type PolicyEntry,
@@ -9,6 +8,7 @@ import {
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { videoLibraryItems } from './db/schema';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
 
 /**

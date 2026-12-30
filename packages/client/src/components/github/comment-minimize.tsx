@@ -1,14 +1,14 @@
-import { useMutation } from '@tanstack/react-query';
-import { Eye, EyeOff } from 'lucide-react';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import {
   COMMENT_MINIMIZE_CLASSIFIERS,
   type CommentMinimizeClassifier,
   type CommentMinimizedState,
   minimizedReasonKey,
-} from '@/lib/github-comment-minimize';
+} from '@dockflow/lib/github-comment-minimize';
+import { useMutation } from '@tanstack/react-query';
+import { Eye, EyeOff } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { useTRPC } from '@/lib/trpc';
 import { githubErrorToast, selectClassName, useInvalidateGitHub } from './shared';
 

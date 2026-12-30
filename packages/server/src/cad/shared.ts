@@ -1,6 +1,5 @@
 /** Shared helpers/inputs for the cad router parts (split from ../cad.ts). */
 
-import type { cadDesigns } from '@dockflow/client/db/schema';
 import { normalizeStoryboard } from '@dockflow/client/lib/cad/animation';
 import { generateCamToolpaths } from '@dockflow/client/lib/cad/cam';
 import { camSetupSheet, simulateCamToolpaths } from '@dockflow/client/lib/cad/cam-post';
@@ -31,6 +30,7 @@ import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-erro
 import { TRPCError } from '@trpc/server';
 import { assemblyRequest, hasAssembly } from '../cad-assembly';
 import { cadKernelInstalled, callCadKernel, kernelUnavailableResult } from '../cad-kernel';
+import type { cadDesigns } from '../db/schema';
 
 /**
  * CAD editor (Fusion parity, .agents/notes/plans/fusion360-editor.md): design

@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 /**
  * CAD customisation engine (Fusion parity §17): the command catalogue
  * with Fusion-default bindings (L line, C circle, E extrude, Q

@@ -1,8 +1,8 @@
-import { type DbExportSchedule, dbExportSchedules } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
 import { LocalBlobStore } from '../blob-store';
+import { type DbExportSchedule, dbExportSchedules } from '../db/schema';
 import { ensurePersonalWorkspaceId } from '../personal-workspace';
 import { hostProcedure, requireDb } from '../procedure';
 import { requireTupleCursor } from '../require-keyset-cursor';

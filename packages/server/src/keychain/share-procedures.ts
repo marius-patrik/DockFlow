@@ -9,7 +9,6 @@
  */
 
 import { createHash, randomUUID } from 'node:crypto';
-import { keychainItems, keychainShares } from '@dockflow/client/db/keychain-schema';
 import {
   keychainShareStatus,
   resolveShareLimits,
@@ -17,6 +16,7 @@ import {
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { keychainItems, keychainShares } from '../db/keychain-schema';
 import { keysetPage } from '../keyset-page';
 import { protectedProcedure, publicProcedure, requireDb, t } from '../procedure';
 import { requireKeysetCursor } from '../require-keyset-cursor';

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { idempotencyKeys } from '../../../packages/client/src/db/idempotency-schema';
+import { idempotencyKeys } from '../../../packages/server/src/db/idempotency-schema';
 import {
   decideIdempotency,
   hashIdempotentProcedureRequest,

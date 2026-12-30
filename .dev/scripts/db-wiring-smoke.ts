@@ -17,8 +17,35 @@ import path from 'node:path';
 import { and, asc, eq, isNull, sql } from 'drizzle-orm';
 import { Client } from 'pg';
 import sharp from 'sharp';
-import { user } from '../../packages/client/src/db/auth-schema';
-import { getDb } from '../../packages/client/src/db/index';
+import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
+import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
+import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
+import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
+import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
+import {
+  type BlobStore,
+  blobStorageKey,
+  LocalBlobStore,
+  sha256Hex,
+} from '../../packages/server/src/blob-store';
+import {
+  completeMultipartBlobUpload,
+  initiateMultipartBlobUpload,
+  runBlobGc,
+  uploadBlob,
+} from '../../packages/server/src/blob-upload';
+import { syncCadProject } from '../../packages/server/src/cad-project-metadata';
+import {
+  advanceParticipantReadCursor,
+  ensureConversationParticipant,
+  listConversationParticipants,
+  setParticipantMuted,
+} from '../../packages/server/src/conversation-participants';
+import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
+import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
+import { user } from '../../packages/server/src/db/auth-schema';
+import { getDb } from '../../packages/server/src/db/index';
+import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
 import {
   agentMessages,
   auditEvents,
@@ -53,34 +80,7 @@ import {
   userSettings,
   workspaceMembers,
   workspaces,
-} from '../../packages/client/src/db/schema';
-import { allocateAgentSeq, ensureAgentSeq } from '../../packages/server/src/agent/agent-seq';
-import { assertRecordVersionCurrent } from '../../packages/server/src/assert-record-version-current';
-import { assertWriteBaseCurrent } from '../../packages/server/src/assert-write-base-current';
-import { writeAuditAndOutbox } from '../../packages/server/src/audit-outbox';
-import { backfillClipboardImages } from '../../packages/server/src/backfill-clipboard-images';
-import {
-  type BlobStore,
-  blobStorageKey,
-  LocalBlobStore,
-  sha256Hex,
-} from '../../packages/server/src/blob-store';
-import {
-  completeMultipartBlobUpload,
-  initiateMultipartBlobUpload,
-  runBlobGc,
-  uploadBlob,
-} from '../../packages/server/src/blob-upload';
-import { syncCadProject } from '../../packages/server/src/cad-project-metadata';
-import {
-  advanceParticipantReadCursor,
-  ensureConversationParticipant,
-  listConversationParticipants,
-  setParticipantMuted,
-} from '../../packages/server/src/conversation-participants';
-import { collectDbObservability } from '../../packages/server/src/database/collect-db-observability';
-import { collectIndexAudit } from '../../packages/server/src/database/collect-index-audit';
-import { reconcileWorkspaceStorage } from '../../packages/server/src/db/reconcile-workspace-storage';
+} from '../../packages/server/src/db/schema';
 import { stagedBulkInsert } from '../../packages/server/src/db/staged-bulk-insert';
 import { appendDocUpdate } from '../../packages/server/src/doc-log';
 import {

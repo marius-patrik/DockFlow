@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { getTableConfig } from 'drizzle-orm/pg-core';
-import { conversations } from '../../../packages/client/src/db/tables/conversations';
 import { setCurrentAccount } from '../../../packages/client/src/lib/account-epoch';
 import { readScopedMirror } from '../../../packages/client/src/lib/account-mirror/read-scoped-mirror';
 import { removeScopedMirror } from '../../../packages/client/src/lib/account-mirror/remove-scoped-mirror';
@@ -18,6 +17,7 @@ import {
 } from '../../../packages/client/src/lib/version-history/version-history-store';
 import { conversationsRouter } from '../../../packages/server/src/agent/conversation-procedures';
 import { backupRouter } from '../../../packages/server/src/backup';
+import { conversations } from '../../../packages/server/src/db/tables/conversations';
 import { trashRetentionDaysForUser } from '../../../packages/server/src/file-trash/trash-retention-days-for-user';
 import { tsStructure } from '../../scripts/ts-structure';
 
@@ -241,23 +241,23 @@ describe('workspace backup (§12)', () => {
     expect(structure('packages/server/src/backup.ts').imports).toEqual([
       './conversation-participants:ensureConversationParticipant',
       './db/batched-insert:batchedInsert',
+      './db/keychain-schema:keychainItems',
+      './db/keychain-schema:keychainVaults',
+      './db/schema-version:CURRENT_PAYLOAD_SCHEMA_VERSION',
+      './db/schema:agentMessages',
+      './db/schema:blenderScenes',
+      './db/schema:cadDesigns',
+      './db/schema:conversations',
+      './db/schema:diagrams',
+      './db/schema:illustratorDocuments',
+      './db/schema:layouts',
+      './db/schema:presentations',
+      './db/schema:sheetWorkbooks',
+      './db/schema:userSettings',
       './db/staged-bulk-insert:stagedBulkInsert',
       './procedure:protectedProcedure',
       './procedure:requireDb',
       './procedure:t',
-      '@dockflow/client/db/keychain-schema:keychainItems',
-      '@dockflow/client/db/keychain-schema:keychainVaults',
-      '@dockflow/client/db/schema-version:CURRENT_PAYLOAD_SCHEMA_VERSION',
-      '@dockflow/client/db/schema:agentMessages',
-      '@dockflow/client/db/schema:blenderScenes',
-      '@dockflow/client/db/schema:cadDesigns',
-      '@dockflow/client/db/schema:conversations',
-      '@dockflow/client/db/schema:diagrams',
-      '@dockflow/client/db/schema:illustratorDocuments',
-      '@dockflow/client/db/schema:layouts',
-      '@dockflow/client/db/schema:presentations',
-      '@dockflow/client/db/schema:sheetWorkbooks',
-      '@dockflow/client/db/schema:userSettings',
       'drizzle-orm:eq',
       'drizzle-orm:inArray',
       'drizzle-orm:sql',

@@ -1,8 +1,8 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getSettingsValues } from '@/lib/settings';
 import { mediaSessionMetadata, mediaSessionPosition } from '@/lib/video-extensions';
 import {

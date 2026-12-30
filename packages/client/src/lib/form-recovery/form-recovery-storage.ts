@@ -1,5 +1,5 @@
-import { accountMirrorKey } from '@/lib/account-epoch';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { accountMirrorKey } from '@dockflow/lib/account-epoch';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { FORM_RECOVERY_STORAGE_KEY, type FormRecoveryMap } from './form-recovery-types';
 import { parseFormRecovery } from './parse-form-recovery';
 import { upsertFormRecovery } from './upsert-form-recovery';

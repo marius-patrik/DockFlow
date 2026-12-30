@@ -1,6 +1,6 @@
-import { docSnapshots, docUpdates, docVersions } from '@dockflow/client/db/doc-log-schema';
 import { and, desc, eq } from 'drizzle-orm';
 import type { AuditOutboxTx } from '../audit-outbox';
+import { docSnapshots, docUpdates, docVersions } from '../db/doc-log-schema';
 import { appendDocUpdate } from '../doc-log';
 
 /**

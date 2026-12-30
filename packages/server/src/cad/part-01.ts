@@ -1,6 +1,5 @@
 /** cad router procedures, part 1 of 4 — merged by ../cad.ts. */
 
-import { cadDesigns } from '@dockflow/client/db/schema';
 import { explodeAssembly } from '@dockflow/client/lib/cad/assembly';
 import { enrichBodyResults } from '@dockflow/client/lib/cad/bodies';
 import { isCadCollabRowName } from '@dockflow/client/lib/cad/collaboration';
@@ -41,8 +40,8 @@ import type {
   CadRecomputeResult,
   CadSimulationStudy,
 } from '@dockflow/client/lib/cad-types';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, lt, or } from 'drizzle-orm';
 import { z } from 'zod';
@@ -65,6 +64,7 @@ import { cadKernelInstalled, callCadKernel } from '../cad-kernel';
 import { cadKeysetPage } from '../cad-keyset-page';
 import { syncCadProject } from '../cad-project-metadata';
 import { snapshotCadVersion } from '../cad-versioning';
+import { cadDesigns } from '../db/schema';
 import { decodeKeysetCursor } from '../decode-keyset-cursor';
 import { syncNodeIdentity, trashedNodeSourceIds, trashNodeIdentity } from '../nodes-writer';
 import { protectedProcedure, requireDb } from '../procedure';

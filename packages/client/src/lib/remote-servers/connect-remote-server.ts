@@ -1,6 +1,6 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { omitUndefined } from '@dockflow/lib/omit-undefined';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import { omitUndefined } from '../omit-undefined';
 import { getActiveRemoteServer, setActiveRemoteServer } from './active-endpoint';
 import { handshakeRemoteServer, type RemoteServerHandshake } from './handshake-remote-server';
 import { activeRemoteServer } from './remote-server-registry-ops';
