@@ -19,7 +19,7 @@ WINDOWS = os.name == "nt"
 children = {}  # name -> (proc, spawned_at, dir)
 
 def gh(*args):
-    r = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
+    r = subprocess.run(["gh", "api", *args], capture_output=True, text=True, timeout=30)
     return json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else None
 
 def queued_jobs():
@@ -47,7 +47,7 @@ def spawn():
     cfg = os.path.join(dest, "config.cmd") if WINDOWS else "./config.sh"
     r = subprocess.run([cfg, "--unattended", "--ephemeral", "--url", f"https://github.com/{REPO}",
                         "--token", token, "--name", name, "--labels", LABEL, "--replace"],
-                       cwd=dest, capture_output=True, text=True)
+                       cwd=dest, capture_output=True, text=True, timeout=120)
     if r.returncode != 0:
         print(f"config failed {name}: {r.stdout[-300:]} {r.stderr[-300:]}", flush=True)
         shutil.rmtree(dest, ignore_errors=True); return
