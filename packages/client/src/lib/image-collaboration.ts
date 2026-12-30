@@ -13,7 +13,8 @@
 
 export type {
   CollaborationState,
-  MentionNotification, } from './image-collaboration/part-01';
+  MentionNotification,
+} from './image-collaboration/part-01';
 /** Split into declaration parts under ./image-collaboration/ so no single file is a god-file. */
 export {
   addComment,
@@ -51,8 +52,8 @@ export {
   mentionInbox,
   mentionRecipients,
   queueOfflineOp,
-  remotePresence,
   releaseLock,
+  remotePresence,
   replyAsGuest,
   replyToComment,
   responsiveStatus,
