@@ -26,9 +26,8 @@ import { join, relative } from 'node:path';
  *   native-update seed/rollback/snapshot).
  * - session: sessionStorage only — transient per-tab state (palette
  *   requests, pending invite token, terminal host hand-off).
- * - vendor: hairline components taking a caller-supplied storageKey
- *   prop; no app surface imports them today, so scoping would be the
- *   caller's contract if one ever does.
+ * Hairline components taking a caller-supplied storageKey prop use
+ * that prop as the scoped-mirror base key, so they need no entry.
  * - backup: export enumeration filtered by isCurrentAccountBackupKey;
  *   restore writes only entries verifyBackupRestore accepted under
  *   the same current-account check.
@@ -39,15 +38,7 @@ import { join, relative } from 'node:path';
 const CLIENT_SRC = join(import.meta.dir, '../../../packages/client/src');
 
 type Category =
-  | 'scoped'
-  | 'mechanism'
-  | 'legacy'
-  | 'device'
-  | 'session'
-  | 'vendor'
-  | 'backup'
-  | 'injected'
-  | 'non-web';
+  'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'injected' | 'non-web';
 
 /** [file :: receiver.op(keyExpression), category] — the audited calls. */
 const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
@@ -59,14 +50,6 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'components/GitHubBrowser/use-github-browser.tsx :: localStorage.setItem(persistedRouteKey(userId))',
     'scoped',
   ],
-  ['components/hairline/cookie-banner.tsx :: localStorage.getItem(storageKey)', 'vendor'],
-  ['components/hairline/cookie-banner.tsx :: localStorage.getItem(storageKey)', 'vendor'],
-  ['components/hairline/cookie-banner.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  ['components/hairline/float.tsx :: localStorage.getItem(key)', 'vendor'],
-  ['components/hairline/float.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  ['components/hairline/float.tsx :: localStorage.setItem(storageKey)', 'vendor'],
-  ['components/hairline/theme-toggle.tsx :: localStorage.getItem(key)', 'vendor'],
-  ['components/hairline/theme-toggle.tsx :: localStorage.setItem(storageKey)', 'vendor'],
   [
     'components/kicad/schematic-clipboard-store.ts :: localStorage.setItem(storageKey(accountKey))',
     'scoped',

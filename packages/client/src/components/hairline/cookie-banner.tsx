@@ -1,6 +1,8 @@
 'use client';
 
 import * as React from 'react';
+import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
+import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { TextMorph } from './text-morph';
 
 /* ─────────────────────────────────────────────────────────
@@ -47,6 +49,7 @@ export interface CookieBannerProps extends Omit<React.HTMLAttributes<HTMLDivElem
    * server; the button waits for it.
    */
   onConsentChange?: (consent: CookieConsent, reason: 'load' | 'save') => void | Promise<unknown>;
+  /** Base key for the remembered choice; stored scoped to the current account. */
   storageKey?: string;
   /** Days before asking again. */
   expiresAfter?: number;
@@ -73,7 +76,7 @@ export function openCookiePreferences() {
 export function getCookieConsent(storageKey = 'cookie-consent'): CookieConsent | null {
   try {
     return (
-      (JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Saved | null)?.choices ?? null
+      (JSON.parse(readScopedMirror(storageKey) ?? 'null') as Saved | null)?.choices ?? null
     );
   } catch {
     return null;
@@ -308,7 +311,7 @@ export function CookieBanner({
   React.useEffect(() => {
     const frame = requestAnimationFrame(() => {
       try {
-        const stored = JSON.parse(localStorage.getItem(storageKey) ?? 'null') as Saved | null;
+        const stored = JSON.parse(readScopedMirror(storageKey) ?? 'null') as Saved | null;
         if (stored?.choices) {
           setChoice({ ...required(), ...stored.choices });
           const fresh = Date.now() - stored.savedAt < expiresAfter * 864e5;
@@ -441,13 +444,16 @@ export function CookieBanner({
         setWork({ action, stage: 'busy' });
         await pending;
       }
-      try {
-        localStorage.setItem(
-          storageKey,
-          JSON.stringify({ choices: final, savedAt: Date.now() } satisfies Saved),
-        );
-      } catch (err) {
-        if (!change.current) throw err;
+      const serialized = JSON.stringify({
+        choices: final,
+        savedAt: Date.now(),
+      } satisfies Saved);
+      writeScopedMirror(storageKey, serialized);
+      // The mirror write is best-effort and reports failures itself;
+      // without a server handler the local copy is the only record,
+      // so a write that did not land still surfaces as a save error.
+      if (!change.current && readScopedMirror(storageKey) !== serialized) {
+        throw new Error('Couldn’t save your choices. Try again.');
       }
       saved.current = final;
     } catch (err) {
