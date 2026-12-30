@@ -45,7 +45,7 @@ import { protectedProcedure, t } from './procedure';
 
 /**
  * Viewport procedures (Fusion parity §2, slice 24; contract
- * .agents/notes/plans/cad-viewport.md): catalogue, state resolution, named
+ * .agents/notes/requirements/cad-viewport.md): catalogue, state resolution, named
  * views, visibility, selection sets, measure/inspect and section
  * analysis over the tessellated mesh. Auto-MCP
  * (dockflow_cad_viewport_*). SpaceMouse/lasso/marking-menu are

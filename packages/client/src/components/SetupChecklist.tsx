@@ -25,7 +25,7 @@ import { useAppStore } from '@/store/app-store';
  * dismissal persist in localStorage across reload and sign-in; the
  * account step completes automatically with a session. Account,
  * GitHub and AI steps complete from the server `setup.status` query
- * (.agents/notes/plans/setup-state.md) — visited state only covers the steps
+ * (.agents/notes/requirements/setup-state.md) — visited state only covers the steps
  * the server cannot observe (profile, first open). Painted surface is
  * the --setup-* theme vars (.agents/notes/plans/setup-panel-redesign.md):
  * profiles restyle it with data only. Flat list: no outer card surface

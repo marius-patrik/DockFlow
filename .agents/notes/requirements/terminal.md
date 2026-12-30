@@ -87,7 +87,7 @@ UI screenshots; the client smoke covers panel rendering.
   [ADR-0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [ADR-0026 global toolbar](../decisions/0026-global-toolbar-focused-target.md)
 - Plans: [vscode-terminal-profiles](../plans/vscode-terminal-profiles.md),
-  [repo-selector](../plans/repo-selector.md) (new-terminal
+  [repo-selector](../requirements/repo-selector.md) (new-terminal
   working directory), [ssh-hosts](../plans/ssh-hosts.md)
   (remote hosts)
 - Sibling contracts: [shell.md](shell.md), [problems.md](problems.md),

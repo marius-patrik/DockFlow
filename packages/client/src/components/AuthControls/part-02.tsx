@@ -59,7 +59,7 @@ export function AuthDialog() {
   const [busy, setBusy] = useState(false);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [touched, setTouched] = useState({ email: false, password: false, confirm: false });
-  // Two-factor step after a correct password (.agents/notes/plans/login-2fa.md).
+  // Two-factor step after a correct password (.agents/notes/requirements/login-2fa.md).
   const [twoFactorStep, setTwoFactorStep] = useState<null | 'totp' | 'backup'>(null);
   const [twoFactorCode, setTwoFactorCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);

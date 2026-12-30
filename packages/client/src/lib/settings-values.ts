@@ -210,7 +210,7 @@ export interface StoredSettings {
 
 /**
  * The local mirror belongs to one account
- * (`dockflow-settings:<userId|anonymous>`, .agents/notes/plans/async-ownership.md):
+ * (`dockflow-settings:<userId|anonymous>`, .agents/notes/requirements/async-ownership.md):
  * switching account swaps to that account's copy, so one account's
  * settings never render for — or sync into — the next. The legacy
  * unkeyed copy migrates once: the first signed-in account claims it.

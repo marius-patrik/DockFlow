@@ -34,7 +34,7 @@ interface ServiceKeyStatus {
 }
 
 /**
- * Keychain → Service keys (.agents/notes/plans/service-keys.md):
+ * Keychain → Service keys (.agents/notes/requirements/service-keys.md):
  * per-account API keys the server uses on the user's behalf (AI
  * provider, AcoustID, scrobbling, OpenSubtitles). Encrypted per
  * account server-side, never

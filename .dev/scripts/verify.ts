@@ -15,7 +15,7 @@
  * code/dead-code sections run as CI's named required-check jobs).
  * Nothing here
  * writes to the repo except build output (dist/) and a temp
- * screenshot. See .agents/notes/plans/test-floor.md.
+ * screenshot. See .agents/notes/requirements/test-floor.md.
  */
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
