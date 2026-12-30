@@ -1,5 +1,6 @@
 import {
   APP_USER_ID_GUC,
+  APP_WORKSPACE_ID_GUC,
   WORKSPACE_ROLES,
   type WorkspaceRole,
 } from '@dockflow/client/db/workspace-schema';
@@ -72,4 +73,20 @@ export async function setRlsInviteTokenHash(tx: TxExecutor, tokenHash: string): 
   const hash = tokenHash.trim();
   if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error('RLS invite token hash must be sha256 hex');
   await tx.execute(sql`select set_config('app.invite_token_hash', ${hash}, true)`);
+}
+
+/**
+ * Set the transaction-local workspace (shard-key) context. Tenant
+ * policies (`db/tenant-rls-sql.ts`) require membership via
+ * `app.user_id` and, when this GUC is set, additionally pin every
+ * row to this workspace — a transaction serving one workspace can
+ * never touch another's rows even if a query forgets its filter.
+ * Fail-closed: a non-uuid value throws before executing.
+ */
+export async function setRlsWorkspaceId(tx: TxExecutor, workspaceId: string): Promise<void> {
+  const id = workspaceId.trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    throw new Error('RLS workspace id must be a uuid');
+  }
+  await tx.execute(sql`select set_config(${APP_WORKSPACE_ID_GUC}, ${id}, true)`);
 }

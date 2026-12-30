@@ -7,6 +7,7 @@ import {
 } from '../../../packages/client/src/db/workspace-schema';
 import {
   setRlsUserId,
+  setRlsWorkspaceId,
   validateWorkspaceInput,
   validateWorkspaceRole,
   workspaceRoleAtLeast,
@@ -90,6 +91,19 @@ describe('workspace validation', () => {
     await expect(setRlsUserId(tx, '  ')).rejects.toThrow();
     expect(executed).toBe(false);
     await setRlsUserId(tx, 'u1');
+    expect(executed).toBe(true);
+  });
+
+  test('setRlsWorkspaceId accepts a uuid and refuses anything else', async () => {
+    let executed = false;
+    const tx = {
+      execute: async () => {
+        executed = true;
+      },
+    };
+    await expect(setRlsWorkspaceId(tx, 'not-a-uuid')).rejects.toThrow();
+    expect(executed).toBe(false);
+    await setRlsWorkspaceId(tx, '123e4567-e89b-12d3-a456-426614174000');
     expect(executed).toBe(true);
   });
 });

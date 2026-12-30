@@ -190,6 +190,13 @@
       "when": 1798590810739,
       "tag": "0026_workspace_id_not_null",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798591984060,
+      "tag": "0029_tenant_rls_policies",
+      "breakpoints": true
     }
   ]
 }

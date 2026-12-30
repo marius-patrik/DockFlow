@@ -40,6 +40,9 @@ export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number];
 /** Transaction-local GUC carrying the authenticated user id for RLS. */
 export const APP_USER_ID_GUC = 'app.user_id';
 
+/** Transaction-local GUC narrowing RLS to one workspace (the shard key). */
+export const APP_WORKSPACE_ID_GUC = 'app.workspace_id';
+
 /** SQL fragment: the RLS principal, empty string when unset. */
 export const rlsUserId = sql`nullif(current_setting('app.user_id', true), '')`;
 
