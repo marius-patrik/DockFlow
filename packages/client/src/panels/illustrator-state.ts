@@ -39,8 +39,10 @@ import {
 } from '@/lib/illustrator/model';
 import {
   loadVectorPreferences,
+  trimVectorHistory,
   VECTOR_PREFERENCES_EVENT,
   VECTOR_WORKSPACE_STORAGE_KEY,
+  vectorPerformance,
 } from '@/lib/illustrator/preferences';
 import type { AnchorRef, ClipboardPayload } from '@/lib/illustrator/selection';
 import type { BoundsHandle, TransformSpec } from '@/lib/illustrator/selection-transform';
@@ -306,6 +308,8 @@ export function useIllustratorState() {
     window.addEventListener(VECTOR_PREFERENCES_EVENT, reload);
     return () => window.removeEventListener(VECTOR_PREFERENCES_EVENT, reload);
   }, []);
+  const vectorPrefsRef = useRef(vectorPrefs);
+  vectorPrefsRef.current = vectorPrefs;
   const rendererRef = useRef<IllustratorRenderer | null>(null);
   const dragRef = useRef<{
     start: Vec;
@@ -348,8 +352,10 @@ export function useIllustratorState() {
   const undoRef = useRef<{ label: string; document: VectorDocument }[]>([]);
   const redoRef = useRef<{ label: string; document: VectorDocument }[]>([]);
   const pushHistory = (label: string, document: VectorDocument) => {
-    undoRef.current.push({ label, document });
-    if (undoRef.current.length > 100) undoRef.current.shift();
+    undoRef.current = trimVectorHistory(
+      [...undoRef.current, { label, document }],
+      vectorPerformance(vectorPrefsRef.current).historyCap,
+    );
     redoRef.current = [];
   };
 
@@ -371,8 +377,10 @@ export function useIllustratorState() {
     }
     setSessionFlags((flags) => ({ ...flags, dirty: true }));
     setDoc((prev) => {
-      undoRef.current.push({ label, document: prev });
-      if (undoRef.current.length > 100) undoRef.current.shift();
+      undoRef.current = trimVectorHistory(
+        [...undoRef.current, { label, document: prev }],
+        vectorPerformance(vectorPrefsRef.current).historyCap,
+      );
       redoRef.current = [];
       return next;
     });
@@ -440,10 +448,14 @@ export function useIllustratorState() {
     }, 15_000);
     return () => window.clearInterval(timer);
   }, [sessionFlags.dirty, sessionFlags.readOnly, savedId, lastSavedAt]);
+  // GPU-preview preference picks the renderer backend; the canvas
+  // element remounts with it (illustrator-canvas key) because a canvas
+  // context type is fixed once created.
+  const gpuPreview = vectorPerformance(vectorPrefs).gpuPreview;
   useEffect(() => {
     let cancelled = false;
     if (canvasRef.current) {
-      IllustratorRenderer.create(canvasRef.current)
+      IllustratorRenderer.create(canvasRef.current, { gpuPreview })
         .then((renderer) => {
           if (cancelled) return;
           rendererRef.current = renderer;
@@ -455,7 +467,7 @@ export function useIllustratorState() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [gpuPreview]);
   useEffect(() => {
     rendererRef.current?.draw(doc, view, selectedId);
   }, [doc, view, selectedId]);

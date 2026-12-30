@@ -30,8 +30,14 @@ export class IllustratorRenderer {
   ) {
     this.backend = backend;
   }
-  static async create(canvas: HTMLCanvasElement): Promise<IllustratorRenderer> {
-    const gpu = (navigator as Navigator & { gpu?: GPU }).gpu;
+  static async create(
+    canvas: HTMLCanvasElement,
+    options?: { gpuPreview?: boolean },
+  ): Promise<IllustratorRenderer> {
+    // Performance preference: GPU preview off forces the Canvas2D
+    // backend even when WebGPU is available.
+    const gpu =
+      options?.gpuPreview === false ? undefined : (navigator as Navigator & { gpu?: GPU }).gpu;
     if (gpu) {
       try {
         const adapter = await gpu.requestAdapter();

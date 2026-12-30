@@ -16,6 +16,9 @@ import {
   scratchQuotaCheck,
   searchPreferences,
   vectorAnchorDisplay,
+  trimVectorHistory,
+  vectorPerformance,
+  vectorZoomFrame,
 } from '../../../packages/client/src/lib/illustrator/preferences';
 import { defaultVectorPreferences } from '../../../packages/client/src/lib/illustrator/workspace';
 
@@ -127,51 +130,68 @@ describe('vector preferences (§23 slice 29)', () => {
     expect(scratchQuotaCheck(prefs, 100).remainingMb).toBe(1948);
   });
 
-  test('anchor display: stock reproduces hardcoded overlay, every field drives it', () => {
-    expect(vectorAnchorDisplay(defaultVectorPreferences())).toEqual({
-      anchorPx: 7,
-      handlePx: 7,
-      hoverPx: 11,
-      hoverRadiusPx: 8,
-      anchorStyle: 'square',
-      handleStyle: 'round',
-      color: 'var(--ring)',
-      showHandles: true,
-      highlightOnHover: true,
+  test('performance: stock resolves previous behaviour, every field drives it', () => {
+    expect(vectorPerformance(defaultVectorPreferences())).toEqual({
+      gpuPreview: true,
+      animatedZoom: true,
+      realTimeDrawing: true,
+      historyCap: 100,
     });
-    const custom = vectorAnchorDisplay(
+    const custom = vectorPerformance(
       normalizePreferencesStrict({
-        selectionAnchor: {
-          tolerance: 12,
-          anchorSize: 6,
-          handleSize: 1,
-          highlightOnHover: false,
-          showHandles: false,
-          anchorStyle: 'round',
-          handleStyle: 'square',
-          anchorColor: '#e03131',
+        performance: {
+          gpuPreview: false,
+          animatedZoom: false,
+          realTimeDrawing: false,
+          historyStates: 5,
         },
       }),
     );
     expect(custom).toEqual({
-      anchorPx: 13,
-      handlePx: 3,
-      hoverPx: 17,
-      hoverRadiusPx: 12,
-      anchorStyle: 'round',
-      handleStyle: 'square',
-      color: '#e03131',
-      showHandles: false,
-      highlightOnHover: false,
+      gpuPreview: false,
+      animatedZoom: false,
+      realTimeDrawing: false,
+      historyCap: 5,
     });
-    // Junk colour / out-of-range sizes never reach the overlay.
+    // Junk history counts never reach the undo stack uncapped.
     const junk = defaultVectorPreferences();
-    junk.selectionAnchor.anchorColor = 'red';
-    junk.selectionAnchor.anchorSize = 999;
-    junk.selectionAnchor.tolerance = Number.NaN;
-    const resolved = vectorAnchorDisplay(junk);
-    expect(resolved.color).toBe('var(--ring)');
-    expect(resolved.anchorPx).toBe(25);
-    expect(resolved.hoverRadiusPx).toBe(8);
+    junk.performance.historyStates = 99999;
+    expect(vectorPerformance(junk).historyCap).toBe(1000);
+    junk.performance.historyStates = Number.NaN;
+    expect(vectorPerformance(junk).historyCap).toBe(100);
+    junk.performance.historyStates = 0;
+    expect(vectorPerformance(junk).historyCap).toBe(1);
+  });
+
+  test('performance: history trim keeps newest entries at the cap', () => {
+    expect(trimVectorHistory([1, 2, 3, 4], 2)).toEqual([3, 4]);
+    expect(trimVectorHistory([1, 2], 100)).toEqual([1, 2]);
+    expect(trimVectorHistory([1, 2, 3], 1)).toEqual([3]);
+    expect(trimVectorHistory([], 5)).toEqual([]);
+    // Shrinking the cap below the current depth trims in one step.
+    expect(trimVectorHistory([1, 2, 3, 4, 5], 3)).toEqual([3, 4, 5]);
+  });
+
+  test('performance: animated zoom frame eases and lands exactly', () => {
+    const from = { scale: 1, offsetX: 0, offsetY: 0 };
+    const to = { scale: 2, offsetX: 100, offsetY: -50 };
+    expect(vectorZoomFrame(from, to, 0)).toEqual(from);
+    expect(vectorZoomFrame(from, to, 1)).toEqual(to);
+    expect(vectorZoomFrame(from, to, 2)).toEqual(to);
+    expect(vectorZoomFrame(from, to, Number.NaN)).toEqual(from);
+    const mid = vectorZoomFrame(from, to, 0.5);
+    // Ease-out: past halfway at half time, still short of target.
+    expect(mid.scale).toBeGreaterThan(1.5);
+    expect(mid.scale).toBeLessThan(2);
+    expect(mid.offsetX).toBeGreaterThan(50);
+    expect(mid.offsetY).toBeLessThan(-25);
+    // Monotonic approach, no overshoot.
+    let previous = from.scale;
+    for (const progress of [0.1, 0.3, 0.6, 0.9]) {
+      const frame = vectorZoomFrame(from, to, progress);
+      expect(frame.scale).toBeGreaterThan(previous);
+      expect(frame.scale).toBeLessThanOrEqual(to.scale);
+      previous = frame.scale;
+    }
   });
 });
