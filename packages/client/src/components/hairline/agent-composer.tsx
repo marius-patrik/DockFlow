@@ -302,7 +302,7 @@ export function AgentComposer({
             </span>
           )}
           {context && (
-            <span className="ml-auto shrink-0">
+            <span className="ms-auto shrink-0">
               <ContextMeter used={context.used} limit={context.limit} reduced={reduced} />
             </span>
           )}
@@ -401,7 +401,7 @@ export function AgentComposer({
             align="start"
           />
 
-          <div className="ml-auto flex items-center gap-0.5 @min-[26rem]:gap-1">
+          <div className="ms-auto flex items-center gap-0.5 @min-[26rem]:gap-1">
             <ModelPicker
               label="Model"
               models={models}

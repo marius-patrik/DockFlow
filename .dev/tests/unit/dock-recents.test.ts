@@ -2,10 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { resolveDockRecents } from '@/lib/dock-recents/resolve-dock-recents';
 import { resolveDockSeparators } from '@/lib/dock-recents/resolve-dock-separators';
-import {
-  resolveTaskbarLabelsMode,
-  taskbarLabelsVisible,
-} from '@/lib/dock-recents/resolve-taskbar-labels';
+import { resolveTaskbarLabelsMode } from '@/lib/dock-recents/resolve-taskbar-labels-mode';
+import { taskbarLabelsVisible } from '@/lib/dock-recents/taskbar-labels-visible';
 import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 

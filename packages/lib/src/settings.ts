@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { resolveAccentPreset } from './accessibility/resolve-accent-preset';
 import { resolveColourVisionPreset } from './accessibility/resolve-colour-vision-preset';
 import { resolveFontSize } from './accessibility/resolve-font-size';
+import { fireAndForget } from './caught-error/fire-and-forget';
 import { setAccountLocale } from './date-time/account-locale';
 import { resolveAccountLocale } from './date-time/resolve-account-locale';
 import { resolveTimeZone } from './date-time/resolve-time-zone';
@@ -64,7 +65,7 @@ import {
   withShellRegionVisibility,
 } from './shell-layout';
 import { resolveSoundPreferences } from './sound-cues/resolve-sound-preferences';
-import { setSoundPreferences } from './sound-cues/sound-gate';
+import { setSoundPreferences } from './sound-cues/set-sound-preferences';
 import { resolveTabBarVisibility } from './tab-bar-visibility/resolve-tab-bar-visibility';
 import { resolveTabHeight, resolveTabSizing } from './tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from './theme';
@@ -300,7 +301,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   });
   const language = values['general.language'];
   if (typeof language === 'string' && language && store.language() !== language) {
-    void store.ensureLanguage(language);
+    fireAndForget('load language pack', store.ensureLanguage(language));
   }
   // Mirrored chrome (UX §19): html dir follows the layout-direction
   // setting, auto = the interface locale's script direction.

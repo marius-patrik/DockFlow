@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { compileNets, type Schematic } from '@/lib/kicad/schematic';
 import {
@@ -205,7 +206,12 @@ export function SimulationPanel({
     try {
       const raw = readScopedMirror(setupKey);
       return raw ? (JSON.parse(raw) as SimulationSetup[]) : [];
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read KiCad simulation setups',
+        error,
+        'an unreadable setup list reads as empty',
+      );
       return [];
     }
   });

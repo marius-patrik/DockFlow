@@ -30,6 +30,7 @@ import {
 import { useChromePlan } from '@/hooks/use-breakpoint';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { beginPointerDrag } from '@/lib/drag/begin-pointer-drag';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
@@ -265,7 +266,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
       }
     }
     setSubmitSubmitted(false);
-    void fresh.onSubmit(value);
+    fireAndForget('submit omnibar contribution', fresh.onSubmit(value));
     finishInteraction(Boolean(fresh.clearOnSubmit));
   };
 

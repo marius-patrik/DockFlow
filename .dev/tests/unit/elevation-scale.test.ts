@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseCss } from '../../scripts/css-rules';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const root = path.resolve(import.meta.dir, '../../..');
 const read = (file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -42,16 +44,17 @@ describe('elevation scale (TODO row 41)', () => {
   });
 
   test('semantic surface shadows resolve through the scale', () => {
-    for (const declaration of [
-      '--menu-shadow: var(--shadow-md)',
-      '--popover-shadow: var(--shadow-md)',
-      '--dialog-shadow: var(--shadow-lg)',
-      '--toast-shadow: var(--shadow-lg)',
-      '--sheet-shadow: var(--shadow-lg)',
-      '--dock-shadow: var(--shadow-lg)',
-      '--dv-floating-box-shadow: var(--shadow-lg)',
-    ]) {
-      expect(css).toContain(declaration);
+    const sheet = parseCss(css);
+    for (const [name, value] of [
+      ['--menu-shadow', 'var(--shadow-md)'],
+      ['--popover-shadow', 'var(--shadow-md)'],
+      ['--dialog-shadow', 'var(--shadow-lg)'],
+      ['--toast-shadow', 'var(--shadow-lg)'],
+      ['--sheet-shadow', 'var(--shadow-lg)'],
+      ['--dock-shadow', 'var(--shadow-lg)'],
+      ['--dv-floating-box-shadow', 'var(--shadow-lg)'],
+    ] as const) {
+      expect(sheet.customProperties.get(name)).toBe(value);
     }
   });
 
@@ -71,8 +74,13 @@ describe('elevation scale (TODO row 41)', () => {
       ['packages/client/src/panels/TerminalPanel.tsx', 'shadow-(--popover-shadow)'],
     ];
     for (const [file, token] of surfaces) {
-      expect(read(file)).toContain(token);
+      const surface = tsStructure(read(file));
+      const classTokens = [...surface.stringLiterals, ...surface.templates].flatMap((text) =>
+        text.split(/\s+/),
+      );
+      const jsxProps = surface.jsxUsages.flatMap((usage) => usage.split(/\s+/));
+      expect([...classTokens, ...jsxProps]).toContain(token);
     }
-    expect(css).toContain('[data-slot="preview-card-content"]');
+    expect(parseCss(css).hasSelector('[data-slot="preview-card-content"]')).toBe(true);
   });
 });

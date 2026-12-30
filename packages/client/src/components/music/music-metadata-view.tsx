@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { deriveSortName, splitArtists } from '@/lib/music-metadata-depth';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
@@ -93,12 +94,21 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
   });
 
   const refreshAll = () => {
-    void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
-    void queryClient.invalidateQueries({ queryKey: trpc.music.genreTree.queryKey() });
+    fireAndForget(
+      'invalidate music library queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
+    );
+    fireAndForget(
+      'invalidate music genre tree queries',
+      queryClient.invalidateQueries({ queryKey: trpc.music.genreTree.queryKey() }),
+    );
     if (props.trackId !== null) {
-      void queryClient.invalidateQueries({
-        queryKey: trpc.music.trackMetadataDetail.queryKey({ id: props.trackId }),
-      });
+      fireAndForget(
+        'invalidate music track metadata detail queries',
+        queryClient.invalidateQueries({
+          queryKey: trpc.music.trackMetadataDetail.queryKey({ id: props.trackId }),
+        }),
+      );
     }
   };
   const onDone = (entries: unknown, message: string) => {

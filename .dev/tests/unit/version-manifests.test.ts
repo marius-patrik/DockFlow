@@ -82,10 +82,14 @@ describe('one version scheme across every manifest', () => {
     expect(stamped).toContain('bun.lock');
     expect(new Set(Object.values(manifestVersions(root)))).toEqual(new Set(['3.6340.4']));
     // Dependency versions are not the package version and stay put.
-    expect(readFileSync(path.join(root, 'apps/newapp/Cargo.toml'), 'utf8')).toContain(
-      'clap = { version = "4" }',
-    );
-    expect(readFileSync(path.join(root, 'bun.lock'), 'utf8')).toContain('"version": "3.6340.4"');
+    const cargo = readFileSync(path.join(root, 'apps/newapp/Cargo.toml'), 'utf8');
+    const dependencies = cargo.slice(cargo.indexOf('[dependencies]'));
+    const clapVersion = dependencies.match(/^clap = \{ version = "([^"]*)" \}$/m)?.[1];
+    expect(clapVersion).toBe('4');
+    const lock = JSON.parse(
+      readFileSync(path.join(root, 'bun.lock'), 'utf8').replace(/,\s*([}\]])/g, '$1'),
+    ) as { workspaces: Record<string, { version: string }> };
+    expect(lock.workspaces['packages/newpkg']?.version).toBe('3.6340.4');
   });
 
   test('stamp refuses a manifest without a version field, writing nothing', () => {
@@ -95,7 +99,10 @@ describe('one version scheme across every manifest', () => {
     expect(() => stampVersionManifests(root, '0.1.10')).toThrow(
       'no version field to stamp in packages/broken/package.json',
     );
-    expect(readFileSync(path.join(root, 'package.json'), 'utf8')).toContain('"0.1.9"');
+    const unstamped = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')) as {
+      version: string;
+    };
+    expect(unstamped.version).toBe('0.1.9');
     expect(() => stampVersionManifests(root, 'v10')).toThrow('must be semver');
   });
 
@@ -127,7 +134,7 @@ describe('one version scheme across every manifest', () => {
   test('gate passes the committed tree and names every drifted manifest', () => {
     const committed = checkVersionManifests(repoRoot);
     expect(committed.problems).toEqual([]);
-    expect(committed.version).toBe(manifestVersions(repoRoot)['package.json']);
+    expect(committed.version).toBe(manifestVersions(repoRoot)['package.json'] ?? null);
 
     const root = mkdtempSync(path.join(tmpdir(), 'dockflow-version-'));
     write(root, 'package.json', '{"name":"dockflow","version":"0.1.6115"}\n');

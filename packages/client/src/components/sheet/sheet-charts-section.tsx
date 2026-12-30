@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   CHART_TYPES,
   type ChartData,
@@ -519,16 +520,19 @@ export function SheetChartsSection(props: Props) {
   const run = (action: (wb: SheetWorkbook) => Result) => {
     const wb = props.snapshot();
     if (!wb) return;
-    void (async () => {
-      try {
-        const result = await action(wb);
-        props.apply(result.workbook);
-        setRefresh((n) => n + 1);
-        toast.add({ type: 'success', title: t('sheet.charts.done') });
-      } catch (error) {
-        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
-      }
-    })();
+    fireAndForget(
+      'run sheet charts action',
+      (async () => {
+        try {
+          const result = await action(wb);
+          props.apply(result.workbook);
+          setRefresh((n) => n + 1);
+          toast.add({ type: 'success', title: t('sheet.charts.done') });
+        } catch (error) {
+          toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+        }
+      })(),
+    );
   };
   const patch = (value: ChartPatch) => {
     if (chart) run((wb) => props.updateChart(wb, chart.id, value));
@@ -625,7 +629,9 @@ export function SheetChartsSection(props: Props) {
               size="sm"
               key={entry.type}
               type="button"
-              className={`${btnCls} ${type === entry.type ? 'bg-accent' : ''}`}
+              aria-pressed={type === entry.type}
+              data-highlight-active={type === entry.type || undefined}
+              className={btnCls}
               onClick={() => setType(entry.type)}
             >
               {t(`sheet.charts.types.${entry.type}`)}

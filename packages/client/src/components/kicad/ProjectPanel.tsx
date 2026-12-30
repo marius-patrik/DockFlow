@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { type Board, serializeBoard } from '@/lib/kicad/board';
 import { BUILTIN_TEMPLATES } from '@/lib/kicad/project-templates';
@@ -48,7 +49,12 @@ export function ProjectPanel({
     try {
       const raw = readScopedMirror(`dockflow-kicad-snapshots-${accountKey}`);
       return raw ? (JSON.parse(raw) as SnapshotEntry[]) : [];
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'read KiCad project snapshots',
+        error,
+        'an unreadable snapshot list reads as empty',
+      );
       return [];
     }
   });

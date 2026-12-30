@@ -245,10 +245,10 @@ describe('sideDatabaseUrlBlockers', () => {
       },
       names,
     );
-    expect(blockers).toHaveLength(2);
-    expect(blockers[0]).toContain('DATABASE_DIRECT_URL connects as dockflow_migrator');
-    expect(blockers[1]).toContain('DATABASE_REPLICA_URL connects as dockflow_panel');
-    expect(blockers.join(' ')).not.toContain('secret');
+    expect(blockers).toEqual([
+      'DATABASE_DIRECT_URL connects as dockflow_migrator, bypassing workspace RLS; point it at the app role (or an equally contained read role) or unset it',
+      'DATABASE_REPLICA_URL connects as dockflow_panel, bypassing workspace RLS; point it at the app role (or an equally contained read role) or unset it',
+    ]);
   });
 
   test('app role, contained read role and unset side URLs pass', () => {

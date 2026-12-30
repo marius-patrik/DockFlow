@@ -5,6 +5,7 @@
  * No I/O here — fetching lives in packages/server/src/video-network.ts behind
  * the SSRF guard; ffmpeg relaying lives there too.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export type StreamKind =
   | 'hls'
@@ -65,7 +66,12 @@ export function classifyStreamUrl(raw: string): StreamClassification {
   let url: URL;
   try {
     url = new URL(input);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'classify stream url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return {
       kind: 'unknown',
       scheme: '',

@@ -71,7 +71,15 @@ describe('video access modules (§36)', () => {
   });
 
   test('search filters by kind and status', () => {
-    expect(searchAccessModules('capture').length).toBeGreaterThan(3);
+    expect(searchAccessModules('capture').map((m) => m.id)).toEqual([
+      'v4l2',
+      'dshow',
+      'avfoundation',
+      'screen',
+      'pulse',
+      'alsa',
+      'wasapi',
+    ]);
     expect(searchAccessModules('status-only').every((m) => m.status === 'status-only')).toBe(true);
     expect(searchAccessModules('')).toBe(ACCESS_MODULES);
   });

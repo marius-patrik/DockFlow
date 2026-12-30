@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type DocumentTextObject,
   normalizeTextObject,
@@ -13,7 +14,7 @@ import {
  * signature line / embedded object); the node view renders the pure
  * engine's SVG at real cm size, and HTML carries
  * `data-document-text-object` JSON so export agrees with the editor.
- * Contract: .agents/notes/plans/document-insert-text.md.
+ * Contract: .agents/notes/requirements/document-insert-text.md.
  */
 export const DocumentTextBoxNode = Node.create({
   name: 'documentTextBox',
@@ -30,7 +31,12 @@ export const DocumentTextBoxNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeTextObject(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document text object attribute',
+              error,
+              'a malformed text-object attribute reads as no object',
+            );
             return null;
           }
         },

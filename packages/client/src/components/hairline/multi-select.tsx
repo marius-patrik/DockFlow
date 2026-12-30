@@ -235,7 +235,7 @@ export function MultiSelect({
               setOpen(true);
             }
           }}
-          className={`flex h-9 w-full items-center gap-2 rounded-full bg-background pl-4 pr-3 text-left text-[13.5px] cursor-pointer shadow-[inset_0_0_0_1px_var(--border)] transition-[box-shadow,background-color] duration-200 hover:bg-accent/40 disabled:cursor-default disabled:opacity-50 ${
+          className={`flex h-9 w-full items-center gap-2 rounded-full bg-background ps-4 pe-3 text-start text-[13.5px] cursor-pointer shadow-[inset_0_0_0_1px_var(--border)] transition-[box-shadow,background-color] duration-200 hover:bg-accent/40 disabled:cursor-default disabled:opacity-50 ${
             error
               ? 'shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--color-red-500)_55%,transparent)]'
               : open
@@ -371,7 +371,7 @@ export function MultiSelect({
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-border px-1.5 py-1.5">
               <span
-                className="pl-2 text-[12px] tabular-nums text-muted-foreground"
+                className="ps-2 text-[12px] tabular-nums text-muted-foreground"
                 aria-live="polite"
               >
                 <NumberRoll value={chosen.length} /> selected

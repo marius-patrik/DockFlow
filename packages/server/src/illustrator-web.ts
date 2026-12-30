@@ -45,6 +45,7 @@ import {
   propertiesSectionsFor,
   WORKSPACE_PRESETS,
 } from '@dockflow/client/lib/illustrator/workspace';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import JSZip from 'jszip';
 import { PDFDocument, rgb } from 'pdf-lib';
 import sharp from 'sharp';
@@ -549,28 +550,31 @@ export const illustratorWebProcedures = {
         result: null,
       };
       batchJobs.set(jobId, job);
-      void (async () => {
-        try {
-          job.result = await zipPlans(
-            document,
-            plans,
-            'batch',
-            JSON.stringify({ rows, template: input.template }),
-            (event) => {
-              job.progress = advanceBatchProgress(job.progress, event);
-            },
-            () => job.cancelled,
-          );
-          job.progress = advanceBatchProgress(job.progress, { type: 'done' });
-        } catch (error) {
-          job.progress = advanceBatchProgress(job.progress, {
-            type: job.cancelled ? 'cancelled' : 'failed',
-            ...(job.cancelled
-              ? {}
-              : { error: error instanceof Error ? error.message : String(error) }),
-          } as Parameters<typeof advanceBatchProgress>[1]);
-        }
-      })();
+      fireAndForget(
+        'batch export start in illustrator web',
+        (async () => {
+          try {
+            job.result = await zipPlans(
+              document,
+              plans,
+              'batch',
+              JSON.stringify({ rows, template: input.template }),
+              (event) => {
+                job.progress = advanceBatchProgress(job.progress, event);
+              },
+              () => job.cancelled,
+            );
+            job.progress = advanceBatchProgress(job.progress, { type: 'done' });
+          } catch (error) {
+            job.progress = advanceBatchProgress(job.progress, {
+              type: job.cancelled ? 'cancelled' : 'failed',
+              ...(job.cancelled
+                ? {}
+                : { error: error instanceof Error ? error.message : String(error) }),
+            } as Parameters<typeof advanceBatchProgress>[1]);
+          }
+        })(),
+      );
       return { jobId, total: plans.length, progress: job.progress };
     }),
   batchExportStatus: protectedProcedure

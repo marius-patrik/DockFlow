@@ -191,7 +191,7 @@ describe('milestone confetti plan', () => {
       expect(particle.durationMs).toBeGreaterThanOrEqual(1600);
       expect(particle.color.startsWith('var(--')).toBe(true);
     }
-    expect(new Set(burst.map((p) => p.color)).size).toBeGreaterThan(3);
+    expect(new Set(burst.map((p) => p.color)).size).toBe(7);
   });
 
   test('confetti fires at full motion and stays still when reduced or off', () => {

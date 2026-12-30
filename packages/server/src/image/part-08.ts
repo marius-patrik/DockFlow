@@ -421,11 +421,20 @@ export const imageProceduresPart08 = {
         id: z.string(),
         format: z.enum(EXPORT_FORMATS),
         quality: z.number().int().min(1).max(100).optional(),
+        exrPixelType: z.enum(['half', 'float']).optional(),
+        exrCompression: z.enum(['none', 'rle', 'zips', 'zip']).optional(),
+        exrAlpha: z.boolean().optional(),
+        hdrRle: z.boolean().optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
       const doc = await load(ctx.session.user.id, input.id);
-      return exportDocumentFormat(doc, input.format, input.quality ?? 90);
+      return exportDocumentFormat(doc, input.format, input.quality ?? 90, {
+        exrPixelType: input.exrPixelType,
+        exrCompression: input.exrCompression,
+        exrAlpha: input.exrAlpha,
+        hdrRle: input.hdrRle,
+      });
     }),
   importFormat: protectedProcedure
     .input(z.object({ name: z.string().min(1).max(255), dataBase64: z.string().max(64_000_000) }))

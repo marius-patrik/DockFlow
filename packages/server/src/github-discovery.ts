@@ -16,6 +16,8 @@ import {
 } from '@dockflow/client/lib/github-discovery';
 import { githubCloneUrl } from '@dockflow/client/lib/github-enterprise';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { githubClient, ownerRepoInput, pageInput, runGithub } from './github';
@@ -364,7 +366,13 @@ export const githubDiscoveryProcedures = {
         await writeFile(
           path.join(WORKSPACE_ROOT, 'data', 'github-import', '.gitignore'),
           '*\n',
-        ).catch(() => undefined);
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github import repository in github discovery',
+            error,
+            'create-only guard file may already exist',
+          );
+        });
         const sourceEnv =
           input.sourceUsername || input.sourcePassword
             ? await askpassEnv(
@@ -406,7 +414,9 @@ export const githubDiscoveryProcedures = {
               repo,
               default_branch: defaultBranch,
             }),
-          ).catch(() => undefined);
+          ).catch((error: unknown) => {
+            reportCaughtError('github import repository in github discovery', error);
+          });
         }
         const refs = await git(['for-each-ref', '--format=%(refname)'], { cwd: mirror });
         return {
@@ -418,7 +428,13 @@ export const githubDiscoveryProcedures = {
           packSizeKiB: sizeKiB,
         };
       } finally {
-        await rm(workRoot, { recursive: true, force: true }).catch(() => undefined);
+        await rm(workRoot, { recursive: true, force: true }).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github import repository in github discovery',
+            error,
+            'best-effort teardown; the primary outcome is already decided',
+          );
+        });
       }
     }),
 
@@ -451,7 +467,12 @@ export const githubDiscoveryProcedures = {
       );
       canonicalUrl = data.repository?.openGraphImageUrl ?? null;
       usesCustomImage = data.repository?.usesCustomOpenGraphImage ?? null;
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'github social preview in github discovery',
+        error,
+        'optional remote data; the fallback renders without it',
+      );
       canonicalUrl = null;
       usesCustomImage = null;
     }
@@ -467,7 +488,12 @@ export const githubDiscoveryProcedures = {
             dataBase64: Buffer.from(bytes).toString('base64'),
           };
       }
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'github social preview in github discovery',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
       image = null;
     }
     const uploadPlan = socialPreviewUploadPlan(input.owner, input.repo);

@@ -8,6 +8,8 @@
  * document; the panel and the `kicad.schematicClipboard.*` procedures
  * (auto-MCP) share this engine.
  */
+
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   newUuid,
   nextReference,
@@ -257,7 +259,12 @@ export function parseClipboardText(text: string): SchematicClipboard | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse schematic clipboard',
+      error,
+      'non-payload clipboard text reads as no schematic payload',
+    );
     return null;
   }
   if (!isRecord(raw) || raw.format !== CLIPBOARD_FORMAT || raw.version !== CLIPBOARD_VERSION)

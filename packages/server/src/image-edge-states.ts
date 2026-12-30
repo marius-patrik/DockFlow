@@ -20,6 +20,7 @@ import {
   offlineQueuePlan,
   saveFailurePlan,
 } from '@dockflow/client/lib/image-edge-states';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { readPsd } from 'ag-psd';
 import sharp from 'sharp';
 import { ensureAgPsdCanvas } from './ensure-ag-psd-canvas';
@@ -254,7 +255,12 @@ export async function healthReport(
           if (maxTotalInkPercent == null || total > maxTotalInkPercent) maxTotalInkPercent = total;
         }
       }
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'health report in image edge states',
+        error,
+        'alpha coverage is optional report metadata',
+      );
       alphaCoverage = undefined;
     }
     layers.push({

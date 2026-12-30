@@ -304,7 +304,7 @@ describe('interchange', () => {
     expect(step.content).toContain('FACETED_BREP');
     expect(step.content).toContain('AUTOMOTIVE_DESIGN');
     const { board } = importStepOutline(step.content);
-    expect(board.graphics.filter((g) => g.layer === 'Edge.Cuts').length).toBeGreaterThanOrEqual(4);
+    expect(board.graphics.filter((g) => g.layer === 'Edge.Cuts').length).toBe(8);
     expect(board.thickness).toBeGreaterThan(0);
   });
   test('idf export + import round-trip', () => {
@@ -312,7 +312,7 @@ describe('interchange', () => {
     expect(files.map((f) => f.filename)).toEqual(['divider.emn', 'divider.emp']);
     const { board } = importIdf(files[0]?.content ?? '');
     expect(board.footprints[0]?.reference).toBe('R1');
-    expect(board.graphics.filter((g) => g.layer === 'Edge.Cuts').length).toBeGreaterThanOrEqual(3);
+    expect(board.graphics.filter((g) => g.layer === 'Edge.Cuts').length).toBe(3);
     expect(board.thickness).toBeCloseTo(1.6);
   });
   test('svg documentation export', () => {

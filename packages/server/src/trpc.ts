@@ -1,9 +1,6 @@
 import { checkDatabase } from '@dockflow/client/db/index';
 import { layouts } from '@dockflow/client/db/schema';
-import {
-  CURRENT_PAYLOAD_SCHEMA_VERSION,
-  readVersionedObjectPayload,
-} from '@dockflow/client/db/schema-version';
+import { CURRENT_PAYLOAD_SCHEMA_VERSION } from '@dockflow/client/db/schema-version';
 import { canonicalJson } from '@dockflow/client/lib/save-queue/canonical-json';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -15,12 +12,13 @@ import { configuredProviders, getAuth, getPasskeyConfig } from './auth';
 import { backupRouter } from './backup';
 import { blenderRouter } from './blender';
 import { blobsRouter } from './blobs';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectInput, jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
 import { cadRouter } from './cad';
 import { clipboardRouter } from './clipboard';
 import { contextRouter } from './context-bus';
 import { databaseRouter } from './database';
+import { readValidatedPayload } from './db/read-validated-payload';
 import { diagramsRouter } from './diagrams';
 import { documentRouter } from './document';
 import { filesRouter } from './files';
@@ -154,7 +152,12 @@ export const appRouter = t.router({
         return { data: null, updatedAt: null };
       }
       return {
-        data: readVersionedObjectPayload('layouts', row.schemaVersion, row.data) as unknown,
+        data: readValidatedPayload(
+          'layouts',
+          row.schemaVersion,
+          row.data,
+          jsonObjectInput,
+        ) as unknown,
         updatedAt: row.updatedAt.toISOString(),
       };
     }),
@@ -179,7 +182,7 @@ export const appRouter = t.router({
         // A layout written by a newer build is never overwritten by
         // this one (schema_version read contract, #295).
         const stored = row
-          ? readVersionedObjectPayload('layouts', row.schemaVersion, row.data)
+          ? readValidatedPayload('layouts', row.schemaVersion, row.data, jsonObjectInput)
           : null;
         // Idempotent re-save: the stored layout already is this exact
         // blob (echo save, another tab/device saved it first). Return

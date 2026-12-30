@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { CodeProfile, CodeProfileParse } from './code-profile-types';
 
 const TEXT_SLOTS = ['settings', 'keybindings', 'tasks'] as const;
@@ -17,7 +18,12 @@ export function parseCodeProfile(text: string): CodeProfileParse {
   let raw: unknown;
   try {
     raw = JSON.parse(text.startsWith('\uFEFF') ? text.slice(1) : text);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse code profile',
+      error,
+      'a non-JSON profile is reported to the caller as an error',
+    );
     return { ok: false, error: 'Not valid JSON' };
   }
   if (!isRecord(raw)) return { ok: false, error: 'Profile must be a JSON object' };

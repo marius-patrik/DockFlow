@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   arrangeCssStyle,
   isDefaultArrange,
@@ -10,7 +11,7 @@ import {
  * object node (picture, shape, drawing, chart, SmartArt, table)
  * carries the same ObjectArrange state; HTML carries
  * `data-arrange` JSON and the engine's CSS so editor and export
- * agree. Contract: .agents/notes/plans/document-arrange.md.
+ * agree. Contract: .agents/notes/requirements/document-arrange.md.
  */
 export function arrangeAttribute() {
   return {
@@ -22,7 +23,12 @@ export function arrangeAttribute() {
         try {
           const arrange = normalizeObjectArrange(JSON.parse(raw));
           return isDefaultArrange(arrange) ? null : arrange;
-        } catch {
+        } catch (error) {
+          ignoreCaughtError(
+            'parse document object arrange attribute',
+            error,
+            'a malformed arrange attribute reads as the default arrange',
+          );
           return null;
         }
       },

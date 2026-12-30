@@ -27,7 +27,16 @@ describe('animated icon meanings', () => {
       [...ANIMATED_ICON_SET.keys()].sort(),
     );
     const meanings = new Set(Object.values(ANIMATED_ICON_MEANINGS));
-    expect(meanings.size).toBeGreaterThan(3);
+    expect([...meanings].sort()).toEqual([
+      'blink',
+      'directional',
+      'draw-on',
+      'expand-contract',
+      'pulse',
+      'rotation',
+      'state',
+      'writing',
+    ]);
     for (const meaning of meanings) {
       expect([
         'directional',

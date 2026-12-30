@@ -326,7 +326,7 @@ function HardwareFader({
         {/* Center machined rail groove */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-3 left-3 h-[2px]"
+          className="pointer-events-none absolute end-3 start-3 h-[2px]"
           style={{ background: "rgba(255,255,255,0.08)" }}
         />
 
@@ -628,7 +628,7 @@ export function ConsolePricing({
                     {/* Physical brass bus terminal bar along left edge */}
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute top-0 bottom-0 left-0 w-[4px] transition-colors duration-200"
+                      className="pointer-events-none absolute top-0 bottom-0 start-0 w-[4px] transition-colors duration-200"
                       style={{
                         background: isMatched ? "var(--cp-brass-hot)" : "transparent",
                       }}
@@ -684,7 +684,7 @@ export function ConsolePricing({
 
                       {/* Right price & mechanical action block */}
                       <div className="flex flex-col justify-between gap-4 @[38rem]:col-span-5 @[38rem]:items-end">
-                        <div className="@[38rem]:text-right">
+                        <div className="@[38rem]:text-end">
                           <div
                             className="text-[34px] leading-none font-semibold tracking-[-0.035em] @[48rem]:text-[40px]"
                             style={{

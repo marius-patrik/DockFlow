@@ -1,6 +1,7 @@
 import { ShieldAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { assessHardLimits, type HardLimitProbe, VIDEO_HARD_LIMITS } from '@/lib/video-hard-limits';
 
 const EME_SYSTEMS: Array<[string, string]> = [
@@ -74,7 +75,9 @@ export function VideoHardLimitsSection() {
       .then((result) => {
         if (!cancelled) setProbe(result);
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        reportCaughtError('probe video hard limits', error);
+      });
     return () => {
       cancelled = true;
     };

@@ -2,23 +2,22 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { sshHosts } from '@dockflow/client/db/schema';
 import { isTailscaleVersionOutput } from '@dockflow/client/lib/tailscale/is-tailscale-version-output';
-import {
-  parseTailscaleAccounts,
-  parseTailscaleLockStatus,
-} from '@dockflow/client/lib/tailscale/parse-accounts-lock';
+import { keyExpiryState } from '@dockflow/client/lib/tailscale/key-expiry-state';
 import { parseBugReport } from '@dockflow/client/lib/tailscale/parse-bug-report';
+import { parseCidrRouteList } from '@dockflow/client/lib/tailscale/parse-cidr-route-list';
 import { parseDnsStatus } from '@dockflow/client/lib/tailscale/parse-dns-status';
-import { keyExpiryState, parseNetcheck } from '@dockflow/client/lib/tailscale/parse-netcheck';
-import {
-  parseServeStatus,
-  parseTailscaleStatus,
-  tailscaleShareUrl,
-} from '@dockflow/client/lib/tailscale/parse-tailscale-status';
+import { parseNetcheck } from '@dockflow/client/lib/tailscale/parse-netcheck';
+import { parseServeStatus } from '@dockflow/client/lib/tailscale/parse-serve-status';
+import { parseTaildropWaiting } from '@dockflow/client/lib/tailscale/parse-taildrop-waiting';
+import { parseTailscaleAccounts } from '@dockflow/client/lib/tailscale/parse-tailscale-accounts';
+import { parseTailscaleLockStatus } from '@dockflow/client/lib/tailscale/parse-tailscale-lock-status';
+import { parseTailscaleStatus } from '@dockflow/client/lib/tailscale/parse-tailscale-status';
 import { parseTailscaleUpdateCheck } from '@dockflow/client/lib/tailscale/parse-update-check';
-import { parseTaildropWaiting, parseWhois } from '@dockflow/client/lib/tailscale/parse-whois';
+import { parseWhois } from '@dockflow/client/lib/tailscale/parse-whois';
 import { resolveTailscaleUpdateAction } from '@dockflow/client/lib/tailscale/resolve-update-action';
-import { parseCidrRouteList } from '@dockflow/client/lib/tailscale/validate-cidr-route';
+import { tailscaleShareUrl } from '@dockflow/client/lib/tailscale/tailscale-share-url';
 import { EMPTY_TAILSCALE_STATUS, type TailscaleStatus } from '@dockflow/client/lib/tailscale-types';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -53,7 +52,12 @@ async function readConfig(userId: string): Promise<RemoteConfig> {
     return JSON.parse(
       await readFile(path.join(tailscaleUserDir(userId), 'config.json'), 'utf8'),
     ) as RemoteConfig;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read config in remote',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return {};
   }
 }
@@ -193,7 +197,12 @@ export const remoteRouter = t.router({
     } else if (config.authKeyEncrypted) {
       try {
         authKey = decryptPassword(config.authKeyEncrypted);
-      } catch {
+      } catch (error) {
+        ignoreCaughtError(
+          'tailscale up in remote',
+          error,
+          'malformed or absent input is an expected validation outcome',
+        );
         authKey = undefined;
       }
     }
@@ -460,10 +469,26 @@ export const remoteRouter = t.router({
     const userId = ctx.session.user.id;
     const dir = path.join(tailscaleUserDir(userId), 'taildrop-in');
     await mkdir(dir, { recursive: true, mode: 0o700 });
-    const before = new Set(await readdir(dir).catch(() => []));
+    const before = new Set(
+      await readdir(dir).catch((error: unknown) => {
+        ignoreCaughtError(
+          'taildrop receive in remote',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return [];
+      }),
+    );
     const result = await runTailscaleCli(userId, ['file', 'get', dir], 60_000);
     const received = [];
-    for (const name of await readdir(dir).catch(() => [])) {
+    for (const name of await readdir(dir).catch((error: unknown) => {
+      ignoreCaughtError(
+        'before in remote',
+        error,
+        'absent or unreadable path is the expected probe outcome',
+      );
+      return [];
+    })) {
       if (!before.has(name)) received.push({ name, size: (await stat(path.join(dir, name))).size });
     }
     return {

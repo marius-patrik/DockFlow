@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { evaluateDbAlerts } from './evaluate-db-alerts';
 
 /**
@@ -51,33 +52,68 @@ export async function collectDbObservability(input: {
             count(*) filter (where status = 'dead_letter') as dead_lettered
        from outbox_events`,
     )
-    .catch(() => ({ rows: [{ oldest_seconds: null, pending: 0, claimed: 0, dead_lettered: 0 }] }));
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'collect db observability',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
+      return { rows: [{ oldest_seconds: null, pending: 0, claimed: 0, dead_lettered: 0 }] };
+    });
   const replication = await input
     .query(
       `select extract(epoch from max(replay_lag)) as lag_seconds
          from pg_stat_replication`,
     )
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'collect db observability',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
+      return null;
+    });
   const archiver = await input
     .query(
       `select failed_count,
               extract(epoch from now() - last_failed_time) as last_failure_age_seconds
          from pg_stat_archiver`,
     )
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'collect db observability',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
+      return null;
+    });
   const indexes = await input
     .query(
       `select count(*) filter (where idx_scan = 0) as unused,
               coalesce(sum(pg_relation_size(indexrelid)), 0) as index_bytes
          from pg_stat_user_indexes`,
     )
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'collect db observability',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
+      return null;
+    });
   const storage = await input
     .query(
       `select pg_database_size(current_database()) as database_bytes,
               (select count(*) from workspaces) as workspace_count`,
     )
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'collect db observability',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
+      return null;
+    });
   const workspaceStorage = await input
     .query(
       `select w.id as workspace_id, w.kind, w.storage_bytes,
@@ -88,13 +124,27 @@ export async function collectDbObservability(input: {
          from workspaces w where w.deleted_at is null
         order by w.storage_bytes desc limit 10`,
     )
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'collect db observability',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
+      return null;
+    });
   const statements = await input
     .query(
       `select query, calls, total_exec_time
          from pg_stat_statements order by total_exec_time desc limit 10`,
     )
-    .catch(() => null);
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'collect db observability',
+        error,
+        'optional status query; the fallback reports unknown',
+      );
+      return null;
+    });
 
   const a = activity.rows[0] ?? {};
   const live = num(tuples.rows[0]?.live);

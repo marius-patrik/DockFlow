@@ -61,11 +61,12 @@ export function OnboardingProfilePicker() {
             key={entry.id}
             type="button"
             aria-pressed={entry.active}
+            data-highlight-active={entry.active || undefined}
             data-profile-picker={entry.id}
             onClick={() => activate(entry.id)}
             className={`flex min-w-0 shrink flex-col items-start gap-0.5 rounded-lg border px-2.5 py-1.5 text-left whitespace-normal transition-colors focus-visible:outline-(length:--ring-width) focus-visible:outline-ring ${
               entry.active
-                ? 'border-ring bg-accent text-accent-foreground'
+                ? 'border-ring'
                 : 'border-border bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground'
             }`}
           >

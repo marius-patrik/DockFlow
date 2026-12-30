@@ -11,6 +11,8 @@ import {
 } from '@dockflow/client/lib/github-enterprise';
 import { normalizeGithubPat } from '@dockflow/client/lib/github-pat/normalize-github-pat';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { decryptPassword, encryptPassword } from './db-drivers';
@@ -155,7 +157,14 @@ async function startFlow(
 ): Promise<GithubAuthStatus> {
   const inFlight = startLocks.get(userId);
   if (inFlight?.kind === kind) return inFlight.promise;
-  if (inFlight) await inFlight.promise.catch(() => {});
+  if (inFlight)
+    await inFlight.promise.catch((error: unknown) => {
+      ignoreCaughtError(
+        'start flow in github auth',
+        error,
+        'the original caller owns this failure; this only waits for settlement',
+      );
+    });
   const promise = run().finally(() => {
     if (startLocks.get(userId)?.promise === promise) startLocks.delete(userId);
   });
@@ -198,7 +207,12 @@ async function ghAvailable(): Promise<boolean> {
   try {
     await access(bin, constants.X_OK);
     return true;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'gh available in github auth',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return false;
   }
 }
@@ -228,7 +242,13 @@ async function ensureConfigDir(userId: string): Promise<string> {
   // at the repo root. `wx` = only create, never clobber.
   await writeFile(path.join(base, '.gitignore'), '*\n', { flag: 'wx' }).catch(() => {});
   await mkdir(dir, { recursive: true, mode: 0o700 });
-  await chmod(dir, 0o700).catch(() => {});
+  await chmod(dir, 0o700).catch((error: unknown) => {
+    ignoreCaughtError(
+      'ensure config dir in github auth',
+      error,
+      'best-effort filesystem bookkeeping; the primary outcome stands',
+    );
+  });
   return dir;
 }
 
@@ -281,7 +301,12 @@ const oauthHttpPost: OauthHttpPost = async (url, params) => {
   try {
     const parsed: unknown = JSON.parse(Buffer.from(result.body).toString('utf8'));
     if (parsed && typeof parsed === 'object') json = parsed as Record<string, unknown>;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'oauth http post in github auth',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     json = null;
   }
   return { status: result.status, json };
@@ -339,7 +364,12 @@ export async function getStoredGitHubConnection(
       token: decryptPassword(row.tokenEncrypted),
       hostname: normalizeGithubHostname(row.hostname),
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'get stored git hub connection in github auth',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return null;
   }
 }
@@ -439,7 +469,12 @@ async function adoptExistingToken(
   try {
     const { readFile } = await import('node:fs/promises');
     hostsYml = await readFile(path.join(dir, 'hosts.yml'), 'utf8');
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'adopt existing token in github auth',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return null;
   }
   if (!(await ghAvailable())) return null;
@@ -724,7 +759,7 @@ async function doStart(userId: string, hostname: string): Promise<GithubAuthStat
       return;
     }
     if (exitCode === 0) {
-      void finalizeFlow(userId, flow, configDir);
+      fireAndForget('finalize flow in github auth', finalizeFlow(userId, flow, configDir));
       return;
     }
     if (flow.expiryTimer) clearTimeout(flow.expiryTimer);
@@ -789,75 +824,84 @@ function oauthNotConfiguredMessage(hostname: string): string {
  */
 function scheduleOauthPoll(userId: string, flow: Flow, clientId: string) {
   flow.pollTimer = setTimeout(() => {
-    void (async () => {
-      if (flow.cancelled || flow.state !== 'pending' || !flow.deviceCode) return;
-      if (Date.now() >= flow.expiresAt) {
-        flow.state = 'expired';
-        flow.error = 'The one-time code expired. Start again to get a new code.';
-        flow.code = null;
-        flow.deviceCode = null;
-        return;
-      }
-      let outcome: Awaited<ReturnType<typeof pollAccessToken>>;
-      try {
-        outcome = await pollAccessToken(oauthHttpPost, {
-          hostname: flow.hostname,
-          clientId,
-          deviceCode: flow.deviceCode,
-        });
-      } catch {
-        // Transient network failure: keep polling until expiry.
-        scheduleOauthPoll(userId, flow, clientId);
-        return;
-      }
-      if (flow.cancelled || flows.get(userId) !== flow) return;
-      switch (outcome.kind) {
-        case 'pending':
-          scheduleOauthPoll(userId, flow, clientId);
-          return;
-        case 'slow-down':
-          flow.pollIntervalMs = Math.max(
-            flow.pollIntervalMs + 5_000,
-            (outcome.intervalSeconds ?? 0) * 1000,
-          );
-          scheduleOauthPoll(userId, flow, clientId);
-          return;
-        case 'expired':
+    fireAndForget(
+      'schedule oauth poll in github auth',
+      (async () => {
+        if (flow.cancelled || flow.state !== 'pending' || !flow.deviceCode) return;
+        if (Date.now() >= flow.expiresAt) {
           flow.state = 'expired';
           flow.error = 'The one-time code expired. Start again to get a new code.';
-          break;
-        case 'denied':
-          flow.state = 'error';
-          flow.error = 'Authorisation was denied on GitHub. Start again to retry.';
-          break;
-        case 'error':
-          flow.state = 'error';
-          flow.error = outcome.message;
-          break;
-        case 'token': {
-          flow.finalizing = true;
-          try {
-            const identity = await fetchIdentity(outcome.accessToken, flow.hostname);
-            if (flow.cancelled || flows.get(userId) !== flow) return;
-            await persistConnection(userId, outcome.accessToken, identity, flow.hostname, 'oauth');
-            flow.state = 'connected';
-            flow.login = identity.login;
-            flow.avatarUrl = identity.avatarUrl;
-            flow.scopes = identity.scopes ?? outcome.scopes;
-            flow.error = null;
-          } catch (error) {
-            flow.state = 'error';
-            flow.error = error instanceof Error ? error.message : 'Could not finish GitHub login';
-          } finally {
-            flow.finalizing = false;
-          }
-          break;
+          flow.code = null;
+          flow.deviceCode = null;
+          return;
         }
-      }
-      flow.code = null;
-      flow.deviceCode = null;
-      if (flow.expiryTimer) clearTimeout(flow.expiryTimer);
-    })();
+        let outcome: Awaited<ReturnType<typeof pollAccessToken>>;
+        try {
+          outcome = await pollAccessToken(oauthHttpPost, {
+            hostname: flow.hostname,
+            clientId,
+            deviceCode: flow.deviceCode,
+          });
+        } catch {
+          // Transient network failure: keep polling until expiry.
+          scheduleOauthPoll(userId, flow, clientId);
+          return;
+        }
+        if (flow.cancelled || flows.get(userId) !== flow) return;
+        switch (outcome.kind) {
+          case 'pending':
+            scheduleOauthPoll(userId, flow, clientId);
+            return;
+          case 'slow-down':
+            flow.pollIntervalMs = Math.max(
+              flow.pollIntervalMs + 5_000,
+              (outcome.intervalSeconds ?? 0) * 1000,
+            );
+            scheduleOauthPoll(userId, flow, clientId);
+            return;
+          case 'expired':
+            flow.state = 'expired';
+            flow.error = 'The one-time code expired. Start again to get a new code.';
+            break;
+          case 'denied':
+            flow.state = 'error';
+            flow.error = 'Authorisation was denied on GitHub. Start again to retry.';
+            break;
+          case 'error':
+            flow.state = 'error';
+            flow.error = outcome.message;
+            break;
+          case 'token': {
+            flow.finalizing = true;
+            try {
+              const identity = await fetchIdentity(outcome.accessToken, flow.hostname);
+              if (flow.cancelled || flows.get(userId) !== flow) return;
+              await persistConnection(
+                userId,
+                outcome.accessToken,
+                identity,
+                flow.hostname,
+                'oauth',
+              );
+              flow.state = 'connected';
+              flow.login = identity.login;
+              flow.avatarUrl = identity.avatarUrl;
+              flow.scopes = identity.scopes ?? outcome.scopes;
+              flow.error = null;
+            } catch (error) {
+              flow.state = 'error';
+              flow.error = error instanceof Error ? error.message : 'Could not finish GitHub login';
+            } finally {
+              flow.finalizing = false;
+            }
+            break;
+          }
+        }
+        flow.code = null;
+        flow.deviceCode = null;
+        if (flow.expiryTimer) clearTimeout(flow.expiryTimer);
+      })(),
+    );
   }, flow.pollIntervalMs);
   flow.pollTimer.unref?.();
 }
@@ -1078,7 +1122,14 @@ export const githubAuthRouter = t.router({
   disconnect: protectedProcedure.mutation(async ({ ctx }) => {
     const userId = ctx.session.user.id;
     const inFlight = startLocks.get(userId);
-    if (inFlight) await inFlight.promise.catch(() => {});
+    if (inFlight)
+      await inFlight.promise.catch((error: unknown) => {
+        ignoreCaughtError(
+          'disconnect in github auth',
+          error,
+          'the original caller owns this failure; this only waits for settlement',
+        );
+      });
     const row = await getConnectionRow(userId);
     const flow = flows.get(userId);
     const login = row?.login ?? flow?.login ?? null;
@@ -1095,9 +1146,21 @@ export const githubAuthRouter = t.router({
         normalizeGithubHostname(row?.hostname ?? flow?.hostname),
       ];
       if (login) args.push('--user', login);
-      await runGh(args, configDir).catch(() => {});
+      await runGh(args, configDir).catch((error: unknown) => {
+        ignoreCaughtError(
+          'disconnect in github auth',
+          error,
+          'best-effort teardown; the primary outcome is already decided',
+        );
+      });
     }
-    await rm(configDir, { recursive: true, force: true }).catch(() => {});
+    await rm(configDir, { recursive: true, force: true }).catch((error: unknown) => {
+      ignoreCaughtError(
+        'disconnect in github auth',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
     try {
       const db = requireDb();
       await db.delete(githubConnections).where(eq(githubConnections.userId, userId));

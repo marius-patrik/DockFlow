@@ -7,7 +7,7 @@ import {
 } from './sheet-model';
 
 /**
- * Sort & Filter + Data Tools engine (.agents/notes/plans/sheet-sort-filter.md).
+ * Sort & Filter + Data Tools engine (.agents/notes/requirements/sheet-sort-filter.md).
  * Pure functions over SheetWorkbook; procedures run them server-side.
  */
 
@@ -161,7 +161,69 @@ function resolveList(
   if (Array.isArray(customList)) return customList;
   if (customList === 'weekdays') return WEEKDAY_LIST;
   if (customList === 'months') return MONTH_LIST;
-  return workbook.customLists.find((l) => l[0] === customList) ?? null;
+  const found = workbook.customLists.find((l) => l[0] === customList);
+  // Stored form is [name, ...entries]; the name is not a sort entry.
+  return found ? found.slice(1) : null;
+}
+
+export interface SheetCustomList {
+  name: string;
+  entries: string[];
+}
+
+/** Parse typed custom-list entries: comma or newline separated, deduped. */
+export function parseCustomListEntries(input: string | readonly string[]): string[] {
+  const raw = typeof input === 'string' ? input.split(/[\n,]/) : [...input];
+  const seen = new Set<string>();
+  const entries: string[] = [];
+  for (const item of raw) {
+    const entry = item.trim();
+    if (!entry || seen.has(entry.toLowerCase())) continue;
+    seen.add(entry.toLowerCase());
+    entries.push(entry);
+  }
+  return entries;
+}
+
+export function listCustomLists(workbook: SheetWorkbook): SheetCustomList[] {
+  return workbook.customLists
+    .filter((l) => l.length > 0 && l[0])
+    .map((l) => ({ name: l[0] as string, entries: l.slice(1) }));
+}
+
+/**
+ * Create a named custom sort list on the workbook (Excel: File > Options
+ * > Advanced > Edit Custom Lists). Reserved built-in names and duplicate
+ * names (case-insensitive) are refused, never silently overwritten.
+ */
+export function createCustomList(
+  workbook: SheetWorkbook,
+  name: string,
+  entries: string | readonly string[],
+): { workbook: SheetWorkbook; list: SheetCustomList } {
+  const cleanName = name.trim();
+  if (!cleanName) throw new Error('Custom list name is required');
+  if (['weekdays', 'months'].includes(cleanName.toLowerCase()))
+    throw new Error(`"${cleanName}" is a built-in custom list`);
+  const cleanEntries = parseCustomListEntries(entries);
+  if (cleanEntries.length === 0) throw new Error('Custom list needs at least one entry');
+  if (workbook.customLists.some((l) => l[0]?.toLowerCase() === cleanName.toLowerCase()))
+    throw new Error(`Custom list "${cleanName}" already exists`);
+  const next = clone(workbook);
+  next.customLists = [...next.customLists, [cleanName, ...cleanEntries]];
+  return { workbook: next, list: { name: cleanName, entries: cleanEntries } };
+}
+
+export function deleteCustomList(
+  workbook: SheetWorkbook,
+  name: string,
+): { workbook: SheetWorkbook; deleted: boolean } {
+  const target = name.trim().toLowerCase();
+  if (!workbook.customLists.some((l) => l[0]?.toLowerCase() === target))
+    return { workbook, deleted: false };
+  const next = clone(workbook);
+  next.customLists = next.customLists.filter((l) => l[0]?.toLowerCase() !== target);
+  return { workbook: next, deleted: true };
 }
 
 function levelCompare(

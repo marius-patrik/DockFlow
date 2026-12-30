@@ -1129,7 +1129,7 @@ export function DitherSecret({
     <div className={`flex w-full flex-col ${className}`} {...props}>
       <div className="flex min-h-[44px] w-full items-stretch rounded-[14px] border border-border bg-card text-card-foreground shadow-[inset_0_0.5px_0_rgb(255_255_255/0.75)] dark:shadow-[inset_0_0.5px_0_rgb(255_255_255/0.06)]">
         {/* Full-viewport optical secret pane */}
-        <div className="relative flex min-w-0 flex-1 items-stretch overflow-hidden rounded-l-[13px]">
+        <div className="relative flex min-w-0 flex-1 items-stretch overflow-hidden rounded-s-[13px]">
           <DitherVeil
             ref={veilRef}
             fill

@@ -1,4 +1,5 @@
 /** Music panel core state, queries and audio graph (split from ../MusicPanel.tsx). */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,7 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { type MusicAccessibilityPrefs, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
 import {
@@ -305,31 +307,37 @@ export function useMusicPanelCore() {
       return;
     }
     rootScanRan.current = true;
-    void (async () => {
-      let imported = 0;
-      for (const root of roots) {
-        let offset = 0;
-        try {
-          for (;;) {
-            const result = await trpcClient.music.scanHostFolder.mutate({
-              path: root.path,
-              offset,
-              limit: 100,
-            });
-            imported += result.imported;
-            if (result.done || result.nextOffset === null) break;
-            offset = result.nextOffset;
+    fireAndForget(
+      'scan music library roots',
+      (async () => {
+        let imported = 0;
+        for (const root of roots) {
+          let offset = 0;
+          try {
+            for (;;) {
+              const result = await trpcClient.music.scanHostFolder.mutate({
+                path: root.path,
+                offset,
+                limit: 100,
+              });
+              imported += result.imported;
+              if (result.done || result.nextOffset === null) break;
+              offset = result.nextOffset;
+            }
+          } catch {
+            // A missing/unreadable root must not block the others.
           }
-        } catch {
-          // A missing/unreadable root must not block the others.
         }
-      }
-      writeScopedMirror('dockflow.music.lastRootScanMs', String(Date.now()));
-      if (imported > 0) {
-        toast.add({ type: 'success', title: t('music.settingsScanDone', { count: imported }) });
-        void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
-      }
-    })();
+        writeScopedMirror('dockflow.music.lastRootScanMs', String(Date.now()));
+        if (imported > 0) {
+          toast.add({ type: 'success', title: t('music.settingsScanDone', { count: imported }) });
+          fireAndForget(
+            'invalidate music library queries',
+            queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
+          );
+        }
+      })(),
+    );
   }, [session, trpcClient, queryClient, trpc, t]);
 
   const invalidateLibrary = useCallback(

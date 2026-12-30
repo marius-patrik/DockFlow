@@ -29,6 +29,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { type DensityVariant, WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   getFileClipboard,
   setFileClipboard,
@@ -368,7 +370,13 @@ export function FileTree({
                 : current,
             );
           })
-          .catch(() => undefined);
+          .catch((error) => {
+            ignoreCaughtError(
+              'suggest inline file name',
+              error,
+              'the generic name is already shown',
+            );
+          });
       }
       return;
     }
@@ -419,7 +427,9 @@ export function FileTree({
               : suggestFolderName(data.entries);
         setDialogValue((current) => (current === generic ? suggestion : current));
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        ignoreCaughtError('suggest dialog file name', error, 'the generic name is already shown');
+      });
   };
 
   const submitDialog = () => {
@@ -487,17 +497,20 @@ export function FileTree({
               destructive: true,
               onSelect: () => {
                 const paths = [...selectedPaths];
-                void requestConfirm({
-                  title: `Delete ${paths.length} items?`,
-                  description: paths.join(', '),
-                  actionLabel: 'Delete items',
-                  cancelLabel: 'Keep items',
-                  destructive: true,
-                }).then((confirmed) => {
-                  if (!confirmed) return;
-                  for (const path of paths) remove.mutate({ path });
-                  setSelectedPaths(new Set());
-                });
+                fireAndForget(
+                  'confirm bulk file deletion',
+                  requestConfirm({
+                    title: `Delete ${paths.length} items?`,
+                    description: paths.join(', '),
+                    actionLabel: 'Delete items',
+                    cancelLabel: 'Keep items',
+                    destructive: true,
+                  }).then((confirmed) => {
+                    if (!confirmed) return;
+                    for (const path of paths) remove.mutate({ path });
+                    setSelectedPaths(new Set());
+                  }),
+                );
               },
             },
           ]
@@ -964,13 +977,13 @@ export function FileTree({
         const files = [...event.clipboardData.files];
         if (files.length > 0) {
           event.preventDefault();
-          void pasteOsFiles(files);
+          fireAndForget('paste os files into file tree', pasteOsFiles(files));
         } else if (
           getFileClipboard() &&
           !(event.target as HTMLElement).closest('input, textarea')
         ) {
           event.preventDefault();
-          void pasteFilesInto('');
+          fireAndForget('paste files into file tree', pasteFilesInto(''));
         }
       }}
     >

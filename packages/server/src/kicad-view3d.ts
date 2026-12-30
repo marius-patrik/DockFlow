@@ -23,6 +23,7 @@ import {
 } from '@dockflow/client/lib/kicad/view3d';
 import { parseVrmlModel } from '@dockflow/client/lib/kicad/vrml-model';
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
@@ -161,7 +162,14 @@ export const kicadView3dRouter = t.router({
           diagnostics.push(`model path refused outside workspace: ${candidate}`);
           continue;
         }
-        const info = await stat(abs).catch(() => null);
+        const info = await stat(abs).catch((error: unknown) => {
+          ignoreCaughtError(
+            'resolve model in kicad view3d',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return null;
+        });
         if (!info?.isFile()) {
           diagnostics.push(`model not found: ${candidate}`);
           continue;

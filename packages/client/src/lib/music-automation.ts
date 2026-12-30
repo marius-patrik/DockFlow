@@ -7,6 +7,7 @@
  * the server procedures (auto-MCP), the panel Automation view and
  * .dev/scripts/music-automation-smoke.ts. No new dependencies.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { foldLibraryText } from './music-library';
 import type { SmartPlaylistRules, SmartRule } from './music-smart-playlist';
 
@@ -339,7 +340,12 @@ export function validateWebhookUrl(
   let url: URL;
   try {
     url = new URL(raw.trim());
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'validate webhook url',
+      error,
+      'an unparseable URL is the invalid-input outcome',
+    );
     return { ok: false, error: 'Not a valid URL' };
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {

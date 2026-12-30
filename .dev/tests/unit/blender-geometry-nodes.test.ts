@@ -165,7 +165,7 @@ describe('geometry nodes evaluation', () => {
     const a = evaluateGeometryGroup(doc, g, primitiveMesh('plane'));
     const b = evaluateGeometryGroup(doc, g, primitiveMesh('plane'));
     expect(a.geometry.instances.length).toBe(0); // realized
-    expect(a.mesh.vertices.length).toBeGreaterThan(8);
+    expect(a.mesh.vertices.length).toBe(32);
     expect(a.mesh.vertices.length % 8).toBe(0);
     expect(JSON.stringify(a.mesh.vertices)).toBe(JSON.stringify(b.mesh.vertices));
   });

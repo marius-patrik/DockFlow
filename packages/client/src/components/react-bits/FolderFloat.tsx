@@ -465,7 +465,7 @@ const FolderFloat: React.FC<FolderFloatProps> = ({
       <style>{STYLE}</style>
       <div className="relative [width:var(--ff-w)] [height:var(--ff-h)]">
         <span
-          className="absolute inset-0 z-0 shadow-[0_8px_18px_-5px_rgb(0_0_0/0.24)] [border-radius:var(--ff-r)] [background:var(--ff-back)] [transform:perspective(600px)_rotateX(8deg)] [transform-origin:50%_100%] before:absolute before:top-[calc(-1*var(--ff-tab))] before:left-0 before:h-[calc(var(--ff-tab)+var(--ff-r))] before:w-[42%] before:[border-radius:var(--ff-r)_var(--ff-r)_0_0] before:[background:inherit] before:content-['']"
+          className="absolute inset-0 z-0 shadow-[0_8px_18px_-5px_rgb(0_0_0/0.24)] [border-radius:var(--ff-r)] [background:var(--ff-back)] [transform:perspective(600px)_rotateX(8deg)] [transform-origin:50%_100%] before:absolute before:top-[calc(-1*var(--ff-tab))] before:start-0 before:h-[calc(var(--ff-tab)+var(--ff-r))] before:w-[42%] before:[border-radius:var(--ff-r)_var(--ff-r)_0_0] before:[background:inherit] before:content-['']"
           aria-hidden="true"
         />
         <span
@@ -473,7 +473,7 @@ const FolderFloat: React.FC<FolderFloatProps> = ({
           aria-hidden="true"
         />
         <span
-          className="absolute right-0 bottom-0 left-0 z-[2] box-border flex h-[76%] flex-col justify-end gap-[5px] px-4 py-3.5 [border-radius:var(--ff-r)] [background:linear-gradient(180deg,color-mix(in_srgb,var(--ff-front)_92%,#fff),var(--ff-front)_60%)] [color:var(--ff-label)] shadow-[inset_0_1px_0_light-dark(rgb(255_255_255/0.18),transparent),inset_0_0_0_1px_light-dark(rgb(0_0_0/0.06),transparent),0_-5px_12px_rgb(0_0_0/0.14),0_2px_3px_rgb(0_0_0/0.12)] [transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] [transform-origin:50%_100%] [transition:transform_var(--ff-open)_var(--ff-ease-out)] group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-angle)))] motion-reduce:group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] motion-reduce:[transition:opacity_200ms_ease]"
+          className="absolute end-0 bottom-0 start-0 z-[2] box-border flex h-[76%] flex-col justify-end gap-[5px] px-4 py-3.5 [border-radius:var(--ff-r)] [background:linear-gradient(180deg,color-mix(in_srgb,var(--ff-front)_92%,#fff),var(--ff-front)_60%)] [color:var(--ff-label)] shadow-[inset_0_1px_0_light-dark(rgb(255_255_255/0.18),transparent),inset_0_0_0_1px_light-dark(rgb(0_0_0/0.06),transparent),0_-5px_12px_rgb(0_0_0/0.14),0_2px_3px_rgb(0_0_0/0.12)] [transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] [transform-origin:50%_100%] [transition:transform_var(--ff-open)_var(--ff-ease-out)] group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-angle)))] motion-reduce:group-data-[open]:[transform:perspective(600px)_rotateX(calc(-1*var(--ff-rest)))] motion-reduce:[transition:opacity_200ms_ease]"
           aria-hidden="true"
         >
           <span className="truncate text-[14px] font-medium tracking-[-0.02em]">{label}</span>
@@ -481,7 +481,7 @@ const FolderFloat: React.FC<FolderFloatProps> = ({
         </span>
         <button
           type="button"
-          className="absolute right-0 bottom-0 left-0 z-[3] m-0 h-full cursor-pointer border-0 bg-transparent p-0 outline-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current/50 [border-radius:var(--ff-r)] [-webkit-tap-highlight-color:transparent]"
+          className="absolute end-0 bottom-0 start-0 z-[3] m-0 h-full cursor-pointer border-0 bg-transparent p-0 outline-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-current/50 [border-radius:var(--ff-r)] [-webkit-tap-highlight-color:transparent]"
           ref={buttonRef}
           aria-expanded={open}
           aria-label={`${label}, ${sub}`}

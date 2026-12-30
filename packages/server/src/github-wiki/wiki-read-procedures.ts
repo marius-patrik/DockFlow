@@ -6,6 +6,7 @@ import {
   searchWikiPages,
   wikiTitleFromPath,
 } from '@dockflow/client/lib/github-wiki';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { ownerRepoInput } from '../github';
@@ -31,7 +32,16 @@ export const wikiReadProcedures = {
       const pages = clone.initialized ? listWikiPages(await wikiPagePaths(clone)) : [];
       const special = async (kind: string) => {
         const page = pages.find((entry) => entry.kind === kind);
-        return page ? readWikiPageFile(clone, page.path).catch(() => null) : null;
+        return page
+          ? readWikiPageFile(clone, page.path).catch((error: unknown) => {
+              ignoreCaughtError(
+                'github wiki in wiki read procedures',
+                error,
+                'optional status query; the fallback reports unknown',
+              );
+              return null;
+            })
+          : null;
       };
       return {
         enabled,
@@ -142,7 +152,14 @@ export const wikiReadProcedures = {
           pages.map(async (page) => ({
             path: page.path,
             title: page.title,
-            content: await readWikiPageFile(clone, page.path).catch(() => ''),
+            content: await readWikiPageFile(clone, page.path).catch((error: unknown) => {
+              ignoreCaughtError(
+                'github wiki search in wiki read procedures',
+                error,
+                'malformed or absent input is an expected validation outcome',
+              );
+              return '';
+            }),
           })),
         );
         return { hits: searchWikiPages(bodies, input.query) };

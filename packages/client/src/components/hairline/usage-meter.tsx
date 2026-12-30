@@ -157,7 +157,7 @@ export function UsageMeter({
         {/* The numbers fold away when it runs out; the words that stay glide into "No credits left". */}
         <span
           aria-hidden="true"
-          className={`ml-auto flex flex-wrap items-baseline justify-end font-mono text-[12px] tabular-nums transition-colors duration-300 ${out ? 'text-red-500' : 'text-muted-foreground'}`}
+          className={`ms-auto flex flex-wrap items-baseline justify-end font-mono text-[12px] tabular-nums transition-colors duration-300 ${out ? 'text-red-500' : 'text-muted-foreground'}`}
         >
           <Reveal show={!out} reduced={reduced}>
             <span className="inline-flex items-baseline">

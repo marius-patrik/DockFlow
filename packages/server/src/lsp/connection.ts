@@ -1,3 +1,4 @@
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 /**
  * Hand-rolled LSP stdio transport: Content-Length framing + JSON-RPC
  * request/response correlation (.agents/notes/plans/lsp.md dependency pick:
@@ -58,7 +59,7 @@ export class LspConnection {
       } catch {
         continue;
       }
-      void this.dispatch(message);
+      fireAndForget('dispatch in connection', this.dispatch(message));
     }
   }
 

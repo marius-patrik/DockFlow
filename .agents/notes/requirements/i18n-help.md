@@ -99,7 +99,6 @@ verification.
 - Decisions: [ADR-0024 stacking themes](../decisions/0024-stacking-themes-profiles.md),
   [ADR-0019 settings schema](../decisions/0019-settings-schema-custom-renderer.md)
 - Plans: [language-pack-format](../plans/language-pack-format.md),
-  [github-i18n](../plans/github-i18n.md),
   [app-version-display](../plans/app-version-display.md)
 - Requirements: [github.md](github.md),
   [vscode.md](vscode.md)

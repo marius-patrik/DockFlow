@@ -323,7 +323,7 @@ export function CompareBars({
               type="button"
               aria-pressed={on}
               onClick={toggle}
-              className={`-my-1 inline-flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-full pl-2.5 pr-3 text-[12px] font-medium transition-[background-color,color,box-shadow,scale] duration-200 active:scale-[0.97] @md:text-[12.5px] ${FOCUS} ${
+              className={`-my-1 inline-flex h-7 shrink-0 cursor-pointer items-center gap-2 rounded-full ps-2.5 pe-3 text-[12px] font-medium transition-[background-color,color,box-shadow,scale] duration-200 active:scale-[0.97] @md:text-[12.5px] ${FOCUS} ${
                 on
                   ? 'bg-foreground/[0.06] text-foreground shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--foreground)_18%,var(--border))]'
                   : 'text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:text-foreground'
@@ -579,7 +579,7 @@ export function CompareBars({
                 }}
               >
                 <span className="flex min-w-0 items-center gap-1.5 [clip-path:inset(-4px_-2px)]">
-                  <span className="pl-0.5 text-muted-foreground">vs</span>
+                  <span className="ps-0.5 text-muted-foreground">vs</span>
                   <span className="tabular-nums text-muted-foreground">
                     {shown ? fmt(shown.previous) : ' '}
                   </span>

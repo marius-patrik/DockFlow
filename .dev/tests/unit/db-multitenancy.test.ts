@@ -38,9 +38,15 @@ describe('workspace export/erasure registry', () => {
     expect(WORKSPACE_DATA_TABLES).toContain('file_versions');
     expect(WORKSPACE_DATA_TABLES).toContain('doc_versions');
     expect(new Set(WORKSPACE_DATA_TABLES).size).toBe(WORKSPACE_DATA_TABLES.length);
-    // Audit trail is exported but never hard-deleted by erasure.
-    expect(WORKSPACE_ERASURE_EXPLICIT_TABLES).not.toContain('audit_events');
-    expect(WORKSPACE_ERASURE_EXPLICIT_TABLES).toContain('outbox_events');
+    // Audit trail is exported but never hard-deleted by erasure: the
+    // explicit erasure set is exactly these satellite tables.
+    expect(WORKSPACE_ERASURE_EXPLICIT_TABLES).toEqual([
+      'file_versions',
+      'media_derivatives',
+      'doc_updates',
+      'doc_versions',
+      'outbox_events',
+    ]);
   });
 
   test('table identifiers are allowlisted fail-closed', () => {

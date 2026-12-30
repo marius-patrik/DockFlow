@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { imageChecker } from '@/lib/image-workspace';
 import { formatPercentPoints } from '@/lib/number-format/format-percent-points';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -110,12 +111,21 @@ export function useImagePanel() {
   }, [doc, activeLayer]);
 
   const invalidate = useCallback(() => {
-    void queryClient.invalidateQueries({ queryKey: trpc.image.list.queryKey() });
+    fireAndForget(
+      'invalidate image list queries',
+      queryClient.invalidateQueries({ queryKey: trpc.image.list.queryKey() }),
+    );
     if (docId) {
-      void queryClient.invalidateQueries({ queryKey: trpc.image.get.queryKey({ id: docId }) });
-      void queryClient.invalidateQueries({
-        queryKey: trpc.image.composite.queryKey({ id: docId }),
-      });
+      fireAndForget(
+        'invalidate image get queries',
+        queryClient.invalidateQueries({ queryKey: trpc.image.get.queryKey({ id: docId }) }),
+      );
+      fireAndForget(
+        'invalidate image composite queries',
+        queryClient.invalidateQueries({
+          queryKey: trpc.image.composite.queryKey({ id: docId }),
+        }),
+      );
     }
   }, [queryClient, trpc, docId]);
   const create = useMutation(

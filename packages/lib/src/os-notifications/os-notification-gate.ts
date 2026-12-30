@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '../caught-error/ignore-caught-error';
 import { osNotificationPayload } from './os-notification-payload';
 import {
   DEFAULT_OS_NOTIFICATION_PREFERENCES,
@@ -38,7 +39,15 @@ function armPermissionRequest(): void {
     window.removeEventListener('keydown', ask);
     permissionArmed = false;
     if (current.enabled && api.permission === 'default') {
-      void api.requestPermission().catch(() => undefined);
+      void api
+        .requestPermission()
+        .catch((error: unknown) =>
+          ignoreCaughtError(
+            'request notification permission',
+            error,
+            'a refused permission prompt leaves notifications off until browser settings change',
+          ),
+        );
     }
   };
   window.addEventListener('pointerdown', ask);

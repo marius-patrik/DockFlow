@@ -91,7 +91,7 @@ describe('kicad verification harness (§15)', () => {
     const report = runVerification();
     expect(report.failed).toBe(0);
     expect(report.passed).toBeGreaterThanOrEqual(18);
-    expect(report.golden.length).toBeGreaterThanOrEqual(4);
+    expect(report.golden.length).toBe(13);
     expect(report.golden.every((entry) => entry.match)).toBe(true);
     expect(report.checks.some((check) => check.id === 'erc-fixture')).toBe(true);
     expect(report.checks.some((check) => check.id === 'drc-fixture')).toBe(true);

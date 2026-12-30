@@ -1,4 +1,5 @@
 import { methods } from '@agentclientprotocol/sdk';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { sessions } from './acp-state';
 import { emitAcpEvent } from './emit-acp-event';
 import { requireAcpSession } from './require-acp-session';
@@ -24,7 +25,13 @@ export function stopAcpSession(sessionId: string, userId?: string): void {
   // Best-effort cancel, then close the connection and kill the process.
   session.connection.agent
     .notify(methods.agent.session.cancel, { sessionId: session.acpSessionId })
-    .catch(() => {});
+    .catch((error: unknown) => {
+      ignoreCaughtError(
+        'stop acp session',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
   try {
     session.connection.close();
   } catch {

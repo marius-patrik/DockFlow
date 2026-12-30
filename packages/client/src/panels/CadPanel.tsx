@@ -3,7 +3,6 @@ import { cn } from 'cn';
 import { Box, ChevronDown, ChevronUp, Eye, EyeOff, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-
 import { CadConstraintList } from '@/components/cad/CadConstraintList';
 import { CadSections } from '@/components/cad/CadSections';
 import { CadSketchCanvas } from '@/components/cad/CadSketchCanvas';
@@ -27,7 +26,6 @@ import {
 } from '@/lib/cad/customisation';
 import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
-
 import {
   type CadConstraint,
   type CadDesign,
@@ -39,6 +37,8 @@ import {
   type CadSolveResult,
   defaultCadDesign,
 } from '@/lib/cad-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 
 import { useTRPC } from '@/lib/trpc';
 
@@ -135,21 +135,24 @@ export function CadPanel() {
 
   useEffect(() => {
     if (!session || designId !== null || list.isPending) return;
-    void (async () => {
-      try {
-        const first = list.data?.[0];
-        const row = first
-          ? await queryClient.fetchQuery(trpc.cad.get.queryOptions({ id: first.id }))
-          : await create.mutateAsync({ name: 'Untitled design', document: defaultCadDesign() });
-        setDesignId(row.id);
-        setName(row.name);
-        setDesign(row.document);
-        baseUpdatedAt.current = row.updatedAt;
-        void runRecompute(row.document);
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Could not open design');
-      }
-    })();
+    fireAndForget(
+      'open cad design',
+      (async () => {
+        try {
+          const first = list.data?.[0];
+          const row = first
+            ? await queryClient.fetchQuery(trpc.cad.get.queryOptions({ id: first.id }))
+            : await create.mutateAsync({ name: 'Untitled design', document: defaultCadDesign() });
+          setDesignId(row.id);
+          setName(row.name);
+          setDesign(row.document);
+          baseUpdatedAt.current = row.updatedAt;
+          fireAndForget('run cad recompute', runRecompute(row.document));
+        } catch (e) {
+          setError(e instanceof Error ? e.message : 'Could not open design');
+        }
+      })(),
+    );
   }, [
     session,
     list.isPending,
@@ -175,7 +178,10 @@ export function CadPanel() {
     const timer = window.setInterval(() => {
       void recoverySave
         .mutateAsync({ id: designId, document: designRef.current })
-        .catch(() => undefined);
+        .catch((error) => {
+          reportCaughtError('autosave cad recovery', error);
+          return undefined;
+        });
     }, recoveryIntervalMs);
     return () => window.clearInterval(timer);
   }, [
@@ -188,7 +194,7 @@ export function CadPanel() {
 
   const applyDesign = (next: CadDesign) => {
     setDesign(next);
-    void runRecompute(next);
+    fireAndForget('run cad recompute', runRecompute(next));
     if (designId === null || normalizeCadDocumentMeta(next.documentMeta).readOnly) return;
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(async () => {
@@ -239,7 +245,7 @@ export function CadPanel() {
 
   const setSketchEntities = (entities: CadSketchEntity[], constraints: CadConstraint[] = []) => {
     setSelectedEntities([]);
-    void applySketch(entities, constraints);
+    fireAndForget('apply cad sketch', applySketch(entities, constraints));
   };
 
   const addRectangle = () => {
@@ -287,7 +293,10 @@ export function CadPanel() {
 
   const addConstraint = (constraint: CadConstraint) => {
     if (sketch?.kind !== 'sketch') return;
-    void applySketch(sketch.entities, [...sketchConstraints, constraint]);
+    fireAndForget(
+      'apply cad sketch',
+      applySketch(sketch.entities, [...sketchConstraints, constraint]),
+    );
   };
 
   const addSolidFeature = (feature: CadSolidFeature) => {
@@ -373,7 +382,7 @@ export function CadPanel() {
       setName(row.name);
       setDesign(row.document);
       baseUpdatedAt.current = row.updatedAt;
-      void runRecompute(row.document);
+      fireAndForget('run cad recompute', runRecompute(row.document));
       await queryClient.invalidateQueries({ queryKey: trpc.cad.list.queryKey() });
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not create design');
@@ -431,7 +440,10 @@ export function CadPanel() {
                 .then((saved) => {
                   baseUpdatedAt.current = saved.updatedAt;
                 })
-                .catch(() => undefined);
+                .catch((error) => {
+                  reportCaughtError('rename cad design', error);
+                  return undefined;
+                });
             }
           }}
         />
@@ -713,8 +725,8 @@ export function CadPanel() {
             setName(row.name);
             setDesign(row.document);
             baseUpdatedAt.current = row.updatedAt;
-            void runRecompute(row.document);
-            void list.refetch();
+            fireAndForget('run cad recompute', runRecompute(row.document));
+            fireAndForget('refetch cad designs', list.refetch());
           }}
         />
         {(list.data?.length ?? 0) > 1 && (
@@ -739,7 +751,7 @@ export function CadPanel() {
                       setName(opened.name);
                       setDesign(opened.document);
                       baseUpdatedAt.current = opened.updatedAt;
-                      void runRecompute(opened.document);
+                      fireAndForget('run cad recompute', runRecompute(opened.document));
                     }}
                   >
                     {row.name}

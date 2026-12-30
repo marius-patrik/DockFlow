@@ -1,3 +1,5 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
+
 /**
  * CORS + CSRF origin policy for the remote-client host shell
  * (.agents/notes/plans/remote-server-login.md): the client may be served from a
@@ -61,7 +63,12 @@ export function classifyOrigin(
   let requestOrigin: string;
   try {
     requestOrigin = new URL(request.url).origin;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'classify origin in cors',
+      error,
+      'malformed or absent input is an expected validation outcome',
+    );
     return 'denied';
   }
   if (origin === requestOrigin) return 'same-origin';

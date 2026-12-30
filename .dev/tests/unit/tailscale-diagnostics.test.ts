@@ -1,12 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  keyExpiryState,
-  parseNetcheck,
-} from '../../../packages/client/src/lib/tailscale/parse-netcheck';
-import {
-  parseTaildropWaiting,
-  parseWhois,
-} from '../../../packages/client/src/lib/tailscale/parse-whois';
+import { keyExpiryState } from '../../../packages/client/src/lib/tailscale/key-expiry-state';
+import { parseNetcheck } from '../../../packages/client/src/lib/tailscale/parse-netcheck';
+import { parseTaildropWaiting } from '../../../packages/client/src/lib/tailscale/parse-taildrop-waiting';
+import { parseWhois } from '../../../packages/client/src/lib/tailscale/parse-whois';
 
 describe('netcheck', () => {
   test('parses report', () => {

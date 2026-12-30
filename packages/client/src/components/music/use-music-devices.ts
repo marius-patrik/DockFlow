@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import {
   defaultDeviceName,
   detectDeviceKind,
@@ -115,7 +116,7 @@ export function useMusicDevices(args: {
         /* offline / signed out: next heartbeat retries */
       }
     };
-    void beat();
+    fireAndForget('send music device heartbeat', beat());
     const timer = setInterval(() => void beat(), 4000);
     const onVisible = () => {
       if (!document.hidden) void beat();
@@ -145,7 +146,7 @@ export function useMusicDevices(args: {
         /* labels unavailable */
       }
     };
-    void scan();
+    fireAndForget('scan music audio devices', scan());
     const onChange = () => void scan();
     navigator.mediaDevices.addEventListener('devicechange', onChange);
     return () => navigator.mediaDevices.removeEventListener('devicechange', onChange);

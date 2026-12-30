@@ -260,7 +260,7 @@ export function CommandOutput({
       className={`w-full rounded-[18px] border border-border bg-background p-1 ${className}`}
       {...props}
     >
-      <div className="flex h-9 items-center gap-2.5 pl-2.5 pr-1">
+      <div className="flex h-9 items-center gap-2.5 ps-2.5 pe-1">
         <span
           aria-hidden="true"
           className="relative flex size-4 shrink-0 items-center justify-center"
@@ -313,7 +313,7 @@ export function CommandOutput({
           )}
           {elapsedMs !== null && (
             <span
-              className={`pl-2 transition-colors duration-300 ${status === 'error' ? 'text-muted-foreground' : ''}`}
+              className={`ps-2 transition-colors duration-300 ${status === 'error' ? 'text-muted-foreground' : ''}`}
             >
               <Elapsed ms={elapsedMs} settled={!running} reduced={reduced} />
             </span>

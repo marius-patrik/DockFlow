@@ -44,6 +44,8 @@ const EXPORT_FORMATS = [
   'pam',
   'ico',
   'wbmp',
+  'exr',
+  'hdr',
 ] as const;
 
 /** Slice 14 panel section: accessibility, i18n & formats (§25/§26) —
@@ -77,6 +79,12 @@ export function AccessFormatsSection({
   const [bg, setBg] = useState('#181818');
   const [contrast, setContrast] = useState('');
   const [exportFormat, setExportFormat] = useState<(typeof EXPORT_FORMATS)[number]>('bmp');
+  const [exrPixelType, setExrPixelType] = useState<'half' | 'float'>(
+    doc.bitDepth === 32 ? 'float' : 'half',
+  );
+  const [exrCompression, setExrCompression] = useState<'none' | 'rle' | 'zips' | 'zip'>('zip');
+  const [exrAlpha, setExrAlpha] = useState(true);
+  const [hdrRle, setHdrRle] = useState(true);
   const [formatFilter, setFormatFilter] = useState('');
   const [lutGrade, setLutGrade] = useState<'identity' | 'warm' | 'cool' | 'mono' | 'contrast'>(
     'warm',
@@ -324,11 +332,60 @@ export function AccessFormatsSection({
               </option>
             ))}
           </select>
+          {exportFormat === 'exr' && (
+            <>
+              <select
+                className={inputCls}
+                value={exrPixelType}
+                aria-label="EXR channel depth"
+                onChange={(e) => setExrPixelType(e.target.value as typeof exrPixelType)}
+              >
+                <option value="half">Half (16-bit)</option>
+                <option value="float">Float (32-bit)</option>
+              </select>
+              <select
+                className={inputCls}
+                value={exrCompression}
+                aria-label="EXR compression"
+                onChange={(e) => setExrCompression(e.target.value as typeof exrCompression)}
+              >
+                <option value="none">No compression</option>
+                <option value="rle">RLE</option>
+                <option value="zips">ZIP (1 line)</option>
+                <option value="zip">ZIP (16 lines)</option>
+              </select>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={exrAlpha}
+                  onChange={(e) => setExrAlpha(e.target.checked)}
+                />
+                Alpha channel
+              </label>
+            </>
+          )}
+          {exportFormat === 'hdr' && (
+            <label className={rowCls}>
+              <input
+                type="checkbox"
+                checked={hdrRle}
+                onChange={(e) => setHdrRle(e.target.checked)}
+              />
+              RLE scanlines
+            </label>
+          )}
           <Button
             size="sm"
             variant="outline"
             onClick={async () => {
-              const r = await client.image.exportFormat.query({ id: doc.id, format: exportFormat });
+              const r = await client.image.exportFormat.query({
+                id: doc.id,
+                format: exportFormat,
+                exrPixelType,
+                exrCompression,
+                exrAlpha,
+                hdrRle,
+              });
               if (r) {
                 download(r.name, b64Bytes(r.dataBase64), r.mimeType);
                 say(`Exported ${r.name} (${r.bytes} B)`);

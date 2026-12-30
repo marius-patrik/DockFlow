@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { buildSearchRegex } from './build-search-regex';
 import type { WorkspaceSearchOptions } from './search-options';
 
@@ -18,7 +19,12 @@ export function findMatchRanges(
   let regex: RegExp;
   try {
     regex = buildSearchRegex(query, options);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'build workspace search regex',
+      error,
+      'invalid user regex matches nothing; the search UI reports the pattern error',
+    );
     return [];
   }
   const ranges: MatchRange[] = [];

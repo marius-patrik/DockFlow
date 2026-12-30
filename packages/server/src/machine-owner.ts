@@ -1,5 +1,6 @@
 import { user } from '@dockflow/client/db/auth-schema';
 import { getDb } from '@dockflow/client/db/index';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { asc } from 'drizzle-orm';
 
 /**
@@ -33,7 +34,12 @@ export async function isMachineOwner(candidate: { id: string; email: string }): 
       .orderBy(asc(user.createdAt), asc(user.email))
       .limit(1);
     return first?.id === candidate.id;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'is machine owner in machine owner',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
     return false;
   }
 }

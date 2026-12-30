@@ -293,7 +293,7 @@ export function ChangelogTimeline({
             <div
               ref={railRef}
               aria-hidden="true"
-              className="absolute bottom-2 top-2 left-[5px] w-px bg-border @[36rem]:left-[133px]"
+              className="absolute bottom-2 top-2 start-[5px] w-px bg-border @[36rem]:left-[133px]"
             >
               <div
                 className="absolute inset-0 origin-top bg-foreground/70"
@@ -317,7 +317,7 @@ export function ChangelogTimeline({
                     <div className="min-h-0 overflow-hidden">
                       <Arrive reduced={reduced}>
                         <article className="grid grid-cols-[11px_1fr] gap-x-5 pb-12 @[36rem]:grid-cols-[110px_11px_1fr] @[36rem]:gap-x-[17px]">
-                          <div className="hidden pt-0.5 text-right @[36rem]:block">
+                          <div className="hidden pt-0.5 text-end @[36rem]:block">
                             <When
                               date={e.date}
                               locales={locales}
@@ -385,7 +385,7 @@ export function ChangelogTimeline({
                               </a>
                             </h3>
                             {e.body && (
-                              <div className="mt-2 text-[14px] leading-relaxed text-muted-foreground [&_li]:mt-1 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5">
+                              <div className="mt-2 text-[14px] leading-relaxed text-muted-foreground [&_li]:mt-1 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:ps-5">
                                 {e.body}
                               </div>
                             )}
@@ -404,7 +404,7 @@ export function ChangelogTimeline({
             </ol>
 
             {hiddenOlder > 0 && (
-              <div className="pl-[31px] @[36rem]:pl-[155px]">
+              <div className="ps-[31px] @[36rem]:ps-[155px]">
                 <button
                   type="button"
                   aria-expanded={showAll}

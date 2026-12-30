@@ -18,6 +18,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool, type PoolClient } from 'pg';
+import * as authSchema from '../../packages/client/src/db/auth-schema';
+import * as appSchema from '../../packages/client/src/db/schema';
 import { eraseAccountData, planAccountErasure } from '../../packages/server/src/account-erasure';
 import { LocalBlobStore } from '../../packages/server/src/blob-store';
 import { runBlobGc } from '../../packages/server/src/blob-upload';
@@ -360,7 +362,7 @@ try {
 
   // Multi-tenancy remainder (database.md §2): inherited node
   // permissions, per-workspace export and erasure against real rows.
-  const db = drizzle(pool);
+  const db = drizzle(pool, { schema: { ...appSchema, ...authSchema } });
   const folderA = randomUUID();
   const docA = randomUUID();
   const folderB = randomUUID();

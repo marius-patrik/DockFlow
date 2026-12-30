@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PartialUndefined } from '../omit-undefined';
 import type {
   BlenderGeneratedImageType,
@@ -67,7 +68,8 @@ function base64ToBytes(value: string): Uint8Array | null {
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
     return bytes;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('decode base64 image', error, 'invalid base64 reads as no image bytes');
     return null;
   }
 }

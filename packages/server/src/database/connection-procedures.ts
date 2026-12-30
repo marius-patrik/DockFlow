@@ -1,4 +1,5 @@
 import { dbConnections } from '@dockflow/client/db/schema';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { createDriver, encryptPassword, evictDriver } from '../db-drivers';
@@ -104,7 +105,13 @@ export const databaseConnectionProcedures = t.router({
         try {
           await driver.test();
         } finally {
-          await driver.close().catch(() => undefined);
+          await driver.close().catch((error: unknown) => {
+            ignoreCaughtError(
+              'test in connection procedures',
+              error,
+              'best-effort teardown; the primary outcome is already decided',
+            );
+          });
         }
       }
       return { ok: true as const, durationMs: Math.round(performance.now() - started) };

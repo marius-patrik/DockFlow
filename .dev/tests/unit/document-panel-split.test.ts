@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tsStructure } from '../../scripts/ts-structure';
 
 /**
  * God-file ratchet split (TODO row 28): DocumentPanel loading, save,
@@ -12,30 +13,29 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('document panel split', () => {
   test('panel is under 800 lines and delegates to the extracted hooks', () => {
-    const panel = read('packages/client/src/panels/DocumentPanel.tsx');
-    expect(panel.split('\n').length).toBeLessThan(800);
+    const panelText = read('packages/client/src/panels/DocumentPanel.tsx');
+    expect(panelText.split('\n').length).toBeLessThan(800);
+    const panel = tsStructure(panelText);
     for (const hook of [
       'useDocumentLoading',
       'useDocumentSave',
       'useDocumentExport',
       'useDocumentCommands',
     ]) {
-      expect(panel).toContain(`${hook}({`);
+      expect(panel.calls).toContain(hook);
     }
   });
 
   test('each extracted hook file exports its hook', () => {
-    expect(read('packages/client/src/panels/document-loading.ts')).toContain(
-      'export function useDocumentLoading',
-    );
-    expect(read('packages/client/src/panels/document-save.ts')).toContain(
-      'export function useDocumentSave',
-    );
-    expect(read('packages/client/src/panels/document-export.ts')).toContain(
-      'export function useDocumentExport',
-    );
-    expect(read('packages/client/src/panels/document-commands.ts')).toContain(
-      'export function useDocumentCommands',
-    );
+    for (const [file, hook] of [
+      ['document-loading', 'useDocumentLoading'],
+      ['document-save', 'useDocumentSave'],
+      ['document-export', 'useDocumentExport'],
+      ['document-commands', 'useDocumentCommands'],
+    ] as const) {
+      expect(tsStructure(read(`packages/client/src/panels/${file}.ts`)).identifiers).toContain(
+        hook,
+      );
+    }
   });
 });

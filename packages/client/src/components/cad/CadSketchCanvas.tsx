@@ -1,6 +1,5 @@
 import { Circle, Square, Trash2 } from 'lucide-react';
 import { type Dispatch, type MutableRefObject, type SetStateAction, useRef } from 'react';
-
 import { Button } from '@/components/ui/button';
 import { CAD_SKETCH_ENTITY_STROKE_WIDTH_MM } from '@/lib/cad/canvas-stroke-widths';
 import { snapSketchPoint } from '@/lib/cad/customisation';
@@ -13,6 +12,7 @@ import {
   type CadSolveResult,
   constraintEntityIndexes,
 } from '@/lib/cad-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { CONSTRAINT_GLYPHS } from '@/panels/CadToolbarContext';
 
 /** Sketch canvas + draft controls, extracted from CadPanel (god-file
@@ -121,7 +121,10 @@ export function CadSketchCanvas({
           setTimeout(() => {
             suppressClickRef.current = false;
           }, 0);
-          void applySketch(sketch.entities, sketchConstraints, { point: drag, x, y });
+          fireAndForget(
+            'apply cad sketch drag',
+            applySketch(sketch.entities, sketchConstraints, { point: drag, x, y }),
+          );
         }}
       >
         <title>Sketch canvas</title>
@@ -178,11 +181,14 @@ export function CadSketchCanvas({
                 event.stopPropagation();
                 const point = event.shiftKey ? 'end' : 'start';
                 const [px, py] = entityPoint(entity, point);
-                void applySketch(sketch.entities, sketchConstraints, {
-                  point: { entity: index, point },
-                  x: px + delta[0],
-                  y: py + delta[1],
-                });
+                fireAndForget(
+                  'apply cad sketch keyboard move',
+                  applySketch(sketch.entities, sketchConstraints, {
+                    point: { entity: index, point },
+                    x: px + delta[0],
+                    y: py + delta[1],
+                  }),
+                );
               },
             };
             return (
