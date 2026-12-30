@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { normalizeAdjustmentDefaults } from '@dockflow/client/lib/image-adjustment-defaults';
 import {
   diffToolOptions,
   normalizePresetLibrary,
@@ -60,5 +61,25 @@ export async function loadPresetLibrary(userId: string): Promise<PresetLibrary> 
 export async function savePresetLibrary(userId: string, library: unknown): Promise<PresetLibrary> {
   const normalized = normalizePresetLibrary(library);
   await saveJson(userId, '_presets.json', normalized);
+  return normalized;
+}
+
+/**
+ * Save Defaults (Shadows/Highlights, HDR Toning): per-account
+ * saved adjustment parameters in `_adjustment-defaults.json`,
+ * normalised over the built-ins on every load and save.
+ */
+export async function loadAdjustmentDefaults(
+  userId: string,
+): Promise<Record<string, Record<string, unknown>>> {
+  return normalizeAdjustmentDefaults(await loadJson(userId, '_adjustment-defaults.json'));
+}
+
+export async function saveAdjustmentDefaults(
+  userId: string,
+  defaults: unknown,
+): Promise<Record<string, Record<string, unknown>>> {
+  const normalized = normalizeAdjustmentDefaults(defaults);
+  await saveJson(userId, '_adjustment-defaults.json', normalized);
   return normalized;
 }

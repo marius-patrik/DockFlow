@@ -40,7 +40,7 @@ const expandMigration = readFileSync(
   'utf8',
 );
 const outboxMigration = readFileSync(
-  path.join(root, 'packages/server/src/db/migrations/0032_outbox_deliveries_workspace.sql'),
+  path.join(root, 'packages/server/src/db/migrations/0033_outbox_deliveries_workspace.sql'),
   'utf8',
 );
 
@@ -301,7 +301,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     // Segments 15/16 are the stamp/backfill SQL as of 0029 (five
     // children); the current constants additionally carry the
     // system-nullable outbox_deliveries stamp, applied verbatim by
-    // migration 0032 below.
+    // migration 0033 below.
     for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES.filter(
       ({ systemNullable }) => !systemNullable,
     )) {
@@ -314,7 +314,7 @@ describe('parent-derived workspace_id expand (row 9)', () => {
     expect(segments).toHaveLength(18);
   });
 
-  test('migration 0032 adds outbox_deliveries workspace, stamps and backfills verbatim', () => {
+  test('migration 0033 adds outbox_deliveries workspace, stamps and backfills verbatim', () => {
     expect(outboxMigration).toContain('-- expand:');
     expect(outboxMigration).toContain(WORKSPACE_STAMP_SQL.trim());
     expect(outboxMigration).toContain(WORKSPACE_BACKFILL_SQL.trim());
@@ -480,10 +480,13 @@ describe('workspace_id registry classification (row 49)', () => {
     // Parent-derived children (row 9 expand) backfill from their parent.
     for (const { table } of WORKSPACE_PARENT_BACKFILL_TABLES) classified.set(table, false);
     for (const table of alreadyNotNull) classified.set(table, true);
-    // Nullable by design, never stamped/backfilled: an unbound MCP
-    // token is account-wide (null workspace), a bound one names its
-    // workspace explicitly at mint time (migration 0031).
-    classified.set('mcp_tokens', false);
+    // Optional-binding tables: workspace_id is a nullable restriction
+    // the owner chose (mcp_tokens null = account-wide token), never a
+    // tenant stamp — backfilling it would silently bind every token.
+    // db_export_schedules stamps explicitly from the owner's personal
+    // workspace at write time (migration 0032 trigger), so it owes no
+    // backfill-registry entry either.
+    for (const table of ['mcp_tokens', 'db_export_schedules']) classified.set(table, false);
 
     const seen = new Map<string, boolean>();
     for (const value of Object.values(schema)) {

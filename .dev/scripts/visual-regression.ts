@@ -505,7 +505,33 @@ async function capture(browser: any, surface: VisualSurface, out: string): Promi
       .locator('[data-shell-region]')
       .first()
       .waitFor({ state: 'attached', timeout: 60_000 });
-    // Lazy built-in profile layers re-resolve after load; settle before capture.
+    // A seeded profile renders the default look until its lazy layer
+    // documents load and applySettings re-resolves; networkidle alone
+    // screenshots that wrong profile silently. Wait for the applied
+    // stamp naming this surface's profile, and fail the capture
+    // plainly if it never lands.
+    if (surface.profileId) {
+      const expectedProfile = surface.profileId;
+      try {
+        await page.waitForFunction(
+          (expected: string) =>
+            document.documentElement.dataset.activeProfile === expected &&
+            document.documentElement.dataset.profileApplied === 'true',
+          expectedProfile,
+          { timeout: 60_000 },
+        );
+      } catch {
+        const stamp = await page
+          .evaluate(() => ({
+            activeProfile: document.documentElement.dataset.activeProfile ?? null,
+            profileApplied: document.documentElement.dataset.profileApplied ?? null,
+          }))
+          .catch(() => ({ activeProfile: null, profileApplied: null }));
+        throw new Error(
+          `visual-regression: ${surface.id} seeded profile ${expectedProfile} not applied within 60s (data-active-profile=${stamp.activeProfile ?? 'unset'}, data-profile-applied=${stamp.profileApplied ?? 'unset'}); refusing to capture the wrong profile`,
+        );
+      }
+    }
     await page.waitForLoadState('networkidle', { timeout: 30_000 }).catch(() => undefined);
     await page.waitForTimeout(2000);
     await page.screenshot({ path: out });

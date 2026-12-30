@@ -1,7 +1,8 @@
 /**
  * Row 56 (2026-12-28): server-side image decoders for formats
  * sharp/libvips cannot be relied on for. HEIC/HEIF via libheif
- * (heif-convert), JPEG XL + OpenEXR via ffmpeg (libjxl / exr decoder),
+ * (heif-convert), JPEG XL + JPEG 2000 + OpenEXR via ffmpeg
+ * (libjxl / jpeg2000 / exr decoders),
  * camera RAW via LibRaw (dcraw_emu) when installed. Resolution is
  * the env override, then the managed tools copy the host provisioner
  * installs (tools/<managedDir>/, `.dev/scripts/provision-tools.ts`),
@@ -49,7 +50,7 @@ import { resolveTool, type ToolPathEnv } from './tool-path';
 
 const run = promisify(execFile);
 
-export type ExternalDecoderFormat = 'heic' | 'jxl' | 'exr' | 'raw';
+export type ExternalDecoderFormat = 'heic' | 'jxl' | 'jp2' | 'exr' | 'raw';
 
 export interface DecoderPlan {
   format: ExternalDecoderFormat;
@@ -104,6 +105,30 @@ const PLANS: Record<ExternalDecoderFormat, DecoderPlan> = {
       '-frames:v',
       '1',
       // 16-bit PNG: the default 8-bit PNG discards JXL/EXR HDR depth.
+      '-pix_fmt',
+      'rgba64be',
+      output,
+    ],
+    outputName: 'decoded.png',
+    outputBitDepth: 16,
+  },
+  jp2: {
+    format: 'jp2',
+    tool: 'ffmpeg',
+    managedDir: 'ffmpeg',
+    envVar: 'DOCKFLOW_FFMPEG',
+    // JP2 container and raw J2K codestream alike (ffmpeg sniffs the
+    // input); 16-bit PNG keeps >8-bit samples at full precision.
+    args: (input, output) => [
+      '-hide_banner',
+      '-nostdin',
+      '-loglevel',
+      'error',
+      '-y',
+      '-i',
+      input,
+      '-frames:v',
+      '1',
       '-pix_fmt',
       'rgba64be',
       output,
@@ -214,6 +239,17 @@ const FIDELITY: Record<ExternalDecoderFormat, DecoderFidelity> = {
     outputBitDepth: 16,
     losses: [DOWNSTREAM_FLOAT],
   },
+  jp2: {
+    format: 'jp2',
+    hdrCapable: false,
+    outputBitDepth: 16,
+    losses: [
+      'JP2/J2K samples above 16-bit and non-sRGB colour (CMYK/YCC, ' +
+        'embedded ICC) convert through ffmpeg to 16-bit sRGB RGBA; ' +
+        'JPX/JPM containers are not claimed',
+      DOWNSTREAM_FLOAT,
+    ],
+  },
   exr: {
     format: 'exr',
     hdrCapable: true,
@@ -254,6 +290,7 @@ export function pngBitDepth(bytes: Uint8Array): number | null {
 const INPUT_EXT: Record<ExternalDecoderFormat, string> = {
   heic: 'heic',
   jxl: 'jxl',
+  jp2: 'jp2',
   exr: 'exr',
   raw: 'dng',
 };
@@ -368,8 +405,8 @@ async function composeHeicIfGainMap(dir: string, basePng: Buffer, source: Buffer
 }
 
 /**
- * Decode HEIC/JXL/EXR/RAW bytes to the HDR-preserving intermediate:
- * 16-bit PNG (JXL), 32-bit float TIFF (EXR, composed HEIC gain map),
+ * Decode HEIC/JXL/JP2/EXR/RAW bytes to the HDR-preserving intermediate:
+ * 16-bit PNG (JXL/JP2), 32-bit float TIFF (EXR, composed HEIC gain map),
  * PNG (HEIC base), 16-bit TIFF (RAW). Sharp reads all of them.
  */
 export async function decodeExternalImage(

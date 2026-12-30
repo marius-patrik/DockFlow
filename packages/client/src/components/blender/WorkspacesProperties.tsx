@@ -22,11 +22,18 @@ import type { WorkspacesOperatorInput } from '@/lib/blender/workspaces-operators
 interface Props {
   document: BlenderSceneDocument;
   onOperator: (input: WorkspacesOperatorInput) => void;
+  restoreWorkspaceOnOpen: boolean;
+  onRestoreWorkspaceOnOpenChange: (value: boolean) => void;
 }
 
 const inputClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
 
-export function WorkspacesProperties({ document, onOperator }: Props) {
+export function WorkspacesProperties({
+  document,
+  onOperator,
+  restoreWorkspaceOnOpen,
+  onRestoreWorkspaceOnOpenChange,
+}: Props) {
   const { t } = useTranslation();
   const state = useMemo(() => normalizeWorkspaces(structuredClone(document)), [document]);
   const workspace = activeWorkspace(state);
@@ -290,6 +297,14 @@ export function WorkspacesProperties({ document, onOperator }: Props) {
           }
         >
           {t('blenderWorkspaces.tooltips')}
+        </Button>
+        <Button
+          size="sm"
+          variant={restoreWorkspaceOnOpen ? 'default' : 'outline'}
+          aria-pressed={restoreWorkspaceOnOpen}
+          onClick={() => onRestoreWorkspaceOnOpenChange(!restoreWorkspaceOnOpen)}
+        >
+          {t('blenderWorkspaces.restoreOnOpen')}
         </Button>
         <Button
           size="sm"

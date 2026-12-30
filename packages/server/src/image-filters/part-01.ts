@@ -94,8 +94,6 @@ export function rng(seed: number) {
   };
 }
 
-export type Raw = { data: Buffer; width: number; height: number };
-
 export function sampleBilinear(
   src: PixelData,
   w: number,

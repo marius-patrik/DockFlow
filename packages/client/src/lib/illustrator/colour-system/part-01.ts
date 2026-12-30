@@ -2,7 +2,9 @@
 import { parseCssColor } from '../../color/parse-css-color';
 import { rgbaToHex } from '../../color/rgba-to-hex';
 import { omitUndefined } from '../../omit-undefined';
-import { parseAseSwatchLibrary } from '../ase-swatch-library';
+import { parseAcbSwatchLibrary } from '../acb-swatch-library';
+import { parseAcoSwatchLibrary } from '../aco-swatch-library';
+import { type ColourBookEntry, parseAseSwatchLibrary } from '../ase-swatch-library';
 import {
   cmykToHex,
   grayscaleHex,
@@ -511,17 +513,17 @@ export function importSwatchLibrary(doc: VectorDocument, json: string): VectorDo
   }
   return { ...doc, swatches: [...doc.swatches, ...added] };
 }
-/** Import a user-supplied .ase licensed colour book (PLAN row 30):
- * exact spot/process definitions preserved, no licensed data bundled,
+/** Import parsed colour-book entries (ASE/ACB/ACO): exact
+ * spot/process definitions preserved, no licensed data bundled,
  * deduped by name+resolved colour like the JSON library import. */
-export function importAseSwatchLibrary(
+export function importColourBookEntries(
   doc: VectorDocument,
-  bytes: Uint8Array,
+  entries: ColourBookEntry[],
   name = 'Imported colour book',
 ): VectorDocument {
   const existing = new Set(doc.swatches.map((s) => `${s.name}|${s.color.toLowerCase()}`));
   const added: Swatch[] = [];
-  for (const entry of parseAseSwatchLibrary(bytes)) {
+  for (const entry of entries) {
     const color = defineColor(entry.colorMode, entry.values);
     if (existing.has(`${entry.name}|${color.toLowerCase()}`)) continue;
     existing.add(`${entry.name}|${color.toLowerCase()}`);
@@ -538,6 +540,32 @@ export function importAseSwatchLibrary(
     });
   }
   return { ...doc, swatches: [...doc.swatches, ...added] };
+}
+/** Import a user-supplied .ase licensed colour book. */
+export function importAseSwatchLibrary(
+  doc: VectorDocument,
+  bytes: Uint8Array,
+  name = 'Imported colour book',
+): VectorDocument {
+  return importColourBookEntries(doc, parseAseSwatchLibrary(bytes), name);
+}
+/** Import a user-supplied .acb licensed colour book; the book title
+ * inside the file names the library unless overridden. */
+export function importAcbSwatchLibrary(
+  doc: VectorDocument,
+  bytes: Uint8Array,
+  name?: string,
+): VectorDocument {
+  const book = parseAcbSwatchLibrary(bytes);
+  return importColourBookEntries(doc, book.entries, name ?? (book.title || 'Imported colour book'));
+}
+/** Import a user-supplied .aco swatch library. */
+export function importAcoSwatchLibrary(
+  doc: VectorDocument,
+  bytes: Uint8Array,
+  name = 'Imported colour book',
+): VectorDocument {
+  return importColourBookEntries(doc, parseAcoSwatchLibrary(bytes), name);
 }
 export function setPersistentLibrary(
   doc: VectorDocument,
