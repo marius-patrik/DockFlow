@@ -1,4 +1,54 @@
 import { ZOOM_STEPS } from '@dockflow/lib/zoom-steps';
+import {
+  detectDockflowExtension,
+  dispatchOpenPdf,
+  sendBrowserCommand,
+  syncBrowserKeybindings,
+} from '@dockflow/plugin-browser/functions/browser-bridge';
+import {
+  type BrowserTabState,
+  browserPanelId,
+  clearBrowserSiteData,
+  ensureBrowserEngine,
+  forgetLocalBrowserTab,
+  frameUrlFor,
+  loadLocalBrowserSession,
+  newBrowserTabId,
+  openBrowserTab,
+  recordLocalBrowserTab,
+} from '@dockflow/plugin-browser/functions/browser-engine';
+import { registerBrowserFrame } from '@dockflow/plugin-browser/functions/browser-frame-registry';
+import { iframeAllow } from '@dockflow/plugin-browser/functions/browser-permissions/iframe-allow';
+import { parseSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/parse-site-permissions';
+import { recordSitePermission } from '@dockflow/plugin-browser/functions/browser-permissions/record-site-permission';
+import { resolveSitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/resolve-site-permissions';
+import type {
+  SitePermissionKey,
+  SitePermissions,
+} from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
+import { addReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/add-reading-list-entry';
+import { parseReadingList } from '@dockflow/plugin-browser/functions/browser-reading-list/parse-reading-list';
+import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
+import { updateReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/update-reading-list-entry';
+import { assignBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/assign-browser-tab-group';
+import type {
+  BrowserTabGroup,
+  BrowserTabGroupsState,
+} from '@dockflow/plugin-browser/functions/browser-tab-groups/browser-tab-group';
+import { groupBrowserTabs } from '@dockflow/plugin-browser/functions/browser-tab-groups/group-browser-tabs';
+import { parseBrowserTabGroups } from '@dockflow/plugin-browser/functions/browser-tab-groups/parse-browser-tab-groups';
+import { removeBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/remove-browser-tab-group';
+import { upsertBrowserTabGroup } from '@dockflow/plugin-browser/functions/browser-tab-groups/upsert-browser-tab-group';
+import {
+  displayUrl,
+  faviconUrlFor,
+  isPdfUrl,
+  normalizeOmniboxInput,
+  unproxiedUrl,
+} from '@dockflow/plugin-browser/functions/browser-url';
+import { parseSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/parse-site-zoom';
+import { recordSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/record-site-zoom';
+import { resolveSiteZoom } from '@dockflow/plugin-browser/functions/browser-zoom/resolve-site-zoom';
 import { isDocumentPath } from '@dockflow/plugin-document/functions/document';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -29,56 +79,6 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import {
-  detectDockflowExtension,
-  dispatchOpenPdf,
-  sendBrowserCommand,
-  syncBrowserKeybindings,
-} from '@/lib/browser-bridge';
-import {
-  type BrowserTabState,
-  browserPanelId,
-  clearBrowserSiteData,
-  ensureBrowserEngine,
-  forgetLocalBrowserTab,
-  frameUrlFor,
-  loadLocalBrowserSession,
-  newBrowserTabId,
-  openBrowserTab,
-  recordLocalBrowserTab,
-} from '@/lib/browser-engine';
-import { registerBrowserFrame } from '@/lib/browser-frame-registry';
-import { iframeAllow } from '@/lib/browser-permissions/iframe-allow';
-import { parseSitePermissions } from '@/lib/browser-permissions/parse-site-permissions';
-import { recordSitePermission } from '@/lib/browser-permissions/record-site-permission';
-import { resolveSitePermissions } from '@/lib/browser-permissions/resolve-site-permissions';
-import type {
-  SitePermissionKey,
-  SitePermissions,
-} from '@/lib/browser-permissions/site-permission-keys';
-import { addReadingListEntry } from '@/lib/browser-reading-list/add-reading-list-entry';
-import { parseReadingList } from '@/lib/browser-reading-list/parse-reading-list';
-import type { ReadingListEntry } from '@/lib/browser-reading-list/reading-list-entry';
-import { updateReadingListEntry } from '@/lib/browser-reading-list/update-reading-list-entry';
-import { assignBrowserTabGroup } from '@/lib/browser-tab-groups/assign-browser-tab-group';
-import type {
-  BrowserTabGroup,
-  BrowserTabGroupsState,
-} from '@/lib/browser-tab-groups/browser-tab-group';
-import { groupBrowserTabs } from '@/lib/browser-tab-groups/group-browser-tabs';
-import { parseBrowserTabGroups } from '@/lib/browser-tab-groups/parse-browser-tab-groups';
-import { removeBrowserTabGroup } from '@/lib/browser-tab-groups/remove-browser-tab-group';
-import { upsertBrowserTabGroup } from '@/lib/browser-tab-groups/upsert-browser-tab-group';
-import {
-  displayUrl,
-  faviconUrlFor,
-  isPdfUrl,
-  normalizeOmniboxInput,
-  unproxiedUrl,
-} from '@/lib/browser-url';
-import { parseSiteZoom } from '@/lib/browser-zoom/parse-site-zoom';
-import { recordSiteZoom } from '@/lib/browser-zoom/record-site-zoom';
-import { resolveSiteZoom } from '@/lib/browser-zoom/resolve-site-zoom';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { isDocumentPath } from '@/lib/document';
@@ -96,7 +96,7 @@ import { useAppStore } from '@/store/app-store';
 /**
  * Browser panel: one Dockview tab per page (browser:<id>, singleton
  * 'browser' = new-tab). Pages run proxied through scramjet in an iframe
- * (service worker + server transport; see packages/client/src/lib/browser-engine.ts).
+ * (service worker + server transport; see plugins/browser/functions/browser-engine.ts).
  * The address bar is a shell omnibar contribution; nav buttons are
  * global-toolbar contributions. The panel itself is content-only.
  */

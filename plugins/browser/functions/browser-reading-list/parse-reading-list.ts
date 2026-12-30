@@ -1,4 +1,4 @@
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { ReadingListEntry } from './reading-list-entry';
 
 /** Junk-tolerant parse of the persisted reading list (newest first). */

@@ -1,4 +1,4 @@
-import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
+import { recordRecentEntity } from '@dockflow/lib/switcher/record-recent-entity';
 import { browserPanelId } from './browser-panel-id';
 import { dockviewApi } from './dockview-api';
 import { newBrowserTabId } from './new-browser-tab-id';

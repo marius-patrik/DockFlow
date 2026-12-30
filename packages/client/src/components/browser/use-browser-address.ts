@@ -1,7 +1,12 @@
+import {
+  displayUrl,
+  normalizeOmniboxInput,
+  searchUrl,
+  siteIdentity,
+} from '@dockflow/plugin-browser/functions/browser-url';
 import { useCallback, useRef, useState } from 'react';
 import { BrowserIcons } from '@/components/browser/icons';
 import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
-import { displayUrl, normalizeOmniboxInput, searchUrl, siteIdentity } from '@/lib/browser-url';
 import type { OmnibarContribution, OmnibarSuggestion } from '@/lib/omnibar';
 
 /**

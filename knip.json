@@ -243,6 +243,10 @@
     "plugins/cad": {
       "entry": ["components/CadPanel.tsx", "functions/*.ts"],
       "project": ["components/**/*.{ts,tsx}", "functions/**/*.ts"]
+    },
+    "plugins/browser": {
+      "entry": ["functions/*.ts"],
+      "project": ["functions/**/*.ts"]
     }
   },
   "ignoreDependencies": [

@@ -1,3 +1,11 @@
+import {
+  respondToCredentialsRequest,
+  sendBrowserCommand,
+} from '@dockflow/plugin-browser/functions/browser-bridge';
+import {
+  findBrowserFrameByIframe,
+  findBrowserFrameBySource,
+} from '@dockflow/plugin-browser/functions/browser-frame-registry';
 import type {
   KeychainApi,
   KeychainClient,
@@ -9,8 +17,6 @@ import type {
 import { registerKeychainHost } from '@dockflow/plugin-keychain/components/keychain-host/register-keychain-host';
 import { useMemo } from 'react';
 import { useSession } from '@/lib/auth-client';
-import { respondToCredentialsRequest, sendBrowserCommand } from '@/lib/browser-bridge';
-import { findBrowserFrameByIframe, findBrowserFrameBySource } from '@/lib/browser-frame-registry';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 import './register-shell-host';
 

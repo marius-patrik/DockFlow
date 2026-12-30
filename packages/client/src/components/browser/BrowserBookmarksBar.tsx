@@ -1,10 +1,10 @@
+import { groupBookmarksByFolder } from '@dockflow/plugin-browser/functions/browser-bookmarks/group-bookmarks-by-folder';
+import { displayUrl } from '@dockflow/plugin-browser/functions/browser-url';
 import { useTranslation } from 'react-i18next';
 import { BrowserIcons } from '@/components/browser/icons';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
-import { groupBookmarksByFolder } from '@/lib/browser-bookmarks/group-bookmarks-by-folder';
 import type { BrowserBookmark } from '@/lib/browser-client';
-import { displayUrl } from '@/lib/browser-url';
 
 interface BrowserBookmarksBarProps {
   bookmarks: BrowserBookmark[];

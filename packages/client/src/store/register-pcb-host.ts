@@ -1,3 +1,4 @@
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import type {
   PcbApi,
   PcbClient,
@@ -9,7 +10,6 @@ import { registerPcbHost } from '@dockflow/plugin-pcb/components/pcb-host/regist
 import { useMemo } from 'react';
 import { PanelEmpty } from '@/components/PanelStates';
 import { useSession } from '@/lib/auth-client';
-import { openBrowserTab } from '@/lib/browser-engine';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 import './register-shell-host';
 

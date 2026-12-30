@@ -340,6 +340,17 @@ the panel and the functions engine through a typed cad-host
 registry the client registers before the panel loads (loader
 and prefetch) and the server cad router registers for the
 helpers. Client cad inventory 43 → 0.
+Browser functions tranche (2026-12-30) moved the lib/browser-*
+cluster (66 files) into `plugins/browser`
+(`@dockflow/plugin-browser`) importing `@dockflow/lib/...`
+directly (account-mirror, caught-error and switcher
+record-recent-entity already live in `packages/lib`); browser
+components (18), BrowserPanel and lib/browser-client (tRPC
+router-derived entry types) stay in client importing the plugin
+functions, and server imports the browser blocklist. The
+Scramjet assets stay at `packages/client/assets/scramjet`,
+served from `/scramjet/sw.js` unchanged. Client browser
+inventory 86 → 20.
 Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots

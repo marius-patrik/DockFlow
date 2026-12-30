@@ -1,8 +1,8 @@
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import { registerTerminalHost } from '@dockflow/plugin-terminal/components/terminal-host/register-terminal-host';
 import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { notifyBackgroundTask } from '@/lib/background-notifications/notify-background-task';
-import { openBrowserTab } from '@/lib/browser-engine';
 import type { PanelId } from '@/lib/layout/panel-ids';
 import { openTerminalSession } from '@/lib/layout/panels';
 import './register-shell-host';

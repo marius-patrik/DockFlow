@@ -1,5 +1,5 @@
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { readScopedMirror } from '@dockflow/lib/account-mirror/read-scoped-mirror';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import type { BrowserTabState } from './browser-tab-state';
 import { SESSION_STORAGE_KEY } from './storage-keys';
 

@@ -153,6 +153,7 @@
     "@dockflow/plugin-preferences": "workspace:*",
     "@dockflow/plugin-image": "workspace:*",
     "@dockflow/plugin-cad": "workspace:*",
+    "@dockflow/plugin-browser": "workspace:*",
     "@dockflow/plugin-vector": "workspace:*"
   },
   "devDependencies": {

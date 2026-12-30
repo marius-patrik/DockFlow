@@ -2080,12 +2080,12 @@ unit-tested in `.dev/tests/unit/microcopy.test.ts`.
 - [x] **P0** Address bar: lock/identity, search vs URL clarity, history
   suggestions, per-site permissions UI. (Site identity from the real URL —
   secure lock / not-secure / local / internal — in the omnibar mode label
-  and status bar, `packages/client/src/lib/browser-url/site-identity.ts`; suggestions label
+  and status bar, `plugins/browser/functions/browser-url/site-identity.ts`; suggestions label
   Open address vs Search for, grouped Bookmarks/History/Search; per-site
   permissions dialog enforces pop-ups/downloads/autofill in the page-event
   bridge and camera/mic/location/clipboard/fullscreen/autoplay via the
   iframe Permissions-Policy, persisted per origin, session-only in private
-  tabs — `packages/client/src/lib/browser-permissions/`, unit tests in
+  tabs — `plugins/browser/functions/browser-permissions/`, unit tests in
   `.dev/tests/unit/browser-panel-ux.test.ts`.)
 - [x] **P0** Load progress, failure page with cause + retry + open
   externally; download shelf with progress/open/reveal. (Indeterminate

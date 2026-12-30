@@ -5,11 +5,6 @@ import {
 } from '@dockflow/plugin-diagram/functions/diagram-cursors/diagram-cursor';
 import { parseDiagramCursorMessage } from '@dockflow/plugin-diagram/functions/diagram-cursors/parse-diagram-cursor-message';
 import { upsertDiagramCursor } from '@dockflow/plugin-diagram/functions/diagram-cursors/upsert-diagram-cursor';
-import { assignBrowserTabGroup } from '../../../packages/client/src/lib/browser-tab-groups/assign-browser-tab-group';
-import { groupBrowserTabs } from '../../../packages/client/src/lib/browser-tab-groups/group-browser-tabs';
-import { parseBrowserTabGroups } from '../../../packages/client/src/lib/browser-tab-groups/parse-browser-tab-groups';
-import { removeBrowserTabGroup } from '../../../packages/client/src/lib/browser-tab-groups/remove-browser-tab-group';
-import { upsertBrowserTabGroup } from '../../../packages/client/src/lib/browser-tab-groups/upsert-browser-tab-group';
 import { buildDockflowLink } from '../../../packages/client/src/lib/deep-links/build-dockflow-link';
 import { classifyDeepLink } from '../../../packages/client/src/lib/deep-links/classify-deep-link';
 import { parseDockflowLink } from '../../../packages/client/src/lib/deep-links/parse-dockflow-link';
@@ -20,6 +15,11 @@ import { exportLanguagePack } from '../../../packages/client/src/lib/language-pa
 import { importLanguagePack } from '../../../packages/client/src/lib/language-pack/import-language-pack';
 import type { LanguagePack } from '../../../packages/client/src/lib/language-pack/language-pack-types';
 import { parseCanonicalPayload } from '../../../packages/client/src/lib/language-pack/parse-canonical-payload';
+import { assignBrowserTabGroup } from '../../../plugins/browser/functions/browser-tab-groups/assign-browser-tab-group';
+import { groupBrowserTabs } from '../../../plugins/browser/functions/browser-tab-groups/group-browser-tabs';
+import { parseBrowserTabGroups } from '../../../plugins/browser/functions/browser-tab-groups/parse-browser-tab-groups';
+import { removeBrowserTabGroup } from '../../../plugins/browser/functions/browser-tab-groups/remove-browser-tab-group';
+import { upsertBrowserTabGroup } from '../../../plugins/browser/functions/browser-tab-groups/upsert-browser-tab-group';
 
 describe('row 75 language pack canonical payload', () => {
   test('groups keys into sorted namespace modules with VS Code placeholders', () => {

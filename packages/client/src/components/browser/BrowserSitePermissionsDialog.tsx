@@ -1,3 +1,9 @@
+import {
+  SITE_PERMISSION_KEYS,
+  type SitePermissionKey,
+  type SitePermissions,
+} from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
+import { siteIdentity } from '@dockflow/plugin-browser/functions/browser-url/site-identity';
 import { useTranslation } from 'react-i18next';
 import { BrowserIcons } from '@/components/browser/icons';
 import { Button } from '@/components/ui/button';
@@ -10,12 +16,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import {
-  SITE_PERMISSION_KEYS,
-  type SitePermissionKey,
-  type SitePermissions,
-} from '@/lib/browser-permissions/site-permission-keys';
-import { siteIdentity } from '@/lib/browser-url/site-identity';
 
 interface BrowserSitePermissionsDialogProps {
   open: boolean;

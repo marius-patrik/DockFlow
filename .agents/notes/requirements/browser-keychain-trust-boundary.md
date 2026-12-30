@@ -21,7 +21,7 @@ lands. Positive contract: this document states what the system does.
   isolation when it lands; until then the bridge contract below is the
   boundary for every secret release.
 
-## Frame registry contract (`packages/client/src/lib/browser-frame-registry.ts`)
+## Frame registry contract (`plugins/browser/functions/browser-frame-registry.ts`)
 
 - Each Browser panel registers its iframe with a getter for the panel's
   current navigated URL (`registerBrowserFrame(tabId, iframe, getUrl)`).
@@ -31,7 +31,7 @@ lands. Positive contract: this document states what the system does.
   `url`/`origin`/`host` fields from the page are advisory and get
   replaced by registry values before any validation or release.
 
-## Bridge contract (`packages/client/src/lib/browser-bridge.ts`, `packages/client/assets/scramjet/inject.js`)
+## Bridge contract (`plugins/browser/functions/browser-bridge.ts`, `packages/client/assets/scramjet/inject.js`)
 
 - Command ids are `crypto.randomUUID()` values.
 - Command results resolve only when `event.origin === location.origin`

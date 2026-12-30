@@ -1,0 +1,52 @@
+{
+  "name": "@dockflow/plugin-browser",
+  "version": "0.1.6241",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./functions/*": {
+      "types": "./functions/*.ts",
+      "default": "./functions/*.ts"
+    },
+    "./package.json": "./package.json",
+    "./functions/browser-bookmarks/*": {
+      "types": "./functions/browser-bookmarks/*.ts",
+      "default": "./functions/browser-bookmarks/*.ts"
+    },
+    "./functions/browser-engine/*": {
+      "types": "./functions/browser-engine/*.ts",
+      "default": "./functions/browser-engine/*.ts"
+    },
+    "./functions/browser-permissions/*": {
+      "types": "./functions/browser-permissions/*.ts",
+      "default": "./functions/browser-permissions/*.ts"
+    },
+    "./functions/browser-reading-list/*": {
+      "types": "./functions/browser-reading-list/*.ts",
+      "default": "./functions/browser-reading-list/*.ts"
+    },
+    "./functions/browser-tab-groups/*": {
+      "types": "./functions/browser-tab-groups/*.ts",
+      "default": "./functions/browser-tab-groups/*.ts"
+    },
+    "./functions/browser-url/*": {
+      "types": "./functions/browser-url/*.ts",
+      "default": "./functions/browser-url/*.ts"
+    },
+    "./functions/browser-zoom/*": {
+      "types": "./functions/browser-zoom/*.ts",
+      "default": "./functions/browser-zoom/*.ts"
+    }
+  },
+  "files": [
+    "functions"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@dockflow/lib": "workspace:*"
+  }
+}

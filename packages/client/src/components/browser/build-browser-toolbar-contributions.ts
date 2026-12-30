@@ -1,7 +1,7 @@
+import { displayUrl, siteIdentity } from '@dockflow/plugin-browser/functions/browser-url';
 import type { TFunction } from 'i18next';
 import type { Dispatch, SetStateAction } from 'react';
 import { BrowserIcons, toolbarIcon } from '@/components/browser/icons';
-import { displayUrl, siteIdentity } from '@/lib/browser-url';
 import { writeClipboardText } from '@/lib/clipboard';
 import type { ToolbarContributions } from '@/lib/toolbar';
 

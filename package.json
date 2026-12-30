@@ -24,7 +24,8 @@
     "plugins/3d",
     "plugins/preferences",
     "plugins/image",
-    "plugins/cad"
+    "plugins/cad",
+    "plugins/browser"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

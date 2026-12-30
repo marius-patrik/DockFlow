@@ -8,7 +8,7 @@ import {
   proxiedUrl,
   searchUrl,
   unproxiedUrl,
-} from '../../../packages/client/src/lib/browser-url';
+} from '../../../plugins/browser/functions/browser-url';
 
 describe('normalizeOmniboxInput', () => {
   test('empty input is null, explicit schemes pass through', () => {

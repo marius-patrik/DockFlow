@@ -1,17 +1,17 @@
-import type { TFunction } from 'i18next';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
-import { useEffect, useRef } from 'react';
-import { toast } from '@/components/ui/toast';
 import {
   dispatchOpenPdf,
   installCredentialsOverride,
   onBrowserPageEvent,
   sendBrowserCommand,
   syncBrowserKeybindings,
-} from '@/lib/browser-bridge';
-import { openBrowserTab } from '@/lib/browser-engine';
-import type { SitePermissions } from '@/lib/browser-permissions/site-permission-keys';
-import { faviconUrlFor, hostnameOf } from '@/lib/browser-url';
+} from '@dockflow/plugin-browser/functions/browser-bridge';
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
+import type { SitePermissions } from '@dockflow/plugin-browser/functions/browser-permissions/site-permission-keys';
+import { faviconUrlFor, hostnameOf } from '@dockflow/plugin-browser/functions/browser-url';
+import type { TFunction } from 'i18next';
+import type { Dispatch, RefObject, SetStateAction } from 'react';
+import { useEffect, useRef } from 'react';
+import { toast } from '@/components/ui/toast';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import {

@@ -1,3 +1,5 @@
+import type { ReadingListEntry } from '@dockflow/plugin-browser/functions/browser-reading-list/reading-list-entry';
+import { displayUrl, hostnameOf } from '@dockflow/plugin-browser/functions/browser-url';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
@@ -7,8 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { BrowserBookmark, BrowserDownload, BrowserHistoryEntry } from '@/lib/browser-client';
-import type { ReadingListEntry } from '@/lib/browser-reading-list/reading-list-entry';
-import { displayUrl, hostnameOf } from '@/lib/browser-url';
 
 /**
  * History/bookmarks/downloads sidebar, styled like the main sidebar and

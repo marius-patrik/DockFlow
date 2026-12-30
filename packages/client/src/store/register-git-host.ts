@@ -1,3 +1,4 @@
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import {
   parseGithubRemote,
   pullRequestPrefill,
@@ -12,7 +13,6 @@ import { useMemo } from 'react';
 import { InlineAiAssist } from '@/components/InlineAiAssist';
 import { PanelEmpty } from '@/components/PanelStates';
 import { useSession } from '@/lib/auth-client';
-import { openBrowserTab } from '@/lib/browser-engine';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { openPanel } from '@/lib/layout';

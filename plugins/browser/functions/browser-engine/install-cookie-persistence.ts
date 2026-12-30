@@ -1,5 +1,5 @@
-import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import { browserEngineState } from './browser-engine-state';
 import { COOKIE_STORAGE_KEY } from './storage-keys';
 

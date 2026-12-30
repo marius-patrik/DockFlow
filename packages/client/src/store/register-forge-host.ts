@@ -1,3 +1,4 @@
+import { openBrowserTab } from '@dockflow/plugin-browser/functions/browser-engine';
 import type {
   ForgeApi,
   ForgeMutationProcedure,
@@ -8,7 +9,6 @@ import { useMemo } from 'react';
 import { Markdown } from '@/components/agent/markdown';
 import { PanelEmpty } from '@/components/PanelStates';
 import { useSession } from '@/lib/auth-client';
-import { openBrowserTab } from '@/lib/browser-engine';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { BrandIcon } from '@/lib/file-icons';
 import { openPanel } from '@/lib/layout';

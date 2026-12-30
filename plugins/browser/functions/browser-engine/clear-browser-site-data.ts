@@ -1,4 +1,4 @@
-import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
+import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
 import { BROWSER_SW_SCOPE } from '../browser-url';
 import { browserEngineState } from './browser-engine-state';
 import { postToServiceWorker } from './post-to-service-worker';

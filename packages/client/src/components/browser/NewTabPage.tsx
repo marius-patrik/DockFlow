@@ -1,9 +1,9 @@
+import type { BrowserTabState } from '@dockflow/plugin-browser/functions/browser-engine';
+import { displayUrl, hostnameOf } from '@dockflow/plugin-browser/functions/browser-url';
 import { useTranslation } from 'react-i18next';
 import { BrowserIcons } from '@/components/browser/icons';
 import { Button } from '@/components/ui/button';
 import type { BrowserBookmark, BrowserHistoryEntry } from '@/lib/browser-client';
-import type { BrowserTabState } from '@/lib/browser-engine';
-import { displayUrl, hostnameOf } from '@/lib/browser-url';
 import { personalityDay } from '@/lib/microcopy/personality-day';
 import { personalityLineKey } from '@/lib/microcopy/personality-line-key';
 import { focusOmnibar } from '@/lib/omnibar';

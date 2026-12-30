@@ -1,4 +1,4 @@
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
 import type { BrowserTabState } from './browser-tab-state';
 import { SESSION_STORAGE_KEY } from './storage-keys';
 

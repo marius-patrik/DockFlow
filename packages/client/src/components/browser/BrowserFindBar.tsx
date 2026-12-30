@@ -1,9 +1,9 @@
+import { sendBrowserCommand } from '@dockflow/plugin-browser/functions/browser-bridge';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrowserIconButton, BrowserIcons } from '@/components/browser/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { sendBrowserCommand } from '@/lib/browser-bridge';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 
 interface BrowserFindBarProps {
