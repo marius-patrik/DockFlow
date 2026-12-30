@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { openPanel } from '@/lib/layout';
 import {
   formatNowPlaying,
@@ -14,7 +15,7 @@ import {
   runMusicShellCommand,
   subscribeMusicNowPlaying,
 } from '@/lib/music-shell';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 /**
  * Compact Music view for the sidebar lower section (slice 22): the
@@ -25,11 +26,16 @@ import { useTRPC } from '@/lib/trpc';
 export function MusicSidebarSection() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const { data: session } = useSession();
   const snapshot = useSyncExternalStore(subscribeMusicNowPlaying, getMusicNowPlaying);
   const [query, setQuery] = useState('');
   const library = useQuery({
-    ...trpc.music.library.queryOptions(),
+    queryKey: trpc.music.library.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.library.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
     enabled: Boolean(session),
   });
 

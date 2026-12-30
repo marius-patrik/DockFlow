@@ -72,3 +72,44 @@ describe('cursor guards (§22)', () => {
     );
   });
 });
+
+import { sortedKeysetPage } from '../../../packages/server/src/sorted-keyset-page';
+
+describe('sortedKeysetPage (§22)', () => {
+  const rows = [
+    { title: 'a', id: 1 },
+    { title: 'b', id: 2 },
+    { title: 'b', id: 3 },
+    { title: 'c', id: 4 },
+  ];
+  const keyOf = (row: { title: string; id: number }) => ({
+    key: row.title,
+    id: String(row.id).padStart(20, '0'),
+  });
+
+  test('asc pages resume after the cursor tuple including ties', () => {
+    const first = sortedKeysetPage(rows, { cursor: null, limit: 2, direction: 'asc', keyOf });
+    expect(first.items.map((row) => row.id)).toEqual([1, 2]);
+    const second = sortedKeysetPage(rows, {
+      cursor: decodeTupleCursor(first.nextCursor as string),
+      limit: 2,
+      direction: 'asc',
+      keyOf,
+    });
+    expect(second.items.map((row) => row.id)).toEqual([3, 4]);
+    expect(second.nextCursor).toBeNull();
+  });
+
+  test('desc pages resume after the cursor tuple', () => {
+    const desc = [...rows].reverse();
+    const first = sortedKeysetPage(desc, { cursor: null, limit: 3, direction: 'desc', keyOf });
+    expect(first.items.map((row) => row.id)).toEqual([4, 3, 2]);
+    const second = sortedKeysetPage(desc, {
+      cursor: decodeTupleCursor(first.nextCursor as string),
+      limit: 3,
+      direction: 'desc',
+      keyOf,
+    });
+    expect(second.items.map((row) => row.id)).toEqual([1]);
+  });
+});

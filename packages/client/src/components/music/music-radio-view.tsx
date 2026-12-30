@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { useTRPC } from '@/lib/trpc';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export interface PlayableStation {
   id: number;
@@ -115,12 +116,19 @@ export function MusicRadioView({
 }) {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [filters, setFilters] = useState({ name: '', country: '', tag: '', language: '' });
   const [submitted, setSubmitted] = useState<typeof filters | null>(null);
   const [custom, setCustom] = useState({ name: '', streamUrl: '' });
 
-  const stations = useQuery(trpc.music.radioStations.queryOptions());
+  const stations = useQuery({
+    queryKey: trpc.music.radioStations.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.radioStations.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const directory = useQuery({
     ...trpc.music.radioSearch.queryOptions({ ...(submitted ?? filters), limit: 40 }),
     enabled: submitted !== null,
