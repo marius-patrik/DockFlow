@@ -386,7 +386,7 @@
 - [x] Thicken: surface to solid, thickness, side, join/cut
 - [x] Offset face: push/pull face distance, tangent chain option
 - [x] Replace face with surface/plane
-- [ ] Delete face with heal (patch gap)
+- [ ] Delete face with heal (patch gap) — heal resolution engine `cad.dressUp.deleteFaceHeal`: extend neighbours to triple-plane intersections (chamfer triangle restores the corner point) or patch the boundary loop (planar/faceted fan, g1 tangent deviations), auto falls back with named reason, refusals named; kernel patch application + viewport face picking pending
 - [x] Split face by sketch/curve/plane
 - [x] Split body by plane, keep both sides option (face/sketch split open)
 - [x] Combine: join, cut, intersect between bodies, keep-tool option — slice 31 primitive tool body, keepTool compound (named second body pending multi-body)
@@ -585,7 +585,7 @@
 ### Direct modelling
 
 - [ ] Press-pull faces/edges on history-free bodies (§4) (slice 8: offset-face press-pull on planar top/bottom faces as a timeline feature; arbitrary face/edge picking pending)
-- [ ] Move face, offset face, delete face with heal (slice 8: offset/replace face live; delete-face heal pending)
+- [ ] Move face, offset face, delete face with heal (slice 8: offset/replace face live; delete-face heal resolution engine `cad.dressUp.deleteFaceHeal` — extend/patch strategies with named refusals; kernel application + viewport picking pending)
 - [ ] Direct edit of imported STEP body (hole resize, face move)
 - [x] Direct modelling edits inside parametric timeline as features
 
