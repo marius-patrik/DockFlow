@@ -1,141 +1,217 @@
 import { describe, expect, test } from 'bun:test';
 import { parseRecipientText } from '../../../packages/client/src/lib/document/mailings';
 import {
-  finishMergeEmailPlan,
-  finishMergePrintPlan,
-  finishMergeToDocument,
-  mergeTextToHtml,
-  selectMergeRecords,
+  finishMergeCatalogue,
+  parseRecordRangeSpec,
+  planFinishMergeEmail,
+  planFinishMergePrint,
+  resolveRecordRange,
 } from '../../../packages/client/src/lib/document/mailings-finish';
 
-const table = parseRecipientText(
-  [
-    'FirstName,LastName,City,Email',
-    'Ján,Novák,Bratislava,jan@example.sk',
-    'Eva,Horváthová,Košice,eva@example.sk',
-    'Peter,Novák,Žilina,not-an-email',
-    'Anna,Kováčová,Prešov,',
-    'Mária,Szabó,Nitra,maria@example.sk',
-  ].join('\n'),
-);
-// Eva unchecked: merge sequence is Ján=1, Peter=2, Anna=3, Mária=4.
-table.included[1] = false;
+const csv = [
+  'FirstName,LastName,City,Email',
+  'Ján,Novák,Bratislava,jan@example.sk',
+  'Eva,Horváthová,Košice,eva@example.sk',
+  'Peter,Kováč,Žilina,',
+  'Anna,Szabó,Nitra,not-an-email',
+  'Ján,Novák,Trnava,JAN@example.sk',
+].join('\n');
+const table = parseRecipientText(csv);
+const template = 'Dear «FirstName», greetings from {{City}}.';
 
-const template = 'Dear «FirstName» «LastName»,\n\nYour order ships to «City». (record {{MergeRecord}})';
-
-describe('document mailings finish & merge', () => {
-  test('record selection: all, current, and From–To over included sequence', () => {
-    expect(selectMergeRecords(table).records.map((r) => r.index)).toEqual([0, 2, 3, 4]);
-    expect(selectMergeRecords(table, { kind: 'current', index: 4 }).records).toEqual([
-      { index: 4, recordNumber: 4 },
-    ]);
-    const range = selectMergeRecords(table, { kind: 'range', from: 2, to: 3 });
-    expect(range.records).toEqual([
-      { index: 2, recordNumber: 2 },
-      { index: 3, recordNumber: 3 },
-    ]);
-    expect(range.issues).toEqual([]);
-    // Out-of-range bounds clamp and are named; inverted range selects none.
-    const clamped = selectMergeRecords(table, { kind: 'range', from: 3, to: 99 });
-    expect(clamped.records.map((r) => r.recordNumber)).toEqual([3, 4]);
-    expect(clamped.issues).toEqual(['record-out-of-range:99']);
-    expect(selectMergeRecords(table, { kind: 'range', from: 3, to: 2 }).issues).toEqual([
-      'range-inverted',
-    ]);
-    expect(selectMergeRecords(table, { kind: 'current', index: 1 }).issues).toEqual([
-      'current-record-not-included:1',
-    ]);
-  });
-
-  test('merge to new document: one section per record, breaks between', () => {
-    const out = finishMergeToDocument(template, table, {
-      selection: { kind: 'range', from: 1, to: 2 },
+describe('record range', () => {
+  test('custom spec dedupes, sorts and expands ranges', () => {
+    expect(parseRecordRangeSpec('5-7,1,3,3', 7)).toEqual({
+      positions: [1, 3, 5, 6, 7],
+      issues: [],
     });
-    expect(out.documents.map((d) => d.index)).toEqual([0, 2]);
-    expect(out.documents[0]?.text).toContain('Dear Ján Novák');
-    expect(out.documents[0]?.text).toContain('(record 1)');
-    expect(out.documents[1]?.text).toContain('(record 2)');
-    expect(out.documents[0]?.section).toEqual({ breakBefore: 'none', headerFooterLinked: true });
-    expect(out.documents[1]?.section).toEqual({
-      breakBefore: 'next-page',
-      headerFooterLinked: false,
-    });
-    expect(out.combinedText).toContain('--- section break (next page) ---');
-    expect(out.combinedText.indexOf('Ján')).toBeLessThan(out.combinedText.indexOf('Peter'));
-    const continuous = finishMergeToDocument(template, table, { sectionBreak: 'continuous' });
-    expect(continuous.documents).toHaveLength(4);
-    expect(continuous.combinedText).toContain('--- section break (continuous) ---');
+    expect(parseRecordRangeSpec('all', 3).positions).toEqual([1, 2, 3]);
   });
-
-  test('SkipIf records are named skipped, not merged', () => {
-    const out = finishMergeToDocument('{{SkipIf City=Žilina}}Hi «FirstName»', table);
-    expect(out.skipped).toEqual([2]);
-    expect(out.documents.map((d) => d.index)).toEqual([0, 3, 4]);
+  test('out-of-range, reversed and junk tokens refuse by name', () => {
+    const result = parseRecordRangeSpec('2,9,4-2,soon', 5);
+    expect(result.positions).toEqual([2]);
+    expect(result.issues).toEqual([
+      'record-out-of-range:9',
+      'reversed-range:4-2',
+      'invalid-range-token:soon',
+    ]);
+    expect(parseRecordRangeSpec('', 5).issues).toEqual(['empty-range-spec']);
   });
-
-  test('print plan: record range, copies, sheets, status-only', () => {
-    const plan = finishMergePrintPlan(template, table, {
-      selection: { kind: 'range', from: 2, to: 4 },
-      copies: 3,
-    });
-    expect(plan.status).toBe('status-only');
-    expect(plan.reason).toBe('no-print-transport');
-    expect(plan.documents).toHaveLength(3);
-    expect(plan.copies).toBe(3);
-    expect(plan.sheets).toBe(9);
-    expect(finishMergePrintPlan(template, table).sheets).toBe(4);
-  });
-
-  test('email plan html: To field, merged subject, HTML body, named undeliverable', () => {
-    const plan = finishMergeEmailPlan(template, table, {
-      subject: 'Shipping to «City», «FirstName»',
-      format: 'html',
-    });
-    expect(plan.status).toBe('status-only');
-    expect(plan.reason).toBe('no-mail-transport');
-    expect(plan.toField).toBe('Email');
-    expect(plan.messages.map((m) => m.to)).toEqual(['jan@example.sk', 'maria@example.sk']);
-    expect(plan.messages[0]?.subject).toBe('Shipping to Bratislava, Ján');
-    expect(plan.messages[0]?.body).toContain('<p>Dear Ján Novák,</p>');
-    expect(plan.messages[0]?.body).toContain('Your order ships to Bratislava.');
-    expect(plan.undeliverable).toEqual([
-      { index: 2, reason: 'invalid-email-address' },
-      { index: 3, reason: 'missing-email-address' },
+  test('dialog selections resolve against the included count', () => {
+    expect(resolveRecordRange(undefined, 3).positions).toEqual([1, 2, 3]);
+    expect(resolveRecordRange({ mode: 'current', position: 2 }, 3).positions).toEqual([2]);
+    expect(resolveRecordRange({ mode: 'current', position: 4 }, 3).issues).toEqual([
+      'record-out-of-range:4',
+    ]);
+    expect(resolveRecordRange({ mode: 'from-to', from: 2, to: 3 }, 5).positions).toEqual([2, 3]);
+    expect(resolveRecordRange({ mode: 'from-to', from: 3, to: 2 }, 5).issues).toEqual([
+      'reversed-range:3-2',
     ]);
   });
+  test('property: parsed positions are always in bounds, ascending, unique', () => {
+    let seed = 43;
+    const next = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    for (let run = 0; run < 200; run++) {
+      const total = 1 + Math.floor(next() * 20);
+      const tokens = Array.from({ length: 6 }, () => {
+        const a = Math.floor(next() * 25);
+        return next() < 0.5 ? String(a) : `${a}-${a + Math.floor(next() * 6)}`;
+      });
+      const { positions } = parseRecordRangeSpec(tokens.join(','), total);
+      expect(positions).toEqual([...new Set(positions)].sort((x, y) => x - y));
+      for (const position of positions) {
+        expect(position).toBeGreaterThanOrEqual(1);
+        expect(position).toBeLessThanOrEqual(total);
+      }
+    }
+  });
+});
 
-  test('email plan plain and attachment formats, explicit To field', () => {
-    const plain = finishMergeEmailPlan(template, table, {
+describe('finish merge print plan', () => {
+  test('all records plan in order with rendered text', () => {
+    const plan = planFinishMergePrint(template, table);
+    expect(plan.ok).toBe(true);
+    expect(plan.dispatch).toBe('planned');
+    expect(plan.jobs.map((job) => job.position)).toEqual([1, 2, 3, 4, 5]);
+    expect(plan.jobs[0]?.text).toBe('Dear Ján, greetings from Bratislava.');
+    expect(plan.printOrder).toHaveLength(5);
+  });
+  test('range counts included positions, excluded records never print', () => {
+    const partial = { ...table, included: [true, false, true, true, true] };
+    const plan = planFinishMergePrint(template, partial, {
+      range: { mode: 'from-to', from: 2, to: 3 },
+    });
+    expect(plan.jobs.map((job) => [job.index, job.position])).toEqual([
+      [2, 2],
+      [3, 3],
+    ]);
+    const current = planFinishMergePrint(template, partial, {
+      range: { mode: 'current', position: 1 },
+    });
+    expect(current.jobs.map((job) => job.index)).toEqual([0]);
+  });
+  test('copies expand collated by set and uncollated by record', () => {
+    const collated = planFinishMergePrint(template, table, {
+      range: { mode: 'custom', spec: '1-2' },
+      copies: 2,
+    });
+    expect(collated.printOrder.map((entry) => [entry.position, entry.copy])).toEqual([
+      [1, 1],
+      [2, 1],
+      [1, 2],
+      [2, 2],
+    ]);
+    const uncollated = planFinishMergePrint(template, table, {
+      range: { mode: 'custom', spec: '1-2' },
+      copies: 2,
+      collate: false,
+    });
+    expect(uncollated.printOrder.map((entry) => [entry.position, entry.copy])).toEqual([
+      [1, 1],
+      [1, 2],
+      [2, 1],
+      [2, 2],
+    ]);
+  });
+  test('skip rule, invalid copies and empty selection refuse by name', () => {
+    const skipped = planFinishMergePrint('{{SkipIf City=Košice}}Hi «FirstName»', table);
+    expect(skipped.skipped).toEqual([1]);
+    expect(skipped.jobs).toHaveLength(4);
+    const badCopies = planFinishMergePrint(template, table, { copies: 0 });
+    expect(badCopies.ok).toBe(false);
+    expect(badCopies.issues).toEqual(['invalid-copies:0']);
+    expect(badCopies.printOrder).toEqual([]);
+    const none = planFinishMergePrint(template, {
+      ...table,
+      included: table.records.map(() => false),
+    });
+    expect(none.ok).toBe(false);
+    expect(none.issues).toEqual(['no-included-records']);
+  });
+});
+
+describe('finish merge email plan', () => {
+  test('messages render To, subject and body per record', () => {
+    const plan = planFinishMergeEmail(template, table, {
+      subject: 'Hello «FirstName» from {{City}}',
+      range: { mode: 'custom', spec: '1-2' },
+    });
+    expect(plan.ok).toBe(true);
+    expect(plan.messages).toEqual([
+      {
+        index: 0,
+        position: 1,
+        to: 'jan@example.sk',
+        subject: 'Hello Ján from Bratislava',
+        body: 'Dear Ján, greetings from Bratislava.',
+        format: 'html',
+        bodyPlacement: 'inline',
+      },
+      {
+        index: 1,
+        position: 2,
+        to: 'eva@example.sk',
+        subject: 'Hello Eva from Košice',
+        body: 'Dear Eva, greetings from Košice.',
+        format: 'html',
+        bodyPlacement: 'inline',
+      },
+    ]);
+  });
+  test('missing and invalid To refuse by name, duplicates are reported', () => {
+    const plan = planFinishMergeEmail(template, table, { subject: 'Hi' });
+    expect(plan.ok).toBe(false);
+    expect(plan.messages.map((message) => message.position)).toEqual([1, 2, 5]);
+    expect(plan.refused).toEqual([
+      { index: 2, position: 3, reasons: ['missing-to'] },
+      { index: 3, position: 4, reasons: ['invalid-to'] },
+    ]);
+    expect(plan.duplicateRecipients).toEqual([{ to: 'jan@example.sk', positions: [1, 5] }]);
+  });
+  test('explicit To field, attachment and plain formats plan placement', () => {
+    const attachment = planFinishMergeEmail(template, table, {
+      toField: 'email',
+      subject: 'Hi',
+      format: 'attachment',
+      range: { mode: 'current', position: 1 },
+    });
+    expect(attachment.messages[0]?.bodyPlacement).toBe('attachment');
+    expect(attachment.messages[0]?.format).toBe('attachment');
+    const plain = planFinishMergeEmail(template, table, {
       subject: 'Hi',
       format: 'plain',
-      selection: { kind: 'current', index: 0 },
+      range: { mode: 'current', position: 2 },
     });
-    expect(plain.messages[0]?.body).toContain('Dear Ján Novák,');
-    expect(plain.messages[0]?.body).not.toContain('<p>');
-    const attached = finishMergeEmailPlan(template, table, {
-      subject: 'Hi «FirstName»',
-      format: 'attachment',
-      attachmentName: 'letter-«LastName»',
-      selection: { kind: 'range', from: 1, to: 1 },
-    });
-    expect(attached.messages[0]?.body).toBe('');
-    expect(attached.messages[0]?.attachment?.filename).toBe('letter-Novák.txt');
-    expect(attached.messages[0]?.attachment?.contentType).toBe('text/plain');
-    expect(attached.messages[0]?.attachment?.text).toContain('Bratislava');
-    // Unknown To field falls back to the matched Email field, named.
-    const fallback = finishMergeEmailPlan(template, table, {
-      subject: 'Hi',
-      toField: 'Nope',
-      selection: { kind: 'current', index: 0 },
-    });
-    expect(fallback.toField).toBe('Email');
-    expect(fallback.issues).toContain('unknown-to-field:Nope');
-    expect(fallback.messages).toHaveLength(1);
+    expect(plain.messages[0]?.bodyPlacement).toBe('inline');
+    expect(plain.messages[0]?.body).toBe('Dear Eva, greetings from Košice.');
   });
-
-  test('merge text to HTML escapes markup and breaks lines', () => {
-    expect(mergeTextToHtml('a <b> & "c"\nline2\n\nnext')).toBe(
-      '<p>a &lt;b&gt; &amp; &quot;c&quot;<br>line2</p>\n<p>next</p>',
+  test('unknown To field, empty subject and no email field refuse by name', () => {
+    const unknown = planFinishMergeEmail(template, table, { toField: 'Fax', subject: 'Hi' });
+    expect(unknown.ok).toBe(false);
+    expect(unknown.issues).toEqual(['unknown-to-field:Fax']);
+    expect(unknown.messages).toEqual([]);
+    const noSubject = planFinishMergeEmail(template, table, {
+      range: { mode: 'current', position: 1 },
+    });
+    expect(noSubject.ok).toBe(false);
+    expect(noSubject.issues).toEqual(['empty-subject']);
+    expect(noSubject.messages).toHaveLength(1);
+    const noEmail = planFinishMergeEmail(
+      template,
+      parseRecipientText('FirstName,City\nJán,Bratislava'),
+      { subject: 'Hi' },
     );
+    expect(noEmail.issues).toEqual(['no-email-field']);
+  });
+  test('catalogue names modes, formats and status-only transport', () => {
+    expect(finishMergeCatalogue()).toEqual({
+      printRangeModes: ['all', 'current', 'from-to', 'custom'],
+      emailFormats: ['html', 'attachment', 'plain'],
+      dispatch: 'planned',
+      statusOnly: ['print-transport', 'mail-transport'],
+    });
   });
 });

@@ -608,8 +608,8 @@ when its clause verifies end-to-end in the live client (ADR-0022).
 - [ ] Find recipient in preview; auto-check for errors (simulate merge, error report)
 - [ ] Rules (engine complete 2026-12-30: `mailings-rules.ts` Ask/Fill-in/Set Bookmark+Ref/Merge Sequence #/Next Record/Next Record If layered over If…Then…Else/Merge Record #/Skip Record If, `document.mailings.prompts`+`mergeWithRules` auto-MCP, unit-tested; panel rule-insert menu + Ask/Fill-in prompt dialog remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
 - [x] Finish & merge: edit individual documents
-- [ ] Finish & merge: print documents (record range)
-- [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain)
+- [ ] Finish & merge: print documents (record range) (partial: finish-merge plan engine `mailings-finish.ts` — all/current/from–to/custom record range over included positions, copies + collation order, named refusals, unit-tested; dialog + print transport remain)
+- [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain) (partial: same engine — To field resolution, per-record subject/body rendering, HTML/attachment/plain placement, missing/invalid-To refusals + duplicate-recipient report, unit-tested; dialog + mail transport remain)
 - [ ] Merge to new document preserves formatting/sections per record
 - [ ] Main document ↔ data source link saved; reopen prompts; remove merge data (partial: saved-link/reopen-decision/drift/refresh/relink/remove-merge-data engine `mailings-data-source-link.ts` unit-tested; document persistence + prompt UI remain)
 - [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE)

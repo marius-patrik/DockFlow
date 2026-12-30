@@ -25,6 +25,12 @@ labels. Panel: Mailings bar (wizard steps, recipients,
 `{{Field}}`), rules (If…Then…Else, Next Record, Skip Record If,
 Merge Record #), finish merge to per-record documents, saved main-document ↔ data-source link (reopen prompt decision, field drift, refresh/relink, remove merge data) in `mailings-data-source-link.ts`, envelope and
 label catalogues with geometry. Server `document.mailings.*`
+label catalogues with geometry. Finish-merge dispatch plans
+(`mailings-finish.ts`, pure): print record range
+(all/current/from–to/custom over included positions, copies +
+collation order) and email messages (To field, per-record subject,
+HTML/attachment/plain placement, named missing/invalid-To refusals,
+duplicate-recipient report); plans only, `dispatch: 'planned'`. Server `document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Panel: Mailings bar (wizard steps, recipients,
 fields, preview navigation, envelopes/labels). No new dependencies,
