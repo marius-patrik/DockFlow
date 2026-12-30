@@ -24,26 +24,9 @@ import {
   loadMirror,
   saveMirror,
 } from '@/components/agent/api';
-import { AssistantView } from '@/components/agent/assistant-view';
-import { ConversationDialogs } from '@/components/agent/conversation-dialogs';
-import { ConversationSidebar } from '@/components/agent/conversation-sidebar';
-import { useAgentContributions } from '@/components/agent/use-agent-contributions';
-import { isUnauthorized, PanelLoading, SignInRequired } from '@/components/PanelStates';
-import { toast } from '@/components/ui/toast';
 import { showUndoToast } from '@/components/undo-toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { downloadText } from '@/lib/document';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import {
-  conversationExportFilename,
-  conversationMarkdown,
-} from '@/lib/panel-ux/conversation-markdown';
-import { groupConversations } from '@/lib/panel-ux/group-conversations';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
-import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 import { AssistantView } from './agent/assistant-view';

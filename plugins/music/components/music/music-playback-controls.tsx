@@ -1,7 +1,6 @@
 import { Button } from '@dockflow/lib/components/ui/button';
 import { Moon, RotateCcw, RotateCw, Volume2, VolumeX } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { eqPresetName } from '@/lib/eq-preset-name';
 import {
   type AbLoop,

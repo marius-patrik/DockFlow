@@ -29,12 +29,8 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import { useMusicDevices } from '@/components/music/use-music-devices';
-import { toast } from '@/components/ui/toast';
 import { buildMusicOmnibarSuggestions } from '@/lib/build-music-omnibar-suggestions';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { makeContextItem } from '@/lib/context-bus';
-import { getSettingsValues } from '@/lib/get-settings-values';
 import { musicContextBody } from '@/lib/music-context-body';
 import { musicContextType } from '@/lib/music-context-type';
 import type { MusicQueueItem } from '@/lib/music-queue';
@@ -55,11 +51,6 @@ import { registerMusicPlaybackHandler } from '@/lib/register-music-playback-hand
 import { registerMusicShellHandler } from '@/lib/register-music-shell-handler';
 import { resolveMusicSettings } from '@/lib/resolve-music-settings';
 import { sendItemsToComposer } from '@/lib/send-items-to-composer';
-import type { ToolbarAction } from '@/lib/toolbar';
-import { useContextActions } from '@/lib/use-context-actions';
-import { useOmnibarContribution } from '@/lib/use-omnibar-contribution';
-import { useToolbarContributions } from '@/lib/use-toolbar-contributions';
-import { useToolbarFocus } from '@/lib/use-toolbar-focus';
 import { MusicCommandBinding } from './music-command-binding';
 import type { MusicPanelCore } from './use-music-panel-core';
 import type { MusicPanelPlayback } from './use-music-panel-playback';

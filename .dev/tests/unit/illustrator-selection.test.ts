@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { lassoSelect } from '@dockflow/plugin-cad/functions/lasso-select';
 import { applySavedSelection } from '@dockflow/plugin-vector/functions/illustrator/apply-saved-selection';
 import { applyTransformSpec } from '@dockflow/plugin-vector/functions/illustrator/apply-transform-spec';
 import { boundingBoxHandles } from '@dockflow/plugin-vector/functions/illustrator/bounding-box-handles';

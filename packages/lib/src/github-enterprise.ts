@@ -121,7 +121,6 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
   if (host === 'localhost' || host.endsWith('.localhost') || isPrivateIpLiteral(host)) {
     throw new Error('GitHub Enterprise hostname must not be a loopback or private address.');
   }
-  const labels = host.split('.');
   const tld = labels[labels.length - 1] ?? '';
   if (RESERVED_TLDS.has(tld)) {
     throw new Error(
@@ -141,7 +140,6 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
       `"${input}" is not a valid hostname: shorthand/octal/hex numeric hosts are refused.`,
     );
   }
-  const tld = labels[labels.length - 1] ?? '';
   const allNumeric = labels.every((label) => /^(?:0x[0-9a-f]+|\d+)$/.test(label));
   if (!allNumeric && /^(?:0x[0-9a-f]*|\d+)$/.test(tld)) {
     throw new Error(`"${input}" has a numeric top-level domain, which is not a valid hostname.`);

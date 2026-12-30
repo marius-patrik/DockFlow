@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { findShortcutConflicts } from '@dockflow/plugin-document/functions/find-shortcut-conflicts';
 import { announcementText } from '@dockflow/plugin-vector/functions/illustrator/announcement-text';
 import { defaultThreeDParams } from '@dockflow/plugin-vector/functions/illustrator/default-three-d-params';
 import { defaultEffect } from '@dockflow/plugin-vector/functions/illustrator/effect-catalog';

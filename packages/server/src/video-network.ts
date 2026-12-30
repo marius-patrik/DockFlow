@@ -1,4 +1,5 @@
 import { mkdir, rm } from 'node:fs/promises';
+import net from 'node:net';
 import path from 'node:path';
 import { classifyStreamUrl } from '@dockflow/client/lib/classify-stream-url';
 import { mapNetworkError } from '@dockflow/client/lib/map-network-error';
@@ -9,8 +10,6 @@ import { parsePodcastFeed } from '@dockflow/client/lib/parse-podcast-feed';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { assertStreamUrlAllowed } from './assert-stream-url-allowed';
-import { fetchGuardedText } from './fetch-guarded-text';
 import { hostProcedure, protectedProcedure } from './procedure';
 import { PayloadTooLargeError } from './read-body-with-cap';
 import { assertUpstreamUrlAllowed } from './assert-upstream-url-allowed';
@@ -38,10 +37,10 @@ import { randomUUID } from 'node:crypto';
  * per-open, never stored or logged.
  */
 
-const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
-const FFPROBE = process.env.DOCKFLOW_FFPROBE ?? 'ffprobe';
-const RELAY_DIR = path.join(process.cwd(), 'data', 'video-cache', 'network');
-const MAX_RELAYS_PER_USER = 4;
+export const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
+export const FFPROBE = process.env.DOCKFLOW_FFPROBE ?? 'ffprobe';
+export const RELAY_DIR = path.join(process.cwd(), 'data', 'video-cache', 'network');
+export const MAX_RELAYS_PER_USER = 4;
 const MANIFEST_CAP_BYTES = 2 * 1024 * 1024;
 const DIRECTORY_CAP_BYTES = 8 * 1024 * 1024;
 const EPISODE_CAP_BYTES = 512 * 1024 * 1024;
@@ -51,7 +50,7 @@ const headersInput = z
   .refine((h) => Object.keys(h).length <= 8, 'too many headers')
   .default({});
 
-const ALLOWED_HEADERS = new Set([
+export const ALLOWED_HEADERS = new Set([
   'user-agent',
   'referer',
   'cookie',
@@ -151,7 +150,7 @@ export interface RelaySession {
   stderrTail: string;
 }
 
-const relays = new Map<string, RelaySession>();
+export const relays = new Map<string, RelaySession>();
 
 /** ffmpeg argv for one relay, every input scheme → live HLS. Pure for smoke. */
 export function buildRelayArgs(options: {
@@ -203,7 +202,7 @@ export function buildRelayArgs(options: {
   return args;
 }
 
-interface RelayProbe {
+export interface RelayProbe {
   hasVideo: boolean;
   hasAudio: boolean;
   videoCodec: string | null;
@@ -376,55 +375,6 @@ function publicRelay(session: RelaySession) {
     copyCodecs: session.copyCodecs,
     running: session.proc?.exitCode === null,
   };
-}
-
-export const FFMPEG = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
-
-export const FFPROBE = process.env.DOCKFLOW_FFPROBE ?? 'ffprobe';
-
-export const RELAY_DIR = path.join(process.cwd(), 'data', 'video-cache', 'network');
-
-export const MAX_RELAYS_PER_USER = 4;
-
-const MANIFEST_CAP_BYTES = 2 * 1024 * 1024;
-
-const DIRECTORY_CAP_BYTES = 8 * 1024 * 1024;
-
-const EPISODE_CAP_BYTES = 512 * 1024 * 1024;
-
-const headersInput = z
-  .record(z.string().max(64), z.string().max(1024))
-  .refine((h) => Object.keys(h).length <= 8, 'too many headers')
-  .default({});
-
-export const ALLOWED_HEADERS = new Set([
-  'user-agent',
-  'referer',
-  'cookie',
-  'authorization',
-  'accept-language',
-]);
-
-export interface RelaySession {
-  id: string;
-  userId: string;
-  url: string;
-  kind: string;
-  playlistUrl: string;
-  startedAt: string;
-  copyCodecs: boolean;
-  proc: ReturnType<typeof Bun.spawn> | null;
-  stderrTail: string;
-}
-
-export const relays = new Map<string, RelaySession>();
-
-export interface RelayProbe {
-  hasVideo: boolean;
-  hasAudio: boolean;
-  videoCodec: string | null;
-  audioCodec: string | null;
-  durationSec: number | null;
 }
 
 const urlInput = z.string().min(1).max(4096);

@@ -7,13 +7,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { toast } from '@/components/ui/toast';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { confirmDestructiveEnabled } from '@/lib/settings';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useTRPCClient } from '@/lib/trpc';
 import { Switch } from '@dockflow/lib/components/ui/switch';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
@@ -35,7 +30,6 @@ type AccountRole = 'owner' | 'admin' | 'member';
  */
 export function HostAccessAdmin() {
   const { t } = useTranslation();
-  const trpc = useTRPC();
   const client = useTRPCClient();
   const trpc = getRemoteHost().useRemoteApi();
   const queryClient = useQueryClient();

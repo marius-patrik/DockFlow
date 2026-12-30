@@ -14,9 +14,7 @@ import {
   parseVisibleColumns,
 } from '@/lib/music-browsing-depth';
 import { requestMusicPlayback } from '@/lib/music-shell';
-import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { useTRPC } from '@/lib/trpc';
 
 type PageRef =
   | { kind: 'artist'; name: string }

@@ -2,8 +2,6 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/numeric-input';
-import { Button } from '@/components/ui/button';
 import { autoDownloadPlan } from '@/lib/auto-download-plan';
 import { episodeQueuePlan } from '@/lib/episode-queue-plan';
 import type { QueueEpisode } from '@/lib/music-podcast-depth';

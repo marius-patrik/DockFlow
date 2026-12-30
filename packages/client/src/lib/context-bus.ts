@@ -29,7 +29,7 @@ export interface ContextProducer {
 export type ContextDestination =
   { kind: 'agent' } | { kind: 'assistant' } | { kind: 'acp'; agentId?: string };
 
-const producers = new Map<string, ContextProducer>();
+export const producers = new Map<string, ContextProducer>();
 
 export function useContextProducer(producer: ContextProducer): void {
   const instanceKey = useId();
@@ -82,23 +82,6 @@ function loadDestination(): ContextDestination {
   }
   return { kind: 'agent' };
 }
-
-export type { ContextItem } from '@/lib/context-bus-core';
-
-export { makeContextItem } from '@/lib/make-context-item';
-export { renderContextItems } from '@/lib/render-context-items';
-
-export interface ContextProducer {
-  targetTypes: string[];
-  capture(target: ContextTarget): Promise<ContextItem[] | null>;
-}
-
-export type ContextDestination =
-  { kind: 'agent' } | { kind: 'assistant' } | { kind: 'acp'; agentId?: string };
-
-export const producers = new Map<string, ContextProducer>();
-
-const DESTINATION_KEY = 'dockflow-context-destination';
 
 interface ContextBusState {
   chips: ContextItem[];

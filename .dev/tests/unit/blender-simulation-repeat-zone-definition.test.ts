@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { bakedFrame } from '@dockflow/plugin-3d/functions/baked-frame';
 import {
   defaultValueForZoneType,
   planRepeatZone,

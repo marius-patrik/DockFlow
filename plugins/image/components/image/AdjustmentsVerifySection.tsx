@@ -3,8 +3,6 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/numeric-input';
-import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
@@ -28,7 +26,6 @@ type PreviewAdjustment =
 export function AdjustmentsVerifySection({ doc }: { doc: Doc }) {
   const { t } = useTranslation();
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [adjustment, setAdjustment] = useState<PreviewAdjustment>('curves');

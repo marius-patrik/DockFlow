@@ -21,16 +21,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { NumericInput } from '@/components/numeric-input';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
 import { clientSourceCapability } from '@/lib/client-source-capability';
-import { getAccountLocale } from '@/lib/date-time/get-account-locale';
 import { isClientAudioPath } from '@/lib/is-client-audio-path';
 import {
   LOCATION_KINDS,

@@ -39,108 +39,12 @@ import {
   useInvalidateGitHub,
 } from '../shared';
 import { useTriageList } from '../use-triage-list';
-import type { NotificationItem } from './notification-item';
-import { notificationRoute } from './notification-route';
 import { reasonLabel } from './reason-label';
-import { RepoWatchSettings } from './repo-watch-settings';
 import {
   BUCKET_KEYS,
   type NotificationFilter,
   SAVED_NOTIFICATIONS_KEY,
 } from './search-notifications-types';
-
-function NotificationRow({
-  item,
-  triageIndex,
-  selected,
-  saved,
-  donePending,
-  unsubscribePending,
-  onFocus,
-  onKeyDown,
-  onOpen,
-  onToggleSaved,
-  onDone,
-  onUnsubscribe,
-}: {
-  item: NotificationItem;
-  triageIndex: number;
-  selected: boolean;
-  saved: boolean;
-  donePending: boolean;
-  unsubscribePending: boolean;
-  onFocus: () => void;
-  onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
-  onOpen: () => void;
-  onToggleSaved: () => void;
-  onDone: () => void;
-  onUnsubscribe: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div
-      aria-current={selected || undefined}
-      data-highlight-active={selected || undefined}
-      className={cn(
-        'group flex min-w-0 items-start gap-2 rounded-md px-2 py-2 hover:bg-accent',
-        item.unread && 'bg-accent/50',
-      )}
-    >
-      <Button
-        variant="plain"
-        size="none"
-        type="button"
-        data-triage-row={triageIndex}
-        tabIndex={selected ? 0 : -1}
-        onFocus={onFocus}
-        onKeyDown={onKeyDown}
-        className="flex min-w-0 flex-1 items-start gap-2 text-left focus-visible:outline-none"
-        onClick={onOpen}
-      >
-        {item.subjectType === 'PullRequest' ? (
-          <GitPullRequest className="mt-0.5 size-4 shrink-0 text-(--terminal-magenta)" />
-        ) : (
-          <CircleDot className="mt-0.5 size-4 shrink-0 text-success" />
-        )}
-        <span className="min-w-0 flex-1">
-          <span
-            className={cn('block truncate text-sm', item.unread ? 'font-semibold' : 'font-medium')}
-          >
-            {item.subjectTitle}
-          </span>
-          <span className="text-xs text-muted-foreground">
-            {item.repoFullName} · {reasonLabel(t, item.reason)} · {relativeTime(item.updatedAt)}
-          </span>
-        </span>
-        {item.unread ? <span className="mt-1.5 size-2 shrink-0 rounded-full bg-info" /> : null}
-      </Button>
-      <span className="flex shrink-0 gap-0.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100">
-        <Button size="sm" variant="ghost" className="h-7 px-1.5 text-xs" onClick={onToggleSaved}>
-          {saved ? <BookmarkCheck className="size-3.5" /> : <Bookmark className="size-3.5" />}
-          {saved ? t('repository.inbox.saved') : t('repository.inbox.save')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5 text-xs"
-          disabled={donePending}
-          onClick={onDone}
-        >
-          <Check className="size-3.5" /> {t('repository.inbox.done')}
-        </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          className="h-7 px-1.5 text-xs"
-          disabled={unsubscribePending}
-          onClick={onUnsubscribe}
-        >
-          <BellOff className="size-3.5" /> {t('repository.inbox.unsubscribe')}
-        </Button>
-      </span>
-    </div>
-  );
-}
 
 export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => void }) {
   const { t } = useTranslation();

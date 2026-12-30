@@ -71,8 +71,6 @@ export const DOMAIN_PLUGIN: Record<string, string> = {
   database: 'database',
   debug: 'code',
   'plan-debug-tasks': 'code',
-  'extension-configuration-defaults': 'code',
-  'quick-open': 'explorer',
   'classify-github-sessions-error': 'forge',
   'resolve-github-connection-hostname': 'forge',
   'resolve-github-stored-hostname': 'forge',

@@ -42,19 +42,6 @@ import {
   type TestRunMode,
   type TestRunner,
 } from '@dockflow/plugin-code/functions/vscode-testing';
-import { useQuery } from '@tanstack/react-query';
-import { cn } from 'cn';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import {
-  Check,
-  ChevronDown,
-  ChevronRight,
-  Clock,
-  Play,
-  RefreshCw,
-  X,
-} from '@/components/AnimatedIcon';
 import { getCodeHost } from '../code-host/get-code-host';
 
 const PREFS_KEY = 'dockflow-vscode-testing-prefs-v1';

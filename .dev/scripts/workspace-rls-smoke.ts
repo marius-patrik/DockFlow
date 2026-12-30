@@ -21,7 +21,6 @@ import { Pool, type PoolClient } from 'pg';
 import { LocalBlobStore } from '../../packages/server/src/blob-store';
 import { configuredRoleNames } from '../../packages/server/src/database/configured-role-names';
 import * as authSchema from '../../packages/server/src/db/auth-schema';
-import * as authSchema from '../../packages/server/src/db/auth-schema';
 import { rlsEnforcementSql } from '../../packages/server/src/db/rls-enforcement-sql';
 import * as appSchema from '../../packages/server/src/db/schema';
 import { eraseAccountData } from '../../packages/server/src/erase-account-data';

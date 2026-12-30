@@ -22,7 +22,7 @@ import type {
   CollaborationClientMessage,
   CollaborationServerMessage,
 } from '../document/collaboration-transport';
-import { endpointCredentials, endpointUrl, endpointWsUrl } from '../remote-servers/active-endpoint';
+import { endpointCredentials, endpointUrl } from '../remote-servers/active-endpoint';
 import { collaborationWsUrl } from './collaboration-ws-url';
 
 export interface DocumentCollaborationConnection {

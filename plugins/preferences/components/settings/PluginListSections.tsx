@@ -8,7 +8,6 @@ import type {
   PluginRow,
   PluginUiScope,
 } from '@dockflow/lib/plugins/build-plugin-rows';
-import { useTranslation } from 'react-i18next';
 
 /**
  * Row/sections rendering for Preferences → Plugins: the load-order

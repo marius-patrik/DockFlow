@@ -2,8 +2,6 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { NumericInput } from '@/components/numeric-input';
-import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
@@ -18,7 +16,6 @@ type PreviewWarp = 'arc' | 'bulge' | 'wave' | 'twist' | 'none';
  * All processing is server-side via image.* (auto-MCP). */
 export function TypeShapeVerifySection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [shape, setShape] = useState<PreviewShape>('star');

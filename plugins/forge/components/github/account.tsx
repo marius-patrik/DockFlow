@@ -24,10 +24,9 @@ import {
   parseSshPublicKey,
   shortenKeyBlob,
 } from '@/lib/github-account';
-import type { GitHubAccountSection, GitHubRoute } from '@/lib/github-route';
+import type { GitHubAccountSection } from '@/lib/github-route';
 import { githubSessionsQueryPolicy } from '@/lib/github-sessions-query-policy';
 import { githubSessionsViewState } from '@/lib/github-sessions-view-state';
-import { useTRPC } from '@/lib/trpc';
 import type { GitHubRoute } from '../../functions/github-route';
 import { getForgeHost } from '../forge-host/get-forge-host';
 import { CodespacesSection, CopilotSection } from './codespaces-copilot';
@@ -700,7 +699,7 @@ function SocialAccountsSection() {
 
 function SessionsSection({ focused }: { focused: boolean }) {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = getForgeHost().useForgeApi();
   // Never cached: re-verify the connected host on mount/focus/reconnect
   // so links never point at a host disconnected or replaced elsewhere.
   const sessions = useQuery(
@@ -709,8 +708,6 @@ function SessionsSection({ focused }: { focused: boolean }) {
   // A failed or in-flight re-check keeps the last good handoff links
   // on screen; only a first load with nothing to show is an error.
   const view = githubSessionsViewState(sessions);
-  const trpc = getForgeHost().useForgeApi();
-  const sessions = useQuery(trpc.integrations.githubSessions.queryOptions());
   return (
     <SettingsSection
       title={t('repository.accountPage.sessionsTitle')}

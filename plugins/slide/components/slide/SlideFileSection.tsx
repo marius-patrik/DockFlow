@@ -3,14 +3,9 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
 import { inspectSlideDeck } from '@/lib/inspect-slide-deck';
 import { slideDeckInfo } from '@/lib/slide-deck-info';
-import type { SlideDeck } from '@/lib/slide-model';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { useTRPC } from '@/lib/trpc';
-import { inspectSlideDeck, slideDeckInfo } from '../../functions/slide-file';
+import { useTRPCClient } from '@/lib/trpc';
 import type { SlideDeck } from '../../functions/slide-model';
 import { getSlideHost } from '../slide-host/get-slide-host';
 
@@ -42,7 +37,6 @@ export interface SlideFileSectionProps {
 export function SlideFileSection(props: SlideFileSectionProps) {
   const { deck, deckId } = props;
   const { t } = useTranslation();
-  const trpc = useTRPC();
   const client = useTRPCClient();
   const trpc = getSlideHost().useSlideApi();
   const queryClient = useQueryClient();

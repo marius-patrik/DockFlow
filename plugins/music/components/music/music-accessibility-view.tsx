@@ -3,8 +3,6 @@ import { toast } from '@dockflow/lib/components/ui/toast';
 import { Mic, MicOff } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { toast } from '@/components/ui/toast';
 import { isColourblindPalette } from '@/lib/is-colourblind-palette';
 import {
   COLOURBLIND_PALETTES,

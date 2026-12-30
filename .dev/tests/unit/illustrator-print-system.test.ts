@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { normalizePrintSettings } from '@dockflow/plugin-document/functions/normalize-print-settings';
 import { deletePrintPreset } from '@dockflow/plugin-vector/functions/illustrator/delete-print-preset';
 import { exportPrintPresets } from '@dockflow/plugin-vector/functions/illustrator/export-print-presets';
 import { flattenerDecision } from '@dockflow/plugin-vector/functions/illustrator/flattener-decision';

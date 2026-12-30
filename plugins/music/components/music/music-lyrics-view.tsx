@@ -2,7 +2,6 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { MicVocal } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
 import { alignLyricsTranslation } from '@/lib/align-lyrics-translation';
 import { karaokeProgress } from '@/lib/karaoke-progress';
 import { lyricsAvailability } from '@/lib/lyrics-availability';

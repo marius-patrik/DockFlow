@@ -12,7 +12,7 @@ import { z } from 'zod';
 
 const MAX_DEPTH = 32;
 const MAX_KEY_LENGTH = 512;
-const MAX_STRING_LENGTH = 2_000_000;
+export const MAX_STRING_LENGTH = 2_000_000;
 const MAX_ARRAY_LENGTH = 10_000;
 const MAX_OBJECT_KEYS = 10_000;
 const MAX_NODES = 200_000;
@@ -57,21 +57,6 @@ function isBoundedJsonValue(root: unknown): root is JsonValue {
   }
   return true;
 }
-
-const MAX_DEPTH = 32;
-
-const MAX_KEY_LENGTH = 512;
-
-export const MAX_STRING_LENGTH = 2_000_000;
-
-const MAX_ARRAY_LENGTH = 10_000;
-
-const MAX_OBJECT_KEYS = 10_000;
-
-const MAX_NODES = 200_000;
-
-export type JsonValue =
-  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 /** Any bounded JSON value. */
 export const jsonValueInput = z.unknown().refine(isBoundedJsonValue, 'Expected bounded JSON');

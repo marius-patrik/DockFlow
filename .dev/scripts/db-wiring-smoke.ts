@@ -3576,12 +3576,6 @@ try {
     tagId: urgentTag.id,
     addedBy: userId,
   });
-  await tagNode(db, {
-    nodeId: shareChild.id,
-    workspaceId: workspace.id,
-    tagId: urgentTag.id,
-    addedBy: userId,
-  });
   const foreignTag = await ensureTag(db, {
     workspaceId: otherWorkspace.id,
     name: 'foreign',

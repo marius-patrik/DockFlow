@@ -4,19 +4,15 @@ import { REMOTE_SERVE_TARGET_PORT } from '../../functions/tailscale/remote-login
 
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { toast } from '@dockflow/lib/components/ui/toast';
-import type { HostAuthMethod, HostInfo } from '@dockflow/lib/host-types';
 import { useToolbarContributions } from '@dockflow/lib/toolbar';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
 import type { HostAuthMethod, HostInfo } from '@/lib/host-types';
 import { openPanel } from '@/lib/layout';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 export function useRemotePanel() {

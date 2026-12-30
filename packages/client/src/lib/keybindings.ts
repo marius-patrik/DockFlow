@@ -279,7 +279,6 @@ export function setKeybindingCapture(active: boolean) {
   captureActive = active;
 }
 
-const CHORD_TIMEOUT_MS = 500;
 let pendingChord: { stroke: string; typing: boolean; timer: ReturnType<typeof setTimeout> } | null =
   null;
 

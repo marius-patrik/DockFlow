@@ -7,7 +7,6 @@ import type { Editor } from '@tiptap/react';
 import { BoldIcon, ItalicIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AutoCorrectOptions } from '../../functions/autocorrect';
 import {
   FONT_FAMILIES,
   FONT_SIZES_PT,
@@ -31,33 +30,8 @@ import {
   statusStats,
   type ViewSettings,
 } from '@dockflow/plugin-document/functions/view';
-import type { Editor } from '@tiptap/react';
-import { BoldIcon, ItalicIcon } from 'lucide-animated';
-import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { DesignTab } from '@/components/document/DocumentDesignBar';
-import { type FieldsSettings, loadFieldsSettings } from '@/components/document/DocumentFieldsBar';
-import type { DocumentFindMode } from '@/components/document/DocumentFindBar';
-import type { HeaderFooterTab } from '@/components/document/DocumentHeaderFooterBar';
-import type { LayoutTab } from '@/components/document/DocumentLayoutBar';
-import type { DocumentLinksTab } from '@/components/document/DocumentLinksBar';
-import type { DocumentReferencesTab } from '@/components/document/DocumentReferencesBar';
-import { TRACK_CHANGES_KEY } from '@/components/document/DocumentReviewBar';
-import type { DocumentSymbolsTab } from '@/components/document/DocumentSymbolsBar';
-import type { DocumentTextTab } from '@/components/document/DocumentTextBar';
-import { VIEW_SETTINGS_KEY } from '@/components/document/DocumentViewBar';
-import {
-  type EditingRange,
-  loadAutoCorrectOptions,
-  loadUserAutoText,
-} from '@/components/document/document-editing';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import type { PageSetup } from '@/lib/document';
-import type { ToolbarAction } from '@/lib/toolbar';
-import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
 import { getDocumentHost } from '../document-host/get-document-host';
-import { toolbarAnimatedIcon } from '../pdf/animated-icon';
 import type { DesignTab } from './DocumentDesignBar';
 import { type FieldsSettings, loadFieldsSettings } from './DocumentFieldsBar';
 import type { DocumentFindMode } from './DocumentFindBar';

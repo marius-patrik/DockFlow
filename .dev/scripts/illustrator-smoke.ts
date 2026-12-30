@@ -681,7 +681,6 @@ check(
 if (failures) process.exit(1);
 console.log('illustrator slice 3 smoke: all ok');
 
-import { pathfinder } from '@dockflow/lib/clipper-boolean';
 // Pathfinder full set through the server implementation + Clipper2.
 import { pathfinder } from '@dockflow/plugin-vector/functions/illustrator/pathfinder';
 
@@ -1075,9 +1074,6 @@ const { normalizePrintSettings } = await import(
 const { printSummary } = await import(
   '@dockflow/plugin-vector/functions/illustrator/print-summary'
 );
-const { printSummary } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/print-summary'
-);
 const { screeningTable } = await import(
   '@dockflow/plugin-vector/functions/illustrator/screening-table'
 );
@@ -1095,9 +1091,6 @@ const { flattenerRegions } = await import(
 );
 const { readAttributes } = await import(
   '@dockflow/plugin-vector/functions/illustrator/read-attributes'
-);
-const { setAttributes } = await import(
-  '@dockflow/plugin-vector/functions/illustrator/set-attributes'
 );
 const { setAttributes } = await import(
   '@dockflow/plugin-vector/functions/illustrator/set-attributes'
@@ -1156,7 +1149,7 @@ check(
 const { tracePixels, defaultTraceOptions } = await import(
   '@dockflow/plugin-vector/functions/illustrator/trace'
 );
-const { createGraph, playAction, runScript, captureDataSet, applyDataSet } = await import(
+const { createGraph, playAction, runScript, captureDataSet } = await import(
   '@dockflow/plugin-vector/functions/illustrator/automation'
 );
 const { applyDataSet } = await import(

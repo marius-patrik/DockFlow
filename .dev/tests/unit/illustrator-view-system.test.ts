@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { panView } from '@dockflow/plugin-pcb/functions/pan-view';
 import { alignNodeToPixelGrid } from '@dockflow/plugin-vector/functions/illustrator/align-node-to-pixel-grid';
 import { animatedZoomSteps } from '@dockflow/plugin-vector/functions/illustrator/animated-zoom-steps';
 import { applyPerspectivePreset } from '@dockflow/plugin-vector/functions/illustrator/apply-perspective-preset';
@@ -28,7 +27,6 @@ import { scrubbyZoom } from '@dockflow/plugin-vector/functions/illustrator/scrub
 import { snapToPixel } from '@dockflow/plugin-vector/functions/illustrator/snap-to-pixel';
 import { zoomAtPoint } from '@dockflow/plugin-vector/functions/illustrator/zoom-at-point';
 import { zoomMarquee } from '@dockflow/plugin-vector/functions/illustrator/zoom-marquee';
-import { rulerTicks } from '../../../packages/client/src/lib/ruler-ticks';
 
 const rect = (id: string, x: number, y: number, w = 100, h = 80) => ({
   kind: 'shape' as const,

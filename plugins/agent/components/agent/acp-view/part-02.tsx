@@ -14,18 +14,9 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
-import { toast } from '@/components/ui/toast';
 import i18n from '@/i18n';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
-import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
-import { formatCount } from '@/lib/number-format/format-count';
-import { permissionDecisionRecord } from '@/lib/panel-ux/permission-decision-record';
-import { permissionOptionScope } from '@/lib/panel-ux/permission-option-scope';
-import { quoteMessage } from '@/lib/panel-ux/quote-message';
-import { removeOptimisticMessage } from '@/lib/perf/remove-optimistic-message';
 import { useTRPCClient } from '@/lib/trpc';
 import { uuidv7 } from '@/lib/uuidv7';
 import { useAppStore } from '@/store/app-store';

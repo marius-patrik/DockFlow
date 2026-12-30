@@ -16,7 +16,6 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * renders previews and reports. */
 export function DetailSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [preset, setPreset] = useState<ProofPreset>('deuteranopia');

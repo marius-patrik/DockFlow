@@ -1,11 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { compareVersions } from '@dockflow/plugin-document/functions/compare-versions';
-import { templateCategories } from '@dockflow/plugin-document/functions/template-categories';
 import { autosaveDue } from '@dockflow/plugin-pcb/functions/autosave-due';
 import { formatLength } from '@dockflow/plugin-pcb/functions/format-length';
 import { instantiateTemplate } from '@dockflow/plugin-pcb/functions/instantiate-template';
-import { recordRecent } from '@dockflow/plugin-pcb/functions/record-recent';
-import { toggleRecentPin } from '@dockflow/plugin-pcb/functions/toggle-recent-pin';
 import { addVersion } from '@dockflow/plugin-vector/functions/illustrator/add-version';
 import { applyDocumentSetup } from '@dockflow/plugin-vector/functions/illustrator/apply-document-setup';
 import { builtinTemplates } from '@dockflow/plugin-vector/functions/illustrator/builtin-templates';

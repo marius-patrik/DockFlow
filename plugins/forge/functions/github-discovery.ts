@@ -7,7 +7,6 @@
  */
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export type TrendingWindow = 'day' | 'week' | 'month';
 
@@ -280,7 +279,6 @@ export function socialPreviewDimensions(
   if (format === 'jpeg') return jpegDimensions(bytes);
   return null;
 }
-
 
 export interface SocialPreviewCandidate {
   format: SocialPreviewFormat | null;

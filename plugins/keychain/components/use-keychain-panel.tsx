@@ -41,42 +41,8 @@ import {
 } from '@dockflow/plugin-keychain/functions/keychain-vault';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { ItemDraft } from '@/components/keychain/item-editor';
-import { useKeychainContributions } from '@/components/keychain/use-keychain-contributions';
-import { toast } from '@/components/ui/toast';
-import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
-import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { clearClipboardHistory } from '@/lib/clipboard';
-import { requestConfirm } from '@/lib/confirm/request-confirm';
-import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import {
-  createVault,
-  decryptItemPayload,
-  encryptItemPayload,
-  hibpCountInRange,
-  hibpRangeForPassword,
-  rewrapVaultKey,
-  rotateRecoveryKey,
-  startAutoLock,
-  unlockVault,
-  unlockVaultWithRecoveryKey,
-} from '@/lib/keychain-crypto';
-import { buildKeychainShareLink, sealKeychainShare } from '@/lib/keychain-sharing/keychain-share';
-import {
-  type DecryptedItem,
-  emptyPayload,
-  type KeychainItemType,
-  type LoginPayload,
-  type OtpPayload,
-  type VaultItemRecord,
-} from '@/lib/keychain-types';
-import { type ImportedItem, useKeychainSearch, useVaultStore } from '@/lib/keychain-vault';
-import { celebrateMilestone } from '@/lib/panel-states/celebrate-milestone';
-import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPCClient } from '@/lib/trpc';
 import type { ItemDraft } from './item-editor';
 import { getKeychainHost } from './keychain-host/get-keychain-host';

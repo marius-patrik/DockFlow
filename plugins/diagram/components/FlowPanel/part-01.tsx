@@ -71,46 +71,8 @@ import { saveLocalDiagrams } from '@/components/flow/save-local-diagrams';
 import { storeDiagramMode } from '@/components/flow/store-diagram-mode';
 import { useDiagramExport } from '@/components/flow/use-diagram-export';
 import { useFlowContributions } from '@/components/flow/use-flow-contributions';
-import { focusFormField } from '@/components/focus-form-field';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { toast } from '@/components/ui/toast';
-import { VersionHistoryDialog } from '@/components/version-history-dialog';
 import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
-import {
-  applyDiagramStylePreset,
-  type DiagramComment,
-  generateMermaid,
-  parseDiagramComments,
-  parseMermaid,
-  removeDiagramComment,
-  upsertDiagramComment,
-  type VisualModel,
-} from '@/lib/diagram-model';
-import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
-import { advanceSaveBase } from '@/lib/save-queue/advance-save-base';
-import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
-import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
-import { saveWithConflictRetry } from '@/lib/save-queue/save-with-conflict-retry';
-import { nextSaveState, type SaveState } from '@/lib/save-state/next-save-state';
-import { recordRecentEntity } from '@/lib/switcher/record-recent-entity';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { useSetting } from '@/lib/use-setting';
-import { recordVersion } from '@/lib/version-history/record-version';
 import { useAppStore } from '@/store/app-store';
 
 export function FlowPanel() {

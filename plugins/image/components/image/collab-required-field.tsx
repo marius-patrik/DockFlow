@@ -1,9 +1,6 @@
 import { FormErrorSummary, RequiredMark } from '@dockflow/lib/components/FormErrorSummary';
 import type { FormFieldError } from '@dockflow/lib/form-errors/form-error-types';
 import type { ReactNode } from 'react';
-import { FormErrorSummary } from '@/components/form-error-summary';
-import { RequiredMark } from '@/components/required-mark';
-import type { FormFieldError } from '@/lib/form-errors/form-error-types';
 
 const labelCls = 'text-caption opacity-70';
 const inputCls = 'rounded border bg-transparent px-1 py-0.5 text-xs';

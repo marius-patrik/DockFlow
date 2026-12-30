@@ -26,16 +26,8 @@ import {
   siYaml,
   siYarn,
 } from '@/lib/brand-icons';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { monacoLanguageForPath } from '@/lib/github-code';
 import { iconVariantPrefix } from '@/lib/icon-pack/icon-variant-prefix';
-import { legibleIconColour } from '@/lib/icon-pack/legible-icon-colour';
-import { resolveFileIconMapping } from '@/lib/icon-pack/resolve-file-icon-mapping';
-import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-mapping';
-import { setiColor } from '@/lib/icon-pack/seti-color';
-import { setiSvg } from '@/lib/icon-pack/seti-svg';
-import { iconSizeTokenClass } from '@/lib/icon-size-token';
-import { sanitizeSvg, useIconTheme } from '@/lib/icon-theme';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { CustomSvgIcon } from '@dockflow/lib/components/CustomSvgIcon';
 import { legibleIconColour } from '@dockflow/lib/icon-pack/legible-icon-colour';

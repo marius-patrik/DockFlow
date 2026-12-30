@@ -30,20 +30,6 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { clampCanvasZoom } from '../functions/image-canvas';
-import {
-  imageCanvasCursor,
-  imageClampPan,
-  imageShowTooltips,
-  imageWheelZooms,
-  imageZoomFactor,
-  resolveImageCanvasColour,
-} from '../functions/image-workspace';
-import { ColorPicker } from '@/components/ColorPicker';
-import { TeachEmptyState } from '@/components/panel-states/TeachEmptyState';
-import { Tip } from '@/components/Tip';
-import { Button } from '@/components/ui/button';
-import type { ImagePanelState } from '@/panels/use-image-panel';
 import { fileToBase64, hexToRgb } from './image-panel-webgpu';
 import type { ImagePanelState } from './use-image-panel';
 export function ImagePanelCanvasSection({ state }: { state: ImagePanelState }) {

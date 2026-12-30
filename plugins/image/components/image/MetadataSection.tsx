@@ -15,7 +15,6 @@ const rowCls = 'flex flex-wrap items-center gap-1 text-xs';
  * server-side via image.* (auto-MCP); the client renders reports. */
 export function MetadataSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [policy, setPolicy] = useState<Policy>('copyright');

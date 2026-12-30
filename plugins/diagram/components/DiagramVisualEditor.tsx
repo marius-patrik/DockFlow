@@ -13,17 +13,6 @@ import {
   ViewportPortal,
 } from '@xyflow/react';
 import { useTranslation } from 'react-i18next';
-import { X } from '@/components/AnimatedIcon';
-import { absolutePosition } from '@/components/diagram/absolute-position';
-import { DiagramCursorLayer } from '@/components/diagram/DiagramCursorLayer';
-import { DiagramEdgeView } from '@/components/diagram/DiagramEdgeView';
-import { DiagramNodeView } from '@/components/diagram/DiagramNodeView';
-import { Palette } from '@/components/diagram/diagram-palette';
-import { type DEdge, type DNode, EditorContext } from '@/components/diagram/diagram-types';
-import { DIAGRAM_VISUAL_CSS } from '@/components/diagram/diagram-visual-css';
-import { Inspector } from '@/components/diagram/Inspector';
-import { marker } from '@/components/diagram/marker';
-import { Button } from '@/components/ui/button';
 import type { DiagramVisualEditorProps } from './DiagramVisualEditor/use-diagram-visual-editor';
 import { useDiagramVisualEditor } from './DiagramVisualEditor/use-diagram-visual-editor';
 import { absolutePosition } from './diagram/absolute-position';

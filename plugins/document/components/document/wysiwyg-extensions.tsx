@@ -5,9 +5,6 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, Extension, Mark } from '@tiptap/react';
 import type { ReactNode } from 'react';
-import { findEditorMatches } from '@/components/document/DocumentFindBar';
-import { insertPageBreak } from '@/components/document/DocumentInsertBar';
-import type { PageSetup } from '@/lib/document';
 import {
   characterFormatStyle,
   growFontSize,

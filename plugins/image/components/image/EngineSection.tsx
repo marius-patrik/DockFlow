@@ -30,8 +30,6 @@ function downloadBase64(name: string, dataBase64: string) {
 export function EngineSection({ doc }: { doc: Doc }) {
   const trpc = getImageHost().useTrpc();
   const client = getImageHost().useClient();
-  const trpc = getImageHost().useImageApi();
-  const client = getImageHost().useImageClient();
   const report = useQuery(trpc.image.engineReport.queryOptions({ id: doc.id }));
   const checksum = useQuery(trpc.image.documentChecksum.queryOptions({ id: doc.id }));
   const journal = useQuery(trpc.image.journal.queryOptions({ id: doc.id }));

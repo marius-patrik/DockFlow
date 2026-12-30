@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import { batchPlan } from '@dockflow/plugin-cad/functions/batch-plan';
 import { addEntry } from '@dockflow/plugin-vector/functions/illustrator/add-entry';
 import { autoSlices } from '@dockflow/plugin-vector/functions/illustrator/auto-slices';
 import { batchAdvance } from '@dockflow/plugin-vector/functions/illustrator/batch-advance';

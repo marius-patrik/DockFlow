@@ -2,8 +2,6 @@ import { NumericInput } from '@dockflow/lib/components/NumericInput';
 import { Button } from '@dockflow/lib/components/ui/button';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
-import { NumericInput } from '@/components/numeric-input';
-import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
 type Doc = ImageOutputs['get'];
@@ -36,7 +34,6 @@ export function AnalysisSection({
   onDone: () => void;
 }) {
   const trpc = getImageHost().useTrpc();
-  const trpc = getImageHost().useImageApi();
   const onSuccess = { onSuccess: onDone };
   const history = useQuery(trpc.image.historyState.queryOptions({ id: doc.id }));
   const samplers = useQuery(trpc.image.samplerReadouts.queryOptions({ id: doc.id }));

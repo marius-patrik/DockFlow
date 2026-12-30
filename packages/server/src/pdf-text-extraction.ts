@@ -1,8 +1,6 @@
 import { type ExtractedPdfPage } from '@dockflow/client/lib/document-types';
 export type { ExtractedPdfPage } from '@dockflow/client/lib/document-types';
 
-export type { ExtractedPdfPage };
-
 /**
  * Server-side PDF text extraction (pdf.js legacy build under Bun),
  * behind `document.pdf.extractText`

@@ -4,10 +4,6 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import {
-  type RemoteVerificationStepId,
-  remoteLoginServeVerification,
-} from '@dockflow/lib/tailscale/remote-login-serve-verification';
-import {
   Check,
   Circle,
   Copy,

@@ -26,22 +26,15 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
-import { toast } from '@/components/ui/toast';
-import { useSession } from '@/lib/auth-client';
-import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { fetchAllHostPages } from '@/lib/fetch-all-host-pages';
-import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { HostInfo } from '@/lib/host-types';
 import { openPanel } from '@/lib/layout';
 import { isShellElementVisible } from '@/lib/shell-layout';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import { validateHostDraft } from '@/lib/validate-host-draft';
+import { useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 import { Input } from '@dockflow/lib/components/ui/input';
 import { toast } from '@dockflow/lib/components/ui/toast';
 import { firstFormErrorFieldId } from '@dockflow/lib/form-errors/first-form-error-field-id';
-import type { HostInfo } from '@dockflow/lib/host-types';
 import { validateHostDraft } from '@dockflow/lib/validate-host-draft';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
@@ -60,10 +53,10 @@ import { SshIdentitySettings } from './SshIdentitySettings';
  */
 function useHosts() {
   const { t } = useTranslation();
-  const trpc = useTRPC();
   const client = useTRPCClient();
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
+  const trpc = getRemoteHost().useRemoteApi();
+  const { data: session } = getRemoteHost().useSession();
   const list = useQuery({
     queryKey: trpc.hosts.list.queryKey(),
     queryFn: () =>
@@ -72,9 +65,6 @@ function useHosts() {
       ),
     enabled: Boolean(session),
   });
-  const trpc = getRemoteHost().useRemoteApi();
-  const { data: session } = getRemoteHost().useSession();
-  const list = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
   const invalidate = () => {
     fireAndForget(
       'invalidate hosts queries',
