@@ -7,6 +7,7 @@ import {
   smartGuidesComplete,
   strokePreview,
 } from '@/lib/illustrator/drawing-finish';
+import { filterVectorSmartGuides } from '@/lib/illustrator/filter-vector-smart-guides';
 import { nodeBounds } from '@/lib/illustrator/model';
 import {
   ILLUSTRATOR_ARTBOARD_GUIDE_STROKE_WIDTH,
@@ -369,53 +370,74 @@ export function IllustratorCanvas({ ctx }: { ctx: IllustratorCtx }) {
                   tool === 'ellipse' ||
                   tool === 'line' ||
                   tool === 'free-transform') &&
-                smartGuidesComplete(doc, hoverPoint, 6 / view.scale).map((guide) =>
-                  guide.from && guide.to ? (
-                    <g key={`sg-${guide.kind}-${guide.label}-${guide.from.x}-${guide.from.y}`}>
-                      <line
-                        x1={guide.from.x * view.scale + view.offsetX}
-                        y1={guide.from.y * view.scale + view.offsetY}
-                        x2={guide.to.x * view.scale + view.offsetX}
-                        y2={guide.to.y * view.scale + view.offsetY}
-                        stroke={vectorSmartGuideColor(vectorPrefs)}
-                        strokeDasharray="4 3"
-                      />
-                      {guide.point && (
-                        <circle
-                          cx={guide.point.x * view.scale + view.offsetX}
-                          cy={guide.point.y * view.scale + view.offsetY}
-                          r={guide.kind === 'intersection' ? 4 : 3}
-                          fill="none"
+                filterVectorSmartGuides(
+                  vectorPrefs,
+                  tool,
+                  smartGuidesComplete(doc, hoverPoint, 6 / view.scale),
+                  hoverPoint,
+                ).map(({ guide, label }) => {
+                  const labelAt = guide.point ?? {
+                    x: guide.orientation === 'vertical' ? guide.position : hoverPoint.x,
+                    y: guide.orientation === 'horizontal' ? guide.position : hoverPoint.y,
+                  };
+                  return (
+                    <g
+                      key={`sg-${guide.kind}-${guide.orientation}-${guide.position}-${guide.label}`}
+                      pointerEvents="none"
+                    >
+                      {guide.from && guide.to ? (
+                        <>
+                          <line
+                            x1={guide.from.x * view.scale + view.offsetX}
+                            y1={guide.from.y * view.scale + view.offsetY}
+                            x2={guide.to.x * view.scale + view.offsetX}
+                            y2={guide.to.y * view.scale + view.offsetY}
+                            stroke={vectorSmartGuideColor(vectorPrefs)}
+                            strokeDasharray="4 3"
+                          />
+                          {guide.point && (
+                            <circle
+                              cx={guide.point.x * view.scale + view.offsetX}
+                              cy={guide.point.y * view.scale + view.offsetY}
+                              r={guide.kind === 'intersection' ? 4 : 3}
+                              fill="none"
+                              stroke={vectorSmartGuideColor(vectorPrefs)}
+                            />
+                          )}
+                        </>
+                      ) : guide.orientation === 'horizontal' ? (
+                        <line
+                          x1={0}
+                          x2="100%"
+                          y1={guide.position * view.scale + view.offsetY}
+                          y2={guide.position * view.scale + view.offsetY}
                           stroke={vectorSmartGuideColor(vectorPrefs)}
+                          strokeDasharray="4 3"
+                        />
+                      ) : (
+                        <line
+                          y1={0}
+                          y2="100%"
+                          x1={guide.position * view.scale + view.offsetX}
+                          x2={guide.position * view.scale + view.offsetX}
+                          stroke={vectorSmartGuideColor(vectorPrefs)}
+                          strokeDasharray="4 3"
                         />
                       )}
+                      {label && (
+                        <text
+                          x={labelAt.x * view.scale + view.offsetX + 6}
+                          y={Math.max(12, labelAt.y * view.scale + view.offsetY - 6)}
+                          fontSize={11}
+                          fill={vectorSmartGuideColor(vectorPrefs)}
+                        >
+                          {truncateCanvasLabel(label, 160, 11)}
+                        </text>
+                      )}
                     </g>
-                  ) : guide.orientation === 'horizontal' ? (
-                    <line
-                      key={`sg-${guide.orientation}-${guide.position}-${guide.label}`}
-                      x1={0}
-                      x2="100%"
-                      y1={guide.position * view.scale + view.offsetY}
-                      y2={guide.position * view.scale + view.offsetY}
-                      stroke={vectorSmartGuideColor(vectorPrefs)}
-                      strokeDasharray="4 3"
-                    />
-                  ) : (
-                    <line
-                      key={`sg-${guide.orientation}-${guide.position}-${guide.label}`}
-                      y1={0}
-                      y2="100%"
-                      x1={guide.position * view.scale + view.offsetX}
-                      x2={guide.position * view.scale + view.offsetX}
-                      stroke={vectorSmartGuideColor(vectorPrefs)}
-                      strokeDasharray="4 3"
-                    />
-                  ),
-                )}
-              {/* Real-time-drawing preference off: no live stroke
-                  preview; the stroke appears on release. */}
-              {performancePrefs.realTimeDrawing &&
-                strokePreviewState &&
+                  );
+                })}
+              {strokePreviewState &&
                 strokePreview(
                   strokePreviewState.kind,
                   strokePreviewState.points,
