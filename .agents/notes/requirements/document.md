@@ -852,7 +852,7 @@ Built 2026-12-27 (`.agents/notes/requirements/document-sections.md`, engine
 
 - [x] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc. — Styles & style sets slice 2026-12-27 (`packages/client/src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
 - [x] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc. — Styles & style sets slice 2026-12-27 (`packages/client/src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
-- [ ] Built-in table styles gallery (§14)
+- [x] Built-in table styles gallery (§14) — full Word gallery: 84 styles (Plain 7 / Light 21 / Medium 49 / Dark 7, Shading/List/Grid × Accent 1–6) in `packages/client/src/lib/document/table-styles.ts` (`TABLE_STYLES` + `tableStyleGallery()`), grouped optgroup picker in the table bar, legacy 7 ids preserved first, unit-tested 2026-12-30
 - [ ] Built-in list styles (§15)
 - [x] Linked styles (paragraph + character) — Styles & style sets slice 2026-12-27 (`packages/client/src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)
 - [x] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets — Styles & style sets slice 2026-12-27 (`packages/client/src/lib/document/style-sets/`, Styles pane gallery, `document.styles.*` auto-MCP, unit-tested)

@@ -9,6 +9,14 @@
  */
 
 import type { PartialUndefined } from '../omit-undefined';
+import { TABLE_STYLES } from './table-styles';
+
+export {
+  TABLE_STYLES,
+  type TableStyle,
+  type TableStyleFamily,
+  tableStyleGallery,
+} from './table-styles';
 
 export type TableAlignment = 'left' | 'center' | 'right';
 export type TableDirection = 'ltr' | 'rtl';
@@ -38,98 +46,6 @@ export interface TableProperties {
   repeatHeaderRows: boolean;
   allowRowBreakAcrossPages: boolean;
 }
-
-export interface TableStyle {
-  id: string;
-  headerShading: string | null;
-  bandedShading: string | null;
-  totalShading: string | null;
-  firstColumnShading: string | null;
-  headerBold: boolean;
-  totalBold: boolean;
-  borderColour: string;
-  borderWidthPt: number;
-}
-
-export const TABLE_STYLES: TableStyle[] = [
-  {
-    id: 'plain',
-    headerShading: null,
-    bandedShading: null,
-    totalShading: null,
-    firstColumnShading: null,
-    headerBold: true,
-    totalBold: true,
-    borderColour: '#bfbfbf',
-    borderWidthPt: 0.5,
-  },
-  {
-    id: 'grid',
-    headerShading: null,
-    bandedShading: null,
-    totalShading: null,
-    firstColumnShading: null,
-    headerBold: false,
-    totalBold: false,
-    borderColour: '#000000',
-    borderWidthPt: 0.5,
-  },
-  {
-    id: 'light-shading',
-    headerShading: '#4472c4',
-    bandedShading: '#d9e2f3',
-    totalShading: '#b4c6e7',
-    firstColumnShading: '#d9e2f3',
-    headerBold: true,
-    totalBold: true,
-    borderColour: '#ffffff',
-    borderWidthPt: 1,
-  },
-  {
-    id: 'light-grid-accent',
-    headerShading: '#ddebf7',
-    bandedShading: null,
-    totalShading: '#ddebf7',
-    firstColumnShading: null,
-    headerBold: true,
-    totalBold: true,
-    borderColour: '#5b9bd5',
-    borderWidthPt: 0.5,
-  },
-  {
-    id: 'medium-shading',
-    headerShading: '#2e75b6',
-    bandedShading: '#bdd7ee',
-    totalShading: '#9dc3e6',
-    firstColumnShading: '#bdd7ee',
-    headerBold: true,
-    totalBold: true,
-    borderColour: '#ffffff',
-    borderWidthPt: 1,
-  },
-  {
-    id: 'medium-grid',
-    headerShading: '#8496b0',
-    bandedShading: '#d6dce4',
-    totalShading: '#aeb9ca',
-    firstColumnShading: '#d6dce4',
-    headerBold: true,
-    totalBold: true,
-    borderColour: '#44546a',
-    borderWidthPt: 0.75,
-  },
-  {
-    id: 'dark-list',
-    headerShading: '#262626',
-    bandedShading: '#e7e6e6',
-    totalShading: '#bfbfbf',
-    firstColumnShading: '#e7e6e6',
-    headerBold: true,
-    totalBold: true,
-    borderColour: '#ffffff',
-    borderWidthPt: 1,
-  },
-];
 
 const DEFAULT_PROPERTIES: TableProperties = {
   alignment: 'left',
