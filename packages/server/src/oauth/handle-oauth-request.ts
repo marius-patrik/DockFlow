@@ -1,3 +1,4 @@
+// biome-ignore-all lint/style/useNamingConvention: OAuth 2.1 wire format is snake_case (RFC 8414/6749)
 import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { mcpTokens } from '@dockflow/client/db/mcp-token-schema';
 import {
