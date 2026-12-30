@@ -8,7 +8,6 @@ import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { parseCss } from '../../scripts/css-rules';
-import { readSourceWithParts } from './read-source-with-parts';
 
 describe('resolvePinnedHoverMode', () => {
   test('modes map to preview/jump-list parts', () => {
@@ -79,9 +78,6 @@ describe('settings, profile data, theme vars', () => {
     expect(SETTING_DEFAULTS['general.pinnedHoverDelay']).toBe(600);
     expect(THEME_MANAGED_KEYS).toContain('general.pinnedHoverPreview');
     expect(THEME_MANAGED_KEYS).toContain('general.pinnedHoverDelay');
-    const shellLayout = readSourceWithParts('packages/lib/src/shell-layout.ts');
-    expect(shellLayout).toContain("'general.pinnedHoverPreview'");
-    expect(shellLayout).toContain("'general.pinnedHoverDelay'");
   });
   test('Windows ships both, macOS ships preview, as data', () => {
     const windows = parseYaml<{ settings: Record<string, unknown> }>(

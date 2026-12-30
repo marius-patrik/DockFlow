@@ -62,8 +62,8 @@ describe('cursor affordances', () => {
     // not-allowed cursor entirely; the disabled state itself already
     // blocks activation, so the shared primitives must not suppress it.
     for (const file of [
-      'packages/client/src/components/ui/button.tsx',
-      'packages/client/src/components/ui/input.tsx',
+      'packages/lib/src/components/ui/button.tsx',
+      'packages/lib/src/components/ui/input.tsx',
     ]) {
       const primitive = tsStructure(readFileSync(path.join(root, file), 'utf8'));
       const classTokens = primitive.stringLiterals.flatMap((text) => text.split(/\s+/));
