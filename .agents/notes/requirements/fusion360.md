@@ -492,7 +492,7 @@
 - [x] Hem: closed, open, teardrop, rolled types
 - [x] Bend feature: bend existing flat region about sketch line
 - [ ] Unfold: flatten selected bends for editing, refold (slice 6: unfold feature flattens all bends to the blank solid, suppress to refold; per-bend selection pending)
-- [ ] Cut across bend (cut in flat state propagates to folded)
+- [ ] Cut across bend (cut in flat state propagates to folded) — engine landed on branch: leg/bend chain on the neutral axis, flat cut polygon subdivided at tangent lines + bend arc steps and mapped to the folded surface with normals, crossed bends named, per-zone area with inner/outer face stretch, distortion warnings, `cad.sheetMetalCutAcrossBend` auto-MCP; viewport cut-tool wiring remains
 - [x] Hole/punch features in sheet metal (§4 hole, sheet-aware)
 - [ ] Corner relief editing per corner (slice 6: relief width per flange feature + rule relief shape/depth; per-corner editing pending)
 - [ ] Corner seam / rip corner for closed corners
