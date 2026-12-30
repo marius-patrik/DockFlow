@@ -194,3 +194,131 @@ describe('diagram cursor server relay (PLAN 56)', () => {
     delete (globalThis as Record<string, unknown>).window;
   });
 });
+
+describe('diagram cursor hardening (PLAN row 22)', () => {
+  test('future-dated peers beyond the stale window never stick', () => {
+    const options = { selfPeerId: 'me', documentKey: 'doc-1', now: 2000, staleMs: 5000 };
+    // Clock skew inside the window still shows; beyond it is refused
+    // and pruned, instead of surviving every stale sweep forever.
+    expect(upsertDiagramCursor([], cursor({ updatedAt: 6000 }), options).length).toBe(1);
+    expect(upsertDiagramCursor([], cursor({ updatedAt: 7001 }), options)).toEqual([]);
+    expect(
+      upsertDiagramCursor(
+        [cursor({ updatedAt: 999_999 })],
+        cursor({ peerId: 'peer-b' }),
+        options,
+      ).map((entry) => entry.peerId),
+    ).toEqual(['peer-b']);
+    expect(pruneDiagramCursors([cursor({ updatedAt: 999_999 })], 2000, 5000)).toEqual([]);
+    expect(pruneDiagramCursors([cursor({ updatedAt: 7000 })], 2000, 5000).length).toBe(1);
+  });
+
+  test('oversized peerId/documentKey frames are refused, at-cap frames parse', () => {
+    expect(
+      parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ peerId: 'p'.repeat(129) }) }),
+    ).toBeNull();
+    expect(
+      parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ peerId: 'p'.repeat(128) }) })?.peerId
+        .length,
+    ).toBe(128);
+    expect(
+      parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ documentKey: 'd'.repeat(513) }) }),
+    ).toBeNull();
+    expect(
+      parseDiagramCursorMessage({ kind: 'cursor', ...cursor({ documentKey: 'd'.repeat(512) }) })
+        ?.documentKey.length,
+    ).toBe(512);
+  });
+
+  test('relay rate-caps cursors, always passes leave, drops oversized frames', async () => {
+    const { diagramCursorHandlers, diagramCursorRelayStats, diagramCursorSocketData } =
+      await import('../../../packages/server/src/diagram-cursors/relay-hub');
+    // Socket data must not truncate the room key into another document.
+    expect(diagramCursorSocketData('d'.repeat(600), 'u', 'Ada').documentKey.length).toBe(600);
+    const sentB: string[] = [];
+    const a = {
+      data: diagramCursorSocketData('doc-rate', 'user-a', 'Ada'),
+      send: () => {},
+    };
+    const b = {
+      data: diagramCursorSocketData('doc-rate', 'user-b', 'Ben'),
+      send: (frame: string) => sentB.push(frame),
+    };
+    diagramCursorHandlers.open(a);
+    diagramCursorHandlers.open(b);
+    const frame = (kind: string, overrides: Partial<DiagramCursor> = {}) =>
+      JSON.stringify({ kind, ...cursor({ documentKey: 'doc-rate', ...overrides }) });
+    diagramCursorHandlers.message(a, frame('cursor'));
+    diagramCursorHandlers.message(a, frame('cursor', { x: 99 })); // inside 15ms cap
+    expect(sentB.length).toBe(1);
+    diagramCursorHandlers.message(a, frame('leave')); // leave always passes
+    expect(sentB.length).toBe(2);
+    expect((JSON.parse(sentB[1] as string) as Record<string, unknown>).kind).toBe('leave');
+    // Oversized raw frame and overlong peerId drop without closing the room.
+    diagramCursorHandlers.message(a, 'x'.repeat(4097));
+    diagramCursorHandlers.message(a, frame('leave', { peerId: 'p'.repeat(129) }));
+    expect(sentB.length).toBe(2);
+    diagramCursorHandlers.close(a);
+    diagramCursorHandlers.close(b);
+    expect(diagramCursorRelayStats().sockets['doc-rate']).toBeUndefined();
+  });
+
+  test('client relay reconnects with backoff once, and close stops reconnect', async () => {
+    const { connectDiagramCursorRelay } = await import(
+      '@dockflow/plugin-diagram/functions/diagram-cursors/connect-diagram-cursor-relay'
+    );
+    const timers: Array<{ fn: () => void; ms: number }> = [];
+    const realSetTimeout = globalThis.setTimeout;
+    const realClearTimeout = globalThis.clearTimeout;
+    (globalThis as Record<string, unknown>).window = {
+      location: { origin: 'http://localhost:5173' },
+    };
+    globalThis.setTimeout = ((fn: () => void, ms: number) => {
+      timers.push({ fn, ms });
+      return timers.length;
+    }) as typeof setTimeout;
+    globalThis.clearTimeout = (() => {}) as typeof clearTimeout;
+    try {
+      const sockets: Array<Record<string, unknown>> = [];
+      const relay = connectDiagramCursorRelay({
+        documentKey: 'doc-reconnect',
+        onCursor: () => {},
+        socketFactory: () => {
+          const fake: Record<string, unknown> = {
+            readyState: 1,
+            onopen: null,
+            onmessage: null,
+            onclose: null,
+            onerror: null,
+            send: () => {},
+            close: () => {},
+          };
+          sockets.push(fake);
+          return fake as unknown as WebSocket;
+        },
+      });
+      expect(sockets.length).toBe(1);
+      const first = sockets[0] as { onclose: () => void };
+      first.onclose();
+      first.onclose(); // duplicate close must not schedule a second timer
+      expect(timers.length).toBe(1);
+      expect(timers[0]?.ms).toBe(2000);
+      timers[0]?.fn();
+      expect(sockets.length).toBe(2);
+      // Stale socket closing after replacement schedules nothing.
+      first.onclose();
+      expect(timers.length).toBe(1);
+      // Backoff grows on the next drop, then close() stops reconnecting.
+      (sockets[1] as { onclose: () => void }).onclose();
+      expect(timers.length).toBe(2);
+      expect(timers[1]?.ms).toBe(4000);
+      relay.close();
+      timers[1]?.fn();
+      expect(sockets.length).toBe(2);
+    } finally {
+      globalThis.setTimeout = realSetTimeout;
+      globalThis.clearTimeout = realClearTimeout;
+      delete (globalThis as Record<string, unknown>).window;
+    }
+  });
+});

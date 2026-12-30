@@ -8,7 +8,8 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { useTRPC } from '@/lib/trpc';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { CAST_STATUS, RENDERER_PROFILES } from '@/lib/video-cast';
 
 /**
@@ -59,6 +60,7 @@ export function VideoCastSection({
   onPlayUrl: (url: string) => void;
 }) {
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const queryClient = useQueryClient();
   const [renderers, setRenderers] = useState<CachedRenderer[]>(() => loadCachedRenderers());
   const [selected, setSelected] = useState('');
@@ -67,7 +69,13 @@ export function VideoCastSection({
   const [volume, setVolume] = useState(50);
   const [seekSec, setSeekSec] = useState(0);
 
-  const library = useQuery(trpc.video.library.queryOptions({}));
+  const library = useQuery({
+    queryKey: trpc.video.library.queryKey({}),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.video.library.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
+  });
   const currentItem = (library.data ?? []).find((item) => item.path === currentPath) ?? null;
   const shareStatus = useQuery(trpc.video.dlnaShareStatus.queryOptions());
 

@@ -1,12 +1,15 @@
 import { blobs, fileVersions } from '@dockflow/client/db/schema';
 import { TRPCError } from '@trpc/server';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, gt } from 'drizzle-orm';
 import { z } from 'zod';
 import { type BlobStore, isSha256 } from './blob-store';
 import { BlobUploadError, uploadBlob } from './blob-upload';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { encodeTupleCursor } from './encode-tuple-cursor';
+import { keysetPage } from './keyset-page';
 import { requireNodeReadAccess } from './node-read-access';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { requireTupleCursor } from './require-keyset-cursor';
 import { resolveBlobStore } from './s3-blob-store';
 
 /**
@@ -81,7 +84,14 @@ export const blobsRouter = t.router({
     }),
 
   versions: protectedProcedure
-    .input(z.object({ workspaceId: z.string().uuid(), nodeId: z.string().uuid() }))
+    .input(
+      z.object({
+        workspaceId: z.string().uuid(),
+        nodeId: z.string().uuid(),
+        cursor: z.string().min(1).max(512).optional(),
+        limit: z.number().int().min(1).max(200).optional(),
+      }),
+    )
     .query(async ({ ctx, input }) => {
       const db = requireDb();
       await requireNodeReadAccess(db, {
@@ -89,7 +99,10 @@ export const blobsRouter = t.router({
         nodeId: input.nodeId,
         userId: ctx.session.user.id,
       });
-      return db
+      // Keyset pagination on version_no asc (database.md §22).
+      const limit = input.limit ?? 50;
+      const cursor = requireTupleCursor(input.cursor);
+      const rows = await db
         .select({
           versionNo: fileVersions.versionNo,
           name: fileVersions.name,
@@ -105,9 +118,17 @@ export const blobsRouter = t.router({
           and(
             eq(fileVersions.workspaceId, input.workspaceId),
             eq(fileVersions.nodeId, input.nodeId),
+            cursor ? gt(fileVersions.versionNo, Number(cursor.key)) : undefined,
           ),
         )
-        .orderBy(asc(fileVersions.versionNo));
+        .orderBy(asc(fileVersions.versionNo))
+        .limit(limit + 1);
+      return keysetPage(
+        rows,
+        limit,
+        (row) => ({ key: String(row.versionNo), id: String(row.versionNo) }),
+        encodeTupleCursor,
+      );
     }),
 
   download: protectedProcedure

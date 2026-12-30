@@ -16,6 +16,12 @@ export interface DiagramCursor {
 
 export const DIAGRAM_CURSOR_CHANNEL = 'dockflow:diagram-cursors';
 
+/** Frame identity caps, enforced identically by the parser and the
+ * relay upgrade so a key is never silently truncated into another
+ * document's room (frames would then drop on key mismatch). */
+export const DIAGRAM_CURSOR_MAX_PEER_ID_CHARS = 128;
+export const DIAGRAM_CURSOR_MAX_DOCUMENT_KEY_CHARS = 512;
+
 const PALETTE = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#db2777', '#0891b2'];
 
 /** Stable colour per peer, same in every window. */

@@ -98,7 +98,14 @@ export function AgentPanel() {
   const modelsQuery = useQuery({ ...trpc.agent.models.queryOptions(), enabled });
   const agentsQuery = useQuery({ ...trpc.acp.agents.queryOptions(), enabled });
   const assistantQuery = useQuery({ ...trpc.assistant.status.queryOptions(), enabled });
-  const trashQuery = useQuery({ ...trpc.agent.conversations.trash.queryOptions(), enabled });
+  const trashQuery = useQuery({
+    queryKey: trpc.agent.conversations.trash.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.agent.conversations.trash.query({ limit: 50, ...(cursor ? { cursor } : {}) }),
+      ),
+    enabled,
+  });
 
   const conversations = useMemo(
     () => (conversationsQuery.data ?? mirror.conversations) as Conversation[],

@@ -23,7 +23,13 @@ export async function handleMcpRequest(request: Request): Promise<Response> {
     return withRequestIdHeader(
       Response.json(
         { error: 'unauthorized', message: 'Sign in or present DOCKFLOW_MCP_TOKEN bearer' },
-        { status: 401 },
+        {
+          status: 401,
+          headers: {
+            // OAuth discovery for MCP clients (database.md §22).
+            'www-authenticate': `Bearer resource_metadata="${new URL(request.url).origin}/.well-known/oauth-protected-resource"`,
+          },
+        },
       ),
       requestId,
     );

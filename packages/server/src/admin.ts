@@ -2,25 +2,33 @@ import { rm } from 'node:fs/promises';
 import { user } from '@dockflow/client/db/auth-schema';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
-import { and, asc, eq, ne } from 'drizzle-orm';
+import { and, asc, eq, gt, ne, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { eraseAccountData, planAccountErasure } from './account-erasure';
 import {
   canAdministerAccounts,
   effectiveAccountRole,
+  effectiveAccountRoleFromFacts,
   hostAccessChangeAllowed,
   roleAssignmentEffects,
   roleChangeAllowed,
 } from './account-role';
+import { adminUsersKeysetPage } from './admin-users-keyset-page';
 import { accountRoleFor, accountsOldestFirst, configuredOwnerEmail } from './assistant';
 import { writeAuditAndOutbox } from './audit-outbox';
+import { decodeKeysetCursor } from './decode-keyset-cursor';
 import { hasHostAccess } from './host-access';
-import { grantHostCapability, listCapabilityGrants, revokeHostCapability } from './host-capability';
+import {
+  grantHostCapability,
+  listCapabilityGrantsPage,
+  revokeHostCapability,
+} from './host-capability';
 import { enqueueAccountErasure } from './jobs/enqueue-account-erasure';
 import { loadAccountErasureContext } from './load-account-erasure-context';
 import { nodePermissionCache } from './node-permissions';
 import { type AccountTransferPlan, planAccountOwnershipTransfer } from './ownership-transfer';
 import { protectedProcedure, requireDb, t } from './procedure';
+import { requireTupleCursor } from './require-keyset-cursor';
 import { userWorkspaceRoot } from './user-workspace-data';
 import { setRlsUserId } from './workspace-rls';
 
@@ -99,25 +107,75 @@ export const adminRouter = t.router({
     };
   }),
 
-  users: protectedProcedure.query(async ({ ctx }) => {
-    await requireAdmin(ctx.session.user);
-    const db = requireDb();
-    const rows = await db
-      .select({
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        hostAccess: user.hostAccess,
-        role: user.role,
-        createdAt: user.createdAt,
-      })
-      .from(user)
-      .orderBy(asc(user.createdAt), asc(user.email));
-    return rows.map((row) => ({
-      ...row,
-      role: effectiveAccountRole(row, rows, configuredOwnerEmail()),
-    }));
-  }),
+  users: protectedProcedure
+    .input(
+      z
+        .object({
+          cursor: z.string().min(1).max(512).optional(),
+          limit: z.number().int().min(1).max(200).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      await requireAdmin(ctx.session.user);
+      const db = requireDb();
+      const limit = input?.limit ?? 50;
+      let cursor: { createdAt: string; id: string } | null = null;
+      if (input?.cursor) {
+        try {
+          cursor = decodeKeysetCursor(input.cursor);
+        } catch {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid pagination cursor' });
+        }
+      }
+      // Keyset pagination on (createdAt, id) asc (database.md §22):
+      // limit+1 probe, malformed cursors refuse BAD_REQUEST instead
+      // of restarting from the first page. Effective roles resolve
+      // from the two aggregate facts they need, so a page never
+      // loads every account.
+      const [storedOwner] = await db
+        .select({ id: user.id })
+        .from(user)
+        .where(eq(user.role, 'owner'))
+        .limit(1);
+      const [oldest] = await db
+        .select({ id: user.id })
+        .from(user)
+        .orderBy(asc(user.createdAt), asc(user.id))
+        .limit(1);
+      const rows = await db
+        .select({
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          hostAccess: user.hostAccess,
+          role: user.role,
+          createdAt: user.createdAt,
+        })
+        .from(user)
+        .where(
+          cursor
+            ? or(
+                gt(user.createdAt, new Date(cursor.createdAt)),
+                and(eq(user.createdAt, new Date(cursor.createdAt)), gt(user.id, cursor.id)),
+              )
+            : undefined,
+        )
+        .orderBy(asc(user.createdAt), asc(user.id))
+        .limit(limit + 1);
+      const page = adminUsersKeysetPage(rows, limit);
+      return {
+        items: page.items.map((row) => ({
+          ...row,
+          role: effectiveAccountRoleFromFacts(row, {
+            storedOwnerExists: storedOwner !== undefined,
+            oldestAccountId: oldest?.id ?? null,
+            configuredOwnerEmail: configuredOwnerEmail(),
+          }),
+        })),
+        nextCursor: page.nextCursor,
+      };
+    }),
 
   setHostAccess: protectedProcedure
     .input(z.object({ userId: z.string().min(1).max(200), hostAccess: z.boolean() }))
@@ -294,10 +352,20 @@ export const adminRouter = t.router({
 
   /** Scoped host capability grants (TODO row 43), owner/admin managed. */
   capabilityGrants: protectedProcedure
-    .input(z.object({ userId: z.string().min(1).max(200) }))
+    .input(
+      z.object({
+        userId: z.string().min(1).max(200),
+        cursor: z.string().min(1).max(512).optional(),
+        limit: z.number().int().min(1).max(200).optional(),
+      }),
+    )
     .query(async ({ ctx, input }) => {
       await requireAdmin(ctx.session.user);
-      return listCapabilityGrants(input.userId);
+      return listCapabilityGrantsPage(
+        input.userId,
+        requireTupleCursor(input.cursor),
+        input.limit ?? 50,
+      );
     }),
 
   grantCapability: protectedProcedure

@@ -12,6 +12,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
 import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
 import { type MusicAccessibilityPrefs, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
@@ -42,6 +43,7 @@ import type { Playable } from './shared';
 export function useMusicPanelCore() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const client = useTRPCClient();
   const trpcClient = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -173,7 +175,11 @@ export function useMusicPanelCore() {
     enabled: submitted.length > 0 && Boolean(session),
   });
   const library = useQuery({
-    ...trpc.music.library.queryOptions(),
+    queryKey: trpc.music.library.queryKey(),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.library.query({ limit: 200, ...(cursor ? { cursor } : {}) }),
+      ),
     enabled: Boolean(session),
   });
   const embeddedLyrics = (() => {
@@ -244,7 +250,8 @@ export function useMusicPanelCore() {
   const previewSmart = useMutation(trpc.music.previewSmartPlaylist.mutationOptions());
   const snapshotSmart = useMutation(trpc.music.snapshotSmartPlaylist.mutationOptions());
   const history = useQuery({
-    ...trpc.music.history.queryOptions({ limit: 50 }),
+    queryKey: trpc.music.history.queryKey({ limit: 50 }),
+    queryFn: async () => (await client.music.history.query({ limit: 50 })).items,
     enabled: Boolean(session),
   });
   const statistics = useQuery({
@@ -256,7 +263,16 @@ export function useMusicPanelCore() {
     enabled: Boolean(session) && view === 'now' && nowPlaying?.trackId != null,
   });
   const searchedHistory = useQuery({
-    ...trpc.music.history.queryOptions({ limit: 200, query: historyQuery, period: statsPeriod }),
+    queryKey: trpc.music.history.queryKey({ limit: 200, query: historyQuery, period: statsPeriod }),
+    queryFn: () =>
+      fetchAllKeysetPages((cursor) =>
+        client.music.history.query({
+          limit: 200,
+          query: historyQuery,
+          period: statsPeriod,
+          ...(cursor ? { cursor } : {}),
+        }),
+      ),
     enabled: Boolean(session) && view === 'stats',
   });
 
