@@ -50,6 +50,7 @@ describe('caught-error triage (row 65)', () => {
           ran = true;
         })(),
       );
+      fireAndForget('sync handler', undefined);
       const error = new Error('offline');
       fireAndForget('background sync', Promise.reject(error));
       await new Promise((resolve) => setTimeout(resolve, 0));

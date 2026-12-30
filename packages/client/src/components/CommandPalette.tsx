@@ -29,6 +29,7 @@ import {
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openBrowserTab } from '@/lib/browser-engine';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { getAccountLocale } from '@/lib/date-time/account-locale';
 import { panelCatalogueIds } from '@/lib/discoverability/panel-catalogue-ids';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -591,10 +592,13 @@ export function CommandPalette({
                   value="sign-out"
                   onSelect={() =>
                     run('sign-out', () => {
-                      void requestSignOut(t, async () => {
-                        await signOut();
-                        await queryClient.invalidateQueries();
-                      });
+                      fireAndForget(
+                        'request sign out',
+                        requestSignOut(t, async () => {
+                          await signOut();
+                          await queryClient.invalidateQueries();
+                        }),
+                      );
                     })
                   }
                 >

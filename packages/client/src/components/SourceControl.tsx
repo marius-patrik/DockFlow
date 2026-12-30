@@ -37,6 +37,7 @@ import { toast } from '@/components/ui/toast';
 import { useFormRecovery } from '@/components/use-form-recovery';
 import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { writeClipboardText } from '@/lib/clipboard';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
@@ -638,9 +639,12 @@ export function SourceControl({
                 className={compact ? 'text-sm' : undefined}
                 onKeyDown={(event) => {
                   if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-                    void runCommit(
-                      staged.map((entry) => entry.path),
-                      [...unstaged.map((entry) => entry.path), ...untracked],
+                    fireAndForget(
+                      'commit source control changes',
+                      runCommit(
+                        staged.map((entry) => entry.path),
+                        [...unstaged.map((entry) => entry.path), ...untracked],
+                      ),
                     );
                   }
                 }}

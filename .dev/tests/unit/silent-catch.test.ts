@@ -97,6 +97,8 @@ describe('silent-catch scanner (row 41)', () => {
     expect(isGated('packages/client/src/components/video/use-video-window.ts')).toBe(true);
     expect(isGated('packages/client/src/components/document/PdfTools.tsx')).toBe(true);
     expect(isGated('packages/client/src/components/music/music-residency-view.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/Omnibar.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/ui/button.tsx')).toBe(true);
     expect(isGated('packages/server/src/index.ts')).toBe(false);
   });
 });
