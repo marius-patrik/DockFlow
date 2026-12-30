@@ -12,6 +12,9 @@ export const GITHUB_DOTCOM = 'github.com';
 
 const LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
+/** IETF special-use TLDs that can never be a GHES host (see below). */
+const RESERVED_TLDS = new Set(['test', 'example', 'invalid', 'local', 'onion', 'alt']);
+
 /** Private/loopback/reserved literal IPs are never a GHES host (SSRF guard). */
 function isPrivateIpLiteral(host: string): boolean {
   const v4 = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
@@ -124,6 +127,15 @@ export function normalizeGithubHostname(input: string | null | undefined): strin
 }
   if (labels.length < 2 || labels.some((label) => !LABEL.test(label)) || host.length > 253) {
     throw new Error(`"${input}" is not a valid hostname (expected e.g. github.example.com).`);
+  }
+  // IETF special-use TLDs can never host a GHES instance: test/example/
+  // invalid (RFC 6761), local mDNS (RFC 6762), onion (RFC 7686) and alt
+  // (RFC 9476). Refuse rather than hand off sessions/security-log links
+  // (or API calls) to a name that cannot resolve to the connected host.
+  // Private-use naming such as .internal stays allowed for intranet GHES.
+  const tld = labels[labels.length - 1] ?? '';
+  if (RESERVED_TLDS.has(tld)) {
+    throw new Error(`GitHub Enterprise hostname must not use the reserved ".${tld}" domain.`);
   }
   // A DNS name whose last label is numeric/hex ("github.123",
   // "github.0x7f") is not a usable host: WHATWG URL parsers treat an
