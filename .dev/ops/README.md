@@ -10,6 +10,18 @@ and only the branch sync/hygiene/capacity timers run
 Linux serving/recovery path for any host that runs Dockflow
 itself.
 
+Reaching the serving host from the agent VM: the VM reaches the
+tailnet through a proxy on port 3130 of the egress-proxy host.
+`.dev/scripts/serving-host.ts` derives that proxy —
+`DOCKFLOW_TAILNET_PROXY` when set, otherwise the `HTTPS_PROXY` host
+reused on port 3130 — and probes through it with curl:
+
+```sh
+bun .dev/scripts/serving-host.ts proxy
+bun .dev/scripts/serving-host.ts probe https://<host>.<tailnet>.ts.net:8443/api/health
+# equivalent to: curl -x http://<proxy-host>:3130 <url>
+```
+
 Classification: `.dev/ops/` is deployment, not dev tooling and not
 shipped code. The host scaffold (`.dev/ops/host/`), `ensure-stack.sh`,
 the api/db/dev/litellm/tunnel units, backup units and

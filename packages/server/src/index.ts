@@ -34,6 +34,7 @@ import { builtInOutboxConsumers } from './outbox-consumers';
 import { startOutboxRelay } from './outbox-relay';
 import { parseTerminalEnvParam } from './parse-terminal-env-param';
 import { handlePdfRequest } from './pdf';
+import { startServerPlugins } from './plugin-loader';
 import { resolveRequestId, withRequestIdHeader } from './request-id';
 import { resolveHealth } from './resolve-health';
 import { resolveTerminalCwd } from './resolve-terminal-cwd';
@@ -172,6 +173,12 @@ try {
 } catch (error) {
   console.error('[outbox] relay failed to start:', error);
 }
+// Plugin loader (Cordis plan D4): folder scan composes the index,
+// registers availability for plugins.state, enables server entries;
+// drop-in folder changes re-compose live. Failure logs, core serves.
+void startServerPlugins(ROOT).catch((error: unknown) => {
+  console.error('[plugins] loader failed to start:', error);
+});
 
 const server = Bun.serve<SocketData>({
   // Localhost by default; HOST=0.0.0.0 exposes a standalone server

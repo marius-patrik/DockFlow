@@ -1,19 +1,25 @@
 # Dockflow host supervisor/updater for Windows.
-# Usage: powershell -File .dev\ops\host\dockflow-host.ps1 <install|start|stop|restart|status|update|supervise|autostart|no-autostart>
+# Usage: powershell -File .dev\ops\host\dockflow-host.ps1 <install|start|stop|restart|status|update|watchdog|supervise|autostart|no-autostart|seed-e2e> [branch] [-Apply] [-ConfirmLiveHost]
 # install: deps + .env (generated secrets stay local) + db schema. Does not start.
-# autostart: Scheduled Tasks Dockflow (at logon, supervise) + Dockflow-Update (every 5 min, ff-only dev).
+# autostart: Scheduled Tasks Dockflow (at logon, supervise) + DockflowWatchdog
+#   (every 5 min: clear stale git lock, health probe + restart, ff-only update).
+# seed-e2e: explicit operator seeding only (never automatic):
+#   seed-e2e -Apply [-ConfirmLiveHost] forwards --apply/--confirm-live-host to
+#   .dev/scripts/ci-seed-e2e.ts, whose guard refuses anything else.
 # Fail closed at parameter binding, before any side effect: an unknown
 # command (or extra argument) must never fall through to status.
 [CmdletBinding()]
 param(
-  [ValidateSet('install', 'start', 'stop', 'restart', 'status', 'update', 'supervise', 'autostart', 'no-autostart')]
+  [ValidateSet('install', 'start', 'stop', 'restart', 'status', 'update', 'watchdog', 'supervise', 'autostart', 'no-autostart', 'seed-e2e')]
   [string]$Command = 'status',
   [ValidateNotNullOrEmpty()]
-  [string]$Branch = 'dev'
+  [string]$Branch = 'dev',
+  [switch]$Apply,
+  [switch]$ConfirmLiveHost
 )
 if ([string]::IsNullOrWhiteSpace($Branch)) {
   [Console]::Error.WriteLine('empty branch argument')
-  [Console]::Error.WriteLine('usage: dockflow-host.ps1 <install|start|stop|restart|status|update|supervise|autostart|no-autostart> [branch]')
+  [Console]::Error.WriteLine('usage: dockflow-host.ps1 <install|start|stop|restart|status|update|watchdog|supervise|autostart|no-autostart|seed-e2e> [branch] [-Apply] [-ConfirmLiveHost]')
   exit 2
 }
 $ErrorActionPreference = 'Continue'
@@ -98,6 +104,53 @@ function Start-Stack {
   Start-One 'dev' @('run','dev')
 }
 function Stop-Stack { Stop-One 'dev'; Stop-One 'api'; Stop-One 'db' }
+function Clear-StaleGitLock {
+  # A crashed git leaves .git\index.lock behind and every later update
+  # fails on it. Clear only a lock old enough that no live git holds it
+  # (10 min; normal git operations finish in seconds), and log it.
+  $lock = Join-Path $Root '.git\index.lock'
+  if (-not (Test-Path $lock)) { return }
+  $age = (Get-Date) - (Get-Item $lock).LastWriteTime
+  if ($age.TotalMinutes -ge 10) {
+    Remove-Item $lock -Force -ErrorAction SilentlyContinue
+    Log "cleared stale .git/index.lock (age $([int]$age.TotalMinutes)m)"
+  } else {
+    Log "git index.lock present (age $([int]$age.TotalMinutes)m, left in place)"
+  }
+}
+function Test-Health {
+  # health-check.ts requires 2xx + ok:true + database connected, so a
+  # rolled-back server (200/ok:true, database unreachable) counts as
+  # unhealthy too; the current server's 503/ok:false fails the same probe.
+  $health = & $Bun run .dev/scripts/health-check.ts 'http://127.0.0.1:5173/api/health'
+  return @{ Ok = ($LASTEXITCODE -eq 0); Body = $health }
+}
+function Invoke-Update {
+  # ff-only update to origin/$Branch, restarting only what changed
+  # (.dev/scripts/classify-update.ts): client-only merges ff under the
+  # running Rsbuild dev server and apply via HMR — page and session
+  # untouched. API restarts only for server/db/deps, batched to at most
+  # one per 10 min; db:push only for schema.
+  Clear-StaleGitLock
+  $before = git rev-parse HEAD
+  git fetch origin $Branch
+  $after = git rev-parse "origin/$Branch"
+  if ($before -eq $after) { Log 'already at latest'; return }
+  $changed = git diff --name-only "$before..$after"
+  $class = ($changed | & $Bun run .dev/scripts/classify-update.ts) | ConvertFrom-Json
+  $stamp = Join-Path $LogDir 'last-api-restart'
+  if ($class.apiRestart -and (Test-Path $stamp) -and ((Get-Date) - (Get-Item $stamp).LastWriteTime).TotalMinutes -lt 10) {
+    Log "update pending (api restart batched, <10m since last): $before -> $after"; return
+  }
+  git checkout $Branch
+  git merge --ff-only "origin/$Branch"
+  Log "updated $before -> $after clientOnly=$($class.clientOnly) api=$($class.apiRestart) db=$($class.dbPush) install=$($class.install) dev=$($class.devRestart)"
+  if ($class.install) { & $Bun install }
+  if ($class.dbPush) { Start-One 'db' @('run','.dev/scripts/db-embedded.ts'); Start-Sleep 5; & $Bun run db:push }
+  if ($class.devRestart) { Stop-One 'dev' }
+  if ($class.apiRestart) { Stop-One 'api'; Set-Content $stamp (Get-Date -Format o) }
+  Start-Stack
+}
 switch ($Command) {
   'install' {
     Ensure-Env
@@ -115,36 +168,32 @@ switch ($Command) {
     while ($true) {
       Start-Stack
       Start-Sleep 20
-      # health-check.ts requires 2xx + ok:true + database connected, so a
-      # rolled-back server (200/ok:true, database unreachable) restarts too;
-      # the current server's 503/ok:false fails the same probe.
-      $health = & $Bun run .dev/scripts/health-check.ts 'http://127.0.0.1:5173/api/health'
-      if ($LASTEXITCODE -ne 0) { Log "health failed: $health; restarting"; Stop-Stack; Start-Sleep 5 }
+      $health = Test-Health
+      if (-not $health.Ok) { Log "health failed: $($health.Body); restarting"; Stop-Stack; Start-Sleep 5 }
     }
   }
-  'update' {
-    # Restart only what changed (.dev/scripts/classify-update.ts): client-only
-    # merges ff under the running Rsbuild dev server and apply via HMR —
-    # page and session untouched. API restarts only for server/db/deps,
-    # batched to at most one per 10 min; db:push only for schema.
-    $before = git rev-parse HEAD
-    git fetch origin $Branch
-    $after = git rev-parse "origin/$Branch"
-    if ($before -eq $after) { Log 'already at latest'; break }
-    $changed = git diff --name-only "$before..$after"
-    $class = ($changed | & $Bun run .dev/scripts/classify-update.ts) | ConvertFrom-Json
-    $stamp = Join-Path $LogDir 'last-api-restart'
-    if ($class.apiRestart -and (Test-Path $stamp) -and ((Get-Date) - (Get-Item $stamp).LastWriteTime).TotalMinutes -lt 10) {
-      Log "update pending (api restart batched, <10m since last): $before -> $after"; break
+  'update' { Invoke-Update }
+  'watchdog' {
+    # The 5-minute DockflowWatchdog task: clear a stale git lock, probe
+    # health and restart the stack when unhealthy, then apply the
+    # ff-only update (classify-update decides what restarts). Seeding
+    # is never part of the watchdog — seed-e2e is operator-only.
+    Clear-StaleGitLock
+    $health = Test-Health
+    if (-not $health.Ok) {
+      Log "watchdog: health failed: $($health.Body); restarting stack"
+      Stop-Stack; Start-Sleep 5; Start-Stack; Start-Sleep 20
+      $health = Test-Health
+      Log "watchdog: health after restart ok=$($health.Ok) $($health.Body)"
     }
-    git checkout $Branch
-    git merge --ff-only "origin/$Branch"
-    Log "updated $before -> $after clientOnly=$($class.clientOnly) api=$($class.apiRestart) db=$($class.dbPush) install=$($class.install) dev=$($class.devRestart)"
-    if ($class.install) { & $Bun install }
-    if ($class.dbPush) { Start-One 'db' @('run','.dev/scripts/db-embedded.ts'); Start-Sleep 5; & $Bun run db:push }
-    if ($class.devRestart) { Stop-One 'dev' }
-    if ($class.apiRestart) { Stop-One 'api'; Set-Content $stamp (Get-Date -Format o) }
-    Start-Stack
+    Invoke-Update
+  }
+  'seed-e2e' {
+    $seedArgs = @()
+    if ($Apply) { $seedArgs += '--apply' }
+    if ($ConfirmLiveHost) { $seedArgs += '--confirm-live-host' }
+    & $Bun run .dev/scripts/ci-seed-e2e.ts @seedArgs
+    exit $LASTEXITCODE
   }
   'autostart' {
     $ps = 'powershell.exe'
@@ -152,12 +201,13 @@ switch ($Command) {
     $a1 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$self`" supervise"
     $t1 = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
     Register-ScheduledTask -TaskName 'Dockflow' -Action $a1 -Trigger $t1 -Force | Out-Null
-    $a2 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$self`" update"
+    $a2 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$self`" watchdog"
     $t2 = New-ScheduledTaskTrigger -Once -At (Get-Date) -RepetitionInterval (New-TimeSpan -Minutes 5)
-    Register-ScheduledTask -TaskName 'Dockflow-Update' -Action $a2 -Trigger $t2 -Force | Out-Null
-    Log 'autostart registered: Dockflow (logon supervise) + Dockflow-Update (5 min)'
+    Register-ScheduledTask -TaskName 'DockflowWatchdog' -Action $a2 -Trigger $t2 -Force | Out-Null
+    Unregister-ScheduledTask -TaskName 'Dockflow-Update' -Confirm:$false -ErrorAction SilentlyContinue
+    Log 'autostart registered: Dockflow (logon supervise) + DockflowWatchdog (5 min)'
   }
-  'no-autostart' { Unregister-ScheduledTask -TaskName 'Dockflow','Dockflow-Update' -Confirm:$false -ErrorAction SilentlyContinue }
+  'no-autostart' { Unregister-ScheduledTask -TaskName 'Dockflow','DockflowWatchdog','Dockflow-Update' -Confirm:$false -ErrorAction SilentlyContinue; Log 'autostart removed: Dockflow + DockflowWatchdog + Dockflow-Update' }
   'status' {
     git status -sb; git log --oneline -1
     Get-ScheduledTask -TaskName 'Dockflow*' -ErrorAction SilentlyContinue | Select-Object TaskName, State
@@ -165,7 +215,7 @@ switch ($Command) {
   }
   default {
     [Console]::Error.WriteLine("unknown command: $Command")
-    [Console]::Error.WriteLine('usage: dockflow-host.ps1 <install|start|stop|restart|status|update|supervise|autostart|no-autostart> [branch]')
+    [Console]::Error.WriteLine('usage: dockflow-host.ps1 <install|start|stop|restart|status|update|watchdog|supervise|autostart|no-autostart|seed-e2e> [branch] [-Apply] [-ConfirmLiveHost]')
     exit 2
   }
 }

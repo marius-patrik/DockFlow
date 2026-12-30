@@ -442,6 +442,9 @@ with simulation and output generation on the server.
 - [x] Rule constraints: clearance, creepage, track width, via count/size — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
 - [x] Rule constraints: length/skew, diff pair gap, zone connection — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
 - [x] Rule constraints: hole size, courtyard, silk, edge clearance — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
+- [x] Rule layer scope `(layer "F.Cu" …)` and `(severity error|warning|ignore)` with DRC severity applied — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite
+- [x] Rule constraints: annular width, hole-to-hole, physical clearance and physical hole clearance (same-net included) — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite
+- [x] Rule constraints: text height/thickness, thermal relief gap, thermal spoke width, min resolved spokes, disallow item kinds — verified .dev/tests/unit/kicad-custom-rules.test.ts depth suite
 - [x] Rule editor with syntax highlighting and error reporting — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
 - [x] Rule tester: which rules apply to a selected item pair — slice 35, verified .dev/tests/unit/kicad-custom-rules.test.ts + .dev/scripts/kicad-smoke.ts slice-35 checks
 - [x] Predefined sizes: track widths, via sizes, diff pair dimensions — slice 42: Routing sidebar pickers (net-class first) drive canvas route/via tools + diff-pair width apply, `kicad.routing.predefinedSizes`, verified .dev/tests/unit/kicad-routing.test.ts slice-42 + .dev/scripts/kicad-smoke.ts PCB slice-42 checks

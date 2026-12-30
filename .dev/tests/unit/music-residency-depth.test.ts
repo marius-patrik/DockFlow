@@ -6,6 +6,7 @@ import {
 } from '../../../packages/client/src/lib/music-residency';
 import {
   clientSourceCapability,
+  clientStorageEstimate,
   copyMovePlan,
   deleteCopyPlan,
   deviceRegistryFromTracks,
@@ -15,6 +16,9 @@ import {
   parseClientTrackName,
   planClientManifestSync,
   recoveryActionsFor,
+  resolveServerQuotaBytes,
+  serverQuotaPlan,
+  sourceAdapterPlan,
 } from '../../../packages/client/src/lib/music-residency-depth';
 
 describe('client source capability', () => {
@@ -158,5 +162,78 @@ describe('recovery and copy/delete plans', () => {
     expect(deleteCopyPlan({ kind: 'server', copyCount: 1 }).allowed).toBe(false);
     expect(deleteCopyPlan({ kind: 'server', copyCount: 1, confirmed: true }).allowed).toBe(true);
     expect(deleteCopyPlan({ kind: 'client', copyCount: 2 }).allowed).toBe(true);
+  });
+});
+
+describe('server quota resolution and plan', () => {
+  test('smallest configured cap wins and names the limiting layer', () => {
+    expect(resolveServerQuotaBytes({})).toEqual({ quotaBytes: null, limiting: null });
+    expect(
+      resolveServerQuotaBytes({ settingBytes: 500, accountQuotaBytes: 300, hostCapBytes: 900 }),
+    ).toEqual({ quotaBytes: 300, limiting: 'account' });
+    expect(resolveServerQuotaBytes({ settingBytes: 100, hostCapBytes: 900 })).toEqual({
+      quotaBytes: 100,
+      limiting: 'setting',
+    });
+    expect(() => resolveServerQuotaBytes({ settingBytes: 0 })).toThrow('setting quota');
+  });
+
+  test('plan fits, warns near the cap, and refuses over quota by name', () => {
+    const ok = serverQuotaPlan({ usedBytes: 100, incomingBytes: 50, quotaBytes: 1000 });
+    expect(ok.state).toBe('ok');
+    expect(ok.fits).toBe(true);
+    expect(ok.headroomBytes).toBe(850);
+    const warning = serverQuotaPlan({ usedBytes: 900, incomingBytes: 50, quotaBytes: 1000 });
+    expect(warning.state).toBe('warning');
+    expect(warning.percentUsed).toBe(95);
+    const over = serverQuotaPlan({ usedBytes: 900, incomingBytes: 200, quotaBytes: 1000 });
+    expect(over.state).toBe('over');
+    expect(over.fits).toBe(false);
+    expect(over.reasons.join(' ')).toContain('exceeded by 100 bytes');
+    const unlimited = serverQuotaPlan({ usedBytes: 10, quotaBytes: null });
+    expect(unlimited.state).toBe('unlimited');
+    expect(unlimited.percentUsed).toBeNull();
+    expect(() => serverQuotaPlan({ usedBytes: -1, quotaBytes: 10 })).toThrow('usedBytes');
+  });
+});
+
+describe('client storage estimate', () => {
+  test('normalises usage, free space and warning state', () => {
+    const estimate = clientStorageEstimate({ usage: 950, quota: 1000, persisted: true });
+    expect(estimate.state).toBe('warning');
+    expect(estimate.freeBytes).toBe(50);
+    expect(estimate.percentUsed).toBe(95);
+    expect(estimate.persistent).toBe(true);
+    expect(clientStorageEstimate({ usage: 1000, quota: 1000 }).state).toBe('full');
+    expect(clientStorageEstimate({ usage: 10, quota: 1000 }).state).toBe('ok');
+  });
+
+  test('missing figures read unknown, never as free space', () => {
+    for (const input of [null, undefined, {}, { usage: 10 }, { quota: 0, usage: 0 }]) {
+      const estimate = clientStorageEstimate(input);
+      expect(estimate.state).toBe('unknown');
+      expect(estimate.freeBytes).toBeNull();
+    }
+  });
+});
+
+describe('source adapter plan', () => {
+  test('server and client adapters expose their capability steps', () => {
+    const server = sourceAdapterPlan('server');
+    expect(server.executable).toBe(true);
+    expect(server.steps).toContain('scan-catalogue');
+    expect(server.steps).toContain('open-range');
+    expect(server.steps).not.toContain('watch-changes');
+    const client = sourceAdapterPlan('client');
+    expect(client.steps).toContain('watch-changes');
+    expect(client.steps).toContain('relay-with-consent-and-caps');
+  });
+
+  test('youtube names its blocker instead of faking byte access', () => {
+    const youtube = sourceAdapterPlan('youtube');
+    expect(youtube.executable).toBe(false);
+    expect(youtube.steps).toEqual([]);
+    expect(youtube.blockers.join(' ')).toContain('no byte access');
+    expect(sourceAdapterPlan('relay').blockers.join(' ')).toContain('consent');
   });
 });
