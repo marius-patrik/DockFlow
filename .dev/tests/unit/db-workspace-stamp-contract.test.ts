@@ -188,6 +188,7 @@ describe('workspace_id NOT NULL contract (row 21)', () => {
       'pool.query(WORKSPACE_BACKFILL_SQL)',
       'pool.query(WORKSPACE_OWNER_BACKFILL_SQL)',
       'pool.query(WORKSPACE_OWNER_STAMP_SQL)',
+      'pool.query(WORKSPACE_SETTINGS_RLS_SQL)',
       'pool.query(WORKSPACE_STAMP_SQL)',
     ]);
     expect(dbPush.stringLiterals.filter((literal) => literal.includes('has_workspace_id'))).toEqual(
@@ -601,6 +602,7 @@ describe('workspace_id registry classification (row 49)', () => {
       'share_links',
       'workspace_invites',
       'workspace_members',
+      'workspace_settings',
     ];
     // System tables with a nullable workspace_id by design (jobs:
     // system jobs belong to no tenant, FK set-null on erasure;

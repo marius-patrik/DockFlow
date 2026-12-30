@@ -114,6 +114,8 @@ describe('updated_at trigger (database.md §13)', () => {
     // Every registry table gets exactly one trigger across the
     // checked-in migrations: 0011 for the tables that existed then,
     // the creating migration for each table added since.
+    // user_settings is the one rebuild (0053 per-key rows drops and
+    // recreates the table), so its trigger is created twice.
     const allMigrations = readdirSync(migrationsDir)
       .filter((file) => file.endsWith('.sql'))
       .map((file) => readFileSync(path.join(migrationsDir, file), 'utf8'))
@@ -122,7 +124,7 @@ describe('updated_at trigger (database.md §13)', () => {
       const creations = allMigrations.match(
         new RegExp(`CREATE TRIGGER ${table}_set_updated_at`, 'g'),
       );
-      expect(creations?.length, table).toBe(1);
+      expect(creations?.length, table).toBe(table === 'user_settings' ? 2 : 1);
     }
   });
 });
