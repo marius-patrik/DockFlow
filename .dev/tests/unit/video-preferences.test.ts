@@ -197,7 +197,13 @@ describe('video preferences catalogue (§17)', () => {
       'video.snapshotFormat',
     );
     expect(searchVideoPreferences('video.cacheNetworkMs')).toHaveLength(1);
-    expect(searchVideoPreferences('stream output').length).toBeGreaterThan(3);
+    expect(searchVideoPreferences('stream output').map((entry) => entry.key)).toEqual([
+      'video.streamMuxer',
+      'video.streamTtl',
+      'video.sapAnnounce',
+      'video.recordingDirectory',
+      'video.recordingPattern',
+    ]);
     expect(searchVideoPreferences('zzzz')).toEqual([]);
   });
 

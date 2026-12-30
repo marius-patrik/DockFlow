@@ -35,7 +35,24 @@ describe('image filter catalogue (§35)', () => {
 
   test('search by label, id and group', () => {
     expect(searchFilters('oil').map((f) => f.id)).toEqual(['oil-paint']);
-    expect(searchFilters('blur').length).toBeGreaterThanOrEqual(16);
+    expect(searchFilters('blur').map((f) => f.id)).toEqual([
+      'average',
+      'blur',
+      'blur-more',
+      'box-blur',
+      'gaussian-blur',
+      'lens-blur',
+      'motion-blur',
+      'radial-blur',
+      'shape-blur',
+      'smart-blur',
+      'surface-blur',
+      'field-blur',
+      'iris-blur',
+      'tilt-shift',
+      'path-blur',
+      'spin-blur',
+    ]);
     expect(searchFilters('sketch').length).toBe(14);
     expect(searchFilters('').length).toBe(115);
     expect(searchFilters('nonexistent-filter').length).toBe(0);

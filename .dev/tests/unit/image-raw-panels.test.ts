@@ -21,11 +21,26 @@ describe('camera raw panel catalogue (§36)', () => {
     expect(RAW_PANELS.length).toBe(14);
     expect(new Set(RAW_PANELS.map((p) => p.id)).size).toBe(14);
     const summary = rawPanelSummary();
-    expect(summary.controls).toBeGreaterThan(90);
+    expect(summary.controls).toBe(119);
     expect(summary.available + summary.status).toBe(summary.controls);
     expect(summary.status).toBeLessThanOrEqual(6);
+    expect(RAW_PANELS.map((panel) => [panel.id, panel.controls.length])).toEqual([
+      ['edit-profile', 9],
+      ['light', 8],
+      ['colour', 7],
+      ['effects', 11],
+      ['curve', 5],
+      ['colour-mixer', 9],
+      ['colour-grading', 7],
+      ['detail', 9],
+      ['optics', 9],
+      ['geometry', 10],
+      ['calibration', 5],
+      ['masking', 15],
+      ['heal', 5],
+      ['crop-presets', 10],
+    ]);
     for (const panel of RAW_PANELS) {
-      expect(panel.controls.length).toBeGreaterThan(3);
       expect(RAW_PANEL_PROBES[panel.id]).toBeDefined();
     }
     const lensProfilesIds = LENS_PROFILES.map((entry) => entry.id);
