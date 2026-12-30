@@ -56,6 +56,12 @@ label catalogues with geometry. Update Labels engine
 `mailings-labels.ts` (pure): source label propagates to all labels
 with `{{NextRecord}}` markers (idempotent), sheet render advances
 one included recipient per marker, honouring Skip Record If. Server `document.mailings.*`
+label catalogues with geometry. Address Block / Greeting Line format
+options engine `mailings-address-block.ts` (pure): name formats
+(title/first/last orders, none), company toggle, country
+never/always/if-different-from-home, postal-city vs city-state-postal
+city line, greeting formats with invalid-name fallback; defaults
+match the base composition. Server `document.mailings.*`
 (auto-MCP): catalogue, parseRecipients, validate, preview, merge,
 envelope, labels. Return-address default engine
 `packages/client/src/lib/document/mailings-return-address.ts` (pure,
