@@ -6,6 +6,7 @@ import { NODE_TRASH_DEFAULT_RETENTION_DAYS } from './node-trash';
 import { purgeExpiredTrashedNodes } from './purge-expired-trashed-nodes';
 import { registerMediaBlobs } from './register-media-blobs';
 import { runBlobGc } from './run-blob-gc';
+import { sweepStaleMultipartUploads } from './sweep-stale-multipart-uploads';
 import { sweepExpiredIdempotencyKeys } from './sweep-expired-idempotency-keys';
 import { backfillClipboardImages } from './backfill-clipboard-images';
 import { reconcileWorkspaceStorage } from './db/reconcile-workspace-storage';

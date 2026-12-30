@@ -1,5 +1,5 @@
-import type { requireDb } from './require-db';
 import type { DerivativeKind } from './jobs/derivative-plan';
+import type { requireDb } from './require-db';
 
 export type Db = ReturnType<typeof requireDb>;
 
@@ -46,3 +46,42 @@ export interface BlobGcResult {
   deletedBytes: number;
   keptReferenced: number;
 }
+
+/** Default multipart part size; S3 minimum part (except last) is 5 MiB. */
+export const MULTIPART_PART_BYTES = 8 * 1024 * 1024;
+export const MULTIPART_MIN_PART_BYTES = 5 * 1024 * 1024;
+/** Default large-file cap for presigned multipart (env-tunable in router). */
+export const MULTIPART_MAX_BYTES = 2 * 1024 * 1024 * 1024;
+/** Default incomplete-multipart lifetime before the sweep aborts it. */
+export const MULTIPART_ABORT_GRACE_MS = 7 * 24 * 60 * 60 * 1000;
+
+export interface MultipartUploadInput {
+  userId: string;
+  workspaceId: string;
+  nodeId?: string | undefined;
+  name?: string | undefined;
+  versionName?: string | undefined;
+  contentType?: string | null | undefined;
+  /** Client-declared digest; verified server-side at completion. */
+  sha256: string;
+  sizeBytes: number;
+  partSizeBytes?: number | undefined;
+  maxBytes?: number | undefined;
+  quotaBytes?: number | null | undefined;
+  requestId?: string | null | undefined;
+}
+
+export interface MultipartInitiateResult {
+  sha256: string;
+  sizeBytes: number;
+  partSizeBytes: number;
+  /** True when the object already exists: skip transfer, call complete. */
+  deduped: boolean;
+  uploadId: string | null;
+  parts: { partNumber: number; url: string; expiresAt: string }[];
+}
+
+export { abortMultipartBlobUpload } from './abort-multipart-blob-upload';
+export { completeMultipartBlobUpload } from './complete-multipart-blob-upload';
+export { initiateMultipartBlobUpload } from './initiate-multipart-blob-upload';
+export { sweepStaleMultipartUploads } from './sweep-stale-multipart-uploads';
