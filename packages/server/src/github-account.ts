@@ -3,7 +3,7 @@ import {
   isValidEmail,
   parseSshPublicKey,
 } from '@dockflow/client/lib/github-account';
-import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-pat/github-personal-access-tokens-state';
+import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-enterprise';
 import { z } from 'zod';
 import { githubClient, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';
