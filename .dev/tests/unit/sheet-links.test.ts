@@ -172,7 +172,7 @@ describe('sheet symbols', () => {
   test('catalogue search by name, subset, char and code', () => {
     expect(searchSymbols({ query: 'copyright' }).symbols[0]?.char).toBe('©');
     expect(searchSymbols({ query: 'U+00A9' }).symbols[0]?.char).toBe('©');
-    expect(searchSymbols({ subset: 'emoji' }).symbols.length).toBeGreaterThan(10);
+    expect(searchSymbols({ subset: 'emoji' }).symbols.length).toBe(20);
     expect(searchSymbols({ query: '€' }).symbols[0]?.subset).toBe('currency');
     expect(searchSymbols().subsets).toContain('math');
   });

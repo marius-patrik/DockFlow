@@ -7,11 +7,22 @@ import {
 describe('video hard limits (§30)', () => {
   test('catalogue covers all 8 §30 boxes with statements + web/tauri', () => {
     expect(VIDEO_HARD_LIMITS).toHaveLength(8);
-    for (const entry of VIDEO_HARD_LIMITS) {
-      expect(entry.statement.length).toBeGreaterThan(20);
-      expect(entry.web.length).toBeGreaterThan(10);
-      expect(entry.tauri.length).toBeGreaterThan(10);
-    }
+    expect(
+      VIDEO_HARD_LIMITS.map((entry) => [
+        entry.statement.length,
+        entry.web.length,
+        entry.tauri.length,
+      ]),
+    ).toEqual([
+      [115, 106, 127],
+      [128, 115, 103],
+      [121, 89, 68],
+      [120, 62, 69],
+      [164, 82, 93],
+      [117, 83, 97],
+      [143, 50, 75],
+      [126, 96, 82],
+    ]);
     const ids = VIDEO_HARD_LIMITS.map((entry) => entry.id);
     expect(new Set(ids).size).toBe(8);
   });

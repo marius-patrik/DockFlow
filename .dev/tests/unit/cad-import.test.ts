@@ -367,7 +367,7 @@ describe('sketch parsers', () => {
     expect(sketch.declaredUnit).toBe('mm');
     const entities = sketch.layers[0]?.entities ?? [];
     expect(entities.some((entity) => entity.type === 'circle')).toBe(true);
-    expect(entities.length).toBeGreaterThan(20);
+    expect(entities.length).toBe(24);
     // Rect corner (10,10) in SVG becomes y=-10 in CAD orientation.
     expect(
       entities.some((entity) => entity.type === 'line' && entity.x2 === 10 && entity.y2 === -10),

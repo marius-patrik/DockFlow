@@ -117,8 +117,10 @@ describe('document accessibility (§17)', () => {
     }
     expect(report.summary.errors).toBeGreaterThan(0);
     expect(report.summary.score).toBeLessThan(100);
+    expect(report.issues.map((issue) => issue.guidance.length)).toEqual([
+      70, 90, 80, 90, 73, 72, 53, 73, 77, 69, 71, 79, 81, 83, 83, 78, 83,
+    ]);
     for (const issue of report.issues) {
-      expect(issue.guidance.length).toBeGreaterThan(10);
       expect(issue.title.length).toBeGreaterThan(0);
     }
     // Errors sort before warnings before tips.

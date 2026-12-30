@@ -128,7 +128,7 @@ describe('cad sketch planes (slice 26)', () => {
       font: 'stroke',
       align: 'left',
     });
-    expect(straight.length).toBeGreaterThan(4);
+    expect(straight.length).toBe(6);
     const xs = straight.flatMap((e) => (e.type === 'line' ? [e.x1, e.x2] : []));
     expect(Math.min(...xs)).toBeCloseTo(0);
     expect(Math.max(...xs)).toBeGreaterThanOrEqual(9);
@@ -144,7 +144,7 @@ describe('cad sketch planes (slice 26)', () => {
       bold: true,
       italic: true,
     });
-    expect(centred.length).toBeGreaterThan(4);
+    expect(centred.length).toBe(6);
     const cxs = centred.flatMap((e) => (e.type === 'line' ? [e.x1, e.x2] : []));
     expect(Math.min(...cxs)).toBeLessThan(0);
 
@@ -152,7 +152,7 @@ describe('cad sketch planes (slice 26)', () => {
       { id: 't3', text: 'HI', x: 0, y: 0, height: 4, font: 'stroke', align: 'centre' },
       { type: 'circle', cx: 0, cy: 0, r: 30 },
     );
-    expect(onCircle.length).toBeGreaterThan(4);
+    expect(onCircle.length).toBe(6);
     for (const e of onCircle) {
       if (e.type !== 'line') continue;
       // Glyphs sit on/above the path radius, never far inside it.
@@ -169,7 +169,7 @@ describe('cad sketch planes (slice 26)', () => {
         font: 'stroke',
         align: 'left',
       }).length,
-    ).toBeGreaterThan(4);
+    ).toBe(11);
   });
 
   test('project 3D geometry and intersect mesh with the plane', () => {
@@ -203,7 +203,7 @@ describe('cad sketch planes (slice 26)', () => {
       host: { kind: 'planar-face', face: 'top', offset: 5 },
     });
     const section = intersectMeshWithSketch(sectionFrame, positions, indices);
-    expect(section.length).toBeGreaterThanOrEqual(4);
+    expect(section.length).toBe(8);
     for (const e of section) {
       if (e.type !== 'line') continue;
       expect(e.x1).toBeGreaterThanOrEqual(-0.001);

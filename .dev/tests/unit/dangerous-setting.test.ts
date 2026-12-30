@@ -53,8 +53,21 @@ describe('dangerousSettingChange', () => {
       'keychain.autoLockMinutes',
       'keychain.clipboardClearSeconds',
     ]);
+    expect(
+      Object.fromEntries(
+        dangerous.map((f) => [f.key, (f as { danger: SettingDanger }).danger.consequence.length]),
+      ),
+    ).toEqual({
+      'browser.allowLocalNetwork': 126,
+      'clipboard.persist': 142,
+      'database.showInternalTables': 173,
+      'general.confirmCloseDirty': 86,
+      'general.confirmDestructive': 111,
+      'general.notifyError': 93,
+      'keychain.autoLockMinutes': 98,
+      'keychain.clipboardClearSeconds': 108,
+    });
     for (const f of dangerous) {
-      expect((f as { danger: SettingDanger }).danger.consequence.length).toBeGreaterThan(40);
       // The safe default must not itself be the dangerous value, except
       // clipboard.persist which ships on and prompts when re-enabled.
       if (f.key !== 'clipboard.persist')
