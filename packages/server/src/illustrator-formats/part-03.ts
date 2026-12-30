@@ -1,8 +1,6 @@
 /** Part 3 of 3 — split from ../illustrator-formats.ts; entry re-exports all parts. */
-import {
-  gunzipSync,
-  gzipSync,
-} from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
+import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
 import {
   exportDxf,
   exportEps,
@@ -32,26 +30,14 @@ import {
   type PsdLayer,
   type RasterImage,
 } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
-import {
-  exportSvg,
-  importSvg,
-} from '@dockflow/plugin-vector/functions/illustrator/svg';
-import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { exportSvg, importSvg } from '@dockflow/plugin-vector/functions/illustrator/svg';
 import JSZip from 'jszip';
 import sharp from 'sharp';
 import { z } from 'zod';
 import { convertDwgToDxf } from '../dwg-convert';
 import { protectedProcedure } from '../procedure';
-import {
-  documentInput,
-  marksInput,
-  PDF_PRESETS,
-  renderPdf,
-} from './part-01';
-import {
-  importPdf,
-  printSettingsInput,
-} from './part-02';
+import { documentInput, marksInput, PDF_PRESETS, renderPdf } from './part-01';
+import { importPdf, printSettingsInput } from './part-02';
 export const illustratorFormatsProcedures = {
   /** Export PDF with a preset, marks/bleed, XMP (§26). */
   exportPdf: protectedProcedure

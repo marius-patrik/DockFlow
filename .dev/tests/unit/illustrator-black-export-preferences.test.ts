@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { exportEps } from '../../../plugins/vector/functions/illustrator/formats';
 import {
   createDocument,
@@ -14,6 +10,7 @@ import {
   resolveVectorBlackExport,
 } from '../../../plugins/vector/functions/illustrator/resolve-vector-black-export';
 import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
+
 const prefs = (
   appearanceOfBlack: Partial<ReturnType<typeof defaultVectorPreferences>['appearanceOfBlack']>,
 ) => {

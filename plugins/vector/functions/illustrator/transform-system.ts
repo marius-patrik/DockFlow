@@ -34,10 +34,8 @@ import {
   type RepeatCanvasHandle,
   repeatCanvasHandles,
 } from './repeat-canvas-edit';
-import {
-  boundsOf,
-  cloneNodeWithNewIds,
-} from './structure';
+import { boundsOf, cloneNodeWithNewIds } from './structure';
+
 // --- Unit expressions -------------------------------------------------------
 
 const UNIT_POINTS: Record<string, number> = {

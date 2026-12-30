@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   detectFormat,
   formatEntry,
@@ -16,6 +12,7 @@ import {
   encodeTga,
   type RasterImage,
 } from '@dockflow/plugin-vector/functions/illustrator/raster-codecs';
+
 const image: RasterImage = {
   width: 3,
   height: 2,

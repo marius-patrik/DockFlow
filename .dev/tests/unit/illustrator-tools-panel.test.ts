@@ -1,12 +1,9 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   resolveVectorToolsPanel,
   VECTOR_BASIC_TOOL_IDS,
 } from '../../../plugins/vector/functions/illustrator/resolve-vector-tools-panel';
+
 const TOOLS = [
   { id: 'select', label: 'Selection' },
   { id: 'direct', label: 'Direct Selection' },

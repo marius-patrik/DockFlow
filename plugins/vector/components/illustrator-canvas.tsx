@@ -1,16 +1,7 @@
-import {
-  useEffect,
-  useRef,
-} from 'react';
 import { Button } from '@dockflow/lib/components/ui/button';
-import {
-  paintBaseColor,
-  proxyPaint,
-} from '../functions/illustrator/appearance';
-import {
-  allArtboardsBounds,
-  artboardGuides,
-} from '../functions/illustrator/artboard-view';
+import { useEffect, useRef } from 'react';
+import { paintBaseColor, proxyPaint } from '../functions/illustrator/appearance';
+import { allArtboardsBounds, artboardGuides } from '../functions/illustrator/artboard-view';
 import {
   freeTransformHandles,
   smartGuidesComplete,

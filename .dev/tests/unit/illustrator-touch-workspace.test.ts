@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   applyTouchGesture,
   touchGestureEnabled,
@@ -10,6 +6,7 @@ import {
   twoPointerGesture,
 } from '../../../plugins/vector/functions/illustrator/touch-workspace';
 import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
+
 const touchPrefs = () => {
   const prefs = defaultVectorPreferences();
   prefs.userInterface.touchWorkspace = true;

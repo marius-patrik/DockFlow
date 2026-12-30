@@ -1,10 +1,10 @@
-import {
-  useEffect,
-  useState,
-} from 'react';
-import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@dockflow/lib/components/ColorPicker';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { readSyncedSetting } from '@dockflow/lib/profile-sync/read-synced-setting';
+import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/profile-sync/synced-setting-keys';
+import { writeSyncedSetting } from '@dockflow/lib/profile-sync/write-synced-setting';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   altTextAudit,
   announce,
@@ -32,10 +32,7 @@ import {
 } from '../../functions/illustrator/i18n';
 import { illustratorProfileLayerFromSettings } from '../../functions/illustrator/illustrator-profile-layer-from-settings';
 import { mergeIllustratorProfileLayers } from '../../functions/illustrator/merge-illustrator-profile-layers';
-import type {
-  VectorDocument,
-  VectorNode,
-} from '../../functions/illustrator/model';
+import type { VectorDocument, VectorNode } from '../../functions/illustrator/model';
 import { moveIllustratorProfileLayer } from '../../functions/illustrator/move-illustrator-profile-layer';
 import { parseIllustratorProfile } from '../../functions/illustrator/parse-illustrator-profile';
 import {
@@ -72,15 +69,8 @@ import {
   type IllustratorWorkspaceSettings,
   parseIllustratorWorkspaceSettings,
 } from '../../functions/illustrator/workspace-settings';
-import { readSyncedSetting } from '@dockflow/lib/lib/profile-sync/read-synced-setting';
-import { ILLUSTRATOR_WORKSPACE_SETTINGS_KEY } from '@dockflow/lib/lib/profile-sync/synced-setting-keys';
-import { writeSyncedSetting } from '@dockflow/lib/lib/profile-sync/write-synced-setting';
-import {
-  Num,
-  panelHeading,
-  panelSection,
-  Sel,
-} from './panel-controls';
+import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+
 const STORAGE_KEY = VECTOR_WORKSPACE_STORAGE_KEY;
 
 type StoredState = IllustratorWorkspaceSettings;

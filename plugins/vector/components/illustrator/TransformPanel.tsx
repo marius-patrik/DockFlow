@@ -1,8 +1,5 @@
-import {
-  useEffect,
-  useState,
-} from 'react';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { useEffect, useState } from 'react';
 import {
   type AlignBounds,
   type AlignMode,

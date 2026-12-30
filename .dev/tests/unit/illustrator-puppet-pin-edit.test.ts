@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   createDocument,
   type VectorNode,
@@ -16,6 +12,7 @@ import {
   puppetPinHandles,
   resolvePuppetPinClick,
 } from '../../../plugins/vector/functions/illustrator/puppet-pin-edit';
+
 const bounds = { x: 100, y: 50, width: 200, height: 100 };
 const pins: PuppetPin[] = [
   { from: { x: 0.25, y: 0.5 }, to: { x: 0.25, y: 0.5 }, depth: 2 },

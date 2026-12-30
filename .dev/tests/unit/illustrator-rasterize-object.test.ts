@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   createDocument,
   defaultAppearance,
@@ -15,6 +11,7 @@ import {
   RASTERIZE_PRESETS,
   type RasterizeOptions,
 } from '../../../plugins/vector/functions/illustrator/rasterize-object';
+
 const rect = (id: string, x: number, y: number, width: number, height: number): VectorNode => ({
   kind: 'shape',
   id,

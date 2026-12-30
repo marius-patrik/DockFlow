@@ -1,14 +1,12 @@
+import { Button } from '@dockflow/lib/components/ui/button';
 import { cn } from 'cn';
-import {
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
-import {
-  AppearanceStack,
-  GraphicStylesPanel,
-  SwatchesPanel,
-} from './illustrator/AppearancePanel';
+import { useEffect, useRef, useState } from 'react';
+import { allArtboardsBounds, zoomToFit } from '../functions/illustrator/artboard-view';
+import { normalizeDocument, solidPaint, type VectorDocument } from '../functions/illustrator/model';
+import { resolveVectorPanelCollapse } from '../functions/illustrator/resolve-vector-panel-collapse';
+import { zoomToSelection } from '../functions/illustrator/selection-transform';
+import { activeArtboard } from '../functions/illustrator/structure';
+import { AppearanceStack, GraphicStylesPanel, SwatchesPanel } from './illustrator/AppearancePanel';
 import { BrushesPanel } from './illustrator/BrushesPanel';
 import { ColourPanel } from './illustrator/ColourPanel';
 import { DataPanel } from './illustrator/DataPanel';
@@ -27,19 +25,6 @@ import { TransparencyPanel } from './illustrator/TransparencyPanel';
 import { TypePanel } from './illustrator/TypePanel';
 import { ViewPanel } from './illustrator/ViewPanel';
 import { WorkspacePanel } from './illustrator/WorkspacePanel';
-import { Button } from '@dockflow/lib/components/ui/button';
-import {
-  allArtboardsBounds,
-  zoomToFit,
-} from '../functions/illustrator/artboard-view';
-import {
-  normalizeDocument,
-  solidPaint,
-  type VectorDocument,
-} from '../functions/illustrator/model';
-import { resolveVectorPanelCollapse } from '../functions/illustrator/resolve-vector-panel-collapse';
-import { zoomToSelection } from '../functions/illustrator/selection-transform';
-import { activeArtboard } from '../functions/illustrator/structure';
 import type { IllustratorCtx } from './illustrator-toolbar';
 /** Right sidebar: tab strip, active panel and status footer.
  * Split from IllustratorPanel.tsx (ratchet god-file split). */

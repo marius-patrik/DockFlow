@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   normalizeRotationAngle,
   rotateArtboard,
@@ -12,6 +8,7 @@ import {
   nodeBounds,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
+
 const rect = (id: string, x: number, y: number, locked = false): VectorNode =>
   ({
     kind: 'shape',

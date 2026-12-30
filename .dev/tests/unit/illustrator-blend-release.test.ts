@@ -1,21 +1,15 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   blendReleaseAvailability,
   releaseBlend,
 } from '../../../plugins/vector/functions/illustrator/blend-release';
-import {
-  defaultBlend,
-  makeBlend,
-} from '../../../plugins/vector/functions/illustrator/containers';
+import { defaultBlend, makeBlend } from '../../../plugins/vector/functions/illustrator/containers';
 import {
   createDocument,
   type VectorDocument,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
+
 const rect = (id: string, x: number): VectorNode =>
   ({
     kind: 'shape',

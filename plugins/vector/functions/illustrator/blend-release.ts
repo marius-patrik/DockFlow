@@ -22,6 +22,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from './model';
+
 type GroupNode = Extract<VectorNode, { kind: 'group' }>;
 
 export interface BlendReleaseAvailability {

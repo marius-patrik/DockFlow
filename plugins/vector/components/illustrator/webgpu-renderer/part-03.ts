@@ -1,12 +1,6 @@
 /** Part 3 of 3 — split from ../webgpu-renderer.ts; entry re-exports all parts. */
-import {
-  paintBaseColor,
-  paintColorAt,
-} from '../../functions/illustrator/appearance';
-import {
-  type EvaluatedNode,
-  evaluateDocument,
-} from '../../functions/illustrator/evaluate';
+import { paintBaseColor, paintColorAt } from '../../functions/illustrator/appearance';
+import { type EvaluatedNode, evaluateDocument } from '../../functions/illustrator/evaluate';
 import {
   gradientStopColor,
   gradientVector,
@@ -29,15 +23,8 @@ import {
   type VectorBlackDisplay,
 } from '../../functions/illustrator/resolve-vector-black-display';
 import type { ViewTransform } from './part-01';
-import {
-  buildVertexBatches,
-  strokePolygons,
-} from './part-01';
-import {
-  blendState,
-  COMPOSITE,
-  SHADER,
-} from './part-02';
+import { buildVertexBatches, strokePolygons } from './part-01';
+import { blendState, COMPOSITE, SHADER } from './part-02';
 export class IllustratorRenderer {
   private device: GPUDevice | null = null;
   private context: GPUCanvasContext | null = null;

@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   arrangeAvailability,
   arrangeSelection,
@@ -12,6 +8,7 @@ import {
   defaultAppearance,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
+
 const rect = (name: string, locked = false): VectorNode => ({
   kind: 'shape',
   id: `id-${name}`,

@@ -9,11 +9,7 @@
  * Illustrator; exiting restores selection to the envelope group.
  */
 
-import type {
-  EnvelopeSpec,
-  VectorDocument,
-  VectorNode,
-} from './model';
+import type { EnvelopeSpec, VectorDocument, VectorNode } from './model';
 export type EnvelopeEditMode = 'contents' | 'envelope';
 
 export interface EnvelopeEditState {

@@ -13,11 +13,7 @@
  * overlay geometry and forwards pointer positions.
  */
 
-import type {
-  Anchor,
-  BlendSpec,
-  Vec,
-} from './model';
+import type { Anchor, BlendSpec, Vec } from './model';
 export type SpineEditResult = { ok: true; spec: BlendSpec } | { ok: false; reason: string };
 
 const ok = (spec: BlendSpec): SpineEditResult => ({ ok: true, spec });

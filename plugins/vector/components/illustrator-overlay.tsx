@@ -1,16 +1,8 @@
 import { allArtboardsBounds } from '../functions/illustrator/artboard-view';
-import {
-  hoverAnchor,
-  selectionOverlay,
-} from '../functions/illustrator/direct-selection';
+import { hoverAnchor, selectionOverlay } from '../functions/illustrator/direct-selection';
 import { gradientAnnotator } from '../functions/illustrator/gradients';
 import { livePaintHit } from '../functions/illustrator/live-paint';
-import {
-  flattenSubpath,
-  nodeBounds,
-  nodeSubpaths,
-  type Vec,
-} from '../functions/illustrator/model';
+import { flattenSubpath, nodeBounds, nodeSubpaths, type Vec } from '../functions/illustrator/model';
 import {
   ILLUSTRATOR_GRID_MAJOR_STROKE_WIDTH,
   ILLUSTRATOR_GRID_MINOR_STROKE_WIDTH,
@@ -63,10 +55,10 @@ export function IllustratorOverlayExtras({ ctx }: { ctx: IllustratorCtx }) {
             x: v.x * view.scale + view.offsetX,
             y: v.y * view.scale + view.offsetY,
           });
-          const _anchorDisplay = vectorAnchorDisplay(vectorPrefs);
+          const anchorPrefs = vectorAnchorDisplay(vectorPrefs);
           const hover =
-            tool === 'direct' && hoverPoint && anchorDisplay.highlightOnHover
-              ? hoverAnchor(doc, hoverPoint, anchorDisplay.hoverTolerancePx / view.scale)
+            tool === 'direct' && hoverPoint && anchorPrefs.highlightOnHover
+              ? hoverAnchor(doc, hoverPoint, anchorPrefs.hoverTolerancePx / view.scale)
               : null;
           const hoverPoint2 = hover
             ? overlay.anchors.find(

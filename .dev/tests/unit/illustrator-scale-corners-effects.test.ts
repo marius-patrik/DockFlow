@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   createDocument,
   type VectorNode,
@@ -12,6 +8,7 @@ import {
   permuteRadiiForFlip,
   scaleEffectSizes,
 } from '../../../plugins/vector/functions/illustrator/scale-corners-effects';
+
 const rounded = (id: string): VectorNode =>
   ({
     kind: 'shape',

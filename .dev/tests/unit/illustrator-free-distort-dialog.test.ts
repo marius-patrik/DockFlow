@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   defaultFreeDistortCorners,
   freeDistortDialogFields,
@@ -17,6 +13,7 @@ import {
   setFreeDistortCornerPercent,
   validateFreeDistortCorners,
 } from '../../../plugins/vector/functions/illustrator/free-distort-dialog';
+
 describe('free distort dialog engine (PLAN row 40)', () => {
   test('identity corners validate, area 1, no moved corners', () => {
     const state = freeDistortDialogState(identityFreeDistortCorners());

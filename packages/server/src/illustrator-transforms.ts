@@ -93,6 +93,7 @@ import {
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
+
 /** Illustrator slice-26 procedures (parity §14 Transforms), auto-MCP. */
 const documentInput = jsonObjectWithinBytes(16 * 1024 * 1024);
 const doc = (input: { document: unknown }): VectorDocument => normalizeDocument(input.document);

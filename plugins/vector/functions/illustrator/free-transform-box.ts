@@ -17,14 +17,8 @@
  */
 
 import type { Rect } from './artboard-view';
-import type {
-  Vec,
-  VectorDocument,
-} from './model';
-import {
-  applyDialogTransform,
-  type DialogTransform,
-} from './transform-system';
+import type { Vec, VectorDocument } from './model';
+import { applyDialogTransform, type DialogTransform } from './transform-system';
 /** Corner index: 0 TL, 1 TR, 2 BR, 3 BL (same order as distort quads). */
 export type BoxCorner = 0 | 1 | 2 | 3;
 /** Side index: 0 top, 1 right, 2 bottom, 3 left. */

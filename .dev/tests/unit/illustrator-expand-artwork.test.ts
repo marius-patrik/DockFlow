@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { evaluateDocument } from '../../../plugins/vector/functions/illustrator/evaluate';
 import {
   expandArtwork,
@@ -19,6 +15,7 @@ import {
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
 import { defaultPatternPaint } from '../../../plugins/vector/functions/illustrator/patterns';
+
 const patternFill = (id: string, patch: Partial<AppearanceItem> = {}): AppearanceItem => ({
   id,
   kind: 'fill',

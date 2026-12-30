@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   applyExpand,
   expandDialogToggles,
@@ -17,6 +13,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
+
 const rect = (id: string, appearance = defaultAppearance()): VectorNode => ({
   kind: 'path',
   id,

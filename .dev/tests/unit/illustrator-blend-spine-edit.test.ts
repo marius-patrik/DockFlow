@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   convertSpineAnchor,
   deleteSpineAnchor,
@@ -18,6 +14,7 @@ import {
   spineOverlay,
 } from '../../../plugins/vector/functions/illustrator/blend-spine-edit';
 import type { BlendSpec } from '../../../plugins/vector/functions/illustrator/model';
+
 const base: BlendSpec = {
   spacing: 'specified-steps',
   steps: 5,

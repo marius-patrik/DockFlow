@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   FLATTEN_PRESETS,
   planFlattenTransparency,
@@ -16,6 +12,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
+
 const rect = (id: string, patch: Partial<VectorNode> = {}): VectorNode =>
   ({
     kind: 'shape',

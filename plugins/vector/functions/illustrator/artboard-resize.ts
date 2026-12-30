@@ -1,8 +1,5 @@
 import type { Rect } from './artboard-view';
-import type {
-  Vec,
-  VectorDocument,
-} from './model';
+import type { Vec, VectorDocument } from './model';
 /**
  * Artboard resize-handle geometry (parity §2): the eight handles a canvas
  * overlay draws on the active artboard, hit-testing them, and the drag

@@ -1,14 +1,8 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
-import {
-  createDocument,
-  fillItem,
-} from '../../../plugins/vector/functions/illustrator/model';
+import { describe, expect, test } from 'bun:test';
+import { createDocument, fillItem } from '../../../plugins/vector/functions/illustrator/model';
 import { separations } from '../../../plugins/vector/functions/illustrator/prepress';
 import { resolveInkAliases } from '../../../plugins/vector/functions/illustrator/resolve-ink-aliases';
+
 describe('ink aliasing in separations (§8/§21)', () => {
   test('spot-to-spot alias merges plates, case/space-insensitive', () => {
     const result = resolveInkAliases(

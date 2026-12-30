@@ -1,9 +1,5 @@
 /** Part 1 of 3 — split from ../webgpu-renderer.ts; entry re-exports all parts. */
-import {
-  colorToRgba01,
-  paintColorAt,
-  type Rgba01,
-} from '../../functions/illustrator/appearance';
+import { colorToRgba01, paintColorAt, type Rgba01 } from '../../functions/illustrator/appearance';
 import {
   type EvaluatedNode,
   evaluateDocument,
@@ -23,6 +19,7 @@ import {
   type VectorBlackDisplay,
 } from '../../functions/illustrator/resolve-vector-black-display';
 import { dashRuns } from '../../functions/illustrator/stroke-system';
+
 /** Index read with fallback: loop bounds guarantee presence, so this
  * file is clean under noUncheckedIndexedAccess. */
 const at = <T>(values: readonly T[], index: number, fallback: T): T => values[index] ?? fallback;

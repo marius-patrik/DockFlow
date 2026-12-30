@@ -1,7 +1,4 @@
-import type {
-  VectorDocument,
-  VectorNode,
-} from './model';
+import type { VectorDocument, VectorNode } from './model';
 /**
  * Object > Arrange for a multi-object selection (parity §13).
  *

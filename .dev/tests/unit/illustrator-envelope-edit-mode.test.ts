@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { defaultEnvelope } from '../../../plugins/vector/functions/illustrator/containers';
 import {
   editEnvelopeContents,
@@ -16,6 +12,7 @@ import {
   type EnvelopeSpec,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
+
 const rect = (id: string, x = 0): VectorNode =>
   ({
     kind: 'shape',

@@ -14,29 +14,11 @@ import {
   runScript,
 } from '../../functions/illustrator/automation';
 import { formatVectorMeasurement } from '../../functions/illustrator/format-vector-measurement';
-import {
-  newId,
-  nodeBounds,
-  normalizeDocument,
-} from '../../functions/illustrator/model';
-import {
-  attachToPlane,
-  PERSPECTIVE_PRESETS,
-} from '../../functions/illustrator/perspective';
-import {
-  effectivePpi,
-  TRACE_PRESETS,
-} from '../../functions/illustrator/trace';
-import {
-  type DataPanelProps,
-  useDataPanel,
-} from './data-panel-state';
-import {
-  Num,
-  panelHeading,
-  panelSection,
-  Sel,
-} from './panel-controls';
+import { newId, nodeBounds, normalizeDocument } from '../../functions/illustrator/model';
+import { attachToPlane, PERSPECTIVE_PRESETS } from '../../functions/illustrator/perspective';
+import { effectivePpi, TRACE_PRESETS } from '../../functions/illustrator/trace';
+import { type DataPanelProps, useDataPanel } from './data-panel-state';
+import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 import { useVectorPreferences } from './use-vector-preferences';
 /**
  * Trace & Data panel (slice 8, parity §15/§18–§20): placed images +

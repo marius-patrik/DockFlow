@@ -13,10 +13,7 @@
  * selection, out-of-range balance/resolutions) refuse by name instead
  * of silently clamping.
  */
-import type {
-  VectorDocument,
-  VectorNode,
-} from './model';
+import type { VectorDocument, VectorNode } from './model';
 import { flattenerRegions } from './print-system';
 export type FlattenPresetId = 'high' | 'medium' | 'low';
 

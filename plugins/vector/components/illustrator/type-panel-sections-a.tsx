@@ -1,8 +1,6 @@
-import {
-  useEffect,
-  useState,
-} from 'react';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { useEffect, useState } from 'react';
 import {
   type CharacterAttrs,
   newId,
@@ -25,15 +23,7 @@ import {
   redefineCharacterStyle,
   redefineParagraphStyle,
 } from '../../functions/illustrator/type-system';
-import { promptText } from '@dockflow/lib/lib/prompt/prompt-text';
-import {
-  Check,
-  FEATURES,
-  Num,
-  Section,
-  Sel,
-  type TypePanelReadyCtx,
-} from './type-panel-state';
+import { Check, FEATURES, Num, Section, Sel, type TypePanelReadyCtx } from './type-panel-state';
 /** Type object, Character, Paragraph, OpenType and Styles sections.
  * Split from TypePanel.tsx (ratchet god-file split). */
 export function TypePanelSectionsA({ ctx }: { ctx: TypePanelReadyCtx }) {

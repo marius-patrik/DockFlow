@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   blendAnchorHandles,
   resolveBlendToolClick,
@@ -17,6 +13,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
+
 const square = (id: string, x: number, patch: Partial<VectorNode> = {}): VectorNode =>
   ({
     kind: 'path',

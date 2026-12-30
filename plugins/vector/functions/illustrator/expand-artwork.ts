@@ -1,8 +1,5 @@
 import { expandStrokeItem } from './brushes';
-import {
-  expandAppearance,
-  expandSymbolInstance,
-} from './evaluate';
+import { expandAppearance, expandSymbolInstance } from './evaluate';
 import {
   type AppearanceItem,
   newId,
@@ -11,10 +8,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from './model';
-import {
-  expandPattern,
-  patternPlacements,
-} from './patterns';
+import { expandPattern, patternPlacements } from './patterns';
 /**
  * Expand pattern / brush stroke / symbol / live effect to editable
  * paths (parity §6, PLAN row 40): the unified Object > Expand

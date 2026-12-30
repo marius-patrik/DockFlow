@@ -5,10 +5,7 @@ import {
   repeatTransforms,
   spinePointAt,
 } from '../containers';
-import {
-  applyGeometryEffect,
-  subpathsBounds,
-} from '../effects';
+import { applyGeometryEffect, subpathsBounds } from '../effects';
 import {
   type Appearance,
   flattenSubpath,
@@ -21,16 +18,9 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../model';
-import {
-  applyMatrix,
-  rotateMatrix,
-} from '../path-ops';
+import { applyMatrix, rotateMatrix } from '../path-ops';
 import { effectiveLayerState } from '../structure';
-import type {
-  Context,
-  EvaluatedNode,
-  GroupNodeT,
-} from './part-01';
+import type { Context, EvaluatedNode, GroupNodeT } from './part-01';
 import {
   evaluateCompoundShape,
   evaluateLivePaint,

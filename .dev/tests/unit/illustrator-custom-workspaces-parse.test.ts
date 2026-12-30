@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { parseIllustratorCustomWorkspaces } from '../../../packages/client/src/lib/illustrator/parse-illustrator-custom-workspaces';
-import { parseIllustratorShortcuts } from '../../../packages/client/src/lib/illustrator/parse-illustrator-shortcuts';
+import { parseIllustratorCustomWorkspaces } from '../../../plugins/vector/functions/illustrator/parse-illustrator-custom-workspaces';
+import { parseIllustratorShortcuts } from '../../../plugins/vector/functions/illustrator/parse-illustrator-shortcuts';
 
 describe('parseIllustratorShortcuts', () => {
   test('keeps only string values under non-empty command keys', () => {

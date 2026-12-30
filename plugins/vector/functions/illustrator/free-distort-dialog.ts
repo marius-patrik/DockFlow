@@ -14,10 +14,7 @@
  * such so the dialog can warn without blocking.
  */
 
-import type {
-  LiveEffect,
-  Vec,
-} from './model';
+import type { LiveEffect, Vec } from './model';
 export type FreeDistortCornerId = 'top-left' | 'top-right' | 'bottom-right' | 'bottom-left';
 export type FreeDistortCorners = [Vec, Vec, Vec, Vec];
 

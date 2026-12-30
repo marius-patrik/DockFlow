@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   applyFreeTransformBoxDrag,
   classifyFreeTransformPoint,
@@ -13,6 +9,7 @@ import {
   nodeBounds,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
+
 const bounds = { x: 100, y: 100, width: 200, height: 100 };
 
 const rect = (id: string): VectorNode =>

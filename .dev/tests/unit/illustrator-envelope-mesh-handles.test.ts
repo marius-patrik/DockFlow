@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   dragEnvelopeMeshHandle,
   envelopeMeshHandleAt,
@@ -12,6 +8,7 @@ import {
   resizeEnvelopeMesh,
 } from '../../../plugins/vector/functions/illustrator/envelope-mesh-handles';
 import type { EnvelopeSpec } from '../../../plugins/vector/functions/illustrator/model';
+
 const bounds = { x: 100, y: 50, width: 200, height: 100 };
 
 const mesh = (patch: Partial<EnvelopeSpec> = {}): EnvelopeSpec => ({

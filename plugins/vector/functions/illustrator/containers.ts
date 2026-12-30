@@ -1,12 +1,5 @@
-import {
-  colorToRgba01,
-  paintBaseColor,
-  rgba01ToHex,
-} from './appearance';
-import {
-  type EffectBounds,
-  subpathsBounds,
-} from './effects';
+import { colorToRgba01, paintBaseColor, rgba01ToHex } from './appearance';
+import { type EffectBounds, subpathsBounds } from './effects';
 import {
   type Appearance,
   type BlendSpec,

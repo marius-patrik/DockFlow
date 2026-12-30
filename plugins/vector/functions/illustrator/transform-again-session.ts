@@ -24,10 +24,7 @@ import {
   type TransformAgainResult,
   transformAgain,
 } from './transform-again';
-import type {
-  DialogTransform,
-  DialogTransformOptions,
-} from './transform-system';
+import type { DialogTransform, DialogTransformOptions } from './transform-system';
 export interface TransformAgainSession {
   last: LastTransform | null;
   /** Successful repeats since the current recording was made. */

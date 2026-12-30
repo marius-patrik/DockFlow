@@ -23,6 +23,7 @@ import { resolveInkAliases } from '@dockflow/plugin-vector/functions/illustrator
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
+
 /** Illustrator slice-35 procedures (parity §21 Print & Prepress depth),
  * auto-MCP. Pure computation over supplied JSON; no host/DB access. */
 const documentInput = jsonObjectWithinBytes(4 * 1024 * 1024);

@@ -1,13 +1,10 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { vectorClipboardPlan } from '../../../plugins/vector/functions/illustrator/vector-clipboard-plan';
 import {
   defaultVectorPreferences,
   type VectorPreferences,
 } from '../../../plugins/vector/functions/illustrator/workspace';
+
 const withFileHandling = (patch: Partial<VectorPreferences['fileHandling']>): VectorPreferences => {
   const prefs = defaultVectorPreferences();
   return { ...prefs, fileHandling: { ...prefs.fileHandling, ...patch } };

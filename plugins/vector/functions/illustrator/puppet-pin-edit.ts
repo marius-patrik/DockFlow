@@ -19,15 +19,9 @@
 
 import type { Rect } from './artboard-view';
 import { defaultEffect } from './effect-catalog';
-import {
-  nodeBounds,
-  type Vec,
-  type VectorDocument,
-} from './model';
-import {
-  type PuppetPin,
-  puppetPinOrder,
-} from './transform-system';
+import { nodeBounds, type Vec, type VectorDocument } from './model';
+import { type PuppetPin, puppetPinOrder } from './transform-system';
+
 export type { PuppetPin };
 
 /** Sanity cap so a runaway click stream cannot grow pins unbounded. */

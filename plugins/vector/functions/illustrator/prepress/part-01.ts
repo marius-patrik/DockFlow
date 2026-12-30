@@ -9,11 +9,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../model';
-import {
-  type InkAlias,
-  type InkAliasIssue,
-  resolveInkAliases,
-} from '../resolve-ink-aliases';
+import { type InkAlias, type InkAliasIssue, resolveInkAliases } from '../resolve-ink-aliases';
 export type VectorFormat =
   'ai' | 'pdf' | 'eps' | 'svg' | 'svgz' | 'dxf' | 'dwg' | 'png' | 'jpeg' | 'unknown';
 

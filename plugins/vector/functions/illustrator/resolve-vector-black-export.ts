@@ -1,7 +1,4 @@
-import {
-  type Cmyk,
-  hexToCmyk,
-} from './colour';
+import { type Cmyk, hexToCmyk } from './colour';
 import type { VectorPreferences } from './workspace';
 /**
  * Appearance of Black preference, export half (parity §23). The

@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   createDocument,
   nodeBounds,
@@ -13,6 +9,7 @@ import {
   previewTransformDialog,
   resolveTransformDialogFields,
 } from '../../../plugins/vector/functions/illustrator/transform-dialog-fields';
+
 const rect = (id: string, x: number, y: number, locked = false): VectorNode =>
   ({
     kind: 'shape',

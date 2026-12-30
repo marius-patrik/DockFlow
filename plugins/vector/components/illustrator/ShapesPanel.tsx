@@ -1,9 +1,5 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
 import { Button } from '@dockflow/lib/components/ui/button';
+import { useEffect, useRef, useState } from 'react';
 import { formatVectorMeasurement } from '../../functions/illustrator/format-vector-measurement';
 import {
   type CornerType,
@@ -29,12 +25,8 @@ import {
   shapeSvgElement,
   updateLiveShape,
 } from '../../functions/illustrator/shapes';
-import {
-  Num,
-  panelHeading,
-  panelSection,
-  Sel,
-} from './panel-controls';
+import { Num, panelHeading, panelSection, Sel } from './panel-controls';
+
 const KINDS: [PrimitiveKind, string][] = [
   ['rectangle', 'Rectangle (M)'],
   ['rounded-rectangle', 'Rounded Rectangle'],

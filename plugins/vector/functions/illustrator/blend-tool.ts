@@ -11,10 +11,7 @@
  * Pure, shared client/server; canvas hit-testing supplies the clicks.
  */
 
-import {
-  defaultBlend,
-  makeBlend,
-} from './containers';
+import { defaultBlend, makeBlend } from './containers';
 import {
   type BlendSpec,
   nodeSubpaths,

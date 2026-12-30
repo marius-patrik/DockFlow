@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   createDocument,
   nodeBounds,
@@ -14,6 +10,7 @@ import {
   resolveTransformToolClick,
   resolveTransformToolDrag,
 } from '../../../plugins/vector/functions/illustrator/transform-tool-drag';
+
 const rect = (id: string, x: number, y: number): VectorNode =>
   ({
     kind: 'shape',

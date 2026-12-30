@@ -1,7 +1,4 @@
-import {
-  useEffect,
-  useState,
-} from 'react';
+import { useEffect, useState } from 'react';
 import {
   loadVectorPreferences,
   VECTOR_PREFERENCES_EVENT,

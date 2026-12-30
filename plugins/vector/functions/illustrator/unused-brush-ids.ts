@@ -1,8 +1,4 @@
-import type {
-  Appearance,
-  VectorDocument,
-  VectorNode,
-} from './model';
+import type { Appearance, VectorDocument, VectorNode } from './model';
 /**
  * Brushes-panel "Select All Unused" (parity §11): ids of brush
  * definitions no artwork references, in panel (document) order.

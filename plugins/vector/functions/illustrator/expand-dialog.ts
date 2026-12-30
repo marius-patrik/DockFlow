@@ -1,7 +1,4 @@
-import {
-  createGradientMesh,
-  expandMesh,
-} from './gradients';
+import { createGradientMesh, expandMesh } from './gradients';
 import {
   type AppearanceItem,
   newId,

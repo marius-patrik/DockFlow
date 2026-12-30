@@ -11,17 +11,10 @@
  * shared client/server; dialog rendering consumes these results.
  */
 
-import {
-  blendStepCount,
-  MAX_BLEND_STEPS,
-} from './containers';
-import {
-  type BlendSpec,
-  nodeBounds,
-  type VectorDocument,
-  type VectorNode,
-} from './model';
+import { blendStepCount, MAX_BLEND_STEPS } from './containers';
+import { type BlendSpec, nodeBounds, type VectorDocument, type VectorNode } from './model';
 import { parseUnitExpression } from './transform-system';
+
 export { MAX_BLEND_STEPS };
 export const MAX_BLEND_DISTANCE = 1_000_000;
 

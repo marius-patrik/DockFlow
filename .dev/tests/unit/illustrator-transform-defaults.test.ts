@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   createDocument,
   type VectorNode,
@@ -13,6 +9,7 @@ import {
   defaultVectorPreferences,
   type VectorPreferences,
 } from '../../../plugins/vector/functions/illustrator/workspace';
+
 const prefsWith = (general: Partial<VectorPreferences['general']>): VectorPreferences => {
   const prefs = defaultVectorPreferences();
   return { ...prefs, general: { ...prefs.general, ...general } };

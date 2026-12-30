@@ -1,30 +1,20 @@
-import { getVectorHost } from './vector-host/get-vector-host';
-import i18n from '@dockflow/lib/i18n';
-import { removeScopedMirror } from '@dockflow/lib/lib/account-mirror/remove-scoped-mirror';
-import { writeScopedMirror } from '@dockflow/lib/lib/account-mirror/write-scoped-mirror';
-import { fireAndForget } from '@dockflow/lib/lib/caught-error/fire-and-forget';
-import { requestConfirm } from '@dockflow/lib/lib/confirm/request-confirm';
-import {
-  proxyPaint,
-  setProxyPaint,
-} from '../functions/illustrator/appearance';
+import { removeScopedMirror } from '@dockflow/lib/account-mirror/remove-scoped-mirror';
+import { writeScopedMirror } from '@dockflow/lib/account-mirror/write-scoped-mirror';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { requestConfirm } from '@dockflow/lib/confirm/request-confirm';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
+import { proxyPaint, setProxyPaint } from '../functions/illustrator/appearance';
 import {
   closeDecision,
   type DocumentSession,
   planSave,
   type SaveOptions,
 } from '../functions/illustrator/lifecycle';
-import {
-  normalizeDocument,
-  type VectorDocument,
-} from '../functions/illustrator/model';
-import {
-  loadVectorPreferences,
-  pushVectorHistory,
-} from '../functions/illustrator/preferences';
+import { normalizeDocument, type VectorDocument } from '../functions/illustrator/model';
+import { loadVectorPreferences, pushVectorHistory } from '../functions/illustrator/preferences';
 import { resolveVectorBlackExport } from '../functions/illustrator/resolve-vector-black-export';
-import { promptText } from '@dockflow/lib/lib/prompt/prompt-text';
 import type { useIllustratorPointerUp } from './illustrator-pointer-up';
+import { getVectorHost } from './vector-host/get-vector-host';
 /** Save/open/export/import, recolor, undo/redo and type server operations.
  * Split from IllustratorPanel.tsx (ratchet god-file split); behaviour
  * is unchanged, stages chain via ReturnType. */

@@ -19,11 +19,7 @@
  * transform copies and its percent scale) never scale.
  */
 
-import type {
-  LiveEffect,
-  VectorDocument,
-  VectorNode,
-} from './model';
+import type { LiveEffect, VectorDocument, VectorNode } from './model';
 import {
   applyDialogTransform,
   type DialogTransform,

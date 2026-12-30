@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   formatVectorMeasurement,
   vectorRulerUnit,
@@ -11,6 +7,7 @@ import {
   defaultVectorPreferences,
   type VectorPreferences,
 } from '../../../plugins/vector/functions/illustrator/workspace';
+
 function prefs(patch: Partial<VectorPreferences['units']>): VectorPreferences {
   const base = defaultVectorPreferences();
   return { ...base, units: { ...base.units, ...patch } };

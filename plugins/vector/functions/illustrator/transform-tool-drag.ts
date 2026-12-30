@@ -13,15 +13,8 @@
  */
 
 import type { Rect } from './artboard-view';
-import type {
-  Vec,
-  VectorDocument,
-} from './model';
-import {
-  applyDialogTransform,
-  type DialogTransform,
-  freeDistort,
-} from './transform-system';
+import type { Vec, VectorDocument } from './model';
+import { applyDialogTransform, type DialogTransform, freeDistort } from './transform-system';
 export type TransformTool = 'rotate' | 'reflect' | 'scale' | 'shear' | 'free-transform';
 
 export interface TransformToolModifiers {

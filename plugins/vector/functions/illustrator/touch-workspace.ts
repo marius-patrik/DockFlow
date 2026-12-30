@@ -1,9 +1,5 @@
 import type { Vec } from './model';
-import {
-  panView,
-  type ViewState,
-  zoomAtPoint,
-} from './view-system';
+import { panView, type ViewState, zoomAtPoint } from './view-system';
 import type { VectorPreferences } from './workspace';
 /**
  * Touch workspace (parity §23, User Interface preference

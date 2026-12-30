@@ -17,11 +17,7 @@
  */
 
 import type { Rect } from './artboard-view';
-import {
-  nodeBounds,
-  type Vec,
-  type VectorDocument,
-} from './model';
+import { nodeBounds, type Vec, type VectorDocument } from './model';
 import { boundsOf } from './structure';
 import {
   applyDialogTransform,

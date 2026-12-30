@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   createDocument,
   nodeBounds,
@@ -17,6 +13,7 @@ import {
   scaleDrag,
   shearDrag,
 } from '../../../plugins/vector/functions/illustrator/transform-tool-gesture';
+
 const bounds = { x: 100, y: 100, width: 200, height: 100 };
 
 const rect = (id: string, x: number, y: number): VectorNode =>

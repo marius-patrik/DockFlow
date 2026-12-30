@@ -1,13 +1,10 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { resolveVectorPanelCollapse } from '../../../plugins/vector/functions/illustrator/resolve-vector-panel-collapse';
 import {
   defaultVectorPreferences,
   type VectorPreferences,
 } from '../../../plugins/vector/functions/illustrator/workspace';
+
 const prefsWith = (autoCollapsePanels: boolean): VectorPreferences => {
   const prefs = defaultVectorPreferences();
   return { ...prefs, userInterface: { ...prefs.userInterface, autoCollapsePanels } };

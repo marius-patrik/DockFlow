@@ -1,16 +1,9 @@
 import { Tip } from '@dockflow/lib/components/Tip';
 import { Button } from '@dockflow/lib/components/ui/button';
-import {
-  paintBaseColor,
-  proxyPaint,
-  setProxyPaint,
-} from '../functions/illustrator/appearance';
+import { paintBaseColor, proxyPaint, setProxyPaint } from '../functions/illustrator/appearance';
 import { makeClippingMask } from '../functions/illustrator/masks';
 import { defaultAppearance } from '../functions/illustrator/model';
-import {
-  transformNode,
-  translateMatrix,
-} from '../functions/illustrator/path-ops';
+import { transformNode, translateMatrix } from '../functions/illustrator/path-ops';
 import { nudgeDistance } from '../functions/illustrator/preferences';
 import { resolveVectorToolTip } from '../functions/illustrator/resolve-vector-tool-tip';
 import {
@@ -25,10 +18,7 @@ import {
 } from '../functions/illustrator/selection';
 import { applyTransformSpec } from '../functions/illustrator/selection-transform';
 import { arrowAdjustShape } from '../functions/illustrator/shapes';
-import {
-  groupNodes,
-  ungroupNode,
-} from '../functions/illustrator/structure';
+import { groupNodes, ungroupNode } from '../functions/illustrator/structure';
 import { touchWorkspaceMetrics } from '../functions/illustrator/touch-workspace';
 import { IllustratorCanvas } from './illustrator-canvas';
 import { IllustratorSidebar } from './illustrator-sidebar';

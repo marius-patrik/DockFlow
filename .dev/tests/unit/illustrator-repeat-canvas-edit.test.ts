@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   defaultRepeat,
   repeatTransforms,
@@ -21,6 +17,7 @@ import {
   repeatOverlay,
   validateRepeatSpec,
 } from '../../../plugins/vector/functions/illustrator/repeat-canvas-edit';
+
 const bounds = { x: 0, y: 0, width: 100, height: 50 };
 const centre = { x: 50, y: 25 };
 const radial: RepeatSpec = { ...defaultRepeat('radial'), count: 8, radius: 80, angle: 360 };

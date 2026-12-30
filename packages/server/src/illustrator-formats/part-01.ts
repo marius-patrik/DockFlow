@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { paintBaseColor } from '@dockflow/plugin-vector/functions/illustrator/appearance';
 import { evaluateDocument } from '@dockflow/plugin-vector/functions/illustrator/evaluate';
 import {
@@ -20,7 +21,6 @@ import {
   cmykForVectorExport,
   type VectorBlackExport,
 } from '@dockflow/plugin-vector/functions/illustrator/resolve-vector-black-export';
-import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   appendBezierCurve,
   closePath,

@@ -1,14 +1,12 @@
-import { fireAndForget } from '@dockflow/lib/lib/caught-error/fire-and-forget';
+import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
+import { promptText } from '@dockflow/lib/prompt/prompt-text';
 import {
   cloneAppearance,
   paintBaseColor,
   proxyPaint,
   setProxyPaint,
 } from '../functions/illustrator/appearance';
-import {
-  defaultBlend,
-  makeBlend,
-} from '../functions/illustrator/containers';
+import { defaultBlend, makeBlend } from '../functions/illustrator/containers';
 import {
   boundingBoxHit,
   directHitTest,
@@ -50,13 +48,9 @@ import {
   magicWand,
   pasteClipboard,
 } from '../functions/illustrator/selection';
-import {
-  hitShapeWidget,
-  type ShapeWidget,
-} from '../functions/illustrator/shape-widgets';
+import { hitShapeWidget, type ShapeWidget } from '../functions/illustrator/shape-widgets';
 import { duplicateArtboard } from '../functions/illustrator/structure';
 import { applySymbolismTool } from '../functions/illustrator/symbols';
-import { promptText } from '@dockflow/lib/lib/prompt/prompt-text';
 import type { useIllustratorFinish } from './illustrator-finish';
 import { hitNode } from './illustrator-state';
 /** Canvas pointer-down tool dispatch.

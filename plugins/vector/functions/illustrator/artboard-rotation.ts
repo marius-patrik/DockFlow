@@ -8,14 +8,8 @@
  * Pure, shared client/server.
  */
 
-import {
-  nodeBounds,
-  type VectorDocument,
-} from './model';
-import {
-  rotateMatrix,
-  transformNode,
-} from './path-ops';
+import { nodeBounds, type VectorDocument } from './model';
+import { rotateMatrix, transformNode } from './path-ops';
 export type ArtboardRotationRefusal = 'artboard-not-found' | 'invalid-angle' | 'zero-rotation';
 
 export interface ArtboardRotationResult {

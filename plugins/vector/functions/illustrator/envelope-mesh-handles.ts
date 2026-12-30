@@ -11,10 +11,7 @@
  */
 
 import type { Rect } from './artboard-view';
-import type {
-  EnvelopeSpec,
-  Vec,
-} from './model';
+import type { EnvelopeSpec, Vec } from './model';
 export interface EnvelopeMeshHandle {
   index: number;
   row: number;

@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { stylusNibFactor } from '../../../plugins/vector/functions/illustrator/drawing';
 import {
   applyPressureCurve,
@@ -13,6 +9,7 @@ import {
   smoothStylusSamples,
   tiltFromAltitudeAzimuth,
 } from '../../../plugins/vector/functions/illustrator/stylus-input';
+
 const pen = (extra: Record<string, unknown> = {}) => ({ pointerType: 'pen', ...extra });
 
 describe('stylus preferences (§23)', () => {

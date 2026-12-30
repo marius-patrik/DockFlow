@@ -13,14 +13,8 @@ import {
   type VectorDocument,
   type VectorNode,
 } from './model';
-import {
-  type PrintSettings,
-  printerMarks,
-} from './prepress';
-import {
-  cmykForVectorExport,
-  type VectorBlackExport,
-} from './resolve-vector-black-export';
+import { type PrintSettings, printerMarks } from './prepress';
+import { cmykForVectorExport, type VectorBlackExport } from './resolve-vector-black-export';
 /** EPS + DXF codecs (slice 7, parity §26). Pure string transforms over
  * the evaluated artwork, so EPS/DXF export matches the renderer, SVG
  * and PDF output. Import returns an itemised conversion report —

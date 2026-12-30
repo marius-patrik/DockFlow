@@ -1,10 +1,7 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { vectorCornerRadius } from '../../../plugins/vector/functions/illustrator/preferences';
 import { defaultVectorPreferences } from '../../../plugins/vector/functions/illustrator/workspace';
+
 describe('vector corner-radius preference', () => {
   test('catalogue default keeps the stock new-shape radius', () => {
     const prefs = defaultVectorPreferences();

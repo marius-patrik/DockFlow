@@ -11,11 +11,7 @@
  * ranges match that procedure: delta ±10000, miter limit 1..100.
  */
 
-import {
-  flattenSubpath,
-  type Subpath,
-  type Vec,
-} from './model';
+import { flattenSubpath, type Subpath, type Vec } from './model';
 import { parseUnitExpression } from './transform-system';
 export type OffsetJoin = 'miter' | 'round' | 'bevel';
 

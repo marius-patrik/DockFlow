@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   applyBlendOptions,
   MAX_BLEND_STEPS,
@@ -23,6 +19,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
+
 const rect = (id: string, x: number, color = '#000000'): VectorNode => ({
   kind: 'shape',
   id,

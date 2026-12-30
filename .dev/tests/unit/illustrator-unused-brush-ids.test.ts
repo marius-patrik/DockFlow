@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import { deleteUnusedBrushes } from '../../../plugins/vector/functions/illustrator/brushes';
 import {
   type Appearance,
@@ -14,6 +10,7 @@ import {
   type VectorNode,
 } from '../../../plugins/vector/functions/illustrator/model';
 import { unusedBrushIds } from '../../../plugins/vector/functions/illustrator/unused-brush-ids';
+
 const brushAppearance = (brushId: string): Appearance => ({
   items: [{ ...strokeItem(solidPaint('#1c1c1e'), 2), brushId }],
   opacity: 1,

@@ -1,12 +1,5 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
-import type {
-  Subpath,
-  Vec,
-} from '../../../plugins/vector/functions/illustrator/model';
+import { describe, expect, test } from 'bun:test';
+import type { Subpath, Vec } from '../../../plugins/vector/functions/illustrator/model';
 import {
   defaultOffsetPathOptions,
   describeOffsetPath,
@@ -18,6 +11,7 @@ import {
   offsetPolygon,
   parseOffsetPathFields,
 } from '../../../plugins/vector/functions/illustrator/offset-path';
+
 const square: Vec[] = [
   { x: 0, y: 0 },
   { x: 100, y: 0 },

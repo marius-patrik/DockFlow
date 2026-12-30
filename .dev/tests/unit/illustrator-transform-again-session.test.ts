@@ -1,8 +1,4 @@
-import {
-  describe,
-  expect,
-  test,
-} from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 import {
   createDocument,
   nodeBounds,
@@ -17,6 +13,7 @@ import {
   switchTransformAgainDocument,
   transformAgainMenuState,
 } from '../../../plugins/vector/functions/illustrator/transform-again-session';
+
 const rect = (id: string, x: number, y: number): VectorNode =>
   ({
     kind: 'shape',

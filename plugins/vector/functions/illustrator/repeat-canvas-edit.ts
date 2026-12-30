@@ -20,10 +20,7 @@
  */
 
 import type { Rect } from './artboard-view';
-import type {
-  RepeatSpec,
-  Vec,
-} from './model';
+import type { RepeatSpec, Vec } from './model';
 export type RepeatHandleRole =
   'count' | 'radius' | 'angle' | 'rows' | 'columns' | 'spacing-x' | 'spacing-y' | 'axis' | 'offset';
 

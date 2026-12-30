@@ -20,6 +20,7 @@ import {
 import { z } from 'zod';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { protectedProcedure } from './procedure';
+
 /** Illustrator slice-29 procedures (parity §23 Preferences), auto-MCP. */
 const preferencesInput = jsonObjectWithinBytes(256 * 1024);
 

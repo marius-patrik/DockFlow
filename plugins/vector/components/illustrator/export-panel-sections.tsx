@@ -3,16 +3,8 @@ import { Button } from '@dockflow/lib/components/ui/button';
 import type { VectorDocument } from '../../functions/illustrator/model';
 import { loadVectorPreferences } from '../../functions/illustrator/preferences';
 import { vectorClipboardPlan } from '../../functions/illustrator/vector-clipboard-plan';
-import {
-  downloadBase64,
-  type ExportPanelCtx,
-} from './export-panel-state';
-import {
-  Num,
-  panelHeading,
-  panelSection,
-  Sel,
-} from './panel-controls';
+import { downloadBase64, type ExportPanelCtx } from './export-panel-state';
+import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 /** Export panel middle sections. Split from ExportPanel.tsx (ratchet
  * god-file split). */
 export function ExportPanelSections({ ctx }: { ctx: ExportPanelCtx }) {

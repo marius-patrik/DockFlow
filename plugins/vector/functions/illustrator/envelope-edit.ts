@@ -10,11 +10,7 @@
 
 import type { Rect } from './artboard-view';
 import { envelopeMeshGrid } from './containers';
-import type {
-  EnvelopeSpec,
-  Vec,
-  VectorDocument,
-} from './model';
+import type { EnvelopeSpec, Vec, VectorDocument } from './model';
 export type EnvelopeEditTarget = 'contents' | 'envelope';
 
 export interface EnvelopeHandle {
