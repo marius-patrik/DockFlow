@@ -24,6 +24,12 @@ function check(name: string, condition: boolean, detail = '') {
   if (!condition) failures += 1;
 }
 
+// The smoke creates its own account; on a shared smoke database the
+// bootstrap guard has already closed sign-up behind earlier smokes'
+// accounts, so this process opts into open sign-up explicitly.
+// Config resolves lazily on first getAuth(), after this assignment.
+process.env.DOCKFLOW_SIGNUP = 'open';
+
 if (!process.env.DATABASE_URL) {
   console.error('FAIL  DATABASE_URL is required for the OAuth grants suite');
   process.exit(1);
@@ -47,7 +53,12 @@ try {
     body: { name: 'OAuth Smoke', email, password },
     asResponse: true,
   });
-  check('sign-up creates the account', signUp.ok, `status ${signUp.status}`);
+  check(
+    'sign-up creates the account',
+    signUp.ok,
+    signUp.ok ? `status ${signUp.status}` : `status ${signUp.status}: ${await signUp.text()}`,
+  );
+  if (!signUp.ok) throw new Error(`sign-up failed with status ${signUp.status}`);
   const cookie = (signUp.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
   const [row] = await db.select().from(user).where(eq(user.email, email)).limit(1);
   userId = row?.id ?? '';

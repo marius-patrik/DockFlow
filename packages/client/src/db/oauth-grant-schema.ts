@@ -111,6 +111,10 @@ export const oauthRefreshTokens = pgTable(
     grantId: uuid('grant_id')
       .notNull()
       .references(() => oauthGrants.id, { onDelete: 'cascade' }),
+    /** Denormalised from the grant: the shard/RLS key (database.md §19). */
+    workspaceId: uuid('workspace_id')
+      .notNull()
+      .references(() => workspaces.id, { onDelete: 'cascade' }),
     /** SHA-256 hex of the refresh token; never the token itself. */
     tokenHash: text('token_hash').notNull(),
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
@@ -122,6 +126,7 @@ export const oauthRefreshTokens = pgTable(
   (table) => [
     uniqueIndex('oauth_refresh_hash_idx').on(table.tokenHash),
     index('oauth_refresh_grant_idx').on(table.grantId, table.createdAt),
+    index('oauth_refresh_workspace_idx').on(table.workspaceId),
     check('oauth_refresh_hash_sha256', sql`${table.tokenHash} ~ '^[0-9a-f]{64}$'`),
     check('oauth_refresh_expiry', sql`${table.expiresAt} > ${table.createdAt}`),
   ],

@@ -335,6 +335,7 @@ async function issueTokens(
   const refreshSecret = `${REFRESH_PREFIX}${randomBytes(32).toString('base64url')}`;
   await tx.insert(oauthRefreshTokens).values({
     grantId: grant.id,
+    workspaceId: grant.workspaceId,
     tokenHash: sha256(refreshSecret),
     expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
   });

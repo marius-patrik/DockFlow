@@ -82,10 +82,14 @@ export const LEGACY_SERIAL_TABLES: readonly string[] = [
  * ownership is enforced through the referencing rows. `blobs` is
  * content-addressed (DB-8) — identical bytes are one object whoever
  * uploaded them; `file_versions`/`media_derivatives` carry the
- * workspace scoping. Entries need the same justification; this is
+ * workspace scoping. `oauth_clients` is the dynamic-registration
+ * registry of public clients (database.md §22): a client exists
+ * before any grant and is shared across workspaces; the tenant
+ * rows are the grants/codes/refresh tokens referencing it.
+ * Entries need the same justification; this is
  * not a way to skip scoping on tenant data.
  */
-export const GLOBAL_TABLES: readonly string[] = ['blobs'];
+export const GLOBAL_TABLES: readonly string[] = ['blobs', 'oauth_clients'];
 
 /** Tables global by design or the shard root: no workspace_id. */
 export const NON_WORKSPACE_EXEMPT_TABLES: readonly string[] = [...GLOBAL_TABLES, 'workspaces'];

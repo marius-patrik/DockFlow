@@ -1,7 +1,7 @@
 /**
  * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
  * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
- * schema (75 tables incl. Better Auth, 46 carrying `workspace_id`):
+ * schema (79 tables incl. Better Auth, 49 carrying `workspace_id`):
  * every unique index/constraint, every owner/composite primary key and
  * every foreign key whose parent carries `workspace_id` is classified
  * exactly once here, gate-tested in
@@ -455,6 +455,20 @@ export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
     table: 'video_playlists',
     name: 'video_playlists_uuid_id_idx',
     columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'oauth_authorization_codes',
+    name: 'oauth_codes_hash_idx',
+    columns: ['code_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'oauth_refresh_tokens',
+    name: 'oauth_refresh_hash_idx',
+    columns: ['token_hash'],
     disposition: 'global-identity',
     reason: GLOBAL,
   },
@@ -915,6 +929,26 @@ export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
     currentFkName: 'share_links_node_id_nodes_id_fk',
     onDelete: 'cascade',
     reason: READY,
+  },
+  // --- composite-ready: OAuth grants, migrations 0053+0054 (2) ---
+  {
+    child: 'oauth_refresh_tokens',
+    column: 'grant_id',
+    parent: 'oauth_grants',
+    disposition: 'composite-ready',
+    currentFkName: 'oauth_refresh_tokens_grant_id_oauth_grants_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'mcp_tokens',
+    column: 'oauth_grant_id',
+    parent: 'oauth_grants',
+    disposition: 'composite-ready-system-nullable',
+    currentFkName: 'mcp_tokens_oauth_grant_id_oauth_grants_id_fk',
+    onDelete: 'cascade',
+    reason:
+      'workspace binding is optional on mcp_tokens (null = account-wide token, oauth_grant_id null with it); MATCH SIMPLE composite FK plus retained single-column grant FK, OAuth-minted tokens always carry the grant workspace',
   },
   // --- blocked-child-no-workspace: outbox MATCH undecided (1) ---
   // --- composite-ready-system-nullable: ADR-0039 (1) ---

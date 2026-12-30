@@ -30,7 +30,7 @@ import {
  * children gained `workspace_id` in the row 9 expand phase and
  * `outbox_deliveries` in migration 0033 (ADR-0039) and the
  * participants/sharing tables (migration 0052) were born carrying it,
- * so no candidate is blocked: 17 composite-ready, 1 composite-ready-system-nullable,
+ * so no candidate is blocked: 18 composite-ready, 2 composite-ready-system-nullable,
  * 4 missing-fk.
  */
 
@@ -119,9 +119,9 @@ const workspaceTables = new Set(
 );
 
 describe('tenant uniques inventory completeness (row 9)', () => {
-  test('measured schema shape: 75 tables, 46 workspace-carrying', () => {
-    expect(tables.size).toBe(75);
-    expect(workspaceTables.size).toBe(46);
+  test('measured schema shape: 79 tables, 49 workspace-carrying', () => {
+    expect(tables.size).toBe(79);
+    expect(workspaceTables.size).toBe(49);
   });
 
   test('every unique and owner/composite PK is classified exactly once', () => {
@@ -134,7 +134,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       }
     }
     expect(UNIQUE_INVENTORY.map((entry) => entry.name).sort()).toEqual(derived.sort());
-    expect(UNIQUE_INVENTORY).toHaveLength(84);
+    expect(UNIQUE_INVENTORY).toHaveLength(86);
   });
 
   test('inventory columns and partial predicates match the schema', () => {
@@ -171,7 +171,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
     }
     expect(Object.fromEntries([...counts].sort())).toEqual({
       'composite-pk': 6,
-      'global-identity': 44,
+      'global-identity': 46,
       'owner-pk': 7,
       'parent-scoped': 12,
       'promote-to-unique': 1,
@@ -201,7 +201,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       (entry) => `${entry.child}.${entry.column}`,
     );
     expect(classified.sort()).toEqual(derived.sort());
-    expect(TENANT_FK_INVENTORY).toHaveLength(22);
+    expect(TENANT_FK_INVENTORY).toHaveLength(24);
   });
 
   test('FK inventory matches schema reality per disposition', () => {
@@ -228,6 +228,7 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'music_podcasts',
       'music_tracks',
       'nodes',
+      'oauth_grants',
       'outbox_events',
       'ssh_hosts',
       'video_library_items',
@@ -256,6 +257,8 @@ describe('tenant uniques inventory completeness (row 9)', () => {
       'music_tracks',
       'node_shares',
       'nodes',
+      'oauth_grants',
+      'oauth_refresh_tokens',
       'search_chunks',
       'share_links',
       'ssh_hosts',
@@ -274,8 +277,8 @@ describe('tenant uniques dedupe audit (row 9)', () => {
       kinds.set(check.kind, (kinds.get(check.kind) ?? 0) + 1);
     }
     expect(Object.fromEntries([...kinds].sort())).toEqual({
-      'cross-tenant': 22,
-      'null-workspace': 29,
+      'cross-tenant': 24,
+      'null-workspace': 31,
       'orphan-reference': 4,
       'parent-mismatch': 2,
       'unique-collision': 5,
@@ -373,8 +376,8 @@ describe('prepared tenant uniques flip SQL (row 9)', () => {
       dispositions.set(entry.disposition, (dispositions.get(entry.disposition) ?? 0) + 1);
     }
     expect(Object.fromEntries([...dispositions].sort())).toEqual({
-      'composite-ready': 17,
-      'composite-ready-system-nullable': 1,
+      'composite-ready': 18,
+      'composite-ready-system-nullable': 2,
       'missing-fk': 4,
     });
     expect(sql).toContain('ON DELETE SET NULL ("track_id")');
