@@ -6,7 +6,7 @@ import {
 } from './connect-remote-server';
 import { getActiveRemoteServer } from './get-active-remote-server';
 import { loadRemoteServerRegistry } from './load-remote-server-registry';
-import type { RemoteServerRegistry } from './remote-server-types';
+import type { RemoteServerRegistry } from '@dockflow/lib/remote-servers/remote-server-types';
 import { remoteSessionState } from './remote-session-state';
 
 /**

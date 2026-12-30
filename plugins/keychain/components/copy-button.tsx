@@ -4,7 +4,7 @@ import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { copySecret } from '../functions/keychain-crypto';
-import { countdownSeconds } from '@/lib/panel-ux/countdown-seconds';
+import { countdownSeconds } from '@dockflow/lib/panel-ux/countdown-seconds';
 import { Check, Copy } from './icon';
 
 /** Copy-to-clipboard button; secrets auto-clear after the setting's delay. */

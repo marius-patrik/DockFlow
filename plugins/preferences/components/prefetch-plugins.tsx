@@ -1,1 +1,2 @@
-export const prefetchPlugins = () => void import('./PluginsSettings.');
+/** Canonical implementation lives in ./lazy-editors (host loaders). */
+export { prefetchPlugins } from './lazy-editors';

@@ -1,5 +1,5 @@
 import { activeEndpointState } from './active-endpoint-state';
-import type { RemoteServerEntry } from './remote-server-types';
+import type { RemoteServerEntry } from '@dockflow/lib/remote-servers/remote-server-types';
 
 /**
  * Point every endpoint at `entry` (or back to same-origin with null).
