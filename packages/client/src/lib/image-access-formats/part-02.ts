@@ -186,15 +186,24 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
     'HEIC/HEIF',
     'partial',
     'unsupported',
-    'Decoded server-side via libheif (heif-convert, row 56); missing tool fails plainly.',
+    'Decoded server-side via libheif (heif-convert, row 56); missing tool fails plainly. ' +
+      'ICC profile embeds/extracts/strips on existing files via the ISOBMFF colr/prof ' +
+      'property and is honoured on open/place/stack; encoding new HEIC refuses by name ' +
+      '(the provisioned libheif carries no HEVC encoder and ffmpeg has no HEIF muxer), ' +
+      'so gain-map authoring remains.',
   ),
   F(
     'jxl',
     ['jxl'],
     'JPEG XL',
     'partial',
-    'unsupported',
-    'Decoded server-side via ffmpeg/libjxl (row 56); missing tool fails plainly.',
+    'partial',
+    'Decoded server-side via ffmpeg/libjxl (row 56) at 16-bit; missing tool fails plainly. ' +
+      'Written server-side via ffmpeg/libjxl from the composite (16-bit for 16/32-bit ' +
+      'documents): lossless by default or lossy at a configurable quality/distance, alpha ' +
+      'configurable, authored ICC profile embedded in the codestream metadata and honoured ' +
+      'on open/place/stack; embed/strip on existing still files re-encodes losslessly, ' +
+      'animated/partial codestreams refuse by name, gain-map authoring remains.',
   ),
   F(
     'gif',

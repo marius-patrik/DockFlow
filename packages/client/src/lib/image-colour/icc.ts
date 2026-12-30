@@ -107,12 +107,11 @@ export function buildIccProfile(spaceId: string): Uint8Array {
     put(24 + i * 2, [(v >> 8) & 255, v & 255]);
   });
   put(36, sig('acsp'));
-  put(64, sig('APPL'));
-  put(68, u32be(0)); // rendering intent: perceptual field, relative default in use
-  put(76, s15Fixed16(white[0]));
-  put(80, s15Fixed16(white[1]));
-  put(84, s15Fixed16(white[2]));
-  put(84 - 0, s15Fixed16(white[2]));
+  put(40, sig('APPL')); // primary platform
+  put(64, u32be(1)); // rendering intent: relative colorimetric
+  put(68, s15Fixed16(white[0])); // PCS illuminant (D50 XYZ)
+  put(72, s15Fixed16(white[1]));
+  put(76, s15Fixed16(white[2]));
   return new Uint8Array([...header, ...u32be(tags.length), ...entries, ...body]);
 }
 
@@ -122,6 +121,9 @@ export interface ParsedIcc {
   deviceClass: string;
   colourSpace: string;
   pcs: string;
+  platform: string;
+  /** Header rendering intent: 0 perceptual, 1 relative, 2 saturation, 3 absolute. */
+  renderingIntent: number;
   name: string | null;
   whitePoint: [number, number, number] | null;
   primaries: Record<string, [number, number, number]>;
@@ -182,6 +184,8 @@ export function parseIccProfile(bytes: Uint8Array): ParsedIcc | null {
     deviceClass: readSig(bytes, 12).trim(),
     colourSpace: readSig(bytes, 16).trim(),
     pcs: readSig(bytes, 20).trim(),
+    platform: readSig(bytes, 40).trim(),
+    renderingIntent: readU32(bytes, 64),
     name,
     whitePoint,
     primaries,

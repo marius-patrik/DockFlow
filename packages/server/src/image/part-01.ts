@@ -36,7 +36,7 @@ import {
   transformLayer,
   trimDocument,
 } from '../image-core';
-import { honourProfileOnOpen } from '../image-icc';
+import { honourProfileOnOpen, loadColourPolicy } from '../image-icc';
 import { protectedProcedure } from '../procedure';
 import {
   b64,
@@ -147,6 +147,7 @@ export const imageProceduresPart01 = {
       const honoured = await honourProfileOnOpen(opened, 'psd', buffer, {
         action: input.profileAction,
         workingSpaceId: input.workingSpace,
+        policy: await loadColourPolicy(ctx.session.user.id),
       });
       return store(ctx.session.user.id, honoured.doc);
     }),

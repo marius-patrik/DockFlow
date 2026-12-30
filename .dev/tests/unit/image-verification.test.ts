@@ -71,6 +71,9 @@ describe('image verification matrices (§34)', () => {
     expect(byId.get('png')!.transparency).toBe('alpha');
     expect(byId.get('jpeg')!.transparency).toBe('flattened');
     expect(byId.get('heic')!.transparency).toBe('status');
+    expect(byId.get('jxl')!.icc).toBe('embed');
+    expect(byId.get('jxl')!.bitDepths).toEqual([8, 16]);
+    expect(byId.get('jxl')!.write).toBe('partial');
     expect(byId.get('psb')!.write).toBe('partial');
     expect(byId.get('jp2')!.bitDepths).toEqual([8, 16]);
     expect(byId.get('jp2')!.write).toBe('partial');

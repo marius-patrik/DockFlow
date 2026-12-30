@@ -1,7 +1,9 @@
 /**
  * Image slice 29 (§44): server colour engine — working-space report
- * from a real document, JPEG/PNG export with binary ICC embedded,
- * profile sniffing, deterministic verification probes.
+ * from a real document, export with binary ICC embedded
+ * (JPEG/PNG/PSD/PSB/TIFF/WebP/AVIF containers, JPEG XL codestream
+ * via ffmpeg/libjxl), profile sniffing incl. HEIC/JXL, per-account
+ * colour policy, deterministic verification probes.
  * Pure rules live in packages/client/src/lib/image-colour.ts.
  */
 import { deflateSync, inflateSync } from 'node:zlib';
@@ -10,6 +12,7 @@ import {
   buildIccProfile,
   COLOUR_CASES,
   COLOUR_PROOF_PRESETS,
+  type ColourPolicy,
   convertRgb,
   DEFAULT_COLOUR_POLICY,
   deltaE76,
@@ -20,6 +23,7 @@ import {
   extractJpegIcc,
   extractPngIccCompressed,
   gamutStats,
+  normalizeColourPolicy,
   parseIccProfile,
   planProfileOnOpen,
   pngCrc,
@@ -35,11 +39,17 @@ import {
   workingSpace,
 } from '@dockflow/client/lib/image-colour';
 import { exportImage, type ImageDocument, savePsd } from './image-core';
-import { convertDocForIccExport, embedProfileInExport, extractEmbeddedProfile } from './image-icc';
+import {
+  convertDocForIccExport,
+  embedProfileInExport,
+  extractEmbeddedProfileAsync,
+} from './image-icc';
+import { encodeJxlFromPng } from './image-jxl';
 
-export function colourReport(doc: ImageDocument) {
+export function colourReport(doc: ImageDocument, policyInput?: ColourPolicy) {
   const space = workingSpace(doc.profile ?? 'srgb');
   const profile = parseIccProfile(buildIccProfile(space.id));
+  const policy = normalizeColourPolicy(policyInput ?? DEFAULT_COLOUR_POLICY);
   return {
     width: doc.width,
     height: doc.height,
@@ -47,18 +57,22 @@ export function colourReport(doc: ImageDocument) {
     spaces: WORKING_SPACES,
     profile,
     proofPresets: COLOUR_PROOF_PRESETS,
-    policy: DEFAULT_COLOUR_POLICY,
-    mismatch: resolveMismatch(DEFAULT_COLOUR_POLICY, 'rgb', profile?.name ?? null, space.name),
+    policy,
+    mismatch: resolveMismatch(policy, 'rgb', profile?.name ?? null, space.name),
   };
 }
 
-export type ProfileExportFormat = 'jpeg' | 'png' | 'psd' | 'psb' | 'tiff' | 'webp' | 'avif';
+export type ProfileExportFormat = 'jpeg' | 'png' | 'psd' | 'psb' | 'tiff' | 'webp' | 'avif' | 'jxl';
 
 /**
  * Real export with the binary ICC profile embedded: JPEG APP2,
- * PNG iCCP, PSD/PSB resource 1039, TIFF tag 34675, WebP ICCP and
- * AVIF colr/prof. Pixels convert into the chosen space first, so
- * the embedded profile describes the values it travels with.
+ * PNG iCCP, PSD/PSB resource 1039, TIFF tag 34675, WebP ICCP,
+ * AVIF colr/prof and JPEG XL codestream metadata (ffmpeg/libjxl,
+ * lossless). Pixels convert into the chosen space first, so the
+ * embedded profile describes the values it travels with. HEIC
+ * encoding refuses by name in the format registry (no HEVC
+ * encoder in the provisioned libheif); existing HEIC files embed
+ * through `image.embedProfileInFile`.
  */
 export async function exportWithProfile(
   doc: ImageDocument,
@@ -71,9 +85,14 @@ export async function exportWithProfile(
   const encoded =
     format === 'psd' || format === 'psb'
       ? await savePsd(converted, { psb: format === 'psb', embedProfile: false })
-      : await exportImage(converted, format, 92);
-  const embedded = embedProfileInExport(format, encoded, space.id);
-  const extracted = extractEmbeddedProfile(format, embedded);
+      : await exportImage(converted, format === 'jxl' ? 'png' : format, 92);
+  const embedded =
+    format === 'jxl'
+      ? await encodeJxlFromPng(embedProfileInExport('png', encoded, space.id), {
+          lossless: true,
+        })
+      : embedProfileInExport(format, encoded, space.id);
+  const extracted = await extractEmbeddedProfileAsync(format, embedded);
   return {
     format,
     space: space.id,
@@ -86,7 +105,7 @@ export async function exportWithProfile(
 }
 
 /** Sniff a container (or bare .icc) and return the profile inside. */
-export function parseProfileFile(base64: string) {
+export async function parseProfileFile(base64: string) {
   const bytes = Buffer.from(base64, 'base64');
   const container = sniffIccContainer(new Uint8Array(bytes));
   if (!container) return { container: 'unknown' as const, profile: null, recognisedSpaceId: null };
@@ -98,7 +117,7 @@ export function parseProfileFile(base64: string) {
       recognisedSpaceId: recognisedIccSpaceId(new Uint8Array(bytes)),
     };
   }
-  const embedded = extractEmbeddedProfile(container, bytes);
+  const embedded = await extractEmbeddedProfileAsync(container, bytes);
   return {
     container,
     profile: embedded ? parseIccProfile(embedded.profile) : null,
@@ -127,7 +146,10 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
   const srgb = parseIccProfile(buildIccProfile('srgb'));
   add(
     'icc-build',
-    srgb?.name === 'sRGB IEC61966-2.1' && srgb.deviceClass === 'mntr' && srgb.colourSpace === 'RGB',
+    srgb?.name === 'sRGB IEC61966-2.1' &&
+      srgb.deviceClass === 'mntr' &&
+      srgb.colourSpace === 'RGB' &&
+      srgb.renderingIntent === 1,
     `built profile parses: ${srgb?.name}, ${srgb?.size} bytes, tags ${srgb?.tags.join(',')}`,
   );
   const prophoto = parseIccProfile(buildIccProfile('prophoto'));
@@ -297,11 +319,15 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
     ]),
     ...box('mdat', [1, 2, 3, 4]),
   ]);
+  const heic = new Uint8Array(avif);
+  heic.set(new TextEncoder().encode('heic'), 8);
+  heic.set(new TextEncoder().encode('heicmif1'), 16);
   for (const [id, format, fixture] of [
     ['psd-1039', 'psd', psd],
     ['tiff-34675', 'tiff', tiff],
     ['webp-iccp', 'webp', webp],
     ['avif-colr', 'avif', avif],
+    ['heic-colr', 'heic', heic],
   ] as const) {
     const embedded = embedIccInContainer(format, fixture, profile);
     const extracted = extractIccFromContainer(format, embedded);
@@ -313,6 +339,19 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
       `${format.toUpperCase()} round-trip ${extracted?.length} bytes, strip removes it`,
     );
   }
+  let jxlRefusal = '';
+  try {
+    embedIccInContainer('jxl', new Uint8Array([0xff, 0x0a, 0x00]), profile);
+  } catch (e) {
+    jxlRefusal = (e as Error).message;
+  }
+  add(
+    'jxl-codestream',
+    sniffIccContainer(new Uint8Array([0xff, 0x0a, 0x00])) === 'jxl' &&
+      jxlRefusal.includes('codestream metadata'),
+    `codestream sniffed as jxl; container surgery refuses by name (${jxlRefusal}) — ` +
+      'server embed/extract runs through ffmpeg/libjxl',
+  );
   const dialog = planProfileOnOpen({
     embeddedName: 'Adobe RGB (1998)',
     recognisedSpaceId: 'adobe-rgb',
@@ -333,12 +372,33 @@ export function verifyColour(): { passed: number; total: number; results: Probe[
     `assign keeps 255,0,0; convert to Adobe RGB gives ${converted.join(',')}`,
   );
   const mismatch = resolveMismatch(
-    DEFAULT_COLOUR_POLICY,
+    normalizeColourPolicy({ rgb: 'convert', askOnMismatch: false }),
     'rgb',
     'Adobe RGB (1998)',
     'sRGB IEC61966-2.1',
   );
-  add('mismatch-policy', mismatch.action === 'convert' && mismatch.mismatch, mismatch.reason);
+  const askMismatch = resolveMismatch(
+    DEFAULT_COLOUR_POLICY,
+    'cmyk',
+    'Coated FOGRA27',
+    'sRGB IEC61966-2.1',
+  );
+  const askMissing = resolveMismatch(
+    normalizeColourPolicy({ askOnMissing: true }),
+    'gray',
+    null,
+    'sRGB IEC61966-2.1',
+  );
+  add(
+    'mismatch-policy',
+    mismatch.action === 'convert' &&
+      mismatch.mismatch &&
+      !mismatch.needsDialog &&
+      askMismatch.needsDialog &&
+      askMissing.missing &&
+      askMissing.needsDialog,
+    `${mismatch.reason} Ask-on-mismatch and ask-on-missing toggles resolve to dialogs.`,
+  );
   const absolute = convertRgb([255, 255, 255], 'prophoto', 'srgb', 'absolute');
   const relative = convertRgb([255, 255, 255], 'prophoto', 'srgb', 'relative');
   add(

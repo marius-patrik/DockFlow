@@ -1,15 +1,19 @@
 /**
  * ICC profile containers beyond JPEG APP2 / PNG iCCP (PLAN 27):
  * PSD/PSB image resource 1039, TIFF tag 34675 (classic + BigTIFF),
- * WebP ICCP chunk (VP8X synthesised for simple files) and AVIF
- * `colr`/`prof` property associated to the primary item via `ipma`.
+ * WebP ICCP chunk (VP8X synthesised for simple files) and AVIF/HEIC
+ * `colr`/`prof` property associated to the primary item via `ipma`
+ * (HEIF and AVIF share the ISOBMFF property mechanism). JPEG XL
+ * carries its profile in the codestream metadata, not a container
+ * box, so pure container surgery refuses it by name and the server
+ * embeds/extracts through ffmpeg/libjxl instead.
  * Pure byte surgery: pixel data and unrelated metadata stay
  * byte-identical; formats that cannot carry a profile refuse by name.
  */
 import { WORKING_SPACES, type WorkingSpaceId } from './catalogue';
 import { embedJpegIcc, extractJpegIcc, parseIccProfile, stripJpegIcc } from './icc';
 
-export type IccContainerFormat = 'jpeg' | 'psd' | 'psb' | 'tiff' | 'webp' | 'avif';
+export type IccContainerFormat = 'jpeg' | 'psd' | 'psb' | 'tiff' | 'webp' | 'avif' | 'heic';
 
 export const ICC_CONTAINER_FORMATS: readonly IccContainerFormat[] = [
   'jpeg',
@@ -18,6 +22,7 @@ export const ICC_CONTAINER_FORMATS: readonly IccContainerFormat[] = [
   'tiff',
   'webp',
   'avif',
+  'heic',
 ];
 
 /** Formats whose container has no ICC carrier; embedding refuses by name. */
@@ -38,6 +43,7 @@ const NO_ICC_CARRIER: Record<string, string> = {
   pcx: 'PCX has no ICC profile field',
   sgi: 'SGI has no ICC profile field',
   iff: 'IFF ILBM has no ICC profile chunk',
+  jxl: 'JPEG XL carries its ICC profile in codestream metadata, not a container box; the server embeds it through ffmpeg/libjxl',
 };
 
 const ascii = (bytes: Uint8Array, at: number, length: number) =>
@@ -146,7 +152,9 @@ export function planProfileOnOpen(input: {
 }
 
 /** Container format sniffed from magic bytes, for profile extraction. */
-export function sniffIccContainer(bytes: Uint8Array): IccContainerFormat | 'png' | 'icc' | null {
+export function sniffIccContainer(
+  bytes: Uint8Array,
+): IccContainerFormat | 'png' | 'jxl' | 'icc' | null {
   if (bytes[0] === 0xff && bytes[1] === 0xd8) return 'jpeg';
   if (bytes[0] === 137 && bytes[1] === 80) return 'png';
   if (ascii(bytes, 0, 4) === '8BPS') return bytes[5] === 2 ? 'psb' : 'psd';
@@ -158,6 +166,20 @@ export function sniffIccContainer(bytes: Uint8Array): IccContainerFormat | 'png'
   if (ascii(bytes, 0, 4) === 'RIFF' && ascii(bytes, 8, 4) === 'WEBP') return 'webp';
   if (ascii(bytes, 4, 4) === 'ftyp' && ['avif', 'avis', 'avio'].includes(ascii(bytes, 8, 4)))
     return 'avif';
+  if (
+    ascii(bytes, 4, 4) === 'ftyp' &&
+    ['heic', 'heix', 'hevc', 'heim', 'heis', 'hevm', 'hevs', 'mif1', 'mif2', 'msf1'].includes(
+      ascii(bytes, 8, 4),
+    )
+  )
+    return 'heic';
+  if (
+    (bytes[0] === 0xff && bytes[1] === 0x0a) ||
+    ascii(bytes, 4, 4) === 'JXL ' ||
+    ascii(bytes, 4, 4) === 'jxlc' ||
+    ascii(bytes, 4, 4) === 'jxlp'
+  )
+    return 'jxl';
   if (parseIccProfile(bytes)) return 'icc';
   return null;
 }
@@ -178,7 +200,8 @@ export function embedIccInContainer(
     case 'webp':
       return embedWebpIcc(bytes, profile);
     case 'avif':
-      return embedAvifIcc(bytes, profile);
+    case 'heic':
+      return embedIsobmffIcc(format, bytes, profile);
     default:
       return refuse(format, NO_ICC_CARRIER[format] ?? 'no ICC carrier is implemented for it');
   }
@@ -196,7 +219,8 @@ export function extractIccFromContainer(format: string, bytes: Uint8Array): Uint
     case 'webp':
       return extractWebpIcc(bytes);
     case 'avif':
-      return extractAvifIcc(bytes);
+    case 'heic':
+      return extractIsobmffIcc(bytes);
     default:
       return null;
   }
@@ -214,7 +238,8 @@ export function stripIccFromContainer(format: string, bytes: Uint8Array): Uint8A
     case 'webp':
       return stripWebpIcc(bytes);
     case 'avif':
-      return stripAvifIcc(bytes);
+    case 'heic':
+      return stripIsobmffIcc(format, bytes);
     default:
       return bytes;
   }
@@ -573,7 +598,7 @@ export function stripWebpIcc(bytes: Uint8Array): Uint8Array {
   );
 }
 
-// --- AVIF colr/prof property -------------------------------------------------
+// --- AVIF/HEIC colr/prof property (ISOBMFF) ----------------------------------
 
 interface Box {
   type: string;
@@ -679,7 +704,7 @@ function encodeIpma(ipma: Ipma): Uint8Array {
   return makeBox('ipma', new Uint8Array(out));
 }
 
-interface AvifMeta {
+interface IsobmffMeta {
   top: Box[];
   meta: Box;
   metaChildren: Box[];
@@ -690,7 +715,7 @@ interface AvifMeta {
   primaryItemId: number | null;
 }
 
-function avifMeta(bytes: Uint8Array): AvifMeta | null {
+function isobmffMeta(bytes: Uint8Array): IsobmffMeta | null {
   const top = boxes(bytes, 0, bytes.length);
   const meta = top?.find((b) => b.type === 'meta');
   if (!top || !meta) return null;
@@ -732,7 +757,7 @@ function shiftIloc(payload: Uint8Array, metaEnd: number, delta: number): Uint8Ar
   };
   const write = (at: number, size: number, value: number) => {
     if (value >= 256 ** size)
-      return refuse('avif', 'iloc extent offset overflows its field after embedding');
+      return refuse('isobmff', 'iloc extent offset overflows its field after embedding');
     for (let i = size - 1; i >= 0; i--) {
       out[at + i] = value & 255;
       value = Math.floor(value / 256);
@@ -766,9 +791,9 @@ function shiftIloc(payload: Uint8Array, metaEnd: number, delta: number): Uint8Ar
   return out;
 }
 
-function rebuildAvif(
+function rebuildIsobmff(
   bytes: Uint8Array,
-  parsed: AvifMeta,
+  parsed: IsobmffMeta,
   properties: Uint8Array[],
   ipmas: Uint8Array[],
 ): Uint8Array {
@@ -822,8 +847,8 @@ function rebuildAvif(
 const colrKind = (bytes: Uint8Array, box: Box) =>
   box.type === 'colr' ? ascii(bytes, box.start + box.headerSize, 4) : null;
 
-export function extractAvifIcc(bytes: Uint8Array): Uint8Array | null {
-  const parsed = avifMeta(bytes);
+export function extractIsobmffIcc(bytes: Uint8Array): Uint8Array | null {
+  const parsed = isobmffMeta(bytes);
   if (!parsed) return null;
   const profileOf = (box: Box) => {
     const kind = colrKind(bytes, box);
@@ -848,14 +873,18 @@ export function extractAvifIcc(bytes: Uint8Array): Uint8Array | null {
   return null;
 }
 
-export function embedAvifIcc(bytes: Uint8Array, profile: Uint8Array): Uint8Array {
-  const parsed = avifMeta(bytes);
-  if (!parsed) return refuse('avif', 'no meta/iprp/ipco property box to carry a colr profile');
+export function embedIsobmffIcc(
+  format: string,
+  bytes: Uint8Array,
+  profile: Uint8Array,
+): Uint8Array {
+  const parsed = isobmffMeta(bytes);
+  if (!parsed) return refuse(format, 'no meta/iprp/ipco property box to carry a colr profile');
   if (parsed.primaryItemId === null)
-    return refuse('avif', 'no pitm primary item to associate the colr profile with');
+    return refuse(format, 'no pitm primary item to associate the colr profile with');
   const colr = makeBox('colr', concat([new TextEncoder().encode('prof'), profile]));
   const existing = parsed.properties.findIndex((b) => b.type === 'colr');
-  const properties = parsed.properties.map((b) => bytes.slice(b.start, b.end));
+  const properties: Uint8Array[] = parsed.properties.map((b) => bytes.slice(b.start, b.end));
   let propertyIndex: number;
   if (existing >= 0) {
     properties[existing] = colr;
@@ -883,11 +912,11 @@ export function embedAvifIcc(bytes: Uint8Array, profile: Uint8Array): Uint8Array
       itemId: parsed.primaryItemId,
       associations: [{ index: propertyIndex, essential: false }],
     });
-  return rebuildAvif(bytes, parsed, properties, ipmas.map(encodeIpma));
+  return rebuildIsobmff(bytes, parsed, properties, ipmas.map(encodeIpma));
 }
 
-export function stripAvifIcc(bytes: Uint8Array): Uint8Array {
-  const parsed = avifMeta(bytes);
+export function stripIsobmffIcc(_format: string, bytes: Uint8Array): Uint8Array {
+  const parsed = isobmffMeta(bytes);
   if (!parsed) return bytes;
   const removed = new Set(
     parsed.properties
@@ -895,7 +924,7 @@ export function stripAvifIcc(bytes: Uint8Array): Uint8Array {
       .filter((i) => i > 0),
   );
   if (!removed.size) return bytes;
-  const properties = parsed.properties
+  const properties: Uint8Array[] = parsed.properties
     .filter((_, i) => !removed.has(i + 1))
     .map((b) => bytes.slice(b.start, b.end));
   const ipmas = parsed.ipmas.map(({ parsed: ipma }) => {
@@ -909,5 +938,16 @@ export function stripAvifIcc(bytes: Uint8Array): Uint8Array {
         }));
     return encodeIpma(copy);
   });
-  return rebuildAvif(bytes, parsed, properties, ipmas);
+  return rebuildIsobmff(bytes, parsed, properties, ipmas);
 }
+
+/** AVIF-named aliases for the shared ISOBMFF colr/prof mechanism. */
+export const extractAvifIcc = extractIsobmffIcc;
+export const embedAvifIcc = (bytes: Uint8Array, profile: Uint8Array) =>
+  embedIsobmffIcc('avif', bytes, profile);
+export const stripAvifIcc = (bytes: Uint8Array) => stripIsobmffIcc('avif', bytes);
+/** HEIC/HEIF-named aliases for the shared ISOBMFF colr/prof mechanism. */
+export const extractHeicIcc = extractIsobmffIcc;
+export const embedHeicIcc = (bytes: Uint8Array, profile: Uint8Array) =>
+  embedIsobmffIcc('heic', bytes, profile);
+export const stripHeicIcc = (bytes: Uint8Array) => stripIsobmffIcc('heic', bytes);

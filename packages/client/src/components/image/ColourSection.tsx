@@ -18,7 +18,9 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
   const [query, setQuery] = useState('');
   const [note, setNote] = useState('');
   const [space, setSpace] = useState<Space>('srgb');
-  const [format, setFormat] = useState<'jpeg' | 'png' | 'psd' | 'tiff' | 'webp' | 'avif'>('jpeg');
+  const [format, setFormat] = useState<'jpeg' | 'png' | 'psd' | 'tiff' | 'webp' | 'avif' | 'jxl'>(
+    'jpeg',
+  );
   const [intent, setIntent] = useState<'perceptual' | 'relative' | 'saturation' | 'absolute'>(
     'relative',
   );
@@ -36,6 +38,43 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
     enabled: false,
   });
   const verifyQuery = useQuery({ ...trpc.image.verifyColour.queryOptions(), enabled: false });
+  const policyQuery = useQuery(trpc.image.colourPolicy.queryOptions());
+  const savePolicy = useMutation(
+    trpc.image.saveColourPolicy.mutationOptions({
+      onSuccess: (saved) => {
+        policyQuery.refetch();
+        setNote(`Colour policy saved: RGB ${saved.rgb} · CMYK ${saved.cmyk} · Gray ${saved.gray}`);
+      },
+      onError: (e) => setNote(e.message),
+    }),
+  );
+  const policy = policyQuery.data;
+  const patchPolicy = (patch: Record<string, unknown>) => {
+    if (policy) savePolicy.mutate({ policy: { ...policy, ...patch } });
+  };
+  const profileFile = async (file: File, mode: 'embed' | 'strip') => {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000)
+      binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    const dataBase64 = btoa(binary);
+    const result =
+      mode === 'embed'
+        ? await client.image.embedProfileInFile.mutate({ dataBase64, space })
+        : await client.image.stripProfileFromFile.mutate({ dataBase64 });
+    const out = Uint8Array.from(atob(result.dataBase64), (char) => char.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([out], { type: 'application/octet-stream' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
+    link.click();
+    URL.revokeObjectURL(url);
+    setNote(
+      mode === 'embed'
+        ? `Embedded ${result.profileName ?? space} ICC in ${file.name} (${result.format.toUpperCase()}, ${result.bytes} bytes)`
+        : `Stripped ICC profile from ${file.name} (${result.format.toUpperCase()}, ${result.bytes} bytes)`,
+    );
+  };
   const download = async () => {
     const result = await client.image.exportWithProfile.query({ id: doc.id, format, space });
     if (!result) return;
@@ -47,8 +86,11 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
       tiff: 'image/tiff',
       webp: 'image/webp',
       avif: 'image/avif',
+      jxl: 'image/jxl',
     };
-    const url = URL.createObjectURL(new Blob([bytes], { type: mime[format] }));
+    const url = URL.createObjectURL(
+      new Blob([bytes], { type: mime[format] ?? 'application/octet-stream' }),
+    );
     const link = document.createElement('a');
     link.href = url;
     link.download = `${doc.name}.${format === 'jpeg' ? 'jpg' : format}`;
@@ -67,7 +109,8 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
           <div className="text-xs opacity-80">
             {catalogue.data.summary.total} colour checks ({catalogue.data.summary.handled} handled,{' '}
             {catalogue.data.summary.partial} partial) — binary ICC profiles,
-            JPEG/PNG/PSD/TIFF/WebP/AVIF embedding, assign vs convert, proof presets, gamut warning.
+            JPEG/PNG/PSD/TIFF/WebP/AVIF/HEIC/JXL embedding, per-mode colour policies, assign vs
+            convert, proof presets, gamut warning.
           </div>
         )}
         <div className={rowCls}>
@@ -142,6 +185,7 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
             <option value="tiff">TIFF</option>
             <option value="webp">WebP</option>
             <option value="avif">AVIF</option>
+            <option value="jxl">JPEG XL</option>
           </select>
           <Button size="sm" variant="outline" onClick={() => void download()}>
             Export + ICC
@@ -181,6 +225,77 @@ export function ColourSection({ doc, onDone }: { doc: Doc; onDone?: (() => void)
           >
             Convert to profile
           </Button>
+        </div>
+        {policy && (
+          <div className={rowCls}>
+            <span className="opacity-70">Colour policies</span>
+            {(
+              [
+                ['rgb', 'RGB'],
+                ['cmyk', 'CMYK'],
+                ['gray', 'Gray'],
+              ] as const
+            ).map(([mode, label]) => (
+              <label key={mode} className="flex items-center gap-1">
+                {label}
+                <select
+                  aria-label={`${label} colour policy`}
+                  className={inputCls}
+                  value={policy[mode]}
+                  onChange={(e) => patchPolicy({ [mode]: e.target.value })}
+                >
+                  <option value="use-embedded">Preserve embedded</option>
+                  <option value="convert">Convert to working</option>
+                  <option value="discard">Off</option>
+                  <option value="ask">Ask</option>
+                </select>
+              </label>
+            ))}
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={policy.askOnMismatch}
+                onChange={(e) => patchPolicy({ askOnMismatch: e.target.checked })}
+              />
+              Ask on mismatch
+            </label>
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={policy.askOnMissing}
+                onChange={(e) => patchPolicy({ askOnMissing: e.target.checked })}
+              />
+              Ask on missing profile
+            </label>
+          </div>
+        )}
+        <div className={rowCls}>
+          <label className="flex items-center gap-1">
+            Embed {space} profile in file
+            <input
+              aria-label="Embed profile in file"
+              type="file"
+              className="text-xs"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file)
+                  void profileFile(file, 'embed').catch((error: Error) => setNote(error.message));
+              }}
+            />
+          </label>
+          <label className="flex items-center gap-1">
+            Strip profile from file
+            <input
+              aria-label="Strip profile from file"
+              type="file"
+              className="text-xs"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file)
+                  void profileFile(file, 'strip').catch((error: Error) => setNote(error.message));
+              }}
+            />
+          </label>
         </div>
         {report.data && (
           <ul className="text-xs opacity-80">

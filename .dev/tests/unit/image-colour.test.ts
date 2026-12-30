@@ -3,6 +3,7 @@ import { deflateSync, inflateSync } from 'node:zlib';
 import {
   assignRgb,
   buildIccProfile,
+  colourPolicyMode,
   colourSummary,
   convertRgb,
   DEFAULT_COLOUR_POLICY,
@@ -12,6 +13,7 @@ import {
   extractJpegIcc,
   extractPngIccCompressed,
   gamutStats,
+  normalizeColourPolicy,
   parseIccProfile,
   pngCrc,
   resolveMismatch,
@@ -25,7 +27,7 @@ import {
 
 describe('image colour (§44)', () => {
   test('catalogue search folds diacritics', () => {
-    expect(colourSummary().total).toBe(17);
+    expect(colourSummary().total).toBe(19);
     expect(searchColourCases('gamut').length).toBeGreaterThan(0);
     expect(searchColourCases('zzz-no-match')).toEqual([]);
   });
@@ -36,6 +38,8 @@ describe('image colour (§44)', () => {
       expect(parsed?.name).toBe(space.name);
       expect(parsed?.deviceClass).toBe('mntr');
       expect(parsed?.colourSpace).toBe('RGB');
+      expect(parsed?.platform).toBe('APPL');
+      expect(parsed?.renderingIntent).toBe(1);
       expect(parsed?.whitePoint?.[1]).toBeCloseTo(1, 3);
       expect(Math.abs((parsed?.gamma ?? 0) - space.gamma)).toBeLessThan(0.01);
       expect(parsed?.tags).toContain('rXYZ');
@@ -146,5 +150,41 @@ describe('image colour (§44)', () => {
       exceptions: { 'Adobe RGB (1998)': 'ask' as const },
     };
     expect(resolveMismatch(withException, 'rgb', 'Adobe RGB (1998)', 'sRGB').action).toBe('ask');
+    // Per-mode policies + warning toggles.
+    const convertQuiet = normalizeColourPolicy({ rgb: 'convert', askOnMismatch: false });
+    const converted = resolveMismatch(convertQuiet, 'rgb', 'Adobe RGB (1998)', 'sRGB');
+    expect(converted.action).toBe('convert');
+    expect(converted.needsDialog).toBe(false);
+    const off = resolveMismatch(
+      normalizeColourPolicy({ cmyk: 'discard', askOnMismatch: false }),
+      'cmyk',
+      'Coated FOGRA27',
+      'sRGB',
+    );
+    expect(off.action).toBe('discard');
+    const askMissing = resolveMismatch(
+      normalizeColourPolicy({ askOnMissing: true }),
+      'gray',
+      null,
+      'sRGB',
+    );
+    expect(askMissing.missing).toBe(true);
+    expect(askMissing.needsDialog).toBe(true);
+    const askNoWarn = resolveMismatch(
+      normalizeColourPolicy({ rgb: 'ask', askOnMismatch: false }),
+      'rgb',
+      'Adobe RGB (1998)',
+      'sRGB',
+    );
+    expect(askNoWarn.action).toBe('use-embedded');
+    expect(askNoWarn.needsDialog).toBe(false);
+    expect(colourPolicyMode('CMYK')).toBe('cmyk');
+    expect(colourPolicyMode('GRAY')).toBe('gray');
+    expect(colourPolicyMode('RGB')).toBe('rgb');
+    // Junk-tolerant normalisation: bad actions fall back, caps hold.
+    const junk = normalizeColourPolicy({ rgb: 'bogus', askOnMismatch: 'yes', exceptions: [] });
+    expect(junk.rgb).toBe(DEFAULT_COLOUR_POLICY.rgb);
+    expect(junk.askOnMismatch).toBe(DEFAULT_COLOUR_POLICY.askOnMismatch);
+    expect(junk.exceptions).toEqual({});
   });
 });

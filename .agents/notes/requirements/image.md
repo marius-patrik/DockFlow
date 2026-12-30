@@ -11,9 +11,9 @@ live through slice 24 of its plan; the checklist in
 [requirements/photoshop.md](photoshop.md) holds 746 open compound
 boxes (2 exposure/HDR boxes verified 2026-12-30, PLAN 27) that flip
 only as every clause verifies, so slice
-landing and box counts stay distinct. Open gaps include ICC
-embedding for HEIC/JXL and CMYK/gray/LUT profile conversion,
-HEIC/JXL/PSB/EPS export depth, Adobe-binary preset
+landing and box counts stay distinct. Open gaps include CMYK/gray/LUT
+profile conversion, HEIC/PSB/EPS export depth and HEIC/JXL gain-map
+authoring, Adobe-binary preset
 formats, live co-editing (presence + lock today), and hosted/ONNX AI
 model quality behind the existing API.
 
@@ -109,18 +109,30 @@ processing on the server.
 - ICC profiles embed/extract/honour across JPEG APP2, PNG iCCP,
   PSD/PSB image resource 1039, TIFF tag 34675 (classic + BigTIFF,
   first IFD rebuilt at EOF so strip offsets stay valid), WebP ICCP
-  (VP8X synthesised for simple VP8/VP8L files) and AVIF `colr`/`prof`
-  (ipma-associated to the primary item, iloc extents shifted past
-  the resized meta box), joining JPEG 2000 restricted-ICC: export
-  embeds the authored binary profile for the document space by
-  default (configurable off, or a chosen space with pixels
+  (VP8X synthesised for simple VP8/VP8L files), AVIF/HEIC
+  `colr`/`prof` (ipma-associated to the primary item, iloc extents
+  shifted past the resized meta box) and JPEG XL codestream
+  metadata (ffmpeg/libjxl; embed/strip on existing stills
+  re-encode losslessly from the decoded pixels, animated/partial
+  codestreams refuse by name), joining JPEG 2000 restricted-ICC:
+  export embeds the authored binary profile for the document space
+  by default (configurable off, or a chosen space with pixels
   converted first; 16/32-bit space conversion at export refuses by
-  name), formats with no ICC carrier refuse by name when embedding
-  is requested, and open extracts the embedded profile and applies
-  use-embedded (recognised space declared, name preserved on the
-  document) / convert to working / assign working / discard, with
-  the formats-panel dialog remembering the choice per profile name
-  and conversion from an unrecognised profile refusing by name.
+  name; JPEG XL writes lossless by default with quality/distance
+  and alpha configurable, HEIC encoding refuses by name — no HEVC
+  encoder in the provisioned libheif, no HEIF muxer in ffmpeg),
+  formats with no ICC carrier refuse by name when embedding is
+  requested, existing files embed/strip from the colour panel, and
+  open, place, replace contents and load-into-stack extract the
+  embedded profile and apply use-embedded (recognised space
+  declared, name preserved on the document; placed pixels convert
+  into the document space) / convert to working / assign working /
+  discard under the per-mode colour policy (RGB/CMYK/gray
+  preserve/convert/off/ask, ask-on-mismatch and ask-on-missing
+  toggles, remembered per-profile exceptions, persisted per
+  account in `_colour-policy.json`), with the dialog remembering
+  the choice per profile name and conversion from an unrecognised
+  profile or with float masters refusing by name.
 - 16-bit and 32-bit documents share one linear float layer master
   (`image-depth.ts`): 16-bit decodes (JXL/RAW, 16-bit PNG/TIFF open
   and place) land at full uint16 precision with document bitDepth 16,

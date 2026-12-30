@@ -85,6 +85,7 @@ import {
   lutLayerPng,
   saveAccessibilityPrefs,
 } from '../image-formats';
+import { loadColourPolicy } from '../image-icc';
 import { listFonts } from '../image-type-shape';
 import { protectedProcedure } from '../procedure';
 import { collabFor, idInput, load, mutate, store } from './shared';
@@ -446,6 +447,10 @@ export const imageProceduresPart08 = {
         jp2CmykInkLimit: z.number().gt(0).max(4).optional(),
         iccEmbed: z.boolean().optional(),
         iccSpace: z.enum(['document', 'srgb', 'adobe-rgb', 'prophoto', 'display-p3']).optional(),
+        jxlLossless: z.boolean().optional(),
+        jxlQuality: z.number().int().min(1).max(100).optional(),
+        jxlAlpha: z.boolean().optional(),
+        jxlEffort: z.number().int().min(1).max(9).optional(),
       }),
     )
     .query(async ({ ctx, input }) => {
@@ -480,6 +485,12 @@ export const imageProceduresPart08 = {
           cmykInkLimit: input.jp2CmykInkLimit,
         },
         { embed: input.iccEmbed, space: input.iccSpace },
+        {
+          lossless: input.jxlLossless,
+          quality: input.jxlQuality,
+          alpha: input.jxlAlpha,
+          effort: input.jxlEffort,
+        },
       );
     }),
   importFormat: protectedProcedure
@@ -497,6 +508,7 @@ export const imageProceduresPart08 = {
         imported = await importDocumentFormat(input.name, Buffer.from(input.dataBase64, 'base64'), {
           profileAction: input.profileAction,
           workingSpaceId: input.workingSpace,
+          policy: await loadColourPolicy(ctx.session.user.id),
         });
       } catch (e) {
         throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });

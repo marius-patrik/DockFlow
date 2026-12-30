@@ -58,6 +58,12 @@ import {
   recoverOpen,
   verifyEdgeStates,
 } from '../image-edge-states';
+import {
+  embedProfileInFile,
+  loadColourPolicy,
+  saveColourPolicy,
+  stripProfileFromFile,
+} from '../image-icc';
 import { importFromUrl, placeIntoDocument, videoFramesToLayers } from '../image-import';
 import {
   interactiveProbe,
@@ -128,6 +134,7 @@ export const imageProceduresPart10 = {
               buffer,
               linked: input.linked,
               sourceRef: input.url,
+              profile: { policy: await loadColourPolicy(ctx.session.user.id) },
             });
             return doc;
           },
@@ -431,11 +438,59 @@ export const imageProceduresPart10 = {
     }),
   colourReport: protectedProcedure
     .input(idInput)
-    .query(async ({ ctx, input }) => colourReport(await load(ctx.session.user.id, input.id))),
+    .query(async ({ ctx, input }) =>
+      colourReport(
+        await load(ctx.session.user.id, input.id),
+        await loadColourPolicy(ctx.session.user.id),
+      ),
+    ),
+  colourPolicy: protectedProcedure.query(async ({ ctx }) => loadColourPolicy(ctx.session.user.id)),
+  saveColourPolicy: protectedProcedure
+    .input(
+      z.object({
+        policy: z.object({
+          rgb: z.enum(['use-embedded', 'convert', 'assign', 'discard', 'ask']).optional(),
+          cmyk: z.enum(['use-embedded', 'convert', 'assign', 'discard', 'ask']).optional(),
+          gray: z.enum(['use-embedded', 'convert', 'assign', 'discard', 'ask']).optional(),
+          askOnMismatch: z.boolean().optional(),
+          askOnMissing: z.boolean().optional(),
+          exceptions: z
+            .record(
+              z.string().max(200),
+              z.enum(['use-embedded', 'convert', 'assign', 'discard', 'ask']),
+            )
+            .optional(),
+        }),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => saveColourPolicy(ctx.session.user.id, input.policy)),
+  embedProfileInFile: protectedProcedure
+    .input(
+      z.object({
+        dataBase64: z.string().max(64_000_000),
+        space: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      try {
+        return await embedProfileInFile(Buffer.from(input.dataBase64, 'base64'), input.space);
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  stripProfileFromFile: protectedProcedure
+    .input(z.object({ dataBase64: z.string().max(64_000_000) }))
+    .mutation(async ({ input }) => {
+      try {
+        return await stripProfileFromFile(Buffer.from(input.dataBase64, 'base64'));
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
   exportWithProfile: protectedProcedure
     .input(
       idInput.extend({
-        format: z.enum(['jpeg', 'png', 'psd', 'psb', 'tiff', 'webp', 'avif']),
+        format: z.enum(['jpeg', 'png', 'psd', 'psb', 'tiff', 'webp', 'avif', 'jxl']),
         space: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
       }),
     )

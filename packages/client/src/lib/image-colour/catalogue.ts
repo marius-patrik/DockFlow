@@ -83,6 +83,24 @@ export const COLOUR_CASES: ColourCase[] = [
     procedure: 'image.exportWithProfile',
   },
   {
+    id: 'heic-colr',
+    group: 'Containers',
+    title: 'HEIC/HEIF colr/prof ICC embed/extract',
+    detail:
+      'Same ISOBMFF colr property + ipma association as AVIF, on existing HEIC files; iloc extents shift past the resized meta box; strip renumbers associations. Encoding new HEIC refuses by name: the provisioned libheif carries no HEVC encoder and ffmpeg has no HEIF muxer.',
+    status: 'handled',
+    procedure: 'image.embedProfileInFile',
+  },
+  {
+    id: 'jxl-codestream',
+    group: 'Containers',
+    title: 'JPEG XL codestream ICC embed/extract',
+    detail:
+      'Profile lives in codestream metadata, not a container box: extract decodes through ffmpeg/libjxl to a profile-carrying PNG, embed/strip re-encode losslessly from the decoded pixels with the chosen profile (still images; animation refuses by name). Pure container surgery refuses JXL by name.',
+    status: 'handled',
+    procedure: 'image.embedProfileInFile',
+  },
+  {
     id: 'profile-dialog',
     group: 'Policy',
     title: 'Missing/mismatched profile dialog on open',
@@ -103,9 +121,9 @@ export const COLOUR_CASES: ColourCase[] = [
   {
     id: 'mismatch-policy',
     group: 'Policy',
-    title: 'Profile-mismatch policy on open',
+    title: 'Colour-management policies per mode',
     detail:
-      'Use embedded / convert / assign / ask per RGB, CMYK, gray; remembered exceptions by profile name.',
+      'Preserve embedded / convert to working / off / ask per RGB, CMYK and gray, ask-on-mismatch and ask-on-missing warning toggles, remembered exceptions by profile name; persisted per account and honoured on open, place and load-into-stack.',
     status: 'handled',
     procedure: 'image.colourReport',
   },

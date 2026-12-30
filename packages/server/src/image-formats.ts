@@ -36,7 +36,9 @@ import { decodeRadianceHdr } from './image-exr-hdr';
 import { floatTiff, floatTiffInfo, floatTiffPixels } from './image-hdr';
 import {
   applyIccExportPolicy,
+  type ColourPolicy,
   convertDocForIccExport,
+  embedProfileInExport,
   honourProfileOnOpen,
   ICC_EXPORT_FORMATS,
   type IccExportOptions,
@@ -45,6 +47,7 @@ import {
   stripEmbeddedProfile,
 } from './image-icc';
 import { encodeJpeg2000, type Jpeg2000WriteOptions } from './image-jpeg2000';
+import { encodeJxlFromPng, type JxlWriteOptions } from './image-jxl';
 import {
   decodeLegacyFormat,
   encodeLegacyFormat,
@@ -108,6 +111,7 @@ export const EXPORT_FORMATS = [
   'sgi',
   'iff',
   'jp2',
+  'jxl',
 ] as const;
 export type ExportFormatId = (typeof EXPORT_FORMATS)[number];
 
@@ -136,6 +140,7 @@ const MIME: Record<string, string> = {
   sgi: 'image/x-rgb',
   iff: 'image/x-ilbm',
   jp2: 'image/jp2',
+  jxl: 'image/jxl',
 };
 
 async function compositeImage(doc: ImageDocument): Promise<RawImage> {
@@ -151,6 +156,7 @@ export async function exportDocumentFormat(
   legacy: LegacyWriteOptions = {},
   jpeg2000: Jpeg2000WriteOptions = {},
   icc: IccExportOptions = {},
+  jxl: JxlWriteOptions = {},
 ): Promise<{
   name: string;
   mimeType: string;
@@ -158,7 +164,7 @@ export async function exportDocumentFormat(
   bytes: number;
   icc: { embedded: boolean; space: string | null };
 }> {
-  // ICC policy: PSD/PSB/TIFF/WebP/AVIF/JPEG/PNG embed the authored
+  // ICC policy: PSD/PSB/TIFF/WebP/AVIF/JPEG/PNG/JXL embed the authored
   // profile for the document (or chosen) space by default, converting
   // pixels when the space differs; embedding explicitly requested
   // for a format with no carrier refuses by name.
@@ -170,7 +176,21 @@ export async function exportDocumentFormat(
     ? await convertDocForIccExport(doc, format, icc)
     : doc;
   let buffer: Buffer;
-  if (format === 'jp2') {
+  if (format === 'jxl') {
+    // JPEG XL encodes through ffmpeg/libjxl from the PNG composite
+    // (16-bit for 16/32-bit documents); the authored profile rides
+    // the PNG iCCP chunk into the codestream metadata. Lossless,
+    // quality (distance) and alpha are configurable.
+    const png = await exportImage(iccDoc, 'png', quality, 1, hdr);
+    const tagged =
+      icc.embed === false ? png : embedProfileInExport('png', png, iccExportSpace(doc, icc));
+    buffer = await encodeJxlFromPng(tagged, {
+      lossless: jxl.lossless,
+      quality: jxl.lossless === false ? (jxl.quality ?? quality) : jxl.quality,
+      alpha: jxl.alpha,
+      effort: jxl.effort,
+    });
+  } else if (format === 'jp2') {
     // JPEG 2000 exports from the float composite via ffmpeg/
     // libopenjpeg; 16-bit documents keep their depth by default.
     const rgba = await compositeFloatLayers(doc.layers, doc.width, doc.height);
@@ -191,7 +211,7 @@ export async function exportDocumentFormat(
       dpxTransfer: legacy.dpxTransfer,
     });
   } else if (format === 'psd' || format === 'psb')
-    buffer = await savePsd(iccDoc, { psb: format === 'psb', embedProfile: icc.embed });
+    buffer = await savePsd(iccDoc, { psb: format === 'psb', embedProfile: icc.embed ?? true });
   else if (['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif', 'exr', 'hdr'].includes(format)) {
     buffer = await exportImage(iccDoc, format as 'png', quality, 1, hdr);
   } else {
@@ -267,6 +287,7 @@ export async function importDocumentFormat(
   options: {
     profileAction?: ProfileOnOpenAction | undefined;
     workingSpaceId?: 'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3' | undefined;
+    policy?: ColourPolicy | undefined;
   } = {},
 ): Promise<{
   doc: ImageDocument;
@@ -278,6 +299,7 @@ export async function importDocumentFormat(
   const honoured = await honourProfileOnOpen(imported.doc, imported.format, buffer, {
     action: options.profileAction,
     workingSpaceId: options.workingSpaceId,
+    policy: options.policy,
   });
   return { doc: honoured.doc, format: imported.format, profile: honoured.profile };
 }
@@ -421,7 +443,14 @@ async function importDocumentFormatInner(
     // the master lands on the layer at its depth (16-bit integer
     // or 32-bit float), the PNG is its clamped preview cache —
     // the same landing as place/import, never spent to 8-bit.
-    const decoded = await decodeExternalImage(format, buffer);
+    const rawDecoded = await decodeExternalImage(format, buffer);
+    // The decoder intermediate may carry the source profile (JXL
+    // codestream ICC arrives as PNG iCCP); strip it so libvips
+    // decodes stored values and the open decision owns conversion.
+    const decoded =
+      rawDecoded[0] === 0x89 && rawDecoded[1] === 0x50
+        ? stripEmbeddedProfile('png', rawDecoded)
+        : rawDecoded;
     const float = floatTiffInfo(decoded);
     const isFloat = float?.bitsPerSample === 32 && float?.sampleFormat === 3;
     const master = isFloat ? decoded : await depth16MasterTiff(decoded);

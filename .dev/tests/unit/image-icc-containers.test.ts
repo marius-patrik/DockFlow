@@ -6,12 +6,16 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import {
   buildIccProfile,
+  embedHeicIcc,
   embedIccInContainer,
+  extractHeicIcc,
   extractIccFromContainer,
+  normalizeColourPolicy,
   parseIccProfile,
   planProfileOnOpen,
   recognisedIccSpaceId,
   sniffIccContainer,
+  stripHeicIcc,
   stripIccFromContainer,
 } from '../../../packages/client/src/lib/image-colour';
 import {
@@ -24,6 +28,12 @@ import {
   exportDocumentFormat,
   importDocumentFormat,
 } from '../../../packages/server/src/image-formats';
+import {
+  embedProfileInFile,
+  extractEmbeddedProfileAsync,
+  stripProfileFromFile,
+} from '../../../packages/server/src/image-icc';
+import { loadFilesIntoStack, placeIntoDocument } from '../../../packages/server/src/image-import';
 
 const WIDTH = 8;
 const HEIGHT = 6;
@@ -54,7 +64,7 @@ function ffmpegDecodes(format: string, bytes: Uint8Array): boolean | null {
   return result.status === 0 && result.stdout.length === WIDTH * HEIGHT * 4;
 }
 
-describe('ICC containers PSD/TIFF/WebP/AVIF (PLAN 27)', () => {
+describe('ICC containers PSD/TIFF/WebP/AVIF/HEIC/JXL (PLAN 27)', () => {
   test('round-trip profile parse, replace, strip, sharp + ffmpeg cross-check', async () => {
     const profile = buildIccProfile('adobe-rgb');
     for (const format of ['tiff', 'webp', 'avif'] as const) {
@@ -201,7 +211,7 @@ describe('ICC containers PSD/TIFF/WebP/AVIF (PLAN 27)', () => {
     for (const format of ['psd', 'tiff', 'webp', 'avif'] as const) {
       const out = await exportWithProfile(doc, format, 'display-p3');
       expect(out.embeddedName).toBe('Display P3');
-      const parsed = parseProfileFile(out.base64);
+      const parsed = await parseProfileFile(out.base64);
       expect(parsed.container).toBe(format);
       expect(parsed.recognisedSpaceId).toBe('display-p3');
     }
@@ -287,4 +297,218 @@ describe('ICC containers PSD/TIFF/WebP/AVIF (PLAN 27)', () => {
     expect(kept.note).toContain('preserved by name');
     expect(verifyColour().passed).toBe(verifyColour().total);
   });
+
+  test('HEIC colr/prof embed/extract/strip on an ISOBMFF file, sharp cross-check', async () => {
+    // No HEVC encoder exists on the host to author a native HEIC, so
+    // the fixture is a real sharp AVIF (same ISOBMFF meta/iprp/ipco
+    // property mechanism HEIF uses) rebranded to the heic major
+    // brand; container surgery and libvips profile visibility are
+    // then checked on those exact bytes.
+    const avif = await encoded('avif');
+    const heic = Buffer.from(avif);
+    heic.write('heic', 8, 'latin1');
+    const profile = buildIccProfile('adobe-rgb');
+    expect(sniffIccContainer(new Uint8Array(heic))).toBe('heic');
+    const embedded = embedHeicIcc(new Uint8Array(heic), profile);
+    expect(extractHeicIcc(embedded)).toEqual(profile);
+    expect(parseIccProfile(extractIccFromContainer('heic', embedded)!)?.name).toBe(
+      'Adobe RGB (1998)',
+    );
+    const meta = await sharp(Buffer.from(embedded)).metadata();
+    expect(meta.icc?.length).toBe(profile.length);
+    const replaced = embedIccInContainer('heic', embedded, buildIccProfile('display-p3'));
+    expect(parseIccProfile(extractIccFromContainer('heic', replaced)!)?.name).toBe('Display P3');
+    const stripped = stripHeicIcc(embedded);
+    expect(extractIccFromContainer('heic', stripped)).toBeNull();
+    expect((await sharp(Buffer.from(stripped)).metadata()).icc).toBeUndefined();
+    // Existing-file embed/strip surface covers HEIC too.
+    const viaFile = await embedProfileInFile(heic, 'prophoto');
+    expect(viaFile.format).toBe('heic');
+    expect(viaFile.profileName).toBe('ProPhoto RGB');
+    const strippedFile = await stripProfileFromFile(Buffer.from(viaFile.dataBase64, 'base64'));
+    expect(strippedFile.format).toBe('heic');
+    const parsed = await parseProfileFile(viaFile.dataBase64);
+    expect(parsed.container).toBe('heic');
+    expect(parsed.recognisedSpaceId).toBe('prophoto');
+  }, 60_000);
+
+  test('JPEG XL export embeds codestream ICC; embed/strip round-trip, ffmpeg cross-check', async () => {
+    const doc = await createDocument('icc-jxl', WIDTH, HEIGHT, {
+      background: 'color',
+      backgroundColor: { r: 200, g: 40, b: 60 },
+    });
+    doc.profile = 'adobe-rgb';
+    const out = await exportDocumentFormat(doc, 'jxl');
+    expect(out.icc).toEqual({ embedded: true, space: 'adobe-rgb' });
+    const bytes = Buffer.from(out.dataBase64, 'base64');
+    expect(sniffIccContainer(new Uint8Array(bytes))).toBe('jxl');
+    const extracted = await extractEmbeddedProfileAsync('jxl', bytes);
+    expect(extracted?.name).toBe('Adobe RGB (1998)');
+    expect(extracted?.recognisedSpaceId).toBe('adobe-rgb');
+    expect(extracted?.profile.length).toBe(buildIccProfile('adobe-rgb').length);
+    const ffmpeg = ffmpegDecodes('jxl', new Uint8Array(bytes));
+    if (ffmpeg !== null) expect(ffmpeg).toBe(true);
+    // Pure container surgery refuses JXL by name (codestream carrier).
+    expect(() =>
+      embedIccInContainer('jxl', new Uint8Array(bytes), buildIccProfile('srgb')),
+    ).toThrow('codestream metadata');
+    // Strip then re-embed a different space on the existing file.
+    const stripped = await stripProfileFromFile(bytes);
+    expect(stripped.format).toBe('jxl');
+    expect(
+      await extractEmbeddedProfileAsync('jxl', Buffer.from(stripped.dataBase64, 'base64')),
+    ).toBeNull();
+    const reembedded = await embedProfileInFile(
+      Buffer.from(stripped.dataBase64, 'base64'),
+      'display-p3',
+    );
+    expect(reembedded.profileName).toBe('Display P3');
+    const parsed = await parseProfileFile(reembedded.dataBase64);
+    expect(parsed.container).toBe('jxl');
+    expect(parsed.recognisedSpaceId).toBe('display-p3');
+    // Lossy + alpha-off + embed-off options encode and decode.
+    const lossy = await exportDocumentFormat(
+      doc,
+      'jxl',
+      90,
+      {},
+      {},
+      {},
+      { embed: false },
+      { lossless: false, quality: 80, alpha: false },
+    );
+    expect(lossy.icc.embedded).toBe(false);
+    const lossyBytes = Buffer.from(lossy.dataBase64, 'base64');
+    expect(await extractEmbeddedProfileAsync('jxl', lossyBytes)).toBeNull();
+    const ffmpegLossy = ffmpegDecodes('jxl', new Uint8Array(lossyBytes));
+    if (ffmpegLossy !== null) expect(ffmpegLossy).toBe(true);
+    // exportWithProfile covers JXL and verifies extraction.
+    const withProfile = await exportWithProfile(doc, 'jxl', 'srgb');
+    expect(withProfile.embeddedName).toBe('sRGB IEC61966-2.1');
+  }, 120_000);
+
+  test('JPEG XL open honours the embedded profile; convert refuses float masters', async () => {
+    const doc = await createDocument('icc-jxl-open', WIDTH, HEIGHT, {
+      background: 'color',
+      backgroundColor: { r: 200, g: 40, b: 60 },
+    });
+    doc.profile = 'adobe-rgb';
+    const out = await exportDocumentFormat(doc, 'jxl');
+    const bytes = Buffer.from(out.dataBase64, 'base64');
+    const used = await importDocumentFormat('x.jxl', bytes);
+    expect(used.format).toBe('jxl');
+    expect(used.doc.profile).toBe('adobe-rgb');
+    expect(used.doc.bitDepth).toBe(16);
+    expect(used.profile?.action).toBe('use-embedded');
+    await expect(
+      importDocumentFormat('x.jxl', bytes, { profileAction: 'convert', workingSpaceId: 'srgb' }),
+    ).rejects.toThrow('float masters');
+    const discarded = await importDocumentFormat('x.jxl', bytes, {
+      profileAction: 'discard',
+      workingSpaceId: 'srgb',
+    });
+    expect(discarded.doc.profile).toBe('srgb');
+    expect(discarded.doc.embeddedProfileName).toBeUndefined();
+  }, 120_000);
+
+  test('colour policy drives open: convert, off, ask, missing warning', async () => {
+    const doc = await createDocument('icc-policy', WIDTH, HEIGHT, {
+      background: 'color',
+      backgroundColor: { r: 200, g: 40, b: 60 },
+    });
+    doc.profile = 'adobe-rgb';
+    const exported = await exportDocumentFormat(doc, 'webp');
+    const bytes = Buffer.from(exported.dataBase64, 'base64');
+    const converted = await importDocumentFormat('x.webp', bytes, {
+      workingSpaceId: 'srgb',
+      policy: normalizeColourPolicy({ rgb: 'convert', askOnMismatch: false }),
+    });
+    expect(converted.doc.profile).toBe('srgb');
+    expect(converted.profile?.action).toBe('convert');
+    expect(converted.profile?.needsDialog).toBe(false);
+    const off = await importDocumentFormat('x.webp', bytes, {
+      workingSpaceId: 'srgb',
+      policy: normalizeColourPolicy({ rgb: 'discard', askOnMismatch: false }),
+    });
+    expect(off.profile?.action).toBe('discard');
+    expect(off.doc.embeddedProfileName).toBeUndefined();
+    const asked = await importDocumentFormat('x.webp', bytes, {
+      workingSpaceId: 'srgb',
+      policy: normalizeColourPolicy({ rgb: 'ask', askOnMismatch: true }),
+    });
+    expect(asked.profile?.needsDialog).toBe(true);
+    expect(asked.profile?.action).toBe('use-embedded');
+    // Missing-profile warning reports needsDialog on untagged files.
+    const untagged = await exportDocumentFormat(doc, 'webp', 90, {}, {}, {}, { embed: false });
+    const missing = await importDocumentFormat(
+      'x.webp',
+      Buffer.from(untagged.dataBase64, 'base64'),
+      { policy: normalizeColourPolicy({ askOnMissing: true }) },
+    );
+    expect(missing.profile?.missing).toBe(true);
+    expect(missing.profile?.needsDialog).toBe(true);
+  }, 60_000);
+
+  test('place and load-into-stack honour the profile decision', async () => {
+    const source = await createDocument('icc-place-src', WIDTH, HEIGHT, {
+      background: 'color',
+      backgroundColor: { r: 200, g: 40, b: 60 },
+    });
+    source.profile = 'adobe-rgb';
+    const exported = await exportDocumentFormat(source, 'webp');
+    const bytes = Buffer.from(exported.dataBase64, 'base64');
+    const layerRed = async (pngBase64: string) => {
+      const { data } = await sharp(Buffer.from(pngBase64, 'base64'))
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      return data[0] ?? 0;
+    };
+    // Convert on place: Adobe 200 becomes brighter sRGB in the doc.
+    const docConvert = await createDocument('icc-place-convert', WIDTH, HEIGHT, {
+      background: 'transparent',
+    });
+    const converted = await placeIntoDocument(docConvert, {
+      name: 'x.webp',
+      buffer: bytes,
+      profile: { action: 'convert' },
+    });
+    expect(converted.placed?.profileAssumption).toContain('Converted from Adobe RGB');
+    expect(await layerRed(converted.pngBase64)).toBeGreaterThan(212);
+    // Assign on place: values unchanged.
+    const docAssign = await createDocument('icc-place-assign', WIDTH, HEIGHT, {
+      background: 'transparent',
+    });
+    const assigned = await placeIntoDocument(docAssign, {
+      name: 'x.webp',
+      buffer: bytes,
+      profile: { action: 'assign' },
+    });
+    expect(assigned.placed?.profileAssumption).toContain('assigned over embedded');
+    expect(Math.abs((await layerRed(assigned.pngBase64)) - 200)).toBeLessThan(16);
+    // Policy convert without an explicit dialog choice.
+    const docPolicy = await createDocument('icc-place-policy', WIDTH, HEIGHT, {
+      background: 'transparent',
+    });
+    const byPolicy = await placeIntoDocument(docPolicy, {
+      name: 'x.webp',
+      buffer: bytes,
+      profile: {
+        policy: normalizeColourPolicy({ rgb: 'convert', askOnMismatch: false }),
+      },
+    });
+    expect(await layerRed(byPolicy.pngBase64)).toBeGreaterThan(212);
+    // Stack use-embedded: document declares the embedded space.
+    const stackUsed = await loadFilesIntoStack([{ name: 'x.webp', buffer: bytes }], {
+      profile: { action: 'use-embedded', workingSpaceId: 'srgb' },
+    });
+    expect(stackUsed.profile).toBe('adobe-rgb');
+    expect(stackUsed.embeddedProfileName).toBe('Adobe RGB (1998)');
+    // Stack convert: document is the working space, pixels converted.
+    const stackConverted = await loadFilesIntoStack([{ name: 'x.webp', buffer: bytes }], {
+      profile: { action: 'convert', workingSpaceId: 'srgb' },
+    });
+    expect(stackConverted.profile).toBe('srgb');
+    expect(await layerRed(stackConverted.layers[0]!.pngBase64)).toBeGreaterThan(212);
+  }, 60_000);
 });

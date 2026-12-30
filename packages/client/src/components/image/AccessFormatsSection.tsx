@@ -2,6 +2,11 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
+import {
+  colourPolicyMode,
+  resolveMismatch,
+  workingSpace as workingSpaceInfo,
+} from '@/lib/image-colour';
 import { type RouterOutputs, useTRPC, useTRPCClient } from '@/lib/trpc';
 
 type Doc = RouterOutputs['image']['get'];
@@ -52,9 +57,10 @@ const EXPORT_FORMATS = [
   'sgi',
   'iff',
   'jp2',
+  'jxl',
 ] as const;
 const LEGACY_FORMATS: readonly string[] = ['cineon', 'dpx', 'pcx', 'sgi', 'iff'];
-const ICC_FORMATS: readonly string[] = ['png', 'jpeg', 'webp', 'tiff', 'avif', 'psd', 'psb'];
+const ICC_FORMATS: readonly string[] = ['png', 'jpeg', 'webp', 'tiff', 'avif', 'psd', 'psb', 'jxl'];
 type ProfileAction = 'use-embedded' | 'convert' | 'assign' | 'discard';
 const PROFILE_ACTIONS_KEY = 'dockflow:image-profile-actions';
 function rememberedProfileAction(name: string): ProfileAction | null {
@@ -136,13 +142,17 @@ export function AccessFormatsSection({
   const [jp2ResolutionDpi, setJp2ResolutionDpi] = useState(300);
   const [formatFilter, setFormatFilter] = useState('');
   const [iccEmbed, setIccEmbed] = useState(true);
+  const [jxlLossless, setJxlLossless] = useState(true);
+  const [jxlAlpha, setJxlAlpha] = useState(true);
+  const colourPolicy = useQuery(trpc.image.colourPolicy.queryOptions());
+  const saveColourPolicy = useMutation(trpc.image.saveColourPolicy.mutationOptions());
   const [iccSpace, setIccSpace] = useState<
     'document' | 'srgb' | 'adobe-rgb' | 'prophoto' | 'display-p3'
   >('document');
   const [pendingImport, setPendingImport] = useState<{
     name: string;
     dataBase64: string;
-    profileName: string;
+    profileName: string | null;
     recognised: boolean;
   } | null>(null);
   const [rememberProfile, setRememberProfile] = useState(false);
@@ -609,6 +619,26 @@ export function AccessFormatsSection({
               RLE scanlines
             </label>
           )}
+          {exportFormat === 'jxl' && (
+            <>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={jxlLossless}
+                  onChange={(e) => setJxlLossless(e.target.checked)}
+                />
+                Lossless
+              </label>
+              <label className={rowCls}>
+                <input
+                  type="checkbox"
+                  checked={jxlAlpha}
+                  onChange={(e) => setJxlAlpha(e.target.checked)}
+                />
+                Alpha
+              </label>
+            </>
+          )}
           {ICC_FORMATS.includes(exportFormat) && (
             <>
               <label className={rowCls}>
@@ -662,6 +692,8 @@ export function AccessFormatsSection({
                 jp2ResolutionDpi: jp2Container === 'j2k' ? undefined : jp2ResolutionDpi,
                 iccEmbed: ICC_FORMATS.includes(exportFormat) ? iccEmbed : undefined,
                 iccSpace: ICC_FORMATS.includes(exportFormat) ? iccSpace : undefined,
+                jxlLossless: exportFormat === 'jxl' ? jxlLossless : undefined,
+                jxlAlpha: exportFormat === 'jxl' ? jxlAlpha : undefined,
               });
               if (r) {
                 download(r.name, b64Bytes(r.dataBase64), r.mimeType);
@@ -698,13 +730,41 @@ export function AccessFormatsSection({
                         ),
                     },
                   );
-                if (!profileName || parsed?.recognisedSpaceId === workingSpace) {
+                const policy = colourPolicy.data;
+                if (!profileName) {
+                  if (policy?.askOnMissing) {
+                    setPendingImport({
+                      name: file.name,
+                      dataBase64,
+                      profileName: null,
+                      recognised: false,
+                    });
+                  } else runImport();
+                  return;
+                }
+                if (parsed?.recognisedSpaceId === workingSpace) {
                   runImport();
                   return;
                 }
-                const remembered = rememberedProfileAction(profileName);
-                if (remembered) {
+                const remembered =
+                  rememberedProfileAction(profileName) ??
+                  (policy?.exceptions[profileName] as ProfileAction | undefined);
+                if (remembered && remembered !== ('ask' as ProfileAction)) {
                   runImport(remembered);
+                  return;
+                }
+                const resolved = policy
+                  ? resolveMismatch(
+                      policy,
+                      colourPolicyMode(parsed?.profile?.colourSpace),
+                      profileName,
+                      workingSpaceInfo(workingSpace).name,
+                    )
+                  : null;
+                if (resolved && !resolved.needsDialog) {
+                  runImport(
+                    resolved.action === 'ask' ? 'use-embedded' : (resolved.action as ProfileAction),
+                  );
                   return;
                 }
                 setPendingImport({
@@ -721,8 +781,9 @@ export function AccessFormatsSection({
         {pendingImport && (
           <div className={rowCls} role="dialog" aria-label="Embedded profile mismatch">
             <span>
-              {pendingImport.name} embeds {pendingImport.profileName}; working space is{' '}
-              {doc.profile ?? 'srgb'}.
+              {pendingImport.profileName
+                ? `${pendingImport.name} embeds ${pendingImport.profileName}; working space is ${doc.profile ?? 'srgb'}.`
+                : `${pendingImport.name} has no embedded profile; working space is ${doc.profile ?? 'srgb'}.`}
             </span>
             {(
               [
@@ -736,14 +797,30 @@ export function AccessFormatsSection({
                 key={action}
                 size="sm"
                 variant="outline"
-                disabled={action === 'convert' && !pendingImport.recognised}
+                disabled={
+                  (action === 'convert' && !pendingImport.recognised) ||
+                  (!pendingImport.profileName &&
+                    (action === 'convert' || action === 'use-embedded'))
+                }
                 title={
                   action === 'convert' && !pendingImport.recognised
                     ? 'Conversion needs a recognised matrix profile'
                     : undefined
                 }
                 onClick={() => {
-                  if (rememberProfile) rememberProfileAction(pendingImport.profileName, action);
+                  if (rememberProfile && pendingImport.profileName) {
+                    rememberProfileAction(pendingImport.profileName, action);
+                    if (colourPolicy.data)
+                      saveColourPolicy.mutate({
+                        policy: {
+                          ...colourPolicy.data,
+                          exceptions: {
+                            ...colourPolicy.data.exceptions,
+                            [pendingImport.profileName]: action,
+                          },
+                        },
+                      });
+                  }
                   const pending = pendingImport;
                   setPendingImport(null);
                   importFormat.mutate(
