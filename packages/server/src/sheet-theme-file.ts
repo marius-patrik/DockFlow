@@ -1,6 +1,6 @@
-import type { SheetWorkbook } from '@dockflow/client/lib/sheet-model';
-import { themeFromXml, themeToXml } from '@dockflow/client/lib/sheet-theme-xml';
-import { themeInfo } from '@dockflow/client/lib/sheet-themes';
+import type { SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
+import { themeFromXml, themeToXml } from '@dockflow/plugin-sheet/functions/sheet-theme-xml';
+import { themeInfo } from '@dockflow/plugin-sheet/functions/sheet-themes';
 import JSZip from 'jszip';
 
 /** `.thmx` theme package build/parse (slice 17), server-side. */

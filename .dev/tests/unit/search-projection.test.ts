@@ -19,7 +19,7 @@ describe('search projection schema', () => {
     expect(indexNames).toContain('search_chunks_node_idx');
     expect(indexNames).toContain('search_chunks_entity_chunk_idx');
     const nodeColumn = config.columns.find((column) => column.name === 'node_id');
-    expect(nodeColumn).toBeDefined();
+    expect(nodeColumn?.name).toBe('node_id');
     expect(config.foreignKeys.map((fk) => fk.getName())).toContain(
       'search_chunks_node_id_nodes_id_fk',
     );
@@ -27,7 +27,7 @@ describe('search projection schema', () => {
       'search_chunks_chunk_index_nonnegative',
     );
     const vector = config.columns.find((column) => column.name === 'search_vector');
-    expect(vector?.generated).toBeDefined();
+    expect(vector?.generated?.type).toBe('always');
   });
 });
 
@@ -77,7 +77,6 @@ describe('replaceSearchChunks', () => {
       userId: 'u1',
       chunkIndex: 0,
       title: 'Title',
-      workspaceId: null,
       nodeId: null,
     });
 
@@ -88,6 +87,15 @@ describe('replaceSearchChunks', () => {
       title: '',
       body: ' ',
     });
+    expect(Object.keys(inserted[0]!).sort()).toEqual([
+      'body',
+      'chunkIndex',
+      'entityId',
+      'entityType',
+      'nodeId',
+      'title',
+      'userId',
+    ]);
     expect(cleared).toBe(0);
   });
 

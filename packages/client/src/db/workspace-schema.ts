@@ -40,6 +40,29 @@ export type WorkspaceRole = (typeof WORKSPACE_ROLES)[number];
 /** Transaction-local GUC carrying the authenticated user id for RLS. */
 export const APP_USER_ID_GUC = 'app.user_id';
 
+/** Transaction-local GUC narrowing RLS to one workspace (the shard key). */
+export const APP_WORKSPACE_ID_GUC = 'app.workspace_id';
+
+/**
+ * Transaction-local GUC marking the audited system path
+ * (`app.system_actor = 'on'`): background jobs (outbox relay) and
+ * system-actor audit/outbox writes set it via `setRlsSystemActor`;
+ * audit/outbox policies (`db/audit-outbox-rls-sql.ts`) admit system
+ * rows only under it. Panel SQL can never reach those tables (the
+ * panel role has no grant on internal tables), so the GUC is a
+ * forgotten-filter guard, not a privilege boundary against app code.
+ */
+export const APP_SYSTEM_ACTOR_GUC = 'app.system_actor';
+
+/**
+ * Transaction-local GUC carrying the SHA-256 hash of a presented
+ * share-link token (CAD guest link, `db/share-rls-sql.ts`): the
+ * share-path SELECT policy admits exactly the design whose live
+ * link matches the hash, nothing else. Only the hash ever reaches
+ * Postgres, mirroring `app.invite_token_hash` for workspace invites.
+ */
+export const APP_SHARE_TOKEN_HASH_GUC = 'app.share_token_hash';
+
 /** SQL fragment: the RLS principal, empty string when unset. */
 export const rlsUserId = sql`nullif(current_setting('app.user_id', true), '')`;
 
@@ -64,7 +87,12 @@ export const workspaces = pgTable(
     deletedAt: timestamp('deleted_at', { withTimezone: true }),
   },
   (table) => [
-    uniqueIndex('workspaces_owner_slug_idx').on(table.ownerId, table.slug),
+    // Live-only slug uniqueness (§11): a soft-deleted workspace frees
+    // its slug for reuse; restoring over a reused live slug surfaces
+    // the unique violation as a real conflict.
+    uniqueIndex('workspaces_owner_slug_idx')
+      .on(table.ownerId, table.slug)
+      .where(sql`${table.deletedAt} is null`),
     // One live personal workspace per account — the backfill and the
     // runtime ensure both rely on this to stay idempotent under races.
     uniqueIndex('workspaces_personal_owner_idx')
@@ -72,7 +100,6 @@ export const workspaces = pgTable(
       .where(sql`${table.kind} = 'personal' and ${table.deletedAt} is null`),
     check('workspaces_kind', sql`${table.kind} in ('personal', 'shared')`),
     check('workspaces_storage_bytes_nonnegative', sql`${table.storageBytes} >= 0`),
-    index('workspaces_owner_idx').on(table.ownerId),
     check('workspaces_name_nonempty', sql`length(btrim(${table.name})) > 0`),
     check('workspaces_slug_kebab', sql`${table.slug} ~ '^[a-z0-9]+(-[a-z0-9]+)*$'`),
     pgPolicy('workspaces_owner_all', {
@@ -121,7 +148,6 @@ export const workspaceMembers = pgTable(
   (table) => [
     primaryKey({ columns: [table.workspaceId, table.userId] }),
     index('workspace_members_user_idx').on(table.userId),
-    index('workspace_members_workspace_idx').on(table.workspaceId),
     check('workspace_members_role', sql`${table.role} in ('owner', 'admin', 'member')`),
     pgPolicy('workspace_members_self_select', {
       as: 'permissive',

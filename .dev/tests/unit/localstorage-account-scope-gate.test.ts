@@ -3,7 +3,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 /**
- * PLAN row 38: every localStorage key in the client is scoped per
+ * PLAN row 38: every localStorage key in the client, lib and
+ * extracted plugins is scoped per
  * account. This gate is a per-call audit, not a per-file allowlist:
  * every raw web-storage call in the client — direct
  * `localStorage`/`sessionStorage` and indirect calls through an
@@ -34,25 +35,42 @@ import { join, relative } from 'node:path';
  * - non-web: the keychain record store, not web storage.
  */
 const CLIENT_SRC = join(import.meta.dir, '../../../packages/client/src');
+const LIB_SRC = join(import.meta.dir, '../../../packages/lib/src');
+const PLUGIN_DIAGRAM = join(import.meta.dir, '../../../plugins/diagram');
 
 type Category = 'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'non-web';
 
 /** [file :: receiver.op(keyExpression), category] — the audited calls. */
 const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
-  ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.getItem(key)', 'mechanism'],
-  ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.getItem(adoptable)', 'mechanism'],
-  ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.setItem(key)', 'mechanism'],
-  ['lib/account-mirror/read-scoped-mirror.ts :: localStorage.removeItem(adoptable)', 'mechanism'],
+  [
+    'packages/lib/src/account-mirror/read-scoped-mirror.ts :: localStorage.getItem(key)',
+    'mechanism',
+  ],
+  [
+    'packages/lib/src/account-mirror/read-scoped-mirror.ts :: localStorage.getItem(adoptable)',
+    'mechanism',
+  ],
+  [
+    'packages/lib/src/account-mirror/read-scoped-mirror.ts :: localStorage.setItem(key)',
+    'mechanism',
+  ],
+  [
+    'packages/lib/src/account-mirror/read-scoped-mirror.ts :: localStorage.removeItem(adoptable)',
+    'mechanism',
+  ],
   [
     'lib/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(accountMirrorKey(baseKey))',
     'mechanism',
   ],
   ['lib/account-mirror/remove-scoped-mirror.ts :: localStorage.removeItem(baseKey)', 'mechanism'],
   [
-    'lib/account-mirror/write-scoped-mirror.ts :: localStorage.setItem(accountMirrorKey(baseKey))',
+    'packages/lib/src/account-mirror/write-scoped-mirror.ts :: localStorage.setItem(accountMirrorKey(baseKey))',
     'mechanism',
   ],
-  ['lib/account-mirror/write-scoped-mirror.ts :: localStorage.removeItem(baseKey)', 'mechanism'],
+  [
+    'packages/lib/src/account-mirror/write-scoped-mirror.ts :: localStorage.removeItem(baseKey)',
+    'mechanism',
+  ],
   [
     'lib/agent-attachments/persisted-attachments-storage.ts :: storage.getItem(accountMirrorKey(AGENT_ATTACHMENTS_STORAGE_KEY))',
     'scoped',
@@ -73,15 +91,42 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['lib/agent-drafts/agent-draft-storage.ts :: storage.setItem(agentDraftsStorageKey())', 'scoped'],
   ['lib/backup/download-backup-export.ts :: localStorage.getItem(key)', 'backup'],
   ['lib/backup/restore-backup-entries.ts :: storage.setItem(key)', 'backup'],
-  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(key)', 'scoped'],
-  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
-  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.setItem(key)', 'scoped'],
-  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
-  ['lib/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
-  ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.removeItem(key)', 'scoped'],
-  ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)', 'scoped'],
-  ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
-  ['lib/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)', 'scoped'],
+  [
+    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(key)',
+    'scoped',
+  ],
+  [
+    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(LOCAL_KEY)',
+    'legacy',
+  ],
+  [
+    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.setItem(key)',
+    'scoped',
+  ],
+  [
+    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.removeItem(LOCAL_KEY)',
+    'legacy',
+  ],
+  [
+    'packages/lib/src/clipboard/load-local-clipboard-history.ts :: localStorage.getItem(LOCAL_KEY)',
+    'legacy',
+  ],
+  [
+    'packages/lib/src/clipboard/save-local-clipboard-history.ts :: localStorage.removeItem(key)',
+    'scoped',
+  ],
+  [
+    'packages/lib/src/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)',
+    'scoped',
+  ],
+  [
+    'packages/lib/src/clipboard/save-local-clipboard-history.ts :: localStorage.removeItem(LOCAL_KEY)',
+    'legacy',
+  ],
+  [
+    'packages/lib/src/clipboard/save-local-clipboard-history.ts :: localStorage.setItem(key)',
+    'scoped',
+  ],
   [
     'lib/context-chips/persisted-chips-storage.ts :: storage.getItem(persistedChipsKey())',
     'scoped',
@@ -110,11 +155,11 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
   ['lib/invite-link/pending-invite-token.ts :: storage.setItem(STORAGE_KEY)', 'session'],
   ['lib/invite-link/pending-invite-token.ts :: storage.removeItem(STORAGE_KEY)', 'session'],
   [
-    'lib/language-pack/language-pack-registry.ts :: storage.getItem(LANGUAGE_PACK_REGISTRY_KEY)',
+    'packages/lib/src/language-pack/language-pack-registry.ts :: storage.getItem(LANGUAGE_PACK_REGISTRY_KEY)',
     'device',
   ],
   [
-    'lib/language-pack/language-pack-registry.ts :: storage.setItem(LANGUAGE_PACK_REGISTRY_KEY)',
+    'packages/lib/src/language-pack/language-pack-registry.ts :: storage.setItem(LANGUAGE_PACK_REGISTRY_KEY)',
     'device',
   ],
   ['lib/native-update/capture-migration-snapshot.ts :: storage.getItem(key)', 'device'],
@@ -194,19 +239,22 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'lib/remote-servers/ssh-login/known-host-keys.ts :: storage.setItem(KNOWN_HOST_KEYS_KEY)',
     'device',
   ],
-  ['lib/settings-values.ts :: localStorage.getItem(key)', 'scoped'],
-  ['lib/settings-values.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
-  ['lib/settings-values.ts :: localStorage.setItem(key)', 'scoped'],
-  ['lib/settings-values.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
-  ['lib/settings-values.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
-  ['lib/settings-values.ts :: localStorage.setItem(accountMirrorKey(LOCAL_KEY, userId))', 'scoped'],
-  ['lib/settings-values.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
+  ['packages/lib/src/settings-values.ts :: localStorage.getItem(key)', 'scoped'],
+  ['packages/lib/src/settings-values.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
+  ['packages/lib/src/settings-values.ts :: localStorage.setItem(key)', 'scoped'],
+  ['packages/lib/src/settings-values.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
+  ['packages/lib/src/settings-values.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
   [
-    'lib/version-history/version-history-store.ts :: localStorage.getItem(storageKey(surface, id))',
+    'packages/lib/src/settings-values.ts :: localStorage.setItem(accountMirrorKey(LOCAL_KEY, userId))',
+    'scoped',
+  ],
+  ['packages/lib/src/settings-values.ts :: localStorage.removeItem(LOCAL_KEY)', 'legacy'],
+  [
+    'packages/lib/src/version-history/version-history-store.ts :: localStorage.getItem(storageKey(surface, id))',
     'scoped',
   ],
   [
-    'lib/version-history/version-history-store.ts :: localStorage.setItem(storageKey(surface, id))',
+    'packages/lib/src/version-history/version-history-store.ts :: localStorage.setItem(storageKey(surface, id))',
     'scoped',
   ],
   ['panels/EditorPanel/part-01.tsx :: localStorage.removeItem(hotExitStorageKey(path))', 'scoped'],
@@ -276,10 +324,19 @@ function rawStorageCalls(contents: Map<string, string>): string[] {
 }
 
 describe('localStorage account scoping gate (row 38)', () => {
-  const files = sourceFiles(CLIENT_SRC);
-  const contents = new Map(
-    files.map((file) => [relative(CLIENT_SRC, file), readFileSync(file, 'utf8')]),
-  );
+  // The gate follows the strangler extraction: shell code in
+  // packages/lib and the diagram plugin are audited under their real
+  // paths, client files keep their client-relative keys.
+  const contents = new Map<string, string>();
+  for (const [root, prefix] of [
+    [CLIENT_SRC, ''],
+    [LIB_SRC, 'packages/lib/src/'],
+    [PLUGIN_DIAGRAM, 'plugins/diagram/'],
+  ] as const) {
+    for (const file of sourceFiles(root)) {
+      contents.set(prefix + relative(root, file), readFileSync(file, 'utf8'));
+    }
+  }
 
   test('every raw storage call is individually audited with its key expression', () => {
     const actual = rawStorageCalls(contents).sort();

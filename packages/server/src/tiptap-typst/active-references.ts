@@ -1,4 +1,4 @@
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 
 /** Document root for the current synchronous serialize pass (§7). */
 let root: TiptapNode | null = null;

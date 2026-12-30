@@ -11,12 +11,12 @@ import {
   setChartSeries,
   switchChartRowColumn,
   updateChart,
-} from '../../../packages/client/src/lib/sheet-charts';
+} from '../../../plugins/sheet/functions/sheet-charts';
 import {
   blankWorkbook,
   type SheetWorkbook,
   sheetWorkbookSchema,
-} from '../../../packages/client/src/lib/sheet-model';
+} from '../../../plugins/sheet/functions/sheet-model';
 
 function salesWorkbook(): SheetWorkbook {
   const wb = blankWorkbook('Sales');

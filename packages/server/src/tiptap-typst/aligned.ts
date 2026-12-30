@@ -1,4 +1,4 @@
-import type { TiptapNode } from '@dockflow/client/lib/document-types';
+import type { TiptapNode } from '@dockflow/lib/document-types';
 
 export function aligned(node: TiptapNode, body: string): string {
   const align = node.attrs?.textAlign;

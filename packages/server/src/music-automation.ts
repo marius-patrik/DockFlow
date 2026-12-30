@@ -18,6 +18,7 @@ import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-erro
 import { TRPCError } from '@trpc/server';
 import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
+import { fetchUpstreamStream } from './fetch-upstream';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';
 import { listMusicDevices, queueMusicDeviceCommand } from './music-devices';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
@@ -111,29 +112,43 @@ async function deliver(
   const body = JSON.stringify(event);
   let record: DeliveryRecord;
   try {
-    const response = await fetch(hook.url, {
+    const response = await fetchUpstreamStream(hook.url, {
       method: 'POST',
-      redirect: 'manual',
-      signal: AbortSignal.timeout(5000),
-      headers: {
-        'content-type': 'application/json',
-        'x-dockflow-event': event.type,
-        'x-dockflow-delivery': event.id,
+      followRedirects: false,
+      timeoutMs: 5000,
+      // Hooks are the account's own endpoints (home automation on the
+      // LAN/loopback included); metadata/link-local stay blocked.
+      policy: { allowPrivateNetwork: true, allowLoopback: true },
+      headers: [
+        ['content-type', 'application/json'],
+        ['x-dockflow-event', event.type],
+        ['x-dockflow-delivery', event.id],
         ...(hook.secret
-          ? {
-              'x-dockflow-signature': `sha256=${createHmac('sha256', hook.secret).update(body).digest('hex')}`,
-            }
-          : {}),
-      },
-      body,
+          ? ([
+              [
+                'x-dockflow-signature',
+                `sha256=${createHmac('sha256', hook.secret).update(body).digest('hex')}`,
+              ],
+            ] as [string, string][])
+          : []),
+      ],
+      body: new TextEncoder().encode(body),
     });
+    await response.body?.cancel().catch((error: unknown) => {
+      ignoreCaughtError(
+        'deliver in music automation',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+    });
+    const ok = response.status >= 200 && response.status < 300;
     record = {
       eventId: event.id,
       hookId: hook.id,
       type: event.type,
-      status: response.ok ? 'delivered' : 'failed',
+      status: ok ? 'delivered' : 'failed',
       httpStatus: response.status,
-      error: response.ok ? '' : `HTTP ${response.status}`,
+      error: ok ? '' : `HTTP ${response.status}`,
       attemptedAt: new Date().toISOString(),
     };
   } catch (error) {

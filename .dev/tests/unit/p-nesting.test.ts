@@ -130,7 +130,7 @@ function tsxFiles(dir: string): string[] {
 describe('p-nesting hydration gate', () => {
   test('flags div and animated-icon children of p', () => {
     const bad = [
-      `import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';`,
+      `import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';`,
       `export const A = () => (<p><HoverAnimatedIcon icon={X} /> Loading</p>);`,
       `export const B = () => (<p><div>block</div></p>);`,
       `export const C = () => (<DialogDescription><div>x</div></DialogDescription>);`,

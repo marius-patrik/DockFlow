@@ -8,7 +8,7 @@ import {
   timestamp,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
-import { workspaceIdColumn } from '../workspace-id-column';
+import { parentWorkspaceIdColumn } from '../workspace-id-column';
 import { videoLibraryItems } from './video-library-items';
 import { videoPlaylists } from './video-playlists';
 
@@ -23,7 +23,7 @@ export const videoPlaylistItems = pgTable(
       .references(() => videoLibraryItems.id, { onDelete: 'cascade' }),
     // Expand phase (row 9): parent-derived workspace, stamped from the
     // playlist by trigger; composite FKs ride the NOT NULL flip.
-    workspaceId: workspaceIdColumn(),
+    workspaceId: parentWorkspaceIdColumn(),
     position: integer('position').notNull(),
     addedAt: timestamp('added_at', { withTimezone: true }).notNull().defaultNow(),
   },

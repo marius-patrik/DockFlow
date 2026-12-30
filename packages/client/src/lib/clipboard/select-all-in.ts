@@ -1,17 +1,4 @@
-export function selectAllIn(element: HTMLElement | null): void {
-  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
-    element.focus();
-    element.select();
-    return;
-  }
-  if (element) {
-    element.focus();
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    const selection = window.getSelection();
-    selection?.removeAllRanges();
-    selection?.addRange(range);
-    return;
-  }
-  document.execCommand('selectAll');
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/select-all-in' in new code. */
+export * from '@dockflow/lib/clipboard/select-all-in';

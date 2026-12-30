@@ -44,10 +44,10 @@ import {
  * (owner triggers before the push, the full set after it — a
  * database predating the child columns cannot create their
  * triggers), idempotent like the backfill SQL.
- * With the trigger live, contract tables carry a validated
- * `workspace_id is not null` CHECK (modelled in the Drizzle schema);
- * the literal `SET NOT NULL` flip follows once
- * `bun run db:backfill-workspaces` reports zero nulls on the host.
+ * With the trigger live, contract tables carry a literal
+ * `SET NOT NULL` + `DEFAULT NULL` (migration 0038): an omitted
+ * `workspace_id` defaults to null, this trigger stamps it, and only
+ * then does NOT NULL check the row.
  */
 export const WORKSPACE_OWNER_STAMP_SQL = `
 create schema if not exists dockflow_private;

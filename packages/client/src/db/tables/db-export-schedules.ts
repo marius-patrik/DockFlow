@@ -3,7 +3,7 @@ import { check, index, integer, pgTable, text, timestamp, uniqueIndex } from 'dr
 import { user } from '../auth-schema';
 import { blobs } from '../blob-schema';
 import { uuidv7PrimaryKey } from '../uuidv7';
-import { workspaceIdColumn, workspaceIdNotNullCheck } from '../workspace-id-column';
+import { workspaceIdColumn } from '../workspace-id-column';
 import { dbConnections } from './db-connections';
 
 /**
@@ -17,11 +17,10 @@ import { dbConnections } from './db-connections';
  * `last_status='error'` + `last_error` and does not advance
  * `last_run_at`, so the next runner tick retries the same due slot.
  *
- * `workspace_id` is stamped explicitly by the writer from the
- * owner's personal workspace (plus a stamp trigger in the creating
- * migration for other writers); the backfill registry SQL is
- * carried verbatim by applied migrations, so new tables stamp
- * explicitly instead of joining that registry.
+ * `workspace_id` is a contract column (literal NOT NULL, migration
+ * 0033): the writer stamps it explicitly from the owner's personal
+ * workspace and the registry stamp trigger resolves omissions, like
+ * every other contract table.
  */
 export const dbExportSchedules = pgTable(
   'db_export_schedules',
@@ -51,8 +50,6 @@ export const dbExportSchedules = pgTable(
   },
   (table) => [
     index('db_export_schedules_workspace_idx').on(table.workspaceId, table.userId),
-    workspaceIdNotNullCheck('db_export_schedules', table.workspaceId),
-    index('db_export_schedules_user_idx').on(table.userId),
     index('db_export_schedules_connection_idx').on(table.connectionId),
     index('db_export_schedules_blob_idx').on(table.lastBlobSha),
     uniqueIndex('db_export_schedules_unique_idx').on(

@@ -98,7 +98,7 @@ describe('panel alignment + preferred themes settings contract', () => {
   test('consumers read the settings', () => {
     const read = (path: string) =>
       readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
-    expect(tsStructure(read('packages/client/src/lib/settings.ts')).stringLiterals).toContain(
+    expect(tsStructure(read('packages/lib/src/settings.ts')).stringLiterals).toContain(
       'workbench.panel.alignment',
     );
     const app = tsStructure(read('packages/client/src/App.tsx'));

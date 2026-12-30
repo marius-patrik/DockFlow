@@ -1,6 +1,4 @@
-/** The toast action's click handler when callable, else undefined. Pure. */
-export function decisionActionHandler(actionProps: unknown): (() => void) | undefined {
-  if (typeof actionProps !== 'object' || actionProps === null) return undefined;
-  const onClick = (actionProps as { onClick?: unknown }).onClick;
-  return typeof onClick === 'function' ? (onClick as () => void) : undefined;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/toast/decision-action-handler' in new code. */
+export * from '@dockflow/lib/toast/decision-action-handler';

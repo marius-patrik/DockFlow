@@ -27,7 +27,15 @@ describe('workspace packages', () => {
   const workspaceDirs = rootPackage.workspaces ?? [];
 
   test('root declares the workspace packages and isolated linker', () => {
-    expect(workspaceDirs).toEqual(['packages/client', 'packages/lib', 'packages/server']);
+    expect(workspaceDirs).toEqual([
+      'packages/client',
+      'packages/lib',
+      'packages/server',
+      'plugins/diagram',
+      'plugins/layout',
+      'plugins/document',
+      'plugins/sheet',
+    ]);
     // Parsed TOML: section -> key -> value.
     const bunfig: Record<string, Record<string, string>> = {};
     let section = '';

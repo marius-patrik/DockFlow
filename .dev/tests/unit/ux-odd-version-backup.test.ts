@@ -97,7 +97,7 @@ describe('version history ring (§12)', () => {
     expect(recordCalls('packages/client/src/panels/document-save.ts')).toEqual([
       "recordVersion('document')",
     ]);
-    expect(recordCalls('packages/client/src/panels/FlowPanel/part-01.tsx')).toEqual([
+    expect(recordCalls('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([
       "recordVersion('diagram')",
     ]);
     expect(recordCalls('packages/client/src/components/profile-patch-undo.ts')).toEqual([
@@ -108,16 +108,16 @@ describe('version history ring (§12)', () => {
     expect(dialogTags('packages/client/src/panels/DocumentPanel.tsx')).toEqual([
       'VersionHistoryDialog',
     ]);
-    expect(dialogTags('packages/client/src/panels/FlowPanel/part-01.tsx')).toEqual([
+    expect(dialogTags('plugins/diagram/components/FlowPanel/part-01.tsx')).toEqual([
       'VersionHistoryDialog',
     ]);
     expect(dialogTags('packages/client/src/components/ProfileStackEditor/part-02.tsx')).toEqual([
       'VersionHistoryDialog',
     ]);
     expect(
-      structure(
-        'packages/client/src/components/flow/use-flow-contributions.ts',
-      ).stringLiterals.filter((literal) => literal.includes('version-history')),
+      structure('plugins/diagram/components/flow/use-flow-contributions.ts').stringLiterals.filter(
+        (literal) => literal.includes('version-history'),
+      ),
     ).toEqual(['mermaid.version-history']);
   });
 });
@@ -286,26 +286,32 @@ describe('account mirror scoping (§12)', () => {
   test('content surfaces read and write through the scoped mirror trio', () => {
     const mirrorImports = (rel: string) =>
       structure(rel).imports.filter((entry) => entry.includes('/account-mirror/'));
-    const read = '@/lib/account-mirror/read-scoped-mirror:readScopedMirror';
-    const write = '@/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
-    expect(mirrorImports('packages/client/src/components/flow/diagram-storage.ts')).toEqual([
+    const read = '@dockflow/lib/account-mirror/read-scoped-mirror:readScopedMirror';
+    const write = '@dockflow/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
+    const readClient = '@/lib/account-mirror/read-scoped-mirror:readScopedMirror';
+    const writeClient = '@/lib/account-mirror/write-scoped-mirror:writeScopedMirror';
+    expect(mirrorImports('plugins/diagram/components/flow/diagram-storage.ts')).toEqual([
       read,
       write,
     ]);
     expect(mirrorImports('packages/client/src/components/slide/load-local-slide-deck.ts')).toEqual([
-      read,
+      readClient,
     ]);
     expect(mirrorImports('packages/client/src/components/slide/persist-slide-deck.ts')).toEqual([
-      write,
+      writeClient,
     ]);
-    expect(mirrorImports('packages/client/src/panels/SheetPanel/use-sheet-panel.tsx')).toEqual([
+    expect(mirrorImports('plugins/sheet/components/SheetPanel/use-sheet-panel.tsx')).toEqual([
       read,
       write,
     ]);
-    expect(mirrorImports('packages/client/src/panels/illustrator-state.ts')).toEqual([read, write]);
-    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([write]);
-    expect(
-      mirrorImports('packages/client/src/lib/settings-history/settings-history-store.ts'),
-    ).toEqual([read, write]);
+    expect(mirrorImports('packages/client/src/panels/illustrator-state.ts')).toEqual([
+      readClient,
+      writeClient,
+    ]);
+    expect(mirrorImports('packages/client/src/panels/BlenderPanel.tsx')).toEqual([writeClient]);
+    expect(mirrorImports('packages/lib/src/settings-history/settings-history-store.ts')).toEqual([
+      '../account-mirror/read-scoped-mirror:readScopedMirror',
+      '../account-mirror/write-scoped-mirror:writeScopedMirror',
+    ]);
   });
 });

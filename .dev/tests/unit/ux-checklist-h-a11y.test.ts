@@ -7,8 +7,12 @@ import { handleRovingKeyDown } from '../../../packages/client/src/lib/accessibil
 import { nextRovingIndex } from '../../../packages/client/src/lib/accessibility/next-roving-index';
 import { nextTabIndex } from '../../../packages/client/src/lib/accessibility/next-tab-index';
 import { parseCss } from '../../scripts/css-rules';
+import { tsStructure } from '../../scripts/ts-structure';
 
 const read = (path: string) => readFileSync(path, 'utf8');
+const structure = (path: string) => tsStructure(read(path));
+const hasJsx = (path: string, fragment: string) =>
+  structure(path).jsxUsages.some((usage) => usage.includes(fragment));
 
 describe('roving tabindex resolution (UX §8)', () => {
   test('arrows wrap, Home/End jump, other keys pass through', () => {
@@ -21,6 +25,24 @@ describe('roving tabindex resolution (UX §8)', () => {
     expect(nextRovingIndex(1, 'ArrowDown', 3, 'vertical')).toBe(2);
     expect(nextRovingIndex(1, 'a', 3)).toBeNull();
     expect(nextRovingIndex(0, 'ArrowRight', 0)).toBeNull();
+  });
+
+  test('every custom tablist/menu uses the roving handler with one tab stop', () => {
+    for (const file of [
+      'plugins/layout/components/ShellEditPanel.tsx',
+      'packages/client/src/components/document/DocumentSidebar.tsx',
+      'plugins/document/components/pdf/PdfSidebar.tsx',
+      'packages/client/src/components/document/DocumentShapesBar.tsx',
+      'packages/client/src/components/document/DocumentTextBar.tsx',
+      'packages/client/src/components/PinnedApps/part-01.tsx',
+    ]) {
+      const parsed = structure(file);
+      expect(parsed.identifiers, file).toContain('handleRovingKeyDown');
+      expect(
+        parsed.jsxUsages.some((usage) => usage.includes('tabIndex={')),
+        file,
+      ).toBe(true);
+    }
   });
 
   test('handler moves the one tab stop, focuses and activates, skips disabled', () => {
@@ -95,6 +117,75 @@ describe('focus ring + zoom/text-spacing CSS (UX §8)', () => {
     expect(sheet.declarationWhere('label', 'overflow-wrap')).toBe('anywhere');
     expect(sheet.contexts.has('@media (max-width: 40rem)')).toBe(true);
     expect(sheet.declaration('body', 'overflow-x')).toBe('hidden');
+  });
+});
+
+describe('live regions + canvas alternatives (UX §8)', () => {
+  test('sync, music and agent completion announce via sr-only live text', () => {
+    expect(
+      hasJsx('packages/client/src/components/SyncStatusElement.tsx', 'className="sr-only"'),
+    ).toBe(true);
+    expect(hasJsx('packages/client/src/components/MusicStatusElement.tsx', 'role="status"')).toBe(
+      true,
+    );
+    const chat = structure('packages/client/src/components/agent/agent-view.tsx');
+    expect(chat.calls).toContain("t('a11y.chatComplete')");
+    expect(chat.jsxUsages.some((usage) => usage.includes('role="status"'))).toBe(true);
+  });
+
+  test('diagram, PDF, image and UV canvases expose text alternatives', () => {
+    const diagram = structure('plugins/diagram/components/DiagramVisualEditor.tsx');
+    expect(
+      diagram.jsxUsages.some((usage) =>
+        usage.includes('aria-describedby="diagram-canvas-summary"'),
+      ),
+    ).toBe(true);
+    expect(diagram.calls).toContain("t('a11y.diagramSummary')");
+    const pdf = structure('plugins/document/components/pdf/PdfPage.tsx');
+    expect(pdf.jsxUsages.some((usage) => usage.includes('aria-hidden="true"'))).toBe(true);
+    expect(pdf.calls).toContain("t('a11y.pdfPage')");
+    expect(structure('packages/client/src/panels/ImagePanelCanvasSection.tsx').calls).toContain(
+      "t('a11y.imageCanvas')",
+    );
+    const uv = structure('packages/client/src/components/blender/UvProperties.tsx');
+    expect(uv.calls).toContain("t('a11y.uvCanvas')");
+    expect(uv.stringLiterals).toContain('ArrowRight');
+  });
+
+  test('voice labels start with the visible text', () => {
+    const source = structure('packages/client/src/components/slide/SlideParagraphSection.tsx');
+    expect(
+      source.jsxUsages.some((usage) => usage.includes('aria-label="Level: decrease list level"')),
+    ).toBe(true);
+    expect(
+      source.jsxUsages.some((usage) => usage.includes('aria-label="Level: increase list level"')),
+    ).toBe(true);
+  });
+});
+
+describe('input labels (UX §8)', () => {
+  test('previously unlabelled clusters now carry accessible names', () => {
+    for (const [file, label] of [
+      [
+        'packages/client/src/components/cad/DocumentsSection.tsx',
+        "aria-label={t('cadDocs.displayUnit')}",
+      ],
+      [
+        'packages/client/src/components/document/DocumentSidebar.tsx',
+        "aria-label={t('document.paper')}",
+      ],
+      [
+        'packages/client/src/components/video/VideoPlaybackDepthSection.tsx',
+        "aria-label={t('video.playbackDepth.loop')}",
+      ],
+      [
+        'packages/client/src/components/music/music-social-view.tsx',
+        "aria-label={t('a11y.visibility')}",
+      ],
+      ['packages/client/src/components/image/OptionsSection.tsx', 'aria-label={field.label}'],
+      ['packages/client/src/components/database/row-form-dialog.tsx', 'aria-label={column.name}'],
+    ] as const)
+      expect(hasJsx(file, label), file).toBe(true);
   });
 });
 

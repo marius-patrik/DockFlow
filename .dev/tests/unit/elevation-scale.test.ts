@@ -70,7 +70,7 @@ describe('elevation scale (TODO row 41)', () => {
         'packages/client/src/components/document/DocumentShapesBar.tsx',
         'shadow-(--popover-shadow)',
       ],
-      ['packages/client/src/panels/DiagramVisualEditor.tsx', 'shadow-(--popover-shadow)'],
+      ['plugins/diagram/components/DiagramVisualEditor.tsx', 'shadow-(--popover-shadow)'],
       ['packages/client/src/panels/TerminalPanel.tsx', 'shadow-(--popover-shadow)'],
     ];
     for (const [file, token] of surfaces) {

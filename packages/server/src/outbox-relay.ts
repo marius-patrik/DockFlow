@@ -6,6 +6,7 @@ import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { and, asc, eq, gt, sql } from 'drizzle-orm';
 import type { AuditOutboxTx } from './audit-outbox';
+import { withSystemActor, withWorkspace } from './workspace-rls';
 
 /**
  * Transactional outbox relay (DB slice 3, issue #296;
@@ -29,7 +30,12 @@ import type { AuditOutboxTx } from './audit-outbox';
  * `db.observability`) until a consumer registers, then deliver.
  * Claim order is oldest-first; there is no per-topic ordering
  * guarantee across retries, so consumers must be idempotent and
- * order-tolerant. All processing is server-side; tunables are env
+ * order-tolerant. RLS: claim/complete run on the audited system
+ * path (`withSystemActor`, database.md §15 — the relay serves every
+ * tenant), delivery additionally narrows to the event's user/
+ * workspace so consumer effects stay inside that tenant, and
+ * catch-up reads run as the scoped user or the system path.
+ * All processing is server-side; tunables are env
  * (`DOCKFLOW_OUTBOX_*`), `DOCKFLOW_OUTBOX_POLL_MS=0` disables the
  * relay on an instance (e.g. a dedicated relay host runs it instead).
  */
@@ -316,7 +322,8 @@ export function createDrizzleOutboxStore(db: Db): OutboxStore {
               topics.map((topic) => sql`${topic}`),
               sql`, `,
             )})`;
-      const result = await db.execute(sql`
+      const result = await withSystemActor(db, (tx) =>
+        tx.execute(sql`
         update outbox_events e
         set status = 'claimed',
             claimed_by = ${workerId},
@@ -333,35 +340,43 @@ export function createDrizzleOutboxStore(db: Db): OutboxStore {
           for update skip locked
         )
         returning e.*
-      `);
+      `),
+      );
       return (result.rows as Array<Record<string, unknown>>).map(rowToEvent);
     },
     async deliver(consumer, event) {
-      return db.transaction(async (tx) => {
-        const inserted = await tx
-          .insert(outboxDeliveries)
-          .values({ eventId: event.id, consumer: consumer.name })
-          .onConflictDoNothing()
-          .returning({ eventId: outboxDeliveries.eventId });
-        if (inserted.length === 0) return 'duplicate' as const;
-        await consumer.handle(event, tx as AuditOutboxTx);
-        return 'delivered' as const;
-      });
+      return withSystemActor(
+        db,
+        async (tx) => {
+          const inserted = await tx
+            .insert(outboxDeliveries)
+            .values({ eventId: event.id, consumer: consumer.name })
+            .onConflictDoNothing()
+            .returning({ eventId: outboxDeliveries.eventId });
+          if (inserted.length === 0) return 'duplicate' as const;
+          await consumer.handle(event, tx as AuditOutboxTx);
+          return 'delivered' as const;
+        },
+        { userId: event.userId, workspaceId: event.workspaceId },
+      );
     },
     async markDelivered(eventId, workerId, now) {
-      const result = await db.execute(sql`
+      const result = await withSystemActor(db, (tx) =>
+        tx.execute(sql`
         update outbox_events
         set status = 'delivered', delivered_at = ${now},
             claimed_by = null, claimed_at = null, lease_expires_at = null,
             last_error = null
         where id = ${eventId} and status = 'claimed' and claimed_by = ${workerId}
         returning id
-      `);
+      `),
+      );
       return result.rows.length > 0;
     },
     async markFailed(eventId, workerId, { now, nextAttemptAt, error }) {
       const dead = nextAttemptAt === null;
-      const result = await db.execute(sql`
+      const result = await withSystemActor(db, (tx) =>
+        tx.execute(sql`
         update outbox_events
         set status = ${dead ? 'dead_letter' : 'pending'},
             dead_lettered_at = ${dead ? now : null},
@@ -370,7 +385,8 @@ export function createDrizzleOutboxStore(db: Db): OutboxStore {
             last_error = ${error}
         where id = ${eventId} and status = 'claimed' and claimed_by = ${workerId}
         returning id
-      `);
+      `),
+      );
       return result.rows.length > 0;
     },
   };
@@ -569,12 +585,11 @@ export async function listOutboxAfter(
   const scope = input.userId
     ? and(gt(outboxEvents.id, input.afterId), eq(outboxEvents.userId, input.userId))
     : gt(outboxEvents.id, input.afterId);
-  const events = await db
-    .select()
-    .from(outboxEvents)
-    .where(scope)
-    .orderBy(asc(outboxEvents.id))
-    .limit(limit);
+  const read = (tx: Pick<Db, 'select'>) =>
+    tx.select().from(outboxEvents).where(scope).orderBy(asc(outboxEvents.id)).limit(limit);
+  const events = input.userId
+    ? await withWorkspace(db, { userId: input.userId }, read)
+    : await withSystemActor(db, read);
   const last = events[events.length - 1];
   return { events, nextCursor: events.length === limit && last ? last.id : null };
 }
