@@ -1,3 +1,4 @@
+import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { toPosixPath } from './posix-path';
 
@@ -563,7 +564,7 @@ export function scanTree(paths?: string[]): SilentCatchFinding[] {
       : globSync('packages/**/*.{ts,tsx}', { cwd: root })
   )
     .map(toPosixPath)
-    .filter((f) => !EXCLUDED_SCOPES.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
+    .filter((f) => !EXCLUDED.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
   return files.flatMap((f) => scanSource(f, readFileSync(path.join(root, f), 'utf8')));
 }
 

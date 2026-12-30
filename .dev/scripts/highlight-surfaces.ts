@@ -27,6 +27,7 @@
  *
  * Usage: bun .dev/scripts/highlight-surfaces.ts [--gate] [--json] [path...]
  */
+import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { toPosixPath } from './posix-path';
 

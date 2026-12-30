@@ -30,6 +30,7 @@
  *
  *   bun .dev/scripts/settings-dead-keys.ts [--json]
  */
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
 import { toPosixPath } from './posix-path';

@@ -1,15 +1,16 @@
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { countShellLiterals } from './count-shell-literals';
+import { toPosixPath } from './posix-path';
 import { PATTERNS, root, SHELL_GLOBS } from './ratchets';
 
 export function measureQualityCounts(): Record<string, number> {
   const counts: Record<string, number> = Object.fromEntries(
     Object.keys(PATTERNS).map((k) => [k, 0]),
   );
-  const files = globSync('packages/client/src/**/*.{ts,tsx}', { cwd: root }).filter(
-    (f) => !f.includes('components/hairline/') && !f.includes('components/react-bits/'),
-  );
+  const files = globSync('packages/client/src/**/*.{ts,tsx}', { cwd: root })
+    .map(toPosixPath)
+    .filter((f) => !f.includes('components/hairline/') && !f.includes('components/react-bits/'));
   for (const f of files) {
     const text = readFileSync(path.join(root, f), 'utf8');
     for (const [name, re] of Object.entries(PATTERNS)) {
