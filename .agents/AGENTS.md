@@ -392,10 +392,26 @@ Full list with mechanisms: [`.agents/notes/requirements/gotchas.md`](notes/requi
   in the same batch), then pushes `dev` directly. CI runs on the `dev` push;
   a red `dev` is fixed forward immediately. Own batcher/integrator, no
   vendor merge queue.
-- **PRs only** for `dev`->`main` promotion, external contributions, and
-  risky schema/auth/deps/gate changes needing review. External PRs may be
-  created but are never auto-merged or batch-landed — the maintainer approves any
-  outside PR. Opening a PR is not done.
+- **Dependent/related streams are GitHub's native stacked PRs**
+  (2026-12-28, reaffirmed 2026-12-30): it is a native GitHub feature —
+  use it, do not build wrapper tooling around it. A slice that needs
+  unlanded work opens its PR with base = its parent branch, not `dev`
+  (`dispatch.ts --stack-on <parent-branch>`); stacks come from stacks
+  and branches, so several dev streams run in parallel, each PR's diff
+  scoped to its own slice. Merge bottom-up: only a stack root (base
+  `dev`) is landable, explicitly enqueued with queue-state proof
+  (pushed is not queued); the land queue serves stacks, merging roots
+  serially into `dev` — it does not replace stacks with loose branches.
+  When a root merges and its branch is deleted, GitHub retargets its
+  children to `dev`; the next layer is then the root and is enqueued.
+  Never land or auto-merge a child over its open parent (auto-merge on
+  a child merges it into the parent branch). Related things belong on
+  the same branch — one related change, atomic commits, merged when
+  done; a new branch/PR is for a new stream or a dependent layer, not
+  a row, theme, checkbox or micro-slice. `dev`->`main` promotion,
+  external contributions and risky schema/auth/deps/gate changes also
+  go by PR; external PRs are never auto-merged or batch-landed — the
+  maintainer approves any outside PR. Opening a PR is not done.
 - **Done** = merged to `dev`, pushed, CI green on the `dev` push, cleaned
   up, and verified live on the client. Production is capped by landing
   rate: a new slice starts only when WIP (unmerged slice branches) is under
