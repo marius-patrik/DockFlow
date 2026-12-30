@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { quoteMessage } from '../../../packages/client/src/lib/panel-ux/quote-message';
+import { quoteMessage } from '../../../packages/lib/src/panel-ux/quote-message';
 
 describe('quoteMessage', () => {
   test('quotes every line and leaves room for the reply', () => {

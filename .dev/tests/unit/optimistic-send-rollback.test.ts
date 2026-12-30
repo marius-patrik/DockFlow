@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { removeOptimisticMessage } from '../../../packages/client/src/lib/perf/remove-optimistic-message';
+import { removeOptimisticMessage } from '../../../packages/lib/src/perf/remove-optimistic-message';
 
 describe('removeOptimisticMessage (optimistic send rollback, UX §10)', () => {
   test('a refused send removes exactly its echo and keeps later messages', () => {

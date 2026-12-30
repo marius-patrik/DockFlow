@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { codeBlockScratchPaths } from '../../../packages/client/src/lib/panel-ux/code-block-scratch-paths';
+import { codeBlockScratchPaths } from '../../../packages/lib/src/panel-ux/code-block-scratch-paths';
 
 describe('codeBlockScratchPaths', () => {
   test('extension matches the fence language, aliases included', () => {

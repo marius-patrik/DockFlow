@@ -47,7 +47,8 @@
       "@dockflow/plugin-browser/functions/*": ["./plugins/browser/functions/*"],
       "@dockflow/plugin-remote/functions/*": ["./plugins/remote/functions/*"],
       "@dockflow/plugin-explorer/functions/*": ["./plugins/explorer/functions/*"],
-      "@dockflow/plugin-agent/functions/*": ["./plugins/agent/functions/*"]
+      "@dockflow/plugin-agent/functions/*": ["./plugins/agent/functions/*"],
+      "@dockflow/plugin-agent/components/*": ["./plugins/agent/components/*"]
     },
     "skipLibCheck": true,
     "strict": true,

@@ -626,6 +626,10 @@
     "./vscode-format/*": {
       "types": "./src/vscode-format/*.ts",
       "default": "./src/vscode-format/*.ts"
+    },
+    "./send-key/*": {
+      "types": "./src/send-key/*.ts",
+      "default": "./src/send-key/*.ts"
     }
   },
   "files": [
