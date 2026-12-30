@@ -158,7 +158,7 @@ describe('kicad footprint editor', () => {
 
   test('library tree/search/copy + .pretty round-trip with model transform', () => {
     const library = builtinEditableFootprints();
-    expect(footprintLibraryTree(library).length).toBeGreaterThan(3);
+    expect(footprintLibraryTree(library).length).toBe(8);
     expect(searchFootprints(library, 'qfn')).toHaveLength(1);
     const copied = copyFootprintToLibrary(library[0] as never, 'Mine');
     expect(copied.libId.startsWith('Mine:')).toBe(true);

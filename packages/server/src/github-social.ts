@@ -1,4 +1,5 @@
 import { omitUndefined } from '@dockflow/client/lib/omit-undefined';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
@@ -113,7 +114,14 @@ export const githubSocialProcedures = {
         runGithub(() => octokit.rest.users.getAuthenticated()).then((r) => r.data.login),
         checkState(() =>
           octokit.rest.users.checkPersonIsFollowedByAuthenticated({ username: user.login }),
-        ).catch(() => false),
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github profile in github social',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return false;
+        }),
         runGithub(() =>
           octokit.graphql<ProfileGraphql>(
             `query($login: String!) {
@@ -134,7 +142,14 @@ export const githubSocialProcedures = {
             }`,
             { login: user.login },
           ),
-        ).catch(() => null),
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github profile in github social',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        }),
       ]);
       const calendar = graphql?.user?.contributionsCollection.contributionCalendar;
       return {

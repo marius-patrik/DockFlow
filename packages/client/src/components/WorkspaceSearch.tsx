@@ -6,6 +6,7 @@ import { PanelError } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -214,7 +215,6 @@ export function WorkspaceSearchResults({
           className={cn(
             'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md px-2 text-left hover:bg-accent',
             compact ? 'py-1' : 'py-1.5',
-            active && 'bg-accent text-accent-foreground',
           )}
         >
           {!grouped ? (
@@ -260,7 +260,12 @@ export function WorkspaceSearchResults({
                     options ?? {},
                   );
                   if (outcome.count > 0) replaced = outcome.content;
-                } catch {
+                } catch (error) {
+                  ignoreCaughtError(
+                    'preview workspace search replacement',
+                    error,
+                    'an invalid replacement pattern previews as no replacement',
+                  );
                   replaced = null;
                 }
                 return replaced !== null && replaced !== result.preview ? (

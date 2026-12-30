@@ -20,6 +20,8 @@ import {
   type AgentNotificationKind,
   resolveAgentNotification,
 } from '@/lib/agent-notifications/resolve-agent-notification';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { useContextBus } from '@/lib/context-bus';
 import { openPanel } from '@/lib/layout/panels';
 import { backgroundNotificationSettings } from '@/lib/notification-preferences/notification-gate';
@@ -145,7 +147,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
     setBlocks([]);
     setPermissions([]);
     setPhase(nextPhase);
-    void persistAssistant(parts);
+    fireAndForget('persist finished ACP turn', persistAssistant(parts));
   };
 
   const checkSessionAlive = async (id: string): Promise<boolean> => {
@@ -153,7 +155,12 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
       const sessions = await client.acp.status.query();
       const found = sessions.find((session) => session.sessionId === id);
       return Boolean(found && found.status === 'running');
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'check ACP session status',
+        error,
+        'a failed status check reads as the session no longer running',
+      );
       return false;
     }
   };
@@ -218,15 +225,18 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
       setError(message);
       toast.add({ title: `${agentLabel} error`, description: message });
       const id = sessionIdRef.current;
-      void (async () => {
-        const alive = id ? await checkSessionAlive(id) : false;
-        finalizeTurn(alive ? 'ready' : 'error', message);
-        if (!alive) {
-          setSessionId(null);
-          esRef.current?.close();
-          esRef.current = null;
-        }
-      })();
+      fireAndForget(
+        'finalise ACP turn after error',
+        (async () => {
+          const alive = id ? await checkSessionAlive(id) : false;
+          finalizeTurn(alive ? 'ready' : 'error', message);
+          if (!alive) {
+            setSessionId(null);
+            esRef.current?.close();
+            esRef.current = null;
+          }
+        })(),
+      );
     }
   };
   const handleEventRef = useRef(handleEvent);
@@ -253,7 +263,7 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
           if (turnRef.current.adopted || (!turnRef.current.active && lastRole === 'user')) {
             turnRef.current = { active: false, adopted: false };
             setPhase((current) => (current === 'running' ? 'ready' : current));
-            void persistAssistant(blocksToParts(captured));
+            fireAndForget('persist captured ACP turn', persistAssistant(blocksToParts(captured)));
           }
         }, 750);
       }
@@ -315,26 +325,29 @@ export function AcpView({ conversation, agent, onPersisted }: AcpViewProps) {
   useEffect(() => {
     if (adoptedRef.current) return;
     adoptedRef.current = true;
-    void (async () => {
-      try {
-        const sessions = await client.acp.status.query();
-        const found = sessions.find(
-          (session) => session.conversationId === conversation.id && session.status === 'running',
-        );
-        if (!found || sessionIdRef.current) return;
-        setSessionId(found.sessionId);
-        sessionIdRef.current = found.sessionId;
-        if (found.prompting) {
-          turnRef.current = { active: true, adopted: true };
-          setPhase('running');
-        } else {
-          setPhase('ready');
+    fireAndForget(
+      'adopt running ACP session',
+      (async () => {
+        try {
+          const sessions = await client.acp.status.query();
+          const found = sessions.find(
+            (session) => session.conversationId === conversation.id && session.status === 'running',
+          );
+          if (!found || sessionIdRef.current) return;
+          setSessionId(found.sessionId);
+          sessionIdRef.current = found.sessionId;
+          if (found.prompting) {
+            turnRef.current = { active: true, adopted: true };
+            setPhase('running');
+          } else {
+            setPhase('ready');
+          }
+          openStream(found.sessionId, true);
+        } catch {
+          // No session to adopt; a fresh one starts on first prompt.
         }
-        openStream(found.sessionId, true);
-      } catch {
-        // No session to adopt; a fresh one starts on first prompt.
-      }
-    })();
+      })(),
+    );
   }, [client, conversation.id, openStream]);
 
   useEffect(

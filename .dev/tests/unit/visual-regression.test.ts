@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '@/lib/parse-yaml';
 import {
   decodePng,
   diffImage,
@@ -99,9 +100,11 @@ describe('visual regression per-profile surfaces', () => {
       .sort();
     expect([...VISUAL_PROFILE_IDS].sort() as string[]).toEqual(packIds);
     for (const id of VISUAL_PROFILE_IDS) {
-      const manifest = readFileSync(path.join(packsDir, id, 'profiles/profile.yaml'), 'utf8');
-      expect(manifest).toContain(`id: ${id}`);
-      for (const kind of VISUAL_LAYER_KINDS) expect(manifest).toContain(`- ${kind}`);
+      const profile = parseYaml<{ id: string; stack: string[] }>(
+        readFileSync(path.join(packsDir, id, 'profiles/profile.yaml'), 'utf8'),
+      );
+      expect(profile.id).toBe(id);
+      expect(profile.stack).toEqual([...VISUAL_LAYER_KINDS]);
     }
   });
 

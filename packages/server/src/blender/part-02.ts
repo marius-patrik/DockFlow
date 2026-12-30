@@ -100,7 +100,7 @@ export const blenderRouter = t.router({
       .select()
       .from(blenderScenes)
       .where(eq(blenderScenes.userId, ctx.session.user.id))
-      .orderBy(desc(blenderScenes.updatedAt));
+      .orderBy(desc(blenderScenes.updatedAt), desc(blenderScenes.id));
     const trashed = await trashedNodeSourceIds(db, {
       ownerId: ctx.session.user.id,
       kind: 'blender',

@@ -216,7 +216,7 @@ export function CookieConsent({
           className="relative h-[172px] overflow-clip rounded-[22px] text-primary-foreground"
           style={STAGE}
         >
-          <p className="absolute left-3.5 top-3 z-10 text-[12.5px] font-medium text-primary-foreground/80">
+          <p className="absolute start-3.5 top-3 z-10 text-[12.5px] font-medium text-primary-foreground/80">
             <TextMorph>{mood}</TextMorph>
           </p>
           <Crumb

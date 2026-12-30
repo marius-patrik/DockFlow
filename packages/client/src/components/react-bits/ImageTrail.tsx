@@ -292,7 +292,7 @@ export default function ImageTrail({
           key={i}
         >
           <div
-            className="absolute left-[-10px] top-[-10px] h-[calc(100%+20px)] w-[calc(100%+20px)] bg-cover bg-center"
+            className="absolute start-[-10px] top-[-10px] h-[calc(100%+20px)] w-[calc(100%+20px)] bg-cover bg-center"
             style={{ backgroundImage: `url(${url})` }}
           />
         </div>

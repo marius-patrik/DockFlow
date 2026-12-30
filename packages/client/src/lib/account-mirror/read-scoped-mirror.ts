@@ -8,7 +8,8 @@ import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
  * or history. Every raw localStorage access in the client goes
  * through this trio (gate-tested, PLAN row 39); the only exceptions
  * are keys already built from an explicit account identity, the
- * pre-auth device registry, and vendor components taking a key prop.
+ * pre-auth device registry. Caller-supplied storageKey props are
+ * base keys for this mirror, never raw keys.
  *
  * Adoption, first signed-in account only: a pre-scoping legacy copy
  * (the bare base key) and a copy written while anonymous (the

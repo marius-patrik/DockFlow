@@ -331,9 +331,7 @@ export function ToggleChips<T extends string>({
           onClick={() => onChange(option)}
           className={cn(
             'rounded-md px-2 py-1 text-xs hover:bg-accent',
-            value === option
-              ? 'bg-accent font-medium text-accent-foreground'
-              : 'text-muted-foreground',
+            value === option ? 'font-medium' : 'text-muted-foreground',
           )}
         >
           {label}

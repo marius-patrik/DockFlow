@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { remoteGit, remoteGitLog, remoteGitStatus } from '../hosts/remote-git';
 import { hostProcedure } from '../procedure';
@@ -102,7 +103,14 @@ export const gitBranchProcedures = {
         const base = validateBranchName(input.base);
         const commits = await remoteGitLog(remote, [`${base}..HEAD`, '--max-count=100']);
         const diff = filterEnvFileDiffSections(
-          await remoteGit(remote, ['diff', `${base}...HEAD`]).catch(() => ''),
+          await remoteGit(remote, ['diff', `${base}...HEAD`]).catch((error: unknown) => {
+            ignoreCaughtError(
+              'branch commits in branch procedures',
+              error,
+              'optional remote data; the fallback renders without it',
+            );
+            return '';
+          }),
         );
         return { commits, diff, filesChanged: (diff.match(/^diff --git /gm) ?? []).length };
       }
@@ -114,7 +122,14 @@ export const gitBranchProcedures = {
         }),
       );
       const diff = filterEnvFileDiffSections(
-        await runGit(() => git.diff([`${base}...HEAD`])).catch(() => ''),
+        await runGit(() => git.diff([`${base}...HEAD`])).catch((error: unknown) => {
+          ignoreCaughtError(
+            'branch commits in branch procedures',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return '';
+        }),
         root,
       );
       return {

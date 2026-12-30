@@ -67,8 +67,7 @@ only with end-to-end verification.
 - [PRD §5.4](../../PRD.md) · [GitHub requirements](github.md)
 - Plans: [GitHub client](../plans/github-client.md),
   [repo selector](../plans/repo-selector.md),
-  [Codespaces/Copilot](../plans/github-codespaces-copilot.md),
-  [i18n](../plans/github-i18n.md)
+  [Codespaces/Copilot](../plans/github-codespaces-copilot.md)
 - Decisions: [0018 gh device flow](../decisions/0018-github-gh-device-flow.md),
   [0017 server processing](../decisions/0017-server-processing-client-frontend.md),
   [0022 parity checklists](../decisions/0022-parity-checklists.md)

@@ -4,6 +4,7 @@ import {
   diagramCursorColor,
   diagramCursorInitials,
 } from '../../../packages/client/src/lib/diagram-cursors/diagram-cursor';
+import { leaveDiagramCursorMessage } from '../../../packages/client/src/lib/diagram-cursors/leave-diagram-cursor-message';
 import { parseDiagramCursorMessage } from '../../../packages/client/src/lib/diagram-cursors/parse-diagram-cursor-message';
 import {
   pruneDiagramCursors,
@@ -74,6 +75,24 @@ describe('diagram cursor messages (PLAN 56)', () => {
         .length,
     ).toBe(2);
     expect(pruneDiagramCursors([cursor()], 7000, 5000)).toEqual([]);
+  });
+
+  test('leave frame round-trips through the parser with the peer identity', () => {
+    const leave = leaveDiagramCursorMessage({
+      peerId: 'peer-a',
+      name: 'Ada Lovelace',
+      documentKey: 'doc-1',
+      updatedAt: 3000,
+    });
+    expect(leave.kind).toBe('leave');
+    expect(parseDiagramCursorMessage(leave)).toEqual({
+      peerId: 'peer-a',
+      name: 'Ada Lovelace',
+      documentKey: 'doc-1',
+      x: 0,
+      y: 0,
+      updatedAt: 3000,
+    });
   });
 
   test('colour is stable per peer and initials take whole code points', () => {

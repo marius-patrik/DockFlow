@@ -150,7 +150,7 @@ export function PasswordInput({
             ))}
           </div>
           <span
-            className={`w-12 text-right text-[12px] font-medium ${score ? TEXT[score - 1] : 'text-muted-foreground'}`}
+            className={`w-12 text-end text-[12px] font-medium ${score ? TEXT[score - 1] : 'text-muted-foreground'}`}
           >
             <TextMorph>{score ? strengthLabels[score - 1] : ' '}</TextMorph>
           </span>

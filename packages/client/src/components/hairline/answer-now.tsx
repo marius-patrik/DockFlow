@@ -329,7 +329,7 @@ export function AnswerNow({
                 className="inline-flex items-baseline text-[26px] font-medium leading-none tracking-[-0.03em] text-foreground tabular-nums @[24rem]:text-[30px]"
               >
                 <NumberRoll value={seconds} direction="up" duration={360} />
-                <span className="ml-0.5 text-[22px] font-normal text-foreground/85 @[24rem]:text-[24px]">
+                <span className="ms-0.5 text-[22px] font-normal text-foreground/85 @[24rem]:text-[24px]">
                   s
                 </span>
               </span>
@@ -360,7 +360,7 @@ export function AnswerNow({
               {/* Hairline baseline spanning active progress */}
               <span className="pointer-events-none absolute inset-x-0 bottom-[5px] h-px bg-border" />
               <span
-                className="pointer-events-none absolute bottom-[5px] left-0 h-px bg-foreground/65 transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                className="pointer-events-none absolute bottom-[5px] start-0 h-px bg-foreground/65 transition-[width] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 style={{ width: `${Math.round(((headSlot + 0.5) / RULER_SLOTS) * 100)}%` }}
               />
               {Array.from({ length: RULER_SLOTS }, (_, slot) => {

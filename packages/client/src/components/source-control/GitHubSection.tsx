@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { openBrowserTab } from '@/lib/browser-engine';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
@@ -230,10 +231,13 @@ export function GitHubSection({
         labels={meta.data?.labels ?? []}
         collaborators={meta.data?.collaborators ?? []}
         onCreated={() => {
-          void queryClient.invalidateQueries({
-            predicate: (query) =>
-              Array.isArray(query.queryKey[0]) && query.queryKey[0][0] === 'integrations',
-          });
+          fireAndForget(
+            'refresh GitHub queries after creating a pull request',
+            queryClient.invalidateQueries({
+              predicate: (query) =>
+                Array.isArray(query.queryKey[0]) && query.queryKey[0][0] === 'integrations',
+            }),
+          );
         }}
         client={client}
       />

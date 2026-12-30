@@ -1,5 +1,5 @@
 import { cueForCategory } from './cue-for-category';
-import { cueGain } from './should-play-sound-cue';
+import { cueGain } from './cue-gain';
 import type { SoundEvent } from './sound-preferences';
 
 /**

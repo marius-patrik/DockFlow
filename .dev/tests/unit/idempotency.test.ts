@@ -87,7 +87,16 @@ describe('idempotency decision', () => {
     expect(config.name).toBe('idempotency_keys');
     expect(config.primaryKeys[0]?.columns.map((c) => c.name)).toEqual(['actor_id', 'key']);
     expect(config.indexes.map((i) => i.config.name)).toContain('idempotency_keys_expires_idx');
-    expect(config.checks.length).toBeGreaterThanOrEqual(5);
+    expect(config.checks.map((check) => check.name)).toEqual([
+      'idempotency_keys_status_check',
+      'idempotency_keys_actor_check',
+      'idempotency_keys_key_check',
+      'idempotency_keys_hash_check',
+      'idempotency_keys_response_check',
+      'idempotency_keys_expiry_check',
+      'idempotency_keys_schema_version_positive',
+      'idempotency_keys_response_size_cap',
+    ]);
   });
 });
 

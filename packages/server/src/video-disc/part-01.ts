@@ -22,6 +22,7 @@ import {
   parseDvdVtsIfo,
   parseMpls,
 } from '@dockflow/client/lib/video-disc-navigation';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 
@@ -57,13 +58,27 @@ export async function guarded(input: string): Promise<{ abs: string; rel: string
 
 export async function walkFolder(abs: string, prefix = ''): Promise<DiscEntry[]> {
   const out: DiscEntry[] = [];
-  const items = await readdir(abs, { withFileTypes: true }).catch(() => []);
+  const items = await readdir(abs, { withFileTypes: true }).catch((error: unknown) => {
+    ignoreCaughtError(
+      'walk folder in video disc',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return [];
+  });
   for (const item of items) {
     if (out.length >= MAX_ENTRIES) break;
     const rel = prefix ? `${prefix}/${item.name}` : item.name;
     if (item.isDirectory()) out.push(...(await walkFolder(path.join(abs, item.name), rel)));
     else if (item.isFile()) {
-      const info = await stat(path.join(abs, item.name)).catch(() => null);
+      const info = await stat(path.join(abs, item.name)).catch((error: unknown) => {
+        ignoreCaughtError(
+          'items in video disc',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       out.push({ path: rel, sizeBytes: info?.size ?? 0 });
     }
   }
@@ -151,7 +166,14 @@ export interface DiscNavigation {
 export const upperPath = (rel: string) => rel.replace(/\\/g, '/').toUpperCase();
 
 export async function loadDiscSource(abs: string): Promise<DiscSource> {
-  const info = await stat(abs).catch(() => null);
+  const info = await stat(abs).catch((error: unknown) => {
+    ignoreCaughtError(
+      'load disc source in video disc',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
   if (!info) throw new TRPCError({ code: 'NOT_FOUND', message: 'Disc path not found' });
   if (info.isDirectory()) {
     const entries = await walkFolder(abs);
@@ -173,7 +195,14 @@ export async function loadDiscSource(abs: string): Promise<DiscSource> {
       read: async (rel) => {
         const entry = byUpper.get(upperPath(rel));
         if (!entry || entry.sizeBytes > NAV_CAP_BYTES) return null;
-        const target = await materialize(rel).catch(() => null);
+        const target = await materialize(rel).catch((error: unknown) => {
+          ignoreCaughtError(
+            'materialize in video disc',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return null;
+        });
         if (!target) return null;
         return new Uint8Array(await Bun.file(target).arrayBuffer());
       },

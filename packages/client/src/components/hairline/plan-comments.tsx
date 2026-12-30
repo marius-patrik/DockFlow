@@ -348,7 +348,7 @@ export function PlanComments({
                       setComposerText('');
                       setComposerErrors([]);
                     }}
-                    className={`group flex w-full cursor-pointer items-start gap-3 rounded-[10px] py-0.5 text-left ${INTERACTION_FOCUS}`}
+                    className={`group flex w-full cursor-pointer items-start gap-3 rounded-[10px] py-0.5 text-start ${INTERACTION_FOCUS}`}
                   >
                     <span
                       className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-medium tabular-nums transition-colors ${
@@ -422,7 +422,7 @@ export function PlanComments({
                     aria-hidden={!expanded}
                   >
                     <div className="min-h-0 min-w-0 overflow-clip">
-                      <div className="ml-8 mt-2.5 space-y-2">
+                      <div className="ms-8 mt-2.5 space-y-2">
                         {stepComments.map((comment) => (
                           <div
                             key={comment.id}
@@ -451,7 +451,7 @@ export function PlanComments({
                                   <button
                                     type="button"
                                     onClick={() => reopen(comment.id)}
-                                    className={`ml-1 inline-flex h-5 cursor-pointer items-center gap-1 rounded-full px-1.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                                    className={`ms-1 inline-flex h-5 cursor-pointer items-center gap-1 rounded-full px-1.5 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                                   >
                                     <RotateCcw aria-hidden="true" className="size-2.5" />
                                     Reopen
@@ -462,7 +462,7 @@ export function PlanComments({
                                     type="button"
                                     aria-label="Remove draft comment"
                                     onClick={() => removeComment(comment.id)}
-                                    className={`ml-0.5 inline-flex size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
+                                    className={`ms-0.5 inline-flex size-5 cursor-pointer items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground ${INTERACTION_PRESS} ${INTERACTION_FOCUS}`}
                                   >
                                     <Trash2 aria-hidden="true" className="size-3" />
                                   </button>

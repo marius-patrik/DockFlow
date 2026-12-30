@@ -359,10 +359,10 @@ describe('land-all / merge-queue in real git repos', () => {
       repo.git('push', 'origin', 'dev');
       const run = repo.run('land-all.ts', '--only', 'agent/request');
       expect(run.code).toBe(0);
-      const text = readFileSync(path.join(repo.dir, file), 'utf8');
-      expect(text).toContain('> from branch');
-      expect(text).toContain('> from dev');
-      expect(text.match(/> first/g)).toHaveLength(1);
+      const mergedLines = readFileSync(path.join(repo.dir, file), 'utf8').split('\n');
+      expect(mergedLines).toContain('> from branch');
+      expect(mergedLines).toContain('> from dev');
+      expect(mergedLines.filter((line) => line === '> first')).toHaveLength(1);
       expect(repo.git('rev-parse', 'dev')).toBe(repo.originDev());
     } finally {
       repo.cleanup();
@@ -469,7 +469,7 @@ describe('land-all / merge-queue in real git repos', () => {
       expect(readFileSync(path.join(repo.dir, 'ok.txt'), 'utf8')).toBe('ok\n');
       expect(repo.git('branch', '--list', 'screenshots')).toContain('screenshots');
       expect(repo.git('ls-remote', 'origin', 'screenshots')).toContain('screenshots');
-      expect(repo.git('ls-tree', '--name-only', 'dev')).not.toContain('shots.txt');
+      expect(repo.git('ls-tree', '--name-only', 'dev')).toBe('code.txt\nok.txt');
     } finally {
       repo.cleanup();
     }

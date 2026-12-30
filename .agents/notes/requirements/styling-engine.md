@@ -333,8 +333,7 @@ parameter values. Every row must be a Dockflow parameter:
   scales px + rem independent of browser zoom, step ladder
   50/67/75/80/90/100/110/125/150/175/200 on
   `view.zoom-in/out/reset` (`mod+alt+=/-/0`); resolver clamp and
-  slider bounds pinned equal by unit test;
-  `.agents/notes/plans/styling-zoom-level.md`)
+  slider bounds pinned equal by unit test)
 - [x] Per-region density override (compact sidebar, comfortable
   content): `appearance.densitySidebar/Titlebar/Statusbar/Main`
   (inherit/compact/comfortable/spacious, theme-managed) stamp
@@ -457,8 +456,7 @@ parameter values. Every row must be a Dockflow parameter:
   inset, computed not hand-set (`--menu-item-radius`,
   `--dock-button-radius` = dock radius − dock padding,
   `--omnibar-chip-radius` = pill radius − shell spacing, all
-  floored at 0; explicit profile/editor values win;
-  `.agents/notes/plans/styling-concentric-radius.md`)
+  floored at 0; explicit profile/editor values win)
 
 ## H. Motion
 
@@ -528,7 +526,7 @@ parameter values. Every row must be a Dockflow parameter:
   collapsed rail and the global button minimum; probe emits
   `target-size` fail measurements for bar elements / pinned buttons
   below the live token, overlay readout shows it; VS Code ships
-  22px as data for its status bar; `.agents/notes/plans/styling-min-target.md`)
+  22px as data for its status bar)
 - [x] Touch mode: larger targets + spacing multiplier
 - [x] Density per surface class (`appearance.densityChrome/Lists/
   Forms/Chat`, inherit = global; theme-managed, stamped
@@ -608,7 +606,7 @@ parameter values. Every row must be a Dockflow parameter:
   `--account-bar-avatar-size/-radius/-font-size`, Shell group,
   stock = former utility classes, collapsed rail geometry still
   wins; macOS/ChatGPT ship circular avatar, VS Code tighter row as
-  data; `.agents/notes/plans/styling-account-control.md`)
+  data)
 - [x] Collapsed rail button size var
   (`--collapsed-rail-button-size`, default
   `max(var(--chrome-element-height), 24px)`; rail width/avatar inset
@@ -666,7 +664,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Rail overflow behaviour var (scroll / shrink / overflow menu:
   `general.railOverflow` menu mode partitions the pinned tail behind
   a more button on activity bar, taskbar and dock, active panel
-  always visible; `.agents/notes/plans/styling-rail-overflow-menu.md`)
+  always visible)
 - [x] Rail icon container shape (§F) for dock buttons
 - [x] Auto-hide reveal delay + hide delay settings
 - [x] Magnification falloff radius var

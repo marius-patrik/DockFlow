@@ -235,7 +235,7 @@ export function ReleaseTrain({
           {/* The rail. */}
           <span
             aria-hidden="true"
-            className="absolute bottom-[26px] left-[9.5px] top-[26px] w-px bg-[color-mix(in_oklab,var(--foreground)_16%,var(--border))]"
+            className="absolute bottom-[26px] start-[9.5px] top-[26px] w-px bg-[color-mix(in_oklab,var(--foreground)_16%,var(--border))]"
           />
           {stages.map((s, i) => {
             const next = stages[i + 1];
@@ -425,7 +425,7 @@ function Station({
               <StatusButton
                 size="sm"
                 variant="ghost"
-                className="-ml-2"
+                className="-ms-2"
                 status={rollback?.status ?? 'idle'}
                 icon={<RollbackIcon />}
                 labels={{
@@ -460,7 +460,7 @@ function Station({
             ref={transitRef}
             key={`transit|${transit}`}
             data-chip={`transit|${s.key}|${transit}`}
-            className="absolute right-0 top-[-29px] z-10 inline-flex h-6 items-center gap-1.5 rounded-full bg-background pl-1.5 pr-2.5 font-mono text-[11.5px] text-foreground tabular-nums shadow-[0_0_0_1px_var(--border)]"
+            className="absolute end-0 top-[-29px] z-10 inline-flex h-6 items-center gap-1.5 rounded-full bg-background ps-1.5 pe-2.5 font-mono text-[11.5px] text-foreground tabular-nums shadow-[0_0_0_1px_var(--border)]"
           >
             <Ring progress={s.progress} failed={failed} color={color} />
             {transit}
@@ -477,7 +477,7 @@ function Station({
           tabIndex={promote.shown ? 0 : -1}
           disabled={promote.status === 'pending'}
           onClick={promote.run}
-          className={`absolute bottom-0 left-0 z-10 flex size-5 translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-background text-muted-foreground shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_18%,var(--border))] transition-[opacity,scale,color] duration-300 hover:text-foreground disabled:cursor-default ${FOCUS}`}
+          className={`absolute bottom-0 start-0 z-10 flex size-5 translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-background text-muted-foreground shadow-[0_0_0_1px_color-mix(in_oklab,var(--foreground)_18%,var(--border))] transition-[opacity,scale,color] duration-300 hover:text-foreground disabled:cursor-default ${FOCUS}`}
           style={{
             opacity: promote.shown ? 1 : 0,
             scale: promote.shown ? '1' : '0.6',

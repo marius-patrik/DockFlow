@@ -66,6 +66,7 @@ const DOMAIN_PLUGIN: Record<string, string> = {
   cad: 'cad',
   code: 'code',
   database: 'database',
+  'debug-breakpoints': 'code',
   'debug-launch': 'code',
   diagram: 'diagram',
   document: 'document',
@@ -294,6 +295,9 @@ const LIB_SEGMENTS = new Set([
   'pinned-placement.ts',
   'pinned-tabs.ts',
   'pixel-snap',
+  'plugin-host.ts',
+  'plugins',
+  'plugins.generated.client.ts',
   'prefetch-policy.ts',
   'preview-tabs.ts',
   'profile-diff',
@@ -388,6 +392,7 @@ const LIB_SEGMENTS = new Set([
 /** Root shell component files owned by packages/lib. */
 const SHELL_COMPONENT_FILES = new Set([
   'AGENTS.md',
+  'AccountErasure.tsx',
   'AnimatedIcon.tsx',
   'AppFooter.tsx',
   'AppSearchInput.tsx',

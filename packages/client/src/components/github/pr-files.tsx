@@ -148,9 +148,10 @@ function TreeNode({
         type="button"
         onClick={() => onSelect(node.file?.filename ?? node.path)}
         aria-current={selected === node.file.filename || undefined}
+        data-highlight-active={selected === node.file.filename || undefined}
         className={cn(
           'flex w-full min-w-0 items-center gap-1 rounded px-1 py-0.5 text-left text-xs hover:bg-accent',
-          selected === node.file.filename && 'bg-accent font-medium',
+          selected === node.file.filename && 'font-medium',
           viewed && 'text-muted-foreground',
         )}
         style={{ paddingLeft: `${depth * 12 + 4}px` }}
@@ -265,8 +266,9 @@ export function PrFiles({
               key={value}
               type="button"
               aria-pressed={mode === value}
+              data-highlight-active={mode === value || undefined}
               onClick={() => setMode(value)}
-              className={cn('px-2 py-1 hover:bg-accent', mode === value && 'bg-accent font-medium')}
+              className={cn('px-2 py-1 hover:bg-accent', mode === value && 'font-medium')}
             >
               {t(`repository.prFiles.${value}`)}
             </Button>

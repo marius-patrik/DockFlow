@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type DocumentDrawing,
   drawingBoxStyle,
@@ -12,7 +13,7 @@ import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
  * normalised DocumentDrawing model; the node view renders the pure
  * engine's SVG at real cm size with wrap/align/rotation, and HTML
  * carries `data-document-drawing` JSON so export agrees with the
- * editor. Contract: .agents/notes/plans/document-draw.md.
+ * editor. Contract: .agents/notes/requirements/document-draw.md.
  */
 export const DocumentDrawingNode = Node.create({
   name: 'documentDrawing',
@@ -30,7 +31,12 @@ export const DocumentDrawingNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeDocumentDrawing(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document drawing attribute',
+              error,
+              'a malformed drawing attribute reads as no drawing',
+            );
             return null;
           }
         },

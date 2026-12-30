@@ -4,11 +4,12 @@ import {
   type SheetScenario,
   type SheetWorkbook,
 } from '@dockflow/client/lib/sheet-model';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { type CellValue, SheetCalculator, withComputedValues } from './sheet-calc';
 
 /**
  * Data > What-If Analysis, Consolidate and Flash Fill (slice 20,
- * .agents/notes/plans/sheet-what-if.md). All processing server-side; the client
+ * .agents/notes/requirements/sheet-what-if.md). All processing server-side; the client
  * renders inputs and the returned workbook/stats.
  */
 
@@ -451,7 +452,12 @@ export function consolidate(
   const valueAt = (sheetId: string, row: number, col: number): CellValue => {
     try {
       return calc.cellValue(sheetId, row, col);
-    } catch {
+    } catch (error) {
+      ignoreCaughtError(
+        'value at in sheet what if',
+        error,
+        'malformed or absent input is an expected validation outcome',
+      );
       return null;
     }
   };

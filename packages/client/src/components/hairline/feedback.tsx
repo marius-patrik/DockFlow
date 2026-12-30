@@ -286,7 +286,7 @@ export function Feedback({
                 type="button"
                 aria-label="Close"
                 onClick={onDismiss}
-                className={`-mr-1.5 -mt-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground ${INTERACTION_PRESS}`}
+                className={`-me-1.5 -mt-1 flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-primary-foreground/70 hover:bg-primary-foreground/10 hover:text-primary-foreground ${INTERACTION_PRESS}`}
               >
                 <X aria-hidden="true" className="size-4" />
               </button>
@@ -439,7 +439,7 @@ export function Feedback({
                             <span className="min-w-0 overflow-hidden">
                               <Check
                                 aria-hidden="true"
-                                className="mr-1 size-3.5"
+                                className="me-1 size-3.5"
                                 strokeWidth={2.5}
                               />
                             </span>

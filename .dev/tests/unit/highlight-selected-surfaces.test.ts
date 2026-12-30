@@ -1,12 +1,16 @@
 import { describe, expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
+import { ToggleChips } from '../../../packages/client/src/components/github/shared';
+import { DrawingPanel } from '../../../packages/client/src/components/illustrator/DrawingPanel';
 import { BoardSidebarLists } from '../../../packages/client/src/components/kicad/BoardSidebarLists';
 import { SettingsNav } from '../../../packages/client/src/components/settings/SettingsNav';
+import { defaultDrawingOptions } from '../../../packages/client/src/lib/illustrator/drawing';
 import { FOOTPRINT_LIBRARY } from '../../../packages/client/src/lib/kicad/board';
+import { isGated, scanSource } from '../../scripts/highlight-surfaces';
 
 /** Selected surfaces paint through the one highlight token (PLAN
- * row 40): aria-current / data-highlight-active hooks, which the
+ * row 39): aria-current / data-highlight-active hooks, which the
  * index.css highlight system styles in every highlight style. */
 describe('selected surfaces use the highlight token hooks', () => {
   test('settings nav marks the active section with aria-current', () => {
@@ -40,5 +44,62 @@ describe('selected surfaces use the highlight token hooks', () => {
     );
     expect(html.match(/data-highlight-active="true"/g)).toHaveLength(2);
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
+  });
+
+  test('github toggle chips mark only the chosen option active', () => {
+    const html = renderToString(
+      createElement(ToggleChips, {
+        options: [
+          ['own', 'Own'],
+          ['starred', 'Starred'],
+        ],
+        value: 'starred',
+        onChange: () => {},
+        ariaLabel: 'Filter',
+      }),
+    );
+    expect(html.match(/data-highlight-active="true"/g)).toHaveLength(1);
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+    // Exact paint suffix per chip: hover tint plus muted/emphasis
+    // text; the active chip paints through the highlight hook above.
+    expect([...html.matchAll(/text-xs ([^"]*)"/g)].map((match) => match[1])).toEqual([
+      'hover:bg-accent text-muted-foreground',
+      'hover:bg-accent font-medium',
+    ]);
+  });
+
+  test('illustrator drawing mode marks only the chosen mode active', () => {
+    const html = renderToString(
+      createElement(DrawingPanel, {
+        options: defaultDrawingOptions(),
+        onOptions: () => {},
+        mode: 'behind',
+        onMode: () => {},
+        hasContainer: false,
+        onFinishPath: () => {},
+      }),
+    );
+    expect(html.match(/data-highlight-active="true"/g)).toHaveLength(1);
+    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+  });
+
+  test('scanner finds conditional selected paint, accepts hover and alpha tints', () => {
+    const findings = scanSource(
+      'packages/client/src/components/example.tsx',
+      [
+        "const a = cn('hover:bg-accent', active && 'bg-accent font-medium');",
+        "const b = cn('hover:bg-accent', unread && 'bg-accent/50');",
+        "const c = value === option ? 'bg-accent' : 'text-muted-foreground';",
+        "const d = 'rounded-full bg-accent px-1.5';",
+      ].join('\n'),
+    );
+    expect(findings.map((f) => f.line)).toEqual([1, 3]);
+    expect(isGated('packages/client/src/components/github/wiki.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/slide/SlideDrawSection.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/sheet/sheet-tables-section.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/illustrator/DrawingPanel.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/blender/PaintProperties.tsx')).toBe(true);
+    expect(isGated('packages/client/src/components/CommandPalette.tsx')).toBe(true);
+    expect(isGated('packages/client/src/lib/example.ts')).toBe(false);
   });
 });

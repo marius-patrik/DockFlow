@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
 import { z } from 'zod';
 import { snapshotToTrash } from '../file-trash/snapshot-to-trash';
 import { remoteGit } from '../hosts/remote-git';
@@ -74,7 +75,10 @@ export const gitStagingProcedures = {
           originalPath: rel,
           repoRoot: root,
           origin: 'git-discard',
-        }).catch(() => null);
+        }).catch((error: unknown) => {
+          reportCaughtError('discard in staging procedures', error);
+          return null;
+        });
         if (meta) trashIds.push(meta.id);
       }
       if (input.mode === 'untracked') {

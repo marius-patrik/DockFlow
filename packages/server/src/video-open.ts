@@ -8,6 +8,7 @@ import {
   type QueueItem,
   srtToVtt,
 } from '@dockflow/client/lib/video-open';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { hostProcedure } from './procedure';
@@ -27,7 +28,14 @@ function titleOf(target: string): string {
 
 async function walkVideos(absDir: string, depth: number, out: QueueItem[]): Promise<void> {
   if (depth > 8 || out.length >= MAX_QUEUE) return;
-  const entries = await readdir(absDir, { withFileTypes: true }).catch(() => []);
+  const entries = await readdir(absDir, { withFileTypes: true }).catch((error: unknown) => {
+    ignoreCaughtError(
+      'walk videos in video open',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return [];
+  });
   const root = resolveWorkspacePath('.').abs;
   for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
     if (entry.name.startsWith('.')) continue;
@@ -47,7 +55,14 @@ export async function resolveOpenTarget(target: string): Promise<QueueItem[]> {
     return [{ target: trimmed, kind: 'url', title: titleOf(trimmed) }];
   const { abs, rel } = resolveWorkspacePath(trimmed);
   await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-  const info = await stat(abs).catch(() => null);
+  const info = await stat(abs).catch((error: unknown) => {
+    ignoreCaughtError(
+      'resolve open target in video open',
+      error,
+      'absent or unreadable path is the expected probe outcome',
+    );
+    return null;
+  });
   if (!info)
     throw new TRPCError({
       code: 'NOT_FOUND',
@@ -112,7 +127,14 @@ export const videoOpenProcedures = {
         const childRel = rel ? `${rel}/${entry.name}` : entry.name;
         if (entry.isDirectory()) folders.push({ name: entry.name, path: childRel });
         else if (input.allFiles || isVideoFileName(entry.name) || isPlaylistFileName(entry.name)) {
-          const info = await stat(path.join(abs, entry.name)).catch(() => null);
+          const info = await stat(path.join(abs, entry.name)).catch((error: unknown) => {
+            ignoreCaughtError(
+              'browse openable in video open',
+              error,
+              'absent or unreadable path is the expected probe outcome',
+            );
+            return null;
+          });
           files.push({
             name: entry.name,
             path: childRel,
@@ -157,7 +179,14 @@ export const videoOpenProcedures = {
     .mutation(async ({ input }) => {
       const { abs, rel } = resolveWorkspacePath(input.path);
       await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-      const info = await stat(abs).catch(() => null);
+      const info = await stat(abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'inspect source in video open',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!info?.isFile())
         return {
           path: rel,
@@ -182,7 +211,14 @@ export const videoOpenProcedures = {
       let streams: Array<{ index: number; kind: string; codec: string }> = [];
       if (info.size > 0) {
         const { probeFile } = await import('./video');
-        const probed = await probeFile(abs).catch(() => null);
+        const probed = await probeFile(abs).catch((error: unknown) => {
+          ignoreCaughtError(
+            'inspect source in video open',
+            error,
+            'absent or unreadable path is the expected probe outcome',
+          );
+          return null;
+        });
         if (probed) {
           probeOk = true;
           container = probed.container;
@@ -213,7 +249,14 @@ export const videoOpenProcedures = {
     .mutation(async ({ input }) => {
       const { abs, rel } = resolveWorkspacePath(input.path);
       await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
-      const info = await stat(abs).catch(() => null);
+      const info = await stat(abs).catch((error: unknown) => {
+        ignoreCaughtError(
+          'external subtitle in video open',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return null;
+      });
       if (!info?.isFile())
         throw new TRPCError({
           code: 'NOT_FOUND',

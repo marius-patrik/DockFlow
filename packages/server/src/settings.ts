@@ -2,7 +2,6 @@ import { userSettings } from '@dockflow/client/db/schema';
 import {
   assertReadableSchemaVersion,
   CURRENT_PAYLOAD_SCHEMA_VERSION,
-  readVersionedObjectPayload,
 } from '@dockflow/client/db/schema-version';
 import {
   launchPickerEntries,
@@ -15,7 +14,8 @@ import { eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { isMachineOwner } from './assistant';
-import { jsonObjectWithinBytes } from './bounded-json';
+import { jsonObjectInput, jsonObjectWithinBytes } from './bounded-json';
+import { readValidatedPayload } from './db/read-validated-payload';
 import { notifyPayload } from './notify-payload';
 import { ensurePersonalWorkspaceId } from './personal-workspace';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -44,7 +44,7 @@ export const settingsRouter = t.router({
         .limit(1);
       if (!row) return { data: null, updatedAt: null };
       return {
-        data: readVersionedObjectPayload('user_settings', row.schemaVersion, row.data),
+        data: readValidatedPayload('user_settings', row.schemaVersion, row.data, jsonObjectInput),
         updatedAt: row.updatedAt.toISOString(),
       };
     });

@@ -191,7 +191,7 @@ export function BoxPlot({
                 {analysis.referencePct !== null ? (
                   <div
                     style={{ left: `${analysis.referencePct}%` }}
-                    className="absolute inset-y-0 w-px border-l border-dashed border-amber-500/75 dark:border-amber-400/75"
+                    className="absolute inset-y-0 w-px border-s border-dashed border-amber-500/75 dark:border-amber-400/75"
                   >
                     {referenceLabel ? (
                       <span className="absolute -top-4 left-1 whitespace-nowrap font-mono text-[9.5px] font-medium text-amber-600 dark:text-amber-400">
@@ -214,7 +214,7 @@ export function BoxPlot({
                         if (e.pointerType === 'mouse') setFocusedId(group.id);
                       }}
                       onClick={() => setFocusedId(group.id)}
-                      className={`flex w-full cursor-pointer flex-col gap-1 rounded-[12px] px-2.5 py-2 text-left transition-colors @[28rem]:flex-row @[28rem]:items-center @[28rem]:gap-3 ${
+                      className={`flex w-full cursor-pointer flex-col gap-1 rounded-[12px] px-2.5 py-2 text-start transition-colors @[28rem]:flex-row @[28rem]:items-center @[28rem]:gap-3 ${
                         isFocused ? 'bg-muted/55' : 'hover:bg-muted/30'
                       } ${INTERACTION_FOCUS}`}
                     >
@@ -327,7 +327,7 @@ export function BoxPlot({
               </div>
 
               {/* Shared numeric axis ticks */}
-              <div className="mt-2 flex items-center justify-between px-2.5 font-mono text-[10.5px] tabular-nums text-muted-foreground/80 @[28rem]:pl-[126px]">
+              <div className="mt-2 flex items-center justify-between px-2.5 font-mono text-[10.5px] tabular-nums text-muted-foreground/80 @[28rem]:ps-[126px]">
                 {analysis.axisTicks.map((tick, idx) => (
                   <span key={idx}>
                     {fmtVal(tick, prefix, idx === analysis.axisTicks.length - 1 ? unit : '')}

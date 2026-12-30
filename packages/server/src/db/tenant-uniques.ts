@@ -1,0 +1,656 @@
+/**
+ * Per-tenant uniques + composite tenant FK inventory (PLAN row 9,
+ * database.md §2 boxes 2–3, issue #224). Measured against the Drizzle
+ * schema (69 tables incl. Better Auth, 37 carrying `workspace_id`):
+ * every unique index/constraint, every owner/composite primary key and
+ * every foreign key whose parent carries `workspace_id` is classified
+ * exactly once here, gate-tested in
+ * `.dev/tests/unit/db-tenant-uniques.test.ts` so a new unique or tenant
+ * FK cannot land unclassified.
+ *
+ * Dispositions:
+ * - `rekey-workspace`: owner-scoped unique on a tenant table; the flip
+ *   re-keys it on `workspace_id` (prepared SQL in
+ *   `tenant-uniques-sql.ts`, collision audit in
+ *   `tenant-uniques-audit.ts`). Rides the `workspace_id` NOT NULL flip
+ *   (row 21): a unique key containing a nullable `workspace_id` would
+ *   treat null-workspace rows as distinct and silently stop enforcing.
+ * - `promote-to-unique`: live sibling-name lookup index on `nodes`
+ *   becomes the per-tenant unique it already shapes (§1 sibling names).
+ * - `parent-scoped`: keyed by a parent row id; tenant safety comes
+ *   from the composite FK on that parent column, no re-key needed.
+ * - `global-identity`: token/hash/uuid identity, unique across tenants
+ *   by design.
+ * - `user-scoped`: table carries no `workspace_id`; the account is the
+ *   tenant unit for that data (browser, clipboard, keychain, social).
+ * - `tenant-defining`: `workspaces` itself; slug is unique per owner.
+ * - `owner-pk` / `composite-pk`: primary keys that are owner-scoped or
+ *   composite; `layouts`/`music_queue` stay one row per account until
+ *   named layouts land (§1), the rest are account state or join rows.
+ */
+
+export type UniqueDisposition =
+  | 'rekey-workspace'
+  | 'promote-to-unique'
+  | 'parent-scoped'
+  | 'global-identity'
+  | 'user-scoped'
+  | 'tenant-defining'
+  | 'owner-pk'
+  | 'composite-pk';
+
+export interface UniqueInventoryEntry {
+  table: string;
+  /** Index/constraint name, or `<table>:pk(<cols>)` for primary keys. */
+  name: string;
+  columns: string[];
+  disposition: UniqueDisposition;
+  reason: string;
+  /** Flip target for `rekey-workspace` / `promote-to-unique`. */
+  newName?: string;
+  newColumns?: string[];
+  /** Partial-index predicate carried across the re-key, SQL text. */
+  partialWhere?: string;
+  /** App call sites that must move with the flip (onConflict targets). */
+  callSites?: string[];
+}
+
+const REKEY = 'owner-scoped unique on a tenant table; re-keys on workspace_id at the flip';
+const PARENT = 'keyed by parent row id; composite FK on the parent column carries tenant safety';
+const GLOBAL = 'global identity (token/hash/uuid); unique across tenants by design';
+const USER = 'no workspace_id on this table; the account is the tenant unit';
+const OWNER_PK = 'one row per account by design; workspace flip does not change cardinality';
+
+export const UNIQUE_INVENTORY: UniqueInventoryEntry[] = [
+  // --- rekey-workspace: the per-tenant uniques proper (3) ---
+  {
+    table: 'document_states',
+    name: 'document_states_user_file_idx',
+    columns: ['user_id', 'file_key'],
+    disposition: 'rekey-workspace',
+    reason: REKEY,
+    newName: 'document_states_workspace_file_idx',
+    newColumns: ['workspace_id', 'file_key'],
+    callSites: ['packages/server/src/document/part-03.ts onConflict target [userId, fileKey]'],
+  },
+  {
+    table: 'music_stations',
+    name: 'music_stations_user_source_external_unique',
+    columns: ['user_id', 'source', 'external_id'],
+    disposition: 'rekey-workspace',
+    reason: REKEY,
+    newName: 'music_stations_workspace_source_external_unique',
+    newColumns: ['workspace_id', 'source', 'external_id'],
+    partialWhere: "external_id <> ''",
+  },
+  {
+    table: 'search_chunks',
+    name: 'search_chunks_entity_chunk_idx',
+    columns: ['user_id', 'entity_type', 'entity_id', 'chunk_index'],
+    disposition: 'rekey-workspace',
+    reason: REKEY,
+    newName: 'search_chunks_workspace_entity_chunk_idx',
+    newColumns: ['workspace_id', 'entity_type', 'entity_id', 'chunk_index'],
+  },
+  // --- promote-to-unique: live sibling names (§1) ---
+  {
+    table: 'nodes',
+    name: 'nodes_live_parent_lower_name_idx',
+    columns: ['owner_id', 'parent_id', 'lower(name)'],
+    disposition: 'promote-to-unique',
+    reason: 'live sibling-name lookup index becomes the per-tenant unique (§1)',
+    newName: 'nodes_live_workspace_parent_lower_name_idx',
+    newColumns: ['workspace_id', 'parent_id', 'lower(name)'],
+    partialWhere: 'deleted_at is null',
+  },
+  // --- parent-scoped ---
+  {
+    table: 'chat_messages',
+    name: 'chat_messages_conversation_seq_idx',
+    columns: ['conversation_id', 'seq'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'chat_messages',
+    name: 'chat_messages_conversation_client_idx',
+    columns: ['conversation_id', 'client_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+    partialWhere: 'client_id is not null',
+  },
+  {
+    table: 'doc_updates',
+    name: 'doc_updates_node_seq_idx',
+    columns: ['node_id', 'seq'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'doc_snapshots',
+    name: 'doc_snapshots_node_upto_idx',
+    columns: ['node_id', 'upto_seq'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'doc_versions',
+    name: 'doc_versions_node_version_idx',
+    columns: ['node_id', 'version_no'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'file_versions',
+    name: 'file_versions_node_version_unique',
+    columns: ['node_id', 'version_no'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'media_derivatives',
+    name: 'media_derivatives_node_kind_recipe_unique',
+    columns: ['node_id', 'kind', 'recipe_version'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'music_podcast_episodes',
+    name: 'music_podcast_episodes_podcast_guid_unique',
+    columns: ['podcast_id', 'guid'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'music_playlist_items',
+    name: 'music_playlist_items_playlist_track_idx',
+    columns: ['playlist_id', 'track_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  {
+    table: 'video_playlist_items',
+    name: 'video_playlist_items_playlist_item_idx',
+    columns: ['playlist_id', 'item_id'],
+    disposition: 'parent-scoped',
+    reason: PARENT,
+  },
+  // --- global-identity ---
+  {
+    table: 'user',
+    name: 'user_email_unique',
+    columns: ['email'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'user',
+    name: 'user_email_lower_idx',
+    columns: ['lower(email)'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'session',
+    name: 'session_token_unique',
+    columns: ['token'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'blobs',
+    name: 'blobs_storage_key_unique',
+    columns: ['storage_key'],
+    disposition: 'global-identity',
+    reason: 'content-addressed catalogue; ownership lives on referencing rows',
+  },
+  {
+    table: 'diagrams',
+    name: 'diagrams_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'video_bookmarks',
+    name: 'video_bookmarks_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'chat_messages',
+    name: 'chat_messages_uuid_id_idx',
+    columns: ['uuid_id'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'mcp_tokens',
+    name: 'mcp_tokens_hash_idx',
+    columns: ['token_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'keychain_shares',
+    name: 'keychain_shares_token_hash_unique',
+    columns: ['token_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'music_shares',
+    name: 'music_shares_token_unique',
+    columns: ['token'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'workspace_invites',
+    name: 'workspace_invites_token_hash_idx',
+    columns: ['token_hash'],
+    disposition: 'global-identity',
+    reason: GLOBAL,
+  },
+  {
+    table: 'plugin_scope_state',
+    name: 'plugin_scope_state_install_idx',
+    columns: ['scope'],
+    disposition: 'global-identity',
+    reason: 'one install-scope row',
+    partialWhere: "scope = 'install'",
+  },
+  {
+    table: 'plugin_scope_state',
+    name: 'plugin_scope_state_account_idx',
+    columns: ['account_id'],
+    disposition: 'global-identity',
+    reason: 'one account-scope row per account',
+    partialWhere: "scope = 'account'",
+  },
+  // --- user-scoped (no workspace_id) ---
+  {
+    table: 'browser_history',
+    name: 'browser_history_user_url_unique',
+    columns: ['user_id', 'url'],
+    disposition: 'user-scoped',
+    reason: USER,
+  },
+  {
+    table: 'clipboard_items',
+    name: 'clipboard_items_user_hash_unique',
+    columns: ['user_id', 'hash'],
+    disposition: 'user-scoped',
+    reason: USER,
+  },
+  {
+    table: 'host_capability_grants',
+    name: 'host_capability_grants_unique_idx',
+    columns: ['user_id', 'host', 'path_prefix'],
+    disposition: 'user-scoped',
+    reason: USER,
+  },
+  {
+    table: 'keychain_vaults',
+    name: 'keychain_vaults_user_id_unique',
+    columns: ['user_id'],
+    disposition: 'user-scoped',
+    reason: USER,
+  },
+  {
+    table: 'music_blocks',
+    name: 'music_blocks_pair_idx',
+    columns: ['user_id', 'blocked_user_id'],
+    disposition: 'user-scoped',
+    reason: USER,
+  },
+  {
+    table: 'music_follows',
+    name: 'music_follows_pair_idx',
+    columns: ['follower_id', 'followee_id'],
+    disposition: 'user-scoped',
+    reason: USER,
+  },
+  {
+    table: 'music_share_likes',
+    name: 'music_share_likes_pair_idx',
+    columns: ['share_id', 'user_id'],
+    disposition: 'user-scoped',
+    reason: USER,
+  },
+  {
+    table: 'service_keys',
+    name: 'service_keys_user_service_unique',
+    columns: ['user_id', 'service'],
+    disposition: 'user-scoped',
+    reason: USER,
+  },
+  // --- tenant-defining ---
+  {
+    table: 'workspaces',
+    name: 'workspaces_owner_slug_idx',
+    columns: ['owner_id', 'slug'],
+    disposition: 'tenant-defining',
+    reason: 'the tenant unit itself; slug unique per owner',
+  },
+  {
+    table: 'workspaces',
+    name: 'workspaces_personal_owner_idx',
+    columns: ['owner_id'],
+    disposition: 'tenant-defining',
+    reason: 'one live personal workspace per owner',
+    partialWhere: "kind = 'personal' and deleted_at is null",
+  },
+  // --- owner-pk ---
+  {
+    table: 'browser_sessions',
+    name: 'browser_sessions:pk(user_id)',
+    columns: ['user_id'],
+    disposition: 'owner-pk',
+    reason: OWNER_PK,
+  },
+  {
+    table: 'github_connections',
+    name: 'github_connections:pk(user_id)',
+    columns: ['user_id'],
+    disposition: 'owner-pk',
+    reason: OWNER_PK,
+  },
+  {
+    table: 'layouts',
+    name: 'layouts:pk(user_id)',
+    columns: ['user_id'],
+    disposition: 'owner-pk',
+    reason: 'one layout blob per account until named layouts (§1) give it an id',
+  },
+  {
+    table: 'music_queue',
+    name: 'music_queue:pk(user_id)',
+    columns: ['user_id'],
+    disposition: 'owner-pk',
+    reason: OWNER_PK,
+  },
+  {
+    table: 'music_social_profiles',
+    name: 'music_social_profiles:pk(user_id)',
+    columns: ['user_id'],
+    disposition: 'owner-pk',
+    reason: OWNER_PK,
+  },
+  {
+    table: 'user_active_host',
+    name: 'user_active_host:pk(user_id)',
+    columns: ['user_id'],
+    disposition: 'owner-pk',
+    reason: OWNER_PK,
+  },
+  {
+    table: 'user_settings',
+    name: 'user_settings:pk(user_id)',
+    columns: ['user_id'],
+    disposition: 'owner-pk',
+    reason: OWNER_PK,
+  },
+  // --- composite-pk ---
+  {
+    table: 'idempotency_keys',
+    name: 'idempotency_keys:pk(actor_id,key)',
+    columns: ['actor_id', 'key'],
+    disposition: 'composite-pk',
+    reason: 'actor-scoped idempotency key',
+  },
+  {
+    table: 'music_playlist_items',
+    name: 'music_playlist_items:pk(playlist_id,position)',
+    columns: ['playlist_id', 'position'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
+  {
+    table: 'video_playlist_items',
+    name: 'video_playlist_items:pk(playlist_id,position)',
+    columns: ['playlist_id', 'position'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
+  {
+    table: 'outbox_deliveries',
+    name: 'outbox_deliveries:pk(event_id,consumer)',
+    columns: ['event_id', 'consumer'],
+    disposition: 'composite-pk',
+    reason: PARENT,
+  },
+  {
+    table: 'workspace_members',
+    name: 'workspace_members:pk(workspace_id,user_id)',
+    columns: ['workspace_id', 'user_id'],
+    disposition: 'composite-pk',
+    reason: 'already tenant-leading',
+  },
+];
+
+/**
+ * Composite tenant FK candidates: every FK whose parent carries
+ * `workspace_id`, plus plain reference columns on tenant tables that
+ * have no FK yet (`missing-fk`). The formerly blocked children
+ * (`chat_messages`, both playlist-item joins,
+ * `music_podcast_bookmarks`, `user_active_host`) gained a
+ * parent-derived `workspace_id` in the row 9 expand phase
+ * (backfilled + trigger-stamped from the defining parent,
+ * `workspace-backfill-sql.ts` / `workspace-stamp-sql.ts`), so their
+ * FKs are `composite-ready` like the rest. The one remaining
+ * `blocked-child-no-workspace` row is `outbox_deliveries.event_id`:
+ * it parents on `outbox_events`, whose `workspace_id` stays nullable
+ * for system rows by design, so its MATCH semantics are still to
+ * decide.
+ */
+export type TenantFkDisposition = 'composite-ready' | 'missing-fk' | 'blocked-child-no-workspace';
+
+export interface TenantFkInventoryEntry {
+  child: string;
+  column: string;
+  parent: string;
+  disposition: TenantFkDisposition;
+  /** Existing single-column FK name; null when no FK exists yet. */
+  currentFkName: string | null;
+  onDelete: 'cascade' | 'set null';
+  reason: string;
+}
+
+const READY = 'child and parent both carry workspace_id; swap to composite FK at the flip';
+
+export const TENANT_FK_INVENTORY: TenantFkInventoryEntry[] = [
+  // --- composite-ready (6) ---
+  {
+    child: 'nodes',
+    column: 'parent_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'nodes_parent_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'doc_updates',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'doc_updates_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'doc_versions',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'doc_versions_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'music_podcast_episodes',
+    column: 'podcast_id',
+    parent: 'music_podcasts',
+    disposition: 'composite-ready',
+    currentFkName: 'music_podcast_episodes_podcast_id_music_podcasts_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'search_chunks',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'search_chunks_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'doc_snapshots',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'composite-ready',
+    currentFkName: 'doc_snapshots_node_id_nodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  // --- missing-fk: plain reference columns on tenant tables (4) ---
+  {
+    child: 'file_versions',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'missing-fk',
+    currentFkName: null,
+    onDelete: 'cascade',
+    reason: 'plain uuid, no FK yet; composite FK + workspace FK added at the flip',
+  },
+  {
+    child: 'media_derivatives',
+    column: 'node_id',
+    parent: 'nodes',
+    disposition: 'missing-fk',
+    currentFkName: null,
+    onDelete: 'cascade',
+    reason: 'plain uuid, no FK yet; composite FK + workspace FK added at the flip',
+  },
+  {
+    child: 'music_history',
+    column: 'track_id',
+    parent: 'music_tracks',
+    disposition: 'missing-fk',
+    currentFkName: null,
+    onDelete: 'set null',
+    reason:
+      'plain integer, no FK yet; composite FK with SET NULL (track_id) so history survives track deletion (PG15+ column-list form)',
+  },
+  {
+    child: 'music_acquisitions',
+    column: 'track_id',
+    parent: 'music_tracks',
+    disposition: 'missing-fk',
+    currentFkName: null,
+    onDelete: 'set null',
+    reason:
+      'plain integer, no FK yet; composite FK with SET NULL (track_id) so the acquisition log survives track deletion (PG15+ column-list form)',
+  },
+  // --- composite-ready: parent-derived children, row 9 expand (7) ---
+  {
+    child: 'chat_messages',
+    column: 'conversation_id',
+    parent: 'conversations',
+    disposition: 'composite-ready',
+    currentFkName: 'chat_messages_conversation_id_conversations_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'music_playlist_items',
+    column: 'playlist_id',
+    parent: 'music_playlists',
+    disposition: 'composite-ready',
+    currentFkName: 'music_playlist_items_playlist_id_music_playlists_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'music_playlist_items',
+    column: 'track_id',
+    parent: 'music_tracks',
+    disposition: 'composite-ready',
+    currentFkName: 'music_playlist_items_track_id_music_tracks_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'video_playlist_items',
+    column: 'playlist_id',
+    parent: 'video_playlists',
+    disposition: 'composite-ready',
+    currentFkName: 'video_playlist_items_playlist_id_video_playlists_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'video_playlist_items',
+    column: 'item_id',
+    parent: 'video_library_items',
+    disposition: 'composite-ready',
+    currentFkName: 'video_playlist_items_item_id_video_library_items_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'music_podcast_bookmarks',
+    column: 'episode_id',
+    parent: 'music_podcast_episodes',
+    disposition: 'composite-ready',
+    currentFkName: 'music_podcast_bookmarks_episode_id_music_podcast_episodes_id_fk',
+    onDelete: 'cascade',
+    reason: READY,
+  },
+  {
+    child: 'user_active_host',
+    column: 'host_id',
+    parent: 'ssh_hosts',
+    disposition: 'composite-ready',
+    currentFkName: 'user_active_host_host_id_ssh_hosts_id_fk',
+    onDelete: 'set null',
+    reason: READY,
+  },
+  // --- blocked-child-no-workspace: outbox MATCH undecided (1) ---
+  {
+    child: 'outbox_deliveries',
+    column: 'event_id',
+    parent: 'outbox_events',
+    disposition: 'blocked-child-no-workspace',
+    currentFkName: 'outbox_deliveries_event_id_outbox_events_id_fk',
+    onDelete: 'cascade',
+    reason:
+      'child has no workspace_id and parent workspace_id is nullable for system rows; composite FK would need MATCH FULL semantics decided first',
+  },
+];
+
+/** Parent tables needing `UNIQUE(workspace_id, id)` for composite FKs. */
+export const TENANT_FK_PARENTS: string[] = [
+  ...new Set(
+    TENANT_FK_INVENTORY.filter((entry) => entry.parent !== 'outbox_events').map(
+      (entry) => entry.parent,
+    ),
+  ),
+].sort();
+
+/** Tables whose workspace_id must be null-free before the flip SQL runs. */
+export const TENANT_FLIP_TABLES: string[] = [
+  ...new Set([
+    ...UNIQUE_INVENTORY.filter(
+      (entry) =>
+        entry.disposition === 'rekey-workspace' || entry.disposition === 'promote-to-unique',
+    ).map((entry) => entry.table),
+    ...TENANT_FK_INVENTORY.filter(
+      (entry) => entry.disposition !== 'blocked-child-no-workspace',
+    ).flatMap((entry) => [entry.child, entry.parent]),
+    ...TENANT_FK_PARENTS,
+  ]),
+].sort();

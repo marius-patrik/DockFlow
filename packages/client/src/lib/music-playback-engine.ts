@@ -8,6 +8,7 @@
  * for MCP callers.
  */
 
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import type { PartialUndefined } from './omit-undefined';
 
 export type ReplayGainMode = 'off' | 'track' | 'album';
@@ -286,7 +287,8 @@ export function parseResumeMap(raw: string | null): ResumeMap {
       }
     }
     return out;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError('parse resume map', error, 'unparseable JSON is the invalid-input outcome');
     return {};
   }
 }

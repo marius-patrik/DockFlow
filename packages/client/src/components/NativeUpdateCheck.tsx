@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { captureMigrationSnapshot } from '@/lib/native-update/capture-migration-snapshot';
 import { checkNativeUpdate } from '@/lib/native-update/check-native-update';
@@ -62,7 +64,14 @@ export function NativeUpdateCheck() {
     if (checkedChannel.current === channel) return;
     checkedChannel.current = channel;
     void (async () => {
-      const update = await checkNativeUpdate(undefined, undefined, channel).catch(() => null);
+      const update = await checkNativeUpdate(undefined, undefined, channel).catch((error) => {
+        ignoreCaughtError(
+          'check for native update',
+          error,
+          'a failed update check offers no update; the next launch retries',
+        );
+        return null;
+      });
       if (!update) return;
       const { rolloutPercent, migrations, displayNotes } = parseRolloutDirectives(update.notes);
       const deferred = rolloutVerdict(installSeed(), update.version, rolloutPercent) === 'deferred';
@@ -91,8 +100,9 @@ export function NativeUpdateCheck() {
                 : {
                     children: t('nativeUpdate.restart'),
                     onClick: () => {
-                      void import('@tauri-apps/api/core').then(({ invoke }) =>
-                        invoke('restart_app'),
+                      fireAndForget(
+                        'restart app after native update',
+                        import('@tauri-apps/api/core').then(({ invoke }) => invoke('restart_app')),
                       );
                     },
                   },

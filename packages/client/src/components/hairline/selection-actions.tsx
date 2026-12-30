@@ -149,7 +149,7 @@ function Fold({
     >
       <div
         ref={inner}
-        className={`flex w-max shrink-0 items-center gap-0.5 ${gap ? 'pl-0.5' : ''}`}
+        className={`flex w-max shrink-0 items-center gap-0.5 ${gap ? 'ps-0.5' : ''}`}
       >
         {children}
       </div>
@@ -670,7 +670,7 @@ export function SelectionActions({
                         }}
                         placeholder={placeholder}
                         aria-label={placeholder}
-                        className="h-7 w-full min-w-0 text-ellipsis bg-transparent pl-3 pr-2 text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground"
+                        className="h-7 w-full min-w-0 text-ellipsis bg-transparent ps-3 pe-2 text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground"
                       />
                     </form>
                   </Fold>
@@ -738,7 +738,7 @@ export function SelectionActions({
                 <>
                   <span
                     role="status"
-                    className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap pl-2.5 pr-1.5 text-[12.5px] text-muted-foreground"
+                    className="inline-flex h-7 items-center gap-1.5 whitespace-nowrap ps-2.5 pe-1.5 text-[12.5px] text-muted-foreground"
                   >
                     <span
                       aria-hidden="true"
@@ -774,7 +774,7 @@ export function SelectionActions({
                   <button
                     type="button"
                     onClick={close}
-                    className={`cursor-pointer ${QUIET} ml-0.5`}
+                    className={`cursor-pointer ${QUIET} ms-0.5`}
                   >
                     <X />
                     Discard
@@ -795,7 +795,7 @@ export function SelectionActions({
                 <>
                   <span
                     role="alert"
-                    className="whitespace-nowrap pl-2.5 pr-1 text-[12.5px] text-muted-foreground"
+                    className="whitespace-nowrap ps-2.5 pe-1 text-[12.5px] text-muted-foreground"
                   >
                     That didn’t work
                   </span>

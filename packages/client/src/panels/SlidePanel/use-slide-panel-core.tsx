@@ -1,4 +1,5 @@
 /** Extracted from ../SlidePanel.tsx (ratchet split): slide deck state, persistence and show-mode hook (part 1). Behavior preserved verbatim. */
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,8 @@ import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideIn
 import { toast } from '@/components/ui/toast';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { requestConfirm } from '@/lib/confirm/request-confirm';
 import { clickStepCount } from '@/lib/slide-animations';
 import { actionVerdict, resolveLink } from '@/lib/slide-illustrations';
@@ -232,7 +235,10 @@ export function useSlidePanelCore() {
       setDeckId(saved.id);
       setBaseUpdatedAt(saved.updatedAt);
       setDirty(false);
-      void queryClient.invalidateQueries({ queryKey: trpc.presentations.list.queryKey() });
+      fireAndForget(
+        'invalidate presentations list queries',
+        queryClient.invalidateQueries({ queryKey: trpc.presentations.list.queryKey() }),
+      );
       toast.add({ title: t('slide.saved', { defaultValue: 'Presentation saved' }) });
     } catch (error) {
       toast.add({ title: 'Save failed', description: String(error) });
@@ -328,7 +334,7 @@ export function useSlidePanelCore() {
         setSlideIndex(visibleIndexes[0] ?? slideIndex);
         setPresentStep(0);
       } else if (direction === 1) {
-        void endShow();
+        fireAndForget('end slide show', endShow());
       }
     },
     [
@@ -413,7 +419,14 @@ export function useSlidePanelCore() {
     if (slide.transition.sound === 'custom' && slide.transition.soundDataUrl) {
       audio = new Audio(slide.transition.soundDataUrl);
       audio.loop = slide.transition.soundLoop;
-      void audio.play().catch(() => {});
+      void audio.play().catch((error) => {
+        ignoreCaughtError(
+          'play slide transition sound',
+          error,
+          'a blocked transition sound leaves the slide silent',
+        );
+        return {};
+      });
     } else {
       const snd = transitionSound(slide.transition.sound);
       if (snd && snd.seconds > 0) {
@@ -440,7 +453,14 @@ export function useSlidePanelCore() {
       } catch {
         /* already stopped */
       }
-      void ctx?.close().catch(() => {});
+      void ctx?.close().catch((error) => {
+        ignoreCaughtError(
+          'close slide transition audio',
+          error,
+          'teardown proceeds whether the context already closed',
+        );
+        return {};
+      });
     };
   }, [presenting, slide]);
 

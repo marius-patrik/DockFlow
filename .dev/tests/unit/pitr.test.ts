@@ -110,11 +110,21 @@ describe('PITR base backup + restore planning', () => {
         port: 5544,
       });
       executePitrRestore(plan);
-      const autoConf = readFileSync(path.join(root, 'restored', 'postgresql.auto.conf'), 'utf8');
-      expect(autoConf).toContain(`restore_command = 'cp ''${local.walDir}/%f'' %p'`);
-      expect(autoConf).toContain("recovery_target_time = '2026-12-29 12:30:00.000+00'");
-      expect(autoConf).toContain("recovery_target_action = 'promote'");
-      expect(autoConf).toContain('port = 5544');
+      const autoConf = Object.fromEntries(
+        readFileSync(path.join(root, 'restored', 'postgresql.auto.conf'), 'utf8')
+          .split('\n')
+          .filter((line) => line.includes(' = '))
+          .map((line) => {
+            const eq = line.indexOf(' = ');
+            return [line.slice(0, eq), line.slice(eq + 3)] as const;
+          }),
+      );
+      expect(autoConf).toEqual({
+        restore_command: `'cp ''${local.walDir}/%f'' %p'`,
+        recovery_target_time: "'2026-12-29 12:30:00.000+00'",
+        recovery_target_action: "'promote'",
+        port: '5544',
+      });
       expect(readFileSync(path.join(root, 'restored', 'recovery.signal'), 'utf8')).toBe('');
       expect(() =>
         planPitrRestore({

@@ -197,7 +197,7 @@ export function PresenceBar({
                       onBlur={() => setHoveredId(null)}
                       onClick={() => toggleFollow(viewer.id)}
                       style={{ zIndex: isFollowing ? 30 : 20 - idx }}
-                      className={`relative flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted text-[10.5px] font-medium text-foreground ring-2 ring-card transition-[margin,transform,opacity,filter] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] first:ml-0 -ml-1.5 group-hover/stack:first:ml-0 group-hover/stack:ml-1 hover:z-30 hover:-translate-y-0.5 ${
+                      className={`relative flex size-8 cursor-pointer items-center justify-center rounded-full bg-muted text-[10.5px] font-medium text-foreground ring-2 ring-card transition-[margin,transform,opacity,filter] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)] first:ms-0 -ms-1.5 group-hover/stack:first:ms-0 group-hover/stack:ms-1 hover:z-30 hover:-translate-y-0.5 ${
                         isIdle ? 'opacity-50 grayscale' : 'opacity-100'
                       } ${isFollowing ? '-translate-y-0.5' : ''} ${INTERACTION_FOCUS}`}
                     >
@@ -219,7 +219,7 @@ export function PresenceBar({
                         <span
                           aria-hidden="true"
                           style={{ backgroundColor: color }}
-                          className="absolute -top-0.5 -right-0.5 size-2 rounded-full ring-[1.5px] ring-card"
+                          className="absolute -top-0.5 -end-0.5 size-2 rounded-full ring-[1.5px] ring-card"
                         />
                       ) : null}
                     </button>

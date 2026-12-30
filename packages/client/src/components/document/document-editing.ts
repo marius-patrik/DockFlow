@@ -4,6 +4,7 @@ import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import { type Editor, Extension } from '@tiptap/react';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   type AutoCorrectOptions,
   autoCorrectText,
@@ -90,7 +91,12 @@ const AUTOTEXT_KEY = 'dockflow-document-autotext';
 export function loadAutoCorrectOptions(): AutoCorrectOptions {
   try {
     return normalizeAutoCorrectOptions(JSON.parse(readScopedMirror(AUTOCORRECT_KEY) ?? 'null'));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document autocorrect options',
+      error,
+      'unreadable autocorrect options read as the defaults',
+    );
     return normalizeAutoCorrectOptions(null);
   }
 }
@@ -109,7 +115,12 @@ export function loadUserAutoText(): Record<string, string> {
     return Object.fromEntries(
       Object.entries(raw).filter(([, value]) => typeof value === 'string'),
     ) as Record<string, string>;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'read document autotext entries',
+      error,
+      'unreadable autotext entries read as empty',
+    );
     return {};
   }
 }

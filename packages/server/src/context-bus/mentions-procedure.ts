@@ -1,5 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { activeRepoRoot } from '../active-repo';
 import { protectedProcedure } from '../procedure';
@@ -13,7 +14,14 @@ export const mentionsContextProcedure = protectedProcedure
     const results: string[] = [];
     const walk = async (dir: string, rel: string, depth: number): Promise<void> => {
       if (depth > 6 || results.length >= 30) return;
-      const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+      const entries = await readdir(dir, { withFileTypes: true }).catch((error: unknown) => {
+        ignoreCaughtError(
+          'walk in mentions procedure',
+          error,
+          'absent or unreadable path is the expected probe outcome',
+        );
+        return [];
+      });
       for (const entry of entries) {
         if (results.length >= 30) return;
         if (['node_modules', '.git', 'dist', 'data', '.postgres-data'].includes(entry.name)) {

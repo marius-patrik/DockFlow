@@ -139,7 +139,7 @@ describe('marks, spot names, validation', () => {
       liveFonts: true,
       transparency: true,
     });
-    expect(bad.filter((r) => r.status === 'fail').length).toBeGreaterThan(4);
+    expect(bad.filter((r) => r.status === 'fail').length).toBe(6);
   });
 });
 

@@ -57,7 +57,11 @@ describe('help search index', () => {
       new Set(['context', 'tour', 'setup', 'whats-new', 'docs', 'about', 'report', 'shortcuts']),
     );
     expect(index.filter((entry) => entry.panelId)).toHaveLength(CONTEXTUAL_HELP_TOPICS.length);
-    expect(index.length).toBeGreaterThan(20);
+    expect(new Set(index.map((entry) => entry.id)).size).toBe(index.length);
+    expect(index.filter((entry) => entry.section === 'context').map((entry) => entry.id)).toEqual([
+      'help-section-context',
+      ...CONTEXTUAL_HELP_TOPICS.map((topic) => `help-topic-${topic.panelId}`),
+    ]);
   });
 
   test('PRD corpus entries land in the docs section', () => {

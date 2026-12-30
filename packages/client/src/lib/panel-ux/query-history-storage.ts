@@ -1,4 +1,5 @@
 import { accountMirrorKey } from '@/lib/account-epoch';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { parseQueryHistoryStore } from './parse-query-history-store';
 import type { QueryHistoryStore } from './query-history-types';
 
@@ -14,7 +15,12 @@ export interface QueryHistoryStorage {
 function defaultStorage(): QueryHistoryStorage | null {
   try {
     return typeof localStorage === 'undefined' ? null : localStorage;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'open query history storage',
+      error,
+      'private-mode storage refusal leaves query history in-memory only',
+    );
     return null;
   }
 }
@@ -31,7 +37,12 @@ export function loadQueryHistoryStore(
   try {
     const raw = storage.getItem(accountMirrorKey(STORAGE_KEY));
     return raw === null ? { history: [], saved: [] } : parseQueryHistoryStore(JSON.parse(raw));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'load query history',
+      error,
+      'junk or unreadable storage reads as an empty history',
+    );
     return { history: [], saved: [] };
   }
 }

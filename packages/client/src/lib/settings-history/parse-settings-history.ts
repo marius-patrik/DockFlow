@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   isInternalSettingKey,
   isSecretSettingKey,
@@ -32,7 +33,12 @@ export function parseSettingsHistory(raw: string | null): SettingsChange[] {
           ((entry as SettingsChange).source === 'preferences' ||
             (entry as SettingsChange).source === 'app'),
       );
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse settings history',
+      error,
+      'junk persisted history reads as an empty list',
+    );
     return [];
   }
 }

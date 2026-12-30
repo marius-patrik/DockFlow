@@ -1,4 +1,5 @@
 import { Node } from '@tiptap/react';
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import {
   chartBoxStyle,
   chartToText,
@@ -13,7 +14,7 @@ import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
  * normalised DocumentChart model; the node view renders the pure
  * engine's SVG at real cm size, and HTML carries
  * `data-document-chart` JSON so export agrees with the editor.
- * Contract: .agents/notes/plans/document-charts.md.
+ * Contract: .agents/notes/requirements/document-charts.md.
  */
 export const DocumentChartNode = Node.create({
   name: 'documentChart',
@@ -31,7 +32,12 @@ export const DocumentChartNode = Node.create({
           if (!raw) return null;
           try {
             return normalizeChart(JSON.parse(raw));
-          } catch {
+          } catch (error) {
+            ignoreCaughtError(
+              'parse document chart attribute',
+              error,
+              'a malformed chart attribute reads as no chart',
+            );
             return null;
           }
         },

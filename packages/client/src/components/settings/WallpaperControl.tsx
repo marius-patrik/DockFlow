@@ -5,6 +5,7 @@ import { Upload } from '@/components/AnimatedIcon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 import { resolveWallpaperVars } from '@/lib/wallpaper/resolve-wallpaper-vars';
 
@@ -124,7 +125,7 @@ export function WallpaperControl({
           aria-hidden="true"
           tabIndex={-1}
           onChange={(event) => {
-            void onFile(event.target.files?.[0]);
+            fireAndForget('apply chosen wallpaper file', onFile(event.target.files?.[0]));
             event.target.value = '';
           }}
         />

@@ -7,6 +7,7 @@
  * relative CPU cost and builds the live adjustment CSS filter used
  * for instant preview while the server pipeline reopens exactly.
  */
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 
 export type VideoEffectKind = 'audio' | 'video';
 export type VideoEffectLive = 'client' | 'server';
@@ -252,7 +253,12 @@ export function parseChainPreset(raw: string | null | undefined): VideoChainPres
       name: typeof name === 'string' && name.trim() ? name.slice(0, 80) : 'Preset',
       entries: normaliseChain((parsed as { entries?: unknown }).entries),
     };
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse video chain preset',
+      error,
+      'unparseable JSON is the invalid-input outcome',
+    );
     return null;
   }
 }

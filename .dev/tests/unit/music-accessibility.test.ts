@@ -30,7 +30,7 @@ describe('music accessibility prefs', () => {
   test('colour-blind palettes are distinct swatches, sampled clamped', () => {
     for (const colours of Object.values(COLOURBLIND_PALETTES)) {
       expect(new Set(colours).size).toBe(colours.length);
-      expect(colours.length).toBeGreaterThanOrEqual(7);
+      expect(colours.length).toBe(7);
     }
     expect(paletteColourAt('okabe-ito', 0)).toBe('#E69F00');
     expect(paletteColourAt('okabe-ito', 5)).toBe('#CC79A7');

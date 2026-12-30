@@ -18,6 +18,7 @@ import {
   evaluateSmartPlaylist,
   parseSmartPlaylistRules,
 } from '@dockflow/client/lib/music-smart-playlist';
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -138,11 +139,25 @@ export async function transcodeCacheFile(
 }
 
 async function directoryUsage(dir: string): Promise<{ bytes: number; files: number }> {
-  const names = await readdir(dir).catch(() => [] as string[]);
+  const names = await readdir(dir).catch((error: unknown) => {
+    ignoreCaughtError(
+      'directory usage in music offline',
+      error,
+      'best-effort teardown; the primary outcome is already decided',
+    );
+    return [] as string[];
+  });
   let bytes = 0;
   let files = 0;
   for (const name of names) {
-    const info = await stat(path.join(dir, name)).catch(() => null);
+    const info = await stat(path.join(dir, name)).catch((error: unknown) => {
+      ignoreCaughtError(
+        'names in music offline',
+        error,
+        'best-effort teardown; the primary outcome is already decided',
+      );
+      return null;
+    });
     if (info?.isFile()) {
       bytes += info.size;
       files += 1;

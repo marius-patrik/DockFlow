@@ -137,6 +137,13 @@ export default {
       split_few: 'Rozdelené do stĺpcov: {{count}}',
       split_many: 'Rozdelené do stĺpcov: {{count}}',
       split_other: 'Rozdelené do stĺpcov: {{count}}',
+      customLists: 'Vlastné zoznamy',
+      customListName: 'Názov vlastného zoznamu',
+      customListEntries: 'Položky (oddelené čiarkou)',
+      createCustomList: 'Vytvoriť vlastný zoznam',
+      deleteCustomList: 'Zmazať vlastný zoznam',
+      customListCreated: 'Vlastný zoznam vytvorený',
+      customListDeleted: 'Vlastný zoznam zmazaný',
     },
     clipboard: {
       title: 'Schránka a vyplnenie',

@@ -15,6 +15,7 @@ import { TrackingProperties } from '@/components/blender/TrackingProperties';
 import { WorkspacesProperties } from '@/components/blender/WorkspacesProperties';
 import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
 import type { BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
+import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { useTRPC } from '@/lib/trpc';
 import type { BlenderRunOperator } from './BlenderPanelTypes';
 
@@ -80,16 +81,19 @@ export function BlenderSceneProperties({
             }
             onLightTreeOperator={(operator, options) => {
               if (!selected) return;
-              void runOperator(() =>
-                lightTreeOperator.mutateAsync({
-                  sceneId,
-                  objectId: selected.id,
-                  operator,
-                  ...(options?.useNodes !== undefined ? { useNodes: options.useNodes } : {}),
-                  ...(options && operator !== 'setUseNodes' && operator !== 'resetTree'
-                    ? { treeOptions: options }
-                    : {}),
-                }),
+              fireAndForget(
+                'run blender operator: light tree operator',
+                runOperator(() =>
+                  lightTreeOperator.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    operator,
+                    ...(options?.useNodes !== undefined ? { useNodes: options.useNodes } : {}),
+                    ...(options && operator !== 'setUseNodes' && operator !== 'resetTree'
+                      ? { treeOptions: options }
+                      : {}),
+                  }),
+                ),
               );
             }}
           />

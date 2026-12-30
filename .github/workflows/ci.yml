@@ -182,7 +182,7 @@ jobs:
         if: steps.libredwg.outputs.cache-hit != 'true'
         run: bun .dev/scripts/provision-tools.ts --install libredwg
         env:
-          DOCKFLOW_PROVISION_JOBS: '2'
+          DOCKFLOW_PROVISION_JOBS: "2"
 
       - name: Verify LibreDWG and point DWG harness at committed fixture
         shell: bash

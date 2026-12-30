@@ -49,7 +49,35 @@ describe('blender scripting', () => {
     expect(scripting.texts[0]?.source).toBe('');
     expect(scripting.limits.maxSteps).toBe(1000);
     expect(scripting.limits.timeoutMs).toBe(60000);
-    expect(scripting.addons.length).toBeGreaterThan(20);
+    expect(scripting.addons.map((addon) => addon.id)).toEqual([
+      'rigify',
+      'node_wrangler',
+      'loop_tools',
+      'bool_tool',
+      'extra_objects',
+      'extra_curves',
+      'sapling_tree_gen',
+      'ant_landscape',
+      'ivy_gen',
+      'cell_fracture',
+      'real_snow',
+      'dynamic_sky',
+      'sun_position',
+      'measure_it',
+      'print_3d_toolbox',
+      'import_images_as_planes',
+      'copy_attributes',
+      'edit_mesh_tools',
+      'modifier_tools',
+      'copy_global_transform',
+      'corrective_shape_keys',
+      'simplify_fcurves',
+      'turnaround_camera',
+      'stored_views',
+      'screencast_keys',
+      'material_library',
+      'light_manager',
+    ]);
     expect(scripting.addons.some((addon) => addon.id === 'rigify')).toBe(true);
     expect(SCRIPTING_CATALOGUE.operators.length).toBe(21);
   });

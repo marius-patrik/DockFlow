@@ -325,7 +325,7 @@ export function LiveActivity({
               aria-controls={panelId}
               inert={!present || expanded}
               onClick={() => setExpanded(true)}
-              className="cursor-pointer flex h-9 items-center gap-2 whitespace-nowrap rounded-full pl-2.5 pr-3 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40"
+              className="cursor-pointer flex h-9 items-center gap-2 whitespace-nowrap rounded-full ps-2.5 pe-3 text-[13px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40"
             >
               {/* With progress, the ring is the mark; it hands over to the check when it's done. */}
               <span className="relative flex size-4 shrink-0 items-center justify-center">

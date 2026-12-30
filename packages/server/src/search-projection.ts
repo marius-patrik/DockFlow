@@ -209,7 +209,7 @@ export async function searchProjection(
       rank
     from matched
     where best = 1
-    order by rank desc, updated_at desc
+    order by rank desc, updated_at desc, entity_type asc, entity_id asc
     limit ${limit}
   `);
   return result.rows.map((row) => ({

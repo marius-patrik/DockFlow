@@ -389,9 +389,10 @@ export function CalculatorsPanel({
             type="button"
             role="option"
             aria-selected={calculator.id === activeId}
+            data-highlight-active={calculator.id === activeId || undefined}
             onClick={() => setActiveId(calculator.id)}
             className={`block w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent ${
-              calculator.id === activeId ? 'bg-accent font-medium' : ''
+              calculator.id === activeId ? 'font-medium' : ''
             }`}
           >
             {calculator.title}

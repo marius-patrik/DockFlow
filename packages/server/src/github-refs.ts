@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { z } from 'zod';
 import { bodyInput, githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
@@ -221,7 +222,14 @@ export const githubRefsProcedures = {
             ref: input.sha,
             per_page: 50,
           }),
-        ).catch(() => null),
+        ).catch((error: unknown) => {
+          ignoreCaughtError(
+            'github commit in github refs',
+            error,
+            'optional remote data; the fallback renders without it',
+          );
+          return null;
+        }),
       ]);
       return {
         ...mapCommitRow(data),

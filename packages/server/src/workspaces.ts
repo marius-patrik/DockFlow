@@ -267,7 +267,7 @@ export const workspacesRouter = t.router({
         })
         .from(workspaceInvites)
         .where(eq(workspaceInvites.workspaceId, input.workspaceId))
-        .orderBy(asc(workspaceInvites.createdAt));
+        .orderBy(asc(workspaceInvites.createdAt), asc(workspaceInvites.id));
     });
   }),
 

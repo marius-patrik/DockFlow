@@ -27,7 +27,7 @@ describe('webgpu renderer geometry', () => {
       { x: 7, y: 3 },
     ];
     const triangles = triangulateRings([square, hole], 'evenodd');
-    expect(triangles.length).toBeGreaterThan(6);
+    expect(triangles.length).toBe(24);
     expect(triangles.length % 3).toBe(0);
   });
 

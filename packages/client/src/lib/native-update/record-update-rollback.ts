@@ -1,3 +1,4 @@
+import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { commitCountFromVersion } from '@/lib/help/commit-count-from-version';
 import {
   ROLLBACK_RECORD_KEY,
@@ -28,7 +29,12 @@ export function recordUpdateRollback(
   };
   try {
     storage.setItem(ROLLBACK_RECORD_KEY, JSON.stringify(record));
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'record update rollback',
+      error,
+      'the caller receives null and no rollback offer is made',
+    );
     return null;
   }
   return record;
