@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { serverAppVersion } from '../app-version';
 import type { Context } from '../procedure';
 import { callDockflowTool } from './call-tool';
+import { mcpScopeDenial } from './mcp-scope-denial';
 import { PANEL_CATALOGUE } from './panel-catalogue';
 import { getToolRegistry } from './registry';
 
@@ -22,7 +23,9 @@ export async function createDockflowMcpServer(ctx: Context): Promise<McpServer> 
     },
   );
 
+  const scopeSession = ctx.session as { session?: { id: string }; mcpScopes?: unknown } | null;
   for (const tool of await getToolRegistry()) {
+    if (mcpScopeDenial(scopeSession, tool.toolClass)) continue;
     server.registerTool(
       tool.name,
       {
@@ -94,12 +97,14 @@ export async function createDockflowMcpServer(ctx: Context): Promise<McpServer> 
   );
   resource('panels', 'dockflow://state/panels', 'Panel catalogue', async () => PANEL_CATALOGUE);
   resource('tools', 'dockflow://state/tools', 'Tool index', async () =>
-    (await getToolRegistry()).map((tool) => ({
-      name: tool.name,
-      path: tool.path,
-      type: tool.type,
-      class: tool.toolClass,
-    })),
+    (await getToolRegistry())
+      .filter((tool) => !mcpScopeDenial(scopeSession, tool.toolClass))
+      .map((tool) => ({
+        name: tool.name,
+        path: tool.path,
+        type: tool.type,
+        class: tool.toolClass,
+      })),
   );
 
   const prompt = (

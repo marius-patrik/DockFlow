@@ -422,7 +422,21 @@ export function ProfileStackEditor() {
             const entries = await unzipFiles(file);
             return Object.entries(entries).map(([name, text]) => ({ name, text }));
           }
-          return [{ name: file.webkitRelativePath || file.name, text: await file.text() }];
+          const text = /\.(woff2?|ttf|otf)$/i.test(file.name)
+            ? await new Promise<string>((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () =>
+                  resolve(
+                    String(reader.result).replace(
+                      /^data:[^;]*/,
+                      `data:font/${file.name.split('.').pop()?.toLowerCase() === 'woff2' ? 'woff2' : file.name.split('.').pop()?.toLowerCase() === 'woff' ? 'woff' : 'sfnt'}`,
+                    ),
+                  );
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+              })
+            : await file.text();
+          return [{ name: file.webkitRelativePath || file.name, text }];
         }),
       )
     ).flat();
@@ -507,9 +521,11 @@ export function ProfileStackEditor() {
     toast.add({
       title: `Exported VS Code ${kind} icon theme`,
       description:
-        serialized.dockflowOnly.length > 0
-          ? `${serialized.dockflowOnly.length} Dockflow-only mappings kept in the dockflow extension object`
-          : 'Opens in VS Code; re-imports losslessly here',
+        serialized.warnings && serialized.warnings.length > 0
+          ? serialized.warnings.join('; ')
+          : serialized.dockflowOnly.length > 0
+            ? `${serialized.dockflowOnly.length} Dockflow-only mappings kept in the dockflow extension object`
+            : 'Opens in VS Code; re-imports losslessly here',
     });
   };
 
