@@ -41,7 +41,7 @@ import { appendFileSync } from 'node:fs';
 import path from 'node:path';
 import { poolRunner } from './ci-runner-allocator';
 
-const root = path.resolve(import.meta.dir, '../..');
+export const root = path.resolve(import.meta.dir, '../..');
 
 /** Pure rule: non-empty and every path is a Markdown file. */
 export function isDocsOnly(files: string[]): boolean {
@@ -137,7 +137,6 @@ async function compareFiles(
   return { status, files };
 }
 
-export const root = path.resolve(import.meta.dir, '../..');
 
 export interface CompareVerdict {
   docsOnly: boolean;
