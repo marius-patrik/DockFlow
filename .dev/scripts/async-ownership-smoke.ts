@@ -6,12 +6,12 @@ import {
 } from '../../packages/client/src/lib/account-epoch';
 import type { VaultRecord } from '../../packages/client/src/lib/keychain-types';
 import { useVaultStore } from '../../packages/client/src/lib/keychain-vault';
-import { createRevisionedSaveQueue } from '../../packages/client/src/lib/save-queue/create-revisioned-save-queue';
 import {
   defaultShellLayout,
   isShellElementVisible,
   parseShellLayout,
 } from '../../packages/client/src/lib/shell-layout';
+import { createRevisionedSaveQueue } from '../../packages/lib/src/save-queue/create-revisioned-save-queue';
 
 let passed = 0;
 let failed = 0;

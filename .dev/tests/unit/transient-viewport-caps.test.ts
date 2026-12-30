@@ -41,7 +41,7 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
 
   test('popover and preview card cap to available space and scroll', () => {
     for (const file of [
-      'packages/client/src/components/ui/popover.tsx',
+      'packages/lib/src/components/ui/popover.tsx',
       'packages/client/src/components/ui/preview-card.tsx',
     ]) {
       expect(viewportCaps(file), file).toEqual([
@@ -53,7 +53,7 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
   });
 
   test('tooltip never wider than the available space', () => {
-    expect(viewportCaps('packages/client/src/components/ui/tooltip.tsx')).toEqual([
+    expect(viewportCaps('packages/lib/src/components/ui/tooltip.tsx')).toEqual([
       'max-w-[min(var(--tooltip-max-width),var(--available-width))]',
     ]);
   });
@@ -65,7 +65,7 @@ describe('transient surfaces fit the viewport (UX §11)', () => {
       'min-w-[min(10rem,var(--available-width))]',
       'overflow-y-auto',
     ]);
-    expect(viewportCaps('packages/client/src/components/ui/select.tsx')).toEqual([
+    expect(viewportCaps('packages/lib/src/components/ui/select.tsx')).toEqual([
       'max-h-(--available-height)',
       'max-w-(--available-width)',
       'min-w-[min(9rem,var(--available-width))]',

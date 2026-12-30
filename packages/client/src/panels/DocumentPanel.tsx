@@ -1,3 +1,6 @@
+import { wrappedAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import type { PdfSource } from '@dockflow/plugin-document/functions/pdf';
+import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
 import { FileTextIcon } from 'lucide-animated';
 import { Code2, FileText } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -6,7 +9,6 @@ import type { DocumentSidebarTab } from '@/components/document/DocumentSidebar';
 import type { SourceApi } from '@/components/document/SourceEditor';
 import type { WysiwygApi } from '@/components/document/WysiwygEditor';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
-import { wrappedAnimatedIcon } from '@/components/pdf/animated-icon';
 import { HonestProgress } from '@/components/ui/progress';
 import { toast } from '@/components/ui/toast';
 import { VersionHistoryDialog } from '@/components/version-history-dialog';
@@ -39,8 +41,6 @@ import type { CapturedFormatting, DocumentStyle } from '@/lib/document/styles';
 import { sourceStatistics, tiptapStatistics } from '@/lib/document/templates';
 import { outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import { useOmnibarContribution } from '@/lib/omnibar';
-import type { PdfSource } from '@/lib/pdf';
-import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import {
   DOCUMENT_APP_MODE_KEY,
   type DocumentAppMode,

@@ -3,7 +3,66 @@
 Status: **approved 2026-12-29, TODO implementation**
 (rewritten 2026-12-28 to the decided shape, replacing the
 2026-12-27 coarse apps+engines draft). Nothing has migrated
-except `apps/native` (Tauri, moved 2026-12-28). Issue #319.
+except `apps/native` (Tauri, moved 2026-12-28) and the first
+plugin package `plugins/diagram` (`@dockflow/plugin-diagram`,
+functions extracted 2026-12-30; shell tranche 2026-12-30 moved
+the diagram-needed ui primitives (alert/badge/button/checkbox/
+dialog/input/label/resizable/select/skeleton/slider/textarea)
+plus their helper closure (input-attributes, microcopy
+placeholder label, motion-origin dialog origin, omit-undefined,
+svg-preview stroke widths, ignore-caught-error, form-errors)
+into `packages/lib` with re-export shims at the old client paths;
+shell tranche 2 (2026-12-30) moved settings/theme/toolbar/toast/
+Tip/AnimatedIcon/ColorPicker plus their helper closure (153 files)
+the same way, with the app store + i18n registered into lib as the
+shell host (`packages/lib/src/shell-host/`) so lib imports neither;
+diagram tranche (2026-12-30) moved the diagram components/panel
+(components/diagram + components/flow + FlowPanel +
+DiagramVisual/CodeEditor) into `plugins/diagram/components/`
+importing `@dockflow/lib/...` directly, with the remaining shell
+closure (clipboard, omnibar, context-target, save-queue/state,
+version-history + dialog, switcher recents, FormErrorSummary)
+moved into `packages/lib` the same way; session, the server
+diagrams API, open-diagram requests and lazy Monaco reach the
+panel through a diagram-host registry the client registers before
+the panel loads, and the shell host gained resolvedTheme; layout
+tranche (2026-12-30) moved the layout editor (LayoutEditorPanel +
+ShellEditPanel + generated forms + declarative-layout editor) into
+`plugins/layout` (`@dockflow/plugin-layout`) importing
+`@dockflow/lib/...` directly, with its shell closure (NumericInput,
+GeometryProbeOverlay + geometry-probe, numeric-input, roving
+accessibility, layout-edit-forms, apply-shell-layout,
+shell-layout-actions, settings-schema, theme-registry, panel-ids,
+layout-history, declarative shell resolution) moved into
+`packages/lib` the same way; the shell host gained shell-layout
+config/selection/edit-mode members so the plugin never imports the
+app store); document pdf tranche (2026-12-30) moved the PDF
+viewer/tools (PdfPanel + PdfPage/PdfSidebar + PdfTools +
+pdf/pdf-engine functions) into `plugins/document`
+(`@dockflow/plugin-document`) importing `@dockflow/lib/...`
+directly, with its shell closure (PanelSidebar, PanelStates minus
+the Hairline-scene PanelEmpty, ui/empty, drag, panel-sidebar
+widths, parse-theme-var-number, zoom-steps, document-types
+contract, download helpers, microcopy compose-error-copy) moved
+into `packages/lib` the same way; session, the server PDF API and
+document command dispatch reach the viewer through a
+document-host registry the client registers before the Document
+panel loads, and the shell host gained openAuthDialog); sheet
+tranche (2026-12-30) moved the sheet sidebar sections
+(components/sheet) and the sheet functions (sheet-model and the
+sheet-* engines/catalogues plus create-deferred-notice) into
+`plugins/sheet` (`@dockflow/plugin-sheet`) importing
+`@dockflow/lib/...` directly, with is-control-character moved
+into `packages/lib` outright and the remaining form-errors
+helpers moved there behind shims; sheet panel tranche (2026-12-30)
+moved the Sheet panel/hook/sidebar glue into the plugin importing
+`@dockflow/lib/...` directly, with session and the 175-procedure
+sheet tRPC namespace reaching it through a typed sheet-host registry
+the client registers before the panel loads (procedure input/output
+types derive from the plugin functions the server delegates to; the
+calculation/audit/what-if/forecast/review/view engines stay
+server-side behind declared input shapes), and the server sheet
+procedures import the plugin functions. Issue #319.
 Plugin runtime/lifecycle/cooperation contract:
 `cordis-plugin-system.md` (issue #570) — core boots
 with any plugin absent, manifest projection, typed services.

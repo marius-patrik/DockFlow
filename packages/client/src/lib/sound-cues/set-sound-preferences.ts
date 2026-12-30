@@ -1,6 +1,4 @@
-import { soundGateState } from './sound-gate-state';
-import type { SoundPreferences } from './sound-preferences';
-
-export function setSoundPreferences(preferences: SoundPreferences): void {
-  soundGateState.current = preferences;
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (shell extraction enabling diagram components move). Import from
+ * '@dockflow/lib/sound-cues/set-sound-preferences' in new code. */
+export * from '@dockflow/lib/sound-cues/set-sound-preferences';

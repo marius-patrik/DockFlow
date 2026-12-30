@@ -10,7 +10,7 @@
  * (--leading-*), size-(--icon-size…) / var(--shell-spacing) and
  * calc()s over them, Tailwind spacing scale values.
  *
- * Scope: packages/client/src/**.{ts,tsx,css} minus vendored hairline/react-bits,
+ * Scope: packages/{client,lib}/src/**.{ts,tsx,css} minus vendored hairline/react-bits,
  * i18n copy, and the token-definition files. Comment lines exempt.
  *
  * Usage: bun .dev/scripts/styling-ratchet.ts
@@ -24,7 +24,7 @@ const EXCLUDED = [
   'packages/client/src/components/hairline/',
   'packages/client/src/components/react-bits/',
   'packages/client/src/i18n/',
-  'packages/client/src/lib/theme-registry.ts',
+  'packages/lib/src/theme-registry.ts',
   'packages/client/src/lib/theme-var-usage-data.ts',
 ];
 
@@ -115,7 +115,7 @@ export function measureStylingRatchet(texts: Iterable<string>): Record<string, n
 }
 
 export function measureRepo(): Record<string, number> {
-  const files = globSync('packages/client/src/**/*.{ts,tsx,css}', { cwd: root }).filter(
+  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root }).filter(
     (f) => !EXCLUDED.some((prefix) => f.startsWith(prefix)),
   );
   return measureStylingRatchet(files.map((f) => readFileSync(path.join(root, f), 'utf8')));

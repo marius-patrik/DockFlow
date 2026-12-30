@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { validateFileEntryName } from '../../../packages/client/src/lib/file-tree/validate-file-entry-name';
-import { isControlCharacter } from '../../../packages/client/src/lib/is-control-character';
+import { isControlCharacter } from '../../../packages/lib/src/is-control-character';
 import { safeDownloadFilename } from '../../../packages/server/src/browser/safe-download-filename';
 
 describe('isControlCharacter', () => {

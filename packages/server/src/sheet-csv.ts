@@ -1,4 +1,4 @@
-import { blankWorkbook, type SheetWorkbook } from '@dockflow/client/lib/sheet-model';
+import { blankWorkbook, type SheetWorkbook } from '@dockflow/plugin-sheet/functions/sheet-model';
 import { withComputedValues } from './sheet-calc';
 
 /** Server CSV/TSV import/export (.agents/notes/plans/sheet-app.md slice 2). */

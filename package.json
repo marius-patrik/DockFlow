@@ -5,7 +5,11 @@
   "workspaces": [
     "packages/client",
     "packages/lib",
-    "packages/server"
+    "packages/server",
+    "plugins/diagram",
+    "plugins/layout",
+    "plugins/document",
+    "plugins/sheet"
   ],
   "license": "AGPL-3.0-only",
   "scripts": {

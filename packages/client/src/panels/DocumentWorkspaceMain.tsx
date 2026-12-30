@@ -1,10 +1,14 @@
 /** Extracted from DocumentPanel (ratchet split); behaviour unchanged. */
+
+import { PdfViewer } from '@dockflow/plugin-document/components/PdfPanel';
+import { PdfTools, RedactOverlay } from '@dockflow/plugin-document/components/PdfTools';
+import { HoverAnimatedIcon } from '@dockflow/plugin-document/components/pdf/animated-icon';
+import { base64ToBytes, type PdfSource } from '@dockflow/plugin-document/functions/pdf';
+import type { PDFDocumentProxy } from '@dockflow/plugin-document/functions/pdf-engine';
 import { LoaderCircleIcon } from 'lucide-animated';
 import { DocumentSidebar, type DocumentSidebarTab } from '@/components/document/DocumentSidebar';
-import { PdfTools, RedactOverlay } from '@/components/document/PdfTools';
 import { type SourceApi, SourceEditor } from '@/components/document/SourceEditor';
 import { type WysiwygApi, WysiwygEditor } from '@/components/document/WysiwygEditor';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import type { useSession } from '@/lib/auth-client';
@@ -23,11 +27,8 @@ import {
   stylesInUse,
 } from '@/lib/document/styles';
 import type { outlineFromDoc } from '@/lib/document-outline';
-import { base64ToBytes, type PdfSource } from '@/lib/pdf';
-import type { PDFDocumentProxy } from '@/lib/pdf-engine';
 import type { useTRPCClient } from '@/lib/trpc';
 import type { SourceMode } from './DocumentPanel';
-import { PdfViewer } from './PdfPanel';
 
 interface DocumentWorkspaceMainProps {
   panelId: string;

@@ -7,7 +7,7 @@ import {
   type ThemeVariable,
   themeValue,
 } from '../../../packages/client/src/lib/theme';
-import { THEME_GROUPS, THEME_VARIABLES } from '../../../packages/client/src/lib/theme-registry';
+import { THEME_GROUPS, THEME_VARIABLES } from '../../../packages/lib/src/theme-registry';
 
 describe('theme apply/parse logic', () => {
   test('parseThemeOverrides keeps only --vars with string values', () => {

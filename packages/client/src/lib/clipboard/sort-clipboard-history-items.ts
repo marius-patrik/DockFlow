@@ -1,7 +1,4 @@
-import { clipboardHistoryState } from './clipboard-history-state';
-
-export function sortClipboardHistoryItems() {
-  clipboardHistoryState.items.sort((a, b) =>
-    a.pinned === b.pinned ? b.updatedAt.localeCompare(a.updatedAt) : a.pinned ? -1 : 1,
-  );
-}
+/** Strangler shim: canonical implementation lives in @dockflow/lib
+ * (diagram components/panel tranche closure). Import from
+ * '@dockflow/lib/clipboard/sort-clipboard-history-items' in new code. */
+export * from '@dockflow/lib/clipboard/sort-clipboard-history-items';

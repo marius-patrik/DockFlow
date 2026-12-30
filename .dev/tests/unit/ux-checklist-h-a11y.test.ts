@@ -23,6 +23,21 @@ describe('roving tabindex resolution (UX §8)', () => {
     expect(nextRovingIndex(0, 'ArrowRight', 0)).toBeNull();
   });
 
+  test('every custom tablist/menu uses the roving handler with one tab stop', () => {
+    for (const file of [
+      'plugins/layout/components/ShellEditPanel.tsx',
+      'packages/client/src/components/document/DocumentSidebar.tsx',
+      'plugins/document/components/pdf/PdfSidebar.tsx',
+      'packages/client/src/components/document/DocumentShapesBar.tsx',
+      'packages/client/src/components/document/DocumentTextBar.tsx',
+      'packages/client/src/components/PinnedApps/part-01.tsx',
+    ]) {
+      const source = read(file);
+      expect(source).toContain('handleRovingKeyDown');
+      expect(source).toContain('tabIndex={');
+    }
+  });
+
   test('handler moves the one tab stop, focuses and activates, skips disabled', () => {
     const focused: number[] = [];
     const clicked: number[] = [];
@@ -95,6 +110,67 @@ describe('focus ring + zoom/text-spacing CSS (UX §8)', () => {
     expect(sheet.declarationWhere('label', 'overflow-wrap')).toBe('anywhere');
     expect(sheet.contexts.has('@media (max-width: 40rem)')).toBe(true);
     expect(sheet.declaration('body', 'overflow-x')).toBe('hidden');
+  });
+});
+
+describe('live regions + canvas alternatives (UX §8)', () => {
+  test('sync, music and agent completion announce via sr-only live text', () => {
+    expect(read('packages/client/src/components/SyncStatusElement.tsx')).toContain(
+      '<span className="sr-only">{label}</span>',
+    );
+    expect(read('packages/client/src/components/MusicStatusElement.tsx')).toContain(
+      'role="status"',
+    );
+    const chat = read('packages/client/src/components/agent/agent-view.tsx');
+    expect(chat).toContain("t('a11y.chatComplete')");
+    expect(chat).toContain('role="status"');
+  });
+
+  test('diagram, PDF, image and UV canvases expose text alternatives', () => {
+    const diagram = read('plugins/diagram/components/DiagramVisualEditor.tsx');
+    expect(diagram).toContain('aria-describedby="diagram-canvas-summary"');
+    expect(diagram).toContain("t('a11y.diagramSummary'");
+    const pdf = read('plugins/document/components/pdf/PdfPage.tsx');
+    expect(pdf).toContain('aria-hidden="true"');
+    expect(pdf).toContain("t('a11y.pdfPage'");
+    expect(read('packages/client/src/panels/ImagePanelCanvasSection.tsx')).toContain(
+      "t('a11y.imageCanvas')",
+    );
+    const uv = read('packages/client/src/components/blender/UvProperties.tsx');
+    expect(uv).toContain("t('a11y.uvCanvas'");
+    expect(uv).toContain('ArrowRight');
+  });
+
+  test('voice labels start with the visible text', () => {
+    const source = read('packages/client/src/components/slide/SlideParagraphSection.tsx');
+    expect(source).toContain('aria-label="Level: decrease list level"');
+    expect(source).toContain('aria-label="Level: increase list level"');
+  });
+});
+
+describe('input labels (UX §8)', () => {
+  test('previously unlabelled clusters now carry accessible names', () => {
+    for (const [file, label] of [
+      [
+        'packages/client/src/components/cad/DocumentsSection.tsx',
+        "aria-label={t('cadDocs.displayUnit')}",
+      ],
+      [
+        'packages/client/src/components/document/DocumentSidebar.tsx',
+        "aria-label={t('document.paper')}",
+      ],
+      [
+        'packages/client/src/components/video/VideoPlaybackDepthSection.tsx',
+        "aria-label={t('video.playbackDepth.loop')}",
+      ],
+      [
+        'packages/client/src/components/music/music-social-view.tsx',
+        "aria-label={t('a11y.visibility')}",
+      ],
+      ['packages/client/src/components/image/OptionsSection.tsx', 'aria-label={field.label}'],
+      ['packages/client/src/components/database/row-form-dialog.tsx', 'aria-label={column.name}'],
+    ] as const)
+      expect(read(file)).toContain(label);
   });
 });
 

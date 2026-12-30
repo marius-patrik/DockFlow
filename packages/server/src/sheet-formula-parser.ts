@@ -1,4 +1,4 @@
-import { columnIndex } from '@dockflow/client/lib/sheet-model';
+import { columnIndex } from '@dockflow/plugin-sheet/functions/sheet-model';
 
 /** Formula AST + recursive-descent parser for the sheet engine. */
 export type FormulaNode =
