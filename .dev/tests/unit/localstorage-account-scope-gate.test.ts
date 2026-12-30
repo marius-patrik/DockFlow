@@ -31,14 +31,11 @@ import { join, relative } from 'node:path';
  * - backup: export enumeration filtered by isCurrentAccountBackupKey;
  *   restore writes only entries verifyBackupRestore accepted under
  *   the same current-account check.
- * - injected: settings-history honours an explicitly injected
- *   storage (tests); the production path uses the scoped mirror.
  * - non-web: the keychain record store, not web storage.
  */
 const CLIENT_SRC = join(import.meta.dir, '../../../packages/client/src');
 
-type Category =
-  'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'injected' | 'non-web';
+type Category = 'scoped' | 'mechanism' | 'legacy' | 'device' | 'session' | 'backup' | 'non-web';
 
 /** [file :: receiver.op(keyExpression), category] — the audited calls. */
 const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
@@ -170,8 +167,6 @@ const AUDITED_CALLS: readonly (readonly [string, Category])[] = [
     'lib/remote-servers/ssh-login/known-host-keys.ts :: storage.setItem(KNOWN_HOST_KEYS_KEY)',
     'device',
   ],
-  ['lib/settings-history/settings-history-store.ts :: storage.getItem(STORAGE_KEY)', 'injected'],
-  ['lib/settings-history/settings-history-store.ts :: storage.setItem(STORAGE_KEY)', 'injected'],
   ['lib/settings-values.ts :: localStorage.getItem(key)', 'scoped'],
   ['lib/settings-values.ts :: localStorage.getItem(LOCAL_KEY)', 'legacy'],
   ['lib/settings-values.ts :: localStorage.setItem(key)', 'scoped'],
