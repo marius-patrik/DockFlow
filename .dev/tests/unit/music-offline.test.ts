@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildOfflinePlan,
-  buildPortablePlaylist,
-  connectionAllowsDownload,
-  estimateOfflineBytes,
-  formatOfflineBytes,
-  normalizeCachedDownloads,
-  offlineCollections,
-  planEviction,
-  portableExportPaths,
-  sanitizePathSegment,
-  summarizeCachedDownloads,
-} from '../../../packages/client/src/lib/music-offline';
+import { buildOfflinePlan } from '../../../packages/client/src/lib/build-offline-plan';
+import { buildPortablePlaylist } from '../../../packages/client/src/lib/build-portable-playlist';
+import { connectionAllowsDownload } from '../../../packages/client/src/lib/connection-allows-download';
+import { estimateOfflineBytes } from '../../../packages/client/src/lib/estimate-offline-bytes';
+import { formatOfflineBytes } from '../../../packages/client/src/lib/format-offline-bytes';
+import { normalizeCachedDownloads } from '../../../packages/client/src/lib/normalize-cached-downloads';
+import { offlineCollections } from '../../../packages/client/src/lib/offline-collections';
+import { planEviction } from '../../../packages/client/src/lib/plan-eviction';
+import { portableExportPaths } from '../../../packages/client/src/lib/portable-export-paths';
+import { sanitizePathSegment } from '../../../packages/client/src/lib/sanitize-path-segment';
+import { summarizeCachedDownloads } from '../../../packages/client/src/lib/summarize-cached-downloads';
 
 const tracks = [
   {

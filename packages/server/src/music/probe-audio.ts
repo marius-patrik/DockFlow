@@ -1,4 +1,4 @@
-import { metadataFromProbeTags } from '@dockflow/client/lib/music-metadata';
+import { metadataFromProbeTags } from '@dockflow/client/lib/metadata-from-probe-tags';
 import { extendedMetadataFromProbeTags } from '@dockflow/client/lib/music-metadata-depth/index';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { runCommand } from './run-command';

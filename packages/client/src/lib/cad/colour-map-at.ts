@@ -1,5 +1,5 @@
 import type { CadAccessibilityState } from '../cad-types';
-import { hexToRgb } from '../music-accessibility';
+import { hexToRgb } from '../hex-to-rgb';
 import { CAD_COLOUR_MAPS } from './accessibility';
 
 function toHex(value: number): string {

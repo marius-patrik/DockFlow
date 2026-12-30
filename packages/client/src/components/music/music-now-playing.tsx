@@ -13,17 +13,11 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
+import { activeLyricIndex } from '@/lib/active-lyric-index';
+import { bestTextOn } from '@/lib/best-text-on';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { isColourblindPalette } from '@/lib/is-colourblind-palette';
 import { useReducedMotion } from '@/lib/motion-preference';
-import {
-  bestTextOn,
-  isColourblindPalette,
-  paletteColourAt,
-  parseAccessibilityPrefs,
-  reducedMotionDecision,
-  scrimOpacityForContrast,
-} from '@/lib/music-accessibility';
-import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import { seekBarModel } from '@/lib/music-playback-engine';
 import { resolveMusicSettings, visualizerModeForDefault } from '@/lib/music-settings';
 import {
@@ -41,7 +35,12 @@ import {
   type VisualizerPrefs,
   withLyricsOffset,
 } from '@/lib/music-visualizer';
+import { paletteColourAt } from '@/lib/palette-colour-at';
+import { parseAccessibilityPrefs } from '@/lib/parse-accessibility-prefs';
+import { parseSyncedLyrics } from '@/lib/parse-synced-lyrics';
+import { reducedMotionDecision } from '@/lib/reduced-motion-decision';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
+import { scrimOpacityForContrast } from '@/lib/scrim-opacity-for-contrast';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { withContentKeys } from '@/lib/with-content-keys';
 

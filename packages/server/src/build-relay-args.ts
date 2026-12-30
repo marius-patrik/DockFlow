@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { relayWindowSegments } from '@dockflow/client/lib/video-streaming';
+import { relayWindowSegments } from '@dockflow/client/lib/relay-window-segments';
 import { sanitizeHeaders } from './sanitize-headers';
 import { FFMPEG } from './video-network';
 

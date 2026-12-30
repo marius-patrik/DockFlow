@@ -1,12 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  mapNetworkError,
-  parseM3uPlaylist,
-  parsePlsPlaylist,
-  type StreamClassification,
-} from '@dockflow/client/lib/video-network';
+import { mapNetworkError } from '@dockflow/client/lib/map-network-error';
+import { parseM3uPlaylist } from '@dockflow/client/lib/parse-m3u-playlist';
+import { parsePlsPlaylist } from '@dockflow/client/lib/parse-pls-playlist';
+import type { StreamClassification } from '@dockflow/client/lib/video-network';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { assertStreamUrlAllowed } from './assert-stream-url-allowed';

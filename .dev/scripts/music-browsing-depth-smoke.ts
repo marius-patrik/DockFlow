@@ -2,15 +2,14 @@
  * Music browsing depth smoke (slice 36): pages, grouping toggle,
  * folder tree, chips, columns and procedure presence. Pure — no DB.
  */
-import {
-  albumPage,
-  applyFilterChips,
-  artistPage,
-  type BrowsingTrack,
-  browsingArtistGroups,
-  folderTree,
-  parseVisibleColumns,
-} from '../../packages/client/src/lib/music-browsing-depth';
+
+import { albumPage } from '../../packages/client/src/lib/album-page';
+import { applyFilterChips } from '../../packages/client/src/lib/apply-filter-chips';
+import { artistPage } from '../../packages/client/src/lib/artist-page';
+import { browsingArtistGroups } from '../../packages/client/src/lib/browsing-artist-groups';
+import { folderTree } from '../../packages/client/src/lib/folder-tree';
+import type { BrowsingTrack } from '../../packages/client/src/lib/music-browsing-depth';
+import { parseVisibleColumns } from '../../packages/client/src/lib/parse-visible-columns';
 import { musicBrowsingDepthProcedures } from '../../packages/server/src/music-browsing-depth';
 
 let failures = 0;

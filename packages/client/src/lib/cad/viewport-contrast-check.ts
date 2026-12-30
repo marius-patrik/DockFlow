@@ -1,4 +1,4 @@
-import { contrastRatio } from '../music-accessibility';
+import { contrastRatio } from '../contrast-ratio';
 import type { ViewportContrastEntry } from './accessibility';
 
 export function viewportContrastCheck(colours: {

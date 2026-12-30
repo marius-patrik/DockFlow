@@ -1,4 +1,5 @@
-import { displayGraphStages, normalizeEffects } from '@dockflow/client/lib/video-display';
+import { displayGraphStages } from '@dockflow/client/lib/display-graph-stages';
+import { normalizeEffects } from '@dockflow/client/lib/normalize-effects';
 import { filterChain } from './filter-chain';
 import type { Rendition, VideoOptions } from './video-types';
 

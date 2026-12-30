@@ -1,7 +1,9 @@
 import { AudioLines } from 'lucide-react';
 import { type RefObject, useEffect, useRef } from 'react';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { spectrumBars, type VisualisationMode, vuLevel } from '@/lib/video-audio';
+import { spectrumBars } from '@/lib/spectrum-bars';
+import type { VisualisationMode } from '@/lib/video-audio';
+import { vuLevel } from '@/lib/vu-level';
 import { graphFor } from './graph-for';
 
 /** Spectrum / scope / VU / cover overlay for audio-only playback. */

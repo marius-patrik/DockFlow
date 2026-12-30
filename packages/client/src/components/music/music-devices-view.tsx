@@ -17,7 +17,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
-import { isWirelessOutput, type MusicDeviceKind } from '@/lib/music-devices';
+import { isWirelessOutput } from '@/lib/is-wireless-output';
+import type { MusicDeviceKind } from '@/lib/music-devices';
 import { useTRPC } from '@/lib/trpc';
 
 /**

@@ -5,23 +5,22 @@ import { Button } from '@/components/ui/button';
 import { ctxAttrs } from '@/lib/context-target';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import { getAccountLocale } from '@/lib/date-time/get-account-locale';
-import { nextListIndex, typeaheadIndex } from '@/lib/music-accessibility';
-import {
-  groupAlbums,
-  groupArtists,
-  type LibrarySort,
-  type LibraryTrackLike,
-  searchLibrary,
-  sortLibraryTracks,
-} from '@/lib/music-library';
-import { groupMusicFacet, type MusicFacet } from '@/lib/music-metadata';
+import { groupAlbums } from '@/lib/group-albums';
+import { groupArtists } from '@/lib/group-artists';
+import { groupMusicFacet } from '@/lib/group-music-facet';
+import type { LibrarySort, LibraryTrackLike } from '@/lib/music-library';
+import type { MusicFacet } from '@/lib/music-metadata';
 import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
 import { parseTrackColumns, trackColumnLine } from '@/lib/music-settings-depth';
 import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
+import { nextListIndex } from '@/lib/next-list-index';
 import { scrollTopForIndex } from '@/lib/perf/scroll-top-for-index';
 import { virtualWindow } from '@/lib/perf/virtual-window';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
+import { searchLibrary } from '@/lib/search-library';
 import { useSetting } from '@/lib/settings';
+import { sortLibraryTracks } from '@/lib/sort-library-tracks';
+import { typeaheadIndex } from '@/lib/typeahead-index';
 import { formatMusicDuration } from './format-music-duration';
 
 export type MusicLibrarySection =

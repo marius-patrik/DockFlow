@@ -11,14 +11,11 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { normalizeCacheSettings } from '@/lib/normalize-cache-settings';
+import { normalizeReconnectPolicy } from '@/lib/normalize-reconnect-policy';
+import { selectQualityVariant } from '@/lib/select-quality-variant';
 import { useTRPC } from '@/lib/trpc';
-import {
-  DEFAULT_CACHE,
-  DEFAULT_RECONNECT,
-  normalizeCacheSettings,
-  normalizeReconnectPolicy,
-  selectQualityVariant,
-} from '@/lib/video-streaming';
+import { DEFAULT_CACHE, DEFAULT_RECONNECT } from '@/lib/video-streaming';
 
 /**
  * Video slice 5 network section: probe any stream/feed URL (HLS/DASH

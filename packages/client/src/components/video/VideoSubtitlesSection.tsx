@@ -11,12 +11,12 @@ import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { metadataFetchAllowed } from '@/lib/metadata-fetch-allowed';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useSetting } from '@/lib/settings';
 import { subtitleProviderErrors } from '@/lib/subtitle-provider-errors';
 import { subtitleSearchErrors } from '@/lib/subtitle-search-errors';
 import { useTRPC } from '@/lib/trpc';
-import { metadataFetchAllowed } from '@/lib/video-privacy';
 import {
   type Cue,
   editCue,

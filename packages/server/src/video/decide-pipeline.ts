@@ -1,9 +1,8 @@
-import {
-  audioFilterChain,
-  normalizeAudioEffects,
-  replayGainDbFor,
-} from '@dockflow/client/lib/video-audio';
-import { isDefaultEffects, normalizeEffects } from '@dockflow/client/lib/video-display';
+import { audioFilterChain } from '@dockflow/client/lib/audio-filter-chain';
+import { isDefaultEffects } from '@dockflow/client/lib/is-default-effects';
+import { normalizeAudioEffects } from '@dockflow/client/lib/normalize-audio-effects';
+import { normalizeEffects } from '@dockflow/client/lib/normalize-effects';
+import { replayGainDbFor } from '@dockflow/client/lib/replay-gain-db-for';
 import { AUDIO_CODEC_CAP, type Capabilities, VIDEO_CODEC_CAP } from './capabilities-input';
 import {
   DEFAULT_VIDEO_OPTIONS,

@@ -1,15 +1,12 @@
 import path from 'node:path';
-import {
-  type DvdTitlePlan,
-  type DvdVts,
-  dvdTitlePlan,
-  formatDiscTime,
-  mplsChapters,
-  mplsPlaybackPlan,
-  parseDvdVmgIfo,
-  parseDvdVtsIfo,
-  parseMpls,
-} from '@dockflow/client/lib/video-disc-navigation';
+import { dvdTitlePlan } from '@dockflow/client/lib/dvd-title-plan';
+import { formatDiscTime } from '@dockflow/client/lib/format-disc-time';
+import { mplsChapters } from '@dockflow/client/lib/mpls-chapters';
+import { mplsPlaybackPlan } from '@dockflow/client/lib/mpls-playback-plan';
+import { parseDvdVmgIfo } from '@dockflow/client/lib/parse-dvd-vmg-ifo';
+import { parseDvdVtsIfo } from '@dockflow/client/lib/parse-dvd-vts-ifo';
+import { parseMpls } from '@dockflow/client/lib/parse-mpls';
+import type { DvdTitlePlan, DvdVts } from '@dockflow/client/lib/video-disc-navigation';
 import type { DiscNavigation, DvdNav, PlaylistNav } from './disc-source-types';
 import { loadDiscSource } from './load-disc-source';
 import { upperPath } from './upper-path';

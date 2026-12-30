@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdir, rename, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { blobs, type MusicTrackSource, musicTracks } from '@dockflow/client/db/schema';
-import { metadataFromFilename } from '@dockflow/client/lib/music-metadata';
+import { metadataFromFilename } from '@dockflow/client/lib/metadata-from-filename';
 import {
   normalizeExtendedMetadata,
   normalizeGenre,

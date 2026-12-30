@@ -1,26 +1,22 @@
 import { describe, expect, test } from 'bun:test';
+import { audioFilterChain } from '../../../packages/client/src/lib/audio-filter-chain';
 import { chainAdd } from '../../../packages/client/src/lib/chain-add';
 import { chainCost } from '../../../packages/client/src/lib/chain-cost';
 import { chainMove } from '../../../packages/client/src/lib/chain-move';
 import { chainToggleBypass } from '../../../packages/client/src/lib/chain-toggle-bypass';
+import { channelMatrixFilter } from '../../../packages/client/src/lib/channel-matrix-filter';
+import { effectFilters } from '../../../packages/client/src/lib/effect-filters';
 import { liveAdjustmentCssFilter } from '../../../packages/client/src/lib/live-adjustment-css-filter';
 import { normaliseChain } from '../../../packages/client/src/lib/normalise-chain';
+import { normalizeAudioEffects } from '../../../packages/client/src/lib/normalize-audio-effects';
+import { normalizeEffects } from '../../../packages/client/src/lib/normalize-effects';
 import { parseChainPreset } from '../../../packages/client/src/lib/parse-chain-preset';
 import { searchVideoEffects } from '../../../packages/client/src/lib/search-video-effects';
 import { serialiseChainPreset } from '../../../packages/client/src/lib/serialise-chain-preset';
 import { splitPreviewPlan } from '../../../packages/client/src/lib/split-preview-plan';
 import { thresholdFilter } from '../../../packages/client/src/lib/threshold-filter';
-import {
-  audioFilterChain,
-  channelMatrixFilter,
-  DEFAULT_AUDIO_EFFECTS,
-  normalizeAudioEffects,
-} from '../../../packages/client/src/lib/video-audio';
-import {
-  DEFAULT_EFFECTS,
-  effectFilters,
-  normalizeEffects,
-} from '../../../packages/client/src/lib/video-display';
+import { DEFAULT_AUDIO_EFFECTS } from '../../../packages/client/src/lib/video-audio';
+import { DEFAULT_EFFECTS } from '../../../packages/client/src/lib/video-display';
 import { VIDEO_CHAIN_PRESETS, VIDEO_EFFECTS } from '../../../packages/client/src/lib/video-effects';
 
 describe('video effects (§34)', () => {

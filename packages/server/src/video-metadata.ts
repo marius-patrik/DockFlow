@@ -1,25 +1,23 @@
 import { mkdir, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { videoBookmarks, videoLibraryItems, videoPlaylists } from '@dockflow/client/db/schema';
-import {
-  browseLibrary,
-  describeStream,
-  findDuplicates,
-  formatBitrate,
-  formatBytes,
-  formatDuration,
-  groupCollections,
-  groupShows,
-  type LibraryViewItem,
-  libraryFacets,
-  normalizeTagPatch,
-  normalizeTags,
-  parseLibraryImport,
-  playbackStatistics,
-  rankPosterCandidates,
-  serializeLibraryExport,
-  verifyChecksum,
-} from '@dockflow/client/lib/video-metadata';
+import { browseLibrary } from '@dockflow/client/lib/browse-library';
+import { describeStream } from '@dockflow/client/lib/describe-stream';
+import { formatBitrate } from '@dockflow/client/lib/format-bitrate';
+import { formatBytes } from '@dockflow/client/lib/format-bytes';
+import { formatDuration } from '@dockflow/client/lib/format-duration';
+import { groupCollections } from '@dockflow/client/lib/group-collections';
+import { groupShows } from '@dockflow/client/lib/group-shows';
+import { libraryFacets } from '@dockflow/client/lib/library-facets';
+import { normalizeTagPatch } from '@dockflow/client/lib/normalize-tag-patch';
+import { normalizeTags } from '@dockflow/client/lib/normalize-tags';
+import { parseLibraryImport } from '@dockflow/client/lib/parse-library-import';
+import { playbackStatistics } from '@dockflow/client/lib/playback-statistics';
+import { rankPosterCandidates } from '@dockflow/client/lib/rank-poster-candidates';
+import { serializeLibraryExport } from '@dockflow/client/lib/serialize-library-export';
+import { verifyChecksum } from '@dockflow/client/lib/verify-checksum';
+import type { LibraryViewItem } from '@dockflow/client/lib/video-metadata';
+import { findDuplicates } from '@dockflow/client/lib/video-metadata-find-duplicates';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';

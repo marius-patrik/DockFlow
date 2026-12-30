@@ -1,6 +1,7 @@
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { type CachedDownload, normalizeCachedDownloads } from '@/lib/music-offline';
+import type { CachedDownload } from '@/lib/music-offline';
+import { normalizeCachedDownloads } from '@/lib/normalize-cached-downloads';
 import { indexKey } from './music-offline-cache-index-key';
 
 export function loadOfflineIndex(): CachedDownload[] {

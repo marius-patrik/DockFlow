@@ -1,15 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  AUDIO_FORMATS,
-  adaptiveProfile,
-  channelLayout,
-  classifyAudioFormat,
-  normaliseChapters,
-  parseCueSheet,
-  qualityBadge,
-  TRANSCODE_PROFILES,
-  transcodePlan,
-} from '../../../packages/client/src/lib/music-formats';
+import { adaptiveProfile } from '../../../packages/client/src/lib/adaptive-profile';
+import { channelLayout } from '../../../packages/client/src/lib/channel-layout';
+import { classifyAudioFormat } from '../../../packages/client/src/lib/classify-audio-format';
+import { AUDIO_FORMATS, TRANSCODE_PROFILES } from '../../../packages/client/src/lib/music-formats';
+import { parseCueSheet } from '../../../packages/client/src/lib/music-formats-parse-cue-sheet';
+import { normaliseChapters } from '../../../packages/client/src/lib/normalise-chapters';
+import { qualityBadge } from '../../../packages/client/src/lib/quality-badge';
+import { transcodePlan } from '../../../packages/client/src/lib/transcode-plan';
 
 describe('music formats catalogue', () => {
   test('covers the parity formats with routes', () => {

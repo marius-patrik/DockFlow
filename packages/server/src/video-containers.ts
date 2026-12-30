@@ -1,10 +1,8 @@
-import {
-  animatedImagePlan,
-  classifyContainer,
-  containerPlan,
-  containersCatalogue,
-  imageSequencePlan,
-} from '@dockflow/client/lib/video-containers';
+import { animatedImagePlan } from '@dockflow/client/lib/animated-image-plan';
+import { classifyContainer } from '@dockflow/client/lib/classify-container';
+import { containerPlan } from '@dockflow/client/lib/container-plan';
+import { containersCatalogue } from '@dockflow/client/lib/containers-catalogue';
+import { imageSequencePlan } from '@dockflow/client/lib/image-sequence-plan';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';
 

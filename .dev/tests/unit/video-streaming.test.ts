@@ -1,26 +1,24 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  analyzeCadence,
-  avSyncCorrection,
-  classifyPageUrl,
-  deinterlaceDecision,
-  formatDigestAuthorization,
-  frameDropPolicy,
-  frameFilterChain,
-  normalizeAdvancedOpen,
-  normalizeCacheSettings,
-  normalizeReconnectPolicy,
-  parseDidlLite,
-  parseDigestChallenge,
-  parseSapAnnouncement,
-  parseSsdpResponse,
-  parseUpnpDeviceDescription,
-  reconnectPlan,
-  refreshMatch,
-  relayWindowSegments,
-  selectQualityVariant,
-  timestampRecoveryArgs,
-} from '../../../packages/client/src/lib/video-streaming';
+import { analyzeCadence } from '../../../packages/client/src/lib/analyze-cadence';
+import { avSyncCorrection } from '../../../packages/client/src/lib/av-sync-correction';
+import { classifyPageUrl } from '../../../packages/client/src/lib/classify-page-url';
+import { deinterlaceDecision } from '../../../packages/client/src/lib/deinterlace-decision';
+import { formatDigestAuthorization } from '../../../packages/client/src/lib/format-digest-authorization';
+import { frameDropPolicy } from '../../../packages/client/src/lib/frame-drop-policy';
+import { frameFilterChain } from '../../../packages/client/src/lib/frame-filter-chain';
+import { normalizeAdvancedOpen } from '../../../packages/client/src/lib/normalize-advanced-open';
+import { normalizeCacheSettings } from '../../../packages/client/src/lib/normalize-cache-settings';
+import { normalizeReconnectPolicy } from '../../../packages/client/src/lib/normalize-reconnect-policy';
+import { parseDidlLite } from '../../../packages/client/src/lib/parse-didl-lite';
+import { parseDigestChallenge } from '../../../packages/client/src/lib/parse-digest-challenge';
+import { parseSapAnnouncement } from '../../../packages/client/src/lib/parse-sap-announcement';
+import { parseSsdpResponse } from '../../../packages/client/src/lib/parse-ssdp-response';
+import { parseUpnpDeviceDescription } from '../../../packages/client/src/lib/parse-upnp-device-description';
+import { reconnectPlan } from '../../../packages/client/src/lib/reconnect-plan';
+import { refreshMatch } from '../../../packages/client/src/lib/refresh-match';
+import { relayWindowSegments } from '../../../packages/client/src/lib/relay-window-segments';
+import { selectQualityVariant } from '../../../packages/client/src/lib/select-quality-variant';
+import { timestampRecoveryArgs } from '../../../packages/client/src/lib/timestamp-recovery-args';
 
 describe('cache + reconnect policy', () => {
   test('cache settings clamp and default', () => {

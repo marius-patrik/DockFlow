@@ -9,14 +9,12 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import {
-  clipFilterChain,
-  encoderArgs,
-  mixtapeCueSheet,
-  mixtapeFfmetadata,
-  planClip,
-  planMixtape,
-} from '../../packages/client/src/lib/music-creation';
+import { clipFilterChain } from '../../packages/client/src/lib/clip-filter-chain';
+import { encoderArgs } from '../../packages/client/src/lib/encoder-args';
+import { mixtapeCueSheet } from '../../packages/client/src/lib/mixtape-cue-sheet';
+import { mixtapeFfmetadata } from '../../packages/client/src/lib/mixtape-ffmetadata';
+import { planClip } from '../../packages/client/src/lib/plan-clip';
+import { planMixtape } from '../../packages/client/src/lib/plan-mixtape';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

@@ -1,8 +1,6 @@
-import {
-  deinterlaceFilter,
-  effectFilters,
-  normalizeEffects,
-} from '@dockflow/client/lib/video-display';
+import { deinterlaceFilter } from '@dockflow/client/lib/deinterlace-filter';
+import { effectFilters } from '@dockflow/client/lib/effect-filters';
+import { normalizeEffects } from '@dockflow/client/lib/normalize-effects';
 import type { Rendition, VideoOptions } from './video-types';
 
 export function filterChain(

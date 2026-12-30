@@ -12,7 +12,7 @@ import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { errorReason } from '@/lib/microcopy/error-reason';
 import { useTRPC } from '@/lib/trpc';
 import { validateWatchJoinCode } from '@/lib/validate-watch-join-code';
-import { watchDriftAction } from '@/lib/video-sout';
+import { watchDriftAction } from '@/lib/watch-drift-action';
 
 /** Watch together (§21/§32): create a room from the open file (the
  * last tokenised sout HLS URL rides along so guests can watch),

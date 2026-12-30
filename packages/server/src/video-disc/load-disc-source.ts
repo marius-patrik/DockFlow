@@ -1,6 +1,7 @@
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { classifyDisc, parseCueSheet } from '@dockflow/client/lib/video-disc';
+import { classifyDisc } from '@dockflow/client/lib/classify-disc';
+import { parseCueSheet } from '@dockflow/client/lib/video-disc-parse-cue-sheet';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { CAPTURE_DIR, type DiscSource, NAV_CAP_BYTES } from './disc-source-types';

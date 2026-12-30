@@ -1,4 +1,5 @@
-import { mplsChapters, mplsPlaybackPlan } from '@dockflow/client/lib/video-disc-navigation';
+import { mplsChapters } from '@dockflow/client/lib/mpls-chapters';
+import { mplsPlaybackPlan } from '@dockflow/client/lib/mpls-playback-plan';
 import { loadDiscNavigation } from './load-disc-navigation';
 
 /** Full parsed navigation model for agents (no extraction). */

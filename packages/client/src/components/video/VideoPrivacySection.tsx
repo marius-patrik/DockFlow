@@ -9,9 +9,10 @@ import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { parentalPinErrors } from '@/lib/parental-pin-errors';
+import { redactStreamUrl } from '@/lib/redact-stream-url';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
-import { redactStreamUrl, VIDEO_PRIVACY_CATALOGUE } from '@/lib/video-privacy';
+import { VIDEO_PRIVACY_CATALOGUE } from '@/lib/video-privacy';
 
 /**
  * Video slice 25 sidebar section (parity §28): network-fetch opt-in,

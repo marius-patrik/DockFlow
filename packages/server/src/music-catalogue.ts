@@ -1,5 +1,5 @@
-import { parseDiscogsResults } from '@dockflow/client/lib/music-catalogue-depth';
 import { type ExplicitLabel, explicitLabel } from '@dockflow/client/lib/music-privacy';
+import { parseDiscogsResults } from '@dockflow/client/lib/parse-discogs-results';
 import { discogsToken } from './music-catalogue-depth';
 import { musicRemoteFetchJson } from './music-privacy';
 

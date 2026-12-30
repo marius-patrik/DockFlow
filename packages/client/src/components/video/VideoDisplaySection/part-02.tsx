@@ -4,6 +4,10 @@ import { useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { normalizeDisplay } from '@/lib/normalize-display';
+import { normalizeEffects } from '@/lib/normalize-effects';
+import { parseAspectRatio } from '@/lib/parse-aspect-ratio';
+import { stepZoom } from '@/lib/step-zoom';
 import {
   ASPECT_PRESETS,
   COLOUR_SPACES,
@@ -16,11 +20,7 @@ import {
   type DisplayState,
   type EffectsState,
   FIT_MODES,
-  normalizeDisplay,
-  normalizeEffects,
-  parseAspectRatio,
   SCOPE_OVERLAYS,
-  stepZoom,
   TONE_MAP_CURVES,
   type WindowPrefs,
   ZOOM_PRESETS,

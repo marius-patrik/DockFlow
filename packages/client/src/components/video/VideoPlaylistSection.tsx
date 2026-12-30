@@ -18,26 +18,25 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { chapterIndexAt } from '@/lib/chapter-index-at';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
+import { filterPlaylistRows } from '@/lib/filter-playlist-rows';
 import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
+import { movePlaylistItem } from '@/lib/move-playlist-item';
 import { virtualWindow } from '@/lib/perf/virtual-window';
+import { playlistTotals } from '@/lib/playlist-totals';
 import { promptText } from '@/lib/prompt/prompt-text';
-import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { sortPlaylistRows } from '@/lib/sort-playlist-rows';
+import { useTRPC } from '@/lib/trpc';
 import type { QueueItem } from '@/lib/video-open';
 import {
-  chapterIndexAt,
-  chapterStepTarget,
-  filterPlaylistRows,
-  movePlaylistItem,
   PLAYLIST_SORT_KEYS,
   type PlaylistRow,
   type PlaylistSortKey,
-  playlistTotals,
   type RepeatMode,
-  sortPlaylistRows,
 } from '@/lib/video-playlist';
+import { chapterStepTarget } from '@/lib/video-playlist-chapter-step-target';
 
 /** Video slice 13 (parity §11 + §14): playlist table (virtualised,
  * column sort, filter, drag-reorder, duplicates, dead-entry clean,

@@ -5,11 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import {
-  type FollowedArtist,
-  parseFollowedArtists,
-  toggleFollowedArtist,
-} from '@/lib/music-enrichment';
+import type { FollowedArtist } from '@/lib/music-enrichment';
+import { parseFollowedArtists } from '@/lib/parse-followed-artists';
+import { toggleFollowedArtist } from '@/lib/toggle-followed-artist';
 import { useTRPC } from '@/lib/trpc';
 
 /**

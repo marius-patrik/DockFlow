@@ -1,5 +1,5 @@
 import type { CadAccessibilityState } from '../cad-types';
-import { reducedMotionDecision } from '../music-accessibility';
+import { reducedMotionDecision } from '../reduced-motion-decision';
 
 /**
  * Reduced-motion decision for turntable/animation: CAD pref wins,

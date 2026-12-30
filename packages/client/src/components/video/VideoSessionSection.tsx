@@ -6,13 +6,10 @@ import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  type AudioFocusPolicy,
-  exportVideoState,
-  importVideoState,
-  type SleepMode,
-  sleepTimerPlan,
-} from '@/lib/video-session';
+import { exportVideoState } from '@/lib/export-video-state';
+import { importVideoState } from '@/lib/import-video-state';
+import { sleepTimerPlan } from '@/lib/sleep-timer-plan';
+import type { AudioFocusPolicy, SleepMode } from '@/lib/video-session';
 
 const PREFS_KEY = 'dockflow.video.sessionPrefs';
 

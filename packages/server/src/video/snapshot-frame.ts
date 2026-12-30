@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { normalizeDisplay } from '@dockflow/client/lib/normalize-display';
 import { normalizeSnapshotOptions } from '@dockflow/client/lib/normalize-snapshot-options';
 import { snapshotExtension } from '@dockflow/client/lib/snapshot-extension';
-import { type DisplayState, normalizeDisplay } from '@dockflow/client/lib/video-display';
+import type { DisplayState } from '@dockflow/client/lib/video-display';
 import { TRPCError } from '@trpc/server';
 import { CACHE_DIR, FFMPEG, run, type VideoSession } from './session-store';
 import type { SnapshotRequest } from './snapshot';

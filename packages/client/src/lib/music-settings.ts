@@ -11,8 +11,9 @@
  * configs) as validated JSON-string settings.
  */
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import { explicitBadge } from '@/lib/music-enrichment';
-import { isOfflineQuality, type OfflineQuality } from '@/lib/music-offline';
+import { explicitBadge } from '@/lib/explicit-badge';
+import { isOfflineQuality } from '@/lib/is-offline-quality';
+import type { OfflineQuality } from '@/lib/music-offline';
 import { clampEqGains, EQ_PRESETS } from '@/lib/music-playback';
 
 export type MusicQuality = OfflineQuality;

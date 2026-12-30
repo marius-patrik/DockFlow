@@ -1,27 +1,25 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  abLoopAction,
-  bufferedAheadSec,
-  chapterStepTarget,
-  clampSeek,
-  cycleAbLoop,
-  decideEndAction,
-  EMPTY_AB_LOOP,
-  formatPlaybackTime,
-  frameStepTarget,
-  jumpTarget,
-  normalizeBufferedRanges,
-  normalizeJumps,
-  parseGoToTime,
-  parsePlaybackPrefs,
-  presetRate,
-  resyncCueTime,
-  retryDelayMs,
-  stepRate,
-  stepVolume,
-  timeDisplayLabel,
-  withFilePrefs,
-} from '../../../packages/client/src/lib/video-playback';
+import { abLoopAction } from '../../../packages/client/src/lib/ab-loop-action';
+import { bufferedAheadSec } from '../../../packages/client/src/lib/buffered-ahead-sec';
+import { clampSeek } from '../../../packages/client/src/lib/clamp-seek';
+import { cycleAbLoop } from '../../../packages/client/src/lib/cycle-ab-loop';
+import { decideEndAction } from '../../../packages/client/src/lib/decide-end-action';
+import { formatPlaybackTime } from '../../../packages/client/src/lib/format-playback-time';
+import { frameStepTarget } from '../../../packages/client/src/lib/frame-step-target';
+import { jumpTarget } from '../../../packages/client/src/lib/jump-target';
+import { normalizeBufferedRanges } from '../../../packages/client/src/lib/normalize-buffered-ranges';
+import { normalizeJumps } from '../../../packages/client/src/lib/normalize-jumps';
+import { parseGoToTime } from '../../../packages/client/src/lib/parse-go-to-time';
+import { parsePlaybackPrefs } from '../../../packages/client/src/lib/parse-playback-prefs';
+import { presetRate } from '../../../packages/client/src/lib/preset-rate';
+import { resyncCueTime } from '../../../packages/client/src/lib/resync-cue-time';
+import { retryDelayMs } from '../../../packages/client/src/lib/retry-delay-ms';
+import { stepRate } from '../../../packages/client/src/lib/step-rate';
+import { stepVolume } from '../../../packages/client/src/lib/step-volume';
+import { timeDisplayLabel } from '../../../packages/client/src/lib/time-display-label';
+import { EMPTY_AB_LOOP } from '../../../packages/client/src/lib/video-playback';
+import { chapterStepTarget } from '../../../packages/client/src/lib/video-playback-chapter-step-target';
+import { withFilePrefs } from '../../../packages/client/src/lib/with-file-prefs';
 
 const chapters = [
   { startSec: 0, endSec: 60, title: 'Intro' },

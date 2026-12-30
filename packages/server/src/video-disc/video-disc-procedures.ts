@@ -1,6 +1,8 @@
 import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
-import { CAPTURE_PROFILES, freedbDiscId, parseCueSheet } from '@dockflow/client/lib/video-disc';
+import { freedbDiscId } from '@dockflow/client/lib/freedb-disc-id';
+import { CAPTURE_PROFILES } from '@dockflow/client/lib/video-disc';
+import { parseCueSheet } from '@dockflow/client/lib/video-disc-parse-cue-sheet';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

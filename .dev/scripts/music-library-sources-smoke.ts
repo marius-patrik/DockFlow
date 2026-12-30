@@ -3,15 +3,13 @@
  * incremental diff, watch coalescing, upload plan, remote validation,
  * share access, procedure presence. Pure — no DB.
  */
-import {
-  classifyIngestFiles,
-  coalesceWatchEvents,
-  libraryShareAccess,
-  librarySourceCatalogue,
-  planChunkedUpload,
-  planIncrementalScan,
-  validateRemoteSource,
-} from '../../packages/client/src/lib/music-library-sources';
+import { classifyIngestFiles } from '../../packages/client/src/lib/classify-ingest-files';
+import { coalesceWatchEvents } from '../../packages/client/src/lib/coalesce-watch-events';
+import { libraryShareAccess } from '../../packages/client/src/lib/library-share-access';
+import { librarySourceCatalogue } from '../../packages/client/src/lib/library-source-catalogue';
+import { planChunkedUpload } from '../../packages/client/src/lib/plan-chunked-upload';
+import { planIncrementalScan } from '../../packages/client/src/lib/plan-incremental-scan';
+import { validateRemoteSource } from '../../packages/client/src/lib/validate-remote-source';
 import { musicLibrarySourceProcedures } from '../../packages/server/src/music-library-sources';
 
 let failures = 0;

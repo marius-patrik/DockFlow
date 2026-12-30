@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { buildDiscExtractArgs } from '@dockflow/client/lib/video-disc';
+import { buildDiscExtractArgs } from '@dockflow/client/lib/build-disc-extract-args';
 import type { DvdTitlePlan } from '@dockflow/client/lib/video-disc-navigation';
 import { CAPTURE_DIR, type DiscNavigation, FFMPEG } from './disc-source-types';
 import { runFfmpegOrThrow } from './run-ffmpeg-or-throw';

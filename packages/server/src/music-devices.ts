@@ -1,20 +1,20 @@
 import { randomUUID } from 'node:crypto';
+import { buildTransferPayload } from '@dockflow/client/lib/build-transfer-payload';
+import { deviceOnline } from '@dockflow/client/lib/device-online';
+import { extrapolatedPositionSec } from '@dockflow/client/lib/extrapolated-position-sec';
+import { isMusicDeviceId } from '@dockflow/client/lib/is-music-device-id';
 import {
-  buildTransferPayload,
   DEVICE_FORGET_MS,
-  deviceOnline,
-  extrapolatedPositionSec,
-  isMusicDeviceId,
   MAX_DEVICES_PER_ACCOUNT,
   MAX_QUEUED_COMMANDS,
   type MusicDeviceCommand,
   type MusicDeviceKind,
   type MusicDeviceRecord,
-  normalizeDeviceCommand,
-  normalizeDeviceName,
-  normalizeDeviceState,
-  sortDevices,
 } from '@dockflow/client/lib/music-devices';
+import { normalizeDeviceCommand } from '@dockflow/client/lib/normalize-device-command';
+import { normalizeDeviceName } from '@dockflow/client/lib/normalize-device-name';
+import { normalizeDeviceState } from '@dockflow/client/lib/normalize-device-state';
+import { sortDevices } from '@dockflow/client/lib/sort-devices';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { protectedProcedure } from './procedure';

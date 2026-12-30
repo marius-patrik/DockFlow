@@ -1,4 +1,5 @@
-import { parseDirectoryRecords, parseVolumeDescriptor } from '@dockflow/client/lib/video-disc';
+import { parseDirectoryRecords } from '@dockflow/client/lib/parse-directory-records';
+import { parseVolumeDescriptor } from '@dockflow/client/lib/parse-volume-descriptor';
 import { TRPCError } from '@trpc/server';
 import { type IsoFile, MAX_ENTRIES } from './disc-source-types';
 

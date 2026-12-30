@@ -2,7 +2,8 @@ import type { CadAccessibilityState } from '../cad-types';
 import { formatCadCount } from './format-cad-count';
 import { stateDescriptor } from './state-descriptor';
 
-export { nextListIndex, typeaheadIndex } from '../music-accessibility';
+export { nextListIndex } from '../next-list-index';
+export { typeaheadIndex } from '../typeahead-index';
 
 export type CadLocale = 'en' | 'cs' | 'sk';
 

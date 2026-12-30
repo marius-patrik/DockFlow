@@ -1,4 +1,5 @@
-import { type CachedDownload, offlineStreamUrl } from '@/lib/music-offline';
+import type { CachedDownload } from '@/lib/music-offline';
+import { offlineStreamUrl } from '@/lib/offline-stream-url';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { loadOfflineIndex } from './load-offline-index';
 import { cacheName } from './music-offline-cache-cache-name';

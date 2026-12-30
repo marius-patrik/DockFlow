@@ -8,7 +8,7 @@
  * (one browse/search row per recording across every copy). Shared by the panel, the
  * server procedures (auto-MCP) and tests — one implementation.
  */
-import { foldLibraryText } from './music-library';
+import { foldLibraryText } from './fold-library-text';
 
 export type LocationKind = 'client' | 'server' | 'remote' | 'relay' | 'youtube';
 export type LocationAvailability =

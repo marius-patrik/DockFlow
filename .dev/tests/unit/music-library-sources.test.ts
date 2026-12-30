@@ -1,17 +1,15 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  classifyIngestFiles,
-  coalesceWatchEvents,
-  dedupeLibrarySources,
-  libraryShareAccess,
-  librarySourceCatalogue,
-  normalizeLibrarySource,
-  planChunkedUpload,
-  planIncrementalScan,
-  scanProgress,
-  validateRemoteSource,
-  visibleLibrarySources,
-} from '../../../packages/client/src/lib/music-library-sources';
+import { classifyIngestFiles } from '../../../packages/client/src/lib/classify-ingest-files';
+import { coalesceWatchEvents } from '../../../packages/client/src/lib/coalesce-watch-events';
+import { dedupeLibrarySources } from '../../../packages/client/src/lib/dedupe-library-sources';
+import { libraryShareAccess } from '../../../packages/client/src/lib/library-share-access';
+import { librarySourceCatalogue } from '../../../packages/client/src/lib/library-source-catalogue';
+import { scanProgress } from '../../../packages/client/src/lib/music-library-sources-scan-progress';
+import { normalizeLibrarySource } from '../../../packages/client/src/lib/normalize-library-source';
+import { planChunkedUpload } from '../../../packages/client/src/lib/plan-chunked-upload';
+import { planIncrementalScan } from '../../../packages/client/src/lib/plan-incremental-scan';
+import { validateRemoteSource } from '../../../packages/client/src/lib/validate-remote-source';
+import { visibleLibrarySources } from '../../../packages/client/src/lib/visible-library-sources';
 
 describe('music library sources', () => {
   test('catalogue covers every kind with honest status', () => {

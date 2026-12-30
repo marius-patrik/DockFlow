@@ -3,10 +3,10 @@ import {
   COLOURBLIND_PALETTES,
   DEFAULT_ACCESSIBILITY_PREFS,
   MUSIC_KEYBOARD_MAP,
-  parseCaptions,
-  parseVoiceCommand,
   VOICE_COMMAND_EXAMPLES,
 } from '@dockflow/client/lib/music-accessibility';
+import { parseCaptions } from '@dockflow/client/lib/parse-captions';
+import { parseVoiceCommand } from '@dockflow/client/lib/parse-voice-command';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';

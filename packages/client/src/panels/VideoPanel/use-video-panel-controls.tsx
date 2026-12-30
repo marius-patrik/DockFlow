@@ -11,19 +11,16 @@ import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
 import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
+import { cycleAbLoop } from '@/lib/cycle-ab-loop';
 import { describeSnapshot } from '@/lib/describe-snapshot';
 import { openPanel } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
+import { storeAudioPrefs } from '@/lib/store-audio-prefs';
+import { storeDisplayPrefs } from '@/lib/store-display-prefs';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { type AudioClientPrefs, type AudioEffectsState, storeAudioPrefs } from '@/lib/video-audio';
-import {
-  type DeinterlaceMode,
-  type DisplayState,
-  type EffectsState,
-  storeDisplayPrefs,
-} from '@/lib/video-display';
+import type { AudioClientPrefs, AudioEffectsState } from '@/lib/video-audio';
+import type { DeinterlaceMode, DisplayState, EffectsState } from '@/lib/video-display';
 import type { RemoteCommand } from '@/lib/video-extensions';
-import { cycleAbLoop } from '@/lib/video-playback';
 import {
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,

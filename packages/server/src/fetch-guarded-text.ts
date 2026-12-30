@@ -1,4 +1,4 @@
-import { mapNetworkError } from '@dockflow/client/lib/video-network';
+import { mapNetworkError } from '@dockflow/client/lib/map-network-error';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { assertStreamUrlAllowed } from './assert-stream-url-allowed';

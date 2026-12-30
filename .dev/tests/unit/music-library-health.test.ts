@@ -1,15 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  buildLibraryBackup,
-  classifyTrackHealth,
-  duplicateGroups,
-  type HealthTrack,
-  normalizeIsrc,
-  parseLibraryBackup,
-  relinkSuggestions,
-  restorePlan,
-  sourceUsage,
-} from '../../../packages/client/src/lib/music-library-health';
+import { buildLibraryBackup } from '../../../packages/client/src/lib/build-library-backup';
+import { classifyTrackHealth } from '../../../packages/client/src/lib/classify-track-health';
+import { duplicateGroups } from '../../../packages/client/src/lib/duplicate-groups';
+import type { HealthTrack } from '../../../packages/client/src/lib/music-library-health';
+import { normalizeIsrc } from '../../../packages/client/src/lib/normalize-isrc';
+import { parseLibraryBackup } from '../../../packages/client/src/lib/parse-library-backup';
+import { relinkSuggestions } from '../../../packages/client/src/lib/relink-suggestions';
+import { restorePlan } from '../../../packages/client/src/lib/restore-plan';
+import { sourceUsage } from '../../../packages/client/src/lib/source-usage';
 
 function track(partial: Partial<HealthTrack> & { id: number }): HealthTrack {
   return {

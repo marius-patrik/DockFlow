@@ -1,11 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import {
-  evaluateMenus,
-  normaliseMenuState,
-  searchMenuItems,
-  VIDEO_MENU_ITEMS,
-  VIDEO_MENUS,
-} from '../../../packages/client/src/lib/video-menus';
+import { evaluateMenus } from '../../../packages/client/src/lib/evaluate-menus';
+import { normaliseMenuState } from '../../../packages/client/src/lib/normalise-menu-state';
+import { searchMenuItems } from '../../../packages/client/src/lib/search-menu-items';
+import { VIDEO_MENU_ITEMS, VIDEO_MENUS } from '../../../packages/client/src/lib/video-menus';
 
 describe('video menus (§33)', () => {
   test('eight VLC menus, every item has section + command, ids unique', () => {

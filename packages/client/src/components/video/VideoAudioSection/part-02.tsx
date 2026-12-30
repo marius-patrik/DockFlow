@@ -9,7 +9,10 @@ import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { reportCaughtError } from '@/lib/caught-error/report-caught-error';
+import { effectiveCompressor } from '@/lib/effective-compressor';
+import { effectiveEqBands } from '@/lib/effective-eq-bands';
 import { errorReason } from '@/lib/microcopy/error-reason';
+import { normalizeAudioEffects } from '@/lib/normalize-audio-effects';
 import { useTRPC } from '@/lib/trpc';
 import {
   AUDIO_STAGE_LABELS,
@@ -21,10 +24,7 @@ import {
   DEFAULT_AUDIO_EFFECTS,
   EQ_BAND_FREQUENCIES,
   EQ_PRESET_NAMES,
-  effectiveCompressor,
-  effectiveEqBands,
   NORMALIZE_TARGETS,
-  normalizeAudioEffects,
   REPLAYGAIN_MODES,
   RESAMPLE_QUALITIES,
   RESAMPLE_RATES,

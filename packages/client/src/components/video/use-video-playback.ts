@@ -3,29 +3,30 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
+import { clampRate } from '@/lib/clamp-rate';
+import { clampSeek } from '@/lib/clamp-seek';
+import { decideEndAction } from '@/lib/decide-end-action';
+import { formatPlaybackTime } from '@/lib/format-playback-time';
+import { frameStepTarget } from '@/lib/frame-step-target';
+import { jumpTarget } from '@/lib/jump-target';
+import { mediaSessionMetadata } from '@/lib/media-session-metadata';
+import { mediaSessionPosition } from '@/lib/media-session-position';
+import { normalizeJumps } from '@/lib/normalize-jumps';
+import { parseGoToTime } from '@/lib/parse-go-to-time';
+import { parsePlaybackPrefs } from '@/lib/parse-playback-prefs';
+import { resyncCueTime } from '@/lib/resync-cue-time';
 import { getSettingsValues } from '@/lib/settings';
-import { mediaSessionMetadata, mediaSessionPosition } from '@/lib/video-extensions';
 import {
   type AbLoop,
   type BufferedRange,
-  chapterStepTarget,
-  clampRate,
-  clampSeek,
-  decideEndAction,
   EMPTY_AB_LOOP,
   type EndBehaviour,
-  formatPlaybackTime,
-  frameStepTarget,
   type JumpConfig,
-  jumpTarget,
-  normalizeJumps,
   type OsdState,
-  parseGoToTime,
-  parsePlaybackPrefs,
-  resyncCueTime,
   type TimeDisplayMode,
-  withFilePrefs,
 } from '@/lib/video-playback';
+import { chapterStepTarget } from '@/lib/video-playback-chapter-step-target';
+import { withFilePrefs } from '@/lib/with-file-prefs';
 
 /**
  * Playback-controls state + gestures for the Video panel (slice 9):

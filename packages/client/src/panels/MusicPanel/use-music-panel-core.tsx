@@ -12,9 +12,7 @@ import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { useSession } from '@/lib/auth-client';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import { fetchAllMusicPlaylistPages } from '@/lib/fetch-all-music-playlist-pages';
-import { type MusicAccessibilityPrefs, parseAccessibilityPrefs } from '@/lib/music-accessibility';
+import type { MusicAccessibilityPrefs } from '@/lib/music-accessibility';
 import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
 import {
   type AbLoop,
@@ -35,6 +33,7 @@ import {
 import { parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
 import type { MusicFocusTarget, MusicPlaybackRequest } from '@/lib/music-shell';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
+import { parseAccessibilityPrefs } from '@/lib/parse-accessibility-prefs';
 import { endpointUrl } from '@/lib/remote-servers/endpoint-url';
 import { getSettingsValues } from '@/lib/settings';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';

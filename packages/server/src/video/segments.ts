@@ -1,12 +1,10 @@
 /** ffmpeg HLS segment generation (split from ../video.ts). */
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  audioFilterChain,
-  audioOutputChannels,
-  normalizeAudioEffects,
-  replayGainDbFor,
-} from '@dockflow/client/lib/video-audio';
+import { audioFilterChain } from '@dockflow/client/lib/audio-filter-chain';
+import { audioOutputChannels } from '@dockflow/client/lib/audio-output-channels';
+import { normalizeAudioEffects } from '@dockflow/client/lib/normalize-audio-effects';
+import { replayGainDbFor } from '@dockflow/client/lib/replay-gain-db-for';
 import { TRPCError } from '@trpc/server';
 import { audioDelayFilter } from './audio-delay-filter';
 import { isBitmapSubtitle } from './is-bitmap-subtitle';

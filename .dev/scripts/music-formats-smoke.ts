@@ -7,15 +7,12 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import {
-  AUDIO_FORMATS,
-  adaptiveProfile,
-  classifyAudioFormat,
-  normaliseChapters,
-  parseCueSheet,
-  qualityBadge,
-  TRANSCODE_PROFILES,
-} from '../../packages/client/src/lib/music-formats';
+import { adaptiveProfile } from '../../packages/client/src/lib/adaptive-profile';
+import { classifyAudioFormat } from '../../packages/client/src/lib/classify-audio-format';
+import { AUDIO_FORMATS, TRANSCODE_PROFILES } from '../../packages/client/src/lib/music-formats';
+import { parseCueSheet } from '../../packages/client/src/lib/music-formats-parse-cue-sheet';
+import { normaliseChapters } from '../../packages/client/src/lib/normalise-chapters';
+import { qualityBadge } from '../../packages/client/src/lib/quality-badge';
 import { transcodeProfileFile } from '../../packages/server/src/music-formats';
 
 let failures = 0;

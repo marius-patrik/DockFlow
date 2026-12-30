@@ -5,7 +5,8 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
-import { foldDiacritics, type MusicVoiceCommand } from '@/lib/music-accessibility';
+import { foldDiacritics } from '@/lib/fold-diacritics';
+import type { MusicVoiceCommand } from '@/lib/music-accessibility';
 import { seekTarget } from '@/lib/music-playback';
 import { parseResumeMap, shouldResume } from '@/lib/music-playback-engine';
 import {

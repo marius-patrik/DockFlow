@@ -1,14 +1,14 @@
 import { musicHistory, musicPlaylists } from '@dockflow/client/db/schema';
+import { dynamicMixCatalogue } from '@dockflow/client/lib/dynamic-mix-catalogue';
+import { generateDynamicMix } from '@dockflow/client/lib/generate-dynamic-mix';
+import { generateDynamicMixes } from '@dockflow/client/lib/generate-dynamic-mixes';
 import {
   DYNAMIC_MIX_KINDS,
-  dynamicMixCatalogue,
-  generateDynamicMix,
-  generateDynamicMixes,
   MIX_MOODS,
   type MixOptions,
-  tasteProfile,
 } from '@dockflow/client/lib/music-dynamic-mixes';
 import { normalizePlaylistDetails } from '@dockflow/client/lib/music-playlist-depth';
+import { tasteProfile } from '@dockflow/client/lib/taste-profile';
 import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { enrichedLibraryTracks } from './music/enriched-library-tracks';

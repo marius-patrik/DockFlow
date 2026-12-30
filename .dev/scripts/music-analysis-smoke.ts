@@ -4,12 +4,10 @@
  * loudnorm JSON parsing, Camelot compatibility, smart-playlist
  * analysis fields, and MCP projection of the analysis procedures.
  */
-import {
-  analyzePcm,
-  camelotCompatible,
-  parseLoudnormJson,
-} from '../../packages/client/src/lib/music-analysis';
+import { analyzePcm } from '../../packages/client/src/lib/analyze-pcm';
+import { camelotCompatible } from '../../packages/client/src/lib/camelot-compatible';
 import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
+import { parseLoudnormJson } from '../../packages/client/src/lib/parse-loudnorm-json';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {

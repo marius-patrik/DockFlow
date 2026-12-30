@@ -12,8 +12,7 @@
  * downloadable flag permits it, anything else (unstated, all rights
  * reserved, stream-only) needs the user's rights attestation.
  */
-import { foldCatalogueText } from './music-catalogue-depth';
-import { ccLicenceBadge } from './music-privacy';
+import { foldCatalogueText } from './fold-catalogue-text';
 
 // ------------------------------------------------------------ classify
 

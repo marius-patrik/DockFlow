@@ -2,6 +2,7 @@ import { Keyboard } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
+import { hotkeyConflicts } from '@/lib/hotkey-conflicts';
 import {
   bindingFor,
   formatBinding,
@@ -10,7 +11,8 @@ import {
   useKeybindingsVersion,
   whenClauseFor,
 } from '@/lib/keybindings';
-import { hotkeyConflicts, searchHotkeys, VIDEO_HOTKEY_STATUS } from '@/lib/video-hotkeys';
+import { searchHotkeys } from '@/lib/search-hotkeys';
+import { VIDEO_HOTKEY_STATUS } from '@/lib/video-hotkeys';
 
 /**
  * Video slice 24 sidebar section (parity §27): searchable VLC hotkey

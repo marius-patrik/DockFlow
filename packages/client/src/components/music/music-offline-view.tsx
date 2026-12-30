@@ -8,22 +8,22 @@ import { toast } from '@/components/ui/toast';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
+import { collectionRef } from '@/lib/collection-ref';
+import { connectionAllowsDownload } from '@/lib/connection-allows-download';
+import { formatOfflineBytes } from '@/lib/format-offline-bytes';
+import { isOfflineQuality } from '@/lib/is-offline-quality';
 import {
   type CachedDownload,
-  collectionRef,
-  connectionAllowsDownload,
-  formatOfflineBytes,
-  isOfflineQuality,
   OFFLINE_QUALITIES,
   type OfflineQuality,
   type OfflineScopeKind,
-  planEviction,
-  summarizeCachedDownloads,
 } from '@/lib/music-offline';
 import { resolveMusicSettings } from '@/lib/music-settings';
+import { planEviction } from '@/lib/plan-eviction';
 import { endpointCredentials } from '@/lib/remote-servers/endpoint-credentials';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { getSettingsValues } from '@/lib/settings';
+import { summarizeCachedDownloads } from '@/lib/summarize-cached-downloads';
 import { useTRPC } from '@/lib/trpc';
 import { clearOfflineCache } from './clear-offline-cache';
 import { downloadToOfflineCache } from './download-to-offline-cache';

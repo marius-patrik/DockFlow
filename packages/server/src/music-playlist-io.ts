@@ -1,5 +1,5 @@
 import { musicHistory, musicPlaylists, musicTracks } from '@dockflow/client/db/schema';
-import { exportTrackList } from '@dockflow/client/lib/music-library';
+import { exportTrackList } from '@dockflow/client/lib/export-track-list';
 import {
   matchPlaylistEntries,
   type ParsedPlaylistFile,

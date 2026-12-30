@@ -1,7 +1,8 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { stat } from 'node:fs/promises';
-import { normalizeAudioEffects } from '@dockflow/client/lib/video-audio';
-import { normalizeDisplay, normalizeEffects } from '@dockflow/client/lib/video-display';
+import { normalizeAudioEffects } from '@dockflow/client/lib/normalize-audio-effects';
+import { normalizeDisplay } from '@dockflow/client/lib/normalize-display';
+import { normalizeEffects } from '@dockflow/client/lib/normalize-effects';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { assertWorkspacePathAllowed } from '../assert-workspace-path-allowed';

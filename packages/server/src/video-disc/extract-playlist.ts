@@ -1,6 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { mplsPlaybackPlan } from '@dockflow/client/lib/video-disc-navigation';
+import { mplsPlaybackPlan } from '@dockflow/client/lib/mpls-playback-plan';
 import { CAPTURE_DIR, type DiscNavigation, FFMPEG, type PlaylistNav } from './disc-source-types';
 import { runFfmpegOrThrow } from './run-ffmpeg-or-throw';
 import { slug } from './slug';

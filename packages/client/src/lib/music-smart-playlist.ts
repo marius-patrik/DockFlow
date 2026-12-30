@@ -6,7 +6,9 @@
  * evaluation, auto-MCP), the panel rule builder (preview) and
  * .dev/scripts/music-smart-playlist-smoke.ts. No new dependencies.
  */
-import { foldLibraryText, type LibraryTrackLike } from './music-library';
+
+import { foldLibraryText } from './fold-library-text';
+import type { LibraryTrackLike } from './music-library';
 
 export const SMART_FIELDS = [
   'title',

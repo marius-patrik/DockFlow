@@ -10,9 +10,9 @@ import { join } from 'node:path';
 import {
   MUSIC_MCP_PROMPTS,
   MUSIC_MCP_RESOURCES,
-  parseSmartPlaylistRequest,
 } from '../../packages/client/src/lib/music-automation';
 import { evaluateSmartPlaylist } from '../../packages/client/src/lib/music-smart-playlist';
+import { parseSmartPlaylistRequest } from '../../packages/client/src/lib/parse-smart-playlist-request';
 import { classifyTool } from '../../packages/server/src/mcp/classify-tool';
 
 let failures = 0;

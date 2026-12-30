@@ -9,11 +9,9 @@ import { removeScopedMirror } from '@/lib/account-mirror/remove-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
 import { fireAndForget } from '@/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@/lib/caught-error/ignore-caught-error';
-import {
-  MUSIC_PERFORMANCE_BUDGETS,
-  parseScanCheckpoint,
-  scanProgress,
-} from '@/lib/music-performance';
+import { MUSIC_PERFORMANCE_BUDGETS } from '@/lib/music-performance';
+import { scanProgress } from '@/lib/music-performance-scan-progress';
+import { parseScanCheckpoint } from '@/lib/parse-scan-checkpoint';
 import { resolveProgress } from '@/lib/perf/resolve-progress';
 import { useTRPC } from '@/lib/trpc';
 

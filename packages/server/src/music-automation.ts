@@ -2,16 +2,16 @@ import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { musicPlaylists, musicQueue, musicTracks } from '@dockflow/client/db/schema';
+import { buildAutomationEvent } from '@dockflow/client/lib/build-automation-event';
 import {
-  buildAutomationEvent,
   MUSIC_AUTOMATION_EVENTS,
   type MusicAutomationEvent,
   type MusicAutomationEventType,
-  parseSmartPlaylistRequest,
-  summariseNowPlaying,
-  validateWebhookUrl,
 } from '@dockflow/client/lib/music-automation';
 import { evaluateSmartPlaylist } from '@dockflow/client/lib/music-smart-playlist';
+import { parseSmartPlaylistRequest } from '@dockflow/client/lib/parse-smart-playlist-request';
+import { summariseNowPlaying } from '@dockflow/client/lib/summarise-now-playing';
+import { validateWebhookUrl } from '@dockflow/client/lib/validate-webhook-url';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { reportCaughtError } from '@dockflow/lib/caught-error/report-caught-error';
@@ -282,7 +282,7 @@ export const musicAutomationProcedures = {
           .map((id) => byId.get(id))
           .filter((row): row is typeof musicTracks.$inferSelect => Boolean(row));
       } else if (input.query.trim()) {
-        const { searchMusicLibrary } = await import('@dockflow/client/lib/music-discovery');
+        const { searchMusicLibrary } = await import('@dockflow/client/lib/search-music-library');
         const { toDiscoveryTrack } = await import('./music-discovery');
         const library = await db.select().from(musicTracks).where(eq(musicTracks.userId, userId));
         const result = searchMusicLibrary(library.map(toDiscoveryTrack), [], input.query, {

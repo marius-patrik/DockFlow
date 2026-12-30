@@ -13,8 +13,8 @@ import {
   ARTWORK_THUMBNAIL_SIZES,
   BoundedCache,
   MUSIC_PERFORMANCE_BUDGETS,
-  scanProgress,
 } from '@dockflow/client/lib/music-performance';
+import { scanProgress } from '@dockflow/client/lib/music-performance-scan-progress';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, asc, count, desc, eq, gt, ilike, lt, or } from 'drizzle-orm';

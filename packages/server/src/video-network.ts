@@ -1,13 +1,11 @@
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  classifyStreamUrl,
-  mapNetworkError,
-  parseDashMpd,
-  parseHlsPlaylist,
-  parseIcecastDirectory,
-  parsePodcastFeed,
-} from '@dockflow/client/lib/video-network';
+import { classifyStreamUrl } from '@dockflow/client/lib/classify-stream-url';
+import { mapNetworkError } from '@dockflow/client/lib/map-network-error';
+import { parseDashMpd } from '@dockflow/client/lib/parse-dash-mpd';
+import { parseHlsPlaylist } from '@dockflow/client/lib/parse-hls-playlist';
+import { parseIcecastDirectory } from '@dockflow/client/lib/parse-icecast-directory';
+import { parsePodcastFeed } from '@dockflow/client/lib/parse-podcast-feed';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';

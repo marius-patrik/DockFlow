@@ -1,11 +1,9 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  buildAudioTrackArgs,
-  buildDiscExtractArgs,
-  parseCueSheet,
-} from '@dockflow/client/lib/video-disc';
-import { dvdTitlePlan } from '@dockflow/client/lib/video-disc-navigation';
+import { buildAudioTrackArgs } from '@dockflow/client/lib/build-audio-track-args';
+import { buildDiscExtractArgs } from '@dockflow/client/lib/build-disc-extract-args';
+import { dvdTitlePlan } from '@dockflow/client/lib/dvd-title-plan';
+import { parseCueSheet } from '@dockflow/client/lib/video-disc-parse-cue-sheet';
 import { TRPCError } from '@trpc/server';
 import { resolveWorkspacePath } from '../resolve-workspace-path';
 import { FFMPEG, FFPROBE } from './disc-source-types';

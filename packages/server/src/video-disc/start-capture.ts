@@ -1,11 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import {
-  buildCaptureArgs,
-  CAPTURE_PROFILES,
-  validateCaptureDevice,
-} from '@dockflow/client/lib/video-disc';
+import { buildCaptureArgs } from '@dockflow/client/lib/build-capture-args';
+import { validateCaptureDevice } from '@dockflow/client/lib/validate-capture-device';
+import { CAPTURE_PROFILES } from '@dockflow/client/lib/video-disc';
 import { fireAndForget } from '@dockflow/lib/caught-error/fire-and-forget';
 import { TRPCError } from '@trpc/server';
 import { CAPTURE_DIR, FFMPEG, MAX_CAPTURES_PER_USER } from './disc-source-types';

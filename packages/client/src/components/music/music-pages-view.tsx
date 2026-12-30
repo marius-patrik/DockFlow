@@ -5,18 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { readScopedMirror } from '@/lib/account-mirror/read-scoped-mirror';
 import { writeScopedMirror } from '@/lib/account-mirror/write-scoped-mirror';
-import { fetchAllKeysetPages } from '@/lib/fetch-all-keyset-pages';
-import {
-  alphabetJumpIndex,
-  applyFilterChips,
-  BROWSING_COLUMNS,
-  browsingColumnValue,
-  type FilterChip,
-  type FolderNode,
-  parseGridDensity,
-  parseVisibleColumns,
-} from '@/lib/music-browsing-depth';
+import { alphabetJumpIndex } from '@/lib/alphabet-jump-index';
+import { applyFilterChips } from '@/lib/apply-filter-chips';
+import { browsingColumnValue } from '@/lib/browsing-column-value';
+import { BROWSING_COLUMNS, type FilterChip, type FolderNode } from '@/lib/music-browsing-depth';
 import { requestMusicPlayback } from '@/lib/music-shell';
+import { parseGridDensity } from '@/lib/parse-grid-density';
+import { parseVisibleColumns } from '@/lib/parse-visible-columns';
 import { endpointMediaUrl } from '@/lib/remote-servers/endpoint-media-url';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 

@@ -2,12 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { musicTracks } from '@dockflow/client/db/schema';
-import {
-  groupMusicFacet,
-  MUSIC_METADATA_FIELDS,
-  normalizeMusicMetadata,
-  normalizeMusicMetadataPatch,
-} from '@dockflow/client/lib/music-metadata';
+import { groupMusicFacet } from '@dockflow/client/lib/group-music-facet';
+import { MUSIC_METADATA_FIELDS } from '@dockflow/client/lib/music-metadata';
 import {
   ARTIST_IMAGE_STEMS,
   FOLDER_ARTWORK_STEMS,
@@ -17,6 +13,8 @@ import {
   splitArtists,
 } from '@dockflow/client/lib/music-metadata-depth/index';
 import { validateClientRelPath, validateMusicUpload } from '@dockflow/client/lib/music-privacy';
+import { normalizeMusicMetadata } from '@dockflow/client/lib/normalize-music-metadata';
+import { normalizeMusicMetadataPatch } from '@dockflow/client/lib/normalize-music-metadata-patch';
 import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import { TRPCError } from '@trpc/server';
 import { and, desc, eq, inArray, lt, or } from 'drizzle-orm';
