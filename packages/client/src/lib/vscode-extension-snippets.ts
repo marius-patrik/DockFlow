@@ -119,7 +119,6 @@ function validExtensionId(id: string): boolean {
  * extensions. Paths must stay inside the extension folder: relative,
  * no `..` segment, and a `.json` / `.code-snippets` file.
  */
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one pass, each refusal named inline
 export function parseSnippetContributions(
   extensions: readonly { extensionId: string; snippets?: unknown }[],
 ): { declarations: SnippetDeclaration[]; issues: SnippetIssue[] } {
@@ -154,56 +153,68 @@ export function parseSnippetContributions(
         });
         return { declarations, issues };
       }
-      if (!isRecord(raw)) {
-        issues.push({
-          code: 'invalid-declaration',
-          extensionId,
-          message: 'snippet declaration is not an object',
-        });
-        continue;
-      }
-      const language = typeof raw.language === 'string' ? raw.language.trim() : '';
-      if (!language || !LANGUAGE_ID_PATTERN.test(language)) {
-        issues.push({
-          code: 'missing-language',
-          extensionId,
-          message: 'snippet declaration has no valid language id',
-          entry: typeof raw.path === 'string' ? raw.path : undefined,
-        });
-        continue;
-      }
-      const rawPath = typeof raw.path === 'string' ? raw.path.trim() : '';
-      const path = rawPath.replace(/^\.\//, '');
-      const escapes =
-        !path ||
-        path.startsWith('/') ||
-        /^[A-Za-z]:/.test(path) ||
-        path.split(/[\\/]/).includes('..') ||
-        path.includes('\\');
-      if (escapes || !/\.(json|code-snippets)$/.test(path)) {
-        issues.push({
-          code: 'invalid-path',
-          extensionId,
-          message: `snippet path "${rawPath}" must be a relative .json/.code-snippets file inside the extension`,
-          entry: rawPath || undefined,
-        });
-        continue;
-      }
-      const key = `${extensionId} ${language} ${path}`;
-      if (seen.has(key)) {
-        issues.push({
-          code: 'duplicate-declaration',
-          extensionId,
-          message: `duplicate snippet declaration for ${language} at ${path}`,
-          entry: path,
-        });
-        continue;
-      }
-      seen.add(key);
-      declarations.push({ extensionId, language, path });
+      collectSnippetDeclaration({ declarations, issues, seen }, extensionId, raw);
     }
   }
   return { declarations, issues };
+}
+
+interface DeclarationSink {
+  declarations: SnippetDeclaration[];
+  issues: SnippetIssue[];
+  seen: Set<string>;
+}
+
+/** Validate one declaration; each refusal is named, never silent. */
+function collectSnippetDeclaration(sink: DeclarationSink, extensionId: string, raw: unknown): void {
+  const { declarations, issues, seen } = sink;
+  if (!isRecord(raw)) {
+    issues.push({
+      code: 'invalid-declaration',
+      extensionId,
+      message: 'snippet declaration is not an object',
+    });
+    return;
+  }
+  const language = typeof raw.language === 'string' ? raw.language.trim() : '';
+  if (!language || !LANGUAGE_ID_PATTERN.test(language)) {
+    issues.push({
+      code: 'missing-language',
+      extensionId,
+      message: 'snippet declaration has no valid language id',
+      entry: typeof raw.path === 'string' ? raw.path : undefined,
+    });
+    return;
+  }
+  const rawPath = typeof raw.path === 'string' ? raw.path.trim() : '';
+  const path = rawPath.replace(/^\.\//, '');
+  const escapes =
+    !path ||
+    path.startsWith('/') ||
+    /^[A-Za-z]:/.test(path) ||
+    path.split(/[\\/]/).includes('..') ||
+    path.includes('\\');
+  if (escapes || !/\.(json|code-snippets)$/.test(path)) {
+    issues.push({
+      code: 'invalid-path',
+      extensionId,
+      message: `snippet path "${rawPath}" must be a relative .json/.code-snippets file inside the extension`,
+      entry: rawPath || undefined,
+    });
+    return;
+  }
+  const key = `${extensionId} ${language} ${path}`;
+  if (seen.has(key)) {
+    issues.push({
+      code: 'duplicate-declaration',
+      extensionId,
+      message: `duplicate snippet declaration for ${language} at ${path}`,
+      entry: path,
+    });
+    return;
+  }
+  seen.add(key);
+  declarations.push({ extensionId, language, path });
 }
 
 function stringList(value: unknown): string[] {
@@ -463,7 +474,6 @@ function expandVariable(state: ExpandState, name: string, fallback: string | und
 }
 
 /** Expand a braced construct starting at `dollar`; returns next index. */
-// biome-ignore lint/complexity/noExcessiveCognitiveComplexity: one branch per snippet construct
 function expandBraced(state: ExpandState, body: string, dollar: number): number {
   const inner = body.slice(dollar + 2);
   const head = /^(\d+|[A-Za-z_][A-Za-z0-9_]*)/.exec(inner);
@@ -484,68 +494,9 @@ function expandBraced(state: ExpandState, body: string, dollar: number): number 
     else expandVariable(state, name, undefined);
     return after + 1;
   }
-  if (delimiter === '/') {
-    // Regex transform `${1/regex/format/flags}`: named, not modelled.
-    // Scan to the matching brace, honouring nested `${...}` in format.
-    let depth = 1;
-    let close = -1;
-    for (let scan = after; scan < body.length; scan++) {
-      if (body[scan] === '\\') scan++;
-      else if (body[scan] === '$' && body[scan + 1] === '{') {
-        depth++;
-        scan++;
-      } else if (body[scan] === '}' && --depth === 0) {
-        close = scan;
-        break;
-      }
-    }
-    state.issues.push({
-      code: 'unsupported-transform',
-      extensionId: state.extensionId,
-      message: `snippet transform on ${name} is not modelled; expands empty`,
-      entry: name,
-    });
-    return close === -1 ? body.length : close + 1;
-  }
-  if (delimiter === '|' && /^\d+$/.test(name)) {
-    const close = body.indexOf('|}', after);
-    if (close === -1) {
-      state.issues.push({
-        code: 'unterminated-placeholder',
-        extensionId: state.extensionId,
-        message: `choice tabstop $${name} has no closing |}`,
-        entry: `$${name}`,
-      });
-      return body.length;
-    }
-    const choices = body
-      .slice(after + 1, close)
-      .split(/(?<!\\),/)
-      .map((choice) => choice.replace(/\\([,|\\])/g, '$1'));
-    state.choices.set(Number(name), choices);
-    recordTabstop(state, Number(name), choices[0] ?? '');
-    return close + 2;
-  }
-  if (delimiter === ':') {
-    // Placeholder/default: expand nested content into a scratch buffer
-    // so its text becomes the tabstop default (or variable fallback).
-    const saved = state.out;
-    state.out = '';
-    const end = expandRange(state, body, after + 1, true);
-    const nested = state.out;
-    state.out = saved;
-    if (body[end] !== '}') {
-      state.issues.push({
-        code: 'unterminated-placeholder',
-        extensionId: state.extensionId,
-        message: `placeholder for ${name} has no closing }`,
-        entry: name,
-      });
-    }
-    if (/^\d+$/.test(name)) recordTabstop(state, Number(name), nested);
-    else expandVariable(state, name, nested);
-    return body[end] === '}' ? end + 1 : end;
-  }
+  if (delimiter === '/') return expandTransform(state, body, after, name);
+  if (delimiter === '|' && /^\d+$/.test(name)) return expandChoice(state, body, after, name);
+  if (delimiter === ':') return expandPlaceholder(state, body, after, name);
   state.issues.push({
     code: 'unterminated-placeholder',
     extensionId: state.extensionId,
@@ -554,6 +505,73 @@ function expandBraced(state: ExpandState, body: string, dollar: number): number 
   });
   state.out += body.slice(dollar, after);
   return after;
+}
+
+/** Regex transform `${1/regex/format/flags}`: named, not modelled. */
+function expandTransform(state: ExpandState, body: string, after: number, name: string): number {
+  // Scan to the matching brace, honouring nested `${...}` in format.
+  let depth = 1;
+  let close = -1;
+  for (let scan = after; scan < body.length; scan++) {
+    if (body[scan] === '\\') scan++;
+    else if (body[scan] === '$' && body[scan + 1] === '{') {
+      depth++;
+      scan++;
+    } else if (body[scan] === '}' && --depth === 0) {
+      close = scan;
+      break;
+    }
+  }
+  state.issues.push({
+    code: 'unsupported-transform',
+    extensionId: state.extensionId,
+    message: `snippet transform on ${name} is not modelled; expands empty`,
+    entry: name,
+  });
+  return close === -1 ? body.length : close + 1;
+}
+
+/** Choice tabstop `${1|one,two|}`: first choice is the default. */
+function expandChoice(state: ExpandState, body: string, after: number, name: string): number {
+  const close = body.indexOf('|}', after);
+  if (close === -1) {
+    state.issues.push({
+      code: 'unterminated-placeholder',
+      extensionId: state.extensionId,
+      message: `choice tabstop $${name} has no closing |}`,
+      entry: `$${name}`,
+    });
+    return body.length;
+  }
+  const choices = body
+    .slice(after + 1, close)
+    .split(/(?<!\\),/)
+    .map((choice) => choice.replace(/\\([,|\\])/g, '$1'));
+  state.choices.set(Number(name), choices);
+  recordTabstop(state, Number(name), choices[0] ?? '');
+  return close + 2;
+}
+
+/** Placeholder/default `${1:nested}` or `${VAR:fallback}`. */
+function expandPlaceholder(state: ExpandState, body: string, after: number, name: string): number {
+  // Expand nested content into a scratch buffer so its text becomes
+  // the tabstop default (or variable fallback).
+  const saved = state.out;
+  state.out = '';
+  const end = expandRange(state, body, after + 1, true);
+  const nested = state.out;
+  state.out = saved;
+  if (body[end] !== '}') {
+    state.issues.push({
+      code: 'unterminated-placeholder',
+      extensionId: state.extensionId,
+      message: `placeholder for ${name} has no closing }`,
+      entry: name,
+    });
+  }
+  if (/^\d+$/.test(name)) recordTabstop(state, Number(name), nested);
+  else expandVariable(state, name, nested);
+  return body[end] === '}' ? end + 1 : end;
 }
 
 /**

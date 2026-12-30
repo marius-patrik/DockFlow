@@ -360,7 +360,7 @@ function expandShellLike(
 }
 
 /**
- * Expand every definition, all-or-nothing: any issue (including two
+ * Expand every definition, all-or-nothing; any issue (including two
  * tasks expanding to one label, which `dependsOn`/`preLaunchTask`
  * could not tell apart) fails the whole list with every issue named.
  */

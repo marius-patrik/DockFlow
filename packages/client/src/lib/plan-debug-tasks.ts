@@ -17,7 +17,7 @@ import { type LaunchVariables, substituteLaunchVariables } from './debug-launch'
  * validates the transitive dependency closure (unknown labels and
  * cycles are named issues) without reordering it.
  *
- * Fail-closed: any issue (unknown or duplicate task label, a task
+ * Fail-closed; any issue (unknown or duplicate task label, a task
  * with nothing to run, an empty reference, a dependency cycle, an
  * unresolved `${...}` variable in command/args) yields `ok: false`
  * and no steps, so a caller can never launch after a half-valid

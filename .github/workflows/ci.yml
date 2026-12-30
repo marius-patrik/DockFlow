@@ -146,6 +146,21 @@ jobs:
         with:
           bun-version: ${{ env.BUN_VERSION }}
 
+      # Linux self-hosted (Percy VM ephemeral) runners ship Bun
+      # installed (e.g. /opt/hatch-image/bin/bun) but not on the
+      # runner PATH, and setup-bun's download is proxy-blocked
+      # there; expose the installed Bun instead. GITHUB_PATH
+      # applies to subsequent steps, so this precedes the shard.
+      - name: Add installed Bun to PATH (Linux self-hosted)
+        if: runner.environment != 'github-hosted' && runner.os != 'Windows'
+        shell: bash
+        run: |
+          for dir in /opt/hatch-image/bin "$HOME/.bun/bin"; do
+            if [ -x "$dir/bun" ]; then
+              echo "$dir" >> "$GITHUB_PATH"
+            fi
+          done
+
       # Dependency-free gates: no bun install, no cache restore.
       - name: Verify docs shard
         run: bun .dev/scripts/verify.ts --shard=docs

@@ -6,7 +6,7 @@ import type { CadVec3 } from './viewport-types';
  * exploded view is dragged along one axis, in a plane, or freely on
  * top of its auto-explode offset, with optional snap increment and
  * maximum travel, and trail lines back to its assembled centre
- * (straight, or axis-aligned elbows). Pure and fail-closed: any
+ * (straight, or axis-aligned elbows). Pure and fail-closed; any
  * invalid tweak refuses the whole resolution by name rather than
  * silently dropping it, so the viewport never shows a half-applied
  * tweak set. Shared by the panel and agents via

@@ -10,6 +10,7 @@
  * clearing a watch task's diagnostics on recompile). Nothing here
  * invents problems: every entry comes from a line that matched.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 
 export type ProblemSeverity = 'error' | 'warning' | 'information';
 
@@ -71,7 +72,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function compile(source: string): RegExp | null {
   try {
     return new RegExp(source);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'compile problem matcher regexp',
+      error,
+      'an uncompilable matcher regexp resolves to null and is named as an issue by the caller',
+    );
     return null;
   }
 }

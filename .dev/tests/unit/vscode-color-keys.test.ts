@@ -262,13 +262,16 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
         '--diff-gutter-delete-background-color',
         '#ff000033',
       ],
+      // Overview-ruler alphas raised from upstream #9ccc2c66/#ff000066:
+      // at upstream alpha the marks measure 2.52:1/1.5:1 on the profile
+      // background, under the WCAG 1.4.11 non-text 3:1 floor.
       'diffEditorOverview.insertedForeground': [
         '--diff-editor-overview-inserted-foreground',
-        '#9ccc2c66',
+        '#9ccc2cb3',
       ],
       'diffEditorOverview.removedForeground': [
         '--diff-editor-overview-removed-foreground',
-        '#ff000066',
+        '#ff0000e6',
       ],
       'diffEditor.border': ['--diff-editor-border', 'transparent'],
       'diffEditor.diagonalFill': ['--diff-editor-diagonal-fill', '#cccccc33'],
@@ -322,8 +325,10 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
 describe('VSCODE_COLOR_MAP batch 15 (bracket highlight)', () => {
   test('batch 15 bracket keys map to dedicated vars with exact Dark Modern values', () => {
     // Upstream registerColor defaults (Dark Modern sets none): levels
-    // 1-3 gold/orchid/blue, 4-6 transparent (colourisation cycles 1-3),
-    // unexpected rgba(255, 18, 18, 0.8).
+    // 1-3 gold/orchid/blue, 4-6 transparent (colourisation cycles 1-3).
+    // Unexpected deviates from upstream rgba(255, 18, 18, 0.8)
+    // (#ff1212cc, 3.03:1 on the profile background) to a lighter red
+    // meeting the WCAG text 4.5:1 floor for the bracket glyph.
     const levels = ['#ffd700', '#da70d6', '#179fff', '#00000000', '#00000000', '#00000000'];
     levels.forEach((hex, index) => {
       const key = `editorBracketHighlight.foreground${index + 1}`;
@@ -332,7 +337,7 @@ describe('VSCODE_COLOR_MAP batch 15 (bracket highlight)', () => {
     });
     const unexpected = 'editorBracketHighlight.unexpectedBracket.foreground';
     expect(VSCODE_COLOR_MAP[unexpected]).toBe('--editor-bracket-highlight-unexpected-foreground');
-    expect(darkVars['--editor-bracket-highlight-unexpected-foreground']).toBe('#ff1212cc');
+    expect(darkVars['--editor-bracket-highlight-unexpected-foreground']).toBe('#ff7b72');
     const profile = vscodeThemeProfile({
       name: 'Fixture Dark',
       type: 'dark',

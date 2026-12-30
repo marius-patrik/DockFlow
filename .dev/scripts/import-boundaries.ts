@@ -41,6 +41,7 @@ import { existsSync, globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseYaml } from '../../packages/client/src/lib/parse-yaml';
 import { stringifyYaml } from '../../packages/client/src/lib/stringify-yaml';
+import { toPosixPath } from './posix-path';
 
 const root = path.resolve(import.meta.dir, '../..');
 const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
@@ -48,7 +49,7 @@ const baselinePath = path.join(root, 'import-boundaries-baseline.yaml');
 export type Zone = 'client' | 'server' | 'db' | 'lib' | 'core' | 'plugin' | 'other';
 
 export function zoneOf(file: string): Zone {
-  const rel = file.replaceAll('\\', '/').replace(/^\.?\//, '');
+  const rel = toPosixPath(file).replace(/^\.?\//, '');
   if (rel === 'packages/client/src/App.tsx' || rel === 'packages/client/src/index.tsx')
     return 'client';
   if (rel.startsWith('packages/server/src/')) return 'server';
@@ -112,7 +113,9 @@ export function targetZone(fromFile: string, specifier: string): Zone | 'node' |
     rel =
       slash === -1 ? `plugins/${rest}` : `plugins/${rest.slice(0, slash)}/${rest.slice(slash + 1)}`;
   } else if (specifier.startsWith('.')) {
-    rel = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), specifier));
+    rel = path.posix.normalize(
+      path.posix.join(path.posix.dirname(toPosixPath(fromFile)), specifier),
+    );
   } else {
     return 'external';
   }
@@ -139,7 +142,10 @@ const ANY_FORBIDDEN: Partial<Record<Zone, (Zone | 'node' | 'external')[]>> = {
   plugin: ['client', 'server', 'db', 'lib'],
 };
 
-export function checkFile(file: string, text: string): Violation[] {
+export function checkFile(rawFile: string, text: string): Violation[] {
+  // Windows glob results carry backslashes; every check below (own
+  // plugin, relative resolution, violation identity) is POSIX.
+  const file = toPosixPath(rawFile);
   const zone = zoneOf(file);
   if (zone === 'other') return [];
   const violations: Violation[] = [];
@@ -173,7 +179,7 @@ export function checkFile(file: string, text: string): Violation[] {
 }
 
 export function violationKey(v: Violation): string {
-  return `${v.file} -> ${v.specifier}`;
+  return `${toPosixPath(v.file)} -> ${v.specifier}`;
 }
 
 function scan(): Violation[] {
@@ -181,6 +187,7 @@ function scan(): Violation[] {
     ...globSync('packages/{client,server,lib}/src/**/*.{ts,tsx}', { cwd: root }),
     ...globSync('plugins/*/{components,functions}/**/*.{ts,tsx}', { cwd: root }),
   ]
+    .map(toPosixPath)
     .filter(
       (f) =>
         !f.startsWith('packages/client/src/components/hairline/') &&
@@ -198,9 +205,11 @@ if (import.meta.main) {
     console.log(`import-boundaries: baseline written (${allow.length} allowlisted)`);
     process.exit(0);
   }
-  const baseline: string[] = existsSync(baselinePath)
-    ? (parseYaml<{ allow?: string[] }>(readFileSync(baselinePath, 'utf8')).allow ?? [])
-    : [];
+  const baseline: string[] = (
+    existsSync(baselinePath)
+      ? (parseYaml<{ allow?: string[] }>(readFileSync(baselinePath, 'utf8')).allow ?? [])
+      : []
+  ).map(toPosixPath);
   const allowed = new Set(baseline);
   const fresh = violations.filter((v) => !allowed.has(violationKey(v)));
   const seen = new Set(violations.map(violationKey));

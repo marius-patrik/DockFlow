@@ -29,6 +29,7 @@
  */
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { toPosixPath } from './posix-path';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -67,11 +68,13 @@ const EXCLUDED = ['components/hairline/', 'components/react-bits/', 'node_module
 const CONDITIONAL_SELECTED_PAINT =
   /(?:&&|\?)\s*['"`][^'"`\n]*(?<![\w:/-])bg-(?:accent|muted)(?![\w/-])[^'"`\n]*['"`]/;
 
-export function isGated(file: string): boolean {
+export function isGated(rawFile: string): boolean {
+  const file = toPosixPath(rawFile);
   return GATED_SCOPES.some((scope) => file === scope || file.startsWith(scope));
 }
 
-export function scanSource(file: string, text: string): HighlightFinding[] {
+export function scanSource(rawFile: string, text: string): HighlightFinding[] {
+  const file = toPosixPath(rawFile);
   const findings: HighlightFinding[] = [];
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
@@ -89,20 +92,27 @@ export function scanSource(file: string, text: string): HighlightFinding[] {
 export function scanTree(paths?: string[]): HighlightFinding[] {
   const files = (
     paths && paths.length > 0
-      ? paths.flatMap((p) =>
-          p.endsWith('.tsx') || p.endsWith('.ts')
-            ? [p]
-            : globSync(`${p.replace(/\/$/, '')}/**/*.tsx`, { cwd: root }),
-        )
+      ? paths
+          .map(toPosixPath)
+          .flatMap((p) =>
+            p.endsWith('.tsx') || p.endsWith('.ts')
+              ? [p]
+              : globSync(`${p.replace(/\/$/, '')}/**/*.tsx`, { cwd: root }),
+          )
       : globSync('{packages/client/src,packages/lib/src,plugins,apps}/**/*.tsx', { cwd: root })
-  ).filter((f) => !EXCLUDED.some((x) => f.includes(x)));
+  )
+    .map(toPosixPath)
+    .filter((f) => !EXCLUDED.some((x) => f.includes(x)));
   return files.flatMap((f) => scanSource(f, readFileSync(path.join(root, f), 'utf8')));
 }
 
 /** Findings grouped as the exact file -> count map the gate pins. */
 export function findingsByFile(findings: HighlightFinding[]): Record<string, number> {
   const byFile: Record<string, number> = {};
-  for (const finding of findings) byFile[finding.file] = (byFile[finding.file] ?? 0) + 1;
+  for (const finding of findings) {
+    const file = toPosixPath(finding.file);
+    byFile[file] = (byFile[file] ?? 0) + 1;
+  }
   return Object.fromEntries(Object.entries(byFile).sort(([a], [b]) => a.localeCompare(b)));
 }
 

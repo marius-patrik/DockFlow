@@ -23,6 +23,7 @@
  * `semanticTokenColors` field are each named in `issues`; the
  * resolvable remainder still merges, nothing is guessed.
  */
+import { ignoreCaughtError } from './caught-error/ignore-caught-error';
 
 export interface VscodeThemeIncludeIssue {
   code:
@@ -108,7 +109,12 @@ export function parseVscodeThemeJsonc(text: string): unknown {
   }
   try {
     return JSON.parse(out) as unknown;
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse vscode theme jsonc',
+      error,
+      'an unparseable theme document resolves to null and is named as a parse-error issue by the caller',
+    );
     return null;
   }
 }

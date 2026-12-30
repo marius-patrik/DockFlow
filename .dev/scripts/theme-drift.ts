@@ -32,6 +32,7 @@ import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { THEME_VARIABLES } from '../../packages/lib/src/theme-registry';
 import { GENERATED_THEME_CSS_PATH, renderThemeDefaultsCss } from './generate-theme-css';
+import { toPosixPath } from './posix-path';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -153,7 +154,7 @@ export function measureThemeDrift(): string[] {
   let consumedText = '';
   for (const file of globSync('{packages/{client,lib}/src,plugins}/**/*.{ts,tsx,css}', {
     cwd: root,
-  })) {
+  }).map(toPosixPath)) {
     if (file.includes('theme-registry') || file.includes('theme-var-usage-data')) continue;
     consumedText += readFileSync(path.join(root, file), 'utf8');
   }
@@ -172,7 +173,7 @@ export function measureThemeDrift(): string[] {
     ...globSync('profiles/**/*.yaml', { cwd: root }),
     ...globSync('.data/resourcepacks/**/*.json', { cwd: root }),
     ...globSync('.data/resourcepacks/**/*.yaml', { cwd: root }),
-  ]) {
+  ].map(toPosixPath)) {
     const text = readFileSync(path.join(root, file), 'utf8');
     for (const match of text.matchAll(/(--[\w-]+)['"]?\s*:/g)) {
       if (!registered.has(match[1]!)) drift.push(`unregistered-profile-var ${file} ${match[1]}`);
@@ -186,7 +187,9 @@ export function measureThemeDrift(): string[] {
   const consumedVars = new Set<string>();
   for (const file of globSync('{packages/{client,lib}/src,plugins}/**/*.{ts,tsx,css}', {
     cwd: root,
-  }).sort()) {
+  })
+    .map(toPosixPath)
+    .sort()) {
     // Vendor consumption is not gated, but vendor definitions count:
     // index.css keyframes read --ui-from/--ui-ring that hairline
     // components set inline.

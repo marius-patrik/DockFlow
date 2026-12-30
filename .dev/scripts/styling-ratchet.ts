@@ -17,6 +17,7 @@
  */
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { toPosixPath } from './posix-path';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -27,6 +28,13 @@ const EXCLUDED = [
   'packages/lib/src/theme-registry.ts',
   'packages/client/src/lib/theme-var-usage-data.ts',
 ];
+
+/** Vendored/i18n/token-definition files are out of scope on every
+ * platform (Windows glob results carry backslashes). */
+export function isStylingExcluded(file: string): boolean {
+  const rel = toPosixPath(file);
+  return EXCLUDED.some((prefix) => rel.startsWith(prefix));
+}
 
 /** Count metrics: occurrences of a hardcoded form. */
 export const COUNT_PATTERNS: Record<string, RegExp> = {
@@ -115,9 +123,9 @@ export function measureStylingRatchet(texts: Iterable<string>): Record<string, n
 }
 
 export function measureRepo(): Record<string, number> {
-  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root }).filter(
-    (f) => !EXCLUDED.some((prefix) => f.startsWith(prefix)),
-  );
+  const files = globSync('packages/{client,lib}/src/**/*.{ts,tsx,css}', { cwd: root })
+    .map(toPosixPath)
+    .filter((f) => !isStylingExcluded(f));
   return measureStylingRatchet(files.map((f) => readFileSync(path.join(root, f), 'utf8')));
 }
 

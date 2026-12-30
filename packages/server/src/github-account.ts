@@ -5,7 +5,7 @@ import {
 } from '@dockflow/client/lib/github-account';
 import { resolveGithubSessionsLinks } from '@dockflow/client/lib/github-enterprise';
 import { z } from 'zod';
-import { githubClient, mapUser, runGithub } from './github';
+import { githubClient, githubConnection, mapUser, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
 /**
@@ -52,22 +52,6 @@ interface SponsorsData {
       } | null>;
     };
   };
-}
-
-/**
- * Connected host for web-only account pages. Verifies the connection
- * first (fail-closed: no connection, no state), then mirrors
- * githubClient's host choice: a linked provider token is github.com;
- * the stored device-flow/PAT connection carries its host.
- */
-async function _connectedGithubHostname(headers: Headers, userId: string): Promise<string> {
-  await githubClient(headers, userId);
-  try {
-    await providerAccessToken(headers, 'github');
-    return 'github.com';
-  } catch {
-    return (await getStoredGitHubConnection(userId))?.hostname ?? 'github.com';
-  }
 }
 
 export const githubAccountProcedures = {
@@ -290,32 +274,21 @@ export const githubAccountProcedures = {
    * Sessions / security log (PLAN row 58): GitHub has no user-token
    * API for either, so this returns the connected host's own pages
    * (github.com or GHES) to open, listing/revoke explicitly
-   * web-only. Host resolution mirrors githubClient's choice in one
-   * pass — linked provider token is github.com, else the stored
-   * device-flow connection carries its host — and fails closed
-   * when neither exists instead of defaulting to github.com.
+   * web-only. Host comes from the single githubConnection
+   * resolution — linked provider token is github.com, else the
+   * stored device-flow connection carries its host — and fails
+   * closed when neither exists instead of defaulting to github.com.
    * Connection presence is checked; token validity is not
    * live-verified (the handoff pages are where a stale session
    * gets revoked, so they must stay reachable).
    */
   githubSessions: protectedProcedure.query(async ({ ctx }) => {
-    await githubClient(ctx.headers, ctx.session.user.id);
-    // Mirror githubClient's host choice: a linked provider token is
-    // github.com; the stored device-flow/PAT connection carries its
-    // host. Neither resolving refuses (resolveGithubSessionsLinks)
-    // rather than linking github.com for an unknown host.
-    let hasProviderToken = true;
-    try {
-      await providerAccessToken(ctx.headers, 'github');
-    } catch {
-      hasProviderToken = false;
-    }
-    return resolveGithubSessionsLinks({
-      hasProviderToken,
-      storedHostname: hasProviderToken
-        ? null
-        : (await getStoredGitHubConnection(ctx.session.user.id))?.hostname,
-    });
+    // One connection resolution: the hostname reported is the host of
+    // the client actually resolved, never a second lookup that could
+    // race a link/unlink and flip to the other host. Fails closed
+    // (githubConnection throws) when GitHub is not connected.
+    const { hostname } = await githubConnection(ctx.headers, ctx.session.user.id);
+    return resolveGithubSessionsLinks({ hasProviderToken: false, storedHostname: hostname });
   }),
 
   /** Sponsors: who you sponsor (with tier), your sponsors, listing state. */

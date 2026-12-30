@@ -11,6 +11,7 @@
  * with its merge-field placeholders retained. Panel/dialog wiring and
  * persisting the link inside a document file remain separate work.
  */
+import { ignoreCaughtError } from '@dockflow/lib/caught-error/ignore-caught-error';
 import {
   MERGE_KINDS,
   type MergeKind,
@@ -215,7 +216,12 @@ export function parseMergeDataSourceLink(text: string): MergeLinkResult {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
-  } catch {
+  } catch (error) {
+    ignoreCaughtError(
+      'parse merge data source link',
+      error,
+      'unparseable saved link JSON is the invalid-link-json issue returned to the caller',
+    );
     return { link: null, issues: ['invalid-link-json'] };
   }
   const link = normalizeMergeDataSourceLink(parsed);

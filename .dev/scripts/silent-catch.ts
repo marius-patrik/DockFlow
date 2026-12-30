@@ -36,6 +36,7 @@
  */
 import { globSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { toPosixPath } from './posix-path';
 
 const root = path.resolve(import.meta.dir, '../..');
 
@@ -76,7 +77,8 @@ export const EXCLUDED_SCOPES: string[] = [
   'node_modules/',
 ];
 
-export function isGated(file: string): boolean {
+export function isGated(rawFile: string): boolean {
+  const file = toPosixPath(rawFile);
   return GATED_SCOPES.some((scope) => file === scope || file.startsWith(scope));
 }
 
@@ -405,7 +407,8 @@ function blockIsSilent(tokens: Token[], from: number, to: number): 'empty' | 'fa
   return stmts.every(([a, b]) => statementIsConstantFallback(tokens, a, b)) ? 'fallback' : null;
 }
 
-export function scanSource(file: string, text: string): SilentCatchFinding[] {
+export function scanSource(rawFile: string, text: string): SilentCatchFinding[] {
+  const file = toPosixPath(rawFile);
   const { tokens, comments } = tokenize(text);
   const matches = bracketMatches(tokens);
   const matchToken = (_t: Token[], open: number): number => matches.get(open) ?? -1;
@@ -593,13 +596,17 @@ export function scanSource(file: string, text: string): SilentCatchFinding[] {
 export function scanTree(paths?: string[]): SilentCatchFinding[] {
   const files = (
     paths && paths.length > 0
-      ? paths.flatMap((p) =>
-          p.endsWith('.ts') || p.endsWith('.tsx')
-            ? [p]
-            : globSync(`${p.replace(/\/$/, '')}/**/*.{ts,tsx}`, { cwd: root }),
-        )
+      ? paths
+          .map(toPosixPath)
+          .flatMap((p) =>
+            p.endsWith('.ts') || p.endsWith('.tsx')
+              ? [p]
+              : globSync(`${p.replace(/\/$/, '')}/**/*.{ts,tsx}`, { cwd: root }),
+          )
       : globSync('packages/**/*.{ts,tsx}', { cwd: root })
-  ).filter((f) => !EXCLUDED_SCOPES.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
+  )
+    .map(toPosixPath)
+    .filter((f) => !EXCLUDED_SCOPES.some((x) => f.includes(x)) && !f.endsWith('.d.ts'));
   return files.flatMap((f) => scanSource(f, readFileSync(path.join(root, f), 'utf8')));
 }
 
