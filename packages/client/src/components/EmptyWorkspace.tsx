@@ -96,7 +96,7 @@ export function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void })
   const client = useTRPCClient();
   const mirrorConversations = useMemo(() => loadMirror().conversations, []);
   const conversationsQuery = useQuery({
-    ...trpc.agent.conversations.list.queryOptions(),
+    queryKey: trpc.agent.conversations.list.queryKey(),
     queryFn: () =>
       fetchAllKeysetPages((cursor) =>
         client.agent.conversations.list.query({ limit: 200, ...(cursor ? { cursor } : {}) }),

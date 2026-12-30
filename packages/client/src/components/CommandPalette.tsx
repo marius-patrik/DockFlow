@@ -153,7 +153,7 @@ export function CommandPalette({
   // Conversations scope (UX §2): search Agent conversations by title
   // from the same omnibar; selecting one opens it in the Agent panel.
   const conversationSearch = useQuery({
-    ...trpc.chat.conversations.list.queryOptions(),
+    queryKey: trpc.chat.conversations.list.queryKey(),
     queryFn: () =>
       fetchAllKeysetPages((cursor) =>
         client.chat.conversations.list.query({ limit: 200, ...(cursor ? { cursor } : {}) }),

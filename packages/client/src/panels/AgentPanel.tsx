@@ -85,7 +85,7 @@ export function AgentPanel() {
 
   const enabled = Boolean(session);
   const conversationsQuery = useQuery({
-    ...trpc.agent.conversations.list.queryOptions(),
+    queryKey: trpc.agent.conversations.list.queryKey(),
     // Page through every conversation (keyset cursor, database.md
     // §22) so the sidebar is never capped at the first page.
     queryFn: () =>
